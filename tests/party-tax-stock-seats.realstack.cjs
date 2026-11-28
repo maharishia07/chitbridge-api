@@ -136,6 +136,18 @@ async function main() {
       expect(a.CgstVal === 90 && a.SgstVal === 90 && a.IgstVal === 0, 'A ' + JSON.stringify(a));
       expect(b.CgstVal === 0 && b.SgstVal === 0 && b.IgstVal === 180, 'B ' + JSON.stringify(b));
     });
+    await kase('R7-13', 'a bill issued on the door GSTIN is unchanged after the editor saved another: same BuyerDtls.Gstin, CGST 90 + SGST 90, paperOf the same (bill-paper reads only the stored bill)', async () => {
+      const billPaper = require(path.join(API, 'lib', 'bill-paper.js'));
+      const S = { Gstin: gstin('29'), State: '29', RegType: 'regular', Country: 'IN' };
+      const issued = taxLines.invoiceFor({ lines: [{ name: 'Pump', quantity: 1, price: 1000, gst_rate: 18, hsn: '8413', unit: 'pcs' }], seller: S, buyer: { Gstin: A, Pos: '29', Country: 'IN' }, chit_id: 'R7-OLD', at: '2026-11-10' }).invoice;
+      const bill = { invoice: issued, customer: { name: 'Buyer', gstin: A }, purpose: 'sale' };
+      const stored = JSON.stringify(bill), before = JSON.stringify(billPaper.paperOf({ business_json: bill, country: 'IN', currency: 'INR' }));
+      const again = await snapshot(ownerOf(IN)); /* the editor value B is already saved (R7-04) */
+      expect(customerOf(again, idIn).gstin === B, 'editor value not in force');
+      expect(JSON.stringify(bill) === stored && bill.invoice.BuyerDtls.Gstin === A, 'the stored bill moved');
+      expect(bill.invoice.ValDtls.CgstVal === 90 && bill.invoice.ValDtls.SgstVal === 90 && bill.invoice.ValDtls.IgstVal === 0, JSON.stringify(bill.invoice.ValDtls));
+      expect(JSON.stringify(billPaper.paperOf({ business_json: bill, country: 'IN', currency: 'INR' })) === before, 'paperOf changed');
+    });
     for (const [name, who, kind] of seats(IN)) {
       await kase('R7-07 ' + name, 'the till snapshot: the owner figure, or refused with no figure', async () => {
         const r = await snapshot(who);
