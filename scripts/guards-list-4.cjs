@@ -30,5 +30,7 @@ const GUARDS_PART = [
   'chit-read-marks.test.cjs', // develop clean-up 2: opening a chit marks it read; a books grant writes and reads nothing (lib/chit-read-marks.js, SEC-117)
   'sec-117-auditor-source-chit.test.cjs', // SEC-117: a books grant reads a chit only when it is the source of an entry of the granted books; the route guard and its mutations (was run by nothing)
   'books-supplier-bill-ask.test.cjs', // BB-P1-3: a bank_expense_supplier line is asked when the supplier has an equal open bill (needs the pinned engines; was run by nothing)
+  'drift-r8-bank-one-day.test.cjs', // DRIFT R8 (29 Nov): the day a bank sign-off claims has one definition (evidenceFields.signed_to) for Bank, TB, Home, To do and the practice list
+  'drift-r8-chit-line-one-read.test.cjs', // DRIFT R8 (29 Nov): chit_line lines and deliveries read by one column list and one select (amend.LINE_COLUMNS, deliverline.PROGRESS_SQL)
 ];
 module.exports = { GUARDS_PART };
