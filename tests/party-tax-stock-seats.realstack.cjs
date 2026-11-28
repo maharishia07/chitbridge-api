@@ -69,6 +69,7 @@ const addCustomer = async (M, name, taxId) => {
   return added.local.identity_id;
 };
 const customerOf = (snap, id) => ((snap.body && snap.body.customers) || []).find((c) => String(c.identity_id || c.id) === String(id));
+const listIdOf = async (M, identityId) => (await withEntity(M.id, (h) => h.query('SELECT customer_list_id FROM customer_list WHERE owner_entity_id = $1 AND customer_identity_id = $2', [M.id, identityId]))).rows[0].customer_list_id;
 const snapshot = (who) => call(who, 'GET', '/api/till/snapshot');
 
 async function main() {
@@ -121,7 +122,7 @@ async function main() {
       const c = customerOf(beforeEdit, idIn); expect(c && c.gstin === A, 'row ' + JSON.stringify(c));
     });
     await kase('R7-04', 'the party editor saves the state-27 GSTIN (route PATCH /api/relationships/customers/:id)', async () => {
-      const r = await call(ownerOf(IN), 'PATCH', '/api/relationships/customers/' + idIn, { tax_ids: [{ scheme: 'GSTIN', value: B }] });
+      const r = await call(ownerOf(IN), 'PATCH', '/api/relationships/customers/' + (await listIdOf(IN, idIn)), { tax_ids: [{ scheme: 'GSTIN', value: B }] });
       expect(r.status === 200, 'patch ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 300));
     });
     const owner = await snapshot(ownerOf(IN));
@@ -145,7 +146,7 @@ async function main() {
     }
     await kase('R7-08', 'AU twin: door ABN, then editor ABN, the till row carries the editor ABN', async () => {
       const id = await addCustomer(AU, 'AU buyer', ABN_A);
-      const r = await call(ownerOf(AU), 'PATCH', '/api/relationships/customers/' + id, { tax_ids: [{ scheme: 'ABN', value: ABN_B }] });
+      const r = await call(ownerOf(AU), 'PATCH', '/api/relationships/customers/' + (await listIdOf(AU, id)), { tax_ids: [{ scheme: 'ABN', value: ABN_B }] });
       expect(r.status === 200, 'patch ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 300));
       const s = await snapshot(ownerOf(AU)); const c = customerOf(s, id);
       expect(c && c.gstin === ABN_B, 'row ' + JSON.stringify(c));
