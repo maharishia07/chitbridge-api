@@ -70,6 +70,13 @@ async function runIt(mw, client, chitId) {
     ok('1 X is a source of F: the test is scoped to the entity, not a global lookup', (await is(F, X)) === true);
     ok('1 an id that exists nowhere is not a source of C', (await is(C, NONE)) === false);
 
+    /* 1b the SQL's OWN entity condition, with row security OFF (the owner connection, BYPASSRLS): the second wall proved on its own, so a mutation of `j.entity_id = $1` cannot hide behind RLS */
+    const linkedAsOwner = async (shop, chit) => (await q('SELECT ' + evidence.sourceOfSql('$1', '$2::uuid') + ' AS linked', [shop.id, chit])).rows[0].linked;
+    ok('1b owner role, no RLS: Y is a source of C (the control)', (await linkedAsOwner(C, Y)) === true);
+    ok("1b owner role, no RLS: the FIRM's X is not a source of C (the entity condition alone refuses)", (await linkedAsOwner(C, X)) === false);
+    ok("1b owner role, no RLS: C's Y is not a source of the FIRM", (await linkedAsOwner(F, Y)) === false);
+    ok('1b owner role, no RLS: an id that exists nowhere is not a source of C', (await linkedAsOwner(C, NONE)) === false);
+
     /* 2 the real middleware: one 404, the same bytes */
     const mw = sourceLinkedLayer();
     const good = await runIt(mw, C.id, Y), other = await runIt(mw, C.id, X), none = await runIt(mw, C.id, NONE);
