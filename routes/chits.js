@@ -4130,8 +4130,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
            SELECT amendment_id, line_index, line_id, seq, line, reason_code, reason, actor_name, created_at
              FROM chit_line_amendment WHERE entity_id = $1 AND chit_id = $2 ORDER BY line_index, seq) x)  AS amendments,
         (SELECT coalesce(json_agg(x), '[]'::json) FROM (
-           SELECT line_id, seq, particulars, quantity, unit, unit_size, price, comment,
-                  asked_as, asked_unit, raw_phrase, removed, removed_reason, needs_human, flags
+           SELECT ${amend.LINE_COLUMNS}
              FROM chit_line WHERE entity_id = $1 AND chit_id = $2 ORDER BY seq, line_id) x)               AS lines,
         (SELECT coalesce(json_agg(x), '[]'::json) FROM (
            -- ⚠️ THE COLUMN LIST HERE IS THE ONE THAT COUNTS. assign.current() has its own SELECT, but it is only
@@ -4142,20 +4141,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
                   COALESCE(to_jsonb(chit_line_assignment)->>'state', 'open') AS state
              FROM chit_line_assignment WHERE entity_id = $1 AND chit_id = $2 ORDER BY line_id, seq) x)    AS assignments,
         (SELECT coalesce(json_agg(x), '[]'::json) FROM (
-           SELECT l.line_id, l.particulars, l.unit AS ordered_unit, l.quantity AS ordered, l.removed,
-                  d.delivery_id, d.quantity AS dq, d.unit AS du, d.reference, d.note,
-                  d.recorded_by_entity_id, d.recorded_by_name, d.recorded_by_actor_name, d.recorded_by_actor_id, d.delivered_at,
-                  -- b152, read through to_jsonb so the columns may not exist yet: naming d.kind directly raises
-                  -- 42703, which deliverline treats as "not migrated" and turns into a null progress — the whole
-                  -- delivery display would vanish between deploying this and running b152.
-                  to_jsonb(d)->>'kind'              AS dkind,
-                  (to_jsonb(d)->>'amount')::numeric AS damount,
-                  to_jsonb(d)->>'particulars'       AS dparticulars
-             FROM chit_line l
-             LEFT JOIN chit_line_delivery d
-                    ON d.entity_id = l.entity_id AND d.chit_id = l.chit_id AND d.line_id = l.line_id
-            WHERE l.entity_id = $1 AND l.chit_id = $2
-            ORDER BY l.seq, l.line_id, d.delivered_at) x)                                                AS deliveries,
+           ${deliverline.PROGRESS_SQL('l.chit_id = $2')}) x)                                                AS deliveries,
         -- ⭐ R01: the status of MY RECEIVED copy (null when I hold only the sent one) — the fact rail.actions steps on. A scalar
         -- in the same statement, so the actions answer costs no round trip. The same row PUT /status reads and moves.
         (SELECT cs.current_status FROM chit_status cs
@@ -4284,13 +4270,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
         if (_lines0) {
           const dl = await withEntity(entity_id, (db) =>
             db.query(
-              `SELECT l.line_id, l.particulars, l.unit AS ordered_unit, l.quantity AS ordered, l.removed,
-                    d.delivery_id, d.quantity AS dq, d.unit AS du, d.reference, d.note, d.recorded_by_entity_id, d.recorded_by_name,
-                    d.recorded_by_actor_name, d.recorded_by_actor_id, d.delivered_at, to_jsonb(d)->>'kind' AS dkind, (to_jsonb(d)->>'amount')::numeric AS damount,
-                    to_jsonb(d)->>'particulars' AS dparticulars
-               FROM chit_line l LEFT JOIN chit_line_delivery d ON d.entity_id = l.entity_id AND d.chit_id = l.chit_id AND d.line_id = l.line_id
-              WHERE l.entity_id = $1 AND l.chit_id = $2 AND (d.delivery_id IS NULL OR d.recorded_by_entity_id = $1)
-              ORDER BY l.seq, l.line_id, d.delivered_at`,
+              deliverline.PROGRESS_SQL('l.chit_id = $2 AND (d.delivery_id IS NULL OR d.recorded_by_entity_id = $1)'),
               [entity_id, chit_id]
             )
           ).catch(cbLog.orElse('chits GET /:chit_id: failed — answered with nothing', null));

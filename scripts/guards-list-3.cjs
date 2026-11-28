@@ -482,6 +482,8 @@ const GUARDS_PART = [
   'ufo2-1130.test.cjs', // sitclean 1130: enrolled (every-test-is-enrolled)
   'eprred-thrown-refusal.test.cjs', // wave4 1130: enrolled (every-test-is-enrolled)
   'home-bank-signed-to.test.cjs', // wave4 1130: enrolled (every-test-is-enrolled)
+  'drift-r8-bank-one-day.test.cjs', // DRIFT R8 (29 Nov): the day a bank sign-off claims has one definition (evidenceFields.signed_to) for Bank, TB, Home, To do and the practice list
+  'drift-r8-chit-line-one-read.test.cjs', // DRIFT R8 (29 Nov): chit_line lines and deliveries read by one column list and one select (amend.LINE_COLUMNS, deliverline.PROGRESS_SQL)
   'open-items-timed.test.cjs', // wave4 1130: enrolled (every-test-is-enrolled)
   'rw127-1130.test.cjs', // wave4 1130: enrolled (every-test-is-enrolled)
   'rw1acc-1130.test.cjs', // wave4 1130: enrolled (every-test-is-enrolled)

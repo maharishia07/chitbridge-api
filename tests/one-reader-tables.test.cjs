@@ -33,6 +33,9 @@ for (const [table, spec] of Object.entries(REG)) {
   eq(table + ': SQL only in ' + spec.owner + ' or a dated waiver', over.length === 0, over.join('; ') + ' hits ' + hits.join(' '));
   eq(table + ': no raw state predicate outside the owner', stateHits.length === 0, stateHits.join(' '));
   if (spec.rls === 'tenant') { const dbText = fs.readFileSync(path.join(API, 'db', 'index.js'), 'utf8'); const list = (/RLS_TENANT_TABLES\s*=\s*\[([\s\S]*?)\]/.exec(dbText) || [])[1] || ''; const base = JSON.parse(fs.readFileSync(path.join(API, 'db', 'rls-baseline.json'), 'utf8')); eq(table + ': RLS backstop (tenant policy list + baseline row)', new RegExp("'" + table + "'").test(list) && (base.tables[table] || {}).rls === true && (base.tables[table] || {}).forced === true, 'not in db/index.js RLS_TENANT_TABLES or db/rls-baseline.json'); }
+  const writeRe = new RegExp('(INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+' + table + '\b', 'i');
+  const writers = (spec.waivers || []).filter((w) => fs.existsSync(path.join(API, w.file)) && writeRe.test(strip(fs.readFileSync(path.join(API, w.file), 'utf8')))).map((w) => w.file);
+  eq(table + ': a write is never waivable (no INSERT/UPDATE/DELETE in a waived file)', writers.length === 0 && (spec.waivers || []).every((w) => w.kind === 'read'), writers.join(' ') + ' (every waiver says kind read)');
   eq(table + ': every waiver is dated and says why', (spec.waivers || []).every((w) => /^\d{4}-\d\d-\d\d$/.test(w.date) && w.why && w.why.length > 20), '');
 }
 console.log(pass + fail + ' checks, ' + fail + ' failed');
