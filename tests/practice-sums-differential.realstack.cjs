@@ -25,7 +25,7 @@ const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const lastDay = (m) => new Date(Date.UTC(2026, m, 0)).getUTCDate();
 const pad = (n) => String(n).padStart(2, '0');
 (async () => {
-  ok('the old text differs from the new (the splice found the three reads)', OLD_TEXT !== NEW_TEXT && /FROM account_balance/.test(OLD_TEXT) && !/FROM account_balance/.test(NEW_TEXT.replace(S.accountMonthRowsSql('$1::uuid'), '').replace(S.currencyCountSql('$1::uuid'), '')));
+  ok('the old text differs from the new (the splice found the three reads)', OLD_TEXT !== NEW_TEXT && (OLD_TEXT.match(/FROM account_balance/g) || []).length === 3 && !/account_balance/.test(NEW_TEXT.split(S.accountMonthRowsSql('$1::uuid')).join('').split(S.currencyCountSql('$1::uuid')).join('')));
   const c = new Client({ connectionString: process.env.DATABASE_URL }); await c.connect();
   const shops = [];
   const as = (E) => c.query("SELECT set_config('app.current_entity', $1, false)", [E]);

@@ -59,9 +59,9 @@ of file each thing is; this says what already does the job.
 | 69 | `view` | `books-payables.js` | group: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 68 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
+| 67 | `facts` | `bill-steps.js` | MY state_log — |
 | 67 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 66 | `named` | `bank-rec-log.js` | W15-71: |
-| 66 | `facts` | `bill-steps.js` | MY state_log — |
 | 66 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `body` | `books-acting.js` | a write's body: |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
