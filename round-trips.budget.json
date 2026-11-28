@@ -640,7 +640,7 @@
       "wire": 12,
       "fired": true,
       "status": 200,
-      "basis": "live 17 Nov 2026 on a throwaway Postgres: X-DB-Trips 2 at 1 and 7 years of books (one transaction); statements sent: the stub run sends 3 on an empty shop, the live count is a ceiling of 12 until sit-in measures it; MIS weekday series (17 Nov): the same soldByDay statement, its lower bound widened to last year's week, so no statement is added; 1129: its cash read takes the open documents only (same statements, far fewer rows)"
+      "basis": "live 17 Nov 2026 on a throwaway Postgres: X-DB-Trips 2 at 1 and 7 years of books (one transaction); statements sent: the stub run sends 3 on an empty shop, the live count is a ceiling of 12 until sit-in measures it; MIS weekday series (17 Nov): the same soldByDay statement, its lower bound widened to last year's week, so no statement is added; 1129: its cash read takes the open documents only (same statements, far fewer rows); SPD-60 (29 Nov): the live wire on a 1-year real-Postgres rig shop with 5 unclosed BAS periods is 186 statements (the return page is read per unclosed period), ceiling 210 stored in tests/books-mis.realstack.cjs; 2 trips unchanged"
     },
     "GET /api/books/pl": {
       "file": "books.js",

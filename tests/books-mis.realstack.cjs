@@ -12,6 +12,8 @@ process.env.NODE_ENV = 'test';
 process.env.CB_TRIPS = '1';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'books_mis_test_secret_at_least_32_chars_padding';
 const path = require('path'), crypto = require('crypto'), express = require('express');
+const sent = { n: 0 }, clientProto = require('pg').Client.prototype, wasQuery = clientProto.query; /* SPD-60: counts every statement sent (set before the db module loads) */
+clientProto.query = function (...args) { sent.n++; return wasQuery.apply(this, args); };
 const API = path.join(__dirname, '..');
 const authPath = require.resolve(path.join(API, 'middleware', 'auth.js'));
 const { query, withEntity } = require(path.join(API, 'db'));
@@ -65,6 +67,11 @@ const dayAt = (daysAgo) => shopDayAt(-daysAgo); /* the shop's day, not the UTC o
     ok('sales equals soldTotals over the range', o.sales.minor === salesYear[0].sold.minor && o.sales.minor > 0, JSON.stringify([o.sales, salesYear[0].sold]));
     for (const word of ['week', 'mtd', 'quarter']) { const r = await call(owner, '/api/books/overview?period=' + word); ok(word + ' answers 200', r.status === 200 && r.body.period.word === word, JSON.stringify(r.body).slice(0, 200)); }
     ok('an unknown period is 400', (await call(owner, '/api/books/overview?period=month')).status === 400);
+    /* SPD-60: the round trips and the STATEMENTS of one overview are stored ceilings (round-trips.budget.json trips; wire here, measured 186 on this rig on 29 Nov: the return page is read per unclosed period): a regression in either fails */
+    const before = sent.n, counted = await call(owner, '/api/books/overview?period=ytd'), statements = sent.n - before;
+    const budget = require(path.join(API, 'round-trips.budget.json')).routes['GET /api/books/overview'];
+    ok('round trips of one overview stay within round-trips.budget.json (' + budget.trips + ')', Number(counted.trips) <= budget.trips, counted.trips);
+    ok('statements of one overview stay within 210 (' + statements + ' sent)', statements > 0 && statements <= 210, statements);
     const ms = [], trips = [];
     for (let i = 0; i < 5; i++) await call(owner, '/api/books/overview?period=ytd');
     for (let i = 0; i < RUNS; i++) { const t = process.hrtime.bigint(); const r = await call(owner, '/api/books/overview?period=ytd'); ms.push(Number(process.hrtime.bigint() - t) / 1e6); trips.push(Number(r.trips)); }
