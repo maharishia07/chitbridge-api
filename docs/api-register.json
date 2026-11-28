@@ -5,8 +5,8 @@
   "routes": 703,
   "no_does": 1,
   "not_started": 0,
-  "partial": 2,
-  "meets": 701,
+  "partial": 1,
+  "meets": 702,
   "columns": {
    "strict_input": {
     "applies": 361,
@@ -7457,11 +7457,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "f3358ea5933e82e9"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1468 stage2: diff read for routes/books.js GET /bank/statement-files, lib/books-card-clearing.js, lib/bank-statement-file.js, lib/books-year-past.js and the contracts. GET /bank/statement-files gains card_unsettled { threshold_days, accounts[] } (integer minor, read-only FIFO over the card-role ledgers of the chart, empty accounts when none; never changes the books; same seats as the route, which the owner and the auditor both read); old keys, statuses and sentences unchanged, additive only. New code LABEL_IS_PERIOD (400, registered with its shopkeeper sentence and next step) refuses a label that reads as a period on POST /bank/statement-files; 400 sits beside its sibling LABEL_TOO_LONG and is already in the route's declared inline statuses; the list answer never shows a period-shaped label kept earlier. The hand-added web-api.json entries part_to (period, periods[]) and stage.to on GET /api/books/returns are real: books-year-past.js emits part_to only for a running period and stage.to for the 'part' word, both listed as optional. 13 machine columns true.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-statements.js"
    ],
