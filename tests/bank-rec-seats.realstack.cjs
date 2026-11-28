@@ -167,8 +167,10 @@ async function main() {
       const pr = await call(ownerOf(P), 'GET', '/api/books-grants/practice');
       expect(pr.status === 200 && practiceBank(pr.body, M4.id) === null, 'practice lists the client without a grant ' + JSON.stringify(practiceBank(pr.body, M4.id)));
     });
-    await kase('DRIFT-R8-08', 'an expired grant carries no figure: M3 auditor grant ends yesterday, the firm auditor is refused and the practice list drops M3', async () => {
-      await withEntity(M3.id, (h) => h.query("UPDATE books_access_grant SET granted_at = now() - interval '2 days', expires_at = now() - interval '1 day' WHERE grantor_entity = $1 AND preset = 'auditor'", [M3.id]));
+    await kase('DRIFT-R8-08', 'an expired grant carries no figure: M3 auditor grant ended 1 s ago, the firm auditor is refused and the practice list drops M3', async () => {
+      const short = await give(P, M3, { preset: 'auditor', expires_at: new Date(Date.now() + 2500).toISOString() }); /* the grant ends 2.5 s from now; the route has no past dates */
+      expect(short.status === 201, 'short grant ' + short.status + ' ' + JSON.stringify(short.body).slice(0, 160));
+      await new Promise((r) => setTimeout(r, 3500));
       const t = await tbBank(U, M3, '2026-10-31', 'auditor');
       expect(t.status !== undefined && noFigure(t), 'an expired auditor still read ' + JSON.stringify(t).slice(0, 200));
       const pr = await call(ownerOf(P), 'GET', '/api/books-grants/practice');
