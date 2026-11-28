@@ -5,8 +5,8 @@
   "routes": 703,
   "no_does": 1,
   "not_started": 0,
-  "partial": 2,
-  "meets": 701,
+  "partial": 1,
+  "meets": 702,
   "columns": {
    "strict_input": {
     "applies": 361,
@@ -8554,11 +8554,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "96424ed8dabd0ac7"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1469 stage2 (stacked on #1462/#1467): diff read for lib/books-day-sales.js, lib/books-store.pageSums, lib/books-daybook.pagePlace and the contracts. GET /api/books/daybook (paged read) gains entries_by_day, a map day to integer entry count for every day of the range, read in the SAME statement as the range sums, sales_by_day and drcr_by_day (no extra trip); entity_id = $1 asked in the subquery, dates bound by $2/$3, nothing from the request enters the SQL; the key is in the output shape and the web-api.json example, listed as free-keyed; absent on the since and unpaged answers; every old key, status, seat and sentence unchanged, additive only; 13 machine columns true. Nit: untyped {} shape entry as on #1462.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
