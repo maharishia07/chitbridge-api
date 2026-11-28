@@ -491,6 +491,7 @@
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/integrations/status",
     "GET /health",
     "POST /api/actors",
@@ -505,8 +506,9 @@
     "POST /api/catalogue/:bridge_id/order/start",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/photo-extract",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/connectors/reissue-code",
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
@@ -518,9 +520,7 @@
     "POST /api/relationships/suppliers",
     "POST /api/signin/ask",
     "POST /api/signin/provider/link/finish",
-    "PUT /api/actors/:id/status",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "PUT /api/actors/:id/status"
    ]
   },
   {
@@ -662,18 +662,17 @@
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books/check",
     "POST /api/books/move-in/preview",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -792,8 +791,7 @@
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/books/year/:fy/reopen"
    ]
   },
   {
@@ -829,12 +827,10 @@
    "owner_area": "chits",
    "since": "2026-10-25",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/ctp/deliver"
    ]
   },
@@ -847,12 +843,10 @@
    "owner_area": "chits",
    "since": "2026-10-25",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/ctp/deliver"
    ]
   },
@@ -865,12 +859,10 @@
    "owner_area": "chits",
    "since": "2026-10-25",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/ctp/deliver"
    ]
   },
@@ -892,9 +884,7 @@
    "hint": "Use amount_minor; a decimal amount is not read.",
    "owner_area": "chits",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/:chit_id/payment"
-   ]
+   "raised_by": []
   },
   {
    "code": "ANSWERED",
@@ -953,7 +943,6 @@
    "raised_by": [
     "PATCH /api/crm/followups",
     "PATCH /api/crm/followups/:id",
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/crm/followups",
     "POST /api/crm/parties/:id/outcome"
@@ -968,7 +957,6 @@
    "owner_area": "actors",
    "since": "2026-11-17",
    "raised_by": [
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all"
    ]
   },
@@ -981,7 +969,6 @@
    "owner_area": "actors",
    "since": "2026-11-19",
    "raised_by": [
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all"
    ]
   },
@@ -994,7 +981,6 @@
    "owner_area": "actors",
    "since": "2026-11-19",
    "raised_by": [
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "PUT /api/actors/assign/:chit_id"
    ]
@@ -1262,7 +1248,6 @@
    "raised_by": [
     "PATCH /api/crm/followups",
     "PATCH /api/crm/followups/:id",
-    "POST /api/chits/:chit_id/assign-lines",
     "POST /api/chits/hand-over-all",
     "POST /api/crm/followups",
     "POST /api/crm/parties/:id/outcome"
@@ -1443,9 +1428,7 @@
    "hint": "Leave line_id out and one is made, or send the one the chit gave.",
    "owner_area": "chits",
    "since": "2026-11-12",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "BAD_NAME",
@@ -1493,9 +1476,7 @@
    "hint": "Pick one of those and try again.",
    "owner_area": "till-summary",
    "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/till/summary"
-   ]
+   "raised_by": []
   },
   {
    "code": "BAD_PHONE",
@@ -1520,7 +1501,6 @@
    "owner_area": "tax",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/chits/send",
     "POST /api/invoice/build",
     "POST /api/offers/evaluate",
     "POST /api/offers/explain",
@@ -1550,7 +1530,6 @@
    "owner_area": "tax",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/chits/send",
     "POST /api/invoice/build",
     "POST /api/offers/evaluate",
     "POST /api/offers/explain",
@@ -1568,7 +1547,6 @@
    "owner_area": "tax",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/chits/send",
     "POST /api/invoice/build",
     "POST /api/offers/evaluate",
     "POST /api/offers/explain",
@@ -1626,16 +1604,16 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
     "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -1649,16 +1627,16 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
     "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -1672,16 +1650,16 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
     "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -1693,7 +1671,6 @@
    "owner_area": "till",
    "since": "2026-10-22",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "GET /api/chits/:chit_id",
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
@@ -1702,8 +1679,6 @@
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/order/start",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/supplies/purchase",
     "POST /api/till/reward",
     "POST /api/till/reward/claim"
@@ -1718,7 +1693,7 @@
    "owner_area": "chits",
    "since": "2026-11-21",
    "raised_by": [
-    "POST /api/chits/send"
+    "PUT /api/chits/:chit_id/void"
    ]
   },
   {
@@ -1729,9 +1704,7 @@
    "hint": "Number the bill again and send it.",
    "owner_area": "chits",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "BILL_WITHDRAWN",
@@ -1742,8 +1715,7 @@
    "owner_area": "chits",
    "since": "2026-11-13",
    "raised_by": [
-    "GET /api/chits/:chit_id",
-    "POST /api/chits/send"
+    "GET /api/chits/:chit_id"
    ]
   },
   {
@@ -1755,7 +1727,6 @@
    "owner_area": "api",
    "since": "2026-10-22",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -1796,9 +1767,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -1873,6 +1841,7 @@
    "since": "2026-10-22",
    "raised_by": [
     "DELETE /api/books/recurring/:id",
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books-actions",
     "GET /api/books-actions/:id",
     "GET /api/books/accounts",
@@ -1920,6 +1889,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/tax/gstr",
     "GET /api/tax/ledger",
     "GET /health",
@@ -1984,14 +1954,11 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -2040,6 +2007,7 @@
    "since": "2026-10-23",
    "raised_by": [
     "DELETE /api/books/recurring/:id",
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books-actions",
     "GET /api/books-actions/:id",
     "GET /api/books/accounts",
@@ -2087,6 +2055,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
@@ -2149,14 +2118,11 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -2181,6 +2147,7 @@
    "owner_area": "books",
    "since": "2026-10-23",
    "raised_by": [
+    "DELETE /api/chits/:chit_id/purge",
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/books-grants/practice",
@@ -2205,6 +2172,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/crm/parties",
     "GET /api/crm/parties/:id",
     "GET /api/crm/parties/:id/timeline",
@@ -2253,15 +2221,13 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
     "POST /api/catalogue/:bridge_id/support",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
-    "POST /api/chits/assign-bulk",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
-    "POST /api/chits/send",
     "POST /api/crm/leads",
     "POST /api/crm/leads/import",
     "POST /api/crm/segments/:key/send",
@@ -2276,9 +2242,6 @@
     "POST /api/testing/requirements",
     "PUT /api/actors/:id/tasks/route",
     "PUT /api/actors/assign/:chit_id",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -2293,16 +2256,16 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
     "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -2489,7 +2452,6 @@
     "POST /api/books-grants",
     "POST /api/books-grants/:id/revoke",
     "POST /api/books-grants/practice/baseline",
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
     "POST /api/flags/:id/messages",
@@ -2588,11 +2550,13 @@
    "owner_area": "books",
    "since": "2026-11-14",
    "raised_by": [
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books/bank/log",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
@@ -2621,14 +2585,11 @@
     "POST /api/books/periods/:fy/:p/:act",
     "POST /api/books/periods/:fy/:p/reopen",
     "POST /api/books/write-off",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -2641,6 +2602,7 @@
    "since": "2026-11-07",
    "raised_by": [
     "DELETE /api/books/recurring/:id",
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books-actions",
     "GET /api/books-actions/:id",
     "GET /api/books/accounts",
@@ -2688,6 +2650,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
@@ -2750,15 +2713,12 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
     "POST /api/signin/verify",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -2840,7 +2800,9 @@
    "hint": "No action needed; the closed figures are not recalculated.",
    "owner_area": "books",
    "since": "2026-11-28",
-   "raised_by": []
+   "raised_by": [
+    "GET /api/books/todo"
+   ]
   },
   {
    "code": "BOOKS_PACK_VERSION_UNKNOWN",
@@ -2851,6 +2813,7 @@
    "owner_area": "books",
    "since": "2026-11-28",
    "raised_by": [
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books-grants/practice",
     "GET /api/books/attention",
     "GET /api/books/bank/log",
@@ -2879,6 +2842,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/tax/gstr",
     "GET /api/tax/ledger",
     "GET /api/work/:chit_id",
@@ -2916,14 +2880,11 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -2936,6 +2897,7 @@
    "since": "2026-10-23",
    "raised_by": [
     "DELETE /api/books/recurring/:id",
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books-actions",
     "GET /api/books-actions/:id",
     "GET /api/books-grants/practice",
@@ -2984,6 +2946,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/tax/gstr",
     "GET /api/tax/ledger",
     "GET /api/work/:chit_id",
@@ -3050,15 +3013,12 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
     "POST /api/signin/verify",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -3106,9 +3066,7 @@
    "hint": "Reload the counter and make the bill again; we have been told and no override exists.",
    "owner_area": "chits",
    "since": "2026-11-13",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "BUSINESS_STATUS_UNREAD",
@@ -3135,9 +3093,7 @@
    "hint": "Check the buyer's number and send the bill again.",
    "owner_area": "chits",
    "since": "2026-10-30",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "B_CAPABILITY",
@@ -3171,7 +3127,6 @@
    "owner_area": "api",
    "since": "2026-11-20",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -3210,9 +3165,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -3290,9 +3242,7 @@
    "hint": "Take the nearest amount named in cash, or pay that part by card, and send the bill again.",
    "owner_area": "chits",
    "since": "2026-11-07",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CATALOGUE_NOT_EMPTY",
@@ -3302,9 +3252,7 @@
    "hint": "Start a starter list only on an empty shop.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/catalogue"
-   ]
+   "raised_by": []
   },
   {
    "code": "CATALOGUE_STORE_MISSING",
@@ -3326,9 +3274,7 @@
    "hint": "Try again in a moment.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/catalogue"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHANNEL_ADDRESS_TAKEN",
@@ -3477,6 +3423,7 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/entities/routing/preview",
     "GET /health",
     "POST /api/books/check",
@@ -3486,22 +3433,19 @@
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/reprice",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/invoice/build",
     "POST /api/relationships/suppliers",
     "POST /api/tax/compute",
     "POST /api/testing/incidents",
-    "POST /api/testing/requirements",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/testing/requirements"
    ]
   },
   {
@@ -3531,37 +3475,21 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "DELETE /api/chits/:chit_id",
-    "DELETE /api/chits/:chit_id/purge",
-    "GET /api/chits/:chit_id/raida",
+    "DELETE /api/chits/:chit_id/payment",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/chits/:id/children",
     "GET /api/chits/:id/trace",
-    "GET /api/chits/raida/report",
+    "GET /api/chits/register/subjects",
+    "GET /api/chits/register/walk/:from",
     "GET /api/chits/trace/by-batch",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/archive",
-    "POST /api/chits/:chit_id/assign-lines",
-    "POST /api/chits/:chit_id/costs",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/disputes",
-    "POST /api/chits/:chit_id/messages",
-    "POST /api/chits/:chit_id/raida",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/raida/:raida_id/close",
     "POST /api/chits/:chit_id/raida/:raida_id/dispute",
-    "POST /api/chits/:chit_id/reprice",
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/register/entries/:raida_id/accept",
-    "POST /api/chits/register/entries/:raida_id/close",
     "POST /api/chits/register/entries/:raida_id/revise",
-    "POST /api/chits/register/subjects",
-    "POST /api/chits/register/subjects/:subject_id/close",
     "POST /api/chits/register/subjects/:subject_id/entries",
     "POST /api/chits/register/templates",
-    "POST /api/chits/send",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/use",
     "PUT /api/chits/:chit_id/void"
    ]
   },
@@ -3573,9 +3501,7 @@
    "hint": "Raise a dispute on it if something is wrong.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "PUT /api/chits/:chit_id/void"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHIT_CONFLICT",
@@ -3586,35 +3512,22 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "DELETE /api/chits/:chit_id",
-    "DELETE /api/chits/:chit_id/purge",
+    "DELETE /api/chits/:chit_id/payment",
     "GET /api/chits/:chit_id/proposals",
-    "GET /api/chits/:chit_id/raida",
-    "GET /api/chits/raida/report",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/archive",
+    "GET /api/chits/register/subjects",
+    "GET /api/chits/register/walk/:from",
     "POST /api/chits/:chit_id/assign-lines",
-    "POST /api/chits/:chit_id/costs",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/messages",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/raida",
     "POST /api/chits/:chit_id/raida/:raida_id/close",
     "POST /api/chits/:chit_id/raida/:raida_id/dispute",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/chits/register/entries/:raida_id/accept",
-    "POST /api/chits/register/entries/:raida_id/close",
     "POST /api/chits/register/entries/:raida_id/revise",
-    "POST /api/chits/register/subjects",
-    "POST /api/chits/register/subjects/:subject_id/close",
     "POST /api/chits/register/subjects/:subject_id/entries",
     "POST /api/chits/register/templates",
-    "POST /api/chits/send",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/use",
     "PUT /api/chits/:chit_id/void"
    ]
   },
@@ -3627,8 +3540,8 @@
    "owner_area": "chits",
    "since": "2026-11-13",
    "raised_by": [
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "DELETE /api/chits/:chit_id/payment",
+    "POST /api/chits/:chit_id/books-request"
    ]
   },
   {
@@ -3639,9 +3552,7 @@
    "hint": "Read the list of fields it names, fix them and try again.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHIT_NOT_A_BILL",
@@ -3651,9 +3562,7 @@
    "hint": "Open a bill you received.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "GET /api/chits/:chit_id/use"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHIT_NOT_DELIVERED",
@@ -3677,31 +3586,16 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "DELETE /api/chits/:chit_id",
-    "DELETE /api/chits/:chit_id/purge",
-    "GET /api/chits/:chit_id/costs",
-    "GET /api/chits/:chit_id/raida",
-    "GET /api/chits/raida/report",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/archive",
-    "POST /api/chits/:chit_id/assign-lines",
-    "POST /api/chits/:chit_id/costs",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/messages",
-    "POST /api/chits/:chit_id/raida",
+    "DELETE /api/chits/:chit_id/payment",
+    "GET /api/chits/register/subjects",
+    "GET /api/chits/register/walk/:from",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/raida/:raida_id/close",
     "POST /api/chits/:chit_id/raida/:raida_id/dispute",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/chits/register/entries/:raida_id/accept",
-    "POST /api/chits/register/entries/:raida_id/close",
     "POST /api/chits/register/entries/:raida_id/revise",
-    "POST /api/chits/register/subjects",
-    "POST /api/chits/register/subjects/:subject_id/close",
     "POST /api/chits/register/subjects/:subject_id/entries",
     "POST /api/chits/register/templates",
-    "POST /api/chits/send",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/use",
     "PUT /api/chits/:chit_id/void"
    ]
   },
@@ -3714,14 +3608,14 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "DELETE /api/chits/:chit_id",
-    "DELETE /api/chits/:chit_id/purge",
+    "DELETE /api/chits/:chit_id/payment",
     "GET /api/actors",
     "GET /api/books-grants/practice",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/chits/:chit_id/proposals",
-    "GET /api/chits/:chit_id/raida",
     "GET /api/chits/holds",
-    "GET /api/chits/raida/report",
+    "GET /api/chits/register/subjects",
+    "GET /api/chits/register/walk/:from",
     "GET /api/crm/calls",
     "GET /api/crm/followups",
     "GET /api/crm/parties",
@@ -3730,36 +3624,21 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/crm/followups",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/archive",
-    "POST /api/chits/:chit_id/assign-lines",
     "POST /api/chits/:chit_id/books-request",
-    "POST /api/chits/:chit_id/costs",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/messages",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/raida",
     "POST /api/chits/:chit_id/raida/:raida_id/close",
     "POST /api/chits/:chit_id/raida/:raida_id/dispute",
-    "POST /api/chits/:chit_id/reprice",
-    "POST /api/chits/assign-bulk",
+    "POST /api/chits/:chit_id/restore",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
     "POST /api/chits/register/entries/:raida_id/accept",
-    "POST /api/chits/register/entries/:raida_id/close",
     "POST /api/chits/register/entries/:raida_id/revise",
-    "POST /api/chits/register/subjects",
-    "POST /api/chits/register/subjects/:subject_id/close",
     "POST /api/chits/register/subjects/:subject_id/entries",
     "POST /api/chits/register/templates",
-    "POST /api/chits/send",
     "PUT /api/actors/assign/:chit_id",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/use",
     "PUT /api/chits/:chit_id/void"
    ]
   },
@@ -3771,9 +3650,7 @@
    "hint": "Open Settings, set the shop address, then send the bill again.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHIT_PRIORITY_LOCKED",
@@ -3783,9 +3660,7 @@
    "hint": "Leave it as it is.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "PUT /api/chits/:chit_id/priority-flag"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHIT_REASON_REQUIRED",
@@ -3795,9 +3670,7 @@
    "hint": "Write the reason and try again.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "PUT /api/chits/:chit_id/priority"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHIT_REPLAY_DIFFERS",
@@ -3807,9 +3680,7 @@
    "hint": "The bill stays on this counter, unsent; nothing is lost.",
    "owner_area": "chits",
    "since": "2026-11-13",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHIT_TOO_MANY",
@@ -3820,7 +3691,6 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open"
    ]
@@ -3834,30 +3704,16 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "DELETE /api/chits/:chit_id",
-    "DELETE /api/chits/:chit_id/purge",
-    "GET /api/chits/:chit_id/raida",
-    "GET /api/chits/raida/report",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/archive",
-    "POST /api/chits/:chit_id/assign-lines",
-    "POST /api/chits/:chit_id/costs",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/messages",
-    "POST /api/chits/:chit_id/raida",
+    "DELETE /api/chits/:chit_id/payment",
+    "GET /api/chits/register/subjects",
+    "GET /api/chits/register/walk/:from",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/raida/:raida_id/close",
     "POST /api/chits/:chit_id/raida/:raida_id/dispute",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/chits/register/entries/:raida_id/accept",
-    "POST /api/chits/register/entries/:raida_id/close",
     "POST /api/chits/register/entries/:raida_id/revise",
-    "POST /api/chits/register/subjects",
-    "POST /api/chits/register/subjects/:subject_id/close",
     "POST /api/chits/register/subjects/:subject_id/entries",
     "POST /api/chits/register/templates",
-    "POST /api/chits/send",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/use",
     "PUT /api/chits/:chit_id/void"
    ]
   },
@@ -3869,9 +3725,7 @@
    "hint": "Try again after the next update.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/:chit_id/amend"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHIT_VOIDED",
@@ -3881,10 +3735,7 @@
    "hint": "Open the bill to see its status.",
    "owner_area": "chits",
    "since": "2026-11-12",
-   "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
-    "POST /api/chits/:chit_id/payment"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHOOSE_IDENTITY",
@@ -3909,17 +3760,15 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books/check",
     "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -3930,9 +3779,7 @@
    "hint": "Try again, or tell support.",
    "owner_area": "rail",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/:chit_id/messages"
-   ]
+   "raised_by": []
   },
   {
    "code": "CODE_ISSUE_LIMIT",
@@ -4236,6 +4083,7 @@
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/integrations/status",
     "GET /health",
     "POST /api/actors",
@@ -4250,8 +4098,9 @@
     "POST /api/catalogue/:bridge_id/order/start",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/photo-extract",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/connectors/reissue-code",
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
@@ -4261,9 +4110,7 @@
     "POST /api/relationships/suppliers",
     "POST /api/signin/ask",
     "POST /api/signin/provider/link/finish",
-    "PUT /api/actors/:id/status",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "PUT /api/actors/:id/status"
    ]
   },
   {
@@ -4391,17 +4238,13 @@
     "GET /api/books/pl",
     "GET /api/books/trial-balance",
     "PATCH /api/products/:id",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/reprice",
-    "POST /api/chits/send",
     "POST /api/combo-templates/:id/push",
     "POST /api/products",
     "POST /api/products/:id/schedule",
     "POST /api/products/bulk",
     "POST /api/products/bulk-update",
     "POST /api/products/categories/bulk",
-    "POST /api/products/import",
-    "POST /api/till/price"
+    "POST /api/products/import"
    ]
   },
   {
@@ -4654,8 +4497,6 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/forms/:key/issue",
     "POST /api/forms/:key/resolve",
     "POST /api/governance/compliance",
@@ -4688,7 +4529,7 @@
    "owner_area": "chits",
    "since": "2026-11-21",
    "raised_by": [
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/chits/:chit_id/books-request"
    ]
   },
   {
@@ -4717,9 +4558,7 @@
    "hint": "Fix the date on the note.",
    "owner_area": "accounting",
    "since": "2026-11-22",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CREDIT_NOTE_NEEDS_BILL",
@@ -4730,8 +4569,7 @@
    "owner_area": "chits",
    "since": "2026-11-21",
    "raised_by": [
-    "GET /api/chits/:chit_id",
-    "POST /api/chits/send"
+    "GET /api/chits/:chit_id"
    ]
   },
   {
@@ -4742,9 +4580,7 @@
    "hint": "Send it again; if it repeats, tell us.",
    "owner_area": "chits",
    "since": "2026-11-08",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CREDIT_NOTE_NOT_ISSUED",
@@ -4768,9 +4604,7 @@
    "hint": "Check that the credit is not more than the bill.",
    "owner_area": "chits",
    "since": "2026-11-08",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CREDIT_NOTE_OVER_BILL",
@@ -4780,9 +4614,7 @@
    "hint": "Credit no more than is left on the bill (the message says how much), or check the bill number.",
    "owner_area": "chits",
    "since": "2026-11-08",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CREDIT_NOTE_REASON_MISSING",
@@ -4792,9 +4624,7 @@
    "hint": "Add a short reason, such as goods returned or price corrected, and send it again.",
    "owner_area": "accounting",
    "since": "2026-11-22",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CRM_BAD_REQUEST",
@@ -4963,6 +4793,7 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/entities/routing/preview",
     "GET /health",
     "POST /api/books/check",
@@ -4972,14 +4803,13 @@
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
     "POST /api/testing/incidents",
-    "POST /api/testing/requirements",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/testing/requirements"
    ]
   },
   {
@@ -5211,6 +5041,7 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/entities/routing/preview",
     "GET /health",
     "POST /api/books/check",
@@ -5220,14 +5051,13 @@
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
     "POST /api/testing/incidents",
-    "POST /api/testing/requirements",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/testing/requirements"
    ]
   },
   {
@@ -5303,6 +5133,7 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/entities/routing/preview",
     "GET /health",
     "POST /api/books/check",
@@ -5312,14 +5143,13 @@
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
     "POST /api/testing/incidents",
-    "POST /api/testing/requirements",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/testing/requirements"
    ]
   },
   {
@@ -5405,6 +5235,7 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/entities/routing/preview",
     "GET /health",
     "POST /api/books/check",
@@ -5414,14 +5245,13 @@
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
     "POST /api/testing/incidents",
-    "POST /api/testing/requirements",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/testing/requirements"
    ]
   },
   {
@@ -5435,6 +5265,7 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/entities/routing/preview",
     "GET /health",
     "POST /api/books/check",
@@ -5444,19 +5275,17 @@
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
     "POST /api/testing/incidents",
-    "POST /api/testing/requirements",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/testing/requirements"
    ]
   },
   {
@@ -5508,6 +5337,7 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
@@ -5520,12 +5350,11 @@
     "POST /api/books/opening/preview",
     "POST /api/books/opening/replace",
     "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -5577,9 +5406,7 @@
    "hint": "Choose their money on the order, then send it again.",
    "owner_area": "chits",
    "since": "2026-10-25",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "CURSOR_INVALID",
@@ -5660,6 +5487,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/invoice/:chit_id",
     "GET /api/tax/gstr",
     "GET /api/tax/invoice/:chit_id",
@@ -5726,9 +5554,9 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/invoice/build",
     "POST /api/network-offers/:id/release",
@@ -5736,9 +5564,7 @@
     "POST /api/network-offers/catalogue/publish",
     "POST /api/relationships/suppliers",
     "POST /api/tax/compute",
-    "POST /api/tax/rate",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/tax/rate"
    ]
   },
   {
@@ -5750,7 +5576,6 @@
    "owner_area": "platform",
    "since": "2026-11-07",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -5778,24 +5603,7 @@
     "GET /api/tax/gstr",
     "GET /api/tax/invoice/:chit_id",
     "GET /api/tax/ledger",
-    "GET /api/till/bills",
-    "GET /api/till/catalogue/blueprints",
-    "GET /api/till/counters",
-    "GET /api/till/engine/:name",
-    "GET /api/till/invoice-lease/report",
-    "GET /api/till/match",
-    "GET /api/till/quick-keys/groups",
-    "GET /api/till/quick-keys/hidden",
-    "GET /api/till/quick-keys/screen-config",
-    "GET /api/till/quick-keys/state",
-    "GET /api/till/reward",
-    "GET /api/till/screens",
     "GET /api/till/snapshot",
-    "GET /api/till/stock",
-    "GET /api/till/summary",
-    "GET /api/till/tasks",
-    "GET /api/till/verify",
-    "GET /api/till/worth-an-offer",
     "PATCH /api/books/payments/:id",
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
@@ -5810,9 +5618,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -5842,33 +5647,8 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/alias",
-    "POST /api/till/catalogue",
-    "POST /api/till/close",
-    "POST /api/till/diagnostic",
-    "POST /api/till/enrol",
-    "POST /api/till/flags",
-    "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close",
-    "POST /api/till/offer-item",
-    "POST /api/till/pair",
-    "POST /api/till/pair/claim",
-    "POST /api/till/price",
-    "POST /api/till/quick-keys/hide",
-    "POST /api/till/quick-keys/screen-config",
-    "POST /api/till/quick-keys/state",
-    "POST /api/till/quick-keys/unhide",
-    "POST /api/till/rate",
-    "POST /api/till/recheck",
-    "POST /api/till/reconcile",
     "POST /api/till/reward",
     "POST /api/till/reward/claim",
-    "POST /api/till/screens/rename",
-    "POST /api/till/screens/revoke",
-    "POST /api/till/shop",
-    "POST /api/till/state",
-    "POST /api/till/stock",
-    "POST /api/till/stock/bulk",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -5881,9 +5661,7 @@
    "hint": "Propose the new price on the bill.",
    "owner_area": "accounting",
    "since": "2026-11-08",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "DEBIT_NOTE_NO_BILL",
@@ -5928,8 +5706,10 @@
    "owner_area": "accounting",
    "since": "2026-11-20",
    "raised_by": [
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
@@ -5948,14 +5728,11 @@
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/books/write-off",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -5984,8 +5761,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -5997,8 +5773,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -6010,8 +5785,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -6040,8 +5814,7 @@
    "owner_area": "definitions",
    "since": "2026-11-12",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -6053,8 +5826,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -6066,8 +5838,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -6128,7 +5899,8 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/chits/disputes/queue"
+    "GET /api/chits/disputes/queue",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve"
    ]
   },
   {
@@ -6152,7 +5924,7 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve"
+    "GET /api/chits/:chit_id/diagnosis"
    ]
   },
   {
@@ -6163,9 +5935,7 @@
    "hint": "Open the existing dispute instead.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/:chit_id/disputes"
-   ]
+   "raised_by": []
   },
   {
    "code": "DISPUTE_TARGET_NOT_PARTY",
@@ -6176,6 +5946,7 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
+    "GET /api/chits/:chit_id/diagnosis",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve"
    ]
   },
@@ -6190,6 +5961,7 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/crm/parties",
     "GET /api/crm/parties/:id",
     "GET /api/crm/segments",
@@ -6207,15 +5979,16 @@
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
     "POST /api/folders/:id/rules",
     "POST /api/folders/move",
     "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
+    "PUT /api/chits/:chit_id/use",
     "PUT /api/folders/inventory/:code"
    ]
   },
@@ -6230,18 +6003,18 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "PATCH /api/relationships/customers/:id",
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/books/check",
     "POST /api/books/move-in/import",
     "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -6412,8 +6185,10 @@
    "owner_area": "books",
    "since": "2026-11-18",
    "raised_by": [
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
@@ -6432,14 +6207,11 @@
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/books/write-off",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -6503,6 +6275,7 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books/check",
     "POST /api/books/entries",
@@ -6510,13 +6283,11 @@
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/write-off",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -7403,7 +7174,6 @@
    "owner_area": "idempotency",
    "since": "2026-10-22",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
@@ -7411,7 +7181,6 @@
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/order/start",
-    "POST /api/chits/:chit_id/payment",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/supplies/purchase",
@@ -7428,7 +7197,6 @@
    "owner_area": "idempotency",
    "since": "2026-10-22",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
@@ -7436,7 +7204,6 @@
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/order/start",
-    "POST /api/chits/:chit_id/payment",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/supplies/purchase",
@@ -7453,7 +7220,6 @@
    "owner_area": "idempotency",
    "since": "2026-10-23",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
@@ -7461,7 +7227,6 @@
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/order/start",
-    "POST /api/chits/:chit_id/payment",
     "POST /api/supplies/purchase",
     "POST /api/till/reward",
     "POST /api/till/reward/claim"
@@ -7813,8 +7578,6 @@
     "DELETE /api/books/recurring/:id",
     "DELETE /api/channels/:id",
     "DELETE /api/chits/:chit_id",
-    "DELETE /api/chits/:chit_id/payment",
-    "DELETE /api/chits/:chit_id/purge",
     "DELETE /api/combo-templates/:id",
     "DELETE /api/crm/followups/:id",
     "DELETE /api/crm/groups/:name",
@@ -7905,28 +7668,14 @@
     "GET /api/chits/:chit_id/costs",
     "GET /api/chits/:chit_id/diagnosis",
     "GET /api/chits/:chit_id/disputes",
-    "GET /api/chits/:chit_id/messages",
     "GET /api/chits/:chit_id/proposals",
-    "GET /api/chits/:chit_id/raida",
-    "GET /api/chits/:chit_id/use",
     "GET /api/chits/:id/children",
     "GET /api/chits/:id/trace",
-    "GET /api/chits/disputes/queue",
-    "GET /api/chits/folder",
     "GET /api/chits/holds",
-    "GET /api/chits/inbox",
     "GET /api/chits/my-work",
-    "GET /api/chits/raida/report",
-    "GET /api/chits/register/attachables",
-    "GET /api/chits/register/subjects",
-    "GET /api/chits/register/templates",
-    "GET /api/chits/register/walk/:from",
-    "GET /api/chits/rollup",
-    "GET /api/chits/sent",
     "GET /api/chits/trace/batches",
     "GET /api/chits/trace/by-batch",
     "GET /api/chits/trace/networks",
-    "GET /api/chits/unread",
     "GET /api/combo-templates",
     "GET /api/counters",
     "GET /api/crm/calls",
@@ -8046,24 +7795,7 @@
     "GET /api/testing/stale",
     "GET /api/testing/trace",
     "GET /api/testing/vocabulary",
-    "GET /api/till/bills",
-    "GET /api/till/catalogue/blueprints",
-    "GET /api/till/counters",
-    "GET /api/till/engine/:name",
-    "GET /api/till/invoice-lease/report",
-    "GET /api/till/match",
-    "GET /api/till/quick-keys/groups",
-    "GET /api/till/quick-keys/hidden",
-    "GET /api/till/quick-keys/screen-config",
-    "GET /api/till/quick-keys/state",
-    "GET /api/till/reward",
-    "GET /api/till/screens",
     "GET /api/till/snapshot",
-    "GET /api/till/stock",
-    "GET /api/till/summary",
-    "GET /api/till/tasks",
-    "GET /api/till/verify",
-    "GET /api/till/worth-an-offer",
     "GET /api/work/:chit_id",
     "GET /api/work/facts",
     "GET /api/work/list",
@@ -8176,6 +7908,7 @@
     "POST /api/channels/:id/revoke",
     "POST /api/channels/:id/template",
     "POST /api/channels/:id/template-approve",
+    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/archive",
     "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/disputes",
@@ -8185,23 +7918,10 @@
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/raida",
-    "POST /api/chits/:chit_id/raida/:raida_id/close",
-    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
-    "POST /api/chits/:chit_id/restore",
-    "POST /api/chits/:chit_id/unarchive",
     "POST /api/chits/:chit_id/unread",
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
-    "POST /api/chits/register/entries/:raida_id/accept",
-    "POST /api/chits/register/entries/:raida_id/close",
-    "POST /api/chits/register/entries/:raida_id/revise",
     "POST /api/chits/register/subjects",
-    "POST /api/chits/register/subjects/:subject_id/close",
-    "POST /api/chits/register/subjects/:subject_id/entries",
-    "POST /api/chits/register/templates",
-    "POST /api/chits/send",
     "POST /api/combo-templates",
     "POST /api/combo-templates/:id/push",
     "POST /api/connections/request",
@@ -8326,33 +8046,6 @@
     "POST /api/testing/results",
     "POST /api/testing/results/junit",
     "POST /api/testing/trace",
-    "POST /api/till/alias",
-    "POST /api/till/catalogue",
-    "POST /api/till/close",
-    "POST /api/till/diagnostic",
-    "POST /api/till/enrol",
-    "POST /api/till/flags",
-    "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close",
-    "POST /api/till/offer-item",
-    "POST /api/till/pair",
-    "POST /api/till/pair/claim",
-    "POST /api/till/price",
-    "POST /api/till/quick-keys/hide",
-    "POST /api/till/quick-keys/screen-config",
-    "POST /api/till/quick-keys/state",
-    "POST /api/till/quick-keys/unhide",
-    "POST /api/till/rate",
-    "POST /api/till/recheck",
-    "POST /api/till/reconcile",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
-    "POST /api/till/screens/rename",
-    "POST /api/till/screens/revoke",
-    "POST /api/till/shop",
-    "POST /api/till/state",
-    "POST /api/till/stock",
-    "POST /api/till/stock/bulk",
     "PUT /api/actors/:id/tasks/route",
     "PUT /api/assist/catalogue-source",
     "PUT /api/assist/container",
@@ -8361,10 +8054,7 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/priority",
     "PUT /api/chits/:chit_id/priority-flag",
-    "PUT /api/chits/:chit_id/star",
     "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/use",
-    "PUT /api/chits/:chit_id/void",
     "PUT /api/connections/:id/respond",
     "PUT /api/definitions/:id",
     "PUT /api/folders/inventory/:code",
@@ -8390,7 +8080,6 @@
    "owner_area": "server",
    "since": "2026-10-31",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -8429,9 +8118,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -8517,9 +8203,7 @@
    "hint": "Name the buyer or add their tax number to issue the tax invoice.",
    "owner_area": "chits",
    "since": "2026-10-30",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "INVOICE_HELD_HSN",
@@ -8529,9 +8213,7 @@
    "hint": "Add the HSN code to the line, then issue the tax invoice.",
    "owner_area": "chits",
    "since": "2026-11-14",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "INVOICE_HELD_RATE",
@@ -8541,9 +8223,7 @@
    "hint": "Pick the rate that applies today, then issue the tax invoice.",
    "owner_area": "chits",
    "since": "2026-11-14",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "INVOICE_INCOMPLETE",
@@ -8553,9 +8233,7 @@
    "hint": "Send it with its complete money block, or send the lines and let the server price them.",
    "owner_area": "accounting",
    "since": "2026-11-22",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "INVOICE_INCREASE_REFUSED",
@@ -8566,7 +8244,6 @@
    "owner_area": "accounting",
    "since": "2026-11-08",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
@@ -8583,7 +8260,6 @@
    "owner_area": "accounting",
    "since": "2026-11-08",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter"
    ]
@@ -8597,7 +8273,6 @@
    "owner_area": "accounting",
    "since": "2026-11-08",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
@@ -8613,9 +8288,7 @@
    "hint": "Ask for a credit or debit note instead of changing the bill.",
    "owner_area": "accounting",
    "since": "2026-11-07",
-   "raised_by": [
-    "POST /api/chits/:chit_id/amend"
-   ]
+   "raised_by": []
   },
   {
    "code": "INVOICE_NOTE_NO_RULE",
@@ -8627,13 +8300,11 @@
    "since": "2026-11-08",
    "raised_by": [
     "GET /api/till/snapshot",
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/ctp/deliver",
-    "POST /api/till/invoice-lease"
+    "POST /api/ctp/deliver"
    ]
   },
   {
@@ -8697,7 +8368,6 @@
    "owner_area": "chits",
    "since": "2026-11-17",
    "raised_by": [
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open"
    ]
@@ -8711,7 +8381,6 @@
    "owner_area": "chits",
    "since": "2026-11-17",
    "raised_by": [
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open"
    ]
@@ -8725,7 +8394,6 @@
    "owner_area": "chits",
    "since": "2026-11-17",
    "raised_by": [
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all"
    ]
   },
@@ -8738,7 +8406,6 @@
    "owner_area": "chits",
    "since": "2026-11-17",
    "raised_by": [
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open"
    ]
@@ -8906,9 +8573,7 @@
    "hint": "Send it from a practice shop, or make a real chit.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "LAST_WAY_IN",
@@ -9002,11 +8667,7 @@
    "hint": "Ask support to switch them on.",
    "owner_area": "till",
    "since": "2026-11-13",
-   "raised_by": [
-    "GET /api/till/invoice-lease/report",
-    "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close"
-   ]
+   "raised_by": []
   },
   {
    "code": "LEASE_NOT_YOUR_COUNTER",
@@ -9016,10 +8677,7 @@
    "hint": "Ask from the counter that will print them.",
    "owner_area": "till",
    "since": "2026-11-13",
-   "raised_by": [
-    "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close"
-   ]
+   "raised_by": []
   },
   {
    "code": "LEASE_NUMBER_NOT_IN_LEASE",
@@ -9232,12 +8890,11 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/assign-lines",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/ctp/deliver"
    ]
   },
@@ -9250,12 +8907,11 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/assign-lines",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/ctp/deliver"
    ]
   },
@@ -9268,12 +8924,11 @@
    "owner_area": "chits",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/assign-lines",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/ctp/deliver"
    ]
   },
@@ -9648,9 +9303,7 @@
    "hint": "Ask the network to resume it, then send again.",
    "owner_area": "network",
    "since": "2026-10-24",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "MESSAGE_FLAG_NOT_OPEN",
@@ -9661,7 +9314,6 @@
    "owner_area": "rail",
    "since": "2026-11-17",
    "raised_by": [
-    "POST /api/chits/:chit_id/messages",
     "POST /api/flags/:id/messages",
     "POST /api/marks/:thread_id/messages"
    ]
@@ -9675,7 +9327,6 @@
    "owner_area": "rail",
    "since": "2026-11-15",
    "raised_by": [
-    "POST /api/chits/:chit_id/messages",
     "POST /api/flags/:id/messages",
     "POST /api/marks/:thread_id/messages"
    ]
@@ -9691,22 +9342,20 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books/check",
     "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/disputes",
     "POST /api/chits/:chit_id/messages",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/flags/:id/messages",
     "POST /api/marks/:thread_id/messages",
     "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/priority",
-    "PUT /api/chits/:chit_id/priority-flag",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve"
    ]
   },
   {
@@ -9795,7 +9444,6 @@
     "POST /api/catalogue/network-store/:networkId/order",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
-    "POST /api/chits/send",
     "POST /api/connections/request",
     "POST /api/counters",
     "POST /api/counters/:id/assign",
@@ -9844,6 +9492,7 @@
    "owner_area": "accounting",
    "since": "2026-11-21",
    "raised_by": [
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books/attention",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bs",
@@ -9863,9 +9512,9 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/tax/gstr",
     "GET /api/tax/ledger",
-    "GET /api/till/summary",
     "GET /health",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
@@ -9891,14 +9540,11 @@
     "POST /api/books/payments/preview",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -9910,7 +9556,6 @@
    "owner_area": "money",
    "since": "2026-11-13",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -9949,9 +9594,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -9996,7 +9638,6 @@
    "owner_area": "money",
    "since": "2026-11-13",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -10035,9 +9676,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -10092,8 +9730,10 @@
    "owner_area": "books",
    "since": "2026-11-21",
    "raised_by": [
+    "DELETE /api/chits/:chit_id/purge",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/entities/routing/preview",
     "GET /health",
     "POST /api/books-actions",
@@ -10107,21 +9747,17 @@
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/support",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/assign-bulk",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
-    "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
     "PUT /api/actors/:id/tasks/route",
-    "PUT /api/actors/assign/:chit_id",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/actors/assign/:chit_id"
    ]
   },
   {
@@ -10133,10 +9769,8 @@
    "owner_area": "chits",
    "since": "2026-10-30",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
-    "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
-    "POST /api/chits/send"
+    "POST /api/chits/:chit_id/proposals/:proposal_id/counter"
    ]
   },
   {
@@ -10147,9 +9781,7 @@
    "hint": "If the bill total, taxable amount or round-off does not agree with the invoice, the bill was refused and cannot be let through; we have been told, so make the bill again and tell us if it repeats. If a step of the bill does not add up, check the bill, or the owner can let it through and say why.",
    "owner_area": "chits",
    "since": "2026-10-30",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "MONTHS_INVALID",
@@ -10418,7 +10050,6 @@
     "GET /api/till/snapshot",
     "POST /api/assist/catalogue-adopt",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/send",
     "POST /api/network-offers/:id/choice",
     "POST /api/network-offers/:id/release",
     "POST /api/network-offers/:id/withdraw",
@@ -10702,7 +10333,6 @@
     "DELETE /api/channels/:id",
     "DELETE /api/chits/:chit_id",
     "DELETE /api/chits/:chit_id/payment",
-    "DELETE /api/chits/:chit_id/purge",
     "DELETE /api/combo-templates/:id",
     "DELETE /api/crm/followups/:id",
     "DELETE /api/crm/groups/:name",
@@ -10791,28 +10421,16 @@
     "GET /api/chits/:chit_id/costs",
     "GET /api/chits/:chit_id/diagnosis",
     "GET /api/chits/:chit_id/disputes",
-    "GET /api/chits/:chit_id/messages",
     "GET /api/chits/:chit_id/proposals",
-    "GET /api/chits/:chit_id/raida",
-    "GET /api/chits/:chit_id/use",
     "GET /api/chits/:id/children",
     "GET /api/chits/:id/trace",
-    "GET /api/chits/disputes/queue",
-    "GET /api/chits/folder",
     "GET /api/chits/holds",
-    "GET /api/chits/inbox",
     "GET /api/chits/my-work",
-    "GET /api/chits/raida/report",
-    "GET /api/chits/register/attachables",
     "GET /api/chits/register/subjects",
-    "GET /api/chits/register/templates",
     "GET /api/chits/register/walk/:from",
-    "GET /api/chits/rollup",
-    "GET /api/chits/sent",
     "GET /api/chits/trace/batches",
     "GET /api/chits/trace/by-batch",
     "GET /api/chits/trace/networks",
-    "GET /api/chits/unread",
     "GET /api/combo-templates",
     "GET /api/counters",
     "GET /api/crm/calls",
@@ -10939,24 +10557,7 @@
     "GET /api/testing/stale",
     "GET /api/testing/trace",
     "GET /api/testing/vocabulary",
-    "GET /api/till/bills",
-    "GET /api/till/catalogue/blueprints",
-    "GET /api/till/counters",
-    "GET /api/till/engine/:name",
-    "GET /api/till/invoice-lease/report",
-    "GET /api/till/match",
-    "GET /api/till/quick-keys/groups",
-    "GET /api/till/quick-keys/hidden",
-    "GET /api/till/quick-keys/screen-config",
-    "GET /api/till/quick-keys/state",
-    "GET /api/till/reward",
-    "GET /api/till/screens",
     "GET /api/till/snapshot",
-    "GET /api/till/stock",
-    "GET /api/till/summary",
-    "GET /api/till/tasks",
-    "GET /api/till/verify",
-    "GET /api/till/worth-an-offer",
     "GET /api/work/:chit_id",
     "GET /api/work/facts",
     "GET /api/work/list",
@@ -11072,10 +10673,7 @@
     "POST /api/channels/:id/template-approve",
     "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/archive",
-    "POST /api/chits/:chit_id/assign-lines",
     "POST /api/chits/:chit_id/books-request",
-    "POST /api/chits/:chit_id/costs",
-    "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/disputes",
     "POST /api/chits/:chit_id/messages",
     "POST /api/chits/:chit_id/payment",
@@ -11083,24 +10681,17 @@
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/chits/:chit_id/raida",
     "POST /api/chits/:chit_id/raida/:raida_id/close",
     "POST /api/chits/:chit_id/raida/:raida_id/dispute",
-    "POST /api/chits/:chit_id/reprice",
     "POST /api/chits/:chit_id/restore",
-    "POST /api/chits/:chit_id/unarchive",
     "POST /api/chits/:chit_id/unread",
-    "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
     "POST /api/chits/register/entries/:raida_id/accept",
-    "POST /api/chits/register/entries/:raida_id/close",
     "POST /api/chits/register/entries/:raida_id/revise",
     "POST /api/chits/register/subjects",
-    "POST /api/chits/register/subjects/:subject_id/close",
     "POST /api/chits/register/subjects/:subject_id/entries",
     "POST /api/chits/register/templates",
-    "POST /api/chits/send",
     "POST /api/combo-templates",
     "POST /api/combo-templates/:id/push",
     "POST /api/connections/request",
@@ -11237,33 +10828,9 @@
     "POST /api/testing/results",
     "POST /api/testing/results/junit",
     "POST /api/testing/trace",
-    "POST /api/till/alias",
-    "POST /api/till/catalogue",
-    "POST /api/till/close",
-    "POST /api/till/diagnostic",
     "POST /api/till/enrol",
-    "POST /api/till/flags",
-    "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close",
-    "POST /api/till/offer-item",
-    "POST /api/till/pair",
-    "POST /api/till/pair/claim",
-    "POST /api/till/price",
-    "POST /api/till/quick-keys/hide",
-    "POST /api/till/quick-keys/screen-config",
-    "POST /api/till/quick-keys/state",
-    "POST /api/till/quick-keys/unhide",
-    "POST /api/till/rate",
-    "POST /api/till/recheck",
-    "POST /api/till/reconcile",
     "POST /api/till/reward",
     "POST /api/till/reward/claim",
-    "POST /api/till/screens/rename",
-    "POST /api/till/screens/revoke",
-    "POST /api/till/shop",
-    "POST /api/till/state",
-    "POST /api/till/stock",
-    "POST /api/till/stock/bulk",
     "PUT /api/actors/:id/status",
     "PUT /api/actors/:id/tasks/route",
     "PUT /api/actors/break",
@@ -11274,9 +10841,7 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/priority",
     "PUT /api/chits/:chit_id/priority-flag",
-    "PUT /api/chits/:chit_id/star",
     "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/use",
     "PUT /api/chits/:chit_id/void",
     "PUT /api/connections/:id/respond",
     "PUT /api/definitions/:id",
@@ -11569,7 +11134,6 @@
     "GET /api/governance/readiness/:bridge_id",
     "GET /api/kyb/risk",
     "GET /api/kyb/yourself",
-    "GET /api/till/summary",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
     "PATCH /api/entities/profile",
@@ -11632,8 +11196,6 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/forms/:key/issue",
     "POST /api/forms/:key/resolve",
     "POST /api/governance/compliance",
@@ -11641,7 +11203,6 @@
     "POST /api/governance/verify",
     "POST /api/network-design/build",
     "POST /api/signin/verify",
-    "POST /api/till/shop",
     "PUT /api/assist/catalogue-source",
     "PUT /api/governance/country-setup"
    ]
@@ -11773,11 +11334,8 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
-    "POST /api/chits/send",
     "POST /api/forms/:key/issue",
     "POST /api/forms/:key/resolve",
     "POST /api/governance/compliance",
@@ -11904,7 +11462,6 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/products/lists",
-    "GET /api/till/summary",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
@@ -11967,10 +11524,7 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/signin/verify",
-    "POST /api/till/price",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -12180,7 +11734,6 @@
    "raised_by": [
     "POST /api/definitions",
     "POST /api/definitions/freeze",
-    "POST /api/till/offer-item",
     "PUT /api/definitions/:id"
    ]
   },
@@ -12205,8 +11758,7 @@
    "owner_area": "definitions",
    "since": "2026-10-31",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -12470,9 +12022,7 @@
    "hint": "Ask the owner to allow it, or take a payment first.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "OWNER_ONLY",
@@ -12578,8 +12128,6 @@
     "POST /api/relationships/suppliers",
     "POST /api/signin/sessions/revoke",
     "POST /api/till/enrol",
-    "POST /api/till/pair",
-    "POST /api/till/shop",
     "PUT /api/actors/:id/delegate",
     "PUT /api/actors/:id/status",
     "PUT /api/actors/:id/tasks/route",
@@ -12618,9 +12166,7 @@
    "hint": "Use a page from the list, or none.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "PAIR_CODE_UNKNOWN",
@@ -12630,9 +12176,7 @@
    "hint": "Ask ChitBridge for a new code.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/pair/claim"
-   ]
+   "raised_by": []
   },
   {
    "code": "PAIR_TOO_MANY_TRIES",
@@ -12642,9 +12186,7 @@
    "hint": "Wait a minute, then ask for a new code.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/pair/claim"
-   ]
+   "raised_by": []
   },
   {
    "code": "PARENT_NOT_FOUND",
@@ -12692,10 +12234,7 @@
    "hint": "Record money received later at the counter, against the bill.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
-    "POST /api/chits/:chit_id/payment"
-   ]
+   "raised_by": []
   },
   {
    "code": "PENETRATION_STORE_MISSING",
@@ -12825,8 +12364,7 @@
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/books/year/:fy/reopen"
    ]
   },
   {
@@ -13020,7 +12558,6 @@
    "owner_area": "rail",
    "since": "2026-10-22",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -13059,9 +12596,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -13134,7 +12668,6 @@
    "owner_area": "money",
    "since": "2026-11-14",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -13173,9 +12706,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -13219,9 +12749,7 @@
    "hint": "Use the new prices, or send it as drafted when only a price moved.",
    "owner_area": "chits",
    "since": "2026-11-14",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "PRICING_KIND_UNKNOWN",
@@ -13478,7 +13006,6 @@
    "owner_area": "rail",
    "since": "2026-10-25",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
@@ -13495,7 +13022,6 @@
    "owner_area": "rail",
    "since": "2026-10-25",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
@@ -13512,7 +13038,6 @@
    "owner_area": "rail",
    "since": "2026-10-25",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter"
    ]
@@ -13540,7 +13065,6 @@
    "owner_area": "rail",
    "since": "2026-10-25",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
@@ -13557,7 +13081,6 @@
    "owner_area": "rail",
    "since": "2026-10-25",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
@@ -13741,10 +13264,8 @@
    "owner_area": "accounting",
    "since": "2026-11-22",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/proposals",
-    "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
-    "POST /api/chits/send"
+    "POST /api/chits/:chit_id/proposals/:proposal_id/counter"
    ]
   },
   {
@@ -13778,9 +13299,7 @@
    "hint": "Date the receipt today or earlier and send it again.",
    "owner_area": "chits",
    "since": "2026-11-22",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "RECEIPT_DATE_UNREADABLE",
@@ -13790,9 +13309,7 @@
    "hint": "Write the date as year-month-day, for example 2027-03-12, and send it again.",
    "owner_area": "chits",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "RECEIPT_ITEM_UNKNOWN",
@@ -13802,9 +13319,7 @@
    "hint": "Add the product to the catalogue first, then receive it.",
    "owner_area": "chits",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "RECEIPT_LOT_EXPIRED",
@@ -13814,9 +13329,7 @@
    "hint": "Check the date on the pack; expired goods are returned or written off, not received.",
    "owner_area": "chits",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "RECEIPT_LOT_REQUIRED",
@@ -13826,9 +13339,7 @@
    "hint": "Type the batch number printed on the pack and send it again.",
    "owner_area": "chits",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "RECEIPT_LOT_UNREADABLE",
@@ -13838,9 +13349,7 @@
    "hint": "Type the batch as printed on the pack and send it again.",
    "owner_area": "chits",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "REFUND_TENDER_MISMATCH",
@@ -13850,9 +13359,7 @@
    "hint": "Refund by the tender the bill was paid with, or ask the owner or a manager to approve it with a reason.",
    "owner_area": "chits",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "REFUSED",
@@ -14189,9 +13696,7 @@
    "hint": "Choose an earlier expiry date.",
    "owner_area": "chits",
    "since": "2026-11-12",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "RETURN_FROM_RAIL",
@@ -14403,7 +13908,6 @@
    "owner_area": "limits",
    "since": "2026-11-08",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -14442,9 +13946,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -15040,16 +14541,16 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /health",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
     "POST /api/books/outbox/retry",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -15061,7 +14562,6 @@
    "owner_area": "platform",
    "since": "2026-10-22",
    "raised_by": [
-    "DELETE /api/chits/:chit_id/payment",
     "DELETE /api/keys/:jti",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -15100,9 +14600,6 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/catalogue/:bridge_id/support/start",
     "POST /api/catalogue/network-store/:networkId/order",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
     "POST /api/flags",
@@ -15146,9 +14643,7 @@
    "hint": "Lower the quantity, or enter the goods you received first; the owner can allow selling below zero in Settings.",
    "owner_area": "chits",
    "since": "2026-11-22",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "STORAGE_FULL",
@@ -15306,7 +14801,6 @@
     "PATCH /api/products/:id",
     "POST /api/books/move-in/import",
     "POST /api/catalogue/:bridge_id/order/confirm",
-    "POST /api/chits/send",
     "POST /api/definitions",
     "POST /api/invoice/build",
     "POST /api/pricing/price",
@@ -15315,8 +14809,6 @@
     "POST /api/products/bulk",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/rate",
-    "POST /api/till/recheck",
     "PUT /api/definitions/:id"
    ]
   },
@@ -15389,6 +14881,7 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/tax/gstr",
     "GET /api/tax/ledger",
     "GET /health",
@@ -15453,13 +14946,11 @@
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/books-request",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
-    "POST /api/relationships/suppliers",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/relationships/suppliers"
    ]
   },
   {
@@ -15600,11 +15091,9 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
-    "POST /api/chits/send",
     "POST /api/integrations/profile",
     "POST /api/relationships/customers",
     "POST /api/signin/verify",
-    "POST /api/till/shop",
     "PUT /api/governance/country-setup",
     "PUT /api/governance/profile/vault"
    ]
@@ -15627,9 +15116,7 @@
    "hint": "Issue a bill of supply with no tax and send it again.",
    "owner_area": "chits",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "TAX_RATE_NOT_IN_PACK",
@@ -15639,9 +15126,7 @@
    "hint": "Correct the rate on that line, to one the answer lists, then send again.",
    "owner_area": "chits",
    "since": "2026-11-22",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "TAX_REGISTRATION_UNKNOWN",
@@ -15656,6 +15141,7 @@
     "GET /api/books/compare/:id/csv",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/chits/:chit_id/diagnosis",
     "GET /api/invoice/:chit_id",
     "GET /api/tax/gstr",
     "GET /api/tax/invoice/:chit_id",
@@ -15670,19 +15156,15 @@
     "POST /api/books/events/batch",
     "POST /api/books/outbox/retry",
     "POST /api/books/packs",
-    "POST /api/chits/:chit_id/amend",
-    "POST /api/chits/:chit_id/deliver-lines",
-    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/:chit_id/books-request",
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
-    "POST /api/chits/send",
+    "POST /api/chits/:chit_id/raida/:raida_id/close",
+    "POST /api/chits/:chit_id/raida/:raida_id/dispute",
     "POST /api/ctp/deliver",
     "POST /api/invoice/build",
     "POST /api/relationships/suppliers",
-    "POST /api/tax/compute",
-    "POST /api/till/rate",
-    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status"
+    "POST /api/tax/compute"
    ]
   },
   {
@@ -15695,13 +15177,10 @@
    "since": "2026-11-21",
    "raised_by": [
     "POST /api/catalogue/:bridge_id/order/confirm",
-    "POST /api/chits/send",
     "POST /api/invoice/build",
     "POST /api/pricing/price",
     "POST /api/tax/compute",
-    "POST /api/tax/rate",
-    "POST /api/till/rate",
-    "POST /api/till/recheck"
+    "POST /api/tax/rate"
    ]
   },
   {
@@ -15712,9 +15191,7 @@
    "hint": "Check the amounts taken and send the bill again.",
    "owner_area": "counter",
    "since": "2026-11-21",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "TERMS_NOT_MIGRATED",
@@ -15786,15 +15263,7 @@
    "hint": "Check what was entered and try again.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/alias",
-    "POST /api/till/catalogue",
-    "POST /api/till/enrol",
-    "POST /api/till/offer-item",
-    "POST /api/till/recheck",
-    "POST /api/till/shop",
-    "POST /api/till/stock/bulk"
-   ]
+   "raised_by": []
   },
   {
    "code": "TILL_CLAIM_MISMATCH",
@@ -15804,9 +15273,7 @@
    "hint": "Send it from the phone that made it.",
    "owner_area": "holder",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "TILL_NOT_FOR_SEAT",
@@ -15836,9 +15303,7 @@
    "hint": "If that is wrong, check the registration in Country setup.",
    "owner_area": "till",
    "since": "2026-10-24",
-   "raised_by": [
-    "POST /api/till/rate"
-   ]
+   "raised_by": []
   },
   {
    "code": "TILL_RATE_OWNER_ONLY",
@@ -15854,7 +15319,6 @@
     "POST /api/products/bulk-update",
     "POST /api/products/categories/bulk",
     "POST /api/products/status/bulk",
-    "POST /api/till/rate",
     "PUT /api/products/:id/status"
    ]
   },
@@ -15866,9 +15330,7 @@
    "hint": "Finish the bill, or check again in a moment.",
    "owner_area": "till",
    "since": "2026-11-08",
-   "raised_by": [
-    "POST /api/till/recheck"
-   ]
+   "raised_by": []
   },
   {
    "code": "TILL_REFUSED",
@@ -15888,10 +15350,7 @@
    "hint": "Pick one of the paired screens.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/screens/rename",
-    "POST /api/till/screens/revoke"
-   ]
+   "raised_by": []
   },
   {
    "code": "TILL_SEND_REFUSED",
@@ -15901,9 +15360,7 @@
    "hint": "The counter keeps it; send the rest.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "TILL_SERIES_COLLISION",
@@ -15913,9 +15370,7 @@
    "hint": "The bill stays on this counter, unsent; it is given its own number next time.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/chits/send"
-   ]
+   "raised_by": []
   },
   {
    "code": "TILL_SIGN_IN_FIRST",
@@ -15925,10 +15380,7 @@
    "hint": "Sign in, then try again.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/enrol",
-    "POST /api/till/pair"
-   ]
+   "raised_by": []
   },
   {
    "code": "TOKEN_EXPIRED",
@@ -16065,7 +15517,6 @@
     "POST /api/catalogue/network-store/:networkId/order",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
-    "POST /api/chits/send",
     "POST /api/connections/request",
     "POST /api/counters",
     "POST /api/counters/:id/assign",
@@ -16182,7 +15633,6 @@
    "since": "2026-10-23",
    "raised_by": [
     "POST /api/integrations/profile",
-    "POST /api/till/shop",
     "PUT /api/governance/profile/vault"
    ]
   },
@@ -16216,7 +15666,6 @@
     "POST /api/signin/provider/link/finish",
     "POST /api/signin/provider/link/start",
     "POST /api/signin/verify",
-    "POST /api/till/shop",
     "PUT /api/actors/:id/status",
     "PUT /api/actors/change-pin",
     "PUT /api/governance/profile/vault",
@@ -16448,7 +15897,6 @@
     "POST /api/catalogue/network-store/:networkId/order",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
-    "POST /api/chits/send",
     "POST /api/connections/request",
     "POST /api/counters",
     "POST /api/counters/:id/assign",
@@ -16591,8 +16039,7 @@
     "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
-    "POST /api/books/year/:fy/reopen",
-    "POST /api/chits/:chit_id/payment"
+    "POST /api/books/year/:fy/reopen"
    ]
   },
   {
