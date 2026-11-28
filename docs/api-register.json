@@ -5,8 +5,8 @@
   "routes": 703,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 702,
+  "partial": 0,
+  "meets": 703,
   "columns": {
    "strict_input": {
     "applies": 361,
@@ -9788,11 +9788,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "3275cc0dfceca313"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1466 stage2: re-sign GET /api/books/ledger/:account at 3275cc0dfceca313 (develop code), delta read from the last sign-off commit 4d530c66a to now: ONE-FIGURE RC1 (ed8a89120) adds an optional return_reading to the ledger answer, built only when ?reading=return on a party-less ledger (books-period-taxed.readingOf; otherwise undefined and the key leaves the JSON); the reading query key is already in the contract query list and FIELDS.md carries the row; the retained-earnings carried line is kept; old keys, statuses, seats, gates and sentences unchanged, additive and opt-in; 13 machine columns true. A later change of this route (#1447 RC5 closing) moves the hash and is re-signed on its own PR.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
