@@ -3,6 +3,7 @@
  * tests/sec-117-source-doc-scope.realstack.cjs — SEC-117 P1-4 follow-up: the auditor's source-document read, proved on a REAL Postgres as the app role (RLS on), not on a fake handle.
  * Firm F holds an auditor grant on client C. X is a source document linked to an entry of F's OWN books (the "same document in the firm entity" case: the grant seat holds the id of F's document), Y is linked to an entry of C's books.
  *   1  isSourceOf(C, Y) is true; isSourceOf(C, X) is false (X is F's, not C's); isSourceOf(F, X) is true (the test is entity-scoped, not a global lookup)
+ *   1b the same SQL on the OWNER connection (row security bypassed): the entity condition alone refuses the other shop's chit
  *   2  the real middleware sourceLinked (routes/chits.js) under the grant: Y passes to the route; X and an id that exists nowhere both answer the one 404 NOT_FOUND, byte-equal bodies (no oracle)
  *   3  a seat with NO grant on C (firm G) naming C in X-Books-For is refused by the grant look: 403 BOOKS_GRANT_NONE, before any chit is read.
  *      No X-Books-For at all is the owner path (routes/chits.js sourceLinked: `if (!req.acting_for_grant) return next()`): the chit read is then the caller's own copy under RLS and the rail's rule, not this middleware.
