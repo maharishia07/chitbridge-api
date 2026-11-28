@@ -14,31 +14,11 @@
  * Run (CI integration job): API_BASE=http://127.0.0.1:3000 TRUTH_DB=postgres://postgres:postgres@127.0.0.1:55432/cb_s41 DATABASE_URL=postgres://cb_app:cbapp@localhost:5432/cb_s41 node tests/books-daybook-sales-day.realstack.cjs
  * CARD 09-counter/README
  */
-const path = require('path');
 const { Client } = require('pg');
 const H = require('./lib/truth-harness.cjs');
-const { DB, j, ok, kase, expect, freshShop, finish } = H;
+const { DB, j, ok, kase, expect, finish } = H;
 const BUDGET_MS = Number(process.env.SALES_DAY_BUDGET_MS || 400);   /* measured median ~ see the PR; the CI runner is slower than the laptop, so the budget is ~8x the laptop's worst read */
-const RUN = 'sd' + (Date.now() % 1e9).toString(36).padStart(6, '0');
-const NOT_REGISTERED = { tax: { registered: false } };
-const Books = require(path.join(__dirname, '..', 'lib', 'books'));
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const daybook = (shop, from, to, extra) => j('/api/books/daybook?from=' + from + '&to=' + to + (extra || ''), { token: shop.token });
-
-/** one cash sale of `amount` on `day`, posted through the books' own door as the shop (withEntity under cb_app, RLS on) */
-const sale = (shop, day, no, amount) => Books.postEntry(null, shop.entity, { type: 'sale_bill', date: day, currency: 'INR', party: null,
-  source_chit_id: '00000000-0000-4000-8000-' + (RUN + no).replace(/\D/g, '0').padStart(12, '0').slice(-12), by_rate: [{ rate: 0, taxable: amount }], paid: { cash: amount }, round_off: 0, source_ref: 'bill:' + RUN + no });
-async function newShop(tag) {
-  const shop = await freshShop(RUN + tag, 'Sales day ' + tag, NOT_REGISTERED);
-  ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
-  return shop;
-}
-async function shopA() {   /* the seeded demo shop: a second register+verify signs it in (idempotent, as seed-local does) */
-  const email = 'mayur@' + (H.TARGET.emailDomain);
-  await j('/api/entities/register', { method: 'POST', body: { email, display_name: 'Mayur Restaurant' } });   /* as seed-local: register again is answered, then the code signs in */
-  const v = ok(await j('/api/entities/verify', { method: 'POST', body: { email, otp: H.ENTITY_OTP, device_id: process.env.CB_TEST_DEVICE } }), 'shop A sign-in (run scripts/seed-local.cjs --demo-month first)').b;
-  return { token: v.token, entity: (v.entity && (v.entity.identity_id || v.entity.entity_id)) || (v.identity && v.identity.identity_id) };
-}
+const { RUN, newShop, shopA, sale, daybook, timed, same } = require('./lib/books-realdb.cjs');
 
 (async () => {
   console.log('\n-- DRIFT per-day sales (api #1462) on real Postgres, cb_app, RLS on - run ' + RUN + ' --');
@@ -49,10 +29,7 @@ async function shopA() {   /* the seeded demo shop: a second register+verify sig
   let aRange = null, aSales = null, aSeen = null;
   try {
     await kase('SD-1', 'hand case: 10 Nov 300000, 11 Nov 50000 over the range; a page of one entry answers the same; the page alone is short on the cut day', async () => {
-      for (const [day, no, amount] of [['2026-11-10', '01', 1000], ['2026-11-10', '02', 2000], ['2026-11-11', '03', 500]]) {
-        const r = await sale(Hh, day, no, amount);
-        expect(r && !r.refused && !r.error, 'sale ' + no + ' not posted: ' + JSON.stringify(r).slice(0, 200));
-      }
+      for (const [day, amount] of [['2026-11-10', 1000], ['2026-11-10', 2000], ['2026-11-11', 500]]) await sale(Hh, day, amount);
       const want = { '2026-11-10': 300000, '2026-11-11': 50000 };
       const page = (await daybook(Hh, FROM, TO, '&limit=1&order=asc')).b, whole = (await daybook(Hh, FROM, TO, '&limit=500')).b;
       expect(page.entries && page.entries.length === 1 && same(page.sales_by_day, want), 'page of one: ' + JSON.stringify([page.entries && page.entries.length, page.sales_by_day]));
@@ -81,7 +58,7 @@ async function shopA() {   /* the seeded demo shop: a second register+verify sig
       const none = (await daybook(B, aRange[0], aRange[1], '&limit=1')).b, noneH = (await daybook(B, FROM, TO, '&limit=1')).b;
       expect(same(none.sales_by_day, {}) && same(noneH.sales_by_day, {}), 'B before it trades: ' + JSON.stringify([none.sales_by_day, noneH.sales_by_day]));
       const day = Object.keys(aSales)[0];
-      expect(!!(await sale(B, day, '90', 777)) , 'B sale');
+      await sale(B, day, 777);
       const lo = day < '2026-11-10' ? day : '2026-11-10', hi = day > '2026-11-11' ? day : '2026-11-11';
       const mine = (await daybook(B, lo, hi)).b.sales_by_day;
       expect(same(mine, { [day]: 77700 }), 'B sees ' + JSON.stringify(mine));
@@ -89,14 +66,7 @@ async function shopA() {   /* the seeded demo shop: a second register+verify sig
       expect(same(a2, aSales) && same(h2, { '2026-11-10': 300000, '2026-11-11': 50000 }), 'B\'s sale moved A or H: ' + JSON.stringify([a2, h2]));
     });
     await kase('SD-4', 'the day book of shop A over its whole range answers inside the budget of ' + BUDGET_MS + ' ms', async () => {
-      const ms = [];
-      await daybook(A, aRange[0], aRange[1]);   /* warm: the first read pays the plan and the pool */
-      for (let i = 0; i < 7; i++) { const t = process.hrtime.bigint(); const r = await daybook(A, aRange[0], aRange[1]); ms.push(Number(process.hrtime.bigint() - t) / 1e6); expect(r.status === 200, 'status ' + r.status); }
-      ms.sort((a, b) => a - b);
-      const median = ms[3], max = ms[6];
-      aSeen = 'median ' + median.toFixed(1) + ' ms, max ' + max.toFixed(1) + ' ms, budget ' + BUDGET_MS + ' ms';
-      console.log('       time: GET /api/books/daybook (shop A, ' + aRange.join('..') + ', ' + Object.keys(aSales).length + ' sales days) ' + aSeen);
-      expect(max <= BUDGET_MS, 'too slow: ' + aSeen);
+      aSeen = await timed(A, '/api/books/daybook?from=' + aRange[0] + '&to=' + aRange[1], BUDGET_MS, 'GET /api/books/daybook (shop A, ' + aRange.join('..') + ', ' + Object.keys(aSales).length + ' sales days)');
       return aSeen;
     });
   } finally { await pg.end(); }
