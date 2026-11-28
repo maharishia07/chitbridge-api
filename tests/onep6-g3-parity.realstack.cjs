@@ -76,7 +76,7 @@ async function join(parent, member) {
 async function person(biz, tag, kind) {
   const bridge = biz.bridgeId + tag;
   const cols = kind === 'auditor'
-    ? ['commenter', 'NULL'] : ['editor', "'act'"];
+    ? ['commenter', "'act'"] : ['editor', "'act'"];
   const { rows: [row] } = await query(
     `INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, $6, $7, $4, $5, true, true, ${cols[1]}) RETURNING identity_id, display_name`,
     [bridge, 'Person ' + tag + ' ' + RUN, biz.id, bridge.toLowerCase(), cols[0], FIRM.country, FIRM.currency]);
