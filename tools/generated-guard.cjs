@@ -36,7 +36,7 @@ function derivedRatchetChanges(base, head) {
 function problemsOf({ files, base, head }) {
   const problems = [];
   const touched = DERIVED_FILES.filter((name) => files.includes(name));
-  if (touched.length) problems.push('derived files in this PR: ' + touched.join(', ') + '. CI regenerates them and the batch build commits them once. Put them back: git checkout $(git merge-base origin/develop HEAD) -- ' + touched.join(' '));
+  if (touched.length) problems.push('derived files in this PR: ' + touched.join(', ') + '. CI regenerates them and the batch build commits them once. Put them back: git checkout $(git merge-base <the base branch> HEAD) -- ' + touched.join(' '));
   if (files.includes('docs/api-ratchet.json')) {
     const keys = derivedRatchetChanges(base, head);
     if (keys.length) problems.push('docs/api-ratchet.json: derived key(s) changed in this PR: ' + keys.join(', ') + ' (only ' + HAND_RATCHET_KEYS.join(', ') + ' are hand facts; the counts are written in the batch). Put the file back, then re-apply only your debt/stage edit.');
@@ -51,7 +51,7 @@ const jsonAt = (ref, file) => { const text = runGit(['show', ref + ':' + file]);
 
 /** the command line: --base <ref>; exit code 0 = no derived file carried */
 function main(argv) {
-  const baseRef = argv.includes('--base') ? argv[argv.indexOf('--base') + 1] : 'origin/develop';
+  const baseRef = argv.includes('--base') ? argv[argv.indexOf('--base') + 1] : 'origin/' + (process.env.CB_BASE_BRANCH || 'develop');
   if (process.env.CB_GENERATED && process.env.CB_GENERATED !== 'regen') { console.log('generated-guard: CB_GENERATED=' + process.env.CB_GENERATED + ' (batch/* or main): the strict checks compare the derived files to the code; nothing to guard here'); return 0; }
   const names = runGit(['diff', '--name-only', baseRef + '...HEAD']);
   if (names === null) { console.log('generated-guard: cannot diff ' + baseRef + '...HEAD (fetch the base with full history)'); return 1; }

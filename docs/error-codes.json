@@ -2840,7 +2840,9 @@
    "hint": "No action needed; the closed figures are not recalculated.",
    "owner_area": "books",
    "since": "2026-11-28",
-   "raised_by": []
+   "raised_by": [
+    "GET /api/books/todo"
+   ]
   },
   {
    "code": "BOOKS_PACK_VERSION_UNKNOWN",
