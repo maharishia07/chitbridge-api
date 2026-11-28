@@ -1,0 +1,13 @@
+{
+  "figure": "dues.bill.due (the amount still due on one bill, live)",
+  "owner": "lib/books-bill-due.js",
+  "owner_fn": "liveDueByRef",
+  "forbidden": ["openItemsOfBills"],
+  "allowed_elsewhere": ["lib/books-store.js"],
+  "covers": [
+    "The Bills folder's live owed flag and settled mark (lib/bill-steps.js facts) read what is still due on a bill ONLY through books-bill-due.liveDueByRef, which nets it through books-engines.netOpen (the one due figure: Remind, the party bills page and the Cash view already read it).",
+    "The stored step text (bill-privacy.billAmounts: Paid X of Y, Z due) is history of one payment and is deliberately NOT netted.",
+    "books-store.js defines the party-scoped open-items read (openItemsOfBills); nothing else may call it."
+  ],
+  "decided": "2026-11-28 drift 8 (Athi: all drift fixed tonight; cb-critic CHANGE: net the live owed flag only, never the stored step text)."
+}
