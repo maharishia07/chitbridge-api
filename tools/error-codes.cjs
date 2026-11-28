@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildGraph } = require('./error-trace.cjs');
+const { sitesOf } = require('./route-sites.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const MD_FILE = path.join(ROOT, 'docs', 'ERROR-CODES.md');
@@ -144,21 +145,20 @@ function withQuotedCodes(base, scanned) {
 
 /**
  * routesOf(root) → { CODE: ['METHOD /path', …] } read from the code, never typed (ERR-14 part 1, "trigger known").
- * Two readings, joined: (a) the route whose own body holds the code literal (docs/api-register.json gives each route its file and first line; the literal counts
+ * Two readings, joined: (a) the route whose own body holds the code literal (tools/route-sites.cjs gives each route its file and first line, read from the code; the literal counts
  * only while no column-0 line has closed the route, so a code in a helper between two routes is NOT given to the route above it) and
  * (b) the codes the register already follows into helpers two levels deep (errors.codes) and (c) the call graph of tools/error-trace.cjs: every function the route reaches in its file or a require()d module.
  * A code raised only where no route's calls reach (a call that does not resolve) stays [] (unknown, never guessed).
  */
 function routesOf(root) {
   const base = root || ROOT;
-  const file = path.join(base, 'docs', 'api-register.json');
-  const routes = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).routes : [];
+  const routes = sitesOf(base); /* the routes of the code itself, in memory (tools/route-sites.cjs), never the committed register: a feature PR leaves that file at its merge-base */
   const byFile = {};
   routes.forEach((route) => (byFile[route.file] = byFile[route.file] || []).push(route));
   Object.values(byFile).forEach((list) => list.sort((left, right) => left.line - right.line));
   const found = {};
   const addRoute = (code, key) => ((found[code] = found[code] || new Set()).add(key));
-  routes.forEach((route) => ((route.errors && route.errors.codes) || []).forEach((code) => addRoute(code, route.key)));
+  routes.forEach((route) => route.codes.forEach((code) => addRoute(code, route.key)));
   const linesOf = {};
   const scanned = scanCodes(base);
   Object.keys(scanned).forEach((code) => scanned[code].at.forEach(([rel, line]) => {

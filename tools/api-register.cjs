@@ -712,6 +712,7 @@ function check(register) {
 /** command line: no flag writes both files; --check compares; --json writes one json file for the ratchet; --parts F (with --json) also writes each route's hash parts for the move proof */
 function main(argv) {
   const register = buildRegister();
+  require('./route-sites.cjs').seed(register); /* the error-code check below reads the routes of THIS build, never docs/api-register.json */
   if (argv.includes('--callers')) {
     const webRoot = path.resolve(process.env.CB_WEB_DIR || path.join(ROOT, '..', 'chitbridge-web'));
     console.log('wrote docs/contracts/api-callers.json: ' + card.writeCallers(ROOT, register.routes, webRoot) + ' routes with a calling screen');

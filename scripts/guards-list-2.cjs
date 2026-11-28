@@ -348,6 +348,7 @@ const GUARDS_PART = [
   'aj-double-count.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'books-replay-locked-month.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'error-trace.test.cjs', // red1129: enrolled by the integrator, green on sit-in
+  'error-codes-routes-from-code.test.cjs', // raised_by is read from the code, never the committed register (cb-api, 29 Nov 2026)
   'lv-counter-1129.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'queue1-crm-dues-seat.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'queue1-rail-credit-against.test.cjs', // red1129: enrolled by the integrator, green on sit-in
