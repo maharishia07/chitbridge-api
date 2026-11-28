@@ -435,7 +435,7 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/acc-176b-adviser-realauth.realstack.cjs
-      - name: ONEP-6 G3 · parity: every GRANT_READS and ADVISER_EXTRA_READS route, owner vs adviser vs auditor, AU AE IN, same query = equal answers after the declared cuts; a seat seeing MORE or a 200-empty fails; known failures listed with their critic finding, the list only shrinks (real sign-in, real Postgres, cb_app, RLS on)
+      - name: "ONEP-6 G3 parity - every GRANT_READS and ADVISER_EXTRA_READS route, owner vs adviser vs auditor, AU AE IN, same query = equal answers after the declared cuts; a seat seeing MORE or a 200-empty fails; known failures listed with their critic finding, the list only shrinks (real sign-in, real Postgres, cb_app, RLS on)"
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
