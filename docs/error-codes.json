@@ -1660,6 +1660,17 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
+  },  {
+   "code": "BANK_SIGNOFF_PAST_STATEMENT",
+   "status": "409",
+   "title": "Sign-off runs past the statement",
+   "shopkeeper": "This sign-off runs to a day after the statement itself ends, so it was not saved.",
+   "hint": "Sign off only as far as the statement goes, or load the rest of the statement first.",
+   "owner_area": "finance",
+   "since": "2026-11-28",
+   "raised_by": [
+    "POST /api/books/bank/statements"
+   ]
   },
   {
    "code": "BILL_NOT_RECORDED",
