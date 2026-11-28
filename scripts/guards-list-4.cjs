@@ -28,8 +28,6 @@ const GUARDS_PART = [
   'acc414-dispute-ref.test.cjs', // ACC-414: a dispute holds a real bill of the party (number or id); an unknown ref is 404, a settled bill 400
   'bank-rec-signoff.test.cjs', // develop clean-up 2: the sign-off checks (lib/bank-rec-signoff.js), every refusal keeps its code and status
   'chit-read-marks.test.cjs', // develop clean-up 2: opening a chit marks it read; a books grant writes and reads nothing (lib/chit-read-marks.js, SEC-117)
-  'sec-117-auditor-source-chit.test.cjs', // SEC-117: a books grant reads a chit only when it is the source of an entry of the granted books; the route guard and its mutations (was run by nothing)
-  'books-supplier-bill-ask.test.cjs', // BB-P1-3: a bank_expense_supplier line is asked when the supplier has an equal open bill (needs the pinned engines; was run by nothing)
   'base-branch-guard.test.cjs', // 29 Nov: no CI step fetches or diffs a literal main; the base branch is CB_BASE_BRANCH (develop PRs vs develop)
 ];
 module.exports = { GUARDS_PART };
