@@ -1493,9 +1493,7 @@
    "hint": "Pick one of those and try again.",
    "owner_area": "till-summary",
    "since": "2026-10-22",
-   "raised_by": [
-    "GET /api/till/summary"
-   ]
+   "raised_by": []
   },
   {
    "code": "BAD_PHONE",
@@ -1672,6 +1670,7 @@
    "raised_by": [
     "DELETE /api/chits/:chit_id/payment",
     "GET /api/chits/:chit_id",
+    "GET /api/till/reward",
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
@@ -1681,9 +1680,7 @@
     "POST /api/catalogue/:bridge_id/order/start",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
-    "POST /api/supplies/purchase",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim"
+    "POST /api/supplies/purchase"
    ]
   },
   {
@@ -1811,8 +1808,6 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/governance/country-setup",
     "PUT /api/governance/profile",
     "PUT /api/governance/profile/vault",
@@ -2817,9 +2812,7 @@
    "hint": "No action needed; the closed figures are not recalculated.",
    "owner_area": "books",
    "since": "2026-11-28",
-   "raised_by": [
-    "GET /api/books/todo"
-   ]
+   "raised_by": []
   },
   {
    "code": "BOOKS_PACK_VERSION_UNKNOWN",
@@ -3221,8 +3214,6 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -3281,9 +3272,7 @@
    "hint": "Start a starter list only on an empty shop.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/catalogue"
-   ]
+   "raised_by": []
   },
   {
    "code": "CATALOGUE_STORE_MISSING",
@@ -3305,9 +3294,7 @@
    "hint": "Try again in a moment.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/catalogue"
-   ]
+   "raised_by": []
   },
   {
    "code": "CHANNEL_ADDRESS_TAKEN",
@@ -3895,8 +3882,6 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -4379,8 +4364,7 @@
     "POST /api/products/bulk",
     "POST /api/products/bulk-update",
     "POST /api/products/categories/bulk",
-    "POST /api/products/import",
-    "POST /api/till/price"
+    "POST /api/products/import"
    ]
   },
   {
@@ -4426,8 +4410,7 @@
    "owner_area": "counters",
    "since": "2026-10-22",
    "raised_by": [
-    "POST /api/counters/:id/open",
-    "POST /api/till/enrol"
+    "POST /api/counters/:id/open"
    ]
   },
   {
@@ -5757,24 +5740,11 @@
     "GET /api/tax/gstr",
     "GET /api/tax/invoice/:chit_id",
     "GET /api/tax/ledger",
-    "GET /api/till/bills",
-    "GET /api/till/catalogue/blueprints",
-    "GET /api/till/counters",
-    "GET /api/till/engine/:name",
     "GET /api/till/invoice-lease/report",
-    "GET /api/till/match",
     "GET /api/till/quick-keys/groups",
-    "GET /api/till/quick-keys/hidden",
-    "GET /api/till/quick-keys/screen-config",
     "GET /api/till/quick-keys/state",
-    "GET /api/till/reward",
-    "GET /api/till/screens",
     "GET /api/till/snapshot",
-    "GET /api/till/stock",
-    "GET /api/till/summary",
     "GET /api/till/tasks",
-    "GET /api/till/verify",
-    "GET /api/till/worth-an-offer",
     "PATCH /api/books/payments/:id",
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
@@ -5821,33 +5791,12 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/alias",
-    "POST /api/till/catalogue",
-    "POST /api/till/close",
-    "POST /api/till/diagnostic",
-    "POST /api/till/enrol",
-    "POST /api/till/flags",
     "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close",
-    "POST /api/till/offer-item",
-    "POST /api/till/pair",
-    "POST /api/till/pair/claim",
-    "POST /api/till/price",
     "POST /api/till/quick-keys/hide",
-    "POST /api/till/quick-keys/screen-config",
-    "POST /api/till/quick-keys/state",
     "POST /api/till/quick-keys/unhide",
-    "POST /api/till/rate",
-    "POST /api/till/recheck",
-    "POST /api/till/reconcile",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
-    "POST /api/till/screens/rename",
     "POST /api/till/screens/revoke",
     "POST /api/till/shop",
     "POST /api/till/state",
-    "POST /api/till/stock",
-    "POST /api/till/stock/bulk",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -5963,8 +5912,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -5976,8 +5924,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -5989,8 +5936,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -6019,8 +5965,7 @@
    "owner_area": "definitions",
    "since": "2026-11-12",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -6032,8 +5977,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -6045,8 +5989,7 @@
    "owner_area": "definitions",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -7393,9 +7336,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
-    "POST /api/supplies/purchase",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim"
+    "POST /api/supplies/purchase"
    ]
   },
   {
@@ -7418,9 +7359,7 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest",
-    "POST /api/supplies/purchase",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim"
+    "POST /api/supplies/purchase"
    ]
   },
   {
@@ -7441,9 +7380,7 @@
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/order/start",
     "POST /api/chits/:chit_id/payment",
-    "POST /api/supplies/purchase",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim"
+    "POST /api/supplies/purchase"
    ]
   },
   {
@@ -8025,24 +7962,11 @@
     "GET /api/testing/stale",
     "GET /api/testing/trace",
     "GET /api/testing/vocabulary",
-    "GET /api/till/bills",
-    "GET /api/till/catalogue/blueprints",
-    "GET /api/till/counters",
-    "GET /api/till/engine/:name",
     "GET /api/till/invoice-lease/report",
-    "GET /api/till/match",
     "GET /api/till/quick-keys/groups",
-    "GET /api/till/quick-keys/hidden",
-    "GET /api/till/quick-keys/screen-config",
     "GET /api/till/quick-keys/state",
-    "GET /api/till/reward",
-    "GET /api/till/screens",
     "GET /api/till/snapshot",
-    "GET /api/till/stock",
-    "GET /api/till/summary",
     "GET /api/till/tasks",
-    "GET /api/till/verify",
-    "GET /api/till/worth-an-offer",
     "GET /api/work/:chit_id",
     "GET /api/work/facts",
     "GET /api/work/list",
@@ -8305,33 +8229,12 @@
     "POST /api/testing/results",
     "POST /api/testing/results/junit",
     "POST /api/testing/trace",
-    "POST /api/till/alias",
-    "POST /api/till/catalogue",
-    "POST /api/till/close",
-    "POST /api/till/diagnostic",
-    "POST /api/till/enrol",
-    "POST /api/till/flags",
     "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close",
-    "POST /api/till/offer-item",
-    "POST /api/till/pair",
-    "POST /api/till/pair/claim",
-    "POST /api/till/price",
     "POST /api/till/quick-keys/hide",
-    "POST /api/till/quick-keys/screen-config",
-    "POST /api/till/quick-keys/state",
     "POST /api/till/quick-keys/unhide",
-    "POST /api/till/rate",
-    "POST /api/till/recheck",
-    "POST /api/till/reconcile",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
-    "POST /api/till/screens/rename",
     "POST /api/till/screens/revoke",
     "POST /api/till/shop",
     "POST /api/till/state",
-    "POST /api/till/stock",
-    "POST /api/till/stock/bulk",
     "PUT /api/actors/:id/tasks/route",
     "PUT /api/assist/catalogue-source",
     "PUT /api/assist/container",
@@ -8440,8 +8343,6 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -8611,8 +8512,7 @@
     "POST /api/chits/:chit_id/proposals/:proposal_id/accept",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/:chit_id/proposals/:proposal_id/reject",
-    "POST /api/ctp/deliver",
-    "POST /api/till/invoice-lease"
+    "POST /api/ctp/deliver"
    ]
   },
   {
@@ -8945,9 +8845,7 @@
    "hint": "Try again in a few seconds.",
    "owner_area": "till",
    "since": "2026-11-13",
-   "raised_by": [
-    "POST /api/till/invoice-lease"
-   ]
+   "raised_by": []
   },
   {
    "code": "LEASE_NOT_FOR_COUNTRY",
@@ -8957,9 +8855,7 @@
    "hint": "Keep numbering invoices as the counter does today.",
    "owner_area": "till",
    "since": "2026-11-13",
-   "raised_by": [
-    "POST /api/till/invoice-lease"
-   ]
+   "raised_by": []
   },
   {
    "code": "LEASE_NOT_FOUND",
@@ -8970,7 +8866,7 @@
    "owner_area": "till",
    "since": "2026-11-13",
    "raised_by": [
-    "POST /api/till/invoice-lease/close"
+    "POST /api/till/invoice-lease"
    ]
   },
   {
@@ -8982,9 +8878,7 @@
    "owner_area": "till",
    "since": "2026-11-13",
    "raised_by": [
-    "GET /api/till/invoice-lease/report",
-    "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close"
+    "POST /api/till/invoice-lease"
    ]
   },
   {
@@ -8996,8 +8890,7 @@
    "owner_area": "till",
    "since": "2026-11-13",
    "raised_by": [
-    "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close"
+    "POST /api/till/invoice-lease"
    ]
   },
   {
@@ -9009,7 +8902,7 @@
    "owner_area": "till",
    "since": "2026-11-13",
    "raised_by": [
-    "POST /api/till/invoice-lease/close"
+    "POST /api/till/invoice-lease"
    ]
   },
   {
@@ -9021,7 +8914,7 @@
    "owner_area": "till",
    "since": "2026-11-13",
    "raised_by": [
-    "POST /api/till/invoice-lease/close"
+    "POST /api/till/invoice-lease"
    ]
   },
   {
@@ -9033,7 +8926,7 @@
    "owner_area": "till",
    "since": "2026-11-13",
    "raised_by": [
-    "POST /api/till/invoice-lease/close"
+    "POST /api/till/invoice-lease"
    ]
   },
   {
@@ -9044,9 +8937,7 @@
    "hint": "Ask from a counter this shop has connected.",
    "owner_area": "till",
    "since": "2026-11-13",
-   "raised_by": [
-    "POST /api/till/invoice-lease"
-   ]
+   "raised_by": []
   },
   {
    "code": "LEASE_WANT_INVALID",
@@ -9056,9 +8947,7 @@
    "hint": "Change the number and ask again.",
    "owner_area": "till",
    "since": "2026-11-13",
-   "raised_by": [
-    "POST /api/till/invoice-lease"
-   ]
+   "raised_by": []
   },
   {
    "code": "LEDGER_OFF",
@@ -9846,11 +9735,14 @@
     "GET /api/tax/ledger",
     "GET /api/till/summary",
     "GET /health",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/fx-revalue",
     "POST /api/books/move-in/import",
@@ -9957,8 +9849,6 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -10043,8 +9933,6 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -10915,24 +10803,11 @@
     "GET /api/testing/stale",
     "GET /api/testing/trace",
     "GET /api/testing/vocabulary",
-    "GET /api/till/bills",
-    "GET /api/till/catalogue/blueprints",
-    "GET /api/till/counters",
-    "GET /api/till/engine/:name",
     "GET /api/till/invoice-lease/report",
-    "GET /api/till/match",
     "GET /api/till/quick-keys/groups",
-    "GET /api/till/quick-keys/hidden",
-    "GET /api/till/quick-keys/screen-config",
     "GET /api/till/quick-keys/state",
-    "GET /api/till/reward",
-    "GET /api/till/screens",
     "GET /api/till/snapshot",
-    "GET /api/till/stock",
-    "GET /api/till/summary",
     "GET /api/till/tasks",
-    "GET /api/till/verify",
-    "GET /api/till/worth-an-offer",
     "GET /api/work/:chit_id",
     "GET /api/work/facts",
     "GET /api/work/list",
@@ -11213,33 +11088,12 @@
     "POST /api/testing/results",
     "POST /api/testing/results/junit",
     "POST /api/testing/trace",
-    "POST /api/till/alias",
-    "POST /api/till/catalogue",
-    "POST /api/till/close",
-    "POST /api/till/diagnostic",
-    "POST /api/till/enrol",
-    "POST /api/till/flags",
     "POST /api/till/invoice-lease",
-    "POST /api/till/invoice-lease/close",
-    "POST /api/till/offer-item",
-    "POST /api/till/pair",
-    "POST /api/till/pair/claim",
-    "POST /api/till/price",
     "POST /api/till/quick-keys/hide",
-    "POST /api/till/quick-keys/screen-config",
-    "POST /api/till/quick-keys/state",
     "POST /api/till/quick-keys/unhide",
-    "POST /api/till/rate",
-    "POST /api/till/recheck",
-    "POST /api/till/reconcile",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
-    "POST /api/till/screens/rename",
     "POST /api/till/screens/revoke",
     "POST /api/till/shop",
     "POST /api/till/state",
-    "POST /api/till/stock",
-    "POST /api/till/stock/bulk",
     "PUT /api/actors/:id/status",
     "PUT /api/actors/:id/tasks/route",
     "PUT /api/actors/break",
@@ -11545,7 +11399,6 @@
     "GET /api/governance/readiness/:bridge_id",
     "GET /api/kyb/risk",
     "GET /api/kyb/yourself",
-    "GET /api/till/summary",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
     "PATCH /api/entities/profile",
@@ -11617,7 +11470,6 @@
     "POST /api/governance/verify",
     "POST /api/network-design/build",
     "POST /api/signin/verify",
-    "POST /api/till/shop",
     "PUT /api/assist/catalogue-source",
     "PUT /api/governance/country-setup"
    ]
@@ -11880,7 +11732,6 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/products/lists",
-    "GET /api/till/summary",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
@@ -11946,7 +11797,6 @@
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/signin/verify",
-    "POST /api/till/price",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -12156,7 +12006,6 @@
    "raised_by": [
     "POST /api/definitions",
     "POST /api/definitions/freeze",
-    "POST /api/till/offer-item",
     "PUT /api/definitions/:id"
    ]
   },
@@ -12181,8 +12030,7 @@
    "owner_area": "definitions",
    "since": "2026-10-31",
    "raised_by": [
-    "POST /api/definitions/freeze",
-    "POST /api/till/offer-item"
+    "POST /api/definitions/freeze"
    ]
   },
   {
@@ -12553,9 +12401,6 @@
     "POST /api/network-offers/catalogue/publish",
     "POST /api/relationships/suppliers",
     "POST /api/signin/sessions/revoke",
-    "POST /api/till/enrol",
-    "POST /api/till/pair",
-    "POST /api/till/shop",
     "PUT /api/actors/:id/delegate",
     "PUT /api/actors/:id/status",
     "PUT /api/actors/:id/tasks/route",
@@ -12606,9 +12451,7 @@
    "hint": "Ask ChitBridge for a new code.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/pair/claim"
-   ]
+   "raised_by": []
   },
   {
    "code": "PAIR_TOO_MANY_TRIES",
@@ -12618,9 +12461,7 @@
    "hint": "Wait a minute, then ask for a new code.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/pair/claim"
-   ]
+   "raised_by": []
   },
   {
    "code": "PARENT_NOT_FOUND",
@@ -13067,8 +12908,6 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -13181,8 +13020,6 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -13704,8 +13541,7 @@
     "POST /api/products/import",
     "POST /api/products/import/preflight",
     "POST /api/products/lists/adopt",
-    "POST /api/signin/provider/handoff",
-    "POST /api/till/catalogue"
+    "POST /api/signin/provider/handoff"
    ]
   },
   {
@@ -14450,8 +14286,6 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -15108,8 +14942,6 @@
     "POST /api/supplies/purchase",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/reward",
-    "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ]
@@ -15279,6 +15111,7 @@
    "since": "2026-11-16",
    "raised_by": [
     "GET /api/products",
+    "GET /api/till/invoice-lease/report",
     "PATCH /api/products/:id",
     "POST /api/books/move-in/import",
     "POST /api/catalogue/:bridge_id/order/confirm",
@@ -15291,8 +15124,6 @@
     "POST /api/products/bulk",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
-    "POST /api/till/rate",
-    "POST /api/till/recheck",
     "PUT /api/definitions/:id"
    ]
   },
@@ -15580,7 +15411,6 @@
     "POST /api/integrations/profile",
     "POST /api/relationships/customers",
     "POST /api/signin/verify",
-    "POST /api/till/shop",
     "PUT /api/governance/country-setup",
     "PUT /api/governance/profile/vault"
    ]
@@ -15636,6 +15466,7 @@
     "GET /api/tax/gstr",
     "GET /api/tax/invoice/:chit_id",
     "GET /api/tax/ledger",
+    "GET /api/till/invoice-lease/report",
     "GET /health",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
@@ -15656,7 +15487,6 @@
     "POST /api/invoice/build",
     "POST /api/relationships/suppliers",
     "POST /api/tax/compute",
-    "POST /api/till/rate",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -15670,14 +15500,13 @@
    "owner_area": "accounting",
    "since": "2026-11-21",
    "raised_by": [
+    "GET /api/till/invoice-lease/report",
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/chits/send",
     "POST /api/invoice/build",
     "POST /api/pricing/price",
     "POST /api/tax/compute",
-    "POST /api/tax/rate",
-    "POST /api/till/rate",
-    "POST /api/till/recheck"
+    "POST /api/tax/rate"
    ]
   },
   {
@@ -15762,15 +15591,7 @@
    "hint": "Check what was entered and try again.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/alias",
-    "POST /api/till/catalogue",
-    "POST /api/till/enrol",
-    "POST /api/till/offer-item",
-    "POST /api/till/recheck",
-    "POST /api/till/shop",
-    "POST /api/till/stock/bulk"
-   ]
+   "raised_by": []
   },
   {
    "code": "TILL_CLAIM_MISMATCH",
@@ -15813,7 +15634,7 @@
    "owner_area": "till",
    "since": "2026-10-24",
    "raised_by": [
-    "POST /api/till/rate"
+    "GET /api/till/invoice-lease/report"
    ]
   },
   {
@@ -15830,7 +15651,6 @@
     "POST /api/products/bulk-update",
     "POST /api/products/categories/bulk",
     "POST /api/products/status/bulk",
-    "POST /api/till/rate",
     "PUT /api/products/:id/status"
    ]
   },
@@ -15842,9 +15662,7 @@
    "hint": "Finish the bill, or check again in a moment.",
    "owner_area": "till",
    "since": "2026-11-08",
-   "raised_by": [
-    "POST /api/till/recheck"
-   ]
+   "raised_by": []
   },
   {
    "code": "TILL_REFUSED",
@@ -15865,7 +15683,6 @@
    "owner_area": "till",
    "since": "2026-10-23",
    "raised_by": [
-    "POST /api/till/screens/rename",
     "POST /api/till/screens/revoke"
    ]
   },
@@ -15901,10 +15718,7 @@
    "hint": "Sign in, then try again.",
    "owner_area": "till",
    "since": "2026-10-23",
-   "raised_by": [
-    "POST /api/till/enrol",
-    "POST /api/till/pair"
-   ]
+   "raised_by": []
   },
   {
    "code": "TOKEN_EXPIRED",
@@ -16158,7 +15972,6 @@
    "since": "2026-10-23",
    "raised_by": [
     "POST /api/integrations/profile",
-    "POST /api/till/shop",
     "PUT /api/governance/profile/vault"
    ]
   },
@@ -16192,7 +16005,6 @@
     "POST /api/signin/provider/link/finish",
     "POST /api/signin/provider/link/start",
     "POST /api/signin/verify",
-    "POST /api/till/shop",
     "PUT /api/actors/:id/status",
     "PUT /api/actors/change-pin",
     "PUT /api/governance/profile/vault",
