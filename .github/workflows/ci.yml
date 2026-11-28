@@ -439,6 +439,7 @@ jobs:
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
+          G3_REPORT: "1"
         run: node tests/onep6-g3-parity.realstack.cjs
       - name: R3 · the bell's Clear all covers the Query and reply notices derived from review marks (real sign-in, real Postgres, cb_app, RLS on)
         env:
