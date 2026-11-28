@@ -313,24 +313,24 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/testing/stale | testing | routes/testing.js:2646 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/testing/trace | testing | routes/testing.js:357 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/testing/vocabulary | testing | routes/testing.js:370 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/bills | till | routes/till.js:3783 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/catalogue/blueprints | till | routes/till.js:3496 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/counters | till | routes/till.js:1759 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/engine/:name | till | routes/till.js:4163 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/invoice-lease/report | till | routes/till.js:2436 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/match | till | routes/till.js:3994 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | no |
-| GET | /api/till/quick-keys/groups | till | routes/till.js:1769 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/quick-keys/hidden | till | routes/till.js:1812 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/quick-keys/screen-config | till | routes/till.js:1862 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/quick-keys/state | till | routes/till.js:1780 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/reward | till | routes/till.js:2526 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/till/screens | till | routes/till.js:2891 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/bills | till | routes/till.js:3784 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/catalogue/blueprints | till | routes/till.js:3497 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/counters | till | routes/till.js:1760 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/engine/:name | till | routes/till.js:4164 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/invoice-lease/report | till | routes/till.js:2437 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/match | till | routes/till.js:3995 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | no |
+| GET | /api/till/quick-keys/groups | till | routes/till.js:1770 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/quick-keys/hidden | till | routes/till.js:1813 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/quick-keys/screen-config | till | routes/till.js:1863 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/quick-keys/state | till | routes/till.js:1781 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/reward | till | routes/till.js:2527 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
+| GET | /api/till/screens | till | routes/till.js:2892 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
 | GET | /api/till/snapshot | till | routes/till.js:170 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
-| GET | /api/till/stock | till | routes/till.js:3335 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
-| GET | /api/till/summary | till | routes/till.js:3585 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
-| GET | /api/till/tasks | till | routes/till.js:3963 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
-| GET | /api/till/verify | till | routes/till.js:3067 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
-| GET | /api/till/worth-an-offer | till | routes/till.js:1929 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
+| GET | /api/till/stock | till | routes/till.js:3336 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
+| GET | /api/till/summary | till | routes/till.js:3586 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
+| GET | /api/till/tasks | till | routes/till.js:3964 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
+| GET | /api/till/verify | till | routes/till.js:3068 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
+| GET | /api/till/worth-an-offer | till | routes/till.js:1930 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
 | GET | /api/work/:chit_id | work | routes/work.js:70 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/work/facts | work | routes/work.js:58 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/work/list | work | routes/work.js:44 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
@@ -658,34 +658,34 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/testing/results | testing | routes/testing.js:1345 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/testing/results/junit | testing | routes/testing.js:1526 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/testing/trace | testing | routes/testing.js:343 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/till/alias | till | routes/till.js:4034 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
-| POST | /api/till/catalogue | till | routes/till.js:3407 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/close | till | routes/till.js:1576 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
-| POST | /api/till/diagnostic | till | routes/till.js:1506 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
-| POST | /api/till/enrol | till | routes/till.js:2784 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
-| POST | /api/till/flags | till | routes/till.js:1671 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
-| POST | /api/till/invoice-lease | till | routes/till.js:2420 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
-| POST | /api/till/invoice-lease/close | till | routes/till.js:2451 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/listen | till | routes/till.js:4096 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/offer-item | till | routes/till.js:2074 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/pair | till | routes/till.js:2716 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/pair/claim | till | routes/till.js:2827 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/price | till | routes/till.js:2161 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/quick-keys/hide | till | routes/till.js:1829 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/quick-keys/screen-config | till | routes/till.js:1874 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/quick-keys/state | till | routes/till.js:1795 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/quick-keys/unhide | till | routes/till.js:1847 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/rate | till | routes/till.js:2465 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/recheck | till | routes/till.js:2210 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/reconcile | till | routes/till.js:3014 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/reward | till | routes/till.js:2567 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/reward/claim | till | routes/till.js:2642 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/screens/rename | till | routes/till.js:2957 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/screens/revoke | till | routes/till.js:2936 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/shop | till | routes/till.js:3166 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/state | till | routes/till.js:1642 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/stock | till | routes/till.js:1377 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
-| POST | /api/till/stock/bulk | till | routes/till.js:1435 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/alias | till | routes/till.js:4035 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
+| POST | /api/till/catalogue | till | routes/till.js:3408 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/close | till | routes/till.js:1577 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
+| POST | /api/till/diagnostic | till | routes/till.js:1507 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
+| POST | /api/till/enrol | till | routes/till.js:2785 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
+| POST | /api/till/flags | till | routes/till.js:1672 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
+| POST | /api/till/invoice-lease | till | routes/till.js:2421 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
+| POST | /api/till/invoice-lease/close | till | routes/till.js:2452 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/listen | till | routes/till.js:4097 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/offer-item | till | routes/till.js:2075 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/pair | till | routes/till.js:2717 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/pair/claim | till | routes/till.js:2828 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/price | till | routes/till.js:2162 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/quick-keys/hide | till | routes/till.js:1830 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/quick-keys/screen-config | till | routes/till.js:1875 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/quick-keys/state | till | routes/till.js:1796 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/quick-keys/unhide | till | routes/till.js:1848 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/rate | till | routes/till.js:2466 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/recheck | till | routes/till.js:2211 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/reconcile | till | routes/till.js:3015 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/reward | till | routes/till.js:2568 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/reward/claim | till | routes/till.js:2643 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/screens/rename | till | routes/till.js:2958 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/screens/revoke | till | routes/till.js:2937 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/shop | till | routes/till.js:3167 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/state | till | routes/till.js:1643 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/stock | till | routes/till.js:1378 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
+| POST | /api/till/stock/bulk | till | routes/till.js:1436 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
 | PUT | /api/actors/:id/delegate | actors | routes/actors.js:1524 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PUT | /api/actors/:id/status | actors | routes/actors.js:1036 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
 | PUT | /api/actors/:id/tasks/route | actors | routes/actors.js:1657 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
@@ -4146,7 +4146,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Optional segment filter -> we list the shop's customers with their segment, contacts and groups -> the customers.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money y (derived)
 - effect: offline online-only · round trips 2 (wire 10; share app.html 2/109, cap-definitions.js 2/17) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): customer_list, identities · writes (derived): - · callers: app.html, cap-definitions.js · actions: -
+- reads (derived): customer_list, identities, party_tax_id · writes (derived): - · callers: app.html, cap-definitions.js · actions: -
 
 **GET /api/relationships/customers/:id/rewards** · relationships · cb-crm · meets standard
 - does: A customer id in -> we read their reward points with their worth, the next reward and recent movements -> the points picture, or no programme.
@@ -4176,7 +4176,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Nothing but the signed-in shop -> we list its suppliers with what each publicly shares and whether they have a catalogue -> the suppliers.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money y (derived)
 - effect: offline online-only · round trips 4 (wire 10; share app.html 4/109, cap-admin.js 4/119, cap-chit2.js 4/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): identities, installation, supplier_list · writes (derived): - · callers: app.html, cap-admin.js, cap-chit2.js, cap-suppliers.js · actions: -
+- reads (derived): identities, installation, party_tax_id, supplier_list · writes (derived): - · callers: app.html, cap-admin.js, cap-chit2.js, cap-suppliers.js · actions: -
 
 **GET /api/relationships/suppliers/:supplier_entity_id/catalogue** · relationships · cb-crm · meets standard
 - does: A supplier id from the shop's own list -> we read that supplier's catalogue columns and products for drafting an order -> the catalogue, or not-on-your-list.
