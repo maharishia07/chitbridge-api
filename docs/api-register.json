@@ -5,8 +5,8 @@
   "routes": 703,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 702,
+  "partial": 0,
+  "meets": 703,
   "columns": {
    "strict_input": {
     "applies": 361,
@@ -9674,7 +9674,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 467,
-   "hash": "3275cc0dfceca313",
+   "hash": "ceef096370c40217",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9788,11 +9788,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "3275cc0dfceca313"
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 sign1128b batch 1128 PR#1394: the closed success shape lists carried (object or null; set by the handler only for the retained-earnings account without a party: lib/books carriedLine, absent otherwise) added by hand: api-allowlist --from-recordings cannot run here; 13 columns true, no status or code change. All 13 machine columns read true on the register row.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
@@ -11717,7 +11716,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2561,
-   "hash": "00d7e24ee12bed47",
+   "hash": "df27cf1505b65079",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -11823,7 +11822,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1460 stage2 RE-SIGN at 00d7e24ee12bed47 (the earlier note described the superseded clamp; this one reads the new rule): diff read for lib/books-evidence.unsupportedIn and returnedAgainst, lib/books-period-taxed.unsupportedInput (clamp to the box deleted), docs/contracts/api-output-shapes.json, docs/one-figure/bas-input-claim.json. MEANING of the keys on GET /api/books/returns unsupported_input: gross_minor = input tax claimed on the no-tax-invoice purchases (what See them adds up to); returned_minor = purchase returns LINKED to those purchases (party item against_ref = the bill's ref), reversed returns and their reversals not counted, each capped at its own purchase's claim, a return on another purchase takes nothing off; tax_minor = gross less returned = the credit at risk, no longer capped at the box, so it may exceed the box figure (the box is net of ALL returns). Key names, types (integer minor, same number type), statuses, codes and request keys unchanged; both new keys listed in the shape; the extra read is one items() call per run, bound params, entity asked in the store. 13 machine columns true. Nits: docs/contracts/web-api.json example for unsupported_input shows neither gross_minor nor returned_minor, and the shape carries no description text for the new meanings (the one-figure file carries it). Business rule belongs to accounting/cb-country (cb-country to confirm the return-linked rule); not changed here.",
+    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: fixGreyAU 2766f3dfd (needs registration for a shop with no registration) and walk AC AC-F-02 (movedByLockNotes adds notes for months moved by a lock); the RETURN_FROM_RAIL answer moved verbatim into returnFromRailAnswer (readability 75348b0b6); notes is an existing open key, no new status.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
