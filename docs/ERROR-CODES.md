@@ -129,6 +129,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | FILE_TYPE_NOT_KEPT | 415 | File type not kept | Only CSV, JSON or TXT statements can be kept here. | Export the statement as CSV and send that. | books | 2026-11-17 |
 | HASH_MISMATCH | 422 | File arrived changed | The file arrived changed, so it was not kept. | Pick the file again. | books | 2026-11-17 |
 | LABEL_TOO_LONG | 400 | Account label too long | The account label can be at most 40 characters, such as ..1234. | Shorten the label and send it again. | books | 2026-11-17 |
+| LABEL_IS_PERIOD | 400 | Account label reads as a period | The account label names the account, such as ..1234. The months a statement covers are its period, not the account label. | Send the period as the statement's own period and keep the label to the account. | books | 2026-11-28 |
 | LIMIT_INVALID | 400 | List size not valid | Limit must be a whole number from 1 to 100. | Send a whole number in that range. | books | 2026-11-17 |
 | MARKS_CURSOR_INVALID | 400 | Marks cursor not valid | The marks cursor must be the one the last answer gave. | Use the marks_next from the last answer, or start again. | books | 2026-11-17 |
 | MARKS_LIMIT_INVALID | 400 | Marks limit not valid | Marks limit must be a whole number from 0 to 5000. | Send a whole number in that range. | books | 2026-11-17 |

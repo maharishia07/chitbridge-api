@@ -2416,7 +2416,8 @@
       "stagger": 1,
       "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
       "state": "open",
-      "closed": false
+      "closed": false,
+      "part_to": "2026-11-28"
      }
     ],
     "period": {
@@ -2430,7 +2431,8 @@
      "stagger": 1,
      "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
      "state": "open",
-     "closed": false
+     "closed": false,
+     "part_to": "2026-11-28"
     },
     "boxes": [
      {
@@ -2513,9 +2515,12 @@
    ],
    "also_optional": [
     "period.closed",
+    "period.part_to",
     "period.state",
     "periods[].closed",
-    "periods[].state"
+    "periods[].part_to",
+    "periods[].state",
+    "stage.to"
    ]
   },
   "GET /api/books/returns #rail": {
