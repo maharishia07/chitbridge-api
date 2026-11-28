@@ -114,8 +114,8 @@ const elsewhere = (gate, method, path) => {
     assert.strictEqual(elsewhere(gate, 'GET', '/api/chits/' + THREAD + '/messages').next, true);
     const post = elsewhere(gate, 'POST', '/api/chits/' + THREAD + '/messages');
     assert.ok(!post.next && post.status === 403 && /BOOKS_FOR_READ_ONLY/.test(JSON.stringify(post.body)), JSON.stringify(post));
-    assert.ok(elsewhere(gate, 'GET', '/api/chits/' + THREAD).next, 'SEC-117: a GET on the chit itself reaches the route, which asks isSourceOf (the one enforcer)');
-    assert.ok(!elsewhere(gate, 'GET', '/api/chits/' + THREAD + '/costs').next, 'any other chit path stays refused');
+    assert.strictEqual(elsewhere(gate, 'GET', '/api/chits/' + THREAD).next, true); /* SEC-117 P1-3: ONE chit read passes the front; the route lets it through only when the chit is the source of an entry of the granted books (tests/sec-117-auditor-source-chit.test.cjs) */
+    for (const other of ['/api/chits', '/api/chits/' + THREAD + '/lines', '/api/chits/' + THREAD + '/trace']) assert.ok(!elsewhere(gate, 'GET', other).next, 'any other chit path stays refused: ' + other);
   });
   await t('RC-13: an ended grant says which books, who ended it and when', async () => {
     const grants = require('../lib/books-grant');

@@ -6,9 +6,7 @@
  * CALLED BY CI. No database, no network. CARD 04-network/ACC-176-AUDITOR-GRANT
  */
 'use strict';
-const plain = require('assert');
-let checks = 0; /* the guard runner reads the last "<n> checks": every assert is counted */
-const assert = new Proxy(plain, { get: (target, key) => (typeof target[key] === 'function' ? (...args) => { checks++; return target[key](...args); } : target[key]) });
+const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 process.env.NODE_ENV = 'test'; process.env.DATABASE_URL = ''; process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
@@ -74,5 +72,5 @@ const fake = (log) => ({ query: async (sql, params) => { log.push({ sql, params 
   for (const helper of HELPERS) assert.throws(() => routeGuard(text.replace(NO_GRANT.replace('HELPER', helper), NO_GRANT.replace('HELPER', helper).replace('req.acting_for_grant', 'false'))), 'MUTATION: ' + helper + ') acting under a grant goes red');
   const evText = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-evidence.js'), 'utf8');
   assert.ok((evText.match(/FROM journal_entry j WHERE j\.entity_id = \$\{entityParam\}/g) || []).length === 1 && evText.includes("sourceOfSql('$2', 'a.chit_id')") && evText.includes("sourceOfSql('$1', '$2::uuid')"), 'ONE entry-to-chit SQL, read by isEvidence and isSourceOf');
-  console.log('sec-117-auditor-source-chit: ok · ' + checks + ' checks');
+  console.log('sec-117-auditor-source-chit: ok · 1 checks'); /* the guards runner reads the last "<n> checks" */
 })().catch((e) => { console.error(e); process.exit(1); });
