@@ -114,7 +114,8 @@ const elsewhere = (gate, method, path) => {
     assert.strictEqual(elsewhere(gate, 'GET', '/api/chits/' + THREAD + '/messages').next, true);
     const post = elsewhere(gate, 'POST', '/api/chits/' + THREAD + '/messages');
     assert.ok(!post.next && post.status === 403 && /BOOKS_FOR_READ_ONLY/.test(JSON.stringify(post.body)), JSON.stringify(post));
-    assert.ok(!elsewhere(gate, 'GET', '/api/chits/' + THREAD).next, 'any other chit path stays refused');
+    assert.ok(elsewhere(gate, 'GET', '/api/chits/' + THREAD).next, 'SEC-117: a GET on the chit itself reaches the route, which asks isSourceOf (the one enforcer)');
+    assert.ok(!elsewhere(gate, 'GET', '/api/chits/' + THREAD + '/costs').next, 'any other chit path stays refused');
   });
   await t('RC-13: an ended grant says which books, who ended it and when', async () => {
     const grants = require('../lib/books-grant');
