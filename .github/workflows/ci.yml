@@ -659,6 +659,8 @@ jobs:
         run: psql "$CB_FRESH_DB_URL" -v ON_ERROR_STOP=1 -f migrations/RUN-2026-11-14-b861-entity-schemas-fns.sql
       - name: RLS isolation test on the fresh database
         run: node tests/rls-fresh-db.test.cjs
+      - name: b916 · the bank sign-off evidence columns (nullable, insert-only log intact) on the fresh database
+        run: node tests/bank-evidence-fresh-db.test.cjs
       - name: the runner refuses a role that cannot see the ledger (K-DB)
         run: node tests/migrate-ledger-visible.test.cjs
       - name: the monthly test_result routine (summarise, purge) inside one rolled-back transaction (K-DB, DB-8)
