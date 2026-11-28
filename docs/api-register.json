@@ -49308,7 +49308,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1311,
-   "hash": "f08571820898e41c",
+   "hash": "4057b5b011f05778",
    "does": "A bank account with its period, opening and closing balances in -> we store the reconciled statement in the log -> the saved statement (editors).",
    "errors": {
     "count": 3,
@@ -49424,7 +49424,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1456 stage2: diff read for lib/bank-rec-log.js unmatchedLinesRefused (called from appendStatement), lib/books-contract.js (rule maps BANK_LINES_UNMATCHED to the one coded 409; unmatched_lines added to the published body list, 409 already declared inline), routes/books.js comment, docs/ERROR-CODES.md and error-codes.json (BANK_LINES_UNMATCHED 409 with its shopkeeper sentence and next step). POST /api/books/bank/statements: new optional integer unmatched_lines, a count above 0 refused 409 in the one problem shape naming the count, negative refused 422, absent accepted (older web; HOLE named in the PR, owner finance); nothing stored on a refusal; success 201/202 answers, seats and gates unchanged; tests/ba-1129 covers 2, 1, 0 and -1; 13 machine columns true.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1473 stage2: diff read for routes/books.js POST /bank/statements, lib/bank-rec-log.js (statementEndOf, openLinesOf, appendStatement insert, evidenceFields, withEvidence) and lib/books-contract.js. Body gains the optional statement_end (named in the route's body list, so unknown keys are still refused; read by dateField, a bad date is the 400 INVALID shape). period_to later than statement_end is the new 409 BANK_SIGNOFF_PAST_STATEMENT: mapped in the contract RULES beside its siblings, 409 already in the route's declared statuses, registered in ERROR-CODES.md with its shopkeeper sentence and next step (finance, 2026-11-28), raised_by generated for POST /api/books/bank/statements. A request without statement_end is still accepted and kept as not recorded (one release, stated in the code; a business rule of the finance area, not changed here). The two new insert columns statement_to and open_lines ride bound params ($13/$14 or $16/$17) and are only written when the b916 column exists (nullable, insert-only log intact, fresh-DB test enrolled in CI). evidenceFields (statement_end, signed_to, open_lines, evidence_words) is pure and shared by the TB bank line, signed_as_at and the log rows; withEvidence reads the b916 figures of the rows in ONE trip (seq = ANY), no per-row query. Additive only: no old key, status or sentence changes; 13 machine columns true. Nit: the new keys have no example in docs/contracts/web-api.json yet. Regeneration note: tools/error-codes.cjs reads docs/api-register.json, so the register must be regenerated BEFORE error-codes --write (then the register again), else raised_by drops.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
