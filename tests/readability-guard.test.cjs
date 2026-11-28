@@ -19,7 +19,7 @@ const { spawnSync } = require('child_process');
 
 const API = path.join(__dirname, '..');
 const WEB_TOOL = path.join(API, '..', 'chitbridge-web', 'tools', 'readability.cjs');
-const BASE = process.env.CB_READABILITY_BASE || 'origin/main';
+const BASE = process.env.CB_READABILITY_BASE || 'origin/develop';
 const TIMEOUT_MS = 180000;
 
 let pass = 0, fail = 0;
