@@ -3840,6 +3840,8 @@
           "opening_minor",
           "drawer_minor",
           "bank_minor",
+          "overdraft_minor",
+          "overdraft_words",
           "opening",
           "in_minor",
           "out_minor",
@@ -3876,6 +3878,10 @@
           "bank_minor": {
             "type": "number"
           },
+          "overdraft_minor": {
+            "type": "number"
+          },
+          "overdraft_words": {},
           "opening": {
             "type": "array",
             "items": {
