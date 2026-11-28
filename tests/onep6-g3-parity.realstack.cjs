@@ -210,7 +210,18 @@ async function step(shop, name, fn) {
 async function richSeed(M, shop, accounts, cash) {
   const B = require(path.join(API, 'lib', 'books'));
   const crypto = require('crypto');
-  const C = crypto.randomUUID(), S = crypto.randomUUID();
+  /* the stranger rule (lib/books.partyOnList): money is recorded only for a party on the shop's customer or supplier list, so both parties are real businesses on those lists */
+  const mk = async (tag) => {
+    const bridgeId = 'CB' + RUN + shop.code + tag;
+    const { rows: [identity] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', $3, $4, $5) RETURNING identity_id`, [bridgeId, 'G3 ' + tag + ' ' + shop.code + ' ' + RUN, shop.country, shop.currency, bridgeId.toLowerCase()]);
+    madeIdentities.push(identity.identity_id);
+    return identity.identity_id;
+  };
+  const C = await mk('cu'), S = await mk('su');
+  await withEntity(M.id, async (h) => {
+    await h.query("INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, nickname) VALUES ($1, $2, 'entity', 'G3 customer')", [M.id, C]);
+    await h.query("INSERT INTO supplier_list (owner_entity_id, supplier_entity_id, nickname) VALUES ($1, $2, 'G3 supplier')", [M.id, S]);
+  });
   const today = shopToday(), old = addDays(today, -40);
   const bankRow = accounts.find((a) => !a.is_group && a.nature === 'asset' && (a.role === 'bank' || /bank/i.test(a.name || '')));
   const tax = TAX[shop.code], cur = shop.currency;
@@ -229,7 +240,7 @@ async function richSeed(M, shop, accounts, cash) {
   const assetClass = ((B.packOf(setting) || {}).asset_classes || [])[0];
   await step(shop, 'an asset bought', () => call(M.token, 'POST', '/api/books/assets', { body: { name: 'G3 counter ' + RUN, class: assetClass && assetClass.class, cost: 5000, date: addDays(today, -20), how: 'bank', client_ref: 'g3a-' + RUN + shop.code } }));
   await step(shop, 'a loan taken', () => call(M.token, 'POST', '/api/books/loans', { body: { ref: 'G3L' + RUN + shop.code, lender: 'Test Lender', amount: 20000, into: 'bank', rate: 9, date: addDays(today, -10) } }));
-  if (bankRow) await step(shop, 'a signed bank statement', () => call(M.token, 'POST', '/api/books/bank/statements', { body: { account: bankRow.code, currency: cur, period_from: addDays(today, -30), period_to: addDays(today, -1), opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0 } }));
+  if (bankRow) await step(shop, 'a signed bank statement', () => call(M.token, 'POST', '/api/books/bank/statements', { body: { account: bankRow.code, currency: cur, file_hash: require('crypto').createHash('sha256').update('g3' + RUN + shop.code).digest('hex'), period_from: addDays(today, -30), period_to: addDays(today, -1), opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0 } }));
   const equity = accounts.find((a) => !a.is_group && a.nature === 'equity');
   if (equity && cash) await step(shop, 'an opening balance', () => call(M.token, 'POST', '/api/books/opening', { body: { date: addDays(today, -60), rows: [{ code: cash, dr_minor: 100000 }, { code: equity.code, cr_minor: 100000 }], client_ref: 'g3o-' + RUN + shop.code } }));
   const periods = (await call(M.token, 'GET', '/api/books/periods')).body || {};
@@ -281,6 +292,7 @@ async function oneShop(P, shop, people, results) {
       const seatRes = await call(who.token, 'GET', target, { member: M.id, role: seat });
       const { kinds, detail } = compare(route, seat, shop, owner, seatRes);
       if (hasRows(owner.body)) withRows.add(route.pattern);
+      if (seat === SEATS[0] && owner.status === 200 && !hasRows(owner.body)) console.log('  empty ' + shop.code + ' ' + route.pattern + ': ' + JSON.stringify(owner.body).slice(0, 300));
       if (seat === SEATS[0]) (rowsByRoute[route.pattern] = rowsByRoute[route.pattern] || {})[shop.code] = owner.status === 200 ? rowCount(owner.body, route.pattern) : 'HTTP ' + owner.status;
       results.push({ route: route.pattern, seat, shop: shop.code, ownerStatus: owner.status, seatStatus: seatRes.status, kinds, detail, key: knownKey(route, seat, shop) });
     }
