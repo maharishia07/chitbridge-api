@@ -1662,6 +1662,29 @@
    ]
   },
   {
+   "code": "BANK_SIGNOFF_PAST_STATEMENT",
+   "status": "409",
+   "title": "Sign-off runs past the statement",
+   "shopkeeper": "This sign-off runs to a day after the statement itself ends, so it was not saved.",
+   "hint": "Sign off only as far as the statement goes, or load the rest of the statement first.",
+   "owner_area": "finance",
+   "since": "2026-11-28",
+   "raised_by": [
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books/bank/statements",
+    "POST /api/books/check",
+    "POST /api/books/outbox/retry",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
    "code": "BILL_NOT_RECORDED",
    "status": "varies",
    "title": "Bill not recorded",
@@ -2817,9 +2840,7 @@
    "hint": "No action needed; the closed figures are not recalculated.",
    "owner_area": "books",
    "since": "2026-11-28",
-   "raised_by": [
-    "GET /api/books/todo"
-   ]
+   "raised_by": []
   },
   {
    "code": "BOOKS_PACK_VERSION_UNKNOWN",
@@ -9846,11 +9867,14 @@
     "GET /api/tax/ledger",
     "GET /api/till/summary",
     "GET /health",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/fx-revalue",
     "POST /api/books/move-in/import",
