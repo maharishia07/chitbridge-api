@@ -30,7 +30,7 @@ t('the practice rule on the same month: margin 40.0 and profit 4500, the numbers
 });
 t('the practice SQL reads the same role rule: sales% and the P&L cost-of-sales list, by role', () => {
   const sql = lib('books-practice').statement([], false);
-  assert.ok(sql.includes("la.role LIKE 'sales%'"));
+  assert.ok(sql.includes("ab.role LIKE 'sales%'"));
   for (const role of lib('books-report-period').COST_OF_SALES_ROLES) assert.ok(sql.includes("'" + role + "'"), role);
 });
 

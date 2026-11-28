@@ -25,5 +25,6 @@ const GUARDS_PART = [
   'guards-list.test.cjs', // apitrim 1129: the list in three parts is one array, in order, no name lost or twice
   'acc413-named-credit-both-sides.test.cjs', // ACC-413: a rail credit note that names a bill settles that bill at the buyer too (T9 184.80 / T2 1,136.00)
   'acc414-dispute-ref.test.cjs', // ACC-414: a dispute holds a real bill of the party (number or id); an unknown ref is 404, a settled bill 400
+  'pl-class-one-owner.test.cjs', // drift r6 follow-up: ONE role -> P&L class table (books-pl-class); a second sales/cost-of-sales rule in lib/ fails, planted-copy self-test
 ];
 module.exports = { GUARDS_PART };
