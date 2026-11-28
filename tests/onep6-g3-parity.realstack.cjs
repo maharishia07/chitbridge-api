@@ -77,7 +77,7 @@ const QUERY = {
   '/depreciation/schedule': (s) => '?fy=' + encodeURIComponent(s.fy || '') + '&through=' + s.today
 };
 /** routes whose answer is ONE object (no list): their rows are the non-empty figures it holds */
-const SCALAR = new Set(['/status', '/health']);
+const SCALAR = new Set(['/status', '/health', '/attention']);
 const KNOWN_CEILING = 0;
 
 /** the detector tested on itself (a parity test that cannot see MORE, an empty 200 or the caller's currency would be green for ever): synthetic answers, each must be caught, one equal pair must not */
@@ -240,7 +240,12 @@ async function richSeed(M, shop, accounts, cash) {
   const assetClass = ((B.packOf(setting) || {}).asset_classes || [])[0];
   await step(shop, 'an asset bought', () => call(M.token, 'POST', '/api/books/assets', { body: { name: 'G3 counter ' + RUN, class: assetClass && assetClass.class, cost: 5000, date: addDays(today, -20), how: 'bank', client_ref: 'g3a-' + RUN + shop.code } }));
   await step(shop, 'a loan taken', () => call(M.token, 'POST', '/api/books/loans', { body: { ref: 'G3L' + RUN + shop.code, lender: 'Test Lender', amount: 20000, into: 'bank', rate: 9, date: addDays(today, -10) } }));
-  if (bankRow) await step(shop, 'a signed bank statement', () => call(M.token, 'POST', '/api/books/bank/statements', { body: { account: bankRow.code, currency: cur, file_hash: require('crypto').createHash('sha256').update('g3' + RUN + shop.code).digest('hex'), period_from: addDays(today, -30), period_to: addDays(today, -1), opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0 } }));
+  if (bankRow) {
+    /* the statement must tie to the books (BOOKS_FIGURE_DIFFERS): the bank account's balance from the trial balance on the two days, in minor units */
+    const balanceOn = async (day) => { const rows = ((await call(M.token, 'GET', '/api/books/trial-balance?asOf=' + day)).body || {}).rows || []; const r = rows.find((x) => String(x.code) === String(bankRow.code)) || {}; return Number(r.dr_minor || 0) - Number(r.cr_minor || 0); };
+    const day = addDays(today, -1), opening = await balanceOn(addDays(today, -2)), closing = await balanceOn(day);
+    await step(shop, 'a signed bank statement', () => call(M.token, 'POST', '/api/books/bank/statements', { body: { account: bankRow.code, currency: cur, file_hash: require('crypto').createHash('sha256').update('g3' + RUN + shop.code).digest('hex'), period_from: day, period_to: day, opening_minor: opening, closing_bank_minor: closing, closing_books_minor: closing, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0 } }));
+  }
   const equity = accounts.find((a) => !a.is_group && a.nature === 'equity');
   if (equity && cash) await step(shop, 'an opening balance', () => call(M.token, 'POST', '/api/books/opening', { body: { date: addDays(today, -60), rows: [{ code: cash, dr_minor: 100000 }, { code: equity.code, cr_minor: 100000 }], client_ref: 'g3o-' + RUN + shop.code } }));
   const periods = (await call(M.token, 'GET', '/api/books/periods')).body || {};
