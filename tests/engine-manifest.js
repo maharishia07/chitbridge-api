@@ -616,7 +616,7 @@ const ENGINE_OTHER = [
   'move-in.js', 'move-in-bulk.js', /* move-in-bulk (CON-164): the contacts file as a set, no rule of its own; */ /* IM1: the Xero / QBO importer — plans purely, writes through books / party-fields / catalogue-write on the shop's handle */
   'move-in-gate.js',          /* move-in W1.1 (18 Oct): the country gate — reads engines country.moveInFor / fingerprint, refuses in words; no rule of its own */
   'move-in-proof.js',         /* move-in W1.10 (18 Oct): the match proof kept with the import (b765) — counts and shows, computes no money */
-  'bank-rec-log.js',          /* FIN-70: the bank reconciliation record (b864): the page's step actions and signed statement figures stored and read back; no figure is computed here */
+  'bank-rec-log.js', 'bank-rec-signoff.js' /* the sign-off's own checks, split out of bank-rec-log */,          /* FIN-70: the bank reconciliation record (b864): the page's step actions and signed statement figures stored and read back; no figure is computed here */
   'fx-rates.js',              /* FX1: the shop's exchange rates (b391) and the foreign event's rate / settlement / revaluation — every figure is CBPosting's (fx_settlement · fx_revalue · fxRevaluation) */
   'parallel-run.js',          /* PR1: their Tally / Xero period beside ours — reads their files, compares PURELY over the engines' answers; writes nothing to the books */
   /* ⭐ bill-use.js — what a bill I RECEIVED is for (resale · use · asset): the buyer's choice, else their catalogue; read by
@@ -947,7 +947,7 @@ const ENGINE_OTHER = [
   'rail-status.js',
   /* LEAN-PLAN §8 #3 (2026-10-31) — chit-move.js is moveStatus lifted out of routes/chits.js (the ONE status writer over rail-status, so lib no longer
      requires a route); chit-crossing.js is the delivery-agent crossing + message copies it needs, lifted with it. CB's own plumbing, no engine rule. */
-  'chit-move.js', 'chit-crossing.js',
+  'chit-move.js', 'chit-crossing.js', 'chit-read-marks.js' /* develop clean-up 2: markRead · firstOpened · participantsRows lifted from the chits route, no rule of its own */,
   /* RAIL-205 (2026-11-09) — chit-ceiling.js: the widest total, quantity and price a chit's own columns hold, read off their declared precision; send and amend refuse past it. CB's own plumbing over its own schema, no engine rule. */
   'chit-ceiling.js',
   /* RAIL-216 (2026-11-09) — chit-paid.js: has money been applied to the invoice I sent (the seller's void asks it). A read over my own books, CB plumbing, no engine rule. */
