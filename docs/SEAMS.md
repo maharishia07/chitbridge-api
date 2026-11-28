@@ -11,8 +11,8 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 222 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 214 | `rows` | `crm.js` | still in them: |
-| 198 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 185 | `words` | `variant.browser.js` |  |
+| 199 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 186 | `words` | `variant.browser.js` |  |
 | 166 | `withEntity` | `books-hooks.js` |  |
 | 151 | `answer` | `availability.js` | from March; then nearest. |
 | 148 | `problem` | `problem.js` | problem(req, res, spec) — |
@@ -41,16 +41,16 @@ of file each thing is; this says what already does the job.
 | 83 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 83 | `read` | `books-grant-asks.js` |  |
 | 82 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
+| 81 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 80 | `items` | `books-store.js` | PERF1: |
-| 80 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 78 | `toast` | `cb-words.js` |  |
 | 78 | `record` | `access-events.js` |  |
 | 78 | `failed` | `service.js` | what every catch answers: |
 | 76 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 75 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 74 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
+| 72 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 71 | `host` | `chit-sheet.js` |  |
-| 71 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 70 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 70 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 70 | `shape` | `books-practice.js` | a client's practice row: |
@@ -69,18 +69,18 @@ of file each thing is; this says what already does the job.
 | 63 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 61 | `note` | `dbwatch.js` |  |
 | 60 | `name` | `role-names.js` | the one word for the role |
+| 60 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 60 | `live` | `receivables.js` | the allocations that still count: |
-| 59 | `refuse` | `bank-rec-log.js` | a refusal in words (422); `code` names the kind when it is not the general one |
+| 59 | `account` | `home-facts.js` | OMITTED: |
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
-| 58 | `account` | `home-facts.js` | OMITTED: |
 | 57 | `sheet` | `cap-employees.js` |  |
 | 57 | `lines` | `cart.js` |  |
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 53 | `closeModal` | `app.html` |  |
 | 53 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 53 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
 | 52 | `status` | `books-backfill.js` | read: |
-| 52 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
 | 52 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 52 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 51 | `open` | `cap-attention.js` | a count pressed: |
@@ -181,11 +181,11 @@ of file each thing is; this says what already does the job.
 | 26 | `payment` | `books-store.js` |  |
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
 | 26 | `match` | `itemmatch.js` | actually state. |
+| 26 | `reply` | `private-flag.js` | Refused in words: |
 | 26 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 25 | `side` | `books-grant-reports.js` |  |
 | 25 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 25 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
-| 25 | `reply` | `private-flag.js` | Refused in words: |
 | 24 | `done` | `attach-ui.js` |  |
 | 24 | `counts` | `cap-flag.js` | function list(call, o) { return askFlag(call, 'flagsList', { query: |
 | 24 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
