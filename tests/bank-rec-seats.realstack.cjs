@@ -99,8 +99,8 @@ const todoBank = async (who, M, role) => {
 const practiceBank = (body, id) => { const c = ((body && body.clients) || []).find((x) => String(x.entity_id) === String(id)); return c && c.bank ? { reconciled_to: c.bank.reconciled_to, unexplained_minor: c.bank.unexplained_minor } : null; };
 
 async function main() {
-  const P = await business('p'); const M1 = await business('1'); const M2 = await business('2'); const M3 = await business('3'); const X = await business('x');
-  for (const M of [M1, M2, M3]) await join(P, M);
+  const P = await business('p'); const M1 = await business('1'); const M2 = await business('2'); const M3 = await business('3'); const M4 = await business('4'); const X = await business('x');
+  for (const M of [M1, M2, M3, M4]) await join(P, M); /* M4 joins the firm's tree but never gives it a grant */
   const A = await person(P, 'a', 'editor'); const U = await person(P, 'u', 'commenter');
   const S = { editor: await person(M1, 'e', 'editor'), commenter: await person(M1, 'c', 'commenter'), viewer: await person(M1, 'v', 'viewer') };
   const app = express();
@@ -110,10 +110,11 @@ async function main() {
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
-    for (const M of [M1, M2, M3, X]) await ledgerOn(M);
+    for (const M of [M1, M2, M3, M4, X]) await ledgerOn(M);
     const grants = {};
     for (const M of [M1, M2, M3]) { grants[M.tag + 'adv'] = await give(P, M, { preset: 'adviser', posting: 'adviser_posts' }); grants[M.tag + 'aud'] = await give(P, M, { preset: 'auditor' }); expect(grants[M.tag + 'adv'].status === 201 && grants[M.tag + 'aud'].status === 201, 'grants for ' + M.tag); }
-    const b1 = await bankIdOf(M1), b2 = await bankIdOf(M2), b3 = await bankIdOf(M3);
+    const b1 = await bankIdOf(M1), b2 = await bankIdOf(M2), b3 = await bankIdOf(M3), b4 = await bankIdOf(M4);
+    await sign(M4, b4, '2026-10-01', '2026-10-31', 100);
     await sign(M1, b1, '2026-05-01', '2026-05-31', 0); await sign(M1, b1, '2026-06-01', '2026-06-30', 700); await sign(M1, b1, '2026-10-01', '2026-10-31', 35432); /* July-September unsigned: the hole */
     await sign(M2, b2, '2026-10-01', '2026-10-31', 35432);
     await sign(M3, b3, '2026-10-01', '2026-10-31', 100); await sign(M3, b3, '2026-10-01', '2026-10-31', 250); /* the same period signed twice: the newest wins */
@@ -147,6 +148,32 @@ async function main() {
       expect(c && c.reconciled_to === '2026-10-31' && c.unexplained_minor === 250, 'M3 ' + JSON.stringify(c));
       const prX = await call(ownerOf(X), 'GET', '/api/books-grants/practice');
       expect(prX.status !== 200 || practiceBank(prX.body, M1.id) === null, 'an outsider firm sees the client bank figure');
+    });
+    await kase('DRIFT-R8-06', 'the Bank page own history (GET /bank/log) is the owner answer on every seat let in, no figure on the rest', async () => {
+      const logOf = async (who, role) => call(who, 'GET', '/api/books/bank/log?account=' + b1, role ? { member: M1.id, role } : {});
+      const own = await logOf(ownerOf(M1));
+      expect(own.status === 200, 'owner log ' + own.status + ' ' + JSON.stringify(own.body).slice(0, 160));
+      const sts = (own.body && own.body.statements) || [];
+      expect(sts.some((s) => Number(s.difference_minor) === 700 && String(s.period_to).slice(0, 10) === '2026-06-30') && sts.some((s) => Number(s.difference_minor) === 35432), 'owner statements ' + JSON.stringify(sts).slice(0, 300));
+      for (const [name, who, role] of seats) {
+        if (who === A || who === U) continue; /* the firm seats are covered after the grant is revoked (-05) and by the guard of the grant */
+        const r = await logOf(who, role);
+        if (r.status === 200) { expect(who.identity_id !== X.id, 'the outsider read the client bank log'); expect(same(r.body.statements, own.body.statements), name + ' log differs from the owner log'); } else { expect(noFigure(r), name + ' log refused but carried a figure'); }
+      }
+    });
+    await kase('DRIFT-R8-07', 'a client that never gave the firm a grant: the firm auditor reads no bank figure, and the practice list does not list it', async () => {
+      const t = await tbBank(U, M4, '2026-10-31', 'auditor');
+      expect(t.status !== undefined && noFigure(t), 'no-grant client answered ' + JSON.stringify(t).slice(0, 200));
+      const pr = await call(ownerOf(P), 'GET', '/api/books-grants/practice');
+      expect(pr.status === 200 && practiceBank(pr.body, M4.id) === null, 'practice lists the client without a grant ' + JSON.stringify(practiceBank(pr.body, M4.id)));
+    });
+    await kase('DRIFT-R8-08', 'an expired grant carries no figure: M3 auditor grant ends yesterday, the firm auditor is refused and the practice list drops M3', async () => {
+      await withEntity(M3.id, (h) => h.query("UPDATE books_access_grant SET expires_at = now() - interval '1 day' WHERE grantor_entity = $1 AND preset = 'auditor'", [M3.id]));
+      const t = await tbBank(U, M3, '2026-10-31', 'auditor');
+      expect(t.status !== undefined && noFigure(t), 'an expired auditor still read ' + JSON.stringify(t).slice(0, 200));
+      const pr = await call(ownerOf(P), 'GET', '/api/books-grants/practice');
+      const c = practiceBank(pr.body, M3.id);
+      expect(pr.status === 200 && c === null, 'practice still lists the expired client ' + JSON.stringify(c));
     });
     await kase('DRIFT-R8-05', 'a revoked grant carries no figure: the firm auditor is refused after the owner revokes', async () => {
       const g = grants['1aud'].body || {}; const gid = g.grant_id || g.id || (g.grant && (g.grant.grant_id || g.grant.id));
