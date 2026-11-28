@@ -15,6 +15,7 @@ const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].s
 const Cash = require(path.join(API, 'lib', 'cash-roles'));
 ok('golden: CASH_ROLES is cash bank upi card (the set every old list held)', same(Cash.CASH_ROLES, ['cash', 'bank', 'upi', 'card']));
 ok('golden: MONEY_ROLES is those plus bank_od', same(Cash.MONEY_ROLES, ['cash', 'bank', 'upi', 'card', 'bank_od']));
+/* MIN fail-closed: a frozen list stays closed - no reader can widen what counts as cash */
 ok('the lists cannot be edited by a reader (frozen)', Object.isFrozen(Cash.CASH_ROLES) && Object.isFrozen(Cash.MONEY_ROLES));
 ok('the cash view reads THE list', require(path.join(API, 'lib', 'books-cashflow')).CASH_ROLES === Cash.CASH_ROLES);
 ok('the tax settlement reads THE money list', require(path.join(API, 'lib', 'books-period-taxed')).MONEY_ROLES === Cash.MONEY_ROLES);

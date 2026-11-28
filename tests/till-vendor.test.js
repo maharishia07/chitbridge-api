@@ -889,7 +889,7 @@ JOBS.push(['⭐⭐⭐ every vendored engine EXECUTES in a browser and hands over
                     /* engines v1.98.0: the statement completeness check the bank page reads */
                     'bank-statement-check.js': 'CBBankStatementCheck',
                     /* engines v1.98.0: parts split out of bank-recon.js and posting.js for the file-size ceiling; each page loads them first; v1.99.0 adds bank-files (OFX reader, loaded lazily by bank-recon) */
-                    'bank-json.js': 'CBBankJson', 'bank-brs.js': 'CBBankBrs', 'bank-files.js': 'CBBankFiles', 'posting-voucher.js': 'CBPostingVoucher' };
+                    'bank-json.js': 'CBBankJson', 'bank-brs.js': 'CBBankBrs', 'bank-files.js': 'CBBankFiles', 'posting-voucher.js': 'CBPostingVoucher', 'posting-bad-debt.js': 'CBPostingBadDebt' }; /* v1.110.12: the bad-debt posting rules split out of posting.js (ACC-418), loaded before it */
   /**
    * ⚠️ ONE ENGINE NOW STANDS ON ANOTHER, so "loads alone" is no longer the whole question — "loads in the order
    * a page will load it" is. convert.js reads window.CBMoney and window.CBUnits at its top, and in an empty
@@ -899,7 +899,7 @@ JOBS.push(['⭐⭐⭐ every vendored engine EXECUTES in a browser and hands over
   /* bank-recon (engines v1.28+, adopted by the web at v1.44.1 in BR1) reads the pack registry at load: engine/tax.js bundles regulation
      and the packs, as engine/tax.js does ahead of it on accounts.html */
   const DEPS = { 'convert.js': ['money.js', 'units.js'], 'bank-recon.js': ['money.js', 'tax.js'],
-                 'accounts-packs.js': ['tax.js', 'chart.js'], 'posting.js': ['money.js', 'tax.js', 'chart.js', 'accounts-packs.js', 'posting-voucher.js'],
+                 'accounts-packs.js': ['tax.js', 'chart.js'], 'posting.js': ['money.js', 'tax.js', 'chart.js', 'accounts-packs.js', 'posting-voucher.js', 'posting-bad-debt.js'],
                  'chart-draw-status.js': ['chart-draw.js'], 'chart-draw-rows.js': ['chart-draw.js'], 'bank-entry.js': ['money.js', 'tax.js'], 'bank-project.js': ['money.js', 'tax.js', 'bank-entry.js'] };
   const files = fs.readdirSync(dir).filter((n) => n.endsWith('.js'));
   assert.ok(files.length >= 9, 'only ' + files.length + ' engines found — this test has stopped looking properly');
