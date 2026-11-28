@@ -24,6 +24,7 @@ const GUARDS_PART = [
   'au-pack-pin-1138.test.cjs', // pack pinning: a day reads under the version in force; restamp forward only, from a period start, audited
   'guards-list.test.cjs', // apitrim 1129: the list in three parts is one array, in order, no name lost or twice
   'acc413-named-credit-both-sides.test.cjs', // ACC-413: a rail credit note that names a bill settles that bill at the buyer too (T9 184.80 / T2 1,136.00)
+  'books-ids-materialized.test.cjs', // SPD-60: the books reads' ids CTE is MATERIALIZED (one aggregate per statement, not one per line on a table with no statistics); mutation red
   'acc414-dispute-ref.test.cjs', // ACC-414: a dispute holds a real bill of the party (number or id); an unknown ref is 404, a settled bill 400
 ];
 module.exports = { GUARDS_PART };
