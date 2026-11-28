@@ -72,6 +72,8 @@ const SHOPS = [
     ok(S.cc + ': the schedule answers 200 with the shop\'s method unset (was 422 for AU and AE)', sch.status === 200 && sch.body.ok === true, JSON.stringify(sch.body));
     if (S.want != null) ok(S.cc + ': the year\'s charge is hand-computed ' + S.want + ' minor', sch.body.total_due_minor === S.want, JSON.stringify([sch.body.total_due_minor, S.want]));
     else ok(S.cc + ': IN still answers (its basis lists no method)', sch.body.total_due_minor > 0, JSON.stringify(sch.body.total_due_minor));
+    if (S.cc !== 'IN') ok(S.cc + ': the answer says the method was assumed, and which', sch.body.method_assumed === true && sch.body.method === (S.cc === 'AU' ? 'prime_cost' : 'slm'), JSON.stringify([sch.body.method, sch.body.method_assumed]));
+    else ok('IN: no method, nothing assumed', sch.body.method === null && sch.body.method_assumed === false, JSON.stringify([sch.body.method, sch.body.method_assumed]));
     const run = await q('POST', '/depreciation/run', { fy: S.fy, through: DAY });
     const posted = X.T.lines.filter((l) => l.entity_id === S.id && l.entry_id === run.body.entry_id).reduce((s, l) => s + Number(l.dr_minor), 0);
     ok(S.cc + ': the run posts the schedule total (schedule = entry debit = register)', run.status === 200 && posted === sch.body.total_due_minor && reg.rows[0].accumulated_minor === posted, JSON.stringify([run.status, run.body.why || run.body.message, posted, sch.body.total_due_minor, reg.rows[0].accumulated_minor]));
@@ -79,7 +81,15 @@ const SHOPS = [
       reg.rows[0].accumulated_minor = 0; reg.rows[0].last_dep_fy = null;
       X.T.setting.get(S.id).depreciation_method = S.other; /* the in-memory store keeps no such column: set on the row */
       const dv = await q('GET', path1);
-      ok(S.cc + ': an explicit method (' + S.other + ') wins over the default', dv.status === 200 && dv.body.ok === true && dv.body.total_due_minor !== S.want, JSON.stringify([dv.status, dv.body.total_due_minor]));
+      ok(S.cc + ': an explicit method (' + S.other + ') wins over the default and is not assumed', dv.status === 200 && dv.body.method === S.other && dv.body.method_assumed === false && dv.body.ok === true && dv.body.total_due_minor !== S.want, JSON.stringify([dv.status, dv.body.total_due_minor]));
+      for (const v of ['banana', 'Prime_Cost', ' prime_cost ', 'slm']) {
+        X.T.setting.get(S.id).depreciation_method = v;
+        const bad = await q('GET', path1);
+        ok(S.cc + ': typed "' + v + '" is refused (422): exact code only, no trim, no case-fold', bad.status === 422, JSON.stringify([bad.status, bad.body.message]));
+      }
+      X.T.setting.get(S.id).depreciation_method = '';
+      const blank = await q('GET', path1);
+      ok(S.cc + ': an empty method is not chosen: the default and assumed', blank.status === 200 && blank.body.method_assumed === true, JSON.stringify([blank.status, blank.body.method]));
       X.T.setting.get(S.id).depreciation_method = 'banana'; /* the in-memory store keeps no such column: set on the row */
       const bad = await q('GET', path1);
       ok(S.cc + ': an unknown method is still refused by the engine (422), never a default rate', bad.status === 422, JSON.stringify([bad.status, bad.body.message]));
