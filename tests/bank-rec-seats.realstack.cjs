@@ -99,8 +99,8 @@ const todoBank = async (who, M, role) => {
 const practiceBank = (body, id) => { const c = ((body && body.clients) || []).find((x) => String(x.entity_id) === String(id)); return c && c.bank ? { reconciled_to: c.bank.reconciled_to, unexplained_minor: c.bank.unexplained_minor } : null; };
 
 async function main() {
-  const P = await business('p'); const M1 = await business('1'); const M2 = await business('2'); const M3 = await business('3'); const M4 = await business('4'); const X = await business('x');
-  for (const M of [M1, M2, M3, M4]) await join(P, M); /* M4 joins the firm's tree but never gives it a grant */
+  const P = await business('p'); const M1 = await business('1'); const M2 = await business('2'); const M3 = await business('3'); const M4 = await business('4'); const M5 = await business('5'); const X = await business('x');
+  for (const M of [M1, M2, M3, M4, M5]) await join(P, M); /* M4 joins the firm's tree but never gives it a grant */
   const A = await person(P, 'a', 'editor'); const U = await person(P, 'u', 'commenter');
   const S = { editor: await person(M1, 'e', 'editor'), commenter: await person(M1, 'c', 'commenter'), viewer: await person(M1, 'v', 'viewer') };
   const app = express();
@@ -110,11 +110,13 @@ async function main() {
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
-    for (const M of [M1, M2, M3, M4, X]) await ledgerOn(M);
+    for (const M of [M1, M2, M3, M4, M5, X]) await ledgerOn(M);
     const grants = {};
-    for (const M of [M1, M2, M3]) { grants[M.tag + 'adv'] = await give(P, M, { preset: 'adviser', posting: 'adviser_posts' }); grants[M.tag + 'aud'] = await give(P, M, { preset: 'auditor' }); expect(grants[M.tag + 'adv'].status === 201 && grants[M.tag + 'aud'].status === 201, 'grants for ' + M.tag); }
+    for (const M of [M1, M2, M3, M5]) { grants[M.tag + 'adv'] = await give(P, M, { preset: 'adviser', posting: 'adviser_posts' }); grants[M.tag + 'aud'] = await give(P, M, { preset: 'auditor' }); expect(grants[M.tag + 'adv'].status === 201 && grants[M.tag + 'aud'].status === 201, 'grants for ' + M.tag); }
     const b1 = await bankIdOf(M1), b2 = await bankIdOf(M2), b3 = await bankIdOf(M3), b4 = await bankIdOf(M4);
     await sign(M4, b4, '2026-10-01', '2026-10-31', 100);
+    const b5 = await bankIdOf(M5); /* a b916 row whose statement ends 25 Oct while the period says 31 Oct: signed to = 25 Oct everywhere */
+    await withEntity(M5.id, (h) => h.query("INSERT INTO bank_rec_log (entity_id, account_id, kind, period_from, period_to, statement_to, open_lines, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, currency, tied) VALUES ($1, $2, 'statement', '2026-10-01', '2026-10-31', '2026-10-25', 0, 0, 100000, 100000, 900, 'AUD', false)", [M5.id, b5]));
     await sign(M1, b1, '2026-05-01', '2026-05-31', 0); await sign(M1, b1, '2026-06-01', '2026-06-30', 700); await sign(M1, b1, '2026-10-01', '2026-10-31', 35432); /* July-September unsigned: the hole */
     await sign(M2, b2, '2026-10-01', '2026-10-31', 35432);
     await sign(M3, b3, '2026-10-01', '2026-10-31', 100); await sign(M3, b3, '2026-10-01', '2026-10-31', 250); /* the same period signed twice: the newest wins */
@@ -176,6 +178,14 @@ async function main() {
       const pr = await call(ownerOf(P), 'GET', '/api/books-grants/practice');
       const c = practiceBank(pr.body, M4.id);
       expect(pr.status === 200 && c === null, 'practice still lists the expired client ' + JSON.stringify(c));
+    });
+    await kase('DRIFT-R8-09', 'a sign-off whose statement ends 25 Oct (period says 31 Oct): the Bank page trial balance line, the practice list and the owner all say signed to 25 Oct', async () => {
+      const tb = await call(ownerOf(M5), 'GET', '/api/books/trial-balance?asOf=2026-10-31');
+      const line = tb.status === 200 && ((tb.body && tb.body.bank) || [])[0];
+      expect(line && line.signed_to === '2026-10-25' && Number(line.unexplained_minor) === 900, 'trial balance bank line ' + JSON.stringify(line));
+      const pr = await call(ownerOf(P), 'GET', '/api/books-grants/practice');
+      const c = practiceBank(pr.body, M5.id);
+      expect(pr.status === 200 && c && c.reconciled_to === '2026-10-25' && c.unexplained_minor === 900, 'practice ' + JSON.stringify(c));
     });
     await kase('DRIFT-R8-05', 'a revoked grant carries no figure: the firm auditor is refused after the owner revokes', async () => {
       const g = grants['1aud'].body || {}; const gid = g.grant_id || g.id || (g.grant && (g.grant.grant_id || g.grant.id));
