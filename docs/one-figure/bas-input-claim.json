@@ -1,10 +1,16 @@
 {
   "figure": "bas-input-claim",
-  "says": "The credit claimed with no tax invoice on a return (the sentence under 1B: how many purchases, how much claimed, how much given back by purchase returns, the box's part) has ONE reader: books-evidence.unsupportedIn. The drill (See them) is the Day book's same flag; nothing else counts the flagged purchases.",
-  "covers": ["bas.1b.unsupported_input"],
+  "says": "The credit claimed with no tax invoice on a return (the sentence under 1B: how many purchases, the input tax claimed on them, the part given back by purchase returns LINKED to those purchases, the credit at risk) has ONE reader: books-evidence.unsupportedIn. The drill (See them) is the Day book's same flag; nothing else counts the flagged purchases, and the box is never its ceiling.",
+  "covers": [
+    "bas.1b.unsupported_input"
+  ],
   "owner": "lib/books-evidence.js",
   "owner_fn": "unsupportedIn",
-  "allowed_elsewhere": ["lib/books-period-taxed.js"],
-  "forbidden": ["unsupportedIn"],
-  "decided": "2026-11-28 DRIFT 7 (walk R4 P2-5): the sentence said 45.00 from 2 purchases while See them listed 75.00 - the 30.00 purchase return that sits in the same box was not said. The claim now carries gross_minor (what the entries add up to), returned_minor (the purchase returns' credit on the input-tax ledger) and tax_minor = gross - returned (never above the box)."
+  "allowed_elsewhere": [
+    "lib/books-period-taxed.js"
+  ],
+  "forbidden": [
+    "unsupportedIn"
+  ],
+  "decided": "2026-11-28 BAS finding 3 (AU R5) supersedes the DRIFT 7 rule 'gross less ALL returns' and the AC-F-04 clamp (books-period-taxed unsupportedInput): gross_minor = input tax claimed on the flagged purchases; returned_minor = the non-reversed purchase returns AGAINST those purchases (party_item.against_ref), each capped at its purchase's claim; tax_minor = gross - returned = the credit at risk. A return on another purchase reduces nothing, so 75.00 stays 75.00 beside a 45.00 box. cb-country to confirm the return-linked rule."
 }
