@@ -16,6 +16,9 @@ on:
 #   strict = main and batch/*: every "committed = generated" check runs. regen = any other branch: CI regenerates the derived files itself and skips those equality checks,
 #   so two PRs that touch routes land in one batch with no regenerate round (the batch build regenerates once). Unset (a laptop) means strict. No test works the mode out itself.
 env:
+  # the branch this run's change lands on: a PR's base, a push to main/develop itself, any other push develop. NEVER a literal main (main is frozen; develop's own derived files are not "in this PR")
+  CB_BASE_BRANCH: ${{ github.base_ref || ((github.ref_name == 'main' || github.ref_name == 'develop') && github.ref_name) || 'develop' }}
+  CB_READABILITY_BASE: origin/${{ github.base_ref || ((github.ref_name == 'main' || github.ref_name == 'develop') && github.ref_name) || 'develop' }}
   CB_GENERATED: ${{ ((github.head_ref || github.ref_name) == 'main' || startsWith(github.head_ref || github.ref_name, 'batch/')) && 'strict' || 'regen' }}
 
 jobs:
@@ -188,8 +191,8 @@ jobs:
       - name: a feature PR carries no derived file (register, contract results, ratchet counts); the batch commits them once
         if: ${{ env.CB_GENERATED == 'regen' }}
         run: |
-          git fetch origin main --depth=1000 || true
-          node tools/generated-guard.cjs --base origin/main
+          git fetch origin "$CB_BASE_BRANCH" --depth=1000 || true
+          node tools/generated-guard.cjs --base "origin/$CB_BASE_BRANCH"
       - name: sign-offs file is one entry per line, sorted, no duplicate key (hand record; tools/hand-file-fix.cjs --fix lays it out)
         run: node tools/hand-file-fix.cjs --check signoffs
       - name: register equals the code (docs/API-REGISTER.md, api-register.json, ERROR-CODES.md); in regen mode only the checks that are not equality can fail
@@ -204,12 +207,12 @@ jobs:
           # D3 (1130): a PR into a batch branch (a fix folding in) must have its own changed routes signed at their current hash; a PR into main is judged as before (the batch re-sign)
           REQUIRE_SIGNED: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' && github.base_ref != 'master' }}
         run: |
-          git fetch origin main --depth=1000 || true
+          git fetch origin "$CB_BASE_BRANCH" --depth=1000 || true
           if [ "$REQUIRE_SIGNED" = "true" ]; then export CB_REQUIRE_SIGNED=1; fi
-          if [ "$HOTFIX" = "true" ]; then node tools/api-ratchet.cjs --base origin/main --hotfix; else node tools/api-ratchet.cjs --base origin/main; fi
-      - name: published OpenAPI, breaking changes against main (informational; a finding is read by cb-api, acknowledged in docs/contracts/api-breaking-ok.json; --strict fails)
+          if [ "$HOTFIX" = "true" ]; then node tools/api-ratchet.cjs --base "origin/$CB_BASE_BRANCH" --hotfix; else node tools/api-ratchet.cjs --base "origin/$CB_BASE_BRANCH"; fi
+      - name: published OpenAPI, breaking changes against the base branch (informational; a finding is read by cb-api, acknowledged in docs/contracts/api-breaking-ok.json; --strict fails)
         if: ${{ always() }}
-        run: node tools/api-openapi-diff.cjs --base origin/main || true
+        run: node tools/api-openapi-diff.cjs --base "origin/$CB_BASE_BRANCH" || true
       - name: the register as an artifact
         if: ${{ always() }}
         uses: actions/upload-artifact@v4

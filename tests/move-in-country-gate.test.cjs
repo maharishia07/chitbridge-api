@@ -258,7 +258,7 @@ t('⭐ the proof holds the stated country, the company id, each held item with c
     assert.strictEqual(JSON.stringify(X.T.entries || []).length, before);
   });
   await ta('⭐ W1.11 the door, shop set to IN: an items preview lands the clean row and HOLDS the HSN one; open bills answer 422 MOVE_IN_COUNTRY', async () => {
-    await X.store.saveSetting(X.db, SHOP, { enabled: true, country: 'IN' });
+    await X.store.saveSetting(X.db, SHOP, { enabled: true, country: 'IN', pack_version: require('../lib/regulation').packFor('IN').version }); /* the AU stamp is not IN's (ACC-420 pin) */
     try {
       const inCsv = 'Product/Service,SKU,Sales price,HSN/SAC\nRice 5kg,R5,320.00,\nCoffee,CF,250.00,0901\n';
       const inDec = [{ incoming: 'Product/Service', field: 'name' }, { incoming: 'SKU', field: 'code' }, { incoming: 'Sales price', field: 'sales_price' }, { incoming: 'HSN/SAC', field: 'hsn' }];
@@ -269,7 +269,7 @@ t('⭐ the proof holds the stated country, the company id, each held item with c
       const billDec = [{ incoming: 'Contact', field: 'contact' }, { incoming: 'Invoice number', field: 'invoice_no' }, { incoming: 'Amount due', field: 'amount_due' }];
       const b = await call('POST', '/move-in/preview', { kind: 'open_bills', source: 'qbo', side: 'payable', csv: billCsv, decisions: billDec, source_country: 'IN' });
       assert.strictEqual(b.status, 422, JSON.stringify(b.body)); assert.strictEqual(b.body.code, 'MOVE_IN_COUNTRY'); assert.ok(/not ready for India/.test(b.body.message), b.body.message);
-    } finally { await X.store.saveSetting(X.db, SHOP, { enabled: true, country: 'AU' }); }
+    } finally { await X.store.saveSetting(X.db, SHOP, { enabled: true, country: 'AU', pack_version: require('../lib/regulation').packFor('AU').version }); }
   });
   await ta('⭐ API-8: a chart moved in through the door, confirmed: 200 with what it added and merged (the answer the allow-list is proved on)', async () => {
     const MI = require(path.join(H.API, 'lib', 'move-in.js'));
