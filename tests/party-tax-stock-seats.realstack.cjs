@@ -94,8 +94,8 @@ async function main() {
       cases.equal = await addCustomer(IN, 'Equal', A);
       cases.empty = await addCustomer(IN, 'Empty', '');
       await withEntity(IN.id, async (h) => {
-        await partyFields.saveTaxIds(h, IN.id, cases.partyOnly, [{ scheme: 'GSTIN', value: B }]);
-        await partyFields.saveTaxIds(h, IN.id, cases.differ, [{ scheme: 'GSTIN', value: B }]);
+        await partyFields.saveTaxIds(h, IN.id, cases.partyOnly, [{ scheme: 'GSTIN', value: gstin('07') }]);
+        await partyFields.saveTaxIds(h, IN.id, cases.differ, [{ scheme: 'GSTIN', value: gstin('19') }]);
         await partyFields.saveTaxIds(h, IN.id, cases.equal, [{ scheme: 'GSTIN', value: A }]);
       });
       const got = await withEntity(IN.id, async (h) => {
@@ -106,7 +106,7 @@ async function main() {
       });
       const by = Object.fromEntries(got.map((r) => [r.id, r]));
       for (const r of got) expect((r.twin || null) === (r.js || null), 'twin ' + r.twin + ' js ' + r.js);
-      expect(by[cases.idOnly].twin === A && by[cases.partyOnly].twin === B && by[cases.differ].twin === B && by[cases.equal].twin === A && !by[cases.empty].twin, JSON.stringify(got));
+      expect(by[cases.idOnly].twin === A && by[cases.partyOnly].twin === gstin('07') && by[cases.differ].twin === gstin('19') && by[cases.equal].twin === A && !by[cases.empty].twin, JSON.stringify(got));
     });
     await kase('R7-02', 'RLS backstop: another business reads none of this shop tax-id rows', async () => {
       const rows = await withEntity(X.id, (h) => partyFields.taxIdsOf(h, X.id, { partyId: cases.differ }));
