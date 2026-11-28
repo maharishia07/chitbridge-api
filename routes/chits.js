@@ -4075,7 +4075,7 @@ async function sourceLinked(req, res, next) {
   return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') });
 }
 /** SEC-117: the answer under a grant is cut to the allow-list (books-evidence.sourceView), LAST; otherwise untouched */
-const cutForGrant = (req, answer) => (req.acting_for_grant ? require('../lib/books-evidence').sourceView(answer) : answer);
+const cutForGrant = (req, answer) => (req.acting_for_grant ? require('../lib/books-evidence').sourceView(answer, entityId(req)) : answer);
 /** SEC-117: the participants column of the one-shot read: a grant never calls the cross-entity function */
 const participantsColumn = (req) => (req.acting_for_grant ? "'[]'::json" : "(SELECT coalesce(json_agg(x), '[]'::json) FROM (SELECT * FROM chit_participants($2)) x)");
 router.use(require('./chits-holds')); /* ASSIGN-NET L11 + L9: GET /holds, /my-work, POST /hand-over-all (static paths: BEFORE /:chit_id) */
