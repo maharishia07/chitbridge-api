@@ -20,7 +20,7 @@ for (const [table, spec] of Object.entries(REG)) {
   const hits = [], stateHits = [];
   const list = files.concat(process.env.SCAN_SELFTEST ? ['selftest.js'] : []);
   for (const rel of list) {
-    if (rel === spec.owner) continue;
+    if (rel === spec.owner || (spec.owner_files || []).includes(rel)) continue; /* a split-out part of the owner (same module, named in the registry) */
     const text = rel === 'selftest.js' ? 'x = `SELECT 1 FROM ' + table + ' g WHERE g.revoked_at IS NULL`;' : strip(fs.readFileSync(path.join(API, rel), 'utf8'));
     const lines = text.split('\n');
     lines.forEach((line, i) => {
