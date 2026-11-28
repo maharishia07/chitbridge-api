@@ -121,29 +121,26 @@ const norm = (sql) => String(sql).replace(/\s+/g, ' ').trim();
       roleGate: (_role, handler) => handler,
       problem: (_req, _res, spec) => refusals.push(spec),
       refusalOf: (err) => ({ status: 503, code: 'CHECK_FAILED', detail: err.message }),
-      ctx: () => ({}),
-      auditorMay: async (req) => {
-        if (who.fail) throw new Error('the check could not run');
-        return !!req.auditor;
-      }
+      ctx: () => ({})
     });
   const gate = gates({});
-  check('books-readers: the owner reads the money', (await gate.mayReadMoney({ owner: true })) === true);
+  const OWNER_REQ = () => ({ identity: { identity_type: 'entity', identity_id: 'shop' } }), STAFF_REQ = () => ({ identity: { identity_type: 'actor', parent_entity_id: 'shop', identity_id: 's', access_level: 'editor', whole_entity: false, can_see_costs: false } }), AUDITOR_REQ = () => ({ identity: { identity_type: 'actor', parent_entity_id: 'shop', identity_id: 'a', access_level: 'commenter', whole_entity: true, can_see_costs: true } });
+  check('books-readers: the owner reads the money', (await gate.mayReadMoney(OWNER_REQ())) === true);
   check('books-readers: a live grant reads the money', (await gate.mayReadMoney({ acting_for_grant: 'g1' })) === true);
-  check("books-readers: the shop's auditor reads the money", (await gate.mayReadMoney({ auditor: true })) === true);
-  check('books-readers: a plain staff seat does not', (await gate.mayReadMoney({})) === false);
-  check("books-readers: a key never reads the money, not even the owner's", (await gate.mayReadMoney({ api_key: 'k', owner: true })) === false);
+  check("books-readers: the shop's auditor reads the money", (await gate.mayReadMoney(AUDITOR_REQ())) === true);
+  check('books-readers: a plain staff seat does not', (await gate.mayReadMoney(STAFF_REQ())) === false);
+  check("books-readers: a key never reads the money, not even the owner's", (await gate.mayReadMoney(Object.assign(OWNER_REQ(), { api_key: 'k' }))) === false);
 
   let nextCalled = 0;
-  await gate.moneyReader({ owner: true }, {}, () => nextCalled++);
+  await gate.moneyReader(OWNER_REQ(), {}, () => nextCalled++);
   check('books-readers: the money gate lets the owner through', nextCalled === 1 && refusals.length === 0);
-  await gate.moneyReader({}, {}, () => nextCalled++);
+  await gate.moneyReader(STAFF_REQ(), {}, () => nextCalled++);
   check('books-readers: the money gate refuses a staff seat 403 OWNER_ONLY in words', nextCalled === 1 && refusals.length === 1 && refusals[0].status === 403 && refusals[0].code === 'OWNER_ONLY' && refusals[0].detail === READ_MONEY_WORDS);
   const broken = gates({ fail: true });
-  await broken.moneyReader({}, {}, () => nextCalled++);
+  await broken.moneyReader({ identity: { identity_type: 'actor', parent_entity_id: 'shop', identity_id: 'a', access_level: 'commenter', whole_entity: true } }, {}, () => nextCalled++);
   check('books-readers: when the check itself fails the gate refuses, it never lets the request through (fail closed)', nextCalled === 1 && refusals.length === 2 && refusals[1].code === 'CHECK_FAILED');
 
-  const periodsReq = { owner: false };
+  const periodsReq = STAFF_REQ();
   await gate.periodsReader(periodsReq, {}, () => nextCalled++);
   check('books-readers: the months list opens to every signed-in seat and says whether this one reads the money', nextCalled === 2 && periodsReq.reads_money === false);
   await gate.periodsReader({ api_key: 'k' }, {}, () => nextCalled++);

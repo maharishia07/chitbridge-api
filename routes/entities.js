@@ -527,7 +527,7 @@ router.get('/me', auth, ...checked('GET /me'), async (req, res) => {
     } else {
       result.rows[0].identity_type = 'entity';
     }
-    result.rows[0].seat = require('../lib/seat-abilities').seatOf(req); /* UX-221: what this seat may open on Home and in Accounts, from the SAME predicates the gates use */
+    result.rows[0].seat = require('../lib/seat-abilities').seatOf(req, await require('../lib/seat-abilities').moneyVerdictOrClosed(req, auth.entityOf(req))); /* UX-221: what this seat may open on Home and in Accounts, from the SAME predicates the gates use */
     result.rows[0].is_practice = await require('../lib/people').practiceOf(auth.entityOf(req), req.identity.identity_id); /* walkfix 1119 (a): every seat reads whether its shop is a practice (the one rule, lib/people firmSql); null = unknown */
 
     /**

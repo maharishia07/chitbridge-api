@@ -71,7 +71,7 @@ const elsewhere = (gate, method, path) => {
   await t('RC-7: the owner own accountant reads the money; a plain staff seat, a view-only manager and a key are still refused (SEC-161)', async () => {
     const { isOwner, isInHouseAccountant, roleGate } = require('../lib/owner');
     const { readers } = require('../lib/books-readers');
-    const { mayReadMoney } = readers({ isOwner, roleGate, problem() {}, refusalOf() {}, ctx: () => ({}), auditorMay: async () => false });
+    const { mayReadMoney } = readers({ isOwner, roleGate, problem() {}, refusalOf() {}, ctx: () => 'shop' });
     const staff = (extra) => ({ identity: Object.assign({ identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', hat: 'act' }, extra) });
     assert.strictEqual(await mayReadMoney(staff({ hat: 'manager' })), true, 'accountant');
     assert.strictEqual(await mayReadMoney(staff({})), false, 'a plain editor');

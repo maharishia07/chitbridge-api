@@ -1,0 +1,98 @@
+{
+ "owner": {
+  "gate": true,
+  "cash": true,
+  "blind": false,
+  "me_money": true
+ },
+ "key_owner": {
+  "gate": false,
+  "cash": false,
+  "blind": false,
+  "me_money": true
+ },
+ "accountant_in_house": {
+  "gate": true,
+  "cash": false,
+  "blind": false,
+  "me_money": true
+ },
+ "manager_no_costs": {
+  "gate": true,
+  "cash": false,
+  "blind": true,
+  "me_money": true
+ },
+ "editor_whole_costs": {
+  "gate": true,
+  "cash": false,
+  "blind": false,
+  "me_money": true
+ },
+ "editor_whole_nocosts": {
+  "gate": false,
+  "cash": false,
+  "blind": true,
+  "me_money": true
+ },
+ "editor_branch_costs": {
+  "gate": false,
+  "cash": false,
+  "blind": false,
+  "me_money": false
+ },
+ "reviewer_auditor": {
+  "gate": true,
+  "cash": false,
+  "blind": false,
+  "me_money": true
+ },
+ "reports_seat": {
+  "gate": false,
+  "cash": false,
+  "blind": true,
+  "me_money": true
+ },
+ "commenter_branch": {
+  "gate": false,
+  "cash": false,
+  "blind": false,
+  "me_money": false
+ },
+ "viewer_whole_costs": {
+  "gate": true,
+  "cash": false,
+  "blind": false,
+  "me_money": false
+ },
+ "viewer_whole_nocosts": {
+  "gate": false,
+  "cash": false,
+  "blind": true,
+  "me_money": false
+ },
+ "manager_viewer": {
+  "gate": true,
+  "cash": false,
+  "blind": false,
+  "me_money": false
+ },
+ "cashier": {
+  "gate": false,
+  "cash": false,
+  "blind": true,
+  "me_money": false
+ },
+ "grant_auditor_costs": {
+  "gate": true,
+  "cash": true,
+  "blind": false,
+  "me_money": false
+ },
+ "grant_adviser": {
+  "gate": true,
+  "cash": false,
+  "blind": true,
+  "me_money": true
+ }
+}
