@@ -15,6 +15,7 @@ let pass = 0, fail = 0;
 const eq = (name, ok, say) => { ok ? pass++ : fail++; console.log((ok ? '   ok   ' : '   FAIL ') + name + (ok ? '' : '  ' + say)); };
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const spec = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), allowed = [spec.owner].concat(spec.allowed_elsewhere || []);
+  if (!Array.isArray(spec.forbidden)) continue; /* a record with its own `signature` (cash-roles.json, RC9) is read by its own test, tests/one-figure-cash.test.cjs; it has no forbidden word to scan */
   const list = files.concat(process.env.SCAN_SELFTEST ? ['selftest.js'] : []), hits = [];
   for (const rel of list) {
     if (allowed.includes(rel)) continue;
