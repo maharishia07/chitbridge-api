@@ -456,11 +456,10 @@ function liveCountRead(db, entity_id) {
 /**
  * ⭐ IN-F-01 (21 Nov): THE BUYER'S TAX ID HAS TWO HOMES — identities.gstn (the add-customer door) and party_tax_id (the party editor,
  * CRM-47). The counter read only the first, so a GSTIN saved on the party screen never reached the bill: a registered buyer was billed
- * as a walk-in (B2C, shop state, no buyer GSTIN). One answer, in the same query (no extra trip): the identity's own, else the party's
- * row of any pack's own tax-id word (tax-shelf.taxIdWordsOfPacks, pack order). party_tax_id is in the baseline (b274).
+ * as a walk-in (B2C, shop state, no buyer GSTIN). One answer, in the same query (no extra trip): the party's own row of any pack's own tax-id word (tax-shelf.taxIdWordsOfPacks, pack order; what the editor saves wins, DRIFT R7),
+ * else the identity's own value (the add-customer door). party_tax_id is in the baseline (b274).
  */
-const BUYER_TAX_ID_SQL = `COALESCE(NULLIF(i.gstn, ''), (SELECT t.value FROM party_tax_id t WHERE t.owner_entity_id = $1 AND t.party_id = i.identity_id
-                                  AND t.scheme = ANY($2::text[]) ORDER BY array_position($2::text[], t.scheme) LIMIT 1))`;
+const buyerTaxIdSql = (id, own) => require('../lib/party-fields').buyerTaxIdSql('$1', '$2', id, own); /* the ONE decision, lib/party-fields (DRIFT R7): the party's own row first, the identity's value the fallback */
 /**
  * ⚠️ THE NAME AND THE NUMBER ARE ON identities. customer_list is the join and carries only the relationship —
  * owner_entity_id, customer_identity_id, groups, and how often they have transacted.
@@ -468,7 +467,7 @@ const BUYER_TAX_ID_SQL = `COALESCE(NULLIF(i.gstn, ''), (SELECT t.value FROM part
  */
 function customersRead(db, entity_id) {
   return db.query(
-    `SELECT i.identity_id, i.display_name, i.otp_contact AS phone, ${BUYER_TAX_ID_SQL} AS gstn, i.address, c.groups, c.last_txn_at, ${require('../lib/customer-groups').SEGMENT_SQL_BASE.replace(/cl\./g, 'c.')} AS segment,
+    `SELECT i.identity_id, i.display_name, i.otp_contact AS phone, ${buyerTaxIdSql('i.identity_id', 'i.gstn')} AS gstn, i.address, c.groups, c.last_txn_at, ${require('../lib/customer-groups').SEGMENT_SQL_BASE.replace(/cl\./g, 'c.')} AS segment,
                 /* ⭐ BOOKS v2 (b274) — read through to_jsonb so this query runs the same before and after the
                    columns exist: a missing column is a NULL here ("limit unknown offline"), never a failed snapshot */
                 to_jsonb(c)->>'credit_days' AS credit_days, to_jsonb(c)->>'credit_limit_minor' AS credit_limit_minor,
@@ -494,12 +493,12 @@ function customersRead(db, entity_id) {
  */
 function suppliersRead(db, entity_id) {
   return db.query(
-    `SELECT s.supplier_entity_id AS id, i.display_name AS name, s.nickname, i.gstn, i.country, to_jsonb(s)->>'party_no' AS party_no
+    `SELECT s.supplier_entity_id AS id, i.display_name AS name, s.nickname, ${buyerTaxIdSql('s.supplier_entity_id', 'i.gstn')} AS gstn, i.country, to_jsonb(s)->>'party_no' AS party_no
            FROM supplier_list s JOIN identities i ON i.identity_id = s.supplier_entity_id
           WHERE s.owner_entity_id = $1 AND ${frag(require('../lib/party-live').liveSql('s'))}
           ORDER BY i.display_name
           LIMIT 2000`,
-    [entity_id]
+    [entity_id, taxShelf.taxIdWordsOfPacks()]
   );
 }
 

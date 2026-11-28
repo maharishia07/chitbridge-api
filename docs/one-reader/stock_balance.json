@@ -1,0 +1,9 @@
+{
+  "_doc": "see docs/one-reader/books_access_grant.json for the rule. Round 7 (28 Nov 2026).",
+  "table": "stock_balance",
+  "owner": "lib/stock-store.js",
+  "decision": "the cache of stock_movement: written only by stock-store post/issue/rebuild, read only by balanceOf, onHand, asAt, sheet; every screen (till /stock, storefront, catalogue) reads onHand. The one seat cut is avg_cost (cost-blind seats get qty only, routes/till.js GET /stock via cost.canReadSafe). RLS: tenant policy, FORCE ROW LEVEL SECURITY",
+  "rls": "tenant",
+  "state_patterns": [],
+  "waivers": []
+}

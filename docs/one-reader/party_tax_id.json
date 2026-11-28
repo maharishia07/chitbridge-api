@@ -1,0 +1,22 @@
+{
+  "_doc": "see docs/one-reader/books_access_grant.json for the rule: one owning module, dated waivers, tests/one-reader-tables.test.cjs. Round 7 (28 Nov 2026).",
+  "table": "party_tax_id",
+  "owner": "lib/party-fields.js",
+  "decision": "taxIdsOf is the ONE reader (editor list, Udyam flag, move-in export); buyerTaxId is the ONE decision on the number a bill names (the party's own row in pack order, else the identity's value; coordinator 28 Nov, option A) and buyerTaxIdSql its SQL twin used by routes/till.js customersRead and suppliersRead; saveTaxIds and applyGstinState are its writers. RLS: tenant policy, FORCE ROW LEVEL SECURITY",
+  "rls": "tenant",
+  "state_patterns": [],
+  "waivers": [
+    {
+      "file": "scripts/books-breaks.cjs",
+      "count": 1,
+      "date": "2026-11-28",
+      "why": "a mutation-test row that names the table in the RLS tripwire text it breaks on purpose; no SQL runs on the table"
+    },
+    {
+      "file": "scripts/reset-and-seed.js",
+      "count": 1,
+      "date": "2026-11-28",
+      "why": "the dev reset clears the table by name before identities (SEC-130); never a read of a figure and never run against production"
+    }
+  ]
+}

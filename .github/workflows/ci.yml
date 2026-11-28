@@ -340,6 +340,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-balance-carry-seats.realstack.cjs
+      - name: DRIFT R7 · party_tax_id + stock_balance per-seat differential and figure rules on real Postgres as cb_app - the buyer tax id is the editor value (SQL twin = JS decision), on hand 16 at avg 6.00
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/party-tax-stock-seats.realstack.cjs
       - name: CUR-1 slice 3 · chit_header.currency_code (b846) and the b847 backfill on real Postgres — seeded as cb_app in two entities, backfilled as the owner; every bucket, mismatch kept as two codes, idempotent, rollback
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
