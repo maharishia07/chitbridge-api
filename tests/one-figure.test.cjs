@@ -14,9 +14,8 @@ const hasWord = (line, w) => line.split(/[^A-Za-z0-9_]/).includes(w);
 let pass = 0, fail = 0;
 const eq = (name, ok, say) => { ok ? pass++ : fail++; console.log((ok ? '   ok   ' : '   FAIL ') + name + (ok ? '' : '  ' + say)); };
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
-  const spec = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
-  if (!Array.isArray(spec.forbidden)) continue; /* a record of another shape (cash-roles.json: a list, not a forbidden word) is guarded by its own test (one-figure-cash) */
-  const allowed = [spec.owner].concat(spec.allowed_elsewhere || []);
+  const spec = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), allowed = [spec.owner].concat(spec.allowed_elsewhere || []);
+  if (!spec.forbidden) { eq(f + ': a spec without a forbidden-word list is a signature spec, guarded by tests/one-figure-cash.test.cjs', !!spec.signature && fs.readFileSync(path.join(__dirname, 'one-figure-cash.test.cjs'), 'utf8').includes(path.basename(f)), 'neither a forbidden list nor a signature guarded in one-figure-cash'); continue; }
   const list = files.concat(process.env.SCAN_SELFTEST ? ['selftest.js'] : []), hits = [];
   for (const rel of list) {
     if (allowed.includes(rel)) continue;
