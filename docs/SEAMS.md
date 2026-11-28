@@ -51,17 +51,17 @@ of file each thing is; this says what already does the job.
 | 74 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 71 | `host` | `chit-sheet.js` |  |
 | 71 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
+| 70 | `view` | `books-payables.js` | group: |
 | 70 | `shape` | `books-practice.js` | a client's practice row: |
 | 70 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 70 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 69 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 69 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
-| 69 | `view` | `books-payables.js` | group: |
+| 69 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
-| 68 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
+| 67 | `facts` | `bill-steps.js` | MY state_log — |
 | 67 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 66 | `named` | `bank-rec-log.js` | W15-71: |
-| 66 | `facts` | `bill-steps.js` | MY state_log — |
 | 66 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `body` | `books-acting.js` | a write's body: |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
@@ -81,8 +81,8 @@ of file each thing is; this says what already does the job.
 | 52 | `status` | `books-backfill.js` | read: |
 | 52 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
 | 52 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
+| 52 | `gate` | `country-setup.js` | gate(h, entity): |
 | 52 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
-| 51 | `gate` | `country-setup.js` | gate(h, entity): |
 | 51 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 50 | `open` | `cap-attention.js` | a count pressed: |
 | 50 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
@@ -101,7 +101,7 @@ of file each thing is; this says what already does the job.
 | 45 | `order` | `cap-iddocs.js` | var LIST = null; |
 | 45 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 44 | `load` | `books-grant-view.js` |  |
-| 43 | `changes` | `books-store.js` |  |
+| 44 | `changes` | `books-store.js` |  |
 | 42 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 42 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 42 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
