@@ -1,0 +1,13 @@
+{
+  "figure": "counter.today.total (the counter's day: sales, returns, expenses, net, by tender; the header pill, the menu card figure and the day panel)",
+  "owner": "tools/tally-connector/till.html",
+  "owner_fn": "dayFigures",
+  "kind": "page-function",
+  "second_reader": ["CBRollup.totals(", ".reduce(function(a, b){ return a + (Number(b.total) || 0); }, 0)"],
+  "covers": [
+    "CloudHost.state() (the header pill, STATE.today), menuFig('today') (the menu card's figure) and menuTodayBody() (Sales / Bills / Returns / Expenses / Net / by tender) each read dayFigures(rows), which is the engine's CBRollup.totals and its one fallback. The page may not add the day's bills up a second way.",
+    "The day panel's rows are the header's rows: the document rows (a despatch, a receipt, a withdrawn bill) are dropped by todayBills() as state() drops them.",
+    "tests/one-figure-counter-today.test.cjs holds the hand case (two sales 1000 + 500, a 400 cash return, a 100 expense, a stock note) and goes red when a reader goes back to adding the rows by hand."
+  ],
+  "decided": "2026-11-28 drift exit (Athi: all drift fixed tonight). The engine (CBRollup.totals) is the day's one calculation; Sales = gross, Net = total, and the card shows the Net the header shows."
+}

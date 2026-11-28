@@ -9,7 +9,7 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 222 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 223 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 214 | `rows` | `crm.js` | still in them: |
 | 198 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 185 | `words` | `variant.browser.js` |  |
@@ -19,7 +19,7 @@ of file each thing is; this says what already does the job.
 | 144 | `item` | `bank-band.js` |  |
 | 133 | `money` | `bill-privacy.js` |  |
 | 121 | `list` | `cap-flag.js` |  |
-| 116 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 117 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 116 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 113 | `entry` | `books-store.js` |  |
 | 106 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
@@ -59,9 +59,9 @@ of file each thing is; this says what already does the job.
 | 69 | `view` | `books-payables.js` | group: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 68 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
+| 67 | `facts` | `bill-steps.js` | MY state_log — |
 | 67 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 66 | `named` | `bank-rec-log.js` | W15-71: |
-| 66 | `facts` | `bill-steps.js` | MY state_log — |
 | 66 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `body` | `books-acting.js` | a write's body: |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
@@ -166,10 +166,10 @@ of file each thing is; this says what already does the job.
 | 28 | `cblog` | `core.js` | const __cblog = []; |
 | 28 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 28 | `chart` | `fx-rates.js` |  |
+| 28 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 27 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 27 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
 | 27 | `plan` | `crm-leads.js` | versus new is the owner's decision (docs/critique/CRM-247-248.md), never made here. |
-| 27 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 26 | `side` | `books-grant-reports.js` |  |
 | 26 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 26 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |

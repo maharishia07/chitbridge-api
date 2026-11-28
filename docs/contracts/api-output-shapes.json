@@ -4308,7 +4308,8 @@
               "null"
             ]
           },
-          "since": {}
+          "since": {},
+          "sales_by_day": {}
         },
         "additionalProperties": false
       },
