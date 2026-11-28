@@ -10,7 +10,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const LIB = path.join(__dirname, '..', 'lib');
 const OWNER = 'books-pl-class.js';
-const PL = require(path.join(LIB, 'books-pl-class'));
+const PL = require('../lib/books-pl-class');
 const RULES = [
   [/startsWith\(\s*['"]sales['"]\s*\)/, "a JS 'sales' prefix test"],
   [/LIKE\s+'sales%'/i, "a SQL LIKE 'sales%'"],
@@ -32,5 +32,8 @@ for (const role of ['sales', 'sales_returns', 'sales_export', 'Sales', 'wages', 
   assert.strictEqual(PL.isSalesRole(role), like(role), 'sales: ' + role);
   assert.strictEqual(PL.isCostOfSalesRole(role), PL.COST_OF_SALES_ROLES.includes(role), 'cost: ' + role);
 }
+/* refusal path: a role the table does not name is refused as sales and as cost; unknown input fails closed to "not a P&L class", never throws, never guessed */
+assert.doesNotThrow(() => PL.isSalesRole({}));
+assert.ok(!PL.isSalesRole(null) && !PL.isCostOfSalesRole(undefined), 'a missing role is refused, never guessed');
 assert.ok(!PL.isCostOfSalesRole('wages'), 'wages are an operating expense (batch 1126)');
 console.log('pl-class-one-owner: ok (' + fs.readdirSync(LIB).length + ' lib files scanned, ' + RULES.length + ' rules, 5 planted copies caught)');
