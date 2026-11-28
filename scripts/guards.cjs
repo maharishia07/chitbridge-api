@@ -8,6 +8,8 @@
  * So GUARDS is a list somebody chose. `--all` runs the rest and is honest that some of it needs a server.
  *   node scripts/guards.cjs         the offline set — safe anywhere, seconds
  *   node scripts/guards.cjs --all   every test file, including the ones that need a server or a database
+ *   node scripts/guards.cjs --list test-results/pr-scope.list
+ *                                   only the names in that file (a PR's scope, scripts/pr-scope.cjs); order and every other rule unchanged; absent = the whole list
  *   node scripts/guards.cjs --junit test-results/guards.xml
  *                                   also write a JUnit report, one <testcase> per file, named by the board's key
  *                                   (`chitbridge-api/tests/<file>`) — CI posts it to the test board (ci.yml)
@@ -21,12 +23,15 @@ const fs = require('fs'), path = require('path'), { spawnSync } = require('child
 const TESTS = path.join(__dirname, '..', 'tests');
 const { GUARDS } = require('./guards-list.cjs');
 const all = process.argv.indexOf('--all') >= 0;
+const listAt = process.argv.indexOf('--list');
+const ONLY = listAt >= 0 ? new Set(fs.readFileSync(process.argv[listAt + 1], 'utf8').split(/\s+/).filter(Boolean)) : null;
 const files = all
   ? fs
       .readdirSync(TESTS)
       .filter((item) => /\.test\.(js|cjs)$/.test(item))
       .sort()
   : GUARDS.filter((item) => {
+      if (ONLY && !ONLY.has(item)) return false;
       if (fs.existsSync(path.join(TESTS, item))) return true;
       console.log('  ⚠️  ' + item + ' is listed but missing — renamed, or deleted without updating this list');
       return false;

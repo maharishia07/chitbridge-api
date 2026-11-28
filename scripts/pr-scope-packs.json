@@ -1,0 +1,681 @@
+{
+ "_about": "DERIVED from C:/dev/toolset/packs.json (the one test library map, owner cb-qa) by `node scripts/pr-scope.cjs --sync-packs <packs.json>`. Never edit by hand.",
+ "areas": {
+  "front-door": {
+   "owns": [
+    "routes/signin.js",
+    "routes/identity-docs.js",
+    "routes/kyb.js",
+    "lib/signin*",
+    "lib/identity*",
+    "lib/otp.js",
+    "lib/jwt-verify.js",
+    "lib/person-session.js",
+    "lib/dev-otp.js"
+   ],
+   "white": [
+    "agent-signin-body.test.cjs",
+    "auth-before-validate.test.cjs",
+    "auth-first.test.cjs",
+    "auth-middleware.test.js",
+    "current-actor.test.cjs",
+    "dev-otp.test.js",
+    "employee-first-signin.test.cjs",
+    "handle.test.js",
+    "iddocs-verify.test.cjs",
+    "identity-auth.test.js",
+    "identity.test.js",
+    "idoc-normalise.test.cjs",
+    "idoc-subject.test.cjs",
+    "jwt-rotation.test.cjs",
+    "person-session.test.cjs",
+    "shop-name-breaks.test.js",
+    "shop-name.test.js",
+    "signin-contact.test.cjs",
+    "signin-routes.test.cjs",
+    "signin.test.js",
+    "signup-context.test.js",
+    "user-id-rule.test.cjs",
+    "userid.test.cjs"
+   ],
+   "impacts": [
+    "home",
+    "employee-view",
+    "settings-governance",
+    "layout"
+   ]
+  },
+  "home": {
+   "owns": [
+    "routes/facts.js",
+    "lib/home-facts.js",
+    "lib/entity-header.js"
+   ],
+   "white": [
+    "bare-slate.test.cjs",
+    "entities-header.test.cjs",
+    "home-facts.test.cjs",
+    "pulse.test.cjs",
+    "rail-actions.test.cjs"
+   ],
+   "impacts": [
+    "layout"
+   ]
+  },
+  "catalogue": {
+   "owns": [
+    "routes/catalogue*.js",
+    "routes/products.js",
+    "routes/adopt.js",
+    "routes/supplies.js",
+    "routes/definitions.js",
+    "lib/catalogue-*",
+    "lib/categories.js",
+    "lib/variant*",
+    "lib/lotfields.js",
+    "lib/inventory.js",
+    "lib/stock-*"
+   ],
+   "white": [
+    "adopt.test.js",
+    "availability.test.js",
+    "catalogue-blueprint.test.js",
+    "catalogue-columns.test.js",
+    "catalogue-read.test.js",
+    "categories.test.js",
+    "column-home.test.cjs",
+    "column-rules.test.cjs",
+    "csv-preflight.test.js",
+    "csv.test.js",
+    "google-availability.test.cjs",
+    "groupsum-selection.test.js",
+    "gs1.test.js",
+    "item-cost.test.js",
+    "item-kind.test.cjs",
+    "itemmatch-qualifier.test.cjs",
+    "lotfields.test.js",
+    "mint-riders.test.cjs",
+    "network-catalogue.test.cjs",
+    "products-bulk.test.cjs",
+    "search-engine.test.js",
+    "stock-cycle.test.js",
+    "variant.test.js",
+    "xlsx-read.test.js",
+    "xlsx-write.test.js"
+   ],
+   "impacts": [
+    "selling",
+    "online-order",
+    "bill",
+    "layout"
+   ]
+  },
+  "selling": {
+   "owns": [
+    "routes/till.js",
+    "routes/counters.js",
+    "routes/offers.js",
+    "routes/quick-keys.js",
+    "routes/network-offers.js",
+    "lib/offers-*",
+    "lib/rewards.js",
+    "lib/reward-store.js",
+    "lib/points.js",
+    "lib/pricing-engine.js",
+    "lib/quick-keys.js"
+   ],
+   "white": [
+    "catalogue-visibility.test.js",
+    "combo-templates.test.cjs",
+    "counter-claim.test.js",
+    "counter-gates.test.cjs",
+    "exposure-cost.test.js",
+    "offerable.test.cjs",
+    "offers-engine.test.js",
+    "offr04-cost-gate.test.cjs",
+    "page-name.test.cjs",
+    "pages-parse.test.js",
+    "points.test.js",
+    "reward-cycle.test.js",
+    "rewards.test.js",
+    "scalecode.test.js",
+    "screen-kit.test.cjs",
+    "till-agent-says.test.js",
+    "till-exits.test.js",
+    "till-hidden.test.js",
+    "till-origin.test.cjs",
+    "till-retain.test.js",
+    "till-shippable.test.cjs",
+    "till-shop-folder.test.js",
+    "till-shop-move.test.cjs",
+    "till-vendor.test.js",
+    "till-watch.test.js",
+    "visibility-cap.test.js",
+    "visibility-mirror.test.cjs"
+   ],
+   "impacts": [
+    "bill",
+    "day-close",
+    "tasks-orders",
+    "layout"
+   ]
+  },
+  "bill": {
+   "owns": [
+    "routes/tax.js",
+    "routes/invoice.js",
+    "lib/money.js",
+    "lib/tax*.js",
+    "lib/docnumber.js",
+    "lib/issued-invoice.js",
+    "lib/bill-*.js",
+    "lib/slab-cites.js",
+    "lib/qty.js"
+   ],
+   "white": [
+    "bill-checks.test.js",
+    "bill-use.test.cjs",
+    "bills-folder.test.cjs",
+    "bills-private.test.cjs",
+    "books-rcm.test.cjs",
+    "convert.test.cjs",
+    "currency-envelope.test.cjs",
+    "docnumber-gate.test.js",
+    "docnumber-scheme.test.cjs",
+    "docnumber.test.js",
+    "governed-currency.test.js",
+    "money-language.test.js",
+    "money-round.test.js",
+    "money.test.js",
+    "no-tax-reformula.test.cjs",
+    "numerals.test.js",
+    "one-rounding-rule.test.cjs",
+    "price-provenance.test.cjs",
+    "printer.test.js",
+    "qty.test.js",
+    "rev01-price-includes-tax.test.js",
+    "rev02-no-rerate-on-send.test.js",
+    "rev04-cost-leak.test.js",
+    "slab-cites.test.js",
+    "tax-copy.test.cjs",
+    "tax-governance.test.js",
+    "tax-lines.test.js",
+    "tax-registration.test.js",
+    "tax-scheme.test.js",
+    "tax-slab.test.js",
+    "tax-truth.test.cjs",
+    "tax-vendor.test.js",
+    "tax.test.js",
+    "two-sided-bill.test.cjs",
+    "two-sided-books.test.cjs",
+    "units-alias.test.js"
+   ],
+   "impacts": [
+    "selling",
+    "ledger",
+    "day-close",
+    "financials",
+    "payments-advice",
+    "layout"
+   ]
+  },
+  "day-close": {
+   "owns": [
+    "lib/dayopen.js",
+    "lib/period.js",
+    "lib/rollup.js",
+    "lib/till-summary.js",
+    "lib/retention.js"
+   ],
+   "white": [
+    "books-period.test.cjs",
+    "books-year.test.cjs",
+    "dayopen.test.js",
+    "retention-floor.test.js",
+    "rollup.test.js",
+    "stuck-close.test.cjs"
+   ],
+   "impacts": [
+    "ledger",
+    "financials",
+    "layout"
+   ]
+  },
+  "online-order": {
+   "owns": [
+    "routes/capture.js",
+    "routes/channels.js",
+    "lib/orders.js",
+    "lib/orderhub.js",
+    "lib/order-input.js",
+    "lib/capture.js",
+    "lib/channels.js",
+    "lib/deliverline.js",
+    "lib/whatsapp-*.js"
+   ],
+   "white": [
+    "channels.test.js",
+    "goods-in-accepts.test.cjs",
+    "network-storefront.test.cjs",
+    "order-input.test.js",
+    "orderhub.test.js",
+    "orders.test.js"
+   ],
+   "impacts": [
+    "tasks-orders",
+    "bill",
+    "payments-advice",
+    "messaging",
+    "layout"
+   ]
+  },
+  "tasks-orders": {
+   "owns": [
+    "routes/chits.js",
+    "lib/assign.js",
+    "lib/amend.js",
+    "lib/autoraise.js",
+    "lib/sla.js",
+    "lib/workroute.js",
+    "lib/workpattern.js",
+    "lib/rail.js",
+    "lib/rail-actions.js"
+   ],
+   "white": [
+    "case-fields.test.js",
+    "dispute-scoping.test.cjs",
+    "incidents.test.js",
+    "line-complete.test.cjs",
+    "rev16-delta-cursor-stamped-first.test.js",
+    "round-trips-chit.test.cjs",
+    "sheet.test.js",
+    "support-desks.test.cjs",
+    "till-line-answer.test.cjs",
+    "worklist-unassigned.test.cjs"
+   ],
+   "impacts": [
+    "messaging",
+    "home",
+    "layout"
+   ]
+  },
+  "ledger": {
+   "owns": [
+    "routes/books.js",
+    "routes/connectors.js",
+    "routes/integrations.js",
+    "lib/books*.js",
+    "lib/ledger.js",
+    "lib/posting.js",
+    "lib/sides.js",
+    "lib/accounts-packs.js",
+    "lib/bookpack.js"
+   ],
+   "white": [
+    "books-auto-post.test.cjs",
+    "books-counter-snapshot.test.cjs",
+    "books-dates-tz.test.cjs",
+    "books-fixes.test.cjs",
+    "books-hooks.test.cjs",
+    "books-manual-events.test.cjs",
+    "books-post.test.cjs",
+    "books-preview.test.cjs",
+    "books-recurring.test.cjs",
+    "books-routes.test.cjs",
+    "books-store-sql.test.cjs",
+    "books-tally.test.cjs",
+    "books-todo.test.cjs",
+    "books-voucher-series.test.cjs",
+    "books-voucher-type-write.test.cjs",
+    "books-writer.test.cjs",
+    "connector-kit.test.js",
+    "sides.test.cjs"
+   ],
+   "impacts": [
+    "financials",
+    "home",
+    "layout"
+   ]
+  },
+  "financials": {
+   "owns": [
+    "lib/gst-returns.js",
+    "lib/receivables.js",
+    "lib/reporting.js"
+   ],
+   "white": [
+    "reporting.test.js"
+   ],
+   "impacts": [
+    "layout"
+   ]
+  },
+  "crm": {
+   "owns": [
+    "routes/crm.js",
+    "routes/relationships.js",
+    "lib/crm*.js",
+    "lib/customer-groups.js",
+    "lib/party-fields.js",
+    "lib/match.js"
+   ],
+   "white": [
+    "crm-followups.test.cjs",
+    "crm-interactions.test.cjs",
+    "crm-maytrade.test.cjs",
+    "crm-read.test.cjs",
+    "crm-remove-walkin.test.cjs",
+    "crm-segment.test.cjs",
+    "crm-sweep.test.cjs",
+    "customer-by-name.test.cjs",
+    "local-supplier.test.js",
+    "may-trade.test.cjs",
+    "party-no-at-add.test.cjs",
+    "supplier-list-scope.test.cjs"
+   ],
+   "impacts": [
+    "home",
+    "online-order",
+    "layout"
+   ]
+  },
+  "messaging": {
+   "owns": [
+    "routes/notifications.js",
+    "routes/events.js",
+    "routes/attachments.js",
+    "lib/notify.js",
+    "lib/events.js",
+    "lib/signin-events.js"
+   ],
+   "white": [
+    "bell-delivery.test.js",
+    "bell-param.test.cjs",
+    "notifications-count.test.cjs",
+    "speech.test.js",
+    "whatsapp-out.test.js"
+   ],
+   "impacts": [
+    "home",
+    "layout"
+   ]
+  },
+  "payments-advice": {
+   "owns": [
+    "routes/invoice.js",
+    "lib/instruments.js",
+    "lib/receivables.js"
+   ],
+   "white": [
+    "books-payments.test.cjs"
+   ],
+   "impacts": [
+    "ledger",
+    "tasks-orders",
+    "financials",
+    "layout"
+   ]
+  },
+  "standards": {
+   "owns": [
+    "scripts/guards.cjs",
+    "lib/screen-kit.js",
+    "lib/numerals.js",
+    "lib/locale.browser.js"
+   ],
+   "white": [
+    "board-kinds.test.cjs",
+    "consolidate-units.test.js",
+    "defaults.test.js",
+    "entity-cast-guard.test.cjs",
+    "entity-kind.test.cjs",
+    "exports-exist.test.cjs",
+    "gherkin.test.js",
+    "iso8601.test.cjs",
+    "junit-board.test.js",
+    "jurisdiction.test.js",
+    "me-include.test.cjs",
+    "namespace.test.cjs",
+    "one-name-one-function.test.cjs",
+    "per-copy-design.test.cjs",
+    "proof-exit.test.cjs",
+    "query-shape.test.js",
+    "read-batch.test.js",
+    "round-trips-all.test.cjs",
+    "round-trips-till.test.cjs",
+    "round-trips.test.cjs",
+    "run-tests-exit.test.cjs",
+    "snapshot-wire.test.js",
+    "tdz-guard.test.js",
+    "test-board.test.js",
+    "testnews.test.cjs",
+    "trips-headers.test.cjs",
+    "type-tokens.test.js",
+    "verdict.test.js",
+    "web-api-contract.test.cjs"
+   ],
+   "impacts": [
+    "layout"
+   ]
+  },
+  "settings-governance": {
+   "owns": [
+    "routes/governance.js",
+    "routes/keys.js",
+    "routes/entities.js",
+    "lib/gov*.js",
+    "lib/policy.js",
+    "lib/limits.js",
+    "lib/access*.js",
+    "lib/visibility-cap.js",
+    "lib/cmdb.js",
+    "lib/jurisdiction.js",
+    "lib/regional.js",
+    "migrations/*"
+   ],
+   "white": [
+    "access-events.test.cjs",
+    "cmdb.test.cjs",
+    "conf-cache.test.cjs",
+    "cors-headers.test.cjs",
+    "ctp-address.test.cjs",
+    "ctp-collision.test.cjs",
+    "ctp-conformance.test.cjs",
+    "ctp-query.test.cjs",
+    "db-coldstart.test.js",
+    "engine-boundary.test.js",
+    "engine-versions.test.cjs",
+    "engines-pinned.test.js",
+    "env-posture.test.cjs",
+    "govcontext.test.js",
+    "governance-report.test.cjs",
+    "govresolve-ctp.test.cjs",
+    "iam-access.test.cjs",
+    "key-scopes.test.js",
+    "knownerr.test.js",
+    "limiter-paths.test.cjs",
+    "limits.test.cjs",
+    "meters.test.cjs",
+    "migration-lint.test.cjs",
+    "migration-rerunnable.test.cjs",
+    "migration-rls.test.js",
+    "network-authority.test.cjs",
+    "policy-defaults.test.js",
+    "policy-set.test.js",
+    "request-log.test.cjs",
+    "rls-context.test.cjs",
+    "rls-guard-baseline.test.cjs",
+    "rls-predicate.test.cjs",
+    "root-link.test.cjs",
+    "route-auth.test.js",
+    "schema-probe.test.cjs",
+    "scope-leak.test.cjs",
+    "sql-placeholders.test.cjs",
+    "sql-runner.test.js",
+    "test_governance.js",
+    "write-limits.test.js"
+   ],
+   "impacts": [
+    "front-door",
+    "selling",
+    "bill",
+    "employee-view",
+    "layout"
+   ]
+  },
+  "employee-view": {
+   "owns": [
+    "lib/employee-code.js",
+    "lib/person-session.js",
+    "lib/holder.js",
+    "lib/owner.js"
+   ],
+   "white": [
+    "cost-never-to-employees.test.cjs",
+    "employee-code.test.cjs",
+    "hat-gate.test.cjs"
+   ],
+   "impacts": [
+    "selling",
+    "layout"
+   ]
+  },
+  "workshop": {
+   "owns": [
+    "routes/network-design.js",
+    "routes/testing.js",
+    "routes/assist.js",
+    "routes/simulator.js",
+    "lib/network-*.js",
+    "lib/trace.js",
+    "lib/raida.js",
+    "lib/testboard.js",
+    "lib/ai.js"
+   ],
+   "white": [
+    "ai-vision.test.js",
+    "beckn-map.test.js",
+    "canon-depth.test.js",
+    "canon.test.js",
+    "claim-series.test.cjs",
+    "column-parity.test.js",
+    "form-handshake.test.js",
+    "kit-update.test.js",
+    "network-build.test.js",
+    "network-view.test.js",
+    "network.spec.js",
+    "raida.test.cjs",
+    "requirements.test.js",
+    "schedule.test.js",
+    "tier2-record.test.js",
+    "vault-sections.test.js"
+   ],
+   "impacts": [
+    "layout"
+   ]
+  },
+  "layout": {
+   "owns": [],
+   "white": [],
+   "impacts": []
+  },
+  "employees": {
+   "owns": [
+    "routes/actors.js",
+    "routes/people.js",
+    "lib/access.js"
+   ],
+   "white": [
+    "people.test.cjs",
+    "employee-code.test.cjs",
+    "iam-access.test.cjs",
+    "access-events.test.cjs",
+    "cost-never-to-employees.test.cjs"
+   ],
+   "impacts": [
+    "selling",
+    "employee-view",
+    "layout"
+   ]
+  },
+  "finance": {
+   "owns": [
+    "lib/collections*.js",
+    "lib/credit-limit*.js"
+   ],
+   "white": [
+    "books-collections.test.cjs"
+   ],
+   "impacts": [
+    "ledger",
+    "financials",
+    "payments-advice",
+    "layout"
+   ]
+  },
+  "leads": {
+   "owns": [
+    "lib/crm-leads*.js",
+    "routes/crm-leads*.js"
+   ],
+   "white": [
+    "crm-leads.test.cjs"
+   ],
+   "impacts": [
+    "crm",
+    "layout"
+   ]
+  },
+  "network": {
+   "owns": [
+    "routes/network-offers.js"
+   ],
+   "white": [
+    "network-authority.test.cjs",
+    "network-build.test.js",
+    "network-view.test.js",
+    "network-validate.test.cjs"
+   ],
+   "impacts": [
+    "selling",
+    "online-order",
+    "layout"
+   ]
+  },
+  "showcase": {
+   "owns": [],
+   "white": [
+    "network-storefront.test.cjs"
+   ],
+   "impacts": [
+    "online-order",
+    "layout"
+   ]
+  },
+  "crossing": {
+   "owns": [
+    "lib/chit-proposal.js",
+    "routes/chit-proposals.js",
+    "lib/ctpreturn.js",
+    "lib/remote-catalogue.js",
+    "lib/remote-party.js",
+    "lib/network-search.js"
+   ],
+   "white": [
+    "chit-proposals.test.cjs",
+    "remote-catalogue.test.cjs",
+    "send-seller-currency.test.cjs",
+    "ctp-return-path.test.cjs",
+    "ctp-return-door.test.cjs",
+    "ctp-return-disputes.test.cjs",
+    "ctp-return-gaps.test.cjs",
+    "ctp-window-shopping.test.cjs",
+    "adopt.test.js"
+   ],
+   "impacts": [
+    "messaging",
+    "tasks-orders"
+   ]
+  }
+ }
+}
