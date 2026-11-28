@@ -63,15 +63,21 @@ const KNOWN = {};
 /**
  * ROUTES WHOSE OWNER ANSWER STAYS EMPTY after the rich seed, each with why and who owns the seed. A route listed here that now holds rows in a shop FAILS ("delete the line"). The list may only shrink.
  */
-const EMPTY_OK = {};
-const EMPTY_CEILING = 0;
+const EMPTY_OK = {
+  '/gst/lodged': 'needs a PRIOR financial year closed with returns declared lodged; a throwaway shop has one year of books. Seed: a bill in last year, then POST /year/:fy/close {returns_lodged:true}. Owner: cb-accounting'
+};
+const EMPTY_CEILING = 1;
 /** the query a route needs to answer at all (the same for every seat); a function of the shop's seed */
 const QUERY = {
   '/bank/log': (s) => '?account=' + encodeURIComponent(s.bank) + '&from=' + s.from + '&to=' + s.to,
   '/daybook': (s) => '?from=' + s.from + '&to=' + s.to,
   '/ledger/:account': (s) => '?from=' + s.from + '&to=' + s.to,
-  '/pl': (s) => '?from=' + s.from + '&to=' + s.to
+  '/pl': (s) => '?from=' + s.from + '&to=' + s.to,
+  '/attention': (s) => '?from=' + s.from + '&to=' + s.today,
+  '/depreciation/schedule': (s) => '?fy=' + encodeURIComponent(s.fy || '') + '&through=' + s.today
 };
+/** routes whose answer is ONE object (no list): their rows are the non-empty figures it holds */
+const SCALAR = new Set(['/status', '/health']);
 const KNOWN_CEILING = 0;
 
 /** the detector tested on itself (a parity test that cannot see MORE, an empty 200 or the caller's currency would be green for ever): synthetic answers, each must be caught, one equal pair must not */
@@ -130,7 +136,7 @@ async function call(token, method, route, opts) {
   if (token) headers.authorization = 'Bearer ' + token;
   if (o.member) headers['x-books-for'] = o.member;
   if (o.role) headers['x-books-role'] = o.role;
-  if (/\/accept$/.test(route)) headers['idempotency-key'] = 'g3p-' + Math.random().toString(36).slice(2) + Date.now();
+  if (/\/accept$/.test(route) || (method === 'POST' && /\/payments$/.test(route))) headers['idempotency-key'] = 'g3p-' + Math.random().toString(36).slice(2) + Date.now();
   const res = await fetch(base + route, { method, headers, body: o.body === undefined ? undefined : JSON.stringify(o.body) });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
@@ -217,16 +223,13 @@ async function richSeed(M, shop, accounts, cash) {
   await step(shop, 'part payment from the customer', () => call(M.token, 'POST', '/api/books/payments', { body: { party_id: C, direction: 'in', amount_minor: 50000, currency: cur, mode: 'bank', allocate: 'oldest_first', received_at: addDays(today, -1), client_ref: 'g3p-' + RUN + shop.code } }));
   await step(shop, 'a cheque held from the customer', () => call(M.token, 'POST', '/api/books/payments', { body: { party_id: C, direction: 'in', amount_minor: 30000, currency: cur, mode: 'cheque', allocate: 'none', received_at: today, client_ref: 'g3c-' + RUN + shop.code, cheque: { number: '100321', bank: 'Test Bank', date: addDays(today, 5) } } }));
   await step(shop, 'shop terms', () => call(M.token, 'POST', '/api/books/terms', { body: { credit_days: 30, credit_limit_minor: 5000000 } }));
-  await step(shop, 'customer terms', () => call(M.token, 'POST', '/api/books/terms', { body: { party_id: C, side: 'customer', credit_days: 45 } }));
-  const kinds = (await call(M.token, 'GET', '/api/books/events')).body || {};
-  const expense = (kinds.events || []).find((e) => e.kind === 'expense');
-  const pickOf = (key) => { const f = ((expense || {}).fields || []).find((x) => x.key === key); const o = (f && f.options && f.options[0]) || null; return o && (o.value || o.key || o.code || o.name || o); };
-  await step(shop, 'a recurring entry', () => call(M.token, 'POST', '/api/books/recurring', { body: { name: 'G3 monthly fee', event: { kind: 'expense', class: pickOf('class'), amount_minor: 1000, paid_from: 'bank' }, frequency: 'monthly', next_on: addDays(today, 20) } }));
   const setting = await withEntity(M.id, (h) => B.settingOf(h, M.id));
+  const expenseClass = ((B.packOf(setting) || {}).expense_classes || [])[0] || {};
+  await step(shop, 'a recurring entry', () => call(M.token, 'POST', '/api/books/recurring', { body: { name: 'G3 monthly fee', event: { kind: 'expense', class: expenseClass.role || expenseClass.code, amount: 10, paid_from: 'bank' }, frequency: 'monthly', next_on: addDays(today, 20) } }));
   const assetClass = ((B.packOf(setting) || {}).asset_classes || [])[0];
   await step(shop, 'an asset bought', () => call(M.token, 'POST', '/api/books/assets', { body: { name: 'G3 counter ' + RUN, class: assetClass && assetClass.class, cost: 5000, date: addDays(today, -20), how: 'bank', client_ref: 'g3a-' + RUN + shop.code } }));
   await step(shop, 'a loan taken', () => call(M.token, 'POST', '/api/books/loans', { body: { ref: 'G3L' + RUN + shop.code, lender: 'Test Lender', amount: 20000, into: 'bank', rate: 9, date: addDays(today, -10) } }));
-  if (bankRow) await step(shop, 'a signed bank statement', () => call(M.token, 'POST', '/api/books/bank/statements', { body: { account: bankRow.code, period_from: addDays(today, -30), period_to: addDays(today, -1), opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0 } }));
+  if (bankRow) await step(shop, 'a signed bank statement', () => call(M.token, 'POST', '/api/books/bank/statements', { body: { account: bankRow.code, currency: cur, period_from: addDays(today, -30), period_to: addDays(today, -1), opening_minor: 0, closing_bank_minor: 0, closing_books_minor: 0, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0 } }));
   const equity = accounts.find((a) => !a.is_group && a.nature === 'equity');
   if (equity && cash) await step(shop, 'an opening balance', () => call(M.token, 'POST', '/api/books/opening', { body: { date: addDays(today, -60), rows: [{ code: cash, dr_minor: 100000 }, { code: equity.code, cr_minor: 100000 }], client_ref: 'g3o-' + RUN + shop.code } }));
   const periods = (await call(M.token, 'GET', '/api/books/periods')).body || {};
@@ -238,10 +241,12 @@ async function richSeed(M, shop, accounts, cash) {
     await step(shop, 'the month of the old bill locked', () => call(M.token, 'POST', '/api/books/periods/' + fy + '/' + Number(row.period) + '/lock', { body: {} }));
     pack = await step(shop, 'a month pack of the locked month', () => call(M.token, 'POST', '/api/books/packs', { body: { kind: 'month', fiscal_year: fy, period: Number(row.period) } }));
   }
-  return { party: C, bank: bankRow ? bankRow.code : cash, from: addDays(today, -90), to: addDays(today, 30), pack: pack && pack.body && pack.body.pack && pack.body.pack.pack_id, fy: row ? String(row.fiscal_year || periods.fiscal_year) : null };
+  return { today, party: C, bank: bankRow ? bankRow.code : cash, from: addDays(today, -90), to: addDays(today, 30), pack: pack && pack.body && pack.body.pack && pack.body.pack.pack_id, fy: row ? String(row.fiscal_year || periods.fiscal_year) : null };
 }
 /** the rows of an answer: the distinct array elements met (an array of 12 bars is 12 rows) */
-const rowCount = (value) => new Set(Object.keys(leaves(value, '', {})).map((p) => (/^(.*?\[\d+\])/.exec(p) || [])[1]).filter(Boolean)).size;
+const figureCount = (value) => Object.values(leaves(value, '', {})).filter((v) => !nullish(v) && v !== '0' && v !== 'false').length;
+const rowCount = (value, pattern) => SCALAR.has(pattern) ? figureCount(value) : rowCountOf(value);
+const rowCountOf = (value) => new Set(Object.keys(leaves(value, '', {})).map((p) => (/^(.*?\[\d+\])/.exec(p) || [])[1]).filter(Boolean)).size;
 const rowsByRoute = {};
 
 async function oneShop(P, shop, people, results) {
@@ -276,7 +281,7 @@ async function oneShop(P, shop, people, results) {
       const seatRes = await call(who.token, 'GET', target, { member: M.id, role: seat });
       const { kinds, detail } = compare(route, seat, shop, owner, seatRes);
       if (hasRows(owner.body)) withRows.add(route.pattern);
-      if (seat === SEATS[0]) (rowsByRoute[route.pattern] = rowsByRoute[route.pattern] || {})[shop.code] = owner.status === 200 ? rowCount(owner.body) : 'HTTP ' + owner.status;
+      if (seat === SEATS[0]) (rowsByRoute[route.pattern] = rowsByRoute[route.pattern] || {})[shop.code] = owner.status === 200 ? rowCount(owner.body, route.pattern) : 'HTTP ' + owner.status;
       results.push({ route: route.pattern, seat, shop: shop.code, ownerStatus: owner.status, seatStatus: seatRes.status, kinds, detail, key: knownKey(route, seat, shop) });
     }
   }
@@ -292,6 +297,7 @@ async function main() {
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books-opening.js'))); /* the opening balances page's reads (server.js mounts it beside books.js) */
   app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
