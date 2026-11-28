@@ -107,14 +107,14 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', t
   asShop(REGISTERED);
 
   /* ── a country with several tax heads (India: cgst · sgst · igst · cess) has no single head to post to ── */
-  await X.store.saveSetting(X.db, SHOP, { enabled: true, country: 'IN' });
+  await X.store.saveSetting(X.db, SHOP, { enabled: true, country: 'IN', pack_version: require('../lib/regulation').packFor('IN').version }); /* a new country carries its own pack version: the AU stamp from above is not IN's (ACC-420 pin) */
   const india = await refused('a pack with four tax heads is refused', fee({ client_ref: 'bt-in', input_tax_minor: 200 }), [422]);
   ok('…naming the tax it cannot post', /no single tax/.test(JSON.stringify(india.body)), JSON.stringify(india.body));
 
   /* ── a single-head pack with NO input-credit ledger (US sales tax, MY): the engine's expense would drop the tax line onto the class ledger and post short — refused, never posted ── */
   const US = { country: 'US', currency_code: 'USD', gstn: '123456789', timezone: 'America/New_York', policy_flags: { gst_registration: 'regular' } };
   asShop(US);
-  await X.store.saveSetting(X.db, SHOP, { enabled: true, country: 'US' });
+  await X.store.saveSetting(X.db, SHOP, { enabled: true, country: 'US', pack_version: require('../lib/regulation').packFor('US').version });
   const noCredit = await refused('a pack with no input-credit ledger (US) is refused', fee({ client_ref: 'bt-us', input_tax_minor: 200 }), [422]);
   ok('…naming the cost, nothing posted', /part of the cost/.test(JSON.stringify(noCredit.body)), JSON.stringify(noCredit.body));
 
