@@ -335,6 +335,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bill-total-wire.realstack.cjs
+      - name: DRIFT Dr/Cr per day (#1467) · GET /api/books/daybook drcr_by_day (json_build_array subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-daybook-drcr-day.realstack.cjs
       - name: DRIFT per-day sales (#1462) · GET /api/books/daybook sales_by_day (json_object_agg subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
