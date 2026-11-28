@@ -45,16 +45,40 @@ const NO_ROW = '00000000-0000-4000-8000-000000000000'; /* a path id that names n
 /** keys that differ run to run, removed from every answer before it is compared */
 const VOLATILE = /(^|_)at$|^request_id$|^generated$|^took_ms$/;
 /** DECLARED CUTS: keys a seat is meant to see less of, removed from BOTH sides before the compare: DECLARED_CUTS[seat][route] = ['key', ...]. Empty on purpose: a cut is declared by the PR that makes it (ONEP-4). */
-const DECLARED_CUTS = { adviser: {}, auditor: {} };
+const MAY = ['may']; /* the seat's OWN permission words (what it may write, with the reason when it may not): the seat's verdict, not the owner's data; its one home is ONEP-5 / critic F2 (seat-abilities.seatOf), until then each route declares it here */
+const SEAT_VERDICTS = {
+  '/bank/statement-files': MAY, '/events': MAY, '/fx-rates': MAY, '/cheques': ['remind'], '/terms': ['may_set', 'why_not'], '/periods': ['lock', 'reopen']
+};
+const DECLARED_CUTS = {
+  adviser: SEAT_VERDICTS,
+  auditor: Object.assign({}, SEAT_VERDICTS, { '/daybook': ['mark_actions'], '/ledger/:account': ['mark_actions'] }) /* the auditor MAY mark an entry, the owner may not: the marks bar is the seat's own tool (critic F5) */
+};
 /**
  * KNOWN FAILURES, each with its critic finding (PM/critic/ONEP-1-6-CRITIC-2026-11-28.md). Key: '<route>|<seat>' (every country) or '<route>|<seat>|<AU|AE|IN>'. The list may only shrink.
  */
 const KNOWN = {};
 const KNOWN_CEILING = 0;
 
+/** the detector tested on itself (a parity test that cannot see MORE, an empty 200 or the caller's currency would be green for ever): synthetic answers, each must be caught, one equal pair must not */
+function selfCheck() {
+  const shop = { code: 'IN', currency: 'INR' };
+  const own = { status: 200, body: { rows: [{ a: 1 }], currency: 'INR' } };
+  const seen = (route, seat, res) => compare({ pattern: route, adviserOnly: false }, seat, shop, own, res).kinds;
+  const caught = [
+    ['equal answers pass', seen('/pl', 'adviser', { status: 200, body: { rows: [{ a: 1 }], currency: 'INR', generated_at: 'x' } }).length === 0],
+    ['a seat showing MORE fails', seen('/pl', 'adviser', { status: 200, body: { rows: [{ a: 1 }], currency: 'INR', secret: 1 } }).includes('more')],
+    ['a 200 with no rows where the owner has rows fails', seen('/pl', 'adviser', { status: 200, body: { rows: [], currency: 'INR' } }).includes('empty200')],
+    ['the caller currency on the shop fails', seen('/pl', 'adviser', { status: 200, body: { rows: [{ a: 1 }], currency: 'AUD' } }).includes('currency')],
+    ['a different status fails', seen('/pl', 'adviser', { status: 403, body: { code: 'X' } }).includes('status')],
+    ['an auditor answered 200 on an adviser-only route fails', compare({ pattern: '/todo', adviserOnly: true }, 'auditor', shop, own, { status: 200, body: {} }).kinds.includes('more')]
+  ];
+  for (const [what, cond] of caught) tally('self-check: ' + what, cond);
+}
+
 const code = (r) => r.body && r.body.code;
 let pass = 0, fail = 0, known = 0, healed = 0;
 const lines = [];
+const withRows = new Set(); /* the routes on which the owner's answer held rows in at least one shop: only there can a 200-empty be seen */
 const note = (s) => { lines.push(s); console.log(s); };
 const tokenFor = (claims) => jsonWebToken.sign(claims, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '1h' });
 
@@ -180,6 +204,7 @@ async function oneShop(P, shop, people, results) {
       const who = seat === 'auditor' ? people.u : people.a;
       const seatRes = await call(who.token, 'GET', target, { member: M.id, role: seat });
       const { kinds, detail } = compare(route, seat, shop, owner, seatRes);
+      if (hasRows(owner.body)) withRows.add(route.pattern);
       results.push({ route: route.pattern, seat, shop: shop.code, ownerStatus: owner.status, seatStatus: seatRes.status, kinds, detail, key: knownKey(route, seat, shop) });
     }
   }
@@ -199,6 +224,7 @@ async function main() {
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
+  selfCheck();
   const results = [];
   try {
     for (const shop of SHOPS) await oneShop(P, shop, people, results);
@@ -219,6 +245,7 @@ async function main() {
   tally('the known-failure list has not grown (' + Object.keys(KNOWN).length + ' lines, ceiling ' + KNOWN_CEILING + ')', Object.keys(KNOWN).length <= KNOWN_CEILING);
   note('\nroutes covered: ' + routes().length + ' (' + [...GRANT_READS].length + ' GRANT_READS + ' + [...ADVISER_EXTRA_READS].filter((p) => !GRANT_READS.has(p)).length + ' adviser-only) × 2 seats × ' + SHOPS.length + ' shops = ' + results.length + ' comparisons');
   for (const code2 of Object.keys(perCountry)) note('  ' + code2 + ': ' + perCountry[code2].pass + ' pass · ' + perCountry[code2].known + ' known-fail · ' + perCountry[code2].fail + ' FAIL · ' + perCountry[code2].healed + ' healed-not-deleted');
+  note('  owner answers holding rows (where a 200-empty can be seen): ' + withRows.size + ' of ' + routes().length + ': ' + [...withRows].sort().join(' '));
   /* the guard that fails without the enforcer: a run that compared nothing is not green */
   tally('the run compared every listed route for every seat and shop', results.length === routes().length * SEATS.length * SHOPS.length, results.length);
 }
