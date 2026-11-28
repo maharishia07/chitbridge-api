@@ -5,8 +5,8 @@
   "routes": 703,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 702,
+  "partial": 2,
+  "meets": 701,
   "columns": {
    "strict_input": {
     "applies": 361,
@@ -8448,7 +8448,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 428,
-   "hash": "00005a38a76a5476",
+   "hash": "c7164c6489697fa0",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -8554,10 +8554,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1462 stage2: diff read for lib/books-daybook.js (linesRead, pagePlace), lib/books-store.pageSums, lib/books-day-sales.js and the contracts. GET /api/books/daybook (paged read) gains sales_by_day, a map day to integer minor (Cr less Dr on sales-role accounts, days netting 0 left out), read in the SAME statement as the range sums (no extra trip), all conditions bound ($1 entity asked in every join, $2/$3 dates), nothing from the request enters the SQL; the key is born in the output shape and the web-api.json example and listed as a free-keyed map; absent on the since and unpaged answers; every old key, status, seat and sentence unchanged, additive only; 13 machine columns true. Nit for the owner: the shape entry is an untyped {} like since, a map of numbers would be tighter.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "c7164c6489697fa0"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
