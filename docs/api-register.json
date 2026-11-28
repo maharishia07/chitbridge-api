@@ -8691,7 +8691,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 PR#1486 stage2 RE-SIGN at 27cf7f75b2423c78 (the answer grew; the AU/AE answer changed from 422 to a plan): diff read for lib/books-period.js (methodOf, methodAssumed, the plan head) and tests/depreciation-default-method.test.cjs. GET /api/books/depreciation/schedule gains method (the code in use, or null where the pack's basis lists none, as IN proprietor) and method_assumed (boolean: true when the method is the pack's first listed one, not the owner's own choice). One resolver (methodOf: the shop's own method, else the first method the pack's entity basis lists) now feeds BOTH the plan and the register's words, so AU and AE no longer answer 422 for a shop that has chosen no method; a typed method that is not an exact code stays refused (422, no trim, no case-fold), the engine stays strict. Additive: no key renamed, request keys, statuses and codes unchanged; booleans and a string, no new query. 13 machine columns true. Nits: docs/contracts/api-output-shapes.json lists the required keys without method and method_assumed, and the web-api.json example does not show them yet. Business: the default method for AU and AE (Div 40 leaves the choice to the owner) is accounting's rule, named in the PR; not decided here.",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50373,7 +50373,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 PR#1486 stage2 RE-SIGN at 2bd5d172fea861cd (the answer grew; the AU/AE answer changed from 422 to a result): diff read for lib/books-period.js (the run reads the same plan.method and plan.method_assumed) and its test. POST /api/books/depreciation/run answers method and method_assumed beside its existing keys, from the same plan the schedule reads (one methodOf), so the run posts under the method the schedule showed; it no longer fails 422 on AU and AE for a shop with no chosen method. The entry the run posts, its idempotency (client_ref) and its refusals are unchanged except that unknown method codes stay 422 (exact code only). Request keys, statuses and codes unchanged; additive; 13 machine columns true (money write still idempotent). Nits as on the schedule: shapes and web-api example lack the two keys. Business default is accounting's rule; not decided here.",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
