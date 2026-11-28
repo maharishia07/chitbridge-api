@@ -32,6 +32,7 @@ for (const [table, spec] of Object.entries(REG)) {
   const over = Object.entries(own).filter(([f, n]) => !waived[f] || n > waived[f].count).map(([f, n]) => f + ' has ' + n + ' line(s), waiver ' + (waived[f] ? waived[f].count : 'none'));
   eq(table + ': SQL only in ' + spec.owner + ' or a dated waiver', over.length === 0, over.join('; ') + ' hits ' + hits.join(' '));
   eq(table + ': no raw state predicate outside the owner', stateHits.length === 0, stateHits.join(' '));
+  if (spec.rls === 'tenant') { const dbText = fs.readFileSync(path.join(API, 'db', 'index.js'), 'utf8'); const list = (/RLS_TENANT_TABLES\s*=\s*\[([\s\S]*?)\]/.exec(dbText) || [])[1] || ''; const base = JSON.parse(fs.readFileSync(path.join(API, 'db', 'rls-baseline.json'), 'utf8')); eq(table + ': RLS backstop (tenant policy list + baseline row)', new RegExp("'" + table + "'").test(list) && (base.tables[table] || {}).rls === true && (base.tables[table] || {}).forced === true, 'not in db/index.js RLS_TENANT_TABLES or db/rls-baseline.json'); }
   eq(table + ': every waiver is dated and says why', (spec.waivers || []).every((w) => /^\d{4}-\d\d-\d\d$/.test(w.date) && w.why && w.why.length > 20), '');
 }
 console.log(pass + fail + ' checks, ' + fail + ' failed');
