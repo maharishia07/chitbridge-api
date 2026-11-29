@@ -9,6 +9,8 @@ on:
   push:
     branches: [main, develop, "batch/**"]
   pull_request:
+    # CISPEED opt1 (29 Nov): a DRAFT PR runs nothing; marking it ready (ready_for_review) starts the one run. Lanes open drafts and mark ready once, at the end.
+    types: [opened, synchronize, reopened, ready_for_review]
   # nightly, so the test board updates even when nobody pushes (Athi, 2026-10-07: "the test engine can exist" without us)
   schedule:
     - cron: '30 20 * * *'   # 02:00 IST
@@ -33,6 +35,7 @@ concurrency:
 jobs:
   static:
     name: static checks (syntax + LF)
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +66,7 @@ jobs:
     # Without the token, the two guards that read the engines repo are SKIPPED WITH A WARNING (never passed);
     # every other guard runs. Add the secret (a fine-grained read-only token for chitbridge-engines) to run all.
     name: guards (offline — no DB, no network)
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     env:
       CB_ENGINES_ABSENT_OK: "1"
@@ -108,6 +112,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: chitbridge-api/package-lock.json
       - name: install (api)
         working-directory: chitbridge-api
         run: npm ci
@@ -156,6 +162,7 @@ jobs:
     # DOC-68 (docs truth): docs/SEAMS.md is GENERATED (node C:/dev/seams.cjs --write), so a drift check fails the build the way MODULES.md does.
     # ONE copy of the logic: tools/seams.cjs in the web repo (run from a web checkout, a same-named branch wins like the other twin steps).
     # It reads only THIS repo's checkout, so a change in the sibling repo can never turn this red. Refresh: node C:/dev/seams.cjs --write (LF checkout).
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -184,20 +191,47 @@ jobs:
     # CISPEED (29 Nov): which areas this PR touches, so a PR runs only the heavy jobs it can change (a push to develop/main/batch, the nightly and a dispatch always run everything).
     # A job skipped by its `if` reports as skipped, which a required check accepts; no job name changes.
     name: changes (which heavy checks this PR needs)
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       api: ${{ steps.pick.outputs.api }}
+      integ: ${{ steps.pick.outputs.integ }}
+      db: ${{ steps.pick.outputs.db }}
+      scan: ${{ steps.pick.outputs.scan }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - id: pick
         run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "api=true" >> "$GITHUB_OUTPUT"; echo "not a PR: everything runs"; exit 0; fi
+          if [ "${{ github.event_name }}" != "pull_request" ]; then for k in api integ db scan; do echo "$k=true" >> "$GITHUB_OUTPUT"; done; echo "not a PR: everything runs"; exit 0; fi
           git fetch origin "${{ github.base_ref }}" --depth=1000 || true
+          files="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")"
           # the api surface: routes, the contract modules and their kit, the problem shape, the register/contract/one-reader files, the standard's tools, server.js, middleware, this workflow
-          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E '^(routes/|server.js$|middleware/|lib/[^/]*contract[^/]*$|lib/problem.js$|docs/(one-reader/|contracts/|api-|API-|ERROR-CODES|error-codes)|tools/(api-|load-app)|.github/workflows/ci.yml$|scripts/guards)'; then echo "api=true" >> "$GITHUB_OUTPUT"; else echo "api=false" >> "$GITHUB_OUTPUT"; echo "no api-surface file changed: api-standard skipped (it runs on develop/batch, nightly)"; fi
+          if [ -n "$files" ] && printf '%s\n' "$files" | grep -E '^(routes/|server.js$|middleware/|lib/[^/]*contract[^/]*$|lib/problem.js$|docs/(one-reader/|contracts/|api-|API-|ERROR-CODES|error-codes)|tools/(api-|load-app)|.github/workflows/ci.yml$|scripts/guards)' >/dev/null; then echo "api=true" >> "$GITHUB_OUTPUT"; else echo "api=false" >> "$GITHUB_OUTPUT"; echo "no api-surface file changed: api-standard skipped (it runs on develop/batch, nightly)"; fi
+          # CISPEED opt1 (29 Nov; Athi: PR CI = changed area + invariants, the full suite on develop + nightly). Which heavy DB jobs does this change reach?
+          #   docs only (docs/, *.md; the api-surface docs above still run api-standard)  -> none      migrations/            -> fresh-db (the empty-database build + RLS)
+          #   db/, routes/, lib/, server.js, middleware/, seed + S41/limits files   -> integration (db/ also fresh-db)      package*.json, .gitleaks.toml -> scan (npm audit)
+          #   a tests/ file this workflow names (integration/fresh-db steps)         -> integration + fresh-db   any other tests/ file       -> guards only (every test is enrolled there)
+          #   ANYTHING ELSE (unmapped, .github/, Dockerfile, deploy/, tools/, scripts/, root files) or an empty diff -> everything runs (fail safe)
+          integ=false; db=false; scan=false; full=false
+          [ -z "$files" ] && full=true
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              docs/*|*.md) ;;
+              migrations/*) db=true ;;
+              db/*) db=true; integ=true ;;
+              routes/*|lib/*|server.js|middleware/*|scripts/seed-local*|tests/isolation-s41*|tests/limits.test.cjs|tests/lib/*) integ=true ;;
+              package.json|package-lock.json|.gitleaks.toml) scan=true; integ=true; db=true ;;
+              tests/*) if grep -qF "$f" .github/workflows/ci.yml; then integ=true; db=true; fi ;;
+              *) full=true ;;
+            esac
+          done < <(printf '%s\n' "$files")
+          if [ "$full" = "true" ]; then integ=true; db=true; scan=true; echo "unmapped or empty change: integration, fresh-db and scan all run"; fi
+          echo "integ=$integ" >> "$GITHUB_OUTPUT"; echo "db=$db" >> "$GITHUB_OUTPUT"; echo "scan=$scan" >> "$GITHUB_OUTPUT"
+          echo "areas: integration=$integ fresh-db=$db scan=$scan"
 
   api-standard:
     # API-1 (API-STANDARD S15/S16, 22 Oct 2026): the API REGISTER equals what the code says, a route this PR adds or changes meets the standard, and the count of
@@ -205,7 +239,7 @@ jobs:
     name: api-standard (register + ratchet — no DB)
     runs-on: ubuntu-latest
     needs: [guards, changes]
-    if: ${{ needs.changes.outputs.api == 'true' }}
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && needs.changes.outputs.api == 'true' }}
     timeout-minutes: 10
     env:
       CB_ENGINES_ABSENT_OK: "1"
@@ -216,6 +250,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
       - run: npm ci
       - name: regen mode, regenerate the derived files first (contract evidence, then the register, then the ratchet counts)
         if: ${{ env.CB_GENERATED == 'regen' }}
@@ -261,7 +296,7 @@ jobs:
     # `node ../chitbridge-web/tools/readability.cjs --changed --repo api --root . --ratchet --md`. ONE reader for both repos: the web's
     # tools/pr-checklist.cjs, run from a web checkout (main) — never a copy. Dependency bots and docs-only PRs skip. The body travels in an env var.
     name: pr-checklist (§6 numbers in the PR body)
-    if: github.event_name == 'pull_request'
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -294,6 +329,8 @@ jobs:
     #      the answer must equal an unknown id's answer, for read and write, with no word of shop A in the body, and shop A's rows must hash the same
     #      after the writes. Known gaps live in tests/isolation-s41.expected.json (each filed); anything new, or a gap that healed, fails the job.
     name: integration (S41 · cross-shop isolation, real Postgres + RLS)
+    needs: changes
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && needs.changes.outputs.integ == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -315,6 +352,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
       - run: npm ci
       - name: ops role that production has by hand (b151 header)
         run: psql "$CB_FRESH_DB_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE cb_metrics NOLOGIN"
@@ -677,6 +715,8 @@ jobs:
     #   2) tests/rls-fresh-db.test.cjs: the RLS isolation test on THAT database, as cb_app (no context → nothing; A never sees B).
     # cb_metrics is an ops role the owner creates by hand in production (b151's header); the job creates it the same way first.
     name: fresh-db (empty Postgres built from migrations/ + RLS isolation)
+    needs: changes
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && needs.changes.outputs.db == 'true' }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -696,6 +736,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
       - run: npm ci
       - name: ops role that production has by hand (b151 header)
         run: psql "$CB_FRESH_DB_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE cb_metrics NOLOGIN"
@@ -719,6 +760,8 @@ jobs:
     #  2) gitleaks-action: the commits this push/PR adds.
     #  3) gitleaks on the WHOLE working tree (not history). .gitleaks.toml names the only allowed files.
     name: scan (npm audit + gitleaks)
+    needs: changes
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && needs.changes.outputs.scan == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
