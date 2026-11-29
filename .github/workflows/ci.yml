@@ -4,8 +4,10 @@ name: CI
 # caught the smoke-script CRLF + the assist.js boot-breaker class). The `integration` job (S41) proves cross-shop isolation on a throwaway
 # Postgres with row-level security on, on every push and PR — not gated. `integration-legacy` keeps the old jest + smoke steps, opt-in.
 on:
+  # CISPEED (29 Nov): a PR branch used to run the whole CI TWICE per push (push on "**" plus pull_request) and filled the runner queue (jobs queued 11 min).
+  # Now: pull_request for a PR branch; push only for the branches that land (develop, batch/*, main), which always run the full set.
   push:
-    branches: ["**"]
+    branches: [main, develop, "batch/**"]
   pull_request:
   # nightly, so the test board updates even when nobody pushes (Athi, 2026-10-07: "the test engine can exist" without us)
   schedule:
