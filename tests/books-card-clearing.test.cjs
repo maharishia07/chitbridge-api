@@ -11,11 +11,11 @@ const { fifoOf, unsettledCard, CARD_SETTLE_DAYS } = require('../lib/books-card-c
 const TODAY = '2026-11-28';
 const d = (day, net_minor) => ({ day, net_minor });
 const base = [d('2026-07-01', 100000), d('2026-07-03', -100000), d('2026-09-01', 92400)];
-assert.deepStrictEqual(fifoOf(base, TODAY), { balance_minor: 92400, aged_minor: 92400, since: '2026-09-01', age_days: 88 });
-assert.deepStrictEqual(fifoOf(base.concat(d('2026-11-27', 5000)), TODAY), { balance_minor: 97400, aged_minor: 92400, since: '2026-09-01', age_days: 88 });
-assert.deepStrictEqual(fifoOf(base.concat(d('2026-09-05', -2400)), TODAY), { balance_minor: 90000, aged_minor: 90000, since: '2026-09-01', age_days: 88 });
-assert.deepStrictEqual(fifoOf([d('2026-07-01', 1000), d('2026-07-02', -5000)], TODAY), { balance_minor: 0, aged_minor: 0, since: null, age_days: 0 });
-assert.strictEqual(fifoOf([d('2026-11-25', 5000)], TODAY).aged_minor, 0, '3 days old is inside the settle window');
+assert.deepStrictEqual(fifoOf(base, TODAY, 'AUD'), { balance_minor: 92400, aged_minor: 92400, since: '2026-09-01', age_days: 88 });
+assert.deepStrictEqual(fifoOf(base.concat(d('2026-11-27', 5000)), TODAY, 'AUD'), { balance_minor: 97400, aged_minor: 92400, since: '2026-09-01', age_days: 88 });
+assert.deepStrictEqual(fifoOf(base.concat(d('2026-09-05', -2400)), TODAY, 'AUD'), { balance_minor: 90000, aged_minor: 90000, since: '2026-09-01', age_days: 88 });
+assert.deepStrictEqual(fifoOf([d('2026-07-01', 1000), d('2026-07-02', -5000)], TODAY, 'AUD'), { balance_minor: 0, aged_minor: 0, since: null, age_days: 0 });
+assert.strictEqual(fifoOf([d('2026-11-25', 5000)], TODAY, 'AUD').aged_minor, 0, '3 days old is inside the settle window');
 assert.strictEqual(CARD_SETTLE_DAYS, 7);
 (async () => {
   const chart = [{ account_id: 'a1', code: 1520, name: 'Card and EFTPOS settlements', role: 'card' }, { account_id: 'a2', code: 1500, name: 'Bank', role: 'bank' }];

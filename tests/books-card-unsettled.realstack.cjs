@@ -59,7 +59,7 @@ const flat = (accounts) => accounts.map((x) => [x.balance_minor, x.aged_minor, x
           FROM journal_line l JOIN journal_entry h ON h.entry_id = l.entry_id AND h.entity_id = l.entity_id JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id
          WHERE l.entity_id = $1 AND a.role = 'card' AND NOT COALESCE(a.is_group, false) AND h.posting_date <= $2::date GROUP BY 1, 2 ORDER BY 2`, [A.entity, today])).rows;
       const ids = [...new Set(rows.map((x) => x.account_id))];
-      const want = flat(ids.map((id) => fifoOf(rows.filter((x) => x.account_id === id), today)).filter((x) => x.aged_minor > 0));
+      const want = flat(ids.map((id) => fifoOf(rows.filter((x) => x.account_id === id), today, 'AUD')).filter((x) => x.aged_minor > 0));
       const got = flat((await read(A)).card_unsettled.accounts);
       aWant = got;
       expect(same(got, want), 'api ' + JSON.stringify(got) + ' vs owner read ' + JSON.stringify(want));

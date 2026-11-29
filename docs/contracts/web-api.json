@@ -1563,6 +1563,21 @@
     "tb_control.supplier"
    ]
   },
+  "GET /api/books/dues #422": {
+   "status": 422,
+   "example": {
+    "error": "Ageing has no set named \"[object Object]\".",
+    "message": "Ageing has no set named \"[object Object]\".",
+    "type": "https://chitbridge.com/problems/books_refused",
+    "title": "Ledger refused",
+    "status": 422,
+    "code": "BOOKS_REFUSED",
+    "detail": "Ageing has no set named \"[object Object]\".",
+    "hint": "Fix what the sentence says and try again.",
+    "request_id": null
+   },
+   "optional": []
+  },
   "GET /api/books/events": {
    "status": 200,
    "example": {
@@ -2006,6 +2021,10 @@
     "cash": {
      "days": 30,
      "opening_minor": 0,
+     "in_transit": [],
+     "in_transit_minor": 0,
+     "headline_includes": [],
+     "headline_minor": 0,
      "closing_minor": -3559000,
      "series": [
       {
@@ -2532,6 +2551,8 @@
     "unsupported_input": {
      "count": 1,
      "tax_minor": 5000,
+     "gross_minor": 5000,
+     "returned_minor": 0,
      "from": "2026-07-01",
      "to": "2026-09-30",
      "currency": "AUD",
