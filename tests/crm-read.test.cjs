@@ -129,7 +129,7 @@ const byId = (list, id) => list.parties.filter((p) => p.party_id === id);
     D.followups = [{ owner: 'E1', party_id: C, followup_id: 'f1', what: 'Call back', due_at: '2026-09-12T00:00:00.000Z', created_at: '2026-09-08T01:00:00.000Z', done_at: '2026-09-09T00:00:00.000Z', assignee_user_id: 'E1' }];
     const r = await t.get('/parties/' + C + '/timeline'); assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     const kinds = r.body.entries.map((e) => e.kind);
-    assert.deepStrictEqual(kinds, ['followup_done', 'followup', 'interaction', 'change', 'message', 'chit', 'dispute', 'ledger', 'chit'], kinds.join());
+    assert.deepStrictEqual(kinds, ['followup_done', 'followup', 'interaction', 'change', 'message', 'chit', 'dispute', 'chit', 'ledger'], kinds.join());
     const bill = r.body.entries.find((e) => e.chit_id === 'c1' && e.kind === 'chit'); assert.strictEqual(bill.value, 48165); assert.strictEqual(bill.currency, 'INR'); assert.strictEqual(bill.bill_no, 'B-1');
     assert.strictEqual(r.body.entries.find((e) => e.kind === 'ledger').amount_minor, 48165); assert.strictEqual(r.body.migrated, true); assert.strictEqual(r.body.next_before, null);
   });

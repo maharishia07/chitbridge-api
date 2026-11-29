@@ -456,7 +456,7 @@ Every key is a READ of what exists; nothing is stored and no money is computed h
 
 ### GET /api/crm/parties/:id/timeline
 
-`{ party_id, entries[], next_before, migrated }`, newest first, `?before=<iso>&limit=` (≤ 100). Entry kinds: `chit` (stored `value` / `currency` from `summary_json`) · `message` (latest external line per chit) · `dispute` · `ledger` (stored `amount_minor` from `party_item`) · `interaction` · `followup` · `followup_done` · `change` (owner only, `books_change_log`).
+`{ party_id, entries[], next_before, migrated }`, newest first, `?before=<iso>&limit=` (≤ 100). Entry kinds: `chit` (stored `value` / `currency` from `summary_json`) · `message` (latest external line per chit) · `dispute` · `ledger` (R8-03, 2026-11-29: ONE row per journal entry of the party, read by lib/crm-timeline-ledger from books-store.ledgerLines, the same lines as GET /api/books/party/:id/statement: `amount_minor` = Dr less Cr on the party, `ref` = the entry number, `at` = the posting day (midnight UTC plus its place in the day), `ledger_kind` bill|receipt; a payment is one row, not the advance + allocation pair party_item held; the rows add up to the party balance) · `interaction` · `followup` · `followup_done` · `change` (owner only, `books_change_log`).
 
 ## New tables and columns — migration b276 (DRAFT, Athi runs it)
 

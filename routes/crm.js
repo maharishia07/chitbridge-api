@@ -265,14 +265,8 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
     /* the rest is read in one transaction, each optional source in its own savepoint (missing tables are quiet) */
     await withEntity(owner, async (h) => {
       const soft = (fn) => require('../db').trySavepoint(h, fn, { rows: [] });
-      const led = await soft(() =>
-        h.query(
-          `SELECT item_id, ref, ref_kind, kind, amount_minor, currency, doc_date, created_at FROM party_item
-                                             WHERE entity_id = $1 AND party_id = $2 AND ref_kind IN ('bill','advance','on_account','allocation') AND created_at < $3
-                                             ORDER BY created_at DESC LIMIT $4`,
-          [owner, party, beforeIso, limit]
-        )
-      );
+      /* R8-03: the ledger rows are the party's JOURNAL entries, the very lines its Ledger section (GET /books/party/:id/statement) reads; party_item holds one receipt as three rows (advance + allocation pair) */
+      const led = await soft(async () => ({ rows: await require('../lib/crm-timeline-ledger').read(h, owner, party, { before, limit }) }));
       for (const x of led.rows) entries.push(ledgerEntry(x, blind, found.party.roles, noMoneyReader));
       if (isOwner(req)) {
         const ch = await soft(() =>
