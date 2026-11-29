@@ -12,7 +12,7 @@ const accounts = [
   { account_id: 'u3', code: '4100', name: 'Other income', parent_id: null, is_group: false, nature: 'income', role: 'other_income', currency: 'AUD', active: true },
   { account_id: 'u4', code: '2200', name: 'GST collected', parent_id: null, is_group: false, nature: 'liability', role: 'gst_collected', currency: 'AUD', active: true }
 ];
-const handle = { query: async (sql) => (/ledger_account/.test(sql) ? { rows: accounts } : /information_schema|to_regclass/.test(sql) ? { rows: [{ exists: true, x: 1 }] } : { rows: [{ entry_no: 'MJ/1', posting_date: '2026-10-02', source_ref: 'ev:contra:bank:abc-1', narration: null, reverses_no: null, signed_minor: '7500' }] }) };
+const handle = { query: async (sql) => (/ledger_account/.test(sql) ? { rows: accounts } : /information_schema|to_regclass/.test(sql) ? { rows: [{ exists: true, x: 1 }] } : { rows: [{ entry_no: 'MJ/1', posting_date: '2026-10-02', source_ref: 'ev:contra:bank:0123456789abcdef01234567-1', narration: null, reverses_no: null, signed_minor: '7500' }] }) };
 require.cache[path] = { id: path, filename: path, loaded: true, exports: Object.assign({}, require('../db'), { withEntity: async (e, fn) => fn(handle) }) };
 const Sus = require('../lib/books-suspense');
 const setting = { country: 'AU', currency: 'AUD' };
@@ -40,10 +40,10 @@ const line = (account, dr, cr) => ({ account, dr, cr });
   await Sus.guardPark('e', { from: 'cash', to: 'bank', date: '2026-10-02' }, null);
   await assert.rejects(Sus.guardPark("e", ev, null), /from the statement line itself/);
   await assert.rejects(Sus.guardPark("e", ev, 'free-hand'), /from the statement line itself/);
-  await Sus.guardPark("e", ev, 'bank:abc123-4');
+  await Sus.guardPark("e", ev, 'bank:0123456789abcdef01234567-4');
   signed = [{ period_from: '2026-10-01', period_to: '2026-10-31' }];
-  await assert.rejects(Sus.guardPark("e", ev, 'bank:abc123-4'), /signed off for 2026-10-01 to 2026-10-31/);
+  await assert.rejects(Sus.guardPark("e", ev, 'bank:0123456789abcdef01234567-4'), /signed off for 2026-10-01 to 2026-10-31/);
   signed = [];
-  await Sus.guardPark('e', { from: '2900', to: 'bank', date: '2026-10-02' }, 'bank:abc123-4');
+  await Sus.guardPark('e', { from: '2900', to: 'bank', date: '2026-10-02' }, 'bank:0123456789abcdef01234567-4');
   console.log('books-suspense-clear: ok');
 })().catch((err) => { console.error(err); process.exit(1); });

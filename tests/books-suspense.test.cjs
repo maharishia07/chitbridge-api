@@ -10,11 +10,11 @@
 const assert = require('assert');
 const S = require('../lib/books-suspense');
 const row = (entry_no, posting_date, signed_minor, extra) => Object.assign({ entry_no, posting_date, signed_minor, source_ref: null, reverses_no: null, narration: null }, extra);
-const A = row('MJ/1', '2026-10-02', 7500, { source_ref: 'ev:contra:bank:abc123-4' }), B = row('MJ/2', '2026-10-05', -3000, { source_ref: 'ev:contra:bank:abc123-9' });
+const A = row('MJ/1', '2026-10-02', 7500, { source_ref: 'ev:contra:bank:0123456789abcdef01234567-4' }), B = row('MJ/2', '2026-10-05', -3000, { source_ref: 'ev:contra:bank:0123456789abcdef01234567-9' });
 const clearA = row('MJ/3', '2026-11-10', -2500, { source_ref: 'manual:' + S.clearRefOf('MJ/1', 'x') });
 const out = S.itemsOf([A, B, clearA], '2026-11-29');
 const a = out.items.find((item) => item.entry_no === 'MJ/1'), b = out.items.find((item) => item.entry_no === 'MJ/2');
-assert.deepStrictEqual([a.open_minor, a.cleared_minor, a.state, a.days_open, a.side, a.line], [5000, 2500, 'partly_cleared', 58, 'cr', 'bank:abc123-4']);
+assert.deepStrictEqual([a.open_minor, a.cleared_minor, a.state, a.days_open, a.side, a.line], [5000, 2500, 'partly_cleared', 58, 'cr', 'bank:0123456789abcdef01234567-4']);
 assert.deepStrictEqual([b.open_minor, b.state, b.days_open, b.side], [3000, 'open', 55, 'dr']);
 assert.deepStrictEqual([out.total_minor, out.count, out.oldest], [2000, 2, '2026-10-02']);
 assert.strictEqual(out.items.length, 2, 'a clear is no item of its own');
@@ -38,7 +38,7 @@ assert.match(S.clearCheck(done, 'MJ/1', -1, ok, []), /already cleared/);
 assert.match(S.clearCheck(out, 'MJ/1', -100, [{ code: '1555', role: null, parent_code: '1500' }], ['1500']), /cannot be cleared into/, 'a ledger under the bank group');
 assert.strictEqual(S.parkOf('manual:suspense-clear:MJ/1:x'), 'MJ/1');
 assert.strictEqual(S.parkOf('manual:other'), null);
-assert.ok(S.isBankLineRef('bank:0123abcd-7') && !S.isBankLineRef('bank:') && !S.isBankLineRef('abc'));
+assert.ok(S.isBankLineRef('bank:0123456789abcdef01234567-7') && !S.isBankLineRef('bank:') && !S.isBankLineRef('abc'));
 /* year close is lib/ledger.js's ONE block on the suspense NET (SUSPENSE_NOT_NIL, tests/books-year.test.cjs); with every clear linked to its park a nil net cannot hide an open item */
 [out, done, rev].forEach((answer) => assert.strictEqual(answer.count === 0, answer.total_minor === 0, 'an item open exactly when the 2900 net is not nil'));
 /* a park that already has a clear and is then reversed: the reversal links to the park, the net is what the ledger holds (-2500), still shown, never lost (a reversal is allowed only before any clear: P2 backlog to refuse it) */
