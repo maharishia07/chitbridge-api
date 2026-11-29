@@ -15,12 +15,12 @@ router.use(require('../middleware/books-grant')); /* ACC-176: a request that nam
 const auth = require('../middleware/auth');
 const { problem } = require('../lib/problem');
 const { refusalOf } = require('../lib/books-contract');
-const { noKey, on, checked } = require('./books').gates;
+const { moneyReader, on, checked } = require('./books').gates;
 const Books = require('../lib/books');
 
 /** GET /suspense/items?as_at&limit (default 100, at most 500: the open items first, then the cleared, oldest first) → { currency, as_at, items: [{ ref, entry_no, date, side, amount_minor, cleared_minor, open_minor, state (open | partly_cleared | cleared), line, days_open, narration }], count, total_minor (credit minus debit), oldest, balance_minor (the ledger read the other way), balanced, items_total, limit } — `items` is the first page; the figures (count, total_minor, balance_minor) are always over ALL items */
 // @does A day in -> we read the Suspense ledger's postings and link each clear to its park -> the aged items and their total (which must equal the 2900 balance).
-router.get('/suspense/items', auth, noKey, on, ...checked('GET /suspense/items'), async (req, res) => {
+router.get('/suspense/items', auth, moneyReader, on, ...checked('GET /suspense/items'), async (req, res) => {
   try {
     const entity = auth.entityOf(req);
     if (await require('../lib/cost').isCostBlind(req, entity)) return problem(req, res, { status: 403, code: 'COST_BLIND', detail: require('../lib/cost').COST_BLIND_READ_SAY, legacy: { error: 'Not permitted', message: require('../lib/cost').COST_BLIND_READ_SAY } });
