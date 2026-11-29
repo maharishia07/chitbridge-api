@@ -39,6 +39,8 @@ const line = (question, pairs) => {
   if (!same) bad += 1;
   console.log(question + '  ' + pairs.map(([key, value]) => key + '=' + JSON.stringify(value)).join(' | ') + '  ' + (same ? 'SAME' : 'DIFFERENT'));
 };
+/* the Home Bank fact: the ONE status slice (figures.status.moved_minor, the books-moved figure) when the status speaks; the statement row difference is null by design while the one rule has lines (home-facts-bank.differenceOf) */
+const factsBankMinor = (fact) => { const figures = (fact || {}).figures || {}, status = figures.status || {}; return status.moved_minor != null ? status.moved_minor : (figures.statement || {}).difference_minor; };
 /* Q1: the Bank month grid's own rule, as served, over the box's sign-offs */
 const box = { window: { addEventListener() {} }, document: { addEventListener() {} }, console };
 vm.createContext(box);
@@ -46,7 +48,7 @@ vm.runInContext(got.bank_js, box);
 const account = ((got.files && got.files.accounts) || [])[0] || {};
 box.window.BKH.signed = { [account.account_id]: (got.log && got.log.statements) || [] };
 const october = vm.runInContext('bkhUnexplainedIn', box)(account, '2026-10');
-line('Q1 unexplained Oct', [['bank_grid', october ? october.minor : 0], ['statement_files', ((got.files || {}).unexplained || {}).unexplained_minor], ['facts_bank', (((got.facts_bank || {}).figures || {}).statement || {}).difference_minor]]);
+line('Q1 unexplained Oct', [['bank_grid', october ? october.minor : 0], ['statement_files', ((got.files || {}).unexplained || {}).unexplained_minor], ['facts_bank', factsBankMinor(got.facts_bank)]]);
 /* Q2: owner Home vs the return read vs the owner's To do */
 const todo = Array.isArray(got.todo) ? got.todo : [];
 line('Q2 returns overdue', [['facts_accounts', ((got.facts_accounts || {}).figures || {}).returns_overdue], ['books_returns', ((got.returns || {}).periods || []).filter((p) => p.overdue).length], ['todo', todo.filter((r) => r.kind === 'return_overdue').reduce((n, r) => n + Number(r.count || 0), 0)]]);
