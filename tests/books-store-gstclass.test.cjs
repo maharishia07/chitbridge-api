@@ -17,7 +17,7 @@ const handle = (rows, boom) => { const seen = []; return { seen, query: async (s
   const db = handle([{ net_minor: '12345' }]);
   await ok('the net comes back as a number, whatever the driver sent', taxOfEntriesWith(db, 'E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']), { net_minor: 12345 });
   await ok('the statement is asked with the shop, the window, the tax role and the roles, in that order, once', [db.seen.length, db.seen[0].params], [1, ['E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']]]);
-  await ok('opening entries are left out and the other role must be on the same entry', [/is_opening IS NOT TRUE/.test(db.seen[0].sql), /b\.role = ANY\(\$5::text\[\]\)/.test(db.seen[0].sql)], [true, true]);
+  await ok('opening entries are left out and the other role must be on the same entry', [/is_opening IS NOT TRUE/.test(db.seen[0].sql), /FILTER \(WHERE role = ANY\(\$5::text\[\]\)\)[^)]*\) AS with_ids/.test(db.seen[0].sql)], [true, true]);
   await ok('no row at all reads as nil, never a guess', taxOfEntriesWith(handle([]), 'E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']), { net_minor: 0 });
   await ok('a null sum reads as nil', taxOfEntriesWith(handle([{ net_minor: null }]), 'E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']), { net_minor: 0 });
   await ok('a credit net stays negative', taxOfEntriesWith(handle([{ net_minor: '-500' }]), 'E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']), { net_minor: -500 });
