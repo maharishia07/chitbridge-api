@@ -40,6 +40,7 @@ const GUARDS_PART = [
   'last-bill-date-guard.test.cjs', // P-C (#1530): a last-bill date reads doc_date, never created_at
   'bankr7-overtaken.test.cjs', // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
   'drift-r8-bank-one-day.test.cjs', // DRIFT R8 (29 Nov): the day a bank sign-off claims has one definition (evidenceFields.signed_to) for Bank, TB, Home, To do and the practice list
+  'bank-figure-parity.test.cjs', // BANK HARD (29 Nov): every door that says what the bank leaves unexplained (statement-files, To do, practice, trial balance, the Home card) gives the one reader's per-account, per-currency figure
   'drift-r8-chit-line-one-read.test.cjs', // DRIFT R8 (29 Nov): chit_line lines and deliveries read by one column list and one select (amend.LINE_COLUMNS, deliverline.PROGRESS_SQL)
   'bank-source-ref.test.cjs', // R7-07: a Day book entry from a bank line names that line (bank_line)
   'nopr9-basis-note-hostile.test.cjs', // NO-PR 9 (c47b959ff): the basis note fails closed when the pack refuses the period; hostile fixture
@@ -56,5 +57,6 @@ const GUARDS_PART = [
   'till-pricing-1135.test.cjs', // CAT-352/347/340: the counter rings a tier break (12 x 50.00 = 600.00, GST 54.55), per ITEM not per line, and passes the chosen customer's groups (regular 36.00, walk-in 40.00)
   'acc290-g3-by-kind.test.cjs', // ACC-290: G3 / G4 follow the line's stated kind (enrolled 2026-11-29, every-test-is-enrolled)
   'crm-timeline-ledger-one-reader.test.cjs', // R8-03: the CRM timeline's ledger rows have one reader (enrolled 2026-11-29, every-test-is-enrolled)
+  'one-reader-parity.test.cjs', // cold walk 29 Nov: Q2 'is a return overdue' reads one rule in every door (enrolled 2026-11-29, every-test-is-enrolled)
 ];
 module.exports = { GUARDS_PART };
