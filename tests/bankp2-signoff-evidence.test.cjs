@@ -48,9 +48,9 @@ let n = 0; const ok = async (what, fn) => { await fn(); n++; console.log('  ok  
   });
   await ok('4 evidenceFields: legacy row says what is missing; a recorded earlier end wins', () => {
     const legacy = BRL.evidenceFields({ period_to: '2026-11-28', statement_to: null, open_lines: null });
-    assert.deepStrictEqual(legacy, { statement_end: null, signed_to: '2026-11-28', open_lines: null, evidence_words: 'the last day of the statement was not recorded · lines still open were not counted' });
+    assert.deepStrictEqual(legacy, { statement_end: null, signed_to: '2026-11-28', open_lines: null, evidence_words: 'the last day of the statement was not recorded · lines still open were not counted', legacy_difference_minor: null });
     const clean = BRL.evidenceFields({ period_to: '2026-10-25', statement_to: '2026-10-25', open_lines: 0 });
-    assert.deepStrictEqual(clean, { statement_end: '2026-10-25', signed_to: '2026-10-25', open_lines: 0, evidence_words: null });
+    assert.deepStrictEqual(clean, { statement_end: '2026-10-25', signed_to: '2026-10-25', open_lines: 0, evidence_words: null, legacy_difference_minor: null });
     assert.strictEqual(BRL.evidenceFields({ period_to: '2026-11-28', statement_to: '2026-10-25', open_lines: 0 }).signed_to, '2026-10-25');
   });
   console.log('\n  ' + n + ' passed');

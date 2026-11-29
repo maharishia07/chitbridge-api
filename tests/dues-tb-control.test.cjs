@@ -35,6 +35,7 @@ const call = (port, p) => new Promise((done) => {
     const all = (await call(port, '/api/books/dues?control=1')).body, c = all.tb_control || {};
     ok('customers: the list total is the debtors control, difference 0', c.customer && c.customer.list_minor === 60000000 && c.customer.tb_minor === 60000000 && c.customer.differs_minor === 0, JSON.stringify(c));
     ok('suppliers: signed as the rows are (negative), difference 0', c.supplier && c.supplier.list_minor === -15000000 && c.supplier.tb_minor === -15000000 && c.supplier.differs_minor === 0, JSON.stringify(c));
+    ok('NOPR9 R5#14: each side names its control account (the ledger a party figure opens)', c.customer && /^\d+$/.test(String(c.customer.code)) && c.supplier && /^\d+$/.test(String(c.supplier.code)) && c.customer.code !== c.supplier.code, JSON.stringify(c));
     const one = (await call(port, '/api/books/dues?control=1&side=customer')).body.tb_control || {};
     ok('a side not asked for is null, never zero', one.customer && one.supplier === null, JSON.stringify(one));
     /* the books refuse a party-less debtors line, so a difference is simulated: the ONE trial balance says 70.00 more on the debtors control than the parties' list */
