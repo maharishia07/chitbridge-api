@@ -653,7 +653,6 @@
    "owner_area": "books",
    "since": "2026-10-22",
    "raised_by": [
-    "GET /api/books/bank/log",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -2641,7 +2640,6 @@
    "owner_area": "books",
    "since": "2026-11-14",
    "raised_by": [
-    "GET /api/books/bank/log",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/todo",
@@ -2908,7 +2906,6 @@
    "raised_by": [
     "GET /api/books-grants/practice",
     "GET /api/books/attention",
-    "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bs",
@@ -9444,9 +9441,7 @@
    "hint": "Use the marks_next from the last answer, or start again.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": [
-    "GET /api/books/bank/log"
-   ]
+   "raised_by": []
   },
   {
    "code": "MARKS_LIMIT_INVALID",
@@ -9456,9 +9451,7 @@
    "hint": "Send a whole number in that range.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": [
-    "GET /api/books/bank/log"
-   ]
+   "raised_by": []
   },
   {
    "code": "MARK_ADOPTER_UNKNOWN",
@@ -10713,7 +10706,6 @@
    "owner_area": "finance",
    "since": "2026-11-22",
    "raised_by": [
-    "GET /api/books/bank/log",
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements"
@@ -13170,9 +13162,7 @@
    "hint": "Accept it on the bank reconciliation page, or leave it to carry over.",
    "owner_area": "books",
    "since": "2026-11-14",
-   "raised_by": [
-    "GET /api/books/bank/log"
-   ]
+   "raised_by": []
   },
   {
    "code": "PREVIEW_TOTAL_DIFFERS",

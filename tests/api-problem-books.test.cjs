@@ -107,7 +107,7 @@ function installStubs() {
 }
 
 /* ── the scenarios: every route the router holds x the worlds, then the named extras ──────────────────────── */
-const PARAM_VALUES = { id: PARTY, chit_id: PARTY, account: '1300', fy: '2026-27', p: '6', act: 'lock', ref: 'L1' };
+const PARAM_VALUES = { id: PARTY, chit_id: PARTY, account: '1300', fy: '2026-27', p: '6', act: 'lock', ref: 'L1', seq: '2' };
 const WORLDS = [
   { id: 'signed-out', setup: { realAuth: true } },
   { id: 'key-asks', setup: { asKey: true } },
@@ -295,9 +295,9 @@ const MONTHS_PACKS_RATES = [
 const BANK_ACCOUNT = { account_id: PARTY, code: '1510', name: 'Bank', role: 'bank', is_group: false };
 const BANK_MARK = { id: PARTY, seq: 1, account_id: PARTY, kind: 'mark', line_key: '2026-09-30|D|10000|CHQ1', act: 'accept', how: 'ledger', entry_ids: ['JV-1#0'], chit_ids: [], note: null, attach_ref: null, file_hash: 'abc123', by: SHOP, at: STAMP };
 const BANK_POSTED = { ref: 'bank:abc123abc123abc123abc123-1', entry_no: 'JV-2', posting_date: DAY, made_at: STAMP, made_by: 'Sam' };
-const BANK_STATEMENT = { id: PARTY, seq: 2, account_id: PARTY, kind: 'statement', file_hash: 'abc123', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', tied: true, overtaken: false, overtaken_n: 0, legacy_words: null, by: SHOP, at: STAMP };
+const BANK_STATEMENT = { id: PARTY, seq: 2, account_id: PARTY, kind: 'statement', file_hash: 'abc123', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', tied: true, overtaken: false, overtaken_n: 0, legacy_difference_minor: null, by: SHOP, at: STAMP };
 /* a sign-off that was re-opened (2026-11-29): kept whole, with who, when and why it was re-opened; it was signed with a difference before rule 4, so it carries the legacy words */
-const BANK_REOPENED = Object.assign({}, BANK_STATEMENT, { seq: 1, difference_minor: 7500, legacy_words: 'Signed with a difference of Rs 75.00 (before the rule)', reopened: { by: SHOP, by_name: 'Sam', by_firm: null, at: STAMP, why: 'Signed before rule 4 with a difference' } });
+const BANK_REOPENED = Object.assign({}, BANK_STATEMENT, { seq: 1, difference_minor: 7500, legacy_difference_minor: 7500, reopened: { by: SHOP, by_name: 'Sam', by_firm: null, at: STAMP, why: 'Signed before rule 4 with a difference' } });
 const BANK_REOPEN_REASON = (given) => require(path.join(HERE, 'lib', 'bank-rec-reopen')).reasonOf(given);
 const BANK_MARK_KEY = (key) => require(path.join(HERE, 'lib', 'bank-rec-log')).markOf({ act: 'note', key, text: 'x' });
 const BANK_REOPEN_BODY = { account: '1510', reason: 'Signed before rule 4 with a 75.00 difference' };
@@ -313,7 +313,7 @@ const BANK_RECORD = [
   X('bank-statement-before-migration', 'POST /api/books/bank/statements', 503, { body: { account: '1510', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', file_hash: 'abc123' }, patch: { brl: { accountIn: () => BANK_ACCOUNT } } }),
   X('bank-statement-other-currency', 'POST /api/books/bank/statements', 409, { body: { account: '1510', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', file_hash: 'abc123' }, patch: { brl: { accountIn: () => BANK_ACCOUNT, appendStatement: async () => { throw Object.assign(new Error('This statement is in USD but the account is kept in INR.'), { code: 'CURRENCY_MISMATCH', refused: true, status: 409, field: 'currency' }); } } } }),
   X('bank-statement-date-not-a-day', 'POST /api/books/bank/statements', 400, { body: { account: '1510', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', file_hash: 'abc123' }, patch: { brl: { accountIn: () => BANK_ACCOUNT, appendStatement: async () => { throw Object.assign(new Error('period_from is a date, YYYY-MM-DD.'), { code: 'DATE_INVALID', refused: true, status: 400, field: 'period_from' }); } } } }),
-  X('bank-reopened', 'POST /api/books/bank/statements/:seq/reopen', 201, { url: BANK_REOPEN_URL, body: BANK_REOPEN_BODY, patch: { brl: { accountIn: () => BANK_ACCOUNT }, reopen: { reopen: async () => ({ seq: 2, period_from: '2026-09-01', period_to: DAY, reopened: BANK_REOPENED.reopened }) } } }),
+  X('bank-reopened', 'POST /api/books/bank/statements/:seq/reopen', 201, { url: BANK_REOPEN_URL, body: BANK_REOPEN_BODY, inWorlds: { brl: { accountIn: () => BANK_ACCOUNT, mustBeReady: async () => undefined } }, patch: { brl: { accountIn: () => BANK_ACCOUNT }, reopen: { reopen: async () => ({ seq: 2, period_from: '2026-09-01', period_to: DAY, reopened: BANK_REOPENED.reopened }) } } }),
   X('bank-reopen-account-unknown', 'POST /api/books/bank/statements/:seq/reopen', 404, { url: BANK_REOPEN_URL, body: { account: 'nope', reason: 'Signed before rule 4' }, patch: { brl: { accountIn: () => null } } }),
   X('bank-reopen-not-found', 'POST /api/books/bank/statements/:seq/reopen', 404, { url: BANK_REOPEN_URL, body: BANK_REOPEN_BODY, patch: BANK_REOPEN_REFUSES('That sign-off was not found on Bank.', 'BOOKS_NOT_FOUND', 404) }),
   X('bank-reopen-not-latest', 'POST /api/books/bank/statements/:seq/reopen', 409, { url: BANK_REOPEN_URL, body: BANK_REOPEN_BODY, patch: BANK_REOPEN_REFUSES('A later month is still signed off (to 2026-10-31). Re-open the latest sign-off first, then this one: nothing is undone behind your back.', 'BANK_SIGNOFF_NOT_LATEST', 409) }),
@@ -634,7 +634,7 @@ const closedByRecordings = (route) => ((require(path.join(HERE, 'lib', 'output-a
  */
 async function checkForeignIds(port, routes, recording) {
   const proved = {};
-  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account)\b/.test(route));
+  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account|seq)\b/.test(route));
   for (const route of idRoutes) {
     const outcome = await foreignIdOutcome(port, routes, recording, route);
     if (route === 'POST ' + MOUNT + '/parties/:id/dispute') check('a dispute of a party that is not the shop writes no party_item row (unknown id and another shop id)', outcome.held && !outcome.wrote, outcome);

@@ -3633,6 +3633,12 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "legacy_difference_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     }
                   },
                   "additionalProperties": false
@@ -12143,6 +12149,78 @@
           "period_from": "2026-10-01",
           "period_to": "2026-10-31",
           "currency": "INR"
+        }
+      }
+    },
+    "POST /api/books/bank/statements/:seq/reopen": {
+      "status": "201",
+      "schema": {
+        "type": "object",
+        "required": [
+          "reopened"
+        ],
+        "properties": {
+          "reopened": {
+            "type": "object",
+            "required": [
+              "seq",
+              "period_from",
+              "period_to",
+              "reopened"
+            ],
+            "properties": {
+              "seq": {
+                "type": "number"
+              },
+              "period_from": {
+                "type": "string"
+              },
+              "period_to": {
+                "type": "string"
+              },
+              "reopened": {
+                "type": "object",
+                "required": [
+                  "by",
+                  "by_name",
+                  "by_firm",
+                  "at",
+                  "why"
+                ],
+                "properties": {
+                  "by": {
+                    "type": "string"
+                  },
+                  "by_name": {
+                    "type": "string"
+                  },
+                  "by_firm": {},
+                  "at": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/bank/statements/2/reopen",
+        "body": {
+          "account": "1510",
+          "reason": "Signed before rule 4 with a 75.00 difference"
         }
       }
     },
@@ -52244,6 +52322,134 @@
                 },
                 "at": {
                   "type": "string"
+                },
+                "legacy_difference_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "reopened_statements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "seq",
+                "account_id",
+                "kind",
+                "file_hash",
+                "period_from",
+                "period_to",
+                "opening_minor",
+                "closing_bank_minor",
+                "closing_books_minor",
+                "difference_minor",
+                "currency",
+                "tied",
+                "overtaken",
+                "overtaken_n",
+                "by",
+                "at",
+                "reopened"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "seq": {
+                  "type": "number"
+                },
+                "account_id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "file_hash": {
+                  "type": "string"
+                },
+                "period_from": {
+                  "type": "string"
+                },
+                "period_to": {
+                  "type": "string"
+                },
+                "opening_minor": {
+                  "type": "number"
+                },
+                "closing_bank_minor": {
+                  "type": "number"
+                },
+                "closing_books_minor": {
+                  "type": "number"
+                },
+                "difference_minor": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "tied": {
+                  "type": "boolean"
+                },
+                "overtaken": {
+                  "type": "boolean"
+                },
+                "overtaken_n": {
+                  "type": "number"
+                },
+                "by": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                },
+                "legacy_difference_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "reopened": {
+                  "type": "object",
+                  "required": [
+                    "by",
+                    "by_name",
+                    "by_firm",
+                    "at",
+                    "why"
+                  ],
+                  "properties": {
+                    "by": {
+                      "type": "string"
+                    },
+                    "by_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "by_firm": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "at": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
                 }
               },
               "additionalProperties": false,
