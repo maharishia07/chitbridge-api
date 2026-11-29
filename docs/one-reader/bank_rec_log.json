@@ -1,0 +1,12 @@
+{
+  "_doc": "see docs/one-reader/books_access_grant.json for the rule: one owning module, dated waivers, tests/one-reader-tables.test.cjs. Round 8 (29 Nov 2026).",
+  "table": "bank_rec_log",
+  "owner": "lib/bank-rec-log.js",
+  "owner_files": [
+    "lib/bank-rec-signoff.js"
+  ],
+  "decision": "the insert-only bank reconciliation record (marks and signed statements). WRITTEN only by appendMarks / appendStatement; READ only by read, latest, unexplained, signedAsAt, onTrialBalance, signedAccounts, unsigned. 'The newest sign-off' is ONE rule: LATEST_SQL (the unbroken run, period_to DESC, seq DESC); the Bank page, Home card, trial balance bank line, To do and the practice list all read it (practice composes LATEST_SQL / NEWEST_ANY_SQL into its one statement). The one seat cut is the route gate (books on, cost-blind seats stopped by costBlindStops on GET /bank/log; writes the editor's). RLS: tenant policy, FORCE ROW LEVEL SECURITY",
+  "rls": "tenant",
+  "state_patterns": [],
+  "waivers": []
+}
