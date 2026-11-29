@@ -27,7 +27,7 @@ of file each thing is; this says what already does the job.
 | 103 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 103 | `next` | `dayopen.js` | the next thing to do — |
 | 95 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
-| 94 | `pack` | `books-store-packs.js` |  |
+| 95 | `pack` | `books-store-packs.js` |  |
 | 93 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 93 | `again` | `signin-ui.js` |  |
 | 90 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
@@ -59,10 +59,10 @@ of file each thing is; this says what already does the job.
 | 69 | `view` | `books-payables.js` | group: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 68 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
+| 67 | `named` | `bank-rec-log.js` | W15-71: |
 | 67 | `facts` | `bill-steps.js` | MY state_log — |
 | 67 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 66 | `body` | `books-acting.js` | a write's body: |
-| 66 | `named` | `bank-rec-log.js` | W15-71: |
 | 66 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 64 | `view` | `country-ready.js` |  |
@@ -106,7 +106,7 @@ of file each thing is; this says what already does the job.
 | 43 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 43 | `money` | `cart.js` |  |
 | 43 | `changes` | `books-store.js` |  |
-| 42 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
+| 43 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 42 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 41 | `opts` | `books-grant-filters.js` |  |
 | 41 | `guard` | `amend.js` | would disturb what has gone out. |
@@ -157,10 +157,10 @@ of file each thing is; this says what already does the job.
 | 30 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 30 | `summary` | `catalogue-read.js` | A count a person can act on: |
 | 30 | `move` | `rail.js` | Order = the order the server refused in: |
+| 30 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 30 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 29 | `step` | `cart.js` |  |
 | 29 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
-| 29 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 29 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 29 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 29 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
