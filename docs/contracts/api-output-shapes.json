@@ -3840,6 +3840,10 @@
           "opening_minor",
           "drawer_minor",
           "bank_minor",
+          "in_transit",
+          "in_transit_minor",
+          "headline_includes",
+          "headline_minor",
           "opening",
           "in_minor",
           "out_minor",
@@ -3874,6 +3878,18 @@
             "type": "number"
           },
           "bank_minor": {
+            "type": "number"
+          },
+          "in_transit": {
+            "type": "array"
+          },
+          "in_transit_minor": {
+            "type": "number"
+          },
+          "headline_includes": {
+            "type": "array"
+          },
+          "headline_minor": {
             "type": "number"
           },
           "opening": {
