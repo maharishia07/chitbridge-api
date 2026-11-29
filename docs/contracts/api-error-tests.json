@@ -533,6 +533,13 @@
   403,
   500
  ],
+ "GET /api/books/suspense/items": [
+  400,
+  401,
+  403,
+  404,
+  500
+ ],
  "GET /api/books/terms": [
   401,
   403,
