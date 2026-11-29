@@ -22,9 +22,6 @@ const WEB_TOOL = path.join(process.env.CB_WEB_DIR || path.join(API, '..', 'chitb
 /* ⭐ BY-DESIGN WAIVERS (zeroreds 26 Nov, Athi): the baseline resets only at the batch stamp (land script), so branch growth is red until it. Each entry names the file, the
    size it may reach, why, and when it goes: after the stamp the baseline holds the size and the entry is deleted. Growth past max is red again. */
 const STAMP_WAIVERS = [
-  { file: 'lib/books-practice.js', max: 507, added: '2026-11-29', until: 'batch 1129c stamp', reason: 'R5 practice rows in the 1129c batch (baseline row kept at develop 501: a row may not be raised)' },
-  { file: 'tests/api-problem-books.test.cjs', max: 784, added: '2026-11-29', until: 'batch 1129c stamp', reason: 'the money-words wording cases in the 1129c batch (baseline row kept at develop 769)' },
-  { file: 'tests/engine-manifest.js', max: 1078, added: '2026-11-29', until: 'batch 1129c stamp', reason: 'three new libs classified (money-words, bank-rec-reopen, bank-rec-reopen-route)' },
   { file: 'lib/bank-rec-log.js', max: 600, added: '2026-11-26', until: 'batch 1130 stamp', reason: 'rw1fin/w4 bank-rec log growth in the 1130 batch; R8-04 the accepted link reader and its SQL twin (the one owner of bank_rec_log SQL, one-reader-tables)' },
   { file: 'lib/books-cashflow.js', max: 530, added: '2026-11-26', until: 'batch 1130 stamp', reason: 'rw2acc growth in the 1130 batch' },
   { file: 'lib/books-period.js', max: 1871, added: '2026-11-26', until: 'batch 1130 stamp', reason: 'rw2acc growth in the 1130 batch' },
