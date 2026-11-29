@@ -17,6 +17,9 @@ ok('golden: CASH_ROLES is cash bank upi card (the set every old list held)', sam
 ok('golden: MONEY_ROLES is those plus bank_od', same(Cash.MONEY_ROLES, ['cash', 'bank', 'upi', 'card', 'bank_od']));
 /* MIN fail-closed: a frozen list stays closed - no reader can widen what counts as cash */
 ok('the lists cannot be edited by a reader (frozen)', Object.isFrozen(Cash.CASH_ROLES) && Object.isFrozen(Cash.MONEY_ROLES));
+ok('CARDCASH golden: POSITION_ROLES is cash bank upi (no card clearing), CARD_ROLE is card', same(Cash.POSITION_ROLES, ['cash', 'bank', 'upi']) && Cash.CARD_ROLE === 'card' && Object.isFrozen(Cash.POSITION_ROLES));
+const readLib = (name) => fs.readFileSync(path.join(API, 'lib', name), 'utf8');
+ok('CARDCASH: the practice cash column reads POSITION_ROLES; the counter tenders still read CASH_ROLES (a card sale is taken on card)', require(path.join(API, 'lib', 'books-cashflow')).POSITION_ROLES === Cash.POSITION_ROLES && readLib('books-practice.js').includes('cashflow.POSITION_ROLES, bankLog') && readLib('books-store.js').includes("require('./cash-roles').CASH_ROLES"));
 ok('the cash view reads THE list', require(path.join(API, 'lib', 'books-cashflow')).CASH_ROLES === Cash.CASH_ROLES);
 ok('the tax settlement reads THE money list', require(path.join(API, 'lib', 'books-period-taxed')).MONEY_ROLES === Cash.MONEY_ROLES);
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`])\/\/.*$/gm, '$1');

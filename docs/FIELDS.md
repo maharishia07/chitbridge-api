@@ -753,7 +753,8 @@ Every key is DERIVED by `lib/books-cashflow.project()` from what the books alrea
 | Key | Shape | Source / derived · who writes it · who reads it |
 |---|---|---|
 | `asOf` · `days` · `from` · `to` | date · 7 or 30 · date · date | The shop's today (lib/shop-clock) and the horizon: `series` runs `from` (today) to `to` inclusive, `days` rows. |
-| `opening_minor` · `opening[]` | integer · `[{ role, code, name, balance_minor }]` | `CBLedger.balanceAsAt` over `books.asAtInput` (the trial balance's input): the net of the cash ROLE ledgers (`cash · bank · upi · card`), one row per ledger the chart has. |
+| `opening_minor` · `opening[]` | integer · `[{ role, code, name, balance_minor }]` | `CBLedger.balanceAsAt` over `books.asAtInput` (the trial balance's input): the net of the cash-position ROLE ledgers (`cash · bank · upi`, lib/cash-roles POSITION_ROLES), one row per ledger the chart has. **Card settlements (role `card`, 1520, not yet banked) are never in it** (Athi 29 Nov 2026). |
+| `card_to_come_minor` | integer | CARDCASH (29 Nov 2026): the net of the role `card` ledger (card/EFTPOS settlements not yet in the bank), shown apart as "Card settlements to come": never in `opening_minor`, `drawer_minor`, `bank_minor` or the series. Taken out in `books-cashflow.project`, the one place. 0 when there is none; negative when refunds run ahead of settlements. |
 | `in_minor` · `out_minor` · `closing_minor` | integers | Σ over the series. `closing_minor = opening_minor + in_minor − out_minor`. |
 | `lowest` | `{ date, balance_minor }` | The lowest running balance in the horizon (today counts). |
 | `shortfall` | `{ date, short_minor, balance_minor, driver: { kind, ref, name, amount_minor } or null, words }` or null | The FIRST day the running balance is below zero; `driver` = the largest outgoing item that day (null when the opening itself is below zero). `words`: "On 18 Oct 2026 you will be ₹12,400 short — Sri Traders’ ₹30,000 is due that day." |

@@ -49,6 +49,11 @@ const ASOF = '2026-10-12';
   ok('W32: drawer ₹10,000 (role cash) · bank ₹40,000, summing to the opening', r1.drawer_minor === 1000000 && r1.bank_minor === 4000000 && r1.drawer_minor + r1.bank_minor === r1.opening_minor, JSON.stringify([r1.drawer_minor, r1.bank_minor]));
   const rU = CF.project(Object.assign({}, base, { opening: base.opening.concat([{ role: 'upi', code: '1510', name: 'UPI', balance_minor: 72000 }]) }));
   ok('W32: UPI counts on the bank side, never in the drawer', rU.drawer_minor === 1000000 && rU.bank_minor === 4072000, JSON.stringify([rU.drawer_minor, rU.bank_minor]));
+  /* CARDCASH (Athi 29 Nov): card settlements (role card, clearing 1520) are NOT cash: apart on their own key, never in the position or the forecast (AU cafe: bank 21,494.50 incl. drawer, card 924.00) */
+  const rC = CF.project(Object.assign({}, base, { opening: base.opening.concat([{ role: 'card', code: '1520', name: 'Card settlements', balance_minor: 92400 }]) }));
+  ok('CARDCASH: opening_minor is cash + bank only, card 924.00 is card_to_come_minor', rC.opening_minor === 5000000 && rC.card_to_come_minor === 92400 && rC.drawer_minor + rC.bank_minor === rC.opening_minor, JSON.stringify([rC.opening_minor, rC.card_to_come_minor]));
+  ok('CARDCASH: the forecast closes exactly as without the card row, and opening[] has no card row', rC.closing_minor === r1.closing_minor && rC.series[0].balance_minor === r1.series[0].balance_minor && !rC.opening.some((row) => row.role === 'card'));
+  ok('CARDCASH: no card row = card_to_come_minor 0', r1.card_to_come_minor === 0);
   const d14 = r1.series.find((d) => d.date === '2026-10-14'), d15 = r1.series.find((d) => d.date === '2026-10-15');
   ok('Mala\'s ₹20,000 comes in on its due date; the balance there is ₹70,000', d14.in_minor === 2000000 && d14.balance_minor === 7000000, JSON.stringify(d14));
   ok('Kumar\'s ₹60,000 goes out on the 15th → ₹10,000 left — no shortfall yet', d15.out_minor === 6000000 && d15.balance_minor === 1000000 && !r1.shortfall, JSON.stringify([d15.balance_minor, r1.shortfall]));

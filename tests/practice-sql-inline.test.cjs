@@ -9,7 +9,7 @@ const cashflow = require('../lib/books-cashflow');
 let fail = 0;
 for (const bankLog of [true, false]) {
   try {
-    const body = db.inlineSql(P.statement(cashflow.CASH_ROLES, bankLog), ['3165cee7-927c-433f-8bff-eb2374a48430', '2026-11-21', '2026-11-21T13:41:46.980Z']);
+    const body = db.inlineSql(P.statement(cashflow.POSITION_ROLES, bankLog), ['3165cee7-927c-433f-8bff-eb2374a48430', '2026-11-21', '2026-11-21T13:41:46.980Z']);
     assert.strictEqual((body.match(/\$\d+/g) || []).length, 0, 'a $n left after inlining');
     console.log('  ok   practice statement inlines clean (bank log ' + bankLog + ')');
   } catch (e) { fail++; console.log('  FAIL practice statement (bank log ' + bankLog + '): ' + e.message); }

@@ -3840,6 +3840,7 @@
           "opening_minor",
           "drawer_minor",
           "bank_minor",
+          "card_to_come_minor",
           "opening",
           "in_minor",
           "out_minor",
@@ -3874,6 +3875,9 @@
             "type": "number"
           },
           "bank_minor": {
+            "type": "number"
+          },
+          "card_to_come_minor": {
             "type": "number"
           },
           "opening": {
