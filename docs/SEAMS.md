@@ -157,10 +157,10 @@ of file each thing is; this says what already does the job.
 | 30 | `summary` | `catalogue-read.js` | A count a person can act on: |
 | 30 | `move` | `rail.js` | Order = the order the server refused in: |
 | 30 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
+| 30 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 30 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 29 | `card` | `cap-shop.js` |  |
 | 29 | `step` | `cart.js` |  |
-| 29 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 29 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 29 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
 | 28 | `figures` | `bank-demo.js` |  |
