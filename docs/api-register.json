@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 2,
-  "meets": 702,
+  "partial": 4,
+  "meets": 700,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -8448,7 +8448,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 428,
-   "hash": "37b3588acc83ee9d",
+   "hash": "ff7a6622b43a98ea",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -8556,7 +8556,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "37b3588acc83ee9d"
+    "stale_since": "ff7a6622b43a98ea"
    },
    "status": "partial",
    "callers": [
@@ -9675,7 +9675,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 467,
-   "hash": "9366640e68b4e7b8",
+   "hash": "561da3fac1042979",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9792,7 +9792,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "9366640e68b4e7b8"
+    "stale_since": "561da3fac1042979"
    },
    "status": "partial",
    "callers": [
@@ -11016,7 +11016,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 573,
-   "hash": "3d7bb3855106b1c6",
+   "hash": "0c514b2ce205c7a4",
    "does": "A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.",
    "errors": {
     "count": 1,
@@ -11133,10 +11133,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "0c514b2ce205c7a4"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-books.js"
    ],
@@ -49455,7 +49456,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1323,
-   "hash": "e1b5d3a83f7183a5",
+   "hash": "ab2a2bcdd2b6bb6c",
    "does": "A bank account, a sign-off number and a reason in -> we record that the sign-off was re-opened (who, when, why), the sign-off itself kept -> the re-open.",
    "errors": {
     "count": 3,
@@ -49567,10 +49568,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): NEW route, diff read (lib/bank-rec-reopen-route.js, lib/bank-rec-reopen.js, the contract entry in lib/books-contract.js, routes/books.js mount line), 13 machine columns true: schema_in (account, reason, closed body), schema_out (closed from recordings), error_shape and codes_registered (BANK_SIGNOFF_NOT_LATEST, BANK_SIGNOFF_ALREADY_REOPENED, REOPEN_REASON_REQUIRED, RESERVED_KEY, BOOKS_NOT_FOUND, OWNER_ONLY, LEDGER_OFF; each with its shopkeeper sentence), missing_input_answer 422, error_tests 401 403 404 409 422 500 503 (400 removed from the declared list: nothing in the route answers 400, a bad body is 422), foreign_id_404 proved in the books world (another shop sign-off number answers the unknown number 404 byte for byte; every query carries entity_id), strict_input, output_allowlist, trips_budgeted (1 trip, 3 statements). Insert-only: one row, nothing deleted; reason 3 to 500 characters; the later-month refusal names the month; gate bankWriter (owner and in-house accountant; staff 403 OWNER_ONLY, tested). The adviser door is decided out by the lane. Legacy answers frozen in docs/contracts/api-legacy.json. Behaviour owner cb-finance.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "ab2a2bcdd2b6bb6c"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
