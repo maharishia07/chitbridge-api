@@ -69,7 +69,7 @@ function stub(all) {
     const none = await BRL.read(db, E, ACCOUNT, null, null, { limit: 0 });
     assert.deepStrictEqual(none.marks, []);
     assert.strictEqual(none.marks_next, null);
-    assert.ok(!db.log.some((q) => /kind = 'mark'/.test(q.sql)), 'no statement reads the marks');
+    assert.ok(!db.log.some((q) => /kind = 'mark'/.test(q.sql) && !/LIKE 'reopen:/.test(q.sql)), 'no statement reads the marks (the few re-open rows are read apart, by their own key)');
   });
   await t('a shop under the cap is unchanged: every mark, oldest first, no marks_next', async () => {
     const out = await BRL.read(stub(marksOf(30)), E, ACCOUNT, null, null);

@@ -29,6 +29,10 @@ const rows = [month(1, '2026-07-01', '2026-07-31', { before_books: true }), mont
 assert.strictEqual(PC.yearsOf(rows, '2026-11-21')[0].months, 3);
 assert.strictEqual(PC.yearsOf(rows)[0].months, 6); /* no day given: every month of the books, as before */
 console.log('mis-1121-grossprofit: year box count ok (3)');
+const y0 = PC.yearsOf(rows, '2026-11-21')[0]; /* NOPR9 R5#12: the month in progress is its own number, so months + running = the months the Months tab lists (Aug, Sep, Oct over; Nov running) */
+assert.strictEqual(y0.running, 1);
+assert.strictEqual(y0.months + y0.running, rows.filter((r) => !r.before_books && r.start_date <= '2026-11-21').length);
+console.log('mis-1121-grossprofit: running month counted once (1)');
 assert.strictEqual(R.withFigures({ income: [], expenses: [] }), null); /* F-66: nothing last year = no comparison */
 assert.deepStrictEqual(R.throughOf('2027-06-30', '2026-11-21'), { through: '2026-11-21' }); /* F-67: the year to come is read to today */
 assert.deepStrictEqual(R.throughOf('2026-09-30', '2026-11-21'), {});

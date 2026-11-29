@@ -26,7 +26,7 @@ const db = (all) => ({ async query(sql, params) { return { rows: runLatest(sql, 
   schema.hasTable = async () => true;
   await t('A: a clean sign-off with a timing item: statement differs from books, unexplained 0, tied', async () => {
     const out = await LOG.signedAsAt(db([row({ seq: 1 })]), E, '2026-06-30');
-    assert.deepStrictEqual(out.accounts[0], { account_id: 'a1', currency: 'AUD', period_to: '2026-06-30', statement_minor: 20336000, books_signed_minor: 20286000, unexplained_minor: 0, apart_minor: 50000, tied: true, made_at: '2026-07-02 09:00:00+00', signed_to: '2026-06-30', statement_end: null, open_lines: null, evidence_words: 'statement end not recorded · open lines not counted' }); /* the sign-off evidence fields (bankp2): an older sign-off says what it did not record */
+    assert.deepStrictEqual(out.accounts[0], { account_id: 'a1', currency: 'AUD', period_to: '2026-06-30', statement_minor: 20336000, books_signed_minor: 20286000, unexplained_minor: 0, apart_minor: 50000, tied: true, made_at: '2026-07-02 09:00:00+00', signed_to: '2026-06-30', statement_end: null, open_lines: null, evidence_words: 'statement end not recorded · open lines not counted', legacy_difference_minor: null }); /* the sign-off evidence fields (bankp2): an older sign-off says what it did not record */
     assert.notStrictEqual(out.accounts[0].statement_minor, out.accounts[0].books_signed_minor, 'statement is NOT books here; the old "difference" word would have been wrong');
   });
   await t('BD-F-03: a sign-off stored as tied over statement 4,049.75 and books 4,749.75 carries the 700.00 they are apart (70000 paise), on the Bank line and on the Trial balance line', async () => {
