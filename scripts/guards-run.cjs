@@ -40,11 +40,13 @@ function spawnGuard(TESTS, text) {
 
 /** the first five lines of a broken guard's output that say why (FAIL · Error · expected), trimmed */
 function failureLines(out) {
-  return out
-    .split('\n')
-    .filter((item) => /FAIL|Error|expected/i.test(item))
-    .slice(0, 5)
-    .map((item) => item.trim());
+  const lines = out.split('\n');
+  const hard = [];
+  lines.forEach((item, at) => {
+    if (/\bFAIL\b/.test(item)) hard.push(item, lines[at + 1] || ''); /* the FAIL line first, with the detail line under it: a selftest line that says "failure" never hides it */
+  });
+  const soft = lines.filter((item) => /Error|expected/i.test(item));
+  return hard.concat(soft).filter(Boolean).slice(0, 5).map((item) => item.trim());
 }
 
 /** ⚠️ never an empty reason: a red row on the board with no words is a question nobody can answer */
