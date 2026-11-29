@@ -1178,6 +1178,7 @@
       "no_narration": true,
       "recorded_at": "2026-09-29T10:00:03.000Z",
       "made_by": null,
+      "bank_line": null,
       "source_chit_id": "c0000000-0000-4000-8000-00000000000a",
       "reverses_entry_id": "00000000-0000-4000-8000-000000000118",
       "reversed_by": "MJ/2026-27/000003",

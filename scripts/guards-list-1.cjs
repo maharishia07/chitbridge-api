@@ -101,6 +101,7 @@ const GUARDS_PART = [
   'books-mis.test.cjs', // MIS A3/A4: GET /overview deep-equals the page each figure comes from (P&L · Dues · cash 30 days · soldTotals), unknown period 400, absent never 0, cost-blind seat
   'books-tb-compare.test.cjs', // TBCMP: trial balance and balance sheet carry last year, change and the ASA 520 flag (hand figures, AU shop, in-memory ledger, cost-blind seat) (enrolled 17 Nov, coverage hygiene)
   'doors-flags-commenter.test.cjs', // DOORS: the real hat gate lets a commenter seat (auditor) use every /api/flags write; a viewer stays shut (enrolled 17 Nov, coverage hygiene)
+  'bank-source-ref.test.cjs', // R7-07: a Day book entry from a bank line names that line (bank_line)
   'jet-day-book-risk-keys.test.cjs', // JET: every Day book entry carries recorded_at, made_by, no_narration (read-only, hand-computed) (enrolled 17 Nov, coverage hygiene)
   'private-flag.test.cjs', // private bookmarks and notes (b876): words, caps, shape, contract lists exactly the router's routes, one subject list (offline) (enrolled 17 Nov, coverage hygiene)
   'rank10-baseline-commenter.test.cjs', // RANK 10: the exact baseline door (Mark as checked) opens for a commenter seat and nothing next to it (enrolled 17 Nov, coverage hygiene)
