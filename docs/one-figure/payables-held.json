@@ -1,0 +1,13 @@
+{
+  "figure": "payables.held (the held / disputed supplier bills the Payables total leaves out and the Overview To pay counts)",
+  "owner": "lib/books-payables.js",
+  "owner_fn": "heldFrom",
+  "forbidden": ["disputed_bills"],
+  "allowed_elsewhere": ["lib/books-cashflow.js"],
+  "covers": [
+    "The Payables page (GET /api/books/dues?side=supplier&finance=1 -> payables.held_minor / held_bills) and the Overview (GET /api/books/overview -> to_pay.held_minor / held_bills) read the held bills ONLY through books-payables.heldFrom, over books-cashflow.datedSide('out').uncounted.",
+    "books-cashflow.js defines the frozen-bill list (markHeld) and the cash view's own disputed_out_minor; the Payables bill rows (addHeld) sit in the owner file.",
+    "Payables total and Overview To pay keep their values; the held line is the labelled difference between them (to_pay = total + held while no cheque is written)."
+  ],
+  "decided": "2026-11-28 drift 8 (Athi: all drift fixed tonight; census row dues.payable.total: Payables view adds a labelled held line instead of a second total)."
+}
