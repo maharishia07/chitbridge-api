@@ -5,8 +5,8 @@
   "routes": 703,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 702,
+  "partial": 0,
+  "meets": 703,
   "columns": {
    "strict_input": {
     "applies": 361,
@@ -7457,11 +7457,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "6d704ea1c3f0a29c"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 batch auditor-1129b RE-SIGN stage2 (hash f3358ea5 to 6d704ea1, head 93fecce2c): hash moved by the card_unsettled fold (api #1468) and the batch CI fixes (3a9523ae5, c246f7859); diff read for routes/books.js GET /bank/statement-files (handler adds card_unsettled to the same box, one extra read, same seats, no new status or sentence), lib/books-card-clearing.js unsettledCard (read-only FIFO over the card-role ledgers; answer { threshold_days, accounts[{account_id, code, name, currency, balance_minor, aged_minor, since, age_days}] } equals the doc line and the lib; MoneyOps sums, integer minor), and docs/contracts/api-output-shapes.json (card_unsettled listed in the answer shape, so no unknown key; its inner shape is the loose type object, same as the doc, held as additive). Open for cb-docs: no FIELDS.md row for card_unsettled and no statement-files example in web-api.json. 13 machine columns true on the head register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-statements.js"
    ],
