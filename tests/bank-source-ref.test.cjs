@@ -60,4 +60,27 @@ ok('SRC-1: /attention counts a bank-line entry as sourced by ONE rule (the SQL e
   assert.ok(/BANK_LINE = require\('\.\/bank-source-ref'\)\.postedFromBankLineSql\('je'\)/.test(read('books-evidence.js')), 'books-evidence holds no pattern of its own');
   assert.ok(/postedFromBankLineSql\('en'\)/.test(read('bank-rec-log.js')) && !/LIKE 'manual:bank/.test(read('bank-rec-log.js')), 'bank-rec-log reads the same predicate');
 });
+ok('IN2-F1: a transfer (contra) posted from a statement line IS sourced by that line: the Day book entry names it, the SQL rule embeds it', () => {
+  assert.deepStrictEqual(sourceRef.bankLineOf('contra:bank:' + FP + '-4'), { fingerprint: FP, place: 4 });
+  assert.strictEqual(sourceRef.bankRefIn('contra:bank:9f8e7d:3'), 'bank:9f8e7d:3');
+  assert.strictEqual(sourceRef.bankLineOf('contra:ev:e11'), null, 'a contra with a plain client ref is not from a bank line');
+  const base = { entry_id: 'c1', entry_no: 'CV/2026-27/000001', posting_date: '2026-10-22', event_type: 'contra', narration: 'Moved from cash to bank', source_ref: 'contra:bank:' + FP + '-4', by_name: 'Pat Lee' };
+  const entries = lib('books-daybook').entriesOf([Object.assign({ line_no: 1, code: '1100', account_role: 'bank', dr_minor: 9000, cr_minor: 0 }, base), Object.assign({ line_no: 2, code: '1000', account_role: 'cash', dr_minor: 0, cr_minor: 9000 }, base)], new Map(), null);
+  assert.deepStrictEqual(entries[0].bank_line, { via: 'posted', file_name: null, line_no: 4, date: null, how: null, account_code: '1100' });
+  assert.ok(sourceRef.postedFromBankLineSql('je').includes('contra'), 'the SQL pattern is built from the same door list');
+});
+ok('IN2-F1 GUARD: every door builds its source_ref through sourceRefOf; no lib or route spells manual: / contra: / ev: + ref itself', () => {
+  assert.strictEqual(sourceRef.sourceRefOf('manual', 'bank:' + FP + '-1'), 'manual:bank:' + FP + '-1');
+  assert.strictEqual(sourceRef.sourceRefOf('contra', 'bank:' + FP + '-1'), 'contra:bank:' + FP + '-1');
+  assert.strictEqual(sourceRef.sourceRefOf('ev', 'bank:' + FP + '-1', 'expense'), 'ev:expense:bank:' + FP + '-1');
+  assert.strictEqual(sourceRef.sourceRefOf('contra', ''), null);
+  assert.throws(() => sourceRef.sourceRefOf('wire', 'x'));
+  for (const door of Object.keys(sourceRef.DOOR_PREFIXES)) assert.ok(sourceRef.bankLineOf(sourceRef.sourceRefOf(door, 'bank:' + FP + '-2', 'expense')), door + ' door is read');
+  const spelled = [];
+  for (const dir of ['lib', 'routes']) for (const name of fs.readdirSync(path.join(__dirname, '..', dir))) {
+    if (!name.endsWith('.js') || name === 'bank-source-ref.js') continue;
+    fs.readFileSync(path.join(__dirname, '..', dir, name), 'utf8').split(String.fromCharCode(10)).forEach((text, n) => { if (/['"`](?:manual|contra|ev):?['"`]? *[+]/.test(text)) spelled.push(dir + '/' + name + ':' + (n + 1)); });
+  }
+  assert.deepStrictEqual(spelled, [], 'a door builds a bank-line source_ref by hand (use bank-source-ref.sourceRefOf): ' + spelled.join(', '));
+});
 console.log('\n  ' + pass + ' passed · ' + pass + ' checks');
