@@ -5,8 +5,8 @@
   "routes": 703,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 703,
+  "partial": 2,
+  "meets": 701,
   "columns": {
    "strict_input": {
     "applies": 361,
@@ -7764,7 +7764,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 756,
-   "hash": "73c191df2dbabd3b",
+   "hash": "f43e227347f30ef7",
    "does": "A horizon in days and a date in -> we read the cash held and what falls due in and out -> the cash position (owner only).",
    "errors": {
     "count": 2,
@@ -7870,10 +7870,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: MONEY-01 cost-blind refusal first (fold 4c6b09db2) plus fixAX 10f507acc AX-F-07: a days value off the horizon list is a worded 400 BOOKS_BAD_REQUEST (registered, declared) instead of silently 7, asOf read through agedAt; shape unchanged.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "f43e227347f30ef7"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-finance-cash.js"
    ],
@@ -43592,7 +43593,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 347,
-   "hash": "e2ef9ca34095919c",
+   "hash": "7104215e19988a2c",
    "does": "Policy switches to change (signed-in, owner only for the owner-held ones) -> we merge them into the business policy -> the flags now in force, or a refusal.",
    "errors": {
     "count": 0,
@@ -43691,10 +43692,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler unchanged, chain/operation widened: the flags schema gains negative_stock (OPS-121 / AZ-F-01 8e6e2ff43, the shop's oversell switch: allow and flag by default, or block), one more value in the closed flags object; same statuses and gate.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "7104215e19988a2c"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-admin.js",
     "cap-catsetup.js",
