@@ -8,20 +8,22 @@
 'use strict';
 process.env.NODE_ENV = 'test';
 const assert = require('assert');
+const fs = require('fs');
+const sourceRef = require('../lib/bank-source-ref'); /* a static require, so the trace graph sees which test reaches the module */
 const path = require('path');
 const lib = (name) => require(path.join(__dirname, '..', 'lib', name));
 let pass = 0;
 const ok = (name, fn) => { fn(); pass++; console.log('  ok   ' + name); };
 const FP = 'a1b2c3d4e5f60718293a4b5c';
 ok('every bank source_ref form names its statement line', () => {
-  const read = lib('bank-source-ref').bankLineOf;
+  const read = sourceRef.bankLineOf;
   assert.deepStrictEqual(read('ev:expense:bank:' + FP + '-6'), { fingerprint: FP, place: 6 });
   assert.deepStrictEqual(read('manual:bank:' + FP + '-12'), { fingerprint: FP, place: 12 });
   assert.deepStrictEqual(read('manual:bank:9f8e7d:3'), { file_hash: '9f8e7d', line_no: 3 });
   assert.deepStrictEqual(read('ev:other_income:bank:' + FP + '-1'), { fingerprint: FP, place: 1 });
 });
-ok('an entry from anywhere else has no bank line', () => {
-  const read = lib('bank-source-ref').bankLineOf;
+ok('an entry from anywhere else has no bank line: refused as a bank ref, it fails closed to null (never invented)', () => {
+  const read = sourceRef.bankLineOf;
   for (const ref of [null, '', 'walkin:till1:2026-10-01', 'pay:7f', 'ev:expense:abc', 'jet:1']) assert.strictEqual(read(ref), null, String(ref));
 });
 ok('the Day book entry carries bank_line, the bank account, who made it and when', () => {
@@ -35,5 +37,14 @@ ok('the Day book entry carries bank_line, the bank account, who made it and when
 ok('an entry with no bank source has bank_line null, with no account code invented', () => {
   const entries = lib('books-daybook').entriesOf([{ entry_id: 'e2', entry_no: 'SV/1', posting_date: '2026-10-21', event_type: 'sale_bill', source_ref: 'walkin:t1:2026-10-21', line_no: 1, code: '1100', account_role: 'bank', dr_minor: 100, cr_minor: 0 }], new Map(), null);
   assert.strictEqual(entries[0].bank_line, null);
+});
+ok('ONE reader: the reconciliation exceptions count a bank line posted by either door (manual:bank: from /entries, ev:<kind>:bank: from /events)', () => {
+  const posted = (ref, no) => ({ entry_id: 'id' + no, entry_no: 'MJ/' + no, source_ref: ref, posting_date: '2026-10-21', total_minor: 5000, currency: 'AUD' });
+  const found = lib('bank-rec-log').exceptionsOf([posted('manual:bank:' + FP + '-6', 1), posted('ev:expense:bank:' + FP + '-7', 2), posted('ev:other_income:bank:9f8e7d:3', 3)], []);
+  assert.deepStrictEqual(found.map((x) => x.entry_no + '@' + (x.place == null ? x.line_no : x.place)), ['MJ/1@6', 'MJ/2@7', 'MJ/3@3']);
+  assert.strictEqual(sourceRef.bankRefIn('ev:expense:bank:' + FP + '-7'), 'bank:' + FP + '-7');
+  assert.strictEqual(sourceRef.bankRefIn('manual:bank:9f8e7d:3'), 'bank:9f8e7d:3');
+  assert.strictEqual(sourceRef.bankRefIn('pay:7f'), null);
+  assert.ok(!/POSTED_REF|EVENT_REF/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'bank-rec-log.js'), 'utf8')), 'bank-rec-log holds no pattern of its own for a bank ref');
 });
 console.log('\n  ' + pass + ' passed · ' + pass + ' checks');
