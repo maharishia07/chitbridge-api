@@ -47,13 +47,20 @@ const ASOF = '2026-10-12';
   ok('opening = cash + bank, every row today first, 7 rows', r1.opening_minor === 5000000 && r1.series.length === 7 && r1.series[0].date === ASOF && r1.to === '2026-10-18', JSON.stringify([r1.opening_minor, r1.series.length, r1.to]));
   /* WALK2 W32: two named figures — the cash drawer and the bank/UPI side — that add up to the one opening */
   ok('W32: drawer ₹10,000 (role cash) · bank ₹40,000, summing to the opening', r1.drawer_minor === 1000000 && r1.bank_minor === 4000000 && r1.drawer_minor + r1.bank_minor === r1.opening_minor, JSON.stringify([r1.drawer_minor, r1.bank_minor]));
-  const rU = CF.project(Object.assign({}, base, { opening: base.opening.concat([{ role: 'upi', code: '1510', name: 'UPI', balance_minor: 72000 }]) }));
-  ok('W32: UPI counts on the bank side, never in the drawer', rU.drawer_minor === 1000000 && rU.bank_minor === 4072000, JSON.stringify([rU.drawer_minor, rU.bank_minor]));
-  /* CARDCASH (Athi 29 Nov): card settlements (role card, clearing 1520) are NOT cash: apart on their own key, never in the position or the forecast (AU cafe: bank 21,494.50 incl. drawer, card 924.00) */
-  const rC = CF.project(Object.assign({}, base, { opening: base.opening.concat([{ role: 'card', code: '1520', name: 'Card settlements', balance_minor: 92400 }]) }));
-  ok('CARDCASH: opening_minor is cash + bank only, card 924.00 is card_to_come_minor', rC.opening_minor === 5000000 && rC.card_to_come_minor === 92400 && rC.drawer_minor + rC.bank_minor === rC.opening_minor, JSON.stringify([rC.opening_minor, rC.card_to_come_minor]));
-  ok('CARDCASH: the forecast closes exactly as without the card row, and opening[] has no card row', rC.closing_minor === r1.closing_minor && rC.series[0].balance_minor === r1.series[0].balance_minor && !rC.opening.some((row) => row.role === 'card'));
-  ok('CARDCASH: no card row = card_to_come_minor 0', r1.card_to_come_minor === 0);
+  /* CARDCASH (Athi 29 Nov): settlement channels (card 1520, UPI 1510 ...) are GROUPS apart: never in cash, always in in_transit[]; the owner may pick which join the HEADLINE (AU cafe: cash+bank 5,000,000, card 92,400) */
+  const CARD = { role: 'card', code: '1520', name: 'Card settlements', balance_minor: 92400 };
+  const rC = CF.project(Object.assign({}, base, { opening: base.opening.concat([CARD]) }));
+  ok('CARDCASH: opening_minor is cash + bank only; card sits in in_transit, apart', rC.opening_minor === 5000000 && rC.in_transit.length === 1 && rC.in_transit[0].role === 'card' && rC.in_transit[0].balance_minor === 92400 && rC.in_transit_minor === 92400 && rC.drawer_minor + rC.bank_minor === rC.opening_minor, JSON.stringify([rC.opening_minor, rC.in_transit]));
+  ok('CARDCASH: the forecast closes exactly as without the card row; opening[] has no card row', rC.closing_minor === r1.closing_minor && rC.series[0].balance_minor === r1.series[0].balance_minor && !rC.opening.some((row) => row.role === 'card'));
+  ok('CARDCASH: no settlement ledger = no groups, in_transit_minor 0, headline = cash', r1.in_transit.length === 0 && r1.in_transit_minor === 0 && r1.headline_minor === r1.opening_minor);
+  ok('CARDCASH: default headline is cash only (nothing picked), all groups still returned', rC.headline_minor === 5000000 && rC.headline_includes.length === 0 && rC.in_transit_minor === 92400);
+  const rH = CF.project(Object.assign({}, base, { headline_includes: ['card'], opening: base.opening.concat([CARD]) }));
+  ok('CARDCASH: the owner picks card: the headline is cash + card (5,092,400); opening_minor and the forecast stay cash', rH.headline_minor === 5092400 && rH.headline_includes[0] === 'card' && rH.opening_minor === 5000000 && rH.closing_minor === r1.closing_minor);
+  const rN = CF.project(Object.assign({}, base, { headline_includes: ['card', 'nonsense'], opening: base.opening.concat([{ role: 'card', code: '1520', name: 'Card', balance_minor: -5000 }]) }));
+  ok('CARDCASH: a negative group is kept (refunds ahead of settlements) and an unknown pick is ignored', rN.in_transit[0].balance_minor === -5000 && rN.headline_minor === 4995000 && rN.headline_includes.join() === 'card');
+  /* UPI by the SAME grouping, no new code path (India chart: 1510 UPI collections) */
+  const rI = CF.project(Object.assign({}, base, { headline_includes: ['upi'], opening: base.opening.concat([{ role: 'upi', code: '1510', name: 'UPI collections', balance_minor: 72000 }, CARD]) }));
+  ok('CARDCASH IN: UPI collections are their own group beside card; picking upi adds only upi (5,072,000)', rI.in_transit.map((row) => row.role).join() === 'upi,card' && rI.in_transit_minor === 164400 && rI.headline_minor === 5072000 && rI.opening_minor === 5000000);
   const d14 = r1.series.find((d) => d.date === '2026-10-14'), d15 = r1.series.find((d) => d.date === '2026-10-15');
   ok('Mala\'s ₹20,000 comes in on its due date; the balance there is ₹70,000', d14.in_minor === 2000000 && d14.balance_minor === 7000000, JSON.stringify(d14));
   ok('Kumar\'s ₹60,000 goes out on the 15th → ₹10,000 left — no shortfall yet', d15.out_minor === 6000000 && d15.balance_minor === 1000000 && !r1.shortfall, JSON.stringify([d15.balance_minor, r1.shortfall]));
