@@ -47,5 +47,7 @@ const GUARDS_PART = [
   'patterns-guard.test.cjs', // 29 Nov: the four root-cause patterns (one fact two writers, list narrower than headline, two sides two dates, id in words), a known list with a verdict each
   'bankr7-overtaken.test.cjs',
   'guards-parallel.test.cjs', // CISPEED (29 Nov): the parallel runner keeps list order, the job limit and the serial list // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
+  'bankr7-overtaken.test.cjs',
+  'prepush-delegate.test.cjs', // CISPEED (29 Nov): the api's pre-push command hands over to the web's one implementation // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
 ];
 module.exports = { GUARDS_PART };
