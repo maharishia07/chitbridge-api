@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 3,
-  "meets": 701,
+  "partial": 0,
+  "meets": 704,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -8825,11 +8825,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0271cf740c0b4c2d"
+    "signed_off_by_date": "cb-api 2026-11-29 (independent re-sign, not the builder) PR#1534 develop-green: routes/books.js diff read since the last sign-off (f1d8190b, #1417): the moved handler line is the 403 OWNER_ONLY refusal on ?finance=1, now decided by seat-abilities collections = owner or in-house accountant (R8-08, 8781bb8f6, Athi 29 Nov: accountant roles read receivables and payables); the refusal keeps status 403, code OWNER_ONLY and its problem shape, only the words widen to name the accountant; no new request key, status or code, answer shape unchanged, read only. 13 machine columns re-read on the register row at 0271cf740c0b4c2d and true. The widened seat is cb-people/cb-finance's decision, not this sign-off's; note the code name OWNER_ONLY is now broader than its sentence (follow-up for the code register wording).",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js",
@@ -9790,11 +9789,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "561da3fac1042979"
+    "signed_off_by_date": "cb-api 2026-11-29 (independent re-sign, not the builder) PR#1534 develop-green: routes/books.js diff read since the last sign-off (5ca79cdd, #1516): each ledger line now spreads traceOf(item) (made_by, recorded_at) from the one writer lib/books-daybook.traceOf (P-H R8-06, dae1c06c3, #1526); additive answer fields, null-safe, no request key, status or code change, read only. 13 machine columns re-read on the register row at 561da3fac1042979 and true. Business owner cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
@@ -11133,11 +11131,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0c514b2ce205c7a4"
+    "signed_off_by_date": "cb-api 2026-11-29 (independent re-sign, not the builder) PR#1534 develop-green: routes/books.js diff read since the last sign-off (3d7bb385, #1394): each statement line spreads traceOf(lookup.get(entry_id)) (made_by, recorded_at) from the one writer lib/books-daybook.traceOf (P-H R8-06, dae1c06c3, #1526), null-safe when the entry is not in the lookup; additive answer fields, no request key, status or code change, read only. 13 machine columns re-read on the register row at 0c514b2ce205c7a4 and true. Business owner cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -19568,7 +19565,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 147,
-   "hash": "780cf060e7e7a29b",
+   "hash": "80e0f058555d3043",
    "does": "A party id in -> we read that party's record with its relationship totals, points and open follow-ups -> the party record, or not-your-party.",
    "errors": {
     "count": 0,
@@ -19673,7 +19670,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-11-28 PR#1429 stage2: GET /parties/:id: handler diff read; lead.may goes through lib/lead-may (not migrated: same NOT_READY sentence; else ok:true, or ok:false with code and why for a seat that may not write, so a viewer no longer gets a live button that answers 403); lead and may are open objects in api-output-shapes, additive optional code key, no nullability change; the crm owner must confirm the greyed-viewer rule (a business rule, theirs); 13 columns true; openapi-diff 0 breaking",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1530 stage2 RE-SIGN (apisign2) at 80e0f058555d3043: the previous version was refused for mixed formats; checked fixed. bills.last_at is built only by lib/crm.lastBillDay: chit ISO moment, ledger date and Date objects are all said as YYYY-MM-DD, null when no bills; the ledger read now takes max(COALESCE(doc_date, created_at::date)) through books-engines.ymd. Same key, same type (text or null), now one format; no new key, status, code or request key; the extra work is inside the existing query. Tests: crm-last-bill-day 5 checks (fails on the ISO form), last-bill-date-guard OK, register --check ok. 13 machine columns true. The choice that Last bill is the bill date, not the day recorded (CIR-R8-15) is cb-crm's rule, not decided here.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

@@ -36,11 +36,15 @@ const GUARDS_PART = [
   'books-card-clearing.test.cjs', // batch auditor-1129b: P2-11 card takings unsettled: FIFO age, one reader (lib/books-card-clearing)
   'r6-quarter-signoff.test.cjs', // batch auditor-1129b: R6 P2-8/13 practice row names its quarter, Day book line party_no
   'tax-credit-one-rule.test.cjs', // R7-05: ONE tax-credit decision for every door that claims a purchase credit (29 Nov)
+  'crm-last-bill-day.test.cjs', // 29 Nov (#1530): the record's bills.last_at is one day format, never an ISO moment
+  'last-bill-date-guard.test.cjs', // P-C (#1530): a last-bill date reads doc_date, never created_at
   'bankr7-overtaken.test.cjs', // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
   'drift-r8-bank-one-day.test.cjs', // DRIFT R8 (29 Nov): the day a bank sign-off claims has one definition (evidenceFields.signed_to) for Bank, TB, Home, To do and the practice list
+  'bank-figure-parity.test.cjs', // BANK HARD (29 Nov): every door that says what the bank leaves unexplained (statement-files, To do, practice, trial balance, the Home card) gives the one reader's per-account, per-currency figure
   'drift-r8-chit-line-one-read.test.cjs', // DRIFT R8 (29 Nov): chit_line lines and deliveries read by one column list and one select (amend.LINE_COLUMNS, deliverline.PROGRESS_SQL)
   'bank-source-ref.test.cjs', // R7-07: a Day book entry from a bank line names that line (bank_line)
   'nopr9-basis-note-hostile.test.cjs', // NO-PR 9 (c47b959ff): the basis note fails closed when the pack refuses the period; hostile fixture
+  'api-signoffs-no-duplicate-keys.test.cjs', // 29 Nov (#1509): docs/api-signoffs.json has one row per route key; the register tool refuses a repeated key (tools/signoff-keys.cjs)
   'bank-accepted-link.test.cjs', // R8-04: an entry ACCEPTED against a statement line names it too (one live rule, one shape, undo and reversal drop it)
   'traceable-rows.test.cjs', // 29 Nov P-H: every reader of entry rows carries entry_id, entry_no, source, maker, time (the way back)
   'stored-fact-fresh.test.cjs', // 29 Nov P-G: a reader of a signed-off figure says whether the books moved since; the gaps are listed and only shrink
@@ -50,5 +54,8 @@ const GUARDS_PART = [
   'guards-parallel.test.cjs', // CISPEED (29 Nov): the parallel runner keeps list order, the job limit and the serial list // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
   'bankr7-overtaken.test.cjs',
   'prepush-delegate.test.cjs', // CISPEED (29 Nov): the api's pre-push command hands over to the web's one implementation // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
+  'till-pricing-1135.test.cjs', // CAT-352/347/340: the counter rings a tier break (12 x 50.00 = 600.00, GST 54.55), per ITEM not per line, and passes the chosen customer's groups (regular 36.00, walk-in 40.00)
+  'acc290-g3-by-kind.test.cjs', // ACC-290: G3 / G4 follow the line's stated kind (enrolled 2026-11-29, every-test-is-enrolled)
+  'crm-timeline-ledger-one-reader.test.cjs', // R8-03: the CRM timeline's ledger rows have one reader (enrolled 2026-11-29, every-test-is-enrolled)
 ];
 module.exports = { GUARDS_PART };

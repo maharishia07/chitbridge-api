@@ -50,6 +50,7 @@ function make() {
       const mine = (rows) => rows.filter((r) => r.owner === p[0] && r.party_id === p[1]);
       return { rows: [{ customer: mine(data.cust).some((r) => !r.hidden_at), supplier: mine(data.sup).some((r) => !r.hidden_at), listed: mine(data.cust).length + mine(data.sup).length > 0, ledgered: data.ledger.some((r) => r.entity === p[0] && r.party_id === p[1]) }] };
     }
+    if (/AS n, max\(COALESCE\(doc_date, created_at::date\)\) AS last FROM party_item/.test(sql)) { const bills = data.ledger.filter((r) => r.entity === p[0] && r.party_id === p[1] && r.ref_kind === 'bill'); return { rows: [{ n: bills.length, last: bills.length ? bills.map((r) => r.doc_date || String(r.created_at).slice(0, 10)).sort().pop() : null }] }; }   /* LV-17: the record's bill count */
     if (/AS n, max\(created_at\) AS last FROM party_item/.test(sql)) { const bills = data.ledger.filter((r) => r.entity === p[0] && r.party_id === p[1] && r.ref_kind === 'bill'); return { rows: [{ n: bills.length, last: bills.length ? bills.map((r) => r.created_at).sort().pop() : null }] }; }   /* LV-17: the record's bill count */
     /* R8-03: the timeline's ledger rows are JOURNAL lines (books-store.ledgerLines, the statement's own reader); the fixture's data.ledger rows (party_item-shaped) answer as one journal line each: its signed amount is a Dr (positive) or a Cr (negative); data.journal (journal-shaped rows) wins when a test sets it */
     if (/FROM journal_line l JOIN journal_entry h/.test(sql)) {
