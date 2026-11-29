@@ -19565,7 +19565,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 147,
-   "hash": "780cf060e7e7a29b",
+   "hash": "80e0f058555d3043",
    "does": "A party id in -> we read that party's record with its relationship totals, points and open follow-ups -> the party record, or not-your-party.",
    "errors": {
     "count": 0,
@@ -19670,7 +19670,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-11-28 PR#1429 stage2: GET /parties/:id: handler diff read; lead.may goes through lib/lead-may (not migrated: same NOT_READY sentence; else ok:true, or ok:false with code and why for a seat that may not write, so a viewer no longer gets a live button that answers 403); lead and may are open objects in api-output-shapes, additive optional code key, no nullability change; the crm owner must confirm the greyed-viewer rule (a business rule, theirs); 13 columns true; openapi-diff 0 breaking",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1530 stage2 RE-SIGN (apisign2) at 80e0f058555d3043: the previous version was refused for mixed formats; checked fixed. bills.last_at is built only by lib/crm.lastBillDay: chit ISO moment, ledger date and Date objects are all said as YYYY-MM-DD, null when no bills; the ledger read now takes max(COALESCE(doc_date, created_at::date)) through books-engines.ymd. Same key, same type (text or null), now one format; no new key, status, code or request key; the extra work is inside the existing query. Tests: crm-last-bill-day 5 checks (fails on the ISO form), last-bill-date-guard OK, register --check ok. 13 machine columns true. The choice that Last bill is the bill date, not the day recorded (CIR-R8-15) is cb-crm's rule, not decided here.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
