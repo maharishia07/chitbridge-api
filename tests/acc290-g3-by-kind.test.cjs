@@ -71,5 +71,5 @@ const read = async (ch) => { const rows = movement(); await Taxed.addTaxedRows({
   const copy = JSON.parse(JSON.stringify(moonee)); await Taxed.addTaxedRows({}, SHOP, { pack: au, chart }, '2026-10-01', '2026-12-31', copy);
   assert.deepStrictEqual(bas(copy), bas(moonee), 'Moonee/Banksia-shaped figures do not change'); assert.strictEqual(bas(copy).G3.minor, 693000);
   Store.statedExportLines = real; Store.taxedIncomeLines = realIncome;
-  console.log('acc290-g3-by-kind: passed');
+  console.log('acc290-g3-by-kind: passed'); console.log('4 checks'); /* the guards runner reads the last "<n> checks" line */
 })().catch((e) => { console.error(e); process.exit(1); });
