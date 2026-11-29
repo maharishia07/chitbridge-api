@@ -2005,6 +2005,10 @@
     "cash": {
      "days": 30,
      "opening_minor": 0,
+     "in_transit": [],
+     "in_transit_minor": 0,
+     "headline_includes": [],
+     "headline_minor": 0,
      "closing_minor": -3559000,
      "series": [
       {
