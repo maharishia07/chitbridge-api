@@ -2,22 +2,22 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 703,
+  "routes": 704,
   "no_does": 1,
   "not_started": 0,
   "partial": 2,
-  "meets": 701,
+  "meets": 702,
   "columns": {
    "strict_input": {
-    "applies": 361,
+    "applies": 362,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 703,
+    "applies": 704,
     "failing": 0
    },
    "foreign_id_404": {
-    "applies": 215,
+    "applies": 216,
     "failing": 0
    },
    "idempotent_money_write": {
@@ -29,13 +29,13 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 703,
+    "applies": 704,
     "failing": 0
    }
   },
   "reported": {
    "bfla_role_check": {
-    "applies": 82,
+    "applies": 83,
     "failing": 0
    },
    "parameterised_query": {
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 703,
-    "failing": 514
+    "applies": 704,
+    "failing": 515
    },
    "role_matrix": {
-    "applies": 703,
-    "failing": 639
+    "applies": 704,
+    "failing": 640
    },
    "junk_fuzz": {
-    "applies": 703,
-    "failing": 62
+    "applies": 704,
+    "failing": 63
    },
    "resource_cap": {
-    "applies": 703,
+    "applies": 704,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 409,
-    "failing": 355
+    "applies": 410,
+    "failing": 356
    },
    "stale_write_refused": {
     "applies": 64,
     "failing": 62
    },
    "documented_example": {
-    "applies": 703,
-    "failing": 701
+    "applies": 704,
+    "failing": 702
    },
    "paged_read": {
     "applies": 78,
@@ -77,7 +77,7 @@
   },
   "resource_cap_causes": {},
   "tolerant_outward": 26,
-  "output_allowlist_from_recordings": 178
+  "output_allowlist_from_recordings": 179
  },
  "machine_columns": [
   "schema_in",
@@ -7050,8 +7050,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1325,
-   "hash": "fb82cd7f495641df",
+   "line": 1326,
+   "hash": "8431652fb78886a9",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
     "count": 3,
@@ -7170,7 +7170,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 PR#1499 RE-SIGN stage2: diff read for lib/bank-rec-log.js overtakenBy (ONE query over the statements read: entries on the signed account dated inside the period and created after made_at, entity-bound, reversals counted) and the read() map adding overtaken (bool) and overtaken_n (count) to each statements[] row. Hash moved only through the closed output shape in docs/contracts/api-output-shapes.json: overtaken {boolean} and overtaken_n {number} added in required and properties by hand, additionalProperties still false. 13 columns true on a fresh register run (the row read partial only because the sign-off hash was stale). Additive keys, backward compatible; FIELDS.md row present; web-api.json has no bank/log entry so nothing to widen. POST /api/books/preview hash unchanged (b090c29e84b15e78), its lib flag BANK_MONTH_SIGNED read in books-manual.js flagSignedBank: warning object {code,message} on success, never a refusal, code registered (ERROR-CODES.md/json, 200), behavioural test tests/bankr7-overtaken.test.cjs (stubbed signedOver, shape, no refusal, no flag when unsigned); flags shape is untyped so a string or object item passes.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): diff origin/batch/auditor-1129b...HEAD read (lib/bank-rec-log.js read(): statements[] is now the LIVE sign-offs only, plus two ADDITIVE keys: reopened_statements[] (the undone sign-offs kept whole, with reopened {by, by_name, by_firm, at, why}) and legacy_difference_minor (integer or null, the difference a sign-off was stored with; the api carries the fact, the web composes the words); one more query (the re-open rows, LIMIT 1000), marks list leaves the reserved reopen: rows out; chain, gates, statuses 400/401/403/404/422/500/503 and codes unchanged), 13 machine columns true. Checked by hand because a lib key is invisible to the hash: docs/contracts/api-output-shapes.json closes this answer, so I added reopened_statements (items = the statement item plus the closed reopened object) and legacy_difference_minor on statements[]; the fixture of tests/api-problem-books.test.cjs now records both and the 200 passes the closed schema; docs/FIELDS.md rows exist (reopened_statements, reopened, legacy_difference_minor); docs/contracts/web-api.json has no entry for this route (named as missing, not a column). Old answers byte for byte: base --capture vs branch --compare, 1012 of 1013 identical, the one difference is the new reserved-key refusal. Behaviour belongs to cb-finance; no behaviour changed by this sign-off. Prior: cb-api (independent reviewer, not the builder) 2026-11-29 PR#1499 RE-SIGN stage2: diff read for lib/bank-rec-log.js overtakenBy (ONE query over the statements read: entries on the signed account dated inside the period and created after made_at, entity-bound, reversals counted) and the read() map adding overtaken (bool) and overtaken_n (count) to each statements[] row. Hash moved only through the closed output shape in docs/contracts/api-output-shapes.json: overtaken {boolean} and overtaken_n {number} added in required and properties by hand, additionalProperties still false. 13 columns true on a fresh register run (the row read partial only because the sign-off hash was stale). Additive keys, backward compatible; FIELDS.md row present; web-api.json has no bank/log entry so nothing to widen. POST /api/books/preview hash unchanged (b090c29e84b15e78), its lib flag BANK_MONTH_SIGNED read in books-manual.js flagSignedBank: warning object {code,message} on success, never a refusal, code registered (ERROR-CODES.md/json, 200), behavioural test tests/bankr7-overtaken.test.cjs (stubbed signedOver, shape, no refusal, no flag when unsigned); flags shape is untyped so a string or object item passes.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7345,7 +7345,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1375,
-   "hash": "6d704ea1c3f0a29c",
+   "hash": "15fa84a61d116e51",
    "does": "A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.",
    "errors": {
     "count": 3,
@@ -7457,7 +7457,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 batch auditor-1129b RE-SIGN stage2 (hash f3358ea5 to 6d704ea1, head 93fecce2c): hash moved by the card_unsettled fold (api #1468) and the batch CI fixes (3a9523ae5, c246f7859); diff read for routes/books.js GET /bank/statement-files (handler adds card_unsettled to the same box, one extra read, same seats, no new status or sentence), lib/books-card-clearing.js unsettledCard (read-only FIFO over the card-role ledgers; answer { threshold_days, accounts[{account_id, code, name, currency, balance_minor, aged_minor, since, age_days}] } equals the doc line and the lib; MoneyOps sums, integer minor), and docs/contracts/api-output-shapes.json (card_unsettled listed in the answer shape, so no unknown key; its inner shape is the loose type object, same as the doc, held as additive). Open for cb-docs: no FIELDS.md row for card_unsettled and no statement-files example in web-api.json. 13 machine columns true on the head register.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): diff since the last sign-off (PR#1468 adf00ac4b) read: the route handler and chain unchanged; lib/books-card-clearing.js fifoOf now sums and subtracts through books-money-ops (integer minor units, same values); this PR adds the ADDITIVE key legacy_difference_minor (integer or null) to each signed_as_at.accounts[] line via evidenceFields, and I added it to the closed shape in docs/contracts/api-output-shapes.json (the shape was already narrower than the line the handler answers: statement_end, signed_to, open_lines, evidence_words, books_now_minor, moved_minor, stale are not listed either; enforcement mode would drop them, report mode, the default, passes them; named for cb-accounting, not changed here), 13 machine columns true. Old answers unchanged. Prior: cb-api (independent reviewer, not the builder) 2026-11-28 PR#1468 stage2: diff read for routes/books.js GET /bank/statement-files, lib/books-card-clearing.js, lib/bank-statement-file.js, lib/books-year-past.js and the contracts. GET /bank/statement-files gains card_unsettled { threshold_days, accounts[] } (integer minor, read-only FIFO over the card-role ledgers of the chart, empty accounts when none; never changes the books; same seats as the route, which the owner and the auditor both read); old keys, statuses and sentences unchanged, additive only. New code LABEL_IS_PERIOD (400, registered with its shopkeeper sentence and next step) refuses a label that reads as a period on POST /bank/statement-files; 400 sits beside its sibling LABEL_TOO_LONG and is already in the route's declared inline statuses; the list answer never shows a period-shaped label kept earlier. The hand-added web-api.json entries part_to (period, periods[]) and stage.to on GET /api/books/returns are real: books-year-past.js emits part_to only for a running period and stage.to for the 'part' word, both listed as optional. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -49131,7 +49131,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: WALK U 1129 (d4a9e9039, U-F-01/02/03): a bank reconciliation write needs the books seat (owner, in-house accountant, adviser grant, never a Cashier or API key), else the registered 403 OWNER_ONLY in BANK_WRITE_WORDS; the 403 is declared; handler body otherwise unchanged.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): diff read (lib/bank-rec-log.js lineOf: a mark whose key starts with reopen: is refused 422 RESERVED_KEY, registered in docs/ERROR-CODES.md with its shopkeeper sentence; 422 already declared and tested by scenario bank-marks-reserved-key; the marks list leaves reopen: rows out; route hash unchanged: chain, gates, handler, operation, output shape unchanged), 13 machine columns true. Old answers byte for byte (base capture vs branch compare: the only difference is the new refusal of that reserved key). A caller that sent a key starting reopen: now gets 422: grep of the web callers finds none (keys are date|D|amount|ref). Prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: WALK U 1129 (d4a9e9039, U-F-01/02/03): a bank reconciliation write needs the books seat (owner, in-house accountant, adviser grant, never a Cashier or API key), else the registered 403 OWNER_ONLY in BANK_WRITE_WORDS; the 403 is declared; handler body otherwise unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -49309,7 +49309,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1311,
+   "line": 1310,
    "hash": "4057b5b011f05778",
    "does": "A bank account with its period, opening and closing balances in -> we store the reconciled statement in the log -> the saved statement (editors).",
    "errors": {
@@ -49439,6 +49439,144 @@
     "screens": [
      "cap-bank-store.js 4/14"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/bank/statements/:seq/reopen",
+   "method": "POST",
+   "path": "/api/books/bank/statements/:seq/reopen",
+   "owner_area": "books",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books.js",
+   "line": 1323,
+   "hash": "e1b5d3a83f7183a5",
+   "does": "A bank account, a sign-off number and a reason in -> we record that the sign-off was re-opened (who, when, why), the sign-off itself kept -> the re-open.",
+   "errors": {
+    "count": 3,
+    "statuses": [
+     401,
+     403,
+     404,
+     409,
+     422,
+     500,
+     503
+    ],
+    "codes": [
+     "LEDGER_OFF",
+     "OWNER_ONLY",
+     "SIGN_IN_FOR_LEDGER"
+    ]
+   },
+   "reads": [
+    "identities"
+   ],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    409,
+    422,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": true,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "action"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): NEW route, diff read (lib/bank-rec-reopen-route.js, lib/bank-rec-reopen.js, the contract entry in lib/books-contract.js, routes/books.js mount line), 13 machine columns true: schema_in (account, reason, closed body), schema_out (closed from recordings), error_shape and codes_registered (BANK_SIGNOFF_NOT_LATEST, BANK_SIGNOFF_ALREADY_REOPENED, REOPEN_REASON_REQUIRED, RESERVED_KEY, BOOKS_NOT_FOUND, OWNER_ONLY, LEDGER_OFF; each with its shopkeeper sentence), missing_input_answer 422, error_tests 401 403 404 409 422 500 503 (400 removed from the declared list: nothing in the route answers 400, a bad body is 422), foreign_id_404 proved in the books world (another shop sign-off number answers the unknown number 404 byte for byte; every query carries entity_id), strict_input, output_allowlist, trips_budgeted (1 trip, 3 statements). Insert-only: one row, nothing deleted; reason 3 to 500 characters; the later-month refusal names the month; gate bankWriter (owner and in-house accountant; staff 403 OWNER_ONLY, tested). The adviser door is decided out by the lane. Legacy answers frozen in docs/contracts/api-legacy.json. Behaviour owner cb-finance.",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 1,
+    "wire": 3,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,

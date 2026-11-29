@@ -653,6 +653,7 @@
    "owner_area": "books",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/books/bank/log",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -746,6 +747,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -1990,6 +1992,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -2155,6 +2158,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -2640,6 +2644,7 @@
    "owner_area": "books",
    "since": "2026-11-14",
    "raised_by": [
+    "GET /api/books/bank/log",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/todo",
@@ -2651,6 +2656,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/compare/snapshots",
@@ -2755,6 +2761,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -2906,6 +2913,7 @@
    "raised_by": [
     "GET /api/books-grants/practice",
     "GET /api/books/attention",
+    "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bs",
@@ -3056,6 +3064,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -4660,6 +4669,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -5732,6 +5742,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -8162,6 +8173,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -9213,6 +9225,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -9441,7 +9454,9 @@
    "hint": "Use the marks_next from the last answer, or start again.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "GET /api/books/bank/log"
+   ]
   },
   {
    "code": "MARKS_LIMIT_INVALID",
@@ -9451,7 +9466,9 @@
    "hint": "Send a whole number in that range.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "GET /api/books/bank/log"
+   ]
   },
   {
    "code": "MARK_ADOPTER_UNKNOWN",
@@ -9841,6 +9858,7 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/counters/:id",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/evidence",
     "POST /api/books/money-check/resolve",
     "POST /api/books/opening/preview",
@@ -10706,9 +10724,11 @@
    "owner_area": "finance",
    "since": "2026-11-22",
    "raised_by": [
+    "GET /api/books/bank/log",
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
-    "POST /api/books/bank/statements"
+    "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen"
    ]
   },
   {
@@ -11061,6 +11081,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -11643,6 +11664,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -11784,6 +11806,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -11977,6 +12000,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -12581,6 +12605,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/closing-stock",
     "POST /api/books/contra",
@@ -12837,6 +12862,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -13162,7 +13188,9 @@
    "hint": "Accept it on the bank reconciliation page, or leave it to carry over.",
    "owner_area": "books",
    "since": "2026-11-14",
-   "raised_by": []
+   "raised_by": [
+    "GET /api/books/bank/log"
+   ]
   },
   {
    "code": "PREVIEW_TOTAL_DIFFERS",
@@ -14899,6 +14927,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/compare/preflight",
     "POST /api/books/compare/snapshots",
     "POST /api/books/events",
@@ -15484,6 +15513,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -16130,6 +16160,7 @@
     "PATCH /api/relationships/customers/:id",
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/evidence",
     "POST /api/books/money-check/resolve",
     "POST /api/books/opening/preview",
@@ -16513,6 +16544,7 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/counters/:id",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/evidence",
     "POST /api/books/money-check/resolve",
     "POST /api/books/opening/preview",
@@ -16623,6 +16655,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
