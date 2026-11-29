@@ -125,10 +125,10 @@ function billsInChits(rows) {
   let newest = null; for (const at of times) if (!newest || at > newest) newest = at;
   return { n: times.length, last: newest };
 }
-/** the ledger's bills for this party on the caller's handle, a missing table read as none → { n, last } */
+/** the ledger's bills for this party on the caller's handle, a missing table read as none → { n, last }. `last` is the newest BILL DATE (doc_date), never the day it was recorded (created_at): a bill keyed in on 29 Nov for 12 Oct is a 12 Oct bill (CIR-R8-15, P-C). A row with no doc_date falls back to its recording day. */
 async function billsInLedger(h, owner, partyId) {
-  const led = await require('../db').trySavepoint(h, () => h.query(`SELECT count(*)::int AS n, max(created_at) AS last FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref_kind = 'bill'`, [owner, partyId]), { rows: [] });
-  const found = led.rows[0]; return found ? { n: Number(found.n) || 0, last: found.last ? crm.iso(found.last) : null } : { n: 0, last: null };
+  const led = await require('../db').trySavepoint(h, () => h.query(`SELECT count(*)::int AS n, max(COALESCE(doc_date, created_at::date)) AS last FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref_kind = 'bill'`, [owner, partyId]), { rows: [] });
+  const found = led.rows[0]; return found ? { n: Number(found.n) || 0, last: found.last ? require('../lib/books-engines').ymd(found.last) : null } : { n: 0, last: null };
 }
 /** a customer's programme points (reward-store, the same reader the customer's own pane uses), or null: not a customer, no programme, or the table not there yet */
 async function pointsOf(owner, party) {
@@ -188,7 +188,7 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
         may: require('../lib/lead-may').leadMay(found.leads_ready, crmMay(req)) /* DRIFT 21: not migrated -> its sentence; else the seat's own write verdict (the POST refuses a viewer) */
       });
     /* the bills: the dearer of the chit bills and the ledger bills (the same rule the record always used on a page of the timeline), now over the WHOLE history */
-    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), last_at: [chitBills.last, ledgerBills.last].filter(Boolean).sort().pop() || null };
+    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), last_at: [chitBills.last, ledgerBills.last].filter(Boolean).sort((a, b) => (String(a).slice(0, 10) < String(b).slice(0, 10) ? -1 : 1)).pop() || null }; /* newest by DAY: a chit's ISO moment and a ledger bill's date compare on their first ten characters */
     await crm.withUnbilled([rec], owner, byOf(req), blind); /* CRM-D7: the SAME figure the list row carries (the one sum, work-rows.sumUnbilled); absent when the shop is truncated, hidden whole for a blind reader */
     rec.may = crmMay(req); /* W2-CRM: the record's actions — write · remove — are the server's word, with the sentence */
     /* S34: the party's keys (lib/crm.js assemble, in its order: a supplier-only party has no customer or lead), then what this record adds */
