@@ -342,7 +342,7 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bill-total-sql.realstack.cjs
-      - name: R8-04 · the SQL twin of the live-accept rule (an entry accepted against a statement line is sourced) equals the JS rule: accept, undo, re-accept, reversed, by id (real Postgres, temp tables)
+      - name: R8-04 · the SQL twin of the live-accept rule (an entry accepted against a statement line is sourced) equals the JS rule - accept, undo, re-accept, reversed, by id (real Postgres, temp tables)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
