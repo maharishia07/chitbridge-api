@@ -32,6 +32,9 @@ const naming = { expense: { paid_from: '2900' }, other_income: { into: '2900' },
 Object.keys(naming).forEach((kind) => assert.throws(() => S.refuseEventInto(AU, kind, naming[kind]), /Suspense is not keyed by hand/, kind));
 ['expense', 'other_income', 'capital'].forEach((kind) => assert.strictEqual(S.refuseEventInto(AU, kind, { paid_from: 'bank', into: 'bank', class: 'office' }), undefined, kind + ' with ordinary ledgers passes'));
 assert.throws(() => S.refuseFreehand(AU, [line('2900')]), /not keyed by hand/);
+/* the adviser's journal door (books-action) is the same rule */
+const action = require('../lib/books-action');
+assert.throws(() => action.journalEvent(AU, { date: '2026-10-02', lines: [{ account: '2900', dr: 1 }, { account: '1500', cr: 1 }] }, {}), /not keyed by hand/);
 
 (async () => {
   const live = new Set(['11111111-1111-4111-8111-111111111111']);
