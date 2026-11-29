@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 704,
+  "partial": 2,
+  "meets": 702,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -9674,7 +9674,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 467,
-   "hash": "5ca79cdd88ff796f",
+   "hash": "561da3fac1042979",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9789,10 +9789,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: routes/books.js diff read since the last sign-off: account lookup moved to the one reader bank-rec-log.accountIn and each line gets bank_line (posted or accepted) from bank-rec-log.ledgerItems through Evidence.attach (R8-04, #1518); additive answer field, no new request key, status or code, read only. 13 machine columns re-read on the register row at 5ca79cdd88ff796f and true; note the unasked page is the whole range (reported column, not one of the 13, unchanged). Business owner cb-accounting.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "561da3fac1042979"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
@@ -11014,7 +11015,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 573,
-   "hash": "3d7bb3855106b1c6",
+   "hash": "0c514b2ce205c7a4",
    "does": "A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.",
    "errors": {
     "count": 1,
@@ -11131,10 +11132,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "0c514b2ce205c7a4"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-books.js"
    ],

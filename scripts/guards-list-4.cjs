@@ -43,5 +43,6 @@ const GUARDS_PART = [
   'nopr9-basis-note-hostile.test.cjs', // NO-PR 9 (c47b959ff): the basis note fails closed when the pack refuses the period; hostile fixture
   'bank-accepted-link.test.cjs', // R8-04: an entry ACCEPTED against a statement line names it too (one live rule, one shape, undo and reversal drop it)
   'traceable-rows.test.cjs', // 29 Nov P-H: every reader of entry rows carries entry_id, entry_no, source, maker, time (the way back)
+  'stored-fact-fresh.test.cjs', // 29 Nov P-G: a reader of a signed-off figure says whether the books moved since; the gaps are listed and only shrink
 ];
 module.exports = { GUARDS_PART };
