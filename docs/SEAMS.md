@@ -12,7 +12,7 @@ of file each thing is; this says what already does the job.
 | 224 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 215 | `rows` | `crm.js` | still in them: |
 | 200 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 189 | `words` | `variant.browser.js` |  |
+| 190 | `words` | `variant.browser.js` |  |
 | 166 | `withEntity` | `books-hooks.js` |  |
 | 151 | `answer` | `availability.js` | from March; then nearest. |
 | 148 | `problem` | `problem.js` | problem(req, res, spec) — |
@@ -57,9 +57,9 @@ of file each thing is; this says what already does the job.
 | 69 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 69 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 69 | `view` | `books-payables.js` | group: |
-| 69 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 68 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
+| 68 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 67 | `named` | `bank-rec-log.js` | W15-71: |
 | 67 | `facts` | `bill-steps.js` | MY state_log — |
 | 66 | `write` | `junitresults.js` | control characters are not legal XML at all — |
@@ -67,7 +67,7 @@ of file each thing is; this says what already does the job.
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 64 | `view` | `country-ready.js` |  |
 | 64 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
-| 62 | `account` | `home-facts.js` | OMITTED: |
+| 63 | `account` | `home-facts.js` | OMITTED: |
 | 62 | `live` | `receivables.js` | the allocations that still count: |
 | 61 | `note` | `dbwatch.js` |  |
 | 60 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
@@ -143,12 +143,12 @@ of file each thing is; this says what already does the job.
 | 32 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 32 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
+| 32 | `group` | `identity.js` | again in a different costume. |
 | 32 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 31 | `bkDate` | `cap-books.js` |  |
 | 31 | `model` | `chit-sheet.js` |  |
 | 31 | `panel` | `sides.js` |  |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
-| 31 | `group` | `identity.js` | again in a different costume. |
 | 30 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 30 | `head` | `list-ctl.js` |  |
 | 30 | `field` | `ui-field.js` | the part: |
@@ -170,6 +170,7 @@ of file each thing is; this says what already does the job.
 | 27 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 27 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
 | 27 | `plan` | `crm-leads.js` | versus new is the owner's decision (docs/critique/CRM-247-248.md), never made here. |
+| 27 | `match` | `itemmatch.js` | actually state. |
 | 27 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 26 | `side` | `books-grant-reports.js` |  |
 | 26 | `group` | `cart.js` | A heading's control adds ONE of each — |
@@ -181,17 +182,16 @@ of file each thing is; this says what already does the job.
 | 26 | `receipt` | `books-events-batch.js` | the receipt: |
 | 26 | `payment` | `books-store.js` |  |
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
-| 26 | `match` | `itemmatch.js` | actually state. |
 | 26 | `reply` | `private-flag.js` | Refused in words: |
 | 26 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 25 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
+| 25 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 25 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 25 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
 | 25 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 25 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
 | 24 | `done` | `attach-ui.js` |  |
 | 24 | `counts` | `cap-flag.js` | function list(call, o) { return askFlag(call, 'flagsList', { query: |
-| 24 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 24 | `update` | `folder-rules.js` |  |
 | 24 | `connectors` | `home-facts.js` | declare (said in words — |
 | 24 | `totals` | `orders.js` | ONE READER for what an order comes to, so no screen adds up its own version |
