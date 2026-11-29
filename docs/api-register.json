@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 3,
-  "meets": 701,
+  "partial": 0,
+  "meets": 704,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -8825,11 +8825,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0271cf740c0b4c2d"
+    "signed_off_by_date": "cb-api 2026-11-29 (independent re-sign, not the builder) PR#1534 develop-green: routes/books.js diff read since the last sign-off (f1d8190b, #1417): the moved handler line is the 403 OWNER_ONLY refusal on ?finance=1, now decided by seat-abilities collections = owner or in-house accountant (R8-08, 8781bb8f6, Athi 29 Nov: accountant roles read receivables and payables); the refusal keeps status 403, code OWNER_ONLY and its problem shape, only the words widen to name the accountant; no new request key, status or code, answer shape unchanged, read only. 13 machine columns re-read on the register row at 0271cf740c0b4c2d and true. The widened seat is cb-people/cb-finance's decision, not this sign-off's; note the code name OWNER_ONLY is now broader than its sentence (follow-up for the code register wording).",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js",
@@ -9790,11 +9789,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "561da3fac1042979"
+    "signed_off_by_date": "cb-api 2026-11-29 (independent re-sign, not the builder) PR#1534 develop-green: routes/books.js diff read since the last sign-off (5ca79cdd, #1516): each ledger line now spreads traceOf(item) (made_by, recorded_at) from the one writer lib/books-daybook.traceOf (P-H R8-06, dae1c06c3, #1526); additive answer fields, null-safe, no request key, status or code change, read only. 13 machine columns re-read on the register row at 561da3fac1042979 and true. Business owner cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
@@ -11133,11 +11131,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0c514b2ce205c7a4"
+    "signed_off_by_date": "cb-api 2026-11-29 (independent re-sign, not the builder) PR#1534 develop-green: routes/books.js diff read since the last sign-off (3d7bb385, #1394): each statement line spreads traceOf(lookup.get(entry_id)) (made_by, recorded_at) from the one writer lib/books-daybook.traceOf (P-H R8-06, dae1c06c3, #1526), null-safe when the entry is not in the lookup; additive answer fields, no request key, status or code change, read only. 13 machine columns re-read on the register row at 0c514b2ce205c7a4 and true. Business owner cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
