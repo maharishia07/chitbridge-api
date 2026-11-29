@@ -37,7 +37,7 @@ const clean = (text) => !/reconciled|nothing unexplained|no difference/i.test(wo
   /* unit per rule of lib/bank-status.statusOfRow: carried difference first, then books moved, then an earlier month; unread figures fail closed */
   const rule = (extra) => BST.statusOfRow(Object.assign({}, nov, { moved_minor: 0, earlier_untied_n: 0, earlier_untied_minor: 0 }, extra));
   ok('statusOfRow rule 1: a carried difference wins over a moved books figure', rule({ difference_minor: -7500, moved_minor: 14850 }).why === 'unexplained' && rule({ difference_minor: -7500, moved_minor: 14850 }).apart_minor === 7500);
-  ok('statusOfRow rule 2: moved either way is an amount, absolute (books lower than signed also differs)', rule({ moved_minor: -14850 }).why === 'books_moved' && rule({ moved_minor: -14850 }).apart_minor === 14850);
+  ok('statusOfRow rule 2: moved either way is an amount, absolute (books lower than signed also differs)', rule({ moved_minor: -14850 }).why === 'books_moved' && rule({ moved_minor: -14850 }).moved_minor === 14850 && rule({ moved_minor: -14850 }).moved_signed_minor === -14850 && rule({ moved_minor: -14850 }).apart_minor === 14850);
   ok('statusOfRow rule 3: nothing moved, nothing carried, nothing earlier = reconciled and only then', rule({}).status === 'reconciled' && rule({ earlier_untied_n: 1, earlier_untied_minor: 7500 }).status === 'not_reconciled');
   ok('statusOfRow fail-closed: figures read but not comparable (null) is never reconciled; a refusal-shaped row with no figures read stays on its carried difference', rule({ moved_minor: null }).status === 'not_comparable' && BST.statusOfRow({ difference_minor: 0 }).moved_minor === null);
   const practice = PR.bankOf({ accounts: 1, rows: [nov] });

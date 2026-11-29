@@ -49,21 +49,26 @@ const db = (all) => ({ async query(sql, params) { if (/unnest[(]/.test(sql)) ret
     const l = of([row()], [row()], tb(20286000, 0), chart);
     assert.deepStrictEqual(l.map((x) => [x.code, x.state]), [['1500', 'reconciled'], ['1510', 'never']]);
   });
-  await t('H3: AUD and USD accounts are never added or compared: the USD line has no books figure or moved', () => {
+  await t('H3: AUD and USD accounts are never added: a USD account with USD lines is compared in ITS OWN currency (bankfix2: the books side is one SQL value, books now 5000 = signed 5000, moved 0)', () => {
     const l = of([row(), row({ account_id: 'a2', currency: 'USD', closing_bank_minor: 5000, closing_books_minor: 5000 })], null, [...tb(20286000, 0), ...tb(5000, 0, '1510')], chart);
-    assert.deepStrictEqual([l[1].currency, l[1].state, l[1].books_now_minor, l[1].moved_minor], ['USD', 'reconciled', null, null]);
+    assert.deepStrictEqual([l[1].currency, l[1].state, l[1].books_now_minor, l[1].moved_minor], ['USD', 'reconciled', 5000, 0]);
     assert.strictEqual(l[0].currency, 'AUD');
+  });
+  await t('H3b: a USD account whose books hold a line in another currency cannot be compared: not_comparable, never reconciled (bankfix2)', () => {
+    const l = of([row({ account_id: 'a2', currency: 'USD', closing_bank_minor: 5000, closing_books_minor: 5000, moved_minor: null })], null, tb(5000, 0, '1510'), chart).filter((x) => x.account_id === 'a2');
+    assert.deepStrictEqual([l[0].state, l[0].status, l[0].moved_minor, l[0].books_now_minor], ['not_comparable', 'not_comparable', null, null]);
   });
   await t('H4: an overdraft (credit balance) signed as -150,000 and still -150,000 now: moved 0', () => {
     const l = of([row({ closing_books_minor: -150000, closing_bank_minor: -150000 })], null, tb(0, 150000))[0];
     assert.deepStrictEqual([l.books_now_minor, l.moved_minor, l.state], [-150000, 0, 'reconciled']);
   });
   await t('P9.9: an A$100.00 receipt after the sign-off: books now differ from the figure signed by 10,000', () => {
-    const l = of([row()], null, tb(20296000, 0))[0];
-    assert.deepStrictEqual([l.books_now_minor, l.moved_minor, l.state], [20296000, 10000, 'reconciled']);
+    /* bankfix2: the move is the ONE SQL value on the row (books at the signed day now less signed); a clean sign-off the books moved under reads unexplained (why books_moved), never reconciled */
+    const l = of([row({ moved_minor: 10000 })], null, tb(20296000, 0))[0];
+    assert.deepStrictEqual([l.books_now_minor, l.moved_minor, l.state, l.why], [20296000, 10000, 'unexplained', 'books_moved']);
   });
   await t('an account missing from the trial balance: no moved claim', () => {
-    assert.strictEqual(of([row()], null, [])[0].moved_minor, null);
+    assert.strictEqual(of([row({ moved_minor: null })], null, [])[0].moved_minor, null);
   });
   await t('H8: a cost-blind grant gets the state not_shared and no figure', () => {
     const answer = { currency: 'AUD', asOf: AS, rows: [], total_dr_minor: 1, total_cr_minor: 1, balanced: true, bank: of([row()]) };
