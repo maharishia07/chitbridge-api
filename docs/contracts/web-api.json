@@ -657,6 +657,7 @@
       "total_assets_minor": 118000,
       "total_liabilities_minor": 188000,
       "total_equity_minor": -70000,
+      "total_liab_equity_minor": 118000,
       "net_assets_minor": -70000
      },
      "year": {
@@ -664,6 +665,7 @@
       "total_assets_minor": 0,
       "total_liabilities_minor": 0,
       "total_equity_minor": 0,
+      "total_liab_equity_minor": 0,
       "net_assets_minor": 0
      }
     },
