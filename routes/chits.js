@@ -30,6 +30,7 @@ const ownBill = require('../lib/counter-bill'); // ⭐ W2-REW — the shop's bil
 const log = require('../lib/logger');
 const { v4: uuidv4 } = require('uuid');
 const { query, queryAs, withTransaction, withEntity, trySavepoint } = require('../db');
+const { markRead, firstOpened, participantsRows } = require('../lib/chit-read-marks');
 const storage = require('../lib/storage');
 const docnumber = require('../lib/docnumber'); // what a document number may look like, per country
 const { tillClaimOf } = require('../lib/holder'); // M11 — a phone's bill names its device and person; checked against the session
@@ -3975,9 +3976,24 @@ function carryPricedFacts(_lines, _live) {
     cbLog.fellBack('chits GET /:chit_id: failed — carried on without it', e);
   }
 }
+/** SEC-117 · middleware of GET /:chit_id, after auth: under a grant (X-Books-For) this chit is read only when it is the source of an entry of the granted books (books-evidence.isSourceOf, the one enforcer), else the one 404, before anything of the chit is read; no grant, no effect */
+async function sourceLinked(req, res, next) {
+  if (!req.acting_for_grant) return next();
+  const entity_id = entityId(req);
+  try {
+    if (await withEntity(entity_id, (db) => require('../lib/books-evidence').isSourceOf(db, entity_id, req.params.chit_id))) return next();
+  } catch (e) {
+    return next(e);
+  }
+  return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') });
+}
+/** SEC-117: the answer under a grant is cut to the allow-list (books-evidence.sourceView), LAST; otherwise untouched */
+const cutForGrant = (req, answer) => (req.acting_for_grant ? require('../lib/books-evidence').sourceView(answer) : answer);
+/** SEC-117: the participants column of the one-shot read: a grant never calls the cross-entity function */
+const participantsColumn = (req) => (req.acting_for_grant ? "'[]'::json" : "(SELECT coalesce(json_agg(x), '[]'::json) FROM (SELECT * FROM chit_participants($2)) x)");
 router.use(require('./chits-holds')); /* ASSIGN-NET L11 + L9: GET /holds, /my-work, POST /hand-over-all (static paths: BEFORE /:chit_id) */
 // @does A chit id in -> we read your own copy with its lines, status, history and who holds it, and mark it read for you -> the full chit, with cost hidden from actors who may not see costs.
-router.get('/:chit_id', auth, ...checked('GET /:chit_id'), async (req, res) => {
+router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked, ...checked('GET /:chit_id'), async (req, res) => {
   /* ⚠️ THE CLOCK STARTS AT THE TOP. It used to start after the main read, so ~2.8s of a 9s request sat in an
      'unaccounted' bucket — the largest single slice, invisible because the first mark measured nothing. */
   const _wantTiming = textOf(req.query.timing, { trim: false }) === '1';
@@ -4017,27 +4033,7 @@ router.get('/:chit_id', auth, ...checked('GET /:chit_id'), async (req, res) => {
       const _draft = participation.rows.find((item) => item.role === 'Draft');
       if (_draft && _draft.created_by_actor_id !== req.identity.identity_id) return { notFound: true };
 
-      // Per-actor read: opening the chit marks it read for THIS actor (clears its unread flag).
-      // Best-effort — never let read-tracking break the chit view (chit_reads is not RLS-scoped).
-      if (req.identity.identity_type === 'actor') {
-        // SAVEPOINT so a failure here (e.g. a missing table) can't poison the outer transaction and 500 the read.
-        try {
-          await db.query('SAVEPOINT mark_read');
-          await db.query(
-            `INSERT INTO chit_reads (chit_id, actor_id, read_at) VALUES ($1, $2, NOW())
-             ON CONFLICT (chit_id, actor_id) DO UPDATE SET read_at = NOW()`,
-            [chit_id, req.identity.identity_id]
-          );
-          await db.query('RELEASE SAVEPOINT mark_read');
-        } catch (e) {
-          console.error('mark-read skipped:', e.message);
-          try {
-            await db.query('ROLLBACK TO SAVEPOINT mark_read');
-          } catch (rollbackError) {
-            cbLog.fellBack('chits GET /:chit_id: the read failed — carried on without it', rollbackError);
-          }
-        }
-      }
+      await markRead(db, req, chit_id);
 
       // (the header was read above — the participation check and this are the same row)
 
@@ -4060,39 +4056,7 @@ router.get('/:chit_id', auth, ...checked('GET /:chit_id'), async (req, res) => {
         [chit_id, entity_id]
       );
 
-      /**
-       * ⭐ THE OLD VALUE AND THE NEW ONE, IN ONE STATEMENT. This read `read_at` and then immediately
-       * overwrote it — two round trips to learn one fact ("was this already read?") and set one column.
-       *
-       * ⚠️ THE CTE IS WHAT MAKES IT CORRECT, not a trick: every sub-statement of a data-modifying statement
-       * sees the SAME SNAPSHOT, taken before the UPDATE, so `prev` returns the value as it was. Reading
-       * `RETURNING read_at` instead would return NOW() and every chit would look like it had always been read
-       * — the log entry for "first opened" would never be written again.
-       *
-       * ⚠️ No row at all still means unread: an entity with no `chit_status` row has never opened it, which is
-       * exactly what the old `!preCheck.rows[0]?.read_at` said.
-       */
-      /**
-       * ⭐ AND THE "FIRST OPENED" LOG ROW RIDES IN THE SAME STATEMENT. Three round trips became one: read the
-       * old `read_at`, stamp the new one, and write the log line only if this was the first open.
-       *
-       * ⚠️ `upd` IS DELIBERATELY UNREFERENCED. A data-modifying CTE always executes whether or not anything
-       * selects from it, so the stamp happens regardless — while making the INSERT depend on it would suppress
-       * the log row for an entity that has no `chit_status` row yet, which the old code logged.
-       *
-       * ⚠️ `NOT EXISTS (… WHERE read_at IS NOT NULL)` is exactly the old `!preCheck.rows[0]?.read_at`: no row
-       * at all, or a row never read, both count as unread. A plain `read_at IS NULL` would miss the first case.
-       */
-      await db.query(
-        `WITH prev AS (SELECT read_at FROM chit_status WHERE chit_id = $1 AND entity_id = $2),
-              upd  AS (UPDATE chit_status SET read_at = NOW()
-                        WHERE chit_id = $1 AND entity_id = $2 RETURNING 1)
-         INSERT INTO state_log
-           (chit_id, entity_id, action, action_by_identity_id, action_by_display_name, detail)
-         SELECT $1, $2, 'read', $2, $3, 'Chit opened and read'
-          WHERE NOT EXISTS (SELECT 1 FROM prev WHERE read_at IS NOT NULL)`,
-        [chit_id, entity_id, req.identity.display_name]
-      );
+      await firstOpened(db, req, chit_id, entity_id);
 
       /* (the "first opened" log row is written by the statement above, in the same round trip) */
       return { header, detail, log: nestedLog };
@@ -4161,7 +4125,7 @@ router.get('/:chit_id', auth, ...checked('GET /:chit_id'), async (req, res) => {
      */
     const ONE_SHOT = `
       SELECT
-        (SELECT coalesce(json_agg(x), '[]'::json) FROM (SELECT * FROM chit_participants($2)) x)          AS participants,
+        ${participantsColumn(req)} AS participants,
         (SELECT coalesce(json_agg(x), '[]'::json) FROM (
            SELECT amendment_id, line_index, line_id, seq, line, reason_code, reason, actor_name, created_at
              FROM chit_line_amendment WHERE entity_id = $1 AND chit_id = $2 ORDER BY line_index, seq) x)  AS amendments,
@@ -4241,26 +4205,7 @@ router.get('/:chit_id', auth, ...checked('GET /:chit_id'), async (req, res) => {
 
     if (!bundle)
       bundle = await withEntity(entity_id, async (db) => {
-        const nestedParticipants = await trySavepoint(db, (c) => c.query(`SELECT * FROM chit_participants($1)`, [chit_id]).then((reply) => reply.rows), null);
-        /* The b50 fallback, still scoped to self under FORCE — a degraded panel, never a leak. */
-        const participants2 =
-          nestedParticipants ||
-          (await trySavepoint(
-            db,
-            (c) =>
-              c
-                .query(
-                  `SELECT cs.entity_id, cs.current_status, cs.read_at,
-                cs.assigned_to_actor_display_name, cs.updated_at,
-                i.display_name, i.bridge_id
-           FROM chit_status cs
-           JOIN identities i ON i.identity_id = cs.entity_id
-          WHERE cs.chit_id = $1`,
-                  [chit_id]
-                )
-                .then((reply) => reply.rows),
-            []
-          ));
+        const participants2 = await participantsRows(db, req, chit_id);
 
         const nestedAmd = await trySavepoint(db, () => amend.list(entity_id, chit_id, db), { amendments: [], migrated: false });
         const rows = _lines0 ? await trySavepoint(db, () => amend.readLines(entity_id, chit_id, db), null) : null;
@@ -4386,7 +4331,7 @@ router.get('/:chit_id', auth, ...checked('GET /:chit_id'), async (req, res) => {
     const _doc = FOLDER_INV.docOf(data.header.rows[0], entity_id);
     /* RW1-27: a bill of mine says how much of it is already credited, so the sheet can grey "Credit note" with the reason (null when not judged: the button stays, the cap judges at send) */
     const _credit = textOf(req.query.with).split(',').includes('credit') ? await withEntity(entity_id, (db) => creditCap.creditedOf(db, entity_id, chit_id)).catch((e) => { cbLog.fellBack('chits GET /:chit_id: credited read failed, carried on without it', e); return null; }) : null; /* only on ?with=credit: the chit sheet's Credit note button asks, every other open of a chit stays at its round-trip budget (w4ctr) */
-    res.json(costView.chitAnswer({ /* RAIL-146 LAST: a cost-blind co-assist reads a COPY of this answer with the cost gone, see lib/cost-view; the actions and docOf above read the real header */
+    res.json(cutForGrant(req, costView.chitAnswer({ /* RAIL-146 LAST: a cost-blind co-assist reads a COPY of this answer with the cost gone, see lib/cost-view; the actions and docOf above read the real header */
       _timing: _wantTiming ? _T : undefined /* S34: only on ?timing=1 */,
       ...ctpReturn.markOf(await unconfirmedOf(entity_id, chit_id)), // RAIL-106: ctp_unconfirmed — a change of mine the party on another installation has not confirmed yet
       header: costView.headerWithCurrency(data.header.rows[0]),
@@ -4435,7 +4380,7 @@ router.get('/:chit_id', auth, ...checked('GET /:chit_id'), async (req, res) => {
       /* ⚠️ b144 — SHARED, so this is present on BOTH copies. Each side sees its own claims and the other's,
          attributed; nothing is merged into one number. Totals are summed here, never stored. */
       line_delivery: whenFilled(_prog, Object.fromEntries), delivery_summary: whenFilled(_prog, deliverline.summarise)
-    }, blind, data.header.rows[0], entity_id, bundle, req.identity.identity_id));
+    }, blind, data.header.rows[0], entity_id, bundle, req.identity.identity_id)));
   } catch (err) {
     console.error('Chit detail error:', err.message);
     problem(req, res, failed(err, req, 'Failed to get chit'));
