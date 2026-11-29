@@ -43,7 +43,6 @@ const B = require('../lib/books'), statementNotes = require('../lib/books-statem
 const { flat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
 const E = require('../lib/books-engines'); const moneyOps = require('../lib/books-money-ops');
 const S = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
-const { bankLineOf } = require('../lib/bank-source-ref'); /* SRC-1: the ONE reader of a bank line (the ledger's evidence names it too) */
 const Evidence = require('../lib/books-evidence'); /* the source document and the files held on it, per row (one read per page) */
 const Needs = require('../lib/books-needs');
 const Dues = require('../lib/books-dues'); /* the ONE dues read: GET /dues and the owner's overview call it (REQ-MIS-SHOWCASE A2) */ /* who needs you, and why: the one list of reasons (W15-114) */
@@ -521,7 +520,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, a.account_id, party, !!lo.period0)),
         closing_minor: t ? open + t.dr - t.cr : run
       };
-      await Evidence.attach(h, lines.map((x, at) => ({ item: x, chit_id: x.source && x.source.chit_id, ref: x.source && x.source.ref, bank_line: bankLineOf(rows[at].source_ref, rows[at].pay_ref) })), { flag: false });
+      await Evidence.attach(h, lines.map((x, at) => ({ item: x, chit_id: x.source && x.source.chit_id, ref: x.source && x.source.ref, bank_line: require('../lib/bank-source-ref').bankLineOf(rows[at].source_ref, rows[at].pay_ref) })), { flag: false });
       markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
       if (markSide) for (const item of lines) item.mark = markSide.byId[String(item.entry_id)] || null;
       base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, a, { from, to, t, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (a.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
