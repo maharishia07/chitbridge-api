@@ -13,7 +13,17 @@ let pass = 0, fail = 0;
 const ok = (n, c, why) => { if (c) { pass++; console.log('   ok   ' + n); } else { fail++; console.log('   FAIL ' + n + (why ? '\n          ' + why : '')); } };
 
 const POSTING = ['lib/books.js', 'lib/books-hooks.js', 'lib/books-period.js', 'lib/books-todo.js', 'lib/books-pack.js', 'lib/books-nightly.js',
-  'lib/books-recurring.js', 'lib/books-store.js', 'lib/books-engines.js', 'lib/books-manual.js', 'lib/books-tally.js', 'routes/books.js'];
+  'lib/books-recurring.js', 'lib/books-store.js', 'lib/books-engines.js', 'lib/books-manual.js', 'lib/books-tally.js', 'routes/books.js',
+  /* day drift (walk AU-R5, 28 Nov): the bank readers join the list; a UTC "today" in a sign-off is a day behind the shop */
+  'lib/bank-rec-log.js', 'lib/bank-statement-file.js', 'lib/books-locked-wait.js', 'lib/home-facts-bank.js', 'lib/books-cashflow.js'];
+/* a UTC day cut from a clock read (new Date().toISOString().slice(0, 10)) is the same fault by another name */
+const UTC_CUT = /new Date\(\s*\)[^;]*toISOString\(\)\s*\.(slice|substr|substring)\(\s*0\s*,\s*10/;
+for (const f of POSTING) {
+  const bad = [];
+  fs.readFileSync(path.join(API, f), 'utf8').split('\n').forEach((l, i) => { if (!/^\s*(\/\/|\*|\/\*)/.test(l) && !/clock-ok|utc-ok/.test(l) && UTC_CUT.test(l)) bad.push(i + 1); });
+  ok(f + ': no UTC day cut from new Date()', !bad.length, 'line ' + bad.join(', '));
+}
+ok('the hostile line is caught', UTC_CUT.test("const t = new Date().toISOString().slice(0, 10);"));
 for (const f of POSTING) {
   const bad = [];
   fs.readFileSync(path.join(API, f), 'utf8').split('\n').forEach((l, i) => {
