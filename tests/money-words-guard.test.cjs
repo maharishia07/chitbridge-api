@@ -31,6 +31,7 @@ const HAND = /`?\$\{(currency|cur|ccy|stated)\} \$\{|\b(currency|cur|ccy|stated|
 /* hostile fixtures: the rule must catch each hand-built shape before it is trusted */
 const SHAPES = ["x = currency + ' ' + total", "x = cur + ' ' + n.toFixed(2)", 'x = `${currency} ${n}`', "x = 'AUD ' + n", "x = pack.currency + ' ' + n"];
 t('the scan rule catches each hand-built shape', () => SHAPES.forEach((line) => assert.ok(HAND.test(line), line)));
+t('a missing or non-numeric amount is refused (fail closed): the empty word, never NaN or 0.00', () => [null, undefined, '', 'abc', NaN].forEach((x) => assert.strictEqual(w(x, 'AUD'), '')));
 const bad = [];
 for (const dir of ['lib', 'routes']) for (const f of fs.readdirSync(path.join(__dirname, '..', dir))) {
   if (!f.endsWith('.js') || SKIP.test(f)) continue;
