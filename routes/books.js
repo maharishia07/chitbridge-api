@@ -678,7 +678,7 @@ router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), async (r
        not set — credit_limit_from null / interest_state 'not_set' (interest_minor null) is the code the screen paints "Not set" from. */
     const fin = req.query.finance === '1';
     if (fin && !require('../lib/seat-abilities').mayDo('collections', req)) {
-      const no = req.query.side === 'supplier' ? 'Only the owner may see what you owe.' : 'Only the owner may see collections.';
+      const no = req.query.side === 'supplier' ? "Only the owner or the shop's accountant may see what you owe." : "Only the owner or the shop's accountant may see collections.";
       return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: no, legacy: { error: no, message: no } });
     }
     if (req.query.side && ['customer', 'supplier'].indexOf(req.query.side) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
@@ -1793,7 +1793,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
       strict_date: true,
       lines: givenLines(b.lines, curOf(req)),
       ref: b.ref || null,
-      source_ref: ref ? 'manual:' + ref : null,
+      source_ref: require('../lib/bank-source-ref').sourceRefOf('manual', ref),
       by: byOf(req),
       against_ref: b.against_ref ? String(b.against_ref).slice(0, 120) : null
     };

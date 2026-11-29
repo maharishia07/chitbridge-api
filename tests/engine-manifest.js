@@ -202,6 +202,7 @@ const ADOPTION_LIBS = [   // could be someone else's — see ENGINE-CORE.md "Wha
   'boilerplate.js', 'plans.js', 'forms.js',
   'entity-header.js', 'licence-rules.js',   // ADOPTION (N19): the shell's header sheet and the country-keyed licence rules it reads - a presentation of what the shop holds, no engine rule
   'vault-patch.js',  // ADOPTION (SET-WALK1 W25, 15 Oct): RFC 7386 merge-patch over the vault's keyed view — pure, no rule of CB's own; the key rule is the web's twin (cap-shop.js vaultKeys) and the first candidate for an engines lift
+  'money-words.js',  // ADOPTION (#1508): money in words for a problem detail or note: calls the adopted locale engine's CBLocale.money, display only, no figure computed
   'pack-words.js',   // ADOPTION (AU-WORDS, 15 Oct): the words a screen says per country pack (registration kinds · trade checks · the return's name) — presentation of the pack, no rule of its own; retires into the engines packs' `words`
   // Beckn is a WIRE PROTOCOL — adoption by definition. Classified BEFORE it was written, so the guard existed
   // before the thing it guards. The engine may never import it; vocabulary drift is how a distinct thing becomes
@@ -616,6 +617,7 @@ const ENGINE_OTHER = [
   'move-in.js', 'move-in-bulk.js', /* move-in-bulk (CON-164): the contacts file as a set, no rule of its own; */ /* IM1: the Xero / QBO importer — plans purely, writes through books / party-fields / catalogue-write on the shop's handle */
   'move-in-gate.js',          /* move-in W1.1 (18 Oct): the country gate — reads engines country.moveInFor / fingerprint, refuses in words; no rule of its own */
   'move-in-proof.js',         /* move-in W1.10 (18 Oct): the match proof kept with the import (b765) — counts and shows, computes no money */
+  'bank-rec-reopen.js', 'bank-rec-reopen-route.js' /* #1503: re-opening a bank sign-off (one insert-only note row, who/when/why); the door beside the sign-off, no figure computed */,
   'bank-rec-log.js', 'bank-rec-signoff.js' /* the sign-off's own checks, split out of bank-rec-log */,          /* FIN-70: the bank reconciliation record (b864): the page's step actions and signed statement figures stored and read back; no figure is computed here */
   'fx-rates.js',              /* FX1: the shop's exchange rates (b391) and the foreign event's rate / settlement / revaluation — every figure is CBPosting's (fx_settlement · fx_revalue · fxRevaluation) */
   'parallel-run.js',          /* PR1: their Tally / Xero period beside ours — reads their files, compares PURELY over the engines' answers; writes nothing to the books */

@@ -34,7 +34,7 @@ const inNote = { currency: 'INR', ItemList: [{ GstRt: 18, AssAmt: 100, CgstAmt: 
   eq('AU · A$68.98 note refunded A$69.00 in cash: posts WITH round_off 0.02 (inside the half step)', [au.kind, au.event && au.event.round_off, au.event && au.event.refund], ['post', 0.02, { cash: 69 }]);
   const auBig = run(S_AU, auNote(62.71, 6.27), [{ how: 'Cash', amount: 69.05 }]);
   eq('AU · refunded A$69.05 (7 minor over, beyond the 2c half step): waits, gap 7', [auBig.kind, auBig.gap_minor], ['queue', 7]);
-  ok('AU · the sentence names both figures and the gap, not the engine words', /AUD 69.05 /.test(auBig.why) && /68.98/.test(auBig.why) && /0.07/.test(auBig.why) && !/debits/.test(auBig.why), auBig.why);
+  ok('AU · the sentence names both figures and the gap, not the engine words', /A\$69.05 /.test(auBig.why) && /68.98/.test(auBig.why) && /0.07/.test(auBig.why) && !/debits/.test(auBig.why), auBig.why);
   eq('AU · refunded A$68.95 (3 minor under the note): beyond the half step, waits', [run(S_AU, auNote(62.71, 6.27), [{ how: 'Cash', amount: 68.95 }]).gap_minor], [-3]);
   eq('AU control · exact refund carries no round_off', run(S_AU, auNote(63.64, 6.36), [{ how: 'Cash', amount: 70 }]).event.round_off, undefined);
   const inShort = run(S_IN, inNote, [{ how: 'Cash', amount: 100 }]);
