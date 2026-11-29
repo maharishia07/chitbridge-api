@@ -39,7 +39,7 @@ const X = H.load({ auth });
 const storePath = require.resolve(path.join(API, 'lib', 'books-grant.js'));
 const real = require(storePath);
 let nextLook = null;
-require.cache[storePath].exports = Object.assign({}, real, { liveRoleOf: async () => undefined, liveInOtherRole: async () => false, look: async () => nextLook });
+require.cache[storePath].exports = Object.assign({}, real, { liveRoleOf: async () => undefined, liveInOtherRole: async () => false, look: async (entity, member, request) => (nextLook && nextLook.allowed && request && request.listed === false ? Object.assign({}, nextLook, { allowed: false, outcome: 'not_listed', status: 403, code: 'GRANT_ROUTE_NOT_LISTED', words: 'This is not part of this access.' }) : nextLook) /* the real gate's one rule: a route off the allow-list is refused whatever the grant (lib/books-grant.js verdictOf) */ });
 const granted = (costs) => ({ allowed: true, grant: { grant_id: '44444444-4444-4444-8444-444444444444', grantor_entity: MEMBER, can_see_costs: costs, preset: 'auditor' }, outcome: 'allowed', status: 200 });
 const NONE = { allowed: false, grant: null, outcome: 'no_grant', status: 403, code: 'BOOKS_GRANT_NONE', words: 'No access has been given for these books.' };
 
