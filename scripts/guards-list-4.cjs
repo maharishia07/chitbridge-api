@@ -29,5 +29,6 @@ const GUARDS_PART = [
   'bank-rec-signoff.test.cjs', // develop clean-up 2: the sign-off checks (lib/bank-rec-signoff.js), every refusal keeps its code and status
   'chit-read-marks.test.cjs', // develop clean-up 2: opening a chit marks it read; a books grant writes and reads nothing (lib/chit-read-marks.js, SEC-117)
   'base-branch-guard.test.cjs', // 29 Nov: no CI step fetches or diffs a literal main; the base branch is CB_BASE_BRANCH (develop PRs vs develop)
+  'bank-source-ref.test.cjs', // R7-07: a Day book entry from a bank line names that line (bank_line)
 ];
 module.exports = { GUARDS_PART };
