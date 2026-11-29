@@ -12,37 +12,43 @@
       "file": "lib/books-action.js",
       "count": 1,
       "date": "2026-11-28",
-      "why": "withdrawEnded: the INSERT..SELECT joins the grant row; the 'ended' test and its reason words are endedSql / endedReasonSql"
+      "why": "withdrawEnded: the INSERT..SELECT joins the grant row; the 'ended' test and its reason words are endedSql / endedReasonSql",
+      "kind": "read"
     },
     {
       "file": "lib/books-baseline.js",
       "count": 1,
       "date": "2026-11-28",
-      "why": "liveGrantOf: selects the pair's rows with stateColumnsSql and hands them to grants.liveAmong (the verdict)"
+      "why": "liveGrantOf: selects the pair's rows with stateColumnsSql and hands them to grants.liveAmong (the verdict)",
+      "kind": "read"
     },
     {
       "file": "lib/books-practice.js",
       "count": 1,
       "date": "2026-11-28",
-      "why": "grantsRead: the firm's rows with stateColumnsSql, judged by grants.liveAmong in chooseLive"
+      "why": "grantsRead: the firm's rows with stateColumnsSql, judged by grants.liveAmong in chooseLive",
+      "kind": "read"
     },
     {
       "file": "lib/books-store.js",
       "count": 1,
       "date": "2026-11-28",
-      "why": "the audit trail names the firm and people of any party that holds or HELD a grant (revoked still names past actions): not a state decision"
+      "why": "the audit trail names the firm and people of any party that holds or HELD a grant (revoked still names past actions): not a state decision",
+      "kind": "read"
     },
     {
       "file": "lib/jobs-open.js",
       "count": 2,
       "date": "2026-11-28",
-      "why": "resolveFilter uses liveGrantSql and joins job chits; eligibilityOf selects rows with stateColumnsSql for verdictOf"
+      "why": "resolveFilter uses liveGrantSql and joins job chits; eligibilityOf selects rows with stateColumnsSql for verdictOf",
+      "kind": "read"
     },
     {
       "file": "lib/network-accept-assign.js",
       "count": 1,
       "date": "2026-11-28",
-      "why": "reads the live grant's preset through liveGrantSql"
+      "why": "reads the live grant's preset through liveGrantSql",
+      "kind": "read"
     }
   ],
   "db_backstop": {

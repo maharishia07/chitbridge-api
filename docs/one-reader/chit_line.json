@@ -1,0 +1,73 @@
+{
+  "_doc": "see docs/one-reader/books_access_grant.json for the rule: one owning module, dated waivers (file + count, may only go down), tests/one-reader-tables.test.cjs. Round 8 (29 Nov 2026).",
+  "table": "chit_line",
+  "owner": "lib/amend.js",
+  "owner_files": [
+    "lib/deliverline.js"
+  ],
+  "decision": "the LIVE lines of a chit (b142). lib/amend.js is the reader and writer of the line itself: readLines (columns LINE_COLUMNS, ordered seq then line_id, null before b142), the removal and edit UPDATEs; lib/deliverline.js owns the line-with-its-deliveries progress read (PROGRESS_SQL) and the delivery INSERT..SELECT. Every screen shows the live line through readLines / progress; a removed line is never work (assign, trace and the work list drop it). RLS: tenant policy, FORCE ROW LEVEL SECURITY",
+  "rls": "tenant",
+  "state_patterns": [],
+  "waivers": [
+    {
+      "file": "routes/chits.js",
+      "count": 2,
+      "date": "2026-11-29",
+      "why": "GET /:chit_id one-shot: the lines CTE interpolates amend.LINE_COLUMNS (one column list, test drift-r8-chit-line-one-read) and the lines_from label; the two inline deliveries joins are gone (both now deliverline.PROGRESS_SQL); stays a waiver only because the one-shot answers lines + deliveries + status in one statement",
+      "kind": "read"
+    },
+    {
+      "file": "lib/assign.js",
+      "count": 1,
+      "date": "2026-11-29",
+      "why": "current(): the worklist of lines joins the latest assignment; removed lines drop out by this join; smallest consolidation: take the live line ids from amend.readLines",
+      "kind": "read"
+    },
+    {
+      "file": "lib/chit-proposal.js",
+      "count": 1,
+      "date": "2026-11-29",
+      "why": "readLineIds: only the line ids of a chit, to address proposal lines; smallest consolidation: amend.readLines(...).map(line_id)",
+      "kind": "read"
+    },
+    {
+      "file": "lib/chits-trace-batch.js",
+      "count": 1,
+      "date": "2026-11-29",
+      "why": "the lot lookup joins chit_header to chit_line.flags lot with removed = false; a search across chits, not a chit read; stays a waiver",
+      "kind": "read"
+    },
+    {
+      "file": "lib/cost-write.js",
+      "count": 1,
+      "date": "2026-11-29",
+      "why": "LINES_FOR_UPDATE: the live rows LOCKED FOR UPDATE inside the reprice transaction; the lock is the point, readLines takes none; stays a waiver",
+      "kind": "read"
+    },
+    {
+      "file": "lib/raida-own.js",
+      "count": 1,
+      "date": "2026-11-29",
+      "why": "requireOwnChit: one existence probe (SELECT 1) that the line belongs to the chit; no figure read",
+      "kind": "read"
+    },
+    {
+      "file": "lib/raida.js",
+      "count": 1,
+      "date": "2026-11-29",
+      "why": "the register report LEFT JOINs a line to name its particulars on an entry; smallest consolidation: amend.readLines per chit",
+      "kind": "read"
+    },
+    {
+      "file": "routes/folders-inbox.js",
+      "count": 1,
+      "date": "2026-11-29",
+      "why": "the inbox message list LEFT JOINs the line a message is about to show its particulars; display join only",
+      "kind": "read"
+    }
+  ],
+  "db_side_owners": [
+    "chit_deliver() (migrations/000_baseline_2026-10-21.sql: the INSERT of chit_line rows for a sent chit; the guard scans JS only, cb-db to say whether function bodies can be scanned)",
+    "chit_line_delivered_qty(chit_id, line_id) (the delivered sum a line reads; called by lib/amend.js)"
+  ]
+}
