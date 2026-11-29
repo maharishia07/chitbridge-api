@@ -38,8 +38,8 @@ of file each thing is; this says what already does the job.
 | 85 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 84 | `count` | `money-check.js` | the count /health reads |
 | 83 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
+| 83 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 82 | `read` | `books-grant-drill.js` |  |
-| 82 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 81 | `rows` | `cap-settings.js` |  |
 | 81 | `items` | `books-store.js` | PERF1: |
 | 81 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
