@@ -56,9 +56,9 @@ of file each thing is; this says what already does the job.
 | 70 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 69 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 69 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 69 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
 | 69 | `view` | `books-payables.js` | group: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
-| 68 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
 | 68 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 67 | `named` | `bank-rec-log.js` | W15-71: |
 | 67 | `facts` | `bill-steps.js` | MY state_log — |
@@ -204,8 +204,8 @@ of file each thing is; this says what already does the job.
 | 23 | `account` | `cap-settings.js` |  |
 | 23 | `said` | `cap-shop.js` |  |
 | 23 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
+| 23 | `terms` | `books-store-parties.js` | the party's credit terms, from whichever list holds them (a customer's for a sale, a supplier's for a purchase |
 | 23 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |
 | 23 | `fallback` | `locale.browser.js` | XC-1119 (Athi 19 Nov): |
 | 23 | `report` | `raida.js` | register at the one moment it must not. |
 | 23 | `told` | `signin-switched-off.js` | const words = (shop) => 'This account is switched off, so you cannot sign in. |
-| 23 | `heads` | `tax-lines.js` | The heads, summed. |
