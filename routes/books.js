@@ -616,7 +616,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
             mine = pid && byRef ? byRef['pay:' + pid] : null;
           return {
             date: item.date,
-            what: require('../lib/books-narration').say(item.narration, said) || WORD[m.event_type] || m.event_type || '',
+            what: require('../lib/books-narration').inWords(item.narration, said) || WORD[m.event_type] || m.event_type || '',
             ref: item.jv_no,
             source_chit_id: m.source_chit_id || null,
             source: lookup.has(String(item.entry_id)) ? sourceOf(lookup.get(String(item.entry_id))) : null,
