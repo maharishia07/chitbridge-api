@@ -13,6 +13,3 @@ migrations/000_baseline*.sql text eol=lf
 # Point 3 (11 Nov): the two line-per-entry files merge by union in the batch build (local git merge); tools/hand-file-fix.cjs --fix then repairs commas, sorts, and stops on one key with two different lines. GitHub's own merge ignores this, so everything lands through the batch.
 docs/api-signoffs.json merge=union
 readability.ratchet.json merge=union
-# CIFIX (29 Nov, supersedes api #1536): append-only shared lists keep both sides' lines when merged LOCALLY (merge-queue, integrate.sh). GitHub's own merge button ignores this attribute. Generated files are never merged: develop-regen rewrites them.
-scripts/guards-list-*.cjs merge=union
-docs/FIELDS.md merge=union
