@@ -5,8 +5,8 @@
   "routes": 703,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 703,
+  "partial": 2,
+  "meets": 701,
   "columns": {
    "strict_input": {
     "applies": 361,
@@ -7626,7 +7626,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 890,
-   "hash": "5314c9ab21107e8c",
+   "hash": "15aa3504ca9123e6",
    "does": "An as-at date in -> we read assets, liabilities and equity -> the balance sheet and whether it balances.",
    "errors": {
     "count": 2,
@@ -7732,7 +7732,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 batch/api-1138 re-sign (AUDBS 9f9a3dc41), diff f9665a5bd...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: shown_as_at is now the day asked (asOf) instead of the day capped to the shop today; same key, same string date type, no new key, no status, error or auth change; the heading-day rule is an accounting-area behaviour the member meant (Xero, QuickBooks, MYOB heading), flagged to the coordinator.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1504 R7-16 re-sign, diff origin/develop...HEAD read (routes/books.js sides(): one ADDITIVE integer key total_liab_equity_minor on compare.month and compare.year, read from the same engine total (x.bs.total_liabilities_minor) the top-level total_liab_equity_minor already carries; chain, gates, statuses, errors and operation unchanged), 13 machine columns true, stage2. Checked by hand because the hash cannot see a lib key: api-output-shapes.json holds compare as an open node, so the new key is neither dropped nor in need of a shape line; docs/contracts/web-api.json example carries it on both sides (118000 month, 0 year); docs/FIELDS.md has the row; test books-report-compare asserts it. Behaviour owner cb-accounting, no behaviour changed beyond the additive key. Prior: cb-api 2026-11-28 batch/api-1138 re-sign (AUDBS 9f9a3dc41), diff f9665a5bd...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: shown_as_at is now the day asked (asOf) instead of the day capped to the shop today; same key, same string date type, no new key, no status, error or auth change; the heading-day rule is an accounting-area behaviour the member meant (Xero, QuickBooks, MYOB heading), flagged to the coordinator.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -8448,7 +8448,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 428,
-   "hash": "e38f39361403d979",
+   "hash": "37b3588acc83ee9d",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -8554,10 +8554,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1478 stage2 RE-SIGN at e38f39361403d979 (route body unmoved, the answer grew): diff read for lib/books-daybook.js, docs/FIELDS.md and docs/contracts/web-api.json. GET /api/books/daybook entries[].lines[].party_no is added: string or null, read from the SAME party row as party_name (partyRow.party_no), so it is the same for the owner, the adviser and the auditor; null when the line has no party or the party has no number; one string from the party list, no other entity's data, no new query, no new key in the request, no new status or code. Additive only: every old key, status and sentence unchanged. FIELDS.md row and the web-api.json example (party_no null on the line) both carry it. 13 machine columns true.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "37b3588acc83ee9d"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
@@ -9674,7 +9675,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 467,
-   "hash": "3275cc0dfceca313",
+   "hash": "9366640e68b4e7b8",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9690,6 +9691,7 @@
     ]
    },
    "reads": [
+    "books_payment",
     "cb_attachment",
     "chit_header",
     "chit_status",
@@ -9788,10 +9790,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1466 stage2: re-sign GET /api/books/ledger/:account at 3275cc0dfceca313 (develop code), delta read from the last sign-off commit 4d530c66a to now: ONE-FIGURE RC1 (ed8a89120) adds an optional return_reading to the ledger answer, built only when ?reading=return on a party-less ledger (books-period-taxed.readingOf; otherwise undefined and the key leaves the JSON); the reading query key is already in the contract query list and FIELDS.md carries the row; the retained-earnings carried line is kept; old keys, statuses, seats, gates and sentences unchanged, additive and opt-in; 13 machine columns true. A later change of this route (#1447 RC5 closing) moves the hash and is re-signed on its own PR.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "9366640e68b4e7b8"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
