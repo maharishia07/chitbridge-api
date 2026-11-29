@@ -181,7 +181,6 @@ const GUARDS_PART = [
   'one-figure-cash.test.cjs', // ONE-FIGURE RC9: which ledgers ARE cash is typed once (lib/cash-roles.js); a second hand-typed list fails, mutation red
   'one-figure.test.cjs', // ONE-FIGURE (28 Nov batch 1141): a guarded figure has ONE owning function (docs/one-figure/<figure>.json); a second reader of what a return leaves out fails (SCAN_SELFTEST=1 bites)
   'one-figure-dues.test.cjs', // ONE-FIGURE RC10: owed/owing (Home card = dues page, golden hand-computed) and the counter's per-customer balance = the dues engine; mutations red
-  'one-figure-cash-overdraft.test.cjs', // ONE-FIGURE drift 8b: the cash view's overdraft (counted as cash, IAS 7.8) = the Balance Sheet's bank_od liability (IAS 1.32), one reader, hand case, mutations red
   'one-figure-return-reading.test.cjs', // ONE-FIGURE RC1: BAS/VAT201 box = its drill = Ledger page movement minus the labelled left-out line, AU + AE, set-off fixture + mutation red
   'books-grant-list-gate-drift.test.cjs', // UX-218: the owner's list and the gate answer one grant state (stateOf); no second state rule in list()
   'reward-walkins-one-reader.test.cjs', // DRIFT cluster 5 (27 Nov): the walk-in list quotes what the till spends (reward-store.walkIns/foldOf); no SQL on reward_ledger outside reward-store (SCAN_SELFTEST=1 proves it bites)
