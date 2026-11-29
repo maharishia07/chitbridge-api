@@ -52653,6 +52653,45 @@
                     "integer",
                     "null"
                   ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "apart_now_minor": {
+                  "type": "number"
+                },
+                "moved_minor": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "moved_signed_minor": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "books_now_minor": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "stale": {
+                  "type": "boolean"
+                },
+                "earlier_untied_n": {
+                  "type": "number"
+                },
+                "earlier_untied_minor": {
+                  "type": "number"
                 }
               },
               "additionalProperties": false,
@@ -52775,6 +52814,45 @@
                   },
                   "additionalProperties": false,
                   "x-closed-by": "recordings"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "apart_now_minor": {
+                  "type": "number"
+                },
+                "moved_minor": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "moved_signed_minor": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "books_now_minor": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "stale": {
+                  "type": "boolean"
+                },
+                "earlier_untied_n": {
+                  "type": "number"
+                },
+                "earlier_untied_minor": {
+                  "type": "number"
                 }
               },
               "additionalProperties": false,

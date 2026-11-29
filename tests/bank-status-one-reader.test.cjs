@@ -59,9 +59,16 @@ const clean = (text) => !/reconciled|nothing unexplained|no difference/i.test(wo
     ok('Home card: says the books changed with A$148.50 (14850), never "Nothing unexplained"', card.lines.some((l) => l.value === 14850 && /Books changed since the sign-off/.test(l.text)) && !/Nothing unexplained/.test(said), said);
   } finally { BL.latest = was.latest; BL.unsigned = was.unsigned; BL.unexplained = was.unexplained; BS.accounts = was.accounts; BL.signedAccounts = was.signed; }
 
+  /* BANKGRID1 (cold probe Q1, sit-au): the Bank month grid reads the sign-off rows of GET /bank/log. Each row carries the ONE status, so the grid says what statement-files says (A$148.50 books moved), never 0 */
+  const fakeDb = { query: async () => ({ rows: [{ seq: 303, moved_minor: '14850', earlier_untied_n: 1, earlier_untied_minor: '7500' }, { seq: 295, moved_minor: '0', earlier_untied_n: 0, earlier_untied_minor: '0' }] }) };
+  const judged = await BL.judgedRows(fakeDb, 'e1', [Object.assign({}, nov, { moved_read: undefined, moved_minor: undefined }), Object.assign({}, oct, { moved_read: undefined, moved_minor: undefined })]);
+  ok('log rows (the Bank grid door): the 28 Nov sign-off carries status not_reconciled, why books_moved, apart 14850; the October one why unexplained 7500', judged[0].status === 'not_reconciled' && judged[0].why === 'books_moved' && judged[0].apart_now_minor === 14850 && judged[1].why === 'unexplained' && judged[1].apart_now_minor === 7500, JSON.stringify(judged));
+  ok('log rows: moved_read is not leaked and the row keeps its own seq/period', judged[0].moved_read === undefined && judged[0].seq === 303 && judged[0].period_to === '2026-11-28');
+
   /* GUARD (one enforcer): the doors read the one status; no other file derives "reconciled" from a carried difference */
   const read = (file) => fs.readFileSync(path.join(API, file), 'utf8');
   const log = read('lib/bank-rec-log.js');
+  ok('guard: read() lays judgedRows on the statements (the grid door), never the bare rows', log.includes('await judgedRows(db, e, statements.rows)') && log.includes('named(db, e, judged)'));
   ok('guard: asAtOf and tbBankLine take the books side from booksFields (statusOfRow), unexplainedOf from statusOfRow', /\.\.\.booksFields\(row\)/.test(log) && /Object\.assign\(line, booksFields\(row\)\)/.test(log) && /statusOfRow\(row\)\)\)/.test(log));
   ok('guard: the practice list lays MOVED_SQL on its newest sign-off rows and reads unexplainedOf', /MOVED_SQL\('l'/.test(read('lib/books-practice.js')) && /log\.unexplainedOf\(bank\.rows\)/.test(read('lib/books-practice.js')));
   ok('guard: the Home card words come from WHY_WORDS and its numbers from the reader', /WHY_WORDS/.test(read('lib/home-facts-bank.js')) && /bankLog\.unexplained\(/.test(read('lib/home-facts-bank.js')));
