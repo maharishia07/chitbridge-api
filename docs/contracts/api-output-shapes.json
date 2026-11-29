@@ -52653,6 +52653,56 @@
                     "integer",
                     "null"
                   ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "reconciled",
+                    "not_reconciled",
+                    "not_comparable"
+                  ]
+                },
+                "why": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "unexplained",
+                    "books_moved",
+                    "earlier_untied",
+                    null
+                  ]
+                },
+                "apart_now_minor": {
+                  "type": "integer"
+                },
+                "moved_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "moved_signed_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "books_now_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "stale": {
+                  "type": "boolean"
+                },
+                "earlier_untied_n": {
+                  "type": "integer"
+                },
+                "earlier_untied_minor": {
+                  "type": "integer"
                 }
               },
               "additionalProperties": false,
@@ -52775,6 +52825,56 @@
                   },
                   "additionalProperties": false,
                   "x-closed-by": "recordings"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "reconciled",
+                    "not_reconciled",
+                    "not_comparable"
+                  ]
+                },
+                "why": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "unexplained",
+                    "books_moved",
+                    "earlier_untied",
+                    null
+                  ]
+                },
+                "apart_now_minor": {
+                  "type": "integer"
+                },
+                "moved_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "moved_signed_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "books_now_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "stale": {
+                  "type": "boolean"
+                },
+                "earlier_untied_n": {
+                  "type": "integer"
+                },
+                "earlier_untied_minor": {
+                  "type": "integer"
                 }
               },
               "additionalProperties": false,
