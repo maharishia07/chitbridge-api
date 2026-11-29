@@ -40,6 +40,5 @@ ok('duesOf asks lateByParty and no longer dates a bill by d.due_date || d.date',
 const net = Crm.net ? Crm.net({ balance_minor: 100, oldest_due: null, no_terms: true }, null) : null;
 ok('net carries no_terms on the party dues', !Crm.net || (net.no_terms === true), JSON.stringify(net));
 
-console.log('
-' + (pass + fail) + ' checks, ' + fail + ' failed');
+console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
