@@ -3884,13 +3884,43 @@
             "type": "number"
           },
           "in_transit": {
-            "type": "array"
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "code",
+                "name",
+                "balance_minor"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "balance_minor": {
+                  "type": "number"
+                }
+              }
+            }
           },
           "in_transit_minor": {
             "type": "number"
           },
           "headline_includes": {
-            "type": "array"
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "card",
+                "upi"
+              ]
+            }
           },
           "headline_minor": {
             "type": "number"
@@ -3898,7 +3928,27 @@
           "opening": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "required": [
+                "role",
+                "code",
+                "name",
+                "balance_minor"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "balance_minor": {
+                  "type": "number"
+                }
+              }
             }
           },
           "in_minor": {
@@ -4974,7 +5024,53 @@
               "type": "object"
             }
           },
-          "cash": {},
+          "cash": {
+            "type": "object",
+            "properties": {
+              "in_transit": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "role",
+                    "code",
+                    "name",
+                    "balance_minor"
+                  ],
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "balance_minor": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "in_transit_minor": {
+                "type": "number"
+              },
+              "headline_includes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "card",
+                    "upi"
+                  ]
+                }
+              },
+              "headline_minor": {
+                "type": "number"
+              }
+            }
+          },
           "cost_hidden": {
             "type": "boolean"
           }
