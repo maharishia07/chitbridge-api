@@ -2942,6 +2942,14 @@
        "oldest_due": "2026-08-15",
        "side": "both",
        "open_side": true,
+       "sides": {
+        "customer": {
+         "balance_minor": 100000
+        },
+        "supplier": {
+         "balance_minor": -61835
+        }
+       },
        "overdue": true
       },
       "gstin": {
@@ -3078,6 +3086,7 @@
     "parties[].unbilled.unpriced"
    ],
    "also_optional": [
+    "parties[].dues.sides",
     "parties[].unbilled.by_currency",
     "parties[].unbilled.cost_hidden",
     "parties[].unbilled.no_currency",
@@ -3163,6 +3172,14 @@
      "oldest_due": "2026-08-15",
      "side": "both",
      "open_side": true,
+     "sides": {
+      "customer": {
+       "balance_minor": 100000
+      },
+      "supplier": {
+       "balance_minor": -61835
+      }
+     },
      "overdue": true
     },
     "gstin": {
@@ -3303,6 +3320,7 @@
     "unbilled.unpriced"
    ],
    "also_optional": [
+    "dues.sides",
     "unbilled.by_currency",
     "unbilled.cost_hidden",
     "unbilled.no_currency",

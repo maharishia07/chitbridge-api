@@ -58,5 +58,6 @@ const GUARDS_PART = [
   'acc290-g3-by-kind.test.cjs', // ACC-290: G3 / G4 follow the line's stated kind (enrolled 2026-11-29, every-test-is-enrolled)
   'crm-timeline-ledger-one-reader.test.cjs', // R8-03: the CRM timeline's ledger rows have one reader (enrolled 2026-11-29, every-test-is-enrolled)
   'one-reader-parity.test.cjs', // cold walk 29 Nov: Q2 'is a return overdue' reads one rule in every door (enrolled 2026-11-29, every-test-is-enrolled)
+  'crm-both-sides-halves.test.cjs', // net-gross #4: the CRM party's dues carry each half (enrolled 2026-11-29, every-test-is-enrolled)
 ];
 module.exports = { GUARDS_PART };
