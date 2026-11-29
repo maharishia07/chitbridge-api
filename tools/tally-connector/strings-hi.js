@@ -1048,7 +1048,7 @@
     'Profit': 'मुनाफ़ा',
     'Profit and loss': 'लाभ-हानि',
     'Loss': 'हानि',
-    'No comparison column: those earlier days are outside the books, or could not be read.': 'तुलना का कॉलम नहीं: वे पिछले दिन बहियों से बाहर हैं, या पढ़े नहीं जा सके।',
+    'No comparison column: the books hold no figures for those earlier days.': 'तुलना का कॉलम नहीं: वे पिछले दिन बहियों से बाहर हैं, या पढ़े नहीं जा सके।',
     'Switch client': 'ग्राहक बदलें',
     'The customer said no themselves. Only their own yes lifts it.': 'ग्राहक ने खुद मना किया है। सिर्फ़ उनकी अपनी हाँ ही इसे हटा सकती है।',
     'The year stays shut until you say so. ChitBridge keeps your word on each month and posts nothing.': 'आपके कहने तक साल बंद रहेगा। ChitBridge हर महीने पर आपकी बात मानता है और कुछ पोस्ट नहीं करता।',
