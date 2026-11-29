@@ -22,6 +22,10 @@ const handle = (bills, entries) => ({ query: async (sql, params) => (/FROM chit_
     assert.deepStrictEqual(rows.map((r) => r.narration), ['Goods returned against bill MJ/2026-27/000002', 'Goods returned against bill an earlier bill']);
     assert.ok(!rows.some((r) => N.idsOf(r.narration).length));
   });
+  await t('the read fails closed: a refused lookup throws (never a half-said page that leaks the id, never a swallowed error)', async () => {
+    const rows = [{ what: 'Goods returned against bill ' + BILL }];
+    await assert.rejects(N.saidAll({ query: async () => { throw new Error('database down'); } }, 'e1', rows, 'what'), /database down/);
+  });
   await t('a page with no id costs no read', async () => {
     let reads = 0;
     await N.saidAll({ query: async () => { reads++; return { rows: [] }; } }, 'e1', [{ what: 'Sale' }], 'what');
@@ -29,7 +33,7 @@ const handle = (bills, entries) => ({ query: async (sql, params) => (/FROM chit_
   });
   await t('the three doors call the one reader (ledger lines, party statement, Day book)', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-    assert.ok(src.includes("saidAll(h, e, lines, 'what')") && src.includes("saidAll(h, e, entries, 'narration')") && src.includes("namesOf(h, e, st.rows.map") && src.includes('.say(item.narration, said)'));
+    assert.ok(src.includes("saidAll(h, e, lines, 'what')") && src.includes("saidAll(h, e, entries, 'narration')") && src.includes("namesOf(h, e, st.rows.map") && src.includes('.inWords(item.narration, said)'));
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })();
