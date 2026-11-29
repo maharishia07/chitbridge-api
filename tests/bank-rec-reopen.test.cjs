@@ -93,15 +93,15 @@ function standIn(statements) {
   const forged = await refusal(() => Log.appendMarks(standIn([]), SHOP, ACCOUNT, { marks: [{ act: 'note', key: 'reopen:1', text: 'sneaky' }] }, OWNER));
   check('POST /bank/marks refuses the reserved reopen: key', forged && forged.code === 'RESERVED_KEY', forged && forged.code);
   /* legacy flag */
-  const words = 'Signed with a difference of AUD 75 (before the rule)';
-  check('legacy words: ONE sentence with the amount', Reopen.legacyWords({ difference_minor: '7500', currency: 'AUD' }) === words, Reopen.legacyWords({ difference_minor: '7500', currency: 'AUD' }));
-  check('...none for a clean sign-off', Reopen.legacyWords({ difference_minor: 0, currency: 'AUD' }) === null);
+  const words = 7500; /* the fact; the web composes the words in the shop's money format */
+  check('legacy fact: the absolute difference in minor units', Reopen.legacyDifferenceOf({ difference_minor: '7500', currency: 'AUD' }) === words, Reopen.legacyDifferenceOf({ difference_minor: '7500', currency: 'AUD' }));
+  check('...none for a clean sign-off', Reopen.legacyDifferenceOf({ difference_minor: 0, currency: 'AUD' }) === null && Reopen.legacyDifferenceOf({ difference_minor: '-7500' }) === 7500);
   const row = { account_id: BANK, currency: 'AUD', period_to: '2026-10-31', difference_minor: '7500', closing_bank_minor: '1', closing_books_minor: '1' };
-  check('the bank grid line carries it', Log.asAtOf([row], '2026-10-31').accounts[0].legacy_words === words);
-  check('the trial balance bank line carries the same words', Log.tbBankOf([row], [], '2026-10-31', [], [ACCOUNT], 'AUD')[0].legacy_words === words);
-  check('the history of the re-opened sign-off still says it (reopened_statements)', log.reopened_statements[0].legacy_words === words, log.reopened_statements[0]);
+  check('the bank grid line carries it', Log.asAtOf([row], '2026-10-31').accounts[0].legacy_difference_minor === words);
+  check('the trial balance bank line carries the same words', Log.tbBankOf([row], [], '2026-10-31', [], [ACCOUNT], 'AUD')[0].legacy_difference_minor === words);
+  check('the history of the re-opened sign-off still says it (reopened_statements)', log.reopened_statements[0].legacy_difference_minor === words, log.reopened_statements[0]);
   const live = await Log.read(standIn([sign(7, '2026-10-01', '2026-10-31', 7500)]), SHOP, ACCOUNT, null, null);
-  check('a live sign-off with a difference carries the legacy words in statements[]', live.statements.length === 1 && live.statements[0].legacy_words === words, live.statements);
+  check('a live sign-off with a difference carries legacy_difference_minor in statements[]', live.statements.length === 1 && live.statements[0].legacy_difference_minor === words, live.statements);
   /* guards: every reader of a signed statement carries LIVE (so undoing it fails here) */
   const src = (f) => fs.readFileSync(path.join(HERE, f), 'utf8');
   const unfiltered = src('lib/bank-rec-log.js').split('\n').concat(src('lib/bank-rec-signoff.js').split('\n'))
