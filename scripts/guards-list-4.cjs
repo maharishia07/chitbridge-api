@@ -36,6 +36,8 @@ const GUARDS_PART = [
   'books-card-clearing.test.cjs', // batch auditor-1129b: P2-11 card takings unsettled: FIFO age, one reader (lib/books-card-clearing)
   'r6-quarter-signoff.test.cjs', // batch auditor-1129b: R6 P2-8/13 practice row names its quarter, Day book line party_no
   'tax-credit-one-rule.test.cjs', // R7-05: ONE tax-credit decision for every door that claims a purchase credit (29 Nov)
+  'crm-last-bill-day.test.cjs', // 29 Nov (#1530): the record's bills.last_at is one day format, never an ISO moment
+  'last-bill-date-guard.test.cjs', // P-C (#1530): a last-bill date reads doc_date, never created_at
   'bankr7-overtaken.test.cjs', // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
   'drift-r8-bank-one-day.test.cjs', // DRIFT R8 (29 Nov): the day a bank sign-off claims has one definition (evidenceFields.signed_to) for Bank, TB, Home, To do and the practice list
   'drift-r8-chit-line-one-read.test.cjs', // DRIFT R8 (29 Nov): chit_line lines and deliveries read by one column list and one select (amend.LINE_COLUMNS, deliverline.PROGRESS_SQL)
