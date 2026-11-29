@@ -6487,7 +6487,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: limit maximum raised 100 to 200 (the contract own maximum), summary text only; backward compatible.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 PR#1484 stage2 RE-SIGN at 325125bf67d3cf56 (route body unmoved, the answer changed): diff read for lib/books-practice.js (checkedPeriodOf, oldestOverdueOf, overdueListOf, markStatements/markFigures window, shape). GET /api/books-grants/practice checked.period gains follows ('overdue' | 'quarter'): when a return is overdue the period is the OLDEST overdue period (lib/return-overdue, the same one the Due cell names) and its start/end/label replace the quarter's; else the pack's quarter as before (follows 'quarter'); the no-table form { start, end: null, label: null, follows: 'quarter' } and null (no quarter yet) as before. The count window moves with it: markFigures reads from period.start to the earlier of period.end and today (bound params, same statements, the SAME resolver for label and window via row.checked_period, no new query or trip), so checked.n and checked.of now count the named period. Key names and types unchanged, follows is a new key of a closed two-word set, additive; no request key, status or code. 13 machine columns true. Nit: the practice page now shows a different period than the plain quarter when overdue: the screen must read follows, not assume a quarter. Business rule (the count follows the oldest overdue) belongs to the accounting/practice area; not changed here.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7051,7 +7051,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1325,
-   "hash": "a655f47d7423dfc7",
+   "hash": "fb82cd7f495641df",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
     "count": 3,
@@ -7170,7 +7170,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 PR#1499 RE-SIGN stage2: diff read for lib/bank-rec-log.js overtakenBy (ONE query over the statements read: entries on the signed account dated inside the period and created after made_at, entity-bound, reversals counted) and the read() map adding overtaken (bool) and overtaken_n (count) to each statements[] row. Hash moved only through the closed output shape in docs/contracts/api-output-shapes.json: overtaken {boolean} and overtaken_n {number} added in required and properties by hand, additionalProperties still false. 13 columns true on a fresh register run (the row read partial only because the sign-off hash was stale). Additive keys, backward compatible; FIELDS.md row present; web-api.json has no bank/log entry so nothing to widen. POST /api/books/preview hash unchanged (b090c29e84b15e78), its lib flag BANK_MONTH_SIGNED read in books-manual.js flagSignedBank: warning object {code,message} on success, never a refusal, code registered (ERROR-CODES.md/json, 200), behavioural test tests/bankr7-overtaken.test.cjs (stubbed signedOver, shape, no refusal, no flag when unsigned); flags shape is untyped so a string or object item passes.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7345,7 +7345,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1375,
-   "hash": "e5b2e340d246e565",
+   "hash": "6d704ea1c3f0a29c",
    "does": "A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.",
    "errors": {
     "count": 3,
@@ -7457,7 +7457,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-26 batch 1130 re-sign (resign), diff bdb975f0e..HEAD read for this route: handler text byte-equal, doors and statuses unchanged; the answer gains two optional keys inside the signed-as-at part, no_run (boolean) and words (string or null), from lib/bank-rec-log.js W4-12 (the one NO_RUN_WORDS sentence, one more read only when a month is signed but no run holds), declared in api-output-shapes.json; additive, read only; 13 machine columns true, stage2.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 batch auditor-1129b RE-SIGN stage2 (hash f3358ea5 to 6d704ea1, head 93fecce2c): hash moved by the card_unsettled fold (api #1468) and the batch CI fixes (3a9523ae5, c246f7859); diff read for routes/books.js GET /bank/statement-files (handler adds card_unsettled to the same box, one extra read, same seats, no new status or sentence), lib/books-card-clearing.js unsettledCard (read-only FIFO over the card-role ledgers; answer { threshold_days, accounts[{account_id, code, name, currency, balance_minor, aged_minor, since, age_days}] } equals the doc line and the lib; MoneyOps sums, integer minor), and docs/contracts/api-output-shapes.json (card_unsettled listed in the answer shape, so no unknown key; its inner shape is the loose type object, same as the doc, held as additive). Open for cb-docs: no FIELDS.md row for card_unsettled and no statement-files example in web-api.json. 13 machine columns true on the head register.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7764,7 +7764,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 756,
-   "hash": "73c191df2dbabd3b",
+   "hash": "f43e227347f30ef7",
    "does": "A horizon in days and a date in -> we read the cash held and what falls due in and out -> the cash position (owner only).",
    "errors": {
     "count": 2,
@@ -7870,7 +7870,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: MONEY-01 cost-blind refusal first (fold 4c6b09db2) plus fixAX 10f507acc AX-F-07: a days value off the horizon list is a worded 400 BOOKS_BAD_REQUEST (registered, declared) instead of silently 7, asOf read through agedAt; shape unchanged.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 batch auditor-1129b RE-SIGN stage2 (hash 73c191df to f43e2273): diff read of commits 6657af520, 8d8d8cca3, 83e3a9552 (CARDCASH, Athi 29 Nov 2026) for routes/books.js GET /cashflow, lib/books-cashflow.js (channelRows sums every account of a channel role, apartFromTransit, transitFigures, read carries policy cash_headline_includes) and lib/cash-roles.js. The answer gains in_transit[], in_transit_minor, headline_includes[], headline_minor, all in the closed output shape and in the web-api.json example, FIELDS.md rows written. BEHAVIOUR NOTE for the area (finance / reports): opening_minor, drawer_minor, bank_minor and the series now exclude card and UPI settlement ledgers, which move to in_transit; this is the owner decision of 29 Nov (Athi), documented in FIELDS.md, not an api invention. 13 columns true on a fresh register run, same statuses and gate, additive keys otherwise.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -8554,7 +8554,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-27 batch 1132 re-sign, diff origin/main...ca4bcb1f9 read (routes/books.js one line: pageQ -> Daybook.daybookPageQ; lib/books-daybook.js daybookPageQ = pageQ when asked, else ONE default page limit 100 (max 500, clamped as before, never an error), page 1, order as asked; chain, operation and contract unchanged), 13 machine columns true, paged_read true; the answer keys total, page, limit, next, totals are in docs/contracts/api-output-shapes.json and web-api.json (count = rows on the page, total = the range); status codes unchanged (401,403,404,422,500). Behaviour note for cb-accounting/web: a caller that sent no limit now gets one page and must read next; this sign-off covers the surface only. Prior note: cb-api 2026-11-26 batch 1130 re-sign (reg700), diff since the last sign-off read per route (handler, validation chain, operation, contract), 13 machine columns true, stage2, route tests run on sit-root: RW3-11 (0713fcf3a): one additive key, timezone (the audited shop zone via books-hooks.zoneOf), al",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1478 stage2 RE-SIGN at e38f39361403d979 (route body unmoved, the answer grew): diff read for lib/books-daybook.js, docs/FIELDS.md and docs/contracts/web-api.json. GET /api/books/daybook entries[].lines[].party_no is added: string or null, read from the SAME party row as party_name (partyRow.party_no), so it is the same for the owner, the adviser and the auditor; null when the line has no party or the party has no number; one string from the party list, no other entity's data, no new query, no new key in the request, no new status or code. Additive only: every old key, status and sentence unchanged. FIELDS.md row and the web-api.json example (party_no null on the line) both carry it. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11716,7 +11716,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2561,
-   "hash": "df27cf1505b65079",
+   "hash": "00d7e24ee12bed47",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -11822,7 +11822,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: fixGreyAU 2766f3dfd (needs registration for a shop with no registration) and walk AC AC-F-02 (movedByLockNotes adds notes for months moved by a lock); the RETURN_FROM_RAIL answer moved verbatim into returnFromRailAnswer (readability 75348b0b6); notes is an existing open key, no new status.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1460 stage2 RE-SIGN at 00d7e24ee12bed47 (the earlier note described the superseded clamp; this one reads the new rule): diff read for lib/books-evidence.unsupportedIn and returnedAgainst, lib/books-period-taxed.unsupportedInput (clamp to the box deleted), docs/contracts/api-output-shapes.json, docs/one-figure/bas-input-claim.json. MEANING of the keys on GET /api/books/returns unsupported_input: gross_minor = input tax claimed on the no-tax-invoice purchases (what See them adds up to); returned_minor = purchase returns LINKED to those purchases (party item against_ref = the bill's ref), reversed returns and their reversals not counted, each capped at its own purchase's claim, a return on another purchase takes nothing off; tax_minor = gross less returned = the credit at risk, no longer capped at the box, so it may exceed the box figure (the box is net of ALL returns). Key names, types (integer minor, same number type), statuses, codes and request keys unchanged; both new keys listed in the shape; the extra read is one items() call per run, bound params, entity asked in the store. 13 machine columns true. Nits: docs/contracts/web-api.json example for unsupported_input shows neither gross_minor nor returned_minor, and the shape carries no description text for the new meanings (the one-figure file carries it). Business rule belongs to accounting/cb-country (cb-country to confirm the return-linked rule); not changed here.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -43592,7 +43592,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 347,
-   "hash": "e2ef9ca34095919c",
+   "hash": "7104215e19988a2c",
    "does": "Policy switches to change (signed-in, owner only for the owner-held ones) -> we merge them into the business policy -> the flags now in force, or a refusal.",
    "errors": {
     "count": 0,
@@ -43691,7 +43691,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler unchanged, chain/operation widened: the flags schema gains negative_stock (OPS-121 / AZ-F-01 8e6e2ff43, the shop's oversell switch: allow and flag by default, or block), one more value in the closed flags object; same statuses and gate.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 batch auditor-1129b RE-SIGN stage2 (hash e2ef9ca3 to 7104215e): handler text unchanged since the last sign-off (git log -L on routes/entities.js 347-358 shows only UX-226b, outside the handler body); the operation moved because the flags schema gains cash_headline_includes (CARDCASH 8d8d8cca3): lib/policy-books.js FLAGS row, type set, max 8, options upi and card (cash-roles TRANSIT_ROLES), default empty, MONEY_TAX_OWNER so refusalFor answers the one OWNER_ONLY 403 for a non-owner (checked on the live lib: non-owner refused with the owner sentence, owner null). One more value in the closed flags object, same statuses and gate, FIELDS.md row present, 13 columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -49421,7 +49421,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1473 stage2: diff read for routes/books.js POST /bank/statements, lib/bank-rec-log.js (statementEndOf, openLinesOf, appendStatement insert, evidenceFields, withEvidence) and lib/books-contract.js. Body gains the optional statement_end (named in the route's body list, so unknown keys are still refused; read by dateField, a bad date is the 400 INVALID shape). period_to later than statement_end is the new 409 BANK_SIGNOFF_PAST_STATEMENT: mapped in the contract RULES beside its siblings, 409 already in the route's declared statuses, registered in ERROR-CODES.md with its shopkeeper sentence and next step (finance, 2026-11-28), raised_by generated for POST /api/books/bank/statements. A request without statement_end is still accepted and kept as not recorded (one release, stated in the code; a business rule of the finance area, not changed here). The two new insert columns statement_to and open_lines ride bound params ($13/$14 or $16/$17) and are only written when the b916 column exists (nullable, insert-only log intact, fresh-DB test enrolled in CI). evidenceFields (statement_end, signed_to, open_lines, evidence_words) is pure and shared by the TB bank line, signed_as_at and the log rows; withEvidence reads the b916 figures of the rows in ONE trip (seq = ANY), no per-row query. Additive only: no old key, status or sentence changes; 13 machine columns true. Nit: the new keys have no example in docs/contracts/web-api.json yet. Regeneration note: tools/error-codes.cjs reads docs/api-register.json, so the register must be regenerated BEFORE error-codes --write (then the register again), else raised_by drops.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 PR#1494 RE-SIGN stage2: BEHAVIOUR change read in full. lib/bank-rec-signoff.js differenceRefused (beside unmatchedLinesRefused, called once from readStatement) works the difference on the server as bank closing minus books closing minus listed timing items and refuses 409 BANK_SIGNOFF_DIFFERENCE naming the amount and open lines; never trusts the carried difference_minor; stored sign-offs are not retro-refused (only readStatement on new writes). Mapped in lib/books-contract.js RULES beside its siblings (coded 409, RFC 9457 problem with code, shopkeeper sentence, hint). 409 already in the route declared statuses; 409 not 422 by API-S6 (conflict with current state; 422 is invalid fields, the body is well-formed) and matches siblings BANK_FIGURES_DONT_ADD and BANK_LINES_UNMATCHED. Registered in ERROR-CODES.md and error-codes.json (finance, 2026-11-29, shopkeeper sentence plus next step), 841 codes check ok. Route hash unchanged (comment-only edit above the handler), 13 machine columns true, 703 of 703 meet. Stored tests: bank-rec-signoff.test.cjs (unit, fails if differenceRefused removed, plus the timing-items-explain-the-gap pass case), ba-1129, bkbeh, fin-70, walku U-F-02 flipped to the 409. Business rule (Athi 29 Nov rule 4, supersedes RW2-02) belongs to finance and was not judged here. Nit: web twin #861 greys the button from the carried figure and does not read the code; siblings are not read by web either, the api sentence is shown as is. || EARLIER: cb-api (independent reviewer, not the builder) 2026-11-28 PR#1473 stage2: diff read for routes/books.js POST /bank/statements, lib/bank-rec-log.js (statementEndOf, openLinesOf, appendStatement insert, evidenceFields, withEvidence) and lib/books-contract.js. Body gains the optional statement_end (named in the route's body list, so unknown keys are still refused; read by dateField, a bad date is the 400 INVALID shape). period_to later than statement_end is the new 409 BANK_SIGNOFF_PAST_STATEMENT: mapped in the contract RULES beside its siblings, 409 already in the route's declared statuses, registered in ERROR-CODES.md with its shopkeeper sentence and next step (finance, 2026-11-28), raised_by generated for POST /api/books/bank/statements. A request without statement_end is still accepted and kept as not recorded (one release, stated in the code; a business rule of the finance area, not changed here). The two new insert columns statement_to and open_lines ride bound params ($13/$14 or $16/$17) and are only written when the b916 column exists (nullable, insert-only log intact, fresh-DB test enrolled in CI). evidenceFields (statement_end, signed_to, open_lines, evidence_words) is pure and shared by the TB bank line, signed_as_at and the log rows; withEvidence reads the b916 figures of the rows in ONE trip (seq = ANY), no per-row query. Additive only: no old key, status or sentence changes; 13 machine columns true. Nit: the new keys have no example in docs/contracts/web-api.json yet. Regeneration note: tools/error-codes.cjs reads docs/api-register.json, so the register must be regenerated BEFORE error-codes --write (then the register again), else raised_by drops.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

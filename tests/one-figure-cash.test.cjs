@@ -17,8 +17,15 @@ ok('golden: CASH_ROLES is cash bank upi card (the set every old list held)', sam
 ok('golden: MONEY_ROLES is those plus bank_od', same(Cash.MONEY_ROLES, ['cash', 'bank', 'upi', 'card', 'bank_od']));
 /* MIN fail-closed: a frozen list stays closed - no reader can widen what counts as cash */
 ok('the lists cannot be edited by a reader (frozen)', Object.isFrozen(Cash.CASH_ROLES) && Object.isFrozen(Cash.MONEY_ROLES));
+ok('CARDCASH golden: POSITION_ROLES is cash bank; TRANSIT_ROLES (settlement groups) are upi card', same(Cash.POSITION_ROLES, ['cash', 'bank']) && same(Cash.TRANSIT_ROLES, ['upi', 'card']) && Object.isFrozen(Cash.POSITION_ROLES) && same(Cash.CASH_ROLES, Cash.CHANNELS.map((c) => c.role)));
+const readLib = (name) => fs.readFileSync(path.join(API, 'lib', name), 'utf8');
+ok('CARDCASH: the practice cash column reads POSITION_ROLES; the counter tenders still read CASH_ROLES (a card sale is taken on card)', require(path.join(API, 'lib', 'books-cashflow')).POSITION_ROLES === Cash.POSITION_ROLES && readLib('books-practice.js').includes('cashflow.POSITION_ROLES, bankLog') && readLib('books-store.js').includes("require('./cash-roles').CASH_ROLES"));
 ok('the cash view reads THE list', require(path.join(API, 'lib', 'books-cashflow')).CASH_ROLES === Cash.CASH_ROLES);
 ok('the tax settlement reads THE money list', require(path.join(API, 'lib', 'books-period-taxed')).MONEY_ROLES === Cash.MONEY_ROLES);
+/* CARDCASH: the owner's headline choice reaches the Finance tab and the overview only: a statutory report (BAS, cash flow, balance sheet) never reads it (critic, 29 Nov) */
+const headlineReaders = ['lib/books-cashflow.js', 'lib/books-mis.js', 'routes/books.js'];
+const leaked = []; ['lib', 'routes'].forEach((dir) => fs.readdirSync(path.join(API, dir)).filter((f) => f.endsWith('.js')).forEach((f) => { const rel = dir + '/' + f; if (!headlineReaders.includes(rel) && fs.readFileSync(path.join(API, rel), 'utf8').includes('headline_minor')) leaked.push(rel); }));
+ok('CARDCASH: only the cash view, the overview cash block and its route read headline_minor (no report does)', leaked.length === 0, leaked.join(' '));
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 const RUN = /['"](?:cash|bank|upi|card)['"]\s*,\s*['"](?:cash|bank|upi|card)['"]\s*,\s*['"](?:cash|bank|upi|card)['"]/;
 const files = [];

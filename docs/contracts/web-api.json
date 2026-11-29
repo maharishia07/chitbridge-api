@@ -792,6 +792,10 @@
     "opening_minor": 0,
     "drawer_minor": 0,
     "bank_minor": 0,
+    "in_transit": [],
+    "in_transit_minor": 0,
+    "headline_includes": [],
+    "headline_minor": 0,
     "opening": [],
     "in_minor": 0,
     "out_minor": 3059000,
@@ -1198,6 +1202,7 @@
         "name": "Customers (Sundry Debtors)",
         "party_id": "22222222-2222-4222-8222-222222222222",
         "party_name": "Ravi",
+        "party_no": null,
         "dr_minor": 118000,
         "cr_minor": 0,
         "counter": null,
@@ -2001,6 +2006,10 @@
     "cash": {
      "days": 30,
      "opening_minor": 0,
+     "in_transit": [],
+     "in_transit_minor": 0,
+     "headline_includes": [],
+     "headline_minor": 0,
      "closing_minor": -3559000,
      "series": [
       {
@@ -2476,7 +2485,8 @@
       "stagger": 1,
       "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
       "state": "open",
-      "closed": false
+      "closed": false,
+      "part_to": "2026-11-28"
      }
     ],
     "period": {
@@ -2490,7 +2500,8 @@
      "stagger": 1,
      "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
      "state": "open",
-     "closed": false
+     "closed": false,
+     "part_to": "2026-11-28"
     },
     "boxes": [
      {
@@ -2525,6 +2536,8 @@
     "unsupported_input": {
      "count": 1,
      "tax_minor": 5000,
+     "gross_minor": 5000,
+     "returned_minor": 0,
      "from": "2026-07-01",
      "to": "2026-09-30",
      "currency": "AUD",
@@ -2573,9 +2586,12 @@
    ],
    "also_optional": [
     "period.closed",
+    "period.part_to",
     "period.state",
     "periods[].closed",
-    "periods[].state"
+    "periods[].part_to",
+    "periods[].state",
+    "stage.to"
    ]
   },
   "GET /api/books/returns #rail": {

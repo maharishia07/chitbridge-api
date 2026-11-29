@@ -3451,6 +3451,9 @@
           "older": {
             "type": "number"
           },
+          "card_unsettled": {
+            "type": "object"
+          },
           "total": {
             "type": "number"
           },
@@ -3840,6 +3843,10 @@
           "opening_minor",
           "drawer_minor",
           "bank_minor",
+          "in_transit",
+          "in_transit_minor",
+          "headline_includes",
+          "headline_minor",
           "opening",
           "in_minor",
           "out_minor",
@@ -3874,6 +3881,18 @@
             "type": "number"
           },
           "bank_minor": {
+            "type": "number"
+          },
+          "in_transit": {
+            "type": "array"
+          },
+          "in_transit_minor": {
+            "type": "number"
+          },
+          "headline_includes": {
+            "type": "array"
+          },
+          "headline_minor": {
             "type": "number"
           },
           "opening": {
@@ -5450,6 +5469,12 @@
                 "type": "number"
               },
               "tax_minor": {
+                "type": "number"
+              },
+              "gross_minor": {
+                "type": "number"
+              },
+              "returned_minor": {
                 "type": "number"
               },
               "from": {
@@ -52163,6 +52188,8 @@
                 "difference_minor",
                 "currency",
                 "tied",
+                "overtaken",
+                "overtaken_n",
                 "by",
                 "at"
               ],
@@ -52205,6 +52232,12 @@
                 },
                 "tied": {
                   "type": "boolean"
+                },
+                "overtaken": {
+                  "type": "boolean"
+                },
+                "overtaken_n": {
+                  "type": "number"
                 },
                 "by": {
                   "type": "string"
