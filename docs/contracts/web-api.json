@@ -2950,7 +2950,8 @@
          "balance_minor": -61835
         }
        },
-       "overdue": true
+       "overdue": true,
+       "no_terms": false
       },
       "gstin": {
        "value": "33ABCDE1234F1Z5",
@@ -3180,7 +3181,8 @@
        "balance_minor": -61835
       }
      },
-     "overdue": true
+     "overdue": true,
+     "no_terms": false
     },
     "gstin": {
      "value": "33ABCDE1234F1Z5",
