@@ -794,6 +794,8 @@
     "opening_minor": 0,
     "drawer_minor": 0,
     "bank_minor": 0,
+    "overdraft_minor": 0,
+    "overdraft_words": null,
     "in_transit": [],
     "in_transit_minor": 0,
     "headline_includes": [],
@@ -1984,6 +1986,8 @@
     "cash": {
      "days": 30,
      "opening_minor": 0,
+     "overdraft_minor": 0,
+     "overdraft_words": null,
      "in_transit": [],
      "in_transit_minor": 0,
      "headline_includes": [],

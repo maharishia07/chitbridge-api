@@ -4017,6 +4017,8 @@
           "opening_minor",
           "drawer_minor",
           "bank_minor",
+          "overdraft_minor",
+          "overdraft_words",
           "in_transit",
           "in_transit_minor",
           "headline_includes",
@@ -4056,6 +4058,15 @@
           },
           "bank_minor": {
             "type": "number"
+          },
+          "overdraft_minor": {
+            "type": "integer"
+          },
+          "overdraft_words": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "in_transit": {
             "type": "array",
