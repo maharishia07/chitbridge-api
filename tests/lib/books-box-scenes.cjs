@@ -6,7 +6,6 @@
  *           test stays under its filesize row, 29 Nov 2026).
  * CALLED BY tests/api-problem-books.test.cjs (boxRows(ctx) once, with its own X, MOUNT, PARTY, DAY, BANK_ACCOUNT).
  * FLOW      ctx → the same scenes the sweep held inline, byte for byte → BOX_ROWS
- * CARD      16-finance/books-routes
  */
 const path = require('path');
 const HERE = path.join(__dirname, '..', '..');
