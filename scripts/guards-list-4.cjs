@@ -46,6 +46,7 @@ const GUARDS_PART = [
   'stored-fact-fresh.test.cjs', // 29 Nov P-G: a reader of a signed-off figure says whether the books moved since; the gaps are listed and only shrink
   'patterns-guard.test.cjs', // 29 Nov: the four root-cause patterns (one fact two writers, list narrower than headline, two sides two dates, id in words), a known list with a verdict each
   'bankr7-overtaken.test.cjs',
+  'guards-select.test.cjs', // CISPEED (29 Nov): which guards a PR runs
   'guards-parallel.test.cjs', // CISPEED (29 Nov): the parallel runner keeps list order, the job limit and the serial list // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
   'bankr7-overtaken.test.cjs',
   'prepush-delegate.test.cjs', // CISPEED (29 Nov): the api's pre-push command hands over to the web's one implementation // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
