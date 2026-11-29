@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 2,
-  "meets": 702,
+  "partial": 3,
+  "meets": 701,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -8717,7 +8717,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 674,
-   "hash": "f1d8190bbe35260b",
+   "hash": "0271cf740c0b4c2d",
    "does": "Customer or supplier side, optionally the finance view in -> we read who owes what by age (limits and interest for the owner only) -> the dues list.",
    "errors": {
     "count": 2,
@@ -8825,10 +8825,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 PR#1417 stage2: diff read (routes/books.js, entities.js, lib/access.js, lib/seat-abilities.js); GET /dues: owner-only finance gate moved behind seat-abilities.mayDo, same 403 OWNER_ONLY and words, same status set; GET /entities/me: one ADDITIVE key shop {display_name,gstn,address} (null for an owner) from the parent row in the same trip, no key lost, no status change, no error text; openapi-diff 0 breaking; 13 columns pass; raw-error 0; the seat-ability behaviour is cb-people's",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "0271cf740c0b4c2d"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-grant-api.js",
     "cap-books.js",
