@@ -963,8 +963,6 @@ const ENGINE_OTHER = [
 ];
 /** Not yet classified. Keep this SMALL and shrinking. Empty is the goal, not the requirement. */
 const PENDING_LIBS = [
-  /* batch auditor-1129b (29 Nov): books-card-clearing.js (api #1468 P2-11, the FIFO age of card takings not yet settled) arrived with no bucket; cb-capability decides engine / adoption / infra. */
-  'books-card-clearing.js', 'tax-credit-rule.js', /* api #1498 R7-05 the one tax-credit decision (GST Act s 29-70, 29-80): cb-capability decides */
   /* red1129 (22 Nov): modules the batch-1129 lanes added with no bucket. Same rule: cb-capability decides engine / adoption / infra; listed here, said, never silently unclassified. */
   'bill-number-taken.js', 'books-bill-ref.js', 'books-duplicate.js', 'chit-proposal-money.js', 'creator-edit.js', 'delivery-closed.js', 'home-facts-sold.js', 'policy-stock.js', 'reg-in-movein.js', 'request-log.js', 'signin-provider-door.js', 'signin-provider-link.js', 'stock-oversell.js',
   /* red1128 (21 Nov): modules the batch-1128 lanes added with no bucket. Whether each is engine, adoption or infra is cb-capability's call; listed here, said, never silently unclassified. */
