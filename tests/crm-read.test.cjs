@@ -50,6 +50,12 @@ const byId = (list, id) => list.parties.filter((p) => p.party_id === id);
   await ita('…and ONE netted dues figure — the two STORED figures added once (100000 − 61835), side "both"', async () => {
     const d = byId(list, P(2))[0].dues; assert.strictEqual(d.balance_minor, 38165); assert.strictEqual(d.side, 'both'); assert.strictEqual(d.oldest_due, '2026-08-15');
   });
+  await ita('net-gross #4: a party on BOTH lists says each half beside the net (dues.sides, the /dues row\'s own name), and the halves add up to the net', async () => {
+    const d = byId(list, P(2))[0].dues;
+    assert.deepStrictEqual(d.sides, { customer: { balance_minor: 100000 }, supplier: { balance_minor: -61835 } });
+    assert.strictEqual(d.sides.customer.balance_minor + d.sides.supplier.balance_minor, d.balance_minor, 'GUARD: the halves sum to the net');
+    assert.strictEqual(byId(list, P(1))[0].dues.sides, undefined, 'a supplier alone has no halves to show');
+  });
   await ita('dues equal the stored figures (a supplier alone: exactly the Ledger\'s −48165; nothing recomputed)', async () => {
     assert.strictEqual(byId(list, P(1))[0].dues.balance_minor, D.stored.supplier[P(1)].balance_minor); assert.strictEqual(byId(list, P(1))[0].dues.side, 'supplier');
     assert.strictEqual(byId(list, P(4))[0].dues.balance_minor, 7550); assert.strictEqual(byId(list, P(6))[0].dues.balance_minor, 0);
@@ -129,7 +135,7 @@ const byId = (list, id) => list.parties.filter((p) => p.party_id === id);
     D.followups = [{ owner: 'E1', party_id: C, followup_id: 'f1', what: 'Call back', due_at: '2026-09-12T00:00:00.000Z', created_at: '2026-09-08T01:00:00.000Z', done_at: '2026-09-09T00:00:00.000Z', assignee_user_id: 'E1' }];
     const r = await t.get('/parties/' + C + '/timeline'); assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     const kinds = r.body.entries.map((e) => e.kind);
-    assert.deepStrictEqual(kinds, ['followup_done', 'followup', 'interaction', 'change', 'message', 'chit', 'dispute', 'ledger', 'chit'], kinds.join());
+    assert.deepStrictEqual(kinds, ['followup_done', 'followup', 'interaction', 'change', 'message', 'chit', 'dispute', 'chit', 'ledger'], kinds.join());
     const bill = r.body.entries.find((e) => e.chit_id === 'c1' && e.kind === 'chit'); assert.strictEqual(bill.value, 48165); assert.strictEqual(bill.currency, 'INR'); assert.strictEqual(bill.bill_no, 'B-1');
     assert.strictEqual(r.body.entries.find((e) => e.kind === 'ledger').amount_minor, 48165); assert.strictEqual(r.body.migrated, true); assert.strictEqual(r.body.next_before, null);
   });
@@ -195,7 +201,9 @@ const byId = (list, id) => list.parties.filter((p) => p.party_id === id);
     D.chits.push({ counterparty_id: P(2), direction: 'sent', current_status: 'completed', created_at: at(200), purpose: 'order', doc_kind: 'order' });
     D.ledger = [{ entity: 'E1', party_id: P(2), item_id: 1, ref: 'B-1', ref_kind: 'bill', kind: 'sale', amount_minor: '100', currency: 'INR', created_at: at(300) }, { entity: 'E1', party_id: P(2), item_id: 2, ref: 'R-1', ref_kind: 'allocation', kind: 'receipt', amount_minor: '100', currency: 'INR', created_at: at(400) }];
     const r = await t.get('/parties/' + P(2)); assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-    assert.strictEqual(r.body.bills.n, 150, 'every bill counted, none cut at 100'); assert.strictEqual(r.body.bills.last_at, at(300), 'last bill = the later of chit and ledger bills, a non-bill is not one');
+    assert.strictEqual(r.body.bills.n, 150, 'every bill counted, none cut at 100'); assert.strictEqual(r.body.bills.last_at, at(300).slice(0, 10), 'last bill = the later of chit and ledger bills (by day), a non-bill is not one');
+    D.chits = []; D.ledger = [{ entity: 'E1', party_id: P(2), item_id: 3, ref: 'B-2', ref_kind: 'bill', kind: 'sale', amount_minor: '100', currency: 'INR', doc_date: '2026-10-12', created_at: '2026-11-29T01:00:00.000Z' }]; /* CIR-R8-15: keyed in on 29 Nov for a 12 Oct bill */
+    assert.strictEqual((await t.get('/parties/' + P(2))).body.bills.last_at, '2026-10-12', 'the last bill is the bill date (12 Oct), never the recording day (29 Nov)');
     D.chits = []; D.ledger = [];
     assert.deepStrictEqual((await t.get('/parties/' + P(2))).body.bills, { n: 0, last_at: null }, 'no bills: 0 and no date');
   });

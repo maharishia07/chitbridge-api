@@ -40,7 +40,7 @@ function create() {
     ZERO, BILL_EVENTS: ['sale_bill', 'credit_given'], T, PAGE_MAX: 500, PAGE_DEFAULT: 100,
     async setting(db, e) { const s = T.setting.get(String(e)); return s ? clone(s) : null; },
     async saveSetting(db, e, s) { const cur = T.setting.get(String(e)) || {}; T.setting.set(String(e), Object.assign({}, cur, { entity_id: e, enabled: !!s.enabled, walkin_grain: s.walkin_grain || 'day',
-      fy_start_month: s.fy_start_month || 4, functional_currency: s.functional_currency || 'INR', country: s.country || 'IN', pack_version: s.pack_version || cur.pack_version || null,
+      fy_start_month: s.fy_start_month || 4, functional_currency: s.functional_currency || 'INR', country: s.country || 'IN', pack_version: s.pack_version || (cur.country && s.country && cur.country !== s.country ? null : cur.pack_version) || null /* a version belongs to its country: a shop moved to another country does not keep the old one's */,
       enabled_at: cur.enabled_at || (s.enabled ? now() : null) /* the FIRST time it was switched on, kept (the real upsert's COALESCE) */ })); },
     async lowerStart(db, e, ts) { const s = T.setting.get(String(e)); if (!s || !s.enabled_at || new Date(s.enabled_at) <= new Date(ts)) return false; s.enabled_at = new Date(ts).toISOString(); return true; },
     async saveCheck(db, e, r) { const s = T.setting.get(String(e)); if (s) s.last_check = clone(r); },
@@ -91,7 +91,7 @@ function create() {
       });
       return Array.from(out.values());
     },
-    async statedExportLines(db, e, from, to, taxRoles, salesRole) {
+    async statedExportLines(db, e, from, to, taxRoles, salesRole, kind) { if (kind && kind !== 'export') return require('./books-memory-kind.cjs').statedKindRows(T, e, from, to, salesRole, kind); /* ACC-290: the same guards as the SQL (statedKindLines) */
       const day = (x) => String(x.posting_date).slice(0, 10), acct = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {}, out = new Map();
       const stated = (h) => T.chits.some((c) => c.entity_id === e && c.chit_id === h.source_chit_id && c.business_json && c.business_json.invoice && c.business_json.invoice._cb && c.business_json.invoice._cb.export === 'stated');
       T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening && stated(x)).forEach((h) => {

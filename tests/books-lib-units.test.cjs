@@ -75,6 +75,20 @@ const refusedWith = (fn, status) => { try { fn(); } catch (e) { return !status |
     assert.strictEqual(await locks.hasTrading({ query: async () => ({ rows: [{}] }) }, 'E1'), true);
   });
 
+  const kindRead = require('../lib/books-store-kind');
+  await t('books-store-kind: the read binds the entity, the day range, the kind and the sales role in that order, and sends rows back as they came', async () => {
+    let seen = null;
+    const rows = [{ code: '4000', dr_minor: '0', cr_minor: '1000' }];
+    const out = await kindRead.statedKindLines({ query: async (sql, args) => { seen = [sql, args]; return { rows }; } }, 'E1', '2026-04-01', '2026-04-30', 'gst_free', 'sales');
+    assert.deepStrictEqual(seen[1], ['E1', '2026-04-01', '2026-04-30', 'gst_free', 'sales']);
+    assert.ok(/chit_header/.test(seen[0]) && /GROUP BY a\.code/.test(seen[0]) && /<> 'stated'/.test(seen[0]));
+    assert.strictEqual(out, rows);
+  });
+  await t('books-store-kind: nothing read = no lines (fail closed: an empty answer, never a guessed figure); a database error is refused loudly, not swallowed', async () => {
+    assert.deepStrictEqual(await kindRead.statedKindLines({ query: async () => ({ rows: [] }) }, 'E1', '2026-04-01', '2026-04-30', 'input_taxed', 'sales'), []);
+    await assert.rejects(() => kindRead.statedKindLines({ query: async () => { throw new Error('db down'); } }, 'E1', '2026-04-01', '2026-04-30', 'gst_free', 'sales'), /db down/);
+  });
+
   const reversal = require('../lib/books-reversal-date');
   await t('books-reversal-date: a reversal in an open month passes untouched; one pushed far ahead of the shop day is refused (REVERSAL_MONTH_LOCKED)', () => {
     const when = { moved: false, date: '2026-11-20' };

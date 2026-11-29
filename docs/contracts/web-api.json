@@ -511,13 +511,13 @@
     },
     "may": {
      "ask": {
-      "ok": true,
-      "why": "read_only",
-      "say": "Your access is view-only. You can read this chit but not change it."
+      "ok": true
      }
     }
    },
    "optional": [
+    "may.ask.say",
+    "may.ask.why",
     "rail_chits[].business_json.bank_query",
     "rail_chits[].business_json.payment_advice"
    ],
@@ -569,10 +569,7 @@
       "group": {
        "code": "1300",
        "name": "Customers (Sundry Debtors)"
-      },
-      "change_minor": 0,
-      "change_bp": null,
-      "change_over": false
+      }
      }
     ],
     "liabilities": [
@@ -593,10 +590,7 @@
         "code": "2200",
         "name": "Output CGST"
        }
-      ],
-      "change_minor": 0,
-      "change_bp": null,
-      "change_over": false
+      ]
      }
     ],
     "equity": [
@@ -608,10 +602,7 @@
       "role": "profit_to_date",
       "prior_month_minor": -70000,
       "prior_year_minor": 0,
-      "group": null,
-      "change_minor": 0,
-      "change_bp": null,
-      "change_over": false
+      "group": null
      }
     ],
     "total_liabilities_minor": 188000,
@@ -657,6 +648,7 @@
       "total_assets_minor": 118000,
       "total_liabilities_minor": 188000,
       "total_equity_minor": -70000,
+      "total_liab_equity_minor": 118000,
       "net_assets_minor": -70000
      },
      "year": {
@@ -664,6 +656,7 @@
       "total_assets_minor": 0,
       "total_liabilities_minor": 0,
       "total_equity_minor": 0,
+      "total_liab_equity_minor": 0,
       "net_assets_minor": 0
      }
     },
@@ -754,12 +747,21 @@
     }
    },
    "optional": [
+    "assets[].change_bp",
+    "assets[].change_minor",
+    "assets[].change_over",
     "by_line.assets[].accounts[].term",
     "by_line.assets[].part",
     "by_line.assets[].term",
     "by_line.liabilities[].accounts[].term",
     "by_line.liabilities[].part",
     "by_line.liabilities[].term",
+    "equity[].change_bp",
+    "equity[].change_minor",
+    "equity[].change_over",
+    "liabilities[].change_bp",
+    "liabilities[].change_minor",
+    "liabilities[].change_over",
     "liabilities[].net_of",
     "schedule_iii.equity_and_liabilities.heads[].ledgers[].role"
    ],
@@ -794,6 +796,10 @@
     "bank_minor": 0,
     "overdraft_minor": 0,
     "overdraft_words": null,
+    "in_transit": [],
+    "in_transit_minor": 0,
+    "headline_includes": [],
+    "headline_minor": 0,
     "opening": [],
     "in_minor": 0,
     "out_minor": 3059000,
@@ -829,12 +835,7 @@
      "estimated": true,
      "why": "This is the total the books owe for tax; the return for the period itself could not be read, so the amount and its date are an estimate.",
      "form": "GSTR-3B",
-     "short": "GST",
-     "earlier": {
-      "payable_minor": 0,
-      "before": "2027-04-01",
-      "counted": false
-     }
+     "short": "GST"
     },
     "series": [
      {
@@ -859,7 +860,15 @@
      }
     ]
    },
-   "optional": [],
+   "optional": [
+    "gst.earlier",
+    "gst.earlier.before",
+    "gst.earlier.counted",
+    "gst.earlier.other_minor",
+    "gst.earlier.overdue_minor",
+    "gst.earlier.payable_minor",
+    "gst.earlier.returns"
+   ],
    "also_optional": [
     "gst.earlier",
     "gst.earlier.before",
@@ -913,7 +922,7 @@
     ],
     "snapshots": [
      {
-      "snapshot_id": "fe5e9a83-9e0b-460e-9418-14fc8c4ec94e",
+      "snapshot_id": "4b811b8e-f6b4-4365-9e94-4b33d2f849c4",
       "label": "Tally H1",
       "source": "tally",
       "period_from": "2026-04-01",
@@ -935,7 +944,7 @@
    "example": {
     "currency": "INR",
     "snapshot": {
-     "snapshot_id": "fe5e9a83-9e0b-460e-9418-14fc8c4ec94e",
+     "snapshot_id": "4b811b8e-f6b4-4365-9e94-4b33d2f849c4",
      "label": "Tally H1",
      "source": "tally",
      "source_word": "Tally",
@@ -1174,8 +1183,8 @@
       "event_type": "sale_bill",
       "narration": "Sale",
       "no_narration": true,
-      "recorded_at": "2026-09-29T10:00:03.000Z",
       "made_by": null,
+      "recorded_at": "2026-09-29T10:00:03.000Z",
       "source_chit_id": "c0000000-0000-4000-8000-00000000000a",
       "reverses_entry_id": "00000000-0000-4000-8000-000000000118",
       "reversed_by": "MJ/2026-27/000003",
@@ -1194,12 +1203,14 @@
        "doc_at": null,
        "recorded_at": "2026-09-29T10:00:03.000Z"
       },
+      "bank_line": null,
       "lines": [
        {
         "code": "1300",
         "name": "Customers (Sundry Debtors)",
         "party_id": "22222222-2222-4222-8222-222222222222",
         "party_name": "Ravi",
+        "party_no": "P-00001",
         "dr_minor": 118000,
         "cr_minor": 0,
         "counter": null,
@@ -1227,8 +1238,8 @@
     "limit": 100,
     "next": null,
     "totals": {
-     "dr_minor": 0,
-     "cr_minor": 0
+     "dr_minor": 1297000,
+     "cr_minor": 1297000
     }
    },
    "optional": [
@@ -1283,19 +1294,26 @@
        "overdue": 1,
        "overdue_minor": 118000
       },
-      "balance_words": "they owe you ₹1,180",
+      "balance_words": "they owe you ₹1,180.00",
       "credit_limit_minor": null,
       "credit_limit_from": null,
       "over_limit": false,
       "last_remind": null,
       "payable": {
-       "total_minor": 59000,
        "buckets": {
+        "not_due": 0,
+        "d0_30": 0,
+        "d31_60": 0,
+        "d61_90": 0,
+        "d90_plus": 59000
+       },
+       "buckets_msme": {
         "0_30": 0,
         "31_45": 0,
         "46_60": 0,
         "60_plus": 59000
        },
+       "total_minor": 59000,
        "msme": true,
        "msme_risk": true,
        "msme_words": "Day 45 was 6 Oct 2026 — this bill is an expense only in the year you pay it (Income-tax s.43B(h)).",
@@ -1346,7 +1364,6 @@
          "due_date": "2026-10-06",
          "open_minor": 59000,
          "age_days": 216,
-         "bucket": "60_plus",
          "overdue": true,
          "msme_day45": "2026-10-06",
          "msme_days_left": -186,
@@ -1382,6 +1399,8 @@
            "say": "Ask Kumar Traders for a GST credit note. You confirm it when it comes."
           }
          },
+         "bucket": "d90_plus",
+         "bucket_msme": "60_plus",
          "note": null
         }
        ]
@@ -1448,7 +1467,31 @@
      }
     },
     "payables": {
-     "total_minor": 59000
+     "total_minor": 59000,
+     "sets": {
+      "due": {
+       "name": "followup",
+       "title": "By due date",
+       "cite": null,
+       "keys": [
+        {
+         "key": "not_due",
+         "label": "Not due yet"
+        }
+       ]
+      },
+      "msme": {
+       "name": "msme",
+       "title": "MSME (45-day)",
+       "cite": "MSMED Act 2006 s.15 (buyer pays within the agreed period, never beyond 45 days); Income-tax Act s.43B(h)",
+       "keys": [
+        {
+         "key": "0_30",
+         "label": "0–30 days"
+        }
+       ]
+      }
+     }
     },
     "follow_up_total": {
      "not_due": 0,
@@ -1459,14 +1502,6 @@
      "worst": "d90_plus",
      "no_terms_minor": 0,
      "terms": "ok"
-    },
-    "tb_control": {
-     "customer": {
-      "list_minor": 118000,
-      "tb_minor": 118000,
-      "differs_minor": 0
-     },
-     "supplier": null
     }
    },
    "optional": [
@@ -1487,17 +1522,27 @@
     "parties[].payable.bills[].early.record.body.lines[].party",
     "parties[].payable.bills[].held_words",
     "parties[].payable.early.record.body.lines[].party",
-    "payables"
+    "payables",
+    "tb_control",
+    "tb_control.customer",
+    "tb_control.customer.code",
+    "tb_control.customer.differs_minor",
+    "tb_control.customer.list_minor",
+    "tb_control.customer.tb_minor",
+    "tb_control.supplier",
+    "tb_control.supplier.code"
    ],
    "also_optional": [
     "parties[].payable.bills[].disputed",
     "parties[].payable.bills[].held_words",
     "tb_control",
     "tb_control.customer",
+    "tb_control.customer.code",
     "tb_control.customer.differs_minor",
     "tb_control.customer.list_minor",
     "tb_control.customer.tb_minor",
-    "tb_control.supplier"
+    "tb_control.supplier",
+    "tb_control.supplier.code"
    ]
   },
   "GET /api/books/events": {
@@ -1684,7 +1729,7 @@
     "missing": [],
     "gain_minor": 75000,
     "posted": {
-     "entry_id": "00000000-0000-4000-8000-000000000366",
+     "entry_id": "00000000-0000-4000-8000-000000000365",
      "entry_no": "MJ/2027-28/000003"
     }
    },
@@ -1705,7 +1750,7 @@
       "name": "India"
      },
      "pack": "IN",
-     "version": "1.1.0"
+     "version": "1.1.1"
     },
     "walkin_grain": "day",
     "last_check": null,
@@ -1795,6 +1840,8 @@
        "doc_at": null,
        "recorded_at": "2026-09-29T10:00:03.000Z"
       },
+      "made_by": null,
+      "recorded_at": "2026-09-29T10:00:03.000Z",
       "party_id": "22222222-2222-4222-8222-222222222222",
       "party_name": null,
       "other": null,
@@ -1805,10 +1852,7 @@
        "doc": null,
        "files": [],
        "count": 0,
-       "flag": null,
-       "flag_why": "No tax invoice on file",
-       "cite": "ato.gov.au",
-       "cite_status": "checked"
+       "flag": null
       }
      }
     ],
@@ -1823,6 +1867,9 @@
     "closing_minor": 118000
    },
    "optional": [
+    "lines[].evidence.cite",
+    "lines[].evidence.cite_status",
+    "lines[].evidence.flag_why",
     "lines[].source_chit_id"
    ],
    "also_optional": [
@@ -1852,17 +1899,9 @@
      "why": "no sales posted in this period",
      "prior": {
       "minor": null,
-      "why": "no sales posted in this period",
-      "currency": "INR",
-      "through": "2026-04-09",
-      "bills": 1,
-      "partial": false
+      "why": "no sales posted in this period"
      },
-     "change_bp": null,
-     "currency": "INR",
-     "through": "2027-04-09",
-     "bills": 1,
-     "partial": false
+     "change_bp": null
     },
     "bars": [
      {
@@ -1945,6 +1984,10 @@
      "opening_minor": 0,
      "overdraft_minor": 0,
      "overdraft_words": null,
+     "in_transit": [],
+     "in_transit_minor": 0,
+     "headline_includes": [],
+     "headline_minor": 0,
      "closing_minor": -3559000,
      "series": [
       {
@@ -2026,6 +2069,8 @@
        "doc_at": null,
        "recorded_at": "2026-09-29T10:00:05.000Z"
       },
+      "made_by": null,
+      "recorded_at": "2026-09-29T10:00:05.000Z",
       "dr_minor": 0,
       "cr_minor": 59000,
       "running_minor": -59000,
@@ -2148,14 +2193,15 @@
       "fy": "2027-28",
       "from": "2027-04-01",
       "to": "2028-03-31",
-      "months": 1,
+      "months": 0,
+      "running": 1,
       "locked": 0,
       "entries": 0,
       "checked": 0,
       "of": 0
      }
     ],
-    "months_to_lock": 0,
+    "months_to_lock": 7,
     "periods": [
      {
       "entity_id": "11111111-1111-4111-8111-111111111111",
@@ -2177,19 +2223,11 @@
       },
       "reopen": {
        "may": false,
-       "why": null,
-       "first": {
-        "fiscal_year": "2026-27",
-        "period": 1,
-        "start_date": "2026-04-01"
-       }
+       "why": null
       },
       "lock_trail": [],
       "before_books": true,
-      "profit_minor": -70000,
-      "open_below_locked": true,
-      "checked": 0,
-      "of": 0
+      "profit_minor": -70000
      }
     ],
     "books_start": {
@@ -2211,6 +2249,9 @@
     "periods[].open_below_locked",
     "periods[].profit_minor",
     "periods[].reopen.first",
+    "periods[].reopen.first.fiscal_year",
+    "periods[].reopen.first.period",
+    "periods[].reopen.first.start_date",
     "periods[].return",
     "periods[].sales_minor",
     "years[].checked",
@@ -2411,30 +2452,27 @@
     "periods": [
      {
       "period": "2025-Q1",
-      "label": "FY26 Q1 (Jul–Sep 2025)",
+      "label": "FY26 Q1 (Jul–Sept 2025)",
       "frequency": "quarterly",
       "start": "2025-07-01",
       "end": "2025-09-30",
       "due": "2025-10-28",
       "ended": true,
+      "part_to": "2026-10-20",
       "stagger": 1,
-      "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
-      "state": "open",
-      "closed": false
+      "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file"
      }
     ],
     "period": {
      "period": "2026-Q1",
-     "label": "FY27 Q1 (Jul–Sep 2026)",
+     "label": "FY27 Q1 (Jul–Sept 2026)",
      "frequency": "quarterly",
      "start": "2026-07-01",
      "end": "2026-09-30",
      "due": "2026-10-28",
      "ended": true,
      "stagger": 1,
-     "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
-     "state": "open",
-     "closed": false
+     "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file"
     },
     "boxes": [
      {
@@ -2453,7 +2491,7 @@
         "tax_minor": 0
        }
       ],
-      "note": "GST-exclusive (the ledgers hold all GST paid in one account)",
+      "note": "GST-inclusive (this box includes the tax)",
       "accounts_n": 6,
       "accounts_more_n": 0,
       "split_ok": true
@@ -2469,6 +2507,8 @@
     "unsupported_input": {
      "count": 1,
      "tax_minor": 5000,
+     "gross_minor": 5000,
+     "returned_minor": 0,
      "from": "2026-07-01",
      "to": "2026-09-30",
      "currency": "AUD",
@@ -2507,19 +2547,29 @@
     "asked.stagger",
     "emirates",
     "needs",
+    "period.closed",
     "period.due_rule",
+    "period.part_to",
     "period.stagger",
+    "period.state",
+    "periods[].closed",
     "periods[].due_rule",
+    "periods[].part_to",
     "periods[].stagger",
+    "periods[].state",
+    "stage.to",
     "staggers",
     "unsupported_input",
     "why"
    ],
    "also_optional": [
     "period.closed",
+    "period.part_to",
     "period.state",
     "periods[].closed",
-    "periods[].state"
+    "periods[].part_to",
+    "periods[].state",
+    "stage.to"
    ]
   },
   "GET /api/books/returns #rail": {
@@ -2611,11 +2661,7 @@
       "group_label": "Trade receivables",
       "dr_minor": 118000,
       "cr_minor": 0,
-      "net_minor": 118000,
-      "prior_net_minor": 100000,
-      "change_minor": 18000,
-      "change_bp": 1800,
-      "change_over": false
+      "net_minor": 118000
      }
     ],
     "over_rule": {
@@ -2626,12 +2672,33 @@
     "compare": null,
     "total_dr_minor": 297000,
     "total_cr_minor": 297000,
-    "balanced": true,
-    "bank": []
+    "balanced": true
    },
-   "optional": [],
+   "optional": [
+    "bank",
+    "bank[].status",
+    "bank[].why",
+    "bank[].moved_minor",
+    "bank[].moved_signed_minor",
+    "bank[].books_now_minor",
+    "bank[].apart_now_minor",
+    "bank[].earlier_untied_n",
+    "bank[].earlier_untied_minor",
+    "rows[].change_bp",
+    "rows[].change_minor",
+    "rows[].change_over",
+    "rows[].prior_net_minor"
+   ],
    "also_optional": [
     "bank",
+    "bank[].status",
+    "bank[].why",
+    "bank[].moved_minor",
+    "bank[].moved_signed_minor",
+    "bank[].books_now_minor",
+    "bank[].apart_now_minor",
+    "bank[].earlier_untied_n",
+    "bank[].earlier_untied_minor",
     "rows[].change_bp",
     "rows[].change_minor",
     "rows[].change_over",
@@ -2686,14 +2753,14 @@
       "status": "sent",
       "reason": "No consent for offers on whatsapp. Ask them first.",
       "provider_msg_id": "wamid.1",
-      "created_at": "2026-11-17T05:23:08.202Z",
+      "created_at": "2026-11-24T13:12:35.147Z",
       "party_id": "10000000-0000-4000-8000-000000000001",
       "purpose": "marketing",
       "send_ref": "S1",
       "basis": {
        "code": "CONSENT",
        "pref_id": "pf1",
-       "at": "2026-11-17T05:23:08.202Z"
+       "at": "2026-11-24T13:12:35.147Z"
       },
       "party_name": "Chola Auto Care",
       "reason_code": "NO_CONSENT"
@@ -2722,7 +2789,7 @@
       "stage": "lead",
       "followup_id": "f-q1",
       "what": "Ring again",
-      "due_day": "2026-11-21",
+      "due_day": "2026-11-28",
       "assignee_user_id": "E1",
       "holders": [
        {
@@ -2732,7 +2799,7 @@
       ],
       "new": false,
       "last_outcome": "No answer",
-      "last_at": "2026-11-20T05:22:58.339Z",
+      "last_at": "2026-11-27T13:12:32.478Z",
       "late": true,
       "today": false,
       "may_call": true,
@@ -2765,7 +2832,7 @@
       "why": null
      }
     },
-    "shop_day": "2026-11-22"
+    "shop_day": "2026-11-29"
    },
    "optional": []
   },
@@ -2780,13 +2847,13 @@
       "party_name": "Name of 0002",
       "party_listed": true,
       "what": "Ring about the quote",
-      "due_at": "2026-11-21T05:22:58.201Z",
-      "due_day": "2026-11-21",
+      "due_at": "2026-11-28T13:12:32.448Z",
+      "due_day": "2026-11-28",
       "assignee_user_id": "E1",
       "assignee_name": "Who E1",
       "source": "manual",
       "done_at": "2026-09-09T00:00:00.000Z",
-      "created_at": "2026-11-22T05:22:58.206Z",
+      "created_at": "2026-11-29T13:12:32.449Z",
       "late": true,
       "today": false,
       "bucket": "late"
@@ -2797,7 +2864,7 @@
     "limit": 2,
     "late": 1,
     "today": 0,
-    "shop_day": "2026-11-22",
+    "shop_day": "2026-11-29",
     "may": {
      "write": {
       "may": true,
@@ -2895,7 +2962,16 @@
        "oldest_due": "2026-08-15",
        "side": "both",
        "open_side": true,
-       "overdue": true
+       "sides": {
+        "customer": {
+         "balance_minor": 100000
+        },
+        "supplier": {
+         "balance_minor": -61835
+        }
+       },
+       "overdue": true,
+       "no_terms": false
       },
       "gstin": {
        "value": "33ABCDE1234F1Z5",
@@ -2907,11 +2983,7 @@
       "unbilled": {
        "n": 0,
        "minor": 0,
-       "currency": null,
-       "by_currency": [],
-       "no_currency": 0,
-       "unpriced": 0,
-       "cost_hidden": false
+       "currency": null
       },
       "contact_prefs": {
        "migrated": false,
@@ -3028,9 +3100,14 @@
     "parties[].may_trade.why",
     "parties[].supplier",
     "parties[].terms.customer",
-    "parties[].terms.supplier"
+    "parties[].terms.supplier",
+    "parties[].unbilled.by_currency",
+    "parties[].unbilled.cost_hidden",
+    "parties[].unbilled.no_currency",
+    "parties[].unbilled.unpriced"
    ],
    "also_optional": [
+    "parties[].dues.sides",
     "parties[].unbilled.by_currency",
     "parties[].unbilled.cost_hidden",
     "parties[].unbilled.no_currency",
@@ -3116,7 +3193,16 @@
      "oldest_due": "2026-08-15",
      "side": "both",
      "open_side": true,
-     "overdue": true
+     "sides": {
+      "customer": {
+       "balance_minor": 100000
+      },
+      "supplier": {
+       "balance_minor": -61835
+      }
+     },
+     "overdue": true,
+     "no_terms": false
     },
     "gstin": {
      "value": "33ABCDE1234F1Z5",
@@ -3217,11 +3303,7 @@
     "unbilled": {
      "n": 0,
      "minor": 0,
-     "currency": null,
-     "by_currency": [],
-     "no_currency": 0,
-     "unpriced": 0,
-     "cost_hidden": false
+     "currency": null
     },
     "bills": {
      "n": 1,
@@ -3253,9 +3335,14 @@
     "may_trade.why",
     "supplier",
     "terms.customer",
-    "terms.supplier"
+    "terms.supplier",
+    "unbilled.by_currency",
+    "unbilled.cost_hidden",
+    "unbilled.no_currency",
+    "unbilled.unpriced"
    ],
    "also_optional": [
+    "dues.sides",
     "unbilled.by_currency",
     "unbilled.cost_hidden",
     "unbilled.no_currency",
@@ -3288,7 +3375,7 @@
       "at": "2026-09-09T00:00:00.000Z",
       "followup_id": "f1",
       "what": "Call back",
-      "due_at": "2026-11-20T05:22:57.432Z",
+      "due_at": "2026-11-27T13:12:32.241Z",
       "interaction_id": "i1",
       "interaction_kind": "call",
       "direction": "out",
@@ -3506,9 +3593,9 @@
      {
       "party_id": "10000000-0000-4000-8000-000000000001",
       "name": "Chola Auto Care",
-      "sent_at": "2026-11-17T05:23:08.202Z",
+      "sent_at": "2026-11-24T13:12:35.147Z",
       "send_ref": "S1",
-      "first_bill_at": "2026-11-18T05:23:08.202Z",
+      "first_bill_at": "2026-11-25T13:12:35.147Z",
       "bills_n": 1,
       "money": {
        "by_currency": [
@@ -3533,7 +3620,7 @@
        {
         "chit_id": "c1",
         "bill_no": "B-1",
-        "at": "2026-11-18T05:23:08.202Z",
+        "at": "2026-11-25T13:12:35.147Z",
         "value": 480,
         "currency": "INR"
        }
@@ -4184,7 +4271,7 @@
     },
     "lines_assigned_n": 1,
     "client": null,
-    "created_at": "2026-11-22T04:23:00.025Z",
+    "created_at": "2026-11-29T12:12:32.871Z",
     "age_days": 0,
     "actions": {
      "accept": {
@@ -4415,7 +4502,7 @@
       },
       "lines_assigned_n": 1,
       "client": null,
-      "created_at": "2026-11-22T04:23:00.025Z",
+      "created_at": "2026-11-29T12:12:32.871Z",
       "age_days": 0,
       "seen_status": null,
       "actions": {
@@ -4513,7 +4600,7 @@
     "advice": {
      "chit_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
      "state": "sent",
-     "shared_at": "2026-11-22T05:23:11.335Z"
+     "shared_at": "2026-11-29T13:12:36.216Z"
     }
    },
    "optional": []
@@ -4572,13 +4659,13 @@
      "party_name": "Name of 0002",
      "party_listed": true,
      "what": "Ring about the quote",
-     "due_at": "2026-11-21T05:22:58.201Z",
-     "due_day": "2026-11-21",
+     "due_at": "2026-11-28T13:12:32.448Z",
+     "due_day": "2026-11-28",
      "assignee_user_id": "E1",
      "assignee_name": "Who E1",
      "source": "manual",
-     "done_at": "2026-11-22T05:22:58.224Z",
-     "created_at": "2026-11-22T05:22:58.206Z",
+     "done_at": "2026-11-29T13:12:32.454Z",
+     "created_at": "2026-11-29T13:12:32.449Z",
      "late": false,
      "today": false,
      "bucket": "later"
@@ -4801,7 +4888,7 @@
   "POST /api/books/compare/snapshots": {
    "status": 200,
    "example": {
-    "snapshot_id": "fe5e9a83-9e0b-460e-9418-14fc8c4ec94e",
+    "snapshot_id": "4b811b8e-f6b4-4365-9e94-4b33d2f849c4",
     "label": "Tally H1",
     "source": "tally",
     "period_from": "2026-04-01",
@@ -5132,7 +5219,7 @@
     ],
     "return_period": {
      "period": "2026-Q1",
-     "label": "FY27 Q1 (Jul–Sep 2026)",
+     "label": "FY27 Q1 (Jul–Sept 2026)",
      "frequency": "quarterly",
      "start": "2026-07-01",
      "end": "2026-09-30",
@@ -6005,13 +6092,13 @@
      "party_name": "Name of 0002",
      "party_listed": true,
      "what": "Ring about the quote",
-     "due_at": "2026-11-21T05:22:58.201Z",
-     "due_day": "2026-11-21",
+     "due_at": "2026-11-28T13:12:32.448Z",
+     "due_day": "2026-11-28",
      "assignee_user_id": "E1",
      "assignee_name": "Who E1",
      "source": "manual",
      "done_at": null,
-     "created_at": "2026-11-22T05:22:58.206Z",
+     "created_at": "2026-11-29T13:12:32.449Z",
      "late": true,
      "today": false,
      "bucket": "late"
@@ -6169,9 +6256,9 @@
      "kind": "call",
      "direction": "out",
      "body": "Rang about the rate",
-     "at": "2026-11-22T05:22:58.200Z",
+     "at": "2026-11-29T13:12:32.447Z",
      "by_user_id": "E1",
-     "created_at": "2026-11-22T05:22:58.200Z"
+     "created_at": "2026-11-29T13:12:32.447Z"
     }
    },
    "optional": []
@@ -6186,9 +6273,9 @@
      "kind": "call",
      "direction": "out",
      "body": "Demo booked",
-     "at": "2026-11-22T05:22:58.348Z",
+     "at": "2026-11-29T13:12:32.480Z",
      "by_user_id": "E1",
-     "created_at": "2026-11-22T05:22:58.348Z"
+     "created_at": "2026-11-29T13:12:32.480Z"
     },
     "followup": {
      "followup_id": "00000000-0000-4000-8000-000000000005",
@@ -6197,13 +6284,13 @@
      "party_name": "Name of 0012",
      "party_listed": true,
      "what": "Demo",
-     "due_at": "2026-11-25T00:00:00.000Z",
-     "due_day": "2026-11-25",
+     "due_at": "2026-12-02T00:00:00.000Z",
+     "due_day": "2026-12-02",
      "assignee_user_id": "E1",
      "assignee_name": "Who E1",
      "source": "interaction",
      "done_at": null,
-     "created_at": "2026-11-22T05:22:58.349Z",
+     "created_at": "2026-11-29T13:12:32.481Z",
      "late": false,
      "today": false,
      "bucket": "week"
@@ -6277,7 +6364,7 @@
    "status": 200,
    "example": {
     "key": "group:VIP",
-    "send_ref": "eeaed046-3780-41ac-8054-c5498f00b382",
+    "send_ref": "2d19315f-6014-4461-b1d6-c2e080ce17bc",
     "dry": true,
     "channel": "whatsapp",
     "purpose": "marketing",
@@ -7401,7 +7488,7 @@
     "currency": "INR",
     "pack": {
      "id": "IN",
-     "version": "1.1.0",
+     "version": "1.1.1",
      "code": null,
      "why": null
     },
