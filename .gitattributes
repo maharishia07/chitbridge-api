@@ -13,3 +13,6 @@ migrations/000_baseline*.sql text eol=lf
 # Point 3 (11 Nov): the two line-per-entry files merge by union in the batch build (local git merge); tools/hand-file-fix.cjs --fix then repairs commas, sorts, and stops on one key with two different lines. GitHub's own merge ignores this, so everything lands through the batch.
 docs/api-signoffs.json merge=union
 readability.ratchet.json merge=union
+# Round failure (a), 29 Nov: append-only shared lists conflicted in every merge round (each PR adds one line at the end). Union keeps both sides' lines. docs/FIELDS.md rows and the guards lists only; generated files (SEAMS, register, error-codes, seat matrix) are never merged, they are regenerated after the merge (toolset/integrate.sh).
+scripts/guards-list-*.cjs merge=union
+docs/FIELDS.md merge=union
