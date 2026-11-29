@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 2,
-  "meets": 702,
+  "partial": 4,
+  "meets": 700,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -34210,7 +34210,7 @@
    "owner_area": "relationships",
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
-   "line": 1054,
+   "line": 1051,
    "hash": "afebf4d8f77fd1b3",
    "does": "Optional since date -> we list every business the shop has traded with, from the chits, so none needs adding first -> counterparties to score.",
    "errors": {
@@ -34334,7 +34334,7 @@
    "owner_area": "relationships",
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
-   "line": 1067,
+   "line": 1064,
    "hash": "00f435ab5f1dde1d",
    "does": "A counterparty id and optional since date -> we score how they trade with us from the shared chit copies and the shop's overdue policy -> their scorecard, or not-found.",
    "errors": {
@@ -76276,7 +76276,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/offers.js",
    "line": 103,
-   "hash": "3598884462736cfb",
+   "hash": "ece075fd97e5bbbc",
    "does": "Basket lines and optional offers from a key with the offers scope -> we price the basket with those offers, or the shop's own, and refuse bad quantities or prices -> subtotal, total and each adjustment.",
    "errors": {
     "count": 1,
@@ -76382,10 +76382,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-14 batch 14c: handlers and diff re-read (routes/offers.js, lib/offers-live.js, engines v1.92.0 adopt, lib/services.js); two merges moved the hash: #1223 CAT-312 (shared services.normLines and lineRefusal: a missing, blank or below-0 quantity or price now answers 400 BAD_QTY or BAD_PRICE in the one problem shape with the legacy keys kept; before it became a 0 line) and #1228 CAT-247 (ctx.timezone named by the server through shopZoneFor, not a caller key); response keys, statuses and LINES_REQUIRED unchanged; codes registered; strict_input exempt API-43; api-problem-offers 37 passed and cat-247-offer-window-zone 10 checks green; all 13 machine columns true",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "ece075fd97e5bbbc"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -76408,7 +76409,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/offers.js",
    "line": 105,
-   "hash": "d52c12da902a0c6d",
+   "hash": "5203ad904ba52035",
    "does": "The same basket lines and offers from a key with the offers scope -> we price them as evaluate does and add a reason for each discount -> the totals with an explanation per adjustment.",
    "errors": {
     "count": 1,
@@ -76514,10 +76515,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-14 batch 14c: handlers and diff re-read (routes/offers.js, lib/offers-live.js, engines v1.92.0 adopt, lib/services.js); two merges moved the hash: #1223 CAT-312 (shared services.normLines and lineRefusal: a missing, blank or below-0 quantity or price now answers 400 BAD_QTY or BAD_PRICE in the one problem shape with the legacy keys kept; before it became a 0 line) and #1228 CAT-247 (ctx.timezone named by the server through shopZoneFor, not a caller key); response keys, statuses and LINES_REQUIRED unchanged; codes registered; strict_input exempt API-43; api-problem-offers 37 passed and cat-247-offer-window-zone 10 checks green; all 13 machine columns true",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "5203ad904ba52035"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
