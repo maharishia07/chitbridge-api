@@ -45,5 +45,13 @@ assert.throws(() => action.journalEvent(AU, { date: '2026-10-02', lines: [{ acco
   live.clear();
   assert.deepStrictEqual([...(await S.parksWithClears(db, 'e', [id]))], [], 'clear reversed: the park may be reversed');
   assert.match(S.PARK_HAS_CLEARS_WORDS, /Clear or reverse the clearing first/);
+  /* the trial balance's bank lines carry the SAME caveat, per account (one read for all the lines) */
+  const lines = [{ account_id: 'u2', code: '1500' }, { account_id: 'u5', code: '1510' }, { account_id: 'u9', code: '1520' }];
+  const tbDb = { query: async () => ({ rows: [{ entry_no: 'MJ/1', posting_date: '2026-10-02', source_ref: null, narration: null, reverses_no: null, signed_minor: '7500', other_accounts: ['u2'] }] }) };
+  const chart = [{ account_id: 'u1', code: '2900', role: 'suspense', is_group: false }];
+  const out = await S.withCaveats(tbDb, 'e', '2026-11-30', chart, lines, 'AUD');
+  assert.deepStrictEqual([out[0].suspense_caveat.count, out[0].suspense_caveat.items[0].date, out[0].suspense_caveat.items[0].amount_minor, out[1].suspense_caveat, out[2].suspense_caveat], [1, '2026-10-02', 7500, null, null]);
+  assert.ok(out[0].suspense_caveat.words.startsWith('Includes A$75.00 of unreconciled items'), out[0].suspense_caveat.words);
+  assert.deepStrictEqual(await S.withCaveats(tbDb, 'e', '2026-11-30', chart, [], 'AUD'), []);
   console.log('books-suspense-guards: ok');
 })();
