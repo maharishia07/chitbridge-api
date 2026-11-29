@@ -207,7 +207,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then for k in api integ db scan; do echo "$k=true" >> "$GITHUB_OUTPUT"; done; echo "not a PR: everything runs"; exit 0; fi
           git fetch origin "${{ github.base_ref }}" --depth=1000 || true
-          files="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")"
+          files="$(git diff --no-renames --name-only "origin/${{ github.base_ref }}...HEAD")"
           # the api surface: routes, the contract modules and their kit, the problem shape, the register/contract/one-reader files, the standard's tools, server.js, middleware, this workflow
           if [ -n "$files" ] && printf '%s\n' "$files" | grep -E '^(routes/|server.js$|middleware/|lib/[^/]*contract[^/]*$|lib/problem.js$|docs/(one-reader/|contracts/|api-|API-|ERROR-CODES|error-codes)|tools/(api-|load-app)|.github/workflows/ci.yml$|scripts/guards)' >/dev/null; then echo "api=true" >> "$GITHUB_OUTPUT"; else echo "api=false" >> "$GITHUB_OUTPUT"; echo "no api-surface file changed: api-standard skipped (it runs on develop/batch, nightly)"; fi
           # CISPEED opt1 (29 Nov; Athi: PR CI = changed area + invariants, the full suite on develop + nightly). Which heavy DB jobs does this change reach?
@@ -221,9 +221,9 @@ jobs:
             [ -z "$f" ] && continue
             case "$f" in
               docs/*|*.md) ;;
-              migrations/*) db=true ;;
+              migrations/*) db=true; integ=true ;;
               db/*) db=true; integ=true ;;
-              routes/*|lib/*|server.js|middleware/*|scripts/seed-local*|tests/isolation-s41*|tests/limits.test.cjs|tests/lib/*) integ=true ;;
+              routes/*|lib/*|server.js|middleware/*|scripts/seed-local*|tests/isolation-s41*|tests/limits.test.cjs|tests/lib/*|tests/*.realstack.cjs) integ=true ;;
               package.json|package-lock.json|.gitleaks.toml) scan=true; integ=true; db=true ;;
               tests/*) if grep -qF "$f" .github/workflows/ci.yml; then integ=true; db=true; fi ;;
               *) full=true ;;
@@ -761,7 +761,7 @@ jobs:
     #  3) gitleaks on the WHOLE working tree (not history). .gitleaks.toml names the only allowed files.
     name: scan (npm audit + gitleaks)
     needs: changes
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && needs.changes.outputs.scan == 'true' }}
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -773,7 +773,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: npm audit (production dependencies, high and above)
+      - name: npm audit (production dependencies, high and above; on a PR only when a package file changed)
+        if: ${{ needs.changes.outputs.scan == 'true' }}
         run: npm audit --omit=dev --audit-level=high
       # 8 Nov 2026 (Athi): GitHub release downloads 504'd for hours and turned every scan red. The binary is now CACHED between runs,
       # the download is RETRIED, and if GitHub releases are still down it is copied from the OFFICIAL image ghcr.io/gitleaks/gitleaks at the
