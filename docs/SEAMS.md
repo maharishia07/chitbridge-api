@@ -21,7 +21,7 @@ of file each thing is; this says what already does the job.
 | 121 | `list` | `cap-flag.js` |  |
 | 117 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 116 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
-| 113 | `entry` | `books-store.js` |  |
+| 114 | `entry` | `books-store.js` |  |
 | 106 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 103 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 103 | `next` | `dayopen.js` | the next thing to do — |
@@ -51,7 +51,7 @@ of file each thing is; this says what already does the job.
 | 74 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 71 | `host` | `chit-sheet.js` |  |
 | 71 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
-| 70 | `shape` | `books-practice.js` | a client's practice row: |
+| 71 | `shape` | `books-practice.js` | a client's practice row: |
 | 70 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 70 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 69 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
@@ -78,9 +78,9 @@ of file each thing is; this says what already does the job.
 | 53 | `closeModal` | `app.html` |  |
 | 53 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 53 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 53 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 52 | `status` | `books-backfill.js` | read: |
 | 52 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
-| 52 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 52 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 51 | `gate` | `country-setup.js` | gate(h, entity): |
 | 51 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
