@@ -547,7 +547,7 @@ function statusOf(columns, human) {
 }
 
 /** the sign-off hand file (route key -> human block with the hash it was signed against), or null when this checkout has none yet */
-const readSignoffs = () => readJson('docs/api-signoffs.json', null);
+const readSignoffs = () => { require('./signoff-keys.cjs').refuseDuplicates(path.join(ROOT, 'docs/api-signoffs.json')); return readJson('docs/api-signoffs.json', null); }; /* a repeated key is refused, never read as its last row (tools/signoff-keys.cjs) */
 
 const blankHuman = () => Object.fromEntries(HUMAN_COLUMNS.map((name) => [name, null]));
 

@@ -61,7 +61,7 @@ const supplierRow = (d, pid) => ((d.b && d.b.parties) || []).find((p) => String(
       expect(row, 'no Waiting row for the receipt');
       expect(row.todo === 'accept', 'todo ' + row.todo + ' (expected accept — the Accept action stays open)');
       expect(row.short && row.short.theirs_minor === THEIRS * 100 && row.short.ours_minor === OURS * 100 && row.short.short_minor === SHORT * 100, 'short ' + JSON.stringify(row.short));
-      expect(/₹250 short, noted/.test(row.reason || ''), 'the sentence does not offer the accept: ' + row.reason);
+      expect(/₹250.00 short, noted/.test(row.reason || ''), 'the sentence does not offer the accept: ' + row.reason);
       /* the bill sheet reads the SAME figures off its own chit read (books_wait.short), not a second list */
       const wait = (await j('/api/chits/' + CHIT, { token: A.token })).b.books_wait;
       expect(wait && wait.todo === 'accept' && wait.short && wait.short.theirs_minor === THEIRS * 100 && wait.short.ours_minor === OURS * 100 && wait.short.short_minor === SHORT * 100, 'chit read books_wait ' + JSON.stringify(wait));
@@ -77,10 +77,10 @@ const supplierRow = (d, pid) => ((d.b && d.b.parties) || []).find((p) => String(
       const bills = (row.payable && row.payable.bills) || [];
       expect(bills.length === 1 && bills[0].open_minor === OURS * 100, 'bills ' + JSON.stringify(bills));
       BILL = bills[0].ref;
-      expect(bills[0].note === '₹250 short against their ₹750', 'the Payables row\'s word: ' + bills[0].note);
+      expect(bills[0].note === '₹250.00 short against their ₹750.00', 'the Payables row\'s word: ' + bills[0].note);
       const entries = (await pg.query(`SELECT event_type, narration, total_minor FROM journal_entry WHERE entity_id = $1 AND source_ref = $2`, [A.entity, 'chit:' + CHIT])).rows;
       expect(entries.length === 1 && entries[0].event_type === 'purchase_bill' && Number(entries[0].total_minor) === OURS * 100, 'entries for the chit: ' + JSON.stringify(entries));
-      expect(/₹250 short against their ₹750/.test(entries[0].narration || ''), 'narration: ' + entries[0].narration);
+      expect(/₹250.00 short against their ₹750.00/.test(entries[0].narration || ''), 'narration: ' + entries[0].narration);
       const reversals = (await pg.query(`SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1 AND (reverses_entry_id IS NOT NULL OR event_type = 'purchase_return')`, [A.entity])).rows[0].n;
       expect(reversals === 0, reversals + ' reversal / purchase_return entries (expected none: the gap is NOTED, not posted and reversed)');
       return entries[0].narration;

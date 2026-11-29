@@ -116,8 +116,8 @@ function pureChecks() {
   const W = require(path.join(H.API, 'lib', 'pack-words'));
   const pk = (cur, minor) => ({ currency: cur, tax: { registration: { turnover_minor: minor } } });
   const tw = [W.thresholdWords(pk('JPY', 10000000)), W.thresholdWords(pk('INR', 2000000000)), W.thresholdWords(pk('KWD', 1000000))];
-  ok('pack-words thresholdWords: JPY 10,000,000 minor → "JPY 10,000,000" (was "JPY 100,000"); INR 2,000,000,000 → "INR 20,000,000"; KWD 1,000,000 → "KWD 1,000"',
-    tw[0] === 'JPY 10,000,000' && tw[1] === 'INR 20,000,000' && tw[2] === 'KWD 1,000', tw.join(' · '));
+  ok('pack-words thresholdWords: JPY 10,000,000 minor → "¥10,000,000" (was "JPY 100,000"); INR 2,000,000,000 → "₹2,00,00,000.00"; KWD 1,000,000 → "KWD 1,000.000"',
+    tw[0] === '¥10,000,000' && tw[1] === '₹2,00,00,000.00' && tw[2] === 'KWD 1,000.000', tw.join(' · '));
   const F = require(path.join(H.API, 'lib', 'finance-terms'));
   const s = (cur, lim, after) => F.overSentence({ currency: cur, limit_minor: lim, after_minor: after });
   ok('credit-limit sentence: ¥1,500 over ¥1,000 → "1500" / "1000" (was "15.00" / "10.00"); INR 100001 / 100000 → "1000.01" / "1000.00"; KWD 1500 → "1.500"',

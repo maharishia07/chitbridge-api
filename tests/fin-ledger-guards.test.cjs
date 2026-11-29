@@ -3,13 +3,13 @@
  * Through the real router over the in-memory store (no database). INR (2 decimals): 5000000 minor = Rs 50,000.00 · 1000000 minor = Rs 10,000.00.
  * Hand expectations (written before the code):
  *   FIN-88  two opening rows for one customer both naming bill X1 -> 400 naming row 2 and row 1 (it posted both: the bill was owed twice)
- *           Rs 50,000.00 bill OB-1 opened, then a DIFFERENT opening naming OB-1 again for that customer -> 409 BOOKS_CONFLICT "Bill OB-1 ... ₹50,000 INR still due"
+ *           Rs 50,000.00 bill OB-1 opened, then a DIFFERENT opening naming OB-1 again for that customer -> 409 BOOKS_CONFLICT "Bill OB-1 ... ₹50,000.00 INR still due"
  *           the same bill ref for ANOTHER customer stays the engine's own 422 "belongs to one party" (already refused; unchanged)
  *   FIN-100 opening OB-1 Rs 50,000.00 sent twice with no client_ref -> the second is 409 BOOKS_CONFLICT (ACC-328's refuseOpeningTwice, one implementation), ONE opening entry in the books
  *           an opening with different rows on the same date (OB-2 Rs 20,000.00) is NOT a replay: a second entry (entry count 2)
  *           the same rows with a client_ref are keyed by the client_ref (own prefix), never by the content key
- *   FIN-92  loan L-1 Rs 10,000.00, an instalment with principal Rs 20,000.00 -> 422 "outstanding ₹10,000 INR" (it posted, leaving the loan at minus Rs 10,000.00)
- *           principal Rs 10,000.00 -> 200 and the loan owes 0 · principal Rs 1.00 more -> 422 "outstanding ₹0 INR"
+ *   FIN-92  loan L-1 Rs 10,000.00, an instalment with principal Rs 20,000.00 -> 422 "outstanding ₹10,000.00 INR" (it posted, leaving the loan at minus Rs 10,000.00)
+ *           principal Rs 10,000.00 -> 200 and the loan owes 0 · principal Rs 1.00 more -> 422 "outstanding ₹0.00 INR"
  *           a second loan L-2 of Rs 5,000.00 on the SAME loan account does not lend its balance to L-1 (still 422 for L-1)
  *           the same instalment sent again (same client_ref) after the loan is repaid -> 200 duplicate, never judged again
  *   CAT-127 a month pack for an OPEN month -> 409 BOOKS_CONFLICT and no pack row; after the month is locked -> 200
@@ -89,14 +89,14 @@ const said = (r) => JSON.stringify(r.body);
     const loan = await q('POST', '/loans', { ref: 'L-1', lender: 'HDFC', amount_minor: 1000000, into: 'bank', date: '2026-04-02' });
     ok('FIN-92: loan L-1 Rs 10,000.00 taken -> 200', loan.status === 200, loan.status + ' ' + said(loan));
     const over = await q('POST', '/loans/L-1/emi', { principal_minor: 2000000, interest_minor: 0, client_ref: 'm1', date: '2026-05-02' });
-    ok('FIN-92: principal Rs 20,000.00 on a Rs 10,000.00 loan -> 422 "outstanding ₹10,000 INR", no instalment posted',
-      over.status === 422 && /outstanding ₹10,000 INR/.test(said(over)) && !X.T.entries.some((x) => /^emi:/.test(String(x.source_ref))), over.status + ' ' + said(over));
+    ok('FIN-92: principal Rs 20,000.00 on a Rs 10,000.00 loan -> 422 "outstanding ₹10,000.00 INR", no instalment posted',
+      over.status === 422 && /outstanding ₹10,000.00 INR/.test(said(over)) && !X.T.entries.some((x) => /^emi:/.test(String(x.source_ref))), over.status + ' ' + said(over));
     const loan2 = await q('POST', '/loans', { ref: 'L-2', lender: 'SBI', amount_minor: 500000, into: 'bank', date: '2026-04-03' });
     const full = await q('POST', '/loans/L-1/emi', { principal_minor: 1000000, interest_minor: 0, client_ref: 'm1', date: '2026-05-02' });
     ok('FIN-92: principal Rs 10,000.00 -> 200 (L-2 of Rs 5,000.00 on the same account is not lent to L-1)', loan2.status === 200 && full.status === 200 && !full.body.duplicate, loan2.status + ' ' + full.status + ' ' + said(full));
     const more = await q('POST', '/loans/L-1/emi', { principal_minor: 100, interest_minor: 0, client_ref: 'm2', date: '2026-06-02' });
-    ok('FIN-92: Rs 1.00 more on the repaid L-1 -> 422 "outstanding ₹0 INR" though the loan account still holds L-2',
-      more.status === 422 && /outstanding ₹0 INR/.test(said(more)), more.status + ' ' + said(more));
+    ok('FIN-92: Rs 1.00 more on the repaid L-1 -> 422 "outstanding ₹0.00 INR" though the loan account still holds L-2',
+      more.status === 422 && /outstanding ₹0.00 INR/.test(said(more)), more.status + ' ' + said(more));
     const replay = await q('POST', '/loans/L-1/emi', { principal_minor: 1000000, interest_minor: 0, client_ref: 'm1', date: '2026-05-02' });
     ok('FIN-92: the same instalment again (client_ref m1) -> 200 duplicate, not judged against the repaid loan', replay.status === 200 && replay.body.duplicate === true, replay.status + ' ' + said(replay));
     const interestOnly = await q('POST', '/loans/L-1/emi', { principal_minor: 0, interest_minor: 5000, client_ref: 'm3', date: '2026-06-02' });
@@ -108,10 +108,10 @@ const said = (r) => JSON.stringify(r.body);
     const lPaid = await q('POST', '/loans/L/emi', { principal_minor: 1000000, interest_minor: 0, client_ref: 'p1', date: '2026-05-04' });
     const l2Paid = await q('POST', '/loans/L:2/emi', { principal_minor: 200000, interest_minor: 0, client_ref: 'p1', date: '2026-05-04' });
     const lMore = await q('POST', '/loans/L/emi', { principal_minor: 100, interest_minor: 0, client_ref: 'p2', date: '2026-06-04' });
-    ok('FIN-92: loans L and L:2 — L repaid Rs 10,000.00, Rs 1.00 more on L -> 422 outstanding ₹0 INR (the repayment of L:2 is not counted for L)', lPaid.status === 200 && l2Paid.status === 200 && lMore.status === 422 && /outstanding ₹0 INR/.test(said(lMore)), lPaid.status + ' ' + l2Paid.status + ' ' + lMore.status + ' ' + said(lMore));
+    ok('FIN-92: loans L and L:2 — L repaid Rs 10,000.00, Rs 1.00 more on L -> 422 outstanding ₹0.00 INR (the repayment of L:2 is not counted for L)', lPaid.status === 200 && l2Paid.status === 200 && lMore.status === 422 && /outstanding ₹0.00 INR/.test(said(lMore)), lPaid.status + ' ' + l2Paid.status + ' ' + lMore.status + ' ' + said(lMore));
     const l2Over = await q('POST', '/loans/L:2/emi', { principal_minor: 500001, interest_minor: 0, client_ref: 'p2', date: '2026-06-04' });
     const l2Rest = await q('POST', '/loans/L:2/emi', { principal_minor: 500000, interest_minor: 0, client_ref: 'p3', date: '2026-06-04' });
-    ok('FIN-92: L:2 (Rs 7,000.00, Rs 2,000.00 repaid) still owes Rs 5,000.00: Rs 5,000.01 -> 422 outstanding ₹5,000 INR, Rs 5,000.00 -> 200', l2Over.status === 422 && /outstanding ₹5,000 INR/.test(said(l2Over)) && l2Rest.status === 200, l2Over.status + ' ' + said(l2Over) + ' ' + l2Rest.status);
+    ok('FIN-92: L:2 (Rs 7,000.00, Rs 2,000.00 repaid) still owes Rs 5,000.00: Rs 5,000.01 -> 422 outstanding ₹5,000.00 INR, Rs 5,000.00 -> 200', l2Over.status === 422 && /outstanding ₹5,000.00 INR/.test(said(l2Over)) && l2Rest.status === 200, l2Over.status + ' ' + said(l2Over) + ' ' + l2Rest.status);
     /* the bite of the prefix: M owes Rs 10,000.00 less Rs 8,000.00 = Rs 2,000.00 while M:2 repaid Rs 2,000.00 — a LIKE prefix would have taken that off M too and refused Rs 2,000.00 */
     await q('POST', '/loans', { ref: 'M', lender: 'A', amount_minor: 1000000, into: 'bank', date: '2026-04-04' });
     await q('POST', '/loans', { ref: 'M:2', lender: 'B', amount_minor: 700000, into: 'bank', date: '2026-04-04' });
@@ -135,8 +135,8 @@ const said = (r) => JSON.stringify(r.body);
     X.store.loanOutstanding = async (...args) => { const answer = await readOwed(...args); await new Promise((resolve) => setTimeout(resolve, 20)); return answer; };
     const pair = await Promise.all(['x1', 'x2'].map((cref) => q('POST', '/loans/R-1/emi', { principal_minor: 600000, interest_minor: 0, client_ref: cref, date: '2026-05-06' })));
     const codes = pair.map((r) => r.status).sort();
-    ok('FIN-92: two instalments of Rs 6,000.00 at once on a Rs 10,000.00 loan -> one 200 and one 422 "outstanding ₹4,000 INR"',
-      codes[0] === 200 && codes[1] === 422 && pair.some((r) => r.status === 422 && /outstanding ₹4,000 INR/.test(said(r))), pair.map((r) => r.status + ' ' + said(r)).join(' / '));
+    ok('FIN-92: two instalments of Rs 6,000.00 at once on a Rs 10,000.00 loan -> one 200 and one 422 "outstanding ₹4,000.00 INR"',
+      codes[0] === 200 && codes[1] === 422 && pair.some((r) => r.status === 422 && /outstanding ₹4,000.00 INR/.test(said(r))), pair.map((r) => r.status + ' ' + said(r)).join(' / '));
 
     /* FIN-92 · CUR-1: a loan held in another currency than the instalment is a mismatch, never converted (hand: loan USD 1,000.00, an INR instalment of 1.00 -> 422 "in USD, not INR") */
     await q('POST', '/loans', { ref: 'U-1', lender: 'D', amount_minor: 100000, into: 'bank', date: '2026-04-07' });
