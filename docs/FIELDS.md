@@ -1597,6 +1597,7 @@ FIN-70 bank reconciliation record, insert-only; two kinds of row (mark = a step 
 | `bank_rec_log.tied` | boolean | statement only: true when the difference is explained |
 | `bank_rec_log.made_by` | uuid | person (server-stamped from the session) |
 | `daybook.entries[].bank_line` | object or null | read-only: the statement line an entry was posted from, parsed from journal_entry.source_ref ({ fingerprint, place } or { file_hash, line_no }, plus account_code); null for any other entry (lib/bank-source-ref.js) |
+| `evidence.bank_line` | object, absent when none | read-only (SRC-1): set on a Day book / ledger item's `evidence` when the entry was posted from a bank statement line (same value as `daybook.entries[].bank_line`; the pay: door reads books_payment.client_ref); it makes the entry sourced: /attention `no_source` leaves it out, the chip says "Bank line <day>". The line's existence is NOT verified server-side (lib/bank-source-ref.js) |
 | `bank_rec_log.made_at` | timestamp with time zone NOT NULL | server clock at the act |
 | `bank_rec_log.grant_id` | uuid | the adviser/auditor grant it was made under (b871); NULL for the owner |
 | `bank_rec_log.by_name` | text | the person name at the act (b871, max 200) |
