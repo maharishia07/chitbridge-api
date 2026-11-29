@@ -55,7 +55,7 @@ function checked(route) {
   return operation.parameters || operation.requestBody ? [schemaValidate(operation)] : [];
 }
 const { isOwner, isInHouseAccountant, roleGate } = require('../lib/owner'); /* one owner test — the folder inventory's switch reads it too */
-const byOf = (req) => (req.identity && req.identity.identity_id) || null; const suspenseCaveat = (h, e, req, asAt) => require('../lib/books-suspense').caveatAsAt(h, e, asAt, (minor) => require('../lib/bill-privacy').money(minor, curOf(req))); /* the sign-off's caveat: what sat in Suspense as at the period end, read from the ledger, never stored */
+const byOf = (req) => (req.identity && req.identity.identity_id) || null; const suspenseCaveat = (h, e, req, asAt, accountId) => require('../lib/books-suspense').caveatAsAt(h, e, asAt, (minor) => require('../lib/money-words').moneyWords(minor, curOf(req)), accountId); /* the sign-off's caveat: what sat in Suspense as at the period end, read from the ledger, never stored */
 /** an adviser firm's person acting under a grant: { grant_id, name, firm } for the record's stamp (b871); null for the owner's own request */
 const actingOf = (req) => (req.acting_for_grant && req.identity && req.identity.acting_preset === 'adviser' ? { grant_id: req.acting_for_grant, name: req.identity.display_name, firm: req.acting_firm_name || null } : null);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1313,7 +1313,7 @@ router.post('/bank/statements', auth, noKey, editor, bankWriter, on, declaresSta
       body = req.body || {};
     const made = await signOffStatement(req, e, body);
     if (made.waiting) return res.status(202).json({ statement: null, waiting: made.waiting });
-    res.status(201).json({ statement: made.statement, suspense_caveat: await withEntity(e, (h) => suspenseCaveat(h, e, req, made.statement && made.statement.period_to)) });
+    res.status(201).json({ statement: made.statement, suspense_caveat: await withEntity(e, (h) => suspenseCaveat(h, e, req, made.statement && made.statement.period_to, made.statement && made.statement.account_id)) });
   } catch (err) {
     const fault = statementFault(err); if (fault) return problem(req, res, fault);
     problem(req, res, refusalOf(err, req));
@@ -1331,7 +1331,7 @@ router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req
     if (await costBlindStops(req, res, e)) return;
     const out = await withEntity(e, async (handle) => {
       const account = await bankAccountOf(handle, e, req.query.account);
-      const log = await BANK_LOG.read(handle, e, account, from, to, marksPage), newest = (log.statements || [])[0]; return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, log, { suspense_caveat: await suspenseCaveat(handle, e, req, newest && newest.period_to) });
+      const log = await BANK_LOG.read(handle, e, account, from, to, marksPage), newest = (log.statements || [])[0]; return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, log, { suspense_caveat: await suspenseCaveat(handle, e, req, newest && newest.period_to, account.account_id) });
     });
     res.json(Object.assign({ currency: curOf(req) }, out));
   } catch (err) {

@@ -858,4 +858,5 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | INVITE_LIMIT | 429 | Too many invitations | You have sent a lot of invitations, or that address was invited a short while ago. | Try again tomorrow, or wait a few days for that address. | network | 2026-11-28 |
 | NEEDS_WHICH_ACCOUNT | 422 | Say which account | This bank payment names a supplier but no bill and no account, so nothing was posted. | Say what the payment was for, or pick the bill it settles, then send it again. | accounting | 2026-11-28 |
 | NEEDS_WHICH_BILL | 422 | Confirm which bill | This payment is the same amount as an open bill of theirs, so nothing was posted until you say which it is. | Use that bill, say it is a new expense (not_this_bill), or say which account it is for, then send it again. | accounting | 2026-11-28 |
+| SUSPENSE_HAS_CLEARS | 409 | Part already cleared | Part of this has been cleared out of Suspense. Clear or reverse the clearing first, then reverse this. | Reverse the clearing journal, then reverse the parked entry. | books | 2026-11-29 |
 <!-- codes:end -->
