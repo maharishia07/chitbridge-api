@@ -42,3 +42,4 @@ for (const dir of ['lib', 'routes']) for (const f of fs.readdirSync(path.join(__
 }
 t('no hand-built "<ISO code> <number>" in lib/ or routes/', () => assert.deepStrictEqual(bad, []));
 console.log(process.exitCode ? 'money-words FAILED' : 'money-words ok (' + n + ')');
+console.log(n + ' checks'); /* the guards runner reads the last "<n> checks" line */

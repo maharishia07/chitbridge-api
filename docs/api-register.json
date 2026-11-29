@@ -5,8 +5,8 @@
   "routes": 705,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 704,
+  "partial": 3,
+  "meets": 702,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -14,7 +14,7 @@
    },
    "output_allowlist": {
     "applies": 705,
-    "failing": 1
+    "failing": 0
    },
    "foreign_id_404": {
     "applies": 216,
@@ -30,7 +30,7 @@
    },
    "trips_budgeted": {
     "applies": 705,
-    "failing": 1
+    "failing": 0
    }
   },
   "reported": {
@@ -77,7 +77,7 @@
   },
   "resource_cap_causes": {},
   "tolerant_outward": 26,
-  "output_allowlist_from_recordings": 179
+  "output_allowlist_from_recordings": 180
  },
  "machine_columns": [
   "schema_in",
@@ -7051,7 +7051,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1326,
-   "hash": "2108361aca244788",
+   "hash": "1cc2462c3d1353ac",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
     "count": 3,
@@ -7170,7 +7170,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1509 stage2 (suspense lane, api #1509): diff batch/auditor-1129c...HEAD read per route (handler, validation chain, operation, contract), 13 machine columns true on the register; tests run: books-suspense, books-suspense-clear, books-suspense-guards, acc-176-grant-classification, register-sums all ok. ADDITIVE output key suspense_caveat (what sat in Suspense as at the newest sign-off period end, read from the ledger by the one reader caveatAsAt, never stored); no input, status, error or auth change; key declared in the contract and output allow-list.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1509 re-sign (suspense lane): diff read, the one change is the additive key suspense_caveat (what sat in Suspense as at the newest statement period end, read from the ledger via caveatAsAt, never stored); same gates (auth, noKey, on, checked), same statuses and codes, no input change; key added to the closed shape in api-output-shapes.json; 13 machine columns true, stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -8448,7 +8448,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 428,
-   "hash": "37b3588acc83ee9d",
+   "hash": "ff7a6622b43a98ea",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -8554,7 +8554,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1507 (batch auditor-1129c) stage2 RE-SIGN at 37b3588acc83ee9d: diff e38f-sign-off..batch head read for routes/books.js, lib/books-daybook.js, lib/books-evidence.js, lib/bank-source-ref.js, FIELDS.md, web-api.json. Answer grows additively: entries[].bank_line (object or null: {fingerprint,place} or {file_hash,line_no}, account_code) and evidence.bank_line when an entry was posted from a bank line; same value in both, read from journal_entry.source_ref by the one reader bank-source-ref. No new request key, status or code; old keys and sentences unchanged. FIELDS.md rows daybook.entries[].bank_line and evidence.bank_line and the web-api.json sample carry it. The daybook entry/evidence nodes are passed-through (open in api-output-shapes) so the route hash cannot see a lib-only key: checked in the lib diff by hand. 13 machine columns true; raw error text count unchanged (0).",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: routes/books.js diff read since the last sign-off (#1507 hash): one added read-only line, bank-rec-log.acceptedLinksIn(h,e,entries), so an entry accepted against a statement line also names it in entries[].bank_line (R8-04, #1518), same field and shape as the posted case, no new request key or status, no write. 13 machine columns re-read on the register row at ff7a6622b43a98ea and true; codes unchanged (LEDGER_OFF); paged read unchanged; business owner cb-accounting.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9674,7 +9674,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 467,
-   "hash": "9366640e68b4e7b8",
+   "hash": "5ca79cdd88ff796f",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9789,7 +9789,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1507 (batch auditor-1129c) stage2 RE-SIGN at 9366640e68b4e7b8: diff read for routes/books.js ledger handler and lib/books-evidence.js. lines[].evidence.bank_line (object, absent when none) added via Evidence.attach from the one reader bank-source-ref.bankLineOf(rows[at].source_ref, pay_ref); a bank-line-sourced entry no longer counts no_source in /attention (rule shared, one definition). Additive; lines[] is an open (passed-through) node in api-output-shapes so the hash does not see it: checked by hand. FIELDS.md row evidence.bank_line present. No new key in, status or code. 13 machine columns true.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: routes/books.js diff read since the last sign-off: account lookup moved to the one reader bank-rec-log.accountIn and each line gets bank_line (posted or accepted) from bank-rec-log.ledgerItems through Evidence.attach (R8-04, #1518); additive answer field, no new request key, status or code, read only. 13 machine columns re-read on the register row at 5ca79cdd88ff796f and true; note the unasked page is the whole range (reported column, not one of the 13, unchanged). Business owner cb-accounting.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11982,7 +11982,7 @@
    "owner_agent": "unassigned",
    "file": "routes/books-suspense.js",
    "line": 23,
-   "hash": "f7e9d2c7ffc3b7db",
+   "hash": "531ddd5521747505",
    "does": "A day in -> we read the Suspense ledger's postings and link each clear to its park -> the aged items and their total (which must equal the 2900 balance).",
    "errors": {
     "count": 1,
@@ -12010,17 +12010,17 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,
-    "trips_budgeted": false
+    "trips_budgeted": true
    },
    "applies": {
     "strict_input": false,
@@ -12039,8 +12039,10 @@
     500
    ],
    "notes": [
-    "auth middleware answers 401 in the old body"
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
    ],
+   "output_allowlist_basis": "recordings",
    "reported": {
     "bfla_role_check": false,
     "parameterised_query": true,
@@ -12083,18 +12085,18 @@
     }
    },
    "human": {
-    "names_clear": null,
-    "sentence_plain": null,
-    "backward_compatible": null,
-    "signed_off_by_date": null,
-    "lifecycle": null
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1509 new route read in full: read-only GET, chain auth, moneyReader, on, checked; 403 COST_BLIND for a cost-blind seat; auditor grant allow-list via books-grant; as_at day-validated; limit default 100 max 500 (limitOf), keys parked/count/total_minor/oldest/balance_minor/balanced/items_total/limit closed in api-output-shapes.json; sweep scenes cover 200/400, generic sweep 401/403/500; frozen in api-legacy.json; trips 3 hand-counted (cb-speed to confirm live); 13 machine columns true, stage2",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": null,
-    "wire": null,
+    "trips": 3,
+    "wire": 4,
     "screens": []
    },
    "measured": {
@@ -49553,10 +49555,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1509 stage2 (suspense lane, api #1509): diff batch/auditor-1129c...HEAD read per route (handler, validation chain, operation, contract), 13 machine columns true on the register; tests run: books-suspense, books-suspense-clear, books-suspense-guards, acc-176-grant-classification, register-sums all ok. ADDITIVE output key suspense_caveat on the 201 (same reader, as at the statement period_to and account); the 202 waiting and error answers unchanged; no input, status or auth change.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "58a8e7a966a940f5"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-bank-store.js"
    ],
@@ -49583,7 +49586,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1323,
-   "hash": "e1b5d3a83f7183a5",
+   "hash": "ab2a2bcdd2b6bb6c",
    "does": "A bank account, a sign-off number and a reason in -> we record that the sign-off was re-opened (who, when, why), the sign-off itself kept -> the re-open.",
    "errors": {
     "count": 3,
@@ -49695,7 +49698,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): NEW route, diff read (lib/bank-rec-reopen-route.js, lib/bank-rec-reopen.js, the contract entry in lib/books-contract.js, routes/books.js mount line), 13 machine columns true: schema_in (account, reason, closed body), schema_out (closed from recordings), error_shape and codes_registered (BANK_SIGNOFF_NOT_LATEST, BANK_SIGNOFF_ALREADY_REOPENED, REOPEN_REASON_REQUIRED, RESERVED_KEY, BOOKS_NOT_FOUND, OWNER_ONLY, LEDGER_OFF; each with its shopkeeper sentence), missing_input_answer 422, error_tests 401 403 404 409 422 500 503 (400 removed from the declared list: nothing in the route answers 400, a bad body is 422), foreign_id_404 proved in the books world (another shop sign-off number answers the unknown number 404 byte for byte; every query carries entity_id), strict_input, output_allowlist, trips_budgeted (1 trip, 3 statements). Insert-only: one row, nothing deleted; reason 3 to 500 characters; the later-month refusal names the month; gate bankWriter (owner and in-house accountant; staff 403 OWNER_ONLY, tested). The adviser door is decided out by the lane. Legacy answers frozen in docs/contracts/api-legacy.json. Behaviour owner cb-finance.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: hash moved from e1b5d3a83f7183a5 by readability edits only (diff b5579ffdf..batch head of lib/bank-rec-reopen-route.js and lib/bank-rec-reopen.js read: d to deps rename, seq to signoffSeq, why to reasonText, header comments, legacy_words replaced by legacy_difference_minor on the statements list, not on this answer). Request body, 201 answer { reopened }, statuses 401 403 404 409 422 500 503 and the codes unchanged; 13 machine columns re-read on the register row at ab2a2bcdd2b6bb6c and true (tests/bank-rec-reopen, bank-reopen-seat, books-strict-input, role-matrix cover it). Adviser door stays refused until ADVISER_DOORS lists it: Athi grants decision, not changed here. Behaviour owner cb-finance.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50807,7 +50810,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1780,
-   "hash": "b414acd950b056be",
+   "hash": "edf32eb7cd4311f6",
    "does": "Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -50919,10 +50922,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1509 stage2 (suspense lane, api #1509): diff batch/auditor-1129c...HEAD read per route (handler, validation chain, operation, contract), 13 machine columns true on the register; tests run: books-suspense, books-suspense-clear, books-suspense-guards, acc-176-grant-classification, register-sums all ok. ADDITIVE body key clears_suspense (links a clearing journal to its park, validated by the contract and clearGuard; answers an optional note); BEHAVIOUR change flagged to the coordinator for cb-accounting/cb-finance: a typed journal naming the Suspense ledger WITHOUT clears_suspense is now refused (refuseFreehand, shopkeeper sentence, nothing posted). Registered refusal path, no new status; the api standard is met, the rule belongs to the books area.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "edf32eb7cd4311f6"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-books.js"
    ],
@@ -51056,10 +51060,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1509 stage2 (suspense lane, api #1509): diff batch/auditor-1129c...HEAD read per route (handler, validation chain, operation, contract), 13 machine columns true on the register; tests run: books-suspense, books-suspense-clear, books-suspense-guards, acc-176-grant-classification, register-sums all ok. NEW refusal 409 SUSPENSE_HAS_CLEARS (a park that already has clears cannot be reversed), registered in docs/ERROR-CODES.md and error-codes.json with its sentence, mapped in lib/books-contract.js refusalOf, declared on the operation; success answer unchanged. BEHAVIOUR change flagged to cb-accounting/cb-finance (books area owns the rule).",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "81daa23001fc85f0"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-entry.js"
    ],

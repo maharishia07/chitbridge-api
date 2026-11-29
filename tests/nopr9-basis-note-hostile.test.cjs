@@ -23,3 +23,4 @@ assert.doesNotThrow(() => basis.markBasis(pack(three), '2026-09', noted), 'three
 const boom = pack(checked, () => { throw new Error('refused'); });
 assert.deepStrictEqual(basis.markBasis(boom, '2026-09', noted), { boxes: noted, notes: [] }, 'bas() throws: no note, boxes untouched');
 console.log('nopr9-basis-note-hostile: ok');
+console.log('7 checks'); /* the guards runner reads the last "<n> checks" line; 7 = the assert statements above */
