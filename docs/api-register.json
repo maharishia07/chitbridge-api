@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 3,
-  "meets": 701,
+  "partial": 0,
+  "meets": 704,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -8554,11 +8554,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "ff7a6622b43a98ea"
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: routes/books.js diff read since the last sign-off (#1507 hash): one added read-only line, bank-rec-log.acceptedLinksIn(h,e,entries), so an entry accepted against a statement line also names it in entries[].bank_line (R8-04, #1518), same field and shape as the posted case, no new request key or status, no write. 13 machine columns re-read on the register row at ff7a6622b43a98ea and true; codes unchanged (LEDGER_OFF); paged read unchanged; business owner cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
@@ -9790,11 +9789,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "5ca79cdd88ff796f"
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: routes/books.js diff read since the last sign-off: account lookup moved to the one reader bank-rec-log.accountIn and each line gets bank_line (posted or accepted) from bank-rec-log.ledgerItems through Evidence.attach (R8-04, #1518); additive answer field, no new request key, status or code, read only. 13 machine columns re-read on the register row at 5ca79cdd88ff796f and true; note the unasked page is the whole range (reported column, not one of the 13, unchanged). Business owner cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
@@ -49567,11 +49565,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "ab2a2bcdd2b6bb6c"
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: hash moved from e1b5d3a83f7183a5 by readability edits only (diff b5579ffdf..batch head of lib/bank-rec-reopen-route.js and lib/bank-rec-reopen.js read: d to deps rename, seq to signoffSeq, why to reasonText, header comments, legacy_words replaced by legacy_difference_minor on the statements list, not on this answer). Request body, 201 answer { reopened }, statuses 401 403 404 409 422 500 503 and the codes unchanged; 13 machine columns re-read on the register row at ab2a2bcdd2b6bb6c and true (tests/bank-rec-reopen, bank-reopen-seat, books-strict-input, role-matrix cover it). Adviser door stays refused until ADVISER_DOORS lists it: Athi grants decision, not changed here. Behaviour owner cb-finance.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
