@@ -2,48 +2,6 @@
  "about": "Occurrences of the four root-cause patterns (PA one fact two writers, PB list narrower than headline, PC two sides two dates, PD id in words). tests/patterns-guard.test.cjs fails on an occurrence NOT listed here and on a listed one that is gone. Verdict: SAME FAULT (to fix: where = circle cell or OUTSIDE) | FINE (why) | COVERED BY PR #n. Full reading: PM/sim-year/PATTERNS-2026-11-29.md",
  "entries": [
   {
-   "fp": "PA lib/bank-rec-log.js :: books_signed_minor: Number(row.closing_books_minor || 0)",
-   "verdict": "SAME FAULT",
-   "where": "AU-C7-S1..S4",
-   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
-  },
-  {
-   "fp": "PA lib/bank-rec-log.js :: books_signed_minor: Number(row.closing_books_minor || 0)",
-   "verdict": "SAME FAULT",
-   "where": "AU-C7-S1..S4",
-   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
-  },
-  {
-   "fp": "PA lib/bank-rec-log.js :: statement_minor: Number(row.closing_bank_minor || 0)",
-   "verdict": "SAME FAULT",
-   "where": "AU-C7-S1..S4",
-   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
-  },
-  {
-   "fp": "PA lib/bank-rec-log.js :: statement_minor: Number(row.closing_bank_minor || 0)",
-   "verdict": "SAME FAULT",
-   "where": "AU-C7-S1..S4",
-   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
-  },
-  {
-   "fp": "PA lib/bank-rec-log.js :: unexplained_minor: Math.abs(Number(row.difference_minor || 0))",
-   "verdict": "SAME FAULT",
-   "where": "AU-C7-S1..S4",
-   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
-  },
-  {
-   "fp": "PA lib/bank-rec-log.js :: unexplained_minor: Math.abs(Number(row.difference_minor || 0))",
-   "verdict": "SAME FAULT",
-   "where": "AU-C7-S1..S4",
-   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
-  },
-  {
-   "fp": "PA lib/bank-rec-log.js :: unexplained_minor: Math.abs(Number(row.difference_minor || 0))",
-   "verdict": "SAME FAULT",
-   "where": "AU-C7-S1..S4",
-   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
-  },
-  {
    "fp": "PA lib/credit-cap.js :: bill_no: against ? String(against) : null",
    "verdict": "SAME FAULT",
    "where": "OUTSIDE (credit notes, cb-rail/cb-counter)",
