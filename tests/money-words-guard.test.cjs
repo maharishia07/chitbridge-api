@@ -27,7 +27,10 @@ const ALLOW = [
   [/routes\/catalogue\.js$/, /subject: 'Order/], /* the order chit's stored label carries the CODE on purpose (CTRY-28, pinned by ctry-28-order-subject-currency) */
   [/lib\/kyb\.js$/, /primary\.currency \+ ' '/], /* a share-of-business sentence naming the currency, not a figure */
 ];
-const HAND = /\b(currency|cur|ccy|stated|pack\.currency|p\.currency)\s*\+\s*' '\s*\+|['"](AUD|INR|AED|USD|SGD|GBP|NZD|EUR) ['"]\s*\+/;
+const HAND = /`?\$\{(currency|cur|ccy|stated)\} \$\{|\b(currency|cur|ccy|stated|pack\.currency|p\.currency)\s*\+\s*' '\s*\+|['"](AUD|INR|AED|USD|SGD|GBP|NZD|EUR) ['"]\s*\+/;
+/* hostile fixtures: the rule must catch each hand-built shape before it is trusted */
+const SHAPES = ["x = currency + ' ' + total", "x = cur + ' ' + n.toFixed(2)", 'x = `${currency} ${n}`', "x = 'AUD ' + n", "x = pack.currency + ' ' + n"];
+t('the scan rule catches each hand-built shape', () => SHAPES.forEach((line) => assert.ok(HAND.test(line), line)));
 const bad = [];
 for (const dir of ['lib', 'routes']) for (const f of fs.readdirSync(path.join(__dirname, '..', dir))) {
   if (!f.endsWith('.js') || SKIP.test(f)) continue;
