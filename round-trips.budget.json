@@ -5560,6 +5560,17 @@
         "since": "2026-11-14"
       }
     },
+    "POST /api/books/bank/statements/:seq/reopen": {
+      "file": "books.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "awaiting_client": {
+        "pr": "web feat/bank-signoff-reopen-web: Bank page Re-open (twin of api #1503)",
+        "since": "2026-11-29"
+      }
+    },
     "GET /api/books/backfill": {
       "file": "books.js",
       "trips": 3,
