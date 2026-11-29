@@ -18,5 +18,13 @@ ok('the books store has the ids statements (four: the return lines, the two tax 
 ok('every `ids` CTE is MATERIALIZED (computed once, whatever the planner guesses for a table with no statistics)', found.loose === 0, found.loose + ' loose');
 const loosened = source.replace('WITH ids AS MATERIALIZED (SELECT', 'WITH ids AS (SELECT');
 ok('MUTATION: one statement without the word is caught', idsOf(loosened).loose === 1);
+/* the two reads that used to be JOIN + EXISTS per entry are window-first too: the window's entries MATERIALIZED, their lines by one array read (a half-analysed book ran each for 0.9 s to over 29 min) */
+const gst = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-store-gstclass.js'), 'utf8');
+const stated = source.slice(source.indexOf('async function statedExportLines'), source.indexOf('async function taxedOnlyLines'));
+const taxOf = gst.slice(gst.indexOf('async function taxOfEntriesWith'), gst.indexOf('async function taxOfEvents'));
+const windowFirst = (text) => /win AS MATERIALIZED/.test(text) && /entry_id = ANY\(ARRAY\(SELECT entry_id FROM/.test(text) && !/EXISTS \(SELECT 1 FROM journal_line/.test(text);
+ok('statedExportLines reads the window first (no per-entry EXISTS over journal_line)', windowFirst(stated), stated.length + ' chars');
+ok('taxOfEntriesWith reads the window first (no per-entry EXISTS over journal_line)', windowFirst(taxOf), taxOf.length + ' chars');
+ok('MUTATION: the old per-entry shape is caught', !windowFirst('SELECT 1 FROM journal_line c WHERE EXISTS (SELECT 1 FROM journal_line c JOIN ledger_account b)'));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
