@@ -47,4 +47,17 @@ ok('ONE reader: the reconciliation exceptions count a bank line posted by either
   assert.strictEqual(sourceRef.bankRefIn('pay:7f'), null);
   assert.ok(!/POSTED_REF|EVENT_REF/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'bank-rec-log.js'), 'utf8')), 'bank-rec-log holds no pattern of its own for a bank ref');
 });
+ok('SRC-1: the pay: door reads the payment ref; hostile refs stay unsourced (fail closed)', () => {
+  assert.deepStrictEqual(sourceRef.bankLineOf('pay:7f', 'bank:' + FP + '-4'), { fingerprint: FP, place: 4 });
+  assert.strictEqual(sourceRef.bankRefIn('pay:7f', 'bank:' + FP + '-4'), 'bank:' + FP + '-4');
+  for (const [ref, pay] of [['pay:7f', null], ['pay:7f', 'cheque 12'], ['ev:x:bank:' + FP.slice(1) + '-1', null], ['manual:bank:zz', null], ['manual:fee', null]]) assert.strictEqual(sourceRef.bankLineOf(ref, pay), null, ref + '|' + pay);
+});
+ok('SRC-1: /attention counts a bank-line entry as sourced by ONE rule (the SQL embeds the JS pattern); undo it and a bank fee is no_source again', () => {
+  const read = (name) => fs.readFileSync(path.join(__dirname, '..', 'lib', name), 'utf8');
+  const sql = sourceRef.postedFromBankLineSql('je');
+  assert.ok(sql.includes(sourceRef.FORMS_SOURCE) && /books_payment/.test(sql) && /client_ref LIKE 'bank:%'/.test(sql), sql);
+  assert.ok(/nodoc:[^\n]*AND NOT \$\{BANK_LINE\}/.test(read('books-evidence.js')), 'nodoc excludes the bank line');
+  assert.ok(/BANK_LINE = require\('\.\/bank-source-ref'\)\.postedFromBankLineSql\('je'\)/.test(read('books-evidence.js')), 'books-evidence holds no pattern of its own');
+  assert.ok(/postedFromBankLineSql\('en'\)/.test(read('bank-rec-log.js')) && !/LIKE 'manual:bank/.test(read('bank-rec-log.js')), 'bank-rec-log reads the same predicate');
+});
 console.log('\n  ' + pass + ' passed · ' + pass + ' checks');
