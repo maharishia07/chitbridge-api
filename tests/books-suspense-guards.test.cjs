@@ -37,6 +37,7 @@ const action = require('../lib/books-action');
 assert.throws(() => action.journalEvent(AU, { date: '2026-10-02', lines: [{ account: '2900', dr: 1 }, { account: '1500', cr: 1 }] }, {}), /not keyed by hand/);
 
 (async () => {
+  require('../lib/books').settingOf = async () => ({ country: 'AU', currency: 'AUD' });
   const live = new Set(['11111111-1111-4111-8111-111111111111']);
   const db = { query: async (sql, params) => ({ rows: params[1].filter((id) => live.has(id)).map((entry_id) => ({ entry_id })) }) };
   const id = '11111111-1111-4111-8111-111111111111', other = '22222222-2222-4222-8222-222222222222';
@@ -53,5 +54,20 @@ assert.throws(() => action.journalEvent(AU, { date: '2026-10-02', lines: [{ acco
   assert.deepStrictEqual([out[0].suspense_caveat.count, out[0].suspense_caveat.items[0].date, out[0].suspense_caveat.items[0].amount_minor, out[1].suspense_caveat, out[2].suspense_caveat], [1, '2026-10-02', 7500, null, null]);
   assert.ok(out[0].suspense_caveat.words.startsWith('Includes A$75.00 of unreconciled items'), out[0].suspense_caveat.words);
   assert.deepStrictEqual(await S.withCaveats(tbDb, 'e', '2026-11-30', chart, [], 'AUD'), []);
+  /* the clear rule speaks in money words, not minor units */
+  const items = S.itemsOf([row('MJ/1', '2026-10-02', 7500)], '2026-11-29');
+  assert.match(S.clearCheck(items, 'MJ/1', -9000, [{ code: '4100', role: 'income' }], [], money), /more than is left in suspense for item MJ\/1 \(A\$75\.00 left\)/);
+  /* a copied client_ref with no suspense line is no clear: the SQL asks for a suspense line on the park AND on the clear */
+  let sqlSeen = '';
+  await S.parksWithClears({ query: async (sql) => { sqlSeen = sql; return { rows: [] }; } }, 'e', ['11111111-1111-4111-8111-111111111111']);
+  assert.ok((sqlSeen.match(/sa\.role = 'suspense'/g) || []).length === 1 && /ca\.role = 'suspense'/.test(sqlSeen), sqlSeen);
+  /* the reversal's own guard: lock the park, then ask again inside the transaction */
+  const trail = [];
+  const guardDb = { query: async (sql, params) => { trail.push(sql.slice(0, 30)); return /SELECT entry_no/.test(sql) ? { rows: [{ entry_no: 'MJ/1' }] } : /pg_advisory/.test(sql) ? { rows: [] } : { rows: [{ entry_id: params[1][0] }] }; } };
+  await assert.rejects(S.reverseGuard('e', '11111111-1111-4111-8111-111111111111')(guardDb), (err) => err.code === 'SUSPENSE_HAS_CLEARS' && /Clear or reverse the clearing first/.test(err.message));
+  assert.ok(trail.some((sql) => /pg_advisory/.test(sql)) && trail.findIndex((sql) => /pg_advisory/.test(sql)) < trail.findIndex((sql) => /SELECT x.entry_id/.test(sql)), 'the lock is taken before the question: ' + trail.join(' | '));
+  /* no custom suspense ledger can exist: the group takes no other ledger (so the one enforcer names every ledger it guards) */
+  const plan = [{ account_id: 'g1', code: '2900', is_group: true, role: null }, { account_id: 'u1', code: '2900', is_group: false, role: 'suspense', parent_id: 'g1' }];
+  await assert.rejects(require('../lib/books').addAccount({ query: async () => ({ rows: [] }) }, 'e', { name: 'Mystery', parent_id: 'g1' }, { chart: plan }), /Suspense keeps its one ledger/);
   console.log('books-suspense-guards: ok');
 })();

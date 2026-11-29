@@ -27,7 +27,10 @@ assert.strictEqual(S.itemsOf([A, B, clearA], '2026-11-29').total_minor, 7500 - 3
 const cav = S.caveatOf(out, (minor) => 'A$' + (minor / 100).toFixed(2));
 assert.deepStrictEqual([cav.count, cav.total_minor, cav.oldest, cav.items.length], [2, 2000, '2026-10-02', 2]);
 assert.ok(cav.words.startsWith('Includes A$20.00 of unreconciled items in suspense (2900): 2 items, oldest 2026-10-02.'), cav.words);
-assert.ok(/GST\/tax treatment not determined/.test(cav.words));
+assert.ok(/ Tax treatment not determined/.test(cav.words), 'no pack named: the plain word');
+const named = (scheme, code) => S.caveatOf(out, String, undefined, { code, scheme }).words;
+assert.ok(/GST\/tax treatment not determined/.test(named('GST', '2900')) && /suspense \(2900\)/.test(named('GST', '2900')), 'the pack names the tax');
+assert.ok(/VAT\/tax treatment/.test(named('VAT', '2905')) && /suspense \(2905\)/.test(named('VAT', '2905')), 'AE: its own tax name and code');
 const ok = [{ code: '4100', role: 'income', parent_code: '4000' }];
 assert.strictEqual(S.clearCheck(out, 'MJ/1', -5000, ok, []), null, 'clearing exactly what is left passes');
 assert.match(S.clearCheck(out, 'MJ/1', -5001, ok, []), /more than is left/);
@@ -51,6 +54,7 @@ assert.deepStrictEqual([edge.items.length, edge.total_minor, edge.count], [1, -2
   assert.deepStrictEqual([got.total_minor, got.balance_minor, got.balanced], [7500, 7500, true]);
   assert.deepStrictEqual(await S.rowsOf({ query: async () => assert.fail('no suspense ledger: no read') }, 'e', [chart[1]], '2026-11-29'), []);
   /* the sign-off caveat through the real reader: a date that is a date reads the ledger; an absent one reads nothing */
+  require('../lib/books').settingOf = async () => ({ country: 'AU', currency: 'AUD' });
   const real = { query: async (sql, params) => (/ledger_account/.test(sql) ? { rows: [{ account_id: 'u1', code: '2900', name: 'Suspense', parent_id: null, is_group: false, nature: 'liability', role: 'suspense', currency: 'AUD', active: true }] } : handle.query(sql, params)) };
   const words = await S.caveatAsAt(real, 'e', '2026-11-29', (minor) => 'A$' + (minor / 100).toFixed(2));
   assert.deepStrictEqual([words.count, words.total_minor, words.items[0].amount_minor], [1, 7500, 7500]);
