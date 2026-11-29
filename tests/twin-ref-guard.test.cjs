@@ -1,0 +1,42 @@
+'use strict';
+/* tests/twin-ref-guard.test.cjs — a sibling-repo (twin) checkout falls back to the PR's BASE branch, then main; never to a literal main first.
+   (1) behaviour: tools/twin-ref.sh against a local bare "remote" holding main + develop + twin branches;
+   (2) lint: no workflow step probes a twin by hand with `git ls-remote --heads` or writes a literal ref=main / ref=develop fallback.
+   Undo the fix (put `else echo "ref=main"` back in a workflow) and (2) fails; make the script skip BASE_REF and (1) fails. */
+const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
+const root = path.join(__dirname, '..');
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗ ' + m); } else console.log('✓ ' + m); };
+const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8', windowsHide: true });
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'twinref-'));
+const work = path.join(tmp, 'w'); const rem = path.join(tmp, 'chitbridge-sib');
+git(tmp, 'init', '-q', '--bare', rem); fs.mkdirSync(work); git(work, 'init', '-q');
+git(work, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', 'x');
+for (const b of ['main', 'develop', 'feat/has-twin', 'batch/web-1']) git(work, 'push', '-q', rem, 'HEAD:refs/heads/' + b);
+let n = 0;
+function pick(head, base, ...args) {
+  const o = path.join(tmp, 'o' + (n++));
+  const r = spawnSync('bash', [path.join(root, 'tools', 'twin-ref.sh'), 'chitbridge-sib', ...args], { encoding: 'utf8', windowsHide: true,
+    env: { ...process.env, HEAD_REF: head, BASE_REF: base, TWIN_URL_BASE: tmp.split(path.sep).join('/'), GITHUB_OUTPUT: o } });
+  return { out: fs.existsSync(o) ? fs.readFileSync(o, 'utf8').trim().split(/\r?\n/).join(' ') : '', log: r.stderr + '' };
+}
+let r = pick('feat/none', 'develop'); ok(/ref=develop kind=base/.test(r.out) && /-> develop/.test(r.log), 'develop PR, no twin -> develop (log line names the ref)');
+r = pick('feat/none', 'main'); ok(/ref=main kind=base/.test(r.out), 'main PR, no twin -> main');
+r = pick('feat/has-twin', 'develop'); ok(/ref=feat\/has-twin kind=twin/.test(r.out), 'same-named twin wins over base');
+r = pick('batch/api-1', 'develop', 'batch/api-', 'batch/web-'); ok(/ref=batch\/web-1 kind=twin/.test(r.out), 'prefix rename finds batch/web-1');
+r = pick('batch/api-2', 'develop', 'batch/api-', 'batch/web-'); ok(/ref=develop kind=base/.test(r.out), 'renamed twin missing -> base');
+r = pick('feat/none', 'release/x'); ok(/ref=main kind=main/.test(r.out), 'base not on the remote -> main last');
+r = pick('feat/none', ''); ok(/ref=develop kind=base/.test(r.out), 'push run on a feature branch -> develop');
+fs.rmSync(tmp, { recursive: true, force: true });
+/* (2) lint */
+const wfDir = path.join(root, '.github', 'workflows');
+let probes = 0;
+for (const f of fs.readdirSync(wfDir).filter((x) => /\.ya?ml$/.test(x))) {
+  fs.readFileSync(path.join(wfDir, f), 'utf8').split('\n').forEach((l, i) => {
+    if (/^\s*#/.test(l)) return;
+    if (/ls-remote[^|]*--heads/.test(l)) { bad++; console.log(`✗ ${f}:${i + 1} probes a twin by hand; call tools/twin-ref.sh`); }
+    if (/ref=(main|develop)"/.test(l) && /GITHUB_OUTPUT/.test(l)) { bad++; console.log(`✗ ${f}:${i + 1} literal ref=main/develop fallback; the base ref comes first (tools/twin-ref.sh)`); }
+    if (/twin-ref\.sh/.test(l)) probes++;
+  });
+}
+ok(probes > 0, 'workflows use tools/twin-ref.sh (' + probes + ' calls) and none probes or hard-codes a fallback by hand');
+process.exit(bad ? 1 : 0);

@@ -36,10 +36,10 @@ for (const c of ['IN', 'AU', 'AE', '']) {
 t('IN offers the four India has: regular · composition · unregistered · sez', words.registrationKindsFor('IN').map((k) => k.key).join() === 'regular,composition,unregistered,sez');
 const auKinds = words.registrationKindsFor('AU'), aeKinds = words.registrationKindsFor('AE');
 t('AU offers two: GST registered · Not registered — never composition or SEZ', auKinds.map((k) => k.label).join() === 'GST registered,Not registered' && !auKinds.some((k) => /composition|sez/.test(k.key)));
-t('AU: the threshold is the pack\'s own number (AUD 75,000) and GST-free is said to be on the item', /AUD 75,000/.test(auKinds[1].help) && /GST-free/.test(auKinds[0].help));
+t('AU: the threshold is the pack\'s own number (A$75,000.00) and GST-free is said to be on the item', /A\$75,000\.00/.test(auKinds[1].help) && /GST-free/.test(auKinds[0].help));
 t('AE offers two: VAT registered · Not registered, the threshold AED 375,000 from the pack', aeKinds.map((k) => k.label).join() === 'VAT registered,Not registered' && /AED 375,000/.test(aeKinds[1].help));
 t('AU / AE kinds carry no India word', !INDIA.test(JSON.stringify(auKinds)) && !INDIA.test(JSON.stringify(aeKinds)));
-t('thresholdWords: the pack\'s minor units in its money; null with no pack', words.thresholdWords(require(path.join(API, 'lib', 'regulation')).packFor('AU')) === 'AUD 75,000' && words.thresholdWords(null) === null);
+t('thresholdWords: the pack\'s minor units in its money; null with no pack', words.thresholdWords(require(path.join(API, 'lib', 'regulation')).packFor('AU')) === 'A$75,000.00' && words.thresholdWords(null) === null);
 
 /* ── tradeChecksFor ── */
 const ck = (c) => words.tradeChecksFor(c).map((x) => x.key + ':' + x.label).join();

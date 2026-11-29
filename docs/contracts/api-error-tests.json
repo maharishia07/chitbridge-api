@@ -2103,6 +2103,15 @@
   500,
   503
  ],
+ "POST /api/books/bank/statements/:seq/reopen": [
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
  "POST /api/books/check": [
   401,
   403,

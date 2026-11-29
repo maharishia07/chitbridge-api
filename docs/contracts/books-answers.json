@@ -313,7 +313,8 @@
       "start": "2026-10-01",
       "end": "2026-12-31",
       "due": "2027-02-28",
-      "ended": false
+      "ended": false,
+      "part_to": "2026-10-20"
      },
      {
       "period": "2027-Q3",
@@ -484,6 +485,8 @@
     "unsupported_input": {
      "count": 1,
      "tax_minor": 3000,
+     "gross_minor": 3000,
+     "returned_minor": 0,
      "from": "2026-07-01",
      "to": "2026-09-30",
      "currency": "AUD",

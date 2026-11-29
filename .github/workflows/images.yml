@@ -1,0 +1,67 @@
+name: images
+
+# BUILD ONCE, DEPLOY MANY (platform1, 29 Nov 2026; brief queued-build-once-images-1129). Every commit that lands on develop or a batch branch is built ONCE into
+# the api and migrate images and pushed to GHCR tagged by the full commit SHA; a SIT box then pulls that exact artifact (toolset/sit-level-image.sh --from ghcr)
+# instead of building from source on a 1-8 GB VM (minutes of CPU, swap, and two builds that can differ). The Dockerfile is the same one a box builds from (the fallback).
+# Free: GHCR stores public-repo packages at no charge and this uses only the job's GITHUB_TOKEN (no new secret, no spend). The web image is built the same way by chitbridge-web.
+# `images/**` is the proof lane: push a branch named images/<anything> to get images for a branch head (the twin web branch carries the same name).
+# images/** is for PROOF only (delete the branches after use); a box levels only from a FULL-SHA tag, never from the moving branch tag; SHA tags are never pruned (rollback), branch tags are mutable.
+# Packages are created PRIVATE on first push: Athi sets chitbridge-api, -migrate, -web to public once (Settings > Packages) so boxes need no token.
+on:
+  push:
+    branches: [develop, "batch/**", "images/**"]
+
+permissions:
+  contents: read
+  packages: write
+
+# develop and batch heads are never cancelled (a box may be levelling to that exact SHA); a re-push of an images/** branch replaces its older run.
+concurrency:
+  group: images-${{ startsWith(github.ref, 'refs/heads/images/') && github.ref || github.sha }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/images/') }}
+
+jobs:
+  build:
+    name: api + migrate images by SHA
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Names (lower case) and the branch tag
+        id: n
+        run: |
+          echo "repo=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+          echo "br=$(echo "$GITHUB_REF_NAME" | tr '/' '-')" >> "$GITHUB_OUTPUT"
+      - name: Build and push api (target api)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: api
+          push: true
+          tags: |
+            ${{ steps.n.outputs.repo }}/chitbridge-api:${{ github.sha }}
+            ${{ steps.n.outputs.repo }}/chitbridge-api:${{ steps.n.outputs.br }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - name: Build and push migrate (target migrate; shares the layers above)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrate
+          push: true
+          tags: |
+            ${{ steps.n.outputs.repo }}/chitbridge-migrate:${{ github.sha }}
+            ${{ steps.n.outputs.repo }}/chitbridge-migrate:${{ steps.n.outputs.br }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=api
