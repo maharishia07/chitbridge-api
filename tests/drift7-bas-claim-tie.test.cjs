@@ -83,6 +83,15 @@ const call = (port, method, p, body) => new Promise((done) => {
   const dn = await q('POST', '/events', { kind: 'debit_note', supplier: SUPP, supplier_gstin: '51824753556', my_gstin: '53004085616', against_ref: 'PV1', reason: 'other', date: '2026-07-22', client_ref: 'dn-pv1', lines: [{ name: 'Goods returned', qty: 1, unit_price: 300, gst_rate: 10 }] });
   ok('the real door posts the debit note', dn.status === 200 || dn.status === 201, JSON.stringify(dn.body).slice(0, 300));
   eq('the debit note against the flagged purchase itself takes its 30.00 off: 60.00 claimed, 30.00 back, 30.00 at risk', shape(await ask('2026-07-21', '2026-07-22')), [1, 6000, 3000, 3000]);
+  /* AU R8 (R5 #3): the list behind See them adds up to the banner. The returns netted are LISTED (returned_items, naming the return and the bill it returns); gross - listed returns = tax_minor, the figure the banner words. */
+  const listed = await ask('2026-07-21', '2026-07-22');
+  eq('the return netted is listed once, naming the return and the purchase: 30.00', listed.returned_items.map((it) => [it.tax_minor, !!it.entry_no, !!it.against_no]), [[3000, true, true]]);
+  ok('GUARD: gross - the listed returns = tax_minor (the list total equals the banner)', listed.gross_minor - listed.returned_items.reduce((sum, it) => sum + it.tax_minor, 0) === listed.tax_minor);
+  const w0 = await ask('2026-07-07', '2026-07-08');
+  eq('an unlinked return lists nothing', [w0.returned_items.length, w0.tax_minor === w0.gross_minor], [0, true]);
+  const real2 = Ev.unsupportedIn; Ev.unsupportedIn = async (...a2) => Object.assign(await real2(...a2), { returned_items: [] });
+  const dropped = await Ev.unsupportedIn(X.db, AU, { pack, cur: 'AUD' }, '2026-07-21', '2026-07-22'); Ev.unsupportedIn = real2;
+  ok('mutation (returns not listed) breaks the list = banner guard', !(dropped.gross_minor - dropped.returned_items.reduce((sum, it) => sum + it.tax_minor, 0) === dropped.tax_minor));
   srv.close();
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
