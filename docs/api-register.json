@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 703,
+  "partial": 0,
+  "meets": 704,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -50789,11 +50789,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "42299c5b00be9c80"
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c (folds api #1529): routes/books.js diff read since the last sign-off: source_ref built by the one builder bank-source-ref.sourceRefOf('manual', ref) instead of the inline 'manual:' + ref; same value for a ref, null for none (sourceRefOf returns null when no ref), so stored rows, replays and answers are byte-identical; no new request key, status or code, idempotency unchanged. 13 machine columns re-read on the register row at 42299c5b00be9c80 and true (tests/bank-source-ref guard covers the builder). Business owner cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
