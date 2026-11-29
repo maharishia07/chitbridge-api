@@ -59,9 +59,9 @@ of file each thing is; this says what already does the job.
 | 69 | `view` | `books-payables.js` | group: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 68 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
+| 67 | `facts` | `bill-steps.js` | MY state_log — |
 | 67 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 66 | `named` | `bank-rec-log.js` | W15-71: |
-| 66 | `facts` | `bill-steps.js` | MY state_log — |
 | 66 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `body` | `books-acting.js` | a write's body: |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
@@ -78,8 +78,8 @@ of file each thing is; this says what already does the job.
 | 53 | `closeModal` | `app.html` |  |
 | 53 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 53 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 53 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
 | 52 | `status` | `books-backfill.js` | read: |
-| 52 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
 | 52 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 52 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 51 | `gate` | `country-setup.js` | gate(h, entity): |
