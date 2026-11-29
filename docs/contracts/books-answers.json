@@ -400,6 +400,8 @@
       "note": null,
       "accounts_n": 6,
       "accounts_more_n": 0,
+      "accounts_more_amount_minor": null,
+      "accounts_more_tax_minor": null,
       "split_ok": true
      },
      {
@@ -421,6 +423,8 @@
       "note": null,
       "accounts_n": 1,
       "accounts_more_n": 0,
+      "accounts_more_amount_minor": null,
+      "accounts_more_tax_minor": null,
       "split_ok": true
      },
      {
@@ -442,6 +446,8 @@
       "note": null,
       "accounts_n": 1,
       "accounts_more_n": 0,
+      "accounts_more_amount_minor": null,
+      "accounts_more_tax_minor": null,
       "split_ok": true
      },
      {
@@ -470,6 +476,8 @@
       "note": null,
       "accounts_n": 2,
       "accounts_more_n": 0,
+      "accounts_more_amount_minor": null,
+      "accounts_more_tax_minor": null,
       "split_ok": true
      }
     ],
