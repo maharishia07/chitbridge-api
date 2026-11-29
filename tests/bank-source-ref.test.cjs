@@ -30,7 +30,7 @@ ok('the Day book entry carries bank_line, the bank account, who made it and when
   const line = { entry_id: 'e1', entry_no: 'MJ/2026-27/000006', posting_date: '2026-10-21', event_type: 'expense', narration: 'ACCOUNT KEEPING FEE', source_ref: 'ev:expense:bank:' + FP + '-6', by_name: 'Pat Lee', recorded_at: '2026-11-29T02:30:00.000Z', dr_minor: 5000, cr_minor: 0 };
   const entries = lib('books-daybook').entriesOf([Object.assign({ line_no: 1, code: '6100', account_role: 'expense' }, line), Object.assign({ line_no: 2, code: '1100', account_role: 'bank', dr_minor: 0, cr_minor: 5500 }, line)], new Map(), null);
   assert.strictEqual(entries.length, 1);
-  assert.deepStrictEqual(entries[0].bank_line, { fingerprint: FP, place: 6, account_code: '1100' });
+  assert.deepStrictEqual(entries[0].bank_line, { via: 'posted', file_name: null, line_no: 6, date: null, how: null, account_code: '1100' });
   assert.strictEqual(entries[0].made_by, 'Pat Lee');
   assert.ok(/^2026-11-29T02:30/.test(String(entries[0].recorded_at)), String(entries[0].recorded_at));
 });
