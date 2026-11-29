@@ -512,7 +512,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         };
       });
       const base = {
-        account: { code: a.code, name: a.name, nature: a.nature, role: a.role },
+        account: { code: a.code, name: a.name, nature: a.nature },
         party,
         from,
         to,

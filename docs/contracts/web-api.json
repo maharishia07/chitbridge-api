@@ -1832,8 +1832,7 @@
     "account": {
      "code": "1300",
      "name": "Customers (Sundry Debtors)",
-     "nature": "asset",
-     "role": "debtors"
+     "nature": "asset"
     },
     "party": null,
     "from": "2026-04-01",
