@@ -2194,6 +2194,14 @@
     422
    ]
   },
+  "POST /api/books/bank/statements/:seq/reopen": {
+   "cases": 6,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/books/check": {
    "cases": 2,
    "failed": 0,
