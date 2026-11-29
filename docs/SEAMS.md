@@ -19,7 +19,7 @@ of file each thing is; this says what already does the job.
 | 144 | `item` | `bank-band.js` |  |
 | 136 | `money` | `bill-privacy.js` | the api's line money: |
 | 121 | `list` | `cap-flag.js` |  |
-| 118 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 117 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 116 | `entry` | `books-store.js` |  |
 | 115 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 106 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
@@ -80,7 +80,7 @@ of file each thing is; this says what already does the job.
 | 53 | `closeModal` | `app.html` |  |
 | 53 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 53 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
-| 52 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
+| 53 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 52 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 52 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 51 | `gate` | `country-setup.js` | gate(h, entity): |

@@ -16,6 +16,7 @@ const calls = { items: 0, openItems: 0 }; let chart = []; let rowsBy = {};
 stub('books', { curOf: () => 'INR', packOf: (setting) => require(path.join(API, 'lib', 'books-engines')).packs().packFor(setting && setting.country), dateWords: (day) => day, owesWords: (minor) => (minor > 0 ? 'owes you' : minor < 0 ? 'you owe' : 'settled') });
 stub('books-store', {
   accounts: async () => chart,
+  cheques: async () => [], /* drift 8: the Overview's held line reads the cheques written (books-payables.chequesHeld) */
   openItems: async (handle, entity, accountId) => { calls.openItems++; return rowsBy[accountId] || []; },
   items: async (handle, entity, party, accountId) => { calls.items++; return rowsBy[accountId] || []; },
   fxLinesReady: async () => false,

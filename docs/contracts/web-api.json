@@ -1466,6 +1466,8 @@
     },
     "payables": {
      "total_minor": 59000,
+     "held_minor": 0,
+     "held_bills": 0,
      "sets": {
       "due": {
        "name": "followup",
@@ -1949,7 +1951,9 @@
     },
     "to_pay": {
      "minor": 59000,
-     "parties": 1
+     "parties": 1,
+     "held_minor": 0,
+     "held_bills": 0
     },
     "income": {
      "minor": 0,
