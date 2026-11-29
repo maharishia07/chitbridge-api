@@ -30,6 +30,11 @@ assert.ok(/inclusive/.test(box(q1, 'G1').note) && /inclusive/.test(box(q2, 'G1')
 assert.strictEqual(q1.marked.notes.length, 1, 'one line says why');
 assert.ok(/1 Oct 2026/.test(q1.marked.notes[0]) && /exclusive/.test(q1.marked.notes[0]) && /inclusive/.test(q1.marked.notes[0]) && /Step 3/.test(q1.marked.notes[0]), 'the line names the date and the pack row reason');
 assert.ok(!/Athi|DECISIONS/.test(q1.marked.notes[0]), 'no internal names in the shopkeeper line');
+/* NOPR9 R5#9: the note names the basis the figure uses in THAT period, and ties the reason to the basis it explains (two carried words compared: the G11 box's own head and the note's) */
+const headOfBox = (b) => String(b.note).replace(/\s*\(.*$/, '');
+assert.ok(new RegExp('are read ' + headOfBox(box(q1, 'G11')) + ' in this period, as in every period before 1 Oct 2026').test(q1.marked.notes[0]), q1.marked.notes[0]);
+assert.ok(/Periods from 1 Oct 2026 read \S*inclusive; why that change: ATO BAS instructions/.test(q1.marked.notes[0]), 'Q1: the reason belongs to the later periods');
+assert.ok(new RegExp('are read ' + headOfBox(box(q2, 'G11')) + ' in this period. The basis changed on 1 Oct 2026').test(q2.marked.notes[0]), q2.marked.notes[0]);
 assert.deepStrictEqual(q1.marked.boxes.map((b) => b.amount_minor), q1.filed.boxes.map((b) => b.amount_minor), 'figures untouched (carried totals equal)');
 assert.deepStrictEqual(q2.marked.boxes.map((b) => b.amount_minor), q2.filed.boxes.map((b) => b.amount_minor));
 const vat = returns.returnFor(ae, '2026-Q1', [], {});
