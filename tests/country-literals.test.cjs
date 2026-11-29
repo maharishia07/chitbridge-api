@@ -69,7 +69,7 @@ const BASELINE = {
   'lib/books-todo.js': { n: [1, 0, 0, 2], split: [3, 0, 0], cls: 'a', to: 'returns[x].{short,close}', why: 'the "Close GST" to-do and its IN-only check' },
   'lib/kyb.js': { n: [3, 0, 0, 0], split: [0, 3, 0], cls: 'b', why: 'structural gaps list the export markets (EU, US, JP) of a certificate; market codes, not a tax rule' },
   'routes/till.js': { n: [1, 0, 0, 2], split: [3, 0, 0], cls: 'a', to: 'tax.taxIds[GSTIN] (same member as party-fields)', why: 'GSTIN shape and check-character refusal at the till for an India shop' },
-  'lib/bill-privacy.js': { n: [0, 2, 0, 0], split: [2, 0, 0], cls: 'a', to: 'locale.moneySign / CBLocale.money (engine)', why: 'INR gets lakh grouping (en-IN) and the rupee sign by a code test; the locale engine already answers both from the currency' },
+  'lib/bill-privacy.js': { n: [0, 1, 0, 0], split: [1, 0, 0], cls: 'a', to: 'locale.moneySign / CBLocale.money (engine)', why: 'INR gets lakh grouping (en-IN) and the rupee sign by a code test; the locale engine already answers both from the currency' },
   'lib/books-contract.js': { n: [0, 0, 0, 2], split: [0, 0, 2], cls: 'c', why: 'endpoint summaries for POST /gst/close and /gst/pay: the route names are India\'s (a rename is an API contract change: cb-api)' },
   'lib/catalogue-blueprint.js': { n: [0, 0, 2, 0], split: [0, 2, 0], cls: 'b', why: 'seed product "Indian jujube": a fruit name, not a rule' },
   'routes/definitions.js': { n: [2, 0, 0, 0], split: [2, 0, 0], cls: 'a', to: '(none: the shop\'s own layer)', why: 'the region layer query and governedFromRows read layer IN as the fallback for any jurisdiction' },
@@ -86,7 +86,6 @@ const BASELINE = {
   'routes/connectors.js': { n: [0, 1, 0, 0], split: [0, 1, 0], cls: 'b', why: 'the connector test-document sample carries currency INR (test: true)' },
   'routes/identity-docs.js': { n: [1, 0, 0, 0], split: [1, 0, 0], cls: 'a', to: 'identityDocs[] (per pack)', why: 'the id-document types offered, keyed IN: ...' },
   'lib/products-list-adopt.js': { n: [2, 1, 0, 0], split: [3, 0, 0], cls: 'a', to: '(data: the adopted list carries its own currency)', why: 'red1128: a list card of another country is left off for a shop that states one, India and no country see the whole list; starter lists\' figures are rupees, so list prices are kept for an INR shop only' },
-  'routes/relationships.js': { n: [0, 1, 0, 0], split: [1, 0, 0], cls: 'a', to: 'locale.moneySign (engine)', why: 'an offer\'s amount reads the rupee sign by a code test' },
 };
 
 /** every .js / .cjs file of lib/, routes/, middleware/ and server.js (the api's own code; adopted engine copies are skipped by their header) */
