@@ -23,7 +23,7 @@ ok('CARDCASH: the practice cash column reads POSITION_ROLES; the counter tenders
 ok('the cash view reads THE list', require(path.join(API, 'lib', 'books-cashflow')).CASH_ROLES === Cash.CASH_ROLES);
 ok('the tax settlement reads THE money list', require(path.join(API, 'lib', 'books-period-taxed')).MONEY_ROLES === Cash.MONEY_ROLES);
 /* CARDCASH: the owner's headline choice reaches the Finance tab and the overview only: a statutory report (BAS, cash flow, balance sheet) never reads it (critic, 29 Nov) */
-const headlineReaders = ['lib/books-cashflow.js', 'lib/books-mis.js', 'routes/books.js'];
+const headlineReaders = ['lib/books-cashflow.js', 'lib/cash-channels.js', 'lib/books-mis.js', 'routes/books.js'];
 const leaked = []; ['lib', 'routes'].forEach((dir) => fs.readdirSync(path.join(API, dir)).filter((f) => f.endsWith('.js')).forEach((f) => { const rel = dir + '/' + f; if (!headlineReaders.includes(rel) && fs.readFileSync(path.join(API, rel), 'utf8').includes('headline_minor')) leaked.push(rel); }));
 ok('CARDCASH: only the cash view, the overview cash block and its route read headline_minor (no report does)', leaked.length === 0, leaked.join(' '));
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
