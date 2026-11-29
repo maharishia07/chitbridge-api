@@ -160,8 +160,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0     # SEAMS_PR_BASE below diffs against the base branch (CIFIX 29 Nov: a PR is judged on the rows of the files it changes, as in the web)
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -177,54 +175,10 @@ jobs:
           repository: maharishia07/chitbridge-web
           ref: ${{ steps.twin.outputs.ref }}
           path: .side/chitbridge-web
-      - name: docs/SEAMS.md has not drifted (node .side/chitbridge-web/tools/seams.cjs --check --repo api; on a PR only the rows of the files it changes)
-        env:
-          SEAMS_PR_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref_name != 'main' && github.ref_name != 'develop' && 'origin/develop') || '' }}
+      - name: docs/SEAMS.md has not drifted (node .side/chitbridge-web/tools/seams.cjs --check --repo api)
         run: node .side/chitbridge-web/tools/seams.cjs --check --repo api
       - name: Twin checkouts fall back to the PR base branch, then main (tools/twin-ref.sh; tests/twin-ref-guard.test.cjs)
         run: node tests/twin-ref-guard.test.cjs
-
-  develop-regen:
-    # CIFIX (29 Nov, class 1): the generated files (docs/SEAMS.md, SEAT-MATRIX.md, API-REGISTER.md, api-register.json, api-ratchet.json, the contract results) and the sign-offs layout are
-    # rewritten HERE, once, after every merge to develop, and committed by the bot. A pull request never has to carry them (CB_GENERATED=regen: they only warn). main and batch/* stay strict.
-    # A push by GITHUB_TOKEN starts no new run. If develop refuses the push the step warns and the next merge corrects it; nothing goes red. Never a product check.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    env:
-      CB_ENGINES_ABSENT_OK: "1"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - uses: actions/checkout@v4
-        with:
-          repository: maharishia07/chitbridge-web
-          ref: develop
-          path: .side/chitbridge-web
-      - run: npm ci
-      - name: Regenerate the derived files
-        run: |
-          node .side/chitbridge-web/tools/seams.cjs --write --repo api
-          node tools/seat-matrix.cjs --write
-          node tools/api-contract-tests.cjs --write
-          node tools/api-register.cjs
-          node tools/api-ratchet.cjs --write || echo "ratchet --write refused (it never raises a count); left as committed"
-          node tools/hand-file-fix.cjs --fix signoffs readability || echo "hand-file-fix refused (a duplicate key with two different lines needs a person)"
-      - name: Commit them when they changed (a push race is retried; a refusal only warns)
-        continue-on-error: true
-        run: |
-          git add -N docs readability.ratchet.json
-          git diff --quiet -- docs readability.ratchet.json && { echo "generated files are current"; exit 0; }
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs readability.ratchet.json
-          git commit -m "docs: regenerate the derived files (develop, bot)"
-          for i in 1 2 3; do git push origin HEAD:develop && exit 0; git pull --rebase origin develop || exit 1; done; exit 1
 
   changes:
     # CISPEED (29 Nov): which areas this PR touches, so a PR runs only the heavy jobs it can change (a push to develop/main/batch, the nightly and a dispatch always run everything).
@@ -275,10 +229,8 @@ jobs:
         run: |
           git fetch origin "$CB_BASE_BRANCH" --depth=1000 || true
           node tools/generated-guard.cjs --base "origin/$CB_BASE_BRANCH"
-      - name: sign-offs file is one entry per line, sorted, no duplicate key (hand record; tools/hand-file-fix.cjs --fix lays it out; in regen mode it is laid out here first, a duplicate key with two lines stays red)
-        run: |
-          if [ "$CB_GENERATED" = "regen" ]; then node tools/hand-file-fix.cjs --fix signoffs; fi
-          node tools/hand-file-fix.cjs --check signoffs
+      - name: sign-offs file is one entry per line, sorted, no duplicate key (hand record; tools/hand-file-fix.cjs --fix lays it out)
+        run: node tools/hand-file-fix.cjs --check signoffs
       - name: register equals the code (docs/API-REGISTER.md, api-register.json, ERROR-CODES.md); in regen mode only the checks that are not equality can fail
         run: node tools/api-register.cjs --check
       - name: sign-offs gone stale (a route whose hash moved since cb-api signed it)
