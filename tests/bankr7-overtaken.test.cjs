@@ -21,8 +21,23 @@ const L = require('../lib/bank-rec-log');
   ok((await L.overtakenBy(db, 'e1', [])).size === 0 && seen.length === 1, 'no statements, no query');
   const read = fs.readFileSync(require('path').join(__dirname, '..', 'lib', 'bank-rec-log.js'), 'utf8');
   ok(/overtaken_n: overtaken\.get/.test(read), 'the log carries overtaken and overtaken_n on each statement');
-  const manual = fs.readFileSync(require('path').join(__dirname, '..', 'lib', 'books-manual.js'), 'utf8');
-  ok(/BANK_MONTH_SIGNED/.test(manual) && /await flagSignedBank\(entity, c, out\)/.test(manual), 'the preview flags a date inside a signed bank period (a warning, not a refusal)');
-  ok(!/refused\([^)]*BANK_MONTH_SIGNED/.test(manual), 'never a refusal');
+  /* the preview half, behavioural: stub the db handle and signedOver, call flagSignedBank */
+  const dbm = require('../db'), realWith = dbm.withEntity, realOver = L.signedOver;
+  const M = require('../lib/books-manual');
+  const c = { when: { date: '2026-10-27' }, lines: [{ code: '1500' }, { code: '6100' }], C: { byCode: new Map([['1500', { account_id: 'acc-bank' }], ['6100', { account_id: 'acc-exp' }]]) } };
+  dbm.withEntity = async (entity, fn) => fn({});
+  try {
+    let asked = null;
+    L.signedOver = async (handle, entity, ids, day) => { asked = { entity, ids, day }; return [{ account_id: 'acc-bank', period_from: '2026-10-01', period_to: '2026-10-31', made_at: '2026-11-29' }]; };
+    const out = { flags: [], refusals: [], ok: true };
+    await M.flagSignedBank('e1', c, out);
+    ok(out.flags.length === 1 && out.flags[0].code === 'BANK_MONTH_SIGNED' && /2026-10-01 to 2026-10-31/.test(out.flags[0].message) && /2026-10-27/.test(out.flags[0].message), 'a date inside a signed bank period adds the flag {code, message}');
+    ok(out.refusals.length === 0 && out.ok === true, 'never a refusal');
+    ok(asked.day === '2026-10-27' && asked.ids.join() === 'acc-bank,acc-exp', 'asked with the entry date and the touched accounts');
+    L.signedOver = async () => [];
+    const quiet = { flags: [], refusals: [], ok: true };
+    await M.flagSignedBank('e1', c, quiet);
+    ok(quiet.flags.length === 0, 'nothing signed: no flag');
+  } finally { dbm.withEntity = realWith; L.signedOver = realOver; }
   console.log(checks + ' checks');
 })().catch((e) => { console.error(e); process.exit(1); });
