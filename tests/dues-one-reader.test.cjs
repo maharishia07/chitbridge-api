@@ -43,13 +43,28 @@ const ALLOW = {
   'GET /todo': 'counts for every seat; the entries behind them come from forBooksDoor',
   'GET /gst/lodged': 'fxMay words the FX-rate button, not the figure'
 };
-const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8').split('\n');
-let cur = null; const found = new Set();
-src.forEach((l) => {
-  const m = l.match(/^router\.(get|post|put|delete|patch)\('([^']+)'/);
-  if (m) cur = m[1] === 'get' ? 'GET ' + m[2] : null;
-  else if (cur && /isOwner\(|mayDo\(|isInHouseAccountant\(|auditorMay\(/.test(l)) found.add(cur);
+/* PATTERN P-E (29 Nov, widened from books.js alone to EVERY books / crm / relationships route file, one guard, never a second): the same rule, with the forms of an in-body seat decision seen so far */
+Object.assign(ALLOW, {
+  'GET /attention': 'asks mayReadMoney, the shared gate itself: the counts go to every seat, the entries behind them only to a money reader',
+  'grants GET /': 'isOwner narrows the list to the grants a firm person RECEIVED (the owner also sees those the shop gave): one stated rule on the grants list; listed, not a second money reader',
+  'GET /overview': 'misOverview.seatOf words the Home card for the seat; the figures come from the one reader',
+  'crm GET /parties/:id/timeline': 'isOwner adds the ownership-change lines of the party to the timeline: a second decider on a read (P-E, R8-08 class); the rule is the owner\'s, so it stays listed until cb-crm moves it behind the gate',
+  'crm GET /privacy-requests': 'a view-only seat is refused in the body and may_answer is isOwner: a second decider on a read; listed until cb-crm moves both behind the gate'
 });
+const FILES = ['routes/books.js'].concat(fs.readdirSync(path.join(__dirname, '..', 'routes')).filter((f) => /^(books-.*|crm|relationships)\.js$/.test(f)).map((f) => 'routes/' + f));
+const DECIDE = /\bisOwner\(|\bmayDo\(|\bisInHouseAccountant\(|\bauditorMay\(|\bmayReadMoney\(|\bseatOf\(|\.identity\.hat\s*[!=]==|\.access_level\s*[!=]==|\bcanSeeCosts\(/;
+const found = new Set();
+FILES.forEach((file) => {
+  const prefix = file === 'routes/books.js' ? '' : file.replace(/^routes\/(books-)?/, '').replace(/\.js$/, '') + ' ';
+  let cur = null;
+  fs.readFileSync(path.join(__dirname, '..', file), 'utf8').split('\n').forEach((l) => {
+    const m = l.match(/^\s*router\.(get|post|put|delete|patch)\(\s*'([^']+)'/);
+    if (m) cur = m[1] === 'get' ? prefix + 'GET ' + m[2] : null;
+    else if (cur && DECIDE.test(l) && !/^\s*(\/\/|\*)/.test(l)) found.add(cur);
+  });
+});
+/* hostile: the scan must see a new second decider */
+check(DECIDE.test('if (!isOwner(req)) return') && DECIDE.test("req.identity.hat === 'act'") && DECIDE.test('await mayReadMoney(req)'), 'the decider shapes are caught');
 found.forEach((r) => check(!!ALLOW[r], r + ' decides a seat inside its body but is not on the list: use the shared gate (moneyReader / mayReadMoney) or list it with its reason'));
 Object.keys(ALLOW).forEach((r) => check(found.has(r), 'the list row "' + r + '" no longer matches a GET handler: remove it'));
 console.log('\n  ' + (passed + failed) + ' checks, ' + failed + ' failed');
