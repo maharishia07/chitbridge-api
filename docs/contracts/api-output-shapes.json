@@ -5477,6 +5477,9 @@
               "returned_minor": {
                 "type": "number"
               },
+              "returned_items": {
+                "type": "array"
+              },
               "from": {
                 "type": "string"
               },
