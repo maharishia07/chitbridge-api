@@ -40,6 +40,7 @@ const GUARDS_PART = [
   'last-bill-date-guard.test.cjs', // P-C (#1530): a last-bill date reads doc_date, never created_at
   'bankr7-overtaken.test.cjs', // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
   'drift-r8-bank-one-day.test.cjs', // DRIFT R8 (29 Nov): the day a bank sign-off claims has one definition (evidenceFields.signed_to) for Bank, TB, Home, To do and the practice list
+  'bank-status-one-reader.test.cjs', // BANKFIX2 (30 Nov): ONE status of a sign-off; a difference after the sign-off is never reconciled (the walk's 21,361.00 / 21,212.50 / 148.50 / Oct 75.00) + the guard that every door reads it
   'bank-figure-parity.test.cjs', // BANK HARD (29 Nov): every door that says what the bank leaves unexplained (statement-files, To do, practice, trial balance, the Home card) gives the one reader's per-account, per-currency figure
   'drift-r8-chit-line-one-read.test.cjs', // DRIFT R8 (29 Nov): chit_line lines and deliveries read by one column list and one select (amend.LINE_COLUMNS, deliverline.PROGRESS_SQL)
   'bank-source-ref.test.cjs', // R7-07: a Day book entry from a bank line names that line (bank_line)
