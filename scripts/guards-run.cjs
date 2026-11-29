@@ -58,9 +58,11 @@ function failureLines(out) {
 }
 
 /** ⚠️ never an empty reason: a red row on the board with no words is a question nobody can answer */
-function reasonOf(list, checkCount, status) {
+function reasonOf(list, checkCount, status, seconds, out) {
   if (list.length) return list.join('\n');
-  return checkCount === 0 ? 'counted no checks' : 'exit ' + status;
+  /* 29 Nov: engine-boundary read '0 checks' on CI with no line saying why: say how long it ran, how it ended and its last words */
+  const last = String(out || '').trim().split('\n').pop().slice(0, 160);
+  return checkCount === 0 ? 'counted no checks (ran ' + Math.round(seconds || 0) + ' s, status ' + status + (last ? ', last line: ' + last : ', no output at all') + ')' : 'exit ' + status;
 }
 
 /** run one guard; { text, lines, checkCount, broken, row } where lines is what to print for it (printed in list order by runGuards) and row is the JUnit entry */
@@ -72,12 +74,12 @@ async function runGuard(TESTS, text, KEY) {
   const broken = status !== 0 || /\bFAIL\b/.test(out) || checkCount === 0;
   const lines = ['  ' + (broken ? 'FAIL' : ' ok ') + '  ' + shortName(text).padEnd(22) + String(checkCount).padStart(4) + ' checks'];
   const list = broken ? failureLines(out) : [];
-  if (broken) lines.push(list.map((item) => '          ' + item).join('\n'));
+  if (broken) lines.push(list.length ? list.map((item) => '          ' + item).join('\n') : '          ' + reasonOf(list, checkCount, status, seconds, out));
   const row = {
     name: KEY(text),
     status: broken ? 'fail' : 'pass',
     time: seconds,
-    message: broken ? reasonOf(list, checkCount, status) : '',
+    message: broken ? reasonOf(list, checkCount, status, seconds, out) : '',
     output: broken ? out.split('\n').slice(-40).join('\n') : ''
   };
   return { text, lines, checkCount, broken, row };
