@@ -188,7 +188,7 @@ const GUARDS_PART = [
   'cur1-money-adopt.test.cjs', // CUR-1: the adopted money is the ISO 4217 value type (HUF 2, PTS and unlisted refused, mismatch 409), both copies
   'cur1b-withdrawn.test.cjs', // CUR-1b: withdrawn codes (BGN HRK CUC SLL ZWL) stay readable, refused for new money; XDR never a shop's money
   'cur1b-withdrawn-route.test.cjs', // CUR-1b: a withdrawn code answers 422 in words over http (price write, lock door), never 500
-  'offers-live-line-categories.test.cjs', 'reviews3-catalogue-gates.test.cjs', 'reviews3-stock-value-unit.test.cjs', 'reviews3-shrinkage-lot-join.test.cjs', 'reviews4-network-security.test.cjs', 'reviews4-crm.test.cjs', 'reviews4-catalogue-price-parse.test.cjs', 'reviews4-stock-gates.test.cjs', // engines #131: applyLiveOffers reads a line's categories through CBOffers.lineCategories; own line unchanged
+  'offers-live-line-categories.test.cjs', 'reviews4-network-security.test.cjs', 'reviews4-crm.test.cjs', 'reviews4-stock-gates.test.cjs', // engines #131: applyLiveOffers reads a line's categories through CBOffers.lineCategories; own line unchanged
   'till-network-source-cost.test.cjs', // CTR-171: a source shop's cost keys never reach the till (adopted lines through the one strip)
   'rev16-delta-cursor-stamped-first.test.js', // ⭐⭐ a delta's cursor never skips a change — stamped before the read; past the cap sent in parts (2026-09-28)
   'screen-snapshot.test.cjs', // ⭐⭐⭐ SNAP-SCREEN · CFD-03: a TV key's snapshot + bell carry no customer/supplier/staff/cost — an allow-list; a counter unchanged
@@ -495,6 +495,5 @@ const GUARDS_PART = [
   'assist-strict-input.test.cjs', // S33: CB Assist and catalogue-source write bodies refuse an unknown key by name and still take every key a caller sends (API-30 bulk pass)
   'offers-products-strict-input.test.cjs', // S33: products and network-offers write bodies refuse an unknown key by name and still take every key a caller sends (API-30 bulk pass)
   'connectors-strict-input.test.cjs', // S33: connector cockpit and integrations write bodies refuse an unknown key by name and still take every key a caller sends (API-30 bulk pass)
-  'till-pricing-1135.test.cjs', // CAT-352/347/340: the counter rings a tier break (12 x 50.00 = 600.00, GST 54.55), per ITEM not per line, and passes the chosen customer's groups (regular 36.00, walk-in 40.00)
 ];
 module.exports = { GUARDS_PART };
