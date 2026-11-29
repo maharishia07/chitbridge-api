@@ -360,6 +360,7 @@ const GUARDS_PART = [
   'fin-chit-books-agree.test.cjs', // M7a (12 Nov): a withdrawn bill takes no Mark-paid (CHIT_VOIDED), Mark unpaid closes the waiting press row, the credit limit counts bills waiting in books_outbox (a USD one beside an INR bill is refused)
   'canon-depth.test.js', // a 2000-deep body: the canon throws cleanly and the idempotency gate self-heals (calls next) — it had failed unseen, in no list
   'books-tally.test.cjs', // ⭐⭐ the pack's Tally files come from the connector's adapter — one Tally writer, Receipt byte-identical
+  'dues-one-reader.test.cjs', // R8-08: the staff accountant reads dues; one decider; a second in-handler seat check on a books GET fails unless listed
   'books-collections.test.cjs', // ⭐ CB Finance F1: /dues?finance=1 — limit · over_limit · interest SHOWN · owner only; plain /dues untouched
   'finance-one-due.test.cjs', // ⭐ R73/R75/R76 (24 Oct): ONE due figure — books-engines.netOpen nets a receipt on account against the bill; Remind (due_minor), Cash and the age bucket all ₹490; lowest = a day's row; rent template in the 30-day view; early-pay in rupees
   'books-fixes.test.cjs', // ⭐⭐⭐ the red-team findings of 2026-09-30 (M1–M12), each held by a check that was red before its fix

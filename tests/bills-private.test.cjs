@@ -9,10 +9,10 @@
  *      restricts (stored { on, msg }; the old 'on'/'off' string still read); a widen → 409 in a plain sentence; DSP → 409;
  *      a co-assist → 403
  *   B  writeStep: external → every party (state_log_fanout) · internal → my copy only · none → nothing at all
- *   C  a payment against a bill (moneySteps, called by the books confirm route): R-1400 · Paid ₹300 of ₹481.65 written
+ *   C  a payment against a bill (moneySteps, called by the books confirm route): R-1400 · Paid ₹300.00 of ₹481.65 written
  *      external by default; restricted to internal it stays mine; none writes nothing
  *   D  THE SELLER'S LIFECYCLE never contains a buyer step (their status, their goods-in, fanned here before the rule); the
- *      dispute IS there (DSP) and Dispute settled; the buyer's shared payment reads "Chola Auto Care paid ₹300 · ₹181.65 due";
+ *      dispute IS there (DSP) and Dispute settled; the buyer's shared payment reads "Chola Auto Care paid ₹300.00 · ₹181.65 due";
  *      when the buyer kept R-1400 internal there is no such row and no such line; the seller closes only on ITS ledger
  *   E  my own line at level none is not shown even if a row exists
  *   F  a status change on a bill is written as MY bill_step (internal), never fanned (no chit_log_all); any other chit still is
@@ -154,9 +154,9 @@ const srv = app.listen(0, '127.0.0.1', async () => {
     await BP.moneySteps(CUST, { direction: 'out', currency: 'INR' }, [{ against_ref: BILL, amount_minor: 30000 }], { id: BUYER_P, name: 'Ravi K' });
     const fan = wrote(/state_log_fanout/)[0];
     const sent = fan ? JSON.parse(fan.p[4]) : {};
-    ok('the buyer\'s part payment crosses (R-1400 external): ₹300 of ₹481.65, ₹181.65 due, from Chola Auto Care',
+    ok('the buyer\'s part payment crosses (R-1400 external): ₹300.00 of ₹481.65, ₹181.65 due, from Chola Auto Care',
       fan && sent.code === 'R-1400' && sent.amount_minor === 30000 && sent.of_minor === 48165 && sent.due_minor === 18165 && sent.party === 'Chola Auto Care' && sent.step === 'paid', JSON.stringify(sent));
-    ok('…and reads, in the buyer\'s own words, "Paid ₹300 of ₹481.65"', BP.label(sent, true) === 'Paid ₹300 of ₹481.65', BP.label(sent, true));
+    ok('…and reads, in the buyer\'s own words, "Paid ₹300.00 of ₹481.65"', BP.label(sent, true) === 'Paid ₹300.00 of ₹481.65', BP.label(sent, true));
     reset(); COPY = { chit_id: BILL, purpose: 'invoice', sender_entity_id: SHOP, business_json: Object.assign({ counter_bill: true }, tillBill) }; FLAGS = { system_folders: { 'R-1400': { msg: 'internal' } } };
     await BP.moneySteps(CUST, { direction: 'out', currency: 'INR' }, [{ against_ref: BILL, amount_minor: 30000 }], { id: BUYER_P });
     ok('R-1400 restricted to internal on the buyer: the payment stays in the buyer\'s history only', wrote(/state_log_fanout/).length === 0 && wrote(/INSERT INTO state_log/).length === 1);
@@ -178,7 +178,7 @@ const srv = app.listen(0, '127.0.0.1', async () => {
     const lines = (sb.history || []).map((h) => [h.code, h.label, h.by].join(' · '));
     ok('the seller\'s lifecycle has NO buyer step — no "Accepted by customer", nothing by the buyer but what was shared',
       !(sb.history || []).some((h) => /Accepted by customer|Bill accepted/.test(h.label)) && (sb.history || []).filter((h) => h.by === 'chola-ravi').length === 1, JSON.stringify(lines));
-    ok('…the buyer\'s shared part payment reads "R-1400 · Chola Auto Care paid ₹300 · ₹181.65 due · chola-ravi"', lines.indexOf('R-1400 · Chola Auto Care paid ₹300 · ₹181.65 due · chola-ravi') >= 0, JSON.stringify(lines));
+    ok('…the buyer\'s shared part payment reads "R-1400 · Chola Auto Care paid ₹300.00 · ₹181.65 due · chola-ravi"', lines.indexOf('R-1400 · Chola Auto Care paid ₹300.00 · ₹181.65 due · chola-ravi') >= 0, JSON.stringify(lines));
     ok('…and the bill stays Issued, open: only MY ledger closes it', sb.step === 'issued' && sb.open && !sb.paid, JSON.stringify(sb));
     PI = [{ chit_id: BILL, open_minor: 0, bill_minor: 48165, at: T3 }];
     sb = (((await call('GET', '/api/folders/' + B1300 + '/chits?state=all')).body.chits || [])[0] || {}).bill || {};
@@ -202,7 +202,7 @@ const srv = app.listen(0, '127.0.0.1', async () => {
     ok('the same dispute on the buyer\'s side: Disputed, DSP — both see it', buyerSide.step === 'disputed' && buyerSide.code === 'DSP');
 
     console.log('\n══ E · level none: not even in mine ══\n');
-    const mineRow = { step: 'paid', code: 'R-1400', label: 'Paid ₹300 of ₹481.65', by: 'tallytest', at: T3 };
+    const mineRow = { step: 'paid', code: 'R-1400', label: 'Paid ₹300.00 of ₹481.65', by: 'tallytest', at: T3 };
     const withLine = (levels) => steps.lifecycle({ side: 'received', status: 'pending', created: { by: 'x', at: T0 }, lines: [mineRow], levels });
     ok('R-1400 internal: my payment line is in my history', withLine({ 'R-1400': 'internal' }).history.some((h) => h.code === 'R-1400'));
     ok('R-1400 none: not even in mine', !withLine({ 'R-1400': 'none' }).history.some((h) => h.code === 'R-1400'));
@@ -251,7 +251,7 @@ const srv = app.listen(0, '127.0.0.1', async () => {
     ok('…no buyer status or goods-in in the history (status_accepted, delivered_line gone)', acts.indexOf('status_accepted') < 0 && acts.indexOf('delivered_line') < 0, JSON.stringify(acts));
     ok('…the bill\'s creation and the DISPUTE stay', acts.indexOf('created') >= 0 && acts.indexOf('dispute_raised') >= 0);
     const shared = (rd.body.state_log || []).find((r) => r.action === 'bill_step' && r.code === 'R-1400') || {};
-    ok('…the buyer\'s shared payment stays, in the seller\'s words', shared.detail === 'R-1400 · Chola Auto Care paid ₹300 · ₹181.65 due', JSON.stringify(shared));
+    ok('…the buyer\'s shared payment stays, in the seller\'s words', shared.detail === 'R-1400 · Chola Auto Care paid ₹300.00 · ₹181.65 due', JSON.stringify(shared));
     const mineStep = (rd.body.state_log || []).find((r) => r.action === 'bill_step' && r.code === 'B-1300') || {};
     ok('…my own step reads as mine (B-1300 · Completed)', mineStep.detail === 'B-1300 · Completed' && mineStep.mine === true, JSON.stringify(mineStep));
     const other = (rd.body.participants || []).find((p) => p.entity_id === CUST) || {};

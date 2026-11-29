@@ -1031,11 +1031,8 @@ const policy = require('../lib/policy');
 
 /** N1: an offer's amount in the SUPPLIER's own money (its stated currency; none stated → the bare amount); only a rupee supplier reads ₹ */
 function offerMoney(amount, currency) {
-  const stated = require('../lib/country-setup').currencyStated(currency),
-    digits = require('../lib/money').decimals(stated);
-  const figure = Number(amount).toFixed(digits);
-  if (stated === 'INR') return '₹' + figure; /* IN-only branch: the rupee shop reads exactly what it read before */
-  return stated ? stated + ' ' + figure : figure;
+  const digits = require('../lib/money').decimals(require('../lib/country-setup').currencyStated(currency));
+  return require('../lib/money-words').moneyWords(Math.round(Number(amount) * Math.pow(10, digits)), currency);
 }
 
 /**

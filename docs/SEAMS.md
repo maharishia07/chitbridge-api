@@ -11,17 +11,17 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 224 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 215 | `rows` | `crm.js` | still in them: |
-| 199 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 187 | `words` | `variant.browser.js` |  |
+| 200 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 189 | `words` | `variant.browser.js` |  |
 | 166 | `withEntity` | `books-hooks.js` |  |
 | 151 | `answer` | `availability.js` | from March; then nearest. |
 | 148 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 144 | `item` | `bank-band.js` |  |
-| 135 | `money` | `bill-privacy.js` |  |
+| 136 | `money` | `bill-privacy.js` | the api's line money: |
 | 121 | `list` | `cap-flag.js` |  |
-| 116 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 116 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
-| 115 | `entry` | `books-store.js` |  |
+| 118 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 116 | `entry` | `books-store.js` |  |
+| 115 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 106 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 104 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 103 | `next` | `dayopen.js` | the next thing to do — |
@@ -67,9 +67,9 @@ of file each thing is; this says what already does the job.
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 64 | `view` | `country-ready.js` |  |
 | 64 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
+| 62 | `account` | `home-facts.js` | OMITTED: |
 | 62 | `live` | `receivables.js` | the allocations that still count: |
 | 61 | `note` | `dbwatch.js` |  |
-| 61 | `account` | `home-facts.js` | OMITTED: |
 | 60 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 58 | `lines` | `cart.js` |  |
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
@@ -81,6 +81,7 @@ of file each thing is; this says what already does the job.
 | 53 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
 | 52 | `status` | `books-backfill.js` | read: |
 | 52 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
+| 52 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 52 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 51 | `gate` | `country-setup.js` | gate(h, entity): |
 | 51 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
@@ -89,7 +90,6 @@ of file each thing is; this says what already does the job.
 | 50 | `rate` | `convert.js` | A rate, with its evidence. |
 | 50 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 50 | `hold` | `orders.js` |  |
-| 50 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 49 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 49 | `rules` | `docnumber.js` | the rule set for a country — |
 | 48 | `shell` | `pick.js` |  |
@@ -104,11 +104,12 @@ of file each thing is; this says what already does the job.
 | 43 | `changes` | `books-store.js` |  |
 | 43 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 42 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
+| 42 | `guard` | `amend.js` | would disturb what has gone out. |
+| 42 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 42 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 41 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 41 | `opts` | `books-grant-filters.js` |  |
 | 41 | `money` | `cart.js` |  |
-| 41 | `guard` | `amend.js` | would disturb what has gone out. |
 | 41 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 41 | `entries` | `books-store.js` |  |
 | 40 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
@@ -142,12 +143,12 @@ of file each thing is; this says what already does the job.
 | 32 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 32 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
+| 32 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 31 | `bkDate` | `cap-books.js` |  |
 | 31 | `model` | `chit-sheet.js` |  |
 | 31 | `panel` | `sides.js` |  |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 31 | `group` | `identity.js` | again in a different costume. |
-| 31 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 30 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 30 | `head` | `list-ctl.js` |  |
 | 30 | `field` | `ui-field.js` | the part: |
@@ -208,4 +209,3 @@ of file each thing is; this says what already does the job.
 | 23 | `report` | `raida.js` | register at the one moment it must not. |
 | 23 | `told` | `signin-switched-off.js` | const words = (shop) => 'This account is switched off, so you cannot sign in. |
 | 23 | `heads` | `tax-lines.js` | The heads, summed. |
-| 22 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |

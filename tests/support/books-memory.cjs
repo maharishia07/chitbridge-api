@@ -91,7 +91,7 @@ function create() {
       });
       return Array.from(out.values());
     },
-    async statedExportLines(db, e, from, to, taxRoles, salesRole) {
+    async statedExportLines(db, e, from, to, taxRoles, salesRole, kind) { if (kind && kind !== 'export') return require('./books-memory-kind.cjs').statedKindRows(T, e, from, to, salesRole, kind); /* ACC-290: the same guards as the SQL (statedKindLines) */
       const day = (x) => String(x.posting_date).slice(0, 10), acct = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {}, out = new Map();
       const stated = (h) => T.chits.some((c) => c.entity_id === e && c.chit_id === h.source_chit_id && c.business_json && c.business_json.invoice && c.business_json.invoice._cb && c.business_json.invoice._cb.export === 'stated');
       T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening && stated(x)).forEach((h) => {
