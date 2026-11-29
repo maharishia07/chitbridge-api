@@ -562,6 +562,10 @@ const fakeDb = {
       return { rows: T.parties.filter((p) => p.customer && p.owner === (v || [])[0]).map((p) => ({ party_id: p.party_id, credit_days: p.credit_days == null ? null : p.credit_days,
         credit_limit_minor: p.credit_limit_minor == null ? null : String(p.credit_limit_minor), terms: p.terms || null })) };
     }
+    /* SUSPENSE (lib/books-suspense reverseGuard · parksWithClears): the entry's number, and the parks with a live clear — no suspense postings are modelled in memory (the real read is proved on Postgres), so none */
+    if (/^SELECT entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = \$2/.test(t.trim())) return { rows: (T.entries || []).filter((x) => x.entity_id === v[0] && x.entry_id === v[1]).map((x) => ({ entry_no: x.entry_no })) };
+    if (/^SELECT x\.entry_id AS entry_id FROM journal_entry x/.test(t.trim())) return { rows: [] };
+    if (/^SELECT pg_advisory_xact_lock\(/.test(t.trim())) return { rows: [] }; /* the lock has no memory shape (the race is proved on real Postgres) */
     /* R1-03 (lib/books-live-bill liveBillEntries): which of the asked entries are a live bill (sale_bill / purchase_bill, source chit:<id>, not reversed). The chit's own status is NOT modelled here: the real read is proved on Postgres (tests/r103-reverse-live-bill.realstack.cjs) */
     if (/^SELECT x.entry_id FROM journal_entry x/.test(t.trim())) {
       const asked = (v || [])[1] || [], mine = (T.entries || []).filter((h) => h.entity_id === (v || [])[0] && asked.indexOf(h.entry_id) >= 0);
