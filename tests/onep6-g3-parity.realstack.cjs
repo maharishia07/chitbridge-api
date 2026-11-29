@@ -13,6 +13,9 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  *   5 every `currency` the seat's answer names is the SHOP's, never the caller's.
  * KNOWN FAILURES (the ratchet): a route that fails parity on develop today is NOT fixed here; it is listed in KNOWN with the critic finding number. The run is green with the list; each later ONEP PR deletes the lines it heals:
  *   a listed pair that now passes FAILS the run ("healed: delete the line"), and the list may not grow (KNOWN_CEILING falls, never rises). A failure NOT in the list fails the run.
+ * RICH SEED (follow-up, coordinator 28 Nov): every shop also holds a customer and a supplier, a sales bill in a month that is then locked, an open sales bill and a supplier bill with due dates, a part payment,
+ * a cheque held, a debit note, terms, a recurring entry, an asset, a loan, a signed bank statement, a month pack and an opening entry, made through the books' own doors (lib/books.postEntry as books-mis.realstack does, and the
+ * owner's routes): no new seeder. The run PRINTS rows per route and shop and FAILS a route whose owner answer holds no rows in any shop unless EMPTY_OK names it with a reason and an owner (a ratchet: it may only shrink).
  * HAND-COMPUTED  each shop holds ONE posted journal: cash Dr 10000 / sales Cr 10000 (the owner accepts what the firm prepared), so the owner's Day book has 1 entry and the Trial balance 20000 of debits = credits.
  * Run: DATABASE_URL=postgres://cb_app:cbapp@localhost:5432/cb_s41 node tests/onep6-g3-parity.realstack.cjs   (CI: the integration job; set G3_REPORT=1 to print every difference and exit 0)
  * CARD      04-network/ACC-176-AUDITOR-GRANT
@@ -57,6 +60,24 @@ const DECLARED_CUTS = {
  * KNOWN FAILURES, each with its critic finding (PM/critic/ONEP-1-6-CRITIC-2026-11-28.md). Key: '<route>|<seat>' (every country) or '<route>|<seat>|<AU|AE|IN>'. The list may only shrink.
  */
 const KNOWN = {};
+/**
+ * ROUTES WHOSE OWNER ANSWER STAYS EMPTY after the rich seed, each with why and who owns the seed. A route listed here that now holds rows in a shop FAILS ("delete the line"). The list may only shrink.
+ */
+const EMPTY_OK = {
+  '/gst/lodged': 'needs a PRIOR financial year closed with returns declared lodged; a throwaway shop has one year of books. Seed: a bill in last year, then POST /year/:fy/close {returns_lodged:true}. Owner: cb-accounting'
+};
+const EMPTY_CEILING = 1;
+/** the query a route needs to answer at all (the same for every seat); a function of the shop's seed */
+const QUERY = {
+  '/bank/log': (s) => '?account=' + encodeURIComponent(s.bank) + '&from=' + s.from + '&to=' + s.to,
+  '/daybook': (s) => '?from=' + s.from + '&to=' + s.to,
+  '/ledger/:account': (s) => '?from=' + s.from + '&to=' + s.to,
+  '/pl': (s) => '?from=' + s.from + '&to=' + s.to,
+  '/attention': (s) => '?from=' + s.from + '&to=' + s.today,
+  '/depreciation/schedule': (s) => '?fy=' + encodeURIComponent(s.fy || '') + '&through=' + s.today
+};
+/** routes whose answer is ONE object (no list): their rows are the non-empty figures it holds */
+const SCALAR = new Set(['/status', '/health', '/attention']);
 const KNOWN_CEILING = 0;
 
 /** the detector tested on itself (a parity test that cannot see MORE, an empty 200 or the caller's currency would be green for ever): synthetic answers, each must be caught, one equal pair must not */
@@ -115,7 +136,7 @@ async function call(token, method, route, opts) {
   if (token) headers.authorization = 'Bearer ' + token;
   if (o.member) headers['x-books-for'] = o.member;
   if (o.role) headers['x-books-role'] = o.role;
-  if (/\/accept$/.test(route)) headers['idempotency-key'] = 'g3p-' + Math.random().toString(36).slice(2) + Date.now();
+  if (/\/accept$/.test(route) || (method === 'POST' && /\/payments$/.test(route))) headers['idempotency-key'] = 'g3p-' + Math.random().toString(36).slice(2) + Date.now();
   const res = await fetch(base + route, { method, headers, body: o.body === undefined ? undefined : JSON.stringify(o.body) });
   let body = null;
   try { body = await res.json(); } catch (_) { body = null; }
@@ -170,9 +191,79 @@ function compare(route, seat, shop, owner, seatRes) {
   return { kinds, detail };
 }
 
-const fill = (pattern, subst) => pattern.replace(':account', subst.account).replace(':fy', subst.fy).replace(/:[a-z]+/g, NO_ROW);
+const fill = (pattern, subst) => (pattern === '/party/:id/statement' && subst.party ? '/party/' + subst.party + '/statement' : pattern === '/packs/:id' && subst.pack ? '/packs/' + subst.pack : pattern).replace(':account', subst.account).replace(':fy', subst.fy).replace(/:[a-z]+/g, NO_ROW);
 const routes = () => [...new Set([...GRANT_READS, ...ADVISER_EXTRA_READS])].sort().map((pattern) => ({ pattern, adviserOnly: !GRANT_READS.has(pattern) }));
 const knownKey = (route, seat, shop) => [route.pattern + '|' + seat + '|' + shop.code, route.pattern + '|' + seat].find((key) => key in KNOWN);
+
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const TAX = { AU: (x) => ({ rate: 10, taxable: x, gst: x / 10 }), AE: (x) => ({ rate: 0, taxable: x }), IN: (x) => ({ rate: 12, taxable: x, cgst: x * 0.06, sgst: x * 0.06, igst: 0 }) };
+/** one seed step: tried, its answer printed, never fatal (the empty-route check below is the verdict) */
+async function step(shop, name, fn) {
+  try {
+    const r = await fn();
+    const bad = r && (r.refused || r.ok === false || (typeof r.status === 'number' && r.status >= 400));
+    console.log('  seed ' + shop.code + ' ' + name + ': ' + (bad ? 'REFUSED ' + JSON.stringify(r.body || r).slice(0, 260) : 'ok'));
+    return r;
+  } catch (e) { console.log('  seed ' + shop.code + ' ' + name + ': THREW ' + String(e && (e.message || e.code)).slice(0, 260)); return null; }
+}
+/** the rich seed: both parties, bills with due dates, a payment, a held cheque, a debit note, terms, recurring, asset, loan, signed statement, locked month, pack, opening */
+async function richSeed(M, shop, accounts, cash) {
+  const B = require(path.join(API, 'lib', 'books'));
+  const crypto = require('crypto');
+  /* the stranger rule (lib/books.partyOnList): money is recorded only for a party on the shop's customer or supplier list, so both parties are real businesses on those lists */
+  const mk = async (tag) => {
+    const bridgeId = 'CB' + RUN + shop.code + tag;
+    const { rows: [identity] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', $3, $4, $5) RETURNING identity_id`, [bridgeId, 'G3 ' + tag + ' ' + shop.code + ' ' + RUN, shop.country, shop.currency, bridgeId.toLowerCase()]);
+    madeIdentities.push(identity.identity_id);
+    return identity.identity_id;
+  };
+  const C = await mk('cu'), S = await mk('su');
+  await withEntity(M.id, async (h) => {
+    await h.query("INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, nickname) VALUES ($1, $2, 'entity', 'G3 customer')", [M.id, C]);
+    await h.query("INSERT INTO supplier_list (owner_entity_id, supplier_entity_id, nickname) VALUES ($1, $2, 'G3 supplier')", [M.id, S]);
+  });
+  const today = shopToday(), old = addDays(today, -40);
+  const bankRow = accounts.find((a) => !a.is_group && a.nature === 'asset' && (a.role === 'bank' || /bank/i.test(a.name || '')));
+  const tax = TAX[shop.code], cur = shop.currency;
+  const bill = (type, ref, date, due, party, amount, extra) => B.postEntry(null, M.id, Object.assign({ type, ref, date, due_date: due, currency: cur, party, source_ref: 'g3:' + RUN + ref, by_rate: [tax(amount)], paid: {}, round_off: 0 }, extra || {}));
+  await step(shop, 'sales bill in the month to be closed (due, overdue)', () => bill('sale_bill', 'SB1', old, addDays(old, 30), C, 1000));
+  await step(shop, 'open sales bill (due in 27 days)', () => bill('sale_bill', 'SB2', addDays(today, -3), addDays(today, 27), C, 2000));
+  await step(shop, 'supplier bill (due in 26 days)', () => bill('purchase_bill', 'PB1', addDays(today, -4), addDays(today, 26), S, 800));
+  await step(shop, 'debit note on the supplier bill', () => B.postEntry(null, M.id, { type: 'purchase_return', ref: 'DN1', date: addDays(today, -2), currency: cur, party: S, against_ref: 'g3:' + RUN + 'PB1', source_ref: 'g3:' + RUN + 'DN1', by_rate: [tax(100)] }));
+  await step(shop, 'credit note to the customer (return)', () => B.postEntry(null, M.id, { type: 'return', ref: 'CN1', date: addDays(today, -1), currency: cur, party: C, against_ref: 'g3:' + RUN + 'SB2', source_ref: 'g3:' + RUN + 'CN1', by_rate: [tax(200)] }));
+  await step(shop, 'part payment from the customer', () => call(M.token, 'POST', '/api/books/payments', { body: { party_id: C, direction: 'in', amount_minor: 50000, currency: cur, mode: 'bank', allocate: 'oldest_first', received_at: addDays(today, -1), client_ref: 'g3p-' + RUN + shop.code } }));
+  await step(shop, 'a cheque held from the customer', () => call(M.token, 'POST', '/api/books/payments', { body: { party_id: C, direction: 'in', amount_minor: 30000, currency: cur, mode: 'cheque', allocate: 'none', received_at: today, client_ref: 'g3c-' + RUN + shop.code, cheque: { number: '100321', bank: 'Test Bank', date: addDays(today, 5) } } }));
+  await step(shop, 'shop terms', () => call(M.token, 'POST', '/api/books/terms', { body: { credit_days: 30, credit_limit_minor: 5000000 } }));
+  const setting = await withEntity(M.id, (h) => B.settingOf(h, M.id));
+  const expenseClass = ((B.packOf(setting) || {}).expense_classes || [])[0] || {};
+  await step(shop, 'a recurring entry', () => call(M.token, 'POST', '/api/books/recurring', { body: { name: 'G3 monthly fee', event: { kind: 'expense', class: expenseClass.role || expenseClass.code, amount: 10, paid_from: 'bank' }, frequency: 'monthly', next_on: addDays(today, 20) } }));
+  const assetClass = ((B.packOf(setting) || {}).asset_classes || [])[0];
+  await step(shop, 'an asset bought', () => call(M.token, 'POST', '/api/books/assets', { body: { name: 'G3 counter ' + RUN, class: assetClass && assetClass.class, cost: 5000, date: addDays(today, -20), how: 'bank', client_ref: 'g3a-' + RUN + shop.code } }));
+  await step(shop, 'a loan taken', () => call(M.token, 'POST', '/api/books/loans', { body: { ref: 'G3L' + RUN + shop.code, lender: 'Test Lender', amount: 20000, into: 'bank', rate: 9, date: addDays(today, -10) } }));
+  if (bankRow) {
+    /* the statement must tie to the books (BOOKS_FIGURE_DIFFERS): the bank account's balance from the trial balance on the two days, in minor units */
+    const balanceOn = async (day) => { const rows = ((await call(M.token, 'GET', '/api/books/trial-balance?asOf=' + day)).body || {}).rows || []; const r = rows.find((x) => String(x.code) === String(bankRow.code)) || {}; return Number(r.dr_minor || 0) - Number(r.cr_minor || 0); };
+    const day = addDays(today, -1), opening = await balanceOn(addDays(today, -2)), closing = await balanceOn(day);
+    await step(shop, 'a signed bank statement', () => call(M.token, 'POST', '/api/books/bank/statements', { body: { account: bankRow.code, currency: cur, file_hash: require('crypto').createHash('sha256').update('g3' + RUN + shop.code).digest('hex'), period_from: day, period_to: day, opening_minor: opening, closing_bank_minor: closing, closing_books_minor: closing, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0 } }));
+  }
+  const equity = accounts.find((a) => !a.is_group && a.nature === 'equity');
+  if (equity && cash) await step(shop, 'an opening balance', () => call(M.token, 'POST', '/api/books/opening', { body: { date: addDays(today, -60), rows: [{ code: cash, dr_minor: 100000 }, { code: equity.code, cr_minor: 100000 }], client_ref: 'g3o-' + RUN + shop.code } }));
+  const periods = (await call(M.token, 'GET', '/api/books/periods')).body || {};
+  const list = periods.periods || periods.rows || [];
+  const row = list.find((r) => String(r.start_date).slice(0, 10) <= old && String(r.end_date).slice(0, 10) >= old);
+  let pack = null;
+  if (row) {
+    const fy = row.fiscal_year || periods.fiscal_year;
+    await step(shop, 'the month of the old bill locked', () => call(M.token, 'POST', '/api/books/periods/' + fy + '/' + Number(row.period) + '/lock', { body: {} }));
+    pack = await step(shop, 'a month pack of the locked month', () => call(M.token, 'POST', '/api/books/packs', { body: { kind: 'month', fiscal_year: fy, period: Number(row.period) } }));
+  }
+  return { today, party: C, bank: bankRow ? bankRow.code : cash, from: addDays(today, -90), to: addDays(today, 30), pack: pack && pack.body && pack.body.pack && pack.body.pack.pack_id, fy: row ? String(row.fiscal_year || periods.fiscal_year) : null };
+}
+/** the rows of an answer: the distinct array elements met (an array of 12 bars is 12 rows) */
+const figureCount = (value) => Object.values(leaves(value, '', {})).filter((v) => !nullish(v) && v !== '0' && v !== 'false').length;
+const rowCount = (value, pattern) => SCALAR.has(pattern) ? figureCount(value) : rowCountOf(value);
+const rowCountOf = (value) => new Set(Object.keys(leaves(value, '', {})).map((p) => (/^(.*?\[\d+\])/.exec(p) || [])[1]).filter(Boolean)).size;
+const rowsByRoute = {};
 
 async function oneShop(P, shop, people, results) {
   const M = await business('m' + shop.code.toLowerCase(), shop);
@@ -196,15 +287,18 @@ async function oneShop(P, shop, people, results) {
   const accepted = reviewed.status === 200 ? await call(M.token, 'POST', '/api/books-actions/' + prepared.body.action_id + '/accept', { body: { store_id: M.id, body_hash: prepared.body.body_hash, total_minor: 10000, currency: shop.currency } }) : reviewed;
   tally(shop.code + ' seed: one journal posted (cash Dr / sales Cr 10000)', accepted.status === 200, JSON.stringify([prepared.status, reviewed.status, accepted.status, accepted.body]));
   if (accepted.status !== 200) return;
-  const subst = { account: cash, fy: String(new Date().getUTCFullYear()) };
+  const rich = await richSeed(M, shop, accounts, cash);
+  const subst = { account: cash, fy: rich.fy || String(new Date().getUTCFullYear()), party: rich.party, pack: rich.pack };
   for (const route of routes()) {
-    const target = '/api/books' + fill(route.pattern, subst);
+    const target = '/api/books' + fill(route.pattern, subst) + (QUERY[route.pattern] ? QUERY[route.pattern](rich) : '');
     const owner = await call(M.token, 'GET', target);
     for (const seat of SEATS) {
       const who = seat === 'auditor' ? people.u : people.a;
       const seatRes = await call(who.token, 'GET', target, { member: M.id, role: seat });
       const { kinds, detail } = compare(route, seat, shop, owner, seatRes);
       if (hasRows(owner.body)) withRows.add(route.pattern);
+      if (seat === SEATS[0] && owner.status === 200 && !hasRows(owner.body)) console.log('  empty ' + shop.code + ' ' + route.pattern + ': ' + JSON.stringify(owner.body).slice(0, 300));
+      if (seat === SEATS[0]) (rowsByRoute[route.pattern] = rowsByRoute[route.pattern] || {})[shop.code] = owner.status === 200 ? rowCount(owner.body, route.pattern) : 'HTTP ' + owner.status;
       results.push({ route: route.pattern, seat, shop: shop.code, ownerStatus: owner.status, seatStatus: seatRes.status, kinds, detail, key: knownKey(route, seat, shop) });
     }
   }
@@ -220,6 +314,7 @@ async function main() {
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books', require(path.join(API, 'routes', 'books-opening.js'))); /* the opening balances page's reads (server.js mounts it beside books.js) */
   app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
@@ -245,6 +340,16 @@ async function main() {
   tally('the known-failure list has not grown (' + Object.keys(KNOWN).length + ' lines, ceiling ' + KNOWN_CEILING + ')', Object.keys(KNOWN).length <= KNOWN_CEILING);
   note('\nroutes covered: ' + routes().length + ' (' + [...GRANT_READS].length + ' GRANT_READS + ' + [...ADVISER_EXTRA_READS].filter((p) => !GRANT_READS.has(p)).length + ' adviser-only) × 2 seats × ' + SHOPS.length + ' shops = ' + results.length + ' comparisons');
   for (const code2 of Object.keys(perCountry)) note('  ' + code2 + ': ' + perCountry[code2].pass + ' pass · ' + perCountry[code2].known + ' known-fail · ' + perCountry[code2].fail + ' FAIL · ' + perCountry[code2].healed + ' healed-not-deleted');
+  /* THE EMPTY-ROUTE CHECK: rows per route and shop; a route empty in EVERY shop fails unless EMPTY_OK names it; an EMPTY_OK route that holds rows fails (delete the line) */
+  note('\n  rows in the owner answer, per route (AU / AE / IN):');
+  for (const r of routes()) note('    ' + r.pattern.padEnd(26) + SHOPS.map((s) => String((rowsByRoute[r.pattern] || {})[s.code])).join(' / '));
+  for (const r of routes()) {
+    const counts = SHOPS.map((s) => (rowsByRoute[r.pattern] || {})[s.code]);
+    const anyRows = counts.some((n) => Number(n) > 0);
+    if (!anyRows && !(r.pattern in EMPTY_OK)) tally('rows: ' + r.pattern + ' holds rows in the owner answer of at least one shop', false, 'counts ' + counts.join('/') + ': seed it, or name it in EMPTY_OK with the reason and the owner');
+    if (anyRows && (r.pattern in EMPTY_OK)) tally('rows: EMPTY_OK["' + r.pattern + '"] now holds rows: delete the line (the ratchet only shrinks)', false, counts.join('/'));
+  }
+  tally('the empty-route list has not grown (' + Object.keys(EMPTY_OK).length + ' lines, ceiling ' + EMPTY_CEILING + ')', Object.keys(EMPTY_OK).length <= EMPTY_CEILING);
   note('  owner answers holding rows (where a 200-empty can be seen): ' + withRows.size + ' of ' + routes().length + ': ' + [...withRows].sort().join(' '));
   /* the guard that fails without the enforcer: a run that compared nothing is not green */
   tally('the run compared every listed route for every seat and shop', results.length === routes().length * SEATS.length * SHOPS.length, results.length);
