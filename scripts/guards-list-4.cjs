@@ -33,5 +33,6 @@ const GUARDS_PART = [
   'books-bill-shown-ref.test.cjs', // batch auditor-1129b: P2-12 a debit note narrates the bill's own number, never its raw id (lib/books-bill-ref.shownRef)
   'books-card-clearing.test.cjs', // batch auditor-1129b: P2-11 card takings unsettled: FIFO age, one reader (lib/books-card-clearing)
   'r6-quarter-signoff.test.cjs', // batch auditor-1129b: R6 P2-8/13 practice row names its quarter, Day book line party_no
+  'tax-credit-one-rule.test.cjs', // R7-05: ONE tax-credit decision for every door that claims a purchase credit (29 Nov)
 ];
 module.exports = { GUARDS_PART };
