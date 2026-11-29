@@ -156,9 +156,9 @@ const ASOF = '2026-10-12';
     ok('the same press twice is ONE journal (client_ref)', again.status === 200 && r3.body.payables.total_minor === 5040000, String(r3.body.payables && r3.body.payables.total_minor));
     WHO = mk('99999999-9999-4999-8999-999999999999', { parent_entity_id: SHOP });
     const den = await q('GET', '/dues?side=supplier&finance=1');
-    ok('not the owner → 403 with the Payables sentence', den.status === 403 && den.body.message === 'Only the owner may see what you owe.', den.status + ' ' + JSON.stringify(den.body));
+    ok('not the owner → 403 with the Payables sentence', den.status === 403 && den.body.message === "Only the owner or the shop's accountant may see what you owe.", den.status + ' ' + JSON.stringify(den.body));
     const den2 = await q('GET', '/dues?finance=1');
-    ok('…and Collections keeps its own sentence', den2.status === 403 && den2.body.message === 'Only the owner may see collections.', JSON.stringify(den2.body));
+    ok('…and Collections keeps its own sentence', den2.status === 403 && den2.body.message === "Only the owner or the shop's accountant may see collections.", JSON.stringify(den2.body));
     WHO = null;
   } finally { CLOCK.reset(); srv.close(); }
 
