@@ -7764,7 +7764,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 756,
-   "hash": "f43e227347f30ef7",
+   "hash": "1d102cd973e605e3",
    "does": "A horizon in days and a date in -> we read the cash held and what falls due in and out -> the cash position (owner only).",
    "errors": {
     "count": 2,
@@ -7870,7 +7870,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 batch auditor-1129b RE-SIGN stage2 (hash 73c191df to f43e2273): diff read of commits 6657af520, 8d8d8cca3, 83e3a9552 (CARDCASH, Athi 29 Nov 2026) for routes/books.js GET /cashflow, lib/books-cashflow.js (channelRows sums every account of a channel role, apartFromTransit, transitFigures, read carries policy cash_headline_includes) and lib/cash-roles.js. The answer gains in_transit[], in_transit_minor, headline_includes[], headline_minor, all in the closed output shape and in the web-api.json example, FIELDS.md rows written. BEHAVIOUR NOTE for the area (finance / reports): opening_minor, drawer_minor, bank_minor and the series now exclude card and UPI settlement ledgers, which move to in_transit; this is the owner decision of 29 Nov (Athi), documented in FIELDS.md, not an api invention. 13 columns true on a fresh register run, same statuses and gate, additive keys otherwise.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: handler diff read; adds in_transit[], in_transit_minor, headline_includes[], headline_minor, all required and typed with items in api-output-shapes.json and web-api.json; opening/drawer/bank_minor now cash + bank only (settlement channels apart), changelog line added, additive for older web; error shape and codes unchanged (COST_BLIND, LEDGER_OFF); 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10349,7 +10349,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 777,
-   "hash": "4805f4691ee185fb",
+   "hash": "6728c799eec2de53",
    "does": "A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.",
    "errors": {
     "count": 1,
@@ -10456,7 +10456,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: cash block now typed in api-output-shapes.json with the four new keys (in_transit items, headline_includes enum), web-api.json example updated; same keys as cashflow, additive; 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -43692,7 +43692,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 batch auditor-1129b RE-SIGN stage2 (hash e2ef9ca3 to 7104215e): handler text unchanged since the last sign-off (git log -L on routes/entities.js 347-358 shows only UX-226b, outside the handler body); the operation moved because the flags schema gains cash_headline_includes (CARDCASH 8d8d8cca3): lib/policy-books.js FLAGS row, type set, max 8, options upi and card (cash-roles TRANSIT_ROLES), default empty, MONEY_TAX_OWNER so refusalFor answers the one OWNER_ONLY 403 for a non-owner (checked on the live lib: non-owner refused with the owner sentence, owner null). One more value in the closed flags object, same statuses and gate, FIELDS.md row present, 13 columns true.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: route unchanged, hash moved by the new owner-only set flag cash_headline_includes (options card/upi, max 8, default [], shared set validation); error shape and codes unchanged; 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
