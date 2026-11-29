@@ -63,6 +63,7 @@ const INFRA = [
   'chits-trace-batch.js',
   'connectors-gates.js',
   'crm-timeline-rows.js',
+  'crm-timeline-ledger.js', /* R8-03: the party timeline's ledger rows, read from the statement's own journal lines (books-store.ledgerLines); a read and a fold, no rule of its own */
   'ctp-guards.js',
   'definitions-guards.js',
   'entities-me.js',
