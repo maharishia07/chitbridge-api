@@ -344,6 +344,7 @@ const GUARDS_PART = [
   'ai-box.test.cjs',
   'books-events-batch.test.cjs', // red1129: the bank Add batch route, 15 checks
   'ad-f04-rail-tax-invoice.test.cjs', // red1129: enrolled by the integrator, green on sit-in
+  'inesc1-invoice-date-one-reader.test.cjs', // INESC1 1129: one reader of a stored invoice's date; red when books-evidence bypasses withDocDtls
   'ad-f05-past-year-lock.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'aj-double-count.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'books-replay-locked-month.test.cjs', // red1129: enrolled by the integrator, green on sit-in
