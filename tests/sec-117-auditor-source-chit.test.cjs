@@ -29,12 +29,13 @@ const fake = (log) => ({ query: async (sql, params) => { log.push({ sql, params 
   assert.ok(/source_chit_ids/.test(ev.sourceOfSql('$1', '$2')) && /source_chit_id =/.test(ev.sourceOfSql('$1', '$2')), "both the entry source and a day's source list");
 
   /* the answer is an ALLOW-LIST: a hostile key and a hostile header column never appear; who else holds the chit, the internal history and the actions go */
-  const full = { header: { chit_id: LINKED, all_recipients: [{ email: 'a@example.com' }], created_by_actor_id: 'x', hostile_column: 'secret', business_json: { kind: 'invoice' } }, detail: { line_items: [] }, participants: [{ display_name: 'P' }], state_log: [{ detail: 'internal note' }], line_assignment: { a: 1 }, books_wait: { why: 'x' }, actions: { accept: { ok: true } }, attachments: [], hostile_top: 1, _timing: {} };
-  const cut = ev.sourceView(full);
+  const full = { header: { chit_id: LINKED, all_recipients: [{ role: 'sender', display_name: 'Shop', bridge_id: 'CB1', entity_id: SHOP, email: 'a@example.com' }, { role: 'receiver', display_name: 'Other Pty', bridge_id: 'CB2', entity_id: OTHER, email: 'b@example.com' }], created_by_actor_id: 'x', hostile_column: 'secret', business_json: { kind: 'invoice' } }, detail: { line_items: [] }, participants: [{ display_name: 'P' }], state_log: [{ detail: 'internal note' }], line_assignment: { a: 1 }, books_wait: { why: 'x' }, actions: { accept: { ok: true } }, attachments: [], hostile_top: 1, _timing: {} };
+  const cut = ev.sourceView(full, SHOP);
   for (const gone of ['participants', 'state_log', 'line_assignment', 'books_wait', 'hostile_top', '_timing']) assert.strictEqual(cut[gone], undefined, gone + ' is cut');
   assert.deepStrictEqual(cut.actions, {}, 'no action is offered');
   assert.strictEqual(cut.read_only, true);
-  assert.deepStrictEqual(Object.keys(cut.header).sort(), ['business_json', 'chit_id'], 'header: only the allow-list');
+  assert.deepStrictEqual(Object.keys(cut.header).sort(), ['all_recipients', 'business_json', 'chit_id'], 'header: only the allow-list');
+  assert.deepStrictEqual(cut.header.all_recipients, [{ role: 'sender', display_name: 'Shop', bridge_id: 'CB1', entity_id: SHOP }, { role: 'receiver', display_name: 'Other Pty', bridge_id: 'CB2' }], "the two sides as issued; only the client's own id is named, no e-mail, no other entity id");
   assert.ok(cut.detail && cut.attachments, 'the document and its file list stay');
 
   /* the fence: the uuid path passes for a GET, every other method is refused read-only, a static sibling stays closed */
@@ -63,7 +64,7 @@ const fake = (log) => ({ query: async (sql, params) => { log.push({ sql, params 
     assert.ok(body.includes('await markRead(db, req, chit_id);') && body.includes('await firstOpened(db, req, chit_id, entity_id);') && body.includes('await participantsRows(db, req, chit_id)'), 'the writes and the cross-entity read go through the helpers');
     for (const helper of HELPERS) assert.ok(src.includes(NO_GRANT.replace('HELPER', helper)), helper + ') does nothing under a grant');
     assert.ok(body.includes('${participantsColumn(req)} AS participants') && src.includes('const participantsColumn = (req) => (req.acting_for_grant ? "\'[]\'::json"'), 'the one-shot read never calls the participants function under a grant');
-    assert.ok(body.includes('res.json(cutForGrant(req, costView.chitAnswer(') && src.includes("(req.acting_for_grant ? require('../lib/books-evidence').sourceView(answer) : answer)"), 'the answer is cut LAST');
+    assert.ok(body.includes('res.json(cutForGrant(req, costView.chitAnswer(') && src.includes("(req.acting_for_grant ? require('../lib/books-evidence').sourceView(answer, entityId(req)) : answer)"), 'the answer is cut LAST');
   }
   routeGuard(text);
   assert.throws(() => routeGuard(text.replace('isSourceOf(db, entity_id, req.params.chit_id)', 'true')), 'MUTATION: dropping the link check goes red');

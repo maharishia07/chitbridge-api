@@ -68,13 +68,10 @@ jobs:
       - name: Twin web branch?
         id: twin
         env:
-          B: ${{ github.head_ref || github.ref_name }}
-        run: |
-          # the batch branches are named per repo (batch/api-<date> here, batch/web-<date> there): the twin of batch/api-X is batch/web-X
-          case "$B" in batch/api-*) B="batch/web-${B#batch/api-}";; esac
-          if [ -n "$B" ] && git ls-remote --exit-code --heads https://github.com/maharishia07/chitbridge-web "$B" >/dev/null 2>&1; then
-            echo "ref=$B" >> "$GITHUB_OUTPUT"; echo "twin: testing against chitbridge-web branch $B"
-          else echo "ref=main" >> "$GITHUB_OUTPUT"; echo "no twin: chitbridge-web main"; fi
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          BASE_REF: ${{ github.base_ref }}
+        # twin branch, else the PR's base branch (develop for a develop PR), main last: tools/twin-ref.sh
+        run: bash chitbridge-api/tools/twin-ref.sh chitbridge-web batch/api- batch/web-
       - uses: actions/checkout@v4
         with:
           repository: maharishia07/chitbridge-web
@@ -85,13 +82,11 @@ jobs:
         id: engtwin
         if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
         env:
-          B: ${{ github.head_ref || github.ref_name }}
-          T: ${{ secrets.ENGINES_READ_TOKEN }}
-        run: |
-          case "$B" in batch/api-*) B="batch/engines-${B#batch/api-}";; esac
-          if [ -n "$B" ] && git ls-remote --exit-code --heads "https://x-access-token:$T@github.com/maharishia07/chitbridge-engines" "$B" >/dev/null 2>&1; then
-            echo "ref=$B" >> "$GITHUB_OUTPUT"; echo "twin: testing against chitbridge-engines branch $B"
-          else echo "ref=main" >> "$GITHUB_OUTPUT"; echo "no engines twin: chitbridge-engines main"; fi
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          BASE_REF: ${{ github.base_ref }}
+          TWIN_TOKEN: ${{ secrets.ENGINES_READ_TOKEN }}
+        # twin branch, else the PR's base branch (develop for a develop PR), main last: tools/twin-ref.sh
+        run: bash chitbridge-api/tools/twin-ref.sh chitbridge-engines batch/api- batch/engines-
       - name: chitbridge-engines (private — only when the token is set)
         if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
         uses: actions/checkout@v4
@@ -155,12 +150,10 @@ jobs:
       - name: Twin web branch?
         id: twin
         env:
-          B: ${{ github.head_ref || github.ref_name }}
-        run: |
-          # the batch branches are named per repo (batch/api-<date> here, batch/web-<date> there): the twin of batch/api-X is batch/web-X
-          case "$B" in batch/api-*) B="batch/web-${B#batch/api-}";; esac
-          if [ -n "$B" ] && git ls-remote --exit-code --heads https://github.com/maharishia07/chitbridge-web "$B" >/dev/null 2>&1; then
-            echo "ref=$B" >> "$GITHUB_OUTPUT"; else echo "ref=main" >> "$GITHUB_OUTPUT"; fi
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          BASE_REF: ${{ github.base_ref }}
+        # twin branch, else the PR's base branch (develop for a develop PR), main last: tools/twin-ref.sh
+        run: bash tools/twin-ref.sh chitbridge-web batch/api- batch/web-
       - uses: actions/checkout@v4
         with:
           repository: maharishia07/chitbridge-web
@@ -168,6 +161,8 @@ jobs:
           path: .side/chitbridge-web
       - name: docs/SEAMS.md has not drifted (node .side/chitbridge-web/tools/seams.cjs --check --repo api)
         run: node .side/chitbridge-web/tools/seams.cjs --check --repo api
+      - name: Twin checkouts fall back to the PR base branch, then main (tools/twin-ref.sh; tests/twin-ref-guard.test.cjs)
+        run: node tests/twin-ref-guard.test.cjs
 
   api-standard:
     # API-1 (API-STANDARD S15/S16, 22 Oct 2026): the API REGISTER equals what the code says, a route this PR adds or changes meets the standard, and the count of
@@ -438,6 +433,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/acc-176b-adviser-realauth.realstack.cjs
+      - name: "ONEP-6 G3 parity - every GRANT_READS and ADVISER_EXTRA_READS route, owner vs adviser vs auditor, AU AE IN, same query = equal answers after the declared cuts; a seat seeing MORE or a 200-empty fails; known failures listed with their critic finding, the list only shrinks (real sign-in, real Postgres, cb_app, RLS on)"
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/onep6-g3-parity.realstack.cjs
       - name: R3 · the bell's Clear all covers the Query and reply notices derived from review marks (real sign-in, real Postgres, cb_app, RLS on)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
