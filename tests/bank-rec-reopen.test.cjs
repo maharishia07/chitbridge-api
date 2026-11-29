@@ -81,7 +81,7 @@ function standIn(statements) {
   check('a second re-open is refused 409', (await refusal(() => Reopen.reopen(db, SHOP, ACCOUNT, 1, 'again please', OWNER))).code === 'BANK_SIGNOFF_ALREADY_REOPENED');
   check('re-signing the same statement after the re-open is not "already signed" (mustBeNew sees live rows only)', (await refusal(() => Signoff.mustBeNew(db, SHOP, ACCOUNT, '2026-10-01', '2026-10-31', 'h', [0, 100, 100, 0]))) === null);
   const resign = await refusal(() => Signoff.readStatement({ currency: 'AUD', period_from: '2026-10-01', period_to: '2026-10-31', opening_minor: 0, closing_bank_minor: 107500, closing_books_minor: 100000, difference_minor: 7500, unmatched_lines: 0, file_hash: 'a'.repeat(64) }, 'AUD', (v) => v));
-  check('...and a re-sign with the 75.00 difference is refused 409 BANK_SIGNOFF_DIFFERENCE (rule 4)', resign && resign.code === 'BANK_SIGNOFF_DIFFERENCE' && resign.status === 409 && /AUD 75/.test(resign.message), resign && resign.message);
+  check('...and a re-sign with the 75.00 difference is refused 409 BANK_SIGNOFF_DIFFERENCE (rule 4)', resign && resign.code === 'BANK_SIGNOFF_DIFFERENCE' && resign.status === 409 && /A\$75\.00/.test(resign.message), resign && resign.message);
   check('unknown sign-off: 404', (await refusal(() => Reopen.reopen(db, SHOP, ACCOUNT, 99, 'no such one', OWNER))).status === 404);
   /* newest first */
   const two = standIn([sign(1, '2026-09-01', '2026-09-30'), sign(2, '2026-10-01', '2026-10-31')]);
@@ -109,7 +109,7 @@ function standIn(statements) {
   check('every reader of kind=statement carries LIVE, except the history list in read() (shows every sign-off, re-opened ones marked) and the MAX(seq) of unsigned() (found: ' + unfiltered.length + ')', unfiltered.length === 2 && unfiltered.some((l) => /MAX\(seq\)/.test(l)), unfiltered);
   check('LATEST_SQL and NEWEST_ANY_SQL carry LIVE', Log.LATEST_SQL('$1').includes("ro.line_key = 'reopen:'") && Log.NEWEST_ANY_SQL('$1').includes("ro.line_key = 'reopen:'"));
   const route = src('routes/books.js');
-  check('the re-open route is mounted on the books router and sits behind bankWriter (owner, in-house accountant; auditor and staff 403)', /bank-rec-reopen-route/.test(route) && /d\.noKey, d\.editor, d\.bankWriter, d\.on/.test(src('lib/bank-rec-reopen-route.js')));
+  check('the re-open route is mounted on the books router and sits behind bankWriter (owner, in-house accountant; auditor and staff 403)', /bank-rec-reopen-route/.test(route) && /deps\.noKey, deps\.editor, deps\.bankWriter, deps\.on/.test(src('lib/bank-rec-reopen-route.js')));
   check('the contract carries the route', /'POST \/bank\/statements\/:seq\/reopen'/.test(src('lib/books-contract.js')));
 
   console.log('bank-rec-reopen: ' + passed + ' passed, ' + failed + ' failed');

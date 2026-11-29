@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 2,
-  "meets": 702,
+  "partial": 0,
+  "meets": 704,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -8448,7 +8448,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 428,
-   "hash": "37b3588acc83ee9d",
+   "hash": "ff7a6622b43a98ea",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -8554,11 +8554,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "37b3588acc83ee9d"
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: routes/books.js diff read since the last sign-off (#1507 hash): one added read-only line, bank-rec-log.acceptedLinksIn(h,e,entries), so an entry accepted against a statement line also names it in entries[].bank_line (R8-04, #1518), same field and shape as the posted case, no new request key or status, no write. 13 machine columns re-read on the register row at ff7a6622b43a98ea and true; codes unchanged (LEDGER_OFF); paged read unchanged; business owner cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
@@ -9675,7 +9674,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 467,
-   "hash": "9366640e68b4e7b8",
+   "hash": "5ca79cdd88ff796f",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9790,11 +9789,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "9366640e68b4e7b8"
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: routes/books.js diff read since the last sign-off: account lookup moved to the one reader bank-rec-log.accountIn and each line gets bank_line (posted or accepted) from bank-rec-log.ledgerItems through Evidence.attach (R8-04, #1518); additive answer field, no new request key, status or code, read only. 13 machine columns re-read on the register row at 5ca79cdd88ff796f and true; note the unasked page is the whole range (reported column, not one of the 13, unchanged). Business owner cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
@@ -34210,7 +34208,7 @@
    "owner_area": "relationships",
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
-   "line": 1054,
+   "line": 1051,
    "hash": "afebf4d8f77fd1b3",
    "does": "Optional since date -> we list every business the shop has traded with, from the chits, so none needs adding first -> counterparties to score.",
    "errors": {
@@ -34334,7 +34332,7 @@
    "owner_area": "relationships",
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
-   "line": 1067,
+   "line": 1064,
    "hash": "00f435ab5f1dde1d",
    "does": "A counterparty id and optional since date -> we score how they trade with us from the shared chit copies and the shop's overdue policy -> their scorecard, or not-found.",
    "errors": {
@@ -49455,7 +49453,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1323,
-   "hash": "e1b5d3a83f7183a5",
+   "hash": "ab2a2bcdd2b6bb6c",
    "does": "A bank account, a sign-off number and a reason in -> we record that the sign-off was re-opened (who, when, why), the sign-off itself kept -> the re-open.",
    "errors": {
     "count": 3,
@@ -49567,7 +49565,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): NEW route, diff read (lib/bank-rec-reopen-route.js, lib/bank-rec-reopen.js, the contract entry in lib/books-contract.js, routes/books.js mount line), 13 machine columns true: schema_in (account, reason, closed body), schema_out (closed from recordings), error_shape and codes_registered (BANK_SIGNOFF_NOT_LATEST, BANK_SIGNOFF_ALREADY_REOPENED, REOPEN_REASON_REQUIRED, RESERVED_KEY, BOOKS_NOT_FOUND, OWNER_ONLY, LEDGER_OFF; each with its shopkeeper sentence), missing_input_answer 422, error_tests 401 403 404 409 422 500 503 (400 removed from the declared list: nothing in the route answers 400, a bad body is 422), foreign_id_404 proved in the books world (another shop sign-off number answers the unknown number 404 byte for byte; every query carries entity_id), strict_input, output_allowlist, trips_budgeted (1 trip, 3 statements). Insert-only: one row, nothing deleted; reason 3 to 500 characters; the later-month refusal names the month; gate bankWriter (owner and in-house accountant; staff 403 OWNER_ONLY, tested). The adviser door is decided out by the lane. Legacy answers frozen in docs/contracts/api-legacy.json. Behaviour owner cb-finance.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c: hash moved from e1b5d3a83f7183a5 by readability edits only (diff b5579ffdf..batch head of lib/bank-rec-reopen-route.js and lib/bank-rec-reopen.js read: d to deps rename, seq to signoffSeq, why to reasonText, header comments, legacy_words replaced by legacy_difference_minor on the statements list, not on this answer). Request body, 201 answer { reopened }, statuses 401 403 404 409 422 500 503 and the codes unchanged; 13 machine columns re-read on the register row at ab2a2bcdd2b6bb6c and true (tests/bank-rec-reopen, bank-reopen-seat, books-strict-input, role-matrix cover it). Adviser door stays refused until ADVISER_DOORS lists it: Athi grants decision, not changed here. Behaviour owner cb-finance.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50679,7 +50677,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1780,
-   "hash": "0783f72bab2aca59",
+   "hash": "42299c5b00be9c80",
    "does": "Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -50791,7 +50789,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: fixAX 10f507acc AX-F-02: the posting passes the event-guard (guardOf) so a reused client_ref with a changed body is 409 on every books write door; the 409 is registered and declared; same body and shape.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c (folds api #1529): routes/books.js diff read since the last sign-off: source_ref built by the one builder bank-source-ref.sourceRefOf('manual', ref) instead of the inline 'manual:' + ref; same value for a ref, null for none (sourceRefOf returns null when no ref), so stored rows, replays and answers are byte-identical; no new request key, status or code, idempotency unchanged. 13 machine columns re-read on the register row at 42299c5b00be9c80 and true (tests/bank-source-ref guard covers the builder). Business owner cb-accounting.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -76276,7 +76274,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/offers.js",
    "line": 103,
-   "hash": "3598884462736cfb",
+   "hash": "ece075fd97e5bbbc",
    "does": "Basket lines and optional offers from a key with the offers scope -> we price the basket with those offers, or the shop's own, and refuse bad quantities or prices -> subtotal, total and each adjustment.",
    "errors": {
     "count": 1,
@@ -76382,7 +76380,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-14 batch 14c: handlers and diff re-read (routes/offers.js, lib/offers-live.js, engines v1.92.0 adopt, lib/services.js); two merges moved the hash: #1223 CAT-312 (shared services.normLines and lineRefusal: a missing, blank or below-0 quantity or price now answers 400 BAD_QTY or BAD_PRICE in the one problem shape with the legacy keys kept; before it became a 0 line) and #1228 CAT-247 (ctx.timezone named by the server through shopZoneFor, not a caller key); response keys, statuses and LINES_REQUIRED unchanged; codes registered; strict_input exempt API-43; api-problem-offers 37 passed and cat-247-offer-window-zone 10 checks green; all 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1508 (batch auditor-1129c) stage2 RE-SIGN at ece075fd97e5bbbc: routes/offers.js diff read (2 lines): the default ctx.money (used only when the caller supplies none) now words an amount through lib/money-words.moneyWords in the currency own digits (A$75.00) instead of CODE 75.00. Wording of a text inside the answer only; no key, status, code or calculation changed (the minor-unit amount is built from the same roundMoney value). Error shapes untouched; raw error text unchanged. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -76408,7 +76406,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/offers.js",
    "line": 105,
-   "hash": "d52c12da902a0c6d",
+   "hash": "5203ad904ba52035",
    "does": "The same basket lines and offers from a key with the offers scope -> we price them as evaluate does and add a reason for each discount -> the totals with an explanation per adjustment.",
    "errors": {
     "count": 1,
@@ -76514,7 +76512,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-14 batch 14c: handlers and diff re-read (routes/offers.js, lib/offers-live.js, engines v1.92.0 adopt, lib/services.js); two merges moved the hash: #1223 CAT-312 (shared services.normLines and lineRefusal: a missing, blank or below-0 quantity or price now answers 400 BAD_QTY or BAD_PRICE in the one problem shape with the legacy keys kept; before it became a 0 line) and #1228 CAT-247 (ctx.timezone named by the server through shopZoneFor, not a caller key); response keys, statuses and LINES_REQUIRED unchanged; codes registered; strict_input exempt API-43; api-problem-offers 37 passed and cat-247-offer-window-zone 10 checks green; all 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1508 (batch auditor-1129c) stage2 RE-SIGN at 5203ad904ba52035: same one-line change to the default ctx.money in routes/offers.js as evaluate (money wording A$75.00 in explain text only); handler, validation chain, statuses and codes unchanged. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

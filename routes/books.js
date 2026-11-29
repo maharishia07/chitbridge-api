@@ -1793,7 +1793,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
       strict_date: true,
       lines: givenLines(b.lines, curOf(req)),
       ref: b.ref || null,
-      source_ref: ref ? 'manual:' + ref : null,
+      source_ref: require('../lib/bank-source-ref').sourceRefOf('manual', ref),
       by: byOf(req),
       against_ref: b.against_ref ? String(b.against_ref).slice(0, 120) : null
     };

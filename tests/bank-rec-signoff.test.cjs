@@ -26,6 +26,12 @@ assert.ok(/hash is needed/.test(refused(Object.assign({}, good, { file_hash: 'no
 assert.ok(/do not add up/.test(refused(Object.assign({}, good, { closing_bank_minor: 999 }), 'BANK_FIGURES_DONT_ADD').message), 'figures that do not add up are refused in words');
 const diff = refused(Object.assign({}, good, { closing_bank_minor: 157500, difference_minor: 7500, unmatched_lines: 0 }), 'BANK_SIGNOFF_DIFFERENCE');
 assert.ok(diff.status === 409 && /differ by .*75/.test(diff.message), 'RULEQ-4: a month with a bank/books difference is refused 409 BANK_SIGNOFF_DIFFERENCE naming the amount');
+/* moneyfmt (29 Nov): the refusal writes the figure as the web does: the currency's symbol and its own digits (STEERING 3b: one reader per fact) */
+for (const [cur, words] of [['AUD', 'A$75.00'], ['INR', '₹75.00'], ['AED', 'AED 75.00']]) {
+  let said = '';
+  try { S.readStatement(Object.assign({}, good, { currency: cur, closing_bank_minor: 157500, difference_minor: 7500, unmatched_lines: 0 }), cur, fileHash); } catch (error) { said = error.message; }
+  assert.ok(said.includes('differ by ' + words + '.'), cur + ' refusal reads ' + words + ': ' + said);
+}
 assert.ok(S.readStatement(Object.assign({}, good, { closing_bank_minor: 157500, exceptions_minor: 7500 }), 'INR', fileHash), 'timing items that explain the whole gap still sign off');
 assert.strictEqual(refused(Object.assign({}, good, { unmatched_lines: 2 }), 'BANK_LINES_UNMATCHED').status, 409, 'unmatched lines refuse the sign-off');
 assert.strictEqual(refused(Object.assign({}, good, { statement_end: '2026-10-15' }), 'BANK_SIGNOFF_PAST_STATEMENT').status, 409, 'a day past the statement is refused');

@@ -44,7 +44,9 @@ if (!fs.existsSync(WEB_TOOL) && process.env.CI) {
 } else {
   const run = spawnSync(process.execPath, [WEB_TOOL, '--root', API, '--against', process.env.CB_READABILITY_BASE || 'origin/develop'], { encoding: 'utf8', maxBuffer: 64 << 20, timeout: 120000 });
   const out = (run.stdout || '') + (run.stderr || '');
-  console.log(out.split('\n').map((line) => '        ' + line).join('\n'));
+  /* a waived growth is printed as "waived grew:", never as FAIL: the guards runner marks a guard broken when its output holds the word FAIL (guards-run.cjs), so a raw FAIL line would fail the waived file anyway */
+  const waivedLine = (l) => { const m = /FAIL grew: (\S+) \d+ -> (\d+)/.exec(l); const w = m && STAMP_WAIVERS.find((x) => x.file === m[1]); return Boolean(w && Number(m[2]) <= w.max); };
+  console.log(out.split('\n').map((line) => '        ' + (waivedLine(line) ? line.replace('FAIL grew:', 'waived grew:') : line)).join('\n'));
   /* the red lines that are NOT a waived growth; a waiver covers only "FAIL grew: <file> a -> b" with b <= max (growth beyond it is red again) */
   const red = out.split('\n').filter((l) => /^\s*FAIL /.test(l)).filter((l) => {
     const m = /FAIL grew: (\S+) \d+ -> (\d+)/.exec(l);
