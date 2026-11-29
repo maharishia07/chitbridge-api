@@ -111,9 +111,17 @@ jobs:
       - name: install (api)
         working-directory: chitbridge-api
         run: npm ci
+      # CISPEED (29 Nov): on a PR only the guards the change reaches (KG1 trace map, the web's tools/graph/trace.cjs) plus the invariants; core, unmapped or unreadable-map = the full list.
+      # develop, batch/*, main, the nightly and a dispatch always run the full list.
+      - name: trace map for the PR's guard selection
+        if: ${{ github.event_name == 'pull_request' }}
+        continue-on-error: true
+        run: node chitbridge-web/tools/graph/trace.cjs --repo api --root chitbridge-api --stdout > "$RUNNER_TEMP/trace-api.json"
       - name: scripts/guards.cjs
         working-directory: chitbridge-api
-        run: node scripts/guards.cjs --junit test-results/guards.xml
+        env:
+          SELECT_ARGS: ${{ github.event_name == 'pull_request' && format('--select {0}/trace-api.json --base origin/{1}', runner.temp, github.base_ref) || '' }}
+        run: node scripts/guards.cjs $SELECT_ARGS --junit test-results/guards.xml
       # l16 guards (16 Nov): the offline tests the l16 build added, enrolled here and not in the GUARDS list because scripts/guards.cjs is held at its file-size row (filesize.baseline.json).
       # RECON-QA-1 (18 Nov): the 12 offline files enrolled that day, live-grant-sql and 3 more offline guards (hat-gate-problem, public-base-host, sod-grant-default-seat), sit in this step too so guards.cjs stays at its row.
       # Each is offline (no DB, no network) and exits 1 on a failed check; a name here is a name every-test-is-enrolled counts as run.

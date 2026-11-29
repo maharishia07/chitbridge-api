@@ -128,7 +128,8 @@ async function runPool(items, jobs, work, onResult) {
 const jobsOf = () => Math.max(1, Number(process.env.GUARDS_JOBS) || (os.cpus() || []).length || 1);
 
 /** run the listed tests, print what the gate prints, write the JUnit file when asked; exits the process with 1 on any red file */
-async function runGuards({ files, all, TESTS, NEEDS_ENGINES, SKIP_ENGINES, JUNIT, KEY }) {
+async function runGuards({ files: listed, all, TESTS, NEEDS_ENGINES, SKIP_ENGINES, JUNIT, KEY }) {
+  const files = all ? listed : require('./guards-select.cjs').narrow(listed, process.argv); /* PR runs: only the guards the change reaches (--select <trace.json> --base <ref>); no flag = the whole list */
   const rowOf = {};
   let total = 0,
     failed = [],
