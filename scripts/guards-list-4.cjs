@@ -44,5 +44,6 @@ const GUARDS_PART = [
   'bank-accepted-link.test.cjs', // R8-04: an entry ACCEPTED against a statement line names it too (one live rule, one shape, undo and reversal drop it)
   'traceable-rows.test.cjs', // 29 Nov P-H: every reader of entry rows carries entry_id, entry_no, source, maker, time (the way back)
   'stored-fact-fresh.test.cjs', // 29 Nov P-G: a reader of a signed-off figure says whether the books moved since; the gaps are listed and only shrink
+  'patterns-guard.test.cjs', // 29 Nov: the four root-cause patterns (one fact two writers, list narrower than headline, two sides two dates, id in words), a known list with a verdict each
 ];
 module.exports = { GUARDS_PART };
