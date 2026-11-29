@@ -109,7 +109,7 @@ function standIn(statements) {
   check('every reader of kind=statement carries LIVE, except the history list in read() (shows every sign-off, re-opened ones marked) and the MAX(seq) of unsigned() (found: ' + unfiltered.length + ')', unfiltered.length === 2 && unfiltered.some((l) => /MAX\(seq\)/.test(l)), unfiltered);
   check('LATEST_SQL and NEWEST_ANY_SQL carry LIVE', Log.LATEST_SQL('$1').includes("ro.line_key = 'reopen:'") && Log.NEWEST_ANY_SQL('$1').includes("ro.line_key = 'reopen:'"));
   const route = src('routes/books.js');
-  check('the re-open route is mounted on the books router and sits behind bankWriter (owner, in-house accountant; auditor and staff 403)', /bank-rec-reopen-route/.test(route) && /d\.noKey, d\.editor, d\.bankWriter, d\.on/.test(src('lib/bank-rec-reopen-route.js')));
+  check('the re-open route is mounted on the books router and sits behind bankWriter (owner, in-house accountant; auditor and staff 403)', /bank-rec-reopen-route/.test(route) && /deps\.noKey, deps\.editor, deps\.bankWriter, deps\.on/.test(src('lib/bank-rec-reopen-route.js')));
   check('the contract carries the route', /'POST \/bank\/statements\/:seq\/reopen'/.test(src('lib/books-contract.js')));
 
   console.log('bank-rec-reopen: ' + passed + ' passed, ' + failed + ' failed');
