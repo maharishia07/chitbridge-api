@@ -2,7 +2,7 @@
  * bankp2-signoff-evidence.test.cjs - walk AU-R5 P1 (28 Nov 2026): a sign-off says what it rested on.
  * 1 a sign-off past the statement's end is refused 409 BANK_SIGNOFF_PAST_STATEMENT, nothing stored (hand case: lines to 25 Oct, statement ends 25 Oct, asked to 28 Nov).
  * 2 a sign-off to the statement end stores statement_to and open_lines (0). 3 a request without them (older web) still signs and stores NULL, no throw.
- * 4 evidenceFields: legacy row = "statement end not recorded · open lines not counted", signed_to = period_to; a recorded end earlier than period_to wins (min).
+ * 4 evidenceFields: legacy row = "the last day of the statement was not recorded · lines still open were not counted", signed_to = period_to; a recorded end earlier than period_to wins (min).
  * Break check: delete the statementEndOf call in appendStatement and case 1 fails; return period_to in evidenceFields.signed_to and case 4 fails.
  * Run: node tests/bankp2-signoff-evidence.test.cjs
  */
@@ -48,7 +48,7 @@ let n = 0; const ok = async (what, fn) => { await fn(); n++; console.log('  ok  
   });
   await ok('4 evidenceFields: legacy row says what is missing; a recorded earlier end wins', () => {
     const legacy = BRL.evidenceFields({ period_to: '2026-11-28', statement_to: null, open_lines: null });
-    assert.deepStrictEqual(legacy, { statement_end: null, signed_to: '2026-11-28', open_lines: null, evidence_words: 'statement end not recorded · open lines not counted', legacy_difference_minor: null });
+    assert.deepStrictEqual(legacy, { statement_end: null, signed_to: '2026-11-28', open_lines: null, evidence_words: 'the last day of the statement was not recorded · lines still open were not counted', legacy_difference_minor: null });
     const clean = BRL.evidenceFields({ period_to: '2026-10-25', statement_to: '2026-10-25', open_lines: 0 });
     assert.deepStrictEqual(clean, { statement_end: '2026-10-25', signed_to: '2026-10-25', open_lines: 0, evidence_words: null, legacy_difference_minor: null });
     assert.strictEqual(BRL.evidenceFields({ period_to: '2026-11-28', statement_to: '2026-10-25', open_lines: 0 }).signed_to, '2026-10-25');
