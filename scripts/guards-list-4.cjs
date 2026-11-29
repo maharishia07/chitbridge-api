@@ -26,6 +26,8 @@ const GUARDS_PART = [
   'guards-list.test.cjs', // apitrim 1129: the list in three parts is one array, in order, no name lost or twice
   'acc413-named-credit-both-sides.test.cjs', // ACC-413: a rail credit note that names a bill settles that bill at the buyer too (T9 184.80 / T2 1,136.00)
   'acc414-dispute-ref.test.cjs', // ACC-414: a dispute holds a real bill of the party (number or id); an unknown ref is 404, a settled bill 400
+  'bank-rec-reopen.test.cjs', // re-open a bank sign-off (record kept, reason, every reader, legacy flag)
+  'bank-reopen-seat.test.cjs', // the re-open door refuses a staff seat 403
   'bank-rec-signoff.test.cjs', // develop clean-up 2: the sign-off checks (lib/bank-rec-signoff.js), every refusal keeps its code and status
   'chit-read-marks.test.cjs', // develop clean-up 2: opening a chit marks it read; a books grant writes and reads nothing (lib/chit-read-marks.js, SEC-117)
   'base-branch-guard.test.cjs', // 29 Nov: no CI step fetches or diffs a literal main; the base branch is CB_BASE_BRANCH (develop PRs vs develop)
@@ -34,7 +36,12 @@ const GUARDS_PART = [
   'books-card-clearing.test.cjs', // batch auditor-1129b: P2-11 card takings unsettled: FIFO age, one reader (lib/books-card-clearing)
   'r6-quarter-signoff.test.cjs', // batch auditor-1129b: R6 P2-8/13 practice row names its quarter, Day book line party_no
   'tax-credit-one-rule.test.cjs', // R7-05: ONE tax-credit decision for every door that claims a purchase credit (29 Nov)
-  'bankr7-overtaken.test.cjs',
-  'guards-parallel.test.cjs', // CISPEED (29 Nov): the parallel runner keeps list order, the job limit and the serial list // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
+  'bankr7-overtaken.test.cjs', // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
+  'drift-r8-bank-one-day.test.cjs', // DRIFT R8 (29 Nov): the day a bank sign-off claims has one definition (evidenceFields.signed_to) for Bank, TB, Home, To do and the practice list
+  'drift-r8-chit-line-one-read.test.cjs', // DRIFT R8 (29 Nov): chit_line lines and deliveries read by one column list and one select (amend.LINE_COLUMNS, deliverline.PROGRESS_SQL)
+  'bank-source-ref.test.cjs', // R7-07: a Day book entry from a bank line names that line (bank_line)
+  'bank-accepted-link.test.cjs', // R8-04: an entry ACCEPTED against a statement line names it too (one live rule, one shape, undo and reversal drop it)
+  'traceable-rows.test.cjs', // 29 Nov P-H: every reader of entry rows carries entry_id, entry_no, source, maker, time (the way back)
+  'guards-parallel.test.cjs', // CISPEED (29 Nov): the parallel runner keeps list order, the job limit and the serial list
 ];
 module.exports = { GUARDS_PART };

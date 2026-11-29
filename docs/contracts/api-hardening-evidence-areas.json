@@ -1617,6 +1617,12 @@
    "junk_fuzz": true,
    "bfla_role_check": true
   },
+  "POST /api/books/bank/statements/:seq/reopen": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
+   "foreign_id_404": true,
+   "bfla_role_check": true
+  },
   "POST /api/books/check": {
    "output_allowlist": true,
    "output_allowlist_basis": "recordings",
