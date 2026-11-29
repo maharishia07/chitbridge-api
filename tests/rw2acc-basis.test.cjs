@@ -42,10 +42,12 @@ if (vat.ok) assert.deepStrictEqual(basis.markBasis(ae, '2026-Q1', vat.boxes), { 
 /* refusal path, fail closed (zeroreds 26 Nov: the §7 lib minimums were not evidenced): a pack that refuses to answer a dated row's basis, or answers none, is unavailable;
    the note is never invented, the boxes come back untouched, and nothing throws */
 const noted = [{ code: 'G11', amount_minor: 1, note: 'GST-exclusive (x)' }];
-const refusing = { returns: { g10_g11: au.returns.g10_g11, bas: (q) => { if (/^d{4}-d{2}$/.test(q.period)) throw new Error('refused: no basis for ' + q.period); return { g10_g11_basis: 'GST-inclusive (x)' }; } } };
+let asked = 0; /* the stub must really be asked a dated row and throw, else this case proves nothing (it was a false green: its regex had lost its backslashes) */
+const refusing = { returns: { g10_g11: au.returns.g10_g11, bas: (q) => { if (/^\d{4}-\d{2}$/.test(q.period)) { asked++; throw new Error('refused: no basis for ' + q.period); } return { g10_g11_basis: 'GST-inclusive (x)' }; } } };
 assert.deepStrictEqual(basis.markBasis(refusing, '2026-Q2', noted), { boxes: noted, notes: [] }, 'a refused row is unavailable: no note, boxes untouched (fail closed)');
+assert.ok(asked > 0, 'the refusing stub was really asked (and threw) for a dated row');
 const silent = { returns: { g10_g11: au.returns.g10_g11, bas: () => ({}) } };
 assert.deepStrictEqual(basis.markBasis(silent, '2026-Q2', noted), { boxes: noted, notes: [] }, 'a pack with no basis words is unavailable: never guessed (fail closed)');
 assert.deepStrictEqual(basis.markBasis(null, '2026-Q2', noted), { boxes: noted, notes: [] }, 'no pack at all: nothing is said, nothing throws');
 console.log('rw2acc-basis: ok');
-console.log('  12 checks'); /* the guards runner counts "<n> checks" (a guard that counts nothing proved nothing; zeroreds 26 Nov: seven guards ended without it and read FAIL in the full run) */
+console.log('  13 checks'); /* the guards runner counts "<n> checks" (a guard that counts nothing proved nothing; zeroreds 26 Nov: seven guards ended without it and read FAIL in the full run) */
