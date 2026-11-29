@@ -8448,7 +8448,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 428,
-   "hash": "e38f39361403d979",
+   "hash": "3624a11b74f60176",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -8554,7 +8554,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1478 stage2 RE-SIGN at e38f39361403d979 (route body unmoved, the answer grew): diff read for lib/books-daybook.js, docs/FIELDS.md and docs/contracts/web-api.json. GET /api/books/daybook entries[].lines[].party_no is added: string or null, read from the SAME party row as party_name (partyRow.party_no), so it is the same for the owner, the adviser and the auditor; null when the line has no party or the party has no number; one string from the party list, no other entity's data, no new query, no new key in the request, no new status or code. Additive only: every old key, status and sentence unchanged. FIELDS.md row and the web-api.json example (party_no null on the line) both carry it. 13 machine columns true.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1511 stage2 RE-SIGN at 3624a11b74f60176: routes/books.js and lib/books-narration.js diff read. entries[].narration is now said in words: every uuid in the stored narration becomes the rail bill number, else the entry number, else 'an earlier bill' (one reader, saidAll; one batched read per page); stored narration never edited; same key, same type (text). A text that held an id now holds a number: the web renders narration as text, no caller parses it. No new key, status or code; failure of the extra read follows the route's existing handler. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9674,7 +9674,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 467,
-   "hash": "3275cc0dfceca313",
+   "hash": "2aeb40627b5cbc88",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9788,7 +9788,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1466 stage2: re-sign GET /api/books/ledger/:account at 3275cc0dfceca313 (develop code), delta read from the last sign-off commit 4d530c66a to now: ONE-FIGURE RC1 (ed8a89120) adds an optional return_reading to the ledger answer, built only when ?reading=return on a party-less ledger (books-period-taxed.readingOf; otherwise undefined and the key leaves the JSON); the reading query key is already in the contract query list and FIELDS.md carries the row; the retained-earnings carried line is kept; old keys, statuses, seats, gates and sentences unchanged, additive and opt-in; 13 machine columns true. A later change of this route (#1447 RC5 closing) moves the hash and is re-signed on its own PR.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1511 stage2 RE-SIGN at 2aeb40627b5cbc88: lines[].what said in words through lib/books-narration.saidAll (uuid to bill number, else entry number, else 'an earlier bill'); same key and type, text only; applied before Evidence.attach, no other line field touched. No new key, status or code. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11013,7 +11013,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 573,
-   "hash": "3d7bb3855106b1c6",
+   "hash": "e989abcac48d9eaf",
    "does": "A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.",
    "errors": {
     "count": 1,
@@ -11130,7 +11130,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1511 stage2 RE-SIGN at e989abcac48d9eaf: rows[].what now goes through books-narration.inWords with ONE namesOf read for the statement's rows (ids to bill/entry numbers); falls back to the event word as before; same key and type. No new key, status or code. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11716,7 +11716,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2561,
-   "hash": "00d7e24ee12bed47",
+   "hash": "7ac6b036a72a5a90",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -11822,7 +11822,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-28 PR#1460 stage2 RE-SIGN at 00d7e24ee12bed47 (the earlier note described the superseded clamp; this one reads the new rule): diff read for lib/books-evidence.unsupportedIn and returnedAgainst, lib/books-period-taxed.unsupportedInput (clamp to the box deleted), docs/contracts/api-output-shapes.json, docs/one-figure/bas-input-claim.json. MEANING of the keys on GET /api/books/returns unsupported_input: gross_minor = input tax claimed on the no-tax-invoice purchases (what See them adds up to); returned_minor = purchase returns LINKED to those purchases (party item against_ref = the bill's ref), reversed returns and their reversals not counted, each capped at its own purchase's claim, a return on another purchase takes nothing off; tax_minor = gross less returned = the credit at risk, no longer capped at the box, so it may exceed the box figure (the box is net of ALL returns). Key names, types (integer minor, same number type), statuses, codes and request keys unchanged; both new keys listed in the shape; the extra read is one items() call per run, bound params, entity asked in the store. 13 machine columns true. Nits: docs/contracts/web-api.json example for unsupported_input shows neither gross_minor nor returned_minor, and the shape carries no description text for the new meanings (the one-figure file carries it). Business rule belongs to accounting/cb-country (cb-country to confirm the return-linked rule); not changed here.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1511 stage2 RE-SIGN at 7ac6b036a72a5a90: diff origin/develop...HEAD read (lib/books-evidence.js, routes/books.js, contracts). unsupported_input.returned_items[] ({entry_id, entry_no, against_entry_id, against_no, tax_minor}) is added: the purchase returns netted against the flagged purchases, so the See-them list adds up to the BAS banner (gross - listed = tax_minor); an array, [] when none; additive. This is a LIB-ONLY key on a closed shape (built in lib/books-evidence.unsupportedIn, route text unchanged): checked by hand that api-output-shapes.json lists it on the closed unsupported_input node (without it the output allow-list filter would drop it), web-api.json sample and books-answers.json carry it, FIELDS.md row added by cb-api in this PR; tests/web-api-contract conforms. Contract hand-patch: regenerating web-api.json with --write rewrites unrelated rows, so the one-key additive patch is kept and checked by the contract test instead. No new status, code or request key. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
