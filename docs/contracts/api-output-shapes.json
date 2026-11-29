@@ -3500,6 +3500,88 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "reconciled",
+                        "not_reconciled",
+                        "not_comparable"
+                      ]
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "unexplained",
+                        "books_moved",
+                        "earlier_untied",
+                        "not_comparable",
+                        null
+                      ]
+                    },
+                    "earlier_untied_n": {
+                      "type": "integer"
+                    },
+                    "earlier_untied_minor": {
+                      "type": "integer"
+                    },
+                    "moved_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "apart_minor": {
+                      "type": "integer"
+                    },
+                    "since_n": {
+                      "type": "integer"
+                    },
+                    "since": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "entry_no",
+                          "date",
+                          "amount_minor",
+                          "made_at"
+                        ],
+                        "properties": {
+                          "entry_no": {
+                            "type": [
+                              "string",
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "date": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "narration": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "amount_minor": {
+                            "type": "integer"
+                          },
+                          "made_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "additionalProperties": false
@@ -3528,6 +3610,14 @@
                       "type": [
                         "string",
                         "null"
+                      ]
+                    },
+                    "why": {
+                      "type": "string",
+                      "enum": [
+                        "unexplained",
+                        "books_moved",
+                        "earlier_untied"
                       ]
                     }
                   },
@@ -3562,6 +3652,27 @@
                 "type": [
                   "string",
                   "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "reconciled",
+                  "not_reconciled",
+                  "not_comparable"
+                ]
+              },
+              "why": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "unexplained",
+                  "books_moved",
+                  "earlier_untied",
+                  "not_comparable",
+                  null
                 ]
               }
             },
@@ -3639,6 +3750,57 @@
                         "integer",
                         "null"
                       ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "reconciled",
+                        "not_reconciled",
+                        "not_comparable"
+                      ]
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "unexplained",
+                        "books_moved",
+                        "earlier_untied",
+                        "not_comparable",
+                        null
+                      ]
+                    },
+                    "earlier_untied_n": {
+                      "type": "integer"
+                    },
+                    "earlier_untied_minor": {
+                      "type": "integer"
+                    },
+                    "moved_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "moved_signed_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "books_now_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "apart_now_minor": {
+                      "type": "integer"
+                    },
+                    "stale": {
+                      "type": "boolean"
                     }
                   },
                   "additionalProperties": false
@@ -5814,7 +5976,68 @@
           "fy_from": {
             "type": "string"
           },
-          "bank": {},
+          "bank": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "reconciled",
+                    "not_reconciled",
+                    "not_comparable"
+                  ]
+                },
+                "why": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "unexplained",
+                    "books_moved",
+                    "earlier_untied",
+                    "not_comparable",
+                    null
+                  ]
+                },
+                "earlier_untied_n": {
+                  "type": "integer"
+                },
+                "earlier_untied_minor": {
+                  "type": "integer"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "moved_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "moved_signed_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "books_now_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "apart_now_minor": {
+                  "type": "integer"
+                },
+                "stale": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
           "over_rule": {},
           "compare": {}
         },
