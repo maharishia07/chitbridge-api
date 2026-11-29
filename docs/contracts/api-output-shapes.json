@@ -52188,6 +52188,8 @@
                 "difference_minor",
                 "currency",
                 "tied",
+                "overtaken",
+                "overtaken_n",
                 "by",
                 "at"
               ],
@@ -52230,6 +52232,12 @@
                 },
                 "tied": {
                   "type": "boolean"
+                },
+                "overtaken": {
+                  "type": "boolean"
+                },
+                "overtaken_n": {
+                  "type": "number"
                 },
                 "by": {
                   "type": "string"
