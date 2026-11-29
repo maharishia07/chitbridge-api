@@ -21,6 +21,12 @@ env:
   CB_READABILITY_BASE: origin/${{ github.base_ref || ((github.ref_name == 'main' || github.ref_name == 'develop') && github.ref_name) || 'develop' }}
   CB_GENERATED: ${{ ((github.head_ref || github.ref_name) == 'main' || startsWith(github.head_ref || github.ref_name, 'batch/')) && 'strict' || 'regen' }}
 
+# One run per branch: a new push cancels the older run of the same branch (Athi 29 Nov: the queue was full of superseded runs).
+# develop and main are never cancelled.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/develop' && github.ref != 'refs/heads/main' }}
+
 jobs:
   static:
     name: static checks (syntax + LF)
