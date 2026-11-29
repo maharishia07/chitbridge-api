@@ -3,6 +3,7 @@
   "table": "bank_rec_log",
   "owner": "lib/bank-rec-log.js",
   "owner_files": [
+    "lib/bank-status.js",
     "lib/bank-rec-signoff.js",
     "lib/bank-rec-reopen.js"
   ],

@@ -21,15 +21,13 @@ function bodyOf(src, name) {
   const rest = src.slice(at + 10), next = rest.search(/^(?:async function |function |const [a-zA-Z]+ = |\/\*\*)/m);
   return src.slice(at, next < 0 ? undefined : at + 10 + next);
 }
-const FRESH = /\bstale\b|books_now_minor|moved_minor|\bmovedSince(Signed)?\(/; /* the key itself, or a call to the two functions that write it (movedSinceSigned: the Bank page; movedSince: the trial balance) */
+const FRESH = /\bstale\b|books_now_minor|moved_minor|\bbooksFields\(|\bstatusOfRow\(|\bwithMoved\(/; /* the key itself, or a call to the ONE status (lib/bank-status.js, bankfix2: it replaced movedSinceSigned and movedSince) */
 /* reader -> does it carry the freshness today? (true = must; false = known gap with its owner) */
 const READERS = [
   { name: 'tbBankLine', fresh: true },
-  { name: 'movedSinceSigned', fresh: true },
-  { name: 'movedSince', fresh: true },
   { name: 'signedAsAt', fresh: true },
-  { name: 'unexplainedOf', fresh: false, gap: 'cb-finance: the Home / To do line "Oct: A$75.00 unexplained" is the signed remainder with no word that the books moved since (R7-09 residual); needs one books read per signed account' },
-  { name: 'asAtOf', fresh: false, gap: 'cb-finance: the as-at lines carry the signed figures; signedAsAt adds the freshness after them (fine as a chain, listed so a second caller of asAtOf cannot skip it)' }
+  { name: 'unexplainedOf', fresh: true }, /* bankfix2: carries status / moved_minor from the ONE status (the R7-09 residual gap is closed) */
+  { name: 'asAtOf', fresh: true }
 ];
 READERS.forEach((r) => {
   let body;

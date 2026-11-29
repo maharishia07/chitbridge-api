@@ -70,14 +70,15 @@ const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager' });
   check('U-F-01 the owner\'s accountant (hat manager) may sign off: 201', a.status === 201, [a.status, a.text.slice(0, 160)]);
 
   /* U-F-03 */
-  const signed = { account_id: ACCOUNT_ID, period_to: '2026-10-31', difference_minor: 0, closing_bank_minor: 500000, closing_books_minor: 500000, made_at: '2026-12-01 09:00:00+00', currency: 'AUD' };
-  const db = { async query() { return { rows: [signed] }; } };
+  const signed = { seq: 1, account_id: ACCOUNT_ID, period_to: '2026-10-31', difference_minor: 0, closing_bank_minor: 500000, closing_books_minor: 500000, made_at: '2026-12-01 09:00:00+00', currency: 'AUD' };
+  /* bankfix2: the books side is ONE SQL value (MOVED_SQL: books at the signed day now minus the books figure signed); the stand-in answers it from the books bank */
+  const db = { async query(sql) { return /unnest[(]/.test(sql) ? { rows: [{ seq: 1, moved_minor: booksBank - 500000, earlier_untied_n: 0, earlier_untied_minor: 0 }] } : { rows: [signed] }; } };
   let out = await LOG.signedAsAt(db, SHOP, '2026-10-31', chart);
   check('U-F-03 before any reversal: tied, not stale, moved 0', out.accounts[0].tied === true && out.accounts[0].stale === false && out.accounts[0].moved_minor === 0, out.accounts[0]);
   booksBank = 501250; /* the fee entry (Cr bank 12.50) is reversed: the books bank goes back up by 1,250 */
   out = await LOG.signedAsAt(db, SHOP, '2026-10-31', chart);
   check('U-F-03 after the reversal: stale, NOT tied, moved 1250, books now 501250 (was tied true)', out.accounts[0].tied === false && out.accounts[0].stale === true && out.accounts[0].moved_minor === 1250 && out.accounts[0].books_now_minor === 501250, out.accounts[0]);
-  check('U-F-03 without a chart the old carried answer is unchanged (no extra keys)', !('stale' in (await LOG.signedAsAt(db, SHOP, '2026-10-31')).accounts[0]));
+  check('U-F-03 bankfix2: the status is carried with or without a chart (one reader)', 'stale' in (await LOG.signedAsAt(db, SHOP, '2026-10-31')).accounts[0]);
 
   server.close();
   console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');
