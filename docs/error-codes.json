@@ -653,7 +653,6 @@
    "owner_area": "books",
    "since": "2026-10-22",
    "raised_by": [
-    "GET /api/books/bank/log",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -1672,6 +1671,16 @@
    "raised_by": []
   },
   {
+   "code": "BANK_SIGNOFF_ALREADY_REOPENED",
+   "status": "409",
+   "title": "Sign-off already re-opened",
+   "shopkeeper": "This sign-off was already re-opened.",
+   "hint": "Sign the month off again from the Bank page.",
+   "owner_area": "finance",
+   "since": "2026-11-29",
+   "raised_by": []
+  },
+  {
    "code": "BANK_SIGNOFF_DIFFERENCE",
    "status": "409",
    "title": "Bank and books differ",
@@ -1693,6 +1702,16 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
+  },
+  {
+   "code": "BANK_SIGNOFF_NOT_LATEST",
+   "status": "409",
+   "title": "A later month is still signed",
+   "shopkeeper": "A later month is still signed off, so this one was not re-opened.",
+   "hint": "Re-open the latest signed month first, then this one.",
+   "owner_area": "finance",
+   "since": "2026-11-29",
+   "raised_by": []
   },
   {
    "code": "BANK_SIGNOFF_PAST_STATEMENT",
@@ -2621,7 +2640,6 @@
    "owner_area": "books",
    "since": "2026-11-14",
    "raised_by": [
-    "GET /api/books/bank/log",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/todo",
@@ -2888,7 +2906,6 @@
    "raised_by": [
     "GET /api/books-grants/practice",
     "GET /api/books/attention",
-    "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bs",
@@ -9424,9 +9441,7 @@
    "hint": "Use the marks_next from the last answer, or start again.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": [
-    "GET /api/books/bank/log"
-   ]
+   "raised_by": []
   },
   {
    "code": "MARKS_LIMIT_INVALID",
@@ -9436,9 +9451,7 @@
    "hint": "Send a whole number in that range.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": [
-    "GET /api/books/bank/log"
-   ]
+   "raised_by": []
   },
   {
    "code": "MARK_ADOPTER_UNKNOWN",
@@ -10693,7 +10706,6 @@
    "owner_area": "finance",
    "since": "2026-11-22",
    "raised_by": [
-    "GET /api/books/bank/log",
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements"
@@ -13150,9 +13162,7 @@
    "hint": "Accept it on the bank reconciliation page, or leave it to carry over.",
    "owner_area": "books",
    "since": "2026-11-14",
-   "raised_by": [
-    "GET /api/books/bank/log"
-   ]
+   "raised_by": []
   },
   {
    "code": "PREVIEW_TOTAL_DIFFERS",
@@ -14074,6 +14084,16 @@
    ]
   },
   {
+   "code": "REOPEN_REASON_REQUIRED",
+   "status": "422",
+   "title": "Say why you are re-opening",
+   "shopkeeper": "Say why the sign-off is being re-opened, in 3 to 500 characters.",
+   "hint": "Type the reason and press Re-open again.",
+   "owner_area": "finance",
+   "since": "2026-11-29",
+   "raised_by": []
+  },
+  {
    "code": "REPEAT_BAD_REQUEST",
    "status": "400",
    "title": "Repeat needs an answer",
@@ -14225,6 +14245,18 @@
    "owner_area": "schemas",
    "since": "2026-10-22",
    "raised_by": []
+  },
+  {
+   "code": "RESERVED_KEY",
+   "status": "422",
+   "title": "That key is reserved",
+   "shopkeeper": "That key is reserved for re-opening a sign-off, so the mark was not saved.",
+   "hint": "Use the statement line's own key.",
+   "owner_area": "finance",
+   "since": "2026-11-29",
+   "raised_by": [
+    "POST /api/books/bank/marks"
+   ]
   },
   {
    "code": "RETENTION_TOO_LONG",
