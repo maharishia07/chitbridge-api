@@ -29,7 +29,7 @@ const rows = [1, 2].map((p) => ({ fiscal_year: '2025-26', period: p, start_date:
 eq('withChecked: a month with no read says null, never 0', PC.withChecked(rows, new Map([['2025-26|1', { checked: 3, of: 3 }]])).map((r) => [r.checked, r.of]), [[3, 3], [null, null]]);
 
 const monthRows = [{ fiscal_year: '2025-26', period: 1, start_date: '2025-07-01', end_date: '2025-07-31', entries: 40, status: 'soft_locked', checked: 40, of: 40 }, { fiscal_year: '2025-26', period: 2, start_date: '2025-08-01', end_date: '2025-08-31', entries: 10, status: 'open', checked: 4, of: 10 }, { fiscal_year: '2025-26', period: 0, start_date: '2025-07-01', end_date: '2025-07-01', entries: 0, status: 'open' }];
-eq('yearsOf: 40 + 10 entries, one of two months locked, 44 of 50 checked (hand sum); the opening row is not a month', PC.yearsOf(monthRows), [{ fy: '2025-26', from: '2025-07-01', to: '2025-08-31', months: 2, locked: 1, entries: 50, checked: 44, of: 50 }]);
+eq('yearsOf: 40 + 10 entries, one of two months locked, 44 of 50 checked (hand sum); the opening row is not a month', PC.yearsOf(monthRows), [{ fy: '2025-26', from: '2025-07-01', to: '2025-08-31', months: 2, running: 0, locked: 1, entries: 50, checked: 44, of: 50 }]);
 eq('yearsOf: a month with entries and no read makes the year say null, never a short sum', PC.yearsOf(monthRows.map((r, i) => (i === 1 ? Object.assign({}, r, { checked: null, of: null }) : r)))[0].checked, null);
 
 const AU = 'aaaaaaaa-1111-4111-8111-111111111111';

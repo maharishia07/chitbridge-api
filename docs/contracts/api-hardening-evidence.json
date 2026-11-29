@@ -1587,6 +1587,9 @@
   "POST /api/books/bank/statements": {
    "strict_input": true
   },
+  "POST /api/books/bank/statements/:seq/reopen": {
+   "strict_input": true
+  },
   "POST /api/books/bank/statement-files": {
    "strict_input": true
   },

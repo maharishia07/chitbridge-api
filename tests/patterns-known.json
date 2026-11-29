@@ -1,0 +1,251 @@
+{
+ "about": "Occurrences of the four root-cause patterns (PA one fact two writers, PB list narrower than headline, PC two sides two dates, PD id in words). tests/patterns-guard.test.cjs fails on an occurrence NOT listed here and on a listed one that is gone. Verdict: SAME FAULT (to fix: where = circle cell or OUTSIDE) | FINE (why) | COVERED BY PR #n. Full reading: PM/sim-year/PATTERNS-2026-11-29.md",
+ "entries": [
+  {
+   "fp": "PA lib/bank-rec-log.js :: books_signed_minor: Number(row.closing_books_minor || 0)",
+   "verdict": "SAME FAULT",
+   "where": "AU-C7-S1..S4",
+   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
+  },
+  {
+   "fp": "PA lib/bank-rec-log.js :: books_signed_minor: Number(row.closing_books_minor || 0)",
+   "verdict": "SAME FAULT",
+   "where": "AU-C7-S1..S4",
+   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
+  },
+  {
+   "fp": "PA lib/bank-rec-log.js :: statement_minor: Number(row.closing_bank_minor || 0)",
+   "verdict": "SAME FAULT",
+   "where": "AU-C7-S1..S4",
+   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
+  },
+  {
+   "fp": "PA lib/bank-rec-log.js :: statement_minor: Number(row.closing_bank_minor || 0)",
+   "verdict": "SAME FAULT",
+   "where": "AU-C7-S1..S4",
+   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
+  },
+  {
+   "fp": "PA lib/bank-rec-log.js :: unexplained_minor: Math.abs(Number(row.difference_minor || 0))",
+   "verdict": "SAME FAULT",
+   "where": "AU-C7-S1..S4",
+   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
+  },
+  {
+   "fp": "PA lib/bank-rec-log.js :: unexplained_minor: Math.abs(Number(row.difference_minor || 0))",
+   "verdict": "SAME FAULT",
+   "where": "AU-C7-S1..S4",
+   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
+  },
+  {
+   "fp": "PA lib/bank-rec-log.js :: unexplained_minor: Math.abs(Number(row.difference_minor || 0))",
+   "verdict": "SAME FAULT",
+   "where": "AU-C7-S1..S4",
+   "why": "unexplained/statement/books-signed figures written in unexplainedOf, the account map and signedFigures: three writers of one fact; keeper signedFigures/statementFigures (api PA PR)"
+  },
+  {
+   "fp": "PA lib/credit-cap.js :: bill_no: against ? String(against) : null",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (credit notes, cb-rail/cb-counter)",
+   "why": "credit-original.namedOf = credit-cap.againstOf, character for character; keeper credit-cap.againstOf, credit-original already requires it"
+  },
+  {
+   "fp": "PA lib/credit-cap.js :: bill_no: against.bill_no ? String(against.bill_no) : null",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (credit notes, cb-rail/cb-counter)",
+   "why": "credit-original.namedOf = credit-cap.againstOf, character for character; keeper credit-cap.againstOf, credit-original already requires it"
+  },
+  {
+   "fp": "PA lib/credit-original.js :: bill_no: against ? String(against) : null",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (credit notes, cb-rail/cb-counter)",
+   "why": "credit-original.namedOf = credit-cap.againstOf, character for character; keeper credit-cap.againstOf, credit-original already requires it"
+  },
+  {
+   "fp": "PA lib/credit-original.js :: bill_no: against.bill_no ? String(against.bill_no) : null",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (credit notes, cb-rail/cb-counter)",
+   "why": "credit-original.namedOf = credit-cap.againstOf, character for character; keeper credit-cap.againstOf, credit-original already requires it"
+  },
+  {
+   "fp": "PA lib/finance-terms.js :: credit_limit_minor: row.credit_limit_minor == null ? null : Number(row.credit_limit_minor)",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (Finance terms, cb-finance)",
+   "why": "credit_limit_minor coerced in two readers of the same column; keeper lib/finance-terms.js"
+  },
+  {
+   "fp": "PA lib/reg-ae.js :: must_state: true /* the sale must STATE the export (R6-01) */",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "a constant each country pack owns for itself"
+  },
+  {
+   "fp": "PA lib/reg-au.js :: must_state: true /* the sale must STATE the export (R6-01) */",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "a constant each country pack owns for itself"
+  },
+  {
+   "fp": "PA routes/books.js :: credit_limit_minor: row.credit_limit_minor == null ? null : Number(row.credit_limit_minor)",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (Finance terms, cb-finance)",
+   "why": "credit_limit_minor coerced in two readers of the same column; keeper lib/finance-terms.js"
+  },
+  {
+   "fp": "PB routes/till.js :: out.open_bills = mine ? mine.open_bills.sort((first, second) => String(first.due_date || '').localeCompare(Str",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (counter till snapshot; AU-C6 none)",
+   "why": "customer balance_minor is the sum of ALL the party's items, open_bills is only the positive ones cut to 20 with no remainder (books-dues.foldByParty); keeper books-party-bills (owed less on-account); route to cb-counter + cb-finance"
+  },
+  {
+   "fp": "PC lib/books-mis.js :: profitAndLoss@range.to profitAndLoss@prior.to",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "a period against its prior period: both ranges are stated side by side (compare); not one comparison read at two dates"
+  },
+  {
+   "fp": "PC routes/books.js :: profitAndLoss@from profitAndLoss@prior.to",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "a period against its prior period: both ranges are stated side by side (compare); not one comparison read at two dates"
+  },
+  {
+   "fp": "PC routes/books.js :: trialBalance@to profitAndLoss@from balanceSheet@to",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "a period against its prior period: both ranges are stated side by side (compare); not one comparison read at two dates"
+  },
+  {
+   "fp": "PD lib/bill-privacy.js :: subject: 'A payment was recorded but its history step is missing: payment ' + payment_id + ', bill ' + bill,",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/books-cashflow-return.js :: return Object.assign(words, { due_date: null, why: 'No return is built for the ' + pack.id + ' pack yet.' });",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/books-contract.js :: 'GET /party/:id/bills': { seats: SEATS.OWNER_MANAGER_ONLY, summary: \"One party's bills, open first, newest fir",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/books-pack.js :: why: 'The ' + pack.id + ' pack states no retention period: kept until the owner decides.'",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/books.js :: else note = 'Left on account, not set against ' + entryEvent.against_ref + ': ' + (confirmation.why || 'refuse",
+   "verdict": "SAME FAULT",
+   "where": "AU-C4-S1 (payment note on the Day book)",
+   "why": "the note names the bill by against_ref, which for a rail bill is the id; keeper books-bill-ref.shownRef (the debit-note writer already uses it)"
+  },
+  {
+   "fp": "PD lib/chit-bill-step.js :: detail: 'The status of bill ' + String(chit_id).slice(0, 8) + ' changed to ' + step.step + ' and stands. Its l",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/ctpaddress.js :: why: parsedAddress.bridge_id + ' is at ' + peer.installation_key + ' (' + parsedAddress.domain + ')'",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/home-facts.js :: lines.push({ text: counterName(shut.id) + ' closed {time}', value: 0, at: shut.at });",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/network-build-run.js :: message: `Your User ID \"${meRow.user_id}\" cannot be a network name: ${handleCheck.reason} Change your User ID ",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/raiseticket.js :: if (!bridgeRows.rows[0]) return { ok: false, why: 'no active business known as ' + bridgeId };",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/rcm-lines.js :: out.refusals.push({ line: null, code: 'rcm_no_category', words: 'The bill says reverse charge, but no line has",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/reward-store.js :: const wrote = await writeOn(db, entity_id, holder, [rewards.entry({ points: -take, why: 'reversed', ref: refs.",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/stock-from-chit.js :: if (!mv.skip && mv.reason === 'purchase') received.set(String(mv.item_id), (received.get(String(mv.item_id)) |",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/tax-copy.js :: const label = 'Bill ' + (number || row.chit_id);",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (tax copy freeze, cb-accounting)",
+   "why": "'Bill ' + (number || chit_id) falls back to the id when the bill has no number; say 'a bill without a number'"
+  },
+  {
+   "fp": "PD lib/tax-copy.js :: failed.push({ chit_id: h.chit_id, why: 'Bill ' + h.chit_id + ': it could not be read.' });",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (tax copy freeze, cb-accounting)",
+   "why": "'Bill ' + (number || chit_id) falls back to the id when the bill has no number; say 'a bill without a number'"
+  },
+  {
+   "fp": "PD lib/tax-copy.js :: return { chit_id: copy.chit_id, why: 'Bill ' + (number || copy.chit_id) + ': ' + reason(total) };",
+   "verdict": "SAME FAULT",
+   "where": "OUTSIDE (tax copy freeze, cb-accounting)",
+   "why": "'Bill ' + (number || chit_id) falls back to the id when the bill has no number; say 'a bill without a number'"
+  },
+  {
+   "fp": "PD routes/books.js :: if (seen.has(against_ref)) return { words: 'Bill ' + against_ref + ' is listed twice; give it one amount.' };",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "echoes the ref the caller typed in the same request"
+  },
+  {
+   "fp": "PD routes/chits.js :: .catch((e) => ({ ok: false, message: softFault(req, e) + ' (request ' + (req.id || 'unknown') + ')' })); // R2",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD routes/chits.js :: message: `Recipient \"${wanted.entity_id || wanted.display_name || wanted.name}\" not found in the platform`",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD routes/integrations.js :: Object.assign({ message: 'Profile updated from ' + source, written: m.written, kept: m.kept, rows: w.rows }, P",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD routes/network-design.js :: message: `New code for ${r.rows[0].user_id}. It expires in ${CLAIM_DAYS} days.`",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD routes/testing.js :: return { copied: false, why: SAFE_SENTENCE + ' (ref ' + req.id + ')' };",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  }
+ ]
+}

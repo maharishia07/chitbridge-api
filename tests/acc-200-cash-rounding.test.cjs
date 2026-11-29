@@ -52,7 +52,7 @@ const parts = (list) => ({ parts: list.map(([how, amount]) => ({ how, amount }))
   const au5 = auSale([['Cash', 10.05]]);
   eq('AU · cash A$10.05 on A$10.03 (+2c, the till\'s own rounding) → posts +0.02', [au5.kind, au5.bill && au5.bill.round_off], ['walkin', 0.02]);
   const au7 = auSale([['Cash', 9.96]]);
-  eq('AU · cash A$9.96 (short 7c, outside the step) → WAITS, "short by AUD 0.07"', [au7.kind, au7.gap_minor, /short by AUD 0\.07/.test(au7.why || '')], ['queue', -7, true]);
+  eq('AU · cash A$9.96 (short 7c, outside the step) → WAITS, "short by A$0.07"', [au7.kind, au7.gap_minor, /short by A\$0\.07/.test(au7.why || '')], ['queue', -7, true]);
   const auCard = auSale([['Card', 10.01]]);
   eq('AU · card A$10.01 (2c) → WAITS: the step is the cash tender\'s (the pack says card pays the exact total)', [auCard.kind, auCard.gap_minor], ['queue', -2]);
   const auMix = auSale([['Card', 5], ['Cash', 5.05]]);
@@ -99,7 +99,7 @@ const parts = (list) => ({ parts: list.map(([how, amount]) => ({ how, amount }))
   ok('AU · through postChit: cash A$10.01 on A$10.03 posts (2c round-off), not parked', !a2.queued && X.T.entries.some((e) => e.entity_id === AU_SHOP && e.source_ref === 'bill:a2'), JSON.stringify(a2));
   copyNow = copy('a7', 'AUD', [['Cash', 9.96]]);
   const a7 = await K.postChit(AU_SHOP, 'a7', {});
-  eq('AU · through postChit: cash A$9.96 is parked, "short by AUD 0.07"', [a7.queued, /short by AUD 0\.07/.test(a7.why || '')], [true, true]);
+  eq('AU · through postChit: cash A$9.96 is parked, "short by A$0.07"', [a7.queued, /short by A\$0\.07/.test(a7.why || '')], [true, true]);
   TC.copyOf = wasC; TC.entryFor = wasE;
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed\n\n' + (pass + fail) + ' checks');

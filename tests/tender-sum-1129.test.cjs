@@ -21,7 +21,7 @@ ok('A$22.00 = cash 10.00 + card 12.00 (2200 = 1000 + 1200) is accepted', () => a
 ok('A$22.00 with Cash 10.00 only (the walk) is refused: 1200 short, in words', () => {
   const r = run(bill(22, [{ how: 'Cash', amount: 10 }]));
   assert.strictEqual(r.code, 'TENDER_SUM_MISMATCH'); assert.strictEqual(r.expected_minor, 2200); assert.strictEqual(r.tendered_minor, 1000);
-  assert.ok(/AUD 12\.00 short/.test(r.why), r.why);
+  assert.ok(/A\$12\.00 short/.test(r.why), r.why);
 });
 ok('over-tendered (cash 10.00 + card 13.00 on 22.00) is refused', () => assert.strictEqual(run(bill(22, [{ how: 'Cash', amount: 10 }, { how: 'Card', amount: 13 }])).code, 'TENDER_SUM_MISMATCH'));
 ok('cash rounding: 0.37 kg apples bill 5.99 paid cash 6.00 with cash_round +0.01 (599 + 1 = 600) is accepted', () => assert.strictEqual(run(bill(5.99, [{ how: 'Cash', amount: 6 }], 0.01)), null));
