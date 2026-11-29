@@ -4060,9 +4060,14 @@
             "type": "number"
           },
           "overdraft_minor": {
-            "type": "number"
+            "type": "integer"
           },
-          "overdraft_words": {},
+          "overdraft_words": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "in_transit": {
             "type": "array",
             "items": {
