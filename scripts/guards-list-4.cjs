@@ -41,5 +41,6 @@ const GUARDS_PART = [
   'drift-r8-chit-line-one-read.test.cjs', // DRIFT R8 (29 Nov): chit_line lines and deliveries read by one column list and one select (amend.LINE_COLUMNS, deliverline.PROGRESS_SQL)
   'bank-source-ref.test.cjs', // R7-07: a Day book entry from a bank line names that line (bank_line)
   'bank-accepted-link.test.cjs', // R8-04: an entry ACCEPTED against a statement line names it too (one live rule, one shape, undo and reversal drop it)
+  'stored-fact-fresh.test.cjs', // 29 Nov P-G: a reader of a signed-off figure says whether the books moved since; the gaps are listed and only shrink
 ];
 module.exports = { GUARDS_PART };
