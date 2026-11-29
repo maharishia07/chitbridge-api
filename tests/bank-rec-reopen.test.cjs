@@ -81,7 +81,7 @@ function standIn(statements) {
   check('a second re-open is refused 409', (await refusal(() => Reopen.reopen(db, SHOP, ACCOUNT, 1, 'again please', OWNER))).code === 'BANK_SIGNOFF_ALREADY_REOPENED');
   check('re-signing the same statement after the re-open is not "already signed" (mustBeNew sees live rows only)', (await refusal(() => Signoff.mustBeNew(db, SHOP, ACCOUNT, '2026-10-01', '2026-10-31', 'h', [0, 100, 100, 0]))) === null);
   const resign = await refusal(() => Signoff.readStatement({ currency: 'AUD', period_from: '2026-10-01', period_to: '2026-10-31', opening_minor: 0, closing_bank_minor: 107500, closing_books_minor: 100000, difference_minor: 7500, unmatched_lines: 0, file_hash: 'a'.repeat(64) }, 'AUD', (v) => v));
-  check('...and a re-sign with the 75.00 difference is refused 409 BANK_SIGNOFF_DIFFERENCE (rule 4)', resign && resign.code === 'BANK_SIGNOFF_DIFFERENCE' && resign.status === 409 && /AUD 75/.test(resign.message), resign && resign.message);
+  check('...and a re-sign with the 75.00 difference is refused 409 BANK_SIGNOFF_DIFFERENCE (rule 4)', resign && resign.code === 'BANK_SIGNOFF_DIFFERENCE' && resign.status === 409 && /A\$75\.00/.test(resign.message), resign && resign.message);
   check('unknown sign-off: 404', (await refusal(() => Reopen.reopen(db, SHOP, ACCOUNT, 99, 'no such one', OWNER))).status === 404);
   /* newest first */
   const two = standIn([sign(1, '2026-09-01', '2026-09-30'), sign(2, '2026-10-01', '2026-10-31')]);

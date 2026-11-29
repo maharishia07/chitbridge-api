@@ -81,7 +81,7 @@ const ASOF = '2026-10-12';
   /* ── early pay ── */
   const m1 = M.bills.find((b) => b.ref === 'M1'), m2 = M.bills.find((b) => b.ref === 'M2');
   ok('early-pay VALID: 2% of ₹30,000 by 15 Oct — saves ₹600, pay ₹29,400', m1.early && m1.early.valid && m1.early.by === '2026-10-15' && m1.early.save_minor === 60000 && m1.early.pay_minor === 2940000
-    && m1.early.words === '2% off if paid by 15 Oct 2026 — saves ₹600', JSON.stringify(m1.early));
+    && m1.early.words === '2% off if paid by 15 Oct 2026 — saves ₹600.00', JSON.stringify(m1.early));
   ok('early-pay EXPIRED: by 30 Sep → not valid, nothing saved, said plainly', m2.early && !m2.early.valid && m2.early.save_minor === 0 && m2.early.pay_minor === 1000000 && m2.early.words === 'Early-pay ended on 30 Sep 2026' && m2.early.record === null, JSON.stringify(m2.early));
   ok('the row carries the best valid offer', M.early && M.early.ref === 'M1' && M.early.save_minor === 60000, JSON.stringify(M.early));
   ok('the discount is a READY owner journal: Dr 2100 Mala against M1 · Cr 4230 Discount received ₹600, one client_ref', m1.early.record.ok && m1.early.record.body.against_ref === 'M1' && m1.early.record.body.client_ref === 'early:M1'
