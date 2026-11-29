@@ -14,4 +14,5 @@ for (const f of files) {
 assert.deepStrictEqual(bad, [], 'a last-bill date read from created_at (the recording day), use doc_date: ' + bad.join(', '));
 const crm = fs.readFileSync(path.join(root, 'routes', 'crm.js'), 'utf8');
 assert.ok(/max\(COALESCE\(doc_date, created_at::date\)\)[^`]*party_item/.test(crm), 'billsInLedger must read the newest doc_date');
-console.log('last-bill-date-guard OK (' + files.length + ' files scanned)');
+console.log('last-bill-date-guard: ' + files.length + ' files scanned');
+console.log('2 checks');
