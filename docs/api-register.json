@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 704,
+  "partial": 3,
+  "meets": 701,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -8448,7 +8448,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 428,
-   "hash": "37b3588acc83ee9d",
+   "hash": "ff7a6622b43a98ea",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -8554,10 +8554,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1507 (batch auditor-1129c) stage2 RE-SIGN at 37b3588acc83ee9d: diff e38f-sign-off..batch head read for routes/books.js, lib/books-daybook.js, lib/books-evidence.js, lib/bank-source-ref.js, FIELDS.md, web-api.json. Answer grows additively: entries[].bank_line (object or null: {fingerprint,place} or {file_hash,line_no}, account_code) and evidence.bank_line when an entry was posted from a bank line; same value in both, read from journal_entry.source_ref by the one reader bank-source-ref. No new request key, status or code; old keys and sentences unchanged. FIELDS.md rows daybook.entries[].bank_line and evidence.bank_line and the web-api.json sample carry it. The daybook entry/evidence nodes are passed-through (open in api-output-shapes) so the route hash cannot see a lib-only key: checked in the lib diff by hand. 13 machine columns true; raw error text count unchanged (0).",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "ff7a6622b43a98ea"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
@@ -9674,7 +9675,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 467,
-   "hash": "9366640e68b4e7b8",
+   "hash": "5ca79cdd88ff796f",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9789,10 +9790,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1507 (batch auditor-1129c) stage2 RE-SIGN at 9366640e68b4e7b8: diff read for routes/books.js ledger handler and lib/books-evidence.js. lines[].evidence.bank_line (object, absent when none) added via Evidence.attach from the one reader bank-source-ref.bankLineOf(rows[at].source_ref, pay_ref); a bank-line-sourced entry no longer counts no_source in /attention (rule shared, one definition). Additive; lines[] is an open (passed-through) node in api-output-shapes so the hash does not see it: checked by hand. FIELDS.md row evidence.bank_line present. No new key in, status or code. 13 machine columns true.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "5ca79cdd88ff796f"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
@@ -49453,7 +49455,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1323,
-   "hash": "e1b5d3a83f7183a5",
+   "hash": "ab2a2bcdd2b6bb6c",
    "does": "A bank account, a sign-off number and a reason in -> we record that the sign-off was re-opened (who, when, why), the sign-off itself kept -> the re-open.",
    "errors": {
     "count": 3,
@@ -49565,10 +49567,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): NEW route, diff read (lib/bank-rec-reopen-route.js, lib/bank-rec-reopen.js, the contract entry in lib/books-contract.js, routes/books.js mount line), 13 machine columns true: schema_in (account, reason, closed body), schema_out (closed from recordings), error_shape and codes_registered (BANK_SIGNOFF_NOT_LATEST, BANK_SIGNOFF_ALREADY_REOPENED, REOPEN_REASON_REQUIRED, RESERVED_KEY, BOOKS_NOT_FOUND, OWNER_ONLY, LEDGER_OFF; each with its shopkeeper sentence), missing_input_answer 422, error_tests 401 403 404 409 422 500 503 (400 removed from the declared list: nothing in the route answers 400, a bad body is 422), foreign_id_404 proved in the books world (another shop sign-off number answers the unknown number 404 byte for byte; every query carries entity_id), strict_input, output_allowlist, trips_budgeted (1 trip, 3 statements). Insert-only: one row, nothing deleted; reason 3 to 500 characters; the later-month refusal names the month; gate bankWriter (owner and in-house accountant; staff 403 OWNER_ONLY, tested). The adviser door is decided out by the lane. Legacy answers frozen in docs/contracts/api-legacy.json. Behaviour owner cb-finance.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "ab2a2bcdd2b6bb6c"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {

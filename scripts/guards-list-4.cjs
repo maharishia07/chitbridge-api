@@ -40,5 +40,7 @@ const GUARDS_PART = [
   'drift-r8-bank-one-day.test.cjs', // DRIFT R8 (29 Nov): the day a bank sign-off claims has one definition (evidenceFields.signed_to) for Bank, TB, Home, To do and the practice list
   'drift-r8-chit-line-one-read.test.cjs', // DRIFT R8 (29 Nov): chit_line lines and deliveries read by one column list and one select (amend.LINE_COLUMNS, deliverline.PROGRESS_SQL)
   'bank-source-ref.test.cjs', // R7-07: a Day book entry from a bank line names that line (bank_line)
+  'nopr9-basis-note-hostile.test.cjs', // NO-PR 9 (c47b959ff): the basis note fails closed when the pack refuses the period; hostile fixture
+  'bank-accepted-link.test.cjs', // R8-04: an entry ACCEPTED against a statement line names it too (one live rule, one shape, undo and reversal drop it)
 ];
 module.exports = { GUARDS_PART };
