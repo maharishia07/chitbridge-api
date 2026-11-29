@@ -1526,6 +1526,7 @@
     },
     "tb_control": {
      "customer": {
+      "code": "1300",
       "list_minor": 118000,
       "tb_minor": 118000,
       "differs_minor": 0
@@ -1558,10 +1559,12 @@
     "parties[].payable.bills[].held_words",
     "tb_control",
     "tb_control.customer",
+    "tb_control.customer.code",
     "tb_control.customer.differs_minor",
     "tb_control.customer.list_minor",
     "tb_control.customer.tb_minor",
-    "tb_control.supplier"
+    "tb_control.supplier",
+    "tb_control.supplier.code"
    ]
   },
   "GET /api/books/events": {
@@ -2218,7 +2221,8 @@
       "locked": 0,
       "entries": 0,
       "checked": 0,
-      "of": 0
+      "of": 0,
+      "running": 0
      }
     ],
     "months_to_lock": 0,
@@ -2280,7 +2284,8 @@
     "periods[].return",
     "periods[].sales_minor",
     "years[].checked",
-    "years[].of"
+    "years[].of",
+    "years[].running"
    ],
    "also_optional": [
     "books_start",
