@@ -562,10 +562,6 @@ const fakeDb = {
       return { rows: T.parties.filter((p) => p.customer && p.owner === (v || [])[0]).map((p) => ({ party_id: p.party_id, credit_days: p.credit_days == null ? null : p.credit_days,
         credit_limit_minor: p.credit_limit_minor == null ? null : String(p.credit_limit_minor), terms: p.terms || null })) };
     }
-    /* SUSPENSE (lib/books-suspense reverseGuard · parksWithClears): the entry's number, and the parks with a live clear — no suspense postings are modelled in memory (the real read is proved on Postgres), so none */
-    if (/^SELECT entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = \$2/.test(t.trim())) return { rows: (T.entries || []).filter((x) => x.entity_id === v[0] && x.entry_id === v[1]).map((x) => ({ entry_no: x.entry_no })) };
-    if (/^SELECT x\.entry_id AS entry_id FROM journal_entry x/.test(t.trim())) return { rows: [] };
-    if (/^SELECT pg_advisory_xact_lock\(/.test(t.trim())) return { rows: [] }; /* the lock has no memory shape (the race is proved on real Postgres) */
     /* R1-03 (lib/books-live-bill liveBillEntries): which of the asked entries are a live bill (sale_bill / purchase_bill, source chit:<id>, not reversed). The chit's own status is NOT modelled here: the real read is proved on Postgres (tests/r103-reverse-live-bill.realstack.cjs) */
     if (/^SELECT x.entry_id FROM journal_entry x/.test(t.trim())) {
       const asked = (v || [])[1] || [], mine = (T.entries || []).filter((h) => h.entity_id === (v || [])[0] && asked.indexOf(h.entry_id) >= 0);
@@ -574,7 +570,7 @@ const fakeDb = {
     }
     /* AZ-F-03 (lib/books-bill-ref): the entry numbers of some entries; the rail bills' own numbers (books-store.billNos): no chit is held in memory */
     if (/^SELECT entry_id, entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = ANY/.test(t.trim())) return { rows: (T.entries || []).filter((x) => x.entity_id === v[0] && v[1].indexOf(x.entry_id) >= 0).map((x) => ({ entry_id: x.entry_id, entry_no: x.entry_no })) };
-    if (/^SELECT h\.chit_id, COALESCE\(h\.business_json/.test(t.trim())) return { rows: [] };
+    if (/^SELECT h\.chit_id, COALESCE\(h\.business_json/.test(t.trim()) || /^SELECT (pg_advisory_xact_lock\(|entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = \$2|x\.entry_id AS entry_id FROM journal_entry x)/.test(t.trim())) return { rows: [] }; /* + SUSPENSE (lib/books-suspense reverseGuard · parksWithClears): the lock and the park reads have no memory shape (no suspense postings are modelled; proved on Postgres) */
     /* F3 (year close asks the asset register): no register is migrated in the memory store — the same answer Postgres gives before b280 (42P01), which books-assets.exists reads as "no assets" */
     if (/FROM fixed_asset WHERE entity_id = \$1 LIMIT 1/.test(t)) throw Object.assign(new Error('relation "fixed_asset" does not exist'), { code: '42P01' });
     { const off = require('./books-offrail-memory.cjs').answer(fakeDb.T, t, v); if (off) return off; } /* V-F-07: lib/offrail-itc's read */
