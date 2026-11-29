@@ -2925,7 +2925,15 @@
        "customer": true,
        "supplier": true
       },
-      "party_no": "P-0002",
+      "possible_duplicates": [
+      {
+       "party_id": "10000000-0000-4000-8000-000000000003",
+       "party_no": "P-0003",
+       "name": "Chola Auto Care Pvt Ltd",
+       "why": "name"
+      }
+     ],
+     "party_no": "P-0002",
       "last_activity": "2026-09-30T10:00:00Z",
       "customer": {
        "list_id": "cl-2",

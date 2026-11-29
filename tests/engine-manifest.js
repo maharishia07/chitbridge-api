@@ -587,6 +587,7 @@ const INFRA_LIBS = [
   'definition-check.js',   // the value a definition kind cannot do without (the form's sentences, refused by the API too)
   'reward-check.js',       // CAT-272: the numbers of a reward programme the earning engine would misread; the reward branch of definition-check
   'party-restore.js',      // CRM-247: a deleted party's list rows un-hidden (the way back from removeParty), kept out of party-live so the till's DB-free groups reader stays DB-free
+  'party-twins.js',        // cold walk 29 Nov #5: the read-only possible-duplicate hint on the parties list (tax id or normalised name); the api's own, never the till's
   'public-facts.js',       // what a counterparty may see about an entity, with the rung (GSTIN · state · registration type; never the vault)
   'exposure.js',           // what a customer may see of an ITEM (tax · offers · stock · synonyms · hsn · description · media), enforced in the one projection
   'offers-live.js',        // the seller's live offers applied to a set of lines — the one function the storefront order AND the send path call
