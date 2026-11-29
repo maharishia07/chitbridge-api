@@ -3086,6 +3086,7 @@
     "parties[].unbilled.unpriced"
    ],
    "also_optional": [
+    "parties[].dues.sides",
     "parties[].unbilled.by_currency",
     "parties[].unbilled.cost_hidden",
     "parties[].unbilled.no_currency",
@@ -3319,6 +3320,7 @@
     "unbilled.unpriced"
    ],
    "also_optional": [
+    "dues.sides",
     "unbilled.by_currency",
     "unbilled.cost_hidden",
     "unbilled.no_currency",
