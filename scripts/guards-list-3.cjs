@@ -363,6 +363,7 @@ const GUARDS_PART = [
   'dues-zero-party.test.cjs', // E15: Who owes whom omits a party whose bills are all paid
   'e11-events-ticket-readonly.test.cjs', // E11: the auditor seat may POST /api/events/ticket
   'period-control.test.cjs', // the ONE period a firm looks at (16 Nov)
+  'tax-credit-one-rule.test.cjs', // R7-05: ONE tax-credit decision for every door that claims a purchase credit (29 Nov)
   'acct-c-f06-supplier-abn.test.cjs', // Walk C C-F-06: a taxed debit note asks for the supplier's ABN in the pack's word, with the box named (21 Nov)
   'practice-bands.test.cjs', // REP-73 slice 1: year-end pipeline, seat, bands, withheld reasons
   'prac150-practice-page.test.cjs', // PRAC150 (21 Nov): the practice list at 150 clients; limit=200 honoured, band over all rows
