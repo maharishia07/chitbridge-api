@@ -5,8 +5,8 @@
   "routes": 703,
   "no_does": 1,
   "not_started": 0,
-  "partial": 3,
-  "meets": 700,
+  "partial": 1,
+  "meets": 702,
   "columns": {
    "strict_input": {
     "applies": 361,
@@ -7051,7 +7051,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1325,
-   "hash": "a655f47d7423dfc7",
+   "hash": "fb82cd7f495641df",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
     "count": 3,
@@ -7170,7 +7170,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 PR#1499 RE-SIGN stage2: diff read for lib/bank-rec-log.js overtakenBy (ONE query over the statements read: entries on the signed account dated inside the period and created after made_at, entity-bound, reversals counted) and the read() map adding overtaken (bool) and overtaken_n (count) to each statements[] row. Hash moved only through the closed output shape in docs/contracts/api-output-shapes.json: overtaken {boolean} and overtaken_n {number} added in required and properties by hand, additionalProperties still false. 13 columns true on a fresh register run (the row read partial only because the sign-off hash was stale). Additive keys, backward compatible; FIELDS.md row present; web-api.json has no bank/log entry so nothing to widen. POST /api/books/preview hash unchanged (b090c29e84b15e78), its lib flag BANK_MONTH_SIGNED read in books-manual.js flagSignedBank: warning object {code,message} on success, never a refusal, code registered (ERROR-CODES.md/json, 200), behavioural test tests/bankr7-overtaken.test.cjs (stubbed signedOver, shape, no refusal, no flag when unsigned); flags shape is untyped so a string or object item passes.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7871,11 +7871,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "f43e227347f30ef7"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 batch auditor-1129b RE-SIGN stage2 (hash 73c191df to f43e2273): diff read of commits 6657af520, 8d8d8cca3, 83e3a9552 (CARDCASH, Athi 29 Nov 2026) for routes/books.js GET /cashflow, lib/books-cashflow.js (channelRows sums every account of a channel role, apartFromTransit, transitFigures, read carries policy cash_headline_includes) and lib/cash-roles.js. The answer gains in_transit[], in_transit_minor, headline_includes[], headline_minor, all in the closed output shape and in the web-api.json example, FIELDS.md rows written. BEHAVIOUR NOTE for the area (finance / reports): opening_minor, drawer_minor, bank_minor and the series now exclude card and UPI settlement ledgers, which move to in_transit; this is the owner decision of 29 Nov (Athi), documented in FIELDS.md, not an api invention. 13 columns true on a fresh register run, same statuses and gate, additive keys otherwise.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-finance-cash.js"
    ],
@@ -43693,11 +43692,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "7104215e19988a2c"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 batch auditor-1129b RE-SIGN stage2 (hash e2ef9ca3 to 7104215e): handler text unchanged since the last sign-off (git log -L on routes/entities.js 347-358 shows only UX-226b, outside the handler body); the operation moved because the flags schema gains cash_headline_includes (CARDCASH 8d8d8cca3): lib/policy-books.js FLAGS row, type set, max 8, options upi and card (cash-roles TRANSIT_ROLES), default empty, MONEY_TAX_OWNER so refusalFor answers the one OWNER_ONLY 403 for a non-owner (checked on the live lib: non-owner refused with the owner sentence, owner null). One more value in the closed flags object, same statuses and gate, FIELDS.md row present, 13 columns true.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-admin.js",
     "cap-catsetup.js",
