@@ -63,4 +63,4 @@ for (const [set, key, top] of [[ev.SOURCE_HEADER_KEEP, 'business_json', false], 
   set.add(key);
   assert.throws(() => assert.deepStrictEqual(top ? cutDown[key] : cutDown.header[key], top ? owner[key] : owner.header[key]), key + ' cut -> the equality fails');
 }
-console.log('sec-117-source-document-as-issued: ok');
+console.log('sec-117-source-document-as-issued: ok · 1 checks'); /* the guards runner reads the last "<n> checks" */
