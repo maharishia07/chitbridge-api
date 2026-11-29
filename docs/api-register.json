@@ -5,8 +5,8 @@
   "routes": 705,
   "no_does": 1,
   "not_started": 0,
-  "partial": 3,
-  "meets": 702,
+  "partial": 0,
+  "meets": 705,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -49555,11 +49555,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "58a8e7a966a940f5"
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1509 stage2 (suspense lane, api #1509): diff batch/auditor-1129c...HEAD read per route (handler, validation chain, operation, contract), 13 machine columns true on the register; tests run: books-suspense, books-suspense-clear, books-suspense-guards, acc-176-grant-classification, register-sums all ok. ADDITIVE output key suspense_caveat on the 201 (same reader, as at the statement period_to and account); the 202 waiting and error answers unchanged; no input, status or auth change.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-store.js"
    ],
@@ -50922,11 +50921,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "edf32eb7cd4311f6"
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1509 stage2 RE-SIGN apisign3 after merging batch/auditor-1129c (hash b414acd9 to edf32eb7: the batch folded #1529, the one source_ref builder bank-source-ref.sourceRefOf, already re-signed at 42299c5b, byte-identical values; read routes/books.js POST /entries diff: the only suspense lines are doorFor and the optional note; the Suspense rules in lib/books-suspense raise only registered refusals through refuse, no raw error text, one new code SUSPENSE_HAS_CLEARS on the reverse route is in ERROR-CODES) PR#1509 stage2 (suspense lane, api #1509): diff batch/auditor-1129c...HEAD read per route (handler, validation chain, operation, contract), 13 machine columns true on the register; tests run: books-suspense, books-suspense-clear, books-suspense-guards, acc-176-grant-classification, register-sums all ok. ADDITIVE body key clears_suspense (links a clearing journal to its park, validated by the contract and clearGuard; answers an optional note); BEHAVIOUR change flagged to the coordinator for cb-accounting/cb-finance: a typed journal naming the Suspense ledger WITHOUT clears_suspense is now refused (refuseFreehand, shopkeeper sentence, nothing posted). Registered refusal path, no new status; the api standard is met, the rule belongs to the books area.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -51060,11 +51058,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "81daa23001fc85f0"
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1509 stage2 (suspense lane, api #1509): diff batch/auditor-1129c...HEAD read per route (handler, validation chain, operation, contract), 13 machine columns true on the register; tests run: books-suspense, books-suspense-clear, books-suspense-guards, acc-176-grant-classification, register-sums all ok. NEW refusal 409 SUSPENSE_HAS_CLEARS (a park that already has clears cannot be reversed), registered in docs/ERROR-CODES.md and error-codes.json with its sentence, mapped in lib/books-contract.js refusalOf, declared on the operation; success answer unchanged. BEHAVIOUR change flagged to cb-accounting/cb-finance (books area owns the rule).",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-entry.js"
    ],
