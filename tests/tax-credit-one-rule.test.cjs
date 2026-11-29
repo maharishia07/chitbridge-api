@@ -12,6 +12,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const lib = (name) => require(path.join(__dirname, '..', 'lib', name));
+require('../lib/tax-credit-rule'); /* a static require so the trace graph links this test to the module */
 let pass = 0;
 const ok = (name, fn) => { fn(); pass++; console.log('  ok   ' + name); };
 const bill = (gross, extra) => Object.assign({ lines: [{ name: 'Printing', qty: 1, unit_price: gross, gst_rate: 10 }], price_includes_tax: true, date: '2026-10-20', supplier_name: 'Print Shop', place_of_supply: 'AU' }, extra);
