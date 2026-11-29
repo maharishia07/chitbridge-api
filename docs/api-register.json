@@ -5,8 +5,8 @@
   "routes": 704,
   "no_does": 1,
   "not_started": 0,
-  "partial": 4,
-  "meets": 700,
+  "partial": 0,
+  "meets": 704,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -8554,11 +8554,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "37b3588acc83ee9d"
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1507 (batch auditor-1129c) stage2 RE-SIGN at 37b3588acc83ee9d: diff e38f-sign-off..batch head read for routes/books.js, lib/books-daybook.js, lib/books-evidence.js, lib/bank-source-ref.js, FIELDS.md, web-api.json. Answer grows additively: entries[].bank_line (object or null: {fingerprint,place} or {file_hash,line_no}, account_code) and evidence.bank_line when an entry was posted from a bank line; same value in both, read from journal_entry.source_ref by the one reader bank-source-ref. No new request key, status or code; old keys and sentences unchanged. FIELDS.md rows daybook.entries[].bank_line and evidence.bank_line and the web-api.json sample carry it. The daybook entry/evidence nodes are passed-through (open in api-output-shapes) so the route hash cannot see a lib-only key: checked in the lib diff by hand. 13 machine columns true; raw error text count unchanged (0).",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
@@ -9790,11 +9789,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "9366640e68b4e7b8"
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1507 (batch auditor-1129c) stage2 RE-SIGN at 9366640e68b4e7b8: diff read for routes/books.js ledger handler and lib/books-evidence.js. lines[].evidence.bank_line (object, absent when none) added via Evidence.attach from the one reader bank-source-ref.bankLineOf(rows[at].source_ref, pay_ref); a bank-line-sourced entry no longer counts no_source in /attention (rule shared, one definition). Additive; lines[] is an open (passed-through) node in api-output-shapes so the hash does not see it: checked by hand. FIELDS.md row evidence.bank_line present. No new key in, status or code. 13 machine columns true.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
@@ -76382,11 +76380,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "ece075fd97e5bbbc"
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1508 (batch auditor-1129c) stage2 RE-SIGN at ece075fd97e5bbbc: routes/offers.js diff read (2 lines): the default ctx.money (used only when the caller supplies none) now words an amount through lib/money-words.moneyWords in the currency own digits (A$75.00) instead of CODE 75.00. Wording of a text inside the answer only; no key, status, code or calculation changed (the minor-unit amount is built from the same roundMoney value). Error shapes untouched; raw error text unchanged. 13 machine columns true.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -76515,11 +76512,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "5203ad904ba52035"
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1508 (batch auditor-1129c) stage2 RE-SIGN at 5203ad904ba52035: same one-line change to the default ctx.money in routes/offers.js as evaluate (money wording A$75.00 in explain text only); handler, validation chain, statuses and codes unchanged. 13 machine columns true.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
