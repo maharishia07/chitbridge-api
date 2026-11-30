@@ -12,4 +12,7 @@ assert.ok(/A\$500\.00/.test(noteOf([row(59400, 0), row(0, 9400)], 'AUD')));
 assert.strictEqual(noteOf([{ role: 'sales', dr_minor: 0, cr_minor: 5 }], 'AUD'), null, 'no write-off, no sentence');
 assert.strictEqual(noteOf([row(0, 100)], 'AUD'), null, 'a net recovery says nothing');
 assert.ok(!/ATO|GST|BAS|Australia/.test(said), 'no country word in code');
+/* the refusal path and the fail-closed path: no rows, or rows with no role, never throw and say nothing (the note is closed rather than guessed) */
+assert.strictEqual(noteOf(undefined, 'AUD'), null, 'no rows: the note refuses to speak, never throws');
+assert.strictEqual(noteOf([null, {}], 'AUD'), null, 'unreadable rows: closed, never a guessed amount');
 console.log('fable-1130-17-bad-debt-note: ok');
