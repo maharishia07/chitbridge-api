@@ -45,4 +45,4 @@ for (const name of SERVICES) {
 const bare = [...documented].filter((r) => !(doc.paths[r.split(' ')[1]][r.split(' ')[0]] || {}).responses);
 ok('every documented operation has responses', bare.length === 0, bare.join(', '));
 console.log(n + ' checks');
-process.exit(0);
+process.exitCode = 0;

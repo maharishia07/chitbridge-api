@@ -28,7 +28,7 @@ const t = (label, got, want) => { const ok = JSON.stringify(got) === JSON.string
     const list = await stub.get('/parties'), one = await stub.get('/parties/' + CUS);
     const figures = [list.body.parties.find((p) => p.party_id === CUS).dues.balance_minor, one.body.dues.balance_minor];
     t(name + ' | list and record: ' + (sees ? 'the balance is the real 3200' : 'the balance is null + cost_hidden, the date and the late flag stay'), [list.status, one.status, figures], [200, 200, sees ? [3200, 3200] : [null, null]]);
-    if (!sees) t(name + ' | marked hidden, date and overdue stand, no figure anywhere in the body', [one.body.dues.cost_hidden, one.body.dues.oldest_due, one.body.dues.overdue, /3200|32\.00/.test(JSON.stringify([list.body.parties, one.body]))], [true, '2026-01-15', true, false]);
+    if (!sees) t(name + ' | marked hidden, date and overdue stand, no figure anywhere in the body', [one.body.dues.cost_hidden, one.body.dues.customer_oldest_due, one.body.dues.overdue, /3200|32\.00/.test(JSON.stringify([list.body.parties, one.body]))], [true, '2026-01-15', true, false]);
   }
   stub.close();
   console.log('  ' + pass + ' passed, ' + fail + ' failed');

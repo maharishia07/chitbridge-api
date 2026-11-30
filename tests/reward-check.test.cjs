@@ -34,4 +34,4 @@ for (const [months, refused] of [[-1, true], [1201, true], [1e9, true], ['abc', 
   check('expires_months ' + JSON.stringify(months) + (refused ? ' refused' : ' passes'), refused === EXPIRY.test(numbersRefusal({ redeem: [], expires_months: months }) || ''));
 }
 console.log('\n' + (failed ? failed + ' failed' : 'all passed'));
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

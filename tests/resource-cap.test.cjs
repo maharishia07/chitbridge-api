@@ -85,4 +85,4 @@ check('every row carries resource_cap and its causes', register.routes.every((ro
 check('a failing route names at least one known cause', register.routes.filter((row) => !row.reported.resource_cap).every((row) => row.reported_causes.resource_cap.length > 0 && row.reported_causes.resource_cap.every((cause) => cap.CAUSES.includes(cause))));
 
 console.log('resource-cap: ' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

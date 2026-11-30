@@ -11,4 +11,4 @@ const t = (name, fn) => { try { fn(); console.log('  ok  ', name); } catch (e) {
 t('AU lodges', () => assert.strictEqual(words.wordsFor('AU').filingVerb, 'lodge'));
 t('AE and IN file', () => { assert.strictEqual(words.wordsFor('AE').filingVerb, 'file'); assert.strictEqual(words.wordsFor('IN').filingVerb, 'file'); });
 t('no country: the neutral word, never AU', () => assert.strictEqual(words.wordsFor(undefined).filingVerb, 'file'));
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

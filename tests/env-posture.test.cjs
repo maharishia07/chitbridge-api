@@ -89,4 +89,4 @@ fails.forEach((f) => console.error('  x ' + f));
 if (!fails.length) console.log('  OK — every environment decision goes through isSealed()\n');
 else console.error(`\n  ${fails.length} problem(s). The live API runs with NODE_ENV=" development" (leading space),\n  so an untrimmed comparison is not hypothetical here.\n`);
 
-process.exit(fails.length ? 1 : 0);
+process.exitCode = fails.length ? 1 : 0;

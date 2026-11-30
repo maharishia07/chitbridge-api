@@ -59,4 +59,4 @@ ok('P-F-06: the till asks for no invoice block when the snapshot says the shop h
   assert.ok(fs.readFileSync(path.join(__dirname, '../routes/till.js'), 'latin1').includes('invoice_blocks: invoiceLease.leasesFor(country)'));
 });
 console.log(String(pass) + ' ok, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -11,6 +11,7 @@ let fail = 0;
 const ok = (name, cond) => { if (!cond) fail++; console.log((cond ? '   ok   ' : '   FAIL ') + name); };
 
 const invoice = { SellerDtls: { Gstin: '53004085616', LglNm: 'B Pty' }, DocDtls: { Typ: 'INV', Dt: '2026-11-05' }, ItemList: [{ PrdDesc: 'x', Qty: 10 }], ValDtls: { TotInvVal: 110, TaxVal: 10 } };
+const packOf = (c) => require(path.join(API, 'lib', 'country')).packFor(c);
 const sent = '2026-11-05T01:00:00Z';
 const ctx = { pack, cur: 'AUD' };
 const entry = { event_type: 'purchase_bill', doc_date: '2026-11-05', posting_date: '2026-11-05' };
@@ -25,6 +26,20 @@ const lines = [{ account_role: 'gst_paid', dr_minor: 1000 }, { account_role: 'pu
   ok('an ABN that fails the check is not', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { SellerDtls: { Gstin: '53004085617', LglNm: 'B' } }) }, pack) === false);
   ok('no date is not', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { DocDtls: {} }) }, pack) === false);
   ok('no items is not', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { ItemList: [] }) }, pack) === false);
+  /* IN-F1 (29 Nov): the India invoice (IRP ValDtls) carries CgstVal/SgstVal/IgstVal/CesVal and no TaxVal; the tax is the sum of the heads carried (tax-lines.heads) */
+  const inGstin = '29AAACH7409R1ZX';
+  const inInv = (val) => ({ SellerDtls: { Gstin: inGstin, LglNm: 'W Pvt' }, DocDtls: { Typ: 'INV', Dt: '2026-10-06' }, ItemList: [{ PrdDesc: 'x', Qty: 2 }], ValDtls: Object.assign({ AssVal: 5000, TotInvVal: 5900 }, val) });
+  const inPack = packOf('IN'), aePack = packOf('AE');
+  const inGood = require(path.join(API, 'lib', 'profile')).taxIdRefusal('IN', inGstin);
+  ok('IN fixture GSTIN passes the one tax-id check (else the cases below test nothing)', !inGood);
+  ok('IN CGST + SGST rail purchase is a tax invoice', Evidence.railTaxInvoice({ sent_at: sent, invoice: inInv({ CgstVal: 450, SgstVal: 450, TaxVal: 0 }) }, inPack) === true);
+  ok('IN IGST rail purchase is a tax invoice', Evidence.railTaxInvoice({ sent_at: sent, invoice: inInv({ IgstVal: 900 }) }, inPack) === true);
+  ok('IN invoice with zero tax on a taxable line stays flagged', Evidence.railTaxInvoice({ sent_at: sent, invoice: inInv({ CgstVal: 0, SgstVal: 0, IgstVal: 0, CesVal: 0, TaxVal: 0 }) }, inPack) === false);
+  ok('IN reverse-charge only (RcmIgstVal, seller charged no tax) stays flagged', Evidence.railTaxInvoice({ sent_at: sent, invoice: inInv({ RcmIgstVal: 900 }) }, inPack) === false);
+  ok('IN cess is a head carried, so cess-only counts as tax (the choice, pinned: heads().tax)', Evidence.railTaxInvoice({ sent_at: sent, invoice: inInv({ CesVal: 50 }) }, inPack) === true);
+  const aeTrn = '100123456700003';
+  ok('AE TRN passes the one tax-id check', !require(path.join(API, 'lib', 'profile')).taxIdRefusal('AE', aeTrn));
+  ok('AE (one-head TaxVal) rail purchase is still a tax invoice', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { SellerDtls: { Gstin: aeTrn, LglNm: 'V LLC' } }) }, aePack) === true);
   const asked = [];
   const handle = { query: async (sql, params) => { asked.push(params[0]); return { rows: [{ chit_id: 'c1', sent_at: sent, invoice }, { chit_id: 'c2', sent_at: null, invoice }] }; } };
   const held = await Evidence.railInvoiceChits(handle, ['c1', 'c2'], pack);

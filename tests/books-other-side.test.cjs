@@ -62,4 +62,4 @@ t('the statement reads the entry\'s lines inside the one query, and only when as
   assert.ok(/others: true/.test(route) && !/partyNames\(h, e, lines/.test(/GET \/ledger\/:account[\s\S]*?router\.get\('\/ledger[\s\S]*?\n\}\);/.exec(route)[0]), 'the ledger asks for it and makes no per-line read');
 });
 console.log(fail ? '\n' + fail + ' failed' : '\nall ok');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

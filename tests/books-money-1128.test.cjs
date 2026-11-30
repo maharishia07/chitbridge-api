@@ -48,4 +48,4 @@ ok('AU (cash step 5c, half = 3c): one line, 1,000.02 posts as 2 cents of round-o
 r = H.carriedRoundOff(inv([1], 1000.04), one, 'AUD', au);
 ok('AU: 4 cents is more than half the 5c step (3c) and more than one line: waits', !!r.wait && r.wait.gap_minor === 4, JSON.stringify(r));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

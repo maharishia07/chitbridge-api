@@ -42,4 +42,4 @@ eq('GSTR-1 Table 8: the January note takes the December nil row back: nil -100.0
 
 
 console.log('\n   ' + pass + ' checks' + (fail ? ' - ' + fail + ' FAILED' : ''));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -36,7 +36,7 @@ const FOREIGN = require('./lib/foreign-id-world.cjs');
 const MOUNTS = ['/api/books', '/api/tax', '/api/invoice'];
 /** the route files these mounts serve (named in full so the graph links this test to each of them) */
 const ROUTE_FILES = { '/api/books': 'routes/books.js', '/api/tax': 'routes/tax.js', '/api/invoice': 'routes/invoice.js' };
-const MINE = (route) => MOUNTS.some((mount) => route.includes(' ' + mount + '/'));
+const MINE = (route) => MOUNTS.some((mount) => route.includes(' ' + mount + '/')) && route !== 'GET /api/books/may'; /* GET /api/books/may has its own proof test (tests/api-problem-books-may.test.cjs) */
 const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
 const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors'];
@@ -107,7 +107,7 @@ function installStubs() {
 }
 
 /* ── the scenarios: every route the router holds x the worlds, then the named extras ──────────────────────── */
-const PARAM_VALUES = { id: PARTY, chit_id: PARTY, account: '1300', fy: '2026-27', p: '6', act: 'lock', ref: 'L1' };
+const PARAM_VALUES = { id: PARTY, chit_id: PARTY, account: '1300', fy: '2026-27', p: '6', act: 'lock', ref: 'L1', seq: '2' };
 const WORLDS = [
   { id: 'signed-out', setup: { realAuth: true } },
   { id: 'key-asks', setup: { asKey: true } },
@@ -291,23 +291,8 @@ const MONTHS_PACKS_RATES = [
   X('compare-snapshot-second-part', 'POST /api/books/compare/snapshots', 200, { body: { snapshot_id: PARTY, part: 'pl', source: 'tally', csv: 'Particulars,Amount\nSales,100', decisions: [{ incoming: 'Particulars', field: 'account' }, { incoming: 'Amount', field: 'amount' }] }, patch: { store: { compareReady: async () => true, compareParts: async () => [{ part: 'tb', label: 'Tally Q2', source: 'tally', period_from: '2026-07-01', period_to: '2026-09-30' }], insertComparePart: async () => PARTY } } }),
   X('move-in-preflight-csv', 'POST /api/books/move-in/preflight', 200, { body: { kind: 'contacts', source: 'xero', csv: 'ContactName,PhoneNumber,EmailAddress\nAsha Traders,9999,a@x.in' } })
 ];
-/* FIN-70: the bank reconciliation record: the lib is swapped (the stand-in db has no bank_rec_log); the stand-in chart has no bank ledger */
-const BANK_ACCOUNT = { account_id: PARTY, code: '1510', name: 'Bank', role: 'bank', is_group: false };
-const BANK_MARK = { id: PARTY, seq: 1, account_id: PARTY, kind: 'mark', line_key: '2026-09-30|D|10000|CHQ1', act: 'accept', how: 'ledger', entry_ids: ['JV-1#0'], chit_ids: [], note: null, attach_ref: null, file_hash: 'abc123', by: SHOP, at: STAMP };
-const BANK_POSTED = { ref: 'bank:abc123abc123abc123abc123-1', entry_no: 'JV-2', posting_date: DAY, made_at: STAMP, made_by: 'Sam' };
-const BANK_STATEMENT = { id: PARTY, seq: 2, account_id: PARTY, kind: 'statement', file_hash: 'abc123', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', tied: true, by: SHOP, at: STAMP };
-const BANK_RECORD = [
-  X('bank-marks-added', 'POST /api/books/bank/marks', 201, { body: { account: '1510', file_hash: 'abc123', marks: [{ act: 'accept', key: BANK_MARK.line_key, how: 'ledger', ledger: ['JV-1#0'] }] }, patch: { brl: { accountIn: () => BANK_ACCOUNT, appendMarks: async () => [BANK_MARK] } } }),
-  X('bank-statement-signed', 'POST /api/books/bank/statements', 201, { body: { account: '1510', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', file_hash: 'abc123' }, patch: { brl: { accountIn: () => BANK_ACCOUNT, appendStatement: async () => BANK_STATEMENT } } }),
-  X('bank-log-read', 'GET /api/books/bank/log', 200, { url: MOUNT + '/bank/log?account=1510', patch: { brl: { accountIn: () => BANK_ACCOUNT, read: async () => ({ marks: [BANK_MARK], statements: [BANK_STATEMENT], posted: [BANK_POSTED], exceptions: [{ code: 'POSTED_NOT_ACCEPTED', entry_id: PARTY, entry_no: 'JV-2', posting_date: DAY, amount_minor: 5000, currency: 'INR', file_hash: 'abc123', line_no: 3, why: 'Entry JV-2 was posted from a bank line, but no accept mark names it.' }] }) } } }),
-  X('bank-log-before-migration', 'GET /api/books/bank/log', 503, { url: MOUNT + '/bank/log?account=1510', patch: { brl: { accountIn: () => BANK_ACCOUNT } } }), /* the real lib: the stand-in database has no table, so the shared record is not set up yet */
-  X('bank-account-unknown', 'POST /api/books/bank/marks', 404, { body: { account: 'nope', marks: [{ act: 'undo', key: 'k' }] }, patch: { brl: { accountIn: () => null } } }),
-  X('bank-marks-before-migration', 'POST /api/books/bank/marks', 503, { body: { account: '1510', marks: [{ act: 'undo', key: 'k' }] }, patch: { brl: { accountIn: () => BANK_ACCOUNT } } }), /* the real lib: no table in the stand-in database */
-  X('bank-statement-before-migration', 'POST /api/books/bank/statements', 503, { body: { account: '1510', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', file_hash: 'abc123' }, patch: { brl: { accountIn: () => BANK_ACCOUNT } } }),
-  X('bank-statement-other-currency', 'POST /api/books/bank/statements', 409, { body: { account: '1510', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', file_hash: 'abc123' }, patch: { brl: { accountIn: () => BANK_ACCOUNT, appendStatement: async () => { throw Object.assign(new Error('This statement is in USD but the account is kept in INR.'), { code: 'CURRENCY_MISMATCH', refused: true, status: 409, field: 'currency' }); } } } }),
-  X('bank-statement-date-not-a-day', 'POST /api/books/bank/statements', 400, { body: { account: '1510', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', file_hash: 'abc123' }, patch: { brl: { accountIn: () => BANK_ACCOUNT, appendStatement: async () => { throw Object.assign(new Error('period_from is a date, YYYY-MM-DD.'), { code: 'DATE_INVALID', refused: true, status: 400, field: 'period_from' }); } } } }),
-  X('bank-log-date-not-a-day', 'GET /api/books/bank/log', 400, { url: MOUNT + '/bank/log?account=1510&from=not-a-day', patch: { brl: { accountIn: () => BANK_ACCOUNT } } })
-];
+/* FIN-70 and the sign-off re-open: the bank reconciliation record's rows and scenarios: tests/support/api-problem-books-bank-record.cjs */
+const { BANK_ACCOUNT, BANK_RECORD } = require('./support/api-problem-books-bank-record.cjs')({ X, MOUNT, PARTY, SHOP, STAMP, DAY, HERE });
 /** l16 harden: the evidence file, the bank rail leg and the statements box. What the real readers answer is handed over whole (the stand-in db cannot seat a document, a chit or a kept file); the refusals the box raises are its own (BSF.refuse, as lib/bank-statement-file throws them) */
 const BSF = require(path.join(HERE, 'lib', 'bank-statement-file'));
 const EVIDENCE_PATCH = { evidence: { isEvidence: async () => true }, storage: { getBlob: async () => ({ name: 'bill.pdf', mime: 'application/pdf', size: 4, data: Buffer.from('%PDF') }) } };
@@ -335,7 +320,7 @@ const BOX_ROWS = [
   X('statement-file-already-in-box', 'POST /api/books/bank/statement-files', 409, { body: SF_BODY, patch: SF_REFUSES('Already in the box: this file is kept for 1 Oct 2026 to 31 Oct 2026.', 'ALREADY_IN_BOX', 409, { existing_id: PARTY }) }),
   X('statement-file-too-large', 'POST /api/books/bank/statement-files', 413, { body: SF_BODY, patch: SF_REFUSES('That file is over 6 MB, which is more than a statement should be.', 'FILE_TOO_LARGE', 413) }),
   X('statement-file-wrong-type', 'POST /api/books/bank/statement-files', 415, { body: SF_BODY, patch: SF_REFUSES('Only CSV, JSON or TXT statements can be kept here.', 'FILE_TYPE_NOT_KEPT', 415) }),
-  X('statement-file-not-kept', 'POST /api/books/bank/statement-files', 503, { body: SF_BODY, patch: SF_REFUSES('The file could not be kept. Nothing was added; try again.', 'FILE_NOT_KEPT', 503) }), ...EVIDENCE_ROWS(X)
+  X('statement-file-not-kept', 'POST /api/books/bank/statement-files', 503, { body: SF_BODY, patch: SF_REFUSES('The file could not be kept. Nothing was added; try again.', 'FILE_NOT_KEPT', 503) }), X('suspense-items-read', 'GET /api/books/suspense/items', 200, { url: MOUNT + '/suspense/items?as_at=2026-10-31', patch: { suspense: { itemsAsAt: async () => ({ items: [{ ref: 'MJ/2026-27/000003', entry_no: 'MJ/2026-27/000003', date: '2026-10-31', side: 'cr', amount_minor: 7500, cleared_minor: 0, open_minor: 7500, net_minor: 7500, state: 'open', line: 'bank:34b19870236dabcae961df89-8', days_open: 0, narration: null, accounts: [] }], count: 1, total_minor: 7500, oldest: '2026-10-31', as_at: '2026-10-31', balance_minor: 7500, balanced: true }) } } }), X('suspense-items-date-not-a-day', 'GET /api/books/suspense/items', 400, { url: MOUNT + '/suspense/items?as_at=not-a-day' }), ...EVIDENCE_ROWS(X)
 ];
 const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
   X('returns-ready', 'GET /api/books/returns', 200, RETURN_READY),
@@ -468,7 +453,7 @@ function scenariosOf(routes) {
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
 function applyPatch(patch) {
   const lib = (name) => require(path.join(HERE, 'lib', name));
-  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach') };
+  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense') };
   const undo = [];
   Object.keys(patch || {}).forEach((which) => Object.keys(patch[which]).forEach((name) => {
     undo.push([modules[which], name, modules[which][name]]);
@@ -619,7 +604,7 @@ const closedByRecordings = (route) => ((require(path.join(HERE, 'lib', 'output-a
  */
 async function checkForeignIds(port, routes, recording) {
   const proved = {};
-  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account)\b/.test(route));
+  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account|seq)\b/.test(route));
   for (const route of idRoutes) {
     const outcome = await foreignIdOutcome(port, routes, recording, route);
     if (route === 'POST ' + MOUNT + '/parties/:id/dispute') check('a dispute of a party that is not the shop writes no party_item row (unknown id and another shop id)', outcome.held && !outcome.wrote, outcome);
@@ -719,7 +704,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   installStubs();
   const mounted = MOUNTS.map((mount) => ({ mount, router: require(path.join(HERE, ROUTE_FILES[mount])) }));
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-opening.js')) }); /* l16: the opening balances page's doors, its own file under the same mount */
-  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
+  mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-suspense.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-events-batch.js')) }); /* SPD bank Add: POST /events/batch, its own file under the same mount (1129) */
   const routes = Object.assign({}, ...mounted.map((one) => routesOf(one.router, one.mount)));
   const app = express();

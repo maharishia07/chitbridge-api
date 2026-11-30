@@ -22,7 +22,8 @@ function noKey(req, res, next) {
   const words = 'Sign in as the owner to change who can read your books.';
   return problem(req, res, { status: 403, code: 'SIGN_IN_FOR_BOOKS_GRANT', detail: words, legacy: { error: words, message: words } });
 }
-const memberOnly = ownerOnly('Only the owner can change who reads these books.');
+const booksMay = require('../lib/books-may'); /* REQ-ACTION-GRANT: the words and the predicates the screen's may answer reads too */
+const memberOnly = ownerOnly(booksMay.MEMBER_WORDS);
 /** a refusal of the grant store is a typed answer in words; anything else is a fault of ours (500, nothing of its cause) */
 function answer(req, res, err) {
   if (err && err.words) return problem(req, res, { status: err.status, code: err.code, detail: err.words, legacy: { error: err.words, message: err.words } });
@@ -38,8 +39,7 @@ router.get('/consent', auth, noKey, ...contract.checked('GET /consent'), (req, r
  * firm works for. A person of the firm sees the firm's grants and no other firm's (row security: a grantee sees its own rows); a person who may use no grant is refused as before.
  */
 function ownerOrGrantUser(req, res, next) {
-  const grantUser = !req.api_key && ['adviser', 'auditor'].some((role) => frontMiddleware.mayUseGrant(req, role));
-  if (grantUser) return next();
+  if (booksMay.grantReadAct(req)) return next(); /* the owner or a person who may use a grant (the same predicate GET /api/books/may reads) */
   return memberOnly(req, res, next);
 }
 /** the seats this person holds and, per received grant, whether they may open it: the decision the server already takes (holdsSeat, mayUseGrant), printed so the web never guesses it (a second rule would drift) */

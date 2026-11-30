@@ -22,4 +22,4 @@ check('the system supplier (the root) is not listed', !out.some((p) => p.display
 check('an ordinary supplier is listed', out.length === 1 && out[0].display_name === 'Jones Plumbing Supplies');
 const both = assemble({ cust: [row('c1', 'Both Co', 'counter')], sup: [row('c1', 'Both Co', 'counter')], walk: [] }).parties;
 check('a party who is customer and supplier stays one row', both.length === 1 && both[0].roles.customer && both[0].roles.supplier);
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

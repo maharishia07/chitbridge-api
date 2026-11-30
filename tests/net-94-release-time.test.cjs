@@ -29,4 +29,4 @@ for (const junk of ['', 0, 1e308, 'abc', '2026-13-45', '2026-02-30T00:00:00Z', '
   ok('given ' + (typeof junk === 'number' ? String(junk) : JSON.stringify(junk)) + ' → 400 DATE_INVALID naming until', !!r.err && r.err.status === 400 && r.err.code === 'DATE_INVALID' && r.err.field === 'until', JSON.stringify(r));
 }
 console.log(`\n${pass} ok, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

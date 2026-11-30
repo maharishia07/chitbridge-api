@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# tools/twin-ref.sh — which branch of a sibling repo (web / engines / api) does this CI run check out?  ONE chooser, every twin step calls it.
+# Order: 1) the same-named branch (twin PRs check each other)  2) the PR's BASE branch (github.base_ref; a push run uses its own branch if
+# that is main/develop, else develop)  3) main, last.  A develop PR with no twin is therefore guarded against develop, never frozen main.
+# usage: bash tools/twin-ref.sh <repo-name> [<from-prefix> <to-prefix>]   e.g.  chitbridge-web batch/api- batch/web-
+# env:   HEAD_REF (github.head_ref || github.ref_name) · BASE_REF (github.base_ref, empty on push) · TWIN_TOKEN (private repo) · TWIN_URL_BASE (tests)
+# out:   ref=<branch> and kind=twin|base|main to $GITHUB_OUTPUT (stdout when unset), plus one log line naming the ref.
+set -u
+repo="$1"; from="${2:-}"; to="${3:-}"
+head="${HEAD_REF:-}"; base="${BASE_REF:-}"
+urlbase="${TWIN_URL_BASE:-https://github.com/maharishia07}"
+url="$urlbase/$repo"
+[ -n "${TWIN_TOKEN:-}" ] && url="${url/https:\/\//https://x-access-token:${TWIN_TOKEN}@}"
+exists() { [ -n "$1" ] && git ls-remote --exit-code --heads "$url" "$1" >/dev/null 2>&1; }
+twin="$head"
+if [ -n "$from" ]; then case "$head" in "$from"*) twin="$to${head#"$from"}";; esac; fi
+if [ -z "$base" ]; then case "$head" in main|develop) base="$head";; *) base="develop";; esac; fi
+if exists "$twin"; then ref="$twin"; kind=twin
+elif exists "$base"; then ref="$base"; kind=base
+else ref=main; kind=main; fi
+echo "twin-ref: $repo -> $ref ($kind; head=$head base=$base)" >&2
+out="${GITHUB_OUTPUT:-/dev/stdout}"
+{ echo "ref=$ref"; echo "kind=$kind"; } >> "$out"

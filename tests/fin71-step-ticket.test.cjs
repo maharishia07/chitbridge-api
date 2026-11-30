@@ -1,12 +1,12 @@
 /**
  * fin71-step-ticket.test.cjs — FIN-71 · A BILL'S R-1400 STEP THAT FAILS RAISES ONE SUPPORT TICKET, NEVER SILENT (plan: PM/FIN-71-PLAN.md v2).
  *
- * A payment posted, the books are right, but the "Paid ₹300 of ₹481.65" step of the bill could not be written. moneySteps still returns its array
+ * A payment posted, the books are right, but the "Paid ₹300.00 of ₹481.65" step of the bill could not be written. moneySteps still returns its array
  * and reports each failed bill through its optional trailing onFail; both doors (POST /payments, POST /payments/:id/confirm) pass one that calls
  * bill-privacy.raiseStepTicket — ONE Sev-3 ticket per failed bill, client_ref 'r1400:'+payment_id+':'+against_ref (the unique index dedupes).
  * Hand-computed figures: bill 48165 (₹481.65), payment 30000, open after 18165.
  *   T1 confirm door, the step write throws: money rows unchanged, 0 steps, 1 ticket; the replay (duplicate: true) raises nothing more
- *   T2 no failure: 1 step "Paid ₹300 of ₹481.65", 0 tickets; the replay keeps 1 step and 0 tickets
+ *   T2 no failure: 1 step "Paid ₹300.00 of ₹481.65", 0 tickets; the replay keeps 1 step and 0 tickets
  *   T3 two failing bills in one payment: 2 tickets, distinct client_ref
  *   T4 raise answers raised:false (or throws): logged, nothing throws, the answer is the same
  *   T5 cross-shop: the ticket is the raiser's alone; no state_log write carries the payment id or the failure
@@ -114,7 +114,7 @@ const ageAll = (X) => X.T.items.forEach((i) => { i.created_at = new Date(Date.no
     const s = await shopOf(X, [48165]), [bill] = s.refs;
     const rec = await q('POST', '/payments', PAY(s, { amount_minor: 30000, client_ref: s.key }));
     const pid = rec.body.payment.payment_id;
-    ok('₹300 recorded on account first (no bill named, so no step yet)', rec.status === 200 && !rec.body.allocation && W.tickets.length === 0, JSON.stringify(rec.body));
+    ok('₹300.00 recorded on account first (no bill named, so no step yet)', rec.status === 200 && !rec.body.allocation && W.tickets.length === 0, JSON.stringify(rec.body));
     const body = { allocations: [{ against_ref: bill, amount_minor: 30000 }] };
     const first = await q('POST', '/payments/' + pid + '/confirm', body);
     ok('confirm answers 200 — the failed step never undoes the posting', first.status === 200 && first.body.ok === true && !first.body.duplicate, JSON.stringify(first.body));
@@ -127,7 +127,7 @@ const ageAll = (X) => X.T.items.forEach((i) => { i.created_at = new Date(Date.no
     eq('…still 1 ticket and 0 steps', [W.tickets.length, W.steps.length], [1, 0]);
   });
 
-  await section('T2 · no failure: one step "Paid ₹300 of ₹481.65", no ticket; the replay writes nothing', async () => {
+  await section('T2 · no failure: one step "Paid ₹300.00 of ₹481.65", no ticket; the replay writes nothing', async () => {
     reset();
     const s = await shopOf(X, [48165]), [bill] = s.refs;
     const rec = await q('POST', '/payments', PAY(s, { amount_minor: 30000, client_ref: s.key }));
@@ -135,7 +135,7 @@ const ageAll = (X) => X.T.items.forEach((i) => { i.created_at = new Date(Date.no
     await q('POST', '/payments/' + pid + '/confirm', body);
     eq('1 step row, 0 tickets', [W.steps.length, W.tickets.length], [1, 0]);
     const step = JSON.parse((W.steps[0] || {}).detail || '{}');
-    ok('it reads "Paid ₹300 of ₹481.65" (30000 of 48165, 18165 due, R-1400)', BP.label(step, true) === 'Paid ₹300 of ₹481.65' && step.of_minor === 48165 && step.due_minor === 18165 && step.code === 'R-1400', JSON.stringify(step));
+    ok('it reads "Paid ₹300.00 of ₹481.65" (30000 of 48165, 18165 due, R-1400)', BP.label(step, true) === 'Paid ₹300.00 of ₹481.65' && step.of_minor === 48165 && step.due_minor === 18165 && step.code === 'R-1400', JSON.stringify(step));
     ok('NO payment id in the step (state_log_fanout would copy it to the other party)', !/payment_id|pay:/.test(W.steps[0].detail) && !W.steps[0].detail.includes(pid), W.steps[0].detail);
     eq('the step keeps its seven keys, no new one', Object.keys(step).sort(), ['amount_minor', 'code', 'currency', 'due_minor', 'label', 'of_minor', 'party', 'step'].sort());
     ageAll(X);

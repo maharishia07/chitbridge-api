@@ -10,13 +10,13 @@ const t = async (name, fn) => {
 };
 const E = '11111111-1111-4111-8111-111111111111';
 const row = (acct, to, diff, cur) => ({ account_id: acct, period_to: to, difference_minor: diff, currency: cur });
-const stub = (rows) => ({ async query(sql, values) { stub.sql = sql; stub.values = values; return { rows }; } });
+const stub = (rows) => ({ async query(sql, values) { if (/unnest[(]/.test(sql)) return { rows: [] }; stub.sql = sql; stub.values = values; return { rows }; } });
 (async () => {
   schema.hasTable = async () => true;
   await t('one currency: the accounts add, the earliest end is the date (Moonee: A$354.32)', async () => {
     const out = await LOG.unexplained(stub([row('a1', '2026-10-31', '-35432', 'AUD'), row('a2', '2026-09-30', 0, 'AUD')]), E);
     assert.deepStrictEqual([out.currency, out.unexplained_minor, out.to], ['AUD', 35432, '2026-09-30']);
-    assert.deepStrictEqual(out.by_currency, [{ currency: 'AUD', unexplained_minor: 35432, to: '2026-09-30' }]);
+    assert.deepStrictEqual(out.by_currency, [{ currency: 'AUD', unexplained_minor: 35432, to: '2026-09-30', why: 'unexplained', later_statement: null }]);
     assert.strictEqual(out.accounts[0].unexplained_minor, 35432);
     assert.ok(/DISTINCT ON \(c\.account_id\)/.test(stub.sql) && /kind = 'statement'/.test(stub.sql), 'the newest sign-off per account');
   });

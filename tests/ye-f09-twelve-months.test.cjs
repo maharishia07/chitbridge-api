@@ -17,4 +17,4 @@ ok('twelve months: of 12, locked 12, the strip starts 1 Jul 2025', closed.of ===
 const part = H.yearEndOf(rows(10), bank, '2026-11-21');
 ok('Apr-Jun open: of 12, locked 9, blocker months', part.of === 12 && part.locked === 9 && part.blocker === 'months', JSON.stringify(part));
 console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

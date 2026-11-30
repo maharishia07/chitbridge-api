@@ -51,4 +51,4 @@ ok('a client with its books off still carries its own country and currency, and 
   assert.strictEqual(au.pack_missing, null);
 });
 console.log('\n' + n + ' checks passed');
-process.exit(0);
+process.exitCode = 0;

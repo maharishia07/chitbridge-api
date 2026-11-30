@@ -50,4 +50,4 @@ t('base register unreadable: prints the sentence, never fails, even with --stric
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
 console.log('  ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

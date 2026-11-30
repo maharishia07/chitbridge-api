@@ -23,4 +23,4 @@ check('the supplier list is asked before identities are read', gate > 0 && read 
 check('a stranger is refused with the 404 sentence, before any name is read', /if \(!linked\) return problem\(req, res, \{ status: 404, \.\.\.words\.notOnYourList\(\)/.test(body));
 check('an unknown id gets the same refusal as a stranger (no {supplier:null} 200)', !/supplier: null/.test(body.split('buildPublicView')[0]));
 console.log(failed ? failed + ' failed' : 'sec91: ok (' + total + ' checks)');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

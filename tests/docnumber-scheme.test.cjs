@@ -104,4 +104,4 @@ t('⚠️⚠️ AND THE COST OF JULIAN IS REAL: the financial year cannot be rea
 });
 
 console.log('\n' + (fail ? '✗ ' + fail + ' failed, ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

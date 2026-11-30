@@ -418,4 +418,4 @@ it('lib/offers-engine.js and the app\'s offers.js are the same engine (body iden
 });
 
 console.log('\n══ offer engine · ' + pass + ' passed · ' + fail + ' failed ══\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -21,7 +21,7 @@ const path = require('path');
 
 const HERE = path.join(__dirname, '..');
 /* the books mount: routes/books.js and the route files it mounts under /api/books (ACC-206 B: routes/books-money.js holds POST /money-check/resolve; l16: routes/books-opening.js the opening page's doors; 1129: routes/books-events-batch.js the batch door; 1132: routes/books-evidence.js POST /evidence) */
-const ROUTE_FILE = ['books.js', 'books-money.js', 'books-opening.js', 'books-events-batch.js', 'books-evidence.js'].map((name) => fs.readFileSync(path.join(HERE, 'routes', name), 'utf8')).join('\n');
+const ROUTE_FILE = ['books.js', 'books-money.js', 'books-opening.js', 'books-events-batch.js', 'books-evidence.js'].map((name) => fs.readFileSync(path.join(HERE, 'routes', name), 'utf8')).concat(fs.readFileSync(path.join(HERE, 'lib', 'bank-rec-reopen-route.js'), 'utf8').replace(/^ {2}/gm, '')).join('\n'); /* + the bank sign-off re-open door, mounted from lib/bank-rec-reopen-route.js (#1503) */
 const ROUTE_LINES = ROUTE_FILE.split('\n');
 const C = require(path.join(HERE, 'lib', 'books-contract.js'));
 
@@ -194,4 +194,4 @@ ok('the closed books bodies were all checked (44 on 1 Nov 2026; fewer means a ro
 }
 
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed' : '✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

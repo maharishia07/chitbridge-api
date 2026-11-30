@@ -120,4 +120,4 @@ ok('the guard would catch an unlisted rider',
    'sanity: the rider set must not contain an invented name');
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

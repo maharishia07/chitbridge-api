@@ -11,4 +11,4 @@ assert.strictEqual(R.reasonCodeOf({ status: 'refused', reason: 'WhatsApp is not 
 const out = fs.readFileSync(path.join(__dirname, '..', 'lib', 'whatsapp-out.js'), 'utf8');
 assert(!/reason: '[^']*(WHATSAPP_TOKEN|phone_number_id)/.test(out), 'no env name in a stored reason');
 console.log('ok · marketing plain reason');
-process.exit(0);
+process.exitCode = 0;

@@ -84,4 +84,4 @@ t('an unknown want is still refused', (() => { try { ctpquery.build(from, to, { 
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
 console.log('  ' + pass + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

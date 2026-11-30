@@ -38,6 +38,7 @@ const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager' });
   B.ledgerCtx = async () => ({ pack: B.packOf(SETTING) });
   B.ensureYear = async () => []; /* AM-F-05: the lock check reads the real period rows; proved in am-bank-twice.test.cjs */
   B.trialBalance = async () => ({ rows: [{ code: '1510', debit_minor: booksBank, credit_minor: 0 }] });
+  require('../lib/books-closing').closingAsAt = async (db, e, account, day) => { const row = (await B.trialBalance(db, e, day)).rows.find((x) => String(x.code) === String(account.code)); return row ? row.debit_minor - row.credit_minor : 0; }; /* RC5: the sign-off's books figure is books-closing; this test stubs the trial-balance row, so the stand-in answers it */
   const server = lab.appOf([{ mount: MOUNT, router: require(path.join(HERE, 'routes', 'books.js')) }]).listen(0);
   const port = server.address().port;
   let log = [];
@@ -63,21 +64,22 @@ const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager' });
   /* U-F-02 */
   let a = await play('POST', '/api/books/bank/statements', NOV, OWNER);
   check('U-F-02 closing books A$0.01 against books bank A$5,000.00 is refused 409 BOOKS_FIGURE_DIFFERS, nothing stored', a.status === 409 && a.json && a.json.code === 'BOOKS_FIGURE_DIFFERS' && stored() === 0, [a.status, a.text.slice(0, 200)]);
-  check('U-F-02 the refusal says both figures in words (5,000.00 and 0.01)', /AUD 5,000 in this account/.test(a.text) && /not AUD 0\.01/.test(a.text), a.text.slice(0, 260));
+  check('U-F-02 the refusal says both figures in words (5,000.00 and 0.01)', /A\$5,000\.00 in this account/.test(a.text) && /not A\$0\.01/.test(a.text), a.text.slice(0, 260));
   a = await play('POST', '/api/books/bank/statements', Object.assign({}, NOV, { closing_bank_minor: 498750, closing_books_minor: 500000, difference_minor: -1250 }), OWNER);
-  check('U-F-02 the honest statement (bank 4,987.50, books 5,000.00 as the books hold it, 12.50 unexplained) is stored, not tied', a.status === 201 && stored() === 1 && a.json.statement.tied === false, [a.status, a.text.slice(0, 160)]);
+  check('U-F-02 + RULEQ-4 (29 Nov): the honest statement (bank 4,987.50, books 5,000.00 as the books hold it, 12.50 unexplained) is REFUSED 409 BANK_SIGNOFF_DIFFERENCE, nothing stored', a.status === 409 && a.json.code === 'BANK_SIGNOFF_DIFFERENCE' && stored() === 0, [a.status, a.text.slice(0, 160)]);
   a = await play('POST', '/api/books/bank/statements', Object.assign({}, NOV, { closing_bank_minor: 500000, closing_books_minor: 500000, difference_minor: 0 }), ACCOUNTANT);
   check('U-F-01 the owner\'s accountant (hat manager) may sign off: 201', a.status === 201, [a.status, a.text.slice(0, 160)]);
 
   /* U-F-03 */
-  const signed = { account_id: ACCOUNT_ID, period_to: '2026-10-31', difference_minor: 0, closing_bank_minor: 500000, closing_books_minor: 500000, made_at: '2026-12-01 09:00:00+00', currency: 'AUD' };
-  const db = { async query() { return { rows: [signed] }; } };
+  const signed = { seq: 1, account_id: ACCOUNT_ID, period_to: '2026-10-31', difference_minor: 0, closing_bank_minor: 500000, closing_books_minor: 500000, made_at: '2026-12-01 09:00:00+00', currency: 'AUD' };
+  /* bankfix2: the books side is ONE SQL value (MOVED_SQL: books at the signed day now minus the books figure signed); the stand-in answers it from the books bank */
+  const db = { async query(sql) { return /unnest[(]/.test(sql) ? { rows: [{ seq: 1, moved_minor: booksBank - 500000, earlier_untied_n: 0, earlier_untied_minor: 0 }] } : { rows: [signed] }; } };
   let out = await LOG.signedAsAt(db, SHOP, '2026-10-31', chart);
   check('U-F-03 before any reversal: tied, not stale, moved 0', out.accounts[0].tied === true && out.accounts[0].stale === false && out.accounts[0].moved_minor === 0, out.accounts[0]);
   booksBank = 501250; /* the fee entry (Cr bank 12.50) is reversed: the books bank goes back up by 1,250 */
   out = await LOG.signedAsAt(db, SHOP, '2026-10-31', chart);
   check('U-F-03 after the reversal: stale, NOT tied, moved 1250, books now 501250 (was tied true)', out.accounts[0].tied === false && out.accounts[0].stale === true && out.accounts[0].moved_minor === 1250 && out.accounts[0].books_now_minor === 501250, out.accounts[0]);
-  check('U-F-03 without a chart the old carried answer is unchanged (no extra keys)', !('stale' in (await LOG.signedAsAt(db, SHOP, '2026-10-31')).accounts[0]));
+  check('U-F-03 bankfix2: the status is carried with or without a chart (one reader)', 'stale' in (await LOG.signedAsAt(db, SHOP, '2026-10-31')).accounts[0]);
 
   server.close();
   console.log('\n  ' + lab.count.passed + ' checks, ' + lab.count.failed + ' failed');

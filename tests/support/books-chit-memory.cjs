@@ -6,7 +6,7 @@
  * CARD      qa/offline-guards
  */
 const ASKED = [
-  /^SELECT chit_id, sent_at, business_json->'invoice' AS invoice FROM chit_header/,
+  /^SELECT chit_id, sent_at, (?:business_json->>'billed_at' AS billed_at, )?business_json->'invoice' AS invoice FROM chit_header/,
   /^SELECT h.chit_id, h.sender_entity_id, h.all_recipients, h.business_json/,
   /^SELECT 1 FROM chit_header WHERE entity_id = \$1 AND chit_id::text = \$2/,
 ];

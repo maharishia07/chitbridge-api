@@ -42,4 +42,4 @@ t('the empty answer: needs registration, the sentence, no boxes, nothing to pay'
   assert.deepStrictEqual([a.boxes.length, a.net_minor, a.period], [0, 0, null]);
 });
 console.log(pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

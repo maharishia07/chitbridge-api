@@ -4,8 +4,10 @@ name: CI
 # caught the smoke-script CRLF + the assist.js boot-breaker class). The `integration` job (S41) proves cross-shop isolation on a throwaway
 # Postgres with row-level security on, on every push and PR — not gated. `integration-legacy` keeps the old jest + smoke steps, opt-in.
 on:
+  # CISPEED (29 Nov): a PR branch used to run the whole CI TWICE per push (push on "**" plus pull_request) and filled the runner queue (jobs queued 11 min).
+  # Now: pull_request for a PR branch; push only for the branches that land (develop, batch/*, main), which always run the full set.
   push:
-    branches: ["**"]
+    branches: [main, develop, "batch/**"]
   pull_request:
   # nightly, so the test board updates even when nobody pushes (Athi, 2026-10-07: "the test engine can exist" without us)
   schedule:
@@ -16,7 +18,17 @@ on:
 #   strict = main and batch/*: every "committed = generated" check runs. regen = any other branch: CI regenerates the derived files itself and skips those equality checks,
 #   so two PRs that touch routes land in one batch with no regenerate round (the batch build regenerates once). Unset (a laptop) means strict. No test works the mode out itself.
 env:
+  # the branch this run's change lands on: a PR's base, a push to main/develop itself, any other push develop. NEVER a literal main (main is frozen; develop's own derived files are not "in this PR")
+  CB_BASE_BRANCH: ${{ github.base_ref || ((github.ref_name == 'main' || github.ref_name == 'develop') && github.ref_name) || 'develop' }}
+  CB_READABILITY_BASE: origin/${{ github.base_ref || ((github.ref_name == 'main' || github.ref_name == 'develop') && github.ref_name) || 'develop' }}
   CB_GENERATED: ${{ ((github.head_ref || github.ref_name) == 'main' || startsWith(github.head_ref || github.ref_name, 'batch/')) && 'strict' || 'regen' }}
+
+# One run per branch: a new push cancels the older run of the same branch (Athi 29 Nov: the queue was full of superseded runs).
+# develop and main are never cancelled.
+concurrency:
+  # develop/main: a unique group per run, so queued runs there are never replaced either (a shared group keeps only the newest pending run)
+  group: ci-${{ github.workflow }}-${{ (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main') && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/develop' && github.ref != 'refs/heads/main' }}
 
 jobs:
   static:
@@ -65,13 +77,10 @@ jobs:
       - name: Twin web branch?
         id: twin
         env:
-          B: ${{ github.head_ref || github.ref_name }}
-        run: |
-          # the batch branches are named per repo (batch/api-<date> here, batch/web-<date> there): the twin of batch/api-X is batch/web-X
-          case "$B" in batch/api-*) B="batch/web-${B#batch/api-}";; esac
-          if [ -n "$B" ] && git ls-remote --exit-code --heads https://github.com/maharishia07/chitbridge-web "$B" >/dev/null 2>&1; then
-            echo "ref=$B" >> "$GITHUB_OUTPUT"; echo "twin: testing against chitbridge-web branch $B"
-          else echo "ref=main" >> "$GITHUB_OUTPUT"; echo "no twin: chitbridge-web main"; fi
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          BASE_REF: ${{ github.base_ref }}
+        # twin branch, else the PR's base branch (develop for a develop PR), main last: tools/twin-ref.sh
+        run: bash chitbridge-api/tools/twin-ref.sh chitbridge-web batch/api- batch/web-
       - uses: actions/checkout@v4
         with:
           repository: maharishia07/chitbridge-web
@@ -82,13 +91,11 @@ jobs:
         id: engtwin
         if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
         env:
-          B: ${{ github.head_ref || github.ref_name }}
-          T: ${{ secrets.ENGINES_READ_TOKEN }}
-        run: |
-          case "$B" in batch/api-*) B="batch/engines-${B#batch/api-}";; esac
-          if [ -n "$B" ] && git ls-remote --exit-code --heads "https://x-access-token:$T@github.com/maharishia07/chitbridge-engines" "$B" >/dev/null 2>&1; then
-            echo "ref=$B" >> "$GITHUB_OUTPUT"; echo "twin: testing against chitbridge-engines branch $B"
-          else echo "ref=main" >> "$GITHUB_OUTPUT"; echo "no engines twin: chitbridge-engines main"; fi
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          BASE_REF: ${{ github.base_ref }}
+          TWIN_TOKEN: ${{ secrets.ENGINES_READ_TOKEN }}
+        # twin branch, else the PR's base branch (develop for a develop PR), main last: tools/twin-ref.sh
+        run: bash chitbridge-api/tools/twin-ref.sh chitbridge-engines batch/api- batch/engines-
       - name: chitbridge-engines (private — only when the token is set)
         if: ${{ env.HAS_ENGINES_TOKEN == 'true' }}
         uses: actions/checkout@v4
@@ -104,18 +111,25 @@ jobs:
       - name: install (api)
         working-directory: chitbridge-api
         run: npm ci
+      # CISPEED (29 Nov): on a PR only the guards the change reaches (KG1 trace map, the web's tools/graph/trace.cjs) plus the invariants; core, unmapped or unreadable-map = the full list.
+      # develop, batch/*, main, the nightly and a dispatch always run the full list.
+      - name: trace map for the PR's guard selection
+        if: ${{ github.event_name == 'pull_request' }}
+        continue-on-error: true
+        run: node chitbridge-web/tools/graph/trace.cjs --repo api --root chitbridge-api --stdout > "$RUNNER_TEMP/trace-api.json"
       - name: scripts/guards.cjs
         working-directory: chitbridge-api
-        run: node scripts/guards.cjs --junit test-results/guards.xml
+        env:
+          SELECT_ARGS: ${{ github.event_name == 'pull_request' && format('--select {0}/trace-api.json --base origin/{1}', runner.temp, github.base_ref) || '' }}
+        run: node scripts/guards.cjs $SELECT_ARGS --junit test-results/guards.xml
       # l16 guards (16 Nov): the offline tests the l16 build added, enrolled here and not in the GUARDS list because scripts/guards.cjs is held at its file-size row (filesize.baseline.json).
       # RECON-QA-1 (18 Nov): the 12 offline files enrolled that day, live-grant-sql and 3 more offline guards (hat-gate-problem, public-base-host, sod-grant-default-seat), sit in this step too so guards.cjs stays at its row.
       # Each is offline (no DB, no network) and exits 1 on a failed check; a name here is a name every-test-is-enrolled counts as run.
       - name: l16 offline tests
         working-directory: chitbridge-api
         run: |
-          for t in rc-1119-role-cycle.test.cjs signin-switched-off.test.cjs acc-176b-books-for-elsewhere.test.cjs walkm-f02-f03-returns-gate.test.cjs acc-new-1-ledger-mid-year-opening.test.cjs ageing-one-answer.test.cjs api-problem-marks.test.cjs books-carry.test.cjs books-expense-bill-tax.test.cjs books-ledger-on.test.cjs books-locked-month-move.test.cjs books-needs.test.cjs books-other-side.test.cjs books-periods-scale.test.cjs books-report-compare.test.cjs books-statement-notes.test.cjs doc-date-day.test.cjs dues-asof-docdate.test.cjs l16-bank-log-marks.test.cjs l16-statement-page.test.cjs mark-notices.test.cjs me-ledger-on.test.cjs open-items.test.cjs practice-health.test.cjs rls-read-wide-guard.test.cjs l16-fable3-unexplained.test.cjs l16-money-ops.test.cjs api-problem-flags.test.cjs error-codes-refuse.test.cjs analyze-filled.test.cjs raida-own.test.cjs books-carry-help.test.cjs api-register-helper-answers.test.cjs api-smallfix.test.cjs assign-gaps-undo.test.cjs assign-people-suggest.test.cjs acc-382-people-load-in-binding.test.cjs assign-pullfix.test.cjs assign-subjects-counted.test.cjs books-loans-lodged-reads.test.cjs books-period-opening-count.test.cjs network-held-accept.test.cjs practice-w12-one-reader.test.cjs rep69-cty80-fin127.test.cjs mis-1121-grossprofit.test.cjs text-of.test.cjs live-grant-sql.test.cjs hat-gate-problem.test.cjs public-base-host.test.cjs sod-grant-default-seat.test.cjs capabilities.test.cjs connector-state.test.cjs till-bill-from-address.test.cjs crm-import-duplicate-phone.test.cjs in-b2b-buyer-pos.test.cjs rail-mirror-sent-order.test.cjs rail-money-1121.test.cjs samecount-accounts-state.test.cjs samecount-consent.test.cjs samecount-opening.test.cjs samecount-parties.test.cjs till-bind.test.cjs till-day-1121.test.cjs till-receive-cost-1121.test.cjs country-setup-clean.test.cjs till-dayrep-part.test.cjs till-locale-1128.test.cjs; do
-            node "tests/$t" || { echo "::error::tests/$t failed"; exit 1; }
-          done
+          # parallel (cispeed, 29 Nov): one node per CPU at a time; a failed file makes xargs exit non-zero, so the step fails exactly as the serial loop did
+          printf '%s\n' rc-1119-role-cycle.test.cjs signin-switched-off.test.cjs acc-176b-books-for-elsewhere.test.cjs walkm-f02-f03-returns-gate.test.cjs acc-new-1-ledger-mid-year-opening.test.cjs ageing-one-answer.test.cjs api-problem-marks.test.cjs books-carry.test.cjs books-expense-bill-tax.test.cjs books-ledger-on.test.cjs books-locked-month-move.test.cjs books-needs.test.cjs books-other-side.test.cjs books-periods-scale.test.cjs books-report-compare.test.cjs books-statement-notes.test.cjs doc-date-day.test.cjs dues-asof-docdate.test.cjs l16-bank-log-marks.test.cjs l16-statement-page.test.cjs mark-notices.test.cjs me-ledger-on.test.cjs open-items.test.cjs practice-health.test.cjs rls-read-wide-guard.test.cjs l16-fable3-unexplained.test.cjs l16-money-ops.test.cjs api-problem-flags.test.cjs error-codes-refuse.test.cjs analyze-filled.test.cjs raida-own.test.cjs books-carry-help.test.cjs api-register-helper-answers.test.cjs api-smallfix.test.cjs assign-gaps-undo.test.cjs assign-people-suggest.test.cjs acc-382-people-load-in-binding.test.cjs assign-pullfix.test.cjs assign-subjects-counted.test.cjs books-loans-lodged-reads.test.cjs books-period-opening-count.test.cjs network-held-accept.test.cjs practice-w12-one-reader.test.cjs rep69-cty80-fin127.test.cjs mis-1121-grossprofit.test.cjs text-of.test.cjs live-grant-sql.test.cjs hat-gate-problem.test.cjs public-base-host.test.cjs sod-grant-default-seat.test.cjs capabilities.test.cjs connector-state.test.cjs till-bill-from-address.test.cjs crm-import-duplicate-phone.test.cjs in-b2b-buyer-pos.test.cjs rail-mirror-sent-order.test.cjs rail-money-1121.test.cjs samecount-accounts-state.test.cjs samecount-consent.test.cjs samecount-opening.test.cjs samecount-parties.test.cjs till-bind.test.cjs till-day-1121.test.cjs till-receive-cost-1121.test.cjs country-setup-clean.test.cjs till-dayrep-part.test.cjs till-locale-1128.test.cjs | xargs -P "$(nproc)" -I{} sh -c 'node "tests/{}" >/tmp/l16-{}.log 2>&1 || { echo "::error::tests/{} failed"; tail -40 /tmp/l16-{}.log; exit 255; }'
       # ⭐⭐ THE BOARD HEARS ABOUT IT (2026-10-07). The gate went green on every push and the test board read 0 results.
       # The guards now write JUnit keyed by the board's own case key; this posts it with the ONE poster we have
       # (chitbridge-web/e2e/post-results.cjs, already checked out above), on a key minted with the `testing` scope.
@@ -146,32 +160,101 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # SEAMS_PR_BASE below diffs against the base branch (CIFIX 29 Nov: a PR is judged on the rows of the files it changes, as in the web)
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Twin web branch?
         id: twin
         env:
-          B: ${{ github.head_ref || github.ref_name }}
-        run: |
-          # the batch branches are named per repo (batch/api-<date> here, batch/web-<date> there): the twin of batch/api-X is batch/web-X
-          case "$B" in batch/api-*) B="batch/web-${B#batch/api-}";; esac
-          if [ -n "$B" ] && git ls-remote --exit-code --heads https://github.com/maharishia07/chitbridge-web "$B" >/dev/null 2>&1; then
-            echo "ref=$B" >> "$GITHUB_OUTPUT"; else echo "ref=main" >> "$GITHUB_OUTPUT"; fi
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          BASE_REF: ${{ github.base_ref }}
+        # twin branch, else the PR's base branch (develop for a develop PR), main last: tools/twin-ref.sh
+        run: bash tools/twin-ref.sh chitbridge-web batch/api- batch/web-
       - uses: actions/checkout@v4
         with:
           repository: maharishia07/chitbridge-web
           ref: ${{ steps.twin.outputs.ref }}
           path: .side/chitbridge-web
-      - name: docs/SEAMS.md has not drifted (node .side/chitbridge-web/tools/seams.cjs --check --repo api)
+      - name: docs/SEAMS.md has not drifted (node .side/chitbridge-web/tools/seams.cjs --check --repo api; on a PR only the rows of the files it changes)
+        env:
+          SEAMS_PR_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref_name != 'main' && github.ref_name != 'develop' && 'origin/develop') || '' }}
         run: node .side/chitbridge-web/tools/seams.cjs --check --repo api
+      - name: Twin checkouts fall back to the PR base branch, then main (tools/twin-ref.sh; tests/twin-ref-guard.test.cjs)
+        run: node tests/twin-ref-guard.test.cjs
+
+  develop-regen:
+    # CIFIX (29 Nov, class 1): the generated files (docs/SEAMS.md, SEAT-MATRIX.md, API-REGISTER.md, api-register.json, api-ratchet.json, the contract results) and the sign-offs layout are
+    # rewritten HERE, once, after every merge to develop, and committed by the bot. A pull request never has to carry them (CB_GENERATED=regen: they only warn). main and batch/* stay strict.
+    # A push by GITHUB_TOKEN starts no new run. If develop refuses the push the step warns and the next merge corrects it; nothing goes red. Never a product check.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      CB_ENGINES_ABSENT_OK: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/checkout@v4
+        with:
+          repository: maharishia07/chitbridge-web
+          ref: develop
+          path: .side/chitbridge-web
+      - run: npm ci
+      - name: Regenerate the derived files
+        env:
+          # CIFIX 2 (30 Nov): the first develop run failed (seams.cjs could not export the web tree: no shared checkout on a runner). Read the web checkout this job made.
+          SEAMS_ROOT_WEB: ${{ github.workspace }}/.side/chitbridge-web
+        run: |
+          node .side/chitbridge-web/tools/seams.cjs --write --repo api
+          node tools/seat-matrix.cjs --write
+          node tools/api-contract-tests.cjs --write
+          node tools/api-register.cjs
+          node tools/api-ratchet.cjs --write || echo "ratchet --write refused (it never raises a count); left as committed"
+          node tools/hand-file-fix.cjs --fix signoffs readability || echo "hand-file-fix refused (a duplicate key with two different lines needs a person)"
+      - name: Commit them when they changed (a push race is retried; a refusal only warns)
+        continue-on-error: true
+        run: |
+          git add -N docs readability.ratchet.json
+          git diff --quiet -- docs readability.ratchet.json && { echo "generated files are current"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs readability.ratchet.json
+          git commit -m "docs: regenerate the derived files (develop, bot)"
+          for i in 1 2 3; do git push origin HEAD:develop && exit 0; git pull --rebase origin develop || exit 1; done; exit 1
+
+  changes:
+    # CISPEED (29 Nov): which areas this PR touches, so a PR runs only the heavy jobs it can change (a push to develop/main/batch, the nightly and a dispatch always run everything).
+    # A job skipped by its `if` reports as skipped, which a required check accepts; no job name changes.
+    name: changes (which heavy checks this PR needs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.pick.outputs.api }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: pick
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "api=true" >> "$GITHUB_OUTPUT"; echo "not a PR: everything runs"; exit 0; fi
+          git fetch origin "${{ github.base_ref }}" --depth=1000 || true
+          # the api surface: routes, the contract modules and their kit, the problem shape, the register/contract/one-reader files, the standard's tools, server.js, middleware, this workflow
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E '^(routes/|server.js$|middleware/|lib/[^/]*contract[^/]*$|lib/problem.js$|docs/(one-reader/|contracts/|api-|API-|ERROR-CODES|error-codes)|tools/(api-|load-app)|.github/workflows/ci.yml$|scripts/guards)'; then echo "api=true" >> "$GITHUB_OUTPUT"; else echo "api=false" >> "$GITHUB_OUTPUT"; echo "no api-surface file changed: api-standard skipped (it runs on develop/batch, nightly)"; fi
 
   api-standard:
     # API-1 (API-STANDARD S15/S16, 22 Oct 2026): the API REGISTER equals what the code says, a route this PR adds or changes meets the standard, and the count of
     # routes not meeting it only goes down. No database: server.js is loaded offline (tools/load-app.cjs). Needs the full history to unpack the base ref.
     name: api-standard (register + ratchet — no DB)
     runs-on: ubuntu-latest
-    needs: guards
+    needs: [guards, changes]
+    if: ${{ needs.changes.outputs.api == 'true' }}
     timeout-minutes: 10
     env:
       CB_ENGINES_ABSENT_OK: "1"
@@ -193,10 +276,12 @@ jobs:
       - name: a feature PR carries no derived file (register, contract results, ratchet counts); the batch commits them once
         if: ${{ env.CB_GENERATED == 'regen' }}
         run: |
-          git fetch origin main --depth=1000 || true
-          node tools/generated-guard.cjs --base origin/main
-      - name: sign-offs file is one entry per line, sorted, no duplicate key (hand record; tools/hand-file-fix.cjs --fix lays it out)
-        run: node tools/hand-file-fix.cjs --check signoffs
+          git fetch origin "$CB_BASE_BRANCH" --depth=1000 || true
+          node tools/generated-guard.cjs --base "origin/$CB_BASE_BRANCH"
+      - name: sign-offs file is one entry per line, sorted, no duplicate key (hand record; tools/hand-file-fix.cjs --fix lays it out; in regen mode it is laid out here first, a duplicate key with two lines stays red)
+        run: |
+          if [ "$CB_GENERATED" = "regen" ]; then node tools/hand-file-fix.cjs --fix signoffs; fi
+          node tools/hand-file-fix.cjs --check signoffs
       - name: register equals the code (docs/API-REGISTER.md, api-register.json, ERROR-CODES.md); in regen mode only the checks that are not equality can fail
         run: node tools/api-register.cjs --check
       - name: sign-offs gone stale (a route whose hash moved since cb-api signed it)
@@ -209,12 +294,12 @@ jobs:
           # D3 (1130): a PR into a batch branch (a fix folding in) must have its own changed routes signed at their current hash; a PR into main is judged as before (the batch re-sign)
           REQUIRE_SIGNED: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' && github.base_ref != 'master' }}
         run: |
-          git fetch origin main --depth=1000 || true
+          git fetch origin "$CB_BASE_BRANCH" --depth=1000 || true
           if [ "$REQUIRE_SIGNED" = "true" ]; then export CB_REQUIRE_SIGNED=1; fi
-          if [ "$HOTFIX" = "true" ]; then node tools/api-ratchet.cjs --base origin/main --hotfix; else node tools/api-ratchet.cjs --base origin/main; fi
-      - name: published OpenAPI, breaking changes against main (informational; a finding is read by cb-api, acknowledged in docs/contracts/api-breaking-ok.json; --strict fails)
+          if [ "$HOTFIX" = "true" ]; then node tools/api-ratchet.cjs --base "origin/$CB_BASE_BRANCH" --hotfix; else node tools/api-ratchet.cjs --base "origin/$CB_BASE_BRANCH"; fi
+      - name: published OpenAPI, breaking changes against the base branch (informational; a finding is read by cb-api, acknowledged in docs/contracts/api-breaking-ok.json; --strict fails)
         if: ${{ always() }}
-        run: node tools/api-openapi-diff.cjs --base origin/main || true
+        run: node tools/api-openapi-diff.cjs --base "origin/$CB_BASE_BRANCH" || true
       - name: the register as an artifact
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -320,6 +405,13 @@ jobs:
           S41_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/isolation-s41.test.cjs
+      - name: DRIFT card clearing (#1468) · GET /api/books/bank/statement-files card_unsettled (per-day net of the card ledgers, first in first out) on real Postgres as cb_app, RLS on - hand case, the seeded shop against an owner-role read, shop B gets nothing of shop A, timed against a budget
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-card-unsettled.realstack.cjs
       - name: CAT-264a · the commercial stamp (b845) on real Postgres as cb_app, RLS on — each key of the one list moves it; is_active, a rename and the CUR-1 backfill do not
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
@@ -330,6 +422,16 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bill-total-sql.realstack.cjs
+      - name: R8-04 · the SQL twin of the live-accept rule (an entry accepted against a statement line is sourced) equals the JS rule - accept, undo, re-accept, reversed, by id (real Postgres, temp tables)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-accepted-link.realstack.cjs
+      - name: FABLE-1130C-01 · a sign-off a later worked file contradicts - the marked line's date inside the signed period, an undo only in the same account and file, a later month never (real Postgres, temp tables)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-statement-contradicted.realstack.cjs
       - name: ACC-348a · the list row's bill_total equals the detail's, with its currency, in IN / AU / AE (real Postgres)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
@@ -349,6 +451,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-daybook-sales-day.realstack.cjs
+      - name: DRIFT 8 payables held (#1464) · held_minor / held_bills on /dues and /overview on real Postgres as cb_app, RLS on - hand case, shop B sees none of shop H's held bill, both doors timed against a budget
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/payables-held.realstack.cjs
       - name: CUR-1 slice 3 · chit_header.currency_code (b846) and the b847 backfill on real Postgres — seeded as cb_app in two entities, backfilled as the owner; every bucket, mismatch kept as two codes, idempotent, rollback
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
@@ -360,6 +469,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/cat-313-search-blind.realstack.cjs
+      - name: DRIFT R8 · bank_rec_log per-seat differential on real Postgres as cb_app - the signed bank figure (run ends June 700, lone October 35432, newest of two 250) is the same through the trial balance, the To do and the practice list, or no figure
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-rec-seats.realstack.cjs
       - name: SEC-184 A · b857 sign-in lookup (ops.signin_candidates) on a fresh database as cb_app — role does not bypass RLS, grants closed to anon/authenticated/PUBLIC, 8 columns, LIMIT 10, the api's own reader signs in through it
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
@@ -439,6 +553,12 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/con-165-firm-parties.realstack.cjs
+      - name: ONE-CUSTOMER · the one reader of "is X a customer" over real rows, and the b912 backfill (files a billed supplier once, a second run files none (real Postgres, api role cb_app))
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          DATABASE_URL_OWNER: postgres://postgres:postgres@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/one-customer-1138.realstack.cjs
       - name: ACC-176b · an adviser firm prepares, a colleague reviews, the owner accepts, separate from the auditor, stamped with person, firm and role, one posting path, revoke withdraws what is open (real Postgres, api role cb_app, RLS on)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
@@ -449,6 +569,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/acc-176b-adviser-realauth.realstack.cjs
+      - name: "ONEP-6 G3 parity - every GRANT_READS and ADVISER_EXTRA_READS route, owner vs adviser vs auditor, AU AE IN, same query = equal answers after the declared cuts; a seat seeing MORE or a 200-empty fails; known failures listed with their critic finding, the list only shrinks (real sign-in, real Postgres, cb_app, RLS on)"
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/onep6-g3-parity.realstack.cjs
       - name: R3 · the bell's Clear all covers the Query and reply notices derived from review marks (real sign-in, real Postgres, cb_app, RLS on)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
@@ -474,6 +599,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-split-card.realstack.cjs
+      - name: "BANK-SUPPLIER-LINE · a bank line paid to a named supplier through the real route and store (bizbank-new-1, was a 500; real Postgres, cb_app, RLS on)"
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-supplier-line.realstack.cjs
       - name: BOOKS-EVIDENCE · the evidence counts of the books (real Postgres, cb_app, RLS on; run on SIT 17 Nov, 20 checks)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
@@ -563,7 +693,7 @@ jobs:
           NODE_ENV: test
         run: |
           failed=0
-          for f in tests/assign1-trips.realstack.cjs tests/books-baseline.realstack.cjs tests/books-signoff-independence.realstack.cjs tests/books-tb-compare.realstack.cjs tests/crm-assign.realstack.cjs tests/rc2-1119-removal.realstack.cjs tests/flags-trips.realstack.cjs tests/gst-lodged-read.realstack.cjs tests/mis-practice-batch.realstack.cjs tests/money2-carry-opening.realstack.cjs tests/private-flag-day.realstack.cjs tests/s1-practice-w12.realstack.cjs tests/sec-186-identity-credentials.realstack.cjs tests/sod-grant.realstack.cjs; do
+          for f in tests/assign1-trips.realstack.cjs tests/books-baseline.realstack.cjs tests/books-signoff-independence.realstack.cjs tests/sec-117-source-doc-scope.realstack.cjs tests/books-tb-compare.realstack.cjs tests/crm-assign.realstack.cjs tests/rc2-1119-removal.realstack.cjs tests/flags-trips.realstack.cjs tests/gst-lodged-read.realstack.cjs tests/mis-practice-batch.realstack.cjs tests/money2-carry-opening.realstack.cjs tests/private-flag-day.realstack.cjs tests/s1-practice-w12.realstack.cjs tests/sec-186-identity-credentials.realstack.cjs tests/sod-grant.realstack.cjs; do
             echo "::group::$f"
             a=""; grep -q "arg(.--base.)" "$f" && a="--base $API_BASE"   # the files that drive a server take it by flag (assign1-trips, crm-assign, sod-grant): the api on :3000, this job's JWT_SECRET
             if node "$f" $a; then echo "PASS $f"; else echo "FAIL $f"; failed=$((failed+1)); fi
@@ -673,6 +803,8 @@ jobs:
         run: psql "$CB_FRESH_DB_URL" -v ON_ERROR_STOP=1 -f migrations/RUN-2026-11-14-b861-entity-schemas-fns.sql
       - name: RLS isolation test on the fresh database
         run: node tests/rls-fresh-db.test.cjs
+      - name: b916 · the bank sign-off evidence columns (nullable, insert-only log intact) on the fresh database
+        run: node tests/bank-evidence-fresh-db.test.cjs
       - name: the runner refuses a role that cannot see the ledger (K-DB)
         run: node tests/migrate-ledger-visible.test.cjs
       - name: the monthly test_result routine (summarise, purge) inside one rolled-back transaction (K-DB, DB-8)

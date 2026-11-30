@@ -63,4 +63,4 @@ const g1old = TL.gstr1(month('2026-11-10', [BILL]), me, '112026');
 eq('GSTR-1 as first filed: nil 500.00, nothing waits', [g1old.nil.inv[0].nil_amt, g1old._cb.unanswered], [500, 0]);
 
 console.log('\n   ' + pass + ' checks' + (fail ? ' - ' + fail + ' FAILED' : ''));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

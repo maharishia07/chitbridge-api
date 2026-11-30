@@ -1,7 +1,7 @@
 /**
  * fin-combos-books.test.cjs — the proven defects of docs/walks/FIN-COMBOS-2026-11-20.md and RACE-2026-11-20.md on the books doors, through real express and the in-memory store.
  *   B6-12  a refund OUT to a customer clears Debtors (not Creditors); a supplier refund IN touches Creditors; the choice is lib/books-pay-side, the one helper
- *   B6-14  a debit note names a booked bill of that supplier and is not above what the bill still owes (422 DEBIT_NOTE_NO_BILL / DEBIT_NOTE_TOO_BIG)
+ *   B6-14  a debit note names a booked bill of that supplier and may be above what the bill still owes (422 DEBIT_NOTE_NO_BILL; above the bill is supplier credit, unpaid3)
  *   C4     a foreign line shows { currency, rate, foreign_minor } on the Day book line (books-daybook.fxOf); a local line shows null
  *   4a/4b  an amount sent as text is refused 422; a figure finer than the currency's minor unit (0.005) is refused 422, never rounded
  *   R12a   the same client_ref with ANOTHER body is 409 EVENT_REF_REUSED naming the entry_no; the same body replays (duplicate: true)
@@ -48,8 +48,10 @@ const { ok, eq, done } = counter();
   const DN = (ref, over) => Object.assign({ kind: 'debit_note', supplier: SUPP, against_ref: 'ev:expense:bill-1', reason: 'rate', date: D, client_ref: ref, lines: [{ name: 'Rate difference', qty: 1, unit_price: 200, gst_rate: 0 }] }, over || {});
   const none = await q('POST', '/events', DN('dn-0', { against_ref: 'NOBILL-1' }));
   ok('against a bill that does not exist → 422 DEBIT_NOTE_NO_BILL, nothing posted', none.status === 422 && none.body.code === 'DEBIT_NOTE_NO_BILL' && !entryOf('ev:debit_note:dn-0'), JSON.stringify(none.body));
+  const credBefore = net('creditors'); /* after the 1,800.00 bill, before the note */
   const big = await q('POST', '/events', DN('dn-1', { lines: [{ name: 'Too much', qty: 1, unit_price: 1801, gst_rate: 0 }] }));
-  ok('above the bill (1,801.00 on 1,800.00) → 422 DEBIT_NOTE_TOO_BIG', big.status === 422 && big.body.code === 'DEBIT_NOTE_TOO_BIG' && !entryOf('ev:debit_note:dn-1'), JSON.stringify(big.body));
+  ok('unpaid3: above the bill (1,801.00 on 1,800.00) is NOT refused: it posts, the 1.00 excess stays as supplier credit', big.status === 200 && !!entryOf('ev:debit_note:dn-1'), JSON.stringify(big.body));
+  eq('unpaid3 hand: the note posts its WHOLE 1,801.00 (Dr Creditors 180100 minor), not cut to the 1,800.00 open: the 1.00 excess is a supplier credit, not lost', net('creditors') - credBefore, 180100);
   const prev = await q('POST', '/preview', DN('dn-p', { against_ref: 'NOBILL-1' }));
   ok('the preview says it in words too', prev.body && prev.body.ok === false && /no booked bill/i.test(JSON.stringify(prev.body.refusals)), JSON.stringify(prev.body));
   const good = await q('POST', '/events', DN('dn-2'));
@@ -57,7 +59,7 @@ const { ok, eq, done } = counter();
   const rest = await q('POST', '/events', DN('dn-3', { lines: [{ name: 'Rest', qty: 1, unit_price: 1600, gst_rate: 0 }] }));
   ok('exactly the open 1,600.00 posts (not above)', rest.status === 200, JSON.stringify(rest.body));
   const gone = await q('POST', '/events', DN('dn-4', { lines: [{ name: 'More', qty: 1, unit_price: 1, gst_rate: 0 }] }));
-  ok('the bill is now used up: another note is refused', gone.status === 422 && gone.body.code === 'DEBIT_NOTE_TOO_BIG', JSON.stringify(gone.body));
+  ok('unpaid3: the bill is used up and another note still posts (all of it supplier credit)', gone.status === 200, JSON.stringify(gone.body));
   /* AZ-F-03: every name a person has for the keyed bill finds it: the keyed reference, its entry number (any case), its entry id */
   const keyed3 = await q('POST', '/events', { kind: 'expense', class: 'rent', supplier: SUPP, amount: 5000, date: D, client_ref: 'azb-AZB-1' });
   ok('a third keyed bill of 5,000.00', keyed3.status === 200, JSON.stringify(keyed3.body));
@@ -68,7 +70,7 @@ const { ok, eq, done } = counter();
     ok('AZ-F-03 a debit note against the bill by ' + name + ' (' + typedRef + ') posts', one.status === 200, JSON.stringify(one.body));
   }
   const tooBig = await q('POST', '/events', DN('dn-az-big', { against_ref: e3.entry_no, lines: [{ name: 'Too much', qty: 1, unit_price: 4501, gst_rate: 0 }] }));
-  ok('AZ-F-03 …five notes of 100.00 each counted against the one bill: 4,501.00 on the 4,500.00 left is DEBIT_NOTE_TOO_BIG', tooBig.status === 422 && tooBig.body.code === 'DEBIT_NOTE_TOO_BIG', JSON.stringify(tooBig.body));
+  ok('AZ-F-03 …five notes of 100.00 each counted against the one bill: 4,501.00 on the 4,500.00 left posts, 1.00 of it supplier credit (unpaid3)', tooBig.status === 200, JSON.stringify(tooBig.body));
   const noName = await q('POST', '/events', DN('dn-az-no', { against_ref: 'NOPE-9' }));
   ok('AZ-F-03 a name no bill answers to is still DEBIT_NOTE_NO_BILL', noName.status === 422 && noName.body.code === 'DEBIT_NOTE_NO_BILL', JSON.stringify(noName.body));
 
@@ -78,7 +80,7 @@ const { ok, eq, done } = counter();
   const typed = await q('POST', '/events', DN('dn-5', { against_ref: 'bill-2', lines: [{ name: 'Rate difference', qty: 1, unit_price: 300, gst_rate: 0 }] }));
   ok('AW-F-05 a debit note against the bill by the reference it was keyed with (bill-2) posts, set against that bill', typed.status === 200 && !!entryOf('ev:debit_note:dn-5'), JSON.stringify(typed.body));
   const typedBig = await q('POST', '/events', DN('dn-6', { against_ref: 'bill-2', lines: [{ name: 'Too much', qty: 1, unit_price: 701, gst_rate: 0 }] }));
-  ok('AW-F-05 …and it counted against bill-2: 701.00 on the 700.00 still open is DEBIT_NOTE_TOO_BIG', typedBig.status === 422 && typedBig.body.code === 'DEBIT_NOTE_TOO_BIG', JSON.stringify(typedBig.body));
+  ok('AW-F-05 …and it counted against bill-2: 701.00 on the 700.00 still open posts, 1.00 of it supplier credit (unpaid3)', typedBig.status === 200, JSON.stringify(typedBig.body));
   const unknown = await q('POST', '/events', DN('dn-7', { against_ref: 'NOPE-9' }));
   ok('AW-F-05 a reference no bill holds is still DEBIT_NOTE_NO_BILL, and the words say which references count', unknown.status === 422 && unknown.body.code === 'DEBIT_NOTE_NO_BILL' && /keyed with/.test(JSON.stringify(unknown.body)), JSON.stringify(unknown.body));
 

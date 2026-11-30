@@ -68,7 +68,7 @@ Object.entries(AREAS).forEach(([area, mount]) => {
     }
   });
 });
-check('the four areas declare 127 routes (120 + GET /books/depreciation/schedule + POST /books/year/:fy/reopen + POST /books/periods/:fy/:p/reopen, 9cfea0121; + GET and POST /books/backfill, walks P-F-02 and S2-F-07; + POST /books/events/batch, SPD bank Add; + POST /books/evidence, FW2-03 1132)', total === 127, total + ' routes');
+check('the four areas declare 129 routes (120 + POST /books/bank/statements/:seq/reopen, #1503 +  GET /books/depreciation/schedule + POST /books/year/:fy/reopen + POST /books/periods/:fy/:p/reopen, 9cfea0121; + GET and POST /books/backfill, walks P-F-02 and S2-F-07; + POST /books/events/batch, SPD bank Add; + POST /books/evidence, FW2-03 1132; + GET /books/suspense/items, #1509)', total === 129, total + ' routes');
 check('a read-only seat is never declared for a write', Object.entries(AREAS).every(([area]) => Object.entries(require('../lib/' + area + '-contract').ROUTES).every(([key, row]) => key.startsWith('GET ') || row.seats.auditor !== 'read')));
 
 const evidence = JSON.parse(fs.readFileSync(EVIDENCE_FILE, 'utf8')).routes || {};
@@ -78,4 +78,4 @@ Object.keys(require('../lib/chits-holds-contract').ROUTES).forEach((key) => decl
 Object.entries(require('../lib/crm-contract').ROUTES).filter(([, row]) => row.seats).forEach(([key]) => declared.add(key.split(' ')[0] + ' /api/crm' + key.split(' ')[1]));
 Object.entries(evidence).filter(([, columns]) => columns.role_matrix).forEach(([route]) => check('evidence role_matrix only on a route that declares seats: ' + route, declared.has(route)));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

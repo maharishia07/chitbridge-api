@@ -11,7 +11,10 @@ let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SEAT-MATRIX.md'), 'utf8').replace(/\r\n/g, '\n');
 const built = tool.build();
-ok('the doc equals what the code says (node tools/seat-matrix.cjs --write)', doc === tool.render());
+/* CIFIX (29 Nov, class 1): a stale generated doc is a WARNING in a PR (CB_GENERATED=regen); the develop regen job rewrites it. main and batch/* (strict) and a laptop keep it red. */
+const stale = doc !== tool.render();
+if (stale && process.env.CB_GENERATED === 'regen') console.log('   warn docs/SEAT-MATRIX.md is stale (regen mode: develop regenerates it; node tools/seat-matrix.cjs --write)');
+ok('the doc equals what the code says (node tools/seat-matrix.cjs --write)', !stale || process.env.CB_GENERATED === 'regen');
 ok('no unknown gate and no contract-vs-gate disagreement', built.problems.length === 0, built.problems.join('\n          '));
 const row = (key) => built.rows.find((r) => r.key === key);
 const cells = (key) => row(key).cells.map(String).join('|');
@@ -21,4 +24,4 @@ ok('journal: owner + accountant only', cells('POST /entries') === 'true|true|fal
 ok('trial balance: owner + accountant read, a counter and a viewer do not', /^true|(true|needs the Sees costs flag)|false|false$/.test(cells('GET /trial-balance'))); /* b1129: the report is cost-blind unless the seat Sees costs */
 ok('a counter never reaches a supplier payment: propose and confirm carry the same gate', ['POST /payments/:id/propose', 'POST /payments/:id/confirm'].every((key) => row(key).cells[2] === 'money in'));
 console.log((pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

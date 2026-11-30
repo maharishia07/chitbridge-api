@@ -112,4 +112,4 @@ for (const [fam, f] of Object.entries(FAMILIES)) {
 }
 
 console.log(fail ? 'FAILED' : 'ok', '- ' + (pass + fail) + ' checks, ' + pass + ' passed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

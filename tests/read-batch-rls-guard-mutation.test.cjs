@@ -45,4 +45,4 @@ cases.forEach(([label, red]) => {
   if (red !== true) bad++;
   console.log((red === true ? 'ok   ' : 'FAIL ') + label + (red === null ? ' (the mutation did not apply)' : ' makes read-batch-rls-guard.test.cjs go red'));
 });
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

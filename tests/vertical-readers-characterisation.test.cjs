@@ -82,4 +82,4 @@ ok('profile and kyb judge sectorsOrTrade, not the raw list; stocked uses tradeWo
 });
 
 console.log('\n' + (pass + fail) + ' checks · ' + pass + ' passed · ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

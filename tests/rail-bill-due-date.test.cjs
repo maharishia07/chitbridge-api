@@ -32,7 +32,14 @@ const bandAt = (due, asOf) => { const d = E.dues([doc(due)], asOf, 'payable', { 
 eq('Bean at 30 Sep: due 7 Aug (54 days) → d31_60, terms known', bandAt(withTerms.event.due_date, '2026-09-30'), ['d31_60', 0]);
 eq('Bean at 28 Nov: due 7 Aug (113 days) → d90_plus', bandAt(withTerms.event.due_date, '2026-11-28'), ['d90_plus', 0]);
 eq('no terms: aged from 8 Jul, no_terms says so (the wrong band the fix removes)', bandAt(noTerms.event.due_date, '2026-09-30'), ['d61_90', 22000]);
+/* ACC-new-4 sibling: a DEBIT NOTE (a price raised after issue) keeps the sender's terms on both sides, the same reader */
+const note = (sells, business) => K.classify({ chit: { chit_id: 'dn-1', created_at: '2026-07-20T01:00:00Z', purpose: 'debit_note', sender_entity_id: BEAN, currency_code: 'INR', business_json: Object.assign({ invoice_no: 'DN-1', billed_at: '2026-07-20T01:00:00Z', invoice: inv }, business) },
+  entry: sells ? { sells: true, buyer: { entity_id: BUYER }, me: { entity_id: SHOP }, invoice: inv } : { sells: false, seller: { entity_id: BEAN, LglNm: 'Bean Supply' }, me: { entity_id: SHOP }, invoice: inv }, setting: S, status: 'accepted' });
+const dnT = { terms: { due_date: '2026-08-20' } };
+eq('debit note, seller side: event debit_note carries the terms due date', [note(true, dnT).event.type, note(true, dnT).event.due_date], ['debit_note', '2026-08-20']);
+eq('debit note, buyer side: purchase_bill carries the terms due date', [note(false, dnT).event.type, note(false, dnT).event.due_date], ['purchase_bill', '2026-08-20']);
+eq('debit note with no terms: no due date on either side', [note(true, {}).event.due_date, note(false, {}).event.due_date], [undefined, undefined]);
 const src = fs.readFileSync(path.join(H.API, 'lib', 'books-hooks.js'), 'utf8');
 eq('guard: no `due: undefined` beside a due reader remains', /due: undefined/.test(src), false);
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + '\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
