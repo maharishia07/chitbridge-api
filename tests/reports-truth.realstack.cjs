@@ -172,8 +172,9 @@ const daysFrom = (monday, n) => Array.from({ length: n }, (_, i) => R.dayKey(new
   await kase('RP-08c', 'a year folds from its months: the last closed year = the months sent in it; the running year is partial and has no change %', async () => {
     const t = ok(await j('/api/till/summary?compare=1&period=year&n=2', { token: A.token }), 'years').b, fy = t.fy_start_month, sums = {};
     for (let k = 1; k <= 24; k++) { const at = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - k, 15)), yk = R.keyOf('year', at, { fyStart: fy }); sums[yk] = (sums[yk] || 0) + sent[R.monthKey(at)]; }
-    const [prior, running] = t.slots, runBooks = ok(await j('/api/till/summary?compare=1&period=month&n=1', { token: A.token }), 'month').b.slots[0].gross_minor;
-    const runWant = (sums[running.key] || 0) + runBooks; /* REP-48: the running year = its sent months + the running month as the books hold it */
+    const [prior, running] = t.slots, ytd = ok(await j('/api/books/overview?period=ytd', { token: A.token }), 'books ytd').b.sales, runBooks = ytd && ytd.minor != null ? ytd.minor : 0;
+    /* REP-48: the running year = its sent months + the books' sales this year to date. The books' own year-to-date (the shop's day, the same soldByDay) - NOT the month view: that cuts its slots at the engine's UTC month, while the year folds every month the books hold, so between 18:30 and 24:00 UTC on a month-end the books' day 1 of the next month is in the year and not in the month view (product finding: rollup.seriesRows_ folds unbounded by `now`) */
+    const runWant = (sums[running.key] || 0) + runBooks;
     expect(t.slots.length === 2 && prior.gross_minor === sums[prior.key] && prior.coverage.partial === false && prior.coverage.short === false && running.coverage.partial === true && running.change_pct === null && running.gross_minor === runWant,
       'fy start ' + fy + ' · slots ' + JSON.stringify(t.slots.map((s) => [s.key, s.gross_minor, s.coverage.partial, s.coverage.short, s.change_pct])) + ' · sums ' + JSON.stringify(sums));
   });
