@@ -30,7 +30,7 @@ const MONEY = require(path.join(API, 'lib', 'money'));
 const r2 = (n) => MONEY.round(Number(n) || 0);
 const minor = (major) => Math.round(Number(major) * 100);
 
-const PAGE = fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'till.html'), 'utf8').replace(/\r\n/g, '\n');
+const PAGE = fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'till.html'), 'utf8').concat('\n', fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'cb-words.js'), 'utf8')).replace(/\r\n/g, '\n');
 function fnText(src, sig) {
   const at = src.indexOf(sig);
   if (at < 0) throw new Error(sig + ' is gone from the source - this test is measuring nothing');
