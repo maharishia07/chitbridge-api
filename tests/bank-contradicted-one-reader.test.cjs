@@ -56,6 +56,8 @@ const no14850 = (v) => !/14850|148\.5/.test(JSON.stringify(v));
   const fakeDb = { query: async (text) => { sql = text; return { rows: [{ seq: 295, name: 'cafe-oct-2026-circle.csv', period_from: '2026-10-08', period_to: '2026-10-31' }] }; } };
   const found = await ST.laterStatements(fakeDb, 'e1', [{ seq: 295 }]).catch(() => null);
   schema.hasTable = hasWas;
+  /* B-1 (cb-business, 30 Nov; spec 3d): a file contradicts a sign-off only if the PERIODS OVERLAP. H12: a later month's worked file (Oct file vs a sign-off of 1 Jul to 30 Sep, or a Nov line vs an Oct sign-off) does not. H13: the R5 Q1 sign-off is not contradicted by October. H1 still fires: F (from 1 Oct) starts on or before the q2 sign-off's end (28 Nov). */
+  ok('H12/H13: the file must START on or before the sign-off ends (period overlap, the second bound)', /bf.period_from <= s.period_to/.test(sql) && /bf.period_to >= s.period_from/.test(sql), sql.slice(0, 400));
   ok('laterStatements: a fail-closed query (non-null file_hash, sha256 differs, accept after the sign-off and not undone, newest period_to then id, same account)', found === null || (found.get('295') && /s\.file_hash IS NOT NULL/.test(sql) && /bf\.sha256 <> s\.file_hash/.test(sql) && /m\.act = 'accept'/.test(sql) && /m\.seq > s\.seq/.test(sql) && /u\.act = 'undo'/.test(sql) && /bf\.account_id = s\.account_id/.test(sql) && /ORDER BY bf\.period_to DESC, bf\.id DESC/.test(sql)), sql.slice(0, 200));
 
   /* GUARD: one enforcer. No file but lib/bank-status.js compares the reason word or composes the contradicted sentence */
