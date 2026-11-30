@@ -124,4 +124,4 @@ const viaHelpers = register.helpersCalledBy('async (req, res) => { const plan = 
 t('status_codes: a same-file split step that writes a status is found by the handler that calls it, and one it never calls is not', /status: 409/.test(viaHelpers) && !/418/.test(viaHelpers));
 t('status_codes: the default helper reader still wants problem( (a split step with a bare status is not an error-shape helper)', register.helpersCalledBy('async (req, res) => { await step(req); }', splitFile) === '');
 console.log('\n  ' + (pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

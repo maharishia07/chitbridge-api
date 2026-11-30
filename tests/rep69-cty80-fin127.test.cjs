@@ -62,4 +62,4 @@ console.log('\nFIN-127 · duplicate-payment guard (waits for Athi: option A or B
 todo('fixture 2: yesterday\'s receipt (recorded 2 min ago, dated yesterday) keyed twice today, same party and amount 250.00 -> expect same_again (A and B); today it answers none (lib/books.js:878-881, E7)');
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + pending + ' pending');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

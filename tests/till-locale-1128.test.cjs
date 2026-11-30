@@ -73,10 +73,23 @@ test('a language with no pack (or no door) is English, never an error', () => {
   assert.strictEqual(ctx.txn('You had a bill open with {count} item', 'You had a bill open with {count} items', 3), 'You had a bill open with 3 items');
 });
 
+/**
+ * TWIN ORDER (web #928 moves cbQuiet/cbQuietLog into cb-words.js): until web's cb-words.js carries the block, the kit copy is read WITHOUT it
+ * (header mention and block cut), so the pair is still held byte for byte on everything else, and the test is green before and after the web twin lands.
+ */
+function forThePair(f, kit, web) {
+  if (f !== 'cb-words.js' || web.includes('function cbQuiet(')) return kit;
+  const from = kit.indexOf('\n/**\n * ⭐ QUIET, BUT NEVER SILENT');
+  const endMark = 'function cbQuietLog(){ return QUIET.slice(); }\n';
+  const to = kit.indexOf(endMark);
+  if (from < 0 || to < 0) return kit;
+  return (kit.slice(0, from) + kit.slice(to + endMark.length)).replace('cbQuiet · cbQuietLog (the ONE STD-CATCH logger, moved from till.html 30 Nov 2026: every page that loads this has it) · ', '');
+}
+
 test('the kit copies are byte-equal to the web packs (vendor-till --check holds them; here the pair is read)', () => {
   const web = process.env.CB_WEB_DIR || path.join(API, '..', 'chitbridge-web');
   for (const f of ['cb-words.js', 'strings-hi.js', 'strings-ar.js']) {
     const w = path.join(web, 'public', 'app', f);
-    if (fs.existsSync(w)) assert.strictEqual(fs.readFileSync(path.join(KIT, f), 'utf8'), fs.readFileSync(w, 'utf8'), f);
+    if (fs.existsSync(w)) assert.strictEqual(forThePair(f, fs.readFileSync(path.join(KIT, f), 'utf8'), fs.readFileSync(w, 'utf8')), fs.readFileSync(w, 'utf8'), f);
   }
 });

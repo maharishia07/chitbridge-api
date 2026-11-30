@@ -77,4 +77,4 @@ const auPack = BK.packOf({ country: 'AU', fy_start_month: 7 });
 ok('…an AU shop on 13 Oct 2026 is in 2026-27, from 1 July', AP.fiscalYearOf('2026-10-13', auPack) === '2026-27' && AP.fyRange('2026-27', auPack).start === '2026-07-01');
 
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

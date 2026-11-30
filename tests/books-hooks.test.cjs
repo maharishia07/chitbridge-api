@@ -46,7 +46,7 @@ const S = { enabled: true, walkin_grain: 'day', country: 'IN', functional_curren
     eq('a buyer with a GSTIN is per bill even when paid', [gs.kind, gs.event.type, gs.event.paid], ['post', 'sale_bill', { upi: 118 }]);
     const ro = K.classify(bill({ payment: { parts: [{ how: 'Cash', amount: 118.5 }] } }));
     /* ACC-200: reg-in has no cashRounding (a rounded figure is never posted) — 50p over waits, named; AU's 5c step: tests/acc-200-cash-rounding */
-    eq('an Indian bill paid 50p over its invoice WAITS with the gap named, never a silent round-off', [ro.kind, ro.gap_minor, /over by ₹0\.50/.test(ro.why || '')], ['queue', 50, true]);
+    eq('an Indian bill paid 50p over its invoice WAITS with the gap named, never a silent round-off', [ro.kind, ro.gap_minor, /over by ₹0.50/.test(ro.why || '')], ['queue', 50, true]);
     const far = K.classify(bill({ payment: { parts: [{ how: 'Cash', amount: 150 }] } }));
     eq('payments that differ from the invoice by more than a rupee are queued, not forced', far.kind, 'queue');
     const pts = K.classify(bill({ payment: { parts: [{ how: 'Points', amount: 118 }] } }));
@@ -272,21 +272,21 @@ const S = { enabled: true, walkin_grain: 'day', country: 'IN', functional_curren
       [d.k.kind, d.k.wait, d.k.why], ['queue', 'party', 'Who is Sri Ganesh? Add them as a supplier — then bill SG-101 waits for you to accept it.']);
     /* ══ R106 / OPS-60 (TSK006b) · THEIR BILL SAYS MORE THAN WAS COUNTED = a shortfall: the bill posts at the COUNT, the gap is NOTED — never posted and reversed ══ */
     const g = await RCV(rcpt('r7', rbj({ their_bill: { no: 'SG-101', total: 1300 } }), 'accepted'));
-    eq('R106 · accepted, their ₹1,300 against ₹1,180 counted → ONE purchase_bill at the count, round-off 0, the gap in the narration and on the bill\'s note',
+    eq('R106 · accepted, their ₹1,300.00 against ₹1,180.00 counted → ONE purchase_bill at the count, round-off 0, the gap in the narration and on the bill\'s note',
       [g.k.kind, g.k.event.type, g.k.event.round_off, g.k.event.by_rate, g.k.event.narration, g.k.event.note],
-      ['post', 'purchase_bill', 0, [{ rate: 18, taxable: 1000, cgst: 90, sgst: 90, igst: 0 }], 'Bill SG-101 from Sri Ganesh Provisions: ₹120 short against their ₹1,300.', '₹120 short against their ₹1,300']);
+      ['post', 'purchase_bill', 0, [{ rate: 18, taxable: 1000, cgst: 90, sgst: 90, igst: 0 }], 'Bill SG-101 from Sri Ganesh Provisions: ₹120.00 short against their ₹1,300.00.', '₹120.00 short against their ₹1,300.00']);
     eq('R106 · …the figures ride the event as minor units (theirs · ours · short), never only words',
-      g.k.event.short, { theirs_minor: 130000, ours_minor: 118000, short_minor: 12000, words: '₹120 short against their ₹1,300', offer: 'Accept it at ₹1,180 (₹120 short, noted), or reject it.' });
+      g.k.event.short, { theirs_minor: 130000, ours_minor: 118000, short_minor: 12000, words: '₹120.00 short against their ₹1,300.00', offer: 'Accept it at ₹1,180.00 (₹120.00 short, noted), or reject it.' });
     const gp = await RCV(rcpt('r7p', rbj({ their_bill: { no: 'SG-101', total: 1300 } }), 'pending'));
     eq('R106 · BEFORE acceptance it waits as a gap that asks ACCEPT (todo accept — the Accept action stays open), the figures as data, the offer in the sentence',
       [gp.k.kind, gp.k.wait, gp.k.todo, gp.k.gap, gp.k.short.short_minor, gp.k.why],
-      ['queue', 'gap', 'accept', 120, 12000, 'Their bill SG-101 says ₹1,300, goods ₹1,000 + tax ₹180 come to ₹1,180 — ₹120 apart. Accept it at ₹1,180 (₹120 short, noted), or reject it.']);
+      ['queue', 'gap', 'accept', 120, 12000, 'Their bill SG-101 says ₹1,300.00, goods ₹1,000.00 + tax ₹180.00 come to ₹1,180.00 — ₹120.00 apart. Accept it at ₹1,180.00 (₹120.00 short, noted), or reject it.']);
     eq('R106 · …and the parked row carries the three figures as integers (todoFields → books_outbox.event.short → waitingRow)',
       [K.todoFields(gp.k), K.waitingRow({ id: 1, event: Object.assign({ job: 'chit' }, K.todoFields(gp.k)) }).short],
       [{ todo: 'accept', short: { theirs_minor: 130000, ours_minor: 118000, short_minor: 12000 } }, { theirs_minor: 130000, ours_minor: 118000, short_minor: 12000 }]);
     const gl = await RCV(rcpt('r7l', rbj({ their_bill: { no: 'SG-101', total: 1000 } }), 'accepted'));
-    eq('R106 · their bill BELOW the count (₹1,000 against ₹1,180) is no shortfall — posting the count would overstate the creditor: it still waits, accepted or not',
-      [gl.k.kind, gl.k.wait, gl.k.short, gl.k.why], ['queue', 'gap', undefined, 'Their bill SG-101 says ₹1,000, goods ₹1,000 + tax ₹180 come to ₹1,180 — ₹180 apart. Ask Sri Ganesh Provisions to correct it, or reject it and record their bill by hand.']);
+    eq('R106 · their bill BELOW the count (₹1,000.00 against ₹1,180.00) is no shortfall — posting the count would overstate the creditor: it still waits, accepted or not',
+      [gl.k.kind, gl.k.wait, gl.k.short, gl.k.why], ['queue', 'gap', undefined, 'Their bill SG-101 says ₹1,000.00, goods ₹1,000.00 + tax ₹180.00 come to ₹1,180.00 — ₹180.00 apart. Ask Sri Ganesh Provisions to correct it, or reject it and record their bill by hand.']);
     const gd = await RCV(rcpt('r7d', rbj({ their_bill: { no: 'SG-101', total: 1300 } }), 'accepted'), { disputed: true });
     eq('R106 · a shortfall on a bill with an open dispute waits for the dispute, as every bill does', [gd.k.kind, gd.k.wait], ['queue', 'dispute']);
     const ro = await RCV(rcpt('r8', rbj({ their_bill: { no: 'SG-101', total: 1180.6 } }), 'accepted'));
@@ -304,23 +304,23 @@ const S = { enabled: true, walkin_grain: 'day', country: 'IN', functional_curren
     const sg = (tot, lines, it) => RCV(rcpt('sg-' + tot + (it ? 'i' : ''), rbj({ their_bill: { no: 'SG-201', total: tot }, input_tax: { inclusive: !!it, vendor_state: '33' } }), 'accepted', lines));
     const ex5 = [{ particulars: 'Toor dal', quantity: 4, unit: 'kg', price: 105, total: 420, gst_rate: 5 }];
     const s441 = await sg(441, ex5), s420 = await sg(420, ex5);
-    eq('FX-F10W2 · SG-201 (IN 5%, exclusive): goods ₹420 + tax ₹21 — their ₹441 POSTS (it agrees, no round-off)', [s441.k.kind, s441.k.event && s441.k.event.round_off], ['post', 0]);
-    eq('FX-F10W2 · …their ₹420 (the goods BEFORE tax) waits — ₹21 apart: the figure the counter used to call "agrees"', [s420.k.kind, s420.k.wait, s420.k.gap], ['queue', 'gap', -21]);
+    eq('FX-F10W2 · SG-201 (IN 5%, exclusive): goods ₹420.00 + tax ₹21.00 — their ₹441.00 POSTS (it agrees, no round-off)', [s441.k.kind, s441.k.event && s441.k.event.round_off], ['post', 0]);
+    eq('FX-F10W2 · …their ₹420.00 (the goods BEFORE tax) waits — ₹21.00 apart: the figure the counter used to call "agrees"', [s420.k.kind, s420.k.wait, s420.k.gap], ['queue', 'gap', -21]);
     const say = (n) => require(path.join(H.API, 'lib', 'bill-privacy')).money(Math.round(n * 100), 'INR');
     eq('FX-F10W2 · …and its Waiting sentence starts with lib/their-bill\'s, word for word (the slip prints the same)',
       s420.k.why.indexOf(TB.check({ total: 420, taxable: 420, tax: 21, currency: 'INR', no: 'SG-201', say }).sentence), 0);
     const in5 = await sg(441, [{ particulars: 'Toor dal', quantity: 4, unit: 'kg', price: 110.25, total: 441, gst_rate: 5 }], true);
-    eq('FX-F10W2 · inclusive (their rates already carry 5%): lines ₹441 = taxable ₹420 + tax ₹21 — their ₹441 posts', [in5.k.kind, in5.k.event && in5.k.event.round_off, in5.k.event && in5.k.event.by_rate[0].taxable], ['post', 0, 420]);
+    eq('FX-F10W2 · inclusive (their rates already carry 5%): lines ₹441.00 = taxable ₹420.00 + tax ₹21.00 — their ₹441.00 posts', [in5.k.kind, in5.k.event && in5.k.event.round_off, in5.k.event && in5.k.event.by_rate[0].taxable], ['post', 0, 420]);
     const ex18 = [{ particulars: 'Soap', quantity: 10, unit: 'piece', price: 100, total: 1000, gst_rate: 18 }];
     const s1181_01 = await sg(1181.01, ex18);
-    eq('FX-F10W2 · IN 18%: ₹1,000 + ₹180 — their ₹1,181 is within one rupee → posts with round-off +1; ₹1,181.01 is a shortfall (R106): posts at the count, noted, round-off 0',
+    eq('FX-F10W2 · IN 18%: ₹1,000.00 + ₹180.00 — their ₹1,181.00 is within one rupee → posts with round-off +1; ₹1,181.01 is a shortfall (R106): posts at the count, noted, round-off 0',
       [(await sg(1181, ex18)).k.event.round_off, s1181_01.k.kind, s1181_01.k.event.round_off, s1181_01.k.event.short.short_minor, (await sg(1179, ex18)).k.event.round_off], [1, 'post', 0, 101, -1]);
     /* the rule itself, every host: exclusive and inclusive operands (the engine's split), AU 10% and IN 5% / 18%, the one-unit edge */
     const Tx = require(path.join(H.API, 'lib', 'tax'));
     const sp = (v, r, inc) => Tx.splitLineTax({ net: v, rate: r, priceIncludesTax: inc });
     const cmp = (tot, v, r, inc, cur) => { const x = sp(v, r, inc); return TB.check({ total: tot, taxable: x.assessable, tax: x.tax, currency: cur || 'INR' }); };
-    eq('FX-F10W2 · their-bill: IN 5% exclusive ₹420 → ₹441 agrees, ₹420 apart (−21)', [cmp(441, 420, 5, false).code, cmp(420, 420, 5, false).code, cmp(420, 420, 5, false).gap], ['agrees', 'apart', -21]);
-    eq('FX-F10W2 · their-bill: IN 18% inclusive ₹1,180 → ₹1,180 agrees (taxable 1,000 + 180)', [cmp(1180, 1180, 18, true).code, cmp(1180, 1180, 18, true).ours], ['agrees', 1180]);
+    eq('FX-F10W2 · their-bill: IN 5% exclusive ₹420.00 → ₹441.00 agrees, ₹420.00 apart (−21)', [cmp(441, 420, 5, false).code, cmp(420, 420, 5, false).code, cmp(420, 420, 5, false).gap], ['agrees', 'apart', -21]);
+    eq('FX-F10W2 · their-bill: IN 18% inclusive ₹1,180.00 → ₹1,180.00 agrees (taxable 1,000 + 180)', [cmp(1180, 1180, 18, true).code, cmp(1180, 1180, 18, true).ours], ['agrees', 1180]);
     eq('FX-F10W2 · their-bill: AU GST 10% exclusive A$100 → A$110 agrees; A$100 apart', [cmp(110, 100, 10, false, 'AUD').code, cmp(100, 100, 10, false, 'AUD').code], ['agrees', 'apart']);
     eq('FX-F10W2 · their-bill: AU GST 10% inclusive A$110 → A$110 agrees (taxable 100 + GST 10)', [cmp(110, 110, 10, true, 'AUD').code, sp(110, 10, true).tax], ['agrees', 10]);
     eq('FX-F10W2 · their-bill: the one-unit edge — +1.00 and −1.00 round_off, +1.01 apart, no total → no_total',
@@ -396,7 +396,7 @@ const S = { enabled: true, walkin_grain: 'day', country: 'IN', functional_curren
       copyNow = rcpt('h10', rbj({ party: { name: 'sri ganesh provisions ' } }), 'accepted');
       const h3 = await K.postChit(SHOP, 'h10', {});
       const pe = posted('h10')[0];
-      ok('F10 hook · accepted → ONE purchase_bill to Sri Ganesh (₹1,180 to Creditors), Σ Dr = Σ Cr', h3.ok && pe && pe.event_type === 'purchase_bill'
+      ok('F10 hook · accepted → ONE purchase_bill to Sri Ganesh (₹1,180.00 to Creditors), Σ Dr = Σ Cr', h3.ok && pe && pe.event_type === 'purchase_bill'
         && X.T.lines.filter((l) => l.entry_id === pe.entry_id).some((l) => l.party_id === SG && l.cr_minor === 118000), JSON.stringify([h3, pe && pe.event_type]));
       invoices = [{ on: 'ord-9', chit_id: 'inv-9', no: 'SGP/0042' }];
       copyNow = rcpt('h11', rbj({ against: { chit_id: 'ord-9' } }), 'accepted');

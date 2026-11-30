@@ -20,4 +20,4 @@ t('a blank is the default', waitFor('') === 15000 && waitFor('   ') === 15000);
 t('a negative is the default', waitFor('-5') === 15000);
 t('a decimal / exponent is the default ("1e3", "2.5")', waitFor('1e3') === 15000 && waitFor('2.5') === 15000);
 console.log(`\n${pass + fail} checks · ${pass} passed · ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

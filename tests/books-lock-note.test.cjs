@@ -22,4 +22,4 @@ ok('wordsOf refuses a missing or unreadable day', Note.wordsOf(undefined) === ''
 ok('noted keeps the narration when the day cannot be read (fail closed, nothing appended)', Note.noted('Rent', 'garbage') === 'Rent');
 ok('noted with neither a narration nor a day is null (closed, not an empty note)', Note.noted('', 'garbage') === null && Note.noted(undefined, undefined) === null);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

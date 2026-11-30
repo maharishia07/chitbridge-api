@@ -60,7 +60,8 @@ const BASELINE = {
   'lib/tax-governance.js': { n: [5, 2, 0, 0], split: [7, 0, 0], cls: 'a', to: '(none: read the shop\'s own pack layer; no India default)', why: 'an INR-currency shop with no layer of its own reads region layer IN\'s slabs (the natdef pattern: India as the default)' },
   'lib/readiness.js': { n: [2, 0, 0, 7], split: [9, 0, 0], cls: 'a', to: 'invoice.header.required[] · words.standard', why: 'red1128 (E-F-02): the GSTIN row said in the own pack word of the shop, India keeps the stored title; the supplier-details check of an India tax invoice (GST Rule 46, standard IN-GST) and the GSTIN guidance' },
   'lib/tax-copy.js': { n: [1, 0, 0, 4], split: [5, 0, 0], cls: 'a', to: 'returns[x].reader · words.taxName', why: 'reads the return copy only when the pack is IN; GST / ITC words in two reasons' },
-  'lib/tax-lines.js': { n: [4, 0, 1, 2], split: [7, 0, 0], cls: 'a', to: 'words.taxName · returns[x].supported', why: 'red1128: the India GST set-off asks the engine with country IN, and the GSTR-3B close note; default tax_scheme "GST", the "GSTR returns are for shops registered for GST in India" refusal, and a GST note' },
+  'lib/tax-lines.js': { n: [2, 0, 0, 1], split: [3, 0, 0], cls: 'a', to: 'words.taxName · returns[x].supported', why: 'red1128: the India GST set-off asks the engine with country IN, and the GSTR-3B close note; default tax_scheme "GST", and a GST note' },
+  'lib/tax-return-docs.js': { n: [1, 0, 1, 1], split: [3, 0, 0], cls: 'a', to: 'words.taxName · returns[x].supported', why: 'lifted whole out of tax-lines.js (30 Nov 2026): the "GSTR returns are for shops registered for GST in India" refusal and the GSTIN check words, unchanged' },
   'routes/books.js': { n: [4, 0, 0, 1], split: [5, 0, 0], cls: 'a', to: 'returns[x].reader · words.railNote', why: 'two pack.id !== "IN" branches on the return parts and the GSTR-1 / 3B "made from your bills" sentence' },
   'lib/country-setup-clean.js': { n: [0, 0, 1, 0], split: [0, 1, 0], cls: 'b', why: 'the Australia/Sydney time-zone example in an error is an IANA example, not a rule (red1128: the composition and GST refusals moved to the pack)' },
   'lib/books-cashflow-return.js': { n: [1, 0, 0, 1], split: [2, 0, 0], cls: 'a', to: 'returns[x].{form,short,dueDate}', why: 'INDIA_RETURN (GSTR-3B, GST) and the IN-only due date of the return' },
@@ -69,7 +70,7 @@ const BASELINE = {
   'lib/books-todo.js': { n: [1, 0, 0, 2], split: [3, 0, 0], cls: 'a', to: 'returns[x].{short,close}', why: 'the "Close GST" to-do and its IN-only check' },
   'lib/kyb.js': { n: [3, 0, 0, 0], split: [0, 3, 0], cls: 'b', why: 'structural gaps list the export markets (EU, US, JP) of a certificate; market codes, not a tax rule' },
   'routes/till.js': { n: [1, 0, 0, 2], split: [3, 0, 0], cls: 'a', to: 'tax.taxIds[GSTIN] (same member as party-fields)', why: 'GSTIN shape and check-character refusal at the till for an India shop' },
-  'lib/bill-privacy.js': { n: [0, 2, 0, 0], split: [2, 0, 0], cls: 'a', to: 'locale.moneySign / CBLocale.money (engine)', why: 'INR gets lakh grouping (en-IN) and the rupee sign by a code test; the locale engine already answers both from the currency' },
+  'lib/bill-privacy.js': { n: [0, 1, 0, 0], split: [1, 0, 0], cls: 'a', to: 'locale.moneySign / CBLocale.money (engine)', why: 'INR gets lakh grouping (en-IN) and the rupee sign by a code test; the locale engine already answers both from the currency' },
   'lib/books-contract.js': { n: [0, 0, 0, 2], split: [0, 0, 2], cls: 'c', why: 'endpoint summaries for POST /gst/close and /gst/pay: the route names are India\'s (a rename is an API contract change: cb-api)' },
   'lib/catalogue-blueprint.js': { n: [0, 0, 2, 0], split: [0, 2, 0], cls: 'b', why: 'seed product "Indian jujube": a fruit name, not a rule' },
   'routes/definitions.js': { n: [2, 0, 0, 0], split: [2, 0, 0], cls: 'a', to: '(none: the shop\'s own layer)', why: 'the region layer query and governedFromRows read layer IN as the fallback for any jurisdiction' },
@@ -86,7 +87,6 @@ const BASELINE = {
   'routes/connectors.js': { n: [0, 1, 0, 0], split: [0, 1, 0], cls: 'b', why: 'the connector test-document sample carries currency INR (test: true)' },
   'routes/identity-docs.js': { n: [1, 0, 0, 0], split: [1, 0, 0], cls: 'a', to: 'identityDocs[] (per pack)', why: 'the id-document types offered, keyed IN: ...' },
   'lib/products-list-adopt.js': { n: [2, 1, 0, 0], split: [3, 0, 0], cls: 'a', to: '(data: the adopted list carries its own currency)', why: 'red1128: a list card of another country is left off for a shop that states one, India and no country see the whole list; starter lists\' figures are rupees, so list prices are kept for an INR shop only' },
-  'routes/relationships.js': { n: [0, 1, 0, 0], split: [1, 0, 0], cls: 'a', to: 'locale.moneySign (engine)', why: 'an offer\'s amount reads the rupee sign by a code test' },
 };
 
 /** every .js / .cjs file of lib/, routes/, middleware/ and server.js (the api's own code; adopted engine copies are skipped by their header) */
@@ -180,4 +180,4 @@ Object.values(BASELINE).forEach((r) => {
 });
 console.log(pass + ' checks · ' + Object.keys(BASELINE).length + ' baselined files · ' + sumOf(Object.values(BASELINE).map((r) => sumOf(r.n))) + ' literals outside the packs (a ' + totals.a + ' · b ' + totals.b + ' · c ' + totals.c + ')');
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

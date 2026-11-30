@@ -72,6 +72,7 @@ test('no other route or lib file decorates customer balances or reads the KYB ri
 test('a routes/ file that names balance_minor is the books, a listed money-seat file, or exempt with a reason', () => {
   const exempt = {
     'routes/books.js': 'the Books page: its own gate (moneyReader / mayReadMoney) and blindDues',
+    'routes/books-suspense.js': 'GET /suspense/items is a Books read behind the SAME money gate (moneyReader, same as GET /books/ledger) and refuses a cost-blind seat outright (403 COST_BLIND), so a seat that may not read money never receives the figures: refused, not masked; tests/books-suspense-auditor-door.test.cjs proves the 403',
     'routes/till.js': 'DECIDED 28 Nov (cb-counter): GET /snapshot hands the counter each customer balance + open bills ONLY so it can enforce the credit limit offline (DEC-051: credit limit warns, owner PIN-overrides offline; SPEC-books-v2 C2/D1). Device-scoped (till key), ledger-on only, not a books screen; hiding it would make the till fail open on credit. Re-open if a view-only seat can pair a till'
   };
   const listed = new Set(MONEY_SEAT_ROUTES.map((item) => item.file));

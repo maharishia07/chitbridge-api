@@ -63,4 +63,4 @@ ok('the books read a carried invoice as it is and never recompute it', () => {
 });
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

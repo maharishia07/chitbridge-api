@@ -482,6 +482,14 @@
     422
    ]
   },
+  "GET /api/books/may": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/opening": {
    "cases": 2,
    "failed": 0,
@@ -556,6 +564,14 @@
   },
   "GET /api/books/returns": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "GET /api/books/suspense/items": {
+   "cases": 3,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -2188,6 +2204,14 @@
   },
   "POST /api/books/bank/statements": {
    "cases": 3,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/bank/statements/:seq/reopen": {
+   "cases": 6,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [

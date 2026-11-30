@@ -142,4 +142,4 @@ t('⭐ a round trip does not turn an inherited value into an override', () => {
 });
 
 console.log('\n' + (fail ? '✗ ' + fail + ' failed, ' : '✓ ') + pass + ' passed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

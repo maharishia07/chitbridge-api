@@ -11,11 +11,13 @@
 # plaintext dump.
 name: backup-restore
 
+# CISPEED (29 Nov): never on a PR branch (it ran 8 min on every PR that touched a workflow). develop and main on a push, nightly, or by hand.
 on:
   push:
+    branches: [develop, main]
     paths: ['deploy/backup*', '.github/workflows/**', 'tests/backup-guard.test.cjs']
-  pull_request:
-    paths: ['deploy/backup*', '.github/workflows/**', 'tests/backup-guard.test.cjs']
+  schedule:
+    - cron: '45 20 * * *'   # 02:15 IST
   workflow_dispatch:
 
 permissions:

@@ -47,4 +47,4 @@ check('b856 deletes and truncates no row', !/(DELETE FROM|TRUNCATE)/i.test(b85
 check('b856 carries a read-only CHECK in its header', /^-- CHECK \(read-only/m.test(b856));
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

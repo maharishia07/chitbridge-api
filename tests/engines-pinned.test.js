@@ -62,4 +62,4 @@ else pass++, console.log('  ok  no script but adopt.cjs writes offers');
   else pass++, console.log('  ok  vendor-till names no adopted file, as a source or a target');
 }
 console.log(pass + ' checks');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

@@ -23,4 +23,4 @@ check('refused: a value that is not an address fails closed to an empty string',
 check('refused: no request at all fails closed', () => assert.strictEqual(clientIp(undefined), ''));
 check('refused: a too-short string fails closed', () => assert.strictEqual(clientIp({ ip: '1.' }), ''));
 console.log(failed ? failed + ' failed' : passed + ' passed, 0 failed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

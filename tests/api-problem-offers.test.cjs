@@ -3,7 +3,7 @@
 /**
  * api-problem-offers.test.cjs — CAT-220: ROUTE TESTS for POST /api/offers/evaluate and /explain (routes/offers.js), the offer engine as a service.
  *
- * OWNS      what the two doors answer for a person who asked: the discount and its reason in words, a rule that waits ("not yet — AUD 70.00 more needed"),
+ * OWNS      what the two doors answer for a person who asked: the discount and its reason in words, a rule that waits ("not yet — A$70.00 more needed"),
  *           an expired or not-yet-started offer SKIPPED with the word saying why (never applied), a rule no line qualifies for, an unknown kind said in words,
  *           the shop's own live offers when the caller names none (and still skipping an expired one), explain = evaluate + one `why` per adjustment,
  *           a key not scoped for offers refused 403 KEY_NOT_SCOPED (a till key cannot reach it; an offers key and the services key can), no lines → 400 LINES_REQUIRED.
@@ -53,18 +53,18 @@ async function reasonWords() {
   /* paper: 3 × 10 = 30; 10% of 30 = 3 comes off → 27 */
   let answer = await offered([{ id: 'o1', label: '10 off', kind: 'percent_off', percent: 10 }]);
   check('percent_off 10% on 3 × 10: answers 200, subtotal 30, total 27', answer.status === 200 && answer.json.subtotal === 30 && answer.json.total === 27, answer.json);
-  check('…the adjustment says "10% off AUD 30.00" and comes off as −3', JSON.stringify(adjustmentsOf(answer.json)) === JSON.stringify([['10 off', -3, '10% off AUD 30.00']]), answer.json.adjustments);
+  check('…the adjustment says "10% off A$30.00" and comes off as −3', JSON.stringify(adjustmentsOf(answer.json)) === JSON.stringify([['10 off', -3, '10% off A$30.00']]), answer.json.adjustments);
   check('…and names its engine and how many offers it read', answer.json.engine === 'chitbridge-offers' && answer.json.offers_considered === 1, answer.json);
 
   /* paper: a spend-100 rule on a 30 basket waits: 100 − 30 = 70 more needed, nothing comes off */
   answer = await offered([{ id: 'o4', label: 'Spend 100', kind: 'threshold', min_amount: 100, percent: 10 }]);
-  check('threshold: a basket 70 short comes off nothing and says "not yet — AUD 70.00 more needed"',
-    answer.json.total === 30 && !answer.json.adjustments.length && answer.json.notes.length === 1 && answer.json.notes[0].why === 'not yet — AUD 70.00 more needed' && answer.json.notes[0].shortfall === 70, answer.json);
+  check('threshold: a basket 70 short comes off nothing and says "not yet — A$70.00 more needed"',
+    answer.json.total === 30 && !answer.json.adjustments.length && answer.json.notes.length === 1 && answer.json.notes[0].why === 'not yet — A$70.00 more needed' && answer.json.notes[0].shortfall === 70, answer.json);
 
   /* paper: tiers 2+ → 9 each; qty 3 reaches the 2+ tier: 3 × 9 = 27, so 3 comes off */
   answer = await offered([{ id: 'o5', label: 'Tiers', kind: 'tier_price', tiers: [{ qty: 2, price: 9 }, { qty: 5, price: 8 }] }]);
   check('tier_price: qty 3 reaches the 2+ tier, 10 → 9 each, total 27, the tier named in the reason',
-    answer.json.total === 27 && /qty 3 reaches the 2\+ tier/.test(answer.json.adjustments[0].why) && /AUD 10\.00 → AUD 9\.00 each/.test(answer.json.adjustments[0].why), answer.json.adjustments);
+    answer.json.total === 27 && /qty 3 reaches the 2\+ tier/.test(answer.json.adjustments[0].why) && /A\$10\.00 → A\$9\.00 each/.test(answer.json.adjustments[0].why), answer.json.adjustments);
 
   /* paper: buy 2 get 1 free on 3 teas at 10 = one free: 20 */
   answer = await offered([{ id: 'o8', label: 'B2G1', kind: 'buy_x_get_y', buy: 2, get: 1, get_percent: 100 }]);
@@ -116,7 +116,7 @@ async function explainSaysWhy() {
   const plain = await ask('evaluate', { lines: LINES, offers, ctx: CTX });
   const said = await ask('explain', { lines: LINES, offers, ctx: CTX });
   check('explain gives the same total and adjustments as evaluate', said.json.total === plain.json.total && JSON.stringify(said.json.adjustments) === JSON.stringify(plain.json.adjustments), said.json);
-  check('explain carries one row per adjustment: label, why, amount, scope, target', JSON.stringify(said.json.explain) === JSON.stringify([{ label: '10 off', why: '10% off AUD 30.00', amount: -3, scope: 'line', target: 'tea' }]), said.json.explain);
+  check('explain carries one row per adjustment: label, why, amount, scope, target', JSON.stringify(said.json.explain) === JSON.stringify([{ label: '10 off', why: '10% off A$30.00', amount: -3, scope: 'line', target: 'tea' }]), said.json.explain);
   check('evaluate has no explain block (that is the second door)', plain.json.explain === undefined, plain.json);
   const none = await ask('explain', { lines: LINES, offers: [{ id: 'old', label: 'Old', kind: 'percent_off', percent: 50, valid_to: PAST }], ctx: CTX });
   check('explain with nothing applied: an empty list, and the skipped word is in skipped', Array.isArray(none.json.explain) && none.json.explain.length === 0 && none.json.skipped.length === 1, none.json);

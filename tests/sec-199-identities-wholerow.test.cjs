@@ -34,4 +34,4 @@ check('allows named columns, and to_jsonb over a named-column subselect', () => 
   assert.strictEqual(hitsOf("q(`SELECT to_jsonb(i) ->> 'network_role' FROM installation i`)").length, 0);
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

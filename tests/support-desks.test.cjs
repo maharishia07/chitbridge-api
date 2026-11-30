@@ -365,4 +365,4 @@ ok('...and a drifted desk says so rather than silently crossing',
 /* the runner reads the LAST "<n> checks" from this output — without it a passing guard reports 0, which is
    indistinguishable from a guard that ran nothing. [[feedback-silence-is-the-bug]] */
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

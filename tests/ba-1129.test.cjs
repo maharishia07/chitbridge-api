@@ -39,6 +39,7 @@ const { check, world } = lab;
   store.accounts = async () => chart;
   B.ledgerCtx = async () => ({ pack: B.packOf(SETTING), country: 'IN' }); /* AM-F-05 (1129): a sign-off asks the entries' lock rule, which needs the pack to find the fiscal year */
   B.trialBalance = async () => ({ rows: [{ code: '1510', debit_minor: 111111, credit_minor: 0 }, { code: '1400', debit_minor: 5000, credit_minor: 0 }] });
+  require('../lib/books-closing').closingAsAt = async (db, e, account, day) => { const row = (await B.trialBalance(db, e, day)).rows.find((x) => String(x.code) === String(account.code)); return row ? row.debit_minor - row.credit_minor : 0; }; /* RC5: the sign-off's books figure is books-closing; no database here, so the stand-in answers the trial-balance row this test stubs */
   const server = lab.appOf([{ mount: MOUNT, router: require(path.join(HERE, 'routes', 'books.js')) }]).listen(0);
   const port = server.address().port;
   let log = [];
@@ -81,7 +82,7 @@ const { check, world } = lab;
   a = await play('POST', '/api/books/bank/statements', Object.assign({}, EQUAL, { unmatched_lines: -1 }));
   check('A06 a negative count is refused, nothing stored', a.status === 422 && stored() === 0, [a.status, a.text.slice(0, 160)]);
   a = await play('POST', '/api/books/bank/statements', Object.assign({}, STMT, { closing_bank_minor: 110000, closing_books_minor: 111111, difference_minor: -1111 }));
-  check('BA-F-07 a true unexplained remainder (bank 1,100.00, books 1,111.11, -11.11) is stored and NOT tied', a.status === 201 && stored() === 1 && tiedStored() === false, [a.status, a.text.slice(0, 160)]);
+  check('RULEQ-4 (Athi 29 Nov, supersedes RW2-02): a true unexplained remainder (bank 1,100.00, books 1,111.11, -11.11) is REFUSED 409 BANK_SIGNOFF_DIFFERENCE naming 11.11, nothing stored', a.status === 409 && a.json.code === 'BANK_SIGNOFF_DIFFERENCE' && /11\.11/.test(a.text) && stored() === 0, [a.status, a.text.slice(0, 200)]);
   a = await play('POST', '/api/books/bank/statements', Object.assign({}, STMT, { period_to: '2099-12-31', closing_bank_minor: 111111, closing_books_minor: 111111, difference_minor: 0 }));
   check('BA-F-07 a period ending in 2099 is refused 400, nothing stored', a.status === 400 && stored() === 0, [a.status, a.text.slice(0, 160)]);
 

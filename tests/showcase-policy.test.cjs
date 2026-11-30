@@ -22,4 +22,4 @@ ok('sections: a real subset passes, junk is dropped, [] and non-arrays refused',
 const view = fs.readFileSync(path.join(__dirname, '..', 'lib', 'catalogue-view.js'), 'utf8');
 ok('the public view carries shop.showcase from entityFlags (already read)', /showcase: \{\s*template: \(entityFlags && entityFlags\.showcase_template\)/.test(view));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

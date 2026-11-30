@@ -47,4 +47,4 @@ check('a production answer: its diff, its extra object and its missing object ar
 check('an answer with no differences reads as the same', compare(expected, { same: 2, diff: null, missing: null }).length === 0);
 
 console.log('\n  ' + checks + ' checks');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

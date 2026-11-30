@@ -97,4 +97,4 @@ for (const [name, make] of Object.entries(planted)) {
 t('  …the right order is NOT reported', validateBeforeAuth("router.post('/x', auth, [], validate, async () => {});").length === 0);
 
 console.log('\n  ══ ' + pass + ' passed · ' + fail + ' failed ══\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
