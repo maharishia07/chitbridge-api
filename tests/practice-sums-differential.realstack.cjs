@@ -20,7 +20,7 @@ const OLD_ROWS = (e) => `SELECT ab.entity_id, ab.fiscal_year, ab.period, la.role
 const OLD_CUR = (e) => `SELECT count(DISTINCT currency)::int FROM account_balance WHERE entity_id = ${e}`;
 const OLD_CASH = (e, roles) => `SELECT COALESCE(sum(ab.dr_minor - ab.cr_minor), 0)::bigint FROM account_balance ab JOIN ledger_account la ON la.account_id = ab.account_id AND la.entity_id = ab.entity_id WHERE ab.entity_id = ${e} AND la.role IN (${roles.map((r) => "'" + r + "'").join(',')})`;
 const NEW_TEXT = practice.statement(CASH_ROLES, false);
-const OLD_TEXT = NEW_TEXT.split(S.accountMonthRowsSql('$1::uuid')).join(OLD_ROWS('$1::uuid')).split(S.currencyCountSql('$1::uuid')).join(OLD_CUR('$1::uuid')).split(S.roleNetSql('$1::uuid', CASH_ROLES)).join(OLD_CASH('$1::uuid', CASH_ROLES));
+const OLD_TEXT = NEW_TEXT.split(S.accountMonthRowsSql('$1::uuid')).join(OLD_ROWS('$1::uuid')).split(S.currencyCountSql('$1::uuid')).join(OLD_CUR('$1::uuid')).split(S.roleNetSql('$1::uuid', CASH_ROLES, '$2::date')).join(OLD_CASH('$1::uuid', CASH_ROLES));
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const lastDay = (m) => new Date(Date.UTC(2026, m, 0)).getUTCDate();
 const pad = (n) => String(n).padStart(2, '0');
