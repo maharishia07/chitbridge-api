@@ -7735,6 +7735,7 @@
     "GET /api/books-grants",
     "GET /api/books-grants/log",
     "GET /api/books-grants/practice",
+    "GET /api/books/may",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
     "GET /api/catalogue/:bridge_id/support/preview",
