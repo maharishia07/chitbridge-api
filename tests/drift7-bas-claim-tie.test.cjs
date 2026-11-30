@@ -99,12 +99,12 @@ const call = (port, method, p, body) => new Promise((done) => {
   eq('two returns on one purchase: 60.00 claimed, 60.00 returned, nothing at risk', shape(two), [1, 6000, 6000, 0]);
   eq('the rows are 40.00 then 20.00 (the remaining), not 40.00 twice', two.returned_items.map((it) => it.tax_minor), [4000, 2000]);
   ok('GUARD: the list adds to returned_minor and gross - list = tax_minor (two returns)', listSum(two) === two.returned_minor && two.gross_minor - listSum(two) === two.tax_minor);
-  await post('purchase_bill', '2026-08-05', 600, 60, 'N1'); await post('purchase_return', '2026-08-06', 600, 60, 'DN1', { against_ref: 'pur:N1' });
+  await post('purchase_bill', '2026-08-05', 600, 60, 'N1'); await post('purchase_return', '2026-08-06', 600, 60, 'DQ1', { against_ref: 'pur:N1' });
   const exact = await ask('2026-08-05', '2026-08-06');
   eq('a return of exactly the claim: one row of 60.00', [shape(exact), exact.returned_items.map((it) => it.tax_minor)], [[1, 6000, 6000, 0], [6000]]);
   await post('purchase_bill', '2026-08-08', 600, 60, 'O1'); for (const n of ['DO1', 'DO2', 'DO3']) await post('purchase_return', '2026-08-09', 400, 40, n, { against_ref: 'pur:O1' });
   const three = await ask('2026-08-08', '2026-08-09');
-  eq('three returns of 40.00 on a 60.00 claim: rows 40.00, 20.00, 0 (every linked return stays named)', three.returned_items.map((it) => it.tax_minor), [4000, 2000, 0]);
+  eq('three returns of 40.00 on a 60.00 claim: the bill is used up after two, so the third is held on account (not linked, no row): rows 40.00, 20.00 and the list still adds to 60.00', three.returned_items.map((it) => it.tax_minor), [4000, 2000]);
   for (const [name, c] of [['G1', await ask('2026-07-04', '2026-07-05')], ['J1', await ask('2026-07-10', '2026-07-11')], ['PV1', listed], ['three', three]]) ok('GUARD: list adds to returned_minor (' + name + ')', listSum(c) === c.returned_minor);
   /* mutation: the old per-row cap (each row min(return, the whole figure)) breaks the list = returned guard */
   const real3 = Ev.unsupportedIn; Ev.unsupportedIn = async (...a3) => { const c = await real3(...a3); return Object.assign(c, { returned_items: c.returned_items.map((it) => Object.assign({}, it, { tax_minor: Math.min(4000, c.returned_minor) })) }); };
