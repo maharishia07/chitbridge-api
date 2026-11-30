@@ -9,7 +9,7 @@ const assert = require('assert');
 const E = require('../lib/books-engines');
 const Rows = require('../lib/books-dues-rows');
 let pass = 0;
-const t = (name, fn) => { try { fn(); pass++; console.log('  ok  ' + name); } catch (err) { console.error('  XX  ' + name + '\n' + (err && err.stack)); process.exit(1); } };
+const t = (name, fn) => { try { fn(); pass++; console.log('  ok  ' + name); } catch (err) { console.error('  XX  ' + name + '\n' + (err && err.stack)); process.exitCode = 1; } };
 const PARTY = 'p-harbour', pack = E.packs().packFor('AU');
 let next = 0;
 const item = (refKind, ref, amount, day) => E.itemOf({ item_id: ++next, party_id: PARTY, side: 'receivable', ref_kind: refKind, ref, against_ref: ref, amount_minor: amount, currency: 'AUD', doc_date: day, due_date: day, created_at: day });
