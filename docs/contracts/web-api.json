@@ -4927,6 +4927,8 @@
    "status": 200,
    "example": {
     "through": "2026-03-31",
+    "method": null,
+    "method_assumed": false,
     "by_class": [
      {
       "class": "computers",
@@ -4969,6 +4971,8 @@
     "entry_no",
     "items",
     "lines",
+    "method",
+    "method_assumed",
     "moved",
     "note",
     "nothing_to_post",
@@ -7777,6 +7781,21 @@
     "status": 422,
     "detail": "Line \"NOPE\" names an item this shop does not sell.",
     "hint": "Check the item id or code.",
+    "request_id": null
+   },
+   "optional": []
+  },
+  "GET /api/books/dues #422": {
+   "status": 422,
+   "example": {
+    "error": "Ageing has no set named \"[object Object]\".",
+    "message": "Ageing has no set named \"[object Object]\".",
+    "type": "https://chitbridge.com/problems/books_refused",
+    "title": "Ledger refused",
+    "status": 422,
+    "code": "BOOKS_REFUSED",
+    "detail": "Ageing has no set named \"[object Object]\".",
+    "hint": "Fix what the sentence says and try again.",
     "request_id": null
    },
    "optional": []

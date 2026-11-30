@@ -24,6 +24,7 @@ const INFRA = [
   'books-manual-bill-tax.js',
   'books-period-taxed.js',
   'books-period-state.js',
+  'books-period-input.js', /* what the person typed at a period-end route: the readers of an amount, day, month and reference; no engine logic (split out of books-period.js) */
   'books-period-lock.js',
   'books-needs.js',
   'books-dues.js', /* MIS A2: the dues read moved out of routes/books.js GET /dues, unchanged: the route's class (infra) */

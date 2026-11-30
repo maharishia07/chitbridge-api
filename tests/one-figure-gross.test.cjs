@@ -5,6 +5,7 @@
  *  - the SQL tests say the same as the JS ones (sales prefix, cost list) and the practice statement is built from them; a second spelling of the sales test outside the owner fails (SCAN_SELFTEST=1 plants one).
  * Offline. Run: node tests/one-figure-gross.test.cjs
  */
+// @guard
 'use strict';
 const fs = require('fs'), path = require('path');
 const API = path.join(__dirname, '..');

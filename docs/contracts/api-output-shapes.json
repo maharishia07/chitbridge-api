@@ -4693,7 +4693,9 @@
           "basis_rule",
           "assets",
           "by_class",
-          "total_due_minor"
+          "total_due_minor",
+          "method",
+          "method_assumed"
         ],
         "properties": {
           "ok": {
@@ -4712,6 +4714,15 @@
             "type": "string"
           },
           "basis_assumed": {
+            "type": "boolean"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method_assumed": {
             "type": "boolean"
           },
           "entity_note": {
@@ -23323,6 +23334,15 @@
             "type": "string"
           },
           "basis_assumed": {
+            "type": "boolean"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method_assumed": {
             "type": "boolean"
           },
           "entity_note": {

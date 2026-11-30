@@ -10,6 +10,7 @@
  * Two carried totals compared: schedule total_due_minor = the run's posted debit = the register's accumulated (not computed twice).
  * Run: node tests/depreciation-default-method.test.cjs (needs the books engines, as year-depreciation-f3)
  */
+// @guard
 'use strict';
 const path = require('path');
 const http = require('http');

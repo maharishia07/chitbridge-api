@@ -1,5 +1,5 @@
 {
- "about": "The 2xx JSON answers the period-end books routes gave to the real router over the in-memory ledger, recorded by tests/books-period.test.cjs, tests/books-close-country.test.cjs and tests/move-in-country-gate.test.cjs (every answer branch of the period routes, the ledger-off writer included, and the two move-in doors). PRODUCED, never typed, on 2026-11-21 with: node tests/books-period.test.cjs --capture period.json && node tests/books-close-country.test.cjs --capture close.json && node tests/move-in-country-gate.test.cjs --capture movein.json && node tests/support/books-capture.cjs --build docs/contracts/books-answers.json period.json close.json movein.json . Read by tests/api-problem-books.test.cjs (checkAllowList: the no-DB sweep never reaches these) and by tools/api-allowlist.cjs (--capture docs/contracts/books-answers.json). The three recording tests compare the keys they answer now with this file and fail until it is rebuilt.",
+ "about": "The 2xx JSON answers the period-end books routes gave to the real router over the in-memory ledger, recorded by tests/books-period.test.cjs, tests/books-close-country.test.cjs and tests/move-in-country-gate.test.cjs (every answer branch of the period routes, the ledger-off writer included, and the two move-in doors). PRODUCED, never typed, on 2026-11-30 with: node tests/books-period.test.cjs --capture period.json && node tests/books-close-country.test.cjs --capture close.json && node tests/move-in-country-gate.test.cjs --capture movein.json && node tests/support/books-capture.cjs --build docs/contracts/books-answers.json period.json close.json movein.json . Read by tests/api-problem-books.test.cjs (checkAllowList: the no-DB sweep never reaches these) and by tools/api-allowlist.cjs (--capture docs/contracts/books-answers.json). The three recording tests compare the keys they answer now with this file and fail until it is rebuilt.",
  "answers": {
   "GET /api/books/assets|period-004": {
    "route": "GET /api/books/assets",
@@ -157,6 +157,8 @@
     "entity_basis": "proprietor",
     "basis_assumed": true,
     "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it.",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "assets": [
      {
@@ -194,6 +196,8 @@
     "entity_basis": "proprietor",
     "basis_assumed": true,
     "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it.",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "assets": [
      {
@@ -229,6 +233,12 @@
     "imports": [],
     "sources": [
      {
+      "source": "myob",
+      "label": "MYOB",
+      "ready": false,
+      "why": "Reading a MYOB file is not built yet. Export your books as a Xero-style CSV, or tell us and we will read it for you."
+     },
+     {
       "source": "xero",
       "label": "Xero",
       "ready": true,
@@ -263,7 +273,7 @@
     "periods": [
      {
       "period": "2025-Q1",
-      "label": "FY26 Q1 (Jul–Sep 2025)",
+      "label": "FY26 Q1 (Jul–Sept 2025)",
       "frequency": "quarterly",
       "start": "2025-07-01",
       "end": "2025-09-30",
@@ -299,7 +309,7 @@
      },
      {
       "period": "2026-Q1",
-      "label": "FY27 Q1 (Jul–Sep 2026)",
+      "label": "FY27 Q1 (Jul–Sept 2026)",
       "frequency": "quarterly",
       "start": "2026-07-01",
       "end": "2026-09-30",
@@ -337,7 +347,7 @@
     ],
     "period": {
      "period": "2026-Q1",
-     "label": "FY27 Q1 (Jul–Sep 2026)",
+     "label": "FY27 Q1 (Jul–Sept 2026)",
      "frequency": "quarterly",
      "start": "2026-07-01",
      "end": "2026-09-30",
@@ -471,6 +481,30 @@
       "accounts_n": 2,
       "accounts_more_n": 0,
       "split_ok": true
+     },
+     {
+      "code": "W1",
+      "label": "Total salary, wages and other payments",
+      "amount_minor": null,
+      "tax_minor": null,
+      "roles": [],
+      "accounts": [],
+      "note": "not worked out here yet: take it from your payroll",
+      "accounts_n": 0,
+      "accounts_more_n": 0,
+      "split_ok": true
+     },
+     {
+      "code": "W2",
+      "label": "Amount withheld from payments shown at W1",
+      "amount_minor": null,
+      "tax_minor": null,
+      "roles": [],
+      "accounts": [],
+      "note": "not worked out here yet: take it from your payroll",
+      "accounts_n": 0,
+      "accounts_more_n": 0,
+      "split_ok": true
      }
     ],
     "payable_minor": 7000,
@@ -478,7 +512,7 @@
     "net_minor": 7000,
     "notes": [
      "Basis: non-cash (accrual): GST in the period of the invoice or the payment, whichever comes first",
-     "Simpler BAS: G1, 1A and 1B only (GST turnover under A$10 million)",
+     "Simpler BAS: G1, 1A and 1B only (GST turnover under A$10 million); G2, G3, G10 and G11 are left out. Set Labels to Full to see them",
      "The period's own set-off and tax payment entries (1) are left out of the boxes: they settle the tax, they are not sales or purchases."
     ],
     "cite": "ato.gov.au › GST labels on your BAS; Simpler BAS (turnover under A$10 million)",
@@ -1199,6 +1233,8 @@
    "body": {
     "ok": true,
     "through": "2027-03-31",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "by_class": [
      {
@@ -1250,6 +1286,8 @@
    "type": "application/json",
    "body": {
     "through": "2026-03-31",
+    "method": null,
+    "method_assumed": false,
     "by_class": [],
     "by_asset": [],
     "fy": "2025-26",
@@ -1268,6 +1306,8 @@
    "body": {
     "ok": true,
     "through": "2027-03-31",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "by_class": [
      {
@@ -1303,6 +1343,8 @@
    "type": "application/json",
    "body": {
     "through": "2028-03-31",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "by_class": [
      {
@@ -1343,6 +1385,8 @@
    "body": {
     "ok": true,
     "through": "2027-04-30",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "by_class": [
      {
@@ -1395,6 +1439,8 @@
    "body": {
     "ok": true,
     "through": "2027-05-31",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "by_class": [
      {
@@ -1431,6 +1477,8 @@
    "body": {
     "ok": true,
     "through": "2027-06-30",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "by_class": [
      {
@@ -1488,6 +1536,8 @@
    "body": {
     "ok": true,
     "through": "2028-03-31",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "by_class": [
      {
@@ -1524,6 +1574,8 @@
    "body": {
     "ok": true,
     "through": "2028-03-31",
+    "method": null,
+    "method_assumed": false,
     "basis_rule": "it_act_wdv",
     "by_class": [
      {
@@ -1649,7 +1701,7 @@
     ],
     "return_period": {
      "period": "2026-Q1",
-     "label": "FY27 Q1 (Jul–Sep 2026)",
+     "label": "FY27 Q1 (Jul–Sept 2026)",
      "frequency": "quarterly",
      "start": "2026-07-01",
      "end": "2026-09-30",
@@ -1722,7 +1774,7 @@
     ],
     "return_period": {
      "period": "2026-Q1",
-     "label": "FY27 Q1 (Jul–Sep 2026)",
+     "label": "FY27 Q1 (Jul–Sept 2026)",
      "frequency": "quarterly",
      "start": "2026-07-01",
      "end": "2026-09-30",
