@@ -1320,6 +1320,7 @@
     'You owe, by age': 'المستحق عليك حسب العمر',
     'bank not to year end': 'البنك غير مطابق حتى نهاية السنة',
     'books began part-way': 'بدأت الدفاتر في منتصف السنة',
+    'includes the year start': 'تشمل بداية السنة المالية',
     'no bank statement signed': 'لا كشف بنكي معتمد',
     'no statement kept': 'لا كشف محفوظ',
     'not signed off': 'لم يُعتمد بعد',

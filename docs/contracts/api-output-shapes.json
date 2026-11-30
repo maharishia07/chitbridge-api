@@ -5309,6 +5309,9 @@
           },
           "gross": {},
           "profit_share_bp": {},
+          "year_split": {
+            "type": "object"
+          },
           "profit_by_month": {
             "type": "array",
             "items": {

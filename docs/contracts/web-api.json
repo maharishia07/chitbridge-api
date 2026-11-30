@@ -1365,6 +1365,7 @@
          "open_minor": 59000,
          "age_days": 216,
          "overdue": true,
+         "no_terms": false,
          "msme_day45": "2026-10-06",
          "msme_days_left": -186,
          "msme_risk": true,
@@ -1403,7 +1404,8 @@
          "bucket_msme": "60_plus",
          "note": null
         }
-       ]
+       ],
+       "no_terms": false
       },
       "interest_minor": null,
       "interest_state": "not_set",
@@ -1882,7 +1884,7 @@
   },
   "GET /api/books/overview": {
    "status": 200,
-   "note": "MIS 17 Nov: weekdays[7] = this ISO week by weekday against the same week last year (sold_minor / last_year_minor null when no sale that day). MIS A4: a reader without can_see_costs gets sales, to_collect and the bars with to_pay absent (minor null) and none of income, expenses, profit, gross, profit_by_month, cash, and cost_hidden true; a figure with nothing behind it is {minor:null, why} (never 0)",
+   "note": "MIS 17 Nov: weekdays[7] = this ISO week by weekday against the same week last year (sold_minor / last_year_minor null when no sale that day). MIS A4: a reader without can_see_costs gets sales, to_collect and the bars with to_pay absent (minor null) and none of income, expenses, profit, gross, profit_by_month, cash, and cost_hidden true; a figure with nothing behind it is {minor:null, why} (never 0). PF-2: a week across the financial-year start answers with year_split {at (first day of the new year), partial (true = the books began inside the period; the part before is empty), before/after ({from,to,income_minor,expenses_minor,profit_minor}, each year's own P&L, the totals above are their sum)}, and change_bp is null with change_why when a side is partial",
    "example": {
     "currency": "INR",
     "period": {
