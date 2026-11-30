@@ -456,7 +456,7 @@ router.get('/:id/chits', auth, ...checked('GET /:id/chits'), async (req, res) =>
       const page = PL.pageOut('chits', shown, pg);
       /* S34: the pager keys named (capped and cap_note only when it cut the list); a chit stays the row lib/folder-views members answers (lib/select plus its bill), open; cost_params_ignored (RAIL-146j) only when a blind reader sent a money filter */
       // prettier-ignore
-      return res.json({ chits: page.chits, total: page.total, page: page.page, limit: page.limit, capped: page.capped, cap_note: page.cap_note, counts: { open: members.counts.open, closed: members.counts.closed, total: members.counts.total }, cost_params_ignored: costView.ignoredField(ignored) });
+      return res.json({ chits: page.chits, total: page.total, page: page.page, limit: page.limit, capped: page.capped, cap_note: page.cap_note, counts: { open: members.counts.open, closed: members.counts.closed, waiting: members.counts.waiting, total: members.counts.total }, cost_params_ignored: costView.ignoredField(ignored) });
     }
     const filed = await filedChits(e, req.params.id, arch, pg, blind);
     const answer = PL.pageOut('chits', costView.folderChitRows(filed.rows, { blind, shopId: e, roles: filed.roles }), pg, filed.total); /* RAIL-146j: a blind reader's cost-side rows lose their money */
