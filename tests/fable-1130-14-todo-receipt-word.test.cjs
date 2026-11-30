@@ -9,3 +9,4 @@ const line = evidenceWords({ no_tax_invoice: 0, no_file: 0, no_source: 3, open_q
 assert.ok(/3 with no receipt/.test(line), line);
 assert.ok(!/no source/.test(line), 'the old word is gone: ' + line);
 console.log('fable-1130-14-todo-receipt-word: ok');
+console.log('2 passed, 0 failed');

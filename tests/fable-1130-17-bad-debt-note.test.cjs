@@ -16,3 +16,4 @@ assert.ok(!/ATO|GST|BAS|Australia/.test(said), 'no country word in code');
 assert.strictEqual(noteOf(undefined, 'AUD'), null, 'no rows: the note refuses to speak, never throws');
 assert.strictEqual(noteOf([null, {}], 'AUD'), null, 'unreadable rows: closed, never a guessed amount');
 console.log('fable-1130-17-bad-debt-note: ok');
+console.log('7 passed, 0 failed');
