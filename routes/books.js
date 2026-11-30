@@ -89,7 +89,7 @@ function minorAsked(input, currency) {
 
 /**
  * WHAT A REFUSAL OF THE LEDGER MEANS (the mapping itself is lib/books-contract.js refusalOf, first match wins; each answer keeps the {error, message} keys it always had):
- *  - PERIOD_LOCKED · YEAR_CLOSED · SUSPENSE_NOT_NIL     409 WITH the code the web's friendlyErr maps (and its exact sentence): a typed date in a locked month.
+ *  - PERIOD_LOCKED · YEAR_CLOSED · SUSPENSE_NOT_NIL     409 (a CLOSE or a lock only; a READ never refuses for Suspense) WITH the code the web's friendlyErr maps (and its exact sentence): a typed date in a locked month.
  *  - BOOKS_NOT_FOUND                                    404 "Not found" with the sentence.
  *  - FX_RATE_MISSING                                    422 WITH the code, so a screen offers "Add rate" beside the sentence (FX1).
  *  - NO_COUNTRY_PACK · NO_COUNTRY · COUNTRY_SETUP_PENDING · NO_MONEY    422 WITH the code and sentence, never the quiet 404 (CS1: the country gate).

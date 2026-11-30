@@ -279,7 +279,7 @@ const get = (port, p) => new Promise((ok) => {
   BL.latest = async () => ({ account_id: 7, period_to: '2026-10-31', difference_minor: 12345, currency: 'AUD' }); r = await g('bank');
   t('bank: last statement + the carried difference, in its own currency', [r.json.lines[0].text, r.json.lines[1].money, r.json.state], ['Last statement {when} · ANZ Business', { amount: 123.45, currency: 'AUD' }, 'needs_you']);
   t('bank: figures carry minor units and the currency; nothing about lines to add', JSON.stringify(r.json.figures.statement), JSON.stringify({ date: '2026-10-31', account: 'ANZ Business', difference_minor: 12345, currency: 'AUD' }));
-  t('bank: bankfix2 the card also carries the ONE status object (status, why, words, moved_*)', Object.keys(r.json.figures.status).sort().join(), 'moved_minor,moved_signed_minor,status,why,words');
+  t('bank: bankfix2 the card also carries the ONE status object (status, why, words, later_statement, moved_*)', Object.keys(r.json.figures.status).sort().join(), 'later_statement,moved_minor,moved_signed_minor,status,why,words');
   BL.latest = async () => ({ account_id: 7, period_to: '2026-10-31', difference_minor: 0, currency: 'AUD' }); r = await g('bank');
   t('bank: nil difference reads as matching', [r.json.lines[1].text, r.json.state], ['Nothing unexplained', 'in_use']);
   BL.latest = async () => null; BL.unsigned = async () => ({ at: new Date('2026-11-14T03:00:00Z') }); r = await g('bank');
