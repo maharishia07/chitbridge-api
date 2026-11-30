@@ -25424,24 +25424,24 @@
      "body_keys": {
       "error": "Invalid filter",
       "code": "FILTER_INVALID",
-      "message": "date_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
-      "field": "date_to",
+      "message": "assigned_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
+      "field": "assigned_to",
       "type": "https://chitbridge.com/problems/filter_invalid",
       "title": "Invalid filter",
       "status": 400,
-      "detail": "date_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
+      "detail": "assigned_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
       "hint": "Use a real day (2026-11-12) for a date and a person's id for assigned_to.",
       "request_id": "req-test"
      },
      "fixture": {
       "error": "Invalid filter",
       "code": "FILTER_INVALID",
-      "message": "date_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
-      "field": "date_to",
+      "message": "assigned_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
+      "field": "assigned_to",
       "type": "https://chitbridge.com/problems/filter_invalid",
       "title": "Invalid filter",
       "status": 400,
-      "detail": "date_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
+      "detail": "assigned_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
       "hint": "Use a real day (2026-11-12) for a date and a person's id for assigned_to.",
       "request_id": "req-test"
      }
@@ -25474,24 +25474,24 @@
      "body_keys": {
       "error": "Invalid filter",
       "code": "FILTER_INVALID",
-      "message": "date_from is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
-      "field": "date_from",
+      "message": "assigned_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
+      "field": "assigned_to",
       "type": "https://chitbridge.com/problems/filter_invalid",
       "title": "Invalid filter",
       "status": 400,
-      "detail": "date_from is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
+      "detail": "assigned_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
       "hint": "Use a real day (2026-11-12) for a date and a person's id for assigned_to.",
       "request_id": "req-test"
      },
      "fixture": {
       "error": "Invalid filter",
       "code": "FILTER_INVALID",
-      "message": "date_from is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
-      "field": "date_from",
+      "message": "assigned_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
+      "field": "assigned_to",
       "type": "https://chitbridge.com/problems/filter_invalid",
       "title": "Invalid filter",
       "status": 400,
-      "detail": "date_from is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
+      "detail": "assigned_to is not a value this list can use. Use a real day (2026-11-12) for a date and the id of a person for assigned_to.",
       "hint": "Use a real day (2026-11-12) for a date and a person's id for assigned_to.",
       "request_id": "req-test"
      }
