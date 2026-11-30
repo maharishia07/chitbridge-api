@@ -98,4 +98,4 @@ check('offsetNumber clamps 99999999999999999999 to a figure Postgres holds', bou
 check('products reads its offset through bounds.offsetNumber', /bounds'\)\.offsetNumber\(req\.query\.offset\)/.test(require('fs').readFileSync(path.join(HERE, 'routes', 'products.js'), 'utf8')));
 
 console.log('\n' + (total - failed) + '/' + total + ' passed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

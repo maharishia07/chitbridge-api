@@ -187,4 +187,4 @@ t('a released USD credit note (ACCRECCREDIT) is a credit either sign: Cr 769.23 
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

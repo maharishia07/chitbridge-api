@@ -36,4 +36,4 @@ check('frag is exactly String()', frag('x') === 'x' && frag(undefined) === 'unde
 check('pick answers an own key', pick({ date: 'created_at' }, 'date') === 'created_at');
 check('pick refuses constructor, __proto__, toString and a non-string', ['constructor', '__proto__', 'toString', 'hasOwnProperty'].every((key) => pick({ date: 'created_at' }, key) === undefined) && pick({ date: 'x' }, ['date']) === undefined);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

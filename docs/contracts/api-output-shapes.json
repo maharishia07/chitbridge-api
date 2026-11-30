@@ -3451,6 +3451,9 @@
           "older": {
             "type": "number"
           },
+          "card_unsettled": {
+            "type": "object"
+          },
           "total": {
             "type": "number"
           },
@@ -3490,13 +3493,137 @@
                       ]
                     },
                     "unexplained_minor": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "to": {
                       "type": [
                         "string",
                         "null"
                       ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "reconciled",
+                        "not_reconciled",
+                        "not_comparable"
+                      ]
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "unexplained",
+                        "contradicted",
+                        "books_moved",
+                        "earlier_untied",
+                        "not_comparable",
+                        null
+                      ]
+                    },
+                    "earlier_untied_n": {
+                      "type": "integer"
+                    },
+                    "earlier_untied_minor": {
+                      "type": "integer"
+                    },
+                    "moved_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "apart_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "since_n": {
+                      "type": "integer"
+                    },
+                    "since": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "entry_no",
+                          "date",
+                          "amount_minor",
+                          "made_at"
+                        ],
+                        "properties": {
+                          "entry_no": {
+                            "type": [
+                              "string",
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "date": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "narration": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "amount_minor": {
+                            "type": "integer"
+                          },
+                          "made_at": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "moved_signed_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "later_statement": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "period_from",
+                        "period_to"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "period_from": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "period_to": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "additionalProperties": false
@@ -3519,13 +3646,54 @@
                       ]
                     },
                     "unexplained_minor": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "to": {
                       "type": [
                         "string",
                         "null"
                       ]
+                    },
+                    "why": {
+                      "type": "string",
+                      "enum": [
+                        "unexplained",
+                        "contradicted",
+                        "books_moved",
+                        "earlier_untied"
+                      ]
+                    },
+                    "later_statement": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "period_from",
+                        "period_to"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "period_from": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "period_to": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "additionalProperties": false
@@ -3559,6 +3727,28 @@
                 "type": [
                   "string",
                   "null"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "reconciled",
+                  "not_reconciled",
+                  "not_comparable"
+                ]
+              },
+              "why": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "unexplained",
+                  "contradicted",
+                  "books_moved",
+                  "earlier_untied",
+                  "not_comparable",
+                  null
                 ]
               }
             },
@@ -3620,7 +3810,10 @@
                       "type": "integer"
                     },
                     "unexplained_minor": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "tied": {
                       "type": "boolean"
@@ -3630,6 +3823,96 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "legacy_difference_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "reconciled",
+                        "not_reconciled",
+                        "not_comparable"
+                      ]
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "unexplained",
+                        "contradicted",
+                        "books_moved",
+                        "earlier_untied",
+                        "not_comparable",
+                        null
+                      ]
+                    },
+                    "earlier_untied_n": {
+                      "type": "integer"
+                    },
+                    "earlier_untied_minor": {
+                      "type": "integer"
+                    },
+                    "moved_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "moved_signed_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "books_now_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "apart_now_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "stale": {
+                      "type": "boolean"
+                    },
+                    "later_statement": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "period_from",
+                        "period_to"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "period_from": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "period_to": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "additionalProperties": false
@@ -3840,6 +4123,12 @@
           "opening_minor",
           "drawer_minor",
           "bank_minor",
+          "overdraft_minor",
+          "overdraft_words",
+          "in_transit",
+          "in_transit_minor",
+          "headline_includes",
+          "headline_minor",
           "opening",
           "in_minor",
           "out_minor",
@@ -3876,10 +4165,81 @@
           "bank_minor": {
             "type": "number"
           },
+          "overdraft_minor": {
+            "type": "integer"
+          },
+          "overdraft_words": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "in_transit": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "code",
+                "name",
+                "balance_minor"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "balance_minor": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "in_transit_minor": {
+            "type": "number"
+          },
+          "headline_includes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "card",
+                "upi"
+              ]
+            }
+          },
+          "headline_minor": {
+            "type": "number"
+          },
           "opening": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "required": [
+                "role",
+                "code",
+                "name",
+                "balance_minor"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "balance_minor": {
+                  "type": "number"
+                }
+              }
             }
           },
           "in_minor": {
@@ -4950,13 +5310,62 @@
           },
           "gross": {},
           "profit_share_bp": {},
+          "year_split": {
+            "type": "object"
+          },
           "profit_by_month": {
             "type": "array",
             "items": {
               "type": "object"
             }
           },
-          "cash": {},
+          "cash": {
+            "type": "object",
+            "properties": {
+              "in_transit": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "role",
+                    "code",
+                    "name",
+                    "balance_minor"
+                  ],
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "balance_minor": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "in_transit_minor": {
+                "type": "number"
+              },
+              "headline_includes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "card",
+                    "upi"
+                  ]
+                }
+              },
+              "headline_minor": {
+                "type": "number"
+              }
+            }
+          },
           "cost_hidden": {
             "type": "boolean"
           }
@@ -5453,6 +5862,15 @@
               "tax_minor": {
                 "type": "number"
               },
+              "gross_minor": {
+                "type": "number"
+              },
+              "returned_minor": {
+                "type": "number"
+              },
+              "returned_items": {
+                "type": "array"
+              },
               "from": {
                 "type": "string"
               },
@@ -5538,6 +5956,124 @@
       ],
       "example": {
         "url": "/api/books/status"
+      }
+    },
+    "GET /api/books/suspense/items": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "currency",
+          "count",
+          "total_minor",
+          "oldest",
+          "as_at",
+          "balance_minor",
+          "balanced",
+          "parked",
+          "items_total",
+          "limit"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "total_minor": {
+            "type": "number"
+          },
+          "oldest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "as_at": {
+            "type": "string"
+          },
+          "balance_minor": {
+            "type": "number"
+          },
+          "balanced": {
+            "type": "boolean"
+          },
+          "parked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "entry_no",
+                "date",
+                "side",
+                "amount_minor",
+                "cleared_minor",
+                "open_minor",
+                "net_minor",
+                "state",
+                "line",
+                "days_open",
+                "narration",
+                "accounts"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "entry_no": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "side": {
+                  "type": "string"
+                },
+                "amount_minor": {
+                  "type": "number"
+                },
+                "cleared_minor": {
+                  "type": "number"
+                },
+                "open_minor": {
+                  "type": "number"
+                },
+                "net_minor": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "string"
+                },
+                "days_open": {
+                  "type": "number"
+                },
+                "narration": {},
+                "accounts": {}
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "items_total": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/suspense/items"
       }
     },
     "GET /api/books/terms": {
@@ -5688,7 +6224,101 @@
           "fy_from": {
             "type": "string"
           },
-          "bank": {},
+          "bank": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "reconciled",
+                    "not_reconciled",
+                    "not_comparable"
+                  ]
+                },
+                "why": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "unexplained",
+                    "contradicted",
+                    "books_moved",
+                    "earlier_untied",
+                    "not_comparable",
+                    null
+                  ]
+                },
+                "earlier_untied_n": {
+                  "type": "integer"
+                },
+                "earlier_untied_minor": {
+                  "type": "integer"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "moved_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "moved_signed_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "books_now_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "apart_now_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "stale": {
+                  "type": "boolean"
+                },
+                "later_statement": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "name",
+                    "period_from",
+                    "period_to"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "period_from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "period_to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
           "over_rule": {},
           "compare": {}
         },
@@ -7918,7 +8548,78 @@
           "parties": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "properties": {
+                "dues": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "balance_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "net_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "owes_us_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "we_owe_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "net_label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foreign": {
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "customer_oldest_due": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "customer_no_terms": {
+                      "type": "boolean"
+                    },
+                    "side": {
+                      "type": "string"
+                    },
+                    "open_side": {
+                      "type": "boolean"
+                    },
+                    "overdue": {
+                      "type": "boolean"
+                    },
+                    "unknown": {
+                      "type": "boolean"
+                    },
+                    "cost_hidden": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
             }
           },
           "walk_ins": {
@@ -7959,6 +8660,39 @@
           },
           "consent_migrated": {
             "type": "boolean"
+          },
+          "heads": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "owes_us_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "we_owe_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "count_customers": {
+                "type": "number"
+              },
+              "count_suppliers": {
+                "type": "number"
+              },
+              "partial": {
+                "type": "boolean"
+              },
+              "cost_hidden": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -8099,7 +8833,70 @@
             "type": [
               "object",
               "null"
-            ]
+            ],
+            "properties": {
+              "balance_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "net_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "owes_us_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "we_owe_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "net_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "foreign": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "customer_oldest_due": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "customer_no_terms": {
+                "type": "boolean"
+              },
+              "side": {
+                "type": "string"
+              },
+              "open_side": {
+                "type": "boolean"
+              },
+              "overdue": {
+                "type": "boolean"
+              },
+              "unknown": {
+                "type": "boolean"
+              },
+              "cost_hidden": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           },
           "gstin": {
             "type": "object"
@@ -12119,6 +12916,78 @@
           "period_from": "2026-10-01",
           "period_to": "2026-10-31",
           "currency": "INR"
+        }
+      }
+    },
+    "POST /api/books/bank/statements/:seq/reopen": {
+      "status": "201",
+      "schema": {
+        "type": "object",
+        "required": [
+          "reopened"
+        ],
+        "properties": {
+          "reopened": {
+            "type": "object",
+            "required": [
+              "seq",
+              "period_from",
+              "period_to",
+              "reopened"
+            ],
+            "properties": {
+              "seq": {
+                "type": "number"
+              },
+              "period_from": {
+                "type": "string"
+              },
+              "period_to": {
+                "type": "string"
+              },
+              "reopened": {
+                "type": "object",
+                "required": [
+                  "by",
+                  "by_name",
+                  "by_firm",
+                  "at",
+                  "why"
+                ],
+                "properties": {
+                  "by": {
+                    "type": "string"
+                  },
+                  "by_name": {
+                    "type": "string"
+                  },
+                  "by_firm": {},
+                  "at": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "x-closed-by": "recordings"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/bank/statements/2/reopen",
+        "body": {
+          "account": "1510",
+          "reason": "Signed before rule 4 with a 75.00 difference"
         }
       }
     },
@@ -52164,6 +53033,8 @@
                 "difference_minor",
                 "currency",
                 "tied",
+                "overtaken",
+                "overtaken_n",
                 "by",
                 "at"
               ],
@@ -52207,11 +53078,324 @@
                 "tied": {
                   "type": "boolean"
                 },
+                "overtaken": {
+                  "type": "boolean"
+                },
+                "overtaken_n": {
+                  "type": "number"
+                },
                 "by": {
                   "type": "string"
                 },
                 "at": {
                   "type": "string"
+                },
+                "legacy_difference_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "reconciled",
+                    "not_reconciled",
+                    "not_comparable"
+                  ]
+                },
+                "why": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "unexplained",
+                    "contradicted",
+                    "books_moved",
+                    "earlier_untied",
+                    null
+                  ]
+                },
+                "apart_now_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "moved_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "moved_signed_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "books_now_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "stale": {
+                  "type": "boolean"
+                },
+                "earlier_untied_n": {
+                  "type": "integer"
+                },
+                "earlier_untied_minor": {
+                  "type": "integer"
+                },
+                "later_statement": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "name",
+                    "period_from",
+                    "period_to"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "period_from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "period_to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "reopened_statements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "seq",
+                "account_id",
+                "kind",
+                "file_hash",
+                "period_from",
+                "period_to",
+                "opening_minor",
+                "closing_bank_minor",
+                "closing_books_minor",
+                "difference_minor",
+                "currency",
+                "tied",
+                "overtaken",
+                "overtaken_n",
+                "by",
+                "at",
+                "reopened"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "seq": {
+                  "type": "number"
+                },
+                "account_id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "file_hash": {
+                  "type": "string"
+                },
+                "period_from": {
+                  "type": "string"
+                },
+                "period_to": {
+                  "type": "string"
+                },
+                "opening_minor": {
+                  "type": "number"
+                },
+                "closing_bank_minor": {
+                  "type": "number"
+                },
+                "closing_books_minor": {
+                  "type": "number"
+                },
+                "difference_minor": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "tied": {
+                  "type": "boolean"
+                },
+                "overtaken": {
+                  "type": "boolean"
+                },
+                "overtaken_n": {
+                  "type": "number"
+                },
+                "by": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                },
+                "legacy_difference_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "reopened": {
+                  "type": "object",
+                  "required": [
+                    "by",
+                    "by_name",
+                    "by_firm",
+                    "at",
+                    "why"
+                  ],
+                  "properties": {
+                    "by": {
+                      "type": "string"
+                    },
+                    "by_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "by_firm": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "at": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "reconciled",
+                    "not_reconciled",
+                    "not_comparable",
+                    null
+                  ]
+                },
+                "why": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "unexplained",
+                    "contradicted",
+                    "books_moved",
+                    "earlier_untied",
+                    null
+                  ]
+                },
+                "apart_now_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "moved_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "moved_signed_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "books_now_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "stale": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "earlier_untied_n": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "earlier_untied_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "later_statement": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "name",
+                    "period_from",
+                    "period_to"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "period_from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "period_to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
                 }
               },
               "additionalProperties": false,
@@ -52297,6 +53481,12 @@
               "additionalProperties": false,
               "x-closed-by": "recordings"
             }
+          },
+          "suspense_caveat": {
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,

@@ -28,4 +28,4 @@ ok('R2 an IN shop and a no-country shop keep the whole veg list', () => {
   assert.ok(inCard.rows.some((r) => r.name === 'Sambar cut') && inCard.categories.includes('Pooja & flowers'));
   assert.ok(cardFor('veg', null).rows.some((r) => r.name === 'Sambar cut'));
 });
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

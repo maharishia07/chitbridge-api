@@ -17,4 +17,4 @@ const src = fs.readFileSync(file, 'utf8');
 t('S1 has the sealed-box branch: a 404 from /api/simulator/lead is "gated off" and passes', /const gated = lead\.status === 404;/.test(src) && /gated off here \(SEC-132\)/.test(src));
 t('…and then does not try a lead token that no longer exists (the two bypass calls are skipped when gated)', (src.match(/gated \? \{ status: 401 \}/g) || []).length === 2);
 console.log(`\n${pass + fail} checks · ${pass} passed · ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

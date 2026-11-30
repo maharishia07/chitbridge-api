@@ -25,4 +25,4 @@ ok('a quotation → not issued, as before', issued.isIssuedRow(row({ document: '
 ok('a pro-forma → not issued, as before', issued.isIssuedRow(row({ document: 'pro_forma' })) === false);
 ok('no copy → false', issued.isIssuedRow(undefined) === false);
 console.log('\n' + pass + ' ok, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

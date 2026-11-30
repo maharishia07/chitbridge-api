@@ -344,6 +344,7 @@ const GUARDS_PART = [
   'ai-box.test.cjs',
   'books-events-batch.test.cjs', // red1129: the bank Add batch route, 15 checks
   'ad-f04-rail-tax-invoice.test.cjs', // red1129: enrolled by the integrator, green on sit-in
+  'inesc1-invoice-date-one-reader.test.cjs', // INESC1 1129: one reader of a stored invoice's date; red when books-evidence bypasses withDocDtls
   'ad-f05-past-year-lock.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'aj-double-count.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'books-replay-locked-month.test.cjs', // red1129: enrolled by the integrator, green on sit-in
@@ -467,6 +468,7 @@ const GUARDS_PART = [
   'party-merge-target.test.cjs',
   'party-merge-guard-sql.test.cjs',
   'r58-no-sales-offer-on-receipt.test.js',
+  'one-ageing-set.test.cjs', // RC11: one ageing calc, two named sets, none outside the engine
   'books-payables.test.cjs', // MNT-47: CB FINANCE payables ageing, MSME day 45, early-pay offer
   'move-in.test.cjs', // MNT-47: move in from Xero / QuickBooks - guessed columns, dry run, write through the doors
   'move-proof.test.cjs', // D1 (1130): a moved route handler is proven the same code (verbatim, require path, declaration join, local rename) and every other change is refused
@@ -474,5 +476,6 @@ const GUARDS_PART = [
   'api-openapi-diff.test.cjs', // D1 (1130): breaking changes in the published operations (answer key lost, request key now required, narrowed type/enum/limit, status removed)
   'fw2-p1-attach-1132.test.cjs', // enrolled 1132 (every-test-is-enrolled): FW2-03 attach door (part 2: part 3 is at the 500-line cap)
   'acc401-supplier-at-accept.test.cjs', // ACC-401: a rail-connected seller is listed at the buyer's accept and the bill posts at once; others still wait
+  'money-words-guard.test.cjs', // moneyfmt (29 Nov): ONE money-to-words reader for api text (A$75.00 · ₹1,500.00 · AED 75.00), no hand-built '<ISO> <number>' in lib/ routes/
 ];
 module.exports = { GUARDS_PART };

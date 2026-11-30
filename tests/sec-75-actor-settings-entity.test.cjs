@@ -82,4 +82,4 @@ const others = ['routes', 'lib', 'src', 'middleware', 'scripts']
 check('no other file reads or writes entity_actor_settings', others.length === 0, others.join(', '));
 
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed' : '✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -28,4 +28,4 @@ if (broken !== source) {
   }
 }
 console.log((red === true ? 'ok   ' : 'FAIL ') + 'the route put back makes assist-resolve-retired-gone.test.cjs go red' + (red === null ? ' (the mutation did not apply)' : ''));
-process.exit(red === true ? 0 : 1);
+process.exitCode = red === true ? 0 : 1;

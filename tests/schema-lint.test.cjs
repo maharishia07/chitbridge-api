@@ -102,4 +102,4 @@ check('every file the baseline names still exists', gone.length === 0, gone.join
 check('the one baseline was read into the model', baselineTables >= 150, baselineTables + ' tables · ' + files.length + ' file(s) judged after it');
 console.log('\n  ' + allows.length + ' allow header(s):' + (allows.length ? '\n    ' + allows.join('\n    ') : ' none'));
 console.log('\n  ' + checks + ' checks');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

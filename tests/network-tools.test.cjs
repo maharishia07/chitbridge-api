@@ -48,4 +48,4 @@ t('network-sync: a master pull on an installation that is not a master is refuse
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
 console.log('  ' + pass + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

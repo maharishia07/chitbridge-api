@@ -41,4 +41,4 @@ ok('the median of seven runs is the fourth sorted', E.medianOf([9, 1, 5, 3, 7, 2
 ok('the median does not reorder the caller\'s list', (() => { const runs = [3, 1, 2, 5, 4, 7, 6]; E.medianOf(runs); return runs.join() === '3,1,2,5,4,7,6'; })());
 
 console.log('\n  ' + (passed + failed) + ' checks' + (failed ? ', ' + failed + ' failed' : ', all ok'));
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

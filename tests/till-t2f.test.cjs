@@ -43,4 +43,4 @@ ok('the Kitchen button carries the word, not the 🍳 circle', () => {
 });
 
 console.log('\n  ' + n + ' passed' + (bad ? ', ' + bad + ' FAILED' : '') + '\n');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

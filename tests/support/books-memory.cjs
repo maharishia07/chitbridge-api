@@ -40,7 +40,7 @@ function create() {
     ZERO, BILL_EVENTS: ['sale_bill', 'credit_given'], T, PAGE_MAX: 500, PAGE_DEFAULT: 100,
     async setting(db, e) { const s = T.setting.get(String(e)); return s ? clone(s) : null; },
     async saveSetting(db, e, s) { const cur = T.setting.get(String(e)) || {}; T.setting.set(String(e), Object.assign({}, cur, { entity_id: e, enabled: !!s.enabled, walkin_grain: s.walkin_grain || 'day',
-      fy_start_month: s.fy_start_month || 4, functional_currency: s.functional_currency || 'INR', country: s.country || 'IN', pack_version: s.pack_version || cur.pack_version || null,
+      fy_start_month: s.fy_start_month || 4, functional_currency: s.functional_currency || 'INR', country: s.country || 'IN', pack_version: s.pack_version || (cur.country && s.country && cur.country !== s.country ? null : cur.pack_version) || null /* a version belongs to its country: a shop moved to another country does not keep the old one's */,
       enabled_at: cur.enabled_at || (s.enabled ? now() : null) /* the FIRST time it was switched on, kept (the real upsert's COALESCE) */ })); },
     async lowerStart(db, e, ts) { const s = T.setting.get(String(e)); if (!s || !s.enabled_at || new Date(s.enabled_at) <= new Date(ts)) return false; s.enabled_at = new Date(ts).toISOString(); return true; },
     async saveCheck(db, e, r) { const s = T.setting.get(String(e)); if (s) s.last_check = clone(r); },
@@ -91,7 +91,7 @@ function create() {
       });
       return Array.from(out.values());
     },
-    async statedExportLines(db, e, from, to, taxRoles, salesRole) {
+    async statedExportLines(db, e, from, to, taxRoles, salesRole, kind) { if (kind && kind !== 'export') return require('./books-memory-kind.cjs').statedKindRows(T, e, from, to, salesRole, kind); /* ACC-290: the same guards as the SQL (statedKindLines) */
       const day = (x) => String(x.posting_date).slice(0, 10), acct = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {}, out = new Map();
       const stated = (h) => T.chits.some((c) => c.entity_id === e && c.chit_id === h.source_chit_id && c.business_json && c.business_json.invoice && c.business_json.invoice._cb && c.business_json.invoice._cb.export === 'stated');
       T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening && stated(x)).forEach((h) => {
@@ -337,10 +337,10 @@ function create() {
       if (db && db.heldLocks) db.heldLocks.push(release); else release();
     },
     async lockTaxHeads() {} /* ACC-275: the same — the race is proved on real Postgres (tests/acc-275-gst-replay-truth.realstack.cjs) */,
-    async loanOutstanding(db, e, ref, roles) {
-      const mine = T.entries.filter((x) => x.entity_id === e && (x.source_ref === 'loan:' + ref || (String(x.source_ref || '').indexOf('emi:' + ref + ':') === 0 && String(x.source_ref).slice(('emi:' + ref + ':').length).indexOf(':') < 0)) && !T.entries.some((y) => y.entity_id === e && y.reverses_entry_id === x.entry_id));
-      const lines = T.lines.filter((l) => mine.some((x) => x.entry_id === l.entry_id) && roles.indexOf((T.accounts.find((a) => a.account_id === l.account_id) || {}).role) >= 0);
-      const currencies = Array.from(new Set(lines.map((l) => l.currency)));
+    async loanOutstanding(db, e, ref, roles) { /* BB-P1-1: 'acct:<code>' = a loan of the opening balances: that account's opening lines + its own emi:acct:<code>:<ref> instalments (SQL twin: loanBalances, proved on real Postgres) */
+      const acctCode = String(ref).indexOf('acct:') === 0 ? String(ref).slice(5) : null, isOpening = (x) => !!x.is_opening && !/^(loan|emi):/.test(String(x.source_ref || '')), roleOf = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {};
+      const mine = T.entries.filter((x) => x.entity_id === e && ((acctCode && isOpening(x)) || x.source_ref === 'loan:' + ref || (String(x.source_ref || '').indexOf('emi:' + ref + ':') === 0 && String(x.source_ref).slice(('emi:' + ref + ':').length).indexOf(':') < 0)) && !T.entries.some((y) => y.entity_id === e && y.reverses_entry_id === x.entry_id));
+      const lines = T.lines.filter((l) => mine.some((x) => x.entry_id === l.entry_id) && roles.indexOf(roleOf(l).role) >= 0 && (!acctCode || !isOpening(mine.find((x) => x.entry_id === l.entry_id)) || String(roleOf(l).code) === acctCode)), currencies = Array.from(new Set(lines.map((l) => l.currency)));
       return { minor: lines.reduce((total, l) => total + Number(l.cr_minor || 0) - Number(l.dr_minor || 0), 0), currency: currencies.length > 1 ? '*mixed*' : currencies[0] || null };
     },
     /* the in-memory twin of loanEntriesWithRepayments (the SQL, with loanRefSql, is proved on real Postgres): a loan: entry nobody reversed that holds a live emi:<ref>:<its ref> */
@@ -570,10 +570,10 @@ const fakeDb = {
     }
     /* AZ-F-03 (lib/books-bill-ref): the entry numbers of some entries; the rail bills' own numbers (books-store.billNos): no chit is held in memory */
     if (/^SELECT entry_id, entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = ANY/.test(t.trim())) return { rows: (T.entries || []).filter((x) => x.entity_id === v[0] && v[1].indexOf(x.entry_id) >= 0).map((x) => ({ entry_id: x.entry_id, entry_no: x.entry_no })) };
-    if (/^SELECT h\.chit_id, COALESCE\(h\.business_json/.test(t.trim())) return { rows: [] };
+    if (/^SELECT h\.chit_id, COALESCE\(h\.business_json/.test(t.trim()) || /tax_registration->>'registered_on'/.test(t) || /^SELECT (pg_advisory_xact_lock\(|entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = \$2|x\.entry_id AS entry_id FROM journal_entry x)/.test(t.trim())) return { rows: [] }; /* + SET-87 registrationDayOf: no registration day held in memory, none guessed · + SUSPENSE (lib/books-suspense reverseGuard · parksWithClears): the lock and the park reads have no memory shape (no suspense postings are modelled; proved on Postgres) */
     /* F3 (year close asks the asset register): no register is migrated in the memory store — the same answer Postgres gives before b280 (42P01), which books-assets.exists reads as "no assets" */
     if (/FROM fixed_asset WHERE entity_id = \$1 LIMIT 1/.test(t)) throw Object.assign(new Error('relation "fixed_asset" does not exist'), { code: '42P01' });
-    { const off = require('./books-offrail-memory.cjs').answer(fakeDb.T, t, v); if (off) return off; } /* V-F-07: lib/offrail-itc's read */
+    { const off = require('./books-offrail-memory.cjs').answer(fakeDb.T, t, v); if (off) return off; } /* V-F-07: lib/offrail-itc's read */ { const sup = require('./books-supplier-memory.cjs').answer(T, t, v); if (sup) return sup; } /* ACC-412: the supplier terms read */
     { const chit = require('./books-chit-memory.cjs').answer(t); if (chit) return chit; } /* 1129: no chit is held in memory, so a chit_header read finds no row */
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },

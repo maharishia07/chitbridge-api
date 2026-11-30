@@ -50,7 +50,17 @@ function make() {
       const mine = (rows) => rows.filter((r) => r.owner === p[0] && r.party_id === p[1]);
       return { rows: [{ customer: mine(data.cust).some((r) => !r.hidden_at), supplier: mine(data.sup).some((r) => !r.hidden_at), listed: mine(data.cust).length + mine(data.sup).length > 0, ledgered: data.ledger.some((r) => r.entity === p[0] && r.party_id === p[1]) }] };
     }
+    if (/AS n, max\(COALESCE\(doc_date, created_at::date\)\) AS last FROM party_item/.test(sql)) { const bills = data.ledger.filter((r) => r.entity === p[0] && r.party_id === p[1] && r.ref_kind === 'bill'); return { rows: [{ n: bills.length, last: bills.length ? bills.map((r) => r.doc_date || String(r.created_at).slice(0, 10)).sort().pop() : null }] }; }   /* LV-17: the record's bill count */
     if (/AS n, max\(created_at\) AS last FROM party_item/.test(sql)) { const bills = data.ledger.filter((r) => r.entity === p[0] && r.party_id === p[1] && r.ref_kind === 'bill'); return { rows: [{ n: bills.length, last: bills.length ? bills.map((r) => r.created_at).sort().pop() : null }] }; }   /* LV-17: the record's bill count */
+    /* R8-03: the timeline's ledger rows are JOURNAL lines (books-store.ledgerLines, the statement's own reader); the fixture's data.ledger rows (party_item-shaped) answer as one journal line each: its signed amount is a Dr (positive) or a Cr (negative); data.journal (journal-shaped rows) wins when a test sets it */
+    if (/FROM journal_line l JOIN journal_entry h/.test(sql)) {
+      const mine = data.journal ? data.journal.filter((r) => r.party_id === p[3]) : data.ledger.filter((r) => r.entity === p[0] && r.party_id === p[3]).map((r) => {
+        const amount = Number(r.amount_minor);
+        return { entry_id: 'je-' + r.item_id, entry_no: r.ref, posting_date: r.doc_date || String(r.created_at).slice(0, 10), event_type: r.kind || null, code: '1300', party_id: r.party_id, dr_minor: Math.max(amount, 0), cr_minor: Math.max(-amount, 0), currency: r.currency, line_no: 1 };
+      });
+      return { rows: mine.filter((r) => String(r.posting_date).slice(0, 10) >= p[1] && String(r.posting_date).slice(0, 10) <= p[2]) };
+    }
+    if (/FROM ledger_account WHERE entity_id = \$1/.test(sql)) return { rows: [{ account_id: 'a-1300', code: '1300', name: 'Debtors', role: 'debtors', is_group: false, active: true }, { account_id: 'a-2100', code: '2100', name: 'Creditors', role: 'creditors', is_group: false, active: true }] };
     if (/FROM party_item/.test(sql)) return { rows: data.ledger.filter((r) => r.entity === p[0] && r.party_id === p[1] && r.created_at < p[2]).slice(0, p[3]) };
     if (/FROM books_change_log/.test(sql)) return { rows: data.changes.filter((r) => r.entity === p[0] && r.row_id === p[1] && r.at < p[2]).slice(0, p[3]) };
     if (/FROM chit_messages/.test(sql)) return { rows: data.messages.filter((m) => p[0].indexOf(m.chit_id) >= 0 && m.created_at < p[1]) };
@@ -135,13 +145,23 @@ function make() {
   /* the Ledger's stored figures, handed back the way party-fields.decorate would (ledger on = balance_minor present) */
   stub('lib/party-fields', {
     SCHEMES: ['GSTIN', 'PAN'], ensureNo: async () => { if (data.noSeries) throw new Error('relation "party_no_series" does not exist'); return 'P-00099'; }, /* noSeries: before b272 (the mint's savepoint answers null) */
-    decorate: async (withEntity, owner, rows, idKey, side) => {
+    decorate: async (withEntity, owner, rows, idKey, side, opt) => {
       for (const r of rows) { const s = data.stored[side][String(r[idKey])] || {};
         Object.assign(r, { party_no: s.party_no || null, legal_name: s.legal_name || null, credit_days: s.credit_days == null ? null : s.credit_days, credit_limit_minor: s.credit_limit_minor == null ? null : s.credit_limit_minor, state_code: s.state_code || null, merged_into: null, tax_ids: s.tax_ids || [] });
         if (side === 'customer') r.nickname = s.nickname || null;
-        if (data.ledgerOn !== false) { r.balance_minor = s.balance_minor || 0; r.oldest_due = s.oldest_due || null; } }
+        if (data.ledgerOn !== false && !(opt && opt.noMoney)) { r.balance_minor = s.balance_minor || 0; r.oldest_due = s.oldest_due || null; } }
       return rows;
     } });
+  /* CRM-PARTY-MONEY: the books' one per-party reader (books-dues partyDues), stood in from t.data.stored the way the real one would answer for both sides of each party: owes_us / we_owe / net (arithmetic lives HERE, in the stand-in for the books, never in lib/crm) */
+  const realStore = require(path.join(API, 'lib', 'books-store')); realStore.setting = async () => (data.ledgerOn === false ? null : { enabled: true, country: data.country || 'IN' });
+  const realDues = require(path.join(API, 'lib', 'books-dues'));
+  stub('lib/books-dues', Object.assign({}, realDues, { partyDues: async (db, owner, opts) => {
+    if (data.duesFail) throw new Error('relation "party_item" does not exist');
+    const rows = new Map();
+    for (const id of opts.partyIds || []) { const c = data.stored.customer[id], u = data.stored.supplier[id], cb = c ? c.balance_minor || 0 : 0, sb = u ? u.balance_minor || 0 : 0;
+      if (!cb && !sb) continue;
+      rows.set(id, { party_id: id, owes_us_minor: cb, we_owe_minor: -sb || 0, net_minor: cb + sb, net_label: cb + sb >= 0 ? 'they owe you' : 'you owe them', customer_oldest_due: (c && c.oldest_due) || null, customer_no_terms: !!(c && c.no_terms) }); }
+    return { rows }; } }));
   stub('lib/select', { rows: async (owner, sel) => data.chits.filter((c) => c.counterparty_id === sel.counterparty_id) });
   stub('lib/policy', { get: async () => ({ overdue_days: 7 }) });
   /* the store's ONE claim path (T1-FINREW): the engine's claim over the stand-in balance; both halves recorded as one write */

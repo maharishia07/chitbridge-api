@@ -86,4 +86,4 @@ check('the tool refuses with no database', run({}).status === 3);
 check('the tool refuses a database that is not cb_app on a known host', /REFUSED/.test(run({ DATABASE_URL: 'postgres://postgres:x@prod.example.com:5432/x', JWT_SECRET: 's' }).stderr));
 
 console.log(pass + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

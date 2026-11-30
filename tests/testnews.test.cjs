@@ -111,4 +111,4 @@ ok((src.match(/res\.json\(\{ ok: true, state: out\.state, (?:shelf|severity)/g) 
   'and the carrier fields never reach the reply: both PATCH handlers answer with named fields, never `out` whole');
 
 console.log('\n' + (bad ? '✗ ' + bad + ' failure(s)' : '✓ the loop closes, on the right person') + '\n');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

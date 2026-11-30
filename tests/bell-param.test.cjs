@@ -58,4 +58,4 @@ t('⚠️⚠️ every page that opens the bell listens for those events BY NAME'
   assert.deepStrictEqual([...new Set(deaf)], [], 'these pages open the bell and can never hear it (onmessage sees no named event)');
 });
 console.log('\n' + (fail ? '✗ ' + fail + ' failed, ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

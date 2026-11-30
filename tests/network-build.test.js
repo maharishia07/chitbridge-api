@@ -464,4 +464,4 @@ t('TIER A · depends on nothing but handle.js', () => {
 });
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

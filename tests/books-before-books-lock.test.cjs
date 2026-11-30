@@ -54,4 +54,4 @@ t('with a lock date, a month before the books reads covered, never open to lock'
 t('no lock date yet: a month before the books is not offered as covered', () => assert.notStrictEqual(at('2024-25', 1).lock.why, 'Covered by the lock date.'));
 t('no entry anywhere: nothing is before the books (every month still counts)', () => assert.strictEqual(B.markBeforeBooks(rows(), null).filter((x) => x.before_books).length, 0));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

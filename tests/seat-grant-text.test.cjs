@@ -58,4 +58,4 @@ access.PRESETS.concat(access.PRACTICE_PRESETS).filter((x) => x.can).forEach((x) 
   check(!/node|hat|chit|rail|five/i.test(x.why), x.key + ': no developer words in the owner sentence');
 });
 console.log('\n  ' + (passed + failed) + ' checks, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

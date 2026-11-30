@@ -11,4 +11,4 @@ assert.strictEqual(countryRegistrationWords(row(), null)[0].title, 'GSTIN — GS
 const forms = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'forms.js'), 'utf8');
 assert(!/panchayat|generic NOC/i.test(forms), 'forms.js keeps India-only words out of a shared form');
 console.log('ok · readiness registration word');
-process.exit(0);
+process.exitCode = 0;

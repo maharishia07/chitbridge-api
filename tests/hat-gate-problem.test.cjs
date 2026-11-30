@@ -24,4 +24,4 @@ const V = refuse('viewer'), C = refuse('commenter');
   check(lvl + ': detail equals the legacy message', o.body && o.body.detail === o.body.message, o.body);
 });
 check('an editor is still let through', refuse('editor').allowed === true);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

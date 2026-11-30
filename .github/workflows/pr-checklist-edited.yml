@@ -1,0 +1,38 @@
+# pr-checklist, re-run when a PR BODY is edited (lanePL 30 Nov 2026). The main CI re-runs on a push, not on a body edit, and a "re-run" replays the OLD body:
+# 14 of 18 new PRs went red on pr-checklist and each fix cost an empty commit and a full CI round. This workflow runs ONLY this check, on `edited`,
+# reading the NEW body from the event (PR_BODY). Same job name as the CI job, so the latest result is the one a reader sees. Same reader: web tools/pr-checklist.cjs.
+name: pr-checklist-edited
+
+on:
+  pull_request:
+    types: [edited]
+
+concurrency:
+  group: pr-checklist-edited-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-checklist:
+    name: pr-checklist (§6 numbers in the PR body)
+    if: github.event.changes.body != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: maharishia07/chitbridge-web
+          path: .side/chitbridge-web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The edited PR body carries the §6 checklist with numbers (bots' dependency PRs and docs-only PRs skip)
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ ! -f .side/chitbridge-web/tools/pr-checklist.cjs ]; then echo "::error::chitbridge-web has no tools/pr-checklist.cjs"; exit 1; fi
+          node .side/chitbridge-web/tools/pr-checklist.cjs --author "$PR_AUTHOR" --base "$PR_BASE" --root "$PWD"

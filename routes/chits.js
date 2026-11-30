@@ -30,6 +30,7 @@ const ownBill = require('../lib/counter-bill'); // ⭐ W2-REW — the shop's bil
 const log = require('../lib/logger');
 const { v4: uuidv4 } = require('uuid');
 const { query, queryAs, withTransaction, withEntity, trySavepoint } = require('../db');
+const { markRead, firstOpened, participantsRows } = require('../lib/chit-read-marks');
 const storage = require('../lib/storage');
 const docnumber = require('../lib/docnumber'); // what a document number may look like, per country
 const { tillClaimOf } = require('../lib/holder'); // M11 — a phone's bill names its device and person; checked against the session
@@ -62,7 +63,7 @@ async function countryOfEntity(entity_id) {
 /* Cached "does the database actually have this?" probe — cheaper than a savepoint and truer than a guess. */
 const schema = require('../lib/schema');
 const { copyRetention } = require('../lib/retention'); /* SET-26: one copy's retention days + source (the one MAX) */
-const { sanitise } = require('../middleware/validate'); // S9: a request is checked against the route's own schema, by routeChecks (lib/chits-contract)
+const { sanitise, queryDay } = require('../middleware/validate'); // S9: a request is checked against the route's own schema, by routeChecks (lib/chits-contract)
 const { problem, uuidParam, softFault } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { said, failed, faultOf, codeOfStatus, railSaid, operationFor, pathsOf, routeChecks: checked } = require('../lib/chits-contract');
 const listFilters = require('../lib/list-filters'); // RAIL-135: the list filters that are cast in SQL, read first
@@ -2897,8 +2898,8 @@ async function sendCustomers(sendState, req, res) {
   // ── Best-effort CRM auto-add — AFTER commit; a CRM write must never fail a guaranteed chit (D-065) ──
   // Q4: this post-commit write is OUTSIDE the delivery, so it runs in its OWN withEntity(sender) — customer_list
   // is RLS-scoped on owner_entity_id, so a bare query() would fail closed under FORCE.
-  /* WALK-N N-F-06: only the side the chit's direction names - a BUYER's order never makes its seller its customer (rail-actions.receiverIsCustomer) */
-  if (!is_draft && railActions.receiverIsCustomer(sendState)) for (const receiver of receiverDetails) await addReceiverToCustomerList(sender_id, receiver);
+  /* WALK-N N-F-06 + ACC-new-1: who is a customer is customer-groups.receiverBecomesCustomer's word (chit direction, supplier only through a sales bill), asked per receiver */
+  if (!is_draft) for (const receiver of receiverDetails) await addReceiverToCustomerList(sendState, receiver);
   /* ⭐ WALK I I-F-07: a counter bill that NAMES its customer (business_json.customer, no rail entity) puts that customer on the ONE party list — it said "customers appear when you bill them" and the list stayed empty. Best-effort, after commit. */
   if (!is_draft) await addNamedCounterCustomer(sender_id, sendState.business_json);
   /* ⭐ THE SELLER'S CUSTOMER LIST for an order sent from the Suppliers menu (2026-09-06, found by [OFF-03]): the block above records the
@@ -3365,8 +3366,8 @@ function priorityFilter(req, params) {
   return ` AND cs.priority_flag = $${params.length}`;
 }
 /**
- * RAIL-135: the list filters that reach a cast (?assigned_to a uuid, ?date_from / ?date_to a day or an instant) are read BEFORE the query, so a bad one is a 400 naming it
- * and not the database's 22P02 / 22007 answered 500. A day is books-period's one isCalendarDay; an instant is anything Date can read.
+ * RAIL-135: ?assigned_to (a uuid) is read BEFORE the query, so a bad one is a 400 naming it and not the database's 22P02 answered 500. The days (?date_from / ?date_to)
+ * are queryDay's one check (API-17), ahead of this on each list: Date.parse let "7" through to the ::timestamptz cast.
  */
 function filtersReadable(req, res, next) {
   const names = listFilters.unreadable(req.query);
@@ -3422,7 +3423,7 @@ const folderRow = (x) => ({ chit_id: x.chit_id, sender_entity_display_name: x.se
 const inboxRow = (x) => ({ chit_id: x.chit_id, sender_entity_display_name: x.sender_entity_display_name, sender_entity_bridge_id: x.sender_entity_bridge_id, all_recipients: x.all_recipients, purpose: x.purpose, auto_subject: x.auto_subject, manual_subject: x.manual_subject, summary_json: x.summary_json, created_at: x.created_at, current_status: x.current_status, read_at: x.read_at, star_flag: x.star_flag, priority_flag: x.priority_flag, cancel_requested_at: x.cancel_requested_at, cancel_requested_by: x.cancel_requested_by, cancel_reason: x.cancel_reason, cancel_confirmed_at: x.cancel_confirmed_at, cancel_confirmed_by: x.cancel_confirmed_by, assignment_type: x.assignment_type, assigned_to_actor_id: x.assigned_to_actor_id, assigned_to_actor_display_name: x.assigned_to_actor_display_name, open_dispute_count: x.open_dispute_count, resolved_dispute_count: x.resolved_dispute_count, message_count: x.message_count, last_message_at: x.last_message_at, placed_by_name: x.placed_by_name, placed_by_type: x.placed_by_type, bill_total: x.bill_total });
 
 // @does Search words, filters and paging in -> we list the chits you sent that are not drafts, trashed or archived -> a page of chits.
-router.get('/sent', auth, filtersReadable, ...checked('GET /sent'), async (req, res) => {
+router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...checked('GET /sent'), async (req, res) => {
   try {
     const entity_id = entityId(req);
     /* PERF1: as the Inbox — a server-side maximum, keyset after page 1, the count on page 1 only */
@@ -3490,7 +3491,7 @@ router.get('/sent', auth, filtersReadable, ...checked('GET /sent'), async (req, 
 // GET /chits/folder?view=drafts|trash|archive — mailbox folders (both directions), paginated + searchable + sortable.
 // Mounted BEFORE /:chit_id so "folder" is never parsed as a chit_id.
 // @does A view of drafts, trash or archive with search and paging in -> we list that mailbox folder of yours, drafts only your own -> a page of chits.
-router.get('/folder', auth, filtersReadable, ...checked('GET /folder'), async (req, res) => {
+router.get('/folder', auth, queryDay('date_from', 'date_to'), filtersReadable, ...checked('GET /folder'), async (req, res) => {
   try {
     const entity_id = entityId(req);
     /* always a page (the mailbox folders were never answered whole); LIM2: the one pager — before it ?limit=1000000 was obeyed here */
@@ -3688,7 +3689,7 @@ async function cancelCols() {
 }
 
 // @does Status, search, filters and paging in -> we list the chits you received that are not trashed or archived -> a page of chits.
-router.get('/inbox', auth, filtersReadable, ...checked('GET /inbox'), async (req, res) => {
+router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ...checked('GET /inbox'), async (req, res) => {
   try {
     // Actors query their parent entity's inbox (chit_status is entity-keyed)
     const entity_id = entityId(req);
@@ -3975,94 +3976,6 @@ function carryPricedFacts(_lines, _live) {
     cbLog.fellBack('chits GET /:chit_id: failed — carried on without it', e);
   }
 }
-/** the actor's own "read" mark on a chit; best-effort, and NEVER written for a grant (a firm reading a client's source document under X-Books-For: the request is read only, SEC-117) */
-async function markRead(db, req, chit_id) {
-  if (req.acting_for_grant) return;
-  // Per-actor read: opening the chit marks it read for THIS actor (clears its unread flag).
-  // Best-effort — never let read-tracking break the chit view (chit_reads is not RLS-scoped).
-  if (req.identity.identity_type === 'actor') {
-    // SAVEPOINT so a failure here (e.g. a missing table) can't poison the outer transaction and 500 the read.
-    try {
-      await db.query('SAVEPOINT mark_read');
-      await db.query(
-        `INSERT INTO chit_reads (chit_id, actor_id, read_at) VALUES ($1, $2, NOW())
-         ON CONFLICT (chit_id, actor_id) DO UPDATE SET read_at = NOW()`,
-        [chit_id, req.identity.identity_id]
-      );
-      await db.query('RELEASE SAVEPOINT mark_read');
-    } catch (e) {
-      console.error('mark-read skipped:', e.message);
-      try {
-        await db.query('ROLLBACK TO SAVEPOINT mark_read');
-      } catch (rollbackError) {
-        cbLog.fellBack('chits GET /:chit_id: the read failed — carried on without it', rollbackError);
-      }
-    }
-  }
-
-}
-/** the "first opened" stamp and its log row, in one statement; never written for a grant (SEC-117) */
-async function firstOpened(db, req, chit_id, entity_id) {
-  if (req.acting_for_grant) return;
-  /**
-   * ⭐ THE OLD VALUE AND THE NEW ONE, IN ONE STATEMENT. This read `read_at` and then immediately
-   * overwrote it — two round trips to learn one fact ("was this already read?") and set one column.
-   *
-   * ⚠️ THE CTE IS WHAT MAKES IT CORRECT, not a trick: every sub-statement of a data-modifying statement
-   * sees the SAME SNAPSHOT, taken before the UPDATE, so `prev` returns the value as it was. Reading
-   * `RETURNING read_at` instead would return NOW() and every chit would look like it had always been read
-   * — the log entry for "first opened" would never be written again.
-   *
-   * ⚠️ No row at all still means unread: an entity with no `chit_status` row has never opened it, which is
-   * exactly what the old `!preCheck.rows[0]?.read_at` said.
-   */
-  /**
-   * ⭐ AND THE "FIRST OPENED" LOG ROW RIDES IN THE SAME STATEMENT. Three round trips became one: read the
-   * old `read_at`, stamp the new one, and write the log line only if this was the first open.
-   *
-   * ⚠️ `upd` IS DELIBERATELY UNREFERENCED. A data-modifying CTE always executes whether or not anything
-   * selects from it, so the stamp happens regardless — while making the INSERT depend on it would suppress
-   * the log row for an entity that has no `chit_status` row yet, which the old code logged.
-   *
-   * ⚠️ `NOT EXISTS (… WHERE read_at IS NOT NULL)` is exactly the old `!preCheck.rows[0]?.read_at`: no row
-   * at all, or a row never read, both count as unread. A plain `read_at IS NULL` would miss the first case.
-   */
-  await db.query(
-    `WITH prev AS (SELECT read_at FROM chit_status WHERE chit_id = $1 AND entity_id = $2),
-          upd  AS (UPDATE chit_status SET read_at = NOW()
-                    WHERE chit_id = $1 AND entity_id = $2 RETURNING 1)
-     INSERT INTO state_log
-       (chit_id, entity_id, action, action_by_identity_id, action_by_display_name, detail)
-     SELECT $1, $2, 'read', $2, $3, 'Chit opened and read'
-      WHERE NOT EXISTS (SELECT 1 FROM prev WHERE read_at IS NOT NULL)`,
-    [chit_id, entity_id, req.identity.display_name]
-  );
-}
-/** who holds a copy of the chit (the b50 function, else the self-scoped fallback); NEVER read for a grant: the cross-entity panel is not a source document (SEC-117) */
-async function participantsRows(db, req, chit_id) {
-  if (req.acting_for_grant) return [];
-  const viaFunction = await trySavepoint(db, (c) => c.query(`SELECT * FROM chit_participants($1)`, [chit_id]).then((reply) => reply.rows), null);
-  /* The b50 fallback, still scoped to self under FORCE — a degraded panel, never a leak. */
-  return (
-    viaFunction ||
-    (await trySavepoint(
-      db,
-      (c) =>
-        c
-          .query(
-            `SELECT cs.entity_id, cs.current_status, cs.read_at,
-                cs.assigned_to_actor_display_name, cs.updated_at,
-                i.display_name, i.bridge_id
-           FROM chit_status cs
-           JOIN identities i ON i.identity_id = cs.entity_id
-          WHERE cs.chit_id = $1`,
-            [chit_id]
-          )
-          .then((reply) => reply.rows),
-      []
-    ))
-  );
-}
 /** SEC-117 · middleware of GET /:chit_id, after auth: under a grant (X-Books-For) this chit is read only when it is the source of an entry of the granted books (books-evidence.isSourceOf, the one enforcer), else the one 404, before anything of the chit is read; no grant, no effect */
 async function sourceLinked(req, res, next) {
   if (!req.acting_for_grant) return next();
@@ -4075,7 +3988,7 @@ async function sourceLinked(req, res, next) {
   return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') });
 }
 /** SEC-117: the answer under a grant is cut to the allow-list (books-evidence.sourceView), LAST; otherwise untouched */
-const cutForGrant = (req, answer) => (req.acting_for_grant ? require('../lib/books-evidence').sourceView(answer) : answer);
+const cutForGrant = (req, answer) => (req.acting_for_grant ? require('../lib/books-evidence').sourceView(answer, entityId(req)) : answer);
 /** SEC-117: the participants column of the one-shot read: a grant never calls the cross-entity function */
 const participantsColumn = (req) => (req.acting_for_grant ? "'[]'::json" : "(SELECT coalesce(json_agg(x), '[]'::json) FROM (SELECT * FROM chit_participants($2)) x)");
 router.use(require('./chits-holds')); /* ASSIGN-NET L11 + L9: GET /holds, /my-work, POST /hand-over-all (static paths: BEFORE /:chit_id) */
@@ -4217,8 +4130,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
            SELECT amendment_id, line_index, line_id, seq, line, reason_code, reason, actor_name, created_at
              FROM chit_line_amendment WHERE entity_id = $1 AND chit_id = $2 ORDER BY line_index, seq) x)  AS amendments,
         (SELECT coalesce(json_agg(x), '[]'::json) FROM (
-           SELECT line_id, seq, particulars, quantity, unit, unit_size, price, comment,
-                  asked_as, asked_unit, raw_phrase, removed, removed_reason, needs_human, flags
+           SELECT ${amend.LINE_COLUMNS}
              FROM chit_line WHERE entity_id = $1 AND chit_id = $2 ORDER BY seq, line_id) x)               AS lines,
         (SELECT coalesce(json_agg(x), '[]'::json) FROM (
            -- ⚠️ THE COLUMN LIST HERE IS THE ONE THAT COUNTS. assign.current() has its own SELECT, but it is only
@@ -4229,20 +4141,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
                   COALESCE(to_jsonb(chit_line_assignment)->>'state', 'open') AS state
              FROM chit_line_assignment WHERE entity_id = $1 AND chit_id = $2 ORDER BY line_id, seq) x)    AS assignments,
         (SELECT coalesce(json_agg(x), '[]'::json) FROM (
-           SELECT l.line_id, l.particulars, l.unit AS ordered_unit, l.quantity AS ordered, l.removed,
-                  d.delivery_id, d.quantity AS dq, d.unit AS du, d.reference, d.note,
-                  d.recorded_by_entity_id, d.recorded_by_name, d.recorded_by_actor_name, d.recorded_by_actor_id, d.delivered_at,
-                  -- b152, read through to_jsonb so the columns may not exist yet: naming d.kind directly raises
-                  -- 42703, which deliverline treats as "not migrated" and turns into a null progress — the whole
-                  -- delivery display would vanish between deploying this and running b152.
-                  to_jsonb(d)->>'kind'              AS dkind,
-                  (to_jsonb(d)->>'amount')::numeric AS damount,
-                  to_jsonb(d)->>'particulars'       AS dparticulars
-             FROM chit_line l
-             LEFT JOIN chit_line_delivery d
-                    ON d.entity_id = l.entity_id AND d.chit_id = l.chit_id AND d.line_id = l.line_id
-            WHERE l.entity_id = $1 AND l.chit_id = $2
-            ORDER BY l.seq, l.line_id, d.delivered_at) x)                                                AS deliveries,
+           ${deliverline.PROGRESS_SQL('l.chit_id = $2')}) x)                                                AS deliveries,
         -- ⭐ R01: the status of MY RECEIVED copy (null when I hold only the sent one) — the fact rail.actions steps on. A scalar
         -- in the same statement, so the actions answer costs no round trip. The same row PUT /status reads and moves.
         (SELECT cs.current_status FROM chit_status cs
@@ -4371,13 +4270,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
         if (_lines0) {
           const dl = await withEntity(entity_id, (db) =>
             db.query(
-              `SELECT l.line_id, l.particulars, l.unit AS ordered_unit, l.quantity AS ordered, l.removed,
-                    d.delivery_id, d.quantity AS dq, d.unit AS du, d.reference, d.note, d.recorded_by_entity_id, d.recorded_by_name,
-                    d.recorded_by_actor_name, d.recorded_by_actor_id, d.delivered_at, to_jsonb(d)->>'kind' AS dkind, (to_jsonb(d)->>'amount')::numeric AS damount,
-                    to_jsonb(d)->>'particulars' AS dparticulars
-               FROM chit_line l LEFT JOIN chit_line_delivery d ON d.entity_id = l.entity_id AND d.chit_id = l.chit_id AND d.line_id = l.line_id
-              WHERE l.entity_id = $1 AND l.chit_id = $2 AND (d.delivery_id IS NULL OR d.recorded_by_entity_id = $1)
-              ORDER BY l.seq, l.line_id, d.delivered_at`,
+              deliverline.PROGRESS_SQL('l.chit_id = $2 AND (d.delivery_id IS NULL OR d.recorded_by_entity_id = $1)'),
               [entity_id, chit_id]
             )
           ).catch(cbLog.orElse('chits GET /:chit_id: failed — answered with nothing', null));

@@ -49,4 +49,4 @@ eq('the door throws a 422 refusal with a code and the words', [thrown && thrown.
 eq('no refusals: the door passes', (() => { try { RL.refusalOf(bill([legal({ rcm_category: 'legal' })]).rcm_refusals); return 'passed'; } catch (e) { return e.message; } })(), 'passed');
 
 console.log('\n' + (fail ? fail + ' FAILED, ' : '') + pass + ' passed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

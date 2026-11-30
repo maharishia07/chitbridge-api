@@ -22,4 +22,6 @@ paths = [
   '''^data/test-cases\.json$''',
   # installation_key identifiers ('platform-0' ...) in the governance seed, not credentials
   '''^migrations/(archive/)?b74_platform_governance\.sql$''',
+  # ratchet baseline of test FILE NAMES (e.g. "keys-kinds.test.cjs"), not credentials; it shrinks, so a line fingerprint would drift (Athi approved 2026-11-30)
+  '''^tests/no-bare-exit\.baseline\.json$''',
 ]

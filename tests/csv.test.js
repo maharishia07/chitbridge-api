@@ -293,4 +293,4 @@ t('★ the template ROUND-TRIPS through the parser it was made for', () => {
 console.log(`
   ${pass} passed, ${fail} failed
 `);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

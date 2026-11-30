@@ -116,4 +116,4 @@ for (const route of WRITES.filter((r) => !OPEN.includes(r))) {
 }
 
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed' : '✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
