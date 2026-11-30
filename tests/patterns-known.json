@@ -56,10 +56,10 @@
    "why": "customer balance_minor is the sum of ALL the party's items, open_bills is only the positive ones cut to 20 with no remainder (books-dues.foldByParty); keeper books-party-bills (owed less on-account); route to cb-counter + cb-finance"
   },
   {
-   "fp": "PC lib/books-mis.js :: profitAndLoss@range.to profitAndLoss@prior.to",
+   "fp": "PC lib/books-mis.js :: profitAndLoss@range.to profitAndLoss@spans[0].to profitAndLoss@spans[1].to",
    "verdict": "FINE",
    "where": "-",
-   "why": "a period against its prior period: both ranges are stated side by side (compare); not one comparison read at two dates"
+   "why": "a range across the financial-year start is read as its two years' own P&L (plOf, PF-2) and ADDED: the parts are the one range, split because the books refuse a P&L across a close; the period against its prior is read by the same plOf, once each"
   },
   {
    "fp": "PC routes/books.js :: profitAndLoss@from profitAndLoss@prior.to",
