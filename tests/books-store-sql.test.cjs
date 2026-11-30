@@ -78,7 +78,7 @@ const CALLS = {
   /* late switch-on (P-F-02) · the ledger's start moment moved earlier */
   lowerStart: [E, '2026-04-01T00:00:00Z'],
 };
-const PURE = { loanRefSql: (fn) => /^CASE WHEN a.source_ref LIKE 'loan:%' THEN /.test(fn('a')) && fn('a').indexOf('regexp_replace(substr(a.source_ref, 5)') > 0 };   /* functions that only build SQL text: asserted on their text, not run against the stub db */
+const PURE = { accountMonthRowsSql: (fn) => /FROM account_balance ab JOIN ledger_account la/.test(fn('$1')) && fn('$1').includes("ab.party_key = '00000000-0000-0000-0000-000000000000'::uuid"), currencyCountSql: (fn) => /count\(DISTINCT currency\)/.test(fn('$1')) && fn('$1').includes('party_key'), roleNetSql: (fn) => fn('$1', ['sales', "o'x"]).includes("IN ('sales','o''x')"), loanRefSql: (fn) => /^CASE WHEN a.source_ref LIKE 'loan:%' THEN /.test(fn('a')) && fn('a').indexOf('regexp_replace(substr(a.source_ref, 5)') > 0 };   /* functions that only build SQL text: asserted on their text, not run against the stub db */
 
 (async () => {
   console.log('\n══ lib/books-store.js — every statement, inspected ══\n');
