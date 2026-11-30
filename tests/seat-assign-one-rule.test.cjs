@@ -62,4 +62,4 @@ t('door A (the assign-lines route) asks seat-abilities.assignOn and does not dec
   assert.ok(!route.includes("'assign')"), 'the route asks the rail for assign itself again');
 });
 console.log('\n' + (fails ? fails + ' FAILED' : 'all ok'));
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;

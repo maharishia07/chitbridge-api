@@ -38,4 +38,4 @@ t('N5: the constant tour secret is reachable only in a test run or a local stack
 const insert = sim.indexOf("INSERT INTO sim_leads");
 t('N5: a missing secret refuses BEFORE the lead row is written', sim.indexOf('if (!secret) throw') > 0 && sim.indexOf('if (!secret) throw') < insert);
 say(bad ? bad + ' failed' : 'all passed');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

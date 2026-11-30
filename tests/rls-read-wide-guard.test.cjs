@@ -14,4 +14,4 @@ for (const w of wide) {
 }
 t('a shop table still trips on SELECT', trips('SELECT * FROM chit_header'));
 console.log(fail ? '\n  ✗ ' + fail + ' failed' : '\n  ✓ all passed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

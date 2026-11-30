@@ -61,4 +61,4 @@ const noFirm = run({ DATABASE_URL: 'postgres://u:p@localhost:5432/cb' }, []);
 ok('a local host but no firm name exits 2 with the usage line', noFirm.status === 2 && /usage/.test(noFirm.stderr));
 
 console.log('\n  ' + (passed + failed) + ' checks' + (failed ? ', ' + failed + ' failed' : ', all ok'));
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

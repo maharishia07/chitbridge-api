@@ -49,4 +49,4 @@ ok('production refuses to move the clock', threw);
 C.reset();
 ok('reset: back to the system clock', !C.isSimulated() && Math.abs(C.nowMs() - Date.now()) < 2000);
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

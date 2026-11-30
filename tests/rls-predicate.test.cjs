@@ -179,4 +179,4 @@ if (unscoped.length) {
 const checked = rlsTables.size + brokenPolicy.length + unsetValue.length + noNullif.length + unscoped.length;
 console.log(String(checked) + ' checks');
 console.log(`\n══ ${fail ? 'FAILED' : 'PASSED'} · ${brokenPolicy.length} broken · ${unsetValue.length + noNullif.length + unscoped.length} warning(s) ══\n`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -116,4 +116,4 @@ check('the checker flags a bare read of connections', unbound('x.js', 'const r =
 check('the checker accepts a bound write', unbound('x.js', 'await queryAsShop(shop, `UPDATE connector_connection SET enabled = $1`, [a]);').length === 0);
 
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed' : '✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -31,4 +31,4 @@ check(abilities.seatOf(matrix.SEATS.find((s) => s.key === 'accountant').req).sel
 check(abilities.seatOf(matrix.SEATS.find((s) => s.key === 'owner').req).sells && counter.sells, 'owner and Counter staff sell');
 ['owner', 'accountant', 'viewer'].forEach((key) => check(abilities.seatOf(matrix.SEATS.find((s) => s.key === key).req).entries === null, key + ': no entry list (every entry the owner and money flags leave)'));
 console.log('\n  ' + (passed + failed) + ' checks, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

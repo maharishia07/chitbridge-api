@@ -21,4 +21,4 @@ ok('journal: owner + accountant only', cells('POST /entries') === 'true|true|fal
 ok('trial balance: owner + accountant read, a counter and a viewer do not', /^true|(true|needs the Sees costs flag)|false|false$/.test(cells('GET /trial-balance'))); /* b1129: the report is cost-blind unless the seat Sees costs */
 ok('a counter never reaches a supplier payment: propose and confirm carry the same gate', ['POST /payments/:id/propose', 'POST /payments/:id/confirm'].every((key) => row(key).cells[2] === 'money in'));
 console.log((pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

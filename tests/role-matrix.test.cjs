@@ -78,4 +78,4 @@ Object.keys(require('../lib/chits-holds-contract').ROUTES).forEach((key) => decl
 Object.entries(require('../lib/crm-contract').ROUTES).filter(([, row]) => row.seats).forEach(([key]) => declared.add(key.split(' ')[0] + ' /api/crm' + key.split(' ')[1]));
 Object.entries(evidence).filter(([, columns]) => columns.role_matrix).forEach(([route]) => check('evidence role_matrix only on a route that declares seats: ' + route, declared.has(route)));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
