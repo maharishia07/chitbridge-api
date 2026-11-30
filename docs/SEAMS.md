@@ -17,7 +17,7 @@ of file each thing is; this says what already does the job.
 | 152 | `answer` | `availability.js` | from March; then nearest. |
 | 149 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 144 | `item` | `bank-band.js` |  |
-| 139 | `money` | `bill-privacy.js` | the api's line money: |
+| 140 | `money` | `bill-privacy.js` | the api's line money: |
 | 121 | `list` | `cap-flag.js` |  |
 | 118 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 116 | `entry` | `books-store.js` |  |
@@ -37,9 +37,9 @@ of file each thing is; this says what already does the job.
 | 86 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 86 | `count` | `money-check.js` | the count /health reads |
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
+| 84 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 83 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 83 | `items` | `books-store.js` | PERF1: |
-| 83 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 82 | `read` | `books-grant-drill.js` |  |
 | 82 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 81 | `rows` | `cap-settings.js` |  |
