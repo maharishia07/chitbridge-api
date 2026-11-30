@@ -80,4 +80,4 @@ for (const k of Object.keys(CASES)) {
   eq('golden ' + k + ': 6.1 preview (no cess; null when refused)', TL.setOffPreview(CASES[k][0], CASES[k][1]), G[k].pre);
 }
 console.log((pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

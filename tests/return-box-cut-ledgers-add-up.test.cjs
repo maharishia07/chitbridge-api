@@ -8,7 +8,7 @@
 const assert = require('assert');
 const Split = require('../lib/books-return-split');
 let pass = 0;
-const t = (name, fn) => { try { fn(); pass++; console.log('  ok  ' + name); } catch (err) { console.error('  XX  ' + name + '\n' + (err && err.stack)); process.exit(1); } };
+const t = (name, fn) => { try { fn(); pass++; console.log('  ok  ' + name); } catch (err) { console.error('  XX  ' + name + '\n' + (err && err.stack)); process.exitCode = 1; } };
 const returnFor = (pack, period, rows) => ({ ok: true, boxes: [{ code: '1B', amount_minor: rows.reduce((total, row) => total + row.dr_minor, 0), tax_minor: rows.reduce((total, row) => total + Math.round(row.dr_minor / 10), 0) }] });
 const ledgers = (count) => Array.from({ length: count }, (_, index) => ({ code: String(6000 + index), name: 'Expense ' + index }));
 const rowsOf = (list) => list.map((item, index) => ({ code: item.code, dr_minor: (index + 1) * 1000, cr_minor: 0 }));

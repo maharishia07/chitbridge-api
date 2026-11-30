@@ -55,4 +55,4 @@ const first = async (table, h, booksStart) => { const o = await Reg.owedPeriods(
   assert.deepStrictEqual((await Reg.owedPeriods(handle('2027-12-01', null), 'E1', Q, null)).table, Q, 'a registration day after every period keeps the table whole');
   assert.strictEqual(await Reg.registrationDayOf(handle('not a date', null), 'E1', false), null);
   console.log('bas-period-books-start-1138: 15 + 12 passed');
-})().catch((e) => { console.log(e.stack); process.exit(1); });
+})().catch((e) => { console.log(e.stack); process.exitCode = 1; });
