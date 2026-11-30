@@ -17,4 +17,4 @@ const src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 t('the CRM timeline sends its day through ymd (R8-03: lib/crm-timeline-ledger.js reads the posting day, the row only passes it on)', () => { const s = src('lib/crm-timeline-ledger.js'); assert.ok(s.includes('Engines.ymd(line.posting_date)') && !s.includes('String(line.posting_date)') && !src('lib/crm-timeline-rows.js').includes('String(ledgerRow.doc_date)')); });
 t('the Tally export dates a voucher through ymd', () => assert.ok(!/String\(e\.posting_date\)\.slice/.test(src('lib/books-tally.js'))));
 console.log(bad ? bad + ' failed' : 'all passed');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

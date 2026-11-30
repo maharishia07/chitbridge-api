@@ -72,4 +72,4 @@ const failures = (fresh.stdout || '').split('\n').filter((line) => /FAIL /.test(
 check('the rows stub at 0 / 10 / 100 rows matches the baseline: no new N+1, no route dearer', fresh.status === 0, failures.join(' | ') || (fresh.stderr || '').slice(-200));
 
 console.log('\n  ' + passed + ' checks · ' + failed + ' failed\n');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

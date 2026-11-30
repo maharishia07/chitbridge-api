@@ -30,4 +30,4 @@ for (const g of [3, 5, 6]) {
   }
 }
 console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

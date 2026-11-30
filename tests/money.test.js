@@ -186,4 +186,4 @@ t('and none is hidden in the source', () => {
 });
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -22,4 +22,4 @@ ok('the total stays the price (nothing taken out of it)', m.total === 45000, 'to
 let header; try { header = require(path.join(API, 'routes', 'chits')).moneyOfInvoice(inv, 'INR'); } catch (e) { header = { err: e.message }; }
 ok('sendMoney header: summary_json.money.tax is null, not 0', header && header.tax === null, JSON.stringify(header && (header.err || header.tax)));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

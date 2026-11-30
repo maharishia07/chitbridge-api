@@ -157,4 +157,4 @@ taxInclusive();
 rounding();
 splitPayments();
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + skipped + ' skipped');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -36,4 +36,4 @@ const res = { status(c) { status = c; return this; }, type() { return this; }, s
 require('../lib/till-contract').refuseNotTillSeat({ headers: {}, originalUrl: '/api/till/snapshot', id: 'r1', get() { return ''; } }, res);
 check(status === 403 && JSON.stringify(body).includes('TILL_NOT_FOR_SEAT') && JSON.stringify(body).includes('does not ring sales'), 'the refusal is 403 with its code and its sentence');
 console.log('\n  ' + (passed + failed) + ' checks, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

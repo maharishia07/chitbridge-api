@@ -41,4 +41,4 @@ const net = Crm.net ? Crm.net({ balance_minor: 100, oldest_due: null, no_terms: 
 ok('net carries no_terms on the party dues', !Crm.net || (net.no_terms === true), JSON.stringify(net));
 
 console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

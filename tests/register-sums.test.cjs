@@ -60,4 +60,4 @@ ok('E no ctp bare-path row is counted as its own endpoint', !rows.some((r) => r.
 for (const [k, f] of Object.entries(PATH_EXCEPTIONS)) ok('E named row ' + k + ' still in the register', rows.some((r) => r.key === k && r.file === f));
 
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -74,4 +74,4 @@ ok('lib/cash-step.js types no step number', !/\b5\b/.test(fs.readFileSync(path.j
   ok('CASH_ROUNDING_STEP is a row of the register, 400', /\| CASH_ROUNDING_STEP \| 400 \|/.test(reg));
 }
 console.log('\n' + pass + ' ok, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

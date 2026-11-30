@@ -14,4 +14,4 @@ ok('a 20,000-character subject is refused', !check({ subject: 'x'.repeat(20000) 
 ok('a 500-character subject is kept', check({ subject: 'x'.repeat(500) }));
 ok('a short subject and a null subject are kept', check({ subject: 'Rates for April' }) && check({ subject: null }));
 ok('manual_subject keeps its own cap', !check({ manual_subject: 'x'.repeat(20000) }));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

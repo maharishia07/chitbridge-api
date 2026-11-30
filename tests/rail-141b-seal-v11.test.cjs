@@ -73,4 +73,4 @@ ok('a "1" envelope: accepted for reading until CTP_ACCEPT_V1_UNTIL passes, then 
 });
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

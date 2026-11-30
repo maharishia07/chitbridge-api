@@ -21,4 +21,4 @@ it('an empty top-level list is no scope and saves', () => assert.strictEqual(pct
 it('a threshold offer with a top-level min_qty still saves', () => assert.strictEqual(missingValue('offer', 'threshold', { percent: 5, min_qty: 3 }), null));
 it('only offers are asked: a tax row with category keeps saving', () => assert.strictEqual(missingValue('tax', null, { rate: 10, category: 'x' }), null));
 console.log(fail ? fail + ' failed' : 'all passed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

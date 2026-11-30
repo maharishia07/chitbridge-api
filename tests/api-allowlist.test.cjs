@@ -153,4 +153,4 @@ t('register: a route whose success schema holds an x-closed-by recordings node c
 })());
 
 console.log('\n  ' + (pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

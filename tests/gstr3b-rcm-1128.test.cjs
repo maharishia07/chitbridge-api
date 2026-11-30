@@ -107,4 +107,4 @@ test('J-F-01 Oct: GTA 10,000 @5% within the state: 3.1(d) CGST 250 / SGST 250', 
 });
 
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

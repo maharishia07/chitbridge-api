@@ -43,4 +43,4 @@ t('both sides: the two advances add (700,000 + 600,000), as the balances net', [
 t('cost-blind: a customer row keeps the figure (sell-side money)', View.blindDuesRow(customer).advance_minor, 700000);
 t('cost-blind: a supplier row and a both-sides row answer null, the key stays', [View.blindDuesRow(supplier).advance_minor, View.blindDuesRow(merged).advance_minor], [null, null]);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

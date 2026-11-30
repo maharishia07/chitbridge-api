@@ -68,4 +68,4 @@ check(DECIDE.test('if (!isOwner(req)) return') && DECIDE.test("req.identity.hat 
 found.forEach((r) => check(!!ALLOW[r], r + ' decides a seat inside its body but is not on the list: use the shared gate (moneyReader / mayReadMoney) or list it with its reason'));
 Object.keys(ALLOW).forEach((r) => check(found.has(r), 'the list row "' + r + '" no longer matches a GET handler: remove it'));
 console.log('\n  ' + (passed + failed) + ' checks, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

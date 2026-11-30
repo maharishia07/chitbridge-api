@@ -48,4 +48,4 @@ for (const f of [...walk('lib'), ...walk('routes')]) {
 check('no lib/ or routes/ string names a migration id (outside the allow-list)' + (hits.length ? ' → ' + hits.join(' ') : ''), hits.length === 0);
 check('every allow-list entry still has a reason and the file still exists', Object.keys(ALLOW).every((f) => ALLOW[f] && fs.existsSync(path.join(ROOT, f))));
 console.log('\n  ' + (bad ? bad + ' failed' : 'all passed'));
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

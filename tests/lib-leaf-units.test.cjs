@@ -72,4 +72,4 @@ ok('withNetOf marks only the netted rows and leaves every other row untouched', 
   return out[0].net_of.length === 2 && !('net_of' in out[1]);
 })());
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

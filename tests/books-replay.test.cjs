@@ -57,4 +57,4 @@ console.log('\n── it never throws on odd rows: nothing is refused here, the 
 eq('missing rows and a missing created_at-only list answer null, closed to a replay', R.replayOf(undefined, P, same, T0), null);
 
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

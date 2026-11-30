@@ -39,4 +39,4 @@ for (const f of fs.readdirSync(wfDir).filter((x) => /\.ya?ml$/.test(x))) {
   });
 }
 ok(probes > 0, 'workflows use tools/twin-ref.sh (' + probes + ' calls) and none probes or hard-codes a fallback by hand');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

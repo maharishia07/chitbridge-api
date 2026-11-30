@@ -23,4 +23,4 @@ if (fn) {
   t('the string value round-trips', new Function("return '" + decoded + "'")() === payload);
   t('a plain id is left readable', escJs('ITM-12') === 'ITM-12');
 }
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

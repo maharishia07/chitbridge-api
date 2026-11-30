@@ -62,4 +62,4 @@ ok('store is false', aadhaar.store === false);
 ok('the mask keeps only the last four', aadhaar.mask('123456789012') === 'XXXX XXXX 9012', aadhaar.mask('123456789012'));
 
 console.log(`\n══ ${pass} passed · ${fail} failed ══\n`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -78,4 +78,4 @@ for (const [label] of DOORS) {
 }
 
 console.log(failed ? failed + ' failed' : 'all passed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

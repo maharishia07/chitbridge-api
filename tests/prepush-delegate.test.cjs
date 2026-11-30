@@ -15,4 +15,4 @@ check('it targets the web checkout beside this repo', /'chitbridge-web', 'tools'
 check('it passes --repo api and its own root', /'--repo', 'api', '--root', root/.test(source));
 check('a missing web checkout exits 2 and says what to do', /process\.exit\(2\)/.test(source) && /check out chitbridge-web/.test(source));
 console.log(checks + ' checks' + (bad ? ', ' + bad + ' FAILED' : ''));
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

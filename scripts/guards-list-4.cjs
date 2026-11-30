@@ -64,5 +64,6 @@ const GUARDS_PART = [
   'one-reader-crm-late.test.cjs', // cold walk Q3: a party with no terms is never late, one ageing (enrolled 2026-11-29, every-test-is-enrolled)
   'one-figure-cash-overdraft.test.cjs', // ONE-FIGURE drift 8b: the cash view's overdraft (counted as cash, IAS 7.8) = the Balance Sheet's bank_od liability (IAS 1.32), one reader, hand case, mutations red
   'one-figure-payables-held.test.cjs', // ONE-FIGURE drift 8: the held (disputed) supplier bills have ONE reader; Payables total + held = Overview To pay, golden hand-computed, guard + planted-reader mutation red
+  'no-bare-exit.test.cjs', // a test must not end in a bare process.exit() (output cut on a pipe, CI read 0 checks): ratchet baseline + hostile fixtures
 ];
 module.exports = { GUARDS_PART };

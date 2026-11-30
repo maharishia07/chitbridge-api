@@ -50,4 +50,4 @@ const overdueSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'return-ove
 ok('closedByMonths reads a month day through THE date reader (books-engines.ymd), never String(row.end_date)', !/String\(row\.end_date\)/.test(overdueSrc));
 
 console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

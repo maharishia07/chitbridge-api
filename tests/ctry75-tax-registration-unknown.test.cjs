@@ -62,4 +62,4 @@ t('app: a NULL stamp and no number reads unknown (the counter asks)', CS.registr
 t("app: the b299 {registered:false} reads unregistered (what b841 removes)", CS.registrationOf({ number: null, tax_registration: { registered: false } }) === 'unregistered');
 t('app: a shop with a GSTIN reads registered whatever the stamp says', CS.registrationOf({ number: '27AAAAA0000A1Z5', tax_registration: null }) === 'regular');
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
