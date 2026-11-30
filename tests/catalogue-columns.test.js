@@ -153,4 +153,4 @@ t('folding is reported, so a caller can say what it changed', () => {
 });
 
 console.log('\n' + (fail ? '✗ ' + fail + ' failed, ' : '✓ ') + pass + ' passed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

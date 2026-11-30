@@ -17,4 +17,4 @@ const ci = fs.readFileSync(path.join(dir, 'ci.yml'), 'utf8');
 if (!/^  CB_BASE_BRANCH: .*github\.base_ref/m.test(ci)) { bad++; console.log('✗ ci.yml top-level env CB_BASE_BRANCH must start from github.base_ref'); }
 if (!seen) { bad++; console.log('✗ no workflow step uses CB_BASE_BRANCH'); }
 console.log(bad ? '' : '✓ no workflow step fetches or diffs a literal main (' + seen + ' uses of CB_BASE_BRANCH)');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

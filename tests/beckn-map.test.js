@@ -190,4 +190,4 @@ t('confirm → chit → on_confirm keeps the transaction, the items and the mone
 });
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

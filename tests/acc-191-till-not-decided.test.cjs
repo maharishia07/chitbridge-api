@@ -82,4 +82,4 @@ t('the page sources: the slip row, the credit note body and the stored bill neve
 });
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

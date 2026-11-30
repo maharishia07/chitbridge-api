@@ -57,4 +57,4 @@ ok('mutation: a postOwn that does not guard is reported', !periodFindings(period
 const doors = routeBlocks(routesText).filter((b) => /^route\(/.test(b.text) || /P\(\)\./.test(b.text)).map((b) => (b.text.match(/P\(\)\.(\w+)/) || [])[1]).filter(Boolean);
 ok('the route( doors reach lib/books-period.js (loans, assets, accruals, closing stock, contra among them)', ['takeLoan', 'loanEmi', 'addAsset', 'accrue', 'closingStock', 'contra'].every((f) => doors.includes(f) && periodText.includes('function ' + f + '(')), doors.join(','));
 console.log('\n' + (fail ? '  FAILED ' + fail : '  ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

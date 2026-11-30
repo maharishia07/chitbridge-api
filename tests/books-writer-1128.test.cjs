@@ -22,4 +22,4 @@ const head = (event) => B.reversalHead({ entry_id: 'e-1', entry_no: 'SV/1', fisc
 ok('F12: a reversal with no ref is reverse:<id>', head({}).source_ref === 'reverse:e-1');
 ok('F12: a caller\'s own ref is ignored (a second reversal cannot hide under another name)', head({ source_ref: 'my-own-ref' }).source_ref === 'reverse:e-1');
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

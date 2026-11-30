@@ -43,4 +43,4 @@ ok('refusal: a document with nothing outstanding is not aged', !('B1' in billBan
 ok('refusal: a row of an unknown kind is refused by the engine (422) before any band is made', refused([Object.assign({}, old, { ref_kind: 'mystery' })]));
 ok('the answer has no prototype (a ref named __proto__ cannot poison it)', Object.getPrototypeOf(billBands([], '2026-11-01', THIRTY, 'receivable')) === null);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
