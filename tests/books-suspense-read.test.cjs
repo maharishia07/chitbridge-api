@@ -7,6 +7,7 @@
  * carry directly, or to throwing SUSPENSE_NOT_NIL.
  * Run: node tests/books-suspense-read.test.cjs
  * CARD      14-accounting/statements-tb-pandl-bs-party-statement
+ * @guard
  */
 'use strict';
 const fs = require('fs');
@@ -51,6 +52,6 @@ const SHOP = 'aaaaaaaa-2222-4111-8111-111111111111';
   ok('guard: lib/books.js has no direct engine carryForward( call (every read goes through carryForRead)', strict === 0, 'direct calls: ' + strict);
   ok('guard: lib/books.js never throws SUSPENSE_NOT_NIL on a read', !/refuse\([^)]*SUSPENSE_NOT_NIL/.test(src));
   console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.error(e); process.exit(1); });
   ok('guard: the year CLOSE still calls the strict engine carry (lib/period.js)', /L[.]carryForward[(]/.test(fs.readFileSync(path.join(H.API, 'lib', 'period.js'), 'utf8')));
