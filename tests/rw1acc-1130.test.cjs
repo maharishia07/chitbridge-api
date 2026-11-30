@@ -9,6 +9,8 @@
  * CARD      14-accounting/README
  */
 'use strict';
+/* the shipped AU pack now reads the books for bad-debt adjustments (ACC-418, engines v1.110.15): an empty book answers zero */
+const NO_ADJ = { query: async () => ({ rows: [{ dr_minor: 0, cr_minor: 0 }] }) };
 const assert = require('assert');
 const E = require('../lib/books-engines');
 const Store = require('../lib/books-store');
@@ -28,7 +30,7 @@ const bas = (rows) => au.returns.bas({ period: '2026-Q2', simpler: false }, rows
   const calls = [];
   Store.statedExportLines = async (...args) => { calls.push(args); return [{ code: '4000', dr_minor: '0', cr_minor: '35000' }]; };
   const rows = movement();
-  await Taxed.addTaxedRows({}, 'shop', { pack: au, chart }, '2026-10-01', '2026-12-31', rows);
+  await Taxed.addTaxedRows(NO_ADJ, 'shop', { pack: au, chart }, '2026-10-01', '2026-12-31', rows);
   assert.deepStrictEqual(calls[0].slice(1, 4), ['shop', '2026-10-01', '2026-12-31'], 'reads this shop and this window');
   assert.ok(calls[0][4].includes('gst_collected') && calls[0][5] === 'sales', 'asks for the entries with NO tax line, on the plain sales role');
   const before = bas(movement()), after = bas(rows);
@@ -48,7 +50,7 @@ const bas = (rows) => au.returns.bas({ period: '2026-Q2', simpler: false }, rows
   /* a shop whose chart has no export ledger is read as before; nothing is asked of the store */
   calls.length = 0;
   const plain = movement();
-  await Taxed.addTaxedRows({}, 'shop', { pack: au, chart: [chart[0]] }, '2026-10-01', '2026-12-31', plain);
+  await Taxed.addTaxedRows(NO_ADJ, 'shop', { pack: au, chart: [chart[0]] }, '2026-10-01', '2026-12-31', plain);
   assert.strictEqual(calls.length, 0);
   assert.strictEqual(plain.length, 3);
   Store.statedExportLines = real; Store.taxedIncomeLines = realIncome;
