@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * forms-today-shop-day.test.cjs — a form's `today` fill is the SHOP's day (shop-clock.today over the shop's zone), never the server's UTC day.
  * Hand-computed: 2026-03-31T19:00:00Z = 2026-04-01 00:30 IST (Asia/Kolkata UTC+5:30, no DST) -> the form is dated 2026-04-01 (UTC would say 03-31).
