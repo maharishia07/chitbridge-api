@@ -579,6 +579,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-split-card.realstack.cjs
+      - name: "BANK-SUPPLIER-LINE · a bank line paid to a named supplier through the real route and store (bizbank-new-1, was a 500; real Postgres, cb_app, RLS on)"
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-supplier-line.realstack.cjs
       - name: BOOKS-EVIDENCE · the evidence counts of the books (real Postgres, cb_app, RLS on; run on SIT 17 Nov, 20 checks)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
