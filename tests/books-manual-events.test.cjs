@@ -123,7 +123,7 @@ const { ok, eq, done } = counter();
   if (dne) {
     eq('…its lines are the engine\'s purchase_return: Dr the supplier ₹100 · Cr Purchase returns ₹100 (hand-worked)', linesOf(dne), [['2100', 10000, 0], ['5090', 0, 10000]]);
     ok('…the preview showed the SAME lines before anything was written', dnPrev.body.ok && JSON.stringify(dnPrev.body.lines.map((l) => [l.code, l.dr_minor, l.cr_minor])) === JSON.stringify(linesOf(dne)), JSON.stringify(dnPrev.body.lines));
-    ok('…the narration names the reason and the bill', dne.narration === 'Rate difference against bill ev:expense:e4', dne.narration);
+    ok('…the narration names the reason and the bill', dne.narration === 'Rate difference against bill e4', dne.narration);
     const set = T.items.filter((i) => String(i.party_id) === SUPP && i.ref === 'ev:debit_note:dn1');
     ok('…and it is SET AGAINST that bill (an allocation row from confirmItems, not left on account)', set.some((i) => i.ref_kind === 'allocation' && i.against_ref === 'ev:expense:e4' && i.amount_minor === -10000), JSON.stringify(set));
     ok('…so the supplier\'s open balance on that bill fell from ₹1,800 to ₹1,700 (the dues read)', (() => { const d = T.items.filter((i) => String(i.party_id) === SUPP && i.against_ref === 'ev:expense:e4').reduce((t, i) => t + i.amount_minor, 0); return d === 170000; })(), String(T.items.filter((i) => String(i.party_id) === SUPP).map((i) => [i.ref_kind, i.against_ref, i.amount_minor])));

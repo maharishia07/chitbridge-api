@@ -35,4 +35,4 @@ CLOCK.reset();
 const src = fs.readFileSync(path.join(API, 'lib', 'books-pack.js'), 'utf8');
 eq('build reads the day from the shop setting inside the ledger read, not a zone-less CLOCK.today()', /shopToday\(o, c\.s\)/.test(src) && !/CLOCK\.today\(\)/.test(src), true);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

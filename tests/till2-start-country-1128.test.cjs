@@ -24,4 +24,4 @@ ok('AU shop: no India word in the minted hotel list', !INDIA.test(names('AU')));
 ok('no stated country: no India word', !INDIA.test(names('')));
 ok('IN shop: still the Chennai list', INDIA.test(names('IN')));
 console.log(fail ? 'FAIL ' + fail : 'PASS');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

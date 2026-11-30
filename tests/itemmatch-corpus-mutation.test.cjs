@@ -41,4 +41,4 @@ for (const m of MUTANTS) {
   if (!ok) { bad++; console.error('FAILED - corpus stayed green (or the case the break must redden did not) under: ' + m[0]); }
 }
 console.log(bad ? 'FAILED' : 'ok - ' + MUTANTS.length + ' checks, corpus went red under each break, on the case each break must redden');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

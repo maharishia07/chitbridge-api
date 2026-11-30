@@ -46,4 +46,4 @@ ok('query open: a higher minor and a field we do not know are not refused for ei
 ok('query open: another major is refused', /not a CTP\/1 query/.test(String(ctpquery.open(Object.assign({}, q, { ctp: '2' }), { verify: () => true }).why)));
 
 console.log(`\n  ${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

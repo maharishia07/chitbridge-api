@@ -53,4 +53,4 @@ t('arrays keep order, nested objects sort, no white space', () => {
 });
 
 console.log(pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

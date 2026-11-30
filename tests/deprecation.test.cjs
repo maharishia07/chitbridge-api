@@ -37,4 +37,4 @@ t('a bad date or sunset before deprecation refuses at mount time', () => {
   assert.throws(() => deprecate({ deprecated: '2027-05-18', sunset: '2026-11-18' }), RangeError);
 });
 console.log(pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

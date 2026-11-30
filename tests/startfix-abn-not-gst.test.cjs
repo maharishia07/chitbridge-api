@@ -44,4 +44,4 @@ if (au) {
   eq('IN save "not registered": the GSTIN goes (as before)', r3.answers.tax.number, null);
 } else console.log('   (intake_ is not exported — add it to the exports for this test)');
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

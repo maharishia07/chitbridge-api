@@ -30,6 +30,11 @@ assert.ok(/inclusive/.test(box(q1, 'G1').note) && /inclusive/.test(box(q2, 'G1')
 assert.strictEqual(q1.marked.notes.length, 1, 'one line says why');
 assert.ok(/1 Oct 2026/.test(q1.marked.notes[0]) && /exclusive/.test(q1.marked.notes[0]) && /inclusive/.test(q1.marked.notes[0]) && /Step 3/.test(q1.marked.notes[0]), 'the line names the date and the pack row reason');
 assert.ok(!/Athi|DECISIONS/.test(q1.marked.notes[0]), 'no internal names in the shopkeeper line');
+/* NOPR9 R5#9: the note names the basis the figure uses in THAT period, and ties the reason to the basis it explains (two carried words compared: the G11 box's own head and the note's) */
+const headOfBox = (b) => String(b.note).replace(/\s*\(.*$/, '');
+assert.ok(new RegExp('are read ' + headOfBox(box(q1, 'G11')) + ' in this period, as in every period before 1 Oct 2026').test(q1.marked.notes[0]), q1.marked.notes[0]);
+assert.ok(/Periods from 1 Oct 2026 read \S*inclusive; why that change \(source not re-checked\): ATO BAS instructions/.test(q1.marked.notes[0]), 'Q1: the reason belongs to the later periods');
+assert.ok(new RegExp('are read ' + headOfBox(box(q2, 'G11')) + ' in this period. The basis changed on 1 Oct 2026').test(q2.marked.notes[0]), q2.marked.notes[0]);
 assert.deepStrictEqual(q1.marked.boxes.map((b) => b.amount_minor), q1.filed.boxes.map((b) => b.amount_minor), 'figures untouched (carried totals equal)');
 assert.deepStrictEqual(q2.marked.boxes.map((b) => b.amount_minor), q2.filed.boxes.map((b) => b.amount_minor));
 const vat = returns.returnFor(ae, '2026-Q1', [], {});
@@ -37,10 +42,12 @@ if (vat.ok) assert.deepStrictEqual(basis.markBasis(ae, '2026-Q1', vat.boxes), { 
 /* refusal path, fail closed (zeroreds 26 Nov: the §7 lib minimums were not evidenced): a pack that refuses to answer a dated row's basis, or answers none, is unavailable;
    the note is never invented, the boxes come back untouched, and nothing throws */
 const noted = [{ code: 'G11', amount_minor: 1, note: 'GST-exclusive (x)' }];
-const refusing = { returns: { g10_g11: au.returns.g10_g11, bas: (q) => { if (/^d{4}-d{2}$/.test(q.period)) throw new Error('refused: no basis for ' + q.period); return { g10_g11_basis: 'GST-inclusive (x)' }; } } };
+let asked = 0; /* the stub must really be asked a dated row and throw, else this case proves nothing (it was a false green: its regex had lost its backslashes) */
+const refusing = { returns: { g10_g11: au.returns.g10_g11, bas: (q) => { if (/^\d{4}-\d{2}$/.test(q.period)) { asked++; throw new Error('refused: no basis for ' + q.period); } return { g10_g11_basis: 'GST-inclusive (x)' }; } } };
 assert.deepStrictEqual(basis.markBasis(refusing, '2026-Q2', noted), { boxes: noted, notes: [] }, 'a refused row is unavailable: no note, boxes untouched (fail closed)');
+assert.ok(asked > 0, 'the refusing stub was really asked (and threw) for a dated row');
 const silent = { returns: { g10_g11: au.returns.g10_g11, bas: () => ({}) } };
 assert.deepStrictEqual(basis.markBasis(silent, '2026-Q2', noted), { boxes: noted, notes: [] }, 'a pack with no basis words is unavailable: never guessed (fail closed)');
 assert.deepStrictEqual(basis.markBasis(null, '2026-Q2', noted), { boxes: noted, notes: [] }, 'no pack at all: nothing is said, nothing throws');
 console.log('rw2acc-basis: ok');
-console.log('  12 checks'); /* the guards runner counts "<n> checks" (a guard that counts nothing proved nothing; zeroreds 26 Nov: seven guards ended without it and read FAIL in the full run) */
+console.log('  13 checks'); /* the guards runner counts "<n> checks" (a guard that counts nothing proved nothing; zeroreds 26 Nov: seven guards ended without it and read FAIL in the full run) */

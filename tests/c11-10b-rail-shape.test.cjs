@@ -84,14 +84,12 @@ const input = require('../lib/chits-input');
   ok('?fstatus=constructor is the literal status, not a bucket function', params.length === 1 && params[0] === 'constructor' && /IN \(\$1\)/.test(where), where);
   const run = (query) => { const res = reply(); let nexted = false; chits.filtersReadable({ query, id: 'r' }, res, () => { nexted = true; }); return { res, nexted }; };
   ok('a good day, an instant, me and a uuid pass', run({ date_from: '2026-11-01', date_to: '2026-11-12T10:00:00Z', assigned_to: 'me' }).nexted && run({ assigned_to: id }).nexted);
-  const badDay = run({ date_from: '2026-02-30' });
-  ok('2026-02-30 is a 400 naming date_from', !badDay.nexted && badDay.res.code === 400 && /date_from/.test(JSON.stringify(badDay.res.body)));
-  ok('garbage assigned_to and date_to are 400', !run({ assigned_to: 'x' }).nexted && !run({ date_to: 'junk' }).nexted);
+  ok('garbage assigned_to is a 400 FILTER_INVALID (days are queryDay, tests/rail-list-day-query.test.cjs)', !run({ assigned_to: 'x' }).nexted);
 
   console.log('\n-- the readers beside the doors (RAIL-135 · RAIL-79)');
   const filters = require('../lib/list-filters');
-  ok('list-filters: nothing asked is nothing unreadable', filters.unreadable({}).length === 0 && filters.unreadable({ date_from: '' }).length === 0);
-  ok('list-filters: a feb-30 day, a junk instant and a junk person are named in order', JSON.stringify(filters.unreadable({ assigned_to: 'x', date_from: '2026-02-30', date_to: 'junk' })) === '["assigned_to","date_from","date_to"]');
+  ok('list-filters: nothing asked is nothing unreadable', filters.unreadable({}).length === 0 && filters.unreadable({ assigned_to: '' }).length === 0);
+  ok('list-filters: a junk person is named', JSON.stringify(filters.unreadable({ assigned_to: 'x' })) === '["assigned_to"]');
   ok('list-filters: all and an instant are readable', filters.unreadable({ assigned_to: 'all', date_to: '2026-11-12T10:00:00Z' }).length === 0);
   const alert = require('../lib/dispute-alert');
   ok('dispute alert: an absent party is named as not on this chit', alert.said({ mode: 'one_sided', parity_state: 'absent', target_display_name: 'Acme' }, false).startsWith('Acme is not on this chit.'));

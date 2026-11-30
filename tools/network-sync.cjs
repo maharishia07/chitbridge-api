@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * tools/network-sync.cjs — the network's pulls, run on a timer (SIT: cron, every minute). Inside the api container:
+ * tools/network-sync.cjs — the network's pulls, run on a timer (SIT: cron, every minute; every 5 on a box under 2 GB; NET_SYNC_EVERY overrides). Inside the api container:
  *   docker compose exec -T api node tools/network-sync.cjs [member | master | auto | locate <bridge_id>]
  *
  *   member   fetch this installation's certificate and the signed directory from the PINNED master (peers, revoked serials)

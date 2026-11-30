@@ -18,4 +18,4 @@ ok('a real date is kept', period.dateOf({ date: '2026-11-19' }, 'date', '2026-11
 const cat = require(path.join(__dirname, '..', 'lib', 'catalogue-write'));
 ok('the ceiling is the catalogue one, 1e12', cat.MAX_NUMBER === 1e12);
 console.log('\n' + pass + ' pass, ' + fail + ' fail');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -119,11 +119,11 @@ ok('an invoice with no currency is in the SELLER\'s pack\'s money — AUD · AED
   assert.strictEqual(T.currencyOf({ Country: 'ZZ' }), null);
   assert.strictEqual(T.invoiceFor({ lines: [{ name: 'Tea', qty: 1, price: 11, gst_rate: 10 }], seller: { Country: 'AU' }, buyer: {} }).invoice.currency, 'AUD');
 });
-ok('a bill step label: lakh grouping for the rupee only — "AUD 100,000", never "AUD 1,00,000" (T6)', () => {
+ok('a bill step label: lakh grouping for the rupee only — "A$100,000.00", never "A$1,00,000.00" (T6)', () => {
   const B = require('../lib/bill-privacy');
-  assert.strictEqual(B.label({ code: B.MONEY_CODE, step: 'paid', amount_minor: 10000000, currency: 'AUD' }, true), 'Paid AUD 100,000');
-  assert.strictEqual(B.label({ code: B.MONEY_CODE, step: 'paid', amount_minor: 10000000, currency: 'INR' }, true), 'Paid ₹1,00,000');
+  assert.strictEqual(B.label({ code: B.MONEY_CODE, step: 'paid', amount_minor: 10000000, currency: 'AUD' }, true), 'Paid A$100,000.00');
+  assert.strictEqual(B.label({ code: B.MONEY_CODE, step: 'paid', amount_minor: 10000000, currency: 'INR' }, true), 'Paid ₹1,00,000.00');
   assert.strictEqual(B.label({ code: B.MONEY_CODE, step: 'received', amount_minor: 123456, currency: 'AED' }, true), 'Received AED 1,234.56');
 });
 console.log('till-country-bill: ' + n + ' checks (api side included)');
-process.exit(0);
+process.exitCode = 0;

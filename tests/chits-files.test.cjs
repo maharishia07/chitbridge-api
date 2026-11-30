@@ -68,4 +68,4 @@ for (const dir of ['tests', 'scripts', 'tools']) {
 ok('no test or script reads routes/chits.js by a literal path outside the list (read it with tools/chits-files.cjs, or pin it here with a reason)', strays.length === 0, strays.join(' · '));
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

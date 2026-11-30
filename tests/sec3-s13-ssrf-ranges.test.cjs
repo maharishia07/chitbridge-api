@@ -20,4 +20,4 @@ delete process.env.CB_CTP_ALLOW_PRIVATE;
 t('no boot notice when the opt-in is off', safe.allowPrivateNotice() === null);
 process.env.CB_CTP_ALLOW_PRIVATE = '1';
 t('the opt-in says so at boot (warn)', !!safe.allowPrivateNotice() && safe.allowPrivateNotice().level === 'warn');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

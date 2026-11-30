@@ -110,28 +110,28 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
 
     await supplierBills(X);
     const w2 = await q('POST', '/payments/preview', { party_id: SUPP, direction: 'out', amount_minor: 500000, currency: 'INR' });
-    ok('₹5,000 against ₹3,720.12 open → W2 excess only (W1 silent: something IS owed)', w2.status === 200 && codes(w2).join() === 'excess', JSON.stringify(w2.body.warnings));
+    ok('₹5,000.00 against ₹3,720.12 open → W2 excess only (W1 silent: something IS owed)', w2.status === 200 && codes(w2).join() === 'excess', JSON.stringify(w2.body.warnings));
     eq('…the proposal is oldest due first, each bill taken in full, bill numbers from the chit', w2.body.proposal.map((p) => [p.bill_no, p.due_date, p.open_minor, p.apply_minor, p.disputed]),
       [['KT-0007', '2026-10-01', 112000, 112000, false], ['KT-0008', '2026-10-05', 56000, 56000, false], ['KT-0010', '2026-10-10', 105000, 105000, false], ['KT-0011', '2026-10-12', 99012, 99012, false]]);
     eq('…open · applied · on account, and the line under the table', [w2.body.open_minor, w2.body.apply_minor, w2.body.on_account_minor, w2.body.words],
       [372012, 372012, 127988, '₹3,720.12 settles 4 bills · ₹1,279.88 stays with Kumar Traders as an advance']);
-    ok('…W2\'s words name the figures', w2.body.warnings[0].words === '₹5,000 is more than the ₹3,720.12 open — ₹1,279.88 would stay with Kumar Traders as an advance.', w2.body.warnings[0].words);
+    ok('…W2\'s words name the figures', w2.body.warnings[0].words === '₹5,000.00 is more than the ₹3,720.12 open — ₹1,279.88 would stay with Kumar Traders as an advance.', w2.body.warnings[0].words);
     const none = await q('POST', '/payments/preview', { party_id: SUPP, direction: 'out', amount_minor: 500000, currency: 'INR', allocate: 'none' });
     ok('allocate: "none" (keep as advance, on purpose) → W2 is not raised', none.status === 200 && codes(none).length === 0, JSON.stringify(none.body.warnings));
     const part = await q('POST', '/payments/preview', { party_id: SUPP, direction: 'out', amount_minor: 200000, currency: 'INR' });
-    eq('₹2,000 → two bills whole, the third in part, the fourth untouched; no warning', [codes(part), part.body.proposal.map((p) => p.apply_minor), part.body.on_account_minor, part.body.words],
-      [[], [112000, 56000, 32000, 0], 0, '₹2,000 settles 3 bills']);
-    /* record ₹2,000 the one-call way, then ask again at once */
+    eq('₹2,000.00 → two bills whole, the third in part, the fourth untouched; no warning', [codes(part), part.body.proposal.map((p) => p.apply_minor), part.body.on_account_minor, part.body.words],
+      [[], [112000, 56000, 32000, 0], 0, '₹2,000.00 settles 3 bills']);
+    /* record ₹2,000.00 the one-call way, then ask again at once */
     const rec = await q('POST', '/payments', Object.assign({}, PAY, { amount_minor: 200000, allocate: 'oldest_first', client_ref: 'open-1' }));
     first = rec.body;
-    ok('record ₹2,000 oldest-first → 200, posted, 3 bills settled in the same call', rec.status === 200 && rec.body.posted && rec.body.posted.ok && rec.body.allocation && rec.body.allocation.settled.length === 3
+    ok('record ₹2,000.00 oldest-first → 200, posted, 3 bills settled in the same call', rec.status === 200 && rec.body.posted && rec.body.posted.ok && rec.body.allocation && rec.body.allocation.settled.length === 3
       && rec.body.allocation.allocated_minor === 200000, JSON.stringify(rec.body));
     stamp(X, NOW());
     const w34 = await q('POST', '/payments/preview', { party_id: SUPP, direction: 'out', amount_minor: 200000, currency: 'INR' });
     const w3 = (w34.body.warnings || []).find((w) => w.code === 'same_again'), w4 = (w34.body.warnings || []).find((w) => w.code === 'just_settled');
-    ok('the same ₹2,000 again within 24 h → W3 same_again names the entry', !!w3 && w3.entry_no === first.posted.entry_no && w3.words === 'The same ₹2,000 was paid to Kumar Traders today (' + first.posted.entry_no + ').', JSON.stringify(w34.body.warnings));
+    ok('the same ₹2,000.00 again within 24 h → W3 same_again names the entry', !!w3 && w3.entry_no === first.posted.entry_no && w3.words === 'The same ₹2,000.00 was paid to Kumar Traders today (' + first.posted.entry_no + ').', JSON.stringify(w34.body.warnings));
     ok('…and W4 just_settled names the bills now at 0 and the entry that settled them', !!w4 && w4.entry_no === first.posted.entry_no && w4.words === 'The last 2 bills (KT-0007, KT-0008) were settled by ' + first.posted.entry_no + ' today.', JSON.stringify(w4));
-    ok('…W1 and W2 stay silent: ₹1,720.12 is still open and ₹2,000 > that is W2', codes(w34).join() === 'excess,just_settled,same_again', codes(w34).join());
+    ok('…W1 and W2 stay silent: ₹1,720.12 is still open and ₹2,000.00 > that is W2', codes(w34).join() === 'excess,just_settled,same_again', codes(w34).join());
     const diff = await q('POST', '/payments/preview', { party_id: SUPP, direction: 'out', amount_minor: 100000, currency: 'INR' });
     ok('a different amount → no W3 (W4 still: the bills were just settled)', codes(diff).join() === 'just_settled', codes(diff).join());
     stamp(X, AGO_2D());
@@ -141,7 +141,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     stamp(X, NOW());
     X.T.payments.forEach((p) => { p.received_at = '2020-08-25'; });
     const backDated = await q('POST', '/payments/preview', { party_id: SUPP, direction: 'out', amount_minor: 200000, currency: 'INR' });
-    ok('E7: the same ₹2,000 written now but dated 25 Aug → no W3, no W4 (only the shop day counts)', codes(backDated).join() === 'excess', codes(backDated).join());
+    ok('E7: the same ₹2,000.00 written now but dated 25 Aug → no W3, no W4 (only the shop day counts)', codes(backDated).join() === 'excess', codes(backDated).join());
     stamp(X, AGO_2D()); /* leave the rows as the section found them */
   });
 
@@ -149,9 +149,9 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
   await section('2 · POST /payments — a warning not acknowledged is a 409 in words; acknowledged, it records and says what happened', async () => {
     const c0 = counts(X);
     const no = await q('POST', '/payments', Object.assign({}, PAY, { amount_minor: 500000, allocate: 'oldest_first', client_ref: 'open-2' }));
-    ok('₹5,000 with ₹1,720.12 open, no acknowledge → 409 ALREADY_PAID titled "More than is owed" (FIN-53: W2 alone is not "Already paid?")', no.status === 409 && no.body.code === 'ALREADY_PAID' && no.body.error === 'More than is owed' && codes(no).join() === 'excess', JSON.stringify(no.body));
+    ok('₹5,000.00 with ₹1,720.12 open, no acknowledge → 409 ALREADY_PAID titled "More than is owed" (FIN-53: W2 alone is not "Already paid?")', no.status === 409 && no.body.code === 'ALREADY_PAID' && no.body.error === 'More than is owed' && codes(no).join() === 'excess', JSON.stringify(no.body));
     eq('…the message is the whole sentence a shopkeeper reads (no error.message): the amount over, named twice, and the one question', no.body.message,
-      'More than is owed by ₹3,279.88. ₹5,000 is more than the ₹1,720.12 open — ₹3,279.88 would stay with Kumar Traders as an advance. Keep ₹3,279.88 as an advance?');
+      'More than is owed by ₹3,279.88. ₹5,000.00 is more than the ₹1,720.12 open — ₹3,279.88 would stay with Kumar Traders as an advance. Keep ₹3,279.88 as an advance?');
     eq('…W2 carries the amount over for the screen\'s confirm (over_minor, over_words) — the web composes no money words', [no.body.warnings[0].over_minor, no.body.warnings[0].over_words], [327988, '₹3,279.88']);
     eq('…and nothing was written: no payment, no entry, no item, no number taken', counts(X), c0);
     const wrong = await q('POST', '/payments', Object.assign({}, PAY, { amount_minor: 500000, allocate: 'oldest_first', client_ref: 'open-2', acknowledge: ['nothing_owed'] }));
@@ -159,7 +159,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     const yes = await q('POST', '/payments', Object.assign({}, PAY, { amount_minor: 500000, allocate: 'oldest_first', client_ref: 'open-2', acknowledge: ['excess'] }));
     ok('acknowledge: ["excess"] → 200, posted, the two open bills settled, the rest on account', yes.status === 200 && yes.body.posted && yes.body.posted.ok && yes.body.allocation.settled.length === 2, JSON.stringify(yes.body));
     eq('outcome.words — the exact sentence', yes.body.outcome && yes.body.outcome.words,
-      'Paid ₹5,000 cash to Kumar Traders. Settled 2 bills (₹1,720.12). ₹3,279.88 left with Kumar Traders as an advance — they owe you this.');
+      'Paid ₹5,000.00 cash to Kumar Traders. Settled 2 bills (₹1,720.12). ₹3,279.88 left with Kumar Traders as an advance — they owe you this.');
     eq('outcome: the bills by number, the figures, the balance in words (never a minus)',
       [yes.body.outcome.settled.map((s) => [s.bill_no, s.amount_minor]), yes.body.outcome.applied_minor, yes.body.outcome.on_account_minor, yes.body.outcome.balance_minor, yes.body.outcome.balance_words],
       [[['KT-0010', 73000], ['KT-0011', 99012]], 172012, 327988, 327988, 'they owe you ₹3,279.88']);
@@ -168,14 +168,14 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     ok('a cheque with a bills list → refused in words (it settles bills when it clears); nothing recorded', chq.status === 422 && /cheque settles bills when it clears/.test(chq.body.error) && !X.T.payments.some((p) => p.client_ref === 'chq-1'), JSON.stringify(chq.body));
     const chq2 = await q('POST', '/payments', Object.assign({}, PAY, { amount_minor: 10000, mode: 'cheque', cheque: { number: '000777' }, allocate: 'oldest_first', acknowledge: ['nothing_owed'], client_ref: 'chq-2' }));
     ok('a cheque oldest-first → held, and the outcome SAYS the bills wait for clearing (no silent drop)', chq2.status === 200 && chq2.body.payment.status === 'cheque_received' && chq2.body.allocation === null
-      && chq2.body.outcome.words === 'Paid ₹100 by cheque to Kumar Traders. Held until it clears — the bills are chosen then.', JSON.stringify(chq2.body));
+      && chq2.body.outcome.words === 'Paid ₹100.00 by cheque to Kumar Traders. Held until it clears — the bills are chosen then.', JSON.stringify(chq2.body));
   });
 
   /* ═══ 3 · one transaction ═══ */
   await section('3 · ONE TRANSACTION — a refused allocation takes the payment and its entry back with it', async () => {
     const c0 = counts(X);
     const r = await q('POST', '/payments', Object.assign({}, PAY, { amount_minor: 100000, allocations: [{ against_ref: BILL('a'), amount_minor: 100000 }], acknowledge: ['nothing_owed', 'excess'], client_ref: 'open-3' }));
-    ok('allocating ₹1,000 to a bill that owes nothing → 422 in words (confirmItems refused)', r.status === 422 && typeof r.body.error === 'string' && /owes|bill/.test(r.body.error), JSON.stringify(r.body));
+    ok('allocating ₹1,000.00 to a bill that owes nothing → 422 in words (confirmItems refused)', r.status === 422 && typeof r.body.error === 'string' && /owes|bill/.test(r.body.error), JSON.stringify(r.body));
     eq('…and NO books_payment row, NO entry, NO item remains — and no voucher number was taken', counts(X), c0);
     ok('…the client_ref is free again: nothing answers "duplicate" for it', !(await X.store.paymentByRef(X.db, SHOP, 'open-3')));
     /* the shape that makes it so: one handle from the route, and recordPayment settles on that same handle */
@@ -207,12 +207,12 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     ok('first tap: recorded and allocated; second tap: 200, the SAME payment and entry, duplicate: true', p1.status === 200 && p1.body.payment.duplicate === false && p1.body.allocation.settled.length === 1
       && p2.status === 200 && p2.body.payment.duplicate === true && p2.body.payment.payment_id === p1.body.payment.payment_id && p2.body.posted.entry_no === p1.body.posted.entry_no, JSON.stringify([p1.body, p2.body]));
     eq('…one payment, one entry, one allocation pair (+ the payment\'s own row) — never twice', [counts(X).payments - c0.payments, counts(X).entries - c0.entries, X.T.items.filter((i) => i.ref === 'pay:' + p1.body.payment.payment_id).length], [1, 1, 3]);
-    ok('…the replay was not judged by the rule: the same ₹600 within 24 h would be W3, yet no 409 and no acknowledge was needed', p2.status === 200);
-    eq('the receive side reads in its own words', p1.body.outcome.words, 'Received ₹600 by UPI from Mala. Settled 1 bill (₹600).');
-    eq('…balance: Mala still owes the rest of the bill', [p1.body.outcome.balance_minor, p1.body.outcome.balance_words], [45000, 'they owe you ₹450']);
+    ok('…the replay was not judged by the rule: the same ₹600.00 within 24 h would be W3, yet no 409 and no acknowledge was needed', p2.status === 200);
+    eq('the receive side reads in its own words', p1.body.outcome.words, 'Received ₹600.00 by UPI from Mala. Settled 1 bill (₹600.00).');
+    eq('…balance: Mala still owes the rest of the bill', [p1.body.outcome.balance_minor, p1.body.outcome.balance_words], [45000, 'they owe you ₹450.00']);
     const p3 = await q('POST', '/payments', Object.assign({}, body, { amount_minor: 60000, client_ref: 'tap-10' }));
     const w3b = (p3.body.warnings || []).find((w) => w.code === 'same_again');
-    ok('a NEW ref for the same ₹600 within the hour → 409: W3 same_again naming ' + p1.body.posted.entry_no + ' (and W2: only ₹450 is open now)', p3.status === 409 && codes(p3).join() === 'excess,same_again' && w3b && w3b.entry_no === p1.body.posted.entry_no, JSON.stringify(p3.body));
+    ok('a NEW ref for the same ₹600.00 within the hour → 409: W3 same_again naming ' + p1.body.posted.entry_no + ' (and W2: only ₹450.00 is open now)', p3.status === 409 && codes(p3).join() === 'excess,same_again' && w3b && w3b.entry_no === p1.body.posted.entry_no, JSON.stringify(p3.body));
   });
 
   /* ═══ 5 · drift D1: POST /chits/:id/payment is a DOOR into recordPayment (Athi, 2026-10-08: "Q4 redirect in M26") ═══ */
@@ -228,7 +228,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       business_json: { payment: Object.assign({ method: 'upi', ref: 'UPI-TXN-' + n, amount: null, note: null, at: AT, by: SHOP }, pay || {}) } }, more || {});
     try {
       stamp(X, AGO_2D());
-      /* the bill the chit IS, posted by the hook earlier: ₹1,180 open from Mala */
+      /* the bill the chit IS, posted by the hook earlier: ₹1,180.00 open from Mala */
       await X.B.postEntry(X.db, SHOP, { type: 'sale_bill', date: '2026-09-25', currency: 'INR', party: MALA, source_chit_id: BILL('f'), source_ref: 'chit:f',
         by_rate: [{ rate: 18, taxable: 1000, cgst: 90, sgst: 90, igst: 0 }], paid: {}, round_off: 0 });
       X.T.chits.push({ chit_id: BILL('f'), bill_no: 'C1-0050', entity_id: SHOP, purpose: 'order', business_json: { bill_no: 'C1-0050' } });
@@ -240,7 +240,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       const row = X.T.payments.find((p) => p.payment_id === r1.payment.payment_id);
       eq('…the payment row is the chit\'s: client_ref chitpay:<chit_id>, the quoted total (no amount typed) in minor units, UPI, money IN, the chit\'s day',
         [row.client_ref, row.amount_minor, row.mode, row.direction, row.party_id, row.received_at, row.reference], ['chitpay:' + BILL('f'), 118000, 'upi', 'in', MALA, '2026-10-05', 'UPI-TXN-f']);
-      eq('…the outcome in words: settled, nothing left over', [r1.outcome.words, r1.outcome.on_account_minor], ['Received ₹1,180 by UPI from Mala. Settled 1 bill (₹1,180).', 0]);
+      eq('…the outcome in words: settled, nothing left over', [r1.outcome.words, r1.outcome.on_account_minor], ['Received ₹1,180.00 by UPI from Mala. Settled 1 bill (₹1,180.00).', 0]);
       const c1 = counts(X);
       const r2 = await door(chitOf('f'));
       ok('the same chit marked paid again (a replay, a double tap) → the FIRST payment, duplicate: true; nothing posted twice; the rule never asked (same amount within the hour would be W3)',
@@ -254,7 +254,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       ok('an order not yet in the books → recorded as an advance from Mala (allocation null, no W1 — the chit is the allocation only when its bill is open)',
         r3.payment && r3.payment.duplicate === false && r3.allocation === null && r3.outcome.on_account_minor === 50000 && /kept as an advance from Mala/.test(r3.outcome.words), JSON.stringify(r3));
 
-      /* the duplicate rule at the door: a different chit, the same ₹500 within the hour → ALREADY_PAID (W3), nothing written; acknowledged → recorded */
+      /* the duplicate rule at the door: a different chit, the same ₹500.00 within the hour → ALREADY_PAID (W3), nothing written; acknowledged → recorded */
       X.T.chits.push({ chit_id: BILL('h'), bill_no: null, entity_id: SHOP, purpose: 'order', business_json: {} });
       stamp(X, NOW());
       const c3 = counts(X);
@@ -278,25 +278,25 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       const c5 = counts(X);
       let overThrown = null;
       try { await door(chitOf('z', { amount: 1300 }), { name: 'Ravi' }); } catch (e) { overThrown = e; }
-      ok('FIN-53: ₹1,300 against a ₹1,180 bill → 409 ALREADY_PAID with ONLY excess, titled "More than is owed", over_minor 12000, over_words ₹120; nothing written',
+      ok('FIN-53: ₹1,300.00 against a ₹1,180.00 bill → 409 ALREADY_PAID with ONLY excess, titled "More than is owed", over_minor 12000, over_words ₹120.00; nothing written',
         overThrown && overThrown.code === 'ALREADY_PAID' && overThrown.title === 'More than is owed' && (overThrown.warnings || []).map((w) => w.code).join() === 'excess'
-        && overThrown.warnings[0].over_minor === 12000 && overThrown.warnings[0].over_words === '₹120' && counts(X).payments === c5.payments,
+        && overThrown.warnings[0].over_minor === 12000 && overThrown.warnings[0].over_words === '₹120.00' && counts(X).payments === c5.payments,
         overThrown && (overThrown.title + ' · ' + overThrown.message + ' ' + JSON.stringify(overThrown.warnings)));
       eq('…the one sentence the popup shows', overThrown && overThrown.message,
-        'More than is owed by ₹120. ₹1,300 is more than the ₹1,180 open — ₹120 would be kept as an advance from Ravi. Keep ₹120 as an advance?');
+        'More than is owed by ₹120.00. ₹1,300.00 is more than the ₹1,180.00 open — ₹120.00 would be kept as an advance from Ravi. Keep ₹120.00 as an advance?');
       const r5 = await door(chitOf('z', { amount: 1300 }), { name: 'Ravi', acknowledge: ['excess'] });
-      ok('…confirmed once (acknowledge: [excess]) → recorded through recordPayment: the bill settled in full (₹1,180) and ₹120 kept as an advance from Ravi — no second posting rule',
+      ok('…confirmed once (acknowledge: [excess]) → recorded through recordPayment: the bill settled in full (₹1,180.00) and ₹120.00 kept as an advance from Ravi — no second posting rule',
         r5.payment && r5.payment.duplicate === false && r5.allocation && JSON.stringify(r5.allocation.settled) === JSON.stringify([{ against_ref: BILL('z'), amount_minor: 118000 }])
-        && r5.outcome && r5.outcome.on_account_minor === 12000 && /₹120 kept as an advance from Ravi/.test(r5.outcome.words) && counts(X).payments - c5.payments === 1, JSON.stringify(r5));
+        && r5.outcome && r5.outcome.on_account_minor === 12000 && /₹120.00 kept as an advance from Ravi/.test(r5.outcome.words) && counts(X).payments - c5.payments === 1, JSON.stringify(r5));
 
-      /* critic probe 2: a SECOND press on the settled bill z asks (W1 nothing_owed against THAT bill) — never a silent ₹500 advance */
+      /* critic probe 2: a SECOND press on the settled bill z asks (W1 nothing_owed against THAT bill) — never a silent ₹500.00 advance */
       const againOnSettled = await door(chitOf('z', { amount: 500, client_ref: 'press-again' }), { name: 'Ravi' }).then((r) => r, (e) => e);
-      ok('probe 2: ₹500 again on settled z → 409 nothing_owed, "More than is owed" by ₹500 (over_minor 50000); nothing written',
+      ok('probe 2: ₹500.00 again on settled z → 409 nothing_owed, "More than is owed" by ₹500.00 (over_minor 50000); nothing written',
         againOnSettled instanceof Error && againOnSettled.code === 'ALREADY_PAID' && (againOnSettled.warnings || []).map((w) => w.code).join() === 'nothing_owed'
         && againOnSettled.warnings[0].over_minor === 50000 && againOnSettled.title === 'More than is owed' && counts(X).payments - c5.payments === 1,
         againOnSettled instanceof Error ? againOnSettled.message + ' ' + JSON.stringify(againOnSettled.warnings) : JSON.stringify(againOnSettled));
 
-      /* critic probe 1: Sita owes v ₹1,180 and w ₹2,360; Mark paid ₹1,300 on v must ask against v (₹120 over), not against her ₹3,540 */
+      /* critic probe 1: Sita owes v ₹1,180.00 and w ₹2,360.00; Mark paid ₹1,300.00 on v must ask against v (₹120.00 over), not against her ₹3,540.00 */
       const SITA = '77777777-7777-4777-8777-777777777777'; /* not TT (6666…), the rail party of section 7 */
       X.T.parties.push({ owner: SHOP, party_id: SITA, party_no: 'P-00004', name: 'Sita', customer: true });
       TCp.entryFor = async () => ({ sells: true, buyer: { entity_id: SITA }, seller: { entity_id: SHOP }, me: { entity_id: SHOP } });
@@ -308,24 +308,24 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
         { chit_id: BILL('w'), bill_no: 'C1-0053', entity_id: SHOP, purpose: 'order', business_json: { bill_no: 'C1-0053' } });
       const c6 = counts(X);
       const onV = await door(chitOf('v', { amount: 1300 }), { name: 'Sita' }).then((r) => r, (e) => e);
-      ok('probe 1: ₹1,300 on v (₹1,180) while w (₹2,360) is also open → 409 excess measured against v: over ₹120 (the removed route gate read the same input)',
+      ok('probe 1: ₹1,300.00 on v (₹1,180.00) while w (₹2,360.00) is also open → 409 excess measured against v: over ₹120.00 (the removed route gate read the same input)',
         onV instanceof Error && onV.code === 'ALREADY_PAID' && (onV.warnings || []).map((w) => w.code).join() === 'excess' && onV.warnings[0].over_minor === 12000
-        && /more than the ₹1,180 open/.test(onV.warnings[0].words) && counts(X).payments === c6.payments, onV instanceof Error ? onV.message : JSON.stringify(onV));
+        && /more than the ₹1,180.00 open/.test(onV.warnings[0].words) && counts(X).payments === c6.payments, onV instanceof Error ? onV.message : JSON.stringify(onV));
       const onVYes = await door(chitOf('v', { amount: 1300 }), { name: 'Sita', acknowledge: [{ code: 'excess', over_minor: 12000 }] });
-      ok('…acknowledged WITH the figure shown ({ code, over_minor }) → v settled ₹1,180, ₹120 advance; w untouched',
+      ok('…acknowledged WITH the figure shown ({ code, over_minor }) → v settled ₹1,180, ₹120.00 advance; w untouched',
         onVYes.payment && onVYes.payment.duplicate === false && JSON.stringify(onVYes.allocation.settled) === JSON.stringify([{ against_ref: BILL('v'), amount_minor: 118000 }])
         && onVYes.outcome.on_account_minor === 12000, JSON.stringify(onVYes));
 
-      /* critic probe 3: a stale acknowledgement — the ask showed ₹140 over on w; a colleague records ₹500 against w in between; the Yes with 14000 is asked AGAIN with the fresh figure */
+      /* critic probe 3: a stale acknowledgement — the ask showed ₹140.00 over on w; a colleague records ₹500.00 against w in between; the Yes with 14000 is asked AGAIN with the fresh figure */
       const onW = await door(chitOf('w', { amount: 2500 }), { name: 'Sita' }).then((r) => r, (e) => e);
-      ok('probe 3: ₹2,500 on w (₹2,360) → asks, over ₹140', onW instanceof Error && onW.warnings[0].code === 'excess' && onW.warnings[0].over_minor === 14000, onW instanceof Error ? onW.message : JSON.stringify(onW));
+      ok('probe 3: ₹2,500.00 on w (₹2,360.00) → asks, over ₹140.00', onW instanceof Error && onW.warnings[0].code === 'excess' && onW.warnings[0].over_minor === 14000, onW instanceof Error ? onW.message : JSON.stringify(onW));
       await X.B.recordPayment(X.db, SHOP, { party_id: SITA, direction: 'in', amount_minor: 50000, currency: 'INR', mode: 'upi', received_at: '2026-10-05', client_ref: 'colleague-1',
         allocations: [{ against_ref: BILL('w'), amount_minor: 50000 }], by: SHOP });
       const stale = await door(chitOf('w', { amount: 2500 }), { name: 'Sita', acknowledge: [{ code: 'excess', over_minor: 14000 }] }).then((r) => r, (e) => e);
-      ok('…a colleague recorded ₹500 on w in between: the Yes carrying 14000 is a 409 again, now over ₹640 (64000) — never ₹640 on account under a ₹140 question',
+      ok('…a colleague recorded ₹500.00 on w in between: the Yes carrying 14000 is a 409 again, now over ₹640.00 (64000) — never ₹640.00 on account under a ₹140.00 question',
         stale instanceof Error && stale.code === 'ALREADY_PAID' && stale.warnings[0].over_minor === 64000, stale instanceof Error ? stale.message : JSON.stringify(stale));
       const fresh = await door(chitOf('w', { amount: 2500 }), { name: 'Sita', acknowledge: [{ code: 'excess', over_minor: 64000 }] });
-      ok('…the fresh Yes (64000) records: w settled ₹1,860, ₹640 advance', fresh.payment && fresh.outcome.on_account_minor === 64000 && JSON.stringify(fresh.allocation.settled) === JSON.stringify([{ against_ref: BILL('w'), amount_minor: 186000 }]), JSON.stringify(fresh));
+      ok('…the fresh Yes (64000) records: w settled ₹1,860, ₹640.00 advance', fresh.payment && fresh.outcome.on_account_minor === 64000 && JSON.stringify(fresh.allocation.settled) === JSON.stringify([{ against_ref: BILL('w'), amount_minor: 186000 }]), JSON.stringify(fresh));
       TCp.entryFor = async () => ({ sells: true, buyer: { entity_id: MALA }, seller: { entity_id: SHOP }, me: { entity_id: SHOP } });
 
       /* what the door cannot post says so — never a silent mark */
@@ -342,7 +342,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       for (const copy of [chitOf('j', { amount: 0 }), chitOf('j', { amount: 0 }, { summary_json: {} }), chitOf('j', { amount: null }, { summary_json: {} })]) {
         try { zeros.push(await door(copy)); } catch (e) { zeros.push(e); }
       }
-      ok('FIN-52: ₹0 typed against a quote · ₹0 with no quote · no amount and no quote → each THROWS BOOKS_REFUSED (refused: true) in words naming the 0; nothing queued, nothing written',
+      ok('FIN-52: ₹0.00 typed against a quote · ₹0.00 with no quote · no amount and no quote → each THROWS BOOKS_REFUSED (refused: true) in words naming the 0; nothing queued, nothing written',
         zeros.every((z) => z instanceof Error && z.code === 'BOOKS_REFUSED' && z.refused === true && /amount is 0/.test(z.message))
         && counts(X).payments === c4.payments && counts(X).entries === c4.entries, JSON.stringify(zeros.map((z) => (z instanceof Error ? z.code + ': ' + z.message : z))));
       /* FIN-55: a party on NEITHER list, pressed by "other" (no ledger) — the stranger rule answers before the ledger waits: refused, never a wait, never a mark */
@@ -360,17 +360,17 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       const nobodyNothing = await door(chitOf('o', { amount: null }, { summary_json: {} })).then((r) => r, (e) => e);
       ok('no amount · no quote · nobody the shop knows → BOOKS_REFUSED "the amount is 0" (never "choose the customer" + a mark)',
         nobodyNothing instanceof Error && nobodyNothing.code === 'BOOKS_REFUSED' && /amount is 0/.test(nobodyNothing.message), JSON.stringify(nobodyNothing instanceof Error ? nobodyNothing.message : nobodyNothing));
-      /* the ledger OFF (SUPP has none): ₹0 is still refused — a ₹0 "paid" mark is wrong on any copy; a stranger is allowed there (the stranger rule is the ledger's; the mark is a note, nothing is recorded) */
+      /* the ledger OFF (SUPP has none): ₹0.00 is still refused — a ₹0.00 "paid" mark is wrong on any copy; a stranger is allowed there (the stranger rule is the ledger's; the mark is a note, nothing is recorded) */
       TCp.entryFor = async () => ({ sells: true, buyer: { entity_id: STRANGER }, seller: { entity_id: SUPP }, me: { entity_id: SUPP } });
       const offZero = await X.dbStub.withEntity(SUPP, (db) => K.chitPaid(db, SUPP, chitOf('p', { amount: 0 }), { by: SUPP })).then((r) => r, (e) => e);
       const offStranger = await X.dbStub.withEntity(SUPP, (db) => K.chitPaid(db, SUPP, chitOf('q', { amount: 500 }), { by: SUPP }));
-      ok('ledger off: ₹0 → BOOKS_REFUSED; a stranger for ₹500 → { off: true } (finance\'s call on critic point 3)',
+      ok('ledger off: ₹0.00 → BOOKS_REFUSED; a stranger for ₹500.00 → { off: true } (finance\'s call on critic point 3)',
         offZero instanceof Error && offZero.code === 'BOOKS_REFUSED' && JSON.stringify(offStranger) === JSON.stringify({ off: true }), JSON.stringify([offZero instanceof Error ? offZero.message : offZero, offStranger]));
       /* FIN-53 re-review point 1: the ledger OFF still asks once against the QUOTE — the same excess helper and acknowledgement rule as the ledger's gate */
       const offOver = await X.dbStub.withEntity(SUPP, (db) => K.chitPaid(db, SUPP, chitOf('r', { amount: 1300 }), { by: SUPP, acknowledge: [], name: 'Mala' })).then((r) => r, (e) => e);
-      ok('ledger off: ₹1,300 on a ₹1,180 quote → 409 ALREADY_PAID excess over ₹120 (over_minor 12000), "More than is owed"; nothing marked',
+      ok('ledger off: ₹1,300.00 on a ₹1,180.00 quote → 409 ALREADY_PAID excess over ₹120.00 (over_minor 12000), "More than is owed"; nothing marked',
         offOver instanceof Error && offOver.code === 'ALREADY_PAID' && offOver.title === 'More than is owed' && offOver.warnings[0].code === 'excess' && offOver.warnings[0].over_minor === 12000
-        && /more than the ₹1,180 open/.test(offOver.warnings[0].words), offOver instanceof Error ? offOver.message : JSON.stringify(offOver));
+        && /more than the ₹1,180.00 open/.test(offOver.warnings[0].words), offOver instanceof Error ? offOver.message : JSON.stringify(offOver));
       const offOverYes = await X.dbStub.withEntity(SUPP, (db) => K.chitPaid(db, SUPP, chitOf('r', { amount: 1300 }), { by: SUPP, acknowledge: [{ code: 'excess', over_minor: 12000 }], name: 'Mala' }));
       const offOverStale = await X.dbStub.withEntity(SUPP, (db) => K.chitPaid(db, SUPP, chitOf('r', { amount: 1300 }), { by: SUPP, acknowledge: [{ code: 'excess', over_minor: 100 }], name: 'Mala' })).then((r) => r, (e) => e);
       ok('…acknowledged with the figure → { off: true } (the mark is a note); a wrong figure is asked again; exactly the quote asks nothing',
@@ -480,7 +480,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     }
     stamp(X, AGO_2D());
     const rec = await q('POST', '/payments', { party_id: SUPP2, direction: 'out', currency: 'INR', mode: 'cash', received_at: '2026-10-06', amount_minor: 150000, allocate: 'oldest_first', client_ref: 'vs-1' });
-    ok('₹1,500 oldest first settles VS-0020 whole and part of VS-0021', rec.status === 200 && rec.body.allocation.settled.length === 2 && rec.body.outcome.on_account_minor === 0, JSON.stringify(rec.body));
+    ok('₹1,500.00 oldest first settles VS-0020 whole and part of VS-0021', rec.status === 200 && rec.body.allocation.settled.length === 2 && rec.body.outcome.on_account_minor === 0, JSON.stringify(rec.body));
     const payNo = rec.body.posted.entry_no, payId = rec.body.payment.payment_id, entryId = rec.body.posted.entry_id;
     /* the statement: the payment line names its entry and its payment, says it is not reversed, carries the advice state */
     const st0 = await q('GET', '/party/' + SUPP2 + '/statement?from=2026-04-01&to=2027-03-31');
@@ -505,9 +505,9 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     Object.keys(wrapped).forEach((k) => { X.store[k] = wrapped[k]; });
     ok('200: the mirror entry, naming what it reverses and the bills it reopened by number', rev.status === 200 && rev.body.ok === true && rev.body.reverses === payNo && rev.body.reverses_entry_id === entryId && /^MJ\//.test(rev.body.entry_no)
       && JSON.stringify(rev.body.reopened) === JSON.stringify([{ against_ref: BILL('m'), bill_no: 'VS-0020' }, { against_ref: BILL('n'), bill_no: 'VS-0021' }]), JSON.stringify(rev.body));
-    eq('…the words a screen paints', rev.body.words, 'Reversed ' + payNo + ' — ₹1,500 — by ' + rev.body.entry_no + '. Reopened 2 bills (VS-0020, VS-0021).');
+    eq('…the words a screen paints', rev.body.words, 'Reversed ' + payNo + ' — ₹1,500.00 — by ' + rev.body.entry_no + '. Reopened 2 bills (VS-0020, VS-0021).');
     console.log('          store calls for POST /entries/:id/reverse: ' + trips.length + ' (' + trips.join(' ') + ')');
-    ok('the reverse route runs in ONE withEntity (one transaction) and never a per-row read: ≤ 16 store calls for a 2-bill payment (14 + the loan-instalment guard read, loanEntriesWithRepayments, dcf6e4421, + the client_ref lock lockSourceRef, 50a95e7bb R12a: each one statement in the same transaction)', trips.length <= 16 && trips.filter((k) => k === 'items').length <= 1, trips.length + ': ' + trips.join(' '));
+    ok('the reverse route runs in ONE withEntity (one transaction) and never a per-row read: ≤ 17 store calls for a 2-bill payment (14 + the loan-instalment guard read, loanEntriesWithRepayments, dcf6e4421, + the cheque read of BB-P1-1 (markChequeReturned: ONE payment read, a cash or bank receipt stops there) + the client_ref lock lockSourceRef, 50a95e7bb R12a: each one statement in the same transaction)', trips.length <= 17 && trips.filter((k) => k === 'items').length <= 1, trips.length + ': ' + trips.join(' '));
     /* ⭐ never edited, only mirrored */
     ok('the original entry is byte-for-byte what it was', JSON.stringify(await X.store.entry(X.db, SHOP, entryId)) === before);
     const mirror = await X.store.entry(X.db, SHOP, rev.body.entry_id), orig = JSON.parse(before);
@@ -535,8 +535,8 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
   });
 
   /* ═══ 6b · FIN-64 (engines 1.75.2): reversing a PART-PAID bill releases the payment allocated to it, as money on account ═══
-     Hand-computed: VS-0030 = ₹1,000 + 12% GST = ₹1,120 (112000 minor). ₹400 paid (40000) and allocated to it. Reverse the BILL:
-     the bill owes 0 · the ₹400 is no longer tied to a dead bill: it stands on account (magnitude 40000), never deleted, never moved to
+     Hand-computed: VS-0030 = ₹1,000.00 + 12% GST = ₹1,120.00 (112000 minor). ₹400.00 paid (40000) and allocated to it. Reverse the BILL:
+     the bill owes 0 · the ₹400.00 is no longer tied to a dead bill: it stands on account (magnitude 40000), never deleted, never moved to
      another bill. Old code (receivables 1.65.0): the allocation stayed on the reversed bill, so the payment read 0 on account. */
   await section('6b · FIN-64 reverse a part-paid bill: its payment is released on account', async () => {
     const SUPP3 = '99999999-9999-4999-8999-999999999999';
@@ -545,7 +545,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     X.T.chits.push({ chit_id: BILL('r'), bill_no: 'VS-0030', entity_id: SHOP, purpose: 'order', business_json: { bill_no: 'VS-0030' } });
     stamp(X, AGO_2D());
     const pay = await q('POST', '/payments', { party_id: SUPP3, direction: 'out', currency: 'INR', mode: 'cash', received_at: '2026-10-07', amount_minor: 40000, allocate: 'oldest_first', client_ref: 'kt-1' });
-    ok('₹400 settles part of VS-0030', pay.status === 200 && pay.body.allocation.settled.length === 1 && pay.body.outcome.on_account_minor === 0, JSON.stringify(pay.body));
+    ok('₹400.00 settles part of VS-0030', pay.status === 200 && pay.body.allocation.settled.length === 1 && pay.body.outcome.on_account_minor === 0, JSON.stringify(pay.body));
     const payId = pay.body.payment.payment_id;
     const R = X.E.receivables();
     const o0 = R.outstanding(await X.B.partyItems(X.db, SHOP, SUPP3, null));
@@ -553,7 +553,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     const rev = await q('POST', '/entries/' + bill.entry_id + '/reverse', { reason: 'Wrong supplier' });
     ok('200: the bill is reversed', rev.status === 200 && rev.body.ok === true, JSON.stringify(rev.body));
     const o1 = R.outstanding(await X.B.partyItems(X.db, SHOP, SUPP3, null));
-    eq('after: the bill owes 0 · the ₹400 stands on account (released, not deleted)', [o1.by_ref[BILL('r')].outstanding_minor, Math.abs(o1.by_ref['pay:' + payId].outstanding_minor)], [0, 40000]);
+    eq('after: the bill owes 0 · the ₹400.00 stands on account (released, not deleted)', [o1.by_ref[BILL('r')].outstanding_minor, Math.abs(o1.by_ref['pay:' + payId].outstanding_minor)], [0, 40000]);
     ok('no allocation is released twice: one release pair per allocation half', X.T.items.filter((i) => i.ref_kind === 'reversal' && i.reverses_kind === 'allocation' && i.ref === BILL('r')).length <= 2,
       JSON.stringify(X.T.items.filter((i) => i.ref_kind === 'reversal' && i.ref === BILL('r'))));
   });
@@ -577,10 +577,10 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     /* ── the record answer carries the advice ── */
     const rec = await q('POST', '/payments', { party_id: TT, direction: 'out', amount_minor: 200000, currency: 'INR', mode: 'cash', received_at: '2026-10-05', allocate: 'oldest_first', client_ref: 'adv-1', acknowledge: ACK });
     const payId = rec.body.payment && rec.body.payment.payment_id, A = rec.body.advice;
-    ok('record ₹2,000 to Tally Test → 200 with an advice block', rec.status === 200 && A && A.payment_id === payId, JSON.stringify(rec.body).slice(0, 400));
+    ok('record ₹2,000.00 to Tally Test → 200 with an advice block', rec.status === 200 && A && A.payment_id === payId, JSON.stringify(rec.body).slice(0, 400));
     eq('…may: the owner may SEND (on rail); Share is for a party off the rail — refused with its sentence', [A.may.send_advice, A.may.share_advice],
       [{ ok: true }, { ok: false, why: 'on_rail', say: 'Tally Test is on ChitBridge — send the advice instead.' }]);
-    eq('…the words a person reads (and the payee\'s To-do will show)', A.words, 'Chola Auto Care paid you ₹2,000 cash on 5 Oct 2026 for bills TT-0001, TT-0002 (₹1,680) · ₹320 as an advance.');
+    eq('…the words a person reads (and the payee\'s To-do will show)', A.words, 'Chola Auto Care paid you ₹2,000.00 cash on 5 Oct 2026 for bills TT-0001, TT-0002 (₹1,680.00) · ₹320.00 as an advance.');
     const bj = A.body && A.body.business_json, pa = bj && bj.payment_advice;
     eq('…the chit send body (§3.2): to the payee, purpose general, kind payment_advice, client_ref advice:pay:<id>', [A.body.recipients, A.body.purpose, bj.kind, A.body.client_ref, A.body.manual_subject],
       [[{ entity_id: TT, role: 'to' }], 'general', 'payment_advice', 'advice:pay:' + payId, 'Payment advice ' + rec.body.posted.entry_no]);
@@ -648,7 +648,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     const off = await q('POST', '/payments', { party_id: SUPP, direction: 'out', amount_minor: 50000, currency: 'INR', mode: 'upi', reference: 'UPI-77', received_at: '2026-10-05', allocate: 'none', client_ref: 'adv-off', acknowledge: ACK });
     const O = off.body.advice, offId = off.body.payment.payment_id;
     eq('off rail (Kumar Traders): send refused with its sentence, share allowed; no chit body, the share texts carry the words', [O.may.send_advice, O.may.share_advice, O.body, O.words],
-      [{ ok: false, why: 'off_rail', say: 'Kumar Traders is not on ChitBridge — share the advice instead.' }, { ok: true }, null, 'Chola Auto Care paid you ₹500 by UPI on 5 Oct 2026 · ₹500 as an advance. Ref UPI-77.']);
+      [{ ok: false, why: 'off_rail', say: 'Kumar Traders is not on ChitBridge — share the advice instead.' }, { ok: true }, null, 'Chola Auto Care paid you ₹500.00 by UPI on 5 Oct 2026 · ₹500.00 as an advance. Ref UPI-77.']);
     ok('…share: text = the words; wa.me and mailto carry them encoded', O.share.text === O.words && O.share.wa === 'https://wa.me/?text=' + encodeURIComponent(O.words) && /^mailto:\?subject=.*&body=/.test(O.share.mailto) && O.share.mailto.indexOf(encodeURIComponent(O.words)) > 0, JSON.stringify(O.share));
     const o1 = await q('PATCH', '/payments/' + offId, { advice_chit_id: CH2 });
     eq('…PATCH advice_chit_id for an off-rail party → 409 OFF_RAIL (the server refuses what the read greyed)', [o1.status, o1.body.code, o1.body.why], [409, 'OFF_RAIL', 'off_rail']);
@@ -710,10 +710,10 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
 
   /* ═══ 8 · FIN-63 · ONE KEY PER ATTEMPT (api PR, Wave M · M2 + M3) ═══
    * Hand-computed on a fresh supplier with ONE purchase bill of ₹1,120.00 (1,000 @ 12%):
-   *   (a) ₹1,000 oldest-first with key A → 200: applied 100000, on account 0, the bill 12000 open. The SAME key + body again → the SAME
+   *   (a) ₹1,000.00 oldest-first with key A → 200: applied 100000, on account 0, the bill 12000 open. The SAME key + body again → the SAME
    *       answer byte for byte, X-Idempotent-Replay: true, and NOTHING written (payments · entries · items · numbers taken all unchanged).
    *   (b) no key → 422 IDEMPOTENCY_KEY_REQUIRED, error "Missing Idempotency-Key", the one sentence; nothing written.
-   *   (c) key A with ₹120 → 422 IDEMPOTENCY_CONFLICT (another body under a used key: nothing written); key B with ₹120 → 200, a NEW
+   *   (c) key A with ₹120.00 → 422 IDEMPOTENCY_CONFLICT (another body under a used key: nothing written); key B with ₹120.00 → 200, a NEW
    *       payment (another payment_id), applied 12000, the bill settled; payments +1.
    *   (d) S6 / S35: another shop's payment id answers 404 with the SAME body as an unknown id on every payment door that takes an id
    *       (GET advice · PATCH · propose · confirm) — the scoped read (books-store.payment: entity_id AND payment_id) is the one path.
@@ -728,7 +728,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     const A = { 'Idempotency-Key': 'fin63-attempt-a' }, B2 = { 'Idempotency-Key': 'fin63-attempt-b' };
     /* (a) */
     const first = await q('POST', '/payments', body, A);
-    eq('(a) ₹1,000 with key A → 200, applied 100000 on the ₹1,120 bill, nothing on account', [first.status, first.body.allocation && first.body.allocation.allocated_minor, first.body.outcome && first.body.outcome.on_account_minor], [200, 100000, 0]);
+    eq('(a) ₹1,000.00 with key A → 200, applied 100000 on the ₹1,120.00 bill, nothing on account', [first.status, first.body.allocation && first.body.allocation.allocated_minor, first.body.outcome && first.body.outcome.on_account_minor], [200, 100000, 0]);
     const was = counts(X);
     const again = await q('POST', '/payments', body, A);
     ok('…the same key and body again → the FIRST answer byte for byte, marked a replay', again.status === 200 && JSON.stringify(again.body) === JSON.stringify(first.body) && again.headers['x-idempotent-replay'] === 'true', JSON.stringify([again.status, again.headers['x-idempotent-replay']]));
@@ -740,9 +740,9 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     eq('…nothing written', counts(X), was);
     /* (c) */
     const clash = await q('POST', '/payments', Object.assign({}, body, { amount_minor: 12000 }), A);
-    eq('(c) ₹120 under the USED key A → 422 IDEMPOTENCY_CONFLICT, nothing written', [clash.status, clash.body.code, counts(X).payments], [422, 'IDEMPOTENCY_CONFLICT', was.payments]);
+    eq('(c) ₹120.00 under the USED key A → 422 IDEMPOTENCY_CONFLICT, nothing written', [clash.status, clash.body.code, counts(X).payments], [422, 'IDEMPOTENCY_CONFLICT', was.payments]);
     const second = await q('POST', '/payments', Object.assign({}, body, { amount_minor: 12000 }), B2);
-    ok('…₹120 under a NEW key B → 200, a NEW payment that settles the bill (applied 12000)', second.status === 200 && second.body.payment.payment_id !== first.body.payment.payment_id && second.body.allocation.allocated_minor === 12000, JSON.stringify(second.body));
+    ok('…₹120.00 under a NEW key B → 200, a NEW payment that settles the bill (applied 12000)', second.status === 200 && second.body.payment.payment_id !== first.body.payment.payment_id && second.body.allocation.allocated_minor === 12000, JSON.stringify(second.body));
     eq('…payments +1, and the bill is settled: nothing open for Fin63 Traders', [counts(X).payments - was.payments, (await q('POST', '/payments/preview', { party_id: F63, direction: 'out', amount_minor: 100, currency: 'INR' })).body.open_minor], [1, 0]);
     /* (d) */
     X.T.payments.push({ payment_id: FOREIGN_PAY, entity_id: OTHER_SHOP, party_id: F63, direction: 'out', amount_minor: 100, currency: 'INR', mode: 'cash', status: 'recorded', received_at: '2026-10-06', created_at: NOW() });

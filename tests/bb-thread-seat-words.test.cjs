@@ -27,4 +27,4 @@ t('an auditor keeps its own words; no role header is the auditor\'s (the default
   for (const role of ['auditor', null]) assert.ok(/open to an auditor to read, not to write in/.test(JSON.stringify(ask(role).body)), String(role));
 });
 console.log('\n   ' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

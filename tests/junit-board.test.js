@@ -182,10 +182,11 @@ function post(port, body, where) {
     const list = listSrc.slice(listSrc.indexOf('const GUARDS'), listSrc.indexOf('];', listSrc.indexOf('const GUARDS')));
     const files = [...list.matchAll(/'([^']+\.test\.c?js)'/g)].map((m) => m[1]);
     const board = new Set(require('../data/test-cases.json').cases.map((c) => c.case_key));
-    const off = files.filter((f) => !board.has(GKEY(f)));
+    const cov = require('./support/board-coverage.cjs').boardCoverage(files, board);
+    const off = cov.off;
     /* ⚠ said, not failed: a guard added since the board was rebuilt is recorded and named back as not_on_board */
     if (off.length) console.log('       (not yet on the board: ' + off.join(', ') + ' — run C:\\dev\\board.cjs)');
-    assert.ok(files.length > 100 && off.length * 10 < files.length, off.length + ' of ' + files.length + ' guards are not board cases');
+    assert.ok(files.length > 100 && cov.ok, cov.message);
   });
 
   await it('⭐ the testing scope is mintable and reaches the JUnit door — and nothing a CI box should not', () => {
@@ -198,7 +199,7 @@ function post(port, body, where) {
   await it('⚠️ CI posts after a red run too, and a failed post can never fail the build', () => {
     const ci = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
     const step = ci.slice(ci.indexOf('- name: post the guards to the test board'), ci.indexOf('integration:'));
-    assert.ok(/node scripts\/guards\.cjs --junit test-results\/guards\.xml/.test(ci), 'the guards step writes no JUnit');
+    assert.ok(/node scripts\/guards\.cjs( \$SELECT_ARGS)? --junit test-results\/guards\.xml/.test(ci), 'the guards step writes no JUnit');
     assert.ok(/always\(\)/.test(step) && /continue-on-error: true/.test(step), 'the post is skipped on red, or can fail the build');
     assert.ok(/secrets\.CB_BOARD_TOKEN/.test(step) && /::warning::/.test(step), 'no secret must be a warning, not silence');
     assert.ok(/post-results\.cjs/.test(step) && /--keys name/.test(step) && /--warn/.test(step), 'not the one poster, keyed by name');

@@ -59,4 +59,4 @@ check('every table with a `fix` has a probe-row recipe for the fresh-db isolatio
 const fixed =Object.keys(baseline).filter((name) => baseline[name].fix && !baseline[name].rls).length;
 console.log('\n  ' + fixed + ' open table(s) have a migration written, waiting for Athi to run it.');
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed' : '✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

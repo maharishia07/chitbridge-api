@@ -46,4 +46,4 @@ t('an unusable network name is a break, not a throw', () => {
   assert.strictEqual(v.ok, false);
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed · ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

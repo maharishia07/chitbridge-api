@@ -17,4 +17,4 @@ ok('a year-closed month: may false, by_year, the words say with the year', out[0
 ok('a month hard-locked alone: said as a hard lock the owner may open with a reason (batch 1128 wording, fixBooks F7), no by_year', out[1].reopen.may === false && !out[1].reopen.by_year && /hard lock/.test(out[1].reopen.why), JSON.stringify(out[1].reopen));
 ok('the last soft-locked month may open again', out[2].reopen.may === true, JSON.stringify(out[2].reopen));
 console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -107,4 +107,4 @@ const noGstin = S.rateLines(S.normLines({ lines: [oil('')] }), { shelf: null, pr
 ok('a shop with no tax shelf (no GSTIN, no GST) rates a rate-less line 0% on purpose', noGstin.gst_rate === 0);
 
 console.log('' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

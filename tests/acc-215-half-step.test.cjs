@@ -26,8 +26,8 @@ for (const g of [0, 1, 2]) {
 for (const g of [3, 5, 6]) {
   for (const sign of [1, -1]) {
     const r = au(cents(sign * g));
-    eq('AU · gap ' + (sign * g) + 'c → WAITS as ' + (sign > 0 ? 'over' : 'short'), [r.kind, r.gap_minor, new RegExp((sign > 0 ? 'over' : 'short') + ' by AUD 0\.0' + g).test(r.why || '')], ['queue', sign * g, true]);
+    eq('AU · gap ' + (sign * g) + 'c → WAITS as ' + (sign > 0 ? 'over' : 'short'), [r.kind, r.gap_minor, new RegExp((sign > 0 ? 'over' : 'short') + ' by A\\$0\\.0' + g).test(r.why || '')], ['queue', sign * g, true]);
   }
 }
 console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

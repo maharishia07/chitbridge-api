@@ -180,4 +180,4 @@ t('W4-07: the year-end band also carries Return overdue before Due in 30 days (h
   assert.strictEqual(tiles.find((x) => x.key === 'return_due_30').n, 1);
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -1167,7 +1167,7 @@ it('⭐⭐ the till formats money through CBLocale, in the shop own currency', (
  */
 it('⭐⭐ a GSTR row carries a real unit quantity code, not the shopkeeper own word', () => {
   const uom = require(path.join(API, 'lib', 'units.js'));
-  const src = fs.readFileSync(path.join(API, 'lib', 'tax-lines.js'), 'utf8');
+  const src = ['tax-lines.js', 'tax-return-docs.js'].map((file) => fs.readFileSync(path.join(API, 'lib', file), 'utf8')).join(String.fromCharCode(10)); /* the ledger-row to document layer (withUqc) was lifted out of tax-lines into tax-return-docs */
   assert.ok(src.indexOf("uqc: it.Unit || 'OTH'") < 0, 'the seller word is filed as a UQC again');
   /* ACC-225: the file is the adopted engine's; tax-lines maps each line's Unit to its UQC before handing the invoice over (withUqc), the same uqcFor */
   assert.ok(/(uqc|Unit): uqcFor\(\w+\.Unit\)/.test(src), 'the unit is not mapped through lib/units');

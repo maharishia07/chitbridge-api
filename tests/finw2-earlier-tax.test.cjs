@@ -27,4 +27,4 @@ const payLine = lines.find((x) => /^To pay/.test(x.text)), colLine = lines.find(
 ok('FW-34: To pay A$34,030.50 opens Payables', payLine && payLine.money.amount === 34030.5 && payLine.act.href === '/finance.html#/payables', JSON.stringify(payLine));
 ok('FW-34: To collect A$350.00 opens Collections', colLine && colLine.money.amount === 350 && colLine.act.href === '/finance.html#/collections', JSON.stringify(colLine));
 console.log(fail ? fail + ' FAILED' : 'all ok');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

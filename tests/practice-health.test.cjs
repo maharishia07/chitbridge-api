@@ -103,4 +103,4 @@ t('REP-66b I: two currencies are all null, state mixed', () => { const r = yoy(1
 t('REP-66b the statement also reads sales_through and sales_first from the same two bounded ranges', () => assert.ok(P.YOY_STATEMENT.includes('AS sales_through') && P.YOY_STATEMENT.includes('AS sales_first') && H.RULE.yoy_stale_days === 31));
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

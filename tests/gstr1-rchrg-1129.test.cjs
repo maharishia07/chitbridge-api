@@ -23,4 +23,4 @@ test('the GSTR-1 b2b file carries rchrg Y for LEG-1 and N for TEA-1 (the invoice
   assert.deepEqual(invoices.map((inv) => [inv.inum, inv.rchrg]).sort(), [['LEG-1', 'Y'], ['TEA-1', 'N']]);
 });
 console.log('\n' + (fail ? fail + ' FAILED, ' : '') + pass + ' passed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
