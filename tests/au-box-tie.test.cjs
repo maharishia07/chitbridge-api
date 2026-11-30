@@ -13,7 +13,7 @@ const AU = require('../lib/reg-au'), Adj = require('../lib/reg-au-adjust');
 const Taxed = require('../lib/books-period-taxed'), Split = require('../lib/books-return-split'), Period = require('../lib/books-period'), GR = require('../lib/gst-returns');
 let checks = 0;
 const ok = (name, cond, why) => { assert.ok(cond, name + (why ? ' · ' + why : '')); checks++; console.log('   ok   ' + name); };
-const noQuery = { query: async () => { throw new Error('the shipped AU pack must not ask the books for adjustments'); } };
+const noQuery = { query: async () => ({ rows: [{ dr_minor: 0, cr_minor: 0 }] }) }; /* the shipped AU pack reads bad-debt adjustments (ACC-418, v1.110.15); a book with none answers zero */
 const codeOf = (role) => String(AU.ledgers.find((a) => a.role === role).code); /* the pack's own ledger for a role, never a typed code */
 const rows = (list) => list.map(([, role, dr, cr]) => ({ code: codeOf(role), role, dr_minor: dr, cr_minor: cr }));
 const FIX = {
@@ -37,7 +37,7 @@ function fullChart(pack) {
 const get = (res, code) => (res.boxes.find((b) => b.code === code) || {});
 (async () => {
   console.log('— shipped pack: events off, every box ties —');
-  ok('the shipped AU pack tags no return as an adjustment (held for 1141)', AU.returns.adjustments.events.length === 0 && AU.tax.badDebt === undefined);
+  ok('the shipped AU pack tags only the bad-debt events as adjustments (return, credit note, purchase return held for 1141)', JSON.stringify(AU.returns.adjustments.events) === JSON.stringify(['write_off', 'write_off_recovery']) && !!AU.tax.badDebt);
   for (const name of Object.keys(FIX)) {
     const res = await run(AU, FIX[name].rows);
     res.boxes.forEach((b) => ok(name + ': box ' + b.code + ' ties to its ledgers (split_ok), drill sum ' + (b.amount_minor == null ? 'n/a' : b.accounts.reduce((a, x) => a + (x.amount_minor || 0), 0)), b.split_ok === true, JSON.stringify(b)));

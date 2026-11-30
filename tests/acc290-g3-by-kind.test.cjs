@@ -7,6 +7,8 @@
  * Run: node tests/acc290-g3-by-kind.test.cjs      CARD 14-accounting/README
  */
 'use strict';
+/* the shipped AU pack now reads the books for bad-debt adjustments (ACC-418, engines v1.110.15): an empty book answers zero */
+const NO_ADJ = { query: async () => ({ rows: [{ dr_minor: 0, cr_minor: 0 }] }) };
 const assert = require('assert');
 const M = require('./support/books-memory.cjs');
 const Store = require('../lib/books-store');
@@ -26,7 +28,7 @@ const chit = (id, items, cb) => { const c = { chit_id: id, entity_id: SHOP, busi
 const item = (rate) => ({ GstRt: rate, AssAmt: 100 });
 const movement = (extra) => [{ code: '4000', role: 'sales', dr_minor: 0, cr_minor: 10000 }].concat(extra || []);
 const bas = (rows) => au.returns.bas({ period: '2026-Q2', simpler: false }, rows).labels;
-const read = async (ch) => { const rows = movement(); await Taxed.addTaxedRows({}, SHOP, { pack: au, chart: ch || chart }, '2026-10-01', '2026-12-31', rows); return rows; };
+const read = async (ch) => { const rows = movement(); await Taxed.addTaxedRows(NO_ADJ, SHOP, { pack: au, chart: ch || chart }, '2026-10-01', '2026-12-31', rows); return rows; };
 (async () => {
   const real = Store.statedExportLines, realIncome = Store.taxedIncomeLines;
   Store.statedExportLines = S.statedExportLines; Store.taxedIncomeLines = async () => [];
@@ -39,7 +41,7 @@ const read = async (ch) => { const rows = movement(); await Taxed.addTaxedRows({
   /* a reversal in the same period nets G3 to 0 */
   post(a, { cr: 10000, rev: true });
   const net = movement([{ code: '4000', role: 'sales', dr_minor: 10000, cr_minor: 0 }]); net[0].cr_minor = 0; /* the ledger movement nets to 0 */
-  net.length = 1; const rr = [{ code: '4000', role: 'sales', dr_minor: 0, cr_minor: 0 }]; await Taxed.addTaxedRows({}, SHOP, { pack: au, chart }, '2026-10-01', '2026-12-31', rr);
+  net.length = 1; const rr = [{ code: '4000', role: 'sales', dr_minor: 0, cr_minor: 0 }]; await Taxed.addTaxedRows(NO_ADJ, SHOP, { pack: au, chart }, '2026-10-01', '2026-12-31', rr);
   assert.strictEqual(bas(rr).G3.minor, 0, 'a reversal nets G3 to 0'); assert.strictEqual(bas(rr).G1.minor, 0);
   T.entries.length = 0; T.lines.length = 0; T.chits.length = 0;
   /* no kind: never guessed */
@@ -68,7 +70,7 @@ const read = async (ch) => { const rows = movement(); await Taxed.addTaxedRows({
   /* Banksia / Moonee shape: nothing 0% on 4000 → rows and boxes identical */
   T.entries.length = 0; T.lines.length = 0; T.chits.length = 0;
   const moonee = [{ code: '4000', role: 'sales', dr_minor: 0, cr_minor: 3895000 }, { code: '4020', role: 'sales_gst_free', dr_minor: 0, cr_minor: 693000 }, { code: '2200', role: 'gst_collected', dr_minor: 4000, cr_minor: 390000 }];
-  const copy = JSON.parse(JSON.stringify(moonee)); await Taxed.addTaxedRows({}, SHOP, { pack: au, chart }, '2026-10-01', '2026-12-31', copy);
+  const copy = JSON.parse(JSON.stringify(moonee)); await Taxed.addTaxedRows(NO_ADJ, SHOP, { pack: au, chart }, '2026-10-01', '2026-12-31', copy);
   assert.deepStrictEqual(bas(copy), bas(moonee), 'Moonee/Banksia-shaped figures do not change'); assert.strictEqual(bas(copy).G3.minor, 693000);
   Store.statedExportLines = real; Store.taxedIncomeLines = realIncome;
   console.log('acc290-g3-by-kind: passed'); console.log('4 checks'); /* the guards runner reads the last "<n> checks" line */
