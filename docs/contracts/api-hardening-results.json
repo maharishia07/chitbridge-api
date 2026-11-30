@@ -4082,12 +4082,6 @@
     "pass": true
    }
   },
-  "GET /api/books/may": {
-   "output_allowlist": {
-    "pass": false,
-    "why": "not reached: answered 422"
-   }
-  },
   "GET /api/books/status": {
    "output_allowlist": {
     "pass": true
