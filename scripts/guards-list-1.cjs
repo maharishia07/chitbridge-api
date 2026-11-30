@@ -397,6 +397,7 @@ const GUARDS_PART = [
   'tax-lock-nil-1128.test.cjs', // F4 LEFT (1128): a nil tax close leaves a marker; its lock survives a year reopen
   'year-depreciation-nil-1128.test.cjs', // F3 LEFT (1128): a nil depreciation run writes its marker and passes the year gate
   'yearclose-stock-warning-1129.test.cjs', // GF-MONEY F3 (1129): a year with stock and no closing stock names closing_stock_missing on the close (a warning, never a gate)
+  'practice-over60.test.cjs', // O60 (bizp1): the practice over-60 tile reads the ONE due reader (shop/customer credit days, bill date when none) and keeps disputed money in, named
   'practice-cash-receivables-1129.test.cjs', // MONEY-01 A15 (1129): the practice list's cash_days reads receivables as well as payables
   'acc381-ledger-months.test.cjs', // ACC-381: GET /ledger/:account carries months (server totals per month, hand 30,000 / 20,500, a page keeps them, cost-blind nulls them)
   'acc-new-1-box9.test.cjs', // ⭐ l16-accfix ACC-new-1: VAT201 box 9 counts only entries that carried recoverable VAT (hand 750.00 vs 1,062.50), a reversal nets away; AU G11 unchanged
