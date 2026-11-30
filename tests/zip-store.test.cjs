@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/zip-store.test.cjs — pins lib/zip-store.js (the connector kit's dependency-free ZIP writer), read back by a hand-made reader:

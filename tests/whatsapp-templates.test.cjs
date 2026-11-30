@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/whatsapp-templates.test.cjs — pins lib/whatsapp-templates.js (the only text that may go outside Meta's 24-hour window):

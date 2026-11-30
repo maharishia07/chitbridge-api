@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/connector-fakes.test.cjs — pins the three stand-in servers the connector proofs run against (tools/tally-connector/fake-tally.js, fake-zoho.js, fake-gofrugal.js), started on free ports:

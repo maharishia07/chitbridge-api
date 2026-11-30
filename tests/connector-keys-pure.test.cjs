@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/connector-keys-pure.test.cjs — pins the pure parts of the connector doors (no database):

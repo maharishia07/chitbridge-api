@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/capture-contract-faults.test.cjs — pins how lib/capture-contract.js words a capture route's refusal or fault (today's behaviour):
