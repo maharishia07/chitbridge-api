@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-due-units.test.cjs — the ONE due-date reader and the overdue-tax cash item (lib/books-due.js, ACC-412). Offline, no database.
  * Unit per rule · the refusal path (no due date and no days: no invented date) · fail closed (no terms is flagged, never "not yet due"). Run: node tests/books-due-units.test.cjs

@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-due-one-reader.test.cjs — ACC-412 (Athi 30 Nov): ONE due-date reader (books-engines.dueOf). A bill with no terms is due on its bill date, flagged no_terms, never "not yet due".
  * Hostile fixture first: ONE payable (218.00, no terms, bill date 8 Jul, no due_date key at all) drives datedSide, bandMap, followUp, billBands and the Payables view; all must agree.
