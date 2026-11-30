@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 // @type: unit
 /**
  * tests/bb-p1-2-propose.test.cjs — BB-P1-2 (28 Nov 2026): a firm under posting = owner_approves PROPOSES bank lines; nothing posts. No database, no network.

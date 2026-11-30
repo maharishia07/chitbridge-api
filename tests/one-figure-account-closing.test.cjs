@@ -1,3 +1,4 @@
+// @guard
 /**
  * one-figure-account-closing.test.cjs — ONE-FIGURE RC5 (Athi 28 Nov 2026, batch 1141): an account's closing is read ONE way (lib/books-closing.js closingOf).
  * Two carried totals compared: the Ledger route's closing_minor (paged and not) and the books figure a bank sign-off is checked against (closingAsAt)

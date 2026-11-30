@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-suspense.test.cjs — the suspense items, the clear rules and the caveat (suspense lane, 29 Nov 2026).
  * HAND CASES (minor units, AU, as at 2026-11-29): park A 2 Oct money IN 7500 (Cr 2900 +7500); park B 5 Oct money OUT 3000 (Dr 2900, -3000); a clear of A for 2500 (Dr 2900, -2500).

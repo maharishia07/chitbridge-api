@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 // @type: unit
 /**
  * books-suspense-auditor-door.test.cjs — GET /api/books/suspense/items driven as an AUDITOR through the real door (suspense lane, 29 Nov 2026).

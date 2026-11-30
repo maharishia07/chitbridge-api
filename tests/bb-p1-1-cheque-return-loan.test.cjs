@@ -1,3 +1,4 @@
+// @guard
 /**
  * bb-p1-1-cheque-return-loan.test.cjs — BB-P1-1 (28 Nov 2026): a dishonoured cheque and a loan repayment can be posted from the Bank page's doors.
  * Held here, through the real router over the in-memory store (no database; the SQL of GET /loans is proved on real Postgres, SIT):

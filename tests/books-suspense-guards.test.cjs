@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-suspense-guards.test.cjs — the ONE enforcer of who may touch Suspense (suspense lane, 29 Nov 2026), and the per-account caveat.
  * HAND CASES (AU, minor units): parks MJ/1 7500 from bank account u2 and MJ/2 3000 (money out) from bank account u5; a clear of MJ/1 for 2500.

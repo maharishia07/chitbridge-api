@@ -9,10 +9,6 @@
  */
 'use strict';
 const GUARDS_PART = [
-  'books-suspense.test.cjs', // suspense lane (29 Nov): the aged list's hand cases, items add up to the 2900 balance
-  'books-suspense-clear.test.cjs', // suspense lane: the clear rules (more than is left, double clear, wrong direction, blocked targets)
-  'books-suspense-guards.test.cjs', // suspense lane: who may touch 2900 (park and clear only), the park guard
-  'books-suspense-auditor-door.test.cjs', // suspense lane: GET /suspense/items as an auditor through the real door: 200 with a grant, 403 COST_BLIND on a cost-blind shop, the consent words name the narration
   'firm-connect-1138.test.cjs', // firm-connect-1138 (UX-215/216/220): owner gates, direction pin, caps, fixed invite, costs consent, visits, Home card, bell; its --mutants mode is a CI step
   'w4bank-1130.test.cjs', // wave7 1130: enrolled (every-test-is-enrolled)
   'rw3-counter-name.test.cjs', // wave7 1130: enrolled (every-test-is-enrolled)

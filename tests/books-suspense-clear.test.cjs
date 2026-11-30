@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-suspense-clear.test.cjs — POST /entries with clears_suspense: the rules run on the typed journal through the real chart reader (a stub handle answers the two reads).
  * HAND CASE (AU, minor units): 2900 holds a park MJ/1 of 7500 (Cr). Clear 2500 into 4100 income: passes, ref suspense-clear:MJ/1:t1. Into 1500 bank: refused. 9000: refused. Into a GST ledger: passes with the "BAS to review" note.
