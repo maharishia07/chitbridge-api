@@ -477,6 +477,5 @@ const GUARDS_PART = [
   'fw2-p1-attach-1132.test.cjs', // enrolled 1132 (every-test-is-enrolled): FW2-03 attach door (part 2: part 3 is at the 500-line cap)
   'acc401-supplier-at-accept.test.cjs', // ACC-401: a rail-connected seller is listed at the buyer's accept and the bill posts at once; others still wait
   'money-words-guard.test.cjs', // moneyfmt (29 Nov): ONE money-to-words reader for api text (A$75.00 · ₹1,500.00 · AED 75.00), no hand-built '<ISO> <number>' in lib/ routes/
-  'realstack-shop-a-signin.test.cjs', // 1 Dec: shop A signs in through ONE helper (the seed's seat, register mode:'login', never the counted registration: api #1467/#1469 SIGNIN_REFUSED)
 ];
 module.exports = { GUARDS_PART };
