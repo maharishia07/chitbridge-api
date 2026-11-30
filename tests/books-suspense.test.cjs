@@ -8,7 +8,7 @@
  * Run: node tests/books-suspense.test.cjs
  */
 'use strict';
-const assert = require('assert');
+const assert = require('assert'); let checks = 0; for (const key of ['ok', 'strictEqual', 'deepStrictEqual', 'match', 'notStrictEqual', 'throws', 'rejects']) { const real = assert[key]; if (typeof real === 'function') assert[key] = function () { checks++; return real.apply(this, arguments); }; } /* the guard runner needs a count of checks */
 const S = require('../lib/books-suspense');
 const itemsOf = (rows, day) => S.itemsOf(rows, day, 'AUD'); /* the money sums are in the shop's currency (MoneyOps) */
 const row = (entry_no, posting_date, signed_minor, extra) => Object.assign({ entry_no, posting_date, signed_minor, source_ref: null, reverses_no: null, narration: null }, extra);
@@ -62,5 +62,5 @@ assert.deepStrictEqual([edge.items.length, edge.total_minor, edge.count], [1, -2
   assert.deepStrictEqual([words.count, words.total_minor, words.items[0].amount_minor], [1, 7500, 7500]);
   assert.ok(words.words.startsWith('Includes A$75.00 of unreconciled items in suspense (2900): 1 item, oldest 2026-10-02.'));
   assert.strictEqual(await S.caveatAsAt(real, 'e', undefined, String), null);
-  console.log('books-suspense: ok');
+  console.log('books-suspense: ok · ' + checks + ' checks');
 })();

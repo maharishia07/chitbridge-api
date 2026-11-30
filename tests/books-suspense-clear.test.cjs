@@ -5,7 +5,7 @@
  * Run: node tests/books-suspense-clear.test.cjs
  */
 'use strict';
-const assert = require('assert');
+const assert = require('assert'); let checks = 0; for (const key of ['ok', 'strictEqual', 'deepStrictEqual', 'match', 'notStrictEqual', 'throws', 'rejects']) { const real = assert[key]; if (typeof real === 'function') assert[key] = function () { checks++; return real.apply(this, arguments); }; } /* the guard runner needs a count of checks */
 const path = require.resolve('../db');
 const accounts = [
   { account_id: 'u1', code: '2900', name: 'Suspense', parent_id: null, is_group: false, nature: 'liability', role: 'suspense', currency: 'AUD', active: true },
@@ -46,5 +46,5 @@ const line = (account, dr, cr) => ({ account, dr, cr });
   await assert.rejects(Sus.guardPark("e", ev, 'bank:0123456789abcdef01234567-4'), /signed off for 2026-10-01 to 2026-10-31/);
   signed = [];
   await Sus.guardPark('e', { from: '2900', to: 'bank', date: '2026-10-02' }, 'bank:0123456789abcdef01234567-4');
-  console.log('books-suspense-clear: ok');
+  console.log('books-suspense-clear: ok · ' + checks + ' checks');
 })().catch((err) => { console.error(err); process.exitCode = 1; });

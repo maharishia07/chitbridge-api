@@ -8,7 +8,7 @@
  * Run: node tests/books-suspense-guards.test.cjs
  */
 'use strict';
-const assert = require('assert');
+const assert = require('assert'); let checks = 0; for (const key of ['ok', 'strictEqual', 'deepStrictEqual', 'match', 'notStrictEqual', 'throws', 'rejects']) { const real = assert[key]; if (typeof real === 'function') assert[key] = function () { checks++; return real.apply(this, arguments); }; } /* the guard runner needs a count of checks */
 const S = require('../lib/books-suspense');
 const itemsOf = (rows, day) => S.itemsOf(rows, day, 'AUD'); /* the money sums are in the shop's currency (MoneyOps) */
 const money = (minor) => require('../lib/money-words').moneyWords(minor, 'AUD');
@@ -71,5 +71,5 @@ assert.throws(() => action.journalEvent(AU, { date: '2026-10-02', lines: [{ acco
   /* no custom suspense ledger can exist: the group takes no other ledger (so the one enforcer names every ledger it guards) */
   const plan = [{ account_id: 'g1', code: '2900', is_group: true, role: null }, { account_id: 'u1', code: '2900', is_group: false, role: 'suspense', parent_id: 'g1' }];
   await assert.rejects(require('../lib/books').addAccount({ query: async () => ({ rows: [] }) }, 'e', { name: 'Mystery', parent_id: 'g1' }, { chart: plan }), /Suspense keeps its one ledger/);
-  console.log('books-suspense-guards: ok');
+  console.log('books-suspense-guards: ok · ' + checks + ' checks');
 })();
