@@ -243,6 +243,8 @@ async function richSeed(M, shop, accounts, cash) {
   if (bankRow) {
     /* the statement must tie to the books (BOOKS_FIGURE_DIFFERS): the bank account's balance from the trial balance on the two days, in minor units */
     const balanceOn = async (day) => { const rows = ((await call(M.token, 'GET', '/api/books/trial-balance?asOf=' + day)).body || {}).rows || []; const r = rows.find((x) => String(x.code) === String(bankRow.code)) || {}; return Number(r.dr_minor || 0) - Number(r.cr_minor || 0); };
+    /* an unexplained statement line PARKED in Suspense (a bank line, money in, parked on its own date): GET /suspense/items has an item to list in the owner's answer (the empty-route check); dated before the sign-off below */
+    await step(shop, 'a bank line parked in Suspense', () => call(M.token, 'POST', '/api/books/events', { body: { kind: 'contra', from: 'suspense', to: bankRow.code, amount_minor: 7500, date: addDays(today, -3), narration: 'G3 unexplained line', client_ref: 'bank:' + require('crypto').createHash('sha256').update('g3p' + RUN + shop.code).digest('hex').slice(0, 24) + '-1' } }));
     const day = addDays(today, -1), opening = await balanceOn(addDays(today, -2)), closing = await balanceOn(day);
     await step(shop, 'a signed bank statement', () => call(M.token, 'POST', '/api/books/bank/statements', { body: { account: bankRow.code, currency: cur, file_hash: require('crypto').createHash('sha256').update('g3' + RUN + shop.code).digest('hex'), period_from: day, period_to: day, opening_minor: opening, closing_bank_minor: closing, closing_books_minor: closing, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0 } }));
   }
@@ -315,6 +317,7 @@ async function main() {
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-opening.js'))); /* the opening balances page's reads (server.js mounts it beside books.js) */
+  app.use('/api/books', require(path.join(API, 'routes', 'books-suspense.js'))); /* the parked-items list (server.js mounts it beside books.js): unmounted here GET /suspense/items is a 404 */
   app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });

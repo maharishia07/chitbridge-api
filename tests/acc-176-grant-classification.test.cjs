@@ -41,6 +41,7 @@ require.cache[storePath].exports = stub;
 const A = require(path.join(API, 'middleware', 'books-grant.js'));
 const books = require(path.join(API, 'routes', 'books.js'));
 const booksOpening = require(path.join(API, 'routes', 'books-opening.js'));
+const booksSuspense = require(path.join(API, 'routes', 'books-suspense.js')); /* the Suspense aged list is its own router on the same mount */
 const { isOwner } = require(path.join(API, 'lib', 'owner.js'));
 const access = require(path.join(API, 'lib', 'access.js'));
 const cost = require(path.join(API, 'lib', 'cost.js'));
@@ -80,9 +81,13 @@ function drive(identity, headers, method, routePath) {
     assert.deepStrictEqual(A.unclassifiedGets(planted), ['/planted-export']);
   });
   await t('6 nothing on the allow-list is absent from the router, and nothing is in both lists', () => {
-    const gets = books.stack.concat(booksOpening.stack).filter((l) => l.route && l.route.methods.get).map((l) => l.route.path); /* the opening balances page is its own router on the same mount */
+    const gets = books.stack.concat(booksOpening.stack, booksSuspense.stack).filter((l) => l.route && l.route.methods.get).map((l) => l.route.path); /* the opening balances page is its own router on the same mount */
     assert.deepStrictEqual([...A.GRANT_READS].filter((p) => !gets.includes(p)), []);
     assert.deepStrictEqual([...A.GRANT_READS].filter((p) => p in A.GRANT_HELD_BACK), []);
+  });
+  await t('(suspense, 29 Nov) the aged list GET /suspense/items of routes/books-suspense.js is classified and open to an auditor (read only)', () => {
+    assert.deepStrictEqual(A.unclassifiedGets(booksSuspense), []);
+    assert.ok(A.GRANT_READS.has('/suspense/items'), '/suspense/items is an auditor read: the same figures the owner sees, cost-blind cut inside the route');
   });
   await t('(g, 18 Nov) the opening balances page: both GETs of routes/books-opening.js are classified, and open to an auditor', () => {
     assert.deepStrictEqual(A.unclassifiedGets(booksOpening), []);
