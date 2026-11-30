@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/fable-1130-14-todo-receipt-word.test.cjs — FABLE-1130-14: To do said "3 with no source" where the Day book (CBEvidence.words.nodoc) says "3 no receipt" for the
  * same entries. One word: "receipt". Hand figure: no_source 3 -> "3 with no receipt".

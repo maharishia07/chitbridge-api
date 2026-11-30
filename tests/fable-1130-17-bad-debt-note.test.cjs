@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/fable-1130-17-bad-debt-note.test.cjs — FABLE-1130-17: a period with a write-off says it changes no figure and the adviser decides; a period without says nothing.
  * Hand figure: bad_debts Dr 594.00 (the walk's MJ/2026-27/000004) -> "A$594.00"; a recovery of 94.00 in the same period nets it to 500.00.
