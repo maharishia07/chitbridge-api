@@ -9,3 +9,4 @@ assert.strictEqual(r.status, 2, r.stdout + r.stderr);
 assert.ok(/holder: batch=B7 box=sit-au from=bankfix2/.test(r.stdout), r.stdout);
 assert.ok(/booking row: .*bankfix2/.test(r.stdout), r.stdout);
 console.log('sit-probe-names-holder: ok');
+console.log('3 passed, 0 failed');
