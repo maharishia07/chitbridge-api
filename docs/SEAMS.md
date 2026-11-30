@@ -122,7 +122,7 @@ of file each thing is; this says what already does the job.
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `note` | `device-id.js` | note(where, problem) — |
 | 37 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
-| 37 | `guess` | `move-in.js` | `table` (optional, PR1): |
+| 37 | `guess` | `move-in.js` | `pack` (optional): |
 | 36 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 36 | `names` | `shortcuts.js` |  |
 | 35 | `bkMoney` | `cap-books.js` |  |
