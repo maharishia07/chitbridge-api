@@ -10327,21 +10327,17 @@ var TODAY_BILLS = null, TODAY_AT = 0;
  */
 function dayFigures(rows){
   if (window.CBRollup && CBRollup.totals) return CBRollup.totals(rows);
-  var by = {}, count = 0, ret = 0, gross = 0, refunds = 0, reduced = 0, expN = 0, exp = 0;
+  var by = {}, count = 0, returnCount = 0, gross = 0, refunds = 0, reduced = 0, expenseCount = 0, expenseTotal = 0;
+  function tenderInto(list, sign){ (list||[]).forEach(function(x){ by[x.how] = rmoney((by[x.how]||0) + sign * (Number(x.amount)||0)); }); }
+  function isStockNote(b){ return b.doc === 'despatch' || b.doc === 'receive' || (!!b.business_json && (b.business_json.doc === 'despatch' || b.business_json.doc === 'receive')); }   /* a stock note is no bill (rollup.isStockNote) */
+  function addCreditNote(b){ returnCount++; var split = creditNoteSplit(b); refunds = rmoney(refunds + split.refunded); reduced = rmoney(reduced + split.reduced); tenderInto(b.refunds, -1); }
+  function addExpense(b){ expenseCount++; expenseTotal = rmoney(expenseTotal + Math.abs(Number(b.total)||0)); tenderInto(b.spent, -1); }
+  function addSale(b){ count++; gross = rmoney(gross + (Number(b.total)||0)); tenderInto(b.payments, 1); }
   (rows || []).forEach(function(b){
-    if (b && (b.doc === 'despatch' || b.doc === 'receive' || (b.business_json && (b.business_json.doc === 'despatch' || b.business_json.doc === 'receive')))) return;   /* a stock note is no bill (rollup.isStockNote) */
-    if (b && b.kind === 'credit_note') {
-      ret++; var split = creditNoteSplit(b); refunds = rmoney(refunds + split.refunded); reduced = rmoney(reduced + split.reduced);
-      (b.refunds||[]).forEach(function(x){ by[x.how] = rmoney((by[x.how]||0) - (Number(x.amount)||0)); });
-    } else if (b && b.kind === 'expense') {
-      expN++; exp = rmoney(exp + Math.abs(Number(b.total)||0));
-      (b.spent||[]).forEach(function(x){ by[x.how] = rmoney((by[x.how]||0) - (Number(x.amount)||0)); });
-    } else if (b) {
-      count++; gross = rmoney(gross + (Number(b.total)||0));
-      (b.payments||[]).forEach(function(p){ by[p.how] = rmoney((by[p.how]||0) + (Number(p.amount)||0)); });
-    }
+    if (!b || isStockNote(b)) return;
+    if (b.kind === 'credit_note') addCreditNote(b); else if (b.kind === 'expense') addExpense(b); else addSale(b);
   });
-  return { count: count, returns: ret, gross: gross, refunds: refunds, reduced: reduced, expenseCount: expN, expenses: exp, total: rmoney(gross - refunds - reduced - exp), by: by };
+  return { count: count, returns: returnCount, gross: gross, refunds: refunds, reduced: reduced, expenseCount: expenseCount, expenses: expenseTotal, total: rmoney(gross - refunds - reduced - expenseTotal), by: by };
 }
 async function todayBills(){
   /* a short memo so opening the menu three times does not re-read the store three times */
@@ -10402,10 +10398,10 @@ function menuTodayBody(){
   bills = bills || [];
   /* ⭐ THE SAME FIGURES AS THE HEADER AND THE MENU CARD: all three read dayFigures() — the day's arithmetic is written once.
    * Sales are the sale rows (gross); Net is what is left after returns and expenses (total); a sale is never negative (M48, 2026-10-10). */
-  var fig = dayFigures(bills);
-  var n = fig.count, net = fig.total, total = fig.gross, by = fig.by;
+  var figures = dayFigures(bills);
+  var n = figures.count, net = figures.total, total = figures.gross, by = figures.by;
   var saved = bills.reduce(function(a, b){ return a + (Number(b.saved) || 0); }, 0);
-  var returned = rmoney(fig.refunds + fig.reduced), expensed = fig.expenses;
+  var returned = rmoney(figures.refunds + figures.reduced), expensed = figures.expenses;
   /* what moved: quantity per product across today's lines */
   var moved = {};
   bills.forEach(function(b){ (b.lines || []).forEach(function(l){
