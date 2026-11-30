@@ -160,7 +160,7 @@ const SUPP = '33333333-3333-4333-8333-333333333333';
   const nextYr = await B.postEntry(db, SHOP, { type: 'expense', date: '2027-04-05', currency: 'INR', class: 'rent', amount: 100, paid_from: 'cash', source_ref: 'chit:ny' });
   ok('an entry in 2027-28 creates that year\'s months', nextYr.ok && T.periods.filter((p) => p.fiscal_year === '2027-28').length === 13);
   let sn = null; try { await B.balanceSheet(db, SHOP, '2027-04-30'); } catch (e) { sn = e; }
-  ok('while last year\'s Suspense is not nil the next year is REFUSED by name (never an empty carry that "balances")', sn && sn.code === 'SUSPENSE_NOT_NIL' && /Suspense is not nil/.test(sn.message), sn && sn.message);
+  ok('while last year\'s Suspense is not nil the next year is READ with Suspense a carried row (never refused, never an empty carry that "balances")', !sn && (await B.trialBalance(db, SHOP, '2027-04-30')).balanced === true, sn && sn.message);
   await B.postEntry(db, SHOP, { type: 'manual', owner: true, narration: 'Opening difference was the owner\'s capital', date: '2026-09-30', currency: 'INR', lines: [{ account: '2900', dr: 6000 }, { account: '3000', cr: 6000 }] });
   const cash = T.accounts.find((a) => a.role === 'cash');
   const closing = (await B.trialBalance(db, SHOP, '2027-03-31')).rows.find((r) => r.code === cash.code);

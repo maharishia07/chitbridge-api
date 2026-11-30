@@ -5872,6 +5872,19 @@
         "pr": "web firm-connect-1138 (the Network card in Who can see my books)",
         "since": "2026-11-28"
       }
+    },
+    "GET /api/books/may": {
+      "file": "books-may.js",
+      "trips": 0,
+      "wire": 0,
+      "fired": true,
+      "status": 200,
+      "floor_is_cost": true,
+      "basis": "REQ-ACTION-GRANT 30 Nov 2026: in-memory predicates only (lib/books-may.js), no statement is sent: the cost IS the floor (0 trips, 0 wire); asked once per screen scope per session by the web",
+      "awaiting_client": {
+        "pr": "web REQ-ACTION-GRANT (the screens ask GET /api/books/may once per scope; the api route lands first)",
+        "since": "2026-11-30"
+      }
     }
   }
 }

@@ -119,7 +119,7 @@ const ALLOWED_FOR_ENGINE = new Set(['../db', './money', './regional', './contain
 const ADOPTION_LIBS = [   // could be someone else's — see ENGINE-CORE.md "What is NOT engine"
   /* ⭐ [BOOKS v2] the ONE door to the books engines (CBPosting, CBAccountsPacks, CBReceivables, CBLedger, CBBookPack) and
      the row ↔ engine-shape mapping. Decides nothing: every debit, credit, due date, allocation and balance is theirs. */
-  'books-engines.js', 'books-due.js', /* ACC-412: the one due-date reader, split out of books-engines (date arithmetic = CBReceivables.dueDate) */
+  'books-engines.js', 'books-due.js', 'books-follow-rows.js' /* the follow-up ageing rows, split out of books-engines (decides nothing: the bucket list is CBLedger's) */, /* ACC-412: the one due-date reader, split out of books-engines (date arithmetic = CBReceivables.dueDate) */
   /* ⭐⭐ ADOPTION IN THE MOST LITERAL SENSE THE LIST HAS: gherkin.js implements SOMEBODY ELSE'S FORMAT, and the
      test for adoption — "if the standard changed tomorrow, this file changes and nothing else does" — is not
      an argument here, it is the definition. It decides nothing. Given/When/Then already IS what a test case
@@ -257,7 +257,7 @@ const INFRA_LIBS = [
   /* API-1 output allow-list (S34): the filter that keeps a success answer to the keys its closed schema lists — HTTP plumbing, not a rule of the platform. (2026-10-23) */
   'output-allowlist.js',
   'books-contract.js', 'books-narration.js', /* AU R8: a narration said in words, one reader over the store's bill numbers; infra, no platform rule */
-  'books-grant.js', 'books-grants-contract.js', 'books-action.js', 'books-actions-contract.js', /* ACC-176b: the adviser's maker-checker steps (a store-side record of who prepared, reviewed and accepted) and its contract: infra around the one posting writer, no rule of the platform */
+  'books-grant.js', 'books-grants-contract.js', 'books-may.js', 'books-may-contract.js', /* REQ-ACTION-GRANT: what a seat may do on four screens (gate predicates and the read's contract); no money, tax or rule */ 'books-action.js', 'books-actions-contract.js', /* ACC-176b: the adviser's maker-checker steps (a store-side record of who prepared, reviewed and accepted) and its contract: infra around the one posting writer, no rule of the platform */
   'tax-contract.js',
   /* API-4 sweep, marketing: the contracts of the Marketing, offer-service, network-offers and combo-templates routes (their OpenAPI operations and the words of their refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
   'marketing-contract.js',
@@ -629,7 +629,7 @@ const ENGINE_OTHER = [
   /* ⭐ THE BILLS FOLDER (2026-10-01): folder-inventory.js — the system folders numbered with the ledger, and the ONE document
      classification the inbox and the folders share; bill-steps.js — the bill lifecycle derived from existing records. CB's own
      decisions. folder-views.js — what a view folder holds (the rule's matches), plumbing over select + match. */
-  'folder-inventory.js', 'bill-steps.js', 'folder-views.js',
+  'folder-inventory.js', 'bill-steps.js', 'folder-views.js', 'bill-owed.js', 'bill-reads.js',
   /* shop-actors.js — SEC-103: is this actor one of the shop's own, asked before a write stores an actor id */
   'shop-actors.js',
   /* bill-privacy.js — where a bill's step is written (the folder's messaging level) and what a holder may read of the other copy (2026-10-01) */

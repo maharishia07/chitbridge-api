@@ -32,6 +32,17 @@ const HAND = /`?\$\{(currency|cur|ccy|stated)\} \$\{|\b(currency|cur|ccy|stated|
 const SHAPES = ["x = currency + ' ' + total", "x = cur + ' ' + n.toFixed(2)", 'x = `${currency} ${n}`', "x = 'AUD ' + n", "x = pack.currency + ' ' + n"];
 t('the scan rule catches each hand-built shape', () => SHAPES.forEach((line) => assert.ok(HAND.test(line), line)));
 t('a missing or non-numeric amount is refused (fail closed): the empty word, never NaN or 0.00', () => [null, undefined, '', 'abc', NaN].forEach((x) => assert.strictEqual(w(x, 'AUD'), '')));
+/* curword (30 Nov 2026): the currency is named ONCE - symbol OR code, never both. Hand-computed: 500 minor AUD = A$5.00 (A$ is only Australia's: no code); INR = ₹5.00; AED = AED 5.00 (the code leads);
+ * USD = $5.00 USD (a bare $ is shared by many: the code); JPY 500 = ¥500 JPY (¥ is shared with CNY). Fails when undone: books.named back to 'A$5.00 AUD'. */
+const { moneyNamed: nm } = require('../lib/money-words');
+const Books = require('../lib/books');
+t('named AU: A$5.00, no AUD beside it', () => { assert.strictEqual(nm(500, 'AUD'), 'A$5.00'); assert.strictEqual(Books.named(500, 'AUD'), 'A$5.00'); });
+t('named IN: ₹5.00, no INR beside it', () => { assert.strictEqual(nm(500, 'INR'), '₹5.00'); assert.strictEqual(Books.named(500, 'INR'), '₹5.00'); });
+t('named AE: AED 5.00 (code once)', () => { assert.strictEqual(nm(500, 'AED'), 'AED 5.00'); assert.strictEqual(Books.named(500, 'AED'), 'AED 5.00'); });
+t('named: a bare shared symbol takes the code', () => { assert.strictEqual(nm(500, 'USD'), '$5.00 USD'); assert.strictEqual(nm(500, 'JPY'), '¥500 JPY'); assert.strictEqual(nm(-500, 'USD'), '-$5.00 USD'); });
+t('named: NZ$ / S$ stay symbol-only; blank stays blank', () => { assert.strictEqual(nm(500, 'NZD'), 'NZ$5.00'); assert.strictEqual(nm(500, 'SGD'), 'S$5.00'); assert.strictEqual(nm(null, 'AUD'), ''); });
+t('no named text doubles an unambiguous symbol with its code (A$5.00 AUD)', () => ['AUD', 'INR', 'NZD', 'SGD', 'CAD'].forEach((c) => assert.ok(!/ [A-Z]{3}$/.test(Books.named(12345, c)), c + ': ' + Books.named(12345, c))));
+t('books.js writes no code-appending named() of its own', () => assert.ok(!/includes\(currency\)\s*\?\s*money/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'books.js'), 'utf8'))));
 const bad = [];
 for (const dir of ['lib', 'routes']) for (const f of fs.readdirSync(path.join(__dirname, '..', dir))) {
   if (!f.endsWith('.js') || SKIP.test(f)) continue;
