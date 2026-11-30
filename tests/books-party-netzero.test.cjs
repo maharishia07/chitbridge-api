@@ -1,7 +1,7 @@
 /**
  * books-party-netzero.test.cjs — BB-P1-3 (bank to books): a bank line paid to a NAMED supplier posts through the REAL compose (POST /events kind bank_expense_supplier) as ONE entry that
- * keeps the party, the expense class and the GST split, and leaves the supplier at nil. Gate origin: test/bb-party-netzero e92f6bf37 (a hand-made entry); this one runs the engine's own kind.
- * Hand figures (AUD, minor units): Origin Energy direct debit 330.00 incl GST: expense 30000, GST 3000 (330/11), Cr supplier 33000, Dr supplier 33000, Cr bank 33000.
+ * keeps the expense class and the GST split and touches no supplier ledger (RULING 30 Nov 2026, Xero "Spend money" / QuickBooks "Expense": no open bill = one plain expense, Dr class + GST input / Cr bank; an open bill of the same amount is ASKED and paid through POST /payments). Gate origin: test/bb-party-netzero e92f6bf37 (a hand-made entry); this one runs the engine's own kind.
+ * Hand figures (AUD, minor units): Origin Energy direct debit 330.00 incl GST: expense 30000, GST 3000 (330/11), Cr bank 33000. The supplier ledger and party items stay at nil.
  * Proves: one entry (client_ref replay = the same entry) · voucher Payment · the lines · party_item rows net 0 · no open item · /dues none · statement Cr 330 + Dr 330 closing 0 · BAS 1B 30.00, G11 330.00 ·
  * reversal keeps it at 0 (no reopened bill) · the day book kind · the old shapes (expense + supplier + bank tax) still refused in words.
  * Compare (two carried totals): the party items sum vs the Suppliers control on the trial balance, both 0, and the bank ledger 33000 out vs the bank row in the same entry.
@@ -28,10 +28,9 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', t
   const again = await q('POST', '/events', body);
   ok('the same client_ref answers the SAME entry (duplicate), no second posting', again.status === 200 && again.body.entry_id === r.body.entry_id, JSON.stringify(again.body).slice(0, 200));
   const lines = (pre.body.lines || []).map((l) => [l.code, l.dr_minor, l.cr_minor, l.party ? 'P' : null]);
-  eq('the lines: Dr 6030 30000 · Dr 2210 3000 · Cr 2100 33000 (party) · Dr 2100 33000 (party) · Cr 1500 33000', lines, [['6030', 30000, 0, null], ['2210', 3000, 0, null], ['2100', 0, 33000, 'P'], ['2100', 33000, 0, 'P'], ['1500', 0, 33000, null]]);
+  eq('the lines: Dr 6030 30000 · Dr 2210 3000 · Cr 1500 33000 (no supplier ledger)', lines, [['6030', 30000, 0, null], ['2210', 3000, 0, null], ['1500', 0, 33000, null]]);
   const mine = T.items.filter((i) => String(i.party_id) === SUPP);
-  eq('party_item: two rows, one document, net 0', [mine.length, [...new Set(mine.map((i) => i.against_ref))].length, mine.reduce((t, i) => t + i.amount_minor, 0)], [2, 1, 0]);
-  eq('the two rows read as a bill and an advance payment of one document (BILL_KIND / CREDIT_KIND maps), not a credit note (on_account)', mine.map((i) => i.ref_kind).sort(), ['advance', 'bill']);
+  eq('party_item: none (a plain expense opens no bill and no advance for the supplier)', mine.length, 0);
   const creditors = (await X.store.accounts(X.db, SHOP)).find((a) => a.role === 'creditors');
   eq('openItems(creditors) = none', (await X.store.openItems(X.db, SHOP, creditors.account_id, '2026-10-10')).filter((i) => String(i.party_id) === SUPP).length, 0);
   const dues = await q('GET', '/dues?side=supplier&asOf=2026-10-10');
@@ -39,8 +38,7 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', t
   ok('GET /dues (supplier): nothing owed', !row || (row.balance_minor === 0 && !Object.values(row.buckets || {}).some((n) => n)), JSON.stringify(dues.body).slice(0, 300));
   const st = await q('GET', '/party/' + SUPP + '/statement?from=2026-10-01&to=2026-10-31');
   const sl = st.body.lines || [];
-  ok('the statement shows a credit 330 and a debit 330', sl.length === 2 && sl.some((l) => l.cr_minor === 33000) && sl.some((l) => l.dr_minor === 33000), JSON.stringify(st.body).slice(0, 300));
-  eq('…and closes at 0', sl.length ? sl[sl.length - 1].running_minor : null, 0);
+  eq('the supplier statement has no line (the money left the bank for an expense, not for a bill)', sl.length, 0);
   eq('GET /party/:id/bills open: none', ((await q('GET', '/party/' + SUPP + '/bills?side=supplier&state=open&asOf=2026-10-10')).body.bills || []).length, 0);
   const ret = await q('GET', '/returns?period=2026-Q2&simpler=0');
   const box = (c) => (ret.body.boxes || []).find((b) => b.code === c) || {};
