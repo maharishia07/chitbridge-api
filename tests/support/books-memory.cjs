@@ -288,6 +288,10 @@ function create() {
       return [...days.values()].sort((p, q) => p.day.localeCompare(q.day)).map((d) => ({ day: d.day, sold: money(d, 'sold'), taken: money(d, 'taken'), bills: d.bills }));
     },
     soldEntriesSql: require('../../lib/books-store').soldEntriesSql,
+    accountMonthRowsSql: require('../../lib/books-store').accountMonthRowsSql /* DRIFT R6: SQL text only, nothing to twin */,
+    currencyCountSql: require('../../lib/books-store').currencyCountSql,
+    roleNetSql: require('../../lib/books-store').roleNetSql,
+    ACCOUNT_GRAIN: require('../../lib/books-store').ACCOUNT_GRAIN,
     LOAN_HAS_INSTALMENTS_WORDS: require('../../lib/books-store').LOAN_HAS_INSTALMENTS_WORDS,
     loanRefSql: require('../../lib/books-store').loanRefSql,
     YOY_STATEMENT: require('../../lib/books-store').YOY_STATEMENT,
