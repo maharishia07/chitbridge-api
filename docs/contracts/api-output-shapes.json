@@ -3493,7 +3493,10 @@
                       ]
                     },
                     "unexplained_minor": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "to": {
                       "type": [
@@ -3516,6 +3519,7 @@
                       ],
                       "enum": [
                         "unexplained",
+                        "contradicted",
                         "books_moved",
                         "earlier_untied",
                         "not_comparable",
@@ -3535,7 +3539,10 @@
                       ]
                     },
                     "apart_minor": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "since_n": {
                       "type": "integer"
@@ -3588,6 +3595,35 @@
                         "integer",
                         "null"
                       ]
+                    },
+                    "later_statement": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "period_from",
+                        "period_to"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "period_from": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "period_to": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "additionalProperties": false
@@ -3610,7 +3646,10 @@
                       ]
                     },
                     "unexplained_minor": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "to": {
                       "type": [
@@ -3622,9 +3661,39 @@
                       "type": "string",
                       "enum": [
                         "unexplained",
+                        "contradicted",
                         "books_moved",
                         "earlier_untied"
                       ]
+                    },
+                    "later_statement": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "period_from",
+                        "period_to"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "period_from": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "period_to": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "additionalProperties": false
@@ -3675,6 +3744,7 @@
                 ],
                 "enum": [
                   "unexplained",
+                  "contradicted",
                   "books_moved",
                   "earlier_untied",
                   "not_comparable",
@@ -3740,7 +3810,10 @@
                       "type": "integer"
                     },
                     "unexplained_minor": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "tied": {
                       "type": "boolean"
@@ -3772,6 +3845,7 @@
                       ],
                       "enum": [
                         "unexplained",
+                        "contradicted",
                         "books_moved",
                         "earlier_untied",
                         "not_comparable",
@@ -3803,10 +3877,42 @@
                       ]
                     },
                     "apart_now_minor": {
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "stale": {
                       "type": "boolean"
+                    },
+                    "later_statement": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "period_from",
+                        "period_to"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "period_from": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "period_to": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "additionalProperties": false
@@ -6019,6 +6125,7 @@
                   ],
                   "enum": [
                     "unexplained",
+                    "contradicted",
                     "books_moved",
                     "earlier_untied",
                     "not_comparable",
@@ -6053,10 +6160,42 @@
                   ]
                 },
                 "apart_now_minor": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "stale": {
                   "type": "boolean"
+                },
+                "later_statement": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "name",
+                    "period_from",
+                    "period_to"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "period_from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "period_to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
                 }
               }
             }
@@ -52853,13 +52992,17 @@
                   ],
                   "enum": [
                     "unexplained",
+                    "contradicted",
                     "books_moved",
                     "earlier_untied",
                     null
                   ]
                 },
                 "apart_now_minor": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "moved_minor": {
                   "type": [
@@ -52887,6 +53030,35 @@
                 },
                 "earlier_untied_minor": {
                   "type": "integer"
+                },
+                "later_statement": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "name",
+                    "period_from",
+                    "period_to"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "period_from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "period_to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
                 }
               },
               "additionalProperties": false,
@@ -53029,6 +53201,7 @@
                   ],
                   "enum": [
                     "unexplained",
+                    "contradicted",
                     "books_moved",
                     "earlier_untied",
                     null
@@ -53075,6 +53248,35 @@
                     "integer",
                     "null"
                   ]
+                },
+                "later_statement": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "required": [
+                    "name",
+                    "period_from",
+                    "period_to"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "period_from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "period_to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
                 }
               },
               "additionalProperties": false,

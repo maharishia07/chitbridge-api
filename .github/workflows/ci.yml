@@ -427,6 +427,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-accepted-link.realstack.cjs
+      - name: FABLE-1130C-01 · a sign-off a later worked file contradicts - the marked line's date inside the signed period, an undo only in the same account and file, a later month never (real Postgres, temp tables)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-statement-contradicted.realstack.cjs
       - name: ACC-348a · the list row's bill_total equals the detail's, with its currency, in IN / AU / AE (real Postgres)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41

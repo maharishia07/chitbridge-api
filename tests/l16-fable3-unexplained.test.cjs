@@ -16,7 +16,7 @@ const stub = (rows) => ({ async query(sql, values) { if (/unnest[(]/.test(sql)) 
   await t('one currency: the accounts add, the earliest end is the date (Moonee: A$354.32)', async () => {
     const out = await LOG.unexplained(stub([row('a1', '2026-10-31', '-35432', 'AUD'), row('a2', '2026-09-30', 0, 'AUD')]), E);
     assert.deepStrictEqual([out.currency, out.unexplained_minor, out.to], ['AUD', 35432, '2026-09-30']);
-    assert.deepStrictEqual(out.by_currency, [{ currency: 'AUD', unexplained_minor: 35432, to: '2026-09-30', why: 'unexplained' }]);
+    assert.deepStrictEqual(out.by_currency, [{ currency: 'AUD', unexplained_minor: 35432, to: '2026-09-30', why: 'unexplained', later_statement: null }]);
     assert.strictEqual(out.accounts[0].unexplained_minor, 35432);
     assert.ok(/DISTINCT ON \(c\.account_id\)/.test(stub.sql) && /kind = 'statement'/.test(stub.sql), 'the newest sign-off per account');
   });
