@@ -11,7 +11,10 @@ let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'SEAT-MATRIX.md'), 'utf8').replace(/\r\n/g, '\n');
 const built = tool.build();
-ok('the doc equals what the code says (node tools/seat-matrix.cjs --write)', doc === tool.render());
+/* CIFIX (29 Nov, class 1): a stale generated doc is a WARNING in a PR (CB_GENERATED=regen); the develop regen job rewrites it. main and batch/* (strict) and a laptop keep it red. */
+const stale = doc !== tool.render();
+if (stale && process.env.CB_GENERATED === 'regen') console.log('   warn docs/SEAT-MATRIX.md is stale (regen mode: develop regenerates it; node tools/seat-matrix.cjs --write)');
+ok('the doc equals what the code says (node tools/seat-matrix.cjs --write)', !stale || process.env.CB_GENERATED === 'regen');
 ok('no unknown gate and no contract-vs-gate disagreement', built.problems.length === 0, built.problems.join('\n          '));
 const row = (key) => built.rows.find((r) => r.key === key);
 const cells = (key) => row(key).cells.map(String).join('|');
