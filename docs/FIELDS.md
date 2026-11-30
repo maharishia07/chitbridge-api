@@ -1783,6 +1783,13 @@ The five ride beside `items[]`. web `public/app/core.js` SIBS now lists them, so
 | GET /api/books/bank/log `statements[]` (BANKGRID1, 30 Nov 2026; bank4: `reopened_statements[]` carries the SAME keys as null, an undone sign-off is history, not a reconciliation, and is judged against no books) | `status` · `why` · `apart_now_minor` · `moved_minor` · `moved_signed_minor` · `books_now_minor` · `stale` · `earlier_untied_n` · `earlier_untied_minor` | The ONE status of each sign-off row (lib/bank-status.js statusOfRow via booksFields, one MOVED_SQL trip in lib/bank-rec-log.js judgedRows), the same words as GET /bank/statement-files `unexplained`: carried difference first, then the books moved since the sign-off (moved_minor absolute, moved_signed_minor signed, null when not comparable), then an earlier untied month. The Bank month grid reads these (bkhUnexplainedIn), never difference_minor alone. Carried, never recomputed by the web. Owner cb-finance. |
 | `/ledger/:account` `lines[]` · `/party/:id/statement` `lines[]` · `made_by` · `recorded_at` | string or null · ISO instant or null | read-only (P-H, R8-06): who made the entry (the identity name) and when the ledger took it: the SAME two keys and values the Day book entry carries (lib/books-daybook entryOf). null when unknown. Guard: tests/traceable-rows.test.cjs |
 
+## Unpaid bills, one reader · `bill` owed keys (REQ-UNPAID-BILLS, FABLE-1130-6, 2026-11-30)
+
+| Route | Key | Meaning |
+|---|---|---|
+| GET /api/folders/:id/chits `chits[].bill` | `owed_minor` · `of_minor` · `part_paid` · `bill_date` · `party_id` · `party_uncovered_minor` · `waiting_to_post` | what the BOOKS still owe on this bill (integer minor, netted per party by lib/books-party-bills.owedRows, never the chit face value) · the bill face (minor) · true when the books still owe part of it and part is paid (owed > 0 and face > owed; false when none or all is owed) · the bill own date (ISO day, not the filing day) · the party · what the books owe that party beyond its open chits (minor) · true for a received bill the books do not hold yet. null (false for waiting_to_post) when the books are off or hold no such bill; `open` and `paid` follow owed_minor. A cost-blind reader never gets the money keys (lib/cost-view VIEW_BILL_KEEP drops them). |
+| GET /api/folders/:id/chits `counts` | `waiting` | integer: received bills waiting to post, in neither open nor closed; `open` + `closed` + `waiting` = `total`. GET /api/folders: a Bills folder `count` is the bills the books owe. |
+
 ## The Overview across the financial-year start · `year_split` (PF-2, 2026-11-30)
 
 | Route | Key | Meaning |

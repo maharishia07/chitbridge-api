@@ -23619,7 +23619,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-19 PR#1365 paramq-api a800b5b99: diff origin/main..HEAD of routes/folders.js read for this route. PURE: SQL fragments wrapped in frag() (String(text), identical text to the bare ${}), no input schema, output shape, error code, status code or behaviour change. 13 machine columns still true.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#1572 REQ-UNPAID-BILLS (independent review, not the builder; diff read: lib/bill-owed.js, lib/bill-steps.js, lib/folder-views.js, routes/folders.js counts, lib/cost-view VIEW_BILL_KEEP): hash 28008633dc9ce75b UNMOVED (routes/folders.js list handler untouched); the Bills folder door count now means the bills the books owe (meaning change, shape unchanged, noted in API-CHANGELOG); business owner cb-finance. SIGNED-PENDING-RUN: sit-au business run. Prior: cb-api (independent re-sign, not the builder) 2026-11-19 PR#1365 paramq-api a800b5b99: diff origin/main..HEAD of routes/folders.js read for this route. PURE: SQL fragments wrapped in frag() (String(text), identical text to the bare ${}), no input schema, output shape, error code, status code or behaviour change. 13 machine columns still true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -23651,7 +23651,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/folders.js",
    "line": 437,
-   "hash": "cb977f1f071be92d",
+   "hash": "e85bad147af6e75a",
    "does": "A folder id and paging in -> we list the chits filed in that folder, or a view folder's rule matches, hiding costs from a blind reader -> a page of chits with counts.",
    "errors": {
     "count": 0,
@@ -23757,7 +23757,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-30 PR#616 stage2 (re-sign)",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#1572 REQ-UNPAID-BILLS (independent review, not the builder; diff read: lib/bill-owed.js, lib/bill-steps.js, lib/folder-views.js, routes/folders.js counts, lib/cost-view VIEW_BILL_KEEP): RE-SIGN at e85bad147af6e75a, 13 columns true. Additive keys only (counts.waiting; bill.owed_minor, of_minor, bill_date, party_id, party_uncovered_minor, waiting_to_post), integer minor named _minor, ISO dates; the owed figure comes from the one reader books-party-bills.owedRows (no per-chit SQL sum, the web adds and compares nothing: web #939 reads only these fields); a cost-blind reader loses the money keys through the VIEW_BILL_KEEP allowlist; no new status, code or request key; FIELDS rows and API-CHANGELOG line added by this sign-off. SIGNED-PENDING-RUN: unit proof green (unpaid-bills-one-reader), the SQL path (party_item read) is unproven until the sit-au business run. Prior: cb-api 2026-10-30 PR#616 stage2 (re-sign)",
     "lifecycle": "stable"
    },
    "status": "meets standard",

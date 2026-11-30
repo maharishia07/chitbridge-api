@@ -9,15 +9,15 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 226 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 219 | `rows` | `crm.js` | still in them: |
-| 201 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 227 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 221 | `rows` | `crm.js` | still in them: |
+| 202 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 192 | `words` | `variant.browser.js` |  |
-| 166 | `withEntity` | `books-hooks.js` |  |
+| 167 | `withEntity` | `books-hooks.js` |  |
 | 152 | `answer` | `availability.js` | from March; then nearest. |
 | 149 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 144 | `item` | `bank-band.js` |  |
-| 137 | `money` | `bill-privacy.js` | the api's line money: |
+| 138 | `money` | `bill-privacy.js` | the api's line money: |
 | 121 | `list` | `cap-flag.js` |  |
 | 118 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 116 | `entry` | `books-store.js` |  |
@@ -46,28 +46,28 @@ of file each thing is; this says what already does the job.
 | 78 | `toast` | `cb-words.js` |  |
 | 78 | `record` | `access-events.js` |  |
 | 78 | `failed` | `service.js` | what every catch answers: |
+| 76 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 76 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
-| 75 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 75 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 75 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 71 | `host` | `chit-sheet.js` |  |
 | 71 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
+| 70 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 70 | `shape` | `books-practice.js` | a client's practice row: |
 | 70 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 69 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 69 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
-| 69 | `verdict` | `books-advice-in.js` | the verdict for a received advice: |
 | 69 | `view` | `books-payables.js` | group: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 68 | `named` | `bank-rec-log.js` | W15-71: |
+| 68 | `facts` | `bill-steps.js` | MY state_log — |
 | 68 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
-| 67 | `facts` | `bill-steps.js` | MY state_log — |
 | 66 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `body` | `books-acting.js` | a write's body: |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
+| 65 | `account` | `home-facts.js` | OMITTED: |
 | 64 | `view` | `country-ready.js` |  |
 | 64 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
-| 64 | `account` | `home-facts.js` | OMITTED: |
 | 62 | `note` | `dbwatch.js` |  |
 | 62 | `live` | `receivables.js` | the allocations that still count: |
 | 61 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
@@ -77,11 +77,11 @@ of file each thing is; this says what already does the job.
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 55 | `status` | `books-backfill.js` | read: |
 | 55 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
+| 54 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 53 | `closeModal` | `app.html` |  |
 | 53 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 53 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 53 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
-| 53 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 52 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 51 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `gate` | `country-setup.js` | gate(h, entity): |
@@ -149,11 +149,11 @@ of file each thing is; this says what already does the job.
 | 31 | `model` | `chit-sheet.js` |  |
 | 31 | `panel` | `sides.js` |  |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
+| 31 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 30 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 30 | `head` | `list-ctl.js` |  |
 | 30 | `field` | `ui-field.js` | the part: |
 | 30 | `post` | `books-manual.js` | POST /events — |
-| 30 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 30 | `summary` | `catalogue-read.js` | A count a person can act on: |
 | 30 | `move` | `rail.js` | Order = the order the server refused in: |
 | 30 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
@@ -206,6 +206,6 @@ of file each thing is; this says what already does the job.
 | 23 | `said` | `cap-shop.js` |  |
 | 23 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
 | 23 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
+| 23 | `terms` | `books-store-parties.js` | the party's credit terms, from whichever list holds them (a customer's for a sale, a supplier's for a purchase |
 | 23 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |
 | 23 | `fallback` | `locale.browser.js` | XC-1119 (Athi 19 Nov): |
-| 23 | `report` | `raida.js` | register at the one moment it must not. |
