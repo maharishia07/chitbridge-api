@@ -45,4 +45,4 @@ check('the refusal helper is closed to composition only: case-insensitive, and n
   assert.equal(R.composition(null), null);
 });
 console.log(fail ? '\n' + fail + ' failed' : '\nall passed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

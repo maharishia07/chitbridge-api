@@ -23,4 +23,4 @@ check('a file outside the source folders runs the full list', pick({ listed, cha
 check('no changed file found runs the full list', pick({ listed, changed: [], trace }).files === listed);
 check('a mix with one core file is full', pick({ listed, changed: ['routes/x.js', 'lib/ledger.js'], trace }).files === listed);
 console.log(checks + ' checks' + (bad ? ', ' + bad + ' FAILED' : ''));
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

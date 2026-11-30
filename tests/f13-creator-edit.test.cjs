@@ -36,4 +36,4 @@ check('migration: header has run order, rollback and check; idempotent; no DELET
 });
 check('MANIFEST lists the file as Athi runs', () => assert(/RUN-2026-11-22-b909-identities-creator-narrow\.sql[^\n]*\| Athi \|/.test(read('migrations/MANIFEST.md'))));
 console.log('\n' + (pass + fail) + ' checks · ' + pass + ' passed · ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

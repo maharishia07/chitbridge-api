@@ -109,4 +109,4 @@ if (!fails.length) console.log('  OK - a refused origin answers 403, named, and 
 
 fails.forEach((f) => console.error('  x ' + f));
 if (!fails.length) console.log(`  OK — headers declared on both sides (${pass} checks)\n`);
-process.exit(fails.length ? 1 : 0);
+process.exitCode = fails.length ? 1 : 0;

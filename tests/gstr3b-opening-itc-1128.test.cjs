@@ -57,4 +57,4 @@ test('B · a return of 8,000.00 against a carry of 5,000.00: the 3,000.00 shortf
 });
 
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
