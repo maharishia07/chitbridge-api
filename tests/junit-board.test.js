@@ -182,10 +182,11 @@ function post(port, body, where) {
     const list = listSrc.slice(listSrc.indexOf('const GUARDS'), listSrc.indexOf('];', listSrc.indexOf('const GUARDS')));
     const files = [...list.matchAll(/'([^']+\.test\.c?js)'/g)].map((m) => m[1]);
     const board = new Set(require('../data/test-cases.json').cases.map((c) => c.case_key));
-    const off = files.filter((f) => !board.has(GKEY(f)));
+    const cov = require('./support/board-coverage.cjs').boardCoverage(files, board);
+    const off = cov.off;
     /* ⚠ said, not failed: a guard added since the board was rebuilt is recorded and named back as not_on_board */
     if (off.length) console.log('       (not yet on the board: ' + off.join(', ') + ' — run C:\\dev\\board.cjs)');
-    assert.ok(files.length > 100 && off.length * 10 < files.length, off.length + ' of ' + files.length + ' guards are not board cases');
+    assert.ok(files.length > 100 && cov.ok, cov.message);
   });
 
   await it('⭐ the testing scope is mintable and reaches the JUnit door — and nothing a CI box should not', () => {
