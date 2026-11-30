@@ -20,6 +20,7 @@ schema.hasTable = async () => true; schema.hasColumn = async () => true;
 B.settingOf = async () => SETTING;
 B.ledgerCtx = async () => ({ s: SETTING, pack: B.packOf(SETTING), chart: [ACCOUNT] });
 B.trialBalance = async () => ({ rows: [{ code: '1510', debit_minor: 150000, credit_minor: 0 }] });
+lib('books-closing').closingAsAt = async () => 150000; /* RC5: the sign-off reads the Ledger page's closing, not the trial balance */
 store.periods = async (db, e, fy) => [{ fiscal_year: fy, period: 0, status: 'open' }];
 const rows = [];
 const db = { async query(sql, args) {

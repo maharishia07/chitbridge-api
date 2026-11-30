@@ -25,7 +25,7 @@ router.get('/suspense/items', auth, moneyReader, on, ...checked('GET /suspense/i
     const entity = auth.entityOf(req);
     if (await require('../lib/cost').isCostBlind(req, entity)) return problem(req, res, { status: 403, code: 'COST_BLIND', detail: require('../lib/cost').COST_BLIND_READ_SAY, legacy: { error: 'Not permitted', message: require('../lib/cost').COST_BLIND_READ_SAY } });
     const asAt = require('../lib/books-period').dateGiven(req.query.as_at, null, require('../lib/shop-clock').today(req.books));
-    const out = await require('../db').withEntity(entity, async (handle) => require('../lib/books-suspense').itemsAsAt(handle, entity, (await Books.chartOf(handle, entity)).chart, asAt));
+    const out = await require('../db').withEntity(entity, async (handle) => require('../lib/books-suspense').itemsAsAt(handle, entity, (await Books.chartOf(handle, entity)).chart, asAt, Books.curOf(req.books)));
     const { items, ...figures } = out; /* the list goes out as `parked` (not `items`: the web's api() would collapse the answer to the bare array) */
     res.json(Object.assign({ currency: Books.curOf(req.books) }, figures, require('../lib/books-suspense').pageOf(items, require('../lib/page-limit').limitOf(req.query.limit, 100, 500)))); /* a list is paginated: the open items first, a server maximum, the total beside */
   } catch (err) {

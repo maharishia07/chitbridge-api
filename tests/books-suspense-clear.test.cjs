@@ -33,7 +33,7 @@ const line = (account, dr, cr) => ({ account, dr, cr });
   assert.throws(() => Sus.refuseFreehand(setting, [line('2900', 1, 0), line('4100', 0, 1)]), /not keyed by hand/);
   assert.throws(() => Sus.refuseFreehand(setting, [line('suspense', 1, 0)]), /not keyed by hand/);
   Sus.refuseFreehand(setting, [line('1500', 1, 0), line('4100', 0, 1)]);
-  assert.match((await run(body, [line('2900', 25, 0), line('2200', 0, 25)])).note, /BAS to review/);
+  assert.match((await run(body, [line('2900', 25, 0), line('2200', 0, 25)])).note, /Tax return to review/);
   /* the PARK guard: only from a statement line, never inside a signed-off month; the usual four cost no read */
   const log = require('../lib/bank-rec-log'); let signed = [];
   log.signedOver = async () => signed;
@@ -47,4 +47,4 @@ const line = (account, dr, cr) => ({ account, dr, cr });
   signed = [];
   await Sus.guardPark('e', { from: '2900', to: 'bank', date: '2026-10-02' }, 'bank:0123456789abcdef01234567-4');
   console.log('books-suspense-clear: ok');
-})().catch((err) => { console.error(err); process.exit(1); });
+})().catch((err) => { console.error(err); process.exitCode = 1; });

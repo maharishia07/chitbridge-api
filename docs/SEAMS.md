@@ -62,8 +62,8 @@ of file each thing is; this says what already does the job.
 | 68 | `named` | `bank-rec-log.js` | W15-71: |
 | 68 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 67 | `facts` | `bill-steps.js` | MY state_log — |
+| 67 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 66 | `account` | `home-facts.js` | OMITTED: |
-| 66 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `body` | `books-acting.js` | a write's body: |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 64 | `view` | `country-ready.js` |  |

@@ -10,9 +10,10 @@
 'use strict';
 const assert = require('assert');
 const S = require('../lib/books-suspense');
+const itemsOf = (rows, day) => S.itemsOf(rows, day, 'AUD'); /* the money sums are in the shop's currency (MoneyOps) */
 const money = (minor) => require('../lib/money-words').moneyWords(minor, 'AUD');
 const row = (entry_no, posting_date, signed_minor, extra) => Object.assign({ entry_no, posting_date, signed_minor, source_ref: null, reverses_no: null, narration: null, other_accounts: [] }, extra);
-const answer = S.itemsOf([
+const answer = itemsOf([
   row('MJ/1', '2026-10-02', 7500, { other_accounts: ['u2'] }),
   row('MJ/2', '2026-10-05', -3000, { other_accounts: ['u5'] }),
   row('MJ/3', '2026-11-10', -2500, { source_ref: 'manual:suspense-clear:MJ/1:x', other_accounts: ['u3'] })
@@ -56,7 +57,7 @@ assert.throws(() => action.journalEvent(AU, { date: '2026-10-02', lines: [{ acco
   assert.ok(out[0].suspense_caveat.words.startsWith('Includes A$75.00 of unreconciled items'), out[0].suspense_caveat.words);
   assert.deepStrictEqual(await S.withCaveats(tbDb, 'e', '2026-11-30', chart, [], 'AUD'), []);
   /* the clear rule speaks in money words, not minor units */
-  const items = S.itemsOf([row('MJ/1', '2026-10-02', 7500)], '2026-11-29');
+  const items = itemsOf([row('MJ/1', '2026-10-02', 7500)], '2026-11-29');
   assert.match(S.clearCheck(items, 'MJ/1', -9000, [{ code: '4100', role: 'income' }], [], money), /more than is left in suspense for item MJ\/1 \(A\$75\.00 left\)/);
   /* a copied client_ref with no suspense line is no clear: the SQL asks for a suspense line on the park AND on the clear */
   let sqlSeen = '';

@@ -178,5 +178,5 @@ const asker = (extra) => Object.assign({ method: 'POST', listed: true, owner: tr
     assert.deepStrictEqual(readers.sort(), ['lib/books-approval.js', 'middleware/books-grant.js', 'routes/books.js']);
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

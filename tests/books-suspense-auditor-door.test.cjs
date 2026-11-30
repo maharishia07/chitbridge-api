@@ -50,7 +50,7 @@ SUSPENSE.itemsAsAt = async () => ({ items: [{ ref: 'MJ/2026-27/000003', entry_no
 
 (async () => {
   console.log('\n== GET /api/books/suspense/items as an auditor, through the real door ==\n');
-  if (!X.src.dir) { t('books engines present for the harness (' + X.src.why + ')', 'absent', 'present'); process.exit(1); }
+  if (!X.src.dir) { t('books engines present for the harness (' + X.src.why + ')', 'absent', 'present'); process.exitCode = 1; return; }
   const express = require('express');
   const app = express();
   app.use(express.json());
@@ -96,5 +96,5 @@ SUSPENSE.itemsAsAt = async () => ({ items: [{ ref: 'MJ/2026-27/000003', entry_no
     srv.close();
   }
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

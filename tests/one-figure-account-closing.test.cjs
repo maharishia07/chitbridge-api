@@ -75,4 +75,4 @@ const { ok, eq, done } = counter();
   ok('closingOf without a currency is refused (money carries its currency)', refused);
   R.close();
   done();
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
