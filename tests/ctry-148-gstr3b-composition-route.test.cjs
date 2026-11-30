@@ -14,7 +14,7 @@ const SHOP = '11111111-1111-4111-8111-111111111111';
 let fail = 0;
 const ok = (name, cond, why) => { if (cond) console.log('   ok   ' + name); else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const AT = new Date().toISOString();
-const month = AT.slice(0, 7);
+const month = require('../lib/books-hooks').dayOf(AT, 'Asia/Kolkata').slice(0, 7); /* the shop's month (identity below is Asia/Kolkata), the one reader, not the runner's UTC month */
 const party = { role: 'sender', entity_id: SHOP, display_name: 'Cafe C' };
 const invoice = { currency: 'INR', DocDtls: { Typ: 'INV' }, ItemList: [{ GstRt: 18, AssAmt: 500, CgstAmt: 45, SgstAmt: 45, IgstAmt: 0, CesAmt: 0 }], _cb: { supply: 'intra', slabs: [{ GstRt: 18, AssVal: 500, CgstVal: 45, SgstVal: 45, IgstVal: 0, CesVal: 0 }] }, ValDtls: { AssVal: 500, CgstVal: 45, SgstVal: 45, IgstVal: 0, CesVal: 0, TotInvVal: 590 } };
 const bill = { chit_id: 'a0000000-0000-4000-8000-000000000001', sender_entity_id: SHOP, purpose: 'order', all_recipients: [party, Object.assign({}, party, { role: 'receiver' })], business_json: { customer: { name: 'Walk-in' }, till: { id: 'C1' }, bill_no: 'T1', billed_at: AT, invoice }, summary_json: { money: { total: 590 } }, sent_at: AT, created_at: AT, line_items: [{ line_id: 'l', particulars: 'x', quantity: 1, price: 500, total: 590, gst_rate: 18 }], currency_code: 'INR' };
