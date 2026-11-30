@@ -46,6 +46,25 @@ const SHOP = 'aaaaaaaa-2222-4111-8111-111111111111';
   const line = await read('carried line', () => B.carriedLine(db, SHOP, '2026-07-31'));
   ok('the carried retained line is named (not dropped for Suspense)', line && line.from_year === '2025-26', JSON.stringify(line));
 
+  /* the years strip keeps a word (one existing line), so Suspense is never shown in one place only */
+  const yrs = await require(path.join(H.API, 'lib', 'books-opening')).yearsView(db, SHOP);
+  const y1 = yrs.years.find((y) => y.fiscal_year === '2025-26');
+  ok('the years strip names the Suspense the year carries on (no refusal of figures)', y1 && /Suspense A$5.00 credit is carried/.test(y1.refusal || '') && y1.closing_minor != null, JSON.stringify(y1));
+
+  /* a late entry BACKDATED into year 1 moves the carry key: the read recomputes, the Suspense row is the new closing (5.00 + 3.00 + 20.00 = 28.00 credit) */
+  await B.postEntry(db, SHOP, { type: 'manual', owner: true, narration: 'late year-1 entry', date: '2026-06-30', currency: 'AUD', lines: [{ account: cash.code, dr: 3 }, { account: sus.code, cr: 3 }] });
+  const tb2 = await read('trial balance 31 Jul after the backdated entry', () => B.trialBalance(db, SHOP, '2026-07-31'));
+  const row2 = tb2 && tb2.rows.find((r) => r.code === sus.code);
+  ok('…backdated into the previous year: still reads, balances, Suspense row = 28.00 credit', tb2 && tb2.balanced === true && row2 && row2.credit_minor === 2800 && row2.debit_minor === 0, JSON.stringify(row2));
+
+  /* hostile: a party-tagged 2900 row stays ONE account-grain Suspense row in the carry (never split, never dropped) */
+  const party = '22222222-2222-4222-8222-222222222222';
+  T.parties.push({ owner: SHOP, party_id: party, name: 'Ravi Stores', customer: true, credit_days: 15 });
+  let hostile = null; try { hostile = await B.postEntry(db, SHOP, { type: 'manual', owner: true, narration: 'party on suspense', date: '2026-06-29', currency: 'AUD', lines: [{ account: cash.code, dr: 2 }, { account: sus.code, cr: 2, party }] }); } catch (e) { hostile = { refused: String(e.message) }; }
+  const tb3 = await read('trial balance 31 Jul with a party-tagged Suspense row', () => B.trialBalance(db, SHOP, '2026-07-31'));
+  const susRows = tb3 ? tb3.rows.filter((r) => r.code === sus.code) : [];
+  ok('…a party-tagged 2900 line (posted or refused by name) leaves exactly ONE Suspense row and a balanced TB', tb3 && tb3.balanced === true && susRows.length === 1 && susRows[0].credit_minor === (hostile && hostile.ok ? 3000 : 2800), JSON.stringify([hostile && (hostile.ok || hostile.refused), susRows]));
+
   /* the one enforcer: the read carry is lib/books-carry-help.carryForRead; books.js neither calls the strict carry for a read nor throws for Suspense */
   const src = fs.readFileSync(path.join(H.API, 'lib', 'books.js'), 'utf8');
   const strict = (src.match(/carryForward\(/g) || []).length;
