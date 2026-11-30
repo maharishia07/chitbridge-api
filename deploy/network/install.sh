@@ -122,6 +122,7 @@ sh "$SIT/up.sh" "$SPIN_KIT" >/dev/null
 # ---- 8. the pulls (cron, every minute; every 5 on boxes under 2 GB): a member fetches its certificate and the directory; the master reads its members ---------------------------
 # 30 Nov (platform4): a 1 GB box (sit-root 952 MB) cannot afford a node start every minute; boxes under 2 GB pull every 5 minutes (MEMINFO is a test stand-in).
 SYNC_EVERY=1; MEM_KB=$(awk '/^MemTotal:/{print $2}' "${MEMINFO:-/proc/meminfo}" 2>/dev/null); [ -n "$MEM_KB" ] && [ "$MEM_KB" -lt 2000000 ] && SYNC_EVERY=5
+[ -n "${NET_SYNC_EVERY:-}" ] && case "$NET_SYNC_EVERY" in *[!0-9]*|0|"") die "NET_SYNC_EVERY must be a whole number of minutes (1-59)";; *) [ "$NET_SYNC_EVERY" -le 59 ] && SYNC_EVERY=$NET_SYNC_EVERY || die "NET_SYNC_EVERY must be 1-59";; esac   # operator override
 SYNC_SPEC="*/$SYNC_EVERY * * * *"; [ "$SYNC_EVERY" = 1 ] && SYNC_SPEC="* * * * *"
 say "cron: network-sync every $SYNC_EVERY min"
 LINE="$SYNC_SPEC cd $SIT && $DC exec -T api node tools/network-sync.cjs >> $NET/sync.log 2>&1"
