@@ -40,3 +40,4 @@ t('the source has ONE writer of each figure (bank-status statementMinor/booksSig
   assert.deepStrictEqual(scan.scanPA(scan.ROOT).filter((hit) => /bank-rec-log|bank-status/.test(hit.file)), []);
 });
 console.log(process.exitCode ? 'patterns-pa-bank FAILED' : 'patterns-pa-bank ok (' + pass + ')');
+console.log(pass + ' passed, ' + (process.exitCode ? 1 : 0) + ' failed');
