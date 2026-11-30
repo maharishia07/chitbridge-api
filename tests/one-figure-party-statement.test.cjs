@@ -1,3 +1,4 @@
+// @guard
 /**
  * one-figure-party-statement.test.cjs — ONE-FIGURE RC12 (Athi 28 Nov 2026, batch 1141): a party's statement is assembled ONE way (books.partyStatement); GET /party/:id/statement calls it.
  * Two carried totals: the route's closing_minor and books.partyStatement's closing_minor (the second assembler's old reader), against the HAND figure; a mutation (the route builds its own input again) goes red.

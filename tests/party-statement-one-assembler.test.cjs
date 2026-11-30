@@ -1,3 +1,4 @@
+// @guard
 /**
  * party-statement-one-assembler.test.cjs — RC12 (figure census 28 Nov 2026): a party statement's closing is assembled in ONE place (lib/books.partyStatement);
  * GET /party/:id/statement no longer builds its own engine input. Golden: a customer billed 118.00 → closing 11800 whether the role is named or left to the engine.
