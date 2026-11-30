@@ -9,6 +9,7 @@
  * CARD      14-accounting/statements-tb-pandl-bs-party-statement
  * @guard
  */
+// @guard
 'use strict';
 const fs = require('fs');
 const path = require('path');
