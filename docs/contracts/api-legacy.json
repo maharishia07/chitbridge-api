@@ -6947,14 +6947,16 @@
       "error": "Already reversed",
       "message": "This entry was already reversed by MJ/1.",
       "entry_no": "MJ/1",
-      "entry_id": "22222222-2222-4222-8222-222222222222"
+      "entry_id": "22222222-2222-4222-8222-222222222222",
+      "posting_date": null
      },
      "fixture": {
       "code": "ALREADY_REVERSED",
       "error": "Already reversed",
       "message": "This entry was already reversed by MJ/1.",
       "entry_no": "MJ/1",
-      "entry_id": "22222222-2222-4222-8222-222222222222"
+      "entry_id": "22222222-2222-4222-8222-222222222222",
+      "posting_date": null
      }
     }
    ]
