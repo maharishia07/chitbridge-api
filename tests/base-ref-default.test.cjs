@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 // @type: unit
 /* tests/base-ref-default.test.cjs — the base an api tool diffs against defaults to the PR's base branch, else develop; never a literal main (main is frozen).
    (1) tools/base-ref.cjs: no env -> origin/develop; GITHUB_BASE_REF wins, then CB_BASE_BRANCH.

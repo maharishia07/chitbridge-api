@@ -30,7 +30,6 @@ const GUARDS_PART = [
   'bank-reopen-seat.test.cjs', // the re-open door refuses a staff seat 403
   'bank-rec-signoff.test.cjs', // develop clean-up 2: the sign-off checks (lib/bank-rec-signoff.js), every refusal keeps its code and status
   'chit-read-marks.test.cjs', // develop clean-up 2: opening a chit marks it read; a books grant writes and reads nothing (lib/chit-read-marks.js, SEC-117)
-  'base-ref-default.test.cjs', // 1 Dec: every tool's default base is tools/base-ref.cjs (PR base, else develop), never main
   'base-branch-guard.test.cjs', // 29 Nov: no CI step fetches or diffs a literal main; the base branch is CB_BASE_BRANCH (develop PRs vs develop)
   'drift7-bas-claim-tie.test.cjs', // DRIFT 7: BAS 1B sentence = its entries = the box, hand 15.00 + 60.00 - 30.00 = 45.00 (claimed 75.00, returned 30.00), mutation red
   'books-bill-shown-ref.test.cjs', // batch auditor-1129b: P2-12 a debit note narrates the bill's own number, never its raw id (lib/books-bill-ref.shownRef)
