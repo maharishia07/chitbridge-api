@@ -22,7 +22,7 @@ function runLatest(sql, params, all) {
 }
 /** bankfix2: the answer also carries the ONE status (books_now_minor, moved_minor, status, why ...); this case is about the figures as carried */
 const oldKeys = (line) => { const out = Object.assign({}, line); ['books_now_minor', 'moved_minor', 'moved_signed_minor', 'stale', 'status', 'why', 'apart_now_minor', 'earlier_untied_n', 'earlier_untied_minor'].forEach((key) => delete out[key]); return out; };
-const db = (all) => ({ async query(sql, params) { if (/unnest[(]/.test(sql)) return { rows: [] }; return { rows: runLatest(sql, params, all) }; } });
+const db = (all) => ({ async query(sql, params) { if (/unnest[(]|FROM bank_statement_file bf/.test(sql)) return { rows: [] }; return { rows: runLatest(sql, params, all) }; } });
 
 (async () => {
   schema.hasTable = async () => true;
