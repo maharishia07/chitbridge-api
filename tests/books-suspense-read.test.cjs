@@ -49,7 +49,7 @@ const SHOP = 'aaaaaaaa-2222-4111-8111-111111111111';
   /* the years strip keeps a word (one existing line), so Suspense is never shown in one place only */
   const yrs = await require(path.join(H.API, 'lib', 'books-opening')).yearsView(db, SHOP);
   const y1 = yrs.years.find((y) => y.fiscal_year === '2025-26');
-  ok('the years strip names the Suspense the year carries on (no refusal of figures)', y1 && /Suspense A$5.00 credit is carried/.test(y1.refusal || '') && y1.closing_minor != null, JSON.stringify(y1));
+  ok('the years strip names the Suspense the year carries on (no refusal of figures)', y1 && (y1.refusal || '').includes('Suspense A$5.00 AUD credit is carried') && y1.closing_minor != null, JSON.stringify(y1));
 
   /* a late entry BACKDATED into year 1 moves the carry key: the read recomputes, the Suspense row is the new closing (5.00 + 3.00 + 20.00 = 28.00 credit) */
   await B.postEntry(db, SHOP, { type: 'manual', owner: true, narration: 'late year-1 entry', date: '2026-06-30', currency: 'AUD', lines: [{ account: cash.code, dr: 3 }, { account: sus.code, cr: 3 }] });
