@@ -38,4 +38,4 @@ const GOLDEN = { opening_minor: 0, closing_minor: -147000, dr: [0, 0], cr: [1050
   X.B.partyStatement = real;
   ok('mutation (the one reader moves the closing) shows on the route: the route reads it', bad.closing_minor === route.closing_minor + 1, JSON.stringify(bad.closing_minor));
   R.close(); done();
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });

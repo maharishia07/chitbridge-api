@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const eq = (name, got, want) => { const same = JSON.stringify(got) === JSON.stringify(want); same ? pass++ : fail++; console.log('  ' + (same ? 'ok  ' : 'FAIL') + '  ' + name + (same ? '' : '\n     got ' + JSON.stringify(got) + '\n     want ' + JSON.stringify(want))); };
 const SHOP = '11111111-1111-4111-8111-111111111111', CUST = '22222222-2222-4222-8222-222222222222';
 (async () => {
-  if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exit(1); }
+  if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
   const X = H.load(), { B, T, db } = X;
   T.parties.push({ owner: SHOP, party_id: CUST, name: 'Ravi', customer: true, credit_days: 15 });
   await B.enable(db, SHOP, { by: SHOP, today: '2026-09-29' });
@@ -25,5 +25,5 @@ const SHOP = '11111111-1111-4111-8111-111111111111', CUST = '22222222-2222-4222-
   const route = fs.readFileSync(path.join(H.API, 'routes', 'books.js'), 'utf8');
   eq('guard: the route has no second assembler (statementInput) and never calls the engine statement itself', [/statementInput/.test(route), /\.partyStatement\(\{/.test(route), /B\.partyStatement\(/.test(route)], [false, false, true]);
   console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + '\n');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { console.log('threw', e); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((e) => { console.log('threw', e); process.exitCode = 1; });
