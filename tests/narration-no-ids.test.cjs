@@ -43,5 +43,5 @@ const t = async (name, fn) => { try { await fn(); console.log('   ok   ' + name)
     assert.ok(!SHAPE.test(head.replace(/"entry_id":"[^"]*"/g, '')), 'a uuid is on the Day book: ' + head);
   });
   console.log(fail ? fail + ' failed' : 'all passed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
