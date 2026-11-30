@@ -42,12 +42,30 @@ const call = (port, p) => new Promise((done) => {
     ok('expenses and profit = the parts added', o.expenses.minor === before.total_expenses_minor + after.total_expenses_minor && o.profit.minor === before.profit_minor + after.profit_minor, JSON.stringify([o.expenses, o.profit]));
     const y = o.year_split;
     ok('year_split names the start and each part (the 1 Jul day belongs to the after part)', y && y.at === '2026-07-01' && y.partial === false && y.before.to === '2026-06-30' && y.after.from === '2026-07-01' && y.before.profit_minor === before.profit_minor && y.after.profit_minor === after.profit_minor, JSON.stringify(y));
-    ok('the books keep their refusal: /pl for the same range is still refused', (await call(port, '/api/books/pl?from=2026-06-29&to=2026-07-03')).status >= 400);
+    ok('the books keep their refusal: /pl for the same range is still 422 BOOKS_REFUSED', await (async () => { const r = await call(port, '/api/books/pl?from=2026-06-29&to=2026-07-03'); return r.status === 422 && r.body.code === 'BOOKS_REFUSED'; })());
+    ok('year_split is in the output allowlist (the production filter would drop it otherwise)', !!(((require('fs').readFileSync(path.join(H.API, 'docs', 'contracts', 'api-output-shapes.json'), 'utf8').match(/"GET \/api\/books\/overview"[\s\S]*?"year_split"/) || [])[0])));
+    ok('this week is whole (books began 1 Jul 2025) but last year week began before them: no change figure, with the reason', y.partial === false && o.income.change_bp === null && /began inside/.test(o.income.change_why || ''), JSON.stringify(o.income));
+    /* fail loud: a database error in a part is a 5xx, never a 200 with half the figures */
+    const realPl = X.B.profitAndLoss;
+    X.B.profitAndLoss = async (h, e, from, to) => { if (from === '2026-06-29' && to === '2026-06-30') throw new Error('connection terminated'); return realPl(h, e, from, to); };
+    const down = await call(port, '/api/books/overview?period=week');
+    X.B.profitAndLoss = realPl;
+    ok('a database error in one part answers 5xx, not partial', down.status >= 500 && !(down.body && down.body.year_split), down.status + ' ' + down.text.slice(0, 160));
     CLOCK.set('2026-07-09T02:00:00Z');
     const inside = (await call(port, '/api/books/overview?period=week')).body;
     ok('a week inside one year has no year_split', inside.year_split === undefined && inside.period.from === '2026-07-06', JSON.stringify(inside.year_split));
     CLOCK.set('2026-11-16T02:00:00Z');
     ok('mtd, quarter and ytd never split', (await Promise.all(['mtd', 'quarter', 'ytd'].map((p) => call(port, '/api/books/overview?period=' + p)))).every((r) => r.status === 200 && r.body.year_split === undefined));
+    /* books that began INSIDE the week: partial, and no change figure against a whole comparison */
+    const SHOP2 = 'bbbbbbbb-5555-4111-8111-070307030704';
+    X.T.identities.push({ identity_id: SHOP2, gstn: '51824753557', display_name: 'Bondi Cafe', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+    owner.identity_id = SHOP2; CLOCK.set('2026-07-03T02:00:00Z');
+    await X.store.saveSetting(X.db, SHOP2, { enabled: false, country: 'AU', fy_start_month: 7, functional_currency: 'AUD' });
+    await new Promise((done) => { const r = http.request({ host: '127.0.0.1', port, path: '/api/books/enable', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': 2 } }, (res) => { res.resume(); res.on('end', done); }); r.end('{}'); });
+    await X.B.postEntry(X.db, SHOP2, { type: 'walkin_day', ref: 'N1', date: '2026-07-02', currency: 'AUD', modes: { cash: 5000 }, by_rate: [{ rate: 0, taxable: 5000 }] });
+    const young = (await call(port, '/api/books/overview?period=week')).body;
+    ok('books begun on 1 Jul: year_split.partial is true', young && young.year_split && young.year_split.partial === true, JSON.stringify(young && young.year_split));
+    ok('and a partial period never feeds a change figure: change_bp null with the reason', young.income.change_bp === null && young.profit.change_bp === null && /began inside/.test(young.income.change_why || ''), JSON.stringify(young.income));
   } finally { srv.close(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
