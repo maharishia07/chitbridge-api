@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * crm-party-money.test.cjs — lib/crm-party-money.js: the CRM's money is the books' reader renamed, never added.
  * Pure node: crmDues renames a reader row (unit per rule), refuses a missing/unknown read with null money (fail closed, never 0), headsOf says nothing when the ledger is off.
