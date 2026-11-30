@@ -18,6 +18,6 @@ eq('the same via the shop country (IN)', day('2026-03-31T19:00:00Z', 'IN'), '202
 eq('Sydney shop at 06:00 on 1 Apr is dated 2026-04-01', day('2026-03-31T19:00:00Z', 'Australia/Sydney'), '2026-04-01');
 eq('control: Kolkata 14:30 same day', day('2026-03-31T09:00:00Z', 'Asia/Kolkata'), '2026-03-31');
 /* the zone must reach the fill: shopOf sets it from the shop's country, the one source resolveForm already reads */
-eq('shopOf carries the shop zone', /zone: country \|\| undefined/.test(fs.readFileSync(path.join(API, 'lib', 'forms.js'), 'utf8')), true);
+eq('shopOf carries the shop zone', /zone: country,/.test(fs.readFileSync(path.join(API, 'lib', 'forms.js'), 'utf8')), true);
 CLOCK.reset();
 process.exitCode = fail ? 1 : 0;
