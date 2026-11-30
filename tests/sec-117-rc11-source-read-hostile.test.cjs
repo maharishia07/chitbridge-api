@@ -92,6 +92,15 @@ async function read(chitId, { entity = SHOP_A, header } = {}) {
   const openView = ev.sourceView(costView.chitAnswer(answer, false, header, SHOP_A, {}, 'firm-person'));
   assert.ok(JSON.stringify(openView).includes('1234.56') && openView.participants === undefined && !JSON.stringify(openView.header.all_recipients || []).includes('a@example.com'), 'a grant that may see costs reads the figures, still never the other parties');
 
+  /* (2b) entity_id appears ONLY for the granted member, never for another party (recipientsView) */
+  const OTHER_ENTITY = '88888888-8888-4888-8888-888888888888';
+  const twoSides = { ...answer, header: { ...header, all_recipients: [{ role: 'to', display_name: 'Client', bridge_id: 'b-a', entity_id: SHOP_A, email: 'a@example.com' }, { role: 'cc', display_name: 'Other', bridge_id: 'b-o', entity_id: OTHER_ENTITY, email: 'o@example.com' }] } };
+  const sides = ev.sourceView(costView.chitAnswer(twoSides, false, twoSides.header, SHOP_A, {}, 'firm-person'), SHOP_A).header.all_recipients;
+  assert.strictEqual(sides.length, 2, 'both sides are named as issued');
+  assert.strictEqual(sides[0].entity_id, SHOP_A, 'the granted member own id is named');
+  assert.strictEqual(sides[1].entity_id, undefined, 'another party id is never named');
+  assert.ok(!JSON.stringify(sides).includes(OTHER_ENTITY) && !JSON.stringify(sides).includes('example.com'), 'no other id, no address');
+  assert.strictEqual(ev.sourceView(twoSides).header.all_recipients.some((side) => side.entity_id), false, 'with no member named, no entity id at all');
   /* (3) an ended, expired, switched-off or absent grant never reaches sourceLinked: the grant front answers first */
   const grants = require('../lib/books-grant');
   const row = (extra) => ({ preset: 'auditor', revoked_at: null, unexpired: true, edge_live: true, ...extra });
