@@ -70,7 +70,7 @@ const SHOP = 'aaaaaaaa-2222-4111-8111-111111111111';
   const strict = (src.match(/carryForward\(/g) || []).length;
   ok('guard: lib/books.js has no direct engine carryForward( call (every read goes through carryForRead)', strict === 0, 'direct calls: ' + strict);
   ok('guard: lib/books.js never throws SUSPENSE_NOT_NIL on a read', !/refuse\([^)]*SUSPENSE_NOT_NIL/.test(src));
+  ok('guard: the year CLOSE still calls the strict engine carry (lib/period.js)', /L[.]carryForward[(]/.test(fs.readFileSync(path.join(H.API, 'lib', 'period.js'), 'utf8')));
   console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
   process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.error(e); process.exit(1); });
-  ok('guard: the year CLOSE still calls the strict engine carry (lib/period.js)', /L[.]carryForward[(]/.test(fs.readFileSync(path.join(H.API, 'lib', 'period.js'), 'utf8')));
