@@ -85,9 +85,9 @@ const src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const viewSrc = src('lib/folder-views.js');
 ok('guard: folder-views (the list AND the door count) read bill.open and nothing else for openness', (viewSrc.match(/bill\.open/g) || []).length >= 2 && !/step\s*!==\s*'closed'/.test(viewSrc));
 const stepsSrc = src('lib/bill-steps.js');
-ok('guard: lib/bill-steps decides open from the books (held.owed_minor) first', /open = held\.owed_minor > 0/.test(stepsSrc));
+ok('guard: lib/bill-steps takes open from the one verdict, and the verdict decides from the books (held.owed_minor) first', /BillOwed\.verdict\(/.test(stepsSrc) && /if \(held\) return held\.owed_minor > 0/.test(src('lib/bill-owed.js')));
 const strays = [];
-(function walk(dir) { fs.readdirSync(dir, { withFileTypes: true }).forEach((d) => { const p = path.join(dir, d.name); if (d.isDirectory()) { if (!/node_modules|tests/.test(d.name)) walk(p); } else if (/\.js$/.test(d.name) && !/bill-steps\.js$/.test(d.name) && /\.step\s*!==\s*'closed'|step\s*!==\s*'closed'/.test(fs.readFileSync(p, 'utf8'))) strays.push(p); }); })(path.join(__dirname, '..', 'lib'));
+(function walk(dir) { fs.readdirSync(dir, { withFileTypes: true }).forEach((d) => { const p = path.join(dir, d.name); if (d.isDirectory()) { if (!/node_modules|tests/.test(d.name)) walk(p); } else if (/\.js$/.test(d.name) && !/bill-(steps|owed)\.js$/.test(d.name) && /\.step\s*!==\s*'closed'|step\s*!==\s*'closed'/.test(fs.readFileSync(p, 'utf8'))) strays.push(p); }); })(path.join(__dirname, '..', 'lib'));
 ok('guard: no other lib file tests a step for "open" (sibling sweep, 30 Nov: none today)', strays.length === 0, strays.join(', '));
 
 /* ── ONE READER of a bill's owed (30 Nov 2026, coordinator): lib/books-party-bills.owedRows; the chit join and the step only CALL it. A file that reads the netted open bills (open.by_ref, openDocs, netOpen) is on the ratchet list below (may only shrink; nothing adds one) ── */
