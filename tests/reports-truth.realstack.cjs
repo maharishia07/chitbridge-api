@@ -155,8 +155,10 @@ const daysFrom = (monday, n) => Array.from({ length: n }, (_, i) => R.dayKey(new
     /* REP-48: the running month is the BOOKS' (the seeded shop has bills in them) - the closed months are the rollups sent */
     const have = t.slots.filter((s) => s.gross_minor != null && !s.coverage.partial), running = t.slots[t.slots.length - 1];
     const wrong = have.filter((s) => s.gross_minor !== sent[s.key]);
+    /* the bills are booked on the SHOP's day (IN); the running slot is the engine's UTC month. 18:30-24:00 UTC on a month-end the shop day is already next month: the books' sales are not in the running slot (RP-08c reads them in the year), and nothing was sent for it, so it has no figure - never a made-up one */
+    const shopMonth = require('../lib/books-hooks').dayOf(new Date(), 'Asia/Kolkata').slice(0, 7), sameMonth = shopMonth === running.key;
     const total = have.reduce((a, s) => a + s.gross_minor, 0), want = have.reduce((a, s) => a + sent[s.key], 0);
-    expect(t.slots.length === 12 && have.length === 11 && !wrong.length && total === want && total > 0 && t.sales_from === 'books' && running.gross_minor > 0, 'slots ' + t.slots.length + ' · with figures ' + have.length + ' · wrong ' + JSON.stringify(wrong.map((s) => [s.key, s.gross_minor, sent[s.key]])) + ' · total ' + total + ' want ' + want);
+    expect(t.slots.length === 12 && have.length === 11 && !wrong.length && total === want && total > 0 && t.sales_from === 'books' && (sameMonth ? running.gross_minor > 0 : running.gross_minor == null), 'running month ' + running.key + ' shop month ' + shopMonth + ' · slots ' + t.slots.length + ' · with figures ' + have.length + ' · wrong ' + JSON.stringify(wrong.map((s) => [s.key, s.gross_minor, sent[s.key]])) + ' · total ' + total + ' want ' + want);
   });
 
   await kase('RP-08b', 'each closed month beside last year: change % = (this − last year) × 100 ÷ last year from the sums sent; the running month says so and has no change', async () => {
