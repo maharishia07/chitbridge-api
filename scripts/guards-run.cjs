@@ -46,12 +46,12 @@ function spawnGuard(TESTS, text) {
   });
 }
 
-/** the first five lines of a broken guard's output that say why (FAIL · Error · expected), trimmed */
+/** the first five lines of a broken guard's output that say why (FAIL · ✗ the failed check, with what it names · Error · expected), trimmed */
 function failureLines(out) {
   const lines = out.split('\n');
   const hard = [];
   lines.forEach((item, at) => {
-    if (/\bFAIL\b|^\s*XX\s/.test(item)) hard.push(item, lines[at + 1] || ''); /* the FAIL line first, with the detail line under it: a selftest line that says "failure" never hides it */
+    if (/\bFAIL\b|^\s*XX\s|^\s*✗/.test(item)) hard.push(item, lines[at + 1] || ''); /* the FAIL line first, with the detail line under it: a selftest line that says "failure" never hides it */
   });
   const soft = lines.filter((item) => /Error|expected/i.test(item));
   return hard.concat(soft).filter(Boolean).slice(0, 5).map((item) => item.trim());
