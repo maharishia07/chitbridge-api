@@ -2,7 +2,7 @@
  * guards-list-4.cjs — PART 4 OF 4 OF THE OFFLINE GUARD LIST (split out of guards-list-3.cjs, 27 Nov 2026, batch 1134: part 3 passed 500 lines, the filesize ratchet's ceiling for a new file).
  *
  * OWNER     cb-qa
- * OWNS      GUARDS_PART: the last 8 entries of the declared offline list, in run order (first: w4bank-1130.test.cjs). Add a guard to THIS, the LAST part, the day it becomes true; when it nears 500 lines open guards-list-5.cjs.
+ * OWNS      GUARDS_PART: the last 8 entries of the declared offline list, in run order (first: w4bank-1130.test.cjs). FROZEN 30 Nov 2026: do NOT add here (a shared list conflicts every PR); put the line  // @guard  in the new test's header (scripts/guards-discover.cjs), tests/enrol-discovery.test.cjs holds the size.
  * CALLED BY scripts/guards-list.cjs (joins the four parts, order kept) · tests that read the list as text: every-test-is-enrolled, junit-board, filesize-ratchet, readability-guard, junk-fuzz, sec-7
  * FLOW      guards-list.cjs requires this file ──▶ one array, no entry changed ──▶ scripts/guards.cjs ──▶ scripts/guards-run.cjs
  * CARD      qa/offline-guards
