@@ -8547,7 +8547,78 @@
           "parties": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "properties": {
+                "dues": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "balance_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "net_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "owes_us_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "we_owe_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "net_label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foreign": {
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "customer_oldest_due": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "customer_no_terms": {
+                      "type": "boolean"
+                    },
+                    "side": {
+                      "type": "string"
+                    },
+                    "open_side": {
+                      "type": "boolean"
+                    },
+                    "overdue": {
+                      "type": "boolean"
+                    },
+                    "unknown": {
+                      "type": "boolean"
+                    },
+                    "cost_hidden": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
             }
           },
           "walk_ins": {
@@ -8588,6 +8659,39 @@
           },
           "consent_migrated": {
             "type": "boolean"
+          },
+          "heads": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "owes_us_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "we_owe_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "count_customers": {
+                "type": "number"
+              },
+              "count_suppliers": {
+                "type": "number"
+              },
+              "partial": {
+                "type": "boolean"
+              },
+              "cost_hidden": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -8728,7 +8832,70 @@
             "type": [
               "object",
               "null"
-            ]
+            ],
+            "properties": {
+              "balance_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "net_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "owes_us_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "we_owe_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "net_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "foreign": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "customer_oldest_due": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "customer_no_terms": {
+                "type": "boolean"
+              },
+              "side": {
+                "type": "string"
+              },
+              "open_side": {
+                "type": "boolean"
+              },
+              "overdue": {
+                "type": "boolean"
+              },
+              "unknown": {
+                "type": "boolean"
+              },
+              "cost_hidden": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           },
           "gstin": {
             "type": "object"

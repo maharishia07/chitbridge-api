@@ -2903,7 +2903,7 @@
   },
   "GET /api/crm/parties": {
    "status": 200,
-   "note": "roles is an OBJECT, never a list. dues is one nested object (null when the Ledger is off). A walk-in is in walk_ins, not parties. No unread count, no next follow-up, no late-dues flag, no per-kind counts are sent.",
+   "note": "roles is an OBJECT, never a list. dues is one nested object (null when the Ledger is off). A walk-in is in walk_ins, not parties. dues carries the books' named figures (owes_us_minor, we_owe_minor, net_minor, net_label, customer_oldest_due), never a merged due day; ?heads=1 adds heads (the books' totals over the filtered set). No unread count, no next follow-up, no late-dues flag, no per-kind counts are sent.",
    "example": {
     "parties": [
      {
@@ -2973,19 +2973,15 @@
       },
       "dues": {
        "balance_minor": 38165,
-       "oldest_due": "2026-08-15",
+       "net_minor": 38165,
+       "owes_us_minor": 100000,
+       "we_owe_minor": 61835,
+       "net_label": "they owe you",
+       "customer_oldest_due": "2026-09-01",
+       "customer_no_terms": false,
        "side": "both",
        "open_side": true,
-       "sides": {
-        "customer": {
-         "balance_minor": 100000
-        },
-        "supplier": {
-         "balance_minor": -61835
-        }
-       },
-       "overdue": true,
-       "no_terms": false
+       "overdue": true
       },
       "gstin": {
        "value": "33ABCDE1234F1Z5",
@@ -3204,19 +3200,15 @@
     },
     "dues": {
      "balance_minor": 38165,
-     "oldest_due": "2026-08-15",
+     "net_minor": 38165,
+     "owes_us_minor": 100000,
+     "we_owe_minor": 61835,
+     "net_label": "they owe you",
+     "customer_oldest_due": "2026-09-01",
+     "customer_no_terms": false,
      "side": "both",
      "open_side": true,
-     "sides": {
-      "customer": {
-       "balance_minor": 100000
-      },
-      "supplier": {
-       "balance_minor": -61835
-      }
-     },
-     "overdue": true,
-     "no_terms": false
+     "overdue": true
     },
     "gstin": {
      "value": "33ABCDE1234F1Z5",

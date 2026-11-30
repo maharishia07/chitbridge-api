@@ -145,13 +145,23 @@ function make() {
   /* the Ledger's stored figures, handed back the way party-fields.decorate would (ledger on = balance_minor present) */
   stub('lib/party-fields', {
     SCHEMES: ['GSTIN', 'PAN'], ensureNo: async () => { if (data.noSeries) throw new Error('relation "party_no_series" does not exist'); return 'P-00099'; }, /* noSeries: before b272 (the mint's savepoint answers null) */
-    decorate: async (withEntity, owner, rows, idKey, side) => {
+    decorate: async (withEntity, owner, rows, idKey, side, opt) => {
       for (const r of rows) { const s = data.stored[side][String(r[idKey])] || {};
         Object.assign(r, { party_no: s.party_no || null, legal_name: s.legal_name || null, credit_days: s.credit_days == null ? null : s.credit_days, credit_limit_minor: s.credit_limit_minor == null ? null : s.credit_limit_minor, state_code: s.state_code || null, merged_into: null, tax_ids: s.tax_ids || [] });
         if (side === 'customer') r.nickname = s.nickname || null;
-        if (data.ledgerOn !== false) { r.balance_minor = s.balance_minor || 0; r.oldest_due = s.oldest_due || null; } }
+        if (data.ledgerOn !== false && !(opt && opt.noMoney)) { r.balance_minor = s.balance_minor || 0; r.oldest_due = s.oldest_due || null; } }
       return rows;
     } });
+  /* CRM-PARTY-MONEY: the books' one per-party reader (books-dues partyDues), stood in from t.data.stored the way the real one would answer for both sides of each party: owes_us / we_owe / net (arithmetic lives HERE, in the stand-in for the books, never in lib/crm) */
+  const realStore = require(path.join(API, 'lib', 'books-store')); realStore.setting = async () => (data.ledgerOn === false ? null : { enabled: true, country: data.country || 'IN' });
+  const realDues = require(path.join(API, 'lib', 'books-dues'));
+  stub('lib/books-dues', Object.assign({}, realDues, { partyDues: async (db, owner, opts) => {
+    if (data.duesFail) throw new Error('relation "party_item" does not exist');
+    const rows = new Map();
+    for (const id of opts.partyIds || []) { const c = data.stored.customer[id], u = data.stored.supplier[id], cb = c ? c.balance_minor || 0 : 0, sb = u ? u.balance_minor || 0 : 0;
+      if (!cb && !sb) continue;
+      rows.set(id, { party_id: id, owes_us_minor: cb, we_owe_minor: -sb || 0, net_minor: cb + sb, net_label: cb + sb >= 0 ? 'they owe you' : 'you owe them', customer_oldest_due: (c && c.oldest_due) || null, customer_no_terms: !!(c && c.no_terms) }); }
+    return { rows }; } }));
   stub('lib/select', { rows: async (owner, sel) => data.chits.filter((c) => c.counterparty_id === sel.counterparty_id) });
   stub('lib/policy', { get: async () => ({ overdue_days: 7 }) });
   /* the store's ONE claim path (T1-FINREW): the engine's claim over the stand-in balance; both halves recorded as one write */
