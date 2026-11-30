@@ -41,7 +41,7 @@ mock('/db', {
 /** a full month's day keys (the coverage rule: a month is whole when every day of it sent a summary) */
 const daysOf = (m) => { const [y, mo] = m.split('-').map(Number); const n = new Date(Date.UTC(y, mo, 0)).getUTCDate(); return Array.from({ length: n }, (_, i) => m + '-' + String(i + 1).padStart(2, '0')); };
 /** the month key k months before this one (UTC) */
-const monthsBack = (k) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 7); };
+const monthsBack = (k) => { const [y, m] = require('../../lib/books-hooks').dayOf(new Date(), 'Asia/Kolkata').split('-').map(Number); return new Date(Date.UTC(y, m - 1 - k, 1)).toISOString().slice(0, 7); }; /* k months before the IN shop's month (its zone, the one reader), not the runner's UTC month */
 
 /** the real router on a free port; get(query) asks GET /api/till/summary?<query> and counts the trips it made */
 function start() {
