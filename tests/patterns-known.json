@@ -205,5 +205,15 @@
    "where": "-",
    "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
   }
+ ],
+ "rules": [
+  {
+   "id": "P-P",
+   "rule": "a call to a function nothing defines: web-side (e2e/script-tag-globals.cjs); api side is node require/ReferenceError caught by running the path (tests/guards)"
+  },
+  {
+   "id": "P-Q",
+   "rule": "a fix test runs on a hand-made shape, never on the live reply: not a code scan; standard = toolset/briefs/_STD-FIX-CADENCE.md step 4 (load the real file on a stored live reply, never mock the call under test)"
+  }
  ]
 }
