@@ -1,0 +1,12 @@
+{
+  "_doc": "see docs/one-reader/books_access_grant.json for the rule: one owning module, dated waivers (file + count, may only go down), tests/one-reader-tables.test.cjs. Round 6 (28 Nov 2026).",
+  "table": "account_balance",
+  "owner": "lib/books-store.js",
+  "owner_files": [
+    "lib/books-store-sql.js"
+  ],
+  "decision": "the stored month rows (one per account, party key, currency, fiscal year, period) are WRITTEN only by books-store addBalances under books.postEntry (the one journal writer) and READ only by books-store (years, yearRows, yearStamps, accountNet, balanceDrift and the growth reads); every report sums them by code. RLS: rls_entity (migrations/000_baseline, db/rls-baseline.json), FORCE ROW LEVEL SECURITY; the practice statement reads it through books-store accountMonthRowsSql / currencyCountSql / roleNetSql (the account grain, party_key = ZERO, the same rows the client's own P&L and cash read). Waiver closed 28 Nov 2026.",
+  "rls": "tenant",
+  "state_patterns": [],
+  "waivers": []
+}

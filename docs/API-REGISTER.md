@@ -1241,7 +1241,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: An as-at date in -> we read every account's debit and credit total -> the trial balance and whether it balances.
 - errors: 2 code(s) [COST_BLIND, LEDGER_OFF] · statuses 401, 403, 404, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 2 (wire 24; share books-grant-api.js 2/15, cap-books.js 2/43) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): account_balance, fiscal_period, journal_entry, ledger_account · writes (derived): - · callers: books-grant-api.js, cap-books.js · actions: -
+- reads (derived): fiscal_period, journal_entry, ledger_account · writes (derived): - · callers: books-grant-api.js, cap-books.js · actions: -
 
 **GET /api/books/year/:fy/status** · books · cb-accounting · meets standard
 - does: A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.
@@ -1451,7 +1451,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Opening balance rows in -> we post the opening entry, with any difference going to Suspense -> the entry (owner only).
 - errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-opening.js 1/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): account_balance, fiscal_period, journal_entry, journal_line, ledger_account, party_item · writes (derived): - · callers: cap-opening.js · actions: -
+- reads (derived): fiscal_period, journal_entry, journal_line, ledger_account, party_item · writes (derived): - · callers: cap-opening.js · actions: -
 
 **POST /api/books/outbox/retry** · books · cb-accounting · meets standard
 - does: Nothing in -> we try again every posting that was waiting to reach the books -> how many were tried, posted and still waiting (owner only).
