@@ -55,7 +55,7 @@ function checked(route) {
   return operation.parameters || operation.requestBody ? [schemaValidate(operation)] : [];
 }
 const { isOwner, isInHouseAccountant, roleGate } = require('../lib/owner'); const booksMay = require('../lib/books-may'); /* REQ-ACTION-GRANT: one predicate per action, read by the gate and by GET /api/books/may */ /* one owner test — the folder inventory's switch reads it too */
-const byOf = (req) => (req.identity && req.identity.identity_id) || null;
+const byOf = (req) => (req.identity && req.identity.identity_id) || null; const suspenseCaveat = (h, e, req, asAt, accountId) => require('../lib/books-suspense').caveatAsAt(h, e, asAt, (minor) => require('../lib/money-words').moneyWords(minor, curOf(req)), accountId, curOf(req)); /* the sign-off's caveat: what sat in Suspense as at the period end, read from the ledger, never stored */
 /** an adviser firm's person acting under a grant: { grant_id, name, firm } for the record's stamp (b871); null for the owner's own request */
 const actingOf = (req) => (req.acting_for_grant && req.identity && req.identity.acting_preset === 'adviser' ? { grant_id: req.acting_for_grant, name: req.identity.display_name, firm: req.acting_firm_name || null } : null);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -120,7 +120,7 @@ function noKey(req, res, next) {
   if (req.api_key) return problem(req, res, { status: 403, code: 'SIGN_IN_FOR_LEDGER', detail: SAID.signIn, legacy: { error: SAID.signIn, message: SAID.signIn } });
   next();
 }
-const ownerOrAccountant = (req, res, next) => (isInHouseAccountant(req) ? next() : owner(req, res, next)); /* RC-7: events, entries and the opening are the owner's and the owner's own accountant's; every other `owner` door stays the owner's */
+const ownerOrAccountant = (req, res, next) => (isInHouseAccountant(req) || req.acting_bank_propose === true /* BB-P1-2: a firm's PROPOSAL (set by the grant front on POST /events and /events/batch only, from the live owner_approves row) passes to grantProposeGate, which is terminal */ ? next() : owner(req, res, next)); /* RC-7: events, entries and the opening are the owner's and the owner's own accountant's; every other `owner` door stays the owner's */
 const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: the seat gates live beside the owner-approves gate */
 function owner(req, res, next) {
   if (!booksMay.ownerAct(req, req.method)) /* REQ-ACTION-GRANT: the ONE owner predicate, lib/books-may.js (the screen's may answer calls the same function). l16: the bank page's writes under adviser_posts (middleware/books-grant, from the live grant row) */ return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: SAID.ownerOnly, legacy: { error: SAID.ownerOnly, message: SAID.ownerOnly } }); /* ACC-176b: the owner's READS are the adviser's too (acting_preset comes from the live grant row only; the grant front lets an adviser GET through only on its read list) */
@@ -518,7 +518,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         to,
         opening_minor: open,
         lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, a.account_id, party, !!lo.period0)),
-        closing_minor: t ? open + t.dr - t.cr : run
+        closing_minor: await require('../lib/books-closing').closingOf(h, e, a, party, from, to, { currency: curOf(req), lo, sums: t || undefined }) /* RC5: the ONE closing */
       };
       await require('../lib/books-narration').saidAll(h, e, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, e, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
       markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
@@ -1313,7 +1313,7 @@ router.post('/bank/statements', auth, noKey, editor, bankWriter, on, declaresSta
       body = req.body || {};
     const made = await signOffStatement(req, e, body);
     if (made.waiting) return res.status(202).json({ statement: null, waiting: made.waiting });
-    res.status(201).json({ statement: made.statement });
+    res.status(201).json({ statement: made.statement, suspense_caveat: await withEntity(e, (h) => suspenseCaveat(h, e, req, made.statement && made.statement.period_to, made.statement && made.statement.account_id)) });
   } catch (err) {
     const fault = statementFault(err); if (fault) return problem(req, res, fault);
     problem(req, res, refusalOf(err, req));
@@ -1331,7 +1331,7 @@ router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req
     if (await costBlindStops(req, res, e)) return;
     const out = await withEntity(e, async (handle) => {
       const account = await bankAccountOf(handle, e, req.query.account);
-      return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, await BANK_LOG.read(handle, e, account, from, to, marksPage));
+      const log = await BANK_LOG.read(handle, e, account, from, to, marksPage), newest = (log.statements || [])[0]; return Object.assign({ account: { account_id: account.account_id, code: account.code, name: account.name } }, log, { suspense_caveat: await suspenseCaveat(handle, e, req, newest && newest.period_to, account.account_id) });
     });
     res.json(Object.assign({ currency: curOf(req) }, out));
   } catch (err) {
@@ -1766,7 +1766,7 @@ router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req
 });
 /** POST /events { event: kind, …fields, client_ref } → the entry (MJ/<fy>/<n>, its voucher type kept). The owner and the shop's Bookkeeper; the same client_ref answers the first entry, duplicate: true. SHOPBK-B: when the shop asked the owner to approve (policy_flags.books_owner_approves), the BOOKKEEPER's press answers 202 with the held action (nothing is posted; the owner accepts it in the queue); the owner's own post and the setting off are unchanged. */
 // @does A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
-router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
+router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
   try {
     const out = await M().post(ctx(req), req.books, req.body || {}, byOf(req));
     res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: out.note, warnings: out.warnings });
@@ -1798,9 +1798,9 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
       against_ref: b.against_ref ? String(b.against_ref).slice(0, 120) : null
     };
     /* R12a, GOR-03: the same client_ref with ANOTHER journal is 409 EVENT_REF_REUSED naming the entry_no (the one compare, books-event-guard.onSeen, under the ref's lock); the same journal replays */
-    const out = await B.postEntry(null, entity, event, require('../lib/books-event-guard').guardOf(entity, event));
+    const door = require('../lib/books-suspense').doorFor(entity, req.books, b, event, require('../lib/books-event-guard').guardOf(entity, event)); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await B.postEntry(null, entity, event, door.opts);
     /* the writer's answer, key for key (a replay has duplicate and no doc_date; a switched-off ledger has off): named so the allow-list reads them */
-    res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: out.note });
+    res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: out.note || door.note() || undefined });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1812,10 +1812,10 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
 router.post('/entries/:id/reverse', auth, ownerOrAccountant, on, ...checked('POST /entries/:id/reverse'), LiveBill.refuseLiveBill, require('../lib/books-approval').heldGate('reverse', refusalOf), async (req, res) => {
   try {
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const r = await B.reverseEntry(null, ctx(req), String(req.params.id), { by: byOf(req), reason: (req.body || {}).reason });
+    const r = await B.reverseEntry(null, ctx(req), String(req.params.id), { by: byOf(req), reason: (req.body || {}).reason, before: require('../lib/books-suspense').reverseGuard(ctx(req), String(req.params.id)), date: (req.body || {}).date ? dateQ((req.body || {}).date, today(req)) : undefined /* BB-P1-1: the day the bank returned a cheque; none = the original's month, as before */ });
     if (r && r.duplicate) {
       const m = 'This entry was already reversed by ' + r.entry_no + '.';
-      return problem(req, res, { status: 409, code: 'ALREADY_REVERSED', detail: m, legacy: { error: 'Already reversed', message: m, entry_no: r.entry_no, entry_id: r.entry_id } });
+      return problem(req, res, { status: 409, code: 'ALREADY_REVERSED', detail: m, legacy: { error: 'Already reversed', message: m, entry_no: r.entry_no, entry_id: r.entry_id, posting_date: r.posting_date || null } });
     }
     res.json({ ok: r.ok, off: r.off, entry_id: r.entry_id, entry_no: r.entry_no, posting_date: r.posting_date, moved: r.moved, reverses: r.reverses, reverses_entry_id: r.reverses_entry_id, items: r.items, reopened: r.reopened, words: r.words });
   } catch (err) {

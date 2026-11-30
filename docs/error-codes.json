@@ -76,7 +76,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -105,7 +106,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -123,7 +125,8 @@
     "POST /api/books-actions/:id/review",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -139,7 +142,8 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -167,7 +171,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -185,7 +190,8 @@
     "POST /api/books-actions/:id/review",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -214,7 +220,24 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
+   ]
+  },
+  {
+   "code": "ACTION_QUEUE_FULL",
+   "status": "429",
+   "title": "Too many waiting",
+   "shopkeeper": "Too many bank lines are waiting for the owner. Wait for the owner to accept or return some, then send the rest.",
+   "hint": "Ask the owner to work through the waiting lines.",
+   "owner_area": "network",
+   "since": "2026-11-28",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -241,7 +264,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -256,7 +280,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -271,7 +296,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -286,7 +312,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -729,6 +756,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -1915,7 +1943,8 @@
     "POST /api/books-actions/:id/review",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -1970,6 +1999,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -2083,6 +2113,7 @@
    "owner_area": "accounting",
    "since": "2026-11-22",
    "raised_by": [
+    "POST /api/books/events",
     "POST /api/books/events/batch"
    ]
   },
@@ -2138,6 +2169,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -2736,6 +2768,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -2912,6 +2945,7 @@
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
+    "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/cheques",
     "GET /api/books/compare",
@@ -2931,6 +2965,7 @@
     "GET /api/books/payments/:id/advice",
     "GET /api/books/periods",
     "GET /api/books/pl",
+    "GET /api/books/suspense/items",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
@@ -2940,21 +2975,38 @@
     "GET /api/work/:chit_id",
     "GET /api/work/list",
     "GET /health",
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/accounts",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
     "POST /api/books/compare/preflight",
     "POST /api/books/compare/snapshots",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/fx-rates",
     "POST /api/books/fx-rates/import",
     "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
     "POST /api/books/move-in/import",
     "POST /api/books/move-in/preflight",
     "POST /api/books/move-in/preview",
@@ -2963,12 +3015,18 @@
     "POST /api/books/opening/replace",
     "POST /api/books/outbox/retry",
     "POST /api/books/packs",
+    "POST /api/books/packs/:id/ack",
     "POST /api/books/parties/:id/dispute",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/books/payments/preview",
     "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/periods/:fy/:p/reopen",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
     "POST /api/books/setting",
+    "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
@@ -3035,6 +3093,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -4446,6 +4505,7 @@
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/pl",
+    "GET /api/books/suspense/items",
     "GET /api/books/trial-balance",
     "PATCH /api/products/:id",
     "POST /api/chits/:chit_id/amend",
@@ -4636,6 +4696,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -5623,6 +5684,7 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/payments",
     "POST /api/books/payments/preview"
    ]
@@ -5713,6 +5775,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -5994,6 +6057,7 @@
     "POST /api/books/cheques/:id/status",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/fx-revalue",
     "POST /api/books/move-in/import",
@@ -6511,7 +6575,8 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -6562,6 +6627,7 @@
     "GET /health",
     "POST /api/books/check",
     "POST /api/books/entries",
+    "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
@@ -7944,6 +8010,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -9201,6 +9268,7 @@
     "GET /api/books/pl",
     "GET /api/books/recurring",
     "GET /api/books/returns",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -9438,6 +9506,7 @@
    "owner_area": "accounting",
    "since": "2026-11-20",
    "raised_by": [
+    "POST /api/books/events",
     "POST /api/books/events/batch"
    ]
   },
@@ -9917,6 +9986,7 @@
    "raised_by": [
     "GET /api/books/attention",
     "GET /api/books/bank/statement-files",
+    "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
@@ -9930,6 +10000,7 @@
     "GET /api/books/party/:id/statement",
     "GET /api/books/periods",
     "GET /api/books/pl",
+    "GET /api/books/suspense/items",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
@@ -9940,16 +10011,37 @@
     "GET /api/tax/ledger",
     "GET /api/till/summary",
     "GET /health",
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/accounts",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/marks",
+    "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/compare/snapshots",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/fx-rates",
+    "POST /api/books/fx-rates/import",
     "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
     "POST /api/books/move-in/import",
     "POST /api/books/move-in/preview",
     "POST /api/books/opening",
@@ -9957,13 +10049,22 @@
     "POST /api/books/opening/replace",
     "POST /api/books/outbox/retry",
     "POST /api/books/packs",
+    "POST /api/books/packs/:id/ack",
     "POST /api/books/parties/:id/dispute",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/books/payments/:id/propose",
     "POST /api/books/payments/preview",
+    "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/periods/:fy/:p/reopen",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/setting",
+    "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
+    "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
@@ -10847,6 +10948,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -11631,6 +11733,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -11774,6 +11877,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -11976,6 +12080,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -12537,7 +12642,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -12840,6 +12946,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -13202,7 +13309,8 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -15437,6 +15545,23 @@
    ]
   },
   {
+   "code": "SUSPENSE_HAS_CLEARS",
+   "status": "409",
+   "title": "Part already cleared",
+   "shopkeeper": "Part of this has been cleared out of Suspense. Clear or reverse the clearing first, then reverse this.",
+   "hint": "Reverse the clearing journal, then reverse the parked entry.",
+   "owner_area": "books",
+   "since": "2026-11-29",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
+   ]
+  },
+  {
    "code": "SUSPENSE_NOT_NIL",
    "status": "409",
    "title": "Suspense not nil",
@@ -15488,6 +15613,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -16630,6 +16756,7 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/books/suspense/items",
     "GET /api/books/terms",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -16713,6 +16840,7 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/year/:fy/close"
    ]
   },

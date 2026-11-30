@@ -5885,6 +5885,18 @@
         "pr": "web REQ-ACTION-GRANT (the screens ask GET /api/books/may once per scope; the api route lands first)",
         "since": "2026-11-30"
       }
+    },
+    "GET /api/books/suspense/items": {
+      "file": "books-suspense.js",
+      "trips": 3,
+      "wire": 4,
+      "fired": true,
+      "status": 422,
+      "basis": "hand count by reading the code path (2026-11-29, cb-finance for cb-speed to confirm): the cost-blind read, then ONE transaction: the chart (ledger_account) and the suspense postings (one grouped journal_line read, a clear or a reversal linked to its park in code); the offline stub reaches a 422 floor; live measure on sit-in pending",
+      "awaiting_client": {
+        "pr": "web #884: the Suspense ledger shows its aged list (books-suspense-list.js)",
+        "since": "2026-11-29"
+      }
     }
   }
 }
