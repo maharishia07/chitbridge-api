@@ -13,7 +13,7 @@ of file each thing is; this says what already does the job.
 | 220 | `rows` | `crm.js` | still in them: |
 | 202 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 192 | `words` | `variant.browser.js` |  |
-| 166 | `withEntity` | `books-hooks.js` |  |
+| 167 | `withEntity` | `books-hooks.js` |  |
 | 152 | `answer` | `availability.js` | from March; then nearest. |
 | 149 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 144 | `item` | `bank-band.js` |  |
