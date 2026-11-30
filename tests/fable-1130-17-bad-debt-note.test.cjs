@@ -7,7 +7,7 @@ const assert = require('assert');
 const { noteOf } = require('../lib/books-return-bad-debt-note');
 const row = (dr, cr) => ({ code: '6850', role: 'bad_debts', dr_minor: dr, cr_minor: cr });
 const said = noteOf([row(59400, 0), { role: 'sales', dr_minor: 0, cr_minor: 999 }], 'AUD');
-assert.ok(/A\$594\.00/.test(said) && /adjustment of that tax may be due/.test(said), said);
+assert.ok(/A\$594\.00/.test(said) && /changes no figure on the return/ && /ask your adviser/.test(said), said);
 assert.ok(/A\$500\.00/.test(noteOf([row(59400, 0), row(0, 9400)], 'AUD')));
 assert.strictEqual(noteOf([{ role: 'sales', dr_minor: 0, cr_minor: 5 }], 'AUD'), null, 'no write-off, no sentence');
 assert.strictEqual(noteOf([row(0, 100)], 'AUD'), null, 'a net recovery says nothing');
