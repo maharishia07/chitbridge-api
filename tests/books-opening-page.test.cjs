@@ -85,7 +85,7 @@ async function run(country) {
   const noReason = await call('POST', '/opening/replace', { date: D, rows: grid({ bank: 1230450, equity: 1430450 }), client_ref: 'grid:C', reason: '  ' });
   wrap.ok('8  an empty reason is refused, nothing changes', noReason.status === 400 && entriesLive().length === 1, JSON.stringify(noReason.body));
   const out = await call('POST', '/opening/replace', { date: D, rows: grid({ bank: 1230450, equity: 1434050 }), client_ref: 'grid:C', reason: 'typing slip' });
-  wrap.ok('8  bank changed but equity not: out by 3,600 → refused 422, the old opening is untouched', out.status === 422 && / 36[ .]|₹36/.test(JSON.stringify(out.body.detail)) && entriesLive().length === 1, JSON.stringify(out.body));
+  wrap.ok('8  bank changed but equity not: out by 3,600 → refused 422, the old opening is untouched', out.status === 422 && / 36[ .]|₹36|A\$36/.test(JSON.stringify(out.body.detail)) && entriesLive().length === 1, JSON.stringify(out.body));
   const same = await call('POST', '/opening/replace', { date: D, rows: grid({ equity: 1434050 }), client_ref: 'grid:D', reason: 'nothing' });
   wrap.ok('9  replace with the same rows → 409 "Nothing changed", names the entry', same.status === 409 && new RegExp(save.body.entry_no.replace('/', '\\/')).test(JSON.stringify(same.body)), JSON.stringify(same.body));
   const logsBefore = X.T.changes.length;

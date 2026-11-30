@@ -334,6 +334,7 @@ const GUARDS_PART = [
   'mark-offline.test.cjs', // MARK & QUERY (CAP-25): the adopter CI check (no detector, an unmapped word, an empty set, an unknown table or column fail), the core grep fixture (no adopter word in the core), the marks write-door classification (exactly two POST doors), the seal hygiene, the policy forms, the core's refusals with a recording stub
   'message-post.test.cjs', // MARK & QUERY PR1: the one message writer; a mark post is the mark definer only (no chit_message_deliver, no timeline, no CTP)
   'acc-176-grant-classification.test.cjs', // ACC-176: every books GET is classified for an auditor grant (a new GET is born refused); the synthetic auditor is not an owner, a commenter, read-only; the look failing answers 503 //
+  'bankp2-signoff-evidence.test.cjs', // walk AU-R5 P1: a sign-off never runs past its statement (409 BANK_SIGNOFF_PAST_STATEMENT), keeps statement_to + open_lines, legacy rows say what is not recorded
   'l16-statement-box.test.cjs', // l16 Statements box (b872): the ONE hash, refusals in words, duplicate and overlap by dates, the account by month grid, the grant doors (owner, adviser, auditor read-only, ended grant)
   'bkbeh-books-grants-behaviour.test.cjs', // BEHAVIOUR of PATCH /api/books-grants/:id and POST /:id/revoke: the end date moves, the grant ends, one audit row each, the wrong seat writes nothing
   'bkbeh-books-actions-behaviour.test.cjs', // BEHAVIOUR of GET /api/books-actions/:id and POST review / return / accept: steps, seats, the accept money (confirmed = prepared = written) and the posted lines
@@ -355,7 +356,7 @@ const GUARDS_PART = [
   'books-backfill.test.cjs', // lateBooks (1129): a late switch-on posts the earlier bills once, from the owner's start date (P-F-02, S2-F-07)
   'books-reconcile.test.cjs', // ACC-302 (13 Nov): one unreadable copy is NAMED in `dropped`, never throws the month (was on KNOWN_NOT_ENROLLED) // API-49: with the route put back the test above goes red
   /* RC gate (17 Nov): today's tests, offline, enrolled: */
-  'bank-as-at.test.cjs', 'bankfix-signed-as-at.test.cjs', // the bank figure as at a date · the signed bank fix as at a date
+  'bank-as-at.test.cjs', // the bank figure as at a date · the signed bank fix as at a date
   'grey-au-seat-and-registration.test.cjs', // GREY-AU 1129: Lock greyed for a seat that is not the owner · no BAS for a shop not registered, in the server's words
   'books-before-books-lock.test.cjs', // E3: months before the books start are not work to lock
   'books-sql-window-first.test.cjs', // MIS SPEED: the ledger window is found first, lines tested by account id
@@ -378,7 +379,7 @@ const GUARDS_PART = [
   'in-f04-one-rate-list.test.cjs', // IN-F-04 one rate list
   'in-f05-upi-tender.test.cjs', // IN-F-05 UPI is a way to pay
   'in-f08-gstr3b-setoff.test.cjs', // IN-F-08 the GSTR-3B set-off preview
-  'in-f09-expense-input-credit.test.cjs', 'in-v-f06-supplier-gstin-bill.test.cjs', 'in-v-f07-offrail-itc-3b.test.cjs', // IN-F-09 Pay expense with GST; walk V V-F-06 (bill's supplier GSTIN), V-F-07 (off-rail ITC in 3B)
+  'in-f09-expense-input-credit.test.cjs', // IN-F-09 Pay expense with GST; walk V V-F-06 (bill's supplier GSTIN), V-F-07 (off-rail ITC in 3B)
   'rail-buyer-supplier.test.cjs', // AE-F-19 add the rail seller as supplier and post
   'practice-words.test.cjs', // REP-73 B6: last-stage words from the country pack
   'w22-lock-line.test.cjs', // W22: the lock line
@@ -494,6 +495,5 @@ const GUARDS_PART = [
   'w4acc-bas-wages-boxes.test.cjs', // wave7 1130: enrolled (every-test-is-enrolled)
   'cat353-offer-scope-save.test.cjs', // CAT-353: an offer with an unreadable scope is refused at save
   'home-facts-network.test.cjs', // firm-connect-1138: the Home network card, owner only
-  'firm-connect-1138.test.cjs', // firm-connect-1138 (UX-215/216/220): owner gates, direction pin, caps, fixed invite, costs consent, visits, Home card, bell; its --mutants mode is a CI step
 ];
 module.exports = { GUARDS_PART };

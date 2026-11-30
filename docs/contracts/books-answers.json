@@ -268,7 +268,8 @@
       "start": "2025-07-01",
       "end": "2025-09-30",
       "due": "2025-10-28",
-      "ended": true
+      "ended": true,
+      "before_books": true
      },
      {
       "period": "2025-Q2",
@@ -313,7 +314,8 @@
       "start": "2026-10-01",
       "end": "2026-12-31",
       "due": "2027-02-28",
-      "ended": false
+      "ended": false,
+      "part_to": "2026-10-20"
      },
      {
       "period": "2027-Q3",
@@ -399,6 +401,8 @@
       "note": null,
       "accounts_n": 6,
       "accounts_more_n": 0,
+      "accounts_more_amount_minor": null,
+      "accounts_more_tax_minor": null,
       "split_ok": true
      },
      {
@@ -420,6 +424,8 @@
       "note": null,
       "accounts_n": 1,
       "accounts_more_n": 0,
+      "accounts_more_amount_minor": null,
+      "accounts_more_tax_minor": null,
       "split_ok": true
      },
      {
@@ -441,6 +447,8 @@
       "note": null,
       "accounts_n": 1,
       "accounts_more_n": 0,
+      "accounts_more_amount_minor": null,
+      "accounts_more_tax_minor": null,
       "split_ok": true
      },
      {
@@ -469,6 +477,8 @@
       "note": null,
       "accounts_n": 2,
       "accounts_more_n": 0,
+      "accounts_more_amount_minor": null,
+      "accounts_more_tax_minor": null,
       "split_ok": true
      }
     ],
@@ -484,6 +494,9 @@
     "unsupported_input": {
      "count": 1,
      "tax_minor": 3000,
+     "gross_minor": 3000,
+     "returned_minor": 0,
+     "returned_items": [],
      "from": "2026-07-01",
      "to": "2026-09-30",
      "currency": "AUD",

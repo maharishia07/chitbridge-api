@@ -25,4 +25,4 @@ for (const [file, from, to, what] of BREAKS) {
   if (r.status !== 0) { caught++; console.log('  caught  ' + what); } else { missed.push(what); console.log('  MISSED  ' + what); }
 }
 console.log('\n  ' + BREAKS.length + ' checks · ' + caught + ' breaks caught');
-process.exit(missed.length ? 1 : 0);
+process.exitCode = missed.length ? 1 : 0;

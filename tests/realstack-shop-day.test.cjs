@@ -36,4 +36,4 @@ ok('shop-day.cjs: shopToday follows the shop zone, not UTC (18:30Z is already th
   } finally { Date.now = real; }
 })(), 'shopToday read the UTC day or the wrong zone');
 console.log(fail ? '\n' + fail + ' failed' : '\nrealstack shop-day: ' + (files.length + 3) + ' checks, none failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

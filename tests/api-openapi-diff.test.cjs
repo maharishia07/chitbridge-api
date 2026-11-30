@@ -28,4 +28,4 @@ ok('a request enum value lost is breaking', breaking(diff(request(obj({ a: { enu
 ok('a new required parameter is breaking', breaking(diff({ parameters: [] }, { parameters: [{ name: 'q', in: 'query', required: true }] })).length === 1);
 ok('a nested answer key removed names where', diff(answer(obj({ rows: { type: 'array', items: obj({ id: {}, n: {} }) } })), answer(obj({ rows: { type: 'array', items: obj({ id: {} }) } })))[0].what.includes('rows[]'));
 console.log(pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

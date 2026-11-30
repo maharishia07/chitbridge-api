@@ -109,4 +109,4 @@ ok('BOOKS-RUN-ORDER says the same, the three expected rows, and how an owner swi
 ok('the pack a shop downloads never says "accounting" in our own words (critic F24)', !/an accounting voucher/i.test(read('lib/books-tally.js')));
 
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -9,7 +9,8 @@
 'use strict';
 const fs = require('fs'),
   path = require('path'),
-  { spawnSync } = require('child_process');
+  { spawn } = require('child_process'),
+  os = require('os');
 
 /** the number a guard proved: its last "<n> checks" or "<n> passed" (QA-79), else node:test's "pass <n>" line (spec reporter ℹ, TAP reporter #); 0 = it proved nothing */
 function countChecks(out) {
@@ -31,46 +32,57 @@ function skipRow(text, KEY) {
   return { name: KEY(text), status: 'skipped', message: 'needs chitbridge-engines (private), not checked out' };
 }
 
-/** spawn one guard: its output, its exit status and its time */
+/** spawn one guard (async, so several run at once): its output, its exit status and its time */
 function spawnGuard(TESTS, text) {
-  const startedAt = Date.now();
-  const spawned = spawnSync(process.execPath, [path.join(TESTS, text)], { encoding: 'utf8', timeout: 120000, env: Object.assign({}, process.env, { OUTPUT_ALLOWLIST: 'enforce' }) /* S34: the gate runs the output allow-list for real; production defaults to report */ });
-  return { out: (spawned.stdout || '') + (spawned.stderr || ''), status: spawned.status, seconds: (Date.now() - startedAt) / 1000 };
+  return new Promise((resolve) => {
+    const startedAt = Date.now();
+    let out = '';
+    /* timeout 180 s (was 120 s one at a time): N guards share the runner's CPUs, so one file can take longer than it did alone */
+    const child = spawn(process.execPath, [path.join(TESTS, text)], { timeout: 180000, windowsHide: true, env: Object.assign({}, process.env, { OUTPUT_ALLOWLIST: 'enforce' }) /* S34: the gate runs the output allow-list for real; production defaults to report */ });
+    child.stdout.on('data', (chunk) => (out += chunk));
+    child.stderr.on('data', (chunk) => (out += chunk));
+    child.on('error', (err) => resolve({ out: out + String(err), status: 1, seconds: (Date.now() - startedAt) / 1000 }));
+    child.on('close', (status) => resolve({ out, status: status === null ? 1 : status, seconds: (Date.now() - startedAt) / 1000 }));
+  });
 }
 
 /** the first five lines of a broken guard's output that say why (FAIL · Error · expected), trimmed */
 function failureLines(out) {
-  return out
-    .split('\n')
-    .filter((item) => /FAIL|Error|expected/i.test(item))
-    .slice(0, 5)
-    .map((item) => item.trim());
+  const lines = out.split('\n');
+  const hard = [];
+  lines.forEach((item, at) => {
+    if (/\bFAIL\b/.test(item)) hard.push(item, lines[at + 1] || ''); /* the FAIL line first, with the detail line under it: a selftest line that says "failure" never hides it */
+  });
+  const soft = lines.filter((item) => /Error|expected/i.test(item));
+  return hard.concat(soft).filter(Boolean).slice(0, 5).map((item) => item.trim());
 }
 
 /** ⚠️ never an empty reason: a red row on the board with no words is a question nobody can answer */
-function reasonOf(list, checkCount, status) {
+function reasonOf(list, checkCount, status, seconds, out) {
   if (list.length) return list.join('\n');
-  return checkCount === 0 ? 'counted no checks' : 'exit ' + status;
+  /* 29 Nov: engine-boundary read '0 checks' on CI with no line saying why: say how long it ran, how it ended and its last words */
+  const last = String(out || '').trim().split('\n').pop().slice(0, 160);
+  return checkCount === 0 ? 'counted no checks (ran ' + Math.round(seconds || 0) + ' s, status ' + status + (last ? ', last line: ' + last : ', no output at all') + ')' : 'exit ' + status;
 }
 
-/** run one guard and print its line; { checkCount, broken, row } where row is the JUnit entry */
-function runGuard(TESTS, text, KEY) {
-  const { out, status, seconds } = spawnGuard(TESTS, text);
+/** run one guard; { text, lines, checkCount, broken, row } where lines is what to print for it (printed in list order by runGuards) and row is the JUnit entry */
+async function runGuard(TESTS, text, KEY) {
+  const { out, status, seconds } = await spawnGuard(TESTS, text);
   /* every guard ends with "<n> checks"; take the LAST one, because a stray warning can print after it */
   const checkCount = countChecks(out);
   /* ⚠️ A GUARD THAT COUNTED NOTHING PROVED NOTHING (2026-09-17: three guards ended without "<n> checks" and read "ok · 0") */
   const broken = status !== 0 || /\bFAIL\b/.test(out) || checkCount === 0;
-  console.log('  ' + (broken ? 'FAIL' : ' ok ') + '  ' + shortName(text).padEnd(22) + String(checkCount).padStart(4) + ' checks');
+  const lines = ['  ' + (broken ? 'FAIL' : ' ok ') + '  ' + shortName(text).padEnd(22) + String(checkCount).padStart(4) + ' checks'];
   const list = broken ? failureLines(out) : [];
-  if (broken) console.log(list.map((item) => '          ' + item).join('\n'));
+  if (broken) lines.push(list.length ? list.map((item) => '          ' + item).join('\n') : '          ' + reasonOf(list, checkCount, status, seconds, out));
   const row = {
     name: KEY(text),
     status: broken ? 'fail' : 'pass',
     time: seconds,
-    message: broken ? reasonOf(list, checkCount, status) : '',
+    message: broken ? reasonOf(list, checkCount, status, seconds, out) : '',
     output: broken ? out.split('\n').slice(-40).join('\n') : ''
   };
-  return { checkCount, broken, row };
+  return { text, lines, checkCount, broken, row };
 }
 
 /** the JUnit file (named by the board's key) when --junit was given */
@@ -81,23 +93,69 @@ function writeJunit(JUNIT, report) {
   console.log('  JUnit → ' + path.relative(process.cwd(), JUNIT) + ' (' + report.length + ' files)');
 }
 
+/** the guards that must NOT overlap another (cispeed, 29 Nov): they bind a FIXED port (every other test listens on port 0) or write into the shared repo tree; they run first, one at a time, then the pool.
+    Every `*-mutation.test.*` is serial by its name (it writes a broken copy of a source file beside the real one). ⚠️ A new test with a fixed port or a repo-tree write goes here; temp files made with mkdtemp or a pid need nothing. */
+const SERIAL = [
+  'round-trips.test.cjs' /* port 45871 */,
+  'round-trips-chit.test.cjs' /* port 45873 */,
+  'me-include.test.cjs' /* port 45873 */,
+  'me-ledger-on.test.cjs' /* fixed port */,
+  'pulse.test.cjs' /* port 45879 */,
+  'round-trips-all.test.cjs' /* writes the volume file in the repo */,
+  'rail-actions.test.cjs' /* writes then requires a temp copy of a router */,
+  'sec-75-actor-settings-entity.test.cjs' /* writes a temp source file */,
+  'shop-name-breaks.test.js' /* writes copies of source files */,
+  'junit-board.test.js' /* writes the shared JUnit file */
+];
+const isSerial = (text) => text.indexOf('-mutation.test.') >= 0 || SERIAL.indexOf(text) >= 0;
+
+/** run a list of guards with up to `jobs` at once; each result is printed the moment every file before it in the list has printed, so the output order is the list order */
+async function runPool(items, jobs, work, onResult) {
+  const results = new Array(items.length);
+  let next = 0, printed = 0;
+  const flush = () => {
+    while (printed < items.length && results[printed]) onResult(results[printed++]);
+  };
+  const worker = async () => {
+    while (next < items.length) {
+      const at = next++;
+      results[at] = await work(items[at]);
+      flush();
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(jobs, items.length)) }, worker));
+}
+
+/** how many guards at once: GUARDS_JOBS, else one per CPU */
+const jobsOf = () => Math.max(1, Number(process.env.GUARDS_JOBS) || (os.cpus() || []).length || 1);
+
 /** run the listed tests, print what the gate prints, write the JUnit file when asked; exits the process with 1 on any red file */
-function runGuards({ files, all, TESTS, NEEDS_ENGINES, SKIP_ENGINES, JUNIT, KEY }) {
-  const report = [];
+async function runGuards({ files: listed, all, TESTS, NEEDS_ENGINES, SKIP_ENGINES, JUNIT, KEY }) {
+  const files = all ? listed : require('./guards-select.cjs').narrow(listed, process.argv); /* PR runs: only the guards the change reaches (--select <trace.json> --base <ref>); no flag = the whole list */
+  const rowOf = {};
   let total = 0,
     failed = [],
     started = Date.now();
   console.log(all ? '— every test file (some need a server) —' : '— the guards —');
-  for (const text of files) {
-    if (SKIP_ENGINES && NEEDS_ENGINES.indexOf(text) >= 0) {
-      report.push(skipRow(text, KEY));
-      continue;
+  const work = async (text) => {
+    if (SKIP_ENGINES && NEEDS_ENGINES.indexOf(text) >= 0) return { text, skip: true };
+    return runGuard(TESTS, text, KEY);
+  };
+  const show = (result) => {
+    if (result.skip) {
+      rowOf[result.text] = skipRow(result.text, KEY);
+      return;
     }
-    const result = runGuard(TESTS, text, KEY);
+    console.log(result.lines.join(String.fromCharCode(10)));
     total += result.checkCount;
-    if (result.broken) failed.push(text);
-    report.push(result.row);
-  }
+    if (result.broken) failed.push(result.text);
+    rowOf[result.text] = result.row;
+  };
+  /* the serial ones first and alone, then the rest in parallel; the printed order is each group's list order (the JUnit rows stay in the declared list order) */
+  const serial = files.filter(isSerial);
+  await runPool(serial, 1, work, show);
+  await runPool(files.filter((text) => !isSerial(text)), jobsOf(), work, show);
+  const report = files.map((text) => rowOf[text]);
   writeJunit(JUNIT, report);
   console.log('  ' + '─'.repeat(40));
   console.log(
@@ -112,4 +170,4 @@ function runGuards({ files, all, TESTS, NEEDS_ENGINES, SKIP_ENGINES, JUNIT, KEY 
   );
   process.exit(failed.length ? 1 : 0);
 }
-module.exports = { runGuards, countChecks };
+module.exports = { runGuards, countChecks, runPool, isSerial, SERIAL };

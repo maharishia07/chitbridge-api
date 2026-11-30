@@ -96,7 +96,7 @@ const MONEY = require(path.join(API, 'lib', 'money'));
 const r2 = (n) => MONEY.round(Number(n) || 0);
 
 /* ── the counter page, its own functions in a sandbox ─────────────────────────────────────────────────────────────── */
-const PAGE = (fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'till.html'), 'utf8') + '\n' + fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'till-slip.js'), 'utf8')).replace(/\r\n/g, '\n');
+const PAGE = (fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'till.html'), 'utf8') + '\n' + fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'till-slip.js'), 'utf8').concat('\n', fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'cb-words.js'), 'utf8'))).replace(/\r\n/g, '\n');
 const PROG = fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'till.js'), 'utf8').replace(/\r\n/g, '\n');
 function fnText(src, sig) {
   const at = src.indexOf(sig);

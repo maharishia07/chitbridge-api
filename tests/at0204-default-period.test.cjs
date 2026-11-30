@@ -23,4 +23,10 @@ assert.strictEqual(pick(quarters(false), { period: 'nope' }, null), '2026-Q1', '
 const ae = [{ period: '2026-02/2026-04', start: '2026-02-01', end: '2026-04-30', ended: true }, { period: '2026-05/2026-07', start: '2026-05-01', end: '2026-07-31', ended: false }];
 assert.strictEqual(choosePeriod(ae, {}, null, '2026-06-10').period, '2026-02/2026-04');
 assert.strictEqual(choosePeriod(ae.map((p, i) => (i ? p : Object.assign({}, p, { closed: true }))), {}, null, '2026-06-10').period, '2026-05/2026-07');
-console.log('at0204-default-period: 8 passed');
+/* P2-4: two ended, unclosed quarters -> the EARLIEST (the overdue one), never the later one and never the part quarter running today */
+const stated = (item) => Object.assign({ state: 'open' }, item);
+const two = [q('2026-Q0', '2026-04-01', '2026-06-30'), q('2026-Q1', '2026-07-01', '2026-09-30'), q('2026-Q2', '2026-10-01', '2026-12-31')];
+assert.strictEqual(pick(two.map(stated), {}, null), '2026-Q0', 'earliest ended and unclosed first');
+assert.strictEqual(pick(two.map((p, i) => (i ? stated(p) : p)), {}, null), '2026-Q1', 'a period the books carry no state for (before they began) is not the one that needs action');
+assert.strictEqual(pick(two.map((p, i) => stated(i ? p : Object.assign({}, p, { closed: true }))), {}, null), '2026-Q1', 'first closed: the next one that needs action');
+console.log('at0204-default-period: 11 passed');

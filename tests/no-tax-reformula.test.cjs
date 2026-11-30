@@ -113,4 +113,4 @@ t('dayAddSplit() and rcvLineTax() each call CBTax.splitLineTax(), not their own 
 });
 
 console.log('\n' + (fail ? 'XX ' + fail + ' failed, ' : '') + pass + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

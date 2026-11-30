@@ -23,4 +23,4 @@ it('C  a bad check character or short number is no country', () => {
 it('D  a country of digits is no country', () => assert.strictEqual(profile.countryOf({ country: '12' }), null));
 it('E  a stated country wins, case folded', () => assert.strictEqual(profile.countryOf({ country: 'au', gstin: '27AAPFU0939F1ZV' }), 'AU'));
 console.log(pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

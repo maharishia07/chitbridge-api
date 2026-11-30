@@ -59,4 +59,4 @@ t('the On us today tiles count clients over all 150 (to_check n 150, entries 300
   assert.deepStrictEqual([tile.n, tile.entries], [150, 300]);
 });
 console.log('\n' + (pass + fail) + ' checks (' + pass + ' passed, ' + fail + ' failed)');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

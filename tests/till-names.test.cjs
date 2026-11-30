@@ -14,4 +14,4 @@ ok(/aria-label="[^"]+"/.test(tag(/<select class="modesel" id="modesel"[^>]*>/)),
 ok(/aria-label="[^"]+"/.test(tag(/<input id="cname"[^>]*>/)), 'till: the customer box (#cname) has an aria-label');
 ok(/aria-label="[^"]+"/.test(tag(/<select class="qopt" data-testid="till-quick-src"[^>]*>/)), 'till: the quick-keys source select has an aria-label');
 console.log(fails ? '\n' + fails + ' failure(s)' : '\nall passed');
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;

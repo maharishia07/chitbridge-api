@@ -45,6 +45,7 @@ const BOOKS = require(path.join(HERE, 'lib', 'books'));
 BOOKS.ledgerCtx = async () => ({ pack: BOOKS.packOf({ country: 'IN', fy_start_month: 4, functional_currency: 'INR', pack_version: '1' }) });
 BOOKS.ensureYear = async () => []; /* AM-F-05: the lock check reads the real period rows; proved in am-bank-twice.test.cjs */
 BOOKS.trialBalance = async () => ({ rows: [{ code: '1510', debit_minor: 150000, credit_minor: 0 }] });
+require(path.join(HERE, 'lib', 'books-closing')).closingAsAt = async () => 150000; /* RC5: the sign-off's books figure is the ONE closing reader (books-closing); no database here, so a stand-in answers what the trial balance row answered (150000) */
 
 /** the stand-in handle: the rows of bank_rec_log in order, and the posted bank entries the cross-check reads */
 function standIn(posted) {
@@ -137,10 +138,10 @@ const POSTED = [
   check('a period that ends before it starts is refused', backwards && backwards.refused === true);
   const signed = await BRL.appendStatement(db, SHOP, ACCOUNT, 'INR', sheet, STAFF);
   check('a signed statement carries its currency, whole figures, tied and who', signed.currency === 'INR' && signed.opening_minor === 100000 && signed.closing_bank_minor === 150000 && signed.difference_minor === 0 && signed.tied === true && signed.by === STAFF, signed);
-  const untied = await BRL.appendStatement(db, SHOP, ACCOUNT, 'INR', Object.assign({}, sheet, { closing_bank_minor: 149000, difference_minor: 1000 }), STAFF);
-  check('a difference that is not nil is stored as not tied', untied.tied === false && untied.difference_minor === 1000, untied);
+  const untied = await refusal(() => BRL.appendStatement(db, SHOP, ACCOUNT, 'INR', Object.assign({}, sheet, { closing_bank_minor: 149000, difference_minor: 1000 }), STAFF));
+  check('RULEQ-4 (29 Nov): a difference that is not nil is refused 409 BANK_SIGNOFF_DIFFERENCE, nothing stored', untied && untied.code === 'BANK_SIGNOFF_DIFFERENCE' && untied.status === 409, untied && untied.code);
   const reread = await BRL.read(db, SHOP, ACCOUNT, null, null);
-  check('the read gives the statements newest first, the re-sign beside the first', reread.statements.length === 2 && reread.statements[0].difference_minor === 1000, reread.statements.map((row) => row.difference_minor));
+  check('the read gives the one signed statement (the refused one is not stored)', reread.statements.length === 1 && reread.statements[0].difference_minor === 0, reread.statements.map((row) => row.difference_minor));
 
   /* the cross-check: a posted bank line with no live accept mark is a named exception, with its amount and currency */
   check('after the undo both posted lines are named exceptions', reread.exceptions.map((item) => item.entry_no).join() === 'JV-7,JV-8', reread.exceptions);

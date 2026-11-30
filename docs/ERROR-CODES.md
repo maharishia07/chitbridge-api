@@ -98,6 +98,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ACTION_PARTY_NOT_IN_V1 | 422 | Not for an adviser | An adviser journal cannot name a customer, a supplier or a bill. The owner enters those. | Ask the owner to enter it. | network | 2026-11-14 |
 | ACTION_REF_OPEN | 409 | Already waiting | An action with this reference is already waiting. Open it from the queue. | Open the waiting action. | network | 2026-11-14 |
 | ACTION_REF_POSTED | 409 | Already posted | This reference already holds an entry. It is not prepared again. | Check the day book. | network | 2026-11-14 |
+| ACTION_QUEUE_FULL | 429 | Too many waiting | Too many bank lines are waiting for the owner. Wait for the owner to accept or return some, then send the rest. | Ask the owner to work through the waiting lines. | network | 2026-11-28 |
 | ACTION_CLOSED | 409 | Action already moved on | This action has already moved on. Open the queue again. | Open the queue again. | network | 2026-11-14 |
 | ACTION_NOT_ALLOWED | 403 | Access ended | This access has ended, so nothing was recorded. | Ask the owner of the books. | network | 2026-11-14 |
 | ACTION_SELF_REVIEW | 403 | A colleague must review | You prepared this, so a colleague has to review it. | Ask a colleague to review it. | network | 2026-11-14 |
@@ -129,6 +130,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | FILE_TYPE_NOT_KEPT | 415 | File type not kept | Only CSV, JSON or TXT statements can be kept here. | Export the statement as CSV and send that. | books | 2026-11-17 |
 | HASH_MISMATCH | 422 | File arrived changed | The file arrived changed, so it was not kept. | Pick the file again. | books | 2026-11-17 |
 | LABEL_TOO_LONG | 400 | Account label too long | The account label can be at most 40 characters, such as ..1234. | Shorten the label and send it again. | books | 2026-11-17 |
+| LABEL_IS_PERIOD | 400 | Account label reads as a period | The account label names the account, such as ..1234. The months a statement covers are its period, not the account label. | Send the period as the statement's own period and keep the label to the account. | books | 2026-11-28 |
 | LIMIT_INVALID | 400 | List size not valid | Limit must be a whole number from 1 to 100. | Send a whole number in that range. | books | 2026-11-17 |
 | MARKS_CURSOR_INVALID | 400 | Marks cursor not valid | The marks cursor must be the one the last answer gave. | Use the marks_next from the last answer, or start again. | books | 2026-11-17 |
 | MARKS_LIMIT_INVALID | 400 | Marks limit not valid | Marks limit must be a whole number from 0 to 5000. | Send a whole number in that range. | books | 2026-11-17 |
@@ -229,6 +231,13 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BOOKS_FIGURE_DIFFERS | 409 | Books figure differs | The books show a different amount in this bank account on that day than the statement was signed against, so nothing was saved. | Open the Bank page again so the figures are read from the books, then sign off. | finance | 2026-11-21 |
 | BANK_FIGURES_DONT_ADD | 409 | Bank figures do not add up | The bank balance, the books balance, the listed items and the difference on this statement do not add up, so nothing was saved. | Work the statement again from the Bank page, then sign off. | finance | 2026-11-22 |
 | BANK_LINES_UNMATCHED | 409 | Statement lines still unmatched | Some lines of this bank statement are neither matched to your books nor explained, so the month was not signed off and nothing was saved. | Match, add or explain each line under Needs you on the Bank page, then sign off. | finance | 2026-11-28 |
+| BANK_MONTH_SIGNED | 200 | Bank month already signed off | The bank was signed off for this period, and this entry is dated inside it. If you save it, that sign-off will show as out of date until the bank is reconciled again. | Pick a date after the sign-off, or save and reconcile the bank again. | finance | 2026-11-29 |
+| BANK_SIGNOFF_DIFFERENCE | 409 | Bank and books differ | The bank and your books differ, so the month was not signed off and nothing was saved. | Explain the lines under Needs you on the Bank page until the difference is nil, then sign off. | finance | 2026-11-29 |
+| BANK_SIGNOFF_PAST_STATEMENT | 409 | Sign-off runs past the statement | This sign-off runs to a day after the statement itself ends, so it was not saved. | Sign off only as far as the statement goes, or load the rest of the statement first. | finance | 2026-11-28 |
+| BANK_SIGNOFF_NOT_LATEST | 409 | A later month is still signed | A later month is still signed off, so this one was not re-opened. | Re-open the latest signed month first, then this one. | finance | 2026-11-29 |
+| BANK_SIGNOFF_ALREADY_REOPENED | 409 | Sign-off already re-opened | This sign-off was already re-opened. | Sign the month off again from the Bank page. | finance | 2026-11-29 |
+| REOPEN_REASON_REQUIRED | 422 | Say why you are re-opening | Say why the sign-off is being re-opened, in 3 to 500 characters. | Type the reason and press Re-open again. | finance | 2026-11-29 |
+| RESERVED_KEY | 422 | That key is reserved | That key is reserved for re-opening a sign-off, so the mark was not saved. | Use the statement line's own key. | finance | 2026-11-29 |
 | NOT_A_BANK_ACCOUNT | 409 | Not a bank account | A bank reconciliation can only be kept on a bank account, not on cash or another ledger, so nothing was saved. | Pick one of the bank accounts. | finance | 2026-11-22 |
 | LOGIN_FAILED | 400 | Sign-in failed | That sign-in code could not be used. | Ask your admin for a new code and try again. | signin | 2026-11-07 |
 | LOGIN_FORMAT_INVALID | 400 | Sign-in name not in the right form | Type your sign-in as yourname@business. | Type your key, an @ sign and your business, then try again. | signin | 2026-11-07 |
@@ -741,6 +750,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CRM_BAD_REQUEST | 400 | Bad request | What was sent is not in the form CRM expects. | Send the fields as one JSON object, each once. | crm | 2026-10-23 |
 | GROUPS_NOT_MIGRATED | 409 | Groups not set up | Named groups arrive after the next update. Groups cannot be named or listed yet. | Try again after the next update. | crm | 2026-11-07 |
 | HAS_DUES | 409 | Open dues | There are open dues on this party. | Settle the dues first, then remove them. | crm | 2026-10-23 |
+| DUES_UNKNOWN | 409 | Dues not read | We could not read what this party owes just now, so it was not removed. | Try again in a moment. | crm | 2026-11-30 |
 | IS_CUSTOMER | 409 | Already a customer | They are a customer now, so there is no lead stage to move. | Nothing to do. | crm | 2026-10-23 |
 | MINT_REFUSED | varies | Could not add | They could not be added. | Check the name and phone and try again. | crm | 2026-10-23 |
 | NEED_DAY | 400 | Day needed | Say when to follow up. | Pick a day. | crm | 2026-10-23 |
@@ -850,4 +860,5 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | INVITE_LIMIT | 429 | Too many invitations | You have sent a lot of invitations, or that address was invited a short while ago. | Try again tomorrow, or wait a few days for that address. | network | 2026-11-28 |
 | NEEDS_WHICH_ACCOUNT | 422 | Say which account | This bank payment names a supplier but no bill and no account, so nothing was posted. | Say what the payment was for, or pick the bill it settles, then send it again. | accounting | 2026-11-28 |
 | NEEDS_WHICH_BILL | 422 | Confirm which bill | This payment is the same amount as an open bill of theirs, so nothing was posted until you say which it is. | Use that bill, say it is a new expense (not_this_bill), or say which account it is for, then send it again. | accounting | 2026-11-28 |
+| SUSPENSE_HAS_CLEARS | 409 | Part already cleared | Part of this has been cleared out of Suspense. Clear or reverse the clearing first, then reverse this. | Reverse the clearing journal, then reverse the parked entry. | books | 2026-11-29 |
 <!-- codes:end -->

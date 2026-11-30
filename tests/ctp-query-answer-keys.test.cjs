@@ -45,4 +45,4 @@ const kept = prune(out, { proposal_id: 'p', status: 'accepted', round: 2, ctp: {
 check('accept: a planted column is dropped, the four keys a caller reads stay', kept.dropped.join() === 'cost_price' && ['proposal_id', 'status', 'round', 'ctp'].every((key) => key in kept.value), kept.dropped);
 
 console.log('\n  ' + (failed ? failed + ' failed' : 'all ok'));
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

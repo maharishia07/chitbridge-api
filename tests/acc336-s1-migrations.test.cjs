@@ -37,4 +37,4 @@ check('b850 inserts with ON CONFLICT DO NOTHING (a re-run adds nothing)', /ON CO
 check('b850 deletes and drops nothing outside its comments', !/\b(DELETE|DROP|TRUNCATE)\b/i.test(b850));
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

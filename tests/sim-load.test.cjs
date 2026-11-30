@@ -113,4 +113,4 @@ for (const f of ['b171a_customer_purge_DRYRUN.sql', 'b179_currency_envelope_dryr
 for (const f of ['b272_books_ledger.sql', 'b300_chit_deliver_clock.sql', 'b179_currency_envelope_apply.sql']) ok('schema step applies ' + f, !L.CHAIN_SKIP.test(f));
 
 console.log('\n' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -62,7 +62,7 @@ check('ci.yml is readable', ciText.length > 0);
 
 /* 1. a file in none of the three, not on the known list, fails BY NAME */
 const fresh = unreached.filter((name) => !(name in KNOWN_NOT_ENROLLED));
-check('every tests/*.test.(js|cjs) is run by CI (GUARDS, ci.yml or deploy/proof.sh) or is on the known list', fresh.length === 0, fresh.join(', ') + ' — add each to GUARDS in scripts/guards.cjs the day it passes');
+check('every tests/*.test.(js|cjs) is run by CI (GUARDS, ci.yml or deploy/proof.sh) or is on the known list', fresh.length === 0, fresh.join(', ') + ' — put the line  // @guard  in the header of each (scripts/guards-discover.cjs) the day it passes; no list to edit');
 
 /* 2. the ratchet: the known list only shrinks */
 for (const name of Object.keys(KNOWN_NOT_ENROLLED)) {
@@ -93,4 +93,4 @@ check('a test file listed in RETIRED.md is gone (or is marked todo there)', stil
 console.log('  api test files: ' + files.length + ' · run by GUARDS ' + files.filter((n) => reaches(n) === 'GUARDS').length + ' · by another CI job ' + elsewhere.length + ' · known not enrolled ' + unreached.length + ' · not run by CI and not known ' + fresh.length);
 fails.forEach((item) => console.log('  FAIL ' + item));
 console.log('\n  ' + pass + ' checks, ' + fails.length + ' failed');
-process.exit(fails.length ? 1 : 0);
+process.exitCode = fails.length ? 1 : 0;

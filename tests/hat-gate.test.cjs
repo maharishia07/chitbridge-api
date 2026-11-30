@@ -103,4 +103,4 @@ console.log('\n── THE MESSAGE ──');
 console.log('   ' + (b && b.message));
 console.log('\n  ' + pass + ' passed · ' + fail + ' failed\n');
 console.log('  ' + pass + ' checks');   /* the gate (scripts/guards.cjs) reads "<n> checks" */
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

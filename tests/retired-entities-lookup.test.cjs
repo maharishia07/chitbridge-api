@@ -26,4 +26,4 @@ check('the proof script no longer calls the retired route', !/api\/entities\/loo
 check('the proof script asks search for the handle and expects 200 with count 0', /api\/entities\/search\?q=/.test(proof) && /before\.json\.count === 0/.test(proof));
 
 console.log(failed ? failed + ' failed' : 'all passed (' + total + ' checks)');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

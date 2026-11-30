@@ -55,4 +55,4 @@ check('the reference rows are loaded with triggers off and the setting is put ba
 check('production\'s drift is not smuggled in: the blueprint_source table is not created', !/CREATE TABLE public\.blueprint_source/.test(sql));
 
 console.log('\n  ' + checks + ' checks');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

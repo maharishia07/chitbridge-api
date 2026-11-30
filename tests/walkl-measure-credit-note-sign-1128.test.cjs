@@ -18,4 +18,4 @@ t('two carried totals agree: the pile 65343 = invoices alone 72009 minus the not
 t('a credit note stored as a negative still subtracts once (never adds back)', () => assert.strictEqual(measure.signedValue(row('x', 'credit_note', -33.33)), -33.33));
 t('a debit note adds', () => assert.strictEqual(measure.signedValue(row('y', 'debit_note', 12.5)), 12.5));
 console.log('\n5 checks' + (fails ? ', ' + fails + ' FAILED' : ''));
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;

@@ -128,4 +128,4 @@ t('a round trip keeps what the merchant maintains', () => {
 });
 
 console.log('\n' + (fail ? '✗ ' + fail + ' failed, ' : '✓ ') + pass + ' passed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

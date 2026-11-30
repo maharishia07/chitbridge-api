@@ -47,4 +47,4 @@ check('docs/API-REGISTER.md has no ' + RETIRED + ' row', !fs.readFileSync(path.j
 const scope = readJson('docs/contracts/api-hardening-scope.json');
 check('the hardening scope file lists no ' + RETIRED, !JSON.stringify(scope).includes(RETIRED));
 
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

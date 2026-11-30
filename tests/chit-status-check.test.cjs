@@ -35,4 +35,4 @@ t('b775 uses the READ-4 predicate and only touches rows not yet local', /identit
 t('b775 stops above the expected count and notices on 0', /moved > 5/.test(b775) && /RAISE NOTICE/.test(b775));
 
 console.log('\n  ' + total + ' checks' + (fail ? ', ' + fail + ' FAILED' : ''));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

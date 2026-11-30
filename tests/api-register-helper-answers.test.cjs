@@ -35,4 +35,4 @@ const reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'api-r
   t(leaf + ': error_shape and codes_registered pass, codes seen', !!row && row.columns.error_shape && row.columns.codes_registered && row.errors.codes.includes('PROVIDER_UNKNOWN') && row.errors.codes.includes('PROVIDER_OFF'));
 });
 console.log(failed ? failed + ' FAILED' : 'all passed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;
