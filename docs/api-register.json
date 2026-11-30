@@ -1727,7 +1727,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash f4d14e5eef58c55b -> 2d3e6d49caf3438b)",
+    "signed_off_by_date": "cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: hash unmoved: removeParty and isLead always call the reader whatever the seat (internal check, response hidden); refusals 409 HAS_DUES and 409 DUES_UNKNOWN (registered this commit), 404 NOT_FOUND unchanged. 13 machine columns read true on the register row at 2d3e6d49caf3438b. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -19689,7 +19689,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 104,
-   "hash": "f38acdc113a913ba",
+   "hash": "f698e5aab6cbadf8",
    "does": "Optional view, consent flag and page in -> we list the shop's customers, suppliers and leads with their balances and alerts -> a page of parties.",
    "errors": {
     "count": 0,
@@ -19788,7 +19788,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-11-27 PR#1406 CON-165 CRM-259/261: handler, grant front, lib/party-grant-view and the two contracts read after the hash moved; 13 columns pass on the register row. Under X-Books-For the answer is cut by lib/party-grant-view (allow-list, no phone, e-mail, consent, points, follow-ups, notes; keys are a subset of the open shape, so the open answer is unchanged); BOOKS_FOR_READ_ONLY sentence registered and the middleware uses the same words. ?q of 100 characters or fewer passes (bounded in the query schema), an empty q is no filter, under a grant q matches names and party numbers only (no phone or e-mail search); `next` is the next page number, null on the last page; page default and ceiling 500 (was 5000; clamps, never 422; API-CHANGELOG line 2026-11-27). Open callers that read the whole list must follow `next`. RE-SIGN at head 88d439e04 (2026-11-27, cb-api, not the builder): hash moved after the first sign-off by the move of the search, the 500 page and the grant cut into lib/crm-firm-read.js; read git diff origin/main...88d439e04 for the four handlers, lib/crm-firm-read.js, lib/party-grant-view.js, crm-contract GET /parties row; 13 machine columns true on the regenerated register. Contract: input adds ?q (text max 100, queryBounds) and limit capped at 500 by the one pager (crm.PAGE), output adds next (number or null) already in api-output-shapes.json; one error shape unchanged (problem(), crmFault/failed), no new status or code; owner answers differ only by the default page 500 (was the 5000 read cap) with next, and ?q; firm seat under X-Books-For: same route, same read, cut by allow-list (no phone, e-mail, consent, points, follow-ups, notes), q matches names and party numbers only, no second read path; the two writes stay refused BOOKS_FOR_READ_ONLY. Web callers that read the whole list must page on next (area: web/crm). || RE-SIGN cb-api 2026-11-29 PR#1515 stage2 (lib-only change, route hash unmoved, read by hand): lib/crm.js assemble adds dues.sides { customer:{balance_minor}, supplier:{balance_minor} } on a party on BOTH lists with both sides read, absent otherwise (same name and shape as the GET /api/books/dues row, signed as stored, so the halves add to dues.balance_minor). Lib-only key inside dues, which is an unclosed object|null node in api-output-shapes (no properties listed), so the output allow-list does not drop it and the route hash cannot see it: checked by hand. Blind and no-money hiders (lib/dues-view blindDues and noMoneyDues) both return sides:null when the key is present (key kept, money gone, cost_hidden true); test crm-both-sides-halves 'fail-closed: a blind reader and a reader the books refuse get sides null' passes, crm-read 31 checks pass. FIELDS.md row and web-api.json samples (both routes) carry it; additive; no status, code or request key. 13 machine columns true.",
+    "signed_off_by_date": "cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: adds ?heads=1 (declared query, bounds.oneOf [1]; an invalid value answers legacy 400 CRM_BAD_REQUEST like q/view/with on this route; the S4 422 flip is an area-wide cb-crm+cb-api item, recorded not done here); response gains optional heads (allow-list, absent unless asked) and per-row owes_us_minor/we_owe_minor/net_minor/net_label (legacy _minor in the books currency, foreign beside); seat views by whitelist (blind, no_money) in the api-output-shapes.json union with null and cost_hidden; money now from the books one reader partyDues. 13 machine columns read true on the register row at f698e5aab6cbadf8. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -19824,7 +19824,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 147,
-   "hash": "80e0f058555d3043",
+   "hash": "ddb5fb9c13d9272b",
    "does": "A party id in -> we read that party's record with its relationship totals, points and open follow-ups -> the party record, or not-your-party.",
    "errors": {
     "count": 0,
@@ -19929,7 +19929,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1530 stage2 RE-SIGN (apisign2) at 80e0f058555d3043: the previous version was refused for mixed formats; checked fixed. bills.last_at is built only by lib/crm.lastBillDay: chit ISO moment, ledger date and Date objects are all said as YYYY-MM-DD, null when no bills; the ledger read now takes max(COALESCE(doc_date, created_at::date)) through books-engines.ymd. Same key, same type (text or null), now one format; no new key, status, code or request key; the extra work is inside the existing query. Tests: crm-last-bill-day 5 checks (fails on the ISO form), last-bill-date-guard OK, register --check ok. 13 machine columns true. The choice that Last bill is the bill date, not the day recorded (CIR-R8-15) is cb-crm's rule, not decided here. || RE-SIGN cb-api 2026-11-29 PR#1515 stage2 (lib-only change, route hash unmoved, read by hand): lib/crm.js assemble adds dues.sides { customer:{balance_minor}, supplier:{balance_minor} } on a party on BOTH lists with both sides read, absent otherwise (same name and shape as the GET /api/books/dues row, signed as stored, so the halves add to dues.balance_minor). Lib-only key inside dues, which is an unclosed object|null node in api-output-shapes (no properties listed), so the output allow-list does not drop it and the route hash cannot see it: checked by hand. Blind and no-money hiders (lib/dues-view blindDues and noMoneyDues) both return sides:null when the key is present (key kept, money gone, cost_hidden true); test crm-both-sides-halves 'fail-closed: a blind reader and a reader the books refuse get sides null' passes, crm-read 31 checks pass. FIELDS.md row and web-api.json samples (both routes) carry it; additive; no status, code or request key. 13 machine columns true.",
+    "signed_off_by_date": "cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: record carries the same additive named money keys from the one reader; seat whitelist views in the shape file; unknown:true (200) when the books read fails, never 0; a foreign id is still the one 404. 13 machine columns read true on the register row at ddb5fb9c13d9272b. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -34174,7 +34174,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#1580 RE-SIGN (route hash moved, diff origin/develop...HEAD read: the one filter customerGroups.NOT_A_SUPPLIER_SQL becomes CUSTOMER_ROLE_SQL, the one reader of is-X-a-customer; no output, status or auth change); earlier: cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: a seat the books gate refuses (lib/money-seat.noMoney) gets balance null + cost_hidden:true on each row (drift 35a, same masking as GET /crm/parties), every row carries phone (lib/party-phone), otp_contact still deleted (merge resolution kept both statements); phone and cost_hidden are in the closed output shape; no status or auth change.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#1576 RE-SIGN on the final head 8e4bcad10, ONE entry for this route (the 2e6bcf63 row removed; route hash 292339b9e5ac9ff7 unmoved by diff origin/develop...HEAD, register regenerated at this head: 706 of 706 meet): handler untouched; its list now reads party money through lib/party-fields decorate calling the books one per-party reader books-dues.partyDues (no second reader, no arithmetic in party-fields), the row keys, closed output shape, statuses and auth are unchanged (same keys, balance null on unknown); stampListRow is a pure extract. 13 machine columns read true. Earlier: cb-api 2026-11-30 PR#1580 RE-SIGN (route hash moved, diff origin/develop...HEAD read: the one filter customerGroups.NOT_A_SUPPLIER_SQL becomes CUSTOMER_ROLE_SQL, the one reader of is-X-a-customer; no output, status or auth change); earlier: cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: a seat the books gate refuses (lib/money-seat.noMoney) gets balance null + cost_hidden:true on each row (drift 35a, same masking as GET /crm/parties), every row carries phone (lib/party-phone), otp_contact still deleted (merge resolution kept both statements); phone and cost_hidden are in the closed output shape; no status or auth change.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -34466,7 +34466,7 @@
    "owner_area": "relationships",
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
-   "line": 1051,
+   "line": 1050,
    "hash": "afebf4d8f77fd1b3",
    "does": "Optional since date -> we list every business the shop has traded with, from the chits, so none needs adding first -> counterparties to score.",
    "errors": {
@@ -34590,7 +34590,7 @@
    "owner_area": "relationships",
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
-   "line": 1064,
+   "line": 1063,
    "hash": "00f435ab5f1dde1d",
    "does": "A counterparty id and optional since date -> we score how they trade with us from the shared chit copies and the shop's overdue policy -> their scorecard, or not-found.",
    "errors": {
@@ -34821,7 +34821,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-11-27 PR#1406 CON-165 CRM-259/261: handler, grant front, lib/party-grant-view and the two contracts read after the hash moved; 13 columns pass on the register row. Under X-Books-For the answer is cut by lib/party-grant-view (allow-list, no phone, e-mail, consent, points, follow-ups, notes; keys are a subset of the open shape, so the open answer is unchanged); BOOKS_FOR_READ_ONLY sentence registered and the middleware uses the same words. Supplier picker rows cut by SUPPLIER_ROW_KEEP, a subset of the open row; under a grant the per-supplier offers read is skipped (inside the existing try, open answer unchanged); consent words (parties line) name tax numbers and trade recency, matching the allow-list; envelope and open answer unchanged. RE-SIGN at head 88d439e04 (2026-11-27, cb-api, not the builder): hash moved after the first sign-off by the move of the search, the 500 page and the grant cut into lib/crm-firm-read.js; read git diff origin/main...88d439e04 for the four handlers, lib/crm-firm-read.js, lib/party-grant-view.js, crm-contract GET /parties row; 13 machine columns true on the regenerated register. Contract: input adds ?q (text max 100, queryBounds) and limit capped at 500 by the one pager (crm.PAGE), output adds next (number or null) already in api-output-shapes.json; one error shape unchanged (problem(), crmFault/failed), no new status or code; owner answers differ only by the default page 500 (was the 5000 read cap) with next, and ?q; firm seat under X-Books-For: same route, same read, cut by allow-list (no phone, e-mail, consent, points, follow-ups, notes), q matches names and party numbers only, no second read path; the two writes stay refused BOOKS_FOR_READ_ONLY. Web callers that read the whole list must page on next (area: web/crm).",
+    "signed_off_by_date": "cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: same as customers: pane money via partyDues, no new key, status or code. 13 machine columns read true on the register row at 14e5e0de15122136. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
