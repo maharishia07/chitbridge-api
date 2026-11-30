@@ -142,7 +142,7 @@ const daysFrom = (monday, n) => Array.from({ length: n }, (_, i) => R.dayKey(new
   });
 
   /* ── RP-08: 12 months, two counters ── */
-  const now = new Date(require('../lib/books-hooks').dayOf(new Date(), 'IN') + 'T12:00:00Z'), sent = {}; /* the shop's (IN) today at noon: the server's running month is the shop's, not the runner's UTC month */
+  const now = new Date(R.dayKey(Date.now()) + 'T12:00:00Z'), sent = {}; /* today at noon on the ENGINE's clock (rollup.dayKey, UTC throughout): the trend route cuts its slots with rollup.series(now), so its running month is this one, 18:30-24:00 UTC included */
   for (let k = 1; k <= 24; k++) {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - k, 15)), key = R.monthKey(d), c1 = 1000 + k * 10, c2 = k <= 12 ? 500 + k : 0;
     await sendSummary(A, 'month', key, c1, 'C1', daysOfMonth(d));
