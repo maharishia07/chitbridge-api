@@ -109,6 +109,9 @@ function testerCodeToday(env) {
   return t.replace('{yymmdd}', d).replace('{yyyymmdd}', '20' + d);
 }
 
+/** the seeded demo shop's (shop A, the Mayur shop) sign-in address: the ONE spelling, read by scripts/seed-local.cjs and tests/lib/books-realdb.cjs (data, never the seed script) */
+const shopAEmail = (domain) => 'mayur@' + domain;
+
 /** the facts a runner signs in with, for a judged target */
 function signIn(verdict, env) {
   if (verdict.kind === 'sit') return { entityOtp: testerCodeToday(env), customerOtp: testerCodeToday(env), emailDomain: 'test.chitbridge' };
@@ -122,4 +125,4 @@ function assertTarget(api, db, label) {
   return Object.assign({}, v, signIn(v, process.env));
 }
 
-module.exports = { apiBase, resolveApi, PRODUCTION_API, judge, assertTarget, signIn, testerCodeToday, sitBoxes, PRODUCTION };
+module.exports = { shopAEmail, apiBase, resolveApi, PRODUCTION_API, judge, assertTarget, signIn, testerCodeToday, sitBoxes, PRODUCTION };
