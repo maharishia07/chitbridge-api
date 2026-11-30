@@ -20,7 +20,8 @@ const path = require('path');
 const H = require('./lib/truth-harness.cjs');
 const { j, ok, kase, expect, freshShop, finish } = H;
 const Books = require(path.join(__dirname, '..', 'lib', 'books'));
-const BUDGET_MS = Number(process.env.PAYABLES_HELD_BUDGET_MS || 500);
+const { shopA } = require('./lib/books-realdb.cjs');   /* the ONE shop A sign-in: the seed's seat, the owner's login door (never the counted registration) */
+const BUDGET_MS =Number(process.env.PAYABLES_HELD_BUDGET_MS || 500);
 const RUN = 'ph' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 let seq = 0;
 const chitId = () => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + String(++seq).padStart(4, '0');
@@ -32,12 +33,6 @@ async function newShop(tag) {
   const shop = await freshShop(RUN + tag, 'Payables held ' + tag, { tax: { registered: false } });
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   return shop;
-}
-async function shopA() {   /* the seeded demo shop: register again is answered, then the dev code signs in, as seed-local does */
-  const email = 'mayur@' + H.TARGET.emailDomain;
-  await j('/api/entities/register', { method: 'POST', body: { email, display_name: 'Mayur Restaurant' } });
-  const v = ok(await j('/api/entities/verify', { method: 'POST', body: { email, otp: H.ENTITY_OTP, device_id: process.env.CB_TEST_DEVICE } }), 'shop A sign-in (run scripts/seed-local.cjs --demo-month first)').b;
-  return { token: v.token };
 }
 /** a supplier bill of `amount` rupees on `date` through the books' own door, as the shop; returns its ref (the source chit) */
 async function purchase(shop, supplier, date, amount) {
