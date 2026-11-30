@@ -12,7 +12,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const BillOwed = require('../lib/bill-owed');
+const PartyBills = require('../lib/books-party-bills');
+const owedMap = (items, day) => new Map(PartyBills.owedRowsOfItems(items, day).map((r) => [String(r.against_ref), { owed_minor: r.owed_minor, amount_minor: r.amount_minor, date: r.date, party_id: 'A', party_uncovered_minor: 0 }]));
 const { lifecycle } = require('../lib/bill-steps');
 let fail = 0;
 const ok = (name, cond, why) => { console.log((cond ? '   ok   ' : '   FAIL ') + name + (cond ? '' : ' ' + (why || ''))); if (!cond) fail++; };
@@ -31,14 +32,14 @@ const ITEMS = [
   it({ ref_kind: 'bill', ref: 'P2', against_ref: 'P2', amount_minor: 33000, date: '2026-10-14' }),
   ...pay('PY5', 'P2', 33000, '2026-10-28')
 ];
-const owed30 = BillOwed.owedOfItems(ITEMS, '2026-11-30');
+const owed30 = owedMap(ITEMS, '2026-11-30');
 ok('U1 books: P1 owes 218.00 of 748.00, dated 8 Jul (the 330.00 return with no chit link is netted)', owed30.get('P1') && owed30.get('P1').owed_minor === 21800 && owed30.get('P1').amount_minor === 74800 && owed30.get('P1').date === '2026-07-08', JSON.stringify([...owed30]));
 ok('U1 books: P2 owes 0.00', owed30.get('P2') && owed30.get('P2').owed_minor === 0, JSON.stringify([...owed30]));
 const total = [...owed30.values()].reduce((a, b) => a + b.owed_minor, 0);
 ok('U1 line above = sum of the rows = the books 218.00 (trial balance 2100), not the screen 1,078.00', total === 21800, String(total));
-const owed27 = BillOwed.owedOfItems(ITEMS, '2026-10-27');
+const owed27 = owedMap(ITEMS, '2026-10-27');
 ok('U9 as at 27 Oct: P2 330.00 and P1 218.00 = 548.00 (the 28 Oct payment is not yet in)', owed27.get('P2').owed_minor === 33000 && owed27.get('P1').owed_minor === 21800, JSON.stringify([...owed27]));
-const owed31 = BillOwed.owedOfItems(ITEMS, '2026-10-31');
+const owed31 = owedMap(ITEMS, '2026-10-31');
 ok('U1 as at 31 Oct: P1 218.00 only', owed31.get('P1').owed_minor === 21800 && owed31.get('P2').owed_minor === 0);
 
 /* ── the chit facts the box served (block A): both received chits accepted, goods not in; the chit knows only its own payments ── */
@@ -83,5 +84,14 @@ const strays = [];
 (function walk(dir) { fs.readdirSync(dir, { withFileTypes: true }).forEach((d) => { const p = path.join(dir, d.name); if (d.isDirectory()) { if (!/node_modules|tests/.test(d.name)) walk(p); } else if (/\.js$/.test(d.name) && !/bill-steps\.js$/.test(d.name) && /\.step\s*!==\s*'closed'|step\s*!==\s*'closed'/.test(fs.readFileSync(p, 'utf8'))) strays.push(p); }); })(path.join(__dirname, '..', 'lib'));
 ok('guard: no other lib file tests a step for "open" (sibling sweep, 30 Nov: none today)', strays.length === 0, strays.join(', '));
 
+/* ── ONE READER of a bill's owed (30 Nov 2026, coordinator): lib/books-party-bills.owedRows; the chit join and the step only CALL it. A file that reads the netted open bills (open.by_ref, openDocs, netOpen) is on the ratchet list below (may only shrink; nothing adds one) ── */
+const NETTERS_TODAY = ['lib/books-cashflow.js', 'lib/books-dues-rows.js', 'lib/books-dues.js', 'lib/books-engines.js', 'lib/books-party-bills.js', 'lib/books.js'];
+const netters = [];
+['lib', 'routes'].forEach((d) => (function walk(dir) { fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const p = path.join(dir, e.name); if (e.isDirectory()) { if (!/node_modules/.test(e.name)) walk(p); } else if (/\.js$/.test(e.name) && /open\.by_ref|openDocs|netOpen\(/.test(fs.readFileSync(p, 'utf8'))) netters.push(path.relative(path.join(__dirname, '..'), p).split(path.sep).join('/')); }); })(path.join(__dirname, '..', d)));
+ok('guard: no new file reads the netted open bills (a second reader of what is owed): only ' + NETTERS_TODAY.length + ' today', netters.every((f) => NETTERS_TODAY.includes(f)), netters.filter((f) => !NETTERS_TODAY.includes(f)).join(', '));
+const owedSrc = src('lib/bill-owed.js');
+ok('guard: lib/bill-owed is a join: it calls books-party-bills.owedRowsOfItems and never nets itself', /PartyBills\.owedRowsOfItems\(/.test(owedSrc) && !/netOpen|openDocs|\.outstanding\(|Engines\.dues/.test(owedSrc));
+ok('guard: the bill step reads the join, not the engine', /require\('\.\/bill-owed'\)/.test(stepsSrc) && !/netOpen|openDocs|Engines/.test(stepsSrc));
+ok('guard: the as-at is the SHOP day (zoned), never a bare clock read', /CLOCK\.today\(\{ country/.test(owedSrc) && !/CLOCK\.today\(\)/.test(owedSrc) && !/require\('\.\/shop-clock'\)\.today\(\)/.test(stepsSrc));
 console.log(fail ? fail + ' FAILED' : 'all ok');
 process.exitCode = fail ? 1 : 0;
