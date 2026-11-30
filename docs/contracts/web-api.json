@@ -2513,6 +2513,7 @@
      "tax_minor": 5000,
      "gross_minor": 5000,
      "returned_minor": 0,
+     "returned_items": [],
      "from": "2026-07-01",
      "to": "2026-09-30",
      "currency": "AUD",

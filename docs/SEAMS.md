@@ -10,16 +10,16 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 225 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 217 | `rows` | `crm.js` | still in them: |
+| 218 | `rows` | `crm.js` | still in them: |
 | 200 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 191 | `words` | `variant.browser.js` |  |
+| 192 | `words` | `variant.browser.js` |  |
 | 166 | `withEntity` | `books-hooks.js` |  |
 | 151 | `answer` | `availability.js` | from March; then nearest. |
 | 148 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 144 | `item` | `bank-band.js` |  |
-| 136 | `money` | `bill-privacy.js` | the api's line money: |
+| 137 | `money` | `bill-privacy.js` | the api's line money: |
 | 121 | `list` | `cap-flag.js` |  |
-| 117 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 118 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 116 | `entry` | `books-store.js` |  |
 | 115 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 107 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
@@ -105,13 +105,13 @@ of file each thing is; this says what already does the job.
 | 43 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 42 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 42 | `guard` | `amend.js` | would disturb what has gone out. |
+| 42 | `entries` | `books-store.js` |  |
 | 42 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 42 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 41 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 41 | `opts` | `books-grant-filters.js` |  |
 | 41 | `money` | `cart.js` |  |
 | 41 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
-| 41 | `entries` | `books-store.js` |  |
 | 40 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 40 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 39 | `modal` | `app.html` |  |

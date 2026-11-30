@@ -658,6 +658,7 @@
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
+    "GET /api/books/party/:id/statement",
     "GET /api/books/pl",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
