@@ -75,4 +75,11 @@ t('C7 GUARD: lib/crm-timeline-ledger.js sums nothing itself (the Dr/Cr/net come 
   const source = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'crm-timeline-ledger.js'), 'utf8');
   assert.ok(/Daybook\.partyEntries\(/.test(source) && !/\+=|debit - credit|dr_minor\)/.test(source.replace(/\/\*[\s\S]*?\*\//g, '')));
 });
+t('C7 two party lines on ONE entry (Dr 30000, Cr 10000) are one row with net 20000, Dr and Cr from the books', () => {
+  const two = [line('SV/C7/3', '2026-11-12', 'sale_bill', 30000, 0), Object.assign(line('SV/C7/3', '2026-11-12', 'sale_bill', 0, 10000), { line_no: 2 })];
+  const [entry] = Daybook.partyEntries(two, chart), rows = Timeline.entriesOf(two, chart);
+  assert.deepStrictEqual([entry.dr_minor, entry.cr_minor, entry.net_minor], [30000, 10000, 20000]);
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(rows[0].amount_minor, 20000);
+});
 console.log('  ' + pass + ' checks');
