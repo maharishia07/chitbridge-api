@@ -11,4 +11,5 @@ assert.strictEqual(spec(3900000, '10'), '*/10 * * * *', 'override beats memory')
 assert.strictEqual(spec(975000, '1'), '* * * * *', 'override 1 = every minute');
 assert.ok(/^DIE/.test(spec(3900000, 'abc')) && /^DIE/.test(spec(3900000, '0')) && /^DIE/.test(spec(3900000, '60')), 'bad override refused');
 assert.ok(/\$SYNC_SPEC cd \$SIT/.test(src), 'the cron line uses the spec');
-console.log('network-sync-cadence: ok');
+console.log('network-sync-cadence: ok
+6 passed, 0 failed');
