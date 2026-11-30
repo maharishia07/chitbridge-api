@@ -71,10 +71,10 @@ const BREAKS = [
   ],
   [
     'books-post',
-    'lib/books.js',
-    "    if (cf.ok === false) throw refuse(SUSPENSE_NOT_NIL(prev), 'SUSPENSE_NOT_NIL');",
-    '',
-    'an empty carryforward passes silently'
+    'lib/books-carry-help.js',
+    "  if (first.ok !== false || !first.suspense_minor) return first;",
+    '  return first;',
+    'a read of the next year drops Suspense (an empty carry that balances)'
   ],
   [
     'books-hooks',

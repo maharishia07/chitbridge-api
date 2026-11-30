@@ -440,6 +440,12 @@
   422,
   500
  ],
+ "GET /api/books/may": [
+  401,
+  403,
+  422,
+  500
+ ],
  "GET /api/books/move-in/imports": [
   401,
   403,
