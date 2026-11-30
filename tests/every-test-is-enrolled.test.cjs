@@ -62,7 +62,7 @@ check('ci.yml is readable', ciText.length > 0);
 
 /* 1. a file in none of the three, not on the known list, fails BY NAME */
 const fresh = unreached.filter((name) => !(name in KNOWN_NOT_ENROLLED));
-check('every tests/*.test.(js|cjs) is run by CI (GUARDS, ci.yml or deploy/proof.sh) or is on the known list', fresh.length === 0, fresh.join(', ') + ' — add each to GUARDS in scripts/guards.cjs the day it passes');
+check('every tests/*.test.(js|cjs) is run by CI (GUARDS, ci.yml or deploy/proof.sh) or is on the known list', fresh.length === 0, fresh.join(', ') + ' — put the line  // @guard  in the header of each (scripts/guards-discover.cjs) the day it passes; no list to edit');
 
 /* 2. the ratchet: the known list only shrinks */
 for (const name of Object.keys(KNOWN_NOT_ENROLLED)) {
