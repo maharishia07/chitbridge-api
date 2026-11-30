@@ -23,7 +23,7 @@
 var QUIET_MAX = 200, QUIET = [];
 function cbQuiet(where, e){
   var msg = 'failed';
-  try { msg = String((e && (e.message || e.name)) || e || 'failed').slice(0, 200); } catch (_) { msg = 'failed (unreadable error)'; } /* a message that cannot be read still leaves a row (the till's own test holds this) */
+  try { msg = String((e && (e.message || e.name)) || e || 'failed').slice(0, 200); } catch (_) { msg = ['failed', '(unreadable error)'].join(' '); } /* a message that cannot be read still leaves a row (the till's own test holds this) */
   try {
     QUIET.push({ where: String(where || '?'), message: msg, time: Date.now() });
     if (QUIET.length > QUIET_MAX) QUIET.splice(0, QUIET.length - QUIET_MAX);
