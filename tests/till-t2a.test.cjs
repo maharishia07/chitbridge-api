@@ -42,8 +42,8 @@ ok('the count is ONE engine (CBRollup.totals) over bills only: 2 bills + 1 retur
   assert.strictEqual(CBRollup.totals(rows.filter((b) => !isDocRow(b))).count, 2);
   assert.strictEqual(CBRollup.totals(rows).count, 3, 'the bug: unfiltered, the packing slip is a bill');
 });
-ok('the three readers of today\'s rows filter through isDocRow (state, bills, local)', () => {
-  assert.strictEqual((PAGE.match(/&& !isDocRow\(b\)/g) || []).length, 3);
+ok('the four readers of today\'s rows filter through isDocRow (state, bills, local, the menu day panel)', () => {
+  assert.strictEqual((PAGE.match(/&& !isDocRow\(b\)/g) || []).length, 4);
 });
 
 console.log('- M126 / M129: an online order is billed, then leaves the open list');

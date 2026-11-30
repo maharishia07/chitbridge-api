@@ -15,7 +15,8 @@ let pass = 0, fail = 0;
 const eq = (name, ok, say) => { ok ? pass++ : fail++; console.log((ok ? '   ok   ' : '   FAIL ') + name + (ok ? '' : '  ' + say)); };
 for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   const spec = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), allowed = [spec.owner].concat(spec.allowed_elsewhere || []);
-  if (!spec.forbidden) { eq(f + ': a spec without a forbidden-word list is a signature spec, guarded by tests/one-figure-cash.test.cjs', !!spec.signature && fs.readFileSync(path.join(__dirname, 'one-figure-cash.test.cjs'), 'utf8').includes(path.basename(f)), 'neither a forbidden list nor a signature guarded in one-figure-cash'); continue; }
+  /* a spec with no forbidden-word list is guarded by a test that READS it: a signature spec by one-figure-cash.test.cjs, or a page-function / server-column spec (the till, the Day book's per-day columns) by the test it names in `guarded_by` (that test must exist and name this record) */
+  if (!spec.forbidden) { const by = spec.guarded_by || 'one-figure-cash.test.cjs', src = fs.existsSync(path.join(__dirname, by)) ? fs.readFileSync(path.join(__dirname, by), 'utf8') : ''; eq(f + ': a spec without a forbidden-word list is guarded by tests/' + by + ' (a signature spec by one-figure-cash)', (!!spec.signature || !!spec.guarded_by) && src.includes(path.basename(f)), 'neither a forbidden list nor a signature/guarded_by test that names this record'); continue; }
   const list = files.concat(process.env.SCAN_SELFTEST ? ['selftest.js'] : []), hits = [];
   for (const rel of list) {
     if (allowed.includes(rel)) continue;

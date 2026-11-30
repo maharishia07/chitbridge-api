@@ -1,3 +1,5 @@
+// @guard
+// @type: contract
 /**
  * one-figure-counter-today.test.cjs - ONE-FIGURE (28 Nov 2026, drift exit): the counter's day figures have ONE reader, dayFigures() in till.html (docs/one-figure/counter-today.json).
  *  - the golden: two sales (1000 + 500), a 400 cash return, a 100 cash expense and a despatch note -> Sales 1500, 2 bills, Returns 400, Expenses 100, Net 1000, cash 1000 - the same through the engine and through the page's fallback.
@@ -51,4 +53,4 @@ if (!process.env.ONE_FIGURE_INNER) {
   ok('MUTATION: menuFig back to adding every row by hand turns the scan red', scan(html.replace("return money(dayFigures(TODAY_BILLS || []).total);", "var t = (TODAY_BILLS || []).reduce(function(a, b){ return a + (Number(b.total) || 0); }, 0); return money(t);")).length > 0);
   ok('MUTATION: a second CBRollup.totals( call turns the scan red', scan(html + '\nfunction second(rows){ return CBRollup.totals(rows); }\n').length > 0);
 }
-console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
+console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;

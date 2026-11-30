@@ -3,6 +3,7 @@
   "owner": "lib/books-day-sales.js",
   "owner_fn": "byDay",
   "kind": "server-column",
+  "guarded_by": "one-figure-daybook-sales-day.test.cjs",
   "second_reader": ["a group head adding the loaded page's sales lines (web public/app/cap-books.js bkDvGroupSummary)"],
   "covers": [
     "GET /api/books/daybook answers sales_by_day { 'YYYY-MM-DD': Sales minor } for EVERY day of the asked range, read by books-store.pageSums in the same statement as the Dr/Cr totals (no extra trip). The web group head reads it through bkDvGroupSales; a page that cuts a day never changes the day's figure.",
