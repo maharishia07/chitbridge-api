@@ -2465,6 +2465,7 @@
       "due": "2025-10-28",
       "ended": true,
       "part_to": "2026-10-20",
+      "before_books": true,
       "stagger": 1,
       "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file"
      }
@@ -2500,6 +2501,8 @@
       "note": "GST-inclusive (this box includes the tax)",
       "accounts_n": 6,
       "accounts_more_n": 0,
+      "accounts_more_amount_minor": null,
+      "accounts_more_tax_minor": null,
       "split_ok": true
      }
     ],
@@ -2573,6 +2576,7 @@
     "period.closed",
     "period.part_to",
     "period.state",
+    "periods[].before_books",
     "periods[].closed",
     "periods[].part_to",
     "periods[].state",
