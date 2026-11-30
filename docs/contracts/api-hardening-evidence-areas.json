@@ -357,6 +357,9 @@
    "output_allowlist_basis": "recordings",
    "bfla_role_check": true
   },
+  "GET /api/books/may": {
+   "output_allowlist": true
+  },
   "GET /api/books/move-in/imports": {
    "output_allowlist": true,
    "role_matrix": true,

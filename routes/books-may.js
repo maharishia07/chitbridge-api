@@ -18,13 +18,18 @@ const { declaresStatuses } = require('../lib/contract-kit');
 function noKey(req, res, next) {
   if (!req.api_key) return next();
   const words = 'Sign in to see what you may do.';
-  return problem(req, res, { status: 403, code: 'SIGN_IN_FOR_LEDGER', detail: words, legacy: { error: words, message: words } });
+  return problem(req, res, { status: 403, code: 'SIGN_IN_FOR_LEDGER', detail: words });
 }
 // @does A screen name (or a list of actions) in -> we answer, for the signed-in seat, whether each action is allowed, why not in the shopkeeper's words, and whether to draw it -> the may map (every seat gets every key).
 router.get('/may', auth, noKey, declaresStatuses([422]), ...contract.checked('GET /may'), (req, res) => {
-  const out = booksMay.answer(req.query, req);
-  if (out.status !== 200) return problem(req, res, { status: out.status, code: out.body.code, detail: out.body.detail });
-  res.json(out.body);
+  try {
+    const out = booksMay.answer(req.query, req);
+    if (out.status !== 200) return problem(req, res, { status: out.status, code: out.body.code, detail: out.body.detail });
+    res.json(out.body);
+  } catch (err) {
+    require('../lib/logger').error('books may failed', { code: (err && err.code) || null });
+    problem(req, res, { status: 500, code: 'INTERNAL', detail: 'Something went wrong on our side. Nothing was changed.' });
+  }
 });
 router.openapi = { paths: contract.pathsOf() };
 module.exports = router;

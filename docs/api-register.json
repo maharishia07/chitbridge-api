@@ -14,7 +14,7 @@
    },
    "output_allowlist": {
     "applies": 705,
-    "failing": 1
+    "failing": 0
    },
    "foreign_id_404": {
     "applies": 216,
@@ -9963,10 +9963,10 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-may.js",
    "line": 24,
-   "hash": "b0792f597598da30",
+   "hash": "cdfbd10610538ece",
    "does": "A screen name (or a list of actions) in -> we answer, for the signed-in seat, whether each action is allowed, why not in the shopkeeper's words, and whether to draw it -> the may map (every seat gets every key).",
    "errors": {
-    "count": 1,
+    "count": 2,
     "statuses": [
      401,
      403,
@@ -9974,6 +9974,7 @@
      500
     ],
     "codes": [
+     "INTERNAL",
      "SIGN_IN_FOR_LEDGER"
     ]
    },
@@ -9989,13 +9990,13 @@
    "columns": {
     "schema_in": true,
     "schema_out": true,
-    "missing_input_answer": false,
-    "error_shape": false,
+    "missing_input_answer": true,
+    "error_shape": true,
     "codes_registered": true,
-    "error_tests": false,
+    "error_tests": true,
     "status_codes": true,
     "strict_input": true,
-    "output_allowlist": false,
+    "output_allowlist": true,
     "foreign_id_404": true,
     "idempotent_money_write": true,
     "inbound_validated": true,

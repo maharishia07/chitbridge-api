@@ -91,7 +91,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/books/health | books | routes/books.js:317 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
 | GET | /api/books/ledger/:account | books | routes/books.js:467 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
 | GET | /api/books/loans | books | routes/books.js:2576 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | no |
-| GET | /api/books/may | books-may | routes/books-may.js:24 | yes | yes | no | yes | no | no | yes | yes | no | yes | yes | yes | yes | partial | yes | yes | no | no | no | yes | yes | yes | no | yes |
+| GET | /api/books/may | books-may | routes/books-may.js:24 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | partial | yes | yes | no | no | no | yes | yes | yes | no | yes |
 | GET | /api/books/move-in/imports | books | routes/books.js:1949 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | partial | yes | yes | no | yes | yes | yes | yes | yes | no | no |
 | GET | /api/books/opening | books-opening | routes/books-opening.js:57 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/opening/years | books-opening | routes/books-opening.js:67 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
@@ -1674,7 +1674,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **GET /api/books/may** · books-may · cb-accounting · partial
 - does: A screen name (or a list of actions) in -> we answer, for the signed-in seat, whether each action is allowed, why not in the shopkeeper's words, and whether to draw it -> the may map (every seat gets every key).
-- errors: 1 code(s) [SIGN_IN_FOR_LEDGER] · statuses 401, 403, 422, 500 · money n (derived)
+- errors: 2 code(s) [INTERNAL, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 0 (wire 0) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: - · actions: -
 

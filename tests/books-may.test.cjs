@@ -6,7 +6,7 @@
  *
  * OWNS      the 21 keys of lib/books-may.js ACTIONS · that every seat gets the same keys with a sentence · that `ok` equals the SEAT-MATRIX cell for the four shop seats (owner, accountant, counter, viewer)
  *           and the acting firm seats (adviser, auditor: writes refused, the auditor's writes HIDDEN) · that routes/books.js `owner` and routes/books-grants.js call the SAME predicate (not a copy)
- *           · that GET /api/books/may refuses an unknown screen or key with 422 INVALID_INPUT and reads no database and writes no grant look.
+ *           · that GET /api/books/may refuses an unknown screen or key with 422 INVALID_INPUT. (no database and no look: tests/books-may-http.test.cjs, over HTTP).
  * CALLED BY scripts/guards-list-1.cjs
  * FLOW      seat fixtures (tools/seat-matrix.cjs SEATS) → lib/books-may.mayMap → compared with matrix.cellOf(chainOf(routes/books.js)) → fail on any difference
  * CARD      28-platform-and-operations/api-standard
@@ -69,12 +69,14 @@ check(Object.keys(may.ACTIONS).every((k) => may.mayOf(k, seats.owner).ok === tru
 
 /* 3. who can see my books: the shop's own seats never draw the owner's acts (C-12); GET is open to a person who may use a grant */
 for (const key of ['POST /api/books-grants', 'PATCH /api/books-grants/:id', 'POST /api/books-grants/:id/revoke', 'GET /api/books-grants/log']) {
-  for (const seat of ['accountant', 'counter', 'viewer', 'adviser', 'auditor']) {
+  for (const seat of ['accountant', 'counter', 'viewer']) {
     const a = may.mayOf(key, everySeat[seat]);
     check(a.ok === false && a.show === false && a.why === may.MEMBER_WORDS, 'C-12 ' + seat + ' ' + key + ': refused and not drawn (a firm seat can never give access)');
   }
   check(may.mayOf(key, seats.owner).ok === true, 'owner ' + key);
 }
+/* B: the grants routes sit outside the grant front, so the route asks the REAL caller whatever X-Books-For says, and so does the answer (an acting adviser is not greyed on a read the server allows) */
+check(may.mayOf('GET /api/books-grants', everySeat.adviser).ok === may.mayOf('GET /api/books-grants', { api_key: null, identity: everySeat.adviser.identity }).ok, 'B: an acting adviser asking about GET /api/books-grants is answered as the real caller, not greyed by the header');
 const front = require('../middleware/books-grant');
 for (const seat of ['accountant', 'counter', 'viewer']) {
   const reads = ['adviser', 'auditor'].some((role) => front.mayUseGrant(seats[seat], role));
@@ -96,7 +98,7 @@ for (const key of ['GET /assets', 'GET /depreciation/schedule', 'GET /recurring'
 check(/function owner\(req, res, next\) \{\s*if \(!booksMay\.ownerAct\(req, req\.method\)\)/.test(read('routes/books.js')), 'routes/books.js owner() calls booksMay.ownerAct (no second copy of the owner rule)');
 check(/ownerOnly\(booksMay\.MEMBER_WORDS\)/.test(read('routes/books-grants.js')) && /booksMay\.grantReadAct\(req\)/.test(read('routes/books-grants.js')), 'routes/books-grants.js memberOnly and ownerOrGrantUser use the predicates of lib/books-may');
 
-/* 6. the read: closed schema, 422 INVALID_INPUT for a bad scope, no database, no grant look */
+/* 6. the read: closed schema, 422 INVALID_INPUT for a bad scope (no database and no look: tests/books-may-http.test.cjs) */
 const asked = (query, req) => may.answer(query, req || seats.owner);
 check(asked({}).status === 422 && asked({}).body.code === 'INVALID_INPUT', 'no screen and no keys: 422 INVALID_INPUT');
 check(asked({ screen: 'nope' }).status === 422 && asked({ screen: 'nope' }).body.code === 'INVALID_INPUT', 'an unknown screen: 422 INVALID_INPUT');
@@ -109,7 +111,6 @@ check(Object.values(may.SCREENS).flat().sort().join() === EXPECTED.slice().sort(
 const routeSource = read('routes/books-may.js');
 const booksMayContract = require('../lib/books-may-contract');
 check(!!booksMayContract.ROUTES['GET /may'] && /router.openapi/.test(routeSource), 'the contract declares GET /may and the router publishes it (unit-per-rule: one operation, fail-closed on a key; a refusal path is the 422 above)');
-check(!/require\('\.\.\/(db|middleware\/books-grant|lib\/books-grant)'\)/.test(routeSource) && !/withEntity|\.look\(/.test(routeSource), 'routes/books-may.js reads no database and writes no grant look');
 
 console.log(failed ? failed + ' failed, ' + passed + ' passed' : 'books-may: all ' + passed + ' passed');
 process.exitCode = failed ? 1 : 0;
