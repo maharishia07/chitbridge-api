@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/till-day-tax-books-rc4.test.cjs — DRIFT RC4 (Athi 28 Nov 2026): the till's day-report Tax is the BOOKS' figure (the journal), never a sum of the counter's own bills' tax.
  * OWNS      (1) the pure choice dayRepTaxOf (books figure for today, else own sum labelled "not yet synced"), (2) the guard: dayReportHTML adds no bill tax into the headline without going through it,

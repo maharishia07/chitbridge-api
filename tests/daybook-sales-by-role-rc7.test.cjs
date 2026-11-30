@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/daybook-sales-by-role-rc7.test.cjs — DRIFT RC7 (Athi 28 Nov 2026, "all the drift issues fixed tonight"): the Day book says each entry's Sales by the account's ROLE, never by its code.
  * Run: node tests/daybook-sales-by-role-rc7.test.cjs
