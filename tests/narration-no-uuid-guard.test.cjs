@@ -49,6 +49,10 @@ const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); check
   ok('the scan reaches every lib file (not a hand-picked six)', everyLibFile.length > 100 && ['books.js', 'tax-copy.js', 'books-hooks.js', 'books-payment-advice.js', 'books-pack.js'].every((file) => everyLibFile.indexOf(file) >= 0), true);
   const leaks = everyLibFile.flatMap((file) => lib(file).map(said).filter((line) => ID_IN_SENTENCE.test(line) || ID_IN_NARRATION_FIELD.test(line)).map((line) => file + ': ' + line.trim().slice(0, 110)));
   ok('no narration builder in lib splices a bill id (chit_id, against_ref, entry_id, base.ref, .id) into words', leaks, []);
+  /* files whose `ref` can be a chit id (a bill sent with no number is held under it): a bare ref, `.ref` or `bill_no || against_ref` spliced into words must go through refWords */
+  const BARE_REF = /\b(?:[Bb]ill|bills|Credit note|[Ss]ale)\s*'\s*\+\s*\(?\s*(?:[\w.]*\bref\b|[\w.]*bill_no\s*\|\|\s*(?!''))|\.map\(\(item\) => item\.bill_no \|\| item\.against_ref\)/;
+  const bareLeaks = ['books-hooks.js', 'books-payment-advice.js', 'parallel-run.js'].flatMap((file) => lib(file).map(said).filter((line) => BARE_REF.test(line)).map((line) => file + ': ' + line.trim().slice(0, 110)));
+  ok('no bare ref / bill_no || against_ref reaches a sentence in the files where a ref can be an id', bareLeaks, []);
   ok('the hand-fixed sites say a bill through refWords/billWords', [read('books-hooks.js'), read('books-payment-advice.js')].every((text) => /refWords/.test(text)), true);
   ok('tax-copy.js names a bill only through billWords', lib('tax-copy.js').filter((line) => /'Bill '/.test(line)).length, 0);
   ok('books.js: the payment note and the debit refusal go through shownBill', (read('books.js').match(/books-bill-ref'\)\.shownBill\(handle, entity, have, String\(entryEvent\.against_ref\)\)/g) || []).length, 2);
