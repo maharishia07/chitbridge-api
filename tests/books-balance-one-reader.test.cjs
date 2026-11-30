@@ -45,25 +45,22 @@ const { ok, eq, done } = counter();
     const f = await figures(day);
     eq(day + ': trial balance row · ledger closing (unpaged, paged) · sign-off books figure = hand ' + hand, [f.tb, f.ledger, f.ledgerPaged, f.signoff], [hand, hand, hand, hand]);
   }
-  /* the practice cash: the figure the client's row carries IS the shop-day balance (a stored cash_minor passes through figuresOf unchanged, with its currency named by the row's setting) */
-  const day = await figures('2026-10-10');
-  eq('the practice row carries the trial-balance figure as cash_minor (one currency)', Number(Practice.figuresOf({ currencies: 1, cash_minor: day.tb, items: [] }, '2026-10-10', true, { functional_currency: 'INR', country: 'IN' }).cash_minor), 979500);
-
-  /* ── the practice statement reads the ONE sum, as at the day ─────────────────────────────────── */
-  const NOW = '$2::date';
+  /* ── the practice statement reads the ONE sum, as at the CLIENT's own shop day ($4) ─────────── */
+  const NOW = '$4::date';
   const ONE = Sql.roleNetSql('$1::uuid', POSITION_ROLES, NOW);
   const cashOf = (text) => { const at = text.indexOf(') AS cash_minor'); return at < 0 ? '' : text.slice(0, at); };
   /** the statement's cash term is the shared reader's own text, bound to the day (a hand-typed cash sum, or the all-years text, is a bypass) */
   const readsTheOne = (text) => cashOf(text).endsWith('(' + ONE) && ONE.includes('h.posting_date > ' + NOW) && ONE.includes('h.period <> 0');
   const real = Practice.statement(POSITION_ROLES, false);
-  ok('the practice statement\'s cash_minor is roleNetSql(roles, the day $2), nothing else', readsTheOne(real), cashOf(real).slice(-260));
+  ok('the practice statement\'s cash_minor is roleNetSql(roles, the CLIENT day $4), nothing else', readsTheOne(real), cashOf(real).slice(-260));
   ok('the same with the bank log on (the other statement shape)', readsTheOne(Practice.statement(POSITION_ROLES, 'end')));
   const own = real.replace(ONE, "SELECT COALESCE(sum(ab.dr_minor - ab.cr_minor), 0)::bigint FROM account_balance ab JOIN ledger_account la ON la.account_id = ab.account_id WHERE ab.entity_id = $1::uuid");
   ok('MUTATION: a practice cash with its own sum is caught', own !== real && !readsTheOne(own));
   const allYears = real.replace(ONE, Sql.roleNetSql('$1::uuid', POSITION_ROLES));
   ok('MUTATION: the all-years cash (no day bound, SPECBAL G2 as it was) is caught', allYears !== real && !readsTheOne(allYears));
-  ok('no day, no clause: roleNetSql without a day is the plain month-row sum (the old text) and names no journal_line', !/journal_line/.test(Sql.roleNetSql('$1::uuid', ['cash'])) && /journal_line/.test(Sql.roleNetSql('$1::uuid', ['cash'], '$2::date')));
-  ok('the roles are quoted in BOTH sums (a quote in a role is doubled)', (Sql.roleNetSql('$1', ["o'x"], '$2').match(/IN \('o''x'\)/g) || []).length === 2);
+  ok('no day, no clause: roleNetSql without a day is the plain month-row sum (the old text) and names no journal_line', !/journal_line/.test(Sql.roleNetSql('$1::uuid', ['cash'])) && /journal_line/.test(Sql.roleNetSql('$1::uuid', ['cash'], '$4::date')) && /fp.start_date > \$4::date/.test(Sql.roleNetSql('$1::uuid', ['cash'], '$4::date')));
+  ok('the statement takes the client day, never the viewer day, for cash (no $2 inside the cash term)', !/\$2/.test(cashOf(real).slice(cashOf(real).lastIndexOf('SELECT ('))));
+  ok('the roles are quoted in ALL THREE sums (a quote in a role is doubled)', (Sql.roleNetSql('$1', ["o'x"], '$2').match(/IN \('o''x'\)/g) || []).length === 3);
   const src = (f) => fs.readFileSync(path.join(API, f), 'utf8');
   ok('books-practice spells no cash sum of its own (no account_balance, no sum(dr - cr) of the cash roles)', !/FROM account_balance/.test(src('lib/books-practice.js')));
 

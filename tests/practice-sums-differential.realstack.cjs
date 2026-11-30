@@ -20,7 +20,8 @@ const OLD_ROWS = (e) => `SELECT ab.entity_id, ab.fiscal_year, ab.period, la.role
 const OLD_CUR = (e) => `SELECT count(DISTINCT currency)::int FROM account_balance WHERE entity_id = ${e}`;
 const OLD_CASH = (e, roles) => `SELECT COALESCE(sum(ab.dr_minor - ab.cr_minor), 0)::bigint FROM account_balance ab JOIN ledger_account la ON la.account_id = ab.account_id AND la.entity_id = ab.entity_id WHERE ab.entity_id = ${e} AND la.role IN (${roles.map((r) => "'" + r + "'").join(',')})`;
 const NEW_TEXT = practice.statement(CASH_ROLES, false);
-const OLD_TEXT = NEW_TEXT.split(S.accountMonthRowsSql('$1::uuid')).join(OLD_ROWS('$1::uuid')).split(S.currencyCountSql('$1::uuid')).join(OLD_CUR('$1::uuid')).split(S.roleNetSql('$1::uuid', CASH_ROLES, '$2::date')).join(OLD_CASH('$1::uuid', CASH_ROLES));
+const OLD_TEXT = NEW_TEXT.split(S.roleNetSql('$1::uuid', CASH_ROLES, '$4::date')).join(OLD_CASH('$1::uuid', CASH_ROLES)).split(S.accountMonthRowsSql('$1::uuid')).join(OLD_ROWS('$1::uuid')).split(S.currencyCountSql('$1::uuid')).join(OLD_CUR('$1::uuid'));
+const ALLYEARS_TEXT = NEW_TEXT.split(S.roleNetSql('$1::uuid', CASH_ROLES, '$4::date')).join(S.roleNetSql('$1::uuid', CASH_ROLES)); /* SPECBAL G2 as it was: the month rows of every year, no day */
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const lastDay = (m) => new Date(Date.UTC(2026, m, 0)).getUTCDate();
 const pad = (n) => String(n).padStart(2, '0');
@@ -58,7 +59,17 @@ const pad = (n) => String(n).padStart(2, '0');
     const G = await shop('G zero-row client', '2026-11-15', std, []);
     const H = await shop('H no fiscal_period rows at all', '2026-11-15', std, normal, { noPeriods: true });
     const I = await shop('I INVALID STATE: a party stored on sales and bank', '2026-11-15', std, [['BNK', 10, 100000, 0, 'AUD', true], ['SAL', 10, 0, 60000, 'AUD', true], ['RENT', 10, 20000, 0]]);
-    const run = async (s, text) => { await as(s.E); return (await c.query(text, [s.E, s.today, '2000-01-01T00:00:00Z'])).rows[0]; };
+    /* SPECBAL G2: the OLD text takes 3 parameters, the NEW one a 4th: the client's own shop day (here the shop's `today` unless a day is given) */
+    const run = async (s, text, day) => { await as(s.E); const args = [s.E, s.today, '2000-01-01T00:00:00Z']; if (/\$4/.test(text)) args.push(day || s.today); return (await c.query(text, args)).rows[0]; };
+    /* J: the books hold what the trial balance does NOT yet: a December line (after the shop day 15 Nov, FY2026 period 12) and the NEXT fiscal year (FY2027: its opening in period 0 and a January line). Routes refuse such entries, so they go in by direct insert: month rows AND journal lines. */
+    const J = await shop('J after the day: a December line, and next year (opening + a January line)', '2026-11-15', std, normal.concat([['BNK', 12, 30000, 0]]));
+    await as(J.E);
+    for (const [period, start, end] of [[0, '2027-01-01', '2027-01-01'], [1, '2027-01-01', '2027-01-31']]) await c.query("INSERT INTO fiscal_period (entity_id, fiscal_year, period, start_date, end_date) VALUES ($1,'FY2027',$2,$3,$4)", [J.E, period, start, end]);
+    for (const [period, dr] of [[0, 9000], [1, 5000]]) await c.query("INSERT INTO account_balance (entity_id, account_id, party_key, currency, fiscal_year, period, dr_minor, cr_minor, line_count) VALUES ($1,$2,'00000000-0000-0000-0000-000000000000','AUD','FY2027',$3,$4,0,1)", [J.E, J.ids.BNK, period, dr]);
+    for (const [no, day, year, period, minor] of [['J-1', '2026-12-20', 'FY2026', 12, 30000], ['J-2', '2027-01-10', 'FY2027', 1, 5000]]) {
+      const entry = (await c.query("INSERT INTO journal_entry (entity_id, entry_no, posting_date, fiscal_year, period, event_type, currency, total_minor) VALUES ($1,$2,$3,$4,$5,'manual','AUD',$6) RETURNING entry_id", [J.E, no, day, year, period, minor])).rows[0].entry_id;
+      await c.query("INSERT INTO journal_line (entity_id, entry_id, line_no, account_id, dr_minor, cr_minor, currency) VALUES ($1,$2,1,$3,$4,0,'AUD'), ($1,$2,2,$5,0,$4,'AUD')", [J.E, entry, J.ids.BNK, minor, J.ids.SAL]);
+    }
     const got = {};
     for (const s of [A, B, C, D, E, F, G, H, I]) got[s.name] = { old: await run(s, OLD_TEXT), neu: await run(s, NEW_TEXT) };
     for (const s of [A, B, C, D, E, F, G, H]) {
@@ -85,11 +96,17 @@ const pad = (n) => String(n).padStart(2, '0');
     ok('I old = doubled: cash 200000 (100000 on the account row + the party row again)', Number(i.old.cash_minor) === 200000, i.old.cash_minor);
     ok('I new = hand: cash 100000, the client own accountNet', Number(i.neu.cash_minor) === 100000 && Number(i.neu.cash_minor) === (await S.accountNet(dbh, I.E, I.ids.BNK)), i.neu.cash_minor);
     ok('I new: the quarter profit 60000 - 20000 = 40000 (old doubled the sales: 100000)', Number(i.neu.profit_quarter_minor) === 40000 && Number(i.old.profit_quarter_minor) === 100000, JSON.stringify([i.old.profit_quarter_minor, i.neu.profit_quarter_minor]));
+    /* J, SPECBAL G2, by hand (the trial balance as at the shop day 15 Nov: FY2026 rows 7000 opening + 100000 + 50000 - 20000 = 137000; the 30000 of 20 Dec, FY2027's 9000 opening and its 5000 of 10 Jan are no balance yet) */
+    const jNew = await run(J, NEW_TEXT), jAll = await run(J, ALLYEARS_TEXT), jOld = await run(J, OLD_TEXT);
+    ok('J by hand: practice cash on 15 Nov = 137000, the trial balance as-at figure (30000 + 9000 + 5000 left out)', Number(jNew.cash_minor) === 137000, jNew.cash_minor);
+    ok('J the fixture BITES: the all-years sum reads 181000 = 137000 + 30000 + 9000 + 5000 (this assertion fails the day the day-bound is taken out)', Number(jAll.cash_minor) === 181000 && Number(jOld.cash_minor) === 181000, JSON.stringify([jAll.cash_minor, jOld.cash_minor]));
+    ok('J on the client own day 31 Dec: 137000 + 30000 = 167000 (FY2027 still not begun)', Number((await run(J, NEW_TEXT, '2026-12-31')).cash_minor) === 167000);
+    ok('J on 31 Jan 2027: everything in, 181000', Number((await run(J, NEW_TEXT, '2027-01-31')).cash_minor) === 181000);
     /* RLS: under another entity's binding the shop rows are not readable */
     await as(G.E);
     ok('RLS: under the zero-row client binding the shop A rows are not readable', Number((await c.query('SELECT count(*)::int AS n FROM account_balance WHERE entity_id = $1', [A.E])).rows[0].n) === 0);
   } finally {
-    for (const E of shops) { await as(E); for (const t of ['account_balance', 'fiscal_period', 'ledger_account']) await c.query('DELETE FROM ' + t + ' WHERE entity_id = $1', [E]).catch(() => {}); }
+    for (const E of shops) { await as(E); for (const t of ['journal_line', 'journal_entry', 'account_balance', 'fiscal_period', 'ledger_account']) await c.query('DELETE FROM ' + t + ' WHERE entity_id = $1', [E]).catch(() => {}); }
     await c.end();
   }
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
