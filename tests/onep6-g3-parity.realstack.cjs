@@ -317,6 +317,7 @@ async function main() {
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-opening.js'))); /* the opening balances page's reads (server.js mounts it beside books.js) */
+  app.use('/api/books', require(path.join(API, 'routes', 'books-suspense.js'))); /* the parked-items list (server.js mounts it beside books.js): unmounted here GET /suspense/items is a 404 */
   app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   app.use('/api/books-actions', require(path.join(API, 'routes', 'books-actions.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
