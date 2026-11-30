@@ -9,15 +9,15 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 228 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 229 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 222 | `rows` | `crm.js` | still in them: |
-| 204 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 206 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 194 | `words` | `variant.browser.js` |  |
 | 168 | `withEntity` | `books-hooks.js` |  |
 | 154 | `answer` | `availability.js` | from March; then nearest. |
 | 150 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 144 | `item` | `bank-band.js` |  |
-| 141 | `money` | `bill-privacy.js` | the api's line money: |
+| 142 | `money` | `bill-privacy.js` | the api's line money: |
 | 122 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 121 | `list` | `cap-flag.js` |  |
 | 117 | `entry` | `books-store.js` |  |
@@ -37,9 +37,9 @@ of file each thing is; this says what already does the job.
 | 87 | `register` | `regulation.js` | register(pack) → the pack — |
 | 86 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
-| 84 | `items` | `books-store.js` | PERF1: |
 | 84 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 83 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
+| 83 | `items` | `books-store.js` | PERF1: |
 | 83 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 82 | `read` | `books-grant-drill.js` |  |
 | 81 | `rows` | `cap-settings.js` |  |
@@ -53,16 +53,16 @@ of file each thing is; this says what already does the job.
 | 71 | `host` | `chit-sheet.js` |  |
 | 71 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 70 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
+| 70 | `view` | `books-payables.js` | group: |
 | 70 | `shape` | `books-practice.js` | a client's practice row: |
 | 70 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 69 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 69 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
-| 69 | `view` | `books-payables.js` | group: |
-| 69 | `account` | `home-facts.js` | OMITTED: |
+| 69 | `named` | `bank-rec-log.js` | W15-71: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
-| 68 | `named` | `bank-rec-log.js` | W15-71: |
 | 68 | `facts` | `bill-steps.js` | MY state_log — |
 | 68 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
+| 68 | `account` | `home-facts.js` | OMITTED: |
 | 67 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `body` | `books-acting.js` | a write's body: |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
@@ -80,19 +80,19 @@ of file each thing is; this says what already does the job.
 | 55 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
 | 55 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 55 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
+| 54 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 53 | `closeModal` | `app.html` |  |
 | 53 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
-| 53 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 52 | `gate` | `country-setup.js` | gate(h, entity): |
 | 51 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 51 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
+| 51 | `mine` | `crm.js` | `opt.removedOk`: |
 | 50 | `open` | `cap-attention.js` | a count pressed: |
 | 50 | `rate` | `convert.js` | A rate, with its evidence. |
 | 50 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 50 | `hold` | `orders.js` |  |
 | 49 | `rules` | `docnumber.js` | the rule set for a country — |
-| 49 | `mine` | `crm.js` | `opt.removedOk`: |
 | 48 | `shell` | `pick.js` |  |
 | 46 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 46 | `sentence` | `one-person.js` |  |
@@ -129,28 +129,28 @@ of file each thing is; this says what already does the job.
 | 35 | `shown` | `country-compare.js` | one side's value for the line: |
 | 35 | `reason` | `lab-kit.js` | W9: |
 | 35 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
+| 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 34 | `governance` | `home-facts.js` |  |
 | 34 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 33 | `next` | `cap-stock.js` | the next level: |
 | 33 | `control` | `period-pick.js` | the control: |
 | 33 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
-| 33 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 33 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 33 | `group` | `identity.js` | again in a different costume. |
 | 33 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 33 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
-| 33 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 32 | `form` | `accounts-shell-unsaved.js` |  |
 | 32 | `chip` | `screen-id.js` | var S = { app: |
 | 32 | `post` | `books-manual.js` | POST /events — |
+| 32 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 32 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
+| 32 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 31 | `bkDate` | `cap-books.js` |  |
 | 31 | `model` | `chit-sheet.js` |  |
 | 31 | `panel` | `sides.js` |  |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
-| 31 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 31 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 30 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 30 | `head` | `list-ctl.js` |  |
@@ -181,14 +181,15 @@ of file each thing is; this says what already does the job.
 | 26 | `label` | `screen-id.js` |  |
 | 26 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 26 | `receipt` | `books-events-batch.js` | the receipt: |
+| 26 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
 | 26 | `reply` | `private-flag.js` | Refused in words: |
 | 26 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 26 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
 | 25 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 25 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
-| 25 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 25 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
+| 25 | `totals` | `orders.js` | ONE READER for what an order comes to, so no screen adds up its own version |
 | 25 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 25 | `actions` | `rail-actions.js` | the whole answer for GET /chits/:id |
 | 24 | `done` | `attach-ui.js` |  |
@@ -196,7 +197,6 @@ of file each thing is; this says what already does the job.
 | 24 | `label` | `bill-privacy.js` | label(step, mine) — |
 | 24 | `update` | `folder-rules.js` |  |
 | 24 | `connectors` | `home-facts.js` | declare (said in words — |
-| 24 | `totals` | `orders.js` | ONE READER for what an order comes to, so no screen adds up its own version |
 | 24 | `claim` | `reward-store.js` | Both holders locked, the balance read on the same handle, the due expiries written, then both halves; a half t |
 | 24 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |
 | 24 | `keep` | `signin.js` | see. |

@@ -278,8 +278,8 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/relationships/customers | relationships | routes/relationships.js:723 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | no |
 | GET | /api/relationships/customers/:id/rewards | relationships | routes/relationships.js:788 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/relationships/customers/groups | relationships | routes/relationships.js:715 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/relationships/scorecard | relationships | routes/relationships.js:1051 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/relationships/scorecard/:entity_id | relationships | routes/relationships.js:1064 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/relationships/scorecard | relationships | routes/relationships.js:1050 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/relationships/scorecard/:entity_id | relationships | routes/relationships.js:1063 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/relationships/suppliers | relationships | routes/relationships.js:346 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | no |
 | GET | /api/relationships/suppliers/:supplier_entity_id/catalogue | relationships | routes/relationships.js:654 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/relationships/suppliers/availability | relationships | routes/relationships.js:526 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | no |
@@ -1241,7 +1241,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: An as-at date in -> we read every account's debit and credit total -> the trial balance and whether it balances.
 - errors: 2 code(s) [COST_BLIND, LEDGER_OFF] · statuses 401, 403, 404, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 2 (wire 24; share books-grant-api.js 2/15, cap-books.js 2/43) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): account_balance, fiscal_period, journal_entry, ledger_account · writes (derived): - · callers: books-grant-api.js, cap-books.js · actions: -
+- reads (derived): fiscal_period, journal_entry, ledger_account · writes (derived): - · callers: books-grant-api.js, cap-books.js · actions: -
 
 **GET /api/books/year/:fy/status** · books · cb-accounting · meets standard
 - does: A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.
@@ -1451,7 +1451,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Opening balance rows in -> we post the opening entry, with any difference going to Suspense -> the entry (owner only).
 - errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-opening.js 1/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): account_balance, fiscal_period, journal_entry, journal_line, ledger_account, party_item · writes (derived): - · callers: cap-opening.js · actions: -
+- reads (derived): fiscal_period, journal_entry, journal_line, ledger_account, party_item · writes (derived): - · callers: cap-opening.js · actions: -
 
 **POST /api/books/outbox/retry** · books · cb-accounting · meets standard
 - does: Nothing in -> we try again every posting that was waiting to reach the books -> how many were tried, posted and still waiting (owner only).
@@ -1713,9 +1713,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - effect: offline online-only · round trips 2 (wire null; share cap-opening.js 2/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-opening.js · actions: -
 
-### books-suspense (unassigned, 1 of 1 with a description)
+### books-suspense (cb-accounting, 1 of 1 with a description)
 
-**GET /api/books/suspense/items** · books-suspense · unassigned · meets standard
+**GET /api/books/suspense/items** · books-suspense · cb-accounting · meets standard
 - does: A day in -> we read the Suspense ledger's postings and link each clear to its park -> the aged items and their total (which must equal the 2900 balance).
 - errors: 1 code(s) [COST_BLIND] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 3 (wire 4) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)

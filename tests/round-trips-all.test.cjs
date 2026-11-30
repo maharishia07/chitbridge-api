@@ -76,6 +76,7 @@ const empty = () => ({ rows: [], rowCount: 0, fields: [], command: 'SELECT' });
 function probe(text, params) {
   const t = String(text);
   if (/information_schema\.columns/i.test(t)) {
+    if (Array.isArray(params && params[0])) return { rows: params[0].map((tbl, i) => ({ table_name: tbl, column_name: params[1][i] })), rowCount: params[0].length, fields: [], command: 'SELECT' }; /* hasEvery: pairs, one read */
     const cols = Array.isArray(params && params[1]) ? params[1] : (params && params[1] ? [params[1]] : ['x']);
     return { rows: cols.map((c) => ({ column_name: c })), rowCount: cols.length, fields: [], command: 'SELECT' };
   }
