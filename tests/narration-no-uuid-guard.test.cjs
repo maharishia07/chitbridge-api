@@ -10,7 +10,7 @@
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const store = require('../lib/books-store');
-const { shownRef, billWords } = require('../lib/books-bill-ref');
+const { shownRef, shownBill, billWords } = require('../lib/books-bill-ref');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', 'lib', file), 'utf8');
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const ID = '24db6514-5def-45ba-ae53-a520b74f9a31', ENTRY = '0c1d2e3f-0000-4000-8000-000000000001';
@@ -28,6 +28,7 @@ const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); check
     ok('shownRef: no printed number says the entry number', await shownRef(entryRead, 'e', items, ID), 'MJ/2026-27/000001');
     ok('shownRef: nothing names the bill says words, never the id', await shownRef(noEntryRead, 'e', [], ID), 'an earlier bill');
     ok('shownRef: an entry the books cannot read says words too', await shownRef(noEntryRead, 'e', items, ID), 'an earlier bill');
+    ok('shownBill: unnamed reads "an earlier bill", a named one "bill K1"', [await shownBill(noEntryRead, 'e', [], ID), await shownBill(noEntryRead, 'e', [], 'ev:expense:K1')], ['an earlier bill', 'bill K1']);
     ok('shownRef: a keyed expense bill says its reference', await shownRef(noEntryRead, 'e', [], 'ev:expense:K1'), 'K1');
   } finally { store.billNos = real; }
   ok('billWords: a numbered bill', billWords('INV-7', '2026-11-05'), 'Bill INV-7');
@@ -44,7 +45,8 @@ const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); check
     ok(file + ': no sentence splices a bill id (chit_id, against_ref, entry_id)', bad, []);
   });
   ok('tax-copy.js names a bill only through billWords', lib('tax-copy.js').filter((line) => /'Bill '/.test(line)).length, 0);
-  ok('books.js: the payment note and the debit refusal go through shownRef', (read('books.js').match(/books-bill-ref'\)\.shownRef\(handle, entity, have, String\(entryEvent\.against_ref\)\)/g) || []).length, 2);
+  ok('books.js: the payment note and the debit refusal go through shownBill', (read('books.js').match(/books-bill-ref'\)\.shownBill\(handle, entity, have, String\(entryEvent\.against_ref\)\)/g) || []).length, 2);
+  ok('tax-copy.js: a credit note number is never built from a chit id', lib('tax-copy.js').filter((line) => /doc_no[^\n]*chit_id|chit_id[^\n]*'CN-'/.test(line) && !/reversal_of/.test(line)).length, 0);
   ok('books-pack.js: the pack reads its ledger narrations through saidAll before building', /saidAll\(h, entity, await S\.ledgerLines\([^\n]*'narration'\)/.test(read('books-pack.js')), true);
   ok('lib/bookpack.js is the engines copy: no api edit (its rows arrive already said)', /DO NOT EDIT HERE/.test(read('bookpack.js').slice(0, 300)), true);
 
