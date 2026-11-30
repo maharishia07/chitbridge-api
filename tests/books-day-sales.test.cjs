@@ -10,7 +10,7 @@
  */
 'use strict';
 const path = require('path');
-const { COLUMN, byDay, drcrByDay } = require(path.join(__dirname, '..', 'lib', 'books-day-sales.js'));
+const { COLUMN, byDay, drcrByDay, entriesByDay } = require(path.join(__dirname, '..', 'lib', 'books-day-sales.js'));
 let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name); } };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -24,5 +24,8 @@ ok('fail-closed: a value that is not a number is dropped, never made up', same(b
 ok('drcrByDay: every day that has a line, Dr and Cr as minor numbers (hand case: 10 Nov Dr 350000 Cr 350000, 11 Nov Dr 50000 Cr 50000)', same(drcrByDay({ '2026-11-10': ['350000', '350000'], '2026-11-11': ['50000', '50000'] }), { '2026-11-10': { dr_minor: 350000, cr_minor: 350000 }, '2026-11-11': { dr_minor: 50000, cr_minor: 50000 } }));
 ok('drcrByDay: fail-closed, an unavailable answer is an empty map and a value that is not a number reads 0, never a made-up figure', same(drcrByDay(null), {}) && same(drcrByDay({ '2026-11-10': ['x', '5'] }), { '2026-11-10': { dr_minor: 0, cr_minor: 5 } }));
 ok('refusal path: the Dr/Cr column adds no parameter beyond $1 $2 $3 either, and every line is asked for entity_id = $1', (COLUMN.match(/drcr_by_day/g) || []).length === 1 && (COLUMN.match(/\$\d+/g) || []).every((p) => ['$1', '$2', '$3'].includes(p)));
+ok('entriesByDay: the entries of each day as a count (hand case: 10 Nov 3 entries, 11 Nov 1)', same(entriesByDay({ '2026-11-10': '3', '2026-11-11': 1 }), { '2026-11-10': 3, '2026-11-11': 1 }));
+ok('entriesByDay: fail-closed, an unavailable answer is an empty map and a value that is not a number reads 0, never a made-up count', same(entriesByDay(null), {}) && same(entriesByDay({ '2026-11-10': 'x' }), { '2026-11-10': 0 }));
+ok('refusal path: the entry count adds no parameter beyond $1 $2 $3 and counts distinct entries of the entity only', (COLUMN.match(/entries_by_day/g) || []).length === 1 && /COUNT\(DISTINCT/i.test(COLUMN));
 console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
