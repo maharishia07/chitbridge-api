@@ -26,7 +26,12 @@ ok('followUp: aged 140 days (90+) and counted in no_terms_by_party', fu.ageing.b
 const bm = Payables.bandMap(side.dated, ASOF, 'followup');
 ok('bandMap: the same band as billBands', bm.B218 === band.band && band.band === 'd90_plus', JSON.stringify([bm, band]));
 const rec = billBands(docs.map((x) => Object.assign({}, x, { side: 'receivable' })), ASOF, NONE, 'receivable').B218;
-ok('receivable no-terms unchanged (not overdue until Athi rules)', rec.overdue === false && rec.days_late === null && rec.no_terms === true, JSON.stringify(rec));
+ok('receivable no-terms: the SAME rule (coordinator 30 Nov): due on the bill date, overdue 140, flagged', rec.overdue === true && rec.days_late === 140 && rec.no_terms === true && rec.due_date === '2026-07-08', JSON.stringify(rec));
+const rec30 = billBands(docs.map((x) => Object.assign({}, x, { side: 'receivable' })), ASOF, () => 30, 'receivable').B218;
+ok('receivable with 30 days of terms (own or shop): due 7 Aug, 110 late, NOT flagged', rec30.due_date === '2026-08-07' && rec30.days_late === 110 && rec30.no_terms === false, JSON.stringify(rec30));
+const inSide = CF.datedSide('in', [Object.assign({}, item, { side: 'receivable' })], [], [], { currency: 'AUD', asOf: ASOF });
+ok('cash view: an unpromised no-terms receivable stays UNCOUNTED (critic rule)', inSide.dated.length === 0 && inSide.uncounted.overdue_minor === 21800, JSON.stringify(inSide.uncounted));
+ok('oldestDueOf (books-dues-rows) reads the one reader: the bill date', require('../lib/books-dues-rows').oldestDueOf(docs) === '2026-07-08');
 ok('lateByParty: the payable party has its bill-date due', lateByParty(docs, { B218: band }).get('S1').oldest_due === '2026-07-08');
 const pv = Payables.view({ asOf: ASOF, currency: 'AUD', country: 'AU', payable_items: [item], cheques: [], names: new Map([['S1', 'Supplier One']]) });
 const bill = pv.by_party.S1.bills[0];

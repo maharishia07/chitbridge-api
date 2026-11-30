@@ -30,8 +30,8 @@ ok('an unknown side is aged as a receivable (the safe default)', billBands(docsO
 const noTerms = billBands(docsOf([fresh]), '2026-11-01', NONE, 'receivable');
 ok('fail closed: a bill with no terms ages from its bill date and is marked no_terms', noTerms.B2.no_terms === true && noTerms.B2.age_days === 12 && noTerms.B2.band === 'd0_30', JSON.stringify(noTerms.B2));
 // ACC-412 (30 Nov, REVERSED ON PURPOSE): a payable with no terms is due on its bill date = overdue with the no_terms flag (leader practice: every bill has a due date).
-// by hand: 20 Oct bill, no terms, asOf 1 Nov = 12 days past its bill-date due. A RECEIVABLE with no terms stays as it was (not overdue) until Athi rules on customers.
-ok('ACC-412: receivable no terms stays not overdue, days_late null, age 12 kept for the band', noTerms.B2.overdue === false && noTerms.B2.days_late === null, JSON.stringify(noTerms.B2));
+// by hand: 20 Oct bill, no terms, asOf 1 Nov = 12 days past its bill-date due. A RECEIVABLE with no terms follows the SAME rule (coordinator 30 Nov); only the cash projection leaves it uncounted.
+ok('ACC-412 (both sides, coordinator 30 Nov): receivable no terms = due on the bill date, overdue 12, flagged', noTerms.B2.overdue === true && noTerms.B2.days_late === 12 && noTerms.B2.no_terms === true, JSON.stringify(noTerms.B2));
 const payNone = billBands(docsOf([Object.assign({}, fresh, { side: 'payable' })]), '2026-11-01', NONE, 'payable').B2;
 ok('ACC-412: payable no terms = due on its bill date: overdue 12 days, flagged no_terms, due_date = bill date', payNone.overdue === true && payNone.days_late === 12 && payNone.no_terms === true && payNone.due_date === '2026-10-20', JSON.stringify(payNone));
 // by hand: B1 due 15 Sep, asOf 1 Nov = 47 days past a real due date = overdue; B2 due 15 Nov (30 days terms) is not yet due = not overdue
