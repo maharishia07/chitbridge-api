@@ -7,6 +7,7 @@
  */
 const path = require('path');
 const H = require('./truth-harness.cjs');
+const { SHOP } = require(path.join(__dirname, '..', '..', 'scripts', 'seed-local.cjs'));   /* the seed's own shop A seat: one source, never a typed copy */
 const Books = require(path.join(__dirname, '..', '..', 'lib', 'books'));
 const { j, ok, expect, freshShop } = H;
 const RUN = 'rd' + (Date.now() % 1e9).toString(36).padStart(6, '0');
@@ -18,10 +19,15 @@ async function newShop(tag) {
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   return shop;
 }
-/** the seeded demo shop (scripts/seed-local.cjs --demo-month): register again is answered, then the dev code signs in, as the seed does */
+/**
+ * the seeded demo shop (scripts/seed-local.cjs --demo-month): the ONE helper every real-Postgres step signs shop A in through.
+ * WHY mode:'login' - a plain register is a REGISTRATION and counts against the per-address cap (REGISTER_PER_ADDRESS_MAX, 5 an hour, routes/signin.js askAddressCap); the seed and the earlier
+ * steps spent four of the five, so the next step's ask was answered 429, the code the last sign-in spent was never remade, and the verify said SIGNIN_REFUSED (api #1467, #1469).
+ * The owner's LOGIN is never counted and remakes the code. The seat is the seed's own (SHOP.email), never a typed copy.
+ */
 async function shopA() {
-  const email = 'mayur@' + H.TARGET.emailDomain;
-  await j('/api/entities/register', { method: 'POST', body: { email, display_name: 'Mayur Restaurant' } });
+  const email = SHOP.email;
+  ok(await j('/api/entities/register', { method: 'POST', body: { email, mode: 'login' } }), 'shop A ask for a code (login mode, never counted)');
   const v = ok(await j('/api/entities/verify', { method: 'POST', body: { email, otp: H.ENTITY_OTP, device_id: process.env.CB_TEST_DEVICE } }), 'shop A sign-in (run scripts/seed-local.cjs --demo-month first)').b;
   return { token: v.token, entity: (v.entity && (v.entity.identity_id || v.entity.entity_id)) || (v.identity && v.identity.identity_id) };
 }
