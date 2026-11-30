@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { defaultBase } = require('./base-ref.cjs');
 
 const API = path.join(__dirname, '..');
 const REGISTER = 'docs/api-register.json';
@@ -99,7 +100,7 @@ function main(argv) {
   const from = failFrom(typeof flag('web-tool') === 'string' ? flag('web-tool') : WEB_TOUCH_RULE);
   const mode = modeFor(typeof flag('today') === 'string' ? flag('today') : new Date().toISOString().slice(0, 10), flag('strict') ? 'fail' : undefined, from);
   if (mode === 'skip') return console.log('web tool not found: touch rule skipped'), 0;
-  const base = baseRegisterOf(String(flag('base') || 'origin/develop'));
+  const base = baseRegisterOf(String(flag('base') || defaultBase()));
   if (!base) return console.log('base register unreadable: judgement skipped'), 0;
   const result = judge(base, head, mode);
   console.log(report(result));
