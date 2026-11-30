@@ -50,7 +50,8 @@ it('⭐ the page has no empty catch: every best-effort failure goes through cbQu
      quote the old shape in backticks are not code */
   const empty = html.match(/(?<!`)catch\s*(\(\s*[\w$]*\s*\))?\s*\{\s*\}|\.catch\(\s*function\s*\(\s*[\w$]*\s*\)\s*\{\s*\}\s*\)/g) || [];
   assert.deepStrictEqual(empty, [], empty.length + ' empty catch(es) in the master — record them with cbQuiet(where, e)');
-  assert.strictEqual((html.match(/function cbQuiet\(/g) || []).length, 1, 'ONE recorder');
+  assert.strictEqual((html.match(/function cbQuiet\(/g) || []).length, 0, 'the page defines no recorder of its own');
+  assert.strictEqual((fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'cb-words.js'), 'utf8').match(/function cbQuiet\(/g) || []).length, 1, 'ONE recorder, in app/cb-words.js');
   assert.ok((html.match(/cbQuiet\(/g) || []).length > 400, 'the catches do not use it');
 });
 
@@ -107,6 +108,9 @@ function load() {
     if (!fs.existsSync(f)) throw new Error(eng + ' is missing — run scripts/vendor-till.cjs');
     vm.runInContext(fs.readFileSync(f, 'utf8'), sandbox);
   }
+  /* 30 Nov 2026: the recorder lives in app/cb-words.js (loaded by the page above its script); lift just that block, as the page gets it */
+  const words = fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'cb-words.js'), 'utf8');
+  vm.runInContext(words.slice(words.indexOf('var QUIET_MAX'), words.indexOf('function cbQuietLog(){') + 'function cbQuietLog(){ return QUIET.slice(); }'.length), sandbox);
   vm.runInContext(js, sandbox);
   return sandbox;
 }
