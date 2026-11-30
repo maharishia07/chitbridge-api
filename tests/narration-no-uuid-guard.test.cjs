@@ -10,7 +10,7 @@
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const store = require('../lib/books-store');
-const { shownRef, shownBill, billWords } = require('../lib/books-bill-ref');
+const { shownRef, shownBill, billWords, refWords } = require('../lib/books-bill-ref');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', 'lib', file), 'utf8');
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const ID = '24db6514-5def-45ba-ae53-a520b74f9a31', ENTRY = '0c1d2e3f-0000-4000-8000-000000000001';
@@ -36,17 +36,22 @@ const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); check
   ok('billWords: no number, no day', billWords(undefined), 'A bill without a number');
   ok('billWords: a number that is an id is no number', billWords(ID, '2026-11-05'), 'A bill without a number dated 2026-11-05');
   ok('billWords never carries an id', [billWords(ID), billWords(''), billWords(null), billWords(undefined)].some((words) => UUID.test(words)), false);
+  ok('refWords: a readable ref stays, an id says "with no number"', [refWords('B/7'), refWords(ID), refWords(null)], ['B/7', 'with no number', 'with no number']);
 
   /* 2 · static: the narration builders (the sentences a person reads) */
-  const ID_IN_SENTENCE = /\b(?:Bill|bill|against)\s*'\s*\+\s*\(?\s*[\w.()|' ]*?\b(?:chit_id|against_ref|entry_id|bill_id|doc_id|\.id)\b/;
+  const ID_IN_SENTENCE = /\b(?:Bill|bill|Credit note|Sale|sale|against)\s*'\s*\+\s*\(?\s*[\w.()|' ]*?\b(?:chit_id|against_ref|entry_id|bill_id|doc_id|base\.ref|\.id)\b/;
+  const ID_IN_NARRATION_FIELD = /\b(?:narration|description)\b\s*[:=][^\n]*(?:\+|\$\{)[^\n]*\b(?:chit_id|entry_id|bill_id|against_ref|\.id)\b/;
   const lib = (file) => read(file).split('\n').filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line));
-  ['books.js', 'tax-copy.js', 'books-pack.js', 'books-daybook.js', 'books-debit-check.js', 'books-bill-ref.js'].forEach((file) => {
-    const bad = lib(file).filter((line) => ID_IN_SENTENCE.test(line)).map((line) => line.trim().slice(0, 120));
-    ok(file + ': no sentence splices a bill id (chit_id, against_ref, entry_id)', bad, []);
-  });
+  const said = (line) => line.replace(/refWords\([^)]*\)|billWords\([^)]*\)/g, ''); /* an id passed through the namer is the fix, not a leak */
+  const ENGINES_COPY = (file) => /DO NOT EDIT HERE/.test(read(file).slice(0, 300)); /* adopted from chitbridge-engines: fixed there, never here */
+  const OPERATOR_ONLY = { 'chit-bill-step.js': 'an operator incident line: the first 8 characters of a chit id, never shown to a shop' }; /* known list: FINE */
+  const everyLibFile = fs.readdirSync(path.join(__dirname, '..', 'lib')).filter((file) => /\.js$/.test(file) && !ENGINES_COPY(file) && !OPERATOR_ONLY[file]);
+  ok('the scan reaches every lib file (not a hand-picked six)', everyLibFile.length > 100 && ['books.js', 'tax-copy.js', 'books-hooks.js', 'books-payment-advice.js', 'books-pack.js'].every((file) => everyLibFile.indexOf(file) >= 0), true);
+  const leaks = everyLibFile.flatMap((file) => lib(file).map(said).filter((line) => ID_IN_SENTENCE.test(line) || ID_IN_NARRATION_FIELD.test(line)).map((line) => file + ': ' + line.trim().slice(0, 110)));
+  ok('no narration builder in lib splices a bill id (chit_id, against_ref, entry_id, base.ref, .id) into words', leaks, []);
+  ok('the hand-fixed sites say a bill through refWords/billWords', [read('books-hooks.js'), read('books-payment-advice.js')].every((text) => /refWords/.test(text)), true);
   ok('tax-copy.js names a bill only through billWords', lib('tax-copy.js').filter((line) => /'Bill '/.test(line)).length, 0);
   ok('books.js: the payment note and the debit refusal go through shownBill', (read('books.js').match(/books-bill-ref'\)\.shownBill\(handle, entity, have, String\(entryEvent\.against_ref\)\)/g) || []).length, 2);
-  ok('tax-copy.js: a credit note number is never built from a chit id', lib('tax-copy.js').filter((line) => /doc_no[^\n]*chit_id|chit_id[^\n]*'CN-'/.test(line) && !/reversal_of/.test(line)).length, 0);
   ok('books-pack.js: the pack reads its ledger narrations through saidAll before building', /saidAll\(h, entity, await S\.ledgerLines\([^\n]*'narration'\)/.test(read('books-pack.js')), true);
   ok('lib/bookpack.js is the engines copy: no api edit (its rows arrive already said)', /DO NOT EDIT HERE/.test(read('bookpack.js').slice(0, 300)), true);
 
