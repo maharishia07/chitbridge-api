@@ -6284,6 +6284,18 @@
    ]
   },
   {
+   "code": "DUES_UNKNOWN",
+   "status": "409",
+   "title": "Dues not read",
+   "shopkeeper": "We could not read what this party owes just now, so it was not removed.",
+   "hint": "Try again in a moment.",
+   "owner_area": "crm",
+   "since": "2026-11-30",
+   "raised_by": [
+    "DELETE /api/crm/parties/:id"
+   ]
+  },
+  {
    "code": "DUPLICATE_PARTY",
    "status": "409",
    "title": "Duplicate party",
