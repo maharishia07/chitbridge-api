@@ -63,5 +63,5 @@ const call = (port, p) => new Promise((done) => {
   ok(blindAuditor.name + ': refused at the door, never cash (the auditor test needs can_see_costs)', bl.status === 403 && bl.body.cash === undefined, String(bl.status));
   srv.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((err) => { console.error(err); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((err) => { console.error(err); process.exitCode = 1; });

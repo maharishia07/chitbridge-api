@@ -24,4 +24,4 @@ t('the result never carries a uuid, whatever the text around it', () => {
   for (const text of ['invoice ' + ID + ' paid', ID, 'x ' + ID + ' y ' + ID.toUpperCase()]) assert.ok(!SHAPE.test(input.noIds(text)), text);
 });
 console.log(fail ? fail + ' failed' : 'all passed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
