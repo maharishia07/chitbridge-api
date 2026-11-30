@@ -140,6 +140,22 @@ function apiFiles() {
   const moved = await CS.acceptAtSignup(h, 'E1', { country: 'SG', country_source: 'chosen' }, await CS.atSignup());
   ok('verify can never MOVE a shop onto a hidden country (acceptAtSignup → null, no UPDATE)', moved === null && !SQL.some((q) => /UPDATE identities/.test(q.sql)));
 
+  console.log('
+══ step 2 · Country setup reads the same list; a stored country is never re-judged ══
+');
+  process.env.INSTALLATION_KEY = 'platform-0';
+  const listed = (await CS.setupCountries(null, {})).map((c) => c.code).sort();
+  ok('the setup step offers exactly AE AU IN for a shop with no country yet', JSON.stringify(listed) === '["AE","AU","IN"]', JSON.stringify(listed));
+  const withOwn = (await CS.setupCountries('SG', {})).map((c) => c.code).sort();
+  ok('a shop whose own stored country is hidden (SG) still sees it, besides the shown ones', JSON.stringify(withOwn) === '["AE","AU","IN","SG"]', JSON.stringify(withOwn));
+  ok("the gate's own read (constitution:false) keeps the plain pack list", (await CS.setupCountries(null, { constitution: false })).length === regulation.list().length);
+  const atNow = await CS.atSignup();
+  const none = { country: { code: null } };
+  ok('save refuses a hidden country on a shop with none: 422 COUNTRY_NOT_OFFERED', (CS.offerRefusal_('SG', none, atNow) || {}).code === 'COUNTRY_NOT_OFFERED');
+  ok('save refuses a pack-less country: 422 NO_COUNTRY_PACK', (CS.offerRefusal_('FR', none, atNow) || {}).code === 'NO_COUNTRY_PACK');
+  ok("save lets a shown country through, and the shop's OWN stored hidden country (a re-save keeps working)", CS.offerRefusal_('AU', none, atNow) === null && CS.offerRefusal_('SG', { country: { code: 'SG' } }, atNow) === null);
+  ok('but a shop in SG cannot move to another hidden one (US)', (CS.offerRefusal_('US', { country: { code: 'SG' } }, atNow) || {}).code === 'COUNTRY_NOT_OFFERED');
+
   console.log('\n══ the guard: one reader builds the country list ══\n');
   const real = listBuilders(apiFiles());
   ok('no api file outside country-setup.js and tax-shelf.js builds a country list from the packs', real.length === 0, JSON.stringify(real));
