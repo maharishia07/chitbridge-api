@@ -32,6 +32,7 @@ const GUARDS_PART = [
   'chit-read-marks.test.cjs', // develop clean-up 2: opening a chit marks it read; a books grant writes and reads nothing (lib/chit-read-marks.js, SEC-117)
   'base-branch-guard.test.cjs', // 29 Nov: no CI step fetches or diffs a literal main; the base branch is CB_BASE_BRANCH (develop PRs vs develop)
   'drift7-bas-claim-tie.test.cjs', // DRIFT 7: BAS 1B sentence = its entries = the box, hand 15.00 + 60.00 - 30.00 = 45.00 (claimed 75.00, returned 30.00), mutation red
+  'narration-no-uuid-guard.test.cjs', // P-D (FABLE-1130C-17): no narration builder can say a uuid: books-bill-ref shownRef/billWords unit + static grep of the builders + no PD fault left listed
   'books-bill-shown-ref.test.cjs', // batch auditor-1129b: P2-12 a debit note narrates the bill's own number, never its raw id (lib/books-bill-ref.shownRef)
   'books-card-clearing.test.cjs', // batch auditor-1129b: P2-11 card takings unsettled: FIFO age, one reader (lib/books-card-clearing)
   'r6-quarter-signoff.test.cjs', // batch auditor-1129b: R6 P2-8/13 practice row names its quarter, Day book line party_no
