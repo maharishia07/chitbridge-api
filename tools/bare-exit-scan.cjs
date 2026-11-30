@@ -49,14 +49,14 @@ function lastExitFix(src) {
 module.exports = { codeOnly, violates, lastExitFix };
 
 if (require.main === module) {
-  const args = process.argv.slice(2), fix = args[0] === '--fix', files = fix ? args.slice(1) : args;
+  const args = process.argv.slice(2), writeBack = args[0] === '--fix', files = writeBack ? args.slice(1) : args;
   const left = [];
   let done = 0;
   for (const f of files) {
-    const s = fs.readFileSync(f, 'utf8');
-    if (!violates(s).length) continue;
-    const r = lastExitFix(s);
-    if (r.changed && !violates(r.src).length) { if (fix) fs.writeFileSync(f, r.src); done++; console.log('fixed  ' + f); } else left.push(f);
+    const source = fs.readFileSync(f, 'utf8');
+    if (!violates(source).length) continue;
+    const result = lastExitFix(source);
+    if (result.changed && !violates(result.src).length) { if (writeBack) fs.writeFileSync(f, result.src); done++; console.log('fixed  ' + f); } else left.push(f);
   }
   left.forEach((f) => console.log('left   ' + f));
   console.log(done + ' fixed, ' + left.length + ' left');
