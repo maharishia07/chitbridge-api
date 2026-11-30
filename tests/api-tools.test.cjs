@@ -128,7 +128,11 @@ const ecDoc = (by, status) => JSON.stringify({ codes: [{ code: 'A_B', status: st
 t('error-codes.json: in regen mode a different raised_by is not drift, a different table column still is', codes.jsonEquals(ecDoc([]), ecDoc(['GET /x']), true) && !codes.jsonEquals(ecDoc([]), ecDoc(['GET /x'], 422), true));
 t('error-codes.json: strict (main, batch/*) compares raised_by too', !codes.jsonEquals(ecDoc([]), ecDoc(['GET /x']), false) && codes.jsonEquals(ecDoc(['GET /x']), ecDoc(['GET /x']), false));
 const ciLines = require('fs').readFileSync(path.join(API, '.github', 'workflows', 'ci.yml'), 'utf8').split('\n');
-const regenAt = ciLines.findIndex((line) => /^ {10}node tools\/api-register\.cjs\s*$/.test(line));
-t('develop-regen writes error-codes.json right after api-register.cjs (raised_by is read from the fresh register)', regenAt > 0 && /node tools\/error-codes\.cjs --write/.test(ciLines.slice(regenAt + 1, regenAt + 4).join('\n')));
+const jobAt = ciLines.findIndex((line) => /^ {2}develop-regen:\s*$/.test(line));
+const regenAt = ciLines.findIndex((line, at) => at > jobAt && /^ {10}node tools\/api-register\.cjs\s*$/.test(line));
+t('develop-regen writes error-codes.json right after api-register.cjs (raised_by is read from the fresh register)', jobAt > 0 && regenAt > jobAt && /node tools\/error-codes\.cjs --write/.test(ciLines.slice(regenAt + 1, regenAt + 4).join('\n')));
+const guardsAt = ciLines.findIndex((line) => /^ {6}- name: scripts\/guards\.cjs\s*$/.test(line));
+const guardsRegenAt = ciLines.findIndex((line) => /^ {6}- name: regen mode, the register and the files derived from it are generated here/.test(line));
+t('the guards job generates the register in regen mode before scripts/guards.cjs reads it (a PR cannot carry the bot-written register)', guardsRegenAt > 0 && guardsAt > guardsRegenAt && /node tools\/api-register\.cjs/.test(ciLines.slice(guardsRegenAt, guardsAt).join('\n')));
 console.log('\n  ' + (pass + fail) + ' checks, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
