@@ -10,20 +10,20 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 228 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 220 | `rows` | `crm.js` | still in them: |
+| 221 | `rows` | `crm.js` | still in them: |
 | 204 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 192 | `words` | `variant.browser.js` |  |
 | 167 | `withEntity` | `books-hooks.js` |  |
 | 152 | `answer` | `availability.js` | from March; then nearest. |
 | 149 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 144 | `item` | `bank-band.js` |  |
-| 139 | `money` | `bill-privacy.js` | the api's line money: |
+| 140 | `money` | `bill-privacy.js` | the api's line money: |
 | 121 | `list` | `cap-flag.js` |  |
 | 118 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 116 | `entry` | `books-store.js` |  |
 | 115 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 109 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
-| 105 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
+| 106 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 104 | `next` | `dayopen.js` | the next thing to do — |
 | 101 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 95 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
@@ -65,9 +65,9 @@ of file each thing is; this says what already does the job.
 | 66 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `body` | `books-acting.js` | a write's body: |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
+| 65 | `account` | `home-facts.js` | OMITTED: |
 | 64 | `view` | `country-ready.js` |  |
 | 64 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
-| 64 | `account` | `home-facts.js` | OMITTED: |
 | 62 | `note` | `dbwatch.js` |  |
 | 62 | `live` | `receivables.js` | the allocations that still count: |
 | 61 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
@@ -103,11 +103,11 @@ of file each thing is; this says what already does the job.
 | 44 | `load` | `books-grant-view.js` |  |
 | 44 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 43 | `changes` | `books-store.js` |  |
+| 43 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
+| 43 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 42 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 42 | `guard` | `amend.js` | would disturb what has gone out. |
 | 42 | `entries` | `books-store.js` |  |
-| 42 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
-| 42 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 41 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 41 | `opts` | `books-grant-filters.js` |  |
 | 41 | `money` | `cart.js` |  |
@@ -131,12 +131,12 @@ of file each thing is; this says what already does the job.
 | 35 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 34 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 34 | `governance` | `home-facts.js` |  |
+| 34 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 33 | `next` | `cap-stock.js` | the next level: |
 | 33 | `control` | `period-pick.js` | the control: |
 | 33 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 33 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 33 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
-| 33 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 33 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 33 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 32 | `form` | `accounts-shell-unsaved.js` |  |
@@ -150,10 +150,10 @@ of file each thing is; this says what already does the job.
 | 31 | `model` | `chit-sheet.js` |  |
 | 31 | `panel` | `sides.js` |  |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
+| 31 | `post` | `books-manual.js` | POST /events — |
 | 30 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 30 | `head` | `list-ctl.js` |  |
 | 30 | `field` | `ui-field.js` | the part: |
-| 30 | `post` | `books-manual.js` | POST /events — |
 | 30 | `summary` | `catalogue-read.js` | A count a person can act on: |
 | 30 | `move` | `rail.js` | Order = the order the server refused in: |
 | 30 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
@@ -205,7 +205,7 @@ of file each thing is; this says what already does the job.
 | 23 | `account` | `cap-settings.js` |  |
 | 23 | `said` | `cap-shop.js` |  |
 | 23 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
+| 23 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 23 | `terms` | `books-store-parties.js` | the party's credit terms, from whichever list holds them (a customer's for a sale, a supplier's for a purchase |
 | 23 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |
 | 23 | `fallback` | `locale.browser.js` | XC-1119 (Athi 19 Nov): |
-| 23 | `report` | `raida.js` | register at the one moment it must not. |
