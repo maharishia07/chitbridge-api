@@ -215,10 +215,12 @@ const jsonOf = (rows, root) => {
  */
 function jsonEquals(onDisk, expected, ignoreRaisedBy) {
   if (onDisk === expected) return true;
-  if (!ignoreRaisedBy) return false;
-  const bare = (text) => { try { const doc = JSON.parse(text); doc.codes.forEach((row) => delete row.raised_by); return JSON.stringify(doc); } catch (e) { return null; } };
-  const left = bare(onDisk);
-  return left !== null && left === bare(expected);
+  return ignoreRaisedBy === true && onDisk !== '' && withoutRaisedBy(onDisk) === withoutRaisedBy(expected);
+}
+
+/** the json text with every raised_by list emptied (the list holds route keys, never a closing bracket) */
+function withoutRaisedBy(text) {
+  return text.replace(/"raised_by": \[[^\]]*\]/g, '"raised_by": []');
 }
 
 /** codes in the code that the table does not know */
