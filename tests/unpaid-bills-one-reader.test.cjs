@@ -74,6 +74,12 @@ ok('facts not read (a failed read): the step decides as before', legacy.open ===
 const issued = (owed) => lifecycle({ side: 'issued', status: 'sent', created: { at: '2026-10-12T00:00:00Z' }, waiting: true, owed: owed > 0, books: { on: true, in_books: { owed_minor: owed, amount_minor: 22000, date: '2026-10-12' } } });
 ok('Issued: S9 owes 220.00 -> on; S3 paid 0.00 -> off', issued(22000).open === true && issued(0).open === false);
 
+/* ── part_paid: the api decides "part-paid" once, from the one per-bill owed; the page compares nothing (STEERING §3 r14) ── */
+ok('part_paid: P1 owes 218.00 of 748.00 -> true', p1.part_paid === true, JSON.stringify(p1));
+ok('part_paid: fully unpaid (owed = face) -> false', lifecycle(received({ books: { on: true, in_books: { owed_minor: 165000, amount_minor: 165000, date: '2026-09-01' } } })).part_paid === false);
+ok('part_paid: paid in full (owed 0) -> false', p2.part_paid === false);
+ok('part_paid: no books fact -> false, never undefined', nob.part_paid === false && legacy.part_paid === false && u6.part_paid === false);
+
 /* ── the guard: nothing but the one lifecycle decides "open" from the step; every reader of a bill's openness reads bill.open ── */
 const src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const viewSrc = src('lib/folder-views.js');
