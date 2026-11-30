@@ -8,6 +8,7 @@
  */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
+const { defaultBase } = require('../tools/base-ref.cjs');
 
 /** run whatever the change, in every PR: cross-cutting guards that no single module reaches (ratchets, enrolment, schema and RLS, hosting, the runner itself) */
 const INVARIANTS = ['every-test-is-enrolled', 'filesize-ratchet', 'readability-guard', 'schema-lint', 'generated-files', 'hosting-neutral', 'api-tools', 'backup-guard', 'rls-read-wide-guard', 'text-of-ratchet', 'guards-parallel'].map((name) => name + '.test.cjs');
@@ -52,7 +53,7 @@ function narrow(listed, argv) {
   const root = path.join(__dirname, '..');
   let trace = {};
   try { trace = JSON.parse(fs.readFileSync(path.resolve(argv[at + 1]), 'utf8')); } catch (err) { console.log('  select: no readable trace map (' + err.message + '): full list'); return listed; }
-  const diff = spawnSync('git', ['diff', '--name-only', (baseAt >= 0 ? argv[baseAt + 1] : 'origin/develop') + '...HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true });
+  const diff = spawnSync('git', ['diff', '--name-only', (baseAt >= 0 ? argv[baseAt + 1] : defaultBase()) + '...HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true });
   const changed = diff.status === 0 ? diff.stdout.split('\n').filter(Boolean) : [];
   const chosen = pick({ listed, changed, trace });
   console.log('  select: ' + chosen.why);
