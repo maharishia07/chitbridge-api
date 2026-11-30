@@ -52838,11 +52838,15 @@
                   "x-closed-by": "recordings"
                 },
                 "status": {
-                  "type": "string",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "enum": [
                     "reconciled",
                     "not_reconciled",
-                    "not_comparable"
+                    "not_comparable",
+                    null
                   ]
                 },
                 "why": {
@@ -52858,7 +52862,10 @@
                   ]
                 },
                 "apart_now_minor": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "moved_minor": {
                   "type": [
@@ -52879,13 +52886,22 @@
                   ]
                 },
                 "stale": {
-                  "type": "boolean"
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 },
                 "earlier_untied_n": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "earlier_untied_minor": {
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
