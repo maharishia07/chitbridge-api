@@ -36,7 +36,7 @@ function loadWith(rows) {
 const liveLost = (n, totalValue) => Object.assign(header(n, 'order', { invoice: 'x', bill_no: 'T' + n }, 0), { summary_json: totalValue === undefined ? {} : { total_value: totalValue } });
 /** ACC-268 zero-read, SIT part 9 (k49 mode li): a counter bill (till mark, no invoice key) whose stored line_items became [null], so it reads to 0; its header carries no money block or only total_value */
 const zeroRead = (n, summary, lines) => Object.assign(header(n, 'order', { customer: { name: 'Walk-in' }, till: { id: 'C1' }, bill_no: 'T' + n, billed_at: AT }, 0), { summary_json: summary, line_items: lines === undefined ? [null] : lines });
-const month = AT.slice(0, 7);
+const month = require('../lib/books-hooks').dayOf(AT, IDENTITY.timezone).slice(0, 7); /* the SHOP's month through the one reader, never the runner's UTC month (IST is a day ahead from 18:30 UTC) */
 
 (async () => {
   console.log('\n== ACC-268: a bill the return would silently miss is named ==\n');
