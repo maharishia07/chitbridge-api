@@ -2,18 +2,18 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 705,
+  "routes": 706,
   "no_does": 1,
   "not_started": 0,
   "partial": 0,
-  "meets": 705,
+  "meets": 706,
   "columns": {
    "strict_input": {
     "applies": 362,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 705,
+    "applies": 706,
     "failing": 0
    },
    "foreign_id_404": {
@@ -29,13 +29,13 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 705,
+    "applies": 706,
     "failing": 0
    }
   },
   "reported": {
    "bfla_role_check": {
-    "applies": 83,
+    "applies": 84,
     "failing": 0
    },
    "parameterised_query": {
@@ -43,19 +43,19 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 705,
-    "failing": 516
+    "applies": 706,
+    "failing": 517
    },
    "role_matrix": {
-    "applies": 705,
-    "failing": 641
+    "applies": 706,
+    "failing": 642
    },
    "junk_fuzz": {
-    "applies": 705,
-    "failing": 64
+    "applies": 706,
+    "failing": 65
    },
    "resource_cap": {
-    "applies": 705,
+    "applies": 706,
     "failing": 0
    },
    "audit_logged": {
@@ -67,17 +67,17 @@
     "failing": 62
    },
    "documented_example": {
-    "applies": 705,
-    "failing": 703
+    "applies": 706,
+    "failing": 704
    },
    "paged_read": {
-    "applies": 78,
+    "applies": 79,
     "failing": 45
    }
   },
   "resource_cap_causes": {},
   "tolerant_outward": 26,
-  "output_allowlist_from_recordings": 179
+  "output_allowlist_from_recordings": 180
  },
  "machine_columns": [
   "schema_in",
@@ -7051,7 +7051,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1326,
-   "hash": "3c3563d74c7ba2aa",
+   "hash": "f0020b3926b9a67b",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
     "count": 3,
@@ -7170,7 +7170,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#1554 bank4 RE-SIGN at 75857e315ae39f42 stage2 (diff 77b0c4b45..f157b46d3 read: lib/bank-rec-log.js read(), lib/bank-rec-reopen.js UNJUDGED, the shape, FIELDS): reopened_statements[] items carry the nine status keys (status, why, apart_now_minor, moved_minor, moved_signed_minor, books_now_minor, stale, earlier_untied_n, earlier_untied_minor) as null, because an undone sign-off is history, not a reconciliation; statements[] (live rows) unchanged, same booksFields. Shape change is nullable only on those items (status type and enum gain null; apart_now_minor, stale, earlier_untied_n/minor become integer|boolean or null; why, moved_minor, moved_signed_minor, books_now_minor were already nullable); required list, additionalProperties false and every other key unmoved (3 hunks, one node); FIELDS.md row reworded to match. Keys stay present as null, none removed or renamed; no web caller reads reopened_statements in chitbridge-web/public (grep). Hash moved through the closed shape only. 13 machine columns true on a fresh api-register run (row read partial only because the hash was stale). Behaviour belongs to cb-finance; none changed by this sign-off. Prior: cb-api 2026-11-30 PR#1548 bankgrid1 RE-SIGN at b3c979eb609813f4 (diff read: lib/bank-rec-log.js judgedRows, the shape, FIELDS): statements[] and reopened_statements[] gain status, why, apart_now_minor, moved_minor (absolute), moved_signed_minor, books_now_minor, stale, earlier_untied_n/minor from booksFields, the SAME object as the statusSlice signed on #1547 (same enums: status reconciled|not_reconciled|not_comparable, why unexplained|books_moved|earlier_untied|null; no third vocabulary); additive only, route body and errors unchanged; I tightened the closed shape (integers, closed enums), which moved the hash from 8431652fb78886a9. 13 machine columns true. Prior: cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): diff origin/batch/auditor-1129b...HEAD read (lib/bank-rec-log.js read(): statements[] is now the LIVE sign-offs only, plus two ADDITIVE keys: reopened_statements[] (the undone sign-offs kept whole, with reopened {by, by_name, by_firm, at, why}) and legacy_difference_minor (integer or null, the difference a sign-off was stored with; the api carries the fact, the web composes the words); one more query (the re-open rows, LIMIT 1000), marks list leaves the reserved reopen: rows out; chain, gates, statuses 400/401/403/404/422/500/503 and codes unchanged), 13 machine columns true. Checked by hand because a lib key is invisible to the hash: docs/contracts/api-output-shapes.json closes this answer, so I added reopened_statements (items = the statement item plus the closed reopened object) and legacy_difference_minor on statements[]; the fixture of tests/api-problem-books.test.cjs now records both and the 200 passes the closed schema; docs/FIELDS.md rows exist (reopened_statements, reopened, legacy_difference_minor); docs/contracts/web-api.json has no entry for this route (named as missing, not a column). Old answers byte for byte: base --capture vs branch --compare, 1012 of 1013 identical, the one difference is the new reserved-key refusal. Behaviour belongs to cb-finance; no behaviour changed by this sign-off. Prior: cb-api (independent reviewer, not the builder) 2026-11-29 PR#1499 RE-SIGN stage2: diff read for lib/bank-rec-log.js overtakenBy (ONE query over the statements read: entries on the signed account dated inside the period and created after made_at, entity-bound, reversals counted) and the read() map adding overtaken (bool) and overtaken_n (count) to each statements[] row. Hash moved only through the closed output shape in docs/contracts/api-output-shapes.json: overtaken {boolean} and overtaken_n {number} added in required and properties by hand, additionalProperties still false. 13 columns true on a fresh register run (the row read partial only because the sign-off hash was stale). Additive keys, backward compatible; FIELDS.md row present; web-api.json has no bank/log entry so nothing to widen. POST /api/books/preview hash unchanged (b090c29e84b15e78), its lib flag BANK_MONTH_SIGNED read in books-manual.js flagSignedBank: warning object {code,message} on success, never a refusal, code registered (ERROR-CODES.md/json, 200), behavioural test tests/bankr7-overtaken.test.cjs (stubbed signedOver, shape, no refusal, no flag when unsigned); flags shape is untyped so a string or object item passes. | re-signed 2026-11-30 PR#1562 (bank C-01, FABLE-1130C-01) at 3c3563d74c7ba2aa: PR diff read (lib/bank-status.js, bank-rec-log.js, home-facts-bank.js, books-todo.js; no route handler, gate or input changed), the reply gains `later_statement` ({name, period_from, period_to} or null; optional on signed_as_at/log/trial-balance bank rows, always present on unexplained.accounts[] and by_currency[]) and `why: contradicted` with null figures (never 0); added to the closed output shape (docs/contracts/api-output-shapes.json: later_statement, why enum, nullable unexplained_minor/apart_minor/apart_now_minor), FIELDS.md row and web-api.json optional list; additive for the web (a new key, no key renamed or removed; the figures that were integers can now be null only when why is contradicted, a value no earlier sign-off could produce); I ran bank-contradicted-one-reader, bank-status-one-reader, bankfix-signed-as-at, l16-fable3-unexplained, bank-as-at, home-facts, readers-one-rule, api-allowlist 48/0, api-contract 34/0; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at f0020b3926b9a67b: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9674,7 +9674,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 467,
-   "hash": "e9855cf08abb023a",
+   "hash": "810c277edddf4b93",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9789,7 +9789,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1511 stage2 RE-SIGN (apisign2) at e9855cf08abb023a: diff 2b2294d27..HEAD read. Moved by: develop's traceOf (made_by, recorded_at on each line, #1526) and the accepted bank_line on each line's evidence via bank-rec-log.ledgerItems (R8-04, #1518, FIELDS row evidence.bank_line), with #1511's lines[].what said in words (saidAll). Additive keys only, same statuses, codes, seats and gates; ledger lines were already open items. 13 machine columns true, register --check ok.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 810c277edddf4b93: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10610,7 +10610,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2289,
-   "hash": "3ef3d139919850f8",
+   "hash": "9a401cac26483a22",
    "does": "Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).",
    "errors": {
     "count": 2,
@@ -10712,7 +10712,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: seats 1129 (1d9e1f97b, ed200c389 AK-F-02/03/05, one seat matrix): the in-house accountant (manager hat) joins the owner door via isInHouseAccountant, every other seat still gets 403 OWNER_ONLY; the summary text says so; no shape change.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 9a401cac26483a22: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10742,7 +10742,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2329,
-   "hash": "6aaaae7ad91870f0",
+   "hash": "b8ac3e34ecaed1c1",
    "does": "A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).",
    "errors": {
     "count": 2,
@@ -10846,7 +10846,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: seats 1129 (1d9e1f97b, ed200c389 AK-F-02/03/05, one seat matrix): the in-house accountant (manager hat) joins the owner door via isInHouseAccountant, every other seat still gets 403 OWNER_ONLY; the summary text says so; no shape change.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at b8ac3e34ecaed1c1: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10876,7 +10876,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2359,
-   "hash": "cd3c6b998334d456",
+   "hash": "5502fa0a151f23e1",
    "does": "A pack id in -> we fetch the stored zip of that pack -> the zip file to download (owner only).",
    "errors": {
     "count": 3,
@@ -10983,7 +10983,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: seats 1129 (1d9e1f97b, ed200c389 AK-F-02/03/05, one seat matrix): the in-house accountant (manager hat) joins the owner door via isInHouseAccountant, every other seat still gets 403 OWNER_ONLY; the summary text says so; no shape change.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 5502fa0a151f23e1: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12093,6 +12093,138 @@
     "screens": [
      "cap-admin.js 1/119"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "GET /api/books/suspense/items",
+   "method": "GET",
+   "path": "/api/books/suspense/items",
+   "owner_area": "books-suspense",
+   "owner_agent": "unassigned",
+   "file": "routes/books-suspense.js",
+   "line": 23,
+   "hash": "8dfd8b5543df4263",
+   "does": "A day in -> we read the Suspense ledger's postings and link each clear to its park -> the aged items and their total (which must equal the 2900 balance).",
+   "errors": {
+    "count": 1,
+    "statuses": [
+     400,
+     401,
+     403,
+     404,
+     422,
+     500
+    ],
+    "codes": [
+     "COST_BLIND"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    404,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": true,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": true
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "list",
+     "mode": "offset",
+     "default": 100,
+     "max": 500,
+     "unasked": "bounded",
+     "via": "limitOf"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 8dfd8b5543df4263: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 3,
+    "wire": 4,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,
@@ -49434,7 +49566,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1310,
-   "hash": "4057b5b011f05778",
+   "hash": "58a8e7a966a940f5",
    "does": "A bank account with its period, opening and closing balances in -> we store the reconciled statement in the log -> the saved statement (editors).",
    "errors": {
     "count": 3,
@@ -49549,7 +49681,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-29 PR#1494 RE-SIGN stage2: BEHAVIOUR change read in full. lib/bank-rec-signoff.js differenceRefused (beside unmatchedLinesRefused, called once from readStatement) works the difference on the server as bank closing minus books closing minus listed timing items and refuses 409 BANK_SIGNOFF_DIFFERENCE naming the amount and open lines; never trusts the carried difference_minor; stored sign-offs are not retro-refused (only readStatement on new writes). Mapped in lib/books-contract.js RULES beside its siblings (coded 409, RFC 9457 problem with code, shopkeeper sentence, hint). 409 already in the route declared statuses; 409 not 422 by API-S6 (conflict with current state; 422 is invalid fields, the body is well-formed) and matches siblings BANK_FIGURES_DONT_ADD and BANK_LINES_UNMATCHED. Registered in ERROR-CODES.md and error-codes.json (finance, 2026-11-29, shopkeeper sentence plus next step), 841 codes check ok. Route hash unchanged (comment-only edit above the handler), 13 machine columns true, 703 of 703 meet. Stored tests: bank-rec-signoff.test.cjs (unit, fails if differenceRefused removed, plus the timing-items-explain-the-gap pass case), ba-1129, bkbeh, fin-70, walku U-F-02 flipped to the 409. Business rule (Athi 29 Nov rule 4, supersedes RW2-02) belongs to finance and was not judged here. Nit: web twin #861 greys the button from the carried figure and does not read the code; siblings are not read by web either, the api sentence is shown as is. || EARLIER: cb-api (independent reviewer, not the builder) 2026-11-28 PR#1473 stage2: diff read for routes/books.js POST /bank/statements, lib/bank-rec-log.js (statementEndOf, openLinesOf, appendStatement insert, evidenceFields, withEvidence) and lib/books-contract.js. Body gains the optional statement_end (named in the route's body list, so unknown keys are still refused; read by dateField, a bad date is the 400 INVALID shape). period_to later than statement_end is the new 409 BANK_SIGNOFF_PAST_STATEMENT: mapped in the contract RULES beside its siblings, 409 already in the route's declared statuses, registered in ERROR-CODES.md with its shopkeeper sentence and next step (finance, 2026-11-28), raised_by generated for POST /api/books/bank/statements. A request without statement_end is still accepted and kept as not recorded (one release, stated in the code; a business rule of the finance area, not changed here). The two new insert columns statement_to and open_lines ride bound params ($13/$14 or $16/$17) and are only written when the b916 column exists (nullable, insert-only log intact, fresh-DB test enrolled in CI). evidenceFields (statement_end, signed_to, open_lines, evidence_words) is pure and shared by the TB bank line, signed_as_at and the log rows; withEvidence reads the b916 figures of the rows in ONE trip (seq = ANY), no per-row query. Additive only: no old key, status or sentence changes; 13 machine columns true. Nit: the new keys have no example in docs/contracts/web-api.json yet. Regeneration note: tools/error-codes.cjs reads docs/api-register.json, so the register must be regenerated BEFORE error-codes --write (then the register again), else raised_by drops.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 58a8e7a966a940f5: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50803,7 +50935,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1780,
-   "hash": "42299c5b00be9c80",
+   "hash": "d8342590cd2ff1f8",
    "does": "Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -50915,7 +51047,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1516 batch auditor-1129c (folds api #1529): routes/books.js diff read since the last sign-off: source_ref built by the one builder bank-source-ref.sourceRefOf('manual', ref) instead of the inline 'manual:' + ref; same value for a ref, null for none (sourceRefOf returns null when no ref), so stored rows, replays and answers are byte-identical; no new request key, status or code, idempotency unchanged. 13 machine columns re-read on the register row at 42299c5b00be9c80 and true (tests/bank-source-ref guard covers the builder). Business owner cb-accounting.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at d8342590cd2ff1f8: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50945,7 +51077,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1812,
-   "hash": "a64661483355a474",
+   "hash": "b778b175473c2f41",
    "does": "An entry id and a reason in -> we post its reversal and reopen the bills it settled, refusing a second reversal -> the reversal entry (the owner and the shop's Bookkeeper; held for the owner's OK when the shop asked).",
    "errors": {
     "count": 3,
@@ -51052,7 +51184,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at b778b175473c2f41: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -51082,7 +51214,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1769,
-   "hash": "f63b2066de6dc7ea",
+   "hash": "912cb8518d79d7ce",
    "does": "A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).",
    "errors": {
     "count": 3,
@@ -51187,7 +51319,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 PR#1439 re-signed at 16228b10c, diff 5b4cc26d7..HEAD read (lib/bank-pay-needs askIfSupplierBill, books-bank-tax, books-contract), 13 machine columns true, stage2: hash moved because the closed body gains not_this_bill (listed in EVENT_BODY); on bank_expense_supplier an open bill of the same gross is asked 422 NEEDS_WHICH_BILL (code, needs, bill, bills beside error/message; row registered), not_this_bill true posts and notes the refs, a non-boolean is refused 422 in words, and on every other kind the key is refused not ignored; nothing is posted on the ask; the earlier bank_expense_supplier review (one entry, plain expense refused naming the kind) stands.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 912cb8518d79d7ce: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -51219,7 +51351,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-events-batch.js",
    "line": 25,
-   "hash": "7ce19bafcdf6aadc",
+   "hash": "5bee4226e8b8c78b",
    "does": "A list of up to 100 events in -> we post each one through the one event writer -> one result per line (owner or accountant).",
    "errors": {
     "count": 1,
@@ -51323,7 +51455,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: NEW route of the bank Add speed lane (a7e7a64ac): up to 100 lines through the ONE event writer (lib/books-manual post), a refused line named by index, a held shop is 409 BOOKS_BATCH_HELD with nothing posted; the route file was not mounted in the area test so no worlds ran: mounted in api-problem-books (401/403/404/500 now tested, 422 from the contract run), scenes events-batch-posted and events-batch-partial record the success answer, shape closed from recordings, evidence output_allowlist true; the 400 and 409 it answers by the receipt are proved by tests/books-events-batch.test.cjs.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 5bee4226e8b8c78b: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -51487,7 +51619,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2641,
-   "hash": "3a5b8e8d5918d844",
+   "hash": "606beb0384aeac40",
    "does": "A date, a currency and a rate in -> we add the rate, insert-only, so a correction is a newer row -> the rate (owner only).",
    "errors": {
     "count": 3,
@@ -51592,7 +51724,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: seats 1129 (1d9e1f97b, ed200c389 AK-F-02/03/05, one seat matrix): the in-house accountant (manager hat) joins the owner door via isInHouseAccountant, every other seat still gets 403 OWNER_ONLY; the summary text says so; no shape change.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 606beb0384aeac40: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -51622,7 +51754,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2651,
-   "hash": "4588489de8ea1c88",
+   "hash": "1f338a5abdd52927",
    "does": "A CSV of rates in -> we add the good rows and list the refused ones with why -> the count added, the refused lines and the rates (owner only).",
    "errors": {
     "count": 3,
@@ -51727,7 +51859,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: seats 1129 (1d9e1f97b, ed200c389 AK-F-02/03/05, one seat matrix): the in-house accountant (manager hat) joins the owner door via isInHouseAccountant, every other seat still gets 403 OWNER_ONLY; the summary text says so; no shape change.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 1f338a5abdd52927: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -52968,7 +53100,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1863,
-   "hash": "30efed6fd8f83f0c",
+   "hash": "47e20fef7f36a950",
    "does": "Opening balance rows in -> we post the opening entry, with any difference going to Suspense -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -53081,7 +53213,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: AS-F-04/07/11 (49fb57a15): opening refuses fractional minor units through lib/books-input openingRows, in the existing worded 400 path; no new status or key.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 47e20fef7f36a950: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -53517,7 +53649,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2312,
-   "hash": "d708ca553560b710",
+   "hash": "e8ab8c81221fef6a",
    "does": "A pack kind, year and period in -> we build the accountant's pack and store its file -> the pack id, checksum and manifest (owner only).",
    "errors": {
     "count": 2,
@@ -53621,7 +53753,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: seats 1129 (1d9e1f97b, ed200c389 AK-F-02/03/05, one seat matrix): the in-house accountant (manager hat) joins the owner door via isInHouseAccountant, every other seat still gets 403 OWNER_ONLY; the summary text says so; no shape change.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at e8ab8c81221fef6a: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
