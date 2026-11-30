@@ -47,4 +47,4 @@ ok('cash: gst.earlier says what it counted', p.gst.earlier.counted_minor === 246
 const p0 = CF.project({ asOf: ASOF, days: 30, currency: 'AUD', opening: [{ role: 'bank', code: 'bank', name: 'Bank', balance_minor: 50000 }], receivable_items: [], payable_items: [item], cheques: [], promises: [], gst: Object.assign({}, gst, { earlier_returns: [] }) });
 ok('cash: no overdue return -> the BAS stays out (unchanged)', p0.lowest.balance_minor === 28200, JSON.stringify(p0.lowest));
 console.log(fail ? fail + ' FAILED' : 'all ok');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
