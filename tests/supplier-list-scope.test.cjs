@@ -25,7 +25,7 @@ const it = (what, fn) => { try { fn(); pass++; console.log('  ok  ' + what); } c
 
 /** the one statement allowed on the bare pool, and why */
 const ALLOWED = [
-  { file: 'lib/customer-groups.js', has: 'const NOT_A_SUPPLIER_SQL',
+  { file: 'lib/customer-groups.js', has: 'const CUSTOMER_ROLE_SQL',
     why: 'a predicate FRAGMENT, not a statement — GET /relationships/customers and the Home rail count both interpolate it into a query that runs inside withEntity' },
   { file: 'routes/entities.js', has: '(SELECT count(*)::int FROM supplier_list s WHERE s.owner_entity_id = i.identity_id)',
     why: 'the FALLBACK count, used only when ops.f_entity_counts() (b241) is missing or refused — the operator list reads across shops' },
