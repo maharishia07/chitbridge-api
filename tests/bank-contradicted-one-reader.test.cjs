@@ -1,3 +1,5 @@
+// @type: unit
+// @guard
 /**
  * tests/bank-contradicted-one-reader.test.cjs - FABLE-1130C-01 (cold walk C, 30 Nov): ONE answer per bank account. The account's newest sign-off (q2 file, to 28 Nov, statement A$21,212.50) was overtaken by a LATER kept
  * statement (cafe-oct-2026-circle.csv, 8 to 31 Oct) whose lines were accepted after it: the entries made since (5 accepted lines 330 + 66 - 330 + 150 - 12.50 = 203.50, and the hand-keyed 55.00 = 148.50 net) are that file's work.
