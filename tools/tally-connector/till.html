@@ -10552,10 +10552,8 @@ async function dayReport(){
   /* the read lands a moment later; the sheet is already up, and repaints itself in place */
   var bills = await todayBills();
   d.innerHTML = dayReportHTML(bills || [], null);
-  /* DRIFT RC4: the books' day tax lands last (it is a call to the shop); the sheet repaints once with it. No answer = the sheet stays as drawn, its tax labelled */
-  var booksTax = null;
-  try { booksTax = (HOST && HOST.dayTax) ? await HOST.dayTax() : null; } catch (e) { cbQuiet('dayReport:tax', e); }
-  if (booksTax) d.innerHTML = dayReportHTML(bills || [], booksTax);
+  /* DRIFT RC4: the books' day tax lands last (a call to the shop); the sheet repaints once with it. No answer = the sheet stays as drawn, its tax labelled */
+  try { var booksTax = (HOST && HOST.dayTax) ? await HOST.dayTax() : null; if (booksTax) d.innerHTML = dayReportHTML(bills || [], booksTax); } catch (e) { cbQuiet('dayReport:tax', e); }
 }
 function dayReportClose(){ var d = document.getElementById('dayrep'); if (d && d.open) d.close(); }
 /** one action row, the same shape in every section */
