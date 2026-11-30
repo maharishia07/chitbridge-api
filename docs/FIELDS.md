@@ -1786,3 +1786,10 @@ The five ride beside `items[]`. web `public/app/core.js` SIBS now lists them, so
 |---|---|---|
 | GET /api/folders/:id/chits `chits[].bill` | `owed_minor` · `of_minor` · `part_paid` · `bill_date` · `party_id` · `party_uncovered_minor` · `waiting_to_post` | what the BOOKS still owe on this bill (integer minor, netted per party by lib/books-party-bills.owedRows, never the chit face value) · the bill face (minor) · true when the books still owe part of it and part is paid (owed > 0 and face > owed; false when none or all is owed) · the bill own date (ISO day, not the filing day) · the party · what the books owe that party beyond its open chits (minor) · true for a received bill the books do not hold yet. null (false for waiting_to_post) when the books are off or hold no such bill; `open` and `paid` follow owed_minor. A cost-blind reader never gets the money keys (lib/cost-view VIEW_BILL_KEEP drops them). |
 | GET /api/folders/:id/chits `counts` | `waiting` | integer: received bills waiting to post, in neither open nor closed; `open` + `closed` + `waiting` = `total`. GET /api/folders: a Bills folder `count` is the bills the books owe. |
+
+## The Overview across the financial-year start · `year_split` (PF-2, 2026-11-30)
+
+| Route | Key | Meaning |
+|---|---|---|
+| GET /api/books/overview | `year_split` | present only when the period crosses the shop's year start: `at` (first day of the new year), `before` and `after` ({from, to, income_minor, expenses_minor, profit_minor}, each year's own P&L; the totals above are their sum), `partial` (true when the books began inside the period: the part before is empty because there was no ledger) |
+| GET /api/books/overview | `income.change_why` · `expenses.change_why` · `profit.change_why` | words, present only when `change_bp` is null because a side is partial (the books began inside the period or its comparison) |
