@@ -6,7 +6,7 @@
  * second rent 2026-10-08 Cr Cash 4,000 → Cash on 31 Oct = 1,000,000 - 16,500 - 4,000 = 979,500 · on 6 Oct = 983,500 · on 30 Sep (before the opening) = 0.
  * A disagreeing figure is refused (the sign-off check throws, never reads tied) and the check fails closed: the mutation below proves the test would say so.
  * Run: node tests/one-figure-account-closing.test.cjs   (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
- * OWNER cb-accounting · CALLS lib/books-closing · routes/books.js GET /ledger/:account · lib/bank-rec-log.js booksBalanceAt
+ * OWNER cb-accounting · CALLS lib/books-closing · routes/books.js GET /ledger/:account · lib/bank-rec-signoff.js booksBalanceAt
  */
 'use strict';
 const fs = require('fs');
@@ -18,7 +18,7 @@ const { ok, eq, done } = counter();
 (async () => {
   console.log('\n══ ONE-FIGURE RC5 — an account closes the same on the Ledger page, the trial balance and the bank sign-off ══\n');
   const src = (f) => fs.readFileSync(path.join(H.API, f), 'utf8');
-  ok('the sign-off check (booksBalanceAt) reads the ONE closing, not the trial balance', /closingAsAt/.test(src('lib/bank-rec-log.js').split('async function booksBalanceAt')[1].split('\n}\n')[0]) && !/trialBalance\(/.test(src('lib/bank-rec-log.js').split('async function booksBalanceAt')[1].split('\n}\n')[0]));
+  ok('the sign-off check (booksBalanceAt) reads the ONE closing, not the trial balance', /closingAsAt/.test(src('lib/bank-rec-signoff.js').split('async function booksBalanceAt')[1].split('\n}\n')[0]) && !/trialBalance\(/.test(src('lib/bank-rec-signoff.js').split('async function booksBalanceAt')[1].split('\n}\n')[0]));
   ok('the Ledger route takes its closing from closingOf (no open + Σ in the route)', /closing_minor: await require\('\.\.\/lib\/books-closing'\)\.closingOf/.test(src('routes/books.js')) && !/open \+ t\.dr - t\.cr/.test(src('routes/books.js')));
   /* (RC5 critic 2) no second reader: no closing_minor with arithmetic, and no 'opening + Σ' sum, anywhere in lib/ or routes/ outside books-closing */
   const strayClosing = [];
