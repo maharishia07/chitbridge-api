@@ -125,25 +125,6 @@ async function emailHeldByNoAccount(sql, args, res) {
 }
 
 /**
- * ⭐ REQ-COUNTRY-FIRST 5.4 · the gate in front of /register: a country the registrant CHOSE (body.country, from the list GET /constitutions gave) is judged by the
- * ONE gate (country-setup.refusalAtRegister) BEFORE anything is created. A hidden or pack-less country is refused 422 in a sentence — never stored, never turned
- * into the installation's. No country in the body = unchanged (until the web's step 2 requires one); the browser's guess (context.country) is only a suggestion and is never refused.
- */
-const countryGate = Object.assign(
-  async (req, res, next) => {
-    try {
-      const chosen = String((req.body && req.body.country) === undefined || (req.body && req.body.country) === null ? '' : req.body.country).trim();
-      if (!chosen || (req.body && req.body.mode === 'login')) return next();
-      const refusal = require('../lib/country-setup').refusalAtRegister(chosen, await require('../lib/country-setup').atSignup());
-      return refusal ? problem(req, res, { status: refusal.status, ...contract.words.countryRefused(refusal) }) : next();
-    } catch (err) {
-      return problem(req, res, failed(err, req, 'Registration failed'));
-    }
-  },
-  { addsStatuses: [422] }
-);
-
-/**
  * registerNew — a new e-mail at /register without mode:'login' becomes a new entity (ask() hands over with next()).
  *
  * ⭐⭐ THE USER ID IS CHOSEN AT REGISTRATION, AND ONLY HERE. Athi, 2026-08-19: *"through the registration page, only the
@@ -183,7 +164,7 @@ async function registerNew(req, res) {
     /* ⭐ GOV-SPIN: a regional spin STATES its country (installation.country, b382) — that is OFFERED first, the browser's guess only when the
        installation states none. The offer is stored here (as FX-AU1 stored the guess); the registrant ACCEPTS or changes it at verify (reg-agree). */
     const CS = require('../lib/country-setup');
-    const guess = CS.offerAtRegister(req.body.context, req.body.country, await CS.atSignup());
+    const guess = require('../lib/country-shown').offerAtRegister(req.body.context, req.body.country, await CS.atSignup());
     const more = []; /* [column, value] beyond the fixed seven (country among them, NULL when no guess), each named only when known */
     if (mark.population !== null) more.push(['population', mark.population]);
     if (guess && guess.currency) more.push(['currency_code', guess.currency]);
@@ -251,7 +232,7 @@ const prefSetRoute = (fixedKind) =>
   };
 
 // @does A new business's details (public, rate limited) -> we start its registration and send a code to confirm -> an asked answer, or a refusal saying what to fix.
-router.post('/register', signin.door('register'), signin.askAddressCap, ...checked('POST /register'), signin.askChecks, validate, countryGate, signin.handlers.ask, registerNew);
+router.post('/register', signin.door('register'), signin.askAddressCap, ...checked('POST /register'), signin.askChecks, validate, require('../lib/country-shown').countryGate, signin.handlers.ask, registerNew);
 // @does The code from the registration e-mail (public, rate limited) -> we verify it and finish creating the business -> the new account's sign-in, or a refusal.
 router.post('/verify', signin.door('entity-verify'), declaresStatuses(VERIFY_REFUSALS), ...checked('POST /verify'), signin.verifyChecks, validate, signin.handlers.verify);
 
@@ -2418,4 +2399,3 @@ module.exports.prefPatch = prefPatch;
 module.exports.MERGE_PATCH_SQL = MERGE_PATCH_SQL;
 module.exports.PREF_SETS = PREF_SETS;
 module.exports.registerNew = registerNew; /* FX-AU1: tests/register-country-guess.test.cjs drives it with a stand-in db */
-module.exports.countryGate = countryGate; /* REQ-COUNTRY-FIRST: tests/country-shown.test.cjs drives the gate in front of /register */

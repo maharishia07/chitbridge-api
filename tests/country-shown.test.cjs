@@ -1,9 +1,10 @@
 // @type: unit
+// @guard
 /**
  * country-shown.test.cjs — REQ-COUNTRY-FIRST 5.1 + 5.4 (Athi, 30 Nov 2026): the registration list shows ONLY the countries that are ready, from ONE register.
  * OWNS      govresolve.COUNTRY_SHOWN / countryShown (the one frozen register, beside SETUP_READY) · country-setup.atSignup's list = registered ∩ SHOWN ∩ envelope ·
  *           refusalAtRegister (422 NO_COUNTRY_PACK for junk or no pack, 422 COUNTRY_NOT_OFFERED for a real pack that is hidden) · registerNew refuses before anything is created.
- *           THE GUARD: no api file builds a country list from the packs outside the two readers (country-setup.js, tax-shelf.js), and the fixture that does turns it red.
+ *           THE GUARD: no api file builds a country list from the packs outside the readers (country-setup.js, country-shown.js, tax-shelf.js), and the fixture that does turns it red.
  * CALLED BY scripts/guards-list-3.cjs (GUARDS) · CI guards job.
  * FLOW      stand-in db ──▶ the real registerNew + country-setup ──▶ the list, the refusals, the stored row (or none).
  * CARD      19-onboarding-and-shop-setup/register-a-business-and-verify
@@ -37,7 +38,9 @@ require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: {
 } };
 const signin = require(path.join(API, 'routes', 'signin'));
 signin.sendCode = async (req, res, who) => res.json({ ok: true, email: who.email });
-const { registerNew, countryGate } = require(path.join(API, 'routes', 'entities'));
+const { registerNew } = require(path.join(API, 'routes', 'entities'));
+const SHOWN = require(path.join(API, 'lib', 'country-shown')); /* the one list and its gates */
+const { countryGate } = SHOWN;
 const CS = require(path.join(API, 'lib', 'country-setup'));
 const G = require(path.join(API, 'lib', 'govresolve'));
 const regulation = require(path.join(API, 'lib', 'regulation'));
@@ -55,7 +58,7 @@ const valOf = (q, col) => { const v = (/VALUES \(([^)]*)\)/.exec(q.sql) || [])[1
 const sentenceOf = (body) => String((body && (body.message || body.detail)) || '');
 
 /** the guard: the api files (lib, routes, middleware, server.js; vendored *.browser.js left out) that build a list of countries from the packs, outside the allowed readers */
-const READERS = ['lib/country-setup.js', 'lib/tax-shelf.js'];
+const READERS = ['lib/country-setup.js', 'lib/country-shown.js', 'lib/tax-shelf.js'];
 const BUILDS_A_LIST = /regulation['")\]]*\)?\s*\.list\s*\(|\bCS\.countries\s*\(|country-setup['"]\)\.countries\s*\(/;
 function listBuilders(files) {
   return files.filter((f) => !/\.browser\.js$/.test(f.rel) && READERS.indexOf(f.rel) < 0 && BUILDS_A_LIST.test(f.text)).map((f) => f.rel);
@@ -126,14 +129,15 @@ function apiFiles() {
   ok('no country chosen (the web step 2 will require one): the guess alone is not refused, so an old client keeps registering', r.status === 200 && !!insertOf());
 
   console.log('\n══ a shop already registered in a now-hidden country keeps working ══\n');
-  ok('the SHOWN register is read by the sign-up list only: resolveEntityGovernance and country-setup status / profile / save never call countryShown',
+  ok('the SHOWN register is read by the sign-up list only: resolveEntityGovernance and country-setup status / profile / save never call countryShown (only lib/country-shown.js does, once)',
     (() => {
       const gov = fs.readFileSync(path.join(API, 'lib', 'govresolve.js'), 'utf8');
       const start = gov.indexOf('async function resolveEntityGovernance');
       const resolve = gov.slice(start, start + 6000);
-      const cs = fs.readFileSync(path.join(API, 'lib', 'country-setup.js'), 'utf8');
-      const uses = cs.split('\n').filter((l) => /countryShown/.test(l) && !/^\s*(\/\*|\*)/.test(l));
-      return start > 0 && resolve.indexOf('countryShown') < 0 && uses.length === 1 && /const shown = /.test(uses[0]);
+      const shownLib = fs.readFileSync(path.join(API, 'lib', 'country-shown.js'), 'utf8');
+      const uses = shownLib.split('\n').filter((l) => /countryShown/.test(l) && !/^\s*(\/\*|\*)/.test(l));
+      const setupLib = fs.readFileSync(path.join(API, 'lib', 'country-setup.js'), 'utf8');
+      return start > 0 && resolve.indexOf('countryShown') < 0 && setupLib.indexOf('countryShown') < 0 && uses.length === 1 && /const shown = /.test(uses[0]);
     })());
   ok('a hidden pack is still a pack: regulation.packFor(SG) answers, so the books gate (NO_COUNTRY_PACK) does not fire for an existing SG shop', !!regulation.packFor('SG'));
   SQL = [];
@@ -144,21 +148,21 @@ function apiFiles() {
 ══ step 2 · Country setup reads the same list; a stored country is never re-judged ══
 ');
   process.env.INSTALLATION_KEY = 'platform-0';
-  const listed = (await CS.setupCountries(null, {})).map((c) => c.code).sort();
+  const listed = (await SHOWN.setupCountries(null, {})).map((c) => c.code).sort();
   ok('the setup step offers exactly AE AU IN for a shop with no country yet', JSON.stringify(listed) === '["AE","AU","IN"]', JSON.stringify(listed));
-  const withOwn = (await CS.setupCountries('SG', {})).map((c) => c.code).sort();
+  const withOwn = (await SHOWN.setupCountries('SG', {})).map((c) => c.code).sort();
   ok('a shop whose own stored country is hidden (SG) still sees it, besides the shown ones', JSON.stringify(withOwn) === '["AE","AU","IN","SG"]', JSON.stringify(withOwn));
-  ok("the gate's own read (constitution:false) keeps the plain pack list", (await CS.setupCountries(null, { constitution: false })).length === regulation.list().length);
+  ok("the gate's own read (constitution:false) keeps the plain pack list", (await SHOWN.setupCountries(null, { constitution: false })).length === regulation.list().length);
   const atNow = await CS.atSignup();
   const none = { country: { code: null } };
-  ok('save refuses a hidden country on a shop with none: 422 COUNTRY_NOT_OFFERED', (CS.offerRefusal_('SG', none, atNow) || {}).code === 'COUNTRY_NOT_OFFERED');
-  ok('save refuses a pack-less country: 422 NO_COUNTRY_PACK', (CS.offerRefusal_('FR', none, atNow) || {}).code === 'NO_COUNTRY_PACK');
-  ok("save lets a shown country through, and the shop's OWN stored hidden country (a re-save keeps working)", CS.offerRefusal_('AU', none, atNow) === null && CS.offerRefusal_('SG', { country: { code: 'SG' } }, atNow) === null);
-  ok('but a shop in SG cannot move to another hidden one (US)', (CS.offerRefusal_('US', { country: { code: 'SG' } }, atNow) || {}).code === 'COUNTRY_NOT_OFFERED');
+  ok('save refuses a hidden country on a shop with none: 422 COUNTRY_NOT_OFFERED', (SHOWN.offerRefusal('SG', none, atNow) || {}).code === 'COUNTRY_NOT_OFFERED');
+  ok('save refuses a pack-less country: 422 NO_COUNTRY_PACK', (SHOWN.offerRefusal('FR', none, atNow) || {}).code === 'NO_COUNTRY_PACK');
+  ok("save lets a shown country through, and the shop's OWN stored hidden country (a re-save keeps working)", SHOWN.offerRefusal('AU', none, atNow) === null && SHOWN.offerRefusal('SG', { country: { code: 'SG' } }, atNow) === null);
+  ok('but a shop in SG cannot move to another hidden one (US)', (SHOWN.offerRefusal('US', { country: { code: 'SG' } }, atNow) || {}).code === 'COUNTRY_NOT_OFFERED');
 
   console.log('\n══ the guard: one reader builds the country list ══\n');
   const real = listBuilders(apiFiles());
-  ok('no api file outside country-setup.js and tax-shelf.js builds a country list from the packs', real.length === 0, JSON.stringify(real));
+  ok('no api file outside country-setup.js, country-shown.js and tax-shelf.js builds a country list from the packs', real.length === 0, JSON.stringify(real));
   const fixture = [
     { rel: 'routes/bad-list.js', text: "const list = require('../lib/regulation').list().map((p) => p.id);" },
     { rel: 'routes/bad-list2.js', text: "const regulation = require('../lib/regulation'); const c = regulation\n.list();" },

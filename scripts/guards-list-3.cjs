@@ -495,6 +495,5 @@ const GUARDS_PART = [
   'w4acc-bas-wages-boxes.test.cjs', // wave7 1130: enrolled (every-test-is-enrolled)
   'cat353-offer-scope-save.test.cjs', // CAT-353: an offer with an unreadable scope is refused at save
   'home-facts-network.test.cjs', // firm-connect-1138: the Home network card, owner only
-  'country-shown.test.cjs', // REQ-COUNTRY-FIRST 5.1/5.4: the sign-up country list is registered ∩ SHOWN (AU IN AE) ∩ envelope; a hidden or pack-less chosen country is refused 422 (COUNTRY_NOT_OFFERED / NO_COUNTRY_PACK); one reader builds the list
 ];
 module.exports = { GUARDS_PART };
