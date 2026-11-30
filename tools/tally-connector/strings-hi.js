@@ -1213,6 +1213,7 @@
     'You owe, by age': 'आपका देना, उम्र के अनुसार',
     'bank not to year end': 'बैंक वर्ष-अंत तक नहीं',
     'books began part-way': 'बही साल के बीच से शुरू हुई',
+    'includes the year start': 'इसमें वित्त वर्ष की शुरुआत शामिल है',
     'no bank statement signed': 'कोई बैंक विवरण मंज़ूर नहीं',
     'no statement kept': 'कोई विवरण नहीं रखा गया',
     'not signed off': 'अभी मंज़ूर नहीं',
