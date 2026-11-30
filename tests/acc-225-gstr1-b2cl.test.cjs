@@ -101,7 +101,7 @@ const itm = (x) => x.itms[0].itm_det;
   eq('an empty month is an empty file, not a refusal', [T.gstr1(month([]), ME, '102026').ok, T.gstr1(month([]), ME, '102026').b2cs], [undefined, []]);
 
   /* ── 5 · one builder: tax-lines holds no second GSTR-1 arithmetic, and both readers call it ── */
-  const taxLines = fs.readFileSync(path.join(HERE, 'lib', 'tax-lines.js'), 'utf8');
+  const taxLines = fs.readFileSync(path.join(HERE, 'lib', 'tax-lines.js'), 'utf8') + fs.readFileSync(path.join(HERE, 'lib', 'tax-return-docs.js'), 'utf8'); /* the document layer was lifted out of tax-lines (30 Nov): the two files are the one door */
   ok('lib/tax-lines.js has no B2CL limit of its own and no b2cs summing (the engine\'s B2CL_LIMITS is the one home)', !/const B2CL_LIMIT\b/.test(taxLines) && !/b2cs\.set\(/.test(taxLines) && /require\('\.\/gst-returns'\)/.test(taxLines));
   const gstReturns = fs.readFileSync(path.join(HERE, 'lib', 'gst-returns.js'), 'utf8');
   ok('lib/gst-returns.js is the ADOPTED engine copy carrying B2CL_LIMITS with the 2024-08 row', /ADOPTED from chitbridge-engines/.test(gstReturns.split('\n')[0]) && /from: '2024-08', limit: 100000/.test(gstReturns));
