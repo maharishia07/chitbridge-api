@@ -12529,6 +12529,7 @@
     ]
    },
    "reads": [
+    "account_balance",
     "fiscal_period",
     "journal_entry",
     "ledger_account"
@@ -53117,6 +53118,7 @@
     ]
    },
    "reads": [
+    "account_balance",
     "fiscal_period",
     "journal_entry",
     "journal_line",
