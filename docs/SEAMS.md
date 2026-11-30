@@ -27,7 +27,7 @@ of file each thing is; this says what already does the job.
 | 108 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 104 | `next` | `dayopen.js` | the next thing to do — |
 | 99 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 98 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
+| 99 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 98 | `again` | `signin-ui.js` |  |
 | 95 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 95 | `pack` | `books-store-packs.js` |  |
@@ -188,6 +188,7 @@ of file each thing is; this says what already does the job.
 | 26 | `reply` | `private-flag.js` | Refused in words: |
 | 26 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 26 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
+| 25 | `held` | `books-grant-api.js` |  |
 | 25 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
 | 25 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 25 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
@@ -195,7 +196,6 @@ of file each thing is; this says what already does the job.
 | 25 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 25 | `actions` | `rail-actions.js` | the whole answer for GET /chits/:id |
 | 24 | `done` | `attach-ui.js` |  |
-| 24 | `held` | `books-grant-api.js` |  |
 | 24 | `show` | `books-grant-drill.js` |  |
 | 24 | `counts` | `cap-flag.js` | function list(call, o) { return askFlag(call, 'flagsList', { query: |
 | 24 | `send` | `cap-quotes.js` |  |
