@@ -1,3 +1,4 @@
+// @guard
 /**
  * contract-copy.test.cjs — ONE TRUTH, THE WEB↔API CONTRACT (1 Dec 2026): chitbridge-web's e2e/fixtures/web-api.contract.json is a GENERATED copy of docs/contracts/web-api.json
  * (scripts/vendor-till.cjs, first pair in COPIES), judged by web CI at the api sha pinned in vendor.lock.json (--web-only). This holds the generator both ways, on a scratch web dir:
