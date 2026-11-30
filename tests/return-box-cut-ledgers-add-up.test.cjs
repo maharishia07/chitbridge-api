@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/return-box-cut-ledgers-add-up.test.cjs — net-gross sweep #5 (29 Nov): a return box's ledger panel shows the top ten ledgers and "and n more".

@@ -6,6 +6,7 @@
  * CALLED BY scripts/guards.cjs · CI. No DB, no network: the REAL country-setup.save over the in-memory handle of tests/set86-country-setup-merge.test.cjs (an Indian rig: the key is country-neutral).
  * CARD      20-settings-governance-and-plan/README
  */
+// @guard
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

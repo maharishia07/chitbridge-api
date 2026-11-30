@@ -8,6 +8,7 @@
  * (tax-lines.setOffRun) was introduced; a change in either shows here. Values are rupees (INR, the India pack).
  * Run: node tests/one-figure-gstr3b-month.test.cjs   OWNER cb-accounting
  */
+// @guard
 'use strict';
 const TL = require('../lib/tax-lines');
 let pass = 0, fail = 0;

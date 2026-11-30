@@ -6,6 +6,7 @@
  * (4) start 15 Nov (month start 1 Nov) -> Q2 not before books. (5) a named period is still honoured. (6) the To do rule (closedByMonths) agrees.
  * Run: node tests/bas-period-books-start-1138.test.cjs      CARD 14-accounting/gst-returns
  */
+// @guard
 'use strict';
 const assert = require('assert');
 const { choosePeriod } = require('../lib/books-period');
