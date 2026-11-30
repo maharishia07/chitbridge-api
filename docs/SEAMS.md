@@ -11,7 +11,7 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 225 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 218 | `rows` | `crm.js` | still in them: |
-| 200 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 201 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 192 | `words` | `variant.browser.js` |  |
 | 166 | `withEntity` | `books-hooks.js` |  |
 | 151 | `answer` | `availability.js` | from March; then nearest. |
@@ -40,8 +40,8 @@ of file each thing is; this says what already does the job.
 | 83 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 83 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 82 | `read` | `books-grant-drill.js` |  |
+| 82 | `items` | `books-store.js` | PERF1: |
 | 81 | `rows` | `cap-settings.js` |  |
-| 81 | `items` | `books-store.js` | PERF1: |
 | 81 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 78 | `toast` | `cb-words.js` |  |
 | 78 | `record` | `access-events.js` |  |
@@ -205,7 +205,7 @@ of file each thing is; this says what already does the job.
 | 23 | `account` | `cap-settings.js` |  |
 | 23 | `said` | `cap-shop.js` |  |
 | 23 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
-| 23 | `terms` | `books-store-parties.js` | the party's credit terms, from whichever list holds them (a customer's for a sale, a supplier's for a purchase |
 | 23 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |
 | 23 | `fallback` | `locale.browser.js` | XC-1119 (Athi 19 Nov): |
 | 23 | `report` | `raida.js` | register at the one moment it must not. |
+| 23 | `told` | `signin-switched-off.js` | const words = (shop) => 'This account is switched off, so you cannot sign in. |

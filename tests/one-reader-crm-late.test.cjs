@@ -17,10 +17,10 @@ const item = (party, ref, extra) => Engines.itemOf(Object.assign({ item_id: ref,
 const docsOf = (items) => Object.values(Engines.receivables().outstanding(items).by_ref).filter((d) => d.outstanding_minor > 0);
 const late = (docs, creditDays, side) => { const b = Bands.billBands(docs, TODAY, () => creditDays, side || 'receivable'); return { bands: b, byParty: Bands.lateByParty(docs, b) }; };
 
-/* Q3 (a): no terms → never late, said as no_terms; the books' own flag agrees */
+/* Q3 (a), REVERSED ON PURPOSE by ACC-412 (30 Nov): no terms = due on the bill date (late since 8 Jul) AND flagged no_terms; the books' own flag agrees */
 const a = docsOf([item('P1', 'b1')]), ra = late(a, null);
-ok('(a) no terms: oldest_due null, no_terms true', ra.byParty.get('P1').oldest_due === null && ra.byParty.get('P1').no_terms === true, JSON.stringify([...ra.byParty]));
-ok('(a) the books band says not overdue (the CRM and /dues are one reader)', Object.values(ra.bands).every((band) => band.overdue === false));
+ok('(a) no terms: oldest_due = the bill date, no_terms true', ra.byParty.get('P1').oldest_due === '2026-07-08' && ra.byParty.get('P1').no_terms === true, JSON.stringify([...ra.byParty]));
+ok('(a) the books band says overdue + no_terms (the CRM and /dues are one reader)', Object.values(ra.bands).every((band) => band.overdue === true && band.no_terms === true));
 /* (b) shop terms 30 days: the due date is bill date + 30, NOT the bill date */
 const rb = late(docsOf([item('P1', 'b1')]), 30);
 ok('(b) 30-day terms: oldest_due 2026-08-07 (never the bill date 2026-07-08)', rb.byParty.get('P1').oldest_due === '2026-08-07' && !rb.byParty.get('P1').no_terms, JSON.stringify([...rb.byParty]));
@@ -34,7 +34,7 @@ global.Date = class extends real { constructor(...x) { super(...(x.length ? x : 
 const none = { dues: { balance_minor: 10000, oldest_due: ra.byParty.get('P1').oldest_due, no_terms: true } }, dated = { dues: { balance_minor: 10000, oldest_due: '2026-08-07' } };
 Crm.markLate([none, dated], 'AU');
 global.Date = real;
-ok('markLate: no-terms party NOT overdue, dated party overdue', none.dues.overdue === false && dated.dues.overdue === true);
+ok('markLate (ACC-412): a no-terms party is overdue from its bill date (and carries no_terms), as the dated party', none.dues.overdue === true && none.dues.no_terms === true && dated.dues.overdue === true);
 const pf = fs.readFileSync(path.join(__dirname, '..', 'lib', 'party-fields.js'), 'utf8');
 ok('duesOf asks lateByParty and no longer dates a bill by d.due_date || d.date', /lateByParty\(/.test(pf) && !/d\.due_date \|\| d\.date/.test(pf));
 const net = Crm.net ? Crm.net({ balance_minor: 100, oldest_due: null, no_terms: true }, null) : null;

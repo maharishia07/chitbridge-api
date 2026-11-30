@@ -1365,6 +1365,7 @@
          "open_minor": 59000,
          "age_days": 216,
          "overdue": true,
+         "no_terms": false,
          "msme_day45": "2026-10-06",
          "msme_days_left": -186,
          "msme_risk": true,
@@ -1403,7 +1404,8 @@
          "bucket_msme": "60_plus",
          "note": null
         }
-       ]
+       ],
+       "no_terms": false
       },
       "interest_minor": null,
       "interest_state": "not_set",
