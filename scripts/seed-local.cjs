@@ -32,7 +32,7 @@ const RUN_TARGET = require('../tests/lib/run-target.cjs'), VERDICT = RUN_TARGET.
   }
 }
 const SIGN_IN = RUN_TARGET.signIn(VERDICT, process.env);   /* local: dev codes + @local.test; a SIT box: today's tester code + the tester e-mail domain */
-const SHOP = { email: 'mayur@' + SIGN_IN.emailDomain, name: 'Mayur Restaurant' };
+const SHOP = { email: RUN_TARGET.shopAEmail(SIGN_IN.emailDomain), name: 'Mayur Restaurant' };
 const STAFF = { name: 'Asha Cashier', key: 'asha01', pin: '2468' };
 const CUSTOMER = { email: 'priya@' + SIGN_IN.emailDomain, name: 'Priya Customer' };
 const SUPPLIER = 'Sri Ganesh Provisions';
