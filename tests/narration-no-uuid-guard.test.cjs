@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/narration-no-uuid-guard.test.cjs — the GUARD of pattern P-D (FABLE-1130C-17): no narration builder can say an internal id (a uuid) to a person.
  * OWNS      (1) the unit proof of the ONE namer lib/books-bill-ref (shownRef, billWords): a uuid in, a number or plain words out · (2) a static grep of the narration builders: no sentence splices a bill's id,
