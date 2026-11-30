@@ -46,4 +46,4 @@ ok('the code has its register row', () => assert.ok(JSON.parse(fs.readFileSync(p
   ? JSON.parse(fs.readFileSync(path.join(__dirname, '../docs/error-codes.json'), 'utf8')).codes.some((c) => c.code === 'TENDER_SUM_MISMATCH')
   : fs.readFileSync(path.join(__dirname, '../docs/error-codes.json'), 'utf8').includes('"TENDER_SUM_MISMATCH"')));
 console.log(String(pass) + ' ok, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

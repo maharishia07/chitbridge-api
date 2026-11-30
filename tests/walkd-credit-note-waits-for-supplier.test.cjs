@@ -30,4 +30,4 @@ ok('…for the supplier named on the note (party s1), the flag postChit reads', 
 const seller = hooks.classify({ chit, entry: { sells: true, seller: { entity_id: 's1' }, buyer: { entity_id: 'b1' }, invoice }, setting });
 ok('the seller\'s side is never gated by a supplier list', seller.supplier_check === undefined);
 console.log('\n' + pass + ' ok, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

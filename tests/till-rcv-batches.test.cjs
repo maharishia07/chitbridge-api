@@ -93,4 +93,4 @@ ok('two different products are still two lines (and a product not on the receipt
 });
 
 console.log(NL + n + ' passed' + (bad ? ', ' + bad + ' FAILED' : '') + ' · ' + (n + bad) + ' checks' + NL);   /* "<n> checks" — the grammar scripts/guards.cjs counts by */
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

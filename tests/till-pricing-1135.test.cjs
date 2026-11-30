@@ -79,4 +79,4 @@ ok('CAT-347: a named group the seller placed the customer in ("group:trade") app
 const src = fs.readFileSync(path.join(API, 'routes', 'till.js'), 'utf8');
 ok('CAT-347: the snapshot ships the customer-only offers (all: true) and each customer segment', /liveOffers\(\{ entity_id, withEntity, viewer: null, groups: \[\], all: true \}\)/.test(src) && /AS segment/.test(src));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
