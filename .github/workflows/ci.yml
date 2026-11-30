@@ -180,7 +180,17 @@ jobs:
       - name: docs/SEAMS.md has not drifted (node .side/chitbridge-web/tools/seams.cjs --check --repo api; on a PR only the rows of the files it changes)
         env:
           SEAMS_PR_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref_name != 'main' && github.ref_name != 'develop' && 'origin/develop') || '' }}
-        run: node .side/chitbridge-web/tools/seams.cjs --check --repo api
+        # TASK-17 (30 Nov): on a PR (CB_GENERATED=regen) a stale SEAMS.md is a WARNING, because a feature PR never carries the file (generated-guard below) and the
+        # develop-regen job is its one writer. main and batch/* stay strict: there the committed file must equal the code.
+        run: |
+          node .side/chitbridge-web/tools/seams.cjs --check --repo api && exit 0
+          if [ "$CB_GENERATED" = "regen" ]; then echo "::warning::docs/SEAMS.md is stale (regen mode: develop-regen rewrites it after the merge; do not commit it in a PR)"; exit 0; fi
+          exit 1
+      - name: a feature PR does not carry docs/SEAMS.md (tools/generated-guard.cjs; the develop-regen job writes it once; this job runs on every PR, api-standard only on api-surface PRs)
+        if: ${{ env.CB_GENERATED == 'regen' && github.event_name == 'pull_request' }}
+        run: |
+          git fetch origin "$CB_BASE_BRANCH" --depth=1000 || true
+          node tools/generated-guard.cjs --base "origin/$CB_BASE_BRANCH"
       - name: Twin checkouts fall back to the PR base branch, then main (tools/twin-ref.sh; tests/twin-ref-guard.test.cjs)
         run: node tests/twin-ref-guard.test.cjs
 
