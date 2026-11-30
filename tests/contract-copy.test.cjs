@@ -44,4 +44,4 @@ try {
   });
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 console.log(failed ? '\n  ' + failed + ' failed' : '\n  all passed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;
