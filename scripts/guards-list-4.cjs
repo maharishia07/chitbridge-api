@@ -67,5 +67,6 @@ const GUARDS_PART = [
   'no-bare-exit.test.cjs', // a test must not end in a bare process.exit() (output cut on a pipe, CI read 0 checks): ratchet baseline + hostile fixtures
   'network-sync-cadence.test.cjs', // network install: NET_SYNC_EVERY cadence by RAM (enrolled 2026-11-30 by greenkeeper after #1551, every-test-is-enrolled)
   'sit-probe-names-holder.test.cjs', // sit-probe names the lock holder (#1552; enrolled 2026-11-30, every-test-is-enrolled)
+  'sec-117-rc11-source-read-hostile.test.cjs', // SEC-117 RC-11 (api 1487): a books grant reads only a chit the granted books name; one 404, entity from the grant, cost-blind cut; recipients cut to role/name/bridge id (enrolled 2026-11-30)
 ];
 module.exports = { GUARDS_PART };

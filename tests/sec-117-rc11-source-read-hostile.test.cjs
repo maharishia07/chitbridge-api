@@ -87,10 +87,10 @@ async function read(chitId, { entity = SHOP_A, header } = {}) {
   const text = JSON.stringify(blindView);
   for (const leak of ['1234.56', '123456', '50.00', '30.00', '100.00', '77', 'buying_price', 'cost_price', 'total_value', 'bill_total']) assert.ok(!text.includes(leak), 'a cost-blind grant reads no "' + leak + '" on a purchase document: ' + text);
   for (const gone of ['participants', 'state_log', 'books_wait']) assert.strictEqual(blindView[gone], undefined, gone + ' is cut');
-  assert.strictEqual(blindView.header.all_recipients, undefined, 'the recipients list is cut'); assert.strictEqual(blindView.header.recipient_entity_id, undefined, 'internal ids are cut'); assert.strictEqual(blindView.cost_hidden, true, 'the answer says something was hidden');
+  assert.ok(!JSON.stringify(blindView.header.all_recipients || []).includes('a@example.com') && (blindView.header.all_recipients || []).every((side) => Object.keys(side).every((k) => ['role', 'display_name', 'bridge_id'].includes(k))), 'the recipients list is cut to who it is between as issued (role, name, bridge id): no address, no entity id (P1-4, recipientsView)'); assert.strictEqual(blindView.header.recipient_entity_id, undefined, 'internal ids are cut'); assert.strictEqual(blindView.cost_hidden, true, 'the answer says something was hidden');
   assert.ok(blindView.read_only === true && Object.keys(blindView.actions).length === 0, 'read only, no action offered');
   const openView = ev.sourceView(costView.chitAnswer(answer, false, header, SHOP_A, {}, 'firm-person'));
-  assert.ok(JSON.stringify(openView).includes('1234.56') && openView.participants === undefined && openView.header.all_recipients === undefined, 'a grant that may see costs reads the figures, still never the other parties');
+  assert.ok(JSON.stringify(openView).includes('1234.56') && openView.participants === undefined && !JSON.stringify(openView.header.all_recipients || []).includes('a@example.com'), 'a grant that may see costs reads the figures, still never the other parties');
 
   /* (3) an ended, expired, switched-off or absent grant never reaches sourceLinked: the grant front answers first */
   const grants = require('../lib/books-grant');
@@ -115,4 +115,4 @@ async function read(chitId, { entity = SHOP_A, header } = {}) {
   }
   grants.look = realLook;
   console.log('sec-117-rc11-source-read-hostile: ok · ' + checks + ' checks');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
