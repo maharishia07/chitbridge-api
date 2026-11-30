@@ -1786,3 +1786,10 @@ The five ride beside `items[]`. web `public/app/core.js` SIBS now lists them, so
 |---|---|---|
 | GET /api/books/overview | `year_split` | present only when the period crosses the shop's year start: `at` (first day of the new year), `before` and `after` ({from, to, income_minor, expenses_minor, profit_minor}, each year's own P&L; the totals above are their sum), `partial` (true when the books began inside the period: the part before is empty because there was no ledger) |
 | GET /api/books/overview | `income.change_why` · `expenses.change_why` · `profit.change_why` | words, present only when `change_bp` is null because a side is partial (the books began inside the period or its comparison) |
+||||||| parent of 01c0a38d9 (GET /api/books/may: one predicate per action, read by the gate and by the screen (REQ-ACTION-GRANT, 21 actions of four screens, 2026-11-30, L))
+
+## GET /api/books/may · `may` (FIELD-ACTION-MAY, REQ-ACTION-GRANT, docs PR #170, 30 Nov 2026)
+
+| Route / table | Key | Meaning |
+|---|---|---|
+| GET /api/books/may?screen=assets\|accruals\|access\|bas (or ?keys=a,b) | `may` out: `{ "<VERB /path>": { ok, why, show, depends? } }` | What this seat may do on a screen of the circle, one entry per action, every seat answered the same keys. `ok` the seat may call it now; `why` null when ok, else the shopkeeper sentence the gate refuses with; `show` false only for the read-only auditor's writes and for the owner's own acts (give, change, end access, who looked); `depends` true when the answer needs the call (none of the 21 today). Owner spec: docs/requirements/REQ-ACTION-GRANT.md (FIELD-ACTION-MAY). Computed by `lib/books-may.js`, the SAME predicates the route gates call (`owner`, `memberOnly`, `ownerOrGrantUser`); it decides what a screen OFFERS, the server still checks every write. Read by web `public/app/cb-may.js`. An unknown `screen`, `keys` value or query key is 422 INVALID_INPUT. |
