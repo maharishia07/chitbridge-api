@@ -1,3 +1,4 @@
+// @guard
 /**
  * one-customer-1138.test.cjs - ONE-CUSTOMER (28 Nov 2026): "is X a customer of this shop" has ONE reader, lib/customer-groups (CUSTOMER_ROLE_SQL, receiverBecomesCustomer, SALES_BILLS).
  * Part 1 the reader's answers with hand cases (the send step, db stubbed). Part 2 THE GUARD: no module outside the reader writes its own supplier/customer predicate on
@@ -40,5 +41,5 @@ const ask = async (state, isSupplier) => G.receiverBecomesCustomer({ query: asyn
   eq('no module outside lib/customer-groups writes its own supplier-versus-customer predicate', own, []);
   eq('the send path (chits-send-bill, routes/chits, chits-till-send) never reads supplier_list or asks the customer gate itself', gate, []);
   console.log('\n   ' + pass + ' checks passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

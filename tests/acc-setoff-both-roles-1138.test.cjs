@@ -1,3 +1,4 @@
+// @guard
 /**
  * acc-setoff-both-roles-1138.test.cjs - ACC-new-1 (AU business run round 2, gap 6, 28 Nov 2026): a trader that is BOTH a shop's supplier and its customer.
  * Before: lib/chits-send-bill addReceiverToCustomerList skipped the customer row when the receiver was already on the sender's supplier list (a Jun 2026 rule,
@@ -41,7 +42,7 @@ async function sendStep() {
 (async () => {
   await sendStep();
   const X = H.load();
-  if (!X.src.dir) { console.log('   SKIP books part: ' + X.src.why); console.log('\n   ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0); }
+  if (!X.src.dir) { console.log('   SKIP books part: ' + X.src.why); console.log('\n   ' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0; return; }
   const { B, T, db } = X;
   const K = require(path.join(H.API, 'lib', 'books-hooks'));
   require(path.join(H.API, 'lib', 'shop-clock')).set('2026-11-22T06:00:00Z');
@@ -70,5 +71,5 @@ async function sendStep() {
   eq('H pays W 95.00: the proposal is H\'s payable T1, 260.00 open, 95.00 applied', [outgoing.proposal.map((x) => x.against_ref), outgoing.open_minor, outgoing.apply_minor], [[T1], 26000, 9500]);
 
   console.log('\n   ' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { console.log('   CRASH ' + (e && e.stack)); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((e) => { console.log('   CRASH ' + (e && e.stack)); process.exitCode = 1; });

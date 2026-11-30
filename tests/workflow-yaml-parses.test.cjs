@@ -20,4 +20,4 @@ files.forEach((f) => { const err = parses(fs.readFileSync(path.join(dir, f), 'ut
 
 const bad = parses(fs.readFileSync(path.join(API, 'tests', 'fixtures', 'workflow-unquoted-colon.yml.txt'), 'utf8'));
 ok('the old line (unquoted ": " in a step name) is refused by the parser', !!bad, 'the fixture parsed: this guard would not have caught #1580');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
