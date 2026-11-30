@@ -25,5 +25,5 @@ const steps = lib('bill-steps.js');
   ok('the receipt on account settles the bill the books say is owed 0: money.settled, not owed', !!paid && !!paid.money && paid.money.settled === true && paid.owed === false, JSON.stringify(paid && { money: paid.money, owed: paid.owed }));
   ok('a bill the books do not hold keeps the old SUM answer (30000 open: owed)', !!held && held.owed === true && !held.money, JSON.stringify(held && { money: held.money, owed: held.owed }));
   console.log('  ' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.error(e); process.exit(1); });
