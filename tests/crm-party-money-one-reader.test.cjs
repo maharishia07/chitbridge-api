@@ -75,6 +75,11 @@ dbModule.trySavepoint = async (h, fn, fb) => { try { return await fn(); } catch 
   const shown = dues.rows.find((r) => r.party_id === P66);
   ok('GET /dues (Dues.read) shows the same net for P66 and carries none of the CRM keys', !!shown && shown.balance_minor === crm66.balance_minor && shown.owes_us_minor === undefined && shown.net_minor === undefined, JSON.stringify(shown && Object.keys(shown)));
 
+  /* the head is the SIGNED halves summed, never clamped: a customer advance (owes_us negative) and a supplier prepayment (we_owe negative) stay in it */
+  const heads = Dues.totalsOf([{ owes_us_minor: 63900, we_owe_minor: 467940 }, { owes_us_minor: -5000, we_owe_minor: 0 }, { owes_us_minor: 0, we_owe_minor: -2000 }, { owes_us_minor: null, we_owe_minor: null }], 'AUD');
+  ok('totalsOf: owes_us = 63900 - 5000 = 58900 and we_owe = 467940 - 2000 = 465940 (signed, nulls skipped, no clamping)', heads.owes_us_minor === 58900 && heads.we_owe_minor === 465940, JSON.stringify(heads));
+  ok('totalsOf: > 0 is only for the counts (1 customer owes, 1 supplier is owed)', heads.count_customers === 1 && heads.count_suppliers === 1, JSON.stringify(heads));
+
   /* unread: a failed read is unknown, null, never 0 */
   unread = true;
   const bad = await CRM.dues(OWNER, cust, sup);

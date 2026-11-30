@@ -26,8 +26,7 @@ const KNOWN = [ /* today's breaches, each with its gap id; a fix removes its row
   { gap: 'C8', file: 'lib/customer-groups.js', snippet: 'RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC)', note: 'SUM(pi.amount_minor) rank' }
 ];
 const REVIEWED = [ /* lines that carry a money word but make no party money figure; each reviewed by hand (cb-crm, 30 Nov) */
-  { file: 'routes/relationships.js', snippet: 'expired_now: b.expired.reduce((total, e) => total + Math.abs(e.points), 0)', why: 'reward POINTS expiring, not money' },
-  { file: 'routes/relationships.js', snippet: "moneyWords(Math.round(Number(amount) * Math.pow(10, digits)), currency)", why: 'a typed major-unit credit limit turned into minor units for its sentence (unit conversion, not a party figure); coordinator to confirm' }
+  { file: 'routes/relationships.js', snippet: 'expired_now: b.expired.reduce((total, e) => total + Math.abs(e.points), 0)', why: 'reward POINTS expiring, not money' }
 ];
 
 const MONEY = String.raw`(?:\w*_minor\b|\w*balance\w*|\w*outstanding\w*|by_party|\w*debit\w*|\w*credit(?!_days)\w*|\bdr\b|\bcr\b|\bowed\w*|\w*_owed\b|\bowes\w*|\w*_owes\w*|\w*total\w*|\w*amount\w*)`;

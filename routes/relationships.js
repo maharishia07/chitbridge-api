@@ -1031,8 +1031,7 @@ const policy = require('../lib/policy');
 
 /** N1: an offer's amount in the SUPPLIER's own money (its stated currency; none stated → the bare amount); only a rupee supplier reads ₹ */
 function offerMoney(amount, currency) {
-  const digits = require('../lib/money').decimals(require('../lib/country-setup').currencyStated(currency));
-  return require('../lib/money-words').moneyWords(Math.round(Number(amount) * Math.pow(10, digits)), currency);
+  return require('../lib/money-words').moneyWords(require('../lib/money').toMinor(Number(amount), require('../lib/country-setup').currencyStated(currency)), currency); /* the books' one minor-unit helper */
 }
 
 /**
