@@ -44,4 +44,4 @@ files.concat(process.env.SCAN_SELFTEST ? ['selftest.js'] : []).forEach((rel) => 
 });
 ok('no second spelling of the sales-account test outside the owner (1 dated waiver: books-store, RC7)', hits.length === 0, 'second spelling in ' + hits.join(' '));
 if (!process.env.ONE_FIGURE_INNER) ok('MUTATION: a planted second spelling turns the scan red', require('child_process').spawnSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { SCAN_SELFTEST: '1', ONE_FIGURE_INNER: '1' }), encoding: 'utf8', windowsHide: true }).status === 1);
-console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
+console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;

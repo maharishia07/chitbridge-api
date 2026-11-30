@@ -7784,21 +7784,6 @@
     "request_id": null
    },
    "optional": []
-  },
-  "GET /api/books/dues #422": {
-   "status": 422,
-   "example": {
-    "error": "Ageing has no set named \"[object Object]\".",
-    "message": "Ageing has no set named \"[object Object]\".",
-    "type": "https://chitbridge.com/problems/books_refused",
-    "title": "Ledger refused",
-    "status": 422,
-    "code": "BOOKS_REFUSED",
-    "detail": "Ageing has no set named \"[object Object]\".",
-    "hint": "Fix what the sentence says and try again.",
-    "request_id": null
-   },
-   "optional": []
   }
  },
  "_about": "THE API'S COPY IS THE MASTER (chitbridge-api docs/contracts/web-api.json). chitbridge-web keeps e2e/fixtures/web-api.contract.json - the same file. tests/web-api-contract.test.cjs holds the API's real answers to it; chitbridge-web e2e/contract.cjs holds every stand-in to it. Change the shape of an answer here (node tests/web-api-contract.test.cjs --write), then copy the file across."
