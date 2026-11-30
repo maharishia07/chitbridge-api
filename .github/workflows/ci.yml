@@ -227,6 +227,8 @@ jobs:
           node tools/seat-matrix.cjs --write
           node tools/api-contract-tests.cjs --write
           node tools/api-register.cjs
+          # API-1 (1 Dec): raised_by in docs/error-codes.json is derived from api-register.json, so it is written AFTER the register (a feature PR carries only its own code rows)
+          node tools/error-codes.cjs --write
           node tools/api-ratchet.cjs --write || echo "ratchet --write refused (it never raises a count); left as committed"
           node tools/hand-file-fix.cjs --fix signoffs readability || echo "hand-file-fix refused (a duplicate key with two different lines needs a person)"
       - name: Commit them when they changed (a push race is retried; a refusal only warns)
