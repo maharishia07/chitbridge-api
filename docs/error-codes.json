@@ -76,7 +76,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -105,7 +106,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -123,7 +125,8 @@
     "POST /api/books-actions/:id/review",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -139,7 +142,8 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -167,7 +171,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -185,7 +190,8 @@
     "POST /api/books-actions/:id/review",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -214,7 +220,24 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
+   ]
+  },
+  {
+   "code": "ACTION_QUEUE_FULL",
+   "status": "429",
+   "title": "Too many waiting",
+   "shopkeeper": "Too many bank lines are waiting for the owner. Wait for the owner to accept or return some, then send the rest.",
+   "hint": "Ask the owner to work through the waiting lines.",
+   "owner_area": "network",
+   "since": "2026-11-28",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -241,7 +264,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -256,7 +280,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -271,19 +296,6 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
-   ]
-  },
-  {
-   "code": "ACTION_QUEUE_FULL",
-   "status": "429",
-   "title": "Too many waiting",
-   "shopkeeper": "Too many bank lines are waiting for the owner. Wait for the owner to accept or return some, then send the rest.",
-   "hint": "Ask the owner to work through the waiting lines.",
-   "owner_area": "network",
-   "since": "2026-11-28",
-   "raised_by": [
-    "POST /api/books-actions",
     "POST /api/books/events",
     "POST /api/books/events/batch"
    ]
@@ -300,7 +312,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -1930,7 +1943,8 @@
     "POST /api/books-actions/:id/review",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -2099,6 +2113,7 @@
    "owner_area": "accounting",
    "since": "2026-11-22",
    "raised_by": [
+    "POST /api/books/events",
     "POST /api/books/events/batch"
    ]
   },
@@ -5674,6 +5689,7 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/payments",
     "POST /api/books/payments/preview"
    ]
@@ -6566,7 +6582,8 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -6617,6 +6634,7 @@
     "GET /health",
     "POST /api/books/check",
     "POST /api/books/entries",
+    "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
@@ -9495,6 +9513,7 @@
    "owner_area": "accounting",
    "since": "2026-11-20",
    "raised_by": [
+    "POST /api/books/events",
     "POST /api/books/events/batch"
    ]
   },
@@ -9997,7 +10016,6 @@
     "GET /health",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
-    "POST /api/books/bank/statements",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/entries",
@@ -12596,7 +12614,8 @@
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -13262,7 +13281,8 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -15509,7 +15529,8 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
-    "POST /api/books/events"
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {
@@ -16791,6 +16812,7 @@
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/year/:fy/close"
    ]
   },
