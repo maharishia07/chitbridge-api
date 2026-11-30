@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-mis-week-year-start.test.cjs — PF-2 (REQ-PROFIT): the Overview "week" preset across the financial-year start (AU 1 July).
  * Finding's own data: an AU shop on Friday 3 Jul 2026, so the week is Mon 29 Jun to 3 Jul and holds the year's last and first days.
@@ -16,7 +17,7 @@ const call = (port, p) => new Promise((done) => {
   http.request({ host: '127.0.0.1', port, path: p, method: 'GET', headers: { 'Identity-Type': 'entity' } }, (res) => { let raw = ''; res.on('data', (c) => (raw += c)); res.on('end', () => { let body = null; try { body = JSON.parse(raw); } catch (_) {} done({ status: res.statusCode, body, text: raw }); }); }).end();
 });
 (async () => {
-  if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exit(1); }
+  if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
   const X = H.load({ auth });
   X.T.identities.push({ identity_id: SHOP, gstn: '51824753556', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
   const express = require('express'), app = express(); app.use(express.json()); app.use('/api/books', require(path.join(H.API, 'routes', 'books')));
@@ -32,7 +33,7 @@ const call = (port, p) => new Promise((done) => {
     CLOCK.set('2026-07-03T02:00:00Z'); await day('2026-07-01', 'D3', 3000); await day('2026-07-02', 'D4', 5000);
     const wk = await call(port, '/api/books/overview?period=week');
     ok('the week 29 Jun to 3 Jul answers 200, never a refused page', wk.status === 200 && !!wk.body, wk.text.slice(0, 300));
-    if (!wk.body || wk.status !== 200) { console.log(pass + ' passed, ' + fail + ' failed'); process.exit(1); }
+    if (!wk.body || wk.status !== 200) { console.log(pass + ' passed, ' + fail + ' failed'); process.exitCode = 1; return; }
     const o = wk.body;
     ok('the period is the week as asked', o.period.from === '2026-06-29' && o.period.to === '2026-07-03', JSON.stringify(o.period));
     const before = await X.B.profitAndLoss(X.db, SHOP, '2026-06-29', '2026-06-30'), after = await X.B.profitAndLoss(X.db, SHOP, '2026-07-01', '2026-07-03');
@@ -49,5 +50,5 @@ const call = (port, p) => new Promise((done) => {
     ok('mtd, quarter and ytd never split', (await Promise.all(['mtd', 'quarter', 'ytd'].map((p) => call(port, '/api/books/overview?period=' + p)))).every((r) => r.status === 200 && r.body.year_split === undefined));
   } finally { srv.close(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((e) => { console.error(e); process.exitCode = 1; return; });
