@@ -10,8 +10,8 @@
  *   node tests/web-api-contract.test.cjs            check                       (offline, ~3 s)
  *   node tests/web-api-contract.test.cjs --write    rewrite the examples from the live answers — a DELIBERATE act: the diff is the shape change
  *
- * THE API'S COPY IS THE MASTER. After --write, copy the file to chitbridge-web/e2e/fixtures/web-api.contract.json (the web's e2e/contract.cjs
- * fails when the two differ and both repos are side by side).
+ * THE API'S COPY IS THE MASTER, and the only one anyone edits. After --write the web's e2e/fixtures/web-api.contract.json is NOT copied by hand: scripts/vendor-till.cjs
+ * generates it at the api sha pinned in the web's vendor.lock.json (bump the pin: node tools/vendor-pin.cjs bump), and web CI fails a fixture that differs.
  * Needs the books engines (BOOKS_ENGINES_SRC or ../chitbridge-engines/src), like the books-* tests; the CRM half needs nothing.
  */
 'use strict';
