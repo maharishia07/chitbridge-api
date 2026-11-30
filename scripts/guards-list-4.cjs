@@ -71,5 +71,7 @@ const GUARDS_PART = [
   'sit-probe-names-holder.test.cjs', // sit-probe names the lock holder (#1552; enrolled 2026-11-30, every-test-is-enrolled)
   'sec-117-rc11-source-read-hostile.test.cjs', // SEC-117 RC-11 (api 1487): a books grant reads only a chit the granted books name; one 404, entity from the grant, cost-blind cut; recipients cut to role/name/bridge id (enrolled 2026-11-30)
   'dues-row-bills-page-one-figure.test.cjs', // enrolled 2026-11-30 (every-test-is-enrolled): net-gross #3 dues row balance = bills page owed less on account
+  'books-due-units.test.cjs', // ACC-412: lib/books-due units (dueOf, taxItems): per rule, refusal, fail closed (enrolled 2026-11-30)
+  'books-due-one-reader.test.cjs', // ACC-412: the ONE due-date reader across Dues, Payables and the cash view (enrolled 2026-11-30)
 ];
 module.exports = { GUARDS_PART };
