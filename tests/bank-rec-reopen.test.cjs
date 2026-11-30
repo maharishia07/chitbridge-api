@@ -77,6 +77,8 @@ function standIn(statements) {
   const log = await Log.read(db, SHOP, ACCOUNT, null, null);
   check('statements[] (what the grid and every older web read) no longer holds the re-opened month', log.statements.length === 0, log.statements);
   check('the history keeps the sign-off whole, marked re-opened with who/when/why', log.reopened_statements.length === 1 && log.reopened_statements[0].seq === '1' && log.reopened_statements[0].difference_minor === 7500 && log.reopened_statements[0].reopened.why.startsWith('signed before rule 4') && log.reopened_statements[0].reopened.by_name === 'Owner Olive', log.reopened_statements);
+  const gone = log.reopened_statements[0];
+  check('bank4: an UNDONE sign-off carries NO status (not a reconciliation): status/why/apart/moved/books_now/stale all null, the signed facts kept', ['status', 'why', 'apart_now_minor', 'moved_minor', 'moved_signed_minor', 'books_now_minor', 'stale', 'earlier_untied_n', 'earlier_untied_minor'].every((k) => k in gone && gone[k] === null) && gone.difference_minor === 7500 && gone.closing_books_minor !== undefined, gone);
   check('the re-open row is not in marks[] (the page replays marks as statement lines)', log.marks.length === 0, log.marks);
   check('a second re-open is refused 409', (await refusal(() => Reopen.reopen(db, SHOP, ACCOUNT, 1, 'again please', OWNER))).code === 'BANK_SIGNOFF_ALREADY_REOPENED');
   check('re-signing the same statement after the re-open is not "already signed" (mustBeNew sees live rows only)', (await refusal(() => Signoff.mustBeNew(db, SHOP, ACCOUNT, '2026-10-01', '2026-10-31', 'h', [0, 100, 100, 0]))) === null);

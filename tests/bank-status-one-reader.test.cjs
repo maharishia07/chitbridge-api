@@ -68,7 +68,7 @@ const clean = (text) => !/reconciled|nothing unexplained|no difference/i.test(wo
   /* GUARD (one enforcer): the doors read the one status; no other file derives "reconciled" from a carried difference */
   const read = (file) => fs.readFileSync(path.join(API, file), 'utf8');
   const log = read('lib/bank-rec-log.js');
-  ok('guard: read() lays judgedRows on the statements (the grid door), never the bare rows', log.includes('await judgedRows(db, e, statements.rows)') && log.includes('named(db, e, judged)'));
+  ok('guard: read() lays judgedRows on the LIVE statements only (the grid door), never the bare rows, never an undone one (bank4)', log.includes('await judgedRows(db, e, split.statements)') && log.includes('named(db, e, judged)'));
   ok('guard: asAtOf and tbBankLine take the books side from booksFields (statusOfRow), unexplainedOf from statusOfRow', /\.\.\.booksFields\(row\)/.test(log) && /Object\.assign\(line, booksFields\(row\)\)/.test(log) && /statusOfRow\(row\)\)\)/.test(log));
   ok('guard: the practice list lays MOVED_SQL on its newest sign-off rows and reads unexplainedOf', /MOVED_SQL\('l'/.test(read('lib/books-practice.js')) && /log\.unexplainedOf\(bank\.rows\)/.test(read('lib/books-practice.js')));
   ok('guard: the Home card words come from WHY_WORDS and its numbers from the reader', /WHY_WORDS/.test(read('lib/home-facts-bank.js')) && /bankLog\.unexplained\(/.test(read('lib/home-facts-bank.js')));
