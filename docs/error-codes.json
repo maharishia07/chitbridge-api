@@ -1975,8 +1975,6 @@
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
-    "GET /api/tax/gstr",
-    "GET /api/tax/ledger",
     "GET /health",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
