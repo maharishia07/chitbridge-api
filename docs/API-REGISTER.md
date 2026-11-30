@@ -1713,9 +1713,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - effect: offline online-only · round trips 2 (wire null; share cap-opening.js 2/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-opening.js · actions: -
 
-### books-suspense (unassigned, 1 of 1 with a description)
+### books-suspense (cb-accounting, 1 of 1 with a description)
 
-**GET /api/books/suspense/items** · books-suspense · unassigned · meets standard
+**GET /api/books/suspense/items** · books-suspense · cb-accounting · meets standard
 - does: A day in -> we read the Suspense ledger's postings and link each clear to its park -> the aged items and their total (which must equal the 2900 balance).
 - errors: 1 code(s) [COST_BLIND] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 3 (wire 4) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
