@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * tests/pl-class-one-owner.test.cjs — ONE role → P&L class rule (drift r6 follow-up, 29 Nov). The client P&L (books-report-period.grossOf), the practice page (books-practice) and
  * the sold-entries look (books-store) read lib/books-pl-class.js; a second prefix rule (startsWith('sales') / LIKE 'sales%') or a second cost-of-sales list in lib/ fails here.
@@ -36,4 +37,4 @@ for (const role of ['sales', 'sales_returns', 'sales_export', 'Sales', 'wages', 
 assert.doesNotThrow(() => PL.isSalesRole({}));
 assert.ok(!PL.isSalesRole(null) && !PL.isCostOfSalesRole(undefined), 'a missing role is refused, never guessed');
 assert.ok(!PL.isCostOfSalesRole('wages'), 'wages are an operating expense (batch 1126)');
-console.log('pl-class-one-owner: ok (' + fs.readdirSync(LIB).length + ' lib files scanned, ' + RULES.length + ' rules, 5 planted copies caught)');
+console.log('   ok   pl-class-one-owner (' + fs.readdirSync(LIB).length + ' lib files scanned, ' + RULES.length + ' rules, 5 planted copies caught)');

@@ -287,14 +287,7 @@ function create() {
       const money = (d, k) => (d.cur.size > 1 ? { minor: null, currency: '*mixed*' } : { minor: d[k], currency: [...d.cur][0] || null });
       return [...days.values()].sort((p, q) => p.day.localeCompare(q.day)).map((d) => ({ day: d.day, sold: money(d, 'sold'), taken: money(d, 'taken'), bills: d.bills }));
     },
-    soldEntriesSql: require('../../lib/books-store').soldEntriesSql,
-    accountMonthRowsSql: require('../../lib/books-store').accountMonthRowsSql /* DRIFT R6: SQL text only, nothing to twin */,
-    currencyCountSql: require('../../lib/books-store').currencyCountSql,
-    roleNetSql: require('../../lib/books-store').roleNetSql,
-    ACCOUNT_GRAIN: require('../../lib/books-store').ACCOUNT_GRAIN,
-    LOAN_HAS_INSTALMENTS_WORDS: require('../../lib/books-store').LOAN_HAS_INSTALMENTS_WORDS,
-    loanRefSql: require('../../lib/books-store').loanRefSql,
-    YOY_STATEMENT: require('../../lib/books-store').YOY_STATEMENT,
+    ...Object.fromEntries(['soldEntriesSql','LOAN_HAS_INSTALMENTS_WORDS','loanRefSql','YOY_STATEMENT','accountMonthRowsSql','currencyCountSql','roleNetSql','ACCOUNT_GRAIN'].map((name) => [name, require('../../lib/books-store')[name]])) /* the SQL text and constants of the real store: nothing to twin (DRIFT R6 account-grain builders included) */,
     /* MIS A1: the in-memory twin of soldTotals (the SUM of this twin's soldByDay over each range; the real statement is held to soldByDay by tests/books-sold-totals.realstack.cjs) */
     async soldTotals(db, e, ranges) {
       const out = [];
