@@ -1,0 +1,9 @@
+{
+  "_doc": "see docs/one-reader/books_access_grant.json for the rule: one owning module, dated waivers (file + count, may only go down), tests/one-reader-tables.test.cjs. Round 6 (28 Nov 2026).",
+  "table": "year_carry",
+  "owner": "lib/books-store.js",
+  "decision": "carryRead / carryWrite: the year_carry row is a CACHE of the ledger engine's carryForward rows for a year (b873), keyed by carry_year_key (a hash of the earlier years' stored month rows + the pack); read and written only here, books.carryKeyOf asks hasTable and the key. RLS: rls_entity tenant policy (db/index.js RLS_TENANT_TABLES, db/rls-baseline.json)",
+  "rls": "tenant",
+  "state_patterns": [],
+  "waivers": []
+}

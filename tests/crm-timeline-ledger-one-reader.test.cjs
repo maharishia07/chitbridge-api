@@ -9,6 +9,7 @@ const assert = require('assert');
 const E = require('../lib/books-engines');
 const Timeline = require('../lib/crm-timeline-ledger');
 const Rows = require('../lib/crm-timeline-rows');
+const Daybook = require('../lib/books-daybook');
 let pass = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('  ok  ' + name); } catch (err) { console.error('  XX  ' + name + '\n' + (err && err.stack)); process.exit(1); } };
 
@@ -59,5 +60,26 @@ t('GUARD: the timeline route reads its ledger rows from the journal reader, neve
   const timeline = route.slice(route.indexOf("router.get('/parties/:id/timeline'"), route.indexOf("router.get('/parties/:id/timeline'") + 9000);
   assert.ok(/crm-timeline-ledger/.test(timeline), 'the timeline calls lib/crm-timeline-ledger');
   assert.ok(!/FROM party_item/.test(timeline), 'no party_item read inside the timeline (a receipt is three rows there)');
+});
+t('C7 hand figures: one party, 3 entries, a part payment - the timeline reads the books Dr/Cr/net per entry, never sums its own, and equals the statement', () => {
+  /* bill 1,000.00 (Dr 100000) · part payment 400.00 (Cr 40000) · bill 250.00 (Dr 25000): hand: net +100000, -40000, +25000; closing 85000 */
+  const part = [line('SV/C7/1', '2026-11-01', 'sale_bill', 100000, 0), line('RV/C7/1', '2026-11-05', 'receipt', 0, 40000), line('SV/C7/2', '2026-11-09', 'sale_bill', 25000, 0)];
+  const ledger = Daybook.partyEntries(part, chart), rows = Timeline.entriesOf(part, chart), statement = statementOf(part);
+  assert.deepStrictEqual(ledger.map((entry) => [entry.dr_minor, entry.cr_minor, entry.net_minor]), [[100000, 0, 100000], [0, 40000, -40000], [25000, 0, 25000]]);
+  assert.deepStrictEqual(rows.map((row) => row.amount_minor), ledger.map((entry) => entry.net_minor), 'the timeline row IS the books net for the entry');
+  assert.deepStrictEqual(rows.map((row) => row.amount_minor), statement.rows.map((row) => row.dr_minor - row.cr_minor), 'and the statement own Dr less Cr per row');
+  assert.strictEqual(statement.closing_minor, 85000);
+  assert.strictEqual(sum(rows), statement.closing_minor);
+});
+t('C7 GUARD: lib/crm-timeline-ledger.js sums nothing itself (the Dr/Cr/net come from books-daybook.partyEntries)', () => {
+  const source = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'crm-timeline-ledger.js'), 'utf8');
+  assert.ok(/Daybook\.partyEntries\(/.test(source) && !/\+=|debit - credit|dr_minor\)/.test(source.replace(/\/\*[\s\S]*?\*\//g, '')));
+});
+t('C7 two party lines on ONE entry (Dr 30000, Cr 10000) are one row with net 20000, Dr and Cr from the books', () => {
+  const two = [line('SV/C7/3', '2026-11-12', 'sale_bill', 30000, 0), Object.assign(line('SV/C7/3', '2026-11-12', 'sale_bill', 0, 10000), { line_no: 2 })];
+  const [entry] = Daybook.partyEntries(two, chart), rows = Timeline.entriesOf(two, chart);
+  assert.deepStrictEqual([entry.dr_minor, entry.cr_minor, entry.net_minor], [30000, 10000, 20000]);
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(rows[0].amount_minor, 20000);
 });
 console.log('  ' + pass + ' checks');

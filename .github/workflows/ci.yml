@@ -467,6 +467,16 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bill-total-wire.realstack.cjs
+      - name: DRIFT R6 · account_balance + year_carry per-seat differential on real Postgres as cb_app - every seat let in answers the owner figure, every other carries none
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-balance-carry-seats.realstack.cjs
+      - name: DRIFT R6 round 6 · practice statement sums (months, currencies, cash) old SQL vs books-store readers, every column, on edge shops (real Postgres as cb_app)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/practice-sums-differential.realstack.cjs
       - name: DRIFT Dr/Cr per day (#1467) · GET /api/books/daybook drcr_by_day (json_build_array subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
