@@ -106,8 +106,7 @@ router.get('/parties', grantFront, auth, noKey, ...checked('GET /parties'), asyn
     const listed = await crm.list(ctx(req), {
       actor: byOf(req),
       blind: await require('../lib/cost').isCostBlind(req, ctx(req)), // RAIL-146e: ONE can_see_costs read; a blind reader's unbilled money is partial
-      no_money: await noMoney(req), // Y-F-05: dues are books money — the seat GET /dues refuses gets the list without them
-      heads: req.query.heads === '1', /* ?heads=1: the books' totals over the whole filtered set, once per filter change (a flip of the page does not ask) */
+      no_money: await noMoney(req), heads: req.query.heads === '1', // Y-F-05: dues are books money — the seat GET /dues refuses gets the list without them
       limit: PL.limitOf(firm.askedOf(req).limit, crm.PAGE, crm.PAGE), /* CRM-261: 500 a page, the shared pager's cap */
       ...firm.listOptions(req) /* CON-165: under a grant only q · page · limit are read, and no search on phone or e-mail */
     });
