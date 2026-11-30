@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/r8-narration-words.test.cjs — AU R8 (R5 #18), Banksia's real narration: ledger 2100 read "Goods returned against bill 24db6514-5def-45ba-ae53-a520b74f9a31" (MJ/2026-27/000003, a purchase return posted before the writer said the bill's number).
  * The reader (lib/books-narration) says the bill's own number (PV/2026-27/000001 here), else the entry number, else "an earlier bill": never the id. Fails if saidAll is removed or if routes/books.js stops calling it at the three doors.
