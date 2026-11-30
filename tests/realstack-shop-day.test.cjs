@@ -14,7 +14,16 @@ const files = fs.readdirSync(TESTS).filter((f) => /\.realstack\.cjs$/.test(f)).m
   .concat(['truth-harness.cjs', 'run-target.cjs', 'shop-day.cjs'].map((f) => path.join(TESTS, 'lib', f)));
 /** the shape that reads the runner's UTC day as text: a clock read and a cut of its ISO string on one line */
 const UTC_DAY = /(new Date\(\s*\)|new Date\(\s*Date\.now\(\)[^)]*\)|Date\.now\(\))[^;]*\.toISOString\(\)\s*\.(slice|substr|substring|split)\(\s*(0\s*,\s*(10|7)|'T')/;
-const hits = (text) => text.split('\n').map((l, i) => ({ l, n: i + 1 })).filter((x) => !/^\s*(\/\/|\*|\/\*)/.test(x.l) && !/utc-ok/.test(x.l) && UTC_DAY.test(x.l));
+/* the TWO-STEP forms the one-line shape missed (1 Dec 2026: four unit guards + reports-truth went red 18:30-24:00 UTC every day):
+ *   const AT = new Date().toISOString();  …  const month = AT.slice(0, 7);      (a clock string, cut later)
+ *   const now = new Date(), …  now.getUTCMonth() / getUTCFullYear()           (the runner's UTC calendar as "this month") */
+const CLOCK_STRING_VAR = /\b(?:const|let|var)\s+(\w+)\s*=\s*(?:new Date\(\s*\)|new Date\(\s*Date\.now\(\)[^)]*\))\.toISOString\(\)\s*;/g;
+const CLOCK_DATE_VAR = /\b(?:const|let|var)\s+(\w+)\s*=\s*new Date\(\s*\)\s*[,;]/g;
+const hits = (text) => {
+  const strVars = [...text.matchAll(CLOCK_STRING_VAR)].map((m) => m[1]), dateVars = [...text.matchAll(CLOCK_DATE_VAR)].map((m) => m[1]);
+  const twoStep = (l) => strVars.some((v) => new RegExp('\\b' + v + '\\.(slice|substring|substr)\\(\\s*0\\s*,\\s*(7|10)\\s*\\)').test(l)) || dateVars.some((v) => new RegExp('\\b' + v + '\\.getUTC(Month|FullYear|Date|Day)\\(').test(l));
+  return text.split('\n').map((l, i) => ({ l, n: i + 1 })).filter((x) => !/^\s*(\/\/|\*|\/\*)/.test(x.l) && !/utc-ok/.test(x.l) && (UTC_DAY.test(x.l) || twoStep(x.l)));
+};
 let fail = 0;
 const ok = (name, cond, why) => { if (!cond) fail++; console.log((cond ? '   ok   ' : '   FAIL ') + name + (cond ? '' : '\n          ' + why)); };
 
@@ -28,6 +37,20 @@ for (const f of files) {
   const bad = hits(fs.readFileSync(f, 'utf8'));
   ok(path.relative(TESTS, f) + ': no UTC day as the shop day (use tests/lib/shop-day.cjs)', !bad.length, bad.map((x) => 'line ' + x.n + ': ' + x.l.trim().slice(0, 100)).join('\n          '));
 }
+ok('the two-step forms are caught too (a clock string cut later; the runner\'s UTC month as "now")', hits("const AT = new Date().toISOString();\nconst month = AT.slice(0, 7);").length === 1
+  && hits("const now = new Date(), sent = {};\nconst d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15));").length === 1
+  && hits("const AT = new Date().toISOString();\nconst month = dayOf(AT, zone).slice(0, 7);").length === 0, 'a two-step form slipped, or the shop-zone reader was refused');
+/* UNIT tests (tests/*.test.cjs, tests/support): the same rule, as a RATCHET. These files hold a UTC day from the clock today and pass because their stub shop has no
+ * zone; each is listed with its file, the list may only SHRINK (fix the file, then delete its line). A new file with the shape fails here. The month a shop's
+ * server reports is cut in the shop's zone (books-hooks.dayOf via tests/lib/shop-day.cjs), so the expected month comes from the same reader. */
+const UNIT_UTC_OK = ['acc192-debit-note.test.cjs', 'entities-header.test.cjs', 'in-v-f07-offrail-itc-3b.test.cjs', 'set87-registered-on.test.cjs', 'walkac-pay-order.test.cjs', 'support/books-capture.cjs'];
+const unitFiles = fs.readdirSync(TESTS).filter((f) => /\.test\.cjs$/.test(f) && f !== path.basename(__filename) && f !== 'shop-clock-guard.test.cjs')
+  .concat(fs.existsSync(path.join(TESTS, 'support')) ? fs.readdirSync(path.join(TESTS, 'support')).filter((f) => /\.cjs$/.test(f)).map((f) => 'support/' + f) : []);
+const newOffenders = unitFiles.filter((f) => UNIT_UTC_OK.indexOf(f) < 0 && hits(fs.readFileSync(path.join(TESTS, f), 'utf8')).length);
+ok('unit tests: no NEW file takes the shop day/month from the runner\'s UTC clock (' + unitFiles.length + ' files, ' + UNIT_UTC_OK.length + ' listed, shrink only)', !newOffenders.length,
+  newOffenders.join(', ') + ' — derive the expected day/month with books-hooks.dayOf(moment, the shop\'s zone) (tests/lib/shop-day.cjs), or say `utc-ok: why` on the line');
+const fixedOnes = UNIT_UTC_OK.filter((f) => !hits(fs.readFileSync(path.join(TESTS, f), 'utf8')).length);
+ok('the ratchet list holds no file that is already clean (delete its line)', !fixedOnes.length, fixedOnes.join(', '));
 ok('shop-day.cjs: shopToday follows the shop zone, not UTC (18:30Z is already the next day in Kolkata; Sydney too)', (() => {
   const S = require('./lib/shop-day.cjs'), real = Date.now;
   try {

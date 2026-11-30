@@ -15,7 +15,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const IDENTITY = { identity_id: SHOP, gstn: '33AAAAA0000A1Z5', display_name: 'Mayur Traders', country: 'IN', timezone: 'Asia/Kolkata', policy_flags: { price_includes_tax: 'no' } };
 const AT = new Date().toISOString();
-const month = AT.slice(0, 7);
+const month = require('../lib/books-hooks').dayOf(AT, IDENTITY.timezone).slice(0, 7); /* the SHOP's month through the one reader, never the runner's UTC month (IST is a day ahead from 18:30 UTC) */
 const id = (n) => 'a0000000-0000-4000-8000-' + String(n).padStart(12, '0');
 const party = { role: 'sender', entity_id: SHOP, display_name: 'Mayur Traders' };
 /** the body chitOfExpense builds, as the send stores it: NO summary_json, NO total_value, line_items [] */
