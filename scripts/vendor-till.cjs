@@ -196,10 +196,11 @@ const WEB_SIGNIN_KIT = () => [
   [path.join(WEB, 'app', 'signin-more-ways.js'), path.join(API, 'tools', 'tally-connector', 'signin-more-ways.js'), 'copy'],
   [path.join(WEB, 'app', 'signin-session.js'), path.join(API, 'tools', 'tally-connector', 'signin-session.js'), 'copy'],
 ];
+/* ⭐ ONE TRUTH, THE WEB↔API CONTRACT (1 Dec 2026): the api's docs/contracts/web-api.json is the master; the web's e2e/fixtures/web-api.contract.json is GENERATED here and
+   judged by web CI at the pinned api sha (--web-only), like every other copy — a web PR that needs a new field gets it from the api PR (twin), never by editing the fixture.
+   First in both loops below, so a stale fixture is the first thing the check names. */
+const CONTRACT_COPY = () => [[path.join(API, 'docs', 'contracts', 'web-api.json'), path.join(WEB_ROOT, 'e2e', 'fixtures', 'web-api.contract.json'), 'copy']];
 const COPIES = () => [
-  /* ⭐ ONE TRUTH, THE WEB↔API CONTRACT (1 Dec 2026): the api's docs/contracts/web-api.json is the master; the web's e2e/fixtures/web-api.contract.json is GENERATED here (first in the list, so the check names it before any till file) and
-     judged by web CI at the pinned api sha, like every other copy in this list — a web PR that needs a new field gets it from the api PR (twin), never by editing the fixture. */
-  [path.join(API, 'docs', 'contracts', 'web-api.json'), path.join(WEB_ROOT, 'e2e', 'fixtures', 'web-api.contract.json'), 'copy'],
   [path.join(API, 'tools', 'tally-connector', 'till.html'), path.join(WEB, 'till.html'), 'copy'],
   /* ⭐⭐ THE ROLLUP RULE GOES INTO THE KIT, because the program on the shop PC requires it directly — the day,
      week and month summaries are computed with the line down. Unlike the engines below it is not fetched at
@@ -418,7 +419,7 @@ const touchesWeb = (file) => Boolean(file) && file.startsWith(WEB_ROOT + path.se
 const SCOPE = process.argv.includes('--kit-only') ? (pair) => !touchesWeb(pair[0]) && !touchesWeb(pair[1]) : process.argv.includes('--web-only') ? (pair) => touchesWeb(pair[1]) : () => true;
 
 if (process.argv.includes('--check')) {
-  for (const [from, to, body] of COPIES().concat(WEB_SIGNIN_KIT(), WEB_MASTERED_KIT(), WEB_VOICE_KIT(), API_MASTERED_KIT(), PAGE_PARTS()).filter(SCOPE)) {
+  for (const [from, to, body] of CONTRACT_COPY().concat(COPIES(), WEB_SIGNIN_KIT(), WEB_MASTERED_KIT(), WEB_VOICE_KIT(), API_MASTERED_KIT(), PAGE_PARTS()).filter(SCOPE)) {
     const text = want(from, body);
     const have = fs.existsSync(to) ? norm(fs.readFileSync(to, 'utf8')) : '';
     if (have !== text) {
@@ -430,7 +431,7 @@ if (process.argv.includes('--check')) {
   process.exit(0);
 }
 
-for (const [from, to, body] of COPIES().concat(WEB_SIGNIN_KIT(), WEB_MASTERED_KIT(), WEB_VOICE_KIT(), API_MASTERED_KIT(), PAGE_PARTS())) {
+for (const [from, to, body] of CONTRACT_COPY().concat(COPIES(), WEB_SIGNIN_KIT(), WEB_MASTERED_KIT(), WEB_VOICE_KIT(), API_MASTERED_KIT(), PAGE_PARTS())) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.writeFileSync(to, want(from, body));
   console.log('wrote ' + to);

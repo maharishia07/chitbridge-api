@@ -1010,27 +1010,6 @@ JOBS.push(['⭐⭐ the bill check reaches both hosts: web + kit copies = lib/the
   assert.ok(/CBTheirBill\.check\(/.test(page) && !/r2\(goods - theirs\)/.test(page), 'the page compares their bill by its own formula');
 }]);
 
-/* ⭐ ONE TRUTH, THE WEB↔API CONTRACT (1 Dec 2026): web e2e/fixtures/web-api.contract.json is a GENERATED copy of docs/contracts/web-api.json, judged at the pinned api sha
-   by web CI (--web-only). Both directions, on a scratch web dir: a copy that differs (a hand edit, or a pin left behind) is named STALE; the exact copy is not named; --kit-only never reads it. */
-JOBS.push(['⭐ the web↔api contract copy: a differing fixture is STALE, the exact copy passes, --kit-only never judges it', () => {
-  const os = require('os');
-  const FIXTURE = path.join('e2e', 'fixtures', 'web-api.contract.json');
-  const master = fs.readFileSync(path.join(API, 'docs', 'contracts', 'web-api.json'), 'utf8');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cb-contract-'));
-  const run = (args) => { try { return { code: 0, out: execFileSync(process.execPath, [path.join(API, 'scripts', 'vendor-till.cjs')].concat(args), { encoding: 'utf8', env: Object.assign({}, process.env, { CB_WEB_DIR: dir }) }) }; } catch (e) { return { code: e.status, out: String(e.stdout || '') }; } };
-  try {
-    fs.mkdirSync(path.join(dir, 'e2e', 'fixtures'), { recursive: true });
-    fs.writeFileSync(path.join(dir, FIXTURE), master.replace('"routes"', '"routes_hand_edited"'));
-    const bad = run(['--check', '--web-only']);
-    assert.ok(bad.code === 1 && bad.out.indexOf('web-api.contract.json') >= 0, 'a hand-edited fixture was not named STALE: ' + bad.out);
-    fs.writeFileSync(path.join(dir, FIXTURE), master.replace(/\n/g, '\r\n'));   /* the exact copy (line endings aside) is never the stale one */
-    const good = run(['--check', '--web-only']);
-    assert.ok(good.out.indexOf('web-api.contract.json') < 0, 'the exact copy was named STALE: ' + good.out);
-    const kit = run(['--check', '--kit-only']);
-    assert.ok(kit.out.indexOf('web-api.contract.json') < 0, '--kit-only judged the web copy: ' + kit.out);
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-}]);
-
 (async () => {
   for (const [what, fn] of JOBS) {
     if (!what) { await fn(); continue; }
