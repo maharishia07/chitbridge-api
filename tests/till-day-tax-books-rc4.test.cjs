@@ -66,8 +66,8 @@ check('soldEntriesSql reads tax_out on exactly those roles (and 0 when none aske
 });
 check('the route answers day_tax only for the day view, from the one reader', () => {
   const r = fs.readFileSync(path.join(__dirname, '..', 'routes', 'till.js'), 'latin1');
-  assert.ok(/booksTax: period === 'day' \? await dayTaxOrNull/.test(r) && /answer\.day_tax = booksTax/.test(r));
+  assert.ok(/booksTax: period === 'day' \? await tillSummary\.dayTaxOrNull/.test(r) && /day_tax: booksTax/.test(r));
   assert.ok(/dayTax,/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'till-summary.js'), 'utf8')));
 });
 console.log(`\n  ${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

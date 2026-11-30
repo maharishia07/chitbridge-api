@@ -30,4 +30,4 @@ check('the rule is the P&L\'s: books-report-period.grossOf counts the same roles
   assert.strictEqual(g.sales_minor, 75000);
 });
 console.log(`\n  ${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
