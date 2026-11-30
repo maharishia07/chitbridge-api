@@ -5,7 +5,7 @@
   10,
   100
  ],
- "measured_on": "2026-11-21",
+ "measured_on": "2026-11-30",
  "unmeasured": [
   "GET /api/catalogue/:bridge_id",
   "GET /api/chits/:chit_id/disputes",
@@ -15,8 +15,8 @@
   "GET /api/keys",
   "GET /api/repeat",
   "GET /api/repeat/:id",
-  "GET /api/tax/invoice/:chit_id",
-  "GET /api/simulator/content"
+  "GET /api/signin/provider/links",
+  "GET /api/tax/invoice/:chit_id"
  ],
  "not_exercised": [
   "GET /api/actors/:id/tasks",
@@ -49,6 +49,7 @@
   "GET /api/books/health",
   "GET /api/books/ledger/:account",
   "GET /api/books/loans",
+  "GET /api/books/may",
   "GET /api/books/move-in/imports",
   "GET /api/books/opening",
   "GET /api/books/opening/years",
@@ -168,8 +169,7 @@
   }
  },
  "stub_artefacts": {
-  "GET /api/products": "the generic stub row has no real item shape, so the per-row work the route does on it is not a real loop (reviewed in api PR 1139)",
-  "GET /api/network-design/stores": "dated 22 Nov 2026 (red1129): +1 FLAT trip (4 at 10 and at 100 rows, not per row) for the suspended-member read fence, lens-sec 1129 (23b4c8830); cb-speed may fold it into the store read"
+  "GET /api/products": "the generic stub row has no real item shape, so the per-row work the route does on it is not a real loop (reviewed in api PR 1139)"
  },
  "routes": {
   "GET /.well-known/ctp.json": {
@@ -818,6 +818,19 @@
    },
    "100": {
     "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
+  "GET /api/books/may": {
+   "0": {
+    "trips": 0
+   },
+   "10": {
+    "trips": 0
+   },
+   "100": {
+    "trips": 0
    },
    "grows": false,
    "exercised": false
@@ -1981,13 +1994,13 @@
   },
   "GET /api/entities/sides": {
    "0": {
-    "trips": 15
+    "trips": 8
    },
    "10": {
-    "trips": 15
+    "trips": 8
    },
    "100": {
-    "trips": 15
+    "trips": 8
    },
    "grows": false,
    "exercised": true
@@ -3128,10 +3141,10 @@
     "trips": 1
    },
    "10": {
-    "trips": 2
+    "trips": 1
    },
    "100": {
-    "trips": 2
+    "trips": 1
    },
    "grows": false,
    "exercised": true

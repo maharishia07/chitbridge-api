@@ -16,7 +16,15 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'api-register.json'), 'utf8'));
+let reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'api-register.json'), 'utf8'));
+/* a feature PR (CB_GENERATED=regen) carries NO derived register (tools/generated-guard.cjs), so a PR that adds a route file meets the merge-base's register here:
+   judge it against the register the code generates (the same one CI regenerates in the api-standard job), written to a temp file, never to docs/. Strict (batch/*, main) and local runs read the committed one. */
+const declaresFile = (f) => /\b(?:router|app)\.(?:get|post|put|patch|delete|all)\(/.test(fs.readFileSync(path.join(ROOT, 'routes', f), 'utf8'));
+if (process.env.CB_GENERATED === 'regen' && fs.readdirSync(path.join(ROOT, 'routes')).some((n) => n.endsWith('.js') && declaresFile(n) && !reg.routes.some((row) => row.file === 'routes/' + n))) {
+  const tmp = path.join(require('os').tmpdir(), 'register-sums-' + process.pid + '.json');
+  const run = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'tools', 'api-register.cjs'), '--json', tmp], { cwd: ROOT, encoding: 'utf8', windowsHide: true });
+  if (run.status === 0 && fs.existsSync(tmp)) { reg = JSON.parse(fs.readFileSync(tmp, 'utf8')); fs.unlinkSync(tmp); }
+}
 const rows = reg.routes;
 
 const FILE_EXCEPTIONS = { 'server.js': 'direct routes in server.js', 'src/routes/network.js': 'the network router lives under src/' };
@@ -48,7 +56,7 @@ for (const f of Object.keys(byFile)) {
   ok('C ' + f + ' exists on disk', fs.existsSync(path.join(ROOT, f)));
   ok('C ' + f + ' is under routes/ or a named exception', /^routes\/[^/]+\.js$/.test(f) || !!FILE_EXCEPTIONS[f]);
 }
-const declares = (f) => /\b(?:router|app)\.(?:get|post|put|patch|delete|all)\(/.test(fs.readFileSync(path.join(ROOT, 'routes', f), 'utf8'));
+const declares = declaresFile;
 for (const f of fs.readdirSync(path.join(ROOT, 'routes')).filter((n) => n.endsWith('.js') && declares(n))) {
   ok('D routes/' + f + ' declares endpoints and is in the register', rows.some((row) => row.file === 'routes/' + f));
 }
