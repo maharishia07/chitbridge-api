@@ -38,4 +38,4 @@ const checks = [
 ];
 checks.forEach(([label, good]) => console.log((good ? 'ok   ' : 'FAIL ') + label));
 console.log('\n' + checks.length + ' checks');
-process.exit(checks.every((c) => c[1]) ? 0 : 1);
+process.exitCode = checks.every((c) => c[1]) ? 0 : 1;

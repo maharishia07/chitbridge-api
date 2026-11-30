@@ -27,7 +27,8 @@ const check = (name, ok, why) => {
 };
 
 console.log('\nguards list · four parts, one array');
-check('the joined list is the four parts in order, nothing lost', JSON.stringify(GUARDS) === JSON.stringify([].concat(...parts)), GUARDS.length + ' vs ' + [].concat(...parts).length);
+const frozen = [].concat(...parts);
+check('the joined list starts with the four parts in order, nothing lost (marked tests follow)', JSON.stringify(GUARDS.slice(0, frozen.length)) === JSON.stringify(frozen), GUARDS.length + ' vs ' + frozen.length);
 check('the list holds the offline guards (over 1000 names)', GUARDS.length > 1000, String(GUARDS.length));
 const seen = new Set();
 const twice = GUARDS.filter((name) => (seen.has(name) ? true : (seen.add(name), false)));
@@ -54,4 +55,4 @@ try { guardsListText(); } catch (err) { loud = err.code === 'ENOENT'; } finally 
 check('a missing part throws, never an empty list', loud);
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n  ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

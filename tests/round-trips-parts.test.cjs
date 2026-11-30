@@ -30,4 +30,4 @@ check(asked(/chits-trace\.js/).length === 0, 'no row names the chits-trace part 
 check(asked(/\s\/messages\s+folders\.js/).length >= 1 && asked(/\s\/worklist\s+folders\.js/).length >= 1, 'the inbox routes are listed under folders.js');
 check(['/reconcile', '/mis', '/groupsum'].every((route) => asked(new RegExp('\\s' + route + '\\s+folders\\.js')).length >= 1), 'the totals routes are listed under folders.js');
 console.log(failed ? failed + ' failed' : 'all passed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

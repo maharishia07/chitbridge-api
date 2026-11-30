@@ -19,4 +19,4 @@ t('empty:null gives null', textOf(undefined, { empty: null }) === null && textOf
 t('max refuses a longer text, keeps a shorter', refused('abcd', { max: 3 }) !== null && textOf('abc', { max: 3 }) === 'abc');
 const a = known(refused({}, { field: 'name' }));
 t('the route catch answers it as the one 400 (knownerr)', !!a && a.status === 400 && a.body.code === 'INVALID_INPUT' && /name/.test(a.body.message));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -17,4 +17,4 @@ ok('a number typed as a number is read as text', billNoRawOf({ bill_no: 42 }) ==
 ok('fail closed: nothing, null, a text or a list is no number (empty), never a throw', billNoRawOf({}) === '' && billNoRawOf(null) === '' && billNoRawOf('INV') === '' && billNoRawOf([]) === '' && billNoRawOf({ bill_no: { x: 1 } }) === '');
 ok('compared case and spaces aside: " inv 7" and "INV7" are one number', billNoOf({ bill_no: ' inv 7' }) === 'INV7' && billNoOf({ invoice_no: 'INV7' }) === 'INV7');
 console.log(String(pass) + ' ok, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

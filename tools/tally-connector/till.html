@@ -4527,25 +4527,7 @@ function keyStoreName(k){ var h = 5381; for (var i = 0; i < k.length; i++) h = (
  * ⚠️ IT STILL NEVER THROWS. A till that refuses to serve a customer holding money is worse than useless, so the
  * sale completes and the failure is RECORDED where 🩺 will say it out loud (MEM.fail, surfaced by openStuck).
  */
-/**
- * ⭐ QUIET, BUT NEVER SILENT (STD-CATCH, 2026-10-14). The counter has hundreds of "best effort" catches — a locale call, a
- * BroadcastChannel post, a localStorage read — where carrying on IS the right answer, and nothing used to be written down.
- * Every one of them now goes through this ONE helper: it records {where, message, time} in a small in-memory ring and does
- * nothing else — no toast, no network call (the counter is offline-first), no storage write (a full disk is one of the things
- * it records). The ring is read by 🩺 (stuckReport), so "why did it do that?" has an answer. It never throws: a recorder that
- * could fail would need a recorder of its own.
- */
-var QUIET_MAX = 200, QUIET = [];
-function cbQuiet(where, e){
-  var msg = 'failed';
-  try { msg = String((e && (e.message || e.name)) || e || 'failed').slice(0, 200); } catch (_) { msg = 'failed (unreadable error)'; }
-  try {
-    QUIET.push({ where: String(where || '?'), message: msg, time: Date.now() });
-    if (QUIET.length > QUIET_MAX) QUIET.splice(0, QUIET.length - QUIET_MAX);
-  } catch (_) { /* the recorder itself must never throw, and there is nothing left to record it with */ }
-}
-/** the ring, newest last — what 🩺 lists */
-function cbQuietLog(){ return QUIET.slice(); }
+/* cbQuiet · cbQuietLog (STD-CATCH) are defined ONCE, in /app/cb-words.js (loaded above); the ring that 🩺 reads is theirs. */
 
 var MEM = { on:false, fail:null, key:function(s,k){ return tillStore() + '-' + s + '-' + k; },
   bad:function(op,store,e){ this.fail = { at:Date.now(), op:op, store:store, why:(e && (e.name || e.message)) || 'refused' }; return false; },

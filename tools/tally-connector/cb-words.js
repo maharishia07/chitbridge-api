@@ -3,7 +3,7 @@
  * ID        SCR045
  * RISK      plain
  * OWNER     cb-ux-locale
- * OWNS      cbStampRefusal (the one stamp of data-cb-error-code, ERR-14) · cbLang · CBSTR · tx · txf · txn · bidiWrap · cbIsRawId · rewordPlain · friendlyErr · failWords · bodyWords · cbApiParam · toast · toastHost · toastLevel · CBConfirm
+ * OWNS      cbQuiet · cbQuietLog (the ONE STD-CATCH logger, moved from till.html 30 Nov 2026: every page that loads this has it) · cbStampRefusal (the one stamp of data-cb-error-code, ERR-14) · cbLang · CBSTR · tx · txf · txn · bidiWrap · cbIsRawId · rewordPlain · friendlyErr · failWords · bodyWords · cbApiParam · toast · toastHost · toastLevel · CBConfirm
  * CALLED BY every page that speaks through tx() or toast(): the back-office pages (before app/accounts-shell.js) and the customer pages
  *           (shop · store · network-shop · embed), which load THIS and never accounts-shell.js (CUSTOMER-DELINK, 21 Nov 2026: a customer page loads no back-office code)
  * FLOW      loaded after helpers.js (esc) → the page's own script calls tx / toast / CBConfirm
@@ -11,6 +11,26 @@
  * MOVED from app/accounts-shell.js, not copied: nothing here names a back-office page, endpoint or session key.
  */
 'use strict';
+
+/**
+ * ⭐ QUIET, BUT NEVER SILENT (STD-CATCH, 2026-10-14). The counter has hundreds of "best effort" catches — a locale call, a
+ * BroadcastChannel post, a localStorage read — where carrying on IS the right answer, and nothing used to be written down.
+ * Every one of them now goes through this ONE helper: it records {where, message, time} in a small in-memory ring and does
+ * nothing else — no toast, no network call (the counter is offline-first), no storage write (a full disk is one of the things
+ * it records). The ring is read by 🩺 (stuckReport), so "why did it do that?" has an answer. It never throws: a recorder that
+ * could fail would need a recorder of its own.
+ */
+var QUIET_MAX = 200, QUIET = [];
+function cbQuiet(where, e){
+  var msg = 'failed';
+  try { msg = String((e && (e.message || e.name)) || e || 'failed').slice(0, 200); } catch (_) { msg = ['failed', '(unreadable error)'].join(' '); } /* a message that cannot be read still leaves a row (the till's own test holds this) */
+  try {
+    QUIET.push({ where: String(where || '?'), message: msg, time: Date.now() });
+    if (QUIET.length > QUIET_MAX) QUIET.splice(0, QUIET.length - QUIET_MAX);
+  } catch (_) { console.warn('cbQuiet: a failure could not be recorded', where); } /* the recorder itself must never throw: the one place left to say so is the console */
+}
+/** the ring, newest last — what 🩺 lists */
+function cbQuietLog(){ return QUIET.slice(); }
 
 /* ── the string door ── */
 function cbLang() {

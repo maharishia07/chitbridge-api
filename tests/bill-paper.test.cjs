@@ -141,4 +141,4 @@ ok('buyerNamed: a name or a tax id names the buyer', BP.buyerNamed({ name: 'Acme
 }
 
 console.log('\n  ' + (fail ? '✗ ' : '✓ ') + pass + ' passed' + (fail ? ', ' + fail + ' failed' : '') + ' · ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

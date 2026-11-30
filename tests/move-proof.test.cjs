@@ -36,4 +36,4 @@ ok('a template literal expression is read as code', same('async (req,res) => { c
 ok('a template literal text change is refused', !same('async (req,res) => { res.send(`x ${1} y`); }', 'async (req,res) => { res.send(`x ${1} z`); }').proven);
 ok('a regex with a slash in a class is one token', proof.tokenize('const r = /[/]x/g; const d = a / b;').filter((t) => t.t === 're').length === 1);
 console.log(pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -48,4 +48,4 @@ check('a paste that is not the census says so (exit 2)', err.status === 2 && /ca
 
 fs.rmSync(workDir, { recursive: true, force: true });
 console.log('\n  ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

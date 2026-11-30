@@ -57,4 +57,4 @@ check('every refusal says which field and gives a sentence', refusedBy(q, 0)[0].
 /* a schema a route wrote by hand keeps ajv's own words byte for byte: only a bounds.js fragment (x-bound) gets the shopkeeper sentence */
 check('a hand-written exclusiveMinimum keeps ajv words, no x-bound sentence', refusedBy({ type: 'number', exclusiveMinimum: 0 }, 0)[0].detail === 'field must be > 0.' && refusedBy({ type: 'string', pattern: '^a' }, 'b')[0].detail === 'field must match pattern "^a".');
 console.log('\n' + checks + ' checks, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

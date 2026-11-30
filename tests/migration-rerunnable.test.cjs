@@ -144,4 +144,4 @@ for (const f of files) {
 console.log(fails
   ? '\n✗ ' + fails + ' problem(s) across ' + files.length + ' migration(s)\n'
   : '  ✓ all ' + files.length + ' migrations from b' + FROM + ' can be re-run (' + checks + ' checks)\n');
-process.exit(fails ? 1 : 0);
+process.exitCode = fails ? 1 : 0;

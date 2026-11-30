@@ -326,4 +326,5 @@ t('the resume document exists and names this test', () => {
 });
 
 console.log(`\n  ${pass} passed, ${fail} failed · ${pass + fail} checks\n`);
-process.exit(fail ? 1 : 0);
+/* 30 Nov: process.exit() right after a long console.log cut the output when stdout is a pipe (CI read "0 checks" with exit 0, the last line a roster row): set the code and let the stream drain */
+process.exitCode = fail ? 1 : 0;

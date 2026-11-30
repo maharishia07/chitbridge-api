@@ -37,4 +37,4 @@ const first = handlerText(pair, 1);
 t('handlerText stops before the next route( registration', first.includes('mine') && !first.includes('theirs') && !first.includes("'/b'"));
 t('handlerText of the last route( runs to the end of the file', handlerText(pair, 4).includes('theirs'));
 console.log(pass() + ' checks');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

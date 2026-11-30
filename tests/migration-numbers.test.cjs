@@ -53,4 +53,4 @@ check('a lettered follow-on is its own number', !fx(['b105_retention_prep.sql', 
 
 /* the guard gate reads the LAST "<n> checks" (scripts/guards.cjs) — a guard that counts nothing proves nothing */
 console.log('\n' + (fail ? '  ✗ FAIL' : '  ✓ migration numbers') + ' · ' + fail + ' failed · ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

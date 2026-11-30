@@ -62,4 +62,4 @@ check('the documented-only list may only shrink (at most 1 line)', DOCUMENTED_ON
 check('the documented-only list has no stale line', stale.length === 0, stale.map((row) => row.where).join('; '));
 check('every format a contract names is registered (' + found.length + ' named)', bad.length === 0, bad.slice(0, 5).map((item) => item.format + ' at ' + item.where).join('; '));
 console.log('\n' + checks + ' checks, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

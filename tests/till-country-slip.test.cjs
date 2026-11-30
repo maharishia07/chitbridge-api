@@ -240,4 +240,4 @@ ok('shelf price default (lib/policy.flagOf, the ONE place): unset → the countr
 });
 
 console.log('till-country-slip: ' + count + ' checks');
-process.exit(0);
+process.exitCode = 0;

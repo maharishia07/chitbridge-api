@@ -212,4 +212,4 @@ t('SH-MY1 · my-orders and my-documents answer the pager contract (top-level tot
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

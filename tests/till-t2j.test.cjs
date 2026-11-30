@@ -68,4 +68,4 @@ ok('the opened mark is read in ONE place (dayOpened) - no second reader', () => 
 });
 
 console.log(NL + '  ' + n + ' passed' + (bad ? ', ' + bad + ' FAILED' : '') + NL);
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;

@@ -71,4 +71,4 @@ t('the opening period (0) and a month not yet over are never counted', () => {
   assert.strictEqual(B.monthsNotLocked([{ period: 0, end_date: '2026-06-30', status: 'open' }, { period: 11, end_date: '2026-11-30', status: 'open' }], TODAY), 0);
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -66,4 +66,4 @@ t('merge: blank or key-less rows are ignored, a new key lands trimmed with sourc
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

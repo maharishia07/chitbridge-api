@@ -50,7 +50,7 @@ it('⭐ the page has no empty catch: every best-effort failure goes through cbQu
      quote the old shape in backticks are not code */
   const empty = html.match(/(?<!`)catch\s*(\(\s*[\w$]*\s*\))?\s*\{\s*\}|\.catch\(\s*function\s*\(\s*[\w$]*\s*\)\s*\{\s*\}\s*\)/g) || [];
   assert.deepStrictEqual(empty, [], empty.length + ' empty catch(es) in the master — record them with cbQuiet(where, e)');
-  assert.strictEqual((html.match(/function cbQuiet\(/g) || []).length, 1, 'ONE recorder');
+  assert.deepStrictEqual([(html.match(/function cbQuiet\(/g) || []).length, (fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'cb-words.js'), 'utf8').match(/function cbQuiet\(/g) || []).length], [0, 1], 'ONE recorder, in app/cb-words.js, none in the page');
   assert.ok((html.match(/cbQuiet\(/g) || []).length > 400, 'the catches do not use it');
 });
 
@@ -107,7 +107,7 @@ function load() {
     if (!fs.existsSync(f)) throw new Error(eng + ' is missing — run scripts/vendor-till.cjs');
     vm.runInContext(fs.readFileSync(f, 'utf8'), sandbox);
   }
-  vm.runInContext(js, sandbox);
+  { const words = fs.readFileSync(path.join(API, 'tools', 'tally-connector', 'cb-words.js'), 'utf8'); vm.runInContext(words.slice(words.indexOf('var QUIET_MAX'), words.indexOf('function cbQuietLog(){') + 'function cbQuietLog(){ return QUIET.slice(); }'.length), sandbox); }   /* the recorder lives in app/cb-words.js (30 Nov 2026) */ vm.runInContext(js, sandbox);
   return sandbox;
 }
 const P = load();
@@ -889,7 +889,7 @@ JOBS.push(['⭐⭐⭐ every vendored engine EXECUTES in a browser and hands over
                     /* engines v1.98.0: the statement completeness check the bank page reads */
                     'bank-statement-check.js': 'CBBankStatementCheck',
                     /* engines v1.98.0: parts split out of bank-recon.js and posting.js for the file-size ceiling; each page loads them first; v1.99.0 adds bank-files (OFX reader, loaded lazily by bank-recon) */
-                    'bank-json.js': 'CBBankJson', 'bank-brs.js': 'CBBankBrs', 'bank-files.js': 'CBBankFiles', 'posting-voucher.js': 'CBPostingVoucher' };
+                    'bank-json.js': 'CBBankJson', 'bank-brs.js': 'CBBankBrs', 'bank-files.js': 'CBBankFiles', 'posting-voucher.js': 'CBPostingVoucher', 'posting-bad-debt.js': 'CBPostingBadDebt' };
   /**
    * ⚠️ ONE ENGINE NOW STANDS ON ANOTHER, so "loads alone" is no longer the whole question — "loads in the order
    * a page will load it" is. convert.js reads window.CBMoney and window.CBUnits at its top, and in an empty

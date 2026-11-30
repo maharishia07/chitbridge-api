@@ -97,4 +97,4 @@ for (const d of ['2026-10-03', '2026-10-04', '2026-10-05', '2027-04-04']) { cons
 
 console.log('   ANSWERS ' + answers.join('|'));
 console.log('\n   ' + pass + ' passed, ' + fail + ' failed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

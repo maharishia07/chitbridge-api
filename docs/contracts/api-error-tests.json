@@ -440,6 +440,12 @@
   422,
   500
  ],
+ "GET /api/books/may": [
+  401,
+  403,
+  422,
+  500
+ ],
  "GET /api/books/move-in/imports": [
   401,
   403,
@@ -531,6 +537,13 @@
  "GET /api/books/status": [
   401,
   403,
+  500
+ ],
+ "GET /api/books/suspense/items": [
+  400,
+  401,
+  403,
+  404,
   500
  ],
  "GET /api/books/terms": [
@@ -2095,6 +2108,15 @@
  ],
  "POST /api/books/bank/statements": [
   400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
+ "POST /api/books/bank/statements/:seq/reopen": [
   401,
   403,
   404,

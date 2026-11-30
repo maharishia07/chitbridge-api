@@ -91,4 +91,4 @@ it('not stale: the run is no older than max_age_days (re-run the SIT ramp and up
 });
 
 console.log('\n  ' + (n - failed) + ' passed, ' + failed + ' failed · ' + n + ' checks');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

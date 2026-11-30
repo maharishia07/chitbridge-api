@@ -16,4 +16,4 @@ ok('closed without the declaration: year_closed', Y.closedWith(event, months(fal
 ok('a seat that reads no money gets no profit', !('profit_minor' in Y.closedWith(event, months(true), { profit_minor: 1436617 }, false)));
 ok('no log line: nulls, never a made-up name', (() => { const z = Y.closedWith(null, months(true), null, true); return z.at === null && z.by_name === null && !('profit_minor' in z); })());
 console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
