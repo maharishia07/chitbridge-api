@@ -20,9 +20,6 @@ const fs = require('fs'), path = require('path');
 const API = path.join(__dirname, '..');
 const ALLOW = []; /* { file, snippet, why } — empty; coordinator only */
 const KNOWN = [ /* today's breaches, each with its gap id; a fix removes its row (STALE fails) */
-  { gap: 'C7', file: 'lib/crm-timeline-ledger.js', snippet: 'have.debit += Number(line.dr_minor)', note: 'debit sum' },
-  { gap: 'C7', file: 'lib/crm-timeline-ledger.js', snippet: 'have.credit += Number(line.cr_minor)', note: 'credit sum' },
-  { gap: 'C7', file: 'lib/crm-timeline-ledger.js', snippet: 'amount_minor: debit - credit', note: 'debit less credit' },
   { gap: 'C8', file: 'lib/customer-groups.js', snippet: 'RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC)', note: 'SUM(pi.amount_minor) rank' }
 ];
 const REVIEWED = [ /* lines that carry a money word but make no party money figure; each reviewed by hand (cb-crm, 30 Nov) */
