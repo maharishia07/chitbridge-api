@@ -35,5 +35,5 @@ const handle = (bills, entries) => ({ query: async (sql, params) => (/FROM chit_
     const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
     assert.ok(src.includes("saidAll(h, e, lines, 'what')") && src.includes("saidAll(h, e, entries, 'narration')") && src.includes("namesOf(h, e, st.rows.map") && src.includes('.inWords(item.narration, said)'));
   });
-  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
+  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
 })();
