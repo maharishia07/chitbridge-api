@@ -23,9 +23,10 @@ const POSTING = ['lib/books.js', 'lib/books-hooks.js', 'lib/books-period.js', 'l
   /* AS-AT G8 (30 Nov 2026): the CRM, dues, pack-pin and receipt readers also cut a day from "now" */
   'lib/crm.js', 'lib/party-fields.js', 'lib/books-bill-bands.js', 'lib/books-dues.js', 'lib/books-dues-rows.js', 'lib/books-needs.js',
   'lib/books-practice.js', 'lib/books-pack-pin.js', 'lib/receipt-lines.js', 'lib/supplies-contract.js', 'lib/home-facts-finance.js'];
+/* TASK-17: the CRM and party area is scanned by GLOB, so a new lib/crm*.js or lib/party*.js file cannot escape the hand list above */
+fs.readdirSync(path.join(API, 'lib')).filter((n) => /^(crm|party)[\w-]*\.js$/.test(n)).forEach((n) => { if (!POSTING.includes('lib/' + n)) POSTING.push('lib/' + n); });
 /* raw clock reads that exist today in the files added above (30 Nov 2026), each with its owner; the list may only shrink */
 const RAW_OK = [
-  ['lib/crm.js', 'followups.dayOf(new Date().toISOString(), country)', 'G2 markLate: the crm-finance past-due build replaces it with the shop day'],
   ['lib/receipt-lines.js', 'Date.parse(value) > Date.now()', 'an instant compared with an instant, not a day cut'],
   ['lib/receipt-lines.js', 'shopDayAhead({ country }, given, Date.now(), country)', 'an instant handed to the shop-day reader'],
 ];

@@ -51,6 +51,28 @@ ok('unit tests: no NEW file takes the shop day/month from the runner\'s UTC cloc
   newOffenders.join(', ') + ' — derive the expected day/month with books-hooks.dayOf(moment, the shop\'s zone) (tests/lib/shop-day.cjs), or say `utc-ok: why` on the line');
 const fixedOnes = UNIT_UTC_OK.filter((f) => !hits(fs.readFileSync(path.join(TESTS, f), 'utf8')).length);
 ok('the ratchet list holds no file that is already clean (delete its line)', !fixedOnes.length, fixedOnes.join(', '));
+/* PRODUCT code (lib/, routes/): the same shape as a shop-day DEFAULT is a defect (1 Dec 2026 sweep: lib/tax-slab.js `asOf` default and lib/forms.js `today` read the UTC day;
+ * for Asia/Kolkata, Australia and UAE shops it is YESTERDAY between local and UTC midnight). The ONE reader is books-hooks.dayOf / shop-clock.today(zone).
+ * Hits today are listed per file with their kind, the list may only SHRINK (fix the line, lower or delete its number). A new product hit fails.
+ * lib/tax-engine.browser.js is an adopted bundle (fixed in chitbridge-engines, not here). */
+const PRODUCT_UTC_BASELINE = {
+  'lib/tax-slab.js': 1,       // DEFAULT of resolve({asOf}) feeding `pending` only; every api caller passes shop-clock.today(zone); adopted copy, fix = engines release
+  'lib/forms.js': 1,          // DEFAULT: form field fn 'today' = the UTC day (cb-connect: use ctx.shop zone)
+  'lib/counters-store.js': 1, // a LABEL ("counter … · date"), not a business day
+  'routes/counters.js': 1,    // a LABEL
+  'routes/integrations.js': 1,// a LABEL
+  'routes/products.js': 2,    // two export FILE NAMES
+  'routes/till.js': 1         // a LABEL
+};
+const API = path.join(TESTS, '..');
+const productFiles = ['lib', 'routes'].flatMap((d) => fs.readdirSync(path.join(API, d)).filter((f) => /\.js$/.test(f) && f !== 'tax-engine.browser.js').map((f) => d + '/' + f));
+const found = {};
+for (const f of productFiles) { const n = hits(fs.readFileSync(path.join(API, f), 'utf8')).filter((x) => UTC_DAY.test(x.l)).length; if (n) found[f] = n; }
+const grew = Object.keys(found).filter((f) => found[f] > (PRODUCT_UTC_BASELINE[f] || 0));
+ok('product code: no NEW `new Date().toISOString().slice(0, 10)` (the UTC day) — use books-hooks.dayOf / shop-clock.today(zone) (' + Object.keys(found).length + ' files hold ' + Object.values(found).reduce((a, b) => a + b, 0) + ', shrink only)', !grew.length,
+  grew.map((f) => f + ' has ' + found[f] + ', baseline ' + (PRODUCT_UTC_BASELINE[f] || 0)).join('; '));
+const shrunk = Object.keys(PRODUCT_UTC_BASELINE).filter((f) => (found[f] || 0) < PRODUCT_UTC_BASELINE[f]);
+ok('the product baseline holds no fixed line (lower or delete its number)', !shrunk.length, shrunk.join(', '));
 ok('shop-day.cjs: shopToday follows the shop zone, not UTC (18:30Z is already the next day in Kolkata; Sydney too)', (() => {
   const S = require('./lib/shop-day.cjs'), real = Date.now;
   try {
