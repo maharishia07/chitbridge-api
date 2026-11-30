@@ -17,6 +17,7 @@ const { spawnSync } = require('child_process');
 
 /** files a tool writes from the code: a feature PR leaves them as they are on its merge-base */
 const DERIVED_FILES = [
+  'docs/SEAMS.md', // TASK-17 (30 Nov): the develop-regen job is its ONE writer (seams.cjs --write); a PR that carries it conflicts with the bot on every merge (85 of 193 api PRs this week did)
   'docs/api-register.json',
   'docs/API-REGISTER.md',
   'docs/contracts/api-contract-results.json',

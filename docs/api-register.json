@@ -12106,7 +12106,7 @@
    "method": "GET",
    "path": "/api/books/suspense/items",
    "owner_area": "books-suspense",
-   "owner_agent": "unassigned",
+   "owner_agent": "cb-accounting",
    "file": "routes/books-suspense.js",
    "line": 23,
    "hash": "8dfd8b5543df4263",

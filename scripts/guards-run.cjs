@@ -51,7 +51,7 @@ function failureLines(out) {
   const lines = out.split('\n');
   const hard = [];
   lines.forEach((item, at) => {
-    if (/\bFAIL\b/.test(item)) hard.push(item, lines[at + 1] || ''); /* the FAIL line first, with the detail line under it: a selftest line that says "failure" never hides it */
+    if (/\bFAIL\b|^\s*XX\s/.test(item)) hard.push(item, lines[at + 1] || ''); /* the FAIL line first, with the detail line under it: a selftest line that says "failure" never hides it */
   });
   const soft = lines.filter((item) => /Error|expected/i.test(item));
   return hard.concat(soft).filter(Boolean).slice(0, 5).map((item) => item.trim());
@@ -170,4 +170,4 @@ async function runGuards({ files: listed, all, TESTS, NEEDS_ENGINES, SKIP_ENGINE
   );
   process.exit(failed.length ? 1 : 0);
 }
-module.exports = { runGuards, countChecks, runPool, isSerial, SERIAL };
+module.exports = { runGuards, countChecks, failureLines, runPool, isSerial, SERIAL };
