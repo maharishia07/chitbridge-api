@@ -203,4 +203,4 @@ ok('it knows nothing about chits — it is handed lines', () => {
 });
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

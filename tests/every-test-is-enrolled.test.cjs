@@ -93,4 +93,4 @@ check('a test file listed in RETIRED.md is gone (or is marked todo there)', stil
 console.log('  api test files: ' + files.length + ' · run by GUARDS ' + files.filter((n) => reaches(n) === 'GUARDS').length + ' · by another CI job ' + elsewhere.length + ' · known not enrolled ' + unreached.length + ' · not run by CI and not known ' + fresh.length);
 fails.forEach((item) => console.log('  FAIL ' + item));
 console.log('\n  ' + pass + ' checks, ' + fails.length + ' failed');
-process.exit(fails.length ? 1 : 0);
+process.exitCode = fails.length ? 1 : 0;

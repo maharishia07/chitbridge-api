@@ -100,4 +100,4 @@ t('a map flag refuses a key it does not declare, and strips control characters f
 });
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -194,4 +194,4 @@ ok('the closed books bodies were all checked (44 on 1 Nov 2026; fewer means a ro
 }
 
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed' : '✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

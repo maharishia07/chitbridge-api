@@ -47,4 +47,4 @@ console.log('\n-- any other word is refused with the words --');
 ok(withType(7).length > 0 && withType(true).length > 0, 'a number and a boolean are refused');
 
 console.log(failed ? '\nFAILED: ' + failed : '\nall ok');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

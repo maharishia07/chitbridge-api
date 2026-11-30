@@ -56,4 +56,4 @@ t('★★ the handlers T2-SPLIT named stay steps (send · deliver-lines · trace
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
 console.log('  ' + pass + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

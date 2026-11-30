@@ -26,4 +26,4 @@ check(ROUTE + ' is not in money_writes', !scope.money_writes.includes(ROUTE));
 check('its reason is written (a device reading, total_value 0)', /total_value 0/.test((scope.money_reviewed_not_about || {})[ROUTE] || ''));
 check('the chit the route mints carries total_value 0', /total_value:\s*0/.test(fs.readFileSync(path.join(ROOT, 'routes', 'connectors.js'), 'utf8')));
 console.log('\n  ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

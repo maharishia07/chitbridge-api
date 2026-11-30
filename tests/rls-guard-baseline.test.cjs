@@ -55,4 +55,4 @@ ok('every FORCE-RLS table in the baseline is in rls-context.test.cjs\'s list', m
   'missing: ' + missingFromRlsContext.join(', ') + ' — add to the RLS template literal in tests/rls-context.test.cjs');
 
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

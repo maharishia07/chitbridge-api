@@ -198,4 +198,4 @@ t('  …including block comments',
 
 console.log('\n  ══ ' + pass + ' passed · ' + fail + ' failed ══\n');
 console.log('  ' + pass + ' checks');   /* the gate (scripts/guards.cjs) reads "<n> checks" */
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

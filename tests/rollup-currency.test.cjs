@@ -44,4 +44,4 @@ ok('the output allow-list keeps by_currency (nothing of a group is dropped)', ()
 });
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

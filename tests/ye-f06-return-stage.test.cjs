@@ -15,4 +15,4 @@ ok('overdue: named, still not lodged', stage({ state: 'open', closed: false, ove
 ok('closed with the year or by its months: closed, still not lodged', stage({ state: 'year_closed', closed: true }).words === 'Closed — prepared, not lodged' && stage({ state: 'months_locked', closed: true }).code === 'closed');
 ok('an open running period: prepared, not lodged', stage({ state: 'open', closed: false }).words === P && stage(null).code === 'prepared');
 console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

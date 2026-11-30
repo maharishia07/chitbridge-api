@@ -179,4 +179,4 @@ Object.values(BASELINE).forEach((r) => {
 });
 console.log(pass + ' checks · ' + Object.keys(BASELINE).length + ' baselined files · ' + sumOf(Object.values(BASELINE).map((r) => sumOf(r.n))) + ' literals outside the packs (a ' + totals.a + ' · b ' + totals.b + ' · c ' + totals.c + ')');
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

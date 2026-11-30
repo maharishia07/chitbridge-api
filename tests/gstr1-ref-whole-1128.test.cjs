@@ -31,4 +31,4 @@ test('Table 13 names 99 whole refs, all different, none cut to 16', () => {
 test('the same carried count: documents the return names = documents in the ledger', () => assert.equal(entries.length, 99));
 
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

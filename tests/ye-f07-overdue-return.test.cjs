@@ -30,4 +30,4 @@ const Y = require(path.join(__dirname, '..', 'lib', 'books-year-past.js'));
 const listed = Y.withStates([{ period: '2026-Q1', end: '2026-09-30', due: '2026-10-28' }, { period: '2026-Q2', end: '2026-12-31', due: '2027-02-28' }, { period: '2025-Q4', end: '2025-06-30', due: '2025-07-28' }], [{ periods: [{ period: '2026-Q1', closed: false, how: null }, { period: '2026-Q2', closed: false, how: null }, { period: '2025-Q4', closed: true, how: 'year_closed' }] }], today);
 ok('the BAS list flags the unclosed ended period past its due day (overdue), and neither a running one nor a closed one', listed[0].overdue === true && !listed[1].overdue && !listed[2].overdue, JSON.stringify(listed));
 console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

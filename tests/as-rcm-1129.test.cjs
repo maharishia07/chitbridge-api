@@ -35,4 +35,4 @@ const answer = bill({ particulars: 'Legal', quantity: 1, price: 1000, hsn: '9982
 ok('the invoice says in words that the buyer state was the place of supply', (answer.invoice._cb.notes || []).some((note) => /recipient's own state/.test(note)), JSON.stringify(answer.invoice._cb.notes));
 eq('a REGISTERED supplier with no state is not guessed: no tax is recorded', heads(bill({ particulars: 'Legal', quantity: 1, price: 1000, hsn: '9982', gst_rate: 18, rcm_category: 'legal' }, { Gstin: '33BBBBB1111B1Z2', LglNm: 'Reg Advocate', Country: 'IN', RegType: 'regular' })).slice(1, 4), [0, 0, 0]);
 console.log('\n' + (fail ? 'FAILED ' + fail : 'all ok') + ' (' + pass + ' passed)');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

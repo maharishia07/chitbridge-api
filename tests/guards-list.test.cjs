@@ -54,4 +54,4 @@ try { guardsListText(); } catch (err) { loud = err.code === 'ENOENT'; } finally 
 check('a missing part throws, never an empty list', loud);
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n  ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

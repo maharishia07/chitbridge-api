@@ -42,4 +42,4 @@ eq('debit note with no terms: no due date on either side', [note(true, {}).event
 const src = fs.readFileSync(path.join(H.API, 'lib', 'books-hooks.js'), 'utf8');
 eq('guard: no `due: undefined` beside a due reader remains', /due: undefined/.test(src), false);
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + '\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

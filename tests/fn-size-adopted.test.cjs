@@ -20,4 +20,4 @@ t('hand-written file with the same function is counted', count(LONG) === 1);
 t('header on line 3 is counted', count('// a\n// b\n' + HEAD + '\n' + LONG) === 1);
 t('ADOPTED mentioned in a comment on line 1 is counted', count('/* ADOPTED later */\n' + LONG) === 1);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

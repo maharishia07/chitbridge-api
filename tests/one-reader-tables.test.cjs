@@ -39,4 +39,4 @@ for (const [table, spec] of Object.entries(REG)) {
   eq(table + ': every waiver is dated and says why', (spec.waivers || []).every((w) => /^\d{4}-\d\d-\d\d$/.test(w.date) && w.why && w.why.length > 20), '');
 }
 console.log(pass + fail + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

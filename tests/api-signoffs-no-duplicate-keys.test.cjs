@@ -52,4 +52,4 @@ t('the register tool refuses a file with a repeated key before it reads it', /re
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
 console.log('  ' + (pass + fail) + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

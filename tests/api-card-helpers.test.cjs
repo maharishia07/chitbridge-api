@@ -88,4 +88,4 @@ t('moneyOf: a bare total (a count as often as a sum) is not money; total_value, 
 
 fs.rmSync(dir, { recursive: true, force: true });
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -68,4 +68,4 @@ ok('a remote database is refused: local only', P.refusalOf(Object.assign({}, arg
 ok('localhost and the IPv6 loopback are local', ['postgres://u:p@localhost:5432/t', 'postgres://u:p@[::1]:5432/t'].every((db) => P.refusalOf(Object.assign({}, args, { db })) === null));
 
 console.log('\n  ' + (passed + failed) + ' checks' + (failed ? ', ' + failed + ' failed' : ', all ok'));
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;

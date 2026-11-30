@@ -72,4 +72,4 @@ const B = require('../lib/bill-privacy');
 ok('bill-privacy money: no currency → the amount alone, no ₹', B.money(123456, null) === '1,234.56' && B.money(123456, 'INR') === '₹1,234.56');
 
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -21,4 +21,4 @@ try {
   console.log('  ok   year-on-year statement inlines clean');
 } catch (e) { fail++; console.log('  FAIL year-on-year statement: ' + e.message); }
 console.log(fail ? fail + ' failed' : '3 passed, 0 failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

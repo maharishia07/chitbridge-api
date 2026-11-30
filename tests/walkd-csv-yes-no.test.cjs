@@ -42,4 +42,4 @@ t('the stored flag is honoured by the reader (lib/stocked.flagsOfRows: undefined
   assert.deepStrictEqual(flags.get('y'), { batch_tracked: false, stocked: true });
 });
 console.log('\n' + pass + ' ok, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

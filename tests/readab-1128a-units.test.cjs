@@ -35,4 +35,4 @@ t('a weak PIN is refused (0000, 1234, 4321, 1212, 2580) and a fair one is not', 
   assert.strictEqual(weakPinReason('7391'), null);
 });
 console.log(fail ? fail + ' failed' : '5 passed, 0 failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

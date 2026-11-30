@@ -51,4 +51,4 @@ ok('D3: an unchanged partial route is not this PR\'s to sign', !problems.some((s
 ok('D3: a changed route that is signed passes', !problems.some((sentence) => sentence.startsWith('B ')));
 ok('D3: a changed stale route and a new unsigned route fail, each with both commands', problems.length === 2 && problems.every((sentence) => sentence.includes('api-resign-moves.cjs --base origin/develop --write') && sentence.includes('cb-api')));
 console.log(pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

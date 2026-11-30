@@ -201,4 +201,4 @@ t('a zero-rated line records no tax, whichever way the price was quoted', () => 
 function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
 
 console.log('\n' + (fail ? '✗ ' + fail + ' failed, ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

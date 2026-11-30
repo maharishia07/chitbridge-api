@@ -126,4 +126,4 @@ ok('a bill step label: lakh grouping for the rupee only — "A$100,000.00", neve
   assert.strictEqual(B.label({ code: B.MONEY_CODE, step: 'received', amount_minor: 123456, currency: 'AED' }, true), 'Received AED 1,234.56');
 });
 console.log('till-country-bill: ' + n + ' checks (api side included)');
-process.exit(0);
+process.exitCode = 0;
