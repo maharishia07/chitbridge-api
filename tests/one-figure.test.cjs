@@ -28,4 +28,4 @@ for (const f of fs.readdirSync(DIR).filter((x) => x.endsWith('.json'))) {
   eq(spec.figure + ': the record says what it covers and when it was decided', Array.isArray(spec.covers) && spec.covers.length > 0 && /^\d{4}-\d\d-\d\d/.test(spec.decided || ''), '');
 }
 console.log(pass + fail + ' checks, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

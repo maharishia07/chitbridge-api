@@ -47,4 +47,4 @@ t('no grant, a revoked, an expired and a disconnected grant still read nothing',
   assert.strictEqual(verdict(Object.assign({}, live, { edge_live: false }), 'GET', '/party/' + ID + '/statement'), 'edge_off');
 });
 console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -42,4 +42,4 @@ const offenders = fs.readdirSync(dir).filter((f) => /\.js$/.test(f) && f !== 'ta
 ok('no lib file reads DocDtls.Dt outside the enforcer and the allowlist' + (offenders.length ? ' (' + offenders.join(', ') + ')' : ''), offenders.length === 0);
 ok('the allowlist is live (each file still reads it, else remove it)', Object.keys(ALLOW).every((f) => READS.test(codeOf(fs.readFileSync(path.join(dir, f), 'utf8')))));
 console.log(fail ? fail + ' FAILED' : total + ' checks');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

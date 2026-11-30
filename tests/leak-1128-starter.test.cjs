@@ -45,4 +45,4 @@ const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'products.js'
 ok('GET /lists builds its cards from BP.localised(key, country) and never the India store rows for another country', /BP\.localised\(key, country\)/.test(route) && /BP\.localised\(item, country\) === BP\.blueprint\(item\)/.test(route));
 ok('POST /lists/adopt hands the shop country to the mint', /country: await shopCountryOf\(entity_id\)/.test(route));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
