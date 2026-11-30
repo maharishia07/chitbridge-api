@@ -63,7 +63,7 @@ async function countryOfEntity(entity_id) {
 /* Cached "does the database actually have this?" probe — cheaper than a savepoint and truer than a guess. */
 const schema = require('../lib/schema');
 const { copyRetention } = require('../lib/retention'); /* SET-26: one copy's retention days + source (the one MAX) */
-const { sanitise } = require('../middleware/validate'); // S9: a request is checked against the route's own schema, by routeChecks (lib/chits-contract)
+const { sanitise, queryDay } = require('../middleware/validate'); // S9: a request is checked against the route's own schema, by routeChecks (lib/chits-contract)
 const { problem, uuidParam, softFault } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { said, failed, faultOf, codeOfStatus, railSaid, operationFor, pathsOf, routeChecks: checked } = require('../lib/chits-contract');
 const listFilters = require('../lib/list-filters'); // RAIL-135: the list filters that are cast in SQL, read first
@@ -3366,8 +3366,8 @@ function priorityFilter(req, params) {
   return ` AND cs.priority_flag = $${params.length}`;
 }
 /**
- * RAIL-135: the list filters that reach a cast (?assigned_to a uuid, ?date_from / ?date_to a day or an instant) are read BEFORE the query, so a bad one is a 400 naming it
- * and not the database's 22P02 / 22007 answered 500. A day is books-period's one isCalendarDay; an instant is anything Date can read.
+ * RAIL-135: ?assigned_to (a uuid) is read BEFORE the query, so a bad one is a 400 naming it and not the database's 22P02 answered 500. The days (?date_from / ?date_to)
+ * are queryDay's one check (API-17), ahead of this on each list: Date.parse let "7" through to the ::timestamptz cast.
  */
 function filtersReadable(req, res, next) {
   const names = listFilters.unreadable(req.query);
@@ -3423,7 +3423,7 @@ const folderRow = (x) => ({ chit_id: x.chit_id, sender_entity_display_name: x.se
 const inboxRow = (x) => ({ chit_id: x.chit_id, sender_entity_display_name: x.sender_entity_display_name, sender_entity_bridge_id: x.sender_entity_bridge_id, all_recipients: x.all_recipients, purpose: x.purpose, auto_subject: x.auto_subject, manual_subject: x.manual_subject, summary_json: x.summary_json, created_at: x.created_at, current_status: x.current_status, read_at: x.read_at, star_flag: x.star_flag, priority_flag: x.priority_flag, cancel_requested_at: x.cancel_requested_at, cancel_requested_by: x.cancel_requested_by, cancel_reason: x.cancel_reason, cancel_confirmed_at: x.cancel_confirmed_at, cancel_confirmed_by: x.cancel_confirmed_by, assignment_type: x.assignment_type, assigned_to_actor_id: x.assigned_to_actor_id, assigned_to_actor_display_name: x.assigned_to_actor_display_name, open_dispute_count: x.open_dispute_count, resolved_dispute_count: x.resolved_dispute_count, message_count: x.message_count, last_message_at: x.last_message_at, placed_by_name: x.placed_by_name, placed_by_type: x.placed_by_type, bill_total: x.bill_total });
 
 // @does Search words, filters and paging in -> we list the chits you sent that are not drafts, trashed or archived -> a page of chits.
-router.get('/sent', auth, filtersReadable, ...checked('GET /sent'), async (req, res) => {
+router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...checked('GET /sent'), async (req, res) => {
   try {
     const entity_id = entityId(req);
     /* PERF1: as the Inbox — a server-side maximum, keyset after page 1, the count on page 1 only */
@@ -3491,7 +3491,7 @@ router.get('/sent', auth, filtersReadable, ...checked('GET /sent'), async (req, 
 // GET /chits/folder?view=drafts|trash|archive — mailbox folders (both directions), paginated + searchable + sortable.
 // Mounted BEFORE /:chit_id so "folder" is never parsed as a chit_id.
 // @does A view of drafts, trash or archive with search and paging in -> we list that mailbox folder of yours, drafts only your own -> a page of chits.
-router.get('/folder', auth, filtersReadable, ...checked('GET /folder'), async (req, res) => {
+router.get('/folder', auth, queryDay('date_from', 'date_to'), filtersReadable, ...checked('GET /folder'), async (req, res) => {
   try {
     const entity_id = entityId(req);
     /* always a page (the mailbox folders were never answered whole); LIM2: the one pager — before it ?limit=1000000 was obeyed here */
@@ -3689,7 +3689,7 @@ async function cancelCols() {
 }
 
 // @does Status, search, filters and paging in -> we list the chits you received that are not trashed or archived -> a page of chits.
-router.get('/inbox', auth, filtersReadable, ...checked('GET /inbox'), async (req, res) => {
+router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ...checked('GET /inbox'), async (req, res) => {
   try {
     // Actors query their parent entity's inbox (chit_status is entity-keyed)
     const entity_id = entityId(req);
