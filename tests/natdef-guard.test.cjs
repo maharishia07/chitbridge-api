@@ -90,7 +90,7 @@ const CUT_OK = {
   'lib/sheet.js': 1,
   'lib/supplies-contract.js': 1,
   'lib/tax-copy.js': 2,
-  'lib/tax-lines.js': 1,
+  'lib/tax-return-docs.js': 1, /* the row's day (docDay), lifted whole out of tax-lines.js 30 Nov 2026: moved, not new */
   'routes/chits.js': 1,
 };
 const cuts = {};
