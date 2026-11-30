@@ -963,8 +963,7 @@ const ENGINE_OTHER = [
   'workflow.js', 'work-rows.js',
 ];
 /** Not yet classified. Keep this SMALL and shrinking. Empty is the goal, not the requirement. */
-const PENDING_LIBS = [
-  'books-return-bad-debt-note.js', /* bookstax1 1130: bad-debt note builder; engine-or-not left to cb-capability (pending) */
+const PENDING_LIBS = [ 'books-return-bad-debt-note.js', 
   /* red1129 (22 Nov): modules the batch-1129 lanes added with no bucket. Same rule: cb-capability decides engine / adoption / infra; listed here, said, never silently unclassified. */
   'bill-number-taken.js', 'books-bill-ref.js', 'books-duplicate.js', 'chit-proposal-money.js', 'creator-edit.js', 'delivery-closed.js', 'home-facts-sold.js', 'policy-stock.js', 'reg-in-movein.js', 'request-log.js', 'signin-provider-door.js', 'signin-provider-link.js', 'stock-oversell.js',
   /* red1128 (21 Nov): modules the batch-1128 lanes added with no bucket. Whether each is engine, adoption or infra is cb-capability's call; listed here, said, never silently unclassified. */
