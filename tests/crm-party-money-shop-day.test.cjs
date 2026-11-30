@@ -41,5 +41,5 @@ dbModule.trySavepoint = async (h, fn, fb) => { try { return await fn(); } catch 
   ok('party-fields decorate (the customers pane) reads as at the SHOP day too', asked.length > 0 && asked.every((day) => day === '2026-12-01'), JSON.stringify(asked));
   Clock.reset();
   console.log('  ' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((e) => { console.error(e); process.exitCode = 1; });

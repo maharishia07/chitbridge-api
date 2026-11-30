@@ -21,4 +21,4 @@ ok('headsOf says nothing when the ledger is off or unread', PM.headsOf([], {}, {
 const noMoneyHead = PM.headsOf([{ dues }], { no_money: true }, money, false);
 ok('refusal path: a seat the books refuse gets null money keys and cost_hidden', noMoneyHead.owes_us_minor === null && noMoneyHead.we_owe_minor === null && noMoneyHead.cost_hidden === true);
 console.log('  ' + pass + ' passed, ' + bad + ' failed');
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;
