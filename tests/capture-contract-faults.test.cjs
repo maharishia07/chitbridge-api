@@ -59,4 +59,4 @@ t('12 routes, each with a summary; the codes are all strings', () => {
   assert.ok(C.CODES.every((c) => typeof c === 'string') && C.CODES.includes('STORES_NOT_MIGRATED'));
 });
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

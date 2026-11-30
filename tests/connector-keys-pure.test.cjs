@@ -40,4 +40,4 @@ t('doc_type is part of the doc_ref key; the header key is hashed, never stored r
 });
 t('the stale limit is a positive number of minutes', () => assert.ok(R.PENDING_STALE_MINUTES > 0));
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

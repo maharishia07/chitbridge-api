@@ -32,4 +32,4 @@ t('forDisplay lists the one UTILITY template and no function', () => {
   assert.strictEqual(d[0].category, 'UTILITY');
 });
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

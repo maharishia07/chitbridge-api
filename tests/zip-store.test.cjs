@@ -57,4 +57,4 @@ t('an empty list is just the end record', () => {
   assert.strictEqual(b.readUInt16LE(10), 0);
 });
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
