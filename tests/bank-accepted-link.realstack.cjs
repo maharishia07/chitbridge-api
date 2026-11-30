@@ -41,9 +41,9 @@ const ENTRIES = [
   await db.connect();
   let checks = 0;
   try {
-    await db.query('CREATE TEMP TABLE bank_rec_log (entity_id uuid, kind text, act text, line_key text, entry_ids text[], seq bigint)');
+    await db.query('CREATE TEMP TABLE bank_rec_log (entity_id uuid, account_id uuid, file_hash text, kind text, act text, line_key text, entry_ids text[], seq bigint)');
     await db.query('CREATE TEMP TABLE journal_entry (entity_id uuid, entry_id uuid, entry_no text, reverses_entry_id uuid)');
-    for (const mark of MARKS) await db.query("INSERT INTO bank_rec_log VALUES ($1, 'mark', $2, $3, $4, $5)", [ENTITY, mark.act, mark.line_key, mark.entry_ids, mark.seq]);
+    for (const mark of MARKS) await db.query("INSERT INTO bank_rec_log VALUES ($1, $6, $7, 'mark', $2, $3, $4, $5)", [ENTITY, mark.act, mark.line_key, mark.entry_ids, mark.seq, uid(77), 'h1']); /* one account, one file: the cross-file undo is bank-statement-contradicted.realstack.cjs */
     for (const entry of ENTRIES) await db.query('INSERT INTO journal_entry VALUES ($1, $2, $3, NULL)', [ENTITY, uid(entry.no), entry.entry_no]);
     await db.query('INSERT INTO journal_entry VALUES ($1, $2, $3, $4)', [ENTITY, uid(9), 'MJ/9', uid(4)]); /* the reversal of E4 */
     const sql = rec.acceptedFromBankLineSql('je');
