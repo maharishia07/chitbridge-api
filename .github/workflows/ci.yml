@@ -111,6 +111,17 @@ jobs:
       - name: install (api)
         working-directory: chitbridge-api
         run: npm ci
+      # API-1 (1 Dec): the register is the develop-regen bot's file, so a PR that moves a route's line (a function removed above it) can never carry the new line, and the guards that
+      # read a row by line (register-route-helper, paged-read) went red on a stale register. In regen mode the guards read the register this runner just generated, in the order develop-regen writes it.
+      # Strict (main, batch/*) reads the committed files, as before.
+      - name: regen mode, the register and the files derived from it are generated here before the guards read them
+        if: ${{ env.CB_GENERATED == 'regen' }}
+        working-directory: chitbridge-api
+        run: |
+          node tools/api-contract-tests.cjs --write
+          node tools/api-register.cjs
+          node tools/error-codes.cjs --write
+          node tools/paged-reads-routes.cjs
       # CISPEED (29 Nov): on a PR only the guards the change reaches (KG1 trace map, the web's tools/graph/trace.cjs) plus the invariants; core, unmapped or unreadable-map = the full list.
       # develop, batch/*, main, the nightly and a dispatch always run the full list.
       - name: trace map for the PR's guard selection
@@ -180,7 +191,17 @@ jobs:
       - name: docs/SEAMS.md has not drifted (node .side/chitbridge-web/tools/seams.cjs --check --repo api; on a PR only the rows of the files it changes)
         env:
           SEAMS_PR_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref_name != 'main' && github.ref_name != 'develop' && 'origin/develop') || '' }}
-        run: node .side/chitbridge-web/tools/seams.cjs --check --repo api
+        # TASK-17 (30 Nov): on a PR (CB_GENERATED=regen) a stale SEAMS.md is a WARNING, because a feature PR never carries the file (generated-guard below) and the
+        # develop-regen job is its one writer. main and batch/* stay strict: there the committed file must equal the code.
+        run: |
+          node .side/chitbridge-web/tools/seams.cjs --check --repo api && exit 0
+          if [ "$CB_GENERATED" = "regen" ]; then echo "::warning::docs/SEAMS.md is stale (regen mode: develop-regen rewrites it after the merge; do not commit it in a PR)"; exit 0; fi
+          exit 1
+      - name: a feature PR does not carry docs/SEAMS.md (tools/generated-guard.cjs; the develop-regen job writes it once; this job runs on every PR, api-standard only on api-surface PRs)
+        if: ${{ env.CB_GENERATED == 'regen' && github.event_name == 'pull_request' }}
+        run: |
+          git fetch origin "$CB_BASE_BRANCH" --depth=1000 || true
+          node tools/generated-guard.cjs --base "origin/$CB_BASE_BRANCH"
       - name: Twin checkouts fall back to the PR base branch, then main (tools/twin-ref.sh; tests/twin-ref-guard.test.cjs)
         run: node tests/twin-ref-guard.test.cjs
 
@@ -217,6 +238,8 @@ jobs:
           node tools/seat-matrix.cjs --write
           node tools/api-contract-tests.cjs --write
           node tools/api-register.cjs
+          # API-1 (1 Dec): raised_by in docs/error-codes.json is derived from api-register.json, so it is written AFTER the register (a feature PR carries only its own code rows)
+          node tools/error-codes.cjs --write
           node tools/api-ratchet.cjs --write || echo "ratchet --write refused (it never raises a count); left as committed"
           node tools/hand-file-fix.cjs --fix signoffs readability || echo "hand-file-fix refused (a duplicate key with two different lines needs a person)"
       - name: Commit them when they changed (a push race is retried; a refusal only warns)

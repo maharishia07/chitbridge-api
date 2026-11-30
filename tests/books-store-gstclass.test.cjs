@@ -18,6 +18,9 @@ const handle = (rows, boom) => { const seen = []; return { seen, query: async (s
   await ok('the net comes back as a number, whatever the driver sent', taxOfEntriesWith(db, 'E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']), { net_minor: 12345 });
   await ok('the statement is asked with the shop, the window, the tax role and the roles, in that order, once', [db.seen.length, db.seen[0].params], [1, ['E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']]]);
   await ok('opening entries are left out and the other role must be on the same entry', [/is_opening IS NOT TRUE/.test(db.seen[0].sql), /b\.role = ANY\(\$5::text\[\]\)/.test(db.seen[0].sql)], [true, true]);
+  /* SPEED (cash-ahead 15 s statement timeout, fp b886cde981f4): ONE statement, driven from the few capital-line entries (a CTE over the roles), never a per-entry EXISTS over the whole window */
+  const sql = db.seen[0].sql;
+  await ok('shape: no correlated EXISTS, the capital-role entries are read first (CTE), the window joins to them', [/EXISTS/i.test(sql), /WITH cap AS MATERIALIZED/.test(sql), /FROM cap\s+JOIN journal_entry h/.test(sql), (sql.match(/journal_line/g) || []).length], [false, true, true, 2]);
   await ok('no row at all reads as nil, never a guess', taxOfEntriesWith(handle([]), 'E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']), { net_minor: 0 });
   await ok('a null sum reads as nil', taxOfEntriesWith(handle([{ net_minor: null }]), 'E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']), { net_minor: 0 });
   await ok('a credit net stays negative', taxOfEntriesWith(handle([{ net_minor: '-500' }]), 'E1', '2026-07-01', '2026-09-30', 'gst_paid', ['fixed_assets']), { net_minor: -500 });

@@ -31,14 +31,15 @@ ok('(c) own due date kept (2026-08-01); a no-terms bill beside it is flagged, no
 /* markLate: the CRM mark follows the date only */
 const real = Date;
 global.Date = class extends real { constructor(...x) { super(...(x.length ? x : [TODAY + 'T08:00:00Z'])); } static now() { return real.parse(TODAY + 'T08:00:00Z'); } };
-const none = { dues: { balance_minor: 10000, oldest_due: ra.byParty.get('P1').oldest_due, no_terms: true } }, dated = { dues: { balance_minor: 10000, oldest_due: '2026-08-07' } };
+const none = { dues: { owes_us_minor: 10000, customer_oldest_due: ra.byParty.get('P1').oldest_due, customer_no_terms: true } }, dated = { dues: { owes_us_minor: 10000, customer_oldest_due: '2026-08-07' } };
 Crm.markLate([none, dated], 'AU');
 global.Date = real;
-ok('markLate (ACC-412): a no-terms party is overdue from its bill date (and carries no_terms), as the dated party', none.dues.overdue === true && none.dues.no_terms === true && dated.dues.overdue === true);
+ok('markLate (ACC-412): a no-terms party is overdue from its bill date (and carries no_terms), as the dated party', none.dues.overdue === true && none.dues.customer_no_terms === true && dated.dues.overdue === true);
 const pf = fs.readFileSync(path.join(__dirname, '..', 'lib', 'party-fields.js'), 'utf8');
-ok('duesOf asks lateByParty and no longer dates a bill by d.due_date || d.date', /lateByParty\(/.test(pf) && !/d\.due_date \|\| d\.date/.test(pf));
-const net = Crm.net ? Crm.net({ balance_minor: 100, oldest_due: null, no_terms: true }, null) : null;
-ok('net carries no_terms on the party dues', !Crm.net || (net.no_terms === true), JSON.stringify(net));
+const bd = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-dues.js'), 'utf8');
+ok('the books reader (books-dues) asks lateByParty; party-fields has no ageing of its own and no longer dates a bill by d.due_date || d.date', /lateByParty\(/.test(bd) && !/lateByParty|d\.due_date \|\| d\.date/.test(pf));
+const carried = Crm.crmDues({ rows: new Map([['p', { owes_us_minor: 100, we_owe_minor: 0, net_minor: 100, customer_oldest_due: null, customer_no_terms: true }]]) }, 'p', { customer: true });
+ok('the party dues carry customer_no_terms from the reader', carried.customer_no_terms === true, JSON.stringify(carried));
 
 console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;

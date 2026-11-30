@@ -59,7 +59,6 @@ const ZONELESS_OK = [
   ['lib/books.js', 'confirmItems(items, confirmed, isoDay(entryEvent.date) || CLOCK.today())', 1067, 'AS-AT G1: books confirm day; as-at build'],
   ['lib/books.js', '    isoDay(entryEvent.date) || CLOCK.today()', 1101, 'AS-AT G1: books confirm day; as-at build'],
   ['lib/books.js', 'const today = options.today || CLOCK.today(),', 1561, 'AS-AT G4: the dues / ageing default day; as-at build'],
-  ['lib/party-fields.js', "today = require('./shop-clock').today(), /* the shop's day", 467, 'AS-AT G3: the past-due build (crm-finance) owns this fix, NOT the platform lane'],
   ['lib/books-action-queue.js', "require('./shop-clock').today(), -14)", 77, 'AS-AT G10: the action queue window; as-at build'],
   ['lib/books-pack-pin.js', "if (!day) day = require('./shop-clock').today();", 28, 'AS-AT G6: the pack in force today; as-at build'],
   ['lib/receipt-lines.js', "(opts && opts.today) || require('./shop-clock').today()", 82, 'AS-AT: a receipt line default day; as-at build'],

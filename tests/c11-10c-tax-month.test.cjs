@@ -27,7 +27,7 @@ const ok = (name, cond, why) => {
 };
 const IDENTITY = { identity_id: SHOP, gstn: '33AAAAA0000A1Z5', display_name: 'Mayur Traders', country: 'IN', timezone: 'Asia/Kolkata', policy_flags: { price_includes_tax: 'no' } };
 const AT = new Date().toISOString();
-const month = AT.slice(0, 7);
+const month = require('../lib/books-hooks').dayOf(AT, IDENTITY.timezone).slice(0, 7); /* the SHOP's month through the one reader, never the runner's UTC month (IST is a day ahead from 18:30 UTC) */
 const id = (n) => 'a0000000-0000-4000-8000-' + String(n).padStart(12, '0');
 const party = { role: 'sender', entity_id: SHOP, display_name: 'Mayur Traders' };
 const invoice = (taxable, tax) => ({ currency: 'INR', DocDtls: { Typ: 'INV' }, ItemList: [{ GstRt: 18, AssAmt: taxable, CgstAmt: tax / 2, SgstAmt: tax / 2, IgstAmt: 0, CesAmt: 0 }], ValDtls: { AssVal: taxable, CgstVal: tax / 2, SgstVal: tax / 2, IgstVal: 0, CesVal: 0, TotInvVal: taxable + tax } });

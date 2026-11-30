@@ -24,7 +24,14 @@ console.log('\ngenerated files · guard, line layout, union merge, ratchet direc
 
 /* ---- the guard ---- */
 t('guard: a PR touching the register json is refused and the message says how to put it back', (() => { const p = guard.problemsOf({ files: ['docs/api-register.json', 'routes/x.js'], base: {}, head: {} }); return p.length === 1 && /docs\/api-register\.json/.test(p[0]) && /git checkout/.test(p[0]); })());
-t('guard: every derived file is covered', ['docs/API-REGISTER.md', 'docs/contracts/api-contract-results.json', 'docs/contracts/api-hardening-results.json', 'docs/contracts/api-hardening-evidence.json'].every((f) => guard.problemsOf({ files: [f], base: {}, head: {} }).length === 1));
+t('guard: every derived file is covered', ['docs/SEAMS.md', 'docs/API-REGISTER.md', 'docs/contracts/api-contract-results.json', 'docs/contracts/api-hardening-results.json', 'docs/contracts/api-hardening-evidence.json'].every((f) => guard.problemsOf({ files: [f], base: {}, head: {} }).length === 1));
+t('guard: a PR that touches docs/SEAMS.md is refused (TASK-17: develop-regen is its one writer; the bot rewrote it under every open PR)', (() => { const p = guard.problemsOf({ files: ['docs/SEAMS.md', 'lib/x.js'], base: {}, head: {} }); return p.length === 1 && /docs\/SEAMS\.md/.test(p[0]); })());
+t('ci: the seams-drift job (every PR) runs the guard, is warn-only in regen mode, and develop-regen still writes SEAMS.md', (() => {
+  const ci = fs.readFileSync(path.join(API, '.github', 'workflows', 'ci.yml'), 'utf8');
+  const job = (name) => { const at = ci.indexOf('\n  ' + name + ':\n'); if (at < 0) return ''; const rest = ci.slice(at + 1); const next = rest.slice(1).search(/\n  [a-z-]+:\n/); return next < 0 ? rest : rest.slice(0, next + 1); };
+  const drift = job('seams-drift'); const regen = job('develop-regen');
+  return /generated-guard\.cjs/.test(drift) && /"\$CB_GENERATED" = "regen"/.test(drift) && /seams\.cjs --write --repo api/.test(regen);
+})());
 t('guard: a PR touching only code, tests and the sign-offs passes', guard.problemsOf({ files: ['routes/x.js', 'tests/x.test.cjs', 'docs/api-signoffs.json', 'readability.ratchet.json'], base: {}, head: {} }).length === 0);
 const R0 = { version: 1, stage: '2b', not_meeting: 97, total: 639, updated: '2026-11-10', debt: [], columns_failing: { a: 3 } };
 t('guard: ratchet debt and stage edits are hand facts and pass', guard.problemsOf({ files: ['docs/api-ratchet.json'], base: R0, head: { ...R0, debt: [{ route: 'GET /x' }], stage: 'all' } }).length === 0);
