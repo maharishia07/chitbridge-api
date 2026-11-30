@@ -67,5 +67,5 @@ const no14850 = (v) => !/14850|148\.5/.test(JSON.stringify(v));
   }
   ok('guard: no door compares why === contradicted or writes its sentence; they ask namesNoFigure / wordsOf', offenders.length === 0, offenders.join(', '));
   console.log(pass + ' checks, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
