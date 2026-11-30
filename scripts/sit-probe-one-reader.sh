@@ -7,9 +7,13 @@
 set -eu
 DEV=${DEV:-C:/dev}
 HOST=$(node "$DEV/toolset/sit-servers.cjs" ip sit-au)
-SSH="ssh -o ConnectTimeout=10 -o BatchMode=yes -i $HOME/.ssh/sit_oracle ubuntu@$HOST"
+SSH=${PROBE_SSH:-"ssh -o ConnectTimeout=10 -o BatchMode=yes -i $HOME/.ssh/sit_oracle ubuntu@$HOST"}   # PROBE_SSH: test stand-in for the ssh call
 BASE=https://$(echo "$HOST" | tr . -).sslip.io
-if $SSH "test -d ~/net/gate.lock"; then echo "STOP: sit-au is locked by a running gate (~/net/gate.lock); try again later"; exit 2; fi
+if $SSH "test -d ~/net/gate.lock"; then
+  # 30 Nov (platform4): name who holds it (the lock dir's holder file + the booking row), so the caller knows whom to ask
+  HOLD=$($SSH "tr '\n' ' ' < ~/net/gate.lock/holder 2>/dev/null" || true); BOOK=$(grep -i "sit-au" "$DEV/PM/BOX-BOOKINGS.md" 2>/dev/null | head -2 | tr '\n' ' ' || true)
+  echo "STOP: sit-au is locked by a running gate (~/net/gate.lock); holder: ${HOLD:-unknown (no holder file)}; booking row: ${BOOK:-none}; try again later"; exit 2
+fi
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 $SSH "BASE=$BASE python3 -" > "$OUT/answers.json" <<'PY'
