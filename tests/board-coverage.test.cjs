@@ -30,4 +30,4 @@ const jb = fs.readFileSync(path.join(__dirname, 'junit-board.test.js'), 'utf8');
 check('junit-board reads the joined list and the shared coverage rule', /guards-list-text\.cjs/.test(jb) && /board-coverage\.cjs/.test(jb));
 check('the joined list carries the marked tests after the frozen parts', GUARDS.length >= LISTED.length && GUARDS.indexOf('board-coverage.test.cjs') >= LISTED.length);
 console.log(fail ? '\n' + fail + ' FAILED' : '\nall ok');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
