@@ -208,6 +208,21 @@ const jsonOf = (rows, root) => {
   return JSON.stringify({ generated_from: 'docs/ERROR-CODES.md', columns: COLUMNS, generated_columns: ['raised_by'], codes }, null, 1) + '\n';
 };
 
+/**
+ * The json on disk equals the json the table implies. raised_by is derived from docs/api-register.json, which develop-regen (the bot) rewrites after every merge, so in regen mode
+ * (a PR, or a push to develop) a PR can never carry the exact raised_by and it is left out of the comparison; every table column still must match, byte for byte. main and
+ * batch/* (strict) compare the whole file, and develop-regen writes it (node tools/error-codes.cjs --write, after api-register.cjs) so develop cannot go stale.
+ */
+function jsonEquals(onDisk, expected, ignoreRaisedBy) {
+  if (onDisk === expected) return true;
+  return ignoreRaisedBy === true && onDisk !== '' && withoutRaisedBy(onDisk) === withoutRaisedBy(expected);
+}
+
+/** the json text with every raised_by list emptied (the list holds route keys, never a closing bracket) */
+function withoutRaisedBy(text) {
+  return text.replace(/"raised_by": \[[^\]]*\]/g, '"raised_by": []');
+}
+
 /** codes in the code that the table does not know */
 function unregistered(rows, root) {
   const known = new Set(rows.map((row) => row.code));
@@ -223,7 +238,7 @@ function check() {
   const missing = unregistered(rows);
   if (missing.length) problems.push('code literals not in docs/ERROR-CODES.md: ' + missing.join(', '));
   const jsonOnDisk = fs.existsSync(JSON_FILE) ? fs.readFileSync(JSON_FILE, 'utf8') : '';
-  if (jsonOnDisk !== jsonOf(rows)) problems.push('docs/error-codes.json is not what the table says: run node tools/error-codes.cjs --write');
+  if (!jsonEquals(jsonOnDisk, jsonOf(rows), process.env.CB_GENERATED === 'regen')) problems.push('docs/error-codes.json is not what the table says: run node tools/error-codes.cjs --write');
   return { rows, problems };
 }
 
@@ -259,4 +274,4 @@ function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { routesOf, unknownsOf, scanCodes, parseTable, renderTable, readRows, jsonOf, unregistered, pendingCount, check, COLUMNS, PENDING };
+module.exports = { routesOf, unknownsOf, scanCodes, parseTable, renderTable, readRows, jsonOf, unregistered, pendingCount, check, jsonEquals, COLUMNS, PENDING };
