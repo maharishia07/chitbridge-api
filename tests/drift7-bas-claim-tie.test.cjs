@@ -71,7 +71,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   await post('purchase_bill', '2026-07-07', 600, 60, 'H1'); await post('purchase_return', '2026-07-08', 200, 20, 'DH1');
   eq('an unlinked return reduces nothing', shape(await ask('2026-07-07', '2026-07-08')), [1, 6000, 0, 6000]);
   await post('purchase_bill', '2026-07-10', 600, 60, 'J1'); await post('purchase_return', '2026-07-11', 800, 80, 'DJ1', { against_ref: 'pur:J1' });
-  eq('unpaid3: a return larger than the purchase (800.00 on 600.00) is linked up to what the bill owes and its excess is supplier credit: the whole purchase is returned, so the claim at risk is 60.00 - 60.00 = 0; the per-purchase cap in returnedAgainst never lets one go below 0', shape(await ask('2026-07-10', '2026-07-11')), [1, 6000, 6000, 0]);
+  eq('unpaid3 ruling PM/area-queue/books-tax.md:91: a return larger than the purchase (800.00 on 600.00) is linked up to what the bill owes and its excess is supplier credit: the whole purchase is returned, so the claim at risk is 60.00 - 60.00 = 0; the per-purchase cap in returnedAgainst never lets one go below 0', shape(await ask('2026-07-10', '2026-07-11')), [1, 6000, 6000, 0]);
   await post('purchase_bill', '2026-07-13', 600, 60, 'K1'); await post('purchase_return', '2026-07-14', 200, 20, 'DK1', { against_ref: 'pur:K1' });
   const kEntry = X.T.entries.filter((e) => e.event_type === 'purchase_return').pop();
   await X.B.reverseEntry(X.db, AU, kEntry.entry_id, { owner: true, date: '2026-07-15', reason: 'wrong supplier' });
