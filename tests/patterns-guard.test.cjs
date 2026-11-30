@@ -49,7 +49,7 @@ t('no listed occurrence is gone (it was fixed: delete its line so the list only 
   const seen = new Set(now);
   assert.deepStrictEqual(known.filter((e) => !seen.has(e.fp)).map((e) => e.fp), []);
 });
-const SAME_FAULT_MAX = 18; /* lower it when an occurrence is fixed; never raise it without a reason in the PR */
+const SAME_FAULT_MAX = 11; /* lower it when an occurrence is fixed; never raise it without a reason in the PR */
 t('the SAME FAULT count is on record (a rise needs a reason in the PR)', () => {
   assert.ok(known.filter((e) => e.verdict === 'SAME FAULT').length <= SAME_FAULT_MAX);
 });
