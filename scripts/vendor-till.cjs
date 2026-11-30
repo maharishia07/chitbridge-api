@@ -10,7 +10,7 @@
  *
  * OWNS      the one direction of every counter copy: the kit's till.html and promo.html → web public/, the manifest, the icon and the
  *           service worker's shelf (KEEP + SHELF); web app/signin-ui.js → the kit; lib/their-bill.js → web and kit; qrcode → engine/qr.js;
- *           engine/versions.json read off the adopted engines.
+ *           engine/versions.json read off the adopted engines; docs/contracts/web-api.json → web e2e/fixtures/web-api.contract.json (the web↔api contract: ONE truth, the api's).
  * CALLED BY tests/till-vendor.test.js (--check, the CI guard) and the release step after every till master change (CB_WEB_DIR=<web twin>).
  * FLOW      COPIES() ──▶ each [master, copy] written or compared ──▶ MANIFEST · ICON · SW · VERSIONS() ──▶ exit 1 on any stale copy
  * CARD      09-counter/README
@@ -21,6 +21,8 @@ const fs = require('fs'),
 const API = path.join(__dirname, '..');
 /* ⭐ M09: a worktree stack vendors into ITS web worktree, never the main checkout beside it — CB_WEB_DIR names it */
 const WEB = process.env.CB_WEB_DIR ? path.resolve(process.env.CB_WEB_DIR, 'public') : path.join(API, '..', 'chitbridge-web', 'public');
+/* the web repo's root: the contract copy lives in e2e/fixtures, beside (not under) public/ */
+const WEB_ROOT = path.dirname(WEB);
 /**
  * ⚠️ THE @stage IS PART OF THE HEADER, NOT AN AFTERTHOUGHT. tests/engine-boundary insists that anything no route calls declares
  * a stage — "being uncalled is fine; being uncalled and unlabelled is not, that is how an experiment gets mistaken for a
@@ -195,6 +197,9 @@ const WEB_SIGNIN_KIT = () => [
   [path.join(WEB, 'app', 'signin-session.js'), path.join(API, 'tools', 'tally-connector', 'signin-session.js'), 'copy'],
 ];
 const COPIES = () => [
+  /* ⭐ ONE TRUTH, THE WEB↔API CONTRACT (1 Dec 2026): the api's docs/contracts/web-api.json is the master; the web's e2e/fixtures/web-api.contract.json is GENERATED here (first in the list, so the check names it before any till file) and
+     judged by web CI at the pinned api sha, like every other copy in this list — a web PR that needs a new field gets it from the api PR (twin), never by editing the fixture. */
+  [path.join(API, 'docs', 'contracts', 'web-api.json'), path.join(WEB_ROOT, 'e2e', 'fixtures', 'web-api.contract.json'), 'copy'],
   [path.join(API, 'tools', 'tally-connector', 'till.html'), path.join(WEB, 'till.html'), 'copy'],
   /* ⭐⭐ THE ROLLUP RULE GOES INTO THE KIT, because the program on the shop PC requires it directly — the day,
      week and month summaries are computed with the line down. Unlike the engines below it is not fetched at
@@ -409,7 +414,7 @@ const want = (from, body) => (body === 'copy' ? norm(fs.readFileSync(from, 'utf8
  *   --check     everything (the release step and a laptop with CB_WEB_DIR), as before
  * Web-mastered signin-ui.js is copied INTO the kit (pair destination = api): --web-only leaves it out, web CI only warns on it.
  */
-const touchesWeb = (file) => Boolean(file) && file.startsWith(WEB + path.sep);
+const touchesWeb = (file) => Boolean(file) && file.startsWith(WEB_ROOT + path.sep);
 const SCOPE = process.argv.includes('--kit-only') ? (pair) => !touchesWeb(pair[0]) && !touchesWeb(pair[1]) : process.argv.includes('--web-only') ? (pair) => touchesWeb(pair[1]) : () => true;
 
 if (process.argv.includes('--check')) {
