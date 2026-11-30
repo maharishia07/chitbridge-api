@@ -3,6 +3,7 @@
   "owner": "lib/books-day-sales.js",
   "owner_fn": "drcrByDay",
   "kind": "server-column",
+  "guarded_by": "one-figure-daybook-drcr-day.test.cjs",
   "second_reader": ["a group head adding the loaded page's line Dr/Cr (web public/app/cap-books.js bkDvGroupSummary)"],
   "covers": [
     "GET /api/books/daybook answers drcr_by_day { 'YYYY-MM-DD': { dr_minor, cr_minor } } for EVERY day of the asked range, read by books-store.pageSums in the same statement as the range totals and sales_by_day (no extra trip). The web group head reads it through bkDvGroupDrCr; a page that cuts a day never changes the day's Dr or Cr.",

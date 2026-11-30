@@ -3,6 +3,7 @@
   "owner": "tools/tally-connector/till.html",
   "owner_fn": "dayFigures",
   "kind": "page-function",
+  "guarded_by": "one-figure-counter-today.test.cjs",
   "second_reader": ["CBRollup.totals(", ".reduce(function(a, b){ return a + (Number(b.total) || 0); }, 0)"],
   "covers": [
     "CloudHost.state() (the header pill, STATE.today), menuFig('today') (the menu card's figure) and menuTodayBody() (Sales / Bills / Returns / Expenses / Net / by tender) each read dayFigures(rows), which is the engine's CBRollup.totals and its one fallback. The page may not add the day's bills up a second way.",

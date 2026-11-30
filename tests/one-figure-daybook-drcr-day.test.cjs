@@ -1,3 +1,5 @@
+// @guard
+// @type: contract
 /**
  * one-figure-daybook-drcr-day.test.cjs - ONE-FIGURE (28 Nov 2026, drift exit): the Day book's Dr and Cr per day come from the SERVER over the whole range (`drcr_by_day`, read by books-store.pageSums beside the range totals), never from the page the screen happens to hold.
  *  - golden (hand-computed): 2026-11-10 sells 1000.00 + 2000.00 cash (two bills): Dr 3000.00, Cr 3000.00; 2026-11-11 sells 500.00: Dr 500.00, Cr 500.00. A page of ONE entry still answers {2026-11-10: 300000/300000, 2026-11-11: 50000/50000}.
@@ -16,8 +18,10 @@ const owner = { identity_id: SHOP, identity_type: 'entity', display_name: 'Shop'
 const auth = Object.assign((req, res, next) => { req.identity = owner; next(); }, { entityOf: (req) => req.identity.identity_id, requireScope: () => (req, res, next) => next() });
 const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.1', port, path: p, method: 'GET', headers: { 'Identity-Type': 'entity' } }, (res) => { let raw = ''; res.on('data', (c) => (raw += c)); res.on('end', () => done((() => { try { return JSON.parse(raw); } catch (_) { return { raw }; } })())); }).end(); });
 (async () => {
-  if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exit(1); }
+  if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
   const X = H.load({ auth });
+  const spec = JSON.parse(require('fs').readFileSync(path.join(H.API, 'docs', 'one-figure', 'daybook-drcr-day.json'), 'utf8'));
+  ok('the record docs/one-figure/daybook-drcr-day.json names the owner function and the owner exports it', typeof require(path.join(H.API, spec.owner))[spec.owner_fn] === 'function' && spec.guarded_by === path.basename(__filename));
   const express = require('express'), app = express(); app.use(express.json()); app.use('/api/books', require(path.join(H.API, 'routes', 'books')));
   const srv = app.listen(0), port = srv.address().port;
   require(path.join(H.API, 'lib', 'shop-clock')).set('2026-11-16T06:00:00Z');
@@ -40,5 +44,5 @@ const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.
     ok('MUTATION: a head that counts the loaded page says 1 entry for 10 Nov, the server says 2', (page.entries || []).filter((e) => e.posting_date === '2026-11-10').length === 1 && page.entries_by_day['2026-11-10'] === 2);
     ok('MUTATION: a head that adds the loaded page up disagrees with the server on the cut day', JSON.stringify(addPage(page)) !== JSON.stringify(page.drcr_by_day));
   } finally { srv.close(); }
-  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
-})().catch((e) => { console.log('ERR ' + (e && e.stack || e)); process.exit(1); });
+  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
+})().catch((e) => { console.log('ERR ' + (e && e.stack || e)); process.exitCode = 1; });
