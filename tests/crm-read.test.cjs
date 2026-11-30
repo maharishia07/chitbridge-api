@@ -48,13 +48,12 @@ const byId = (list, id) => list.parties.filter((p) => p.party_id === id);
     assert.ok(rows[0].customer && rows[0].supplier, 'both sides of the record');
   });
   await ita('…and ONE netted dues figure — the two STORED figures added once (100000 − 61835), side "both"', async () => {
-    const d = byId(list, P(2))[0].dues; assert.strictEqual(d.balance_minor, 38165); assert.strictEqual(d.side, 'both'); assert.strictEqual(d.oldest_due, '2026-08-15');
+    const d = byId(list, P(2))[0].dues; assert.strictEqual(d.balance_minor, 38165); assert.strictEqual(d.side, 'both'); assert.strictEqual(d.customer_oldest_due, '2026-09-01');
   });
-  await ita('net-gross #4: a party on BOTH lists says each half beside the net (dues.sides, the /dues row\'s own name), and the halves add up to the net', async () => {
+  await ita('CRM-PARTY-MONEY: a party on BOTH lists carries the two figures the books made (owes_us_minor, we_owe_minor) beside the net; none is made here', async () => {
     const d = byId(list, P(2))[0].dues;
-    assert.deepStrictEqual(d.sides, { customer: { balance_minor: 100000 }, supplier: { balance_minor: -61835 } });
-    assert.strictEqual(d.sides.customer.balance_minor + d.sides.supplier.balance_minor, d.balance_minor, 'GUARD: the halves sum to the net');
-    assert.strictEqual(byId(list, P(1))[0].dues.sides, undefined, 'a supplier alone has no halves to show');
+    assert.strictEqual(d.owes_us_minor, 100000); assert.strictEqual(d.we_owe_minor, 61835); assert.strictEqual(d.net_minor, d.balance_minor); assert.strictEqual(d.sides, undefined, 'the mixed per-side object is not sent');
+    assert.strictEqual(byId(list, P(1))[0].dues.owes_us_minor, 0, 'a supplier alone: a settled customer half is 0, not absent');
   });
   await ita('dues equal the stored figures (a supplier alone: exactly the Ledger\'s −48165; nothing recomputed)', async () => {
     assert.strictEqual(byId(list, P(1))[0].dues.balance_minor, D.stored.supplier[P(1)].balance_minor); assert.strictEqual(byId(list, P(1))[0].dues.side, 'supplier');

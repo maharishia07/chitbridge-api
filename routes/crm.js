@@ -106,14 +106,14 @@ router.get('/parties', grantFront, auth, noKey, ...checked('GET /parties'), asyn
     const listed = await crm.list(ctx(req), {
       actor: byOf(req),
       blind: await require('../lib/cost').isCostBlind(req, ctx(req)), // RAIL-146e: ONE can_see_costs read; a blind reader's unbilled money is partial
-      no_money: await noMoney(req), // Y-F-05: dues are books money — the seat GET /dues refuses gets the list without them
+      no_money: await noMoney(req), heads: req.query.heads === '1', // Y-F-05: dues are books money — the seat GET /dues refuses gets the list without them
       limit: PL.limitOf(firm.askedOf(req).limit, crm.PAGE, crm.PAGE), /* CRM-261: 500 a page, the shared pager's cap */
       ...firm.listOptions(req) /* CON-165: under a grant only q · page · limit are read, and no search on phone or e-mail */
     });
     /* S34: every key crm.list can carry is named (consent_migrated only with ?with=consent, leads_migrated only on the leads view: undefined, so JSON leaves it out), then may */
     if (req.acting_for_grant) return res.json(firm.cutList(listed));
     // prettier-ignore
-    res.json({ parties: listed.parties, walk_ins: listed.walk_ins, count: listed.count, total: listed.total, page: listed.page, limit: listed.limit, next: listed.next, truncated: listed.truncated, alerts: listed.alerts, consent_migrated: listed.consent_migrated, leads_migrated: listed.leads_migrated, may: crmMay(req) });
+    res.json({ parties: listed.parties, walk_ins: listed.walk_ins, count: listed.count, total: listed.total, page: listed.page, limit: listed.limit, next: listed.next, truncated: listed.truncated, alerts: listed.alerts, heads: listed.heads, consent_migrated: listed.consent_migrated, leads_migrated: listed.leads_migrated, may: crmMay(req) });
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
