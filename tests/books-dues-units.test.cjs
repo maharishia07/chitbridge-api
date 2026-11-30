@@ -25,7 +25,7 @@ stub('books-store', {
 stub('books-needs', { empty: () => ({ marks: 0 }), partyNeeds: async () => ({ by_party: new Map() }) });
 stub('books-hooks', { dayOf: (moment) => new Date(moment).toISOString().slice(0, 10), dayBounds: (day) => ({ to: day + 'T23:59:59Z' }) });
 const terms = { shop: {}, by_party: new Map() };
-stub('finance-terms', { customerTerms: async () => terms, resolve: () => ({ credit_days: { value: 30 }, interest: { value: null }, early: { value: null } }) });
+stub('finance-terms', { customerTerms: async () => terms, supplierTerms: async () => terms, resolve: () => ({ credit_days: { value: 30 }, interest: { value: null }, early: { value: null } }) });
 const CLOCK = require(path.join(API, 'lib', 'shop-clock'));
 const Dues = require(path.join(API, 'lib', 'books-dues'));
 const Rows = require(path.join(API, 'lib', 'books-dues-rows'));
