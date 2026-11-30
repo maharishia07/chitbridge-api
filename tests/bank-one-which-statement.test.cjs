@@ -51,5 +51,8 @@ ok('projected row with no bank closing: statement null and apart null, never 0 /
 const noBooks = line({ closing_bank_minor: 2121250 });
 ok('projected row with no books figure: books_signed null, books_now null, apart null', noBooks.books_signed_minor === null && noBooks.books_now_minor === null && noBooks.apart_minor === null, JSON.stringify(noBooks));
 
+/* B-1 (critic 30 Nov, finding 5): "work waiting after the last signed statement" counts LIVE statements only, so an undone sign-off cannot hide the marks made before it */
+ok('B-1: unsigned() takes MAX(seq) over LIVE statements only', /MAX\(seq\) FROM bank_rec_log WHERE entity_id = \$1 AND kind = 'statement' AND \$\{Reopen\.LIVE\('bank_rec_log'\)\}/.test(own));
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
