@@ -72,5 +72,6 @@ const GUARDS_PART = [
   'sec-117-rc11-source-read-hostile.test.cjs', // SEC-117 RC-11 (api 1487): a books grant reads only a chit the granted books name; one 404, entity from the grant, cost-blind cut; recipients cut to role/name/bridge id (enrolled 2026-11-30)
   'dues-row-bills-page-one-figure.test.cjs', // enrolled 2026-11-30 (every-test-is-enrolled): net-gross #3 dues row balance = bills page owed less on account
   'acc-setoff-both-roles-1138.test.cjs', // ACC-new-1: a trader that is both supplier and customer is one party; a sales bill adds the customer row, an advice/order does not; H 165.00 in / 95.00 out
+  'one-customer-1138.test.cjs', // ONE-CUSTOMER: one reader of "is X a customer" (lib/customer-groups); a guard fails when a module writes its own supplier/customer predicate
 ];
 module.exports = { GUARDS_PART };
