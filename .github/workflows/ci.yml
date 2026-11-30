@@ -539,7 +539,7 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/con-165-firm-parties.realstack.cjs
-      - name: ONE-CUSTOMER · the one reader of "is X a customer" over real rows, and the b912 backfill: files a billed supplier once, a second run files none (real Postgres, api role cb_app)
+      - name: ONE-CUSTOMER · the one reader of "is X a customer" over real rows, and the b912 backfill (files a billed supplier once, a second run files none (real Postgres, api role cb_app))
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           DATABASE_URL_OWNER: postgres://postgres:postgres@localhost:5432/cb_s41

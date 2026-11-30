@@ -73,5 +73,6 @@ const GUARDS_PART = [
   'dues-row-bills-page-one-figure.test.cjs', // enrolled 2026-11-30 (every-test-is-enrolled): net-gross #3 dues row balance = bills page owed less on account
   'acc-setoff-both-roles-1138.test.cjs', // ACC-new-1: a trader that is both supplier and customer is one party; a sales bill adds the customer row, an advice/order does not; H 165.00 in / 95.00 out
   'one-customer-1138.test.cjs', // ONE-CUSTOMER: one reader of "is X a customer" (lib/customer-groups); a guard fails when a module writes its own supplier/customer predicate
+  'workflow-yaml-parses.test.cjs', // every .github/workflows/*.yml parses as YAML; the old unquoted ': ' step name (#1580 revert) is refused (stored fixture)
 ];
 module.exports = { GUARDS_PART };
