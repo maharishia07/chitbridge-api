@@ -5,7 +5,7 @@
  * (books-closing.closingAsAt, the figure a sign-off is checked against, what the TB's bank line calls books_now) · the practice's cash_minor (lib/books-practice statement, which
  * reads books-store-sql.roleNetSql AS AT THE SHOP'S DAY: the month rows of every year less the lines posted after the day). Nobody sums a second time.
  * HAND (INR paise; FY from 1 Apr; the shop's day 2026-10-10): opening JV 2026-10-01 Dr 1400 Cash 1,000,000 / Cr 3000 1,000,000 (period 0) · rent 2026-10-05 Cr Cash 16,500 · rent 2026-10-08 Cr Cash 4,000
- *   → Cash on 10 Oct = 1,000,000 - 16,500 - 4,000 = 979,500 · on 6 Oct = 983,500 · on 30 Sep (before the opening) = 0.
+ *   → Cash on 10 Oct = 1,000,000 - 16,500 - 4,000 = 979,500 · on 6 Oct = 983,500 · on 30 Sep = 1,000,000: the opening is PERIOD 0 of the year that began 1 Apr, a balance brought forward, so a day inside that year carries it whatever date its journal bears (books-closing: "period 0 inside the opening"); the 5 and 8 Oct rents are not yet posted.
  * The practice's cash is SQL on real Postgres (it cannot run in this in-memory rig): here its text is held to the ONE reader (roleNetSql with the day bound, no hand-typed cash sum), and
  * tests/practice-sums-differential.realstack.cjs runs that same text on real Postgres (CI: old = new on every valid shop, cash 137000 by hand).
  * It must go red when a reader is bypassed: (1) the ONE closing swapped for a sentinel moves the ledger and the sign-off off the TB; (2) the practice statement with its own cash sum fails `readsTheOne`;
@@ -41,7 +41,7 @@ const { ok, eq, done } = counter();
     ledgerPaged: (await q('GET', '/ledger/1400?from=2026-04-01&to=' + day + '&limit=1')).body.closing_minor,
     signoff: await Closing.closingAsAt(X.db, SHOP, acct, day, 'INR')
   });
-  for (const [day, hand] of [['2026-10-10', 979500], ['2026-10-06', 983500], ['2026-09-30', 0]]) {
+  for (const [day, hand] of [['2026-10-10', 979500], ['2026-10-06', 983500], ['2026-09-30', 1000000]]) {
     const f = await figures(day);
     eq(day + ': trial balance row · ledger closing (unpaged, paged) · sign-off books figure = hand ' + hand, [f.tb, f.ledger, f.ledgerPaged, f.signoff], [hand, hand, hand, hand]);
   }
