@@ -464,6 +464,7 @@ const INFRA_LIBS = [
   'owner.js', 'seat-abilities.js', // is this request the owner — one test for every owner-only switch · what a grant's text may promise beside the decision (UX-222)
   'product-categories.js', // QA-130: add or remove a category on a product as a set operation (nothing computed; the ids and names the single attach writes)
   'reference-store-lists.js', // CAT-124: which entity is the store of which starter list, and the rows read back for the Product Lab card (a read, nothing computed)
+  'price-refusal.js',      // CTR-168: the refusal sentence for a typed counter price (the catalogue check's answer or the frozen sentence); nothing computed
   'sellable-price.js',     // when a stored price cannot be sold (unset or negative): the one rule the order refusal and the till snapshot both read (CAT-318, CAT-324)
   'till-row.js',           // the three readers of a product's money the counter's row and the send-time drift check share (rate, tax facts, sellable price), lifted from routes/till.js, nothing computed (CTR-244)
   'price-moved.js',        // CTR-245: which lines of a stale draft moved (lib/price-drift's one comparison), the 409 body and the five-minute ack bound to the stamps; nothing summed or re-priced

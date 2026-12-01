@@ -45,7 +45,7 @@ const taxPacks = require('../lib/tax-packs'); /* the shop's tax pack (collect_wi
 const router = express.Router();
 const auth = require('../middleware/auth');
 const { query, queryAs, withEntity } = require('../db');
-const { priceRefusal } = require('../lib/price-refusal');
+const { priceRefusal, isUsablePrice } = require('../lib/price-refusal');
 const catwrite = require('../lib/catalogue-write'); /* ⭐ CAT-W1: the one product writer (patchItems) */
 const catalogueView = require('../lib/catalogue-view');
 const taxShelf = require('../lib/tax-shelf');
@@ -2158,13 +2158,16 @@ async function liveOffer(db, entity_id, offer_id) {
   return { offer };
 }
 
+/* the price column as the catalogue declares it: required, a number (catwrite.validateAgainst reads this row as it reads schema_fields) */
+const PRICE_FIELD = [{ field_key: 'price', field_name: 'Price', field_type: 'number', required: true }];
 // @does A product and a new price in, a counter key or a shop sign-in -> we change the shelf price in the shop's currency if the person may, and tell open counters -> the old and new price.
 router.post('/price', auth, auth.requireScope('till'), ...checked('POST /price'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     const { item_id, price, sent, by } = priceInput(req.body);
     if (!item_id) return refuseBad(req, res, 'item_id required');
-    const badPrice = priceRefusal(price, sent);
+    const catalogueSaid = isUsablePrice(price) ? catwrite.validateAgainst(PRICE_FIELD, { price: sent }) : null; /* CTR-168: a blank is no number; the catalogue says so in PATCH /products' words */
+    const badPrice = priceRefusal(price, catalogueSaid);
     if (badPrice) return refuseBad(req, res, badPrice);
     /* [OFFR-04] a price typed at the counter is the same write as PATCH /products — the same gate (lib/cost.writeRefusal) */
     const refused = await require('../lib/cost').writeRefusal(req, entity_id, ['price']);
