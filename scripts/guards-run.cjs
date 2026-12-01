@@ -67,7 +67,7 @@ function reasonOf(list, checkCount, status, seconds, out) {
 
 /** a guard that printed the word FAIL yet exited 0 is green (its exit status is the verdict); say so in one line so such guards are listed in every log */
 function failNote(broken, out) {
-  return !broken && /FAIL/.test(out) ? ['          note: printed the word FAIL but exited 0 (judged by its exit status; a real failure must set process.exitCode = 1)'] : [];
+  return !broken && /\bFAIL\b/.test(out) ? ['          note: printed the word FAIL but exited 0 (judged by its exit status; a real failure must set process.exitCode = 1)'] : [];
 }
 
 /** run one guard; { text, lines, checkCount, broken, row } where lines is what to print for it (printed in list order by runGuards) and row is the JUnit entry */
@@ -79,7 +79,6 @@ async function runGuard(TESTS, text, KEY) {
   /* 1 Dec: red = EXIT STATUS (or no count), never the word FAIL in the output: the web readability tool prints "Touch rule (FAIL mode)" and exits 0, and that line turned the api readability-guard red on every PR.
      A guard that finds a failure must exit non-zero (process.exitCode = 1); the word only picks which lines to show. */
   const broken = status !== 0 || checkCount === 0;
-  const saidFail = !broken && /\bFAIL\b/.test(out);
   const lines = ['  ' + (broken ? 'FAIL' : ' ok ') + '  ' + shortName(text).padEnd(22) + String(checkCount).padStart(4) + ' checks'];
   const list = broken ? failureLines(out) : [];
   lines.push(...failNote(broken, out));
