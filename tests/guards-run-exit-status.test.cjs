@@ -6,6 +6,7 @@
  * OWNER     cb-platform
  * CARD      qa/offline-guards
  */
+// @guard
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
 const { runGuard } = require('../scripts/guards-run.cjs');

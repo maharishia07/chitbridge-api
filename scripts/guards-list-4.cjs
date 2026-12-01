@@ -54,7 +54,6 @@ const GUARDS_PART = [
   'patterns-pa-bank-one-figure.test.cjs', // 30 Nov: R8-01 the three figures of a bank sign-off, one reader each (bank-status), hand figures
   'readers-one-rule.test.cjs', // 30 Nov: drift clusters bank_rec_log + books_access_grant: every reader applies the one row-state rule or has a reason
   'bankr7-overtaken.test.cjs',
-  'guards-run-exit-status.test.cjs', // 1 Dec: a guard is red by its exit status, not by the word FAIL in its output
   'guards-select.test.cjs', // CISPEED (29 Nov): which guards a PR runs
   'guards-parallel.test.cjs', // CISPEED (29 Nov): the parallel runner keeps list order, the job limit and the serial list // R7 bank P1 (api #1499): /bank/log marks a month overtaken, the preview warns BANK_MONTH_SIGNED
   'bankr7-overtaken.test.cjs',
