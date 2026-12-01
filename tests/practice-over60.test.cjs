@@ -46,5 +46,5 @@ const key = (f) => JSON.stringify([f.receivables_over60_minor, f.receivables_ove
   const sql = P.statement(['cash'], false);
   ok('F) the statement carries the customer terms (shop default and each customer own days)', /AS terms/.test(sql) && /customer_list c/.test(sql) && /books_setting s/.test(sql));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
