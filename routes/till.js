@@ -3618,16 +3618,17 @@ async function periodSummary(entity_id, asked) {
   const { withEntity: nestedWithEntity } = require('../db');
   const statement = tillSummary.summaryStatement(entity_id, period, limit); /* lib/till-summary: the ONE copy of the statement (its follow-up, done) */
   /* ONE trip: the filed summaries and (day view) today's live bills ride the same transaction */
-  const { found, live } = await nestedWithEntity(entity_id, async (db) => {
+  const { found, live, booksTax } = await nestedWithEntity(entity_id, async (db) => {
     const filedRows = await db.query(statement.text, statement.params);
     const filedSums = filedRows.rows.map((row) => (row.business_json || {}).summary);
-    return { found: filedRows, live: period === 'day' ? await liveToday(db, entity_id, filedSums) : { summaries: [], capped: false, claims: [] } };
+    const shop = period === 'day' ? (await db.query(tillSummary.SHOP_YEAR_SQL, [entity_id])).rows[0] || {} : null; /* the day view reads the shop row ONCE: its zone for today, its country and money for the books day tax */
+    return { found: filedRows, live: period === 'day' ? await liveToday(db, entity_id, filedSums, shop.zone || null) : { summaries: [], capped: false, claims: [] }, booksTax: period === 'day' ? await tillSummary.dayTaxOrNull(db, entity_id, Date.now(), shop) : null };
   });
   const filed = found.rows.map((row) => (row.business_json || {}).summary);
   const rows = rollup.acrossCounters(live.summaries.concat(filed)).slice(0, limit); /* a counter filed mid-day: its filed figure PLUS the later bills (liveToday) comes first and is the one kept */
   markLive(rows, live.summaries);
   const tillIds = filed.concat(live.summaries).map((sum) => ((sum || {}).till || {}).id);
-  const answer = { period, rows, counters: Array.from(new Set(tillIds.filter(Boolean))).sort(), live_capped: live.capped };
+  const answer = { period, rows, counters: Array.from(new Set(tillIds.filter(Boolean))).sort(), live_capped: live.capped, ...(booksTax ? { day_tax: booksTax } : {}) }; /* DRIFT RC4: day_tax = the books tax for the shop day, the till day report shows it (absent = not available: the till says "not yet synced") */
   if (live.claims.length) answer.summary_says_more = live.claims; /* AM-F-03: a filed day claiming more than its bills - shown, never believed (only present when there is one) */
   return answer;
 }
@@ -3675,9 +3676,8 @@ function distinctBills(rows) {
  * ⚠️ The shop's day is the SHOP's zone (shop-clock.bizDay, zone from crm-followups.zoneOfShop - the one reader).
  * capped: the live arm filled and its oldest bill is still today's - more bills may exist than were folded; said, never silent.
  */
-async function liveToday(db, entity_id, filed) {
+async function liveToday(db, entity_id, filed, zone) {
   const shopClock = require('../lib/shop-clock');
-  const zone = await require('../lib/crm-followups').zoneOfShop(db, entity_id);
   const today = shopClock.today(zone);
   const found = await db.query(LIVE_BILLS_SQL, [entity_id, '2', BILLS_MAX]);
   const isToday = (row) => shopClock.bizDay(rungAt(row), zone) === today;
