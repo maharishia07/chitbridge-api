@@ -49,7 +49,8 @@ if (waived) {
 } else {
   const run = spawnSync(process.execPath, [WEB_TOOL, '--changed', '--repo', 'api', '--root', API, '--base', BASE, '--ratchet', '--md'], { encoding: 'utf8', maxBuffer: 64 << 20, timeout: TIMEOUT_MS });
   const out = (run.stdout || '') + (run.stderr || '');
-  console.log(out.split('\n').map((line) => '        ' + line).join('\n'));
+  /* the tool's summary line reads "Touch rule (FAIL mode)" once the touch rule is on (from 2026-12-01); the gate reads any bare FAIL in a guard's output as a red guard, so that label is printed in lower case. The verdict stays the tool's exit status (the next check), never this text. */
+  console.log(out.replace(/\(FAIL mode\)/g, '(fail mode)').split('\n').map((line) => '        ' + line).join('\n'));
   t('the change judged (exit ' + run.status + ')', run.status === 0, run.status === 2 ? 'the tool could not run — is origin/develop fetched? (CI: fetch-depth 0)' : 'see the lines above: fix the named function/file, or tighten only what you touched');
   t('a judgement was printed (not an empty run)', /readability --changed · api/.test(out));
 }
