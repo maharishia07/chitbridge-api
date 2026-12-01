@@ -57,7 +57,6 @@ ok('the ratchet list holds no file that is already clean (delete its line)', !fi
  * lib/tax-engine.browser.js is an adopted bundle (fixed in chitbridge-engines, not here). */
 const PRODUCT_UTC_BASELINE = {
   'lib/tax-slab.js': 1,       // DEFAULT of resolve({asOf}) feeding `pending` only; every api caller passes shop-clock.today(zone); adopted copy, fix = engines release
-  'lib/forms.js': 1,          // DEFAULT: form field fn 'today' = the UTC day (cb-connect: use ctx.shop zone)
   'lib/counters-store.js': 1, // a LABEL ("counter … · date"), not a business day
   'routes/counters.js': 1,    // a LABEL
   'routes/integrations.js': 1,// a LABEL
