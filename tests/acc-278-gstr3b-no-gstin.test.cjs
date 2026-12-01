@@ -71,4 +71,5 @@ check('the parallel-run boxes refuse a refused return ("could not be read"), nev
   assert.throws(() => PR.gstr3bBoxes(T.gstr3b(ledger, { Country: 'IN' }, '092026')), /GSTIN/);
   assert.equal(PR.gstr3bBoxes(T.gstr3b(ledger, { Country: 'IN', Gstin: GSTIN }, '092026')).boxes[0].amount_minor, 300000);
 });
-
+console.log('  ' + (pass + fail) + ' checks' + (fail ? ', ' + fail + ' FAILED' : '')); /* the runner judges by exit status and counts "<n> checks" */
+process.exitCode = fail ? 1 : 0;
