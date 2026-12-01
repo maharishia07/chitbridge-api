@@ -64,4 +64,4 @@ const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); check
   const known = JSON.parse(fs.readFileSync(path.join(__dirname, 'patterns-known.json'), 'utf8')).entries;
   ok('patterns-known.json holds no "SAME FAULT" for pattern PD', known.filter((entry) => /^PD /.test(entry.fp) && entry.verdict === 'SAME FAULT').map((entry) => entry.fp), []);
   console.log('\nnarration-no-uuid-guard: ' + checks + ' checks');
-})().catch((e) => { console.log('   FAIL ' + e.message); process.exit(1); });
+})().catch((e) => { console.log('   FAIL ' + e.message); process.exitCode = 1; });
