@@ -21353,6 +21353,9 @@
           },
           "summary_says_more": {
             "type": "array"
+          },
+          "day_tax": {
+            "type": "object"
           }
         },
         "additionalProperties": false
