@@ -39,14 +39,21 @@ t('the report names the route and what it lacks', /GET \/b \(routes\/x\.js\) 1\/
 t('mode: warn before the switch, fail from it, an explicit option wins', tool.modeFor('2026-11-06', undefined, '2026-12-01') === 'warn' && tool.modeFor('2099-01-01', undefined, '2026-12-01') === 'fail' && tool.modeFor('2026-11-06', 'fail', '2026-12-01') === 'fail');
 t('mode: no date owner means skip, never a copied date', tool.modeFor('2099-01-01', undefined, null) === 'skip');
 
-const run = spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'touched-routes.cjs'), '--strict', '--base', 'HEAD', '--md'], { encoding: 'utf8' });
-t('the tool runs on this checkout with base = HEAD: nothing touched, exit 0 (strict: needs no web tool)', run.status === 0 && /touched routes: 0/.test(run.stdout) && /Touch rule, routes/.test(run.stdout));
+const run = spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'touched-routes.cjs'), '--strict', '--head', 'HEAD', '--base', 'HEAD', '--md'], { encoding: 'utf8' });
+/* head = base = the committed register: a runner that regenerates the checked-out register (CB_GENERATED=regen, 1 Dec) cannot move what this reads; the failure line carries what the tool printed */
+t('the tool runs with head = base = HEAD: nothing touched, exit 0 (strict: needs no web tool)' + (run.status === 0 ? '' : ' [it printed: ' + String(run.stdout).split('\n').slice(0, 3).join(' | ') + ']'), run.status === 0 && /touched routes: 0/.test(run.stdout) && /Touch rule, routes/.test(run.stdout));
 
 const TOOL = path.join(__dirname, '..', 'tools', 'touched-routes.cjs');
 const noWeb = spawnSync(process.execPath, [TOOL, '--web-tool', path.join(__dirname, 'no-such-web-tool.cjs'), '--base', 'HEAD'], { encoding: 'utf8' });
 t('web tool absent: prints the sentence, judges nothing, exit 0', noWeb.status === 0 && /web tool not found: touch rule skipped/.test(noWeb.stdout) && !/touched routes:/.test(noWeb.stdout));
 const noBase = spawnSync(process.execPath, [TOOL, '--strict', '--base', 'no-such-ref-for-touch-rule'], { encoding: 'utf8' });
 t('base register unreadable: prints the sentence, never fails, even with --strict', noBase.status === 0 && /base register unreadable: judgement skipped/.test(noBase.stdout) && !/touched routes:/.test(noBase.stdout));
+
+/* the guard runner shows a failed check's line: a ✗ line names the route (PR 1449: the runner printed only 'exit 1') */
+const shown = require('../scripts/guards-run.cjs').failureLines(['x', '  ✗ the tool runs [it printed: touched routes: 1 | ⚠ GET /party/:id/statement (routes/books.js) 12/13 — lacks documented_example]', '  1 passed, 1 failed'].join('\n'));
+t('a failed guard prints the ✗ line that names the route, never only exit 1', shown.length >= 1 && /GET \/party\/:id\/statement/.test(shown.join(' ')));
+const below = { machine_columns: COLUMNS, routes: [route('GET /b', 'h2b', { schema_in: true, schema_out: false }, 'partial')] };
+t('fail mode: the report for a touched route below 13/13 names the route and the column it lacks', /GET \/b/.test(tool.report(tool.judge(base, below, 'fail'))) && /lacks schema_out/.test(tool.report(tool.judge(base, below, 'fail'))));
 
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
 console.log('  ' + (pass + fail) + ' checks');
