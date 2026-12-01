@@ -65,15 +65,23 @@ function reasonOf(list, checkCount, status, seconds, out) {
   return checkCount === 0 ? 'counted no checks (ran ' + Math.round(seconds || 0) + ' s, status ' + status + (last ? ', last line: ' + last : ', no output at all') + ')' : 'exit ' + status;
 }
 
+/** a guard that printed the word FAIL yet exited 0 is green (its exit status is the verdict); say so in one line so such guards are listed in every log */
+function failNote(broken, out) {
+  return !broken && /\bFAIL\b/.test(out) ? ['          note: printed the word FAIL but exited 0 (judged by its exit status; a real failure must set process.exitCode = 1)'] : [];
+}
+
 /** run one guard; { text, lines, checkCount, broken, row } where lines is what to print for it (printed in list order by runGuards) and row is the JUnit entry */
 async function runGuard(TESTS, text, KEY) {
   const { out, status, seconds } = await spawnGuard(TESTS, text);
   /* every guard ends with "<n> checks"; take the LAST one, because a stray warning can print after it */
   const checkCount = countChecks(out);
   /* ⚠️ A GUARD THAT COUNTED NOTHING PROVED NOTHING (2026-09-17: three guards ended without "<n> checks" and read "ok · 0") */
-  const broken = status !== 0 || /\bFAIL\b/.test(out) || checkCount === 0;
+  /* 1 Dec: red = EXIT STATUS (or no count), never the word FAIL in the output: the web readability tool prints "Touch rule (FAIL mode)" and exits 0, and that line turned the api readability-guard red on every PR.
+     A guard that finds a failure must exit non-zero (process.exitCode = 1); the word only picks which lines to show. */
+  const broken = status !== 0 || checkCount === 0;
   const lines = ['  ' + (broken ? 'FAIL' : ' ok ') + '  ' + shortName(text).padEnd(22) + String(checkCount).padStart(4) + ' checks'];
   const list = broken ? failureLines(out) : [];
+  lines.push(...failNote(broken, out));
   if (broken) lines.push(list.length ? list.map((item) => '          ' + item).join('\n') : '          ' + reasonOf(list, checkCount, status, seconds, out));
   const row = {
     name: KEY(text),
@@ -170,4 +178,4 @@ async function runGuards({ files: listed, all, TESTS, NEEDS_ENGINES, SKIP_ENGINE
   );
   process.exit(failed.length ? 1 : 0);
 }
-module.exports = { runGuards, countChecks, failureLines, runPool, isSerial, SERIAL };
+module.exports = { runGuard, failNote, runGuards, countChecks, failureLines, runPool, isSerial, SERIAL };
