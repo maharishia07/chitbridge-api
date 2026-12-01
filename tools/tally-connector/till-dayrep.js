@@ -59,18 +59,18 @@ function dayRepAddKinds(sums, bill){
 }
 /** each line of the bill added into the day's item rows: quantity, gross, offers, the line's own tax, net */
 function dayRepAddLines(items, bill){
-  (bill.lines || []).forEach(function(l){
-    if (!l || !l.name) return;
-    var k = l.name;
-    var r = items[k] || (items[k] = { name: l.name, unit: l.unit || '', qty: 0, gross: 0, off: 0, tax: 0, net: 0 });
-    r.qty = r2(r.qty + (Number(l.qty) || 0));
-    r.gross = rmoney(r.gross + (Number(l.gross) || 0));
-    r.off = rmoney(r.off + (Number(l.save) || 0));
+  (bill.lines || []).forEach(function(billLine){
+    if (!billLine || !billLine.name) return;
+    var k = billLine.name;
+    var itemRow = items[k] || (items[k] = { name: billLine.name, unit: billLine.unit || '', qty: 0, gross: 0, off: 0, tax: 0, net: 0 });
+    itemRow.qty = r2(itemRow.qty + (Number(billLine.qty) || 0));
+    itemRow.gross = rmoney(itemRow.gross + (Number(billLine.gross) || 0));
+    itemRow.off = rmoney(itemRow.off + (Number(billLine.save) || 0));
     /* ⭐ THE LINE'S OWN TAX, as it was issued ([TILL-101]). Stored at sale time precisely so a reprint does
        not recompute against today's slabs — and for the same reason this report must not either. A bill
        from before that field existed contributes 0 rather than a guess. */
-    r.tax = rmoney(r.tax + (Number(l.tax) || 0));
-    r.net = rmoney(r.net + (Number(l.net) || 0));
+    itemRow.tax = rmoney(itemRow.tax + (Number(billLine.tax) || 0));
+    itemRow.net = rmoney(itemRow.net + (Number(billLine.net) || 0));
   });
 }
 /** ⭐ the rate-wise summary the bill was ISSUED with, not one recomputed from today's slabs */
