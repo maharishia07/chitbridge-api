@@ -155,6 +155,7 @@ of file each thing is; this says what already does the job.
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
+| 31 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 31 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 30 | `card` | `cap-shop.js` |  |
 | 30 | `step` | `cart.js` |  |
@@ -162,7 +163,6 @@ of file each thing is; this says what already does the job.
 | 30 | `field` | `ui-field.js` | the part: |
 | 30 | `summary` | `catalogue-read.js` | A count a person can act on: |
 | 30 | `move` | `rail.js` | Order = the order the server refused in: |
-| 30 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 30 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 30 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 29 | `chart` | `fx-rates.js` |  |
