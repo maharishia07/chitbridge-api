@@ -144,9 +144,7 @@ function apiFiles() {
   const moved = await CS.acceptAtSignup(h, 'E1', { country: 'SG', country_source: 'chosen' }, await CS.atSignup());
   ok('verify can never MOVE a shop onto a hidden country (acceptAtSignup → null, no UPDATE)', moved === null && !SQL.some((q) => /UPDATE identities/.test(q.sql)));
 
-  console.log('
-══ step 2 · Country setup reads the same list; a stored country is never re-judged ══
-');
+  console.log('\n══ step 2 · Country setup reads the same list; a stored country is never re-judged ══\n');
   process.env.INSTALLATION_KEY = 'platform-0';
   const listed = (await SHOWN.setupCountries(null, {})).map((c) => c.code).sort();
   ok('the setup step offers exactly AE AU IN for a shop with no country yet', JSON.stringify(listed) === '["AE","AU","IN"]', JSON.stringify(listed));

@@ -60,8 +60,8 @@ function extras(tools) {
     X('register-user-id-unusable', 'POST ' + at('/register'), 400, { body: { email: 'new@example.com', display_name: 'ab' } }),
     X('register-user-id-taken', 'POST ' + at('/register'), 409, { body: { email: 'new@example.com', display_name: 'Brand New Shop' }, setup: { sqlRows: lookupOf('handle', [{ identity_id: 'someone-else', user_id: 'taken-id' }]) } }),
     /* REQ-COUNTRY-FIRST 5.4: a CHOSEN country the sign-up may not take is refused 422 in a sentence before anything is created (a real pack that is hidden · a country with no pack) */
-    N('register-country-not-offered', 'POST ' + at('/register'), 422, { body: { email: 'new@example.com', display_name: 'Brand New Shop', country: 'SG' } }),
-    N('register-country-no-pack', 'POST ' + at('/register'), 422, { body: { email: 'new@example.com', display_name: 'Brand New Shop', country: 'FR' } }),
+    N('register-country-not-offered', 'POST ' + at('/register'), 422, { body: { email: 'new-country-a@example.com', display_name: 'Brand New Shop', country: 'SG' } }),
+    N('register-country-no-pack', 'POST ' + at('/register'), 422, { body: { email: 'new-country-b@example.com', display_name: 'Brand New Shop', country: 'FR' } }),
     X('register-made', 'POST ' + at('/register'), 200, { body: { email: 'new@example.com', display_name: 'Brand New Shop' } }),
     X('register-made-with-a-chosen-id', 'POST ' + at('/register'), 200, { body: { email: 'new2@example.com', display_name: 'Brand New Shop', user_id: 'chosen-id' } }),
     X('register-insert-fails', 'POST ' + at('/register'), 500, { body: { email: 'new@example.com', display_name: 'Brand New Shop' }, setup: { sqlRows: raising(/INSERT INTO identities/, '23505') } }),

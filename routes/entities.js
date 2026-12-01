@@ -163,8 +163,8 @@ async function registerNew(req, res) {
      */
     /* ⭐ GOV-SPIN: a regional spin STATES its country (installation.country, b382) — that is OFFERED first, the browser's guess only when the
        installation states none. The offer is stored here (as FX-AU1 stored the guess); the registrant ACCEPTS or changes it at verify (reg-agree). */
-    const CS = require('../lib/country-setup');
-    const guess = require('../lib/country-shown').offerAtRegister(req.body.context, req.body.country, await CS.atSignup());
+    const countrySetup = require('../lib/country-setup');
+    const guess = require('../lib/country-shown').offerAtRegister(req.body.context, req.body.country, await countrySetup.atSignup());
     const more = []; /* [column, value] beyond the fixed seven (country among them, NULL when no guess), each named only when known */
     if (mark.population !== null) more.push(['population', mark.population]);
     if (guess && guess.currency) more.push(['currency_code', guess.currency]);
@@ -180,7 +180,7 @@ async function registerNew(req, res) {
     /* where each guessed value came from (b299 setup_source) — best-effort: a label lost never costs a sign-up, but it is said */
     if (guess) {
       try {
-        await withEntity(identity_id, (h) => CS.noteGuess(h, identity_id, guess));
+        await withEntity(identity_id, (h) => countrySetup.noteGuess(h, identity_id, guess));
       } catch (e) {
         console.log('[register] guess source NOT STORED for ' + identity_id + ': ' + (e && e.message));
       }
