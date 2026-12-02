@@ -115,6 +115,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BOOKS_SINCE_FIRM_ONLY | 400 | Since my last check needs a client | 'Since my last check' is for a firm reading a client's books. Open a client first. | Open a client from your list first. | network | 2026-11-17 |
 | BUSINESS_STATUS_UNREAD | 503 | Could not verify your session | Could not verify your session. This is our fault, not your login. | Try again in a moment. If it stays, tell us. | auth | 2026-11-21 |
 | CAPABILITY_UNAVAILABLE | 503 | Not available | A part of ChitBridge this needs is not installed on this server, so it cannot be done right now. Nothing was saved. | Retrying will not help. Tell us this request id and we will restore it. | api | 2026-11-20 |
+| COUNTRY_NOT_OFFERED | 422 | Country not open yet | That country is not open for new businesses yet. | Pick a country from the list. | country-setup | 2026-12-01 |
 | COUNTRY_SETUP_ZONE | 400 | Time zone needed | Pick the shop time zone from the ones offered for this country. | Choose one zone from the list shown. | country-setup | 2026-11-17 |
 | COUNT_MOVED | 409 | The count moved | The count has changed since you looked, so nothing was accepted. | Open the bill again to see the new figure. | chits | 2026-11-21 |
 | CURRENCY_NEEDED | 400 | Statement currency needed | Say which currency this statement is in. Nothing is assumed. | Pick the currency and send it again. | books | 2026-11-17 |
