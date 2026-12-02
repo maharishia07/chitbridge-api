@@ -76,5 +76,5 @@ const tableOf = (rows) => ({ query: async (sql, params) => {
   ok('POST /events/batch keeps the word through the same helper', /books-tax-invoice-mark'\)\.recordHeld/.test(read('routes/books-events-batch.js')));
   ok('the flag reads the held set once per page, in attach (no SQL in books-evidence)', /heldAmong\(handle, TAX_INVOICE_ADOPTER, entryIds\)/.test(read('lib/books-evidence.js')) && !/review_mark/.test(read('lib/books-evidence.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
   console.log(fail ? 'FAILED ' + fail : 'all passed');
-  process.exit(fail ? 1 : 0);
-})().catch((err) => { console.log('   FAIL ' + (err && err.stack)); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((err) => { console.log('   FAIL ' + (err && err.stack)); process.exitCode = 1; });
