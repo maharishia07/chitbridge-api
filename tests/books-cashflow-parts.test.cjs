@@ -2,18 +2,21 @@
  * books-cashflow-parts.test.cjs - the cash view's two split-out helpers, each reached directly (the split in PR 1638 moved them out of lib/books-cashflow.js with no behaviour change):
  *   lib/books-cashflow-days.js    dayNumber / dayOf   a date text <-> a day number (no clock, no zone)
  *   lib/books-cashflow-opening.js splitOpening / overdraftOf / overdraftFigures   drawer vs bank, and the overdraft figure + sentence
- * HAND CASES (minor units): drawer 100000 + bank -20000 -> overdraft 20000; two overdrawn ledgers -300 and -200 add to 500; a ledger at 0 or in credit by nothing is no overdraft.
+ *   lib/books-cashflow-recurring.js recurringOf / recurringLines   a template -> its cash row, and the rows on each due day inside the window
+ * HAND CASES (minor units): rent 2500000 out on the 1st, window 2026-12-01..2027-02-15 -> 3 lines (1 Dec, 1 Jan, 1 Feb); the same rent ending 2027-01-01 -> 2 lines; an expense with a supplier is a bill, not cash that day -> no row; drawer 100000 + bank -20000 -> overdraft 20000; two overdrawn ledgers -300 and -200 add to 500; a ledger at 0 or in credit by nothing is no overdraft.
  * Unit-per-rule + refusal-path (no date -> null, no ledgers -> 0, no sentence) + fail-closed (a junk balance counts as no overdraft, never a made-up one).
  * CARD      16-finance/cash-position
  * Run: node tests/books-cashflow-parts.test.cjs   (offline; dayOf needs the engines checkout, CB_ENGINES_DIR)
  */
+// @guard
 'use strict';
 const H = require('./support/books-harness.cjs');
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
-if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exit(1); }
+if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
 const days = require('../lib/books-cashflow-days');
 const open = require('../lib/books-cashflow-opening');
+const rec = require('../lib/books-cashflow-recurring');
 
 ok('dayNumber: 1970-01-01 is day 0 and 1970-01-02 is day 1', days.dayNumber('1970-01-01') === 0 && days.dayNumber('1970-01-02') === 1);
 ok('dayNumber: a date with a time after it reads the date part (2026-11-16T06:00:00Z = 2026-11-16)', days.dayNumber('2026-11-16T06:00:00Z') === days.dayNumber('2026-11-16'));
@@ -32,4 +35,4 @@ ok('overdraftFigures: no overdraft -> no sentence (words null)', open.overdraftF
 ok('overdraftFigures: 200.00 overdrawn -> overdraft_minor 20000 and a sentence naming it and the Balance Sheet liability', (() => { const f = open.overdraftFigures([{ balance_minor: 100000 }, { balance_minor: -20000 }], 'INR'); return f.overdraft_minor === 20000 && /bank overdraft of .*200/.test(f.overdraft_words) && /Balance Sheet lists it as a liability/.test(f.overdraft_words); })());
 ok('MUTATION: a reader that counted the positive side would return 100000, not the overdrawn 20000', [{ balance_minor: 100000 }, { balance_minor: -20000 }].reduce((total, ledger) => total + (ledger.balance_minor > 0 ? ledger.balance_minor : 0), 0) !== open.overdraftOf([{ balance_minor: 100000 }, { balance_minor: -20000 }]));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
