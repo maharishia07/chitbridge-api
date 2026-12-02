@@ -15,7 +15,7 @@ const log = require('../lib/logger');
 const { validate, validateAsProblem, schemaValidate, sanitise } = require('../middleware/validate');
 const auth = require('../middleware/auth');
 const { PREF_SETS, MERGE_PATCH_SQL, prefPatch, prefSetOf } = require('../lib/entities-prefs'); // the person's preference sets (locale, ui)
-const { governanceAndLedger } = require('../lib/entities-me'); // GET /me's governance resolve and Ledger switch
+const { governanceAndLedger, packLocaleOf } = require('../lib/entities-me'); // GET /me's governance resolve and Ledger switch
 const { problem, uuidParam, textParam, softFault } = require('../lib/problem');
 const { UUID } = require('../lib/namedentity'); // the one uuid shape // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const signinLookup = require('../lib/signin-lookup'); // SEC-184: the one pre-binding reader of identities (ops.signin_candidates)
@@ -626,6 +626,7 @@ router.get('/me', auth, ...checked('GET /me'), async (req, res) => {
       ui_prefs,
       policy_flags,
       ledger_on,
+      locale: packLocaleOf(result.rows[0].country), /* the shop's pack locale: pages write dates and money in it (W-36) */
       dev_tools: devOtp.mayShowDevTools([result.rows[0].email, result.rows[0].user_id, result.rows[0].bridge_id])
     }); // W1: the web's Build preview strip; the names the tester code is checked against
     /**
