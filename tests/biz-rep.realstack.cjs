@@ -96,7 +96,7 @@ const FIXED = { 1500: 335000, 2200: -10000, 2210: 25000, 3000: -500000, 4000: -1
   await kase('MNY-REP-09', 'a posting into a closed month is refused (409, the lock in words), nothing posted; MNY-REP-10 reopen (status open), post a late cost 100.00 with no GST, profit falls by exactly 10000', async () => {
     const s = (await fixture('b')).s;
     const periods = ok(await j('/api/books/periods', { token: s.token }), 'periods').b;
-    /* 2 Dec: the month locked is the last ENDED one (the running month answers 422 PERIOD_NOT_ENDED, K-F-01); the late entries are dated in it, and the P&L window runs from it to the fixture day */
+    /* 2 Dec: the month locked is the last ENDED one (the running month answers 422 PERIOD_NOT_ENDED, K-F-01); the late entries are dated in it, and the P&L window is that one day (a window across two months answered 422 on SIT 2 Dec: the prior balance wants whole months) */
     const LOCKED = endedMonthDay('Australia/Sydney'), found = periodRowOf(periods, LOCKED);
     expect(found, 'no period row covers ' + LOCKED + ': ' + JSON.stringify(periods).slice(0, 200));
     const fy = found.fy, pno = found.pno;
@@ -106,11 +106,11 @@ const FIXED = { 1500: 335000, 2200: -10000, 2210: 25000, 3000: -500000, 4000: -1
     const late = await entry(s, 'late', 'Bank charge 15.00', [{ account: '6090', dr_minor: 1500 }, { account: '1500', cr_minor: 1500 }], LOCKED);
     expect(late.status === 409 && /lock|closed/i.test(JSON.stringify(late.b)), 'late entry expected 409 naming the closed month, got ' + say(late));
     expect(same((await tb(s)).map, before), 'the refused entry moved the books');
-    const plBefore = ok(await j('/api/books/pl?from=' + LOCKED + '&to=' + DAY, { token: s.token }), 'pl').b.profit_minor;
+    const plBefore = ok(await j('/api/books/pl?from=' + LOCKED + '&to=' + LOCKED, { token: s.token }), 'pl').b.profit_minor;
     const un = await j('/api/books/periods/' + fy + '/' + pno + '/unlock', { method: 'POST', token: s.token, body: { reason: 'late cost' } });
     expect(un.status === 200 && un.b.period.status === 'open', 'reopen ' + say(un));
     ok(await entry(s, 'late2', 'Late cost 100.00 no GST', [{ account: '6190', dr_minor: 10000 }, { account: '1500', cr_minor: 10000 }], LOCKED), 'late cost after the reopen');
-    const plAfter = ok(await j('/api/books/pl?from=' + LOCKED + '&to=' + DAY, { token: s.token }), 'pl').b.profit_minor;
+    const plAfter = ok(await j('/api/books/pl?from=' + LOCKED + '&to=' + LOCKED, { token: s.token }), 'pl').b.profit_minor;
     expect(plBefore - plAfter === 10000, 'profit moved by ' + (plBefore - plAfter) + ', hand exactly 10000');
   });
   finish('biz-rep');
