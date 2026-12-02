@@ -207,11 +207,11 @@ router.post('/enable', auth, owner, ...checked('POST /enable'), async (req, res)
     /* ⭐ CS1: the switch itself is refused for a pack-less country — the server decides, in the same sentence the screen shows */
     await withEntity(ctx(req), (h) => CS.gate(h, ctx(req)));
     const grain = ['day', 'shift', 'bill'].indexOf(b.walkin_grain) >= 0 ? b.walkin_grain : undefined;
-    const r = await B.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
+    const enabled = await B.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
     require('../lib/books-hooks').forget(ctx(req));
     /* P-F-02 / S2-F-07: a start date chosen at the switch posts the bills from that day, through the ONE backfill (books-backfill) */
     const late = b.start_date ? await require('../lib/books-backfill').run(ctx(req), { start_date: String(b.start_date), by: byOf(req) }) : null;
-    res.json({ ok: r.ok, accounts_added: r.accounts_added, fiscal_year: r.fiscal_year, parties_numbered: r.parties_numbered, backfill: late });
+    res.json({ ok: enabled.ok, accounts_added: enabled.accounts_added, fiscal_year: enabled.fiscal_year, parties_numbered: enabled.parties_numbered, backfill: late });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does A start date in -> we post every bill from that day through the one posting path, once, and say how many were posted, wait, or sit in the opening balances -> the counts and the words (owner only, safe to press again).
@@ -403,7 +403,7 @@ router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (r
     let parent = b.parent_id;
     if (!parent && b.parent_code)
       parent = ((await withEntity(e, (h) => S.accounts(h, e))).find((item) => String(item.code) === String(b.parent_code) && item.is_group) || {}).account_id;
-    const r = await B.addAccount(null, e, {
+    const added = await B.addAccount(null, e, {
       name: b.name,
       parent_id: parent,
       code: b.code != null ? b.code : b.account_code,
@@ -413,8 +413,8 @@ router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (r
     res.json({
       ok: true,
       account: Object.assign(
-        { code: r.code, account_id: r.account_id, name: r.name },
-        r.source_code !== undefined ? { source_code: r.source_code, source_code_written: r.source_code_written } : {}
+        { code: added.code, account_id: added.account_id, name: added.name },
+        added.source_code !== undefined ? { source_code: added.source_code, source_code_written: added.source_code_written } : {}
       )
     });
   } catch (err) {
@@ -1790,12 +1790,12 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
 router.post('/entries/:id/reverse', auth, ownerOrAccountant, on, ...checked('POST /entries/:id/reverse'), LiveBill.refuseLiveBill, require('../lib/books-approval').heldGate('reverse', refusalOf), async (req, res) => {
   try {
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const r = await B.reverseEntry(null, ctx(req), String(req.params.id), { by: byOf(req), reason: (req.body || {}).reason, before: require('../lib/books-suspense').reverseGuard(ctx(req), String(req.params.id)), date: (req.body || {}).date ? dateQ((req.body || {}).date, today(req)) : undefined /* BB-P1-1: the day the bank returned a cheque; none = the original's month, as before */ });
-    if (r && r.duplicate) {
-      const m = 'This entry was already reversed by ' + r.entry_no + '.';
-      return problem(req, res, { status: 409, code: 'ALREADY_REVERSED', detail: m, legacy: { error: 'Already reversed', message: m, entry_no: r.entry_no, entry_id: r.entry_id, posting_date: r.posting_date || null } });
+    const reversed = await B.reverseEntry(null, ctx(req), String(req.params.id), { by: byOf(req), reason: (req.body || {}).reason, before: require('../lib/books-suspense').reverseGuard(ctx(req), String(req.params.id)), date: (req.body || {}).date ? dateQ((req.body || {}).date, today(req)) : undefined /* BB-P1-1: the day the bank returned a cheque; none = the original's month, as before */ });
+    if (reversed && reversed.duplicate) {
+      const already = 'This entry was already reversed by ' + reversed.entry_no + '.';
+      return problem(req, res, { status: 409, code: 'ALREADY_REVERSED', detail: already, legacy: { error: 'Already reversed', message: already, entry_no: reversed.entry_no, entry_id: reversed.entry_id, posting_date: reversed.posting_date || null } });
     }
-    res.json({ ok: r.ok, off: r.off, entry_id: r.entry_id, entry_no: r.entry_no, posting_date: r.posting_date, moved: r.moved, reverses: r.reverses, reverses_entry_id: r.reverses_entry_id, items: r.items, reopened: r.reopened, words: r.words });
+    res.json({ ok: reversed.ok, off: reversed.off, entry_id: reversed.entry_id, entry_no: reversed.entry_no, posting_date: reversed.posting_date, moved: reversed.moved, reverses: reversed.reverses, reverses_entry_id: reversed.reverses_entry_id, items: reversed.items, reopened: reversed.reopened, words: reversed.words });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
