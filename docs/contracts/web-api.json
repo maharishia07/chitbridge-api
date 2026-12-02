@@ -1257,6 +1257,9 @@
     "totals": {
      "dr_minor": 1297000,
      "cr_minor": 1297000
+    },
+    "sales_by_day": {
+     "2026-10-31": 0
     }
    },
    "optional": [
@@ -1264,6 +1267,9 @@
     "entries[].evidence.cite_status",
     "entries[].evidence.flag_why",
     "entries[].source_chit_id"
+   ],
+   "free": [
+    "sales_by_day"
    ]
   },
   "GET /api/books/dues": {

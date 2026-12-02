@@ -168,6 +168,17 @@ const writes = (log) => log.filter((one) => /^\s*(INSERT|UPDATE|DELETE)/i.test(o
   check('a figure that is not a whole number of minor units is refused (4xx) and nothing is stored', a.status >= 400 && a.status < 500 && inserted().length === 0, [a.status, a.text.slice(0, 120)]);
   a = await play('POST', `/api/books/bank/statements`, Object.assign({}, STATEMENT, { file_hash: '' }), null, statementRows);
   check('a statement with no file hash is refused (4xx) and nothing is stored', a.status >= 400 && a.status < 500 && inserted().length === 0, [a.status, a.text.slice(0, 120)]);
+  /* b922 / REQ-STATEMENT-CLOSING section 6 (cb-api, 2 Dec): the two new inputs must REACH the handler through the contract's closed body lists (S33): a key missing from the list is 422 UNKNOWN_FIELD before the closing check */
+  const withKept = (closing) => (sql, params) => (/FROM bank_statement_file WHERE entity_id = \$1 AND account_id = \$2 AND sha256 = \$3/.test(sql) ? { rows: [{ closing_minor: closing }] } : statementRows(sql, params));
+  a = await play('POST', `/api/books/bank/statements`, Object.assign({}, STATEMENT, { closing_typed: true }), null, statementRows);
+  check('closing_typed reaches the handler (not 422 UNKNOWN_FIELD): signed 201 and the row says typed', a.status === 201 && inserted().length === 1 && /closing_source/.test(inserted()[0].sql) && inserted()[0].params[inserted()[0].params.length - 1] === 'typed', [a.status, a.text.slice(0, 160)]);
+  a = await play('POST', `/api/books/bank/statements`, Object.assign({}, STATEMENT, { closing_typed: false }), null, withKept(149500));
+  refused('the kept file closes at 149500 but 150000 is signed: 409 BANK_SIGNOFF_CLOSING_DIFFERS, nothing stored', a, 409, 'BANK_SIGNOFF_CLOSING_DIFFERS', () => inserted().length === 0);
+  a = await play('POST', `/api/books/bank/statements`, Object.assign({}, STATEMENT, { closing_typed: false }), null, withKept(150000));
+  check('the kept file closes at the signed figure: 201 and the row says file', a.status === 201 && inserted().length === 1 && inserted()[0].params[inserted()[0].params.length - 1] === 'file', [a.status, a.text.slice(0, 160)]);
+  a = await play('POST', `/api/books/bank/statements`, Object.assign({}, STATEMENT, { closing_typed: 'yes' }), null, statementRows);
+  check('closing_typed that is not true or false is refused (4xx), nothing stored', a.status >= 400 && a.status < 500 && inserted().length === 0, [a.status, a.text.slice(0, 120)]);
+  check('the contract lists closing_minor on the statement-files door (S33 closed body): remove it and this fails', lib('books-contract').ROUTES['POST /bank/statement-files'].body.includes('closing_minor'));
   a = await play('POST', `/api/books/bank/statements`, Object.assign({}, STATEMENT, { account: 'no-such' }), null, statementRows);
   refused('an account the books do not know is 404, nothing stored', a, 404, 'NOT_FOUND', () => inserted().length === 0);
   a = await play('POST', `/api/books/bank/statements`, STATEMENT, VIEWER, statementRows);

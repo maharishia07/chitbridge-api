@@ -1,0 +1,26 @@
+{
+ "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
+ "unraised_unmarked_max": 91,
+ "marks": {
+  "IDEMPOTENCY_KEY_REQUIRED": {
+   "mark": "api-only",
+   "why": "the screens send an Idempotency-Key on every money write (web api() idemKey, till.html idemHeaders); the 422 is for a call made without one (lib/review-mark, routes/books.js:183, routes/chits.js:5455), so no screen meets it"
+  },
+  "MARK_ADOPTER_UNKNOWN": {
+   "mark": "api-only",
+   "why": "raised by lib/review-mark.js and routes/marks.js when a mark call names no review kind the register knows; the screens always name one, so only a hand-made call meets it"
+  },
+  "NO_COUNTRY": {
+   "mark": "api-only",
+   "why": "a shop is given its country before the books open (lib/books.js:1482), so no seated screen provokes it; two screens still read it (web accounts.html, cap-mis-trend.js) so the words are kept if one ever does"
+  },
+  "BOOKS_FOR_NOT_HERE": {
+   "mark": "middleware",
+   "why": "raised in middleware/books-grant.js for any route outside the three books mounts that carries X-Books-For"
+  },
+  "BOOKS_FOR_READ_ONLY": {
+   "mark": "middleware",
+   "why": "raised in middleware/books-grant.js for a write on a read-only door that carries X-Books-For"
+  }
+ }
+}
