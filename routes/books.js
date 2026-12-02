@@ -1022,9 +1022,10 @@ async function meName(req, db, e) {
 }
 /** RAIL-146m: a payment answer for THIS reader — a supplier payment (out) asks can_see_costs ONCE (lib/cost.isCostBlind, fail-closed) and a blind
  *  co-assist gets the same shape with the purchase money null (lib/dues-view R7); a customer payment and the owner never read the flag — their bytes are untouched */
-async function forPayer(req, e, kind, direction, answer) {
-  const blind = direction === 'out' && (await require('../lib/cost').isCostBlind(req, e));
-  return blind ? require('../lib/dues-view').blindPayment(kind, answer, direction) : answer;
+async function forPayer(req, e, kind, direction, answer, side) {
+  const DV = require('../lib/dues-view');
+  if (!(side ? DV.paymentSide(direction, side) === 'supplier' : direction === 'out')) return answer; /* FIN-146b: the derived side (when the door has it) decides whose money this is, not the direction alone */
+  return (await require('../lib/cost').isCostBlind(req, e)) ? DV.blindPayment(kind, answer, direction, side) : answer;
 }
 /** RAIL-146n: the statement / ledger / cheques answer for THIS reader: ONE can_see_costs read (fail-closed), then lib/dues-view R9; the owner and a cost-seeing actor get their bytes untouched */
 async function forBooksDoor(req, e, kind, answer, opt) {
@@ -1090,11 +1091,12 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
         why: prop.why,
         warnings,
         words: B.previewWords(prop, name, q.direction),
+        side: await B.paySide(h, e, q.party, q.direction), /* FIN-146b: record-time side, the same reader recordPayment asks */
         mark_actions: marking ? marking.mark_actions : undefined,
         checks: marking ? true : undefined /* says the rows below carry the bill checks, so a caller never mistakes an older answer for "every bill paid" */
       };
     });
-    res.json(await forPayer(req, e, 'preview', q.direction, { currency: out.currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }));
+    res.json(await forPayer(req, e, 'preview', q.direction, { currency: out.currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1159,6 +1161,7 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
       });
       if (!rec.payment.duplicate) rec.outcome = await outcomeFor(h, e, q, rec, name);
       rec.advice = await adviceOf(req, h, e, { question: q, rec, payer: who, date, reference: b.reference });
+      rec.side = await B.paySide(h, e, party, direction, { payment_id: rec.payment.payment_id }); /* FIN-146b: the one side reader; the answer below names its own keys, so this never reaches the body */
       return rec;
     });
     /* a bill settled here is a step of R-1400 (lib/bill-privacy) — after the commit, best effort, as /confirm does for "Choose the bills" */
@@ -1171,7 +1174,7 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
         console.error('bill money steps:', e2.message);
       }
     }
-    res.json(await forPayer(req, e, 'record', direction, { ok: true, payment: out.payment, posted: out.posted, allocation: out.allocation, outcome: out.outcome, advice: out.advice })); /* a replay has no allocation or outcome: undefined leaves the JSON as before */
+    res.json(await forPayer(req, e, 'record', direction, { ok: true, payment: out.payment, posted: out.posted, allocation: out.allocation, outcome: out.outcome, advice: out.advice }, out.side)); /* a replay has no allocation or outcome: undefined leaves the JSON as before */
   } catch (err) {
     if (err && err.code === 'ALREADY_PAID') return alreadyPaid(res, err);
     problem(req, res, refusalOf(err, req));
@@ -1194,10 +1197,10 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
       const p = await S.payment(h, e, id);
       if (!p) return null;
       const advice = await B.adviceFor(h, e, p, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready: await S.adviceReady(h, e) });
-      return Object.assign(advice, { direction: p.direction }); /* RAIL-146m: the side decides who may read the figures */
+      return Object.assign(advice, { direction: p.direction, side: await B.paySide(h, e, p.party_id, p.direction, { payment_id: p.payment_id }) }); /* RAIL-146m: the side decides who may read the figures (FIN-146b: the derived side) */
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    res.json(await forPayer(req, e, 'advice', out.direction, { currency: curOf(req), payment_id: out.payment_id, party: out.party, advice: out.advice, may: out.may, words: out.words, body: out.body, share: out.share }));
+    res.json(await forPayer(req, e, 'advice', out.direction, { currency: curOf(req), payment_id: out.payment_id, party: out.party, advice: out.advice, may: out.may, words: out.words, body: out.body, share: out.share }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1485,11 +1488,12 @@ router.post('/payments/:id/propose', auth, noKey, editor, payOut('stored'), on, 
         on_account_minor: prop.items.length ? prop.on_account_minor : 0,
         skipped: prop.skipped,
         why: prop.why,
-        direction: p.direction
+        direction: p.direction,
+        side: await B.paySide(h, e, p.party_id, p.direction, { payment_id: id })
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    res.json(await forPayer(req, e, 'propose', out.direction, { payment_id: id, proposal: out.proposal, open_minor: out.open_minor, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why }));
+    res.json(await forPayer(req, e, 'propose', out.direction, { payment_id: id, proposal: out.proposal, open_minor: out.open_minor, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
