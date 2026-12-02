@@ -10,11 +10,11 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 233 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 230 | `rows` | `crm.js` | still in them: |
-| 210 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 231 | `rows` | `crm.js` | still in them: |
+| 211 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 201 | `words` | `variant.browser.js` |  |
 | 168 | `withEntity` | `books-hooks.js` |  |
-| 157 | `answer` | `availability.js` | from March; then nearest. |
+| 158 | `answer` | `availability.js` | from March; then nearest. |
 | 153 | `item` | `bank-band.js` |  |
 | 151 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 144 | `money` | `bill-privacy.js` | the api's line money: |
@@ -102,10 +102,10 @@ of file each thing is; this says what already does the job.
 | 47 | `entries` | `books-store.js` |  |
 | 47 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 46 | `flags` | `cmdb.js` | the flags a record raises about itself — |
+| 45 | `money` | `cart.js` |  |
 | 45 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 45 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 44 | `load` | `books-grant-view.js` |  |
-| 44 | `money` | `cart.js` |  |
 | 44 | `changes` | `books-store.js` |  |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 43 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
@@ -127,7 +127,7 @@ of file each thing is; this says what already does the job.
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 38 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
-| 37 | `bkMoney` | `cap-books.js` |  |
+| 37 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 36 | `bkDate` | `cap-books.js` |  |
 | 36 | `shown` | `country-compare.js` | one side's value for the line: |
 | 36 | `reason` | `lab-kit.js` | W9: |
@@ -168,14 +168,14 @@ of file each thing is; this says what already does the job.
 | 30 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 30 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 30 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
+| 29 | `payment` | `books-store.js` |  |
 | 29 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 28 | `cblog` | `core.js` | const __cblog = []; |
+| 28 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
 | 28 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 28 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
-| 28 | `payment` | `books-store.js` |  |
 | 27 | `figures` | `bank-demo.js` |  |
 | 27 | `side` | `books-grant-reports.js` |  |
-| 27 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
 | 27 | `more` | `lab-kit.js` | idKey: |
 | 27 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 27 | `plan` | `crm-leads.js` | versus new is the owner's decision (docs/critique/CRM-247-248.md), never made here. |
