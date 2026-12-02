@@ -105,7 +105,7 @@ const itm = (x) => x.itms[0].itm_det;
   ok('lib/tax-lines.js has no B2CL limit of its own and no b2cs summing (the engine\'s B2CL_LIMITS is the one home)', !/const B2CL_LIMIT\b/.test(taxLines) && !/b2cs\.set\(/.test(taxLines) && /require\('\.\/gst-returns'\)/.test(taxLines));
   const gstReturns = fs.readFileSync(path.join(HERE, 'lib', 'gst-returns.js'), 'utf8');
   ok('lib/gst-returns.js is the ADOPTED engine copy carrying B2CL_LIMITS with the 2024-08 row', /ADOPTED from chitbridge-engines/.test(gstReturns.split('\n')[0]) && /from: '2024-08', limit: 100000/.test(gstReturns));
-  for (const [file, pattern] of [['routes/tax.js', /T\.gstr1\(ledger, meParty, bounds\.period\)/], ['lib/books-pack.js', /T\.gstr1\(led\.ledger, led\.me, led\.bounds\.period\)/]])
+  for (const [file, pattern] of [['routes/tax.js', /T\.gstr1\(ledger, meParty, bounds\.period\)/], ['lib/books-pack.js', /(?:T|taxLines)\.gstr1\(led\.ledger, led\.me, led\.bounds\.period\)/]])
     ok(file + ' reads GSTR-1 through tax-lines.gstr1 (the one door to the engine)', pattern.test(fs.readFileSync(path.join(HERE, file), 'utf8')));
 
   console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');

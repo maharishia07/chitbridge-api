@@ -78,7 +78,7 @@ const walk = (dir, re, out) => { for (const f of fs.readdirSync(dir, { withFileT
     !/\|\|\s*'INR'/.test(src('lib/books-store.js')) && !/fy_start_month \|\| 4/.test(src('lib/books-store.js')) && !/meRow\.currency_code \|\| 'INR'/.test(src('routes/network-design.js'))
     && !/currency: me\.currency_code \|\| \(pack && pack\.currency\) \|\| 'INR'/.test(src('lib/profile.js')) && !/\.currency\) \|\| 'INR'/.test(till));
   ok('M4 the sentence is typed once: books.enable and till read country-setup.MONEY_UNSTATED',
-    /throw refuse\(CS\.MONEY_UNSTATED, 'NO_MONEY'\)/.test(src('lib/books.js')) && walk(path.join(API, 'lib'), /\.js$/, []).concat(walk(path.join(API, 'routes'), /\.js$/, []))
+    /throw refuse\((?:CS|countrySetup)\.MONEY_UNSTATED, 'NO_MONEY'\)/.test(src('lib/books.js')) && walk(path.join(API, 'lib'), /\.js$/, []).concat(walk(path.join(API, 'routes'), /\.js$/, []))
       .filter((f) => /month its year starts \(Country setup\)/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.basename(f)).join() === 'regional.js' /* N1: typed once, in regional.js ... */
       && /MONEY_UNSTATED = require\('\.\/regional'\)\.NO_CURRENCY_SAYS/.test(src('lib/country-setup.js'))); /* ... and country-setup reads it from there */
   const mig = fs.readFileSync(path.join(API, 'migrations', 'archive', 'b400_currency_no_default.sql'), 'utf8');

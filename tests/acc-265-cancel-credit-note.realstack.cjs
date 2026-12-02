@@ -18,6 +18,7 @@
 const { Client } = require('pg');
 const H = require('./lib/truth-harness.cjs');
 const { API, j, ok, pause, kase, expect, bill, creditNote, freshShop, finish } = H;
+const { asOfAll } = require('./lib/shop-day.cjs'); /* the books "so far", never a fixed day (2 Dec: the sale posted on the 2nd, the read stopped at 11-30 and answered {}) */
 const RUN = 'a265' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const piece = { id: undefined, name: 'Steel box ' + RUN, unit: 'piece', price: 1000, gst_rate: 18 };
 const tax = require('../lib/tax');
@@ -34,7 +35,7 @@ const NOTE_TB = { 1300: 82600, 4000: -100000, 4090: 30000, 2200: -6300, 2201: -6
 /** the trial balance as { code: dr - cr } in minor units, zero rows dropped (books settle after the commit: a short wait first) */
 async function tb(token) {
   await pause(3500);
-  const r = ok(await j('/api/books/trial-balance?asOf=2026-11-30', { token }), 'trial balance').b;
+  const r = ok(await j('/api/books/trial-balance?asOf=' + asOfAll(), { token }), 'trial balance').b;
   const out = {};
   (r.rows || []).forEach((row) => { const net = (row.dr_minor || 0) - (row.cr_minor || 0); if (net) out[row.code] = net; });
   return out;

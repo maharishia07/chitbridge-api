@@ -185,6 +185,11 @@ const minor = (rupees) => Math.round(rupees * 100);
   ok('F5b: in words, naming the bill and saying the return carries the figures as issued', /^Bill T20: the invoice the till issued does not match/.test(oct2.tax_differs[0].words) && /as issued/.test(oct2.tax_differs[0].words), oct2.tax_differs[0].words);
   ok('F5b: with the differing field named (the CGST the till left out)', oct2.tax_differs[0].differences.length > 0 && JSON.stringify(oct2.tax_differs[0].differences).indexOf('gst') >= 0, JSON.stringify(oct2.tax_differs[0].differences));
 
+  /* lib/tax-copy-words (moved out of tax-copy, same answers): a bill is named by the number on its own paper; a booked copy and an empty month name nothing, and none of them throws */
+  const TW = require(path.join(H.API, 'lib', 'tax-copy-words'));
+  eq('tax-copy-words · numberOf: bill_no first, else printed_as, else null (never the id)', [TW.numberOf({ business_json: { bill_no: 'B7', printed_as: 'P1' } }), TW.numberOf({ business_json: { printed_as: 'P1' } }), TW.numberOf({ chit_id: 'c1' })], ['B7', 'P1', null]);
+  eq('tax-copy-words · a copy the books hold names no gap and an empty month names no unread bill: nothing is refused or invented', [TW.booksGapOf({ chit_id: 'c1', books_posting_date: '2026-10-02' }, '2026-10', '2026-10-02'), TW.unreadCopies([], { skipped: [], rows: [] })], [null, []]);
+
   console.log('\n' + (fail ? '  FAILED ' + fail : '  PASSED ' + pass) + ' · ' + (pass + fail) + ' checks\n');
   process.exit(fail ? 1 : 0);
 })().catch((e) => {

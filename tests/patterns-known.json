@@ -98,12 +98,6 @@
    "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
   },
   {
-   "fp": "PD lib/books.js :: else note = 'Left on account, not set against ' + entryEvent.against_ref + ': ' + (confirmation.why || 'refuse",
-   "verdict": "SAME FAULT",
-   "where": "AU-C4-S1 (payment note on the Day book)",
-   "why": "the note names the bill by against_ref, which for a rail bill is the id; keeper books-bill-ref.shownRef (the debit-note writer already uses it)"
-  },
-  {
    "fp": "PD lib/chit-bill-step.js :: detail: 'The status of bill ' + String(chit_id).slice(0, 8) + ' changed to ' + step.step + ' and stands. Its l",
    "verdict": "FINE",
    "where": "-",
@@ -150,24 +144,6 @@
    "verdict": "FINE",
    "where": "-",
    "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
-  },
-  {
-   "fp": "PD lib/tax-copy.js :: const label = 'Bill ' + (number || row.chit_id);",
-   "verdict": "SAME FAULT",
-   "where": "OUTSIDE (tax copy freeze, cb-accounting)",
-   "why": "'Bill ' + (number || chit_id) falls back to the id when the bill has no number; say 'a bill without a number'"
-  },
-  {
-   "fp": "PD lib/tax-copy.js :: failed.push({ chit_id: h.chit_id, why: 'Bill ' + h.chit_id + ': it could not be read.' });",
-   "verdict": "SAME FAULT",
-   "where": "OUTSIDE (tax copy freeze, cb-accounting)",
-   "why": "'Bill ' + (number || chit_id) falls back to the id when the bill has no number; say 'a bill without a number'"
-  },
-  {
-   "fp": "PD lib/tax-copy.js :: return { chit_id: copy.chit_id, why: 'Bill ' + (number || copy.chit_id) + ': ' + reason(total) };",
-   "verdict": "SAME FAULT",
-   "where": "OUTSIDE (tax copy freeze, cb-accounting)",
-   "why": "'Bill ' + (number || chit_id) falls back to the id when the bill has no number; say 'a bill without a number'"
   },
   {
    "fp": "PD routes/books.js :: if (seen.has(against_ref)) return { words: 'Bill ' + against_ref + ' is listed twice; give it one amount.' };",
