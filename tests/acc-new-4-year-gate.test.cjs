@@ -69,6 +69,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   WHO = owner(AE, 'Deira Stores');
   await X.store.saveSetting(X.db, AE, { enabled: false, country: 'AE' });
   ok('AE: the ledger is on', (await q('POST', '/enable', {})).body.ok === true);
+  await X.store.lowerStart(X.db, AE, '2026-01-05T00:00:00Z'); /* switched on on the simulated day (DAY above): the books' start the PATTERN-A close gate reads, so January 2026 is not "before your books" */
   DAY = '2027-01-10';
   const a0 = await q('GET', '/year/' + AEFY + '/status'), ra = returnOpen(a0.body);
   ok('AE status: return_open FIRES with no stagger stored, naming the twelve open months', a0.status === 200 && ra && ra.periods.length === 12 && ra.periods[0] === 'Jan 2026' && ra.periods[11] === 'Dec 2026' && a0.body.can_close === false, JSON.stringify(a0.body.refusals));
@@ -94,6 +95,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   DAY = '2026-01-05';
   await X.store.saveSetting(X.db, AENOTRN, { enabled: false, country: 'AE' });
   ok('AE no TRN: the ledger is on', (await q('POST', '/enable', {})).body.ok === true);
+  await X.store.lowerStart(X.db, AENOTRN, '2026-01-05T00:00:00Z'); /* as above: the simulated switch-on day is the books' start */
   DAY = '2027-01-10';
   const a3 = await q('GET', '/year/' + AEFY + '/status');
   ok('AE no TRN: no return_open (it files no VAT201)', !returnOpen(a3.body), JSON.stringify(a3.body.refusals));

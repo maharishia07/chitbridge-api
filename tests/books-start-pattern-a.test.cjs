@@ -56,7 +56,7 @@ console.log('· W-11: the To do row names the start and offers the way in; the c
 const handleOf = (row) => ({ query: async () => ({ rows: [row] }) });
 const outside = (async () => {
   const periods = await BS.outsideReturns(handleOf({ registered_on: '2026-07-01', created: '2026-12-02' }), 'e1', pack, '2026-12-02', today);
-  ok('the periods before the books start that the shop owed: FY27 Q1 only', labels(periods) === 'FY27 Q1', labels(periods));
+  ok('the periods before the books start that the shop owed: FY27 Q1 only', periods.length === 1 && /^FY27 Q1/.test(periods[0].label), labels(periods)); /* the engine's label may carry the months after the name (FY27 Q1 (Jul-Sept 2026)); the period is the same */
   const rows = [];
   BS.addOutsideRow((kind, count, words, action, items) => rows.push({ kind, count, words, action, items }), periods, '2026-12-02', 'BAS');
   const row = rows[0] || {};
