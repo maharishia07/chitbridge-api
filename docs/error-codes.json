@@ -4795,6 +4795,18 @@
    ]
   },
   {
+   "code": "COUNTRY_NOT_OFFERED",
+   "status": "422",
+   "title": "Country not open yet",
+   "shopkeeper": "That country is not open for new businesses yet.",
+   "hint": "Pick a country from the list.",
+   "owner_area": "country-setup",
+   "since": "2026-12-01",
+   "raised_by": [
+    "POST /api/entities/register"
+   ]
+  },
+  {
    "code": "COUNTRY_SETUP_ZONE",
    "status": "400",
    "title": "Time zone needed",
