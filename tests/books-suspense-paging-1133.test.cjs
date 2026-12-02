@@ -32,4 +32,4 @@ const sum = (list) => list.reduce((acc, i) => acc + i.open_minor, 0);
 t('open total of the pages equals the unpaged figure', sum(pages.flatMap((p) => p.parked)) === sum(unpaged));
 t('a bad page number is page 1', pageOf(items, 100, 'x').page === 1 && pageOf(items, 100, 0).page === 1);
 console.log(fail ? '\n' + fail + ' FAILED' : '\nall ok');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
