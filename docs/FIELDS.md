@@ -1551,6 +1551,12 @@ Written by: lib/review-mark.js set (the one writer, through the DB function revi
 |---|---|---|
 | `entity.ledger_on` | boolean. `true` only when the shop (an actor: its employer) has the Ledger switched on; `false` when off, not yet set up, or unreadable. | Source: `lib/books-store.setting` (the same row the books gate reads via settingOf, routes/books.js `on`), read in the one withEntity scope with no savepoint pair so /me stays at 5 round trips. Read by web app.html (boot: show the Ledger door), crm.html (Dues column) and accounts.html (off card), which no longer ask `GET /books/health` just to learn this: that route answers 404 LEDGER_OFF by design and the console showed a failed request on the first screen. Never defaults to on. |
 
+## GET /api/entities/me · `entity.locale` (W-36, 2026-12-02)
+
+| Key | Meaning | Source and readers |
+|---|---|---|
+| `entity.locale` | object `{ format, langs[], cur[] }` or null. The shop's country pack's own locale: `format` is the BCP 47 tag its dates and money are written in (NZ: en-NZ), `langs` the languages the pack offers, `cur` its money. null when the shop has no country, no pack, or a pack with no locale.format: never a guess. | Source: `lib/entities-me.packLocaleOf` over `regulation.packFor(country).locale` (pack data; no table in code). Read by the web avatar, which passes it to `CBLocale.hydrate(prefs, { country, locale })` so a page that loads no packs writes the shop's dates and money in the pack's tag instead of the browser's. Guard: tests/pack-locale-me.test.cjs fails for a registered pack with no locale.format. |
+
 ## The bank answer · open-bill keys and the new blockers (BANK 2026-11-17, engines `bank-recon` · `bank-project`, branch next/engines-1118)
 
 Written by the engine on the device (`bank-recon` propose, src/bank-recon.js); never stored by the API, carried only as the bank screen's own answer. Read by the bank screen and the owner. Amounts are integer minor units in the line's currency.
