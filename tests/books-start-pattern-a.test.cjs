@@ -65,6 +65,15 @@ const outside = (async () => {
   ok('no start known: no such row', none.length === 0);
   const early = await BS.outsideReturns(handleOf({ registered_on: '2026-12-01' }), 'e1', pack, '2026-12-02', today);
   ok('registered on 1 Dec (after Q1): Q1 was never owed, so no row', early.length === 0, labels(early));
+  /* W-18 round: the rows come from the PACK (returns.outside_rows), the periods from its first frequency; AE lists none, and no country literal is read here */
+  const ae = require('../lib/country').packFor('AE');
+  const aeRows = await BS.outsideReturns(handleOf({ registered_on: '2026-07-01', created: '2026-12-02' }), 'e1', ae, '2026-12-02', today);
+  ok('AE (no outside_rows in its pack): no row, whatever its return is', aeRows.length === 0, labels(aeRows));
+  const monthlyFirst = Object.assign({}, pack, { returns: Object.assign({}, pack.returns, { frequencies: ['monthly', 'quarterly'] }) });
+  const monthly = await BS.outsideReturns(handleOf({ registered_on: '2026-07-01', created: '2026-12-02' }), 'e1', monthlyFirst, '2026-12-02', today);
+  ok('the period is the pack's first frequency, not a hard-coded quarterly: monthly first lists Jul to Nov (5 periods)', monthly.length === 5, labels(monthly));
+  const noField = Object.assign({}, pack, { returns: Object.assign({}, pack.returns, { outside_rows: undefined }) });
+  ok('a pack without the field lists none (a pinned older version, or another country)', (await BS.outsideReturns(handleOf({ registered_on: '2026-07-01' }), 'e1', noField, '2026-12-02', today)).length === 0);
   const stub = { query: async (sql) => (/fiscal_period/.test(sql) ? { rows: FY27 } : { rows: [] }) };
   let refused = null;
   try { await BS.refuseBeforeBooks(stub, 'e1', SHOP, { end: '2026-09-30', label: 'FY27 Q1' }, 'close'); } catch (err) { refused = err; }
