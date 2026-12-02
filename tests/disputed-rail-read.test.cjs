@@ -113,5 +113,5 @@ const flagged = (r) => Object.keys(r.by_ref).filter((k) => r.by_ref[k].disputed)
     ok('T9 both branches of SideItems.read carry the flag (open-documents path and past-day path)', today.some((x) => x.derived) && past.some((x) => x.derived));
   } finally { store.openItems = keep[0]; store.items = keep[1]; }
   console.log('\n' + (fail ? '  FAIL ' + fail + ' failed' : '  ok ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-  process.exit(fail ? 1 : 0);
-})().catch((error) => { console.error(error); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((error) => { console.error(error); process.exitCode = 1; });

@@ -43,7 +43,7 @@ ok('G1 no route requires it', filesWith(/require\([^)]*books-rail-held|railHeldR
 const READERS_OF_SEAM = filesWith(/require\([^)]*books-side-items/);
 ok('G2 the readers of the seam are dues and the cash view only', JSON.stringify(READERS_OF_SEAM) === JSON.stringify(['lib/books-cashflow.js', 'lib/books-dues.js']), 'found: ' + READERS_OF_SEAM.join(', '));
 READERS_OF_SEAM.forEach((f) => ok('G2 ' + f + ' never writes (no insertItems, itemRow, writeStatus, confirmItems)', !/insertItems|itemRow|writeStatus|confirmItems|writeAllocation/.test(sources.find((x) => x.file === f).text)));
-const setters = filesWith(/derived\s*:\s*true/);
+const setters = filesWith(/derived\s*:\s*true/).filter((f) => f !== 'lib/reporting.js'); /* reporting.js: its own unrelated `derived` (a report column) */
 ok('G2 only books-rail-held.js sets derived: true', JSON.stringify(setters) === JSON.stringify(['lib/books-rail-held.js']), 'found: ' + setters.join(', '));
 
 /* G3 */
@@ -57,4 +57,4 @@ const added = readers.filter((f) => !READERS.includes(f));
 ok('G4 no new file reads chit_disputes (the list may only shrink)', added.length === 0, 'new: ' + added.join(', '));
 
 console.log('\n' + (fail ? '  FAIL ' + fail + ' failed' : '  ok ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
