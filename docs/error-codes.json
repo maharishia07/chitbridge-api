@@ -1828,6 +1828,18 @@
    ]
   },
   {
+   "code": "BEFORE_BOOKS_START",
+   "status": "422",
+   "title": "Before your books start",
+   "shopkeeper": "This period is before the day your books start, so there is nothing here to close.",
+   "hint": "If you lodged it outside ChitBridge, leave it. To have its figures here, bring them in as opening balances.",
+   "owner_area": "accounting",
+   "since": "2026-12-02",
+   "raised_by": [
+    "POST /api/books/gst/close"
+   ]
+  },
+  {
    "code": "BILL_NOT_RECORDED",
    "status": "varies",
    "title": "Bill not recorded",
