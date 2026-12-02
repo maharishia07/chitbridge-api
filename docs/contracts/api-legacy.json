@@ -39823,6 +39823,48 @@
       "error": "Not migrated yet",
       "message": "Privacy records arrive after the next update. A request to stop messages, and a privacy request, cannot be recorded yet. Do not message that customer; write the request down and record it after the update."
      }
+    },
+    {
+     "scenario": "prefs-body-not-an-object",
+     "status": 422,
+     "body_keys": {
+      "code": "CRM_BAD_REQUEST",
+      "error": "(body) must be a object.",
+      "message": "(body) must be a object.",
+      "type": "https://chitbridge.com/problems/crm_bad_request",
+      "title": "Bad request",
+      "status": 422,
+      "detail": "(body) must be a object.",
+      "hint": "Send the fields as one JSON object, each once.",
+      "request_id": "req-test",
+      "field": "(body)",
+      "errors": [
+       {
+        "field": "(body)",
+        "code": "WRONG_VALUE",
+        "detail": "(body) must be a object."
+       }
+      ]
+     },
+     "fixture": {
+      "code": "CRM_BAD_REQUEST",
+      "error": "(body) must be a object.",
+      "message": "(body) must be a object.",
+      "type": "https://chitbridge.com/problems/crm_bad_request",
+      "title": "Bad request",
+      "status": 422,
+      "detail": "(body) must be a object.",
+      "hint": "Send the fields as one JSON object, each once.",
+      "request_id": "req-test",
+      "field": "(body)",
+      "errors": [
+       {
+        "field": "(body)",
+        "code": "WRONG_VALUE",
+        "detail": "(body) must be a object."
+       }
+      ]
+     }
     }
    ]
   },
@@ -40151,6 +40193,48 @@
       "error": "Failed",
       "message": "Something went wrong — please try again."
      }
+    },
+    {
+     "scenario": "outcome-body-not-an-object",
+     "status": 422,
+     "body_keys": {
+      "code": "CRM_BAD_REQUEST",
+      "error": "(body) must be a object.",
+      "message": "(body) must be a object.",
+      "type": "https://chitbridge.com/problems/crm_bad_request",
+      "title": "Bad request",
+      "status": 422,
+      "detail": "(body) must be a object.",
+      "hint": "Send the fields as one JSON object, each once.",
+      "request_id": "req-test",
+      "field": "(body)",
+      "errors": [
+       {
+        "field": "(body)",
+        "code": "WRONG_VALUE",
+        "detail": "(body) must be a object."
+       }
+      ]
+     },
+     "fixture": {
+      "code": "CRM_BAD_REQUEST",
+      "error": "(body) must be a object.",
+      "message": "(body) must be a object.",
+      "type": "https://chitbridge.com/problems/crm_bad_request",
+      "title": "Bad request",
+      "status": 422,
+      "detail": "(body) must be a object.",
+      "hint": "Send the fields as one JSON object, each once.",
+      "request_id": "req-test",
+      "field": "(body)",
+      "errors": [
+       {
+        "field": "(body)",
+        "code": "WRONG_VALUE",
+        "detail": "(body) must be a object."
+       }
+      ]
+     }
     }
    ]
   },
@@ -40320,6 +40404,48 @@
      "fixture": {
       "error": "Failed",
       "message": "Something went wrong — please try again."
+     }
+    },
+    {
+     "scenario": "stage-body-not-an-object",
+     "status": 422,
+     "body_keys": {
+      "code": "CRM_BAD_REQUEST",
+      "error": "(body) must be a object.",
+      "message": "(body) must be a object.",
+      "type": "https://chitbridge.com/problems/crm_bad_request",
+      "title": "Bad request",
+      "status": 422,
+      "detail": "(body) must be a object.",
+      "hint": "Send the fields as one JSON object, each once.",
+      "request_id": "req-test",
+      "field": "(body)",
+      "errors": [
+       {
+        "field": "(body)",
+        "code": "WRONG_VALUE",
+        "detail": "(body) must be a object."
+       }
+      ]
+     },
+     "fixture": {
+      "code": "CRM_BAD_REQUEST",
+      "error": "(body) must be a object.",
+      "message": "(body) must be a object.",
+      "type": "https://chitbridge.com/problems/crm_bad_request",
+      "title": "Bad request",
+      "status": 422,
+      "detail": "(body) must be a object.",
+      "hint": "Send the fields as one JSON object, each once.",
+      "request_id": "req-test",
+      "field": "(body)",
+      "errors": [
+       {
+        "field": "(body)",
+        "code": "WRONG_VALUE",
+        "detail": "(body) must be a object."
+       }
+      ]
      }
     }
    ]
