@@ -45,6 +45,7 @@ The header lines carry CALLED BY and FLOW; this index does not repeat them, so i
 | `lib/books-reconcile.js` | the frequent finder of a posting-purpose chit that has no entry (the derived outbox), its pool guard and cap, and the figures GET /health reads | 14-accounting/books-health-to-do-outbox |
 | `lib/books-recurring.js` | recurring entries (b281): templates that are events not journals, the daily sweep that proposes or auto-posts a due one, and the accrual reversals due that day | 14-accounting/recurring-entries |
 | `lib/books-replay.js` | allocationHash · replayOf · ALLOC_REPLAY_WINDOW_MS — nothing else decides what a replay is | 16-finance/collections |
+| `lib/books-sale-waits.js` | when a sale waits for a tax answer: registrationWait (nobody stated the registration, ACC-198) · saleUndecided (a taxed sale whose supply cannot be decided) · withRegistration · mayChargeTax; moved out of lib/books-hooks.js, no change of output | 16-finance/books-posting |
 | `lib/books-store.js` | every SQL statement of the books: entries · lines · balances · the pages · the tax entry lines. | 16-finance/books-store |
 | `lib/books-tally.js` | the pack's Tally files (masters + vouchers, one voucher per entry, REMOTEID = the entry id). | 16-finance/books-pack |
 | `lib/books-todo.js` | the books to-do: what a period still needs before it closes (unposted · unmatched · unpaid), in the shop's words. | 16-finance/books-todo |
@@ -350,6 +351,7 @@ The header lines carry CALLED BY and FLOW; this index does not repeat them, so i
 | `lib/supply-store.js` | supply_item and the purchase of supplies (cost and stock only; books_posted is false — R9) | 16-finance/supply-store |
 | `lib/supportcopy.js` | the copy of a shop's incident or requirement to our support queue, as a ticket (a chit from the shop to the operator): toOperator never throws, it answers { copied, why … | 25-ai-cb-assist-and-support-desks/support-desks |
 | `lib/tax-contract.js` | the contract of routes/tax.js and routes/invoice.js: each route's OpenAPI operation (S9) and the one way their refusals and faults are worded (taxSaid, faultOf). | 15-tax-and-country-packs/tax-compute-rate-invoice-tax |
+| `lib/tax-copy-words.js` | the bills a tax return names in words instead of dropping: issued-differs (F5b) · reversed or not in the books (ACC-270) · unread (ACC-268); moved out of lib/tax-copy.js, no change of output | 16-finance/books-posting |
 | `lib/tax-copy.js` | a chit's tax record: its parties (who sells, the seller's price-includes-tax — policy.flagOf with its country), its invoice, the freeze. | 15-tax-and-country-packs/tax-compute-rate-invoice-tax |
 | `lib/tax-engine.browser.js` | THE COUNTRY HELPERS (R1). Athi, 2026-10-16: "each country should have its own engine … if there are shared functionalities, (from the title line, to confirm) | (to confirm) |
 | `lib/tax-facts.js` | SCHEMES (the registration schemes a shop can state) and taxFactsOf(taxReg, number, flags) | 28-platform-and-operations/country-setup |
