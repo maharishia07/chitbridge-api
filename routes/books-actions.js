@@ -48,6 +48,7 @@ async function ledgerOn(req, res, next) {
     return answer(req, res, err);
   }
 }
+const ACTION_AUDITOR_WORDS = 'An auditor proposes an adjusting journal. Everything else is the firm's or the owner's.';
 const actingAuditor = (req) => !!req.acting_for_grant && req.identity && req.identity.acting_preset === 'auditor';
 const actingAdviser = (req) => !!req.acting_for_grant && req.identity && req.identity.acting_preset === 'adviser';
 /** the firm's team only (prepare, review): a person acting under a live ADVISER grant, never the owner and never an auditor */
@@ -61,6 +62,7 @@ function firmOnly(req, res, next) {
  */
 async function firmOrBookkeeper(req, res, next) {
   if (actingAdviser(req)) return next();
+  if (actingAuditor(req)) return auditorProposes(req, res, next);
   if (!approval.isBookkeeperSeat(req)) return firmOnly(req, res, next);
   try {
     if (await approval.approvalOn(storeOf(req))) return next();
@@ -69,8 +71,13 @@ async function firmOrBookkeeper(req, res, next) {
   }
   return problem(req, res, { status: 409, code: 'BOOKS_OWNER_APPROVES_OFF', detail: 'The owner has not asked to approve entries. Record it in the Day book and it posts.', legacy: { error: 'The owner has not asked to approve entries. Record it in the Day book and it posts.', message: 'The owner has not asked to approve entries. Record it in the Day book and it posts.' } });
 }
-/** the preparer: the firm's person, or the shop's own Bookkeeper (no firm, no grant) */
-const preparerOf = (req) => (actingAdviser(req) ? firmActor(req) : approval.makerOf(req));
+/** ACC-375: an auditor under a live auditor grant PROPOSES an adjusting journal (nothing else, checked again in lib/books-action): the door is open for the journal kind only, the body is read once by the one journal reader */
+function auditorProposes(req, res, next) {
+  if (req.body && req.body.kind === 'journal') return next();
+  return problem(req, res, { status: 422, code: 'ACTION_KIND_NOT_FOR_AUDITOR', detail: ACTION_AUDITOR_WORDS, legacy: { error: ACTION_AUDITOR_WORDS, message: ACTION_AUDITOR_WORDS } });
+}
+/** the preparer: the firm's person (an auditor is stamped the same way, with its own role), or the shop's own Bookkeeper (no firm, no grant) */
+const preparerOf = (req) => (actingAdviser(req) ? firmActor(req) : actingAuditor(req) ? Object.assign(firmActor(req), { auditor: true }) : approval.makerOf(req));
 /** the firm's team or the owner of the books (the queue, one action, a return) */
 function firmOrOwner(req, res, next) {
   if (actingAdviser(req) || (!req.acting_for_grant && isOwner(req))) return next();

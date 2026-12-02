@@ -126,6 +126,8 @@ const adviserDoor = (method, fullPath) => (ADVISER_TESTS.find((item) => item.tes
  */
 const EVIDENCE_PATHS = [/^[/]api[/]tax[/]gstr[/]?$/ /* M-F-02 (21 Nov): GSTR-1 / 3B are returns, read like the books' own returns by an adviser or auditor grant (GRANT_READS); the route gates them with moneyReader */, /^\/api\/books-actions\/?$/, /^\/api\/books-actions\/[^/]+\/?$/, /^\/api\/chits\/[^/]+\/messages\/?$/, /^\/api\/chits\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/?$/i /* SEC-117 (P1-3): the SOURCE DOCUMENT of an entry of the granted books, read only: a uuid only (the static GETs on /api/chits stay closed); routes/chits GET /:chit_id then asks books-evidence.isSourceOf */];
 const evidencePath = (fullPath) => EVIDENCE_PATHS.some((test) => test.test(fullPath));
+/** ACC-375: the auditor's ONE write door: POST /api/books-actions (prepare a proposed adjusting journal); the route and lib/books-action then admit the journal kind only */
+const auditorProposeDoor = (req) => req.method === 'POST' && fullPathOf(req) === '/api/books-actions';
 const evidenceRead = (req) => req.method === 'GET' && evidencePath(fullPathOf(req));
 /** an ADVISER request is listed when it is a door, a bank read, a bank write with its body, or a GET on a listed pattern / extra read / evidence read */
 const proposeListed = (req) => proposeDoor(req) && proposeBodyOk(req);
@@ -257,7 +259,7 @@ async function decide(req) {
   const member = String(req.headers[HEADER] || '').trim();
   if (!grants.UUID.test(member)) return { bad: true };
   const role = grants.roleOf(roleNamed(req));
-  const request = { actor: req.identity.identity_id, actor_name: req.identity.display_name, owner: !req.api_key && !req.identity.parent_entity_id, manager: require('../lib/owner').isManager(req), role: roleNamed(req), pattern: routeForLog(req.method, isMarks(req) || isPartyRead(req) ? fullPathOf(req) : req.path), method: isMarks(req) && markReadDoor(req) ? 'GET' : req.method /* a marks READ that carries ids in a body is a read */, listed: listedFor(role, req), query_shape: shapeOf(req), bank_propose: proposeDoor(req), bank_write: bankWrite(req) /* the look checks the grant's posting policy for it */ };
+  const request = { actor: req.identity.identity_id, actor_name: req.identity.display_name, owner: !req.api_key && !req.identity.parent_entity_id, manager: require('../lib/owner').isManager(req), role: roleNamed(req), pattern: routeForLog(req.method, isMarks(req) || isPartyRead(req) ? fullPathOf(req) : req.path), method: isMarks(req) && markReadDoor(req) ? 'GET' : req.method /* a marks READ that carries ids in a body is a read */, listed: listedFor(role, req), query_shape: shapeOf(req), bank_propose: proposeDoor(req), auditor_propose: auditorProposeDoor(req), bank_write: bankWrite(req) /* the look checks the grant's posting policy for it */ };
   return grants.look(entityOfReal(req.identity), member.toLowerCase(), request);
 }
 
@@ -294,6 +296,7 @@ async function runStamped(req, next, verdict) {
   markProposal(req, verdict);
   /* an adviser's GET is read only like an auditor's; the action doors (POST) run in one normal transaction stamped with the grant: they write ONLY the action's own step, never the books */
   if (verdict.grant.preset === grants.ADVISER && req.method !== 'GET' && !(isMarks(req) && markReadDoor(req))) return reqctx.runActingFor(verdict.grant.grant_id, () => next(), { name: req.realIdentity.display_name, firm: verdict.firm_name || null });
+  if (verdict.grant.preset === grants.AUDITOR && auditorProposeDoor(req)) return reqctx.runActingFor(verdict.grant.grant_id, () => next(), { name: req.realIdentity.display_name, firm: verdict.firm_name || null }); /* ACC-375: the proposal writes ONLY its own step, in one normal transaction stamped with the grant */
   return reqctx.runReadOnly(() => next());
 }
 
