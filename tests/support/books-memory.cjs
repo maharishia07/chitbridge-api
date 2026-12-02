@@ -545,6 +545,7 @@ const fakeDb = {
   query: async (text, v) => {
     const t = String(text);
     if (t.includes('country-setup') && t.includes('FROM identities')) return { rows: fakeDb.countryRow ? [fakeDb.countryRow] : [] };
+    if (fakeDb.govRow && t.includes('country-setup') && t.includes('FROM entity_governance')) return { rows: [fakeDb.govRow] }; /* W-28: a shop's answered setup (fakeDb.govRow); the return's own held-answer read (below) still sees none */
     if ((t.includes('country-setup') || /^SELECT tax_registration FROM entity_governance/.test(t.trim())) && t.includes('FROM entity_governance')) return { rows: [] }; /* AE-F-03 heldAnswersInto reads tax_registration too: in memory none is held, so a value sent is the only one */
     if (/^\s*(SAVEPOINT|RELEASE|ROLLBACK)/i.test(t) || /FROM identities WHERE identity_id = \$1$/.test(t.trim())) return { rows: [] };
     if (/FROM journal_entry WHERE entity_id = \$1 AND created_at >/.test(t)) return { rows: (fakeDb.T ? fakeDb.T.entries : []).filter((x) => x.entity_id === v[0]).slice().reverse().slice(0, 25).map((x) => ({ entry_id: x.entry_id, entry_no: x.entry_no, source_ref: x.source_ref || null })) }; /* R4 (lib/books-event-guard.recent): in memory every entry is 'recent' */
