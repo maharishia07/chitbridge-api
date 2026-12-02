@@ -488,6 +488,7 @@ async function scaleThen(shopId) {
     body: {
       country: COUNTRY,
       currency: CURRENCY,
+      particulars: ({ AU: { period: 'quarterly', basis: 'accrual' }, AE: { period: '4' } })[COUNTRY], /* W-28: the pack's asks answered, as the books switch-on needs */
       fy_start_month: PACK.fiscalYear.startMonth,
       timezone: zoneOf(),
       tax: Object.assign({ registered: true, number: gstn }, COUNTRY === 'IN' ? { scheme: 'regular' } : {}),
