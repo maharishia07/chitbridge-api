@@ -28,7 +28,7 @@ pg.types.setTypeParser(1114, naiveAsUtc);                                       
  * "Thu Oct 01", which every YYYY-MM-DD reader then drops without a word; read with toISOString() it is the day BEFORE east of UTC.
  * A calendar day has no clock and no zone, so it is not turned into a moment at all. This is the ONE enforcer: 1082 (date) keeps the text the database sent (no date[] column exists; add 1182 with its first one). Readers: books-engines.ymd (it still reads a real Date, for a `new Date()`
  * the code made itself). A MOMENT (timestamp 1114 above, timestamptz 1184) is a different type and is not touched.
- * Guard: tests/pg-date-string.test.cjs (the parser is set) + tools/date-slice-guard (no String(row date).slice(0, 10)).
+ * Guard: tests/pg-date-string.test.cjs (the parser is set, and no String(row date).slice(0, 10) in lib/ or routes/). A pool opened OUTSIDE this file (tools/, scripts/, tests) keeps node-pg's Date: books-engines.ymd reads that too.
  */
 pg.types.setTypeParser(1082, (text) => text);                                       /* date */
 pg.defaults.parseInputDatesAsUTC = true;

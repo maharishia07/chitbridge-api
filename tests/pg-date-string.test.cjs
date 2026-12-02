@@ -57,7 +57,7 @@ const ALLOW = [
   ['lib/home-facts.js', 'lastCheck.at', 'the last check is a JSON fact written as an ISO string'],
   ['lib/readiness.js', 'gstinField.as_of', 'a profile field\'s as_of is an ISO string in business_json'],
   ['lib/receipt-lines.js', 'given', 'the typed receipt date, a request string (RECEIPT_DATE_AHEAD sentence)'],
-  ['lib/rewards.js', 'item.at', 'the reward ledger carries ISO strings (reward-store rowOf turns the Date into ISO text)'],
+  ['lib/rewards.js', 'item.at', 'KNOWN WRONG, not a date column: item.at is epoch milliseconds (rewards.js:473; the ISO text is item.atIso), so this prints 10 digits of the epoch. Pre-existing, queued for the rewards owner (cb-finance); not changed here'],
   ['lib/sheet.js', 'it.avail.as_of', 'an uploaded sheet cell: text from the file reader'],
   ['lib/supplies-contract.js', 'at', 'guarded by typeof at !== \'string\' on the line above'],
   ['lib/tax-return-docs.js', "(row && row.at) || ''", 'docDay: row.day (the shop calendar day, tax-copy ledgerFor sets it on every row) comes first; this is the fallback for an engine row built with an ISO string'],
