@@ -45,6 +45,7 @@ const taxPacks = require('../lib/tax-packs'); /* the shop's tax pack (collect_wi
 const router = express.Router();
 const auth = require('../middleware/auth');
 const { query, queryAs, withEntity } = require('../db');
+const { priceRefusal, isUsablePrice } = require('../lib/price-refusal');
 const catwrite = require('../lib/catalogue-write'); /* ⭐ CAT-W1: the one product writer (patchItems) */
 const catalogueView = require('../lib/catalogue-view');
 const taxShelf = require('../lib/tax-shelf');
@@ -2165,11 +2166,9 @@ router.post('/price', auth, auth.requireScope('till'), ...checked('POST /price')
     const entity_id = auth.entityOf(req);
     const { item_id, price, sent, by } = priceInput(req.body);
     if (!item_id) return refuseBad(req, res, 'item_id required');
-    /* CTR-168: Number() reads null, "" and [] as 0 and true as 1 - a shelf price wiped by a blank. What is no number at all is refused by
-       the catalogue's own check, in PATCH /products' words (catwrite.validateAgainst); a negative or a word keeps its frozen sentence */
-    const noNumber = Number.isFinite(price) && price >= 0 ? catwrite.validateAgainst(PRICE_FIELD, { price: sent }) : null;
-    if (noNumber) return refuseBad(req, res, noNumber);
-    if (!Number.isFinite(price) || price < 0) return refuseBad(req, res, 'price must be a number, zero or more');
+    const catalogueSaid = isUsablePrice(price) ? catwrite.validateAgainst(PRICE_FIELD, { price: sent }) : null; /* CTR-168: a blank is no number; the catalogue says so in PATCH /products' words */
+    const badPrice = priceRefusal(price, catalogueSaid);
+    if (badPrice) return refuseBad(req, res, badPrice);
     /* [OFFR-04] a price typed at the counter is the same write as PATCH /products — the same gate (lib/cost.writeRefusal) */
     const refused = await require('../lib/cost').writeRefusal(req, entity_id, ['price']);
     if (refused) return problem(req, res, { status: 403, ...relayed(refused) });
@@ -3326,10 +3325,10 @@ function stockBalancesOf(by, inventoryEngine, detail) {
   const out = {};
   let notCounted = 0;
   for (const id of Object.keys(by)) {
-    const b = by[id];
-    out[id] = { qty: b.qty, avg_cost: b.qty ? inventoryEngine.m2(b.value / b.qty) : 0 };
-    if (detail) Object.assign(out[id], { lots: b.lots, counted: b.counted !== false });
-    if (b.counted === false) notCounted++;
+    const product = by[id];
+    out[id] = { qty: product.qty, avg_cost: product.qty ? inventoryEngine.m2(product.value / product.qty) : 0 };
+    if (detail) Object.assign(out[id], { lots: product.lots, counted: product.counted !== false });
+    if (product.counted === false) notCounted++;
   }
   return { out, notCounted };
 }
@@ -3618,16 +3617,17 @@ async function periodSummary(entity_id, asked) {
   const { withEntity: nestedWithEntity } = require('../db');
   const statement = tillSummary.summaryStatement(entity_id, period, limit); /* lib/till-summary: the ONE copy of the statement (its follow-up, done) */
   /* ONE trip: the filed summaries and (day view) today's live bills ride the same transaction */
-  const { found, live } = await nestedWithEntity(entity_id, async (db) => {
+  const { found, live, booksTax } = await nestedWithEntity(entity_id, async (db) => {
     const filedRows = await db.query(statement.text, statement.params);
     const filedSums = filedRows.rows.map((row) => (row.business_json || {}).summary);
-    return { found: filedRows, live: period === 'day' ? await liveToday(db, entity_id, filedSums) : { summaries: [], capped: false, claims: [] } };
+    const shop = period === 'day' ? (await db.query(tillSummary.SHOP_YEAR_SQL, [entity_id])).rows[0] || {} : null; /* the day view reads the shop row ONCE: its zone for today, its country and money for the books day tax */
+    return { found: filedRows, live: period === 'day' ? await liveToday(db, entity_id, filedSums, shop.zone || null) : { summaries: [], capped: false, claims: [] }, booksTax: period === 'day' ? await tillSummary.dayTaxOrNull(db, entity_id, Date.now(), shop) : null };
   });
   const filed = found.rows.map((row) => (row.business_json || {}).summary);
   const rows = rollup.acrossCounters(live.summaries.concat(filed)).slice(0, limit); /* a counter filed mid-day: its filed figure PLUS the later bills (liveToday) comes first and is the one kept */
   markLive(rows, live.summaries);
   const tillIds = filed.concat(live.summaries).map((sum) => ((sum || {}).till || {}).id);
-  const answer = { period, rows, counters: Array.from(new Set(tillIds.filter(Boolean))).sort(), live_capped: live.capped };
+  const answer = { period, rows, counters: Array.from(new Set(tillIds.filter(Boolean))).sort(), live_capped: live.capped, ...(booksTax ? { day_tax: booksTax } : {}) }; /* DRIFT RC4: day_tax = the books tax for the shop day, the till day report shows it (absent = not available: the till says "not yet synced") */
   if (live.claims.length) answer.summary_says_more = live.claims; /* AM-F-03: a filed day claiming more than its bills - shown, never believed (only present when there is one) */
   return answer;
 }
@@ -3675,9 +3675,8 @@ function distinctBills(rows) {
  * ⚠️ The shop's day is the SHOP's zone (shop-clock.bizDay, zone from crm-followups.zoneOfShop - the one reader).
  * capped: the live arm filled and its oldest bill is still today's - more bills may exist than were folded; said, never silent.
  */
-async function liveToday(db, entity_id, filed) {
+async function liveToday(db, entity_id, filed, zone) {
   const shopClock = require('../lib/shop-clock');
-  const zone = await require('../lib/crm-followups').zoneOfShop(db, entity_id);
   const today = shopClock.today(zone);
   const found = await db.query(LIVE_BILLS_SQL, [entity_id, '2', BILLS_MAX]);
   const isToday = (row) => shopClock.bizDay(rungAt(row), zone) === today;

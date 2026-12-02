@@ -104,7 +104,8 @@ const signIn = async (person) => ok(await j('/api/actors/login', { method: 'POST
       const refused = await firmJson(P.token, A.entity, '/attention?from=' + DAY + '&to=' + DAY);
       expect(refused.status === 403 && refused.b.code === 'GRANT_ROUTE_NOT_LISTED', 'the auditor preset read /attention: ' + said(refused));
       const fileRead = await asFirm(P.token, A.entity, '/evidence/' + r.b.id);
-      expect(fileRead.status === 200, 'the firm reads the file under its grant: ' + fileRead.status);
+      /* MONEY-01 A6 (21 Nov, middleware/books-grant FILE_READS): the FILE download is an adviser grant's only; the AUDITOR preset sees that the evidence exists (count, names on the Day book) and is refused the file itself */
+      expect(fileRead.status === 403, 'the auditor-preset firm must be refused the file download (403, MONEY-01 A6): ' + fileRead.status);
       /* a reversal accepts a file too */
       const rev = ok(await books(A.token, '/entries/' + e2.entry_id + '/reverse', { method: 'POST', body: { reason: 'wrong shop' } }), 'reverse').b;
       const revId = (rev.entry && rev.entry.entry_id) || rev.entry_id;

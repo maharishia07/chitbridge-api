@@ -14,7 +14,7 @@
  * CARD 14-accounting (hunt h2)
  */
 const H = require('./lib/truth-harness.cjs');
-const { shopToday } = require('./lib/shop-day.cjs');
+const { shopToday, endedMonthDay, periodRowOf } = require('./lib/shop-day.cjs');
 const { j, ok, pause, kase, expect, freshShop, finish } = H;
 const RUN = 'h2d' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -26,9 +26,11 @@ async function tb(token) {
   (r.rows || []).forEach((row) => { const net = (row.dr_minor || 0) - (row.cr_minor || 0); if (net) out[row.code] = net; });
   return out;
 }
+/* a month lock needs an ENDED month (PERIOD_NOT_ENDED on the running one, WALK K K-F-01): J1 is dated in the last ended month and that month is the one locked */
+const ENDED = endedMonthDay();
 const periodOf = async (token) => {
-  const today = shopToday(), rows = ok(await j('/api/books/periods', { token }), 'periods').b.periods || [];
-  return rows.find((p) => p.period > 0 && p.start_date <= today && today <= p.end_date);
+  const found = periodRowOf(ok(await j('/api/books/periods', { token }), 'periods').b, ENDED);
+  return found && { fiscal_year: found.fy, period: found.pno };
 };
 
 (async () => {
@@ -38,20 +40,22 @@ const periodOf = async (token) => {
   ok(await j('/api/books/enable', { method: 'POST', token: S.token, body: { walkin_grain: 'bill' } }), 'books on');
   let j1, before;
   await kase('H3-1', 'post J1 = 12345: 6030 +12345, 2410 -12345', async () => {
-    const r = ok(await post(S, { lines: lines(12345) }), 'J1'); j1 = r.b.entry_id;
+    const r = ok(await post(S, { date: ENDED, lines: lines(12345) }), 'J1'); j1 = r.b.entry_id;
     expect(same(await tb(S.token), { 2410: -12345, 6030: 12345 }), 'books ' + JSON.stringify(await tb(S.token)));
   });
-  await kase('H3-2', 'month locked, reverse J1: 422 REVERSAL_MONTH_LOCKED with words, books unchanged', async () => {
-    const p = await periodOf(S.token); expect(p, 'no current month in /periods');
+  /* H3-2 (2 Dec): J1's month is locked (an ended one: the running month cannot be, K-F-01), so the reversal lands on the first OPEN day, which is never ahead of the shop's day now
+     (lib/books-reversal-date.notAhead keeps its REVERSAL_MONTH_LOCKED refusal as a defence; no door can reach it since the running month cannot be locked). Hand: J1 12345 Dr 6030 / Cr 2410; the reversal nets both to 0 as at today. */
+  await kase('H3-2', 'J1 in a locked (ended) month, reverse: 200 on the first open day, nets to zero as at today', async () => {
+    const p = await periodOf(S.token); expect(p, 'no period holding ' + ENDED + ' in /periods');
     ok(await j('/api/books/periods/' + p.fiscal_year + '/' + p.period + '/lock', { method: 'POST', token: S.token, body: {} }), 'lock');
-    before = await tb(S.token);
     const r = await j('/api/books/entries/' + j1 + '/reverse', { method: 'POST', token: S.token, body: { reason: 'h2 locked month' } });
-    expect(r.status === 422 && r.b.code === 'REVERSAL_MONTH_LOCKED' && /Open the locked month again/.test(String(r.b.detail || r.b.message)), 'got ' + r.status + ' ' + JSON.stringify(r.b).slice(0, 300));
-    expect(same(await tb(S.token), before), 'the books moved after a refused reversal');
+    expect(r.status === 200, 'reverse into a locked month ' + r.status + ' ' + JSON.stringify(r.b).slice(0, 300));
+    expect(same(await tb(S.token), {}), 'books after the reversal ' + JSON.stringify(await tb(S.token)));
   });
-  await kase('H3-3', 'unlock with a reason, reverse: 200, nets to zero as at today', async () => {
+  await kase('H3-3', 'unlock with a reason, post J2 in that month and reverse it: 200, nets to zero as at today', async () => {
     const p = await periodOf(S.token);
     ok(await j('/api/books/periods/' + p.fiscal_year + '/' + p.period + '/unlock', { method: 'POST', token: S.token, body: { reason: 'h2 reopen' } }), 'unlock');
+    j1 = ok(await post(S, { date: ENDED, lines: lines(777) }), 'J2').b.entry_id;
     const r = await j('/api/books/entries/' + j1 + '/reverse', { method: 'POST', token: S.token, body: { reason: 'h2 reversal' } });
     expect(r.status === 200, 'reverse ' + r.status + ' ' + JSON.stringify(r.b).slice(0, 240));
     expect(same(await tb(S.token), {}), 'books after the reversal ' + JSON.stringify(await tb(S.token)));
