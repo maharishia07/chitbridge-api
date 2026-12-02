@@ -109,7 +109,7 @@ function tillCeiling() {
   const catwrite = require(path.join(HERE, 'lib', 'catalogue-write.js'));
   const column = [{ field_key: 'price', field_name: 'Price', field_type: 'number', required: true }];
   check('till price 1e12 → allowed, 1e12 + 1000 → "too large", 1e308 → "too large" (hand: the ceiling is 1e12 inclusive)', catwrite.validateAgainst(column, { price: 1e12 }) === null && /too large/.test(catwrite.validateAgainst(column, { price: 1e12 + 1000 })) && /too large/.test(catwrite.validateAgainst(column, { price: 1e308 })));
-  check('routes/till.js asks that same function (through lib/sellable-price refusalOfTyped) before it writes (revert it and a huge price is a 500 at the column)', /sellablePrice\.refusalOfTyped\(price, sent\)/.test(require('fs').readFileSync(path.join(HERE, 'routes', 'till.js'), 'utf8')) && /catalogue-write'\)\.validateAgainst\(PRICE_FIELD, \{ price: sent \}\)/.test(require('fs').readFileSync(path.join(HERE, 'lib', 'sellable-price.js'), 'utf8')));
+  check('routes/till.js asks that same function before it writes (revert it and a huge price is a 500 at the column)', /catwrite\.validateAgainst\(PRICE_FIELD, \{ price: sent \}\)/.test(require('fs').readFileSync(path.join(HERE, 'routes', 'till.js'), 'utf8')));
 }
 
 /** CAT-206: a price above the printed MRP is refused in words; at or below it, an edit that leaves both alone, and a row with no MRP all pass */
