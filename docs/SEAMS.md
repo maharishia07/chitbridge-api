@@ -17,15 +17,15 @@ of file each thing is; this says what already does the job.
 | 157 | `answer` | `availability.js` | from March; then nearest. |
 | 153 | `item` | `bank-band.js` |  |
 | 151 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 145 | `money` | `bill-privacy.js` | the api's line money: |
+| 144 | `money` | `bill-privacy.js` | the api's line money: |
 | 130 | `list` | `cap-flag.js` |  |
 | 126 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 122 | `entry` | `books-store.js` |  |
+| 123 | `entry` | `books-store.js` |  |
 | 118 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 113 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 111 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 111 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
-| 105 | `next` | `dayopen.js` | the next thing to do — |
+| 106 | `next` | `dayopen.js` | the next thing to do — |
 | 104 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 103 | `pack` | `books-store-packs.js` |  |
 | 101 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
@@ -57,10 +57,10 @@ of file each thing is; this says what already does the job.
 | 71 | `shape` | `books-practice.js` | a client's practice row: |
 | 71 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 70 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
-| 70 | `view` | `books-payables.js` | group: |
 | 70 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 70 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 69 | `facts` | `bill-steps.js` | MY state_log — |
+| 69 | `view` | `books-payables.js` | group: |
 | 69 | `account` | `home-facts.js` | OMITTED: |
 | 68 | `body` | `books-acting.js` | a write's body: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
@@ -70,13 +70,13 @@ of file each thing is; this says what already does the job.
 | 65 | `note` | `dbwatch.js` |  |
 | 64 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 63 | `live` | `receivables.js` | the allocations that still count: |
-| 62 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 62 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 61 | `lines` | `cart.js` |  |
 | 61 | `name` | `role-names.js` | the one word for the role |
+| 61 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 59 | `sheet` | `cap-employees.js` |  |
+| 58 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
-| 57 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 57 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 57 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
@@ -90,10 +90,10 @@ of file each thing is; this says what already does the job.
 | 52 | `rate` | `convert.js` | A rate, with its evidence. |
 | 52 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 51 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
+| 51 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 51 | `mine` | `crm.js` | `opt.removedOk`: |
 | 50 | `sentence` | `one-person.js` |  |
 | 50 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
-| 50 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 50 | `rules` | `docnumber.js` | the rule set for a country — |
 | 50 | `hold` | `orders.js` |  |
 | 49 | `shell` | `pick.js` |  |
@@ -115,19 +115,19 @@ of file each thing is; this says what already does the job.
 | 42 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 42 | `names` | `shortcuts.js` |  |
 | 41 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
+| 41 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 40 | `modal` | `app.html` |  |
-| 40 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
+| 40 | `says` | `adopt.js` |  |
 | 39 | `escJs` | `helpers.js` | A value placed inside a JS string literal of an inline handler, onclick="fn('" + escJs(x) + "')": |
-| 39 | `says` | `adopt.js` |  |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 38 | `ensureCap` | `app.html` |  |
 | 38 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 38 | `note` | `device-id.js` | note(where, problem) — |
+| 38 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 38 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `bkMoney` | `cap-books.js` |  |
-| 37 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 36 | `bkDate` | `cap-books.js` |  |
 | 36 | `shown` | `country-compare.js` | one side's value for the line: |
 | 36 | `reason` | `lab-kit.js` | W9: |
