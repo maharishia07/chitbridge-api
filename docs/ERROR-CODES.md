@@ -163,6 +163,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PIN_ALREADY_SET | 409 | PIN already set | This person already has a PIN, so it cannot be set again this way. | Change it with the current PIN, or ask the owner to reset it. | signin | 2026-11-21 |
 | REFUND_TENDER_MISMATCH | 409 | Refund by another tender | This refund goes back by a different tender than the bill was paid with. | Refund by the tender the bill was paid with, or ask the owner or a manager to approve it with a reason. | chits | 2026-11-21 |
 | SEARCH_TOO_LONG | 400 | Search too long | The search can be at most 60 characters. | Shorten the search and try again. | books | 2026-11-17 |
+| SEAT_CUT_FAILED | 500 | Answer not cut | We could not hide what your access does not allow, so nothing was shown. | Try again; if it stays, tell the person who runs this server. | security | 2026-12-02 |
 | SIGN_IN_FOR_MARKS | 403 | Sign in as a person | Sign in as a person to work on marks. | A counter or device key cannot mark. | accounting | 2026-11-15 |
 | STORE_MISMATCH | 409 | Another store is open | This page is open on another store than the one you are working in. Nothing was saved. Open the store again. | Open the store again. | network | 2026-11-14 |
 | PREVIEW_TOTAL_DIFFERS | 409 | The total changed | The total changed since it was prepared. Nothing was posted. Open it again. | Open the action again. | network | 2026-11-14 |
