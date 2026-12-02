@@ -652,10 +652,6 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
  *   beside the parties — the bills are F3's own (books-cashflow.datedSide 'out'), so the total IS the cash view's outgoing dues. Owner only, as Collections.
  *   Trips added: cheques 1 · Udyam ids 1 · supplier terms 1 (+ the terms-column check, cached). Nothing per party.
  */
-/** RAIL-146i: the /dues answer for THIS reader — ONE can_see_costs read (lib/cost.isCostBlind, fail-closed); an actor without it sees no supplier-side money (lib/dues-view R1-R6); the owner's bytes are untouched */
-async function forReader(req, e, answer) {
-  return (await require('../lib/cost').isCostBlind(req, e)) ? require('../lib/dues-view').blindDuesAnswer(answer) : answer;
-}
 /*
  * ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (E.dues → books-engines.netOpen — net of its receipts on
  * account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party.
@@ -1020,16 +1016,8 @@ const levelOf = (req) => require('../lib/access').levelOf(req.identity);
 async function meName(req, db, e) {
   return req.identity && req.identity.identity_type === 'entity' && req.identity.display_name ? req.identity.display_name : (await S.shopName(db, e)) || 'We';
 }
-/** RAIL-146m: a payment answer for THIS reader — a supplier payment (out) asks can_see_costs ONCE (lib/cost.isCostBlind, fail-closed) and a blind
- *  co-assist gets the same shape with the purchase money null (lib/dues-view R7); a customer payment and the owner never read the flag — their bytes are untouched */
-async function forPayer(req, e, kind, direction, answer) {
-  const blind = direction === 'out' && (await require('../lib/cost').isCostBlind(req, e));
-  return blind ? require('../lib/dues-view').blindPayment(kind, answer, direction) : answer;
-}
-/** RAIL-146n: the statement / ledger / cheques answer for THIS reader: ONE can_see_costs read (fail-closed), then lib/dues-view R9; the owner and a cost-seeing actor get their bytes untouched */
-async function forBooksDoor(req, e, kind, answer, opt) {
-  return (await require('../lib/cost').isCostBlind(req, e)) ? require('../lib/dues-view').blindBooks(kind, answer, opt) : answer;
-}
+/* RAIL-146i/m/n: the three reader cuts (forReader, forPayer, forBooksDoor) live in lib/seat-cut.js (ONEP-4): ONE can_see_costs read, the dues-view rules, the owner's bytes untouched */
+const { forReader, forPayer, forBooksDoor } = require('../lib/seat-cut');
 /** MONEY-01 A7: the four reports show costs and margins, so a reader without can_see_costs is refused in these words (fail closed; no cost-stripped variant) */
 const REPORT_COST_BLIND_SAY = 'Your access does not include costs and margins, so this report is hidden.';
 /** B3: a kept bank statement shows every supplier payment, so a reader without can_see_costs is refused (403 COST_BLIND) — the SAME ONE test /bank/rail asks (lib/cost.isCostBlind, fail-closed; a grant's can_see_costs rides the acting identity). true = answered. */
