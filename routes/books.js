@@ -2144,10 +2144,10 @@ router.get('/compare/:id', auth, noKey, on, moneyReader, ...checked('GET /compar
 router.get('/compare/:id/csv', auth, noKey, on, moneyReader, ...checked('GET /compare/:id/csv'), async (req, res) => {
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ONEP-4/F1: the compare holds our TB / P&L / BS, refused like /pl, before the snapshot is even looked up */
-    const r = await compareRead(req);
+    const compared = await compareRead(req);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="parallel-run-' + r.snapshot.period_to + '.csv"');
-    res.send(PR.csv(r, r.currency));
+    res.setHeader('Content-Disposition', 'attachment; filename="parallel-run-' + compared.snapshot.period_to + '.csv"');
+    res.send(PR.csv(compared, compared.currency));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
