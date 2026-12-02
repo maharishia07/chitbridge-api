@@ -20,7 +20,7 @@ of file each thing is; this says what already does the job.
 | 145 | `money` | `bill-privacy.js` | the api's line money: |
 | 130 | `list` | `cap-flag.js` |  |
 | 126 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 121 | `entry` | `books-store.js` |  |
+| 122 | `entry` | `books-store.js` |  |
 | 118 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 113 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 111 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
@@ -40,9 +40,9 @@ of file each thing is; this says what already does the job.
 | 87 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 86 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
+| 85 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 84 | `read` | `books-grant-asks.js` |  |
 | 84 | `items` | `books-store.js` | PERF1: |
-| 84 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 83 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 82 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 79 | `toast` | `cb-words.js` |  |
@@ -168,11 +168,11 @@ of file each thing is; this says what already does the job.
 | 30 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 30 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
 | 29 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
+| 29 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 28 | `cblog` | `core.js` | const __cblog = []; |
 | 28 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 28 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
 | 28 | `payment` | `books-store.js` |  |
-| 28 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 27 | `figures` | `bank-demo.js` |  |
 | 27 | `side` | `books-grant-reports.js` |  |
 | 27 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
@@ -180,6 +180,7 @@ of file each thing is; this says what already does the job.
 | 27 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 27 | `plan` | `crm-leads.js` | versus new is the owner's decision (docs/critique/CRM-247-248.md), never made here. |
 | 27 | `match` | `itemmatch.js` | actually state. |
+| 27 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
 | 26 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 26 | `check` | `network-app.js` |  |
 | 26 | `label` | `screen-id.js` |  |
@@ -189,7 +190,6 @@ of file each thing is; this says what already does the job.
 | 26 | `receipt` | `books-events-batch.js` | the receipt: |
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
 | 26 | `reply` | `private-flag.js` | Refused in words: |
-| 26 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
 | 25 | `done` | `attach-ui.js` |  |
 | 25 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 25 | `held` | `books-grant-api.js` |  |
