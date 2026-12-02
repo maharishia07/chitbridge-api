@@ -17,6 +17,7 @@ const INFRA = [
   'bank-statement-page.js',
   'bill-checks.js',
   'books-evidence.js',
+  'books-tax-invoice-mark.js', /* W-42: writes the owner's held word through review-mark after a post; no rule, no money */
   'books-lock-note.js',
   'books-stray-tax.js',
   'books-cashflow-return.js',
