@@ -2125,6 +2125,7 @@ async function compareRead(req) {
 // @does A snapshot id in -> we compare each line of the old package's report with our books and name the cause of each difference -> the comparison.
 router.get('/compare/:id', auth, noKey, on, moneyReader, ...checked('GET /compare/:id'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ONEP-4/F1: the compare holds our TB / P&L / BS, refused like /pl, before the snapshot is even looked up */
     res.json(await compareRead(req));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2134,6 +2135,7 @@ router.get('/compare/:id', auth, noKey, on, moneyReader, ...checked('GET /compar
 // @does A snapshot id in -> we make the same comparison as above -> a CSV file for the auditor.
 router.get('/compare/:id/csv', auth, noKey, on, moneyReader, ...checked('GET /compare/:id/csv'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ONEP-4/F1: the compare holds our TB / P&L / BS, refused like /pl, before the snapshot is even looked up */
     const r = await compareRead(req);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="parallel-run-' + r.snapshot.period_to + '.csv"');
