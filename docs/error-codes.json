@@ -2303,6 +2303,7 @@
     "GET /api/relationships/suppliers",
     "GET /api/tax/gstr",
     "GET /api/tax/ledger",
+    "GET /api/till/summary",
     "GET /api/work/:chit_id",
     "GET /api/work/list",
     "GET /health",

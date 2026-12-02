@@ -11,6 +11,7 @@ const path = require('path');
 const assert = require('assert');
 const H = require(path.join(__dirname, '..', 'lib', 'practice-health.js'));
 const P = require(path.join(__dirname, '..', 'lib', 'books-practice.js'));
+const Y = require('../lib/books-practice-yoy'); /* the year-on-year dates and row keys live here; books-practice re-exports the same two */
 const grants = require(path.join(__dirname, '..', 'lib', 'books-grant.js'));
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('  ok   ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n         ' + String((e && e.message) || e).slice(0, 300)); } };
@@ -86,11 +87,11 @@ t('the multi-row look insert has one row per client in both shapes', () => {
   assert.strictEqual(seen[1].params.length, 20);
 /* REP-66b: the nine hand-computed rows (AU year from 1 July, today 2026-11-16, minor units) through the one yoyOf */
 const TODAY = '2026-11-16';
-const DATES = P.yoyDates(TODAY, 7);
-const yoy = (now, before, through, first, cur) => P.yoyOf({ sales_ytd_minor: now, sales_prev_ytd_minor: before, sales_through: through || '2026-11-15', sales_first: first || '2025-07-02' }, { currencies: cur || 1 }, DATES, TODAY);
+const DATES = Y.yoyDates(TODAY, 7);
+const yoy = (now, before, through, first, cur) => Y.yoyOf({ sales_ytd_minor: now, sales_prev_ytd_minor: before, sales_through: through || '2026-11-15', sales_first: first || '2025-07-02' }, { currencies: cur || 1 }, DATES, TODAY);
 t('REP-66b dates: 1 Jul to today against the same days a year back; 29 Feb maps to 28 Feb', () => {
   assert.deepStrictEqual(DATES, ['2026-07-01', '2026-11-16', '2025-07-01', '2025-11-16']);
-  assert.deepStrictEqual(P.yoyDates('2028-02-29', 7), ['2027-07-01', '2028-02-29', '2026-07-01', '2027-02-28']);
+  assert.deepStrictEqual(Y.yoyDates('2028-02-29', 7), ['2027-07-01', '2028-02-29', '2026-07-01', '2027-02-28']);
 });
 t('REP-66b A: 120,000.00 against 150,000.00 is -20.0%, ok', () => { const r = yoy(12000000, 15000000); assert.strictEqual(r.sales_yoy_pct, -20); assert.strictEqual(r.sales_yoy_state, 'ok'); assert.strictEqual(r.sales_yoy_from, '2026-07-01'); assert.strictEqual(r.sales_prev_to, '2025-11-16'); });
 t('REP-66b B and C: +10.0% and +11.1%', () => { assert.strictEqual(yoy(5500000, 5000000).sales_yoy_pct, 10); assert.strictEqual(yoy(3333300, 3000000).sales_yoy_pct, 11.1); });
