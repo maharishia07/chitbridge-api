@@ -21024,7 +21024,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 2321,
+   "line": 2322,
    "hash": "060a5c407fc62544",
    "does": "Signed-in business -> we read its plan and work out each quota and what its rules allow -> the plan, the quota states and the allowed envelope.",
    "errors": {
@@ -21277,7 +21277,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 395,
-   "hash": "d0092d77f99f1bc8",
+   "hash": "9acf8ae7d4ab0dc8",
    "does": "Signed-in caller -> we read its own profile, settings and identity details -> the caller's own business record.",
    "errors": {
     "count": 0,
@@ -21380,7 +21380,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: answer gains seat (lib/seat-abilities.seatOf, UX-221) and shop (the parent identity facts, UX-217) inside the open entity object, and an actor seat now reads the SHOP timezone, currency, country and gstn (lib/me-shop, DRIFT 29); additive, no key removed, no status or auth change, legacy keys frozen; the shop-scoped overlay is a settings-area behaviour the member meant.",
+    "signed_off_by_date": "cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: answer gains seat (lib/seat-abilities.seatOf, UX-221) and shop (the parent identity facts, UX-217) inside the open entity object, and an actor seat now reads the SHOP timezone, currency, country and gstn (lib/me-shop, DRIFT 29); additive, no key removed, no status or auth change, legacy keys frozen; the shop-scoped overlay is a settings-area behaviour the member meant. | re-signed 2026-12-02 PR#1639 (W-36): diff origin/develop...HEAD read (handler, lib/entities-me.packLocaleOf, FIELDS row), 13 machine columns true, stage2: answer gains optional entity.locale {format,langs,cur}|null from the country pack data; additive, no key removed, no status/auth/chain change; entity is an open object in api-output-shapes.json so no shape edit needed; FIELDS row present; hash regenerated at head.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -21427,7 +21427,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 737,
+   "line": 738,
    "hash": "f12cd611fc9dc327",
    "does": "Signed-in caller -> we check whether it may see cost prices and set rates -> yes or no for costs, whether it is the owner, and whether it may set a rate.",
    "errors": {
@@ -21556,7 +21556,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1636,
+   "line": 1637,
    "hash": "a9856e763ccbe71d",
    "does": "Platform operators only -> we total businesses across the platform by class and population, refusing everyone else outright -> the cross-business MIS report.",
    "errors": {
@@ -21825,7 +21825,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1519,
+   "line": 1520,
    "hash": "6a13bf4d7882b36c",
    "does": "Platform operators only -> we read the registered populations with their desk and counts -> the list of populations.",
    "errors": {
@@ -21957,7 +21957,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1381,
+   "line": 1382,
    "hash": "bd72f1910c24b423",
    "does": "Signed-in business -> we read where each kind of work is routed, plus its folders, people and teams to choose from -> the routing rows and the choices.",
    "errors": {
@@ -22087,7 +22087,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1364,
+   "line": 1365,
    "hash": "003d5303fcd66629",
    "does": "Signed-in business with a work kind and details -> we show where such work would be routed, changing nothing -> the preview of who would get it.",
    "errors": {
@@ -22596,7 +22596,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1183,
+   "line": 1184,
    "hash": "387414ee576f9b88",
    "does": "Signed-in business with an optional number of days -> we read its usage per day from the ledger -> the usage totals and the daily rows.",
    "errors": {
@@ -43455,7 +43455,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1152,
+   "line": 1153,
    "hash": "20f9a1debd6a5b5d",
    "does": "A business id in the address (platform operators only) -> we mark it erased and refuse sealed system accounts -> a done answer, or not found when nothing matched.",
    "errors": {
@@ -43586,7 +43586,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 709,
+   "line": 710,
    "hash": "e801052b639158fc",
    "does": "Switches for what is shown to customers (signed-in) -> we merge the known yes or no keys into the business defaults -> the saved switches.",
    "errors": {
@@ -43715,7 +43715,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 702,
+   "line": 703,
    "hash": "d2930b3021a93ac9",
    "does": "A preference kind in the address and its value (signed-in) -> we save that preference for the caller -> the saved preference.",
    "errors": {
@@ -43983,7 +43983,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 849,
+   "line": 850,
    "hash": "b8c64c0ba9e3572c",
    "does": "Shop details to change (owner or an editor, and only the owner may change the tax number) -> we validate and save them, saying which rule failed -> the saved profile.",
    "errors": {
@@ -67680,7 +67680,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 754,
+   "line": 755,
    "hash": "b14b1f9cf65d153d",
    "does": "Signed-in staff -> we mint a 15-minute token bound to their own shop -> the preview-only token the customer page holds, and how long it lives.",
    "errors": {
@@ -67802,7 +67802,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1609,
+   "line": 1610,
    "hash": "3c261678a79ac355",
    "does": "A code, label and note (platform operators only) -> we add a new population to the registry -> the new population, or a sentence saying why not.",
    "errors": {
@@ -92275,7 +92275,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1575,
+   "line": 1576,
    "hash": "1e6bdde2d70a0960",
    "does": "A population code and a desk business id, or empty to clear (platform operators only) -> we set which desk serves that population -> the updated population.",
    "errors": {
@@ -92410,7 +92410,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1492,
+   "line": 1493,
    "hash": "b0e5f4d41975080d",
    "does": "A work kind with a folder, person and team, or empty to clear (signed-in) -> we save where that kind of work goes -> an ok with the kind, or a refusal.",
    "errors": {
