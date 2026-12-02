@@ -88,7 +88,7 @@ const fresh = (over) => Object.assign({}, MJ6, over || {});
     const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
     assert.strictEqual((route.match(/bank-rec-log'\)\.(acceptedLinksIn|ledgerItems)\(/g) || []).length, 2, 'Day book + ledger, the one reader (bank-rec-log owns bank_rec_log)');
     assert.ok(!/bank-accepted-link/.test(route), 'no second reader module');
-    assert.ok(/acceptedLinksIn\(h, e, entries\);[^]*?Evidence\.attach\(h, entries/.test(route));
+    assert.ok(/acceptedLinksIn\((?:h|handle), e, entries\);[^]*?Evidence\.attach\((?:h|handle), entries/.test(route));
   });
   console.log('bank-accepted-link: ' + pass + ' passed');
 })().catch((err) => { console.error(err); process.exit(1); });
