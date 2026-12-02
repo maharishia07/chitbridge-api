@@ -614,7 +614,7 @@
   "routes/csp-report.js": {"score":0,"long40":0,"long80":0,"complex10":0,"complex15":0,"deep3":0,"deep4":0,"cryptic":0,"noWhatLine":0,"emptyCatch":0,"noHeader":0},
   "routes/ctp.js": {"score":21,"long40":2,"long80":1,"complex10":3,"complex15":2,"deep3":0,"deep4":0,"cryptic":13,"noWhatLine":0,"emptyCatch":0,"noHeader":0},
   "routes/definitions.js": {"score":29,"long40":7,"long80":1,"complex10":4,"complex15":2,"deep3":1,"deep4":0,"cryptic":14,"noWhatLine":0,"emptyCatch":0,"noHeader":0},
-  "routes/entities.js": {"score":79,"long40":9,"long80":4,"complex10":8,"complex15":4,"deep3":2,"deep4":1,"cryptic":48,"noWhatLine":2,"emptyCatch":1,"noHeader":0},
+  "routes/entities.js": {"score":78,"long40":9,"long80":4,"complex10":8,"complex15":4,"deep3":2,"deep4":1,"cryptic":48,"noWhatLine":2,"emptyCatch":0,"noHeader":0},
   "routes/events.js": {"score":1,"long40":0,"long80":0,"complex10":0,"complex15":0,"deep3":0,"deep4":0,"cryptic":1,"noWhatLine":0,"emptyCatch":0,"noHeader":0},
   "routes/facts.js": {"score":0,"long40":0,"long80":0,"complex10":0,"complex15":0,"deep3":0,"deep4":0,"cryptic":0,"noWhatLine":0,"emptyCatch":0,"noHeader":0},
   "routes/flags.js": {"score":0,"long40":0,"long80":0,"complex10":0,"complex15":0,"deep3":0,"deep4":0,"cryptic":0,"noWhatLine":0,"emptyCatch":0,"noHeader":0},

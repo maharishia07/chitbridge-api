@@ -44,7 +44,7 @@ ok('a role nobody holds answers null', moved.holderOf(pack, index, { account: 'r
 
   /* c. the country questions */
   ok('a pack with no questions asks nothing, and no pack asks nothing (fail closed)', asks.asksOf({}).length === 0 && asks.asksOf(null).length === 0);
-  const uae = { returns: { emirates: ['Dubai', 'Sharjah'], staggers: { 1: { first_month: 1, monthly: true } } }, designatedZones: true, legalForms: ['LLC', { value: 'sole', label: 'Sole' }] };
+  const uae = { returns: { emirates: ['Dubai', 'Sharjah'], staggers: { 1: { first_month: 1, monthly: true } }, periodChoices: [{ value: '1', label: 'Every month', frequency: 'monthly', stagger: '1' }] }, designatedZones: true, legalForms: ['LLC', { value: 'sole', label: 'Sole' }] };
   ok('a pack asks region, period, zone and form in that order', asks.asksOf(uae).map((a) => a.key).join() === 'region,period,zone,form', asks.asksOf(uae).map((a) => a.key));
   ok('a key the pack does not ask is refused by name, a value outside the options is refused in words', (() => {
     const bare = refused(() => asks.mergeAsked({}, { region: 'Dubai' }, {}));

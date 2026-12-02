@@ -136,6 +136,12 @@ const SAYS = {
   commenter: 'Comment-only — read and reply internally'
 };
 
+/**
+ * ACC-375 · the named action `propose`: the ONE write a comment-only seat may make besides its own things. The GRANT FRONT sets req.acting_auditor_proposes from the LIVE auditor grant row, for the one proposal door and a seat that may review
+ * (middleware/books-grant markAuditorProposal): the door itself is decided THERE, once, never by a second path test here. It writes a `prepared` step that waits for the owner and posts nothing (the route admits the journal kind only,
+ * the owner alone accepts, the table wants a live auditor grant). Editor rights stay out of reach: every other write by this seat is still COMMENT_ONLY.
+ */
+const isAuditorPropose = (req) => req.method === 'POST' && req.acting_auditor_proposes === true && !!req.acting_for_grant && !!req.identity && req.identity.acting_preset === 'auditor';
 /** a write to the person's own things (their theme, their notifications) is open to a read-only seat: the full URL, without its query string and /api prefix, is on the SELF_SCOPED lists */
 function isSelfScoped(req) {
   /**
@@ -183,8 +189,13 @@ module.exports = function hatGate(req, res, next) {
    */
   if (access.canEdit(req.identity)) return next();
 
-  if (isSelfScoped(req)) return next();
+  if (isSelfScoped(req) || isAuditorPropose(req)) return next();
 
+  return refuseWrite(req, res);
+};
+
+/** the refusal of a write by a seat that cannot edit: the 403 in words (READ_ONLY | COMMENT_ONLY) */
+function refuseWrite(req, res) {
   /**
    * ⚠️ THE MESSAGE NAMES THE HAT AND WHO CAN CHANGE IT. A bare "Forbidden" tells someone they are blocked and
    * leaves them to guess whether it is a bug, a stale login, or deliberate — so they ask the owner, who looks
@@ -196,9 +207,10 @@ module.exports = function hatGate(req, res, next) {
    * — caught immediately by the test suite, which is the whole argument for having driven these rules through
    * real express rather than asserting the predicates.
    */
-  const lvl = access.levelOf(req.identity);
-  const message = 'Your access is set to "' + (SAYS[lvl] || lvl) + '", which can read records but not change them. ' + 'The account owner can change this in Employees.';
+  const level = access.levelOf(req.identity);
+  const message = 'Your access is set to "' + (SAYS[level] || level) + '", which can read records but not change them. ' + 'The account owner can change this in Employees.';
   /* RFC 9457 through the one helper (col14 role_matrix): the level picks the registered code (READ_ONLY | COMMENT_ONLY); the three old keys ride as the frozen legacy body */
-  return problem(req, res, { status: 403, code: LEVEL_CODE[lvl] || 'READ_ONLY', detail: message, legacy: { error: 'Not permitted', message, access_level: lvl } });
-};
+  return problem(req, res, { status: 403, code: LEVEL_CODE[level] || 'READ_ONLY', detail: message, legacy: { error: 'Not permitted', message, access_level: level } });
+}
 module.exports.SELF_SCOPED = SELF_SCOPED;
+module.exports.isAuditorPropose = isAuditorPropose;
