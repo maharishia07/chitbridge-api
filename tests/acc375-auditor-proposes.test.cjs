@@ -35,10 +35,34 @@ const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live
     assert.strictEqual(grants.verdictOf(live('auditor'), { method: 'POST', listed: false, auditor_propose: false }), 'read_only');
     assert.strictEqual(grants.verdictOf(live('auditor'), { method: 'DELETE', listed: true }), 'read_only');
   });
-  await t('the proposal is made at editor level for that ONE request only (the hat gate lets the step through; found on sit-in: COMMENT_ONLY)', () => {
+  const gate = require(path.join(API, 'middleware', 'hat-gate.js'));
+  const drive = (req) => { let allowed = false; let status = null; const res = { status(code) { status = code; return this; }, json() { return this; }, set() { return this; }, type() { return this; } }; gate(req, res, () => { allowed = true; }); return { allowed, status }; };
+  const auditor = { identity_type: 'actor', access_level: 'commenter', hat: 'audit', acting_preset: 'auditor' };
+  const asking = (extra) => Object.assign({ method: 'POST', originalUrl: '/api/books-actions', path: '/', identity: auditor, acting_for_grant: 'grant-1', acting_auditor_proposes: true }, extra);
+  await t('the hat gate has ONE named action propose: the auditor the grant front flagged may POST', () => {
+    assert.strictEqual(drive(asking()).allowed, true);
+  });
+  await t('the auditor posting or editing directly is still COMMENT_ONLY: no flag, another verb', () => {
+    for (const probe of [{ acting_auditor_proposes: undefined, originalUrl: '/api/books/entries' }, { acting_auditor_proposes: undefined }, { acting_auditor_proposes: false }, { method: 'PUT' }, { method: 'PATCH' }, { method: 'DELETE' }]) {
+      const out = drive(asking(probe));
+      assert.strictEqual(out.allowed, false, JSON.stringify(probe));
+      assert.strictEqual(out.status, 403, JSON.stringify(probe));
+    }
+  });
+  await t('propose needs the live grant stamp AND the auditor preset: a plain comment-only seat, a real commenter reviewer (first pass, no grant yet), a viewer and an adviser-preset commenter are refused', () => {
+    assert.strictEqual(drive(asking({ acting_for_grant: undefined })).allowed, false);
+    assert.strictEqual(drive(asking({ acting_for_grant: undefined, acting_auditor_proposes: undefined, identity: { identity_type: 'actor', access_level: 'commenter', hat: 'audit' } })).allowed, false);
+    assert.strictEqual(drive(asking({ identity: { identity_type: 'actor', access_level: 'viewer', hat: 'view_only' } })).allowed, false);
+    assert.strictEqual(drive(asking({ identity: Object.assign({}, auditor, { acting_preset: 'adviser' }) })).allowed, false);
+  });
+  await t('an editor seat is unchanged: it passes the gate as before', () => {
+    assert.strictEqual(drive(asking({ originalUrl: '/api/books/entries', acting_auditor_proposes: undefined, identity: { identity_type: 'actor', access_level: 'editor', hat: 'act' } })).allowed, true);
+  });
+  await t('the grant front sets the flag only for the auditor preset on the one door (source pin)', () => {
     const src = read('middleware', 'books-grant.js');
-    assert.ok(/syntheticOf\(req\.realIdentity, verdict\.grant, proposesAsAuditor\(req, verdict\.grant\)\)/.test(src));
-    assert.ok(/proposesAsAuditor = \(req, grant\) => grant\.preset === grants\.AUDITOR && auditorProposeDoor\(req\)/.test(src));
+    assert.ok(/verdict\.grant\.preset === grants\.AUDITOR && auditorProposeDoor\(req\) && delegation\.mayActIn\(AREA, 'review'/.test(src));
+    assert.ok(/markAuditorProposal\(req, verdict\);/.test(src));
+    assert.ok(!/syntheticOf\(req\.realIdentity, verdict\.grant, /.test(src), 'the identity is never raised: syntheticOf keeps its two arguments');
   });
   await t('an ended auditor grant proposes nothing', () => {
     assert.notStrictEqual(grants.verdictOf({ preset: 'auditor', revoked_at: new Date(), unexpired: true, edge_live: true }, { method: 'POST', auditor_propose: true }), 'allowed');
