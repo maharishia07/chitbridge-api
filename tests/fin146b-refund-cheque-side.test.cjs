@@ -46,6 +46,15 @@ const { ok, eq, done } = counter();
   eq('CLEARED: receivable 0, money -20000, Creditors untouched', [net('debtors'), money() - m0, net('creditors')], [0, -20000, 0]);
   eq('the refund rows sit on Debtors, none on Creditors', [T.items.filter((i) => i.ref === 'pay:' + id && roleOf(i.account_id) === 'debtors').length > 0, T.items.filter((i) => i.ref === 'pay:' + id && roleOf(i.account_id) === 'creditors').length], [true, 0]);
 
+  console.log('\n── BOUNCE · a second refund cheque, deposited then bounced, posts nothing and stays on Debtors');
+  await pay('in', 20000, { allocate: 'none' });
+  const dB = net('debtors'), mB = money();
+  const ref2 = await pay('out', 20000, { mode: 'cheque', cheque_no: '000203', cheque_bank: 'Test Bank', cheque_date: D, allocate: 'none', acknowledge: ['nothing_owed'] });
+  const id2 = ref2.body.payment && ref2.body.payment.payment_id;
+  await step(id2, 'deposited');
+  ok('bounced', (await step(id2, 'bounced')).status === 200);
+  eq('Debtors and money unchanged by the bounced refund; no row on Creditors', [net('debtors') - dB, money() - mB, T.items.filter((i) => i.ref === 'pay:' + id2 && roleOf(i.account_id) === 'creditors').length], [0, 0, 0]);
+
   console.log('\n── IN · a receipt by cheque still clears on Debtors');
   ok('invoice 300.00', (await invoice(30000)).status === 200);
   const d1 = net('debtors'), m1 = money();
