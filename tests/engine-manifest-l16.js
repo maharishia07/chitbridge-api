@@ -20,6 +20,7 @@ const INFRA = [
   'books-lock-note.js',
   'books-stray-tax.js',
   'books-cashflow-return.js',
+  'books-cashflow-days.js', 'books-cashflow-recurring.js', 'books-cashflow-opening.js', /* split out of books-cashflow.js 2026-12-02, no behaviour change: the same class as it (infra) */
   'books-bill-bands.js',
   'books-manual-bill-tax.js',
   'books-period-taxed.js',
