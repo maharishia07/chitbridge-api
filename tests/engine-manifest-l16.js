@@ -31,6 +31,7 @@ const INFRA = [
   'books-other-side.js',
   'books-party-bills.js',
   'books-practice.js',
+  'books-practice-yoy.js', /* split out of books-practice.js (1 Dec): the year-on-year dates and keys of the practice row, no rule of its own: the parent's class (infra) */
   'mark-adopters.js',
   'mark-detect.js',
   'mark-door.js',

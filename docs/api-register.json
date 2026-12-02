@@ -5,8 +5,8 @@
   "routes": 706,
   "no_does": 1,
   "not_started": 0,
-  "partial": 2,
-  "meets": 704,
+  "partial": 0,
+  "meets": 706,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -68037,11 +68037,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "6667612abf2f27c0"
+    "signed_off_by_date": "cb-api 2026-12-02 RE-SIGN at 6667612abf2f27c0: re-checked after #1594 merged: the sign-off at a5e8173d5 (hash 793e7464ebe381cc) was genuine on its content (country optional in the closed body list, gate after validate and before ask, 422 NO_COUNTRY_PACK and COUNTRY_NOT_OFFERED registered with shopkeeper sentences, scenes register-country-not-offered and register-country-no-pack in tests/lib/entities-scenes.cjs) but the later refactor 3a832599f/68819aa29 moved countryGate into lib/country-shown.js (diff a5e8173d5..HEAD read: the gate body is identical, same statuses and codes), so the route hash moved to 6667612abf2f27c0 and the route read partial; all 13 machine columns true at develop af5905fe7 | EARLIER: cb-api (independent re-sign, not the builder) 2026-11-18 batch 1118v2: handler and diff vs main and vs cfea8a18f read; a text query/body value is now read through the one textOf (FUZZ-8): an object, list or number is refused 400 INVALID_INPUT in the one error shape (accepted by Athi, DECISIONS 18 Nov evening), strings answer as before, no key, status or code removed; additive refusal only; 13 columns true | re-signed 2026-12-01 PR#1594 (REQ-COUNTRY-FIRST 5.4): diff origin/develop...HEAD read for routes/entities.js, lib/country-setup.js, lib/entities-contract.js, lib/govresolve.js. New optional body key country (in the contract body list, additionalProperties false kept); countryGate sits after validate and before the ask handler, skips mode:login and an empty country (unchanged answer), runs before anything is created, reads no account so it cannot say which e-mails exist (SEC-130 held); a bad value of any type becomes a string and is refused, never stored. New 422 answers NO_COUNTRY_PACK (existing code) and COUNTRY_NOT_OFFERED (new, in error-codes.json and ERROR-CODES.md with a shopkeeper sentence, no raw text); both declared in the route CODES and inline statuses; additive for callers (legacy keys and statuses kept). Human items read yes. error_tests PENDING-RUN: scenes register-country-not-offered and register-country-no-pack exist but docs/contracts/api-error-tests.json has no 422 row for this route until the area test is run with --write off the laptop (CI/develop-regen); raised_by of COUNTRY_NOT_OFFERED is a guess to confirm by that run. The register reads partial until then.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html",
     "cap-register.js",
@@ -92779,11 +92778,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "b1ccdf3d5f97c913"
+    "signed_off_by_date": "cb-api 2026-12-02 RE-SIGN at b1ccdf3d5f97c913: REQ-COUNTRY-FIRST step 2 (b8e0f6b0c): the route now also answers 422 NO_COUNTRY_PACK or COUNTRY_NOT_OFFERED for a country that is not the shop's stored one (declared in lib/governance-contract.js, both codes registered, additive: no key, status or code removed; lib/country-setup.js diff read: shown-list moved to lib/country-shown.js, one gate for register and setup); all 13 machine columns true at develop af5905fe7 | EARLIER: cb-api (independent re-sign, not the builder) 2026-11-21 batch 1126 head bc409b7eb vs last sign 75fb226da stage2: diff read (same diff: PUT answer gains asks and asked as GET; body particulars is a merge-patch kept in tax_registration.asked, a changed country drops the old pack answers; owner-only door unchanged, same 400/422 refusals; additive; 13 machine columns true)",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-country.js"
    ],

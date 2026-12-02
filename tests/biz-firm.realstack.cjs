@@ -1,5 +1,5 @@
 'use strict';
-const { shopToday, shopDayAt } = require('./lib/shop-day.cjs'); /* the shop's own day, never the UTC day (tzsweep) */
+const { shopToday, shopDayAt, endedMonthDay, periodRowOf } = require('./lib/shop-day.cjs'); /* the shop's own day, never the UTC day (tzsweep) */
 /**
  * tests/biz-firm.realstack.cjs — BUSINESS SCENARIOS MNY-FIRM-* (the practice and its clients) on REAL Postgres as cb_app (RLS on), through the real routes (routes/books.js, routes/books-grants.js) and the real grant front.
  * Only the sign-in is a stand-in (x-test-as names who calls), exactly as tests/bank-split-card.realstack.cjs and tests/adviser-bank.realstack.cjs, whose harness this follows. Hand figures in minor units (AU cents), written before any run.
@@ -163,19 +163,19 @@ async function main() {
 
     await kase('MNY-FIRM-12', 'a locked month refuses a late document (owner: 409 naming the lock, nothing posted; the adviser seat: 403 before it gets that far); the reopen answers open and the owner posting works again', async () => {
       const periods = (await call(ownerOf(M4), 'GET', '/api/books/periods')).body;
-      const rows = Array.isArray(periods.periods || periods.rows || periods) ? (periods.periods || periods.rows || periods) : [];
-      const row = rows.find((r) => String(r.start_date).slice(0, 10) <= day && String(r.end_date).slice(0, 10) >= day);
-      expect(row, 'no period row covers ' + day + ': ' + JSON.stringify(periods).slice(0, 200));
-      const fy = row.fiscal_year || periods.fiscal_year, pno = Number(row.period);
+      /* 2 Dec: the month locked is the last ENDED one (the running month answers 422 PERIOD_NOT_ENDED, K-F-01); the late document is dated in it */
+      const LOCKED = endedMonthDay(), found = periodRowOf(periods, LOCKED);
+      expect(found, 'no period row covers ' + LOCKED + ': ' + JSON.stringify(periods).slice(0, 200));
+      const fy = found.fy, pno = found.pno;
       const lk = await call(ownerOf(M4), 'POST', '/api/books/periods/' + fy + '/' + pno + '/lock', { body: {} });
       expect(lk.status === 200, 'lock ' + lk.status);
-      const late = await call(ownerOf(M4), 'POST', '/api/books/events', { body: body({ class: 'professional', amount_minor: 10000, input_tax_minor: 1000, tax_invoice: 'held' }) });
-      expect((await adv(A, M4, 'POST', '/events', body())).status === 403, 'the adviser seat was not refused');
+      const late = await call(ownerOf(M4), 'POST', '/api/books/events', { body: body({ date: LOCKED, class: 'professional', amount_minor: 10000, input_tax_minor: 1000, tax_invoice: 'held' }) });
+      expect((await adv(A, M4, 'POST', '/events', body({ date: LOCKED }))).status === 403, 'the adviser seat was not refused');
       expect(late.status === 409 && /lock/i.test(JSON.stringify(late.body)), 'late document expected 409 naming the lock, got ' + late.status + ' ' + JSON.stringify(late.body).slice(0, 200));
       expect(same(await tb(ownerOf(M4), M4), {}), 'a refused late document wrote to the books');
       const un = await call(ownerOf(M4), 'POST', '/api/books/periods/' + fy + '/' + pno + '/unlock', { body: { reason: 'late bill arrived' } });
       expect(un.status === 200 && un.body.period && un.body.period.status === 'open', 'reopen ' + un.status + ' ' + JSON.stringify(un.body).slice(0, 200));
-      const again = await call(ownerOf(M4), 'POST', '/api/books/events', { body: body({ class: 'professional', amount_minor: 10000, input_tax_minor: 1000, tax_invoice: 'held' }) });
+      const again = await call(ownerOf(M4), 'POST', '/api/books/events', { body: body({ date: LOCKED, class: 'professional', amount_minor: 10000, input_tax_minor: 1000, tax_invoice: 'held' }) });
       expect(again.status === 200, 'after the reopen the bill is refused: ' + again.status + ' ' + JSON.stringify(again.body).slice(0, 200));
       expect(same(await tb(ownerOf(M4), M4), { 1500: -11000, 2210: 1000, 6120: 10000 }), 'books after reopen ' + JSON.stringify(await tb(ownerOf(M4), M4)) + ', hand {1500:-11000, 2210:1000, 6120:10000}');
     });
