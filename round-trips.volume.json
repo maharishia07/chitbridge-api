@@ -1030,6 +1030,19 @@
    "grows": false,
    "exercised": true
   },
+  "GET /api/books/suspense/items": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
   "GET /api/books/terms": {
    "0": {
     "trips": 1

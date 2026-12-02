@@ -1,0 +1,7 @@
+{
+  "_about": "REQ-COUNTRY-FIRST 5.1: which countries a registrant may choose at sign-up. true = shown, false = held back, absent = hidden. Read by lib/govresolve.js (COUNTRY_SHOWN, frozen). Flip one value and deploy; no code, no SQL.",
+  "AU": true,
+  "IN": true,
+  "AE": true,
+  "NZ": false
+}

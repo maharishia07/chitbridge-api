@@ -10,7 +10,7 @@ const stub = (rel, exports) => { const id = require.resolve(path.join(API, rel))
 let itemsThrow = true;
 stub('db', { ...require(path.join(API, 'db')), trySavepoint: async (db, fn, fb) => { try { return await fn(); } catch (e) { return fb; } } });
 const realStore = require(path.join(API, 'lib', 'books-store'));
-stub('lib/books-store', { ...realStore, setting: async () => ({ enabled: true }), accounts: async () => [{ role: 'debtors', account_id: 'acc' }], items: async () => { if (itemsThrow) throw new Error('statement timeout'); return []; } });
+stub('lib/books-store', { ...realStore, setting: async () => ({ enabled: true, country: 'IN' }), accounts: async () => [{ role: 'debtors', account_id: 'acc' }], items: async () => { if (itemsThrow) throw new Error('statement timeout'); return []; }, openItems: async () => { if (itemsThrow) throw new Error('statement timeout'); return []; }, fxLinesReady: async () => false });
 const pf = require(path.join(API, 'lib', 'party-fields'));
 const crm = require(path.join(API, 'lib', 'crm'));
 let pass = 0, fail = 0;
@@ -33,7 +33,7 @@ const it = async (n, f) => { try { await f(); pass++; console.log('  ok  ' + n);
     const rows = [{ customer_identity_id: '11111111-1111-4111-8111-111111111111' }];
     itemsThrow = true; await pf.decorate(withEntity, 'owner', rows, 'customer_identity_id', 'customer');
     assert.strictEqual(rows[0].balance_minor, null);
-    const n = crm.net(rows[0], null); assert.strictEqual(n.unknown, true); assert.strictEqual(n.open_side, false);
+    const n = crm.crmDues({ unknown: true }, 'p', { customer: true }); assert.strictEqual(n.unknown, true); assert.strictEqual(n.open_side, false); assert.strictEqual(n.balance_minor, null);
     const ok = [{ customer_identity_id: '11111111-1111-4111-8111-111111111111' }];
     itemsThrow = false; await pf.decorate(withEntity, 'owner', ok, 'customer_identity_id', 'customer');
     assert.strictEqual(ok[0].balance_minor, 0);

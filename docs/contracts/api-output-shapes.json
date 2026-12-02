@@ -5968,6 +5968,124 @@
         "url": "/api/books/status"
       }
     },
+    "GET /api/books/suspense/items": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "currency",
+          "count",
+          "total_minor",
+          "oldest",
+          "as_at",
+          "balance_minor",
+          "balanced",
+          "parked",
+          "items_total",
+          "limit"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          },
+          "total_minor": {
+            "type": "number"
+          },
+          "oldest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "as_at": {
+            "type": "string"
+          },
+          "balance_minor": {
+            "type": "number"
+          },
+          "balanced": {
+            "type": "boolean"
+          },
+          "parked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ref",
+                "entry_no",
+                "date",
+                "side",
+                "amount_minor",
+                "cleared_minor",
+                "open_minor",
+                "net_minor",
+                "state",
+                "line",
+                "days_open",
+                "narration",
+                "accounts"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "entry_no": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "side": {
+                  "type": "string"
+                },
+                "amount_minor": {
+                  "type": "number"
+                },
+                "cleared_minor": {
+                  "type": "number"
+                },
+                "open_minor": {
+                  "type": "number"
+                },
+                "net_minor": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "string"
+                },
+                "days_open": {
+                  "type": "number"
+                },
+                "narration": {},
+                "accounts": {}
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          },
+          "items_total": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/suspense/items"
+      }
+    },
     "GET /api/books/terms": {
       "status": "200",
       "schema": {
@@ -8440,7 +8558,78 @@
           "parties": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "properties": {
+                "dues": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "balance_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "net_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "owes_us_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "we_owe_minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "net_label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "foreign": {
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    },
+                    "customer_oldest_due": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "customer_no_terms": {
+                      "type": "boolean"
+                    },
+                    "side": {
+                      "type": "string"
+                    },
+                    "open_side": {
+                      "type": "boolean"
+                    },
+                    "overdue": {
+                      "type": "boolean"
+                    },
+                    "unknown": {
+                      "type": "boolean"
+                    },
+                    "cost_hidden": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
             }
           },
           "walk_ins": {
@@ -8481,6 +8670,39 @@
           },
           "consent_migrated": {
             "type": "boolean"
+          },
+          "heads": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "owes_us_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "we_owe_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "count_customers": {
+                "type": "number"
+              },
+              "count_suppliers": {
+                "type": "number"
+              },
+              "partial": {
+                "type": "boolean"
+              },
+              "cost_hidden": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -8621,7 +8843,70 @@
             "type": [
               "object",
               "null"
-            ]
+            ],
+            "properties": {
+              "balance_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "net_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "owes_us_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "we_owe_minor": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "net_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "foreign": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "customer_oldest_due": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "customer_no_terms": {
+                "type": "boolean"
+              },
+              "side": {
+                "type": "string"
+              },
+              "open_side": {
+                "type": "boolean"
+              },
+              "overdue": {
+                "type": "boolean"
+              },
+              "unknown": {
+                "type": "boolean"
+              },
+              "cost_hidden": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           },
           "gstin": {
             "type": "object"
@@ -53215,6 +53500,12 @@
               "additionalProperties": false,
               "x-closed-by": "recordings"
             }
+          },
+          "suspense_caveat": {
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,

@@ -25,6 +25,8 @@ async function pooled(items, jobs) {
   check('never more than 3 at once, and 3 were used', three.peak === 3);
   check('jobs=1 is one at a time', (await pooled([1, 2, 3], 1)).peak === 1);
   check('a mutation file is serial, another is not', isSerial('x-mutation.test.cjs') && !isSerial('x-other.test.cjs'));
+  /* 30 Nov: a test that prints 'XX name' for a failed check (api-tools) was read as no reason at all: the first five reason lines were 'error-code' prose. The XX line must come first. */
+  check('a failed check printed as XX is the first reason line, before any line that merely says Error', require('../scripts/guards-run.cjs').failureLines('  ok  the error-code parser\n  XX  card: every route file has an agent\n  ok  x').indexOf('XX  card: every route file has an agent') === 0);
   const fixedPort = /(?:const|let)\s+PORT\s*=\s*[1-9][0-9]{3}|\.listen\([1-9][0-9]{3}/;
   const fixed = fs.readdirSync(__dirname).filter((f) => /\.test\.(js|cjs)$/.test(f) && fixedPort.test(fs.readFileSync(path.join(__dirname, f), 'utf8')));
   check('every test with a fixed port is in SERIAL (' + fixed.join(' ') + ')', fixed.every((f) => SERIAL.indexOf(f) >= 0));

@@ -14,9 +14,11 @@
  * per line by tools/hand-file-fix.cjs) and readability.ratchet.json (a PR that adds a file scoring above 0 legitimately adds its row; the web tool only ever lowers a row).
  */
 const { spawnSync } = require('child_process');
+const { defaultBase } = require('./base-ref.cjs');
 
 /** files a tool writes from the code: a feature PR leaves them as they are on its merge-base */
 const DERIVED_FILES = [
+  'docs/SEAMS.md', // TASK-17 (30 Nov): the develop-regen job is its ONE writer (seams.cjs --write); a PR that carries it conflicts with the bot on every merge (85 of 193 api PRs this week did)
   'docs/api-register.json',
   'docs/API-REGISTER.md',
   'docs/contracts/api-contract-results.json',
@@ -51,7 +53,7 @@ const jsonAt = (ref, file) => { const text = runGit(['show', ref + ':' + file]);
 
 /** the command line: --base <ref>; exit code 0 = no derived file carried */
 function main(argv) {
-  const baseRef = argv.includes('--base') ? argv[argv.indexOf('--base') + 1] : 'origin/' + (process.env.CB_BASE_BRANCH || 'develop');
+  const baseRef = argv.includes('--base') ? argv[argv.indexOf('--base') + 1] : defaultBase();
   if (process.env.CB_GENERATED && process.env.CB_GENERATED !== 'regen') { console.log('generated-guard: CB_GENERATED=' + process.env.CB_GENERATED + ' (batch/* or main): the strict checks compare the derived files to the code; nothing to guard here'); return 0; }
   const names = runGit(['diff', '--name-only', baseRef + '...HEAD']);
   if (names === null) { console.log('generated-guard: cannot diff ' + baseRef + '...HEAD (fetch the base with full history)'); return 1; }

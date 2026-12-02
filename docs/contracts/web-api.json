@@ -511,7 +511,9 @@
     },
     "may": {
      "ask": {
-      "ok": true
+      "ok": true,
+      "why": "read_only",
+      "say": "Your access is view-only. You can read this chit but not change it."
      }
     }
    },
@@ -569,7 +571,10 @@
       "group": {
        "code": "1300",
        "name": "Customers (Sundry Debtors)"
-      }
+      },
+      "change_minor": 0,
+      "change_bp": null,
+      "change_over": false
      }
     ],
     "liabilities": [
@@ -590,7 +595,10 @@
         "code": "2200",
         "name": "Output CGST"
        }
-      ]
+      ],
+      "change_minor": 0,
+      "change_bp": null,
+      "change_over": false
      }
     ],
     "equity": [
@@ -602,7 +610,10 @@
       "role": "profit_to_date",
       "prior_month_minor": -70000,
       "prior_year_minor": 0,
-      "group": null
+      "group": null,
+      "change_minor": 0,
+      "change_bp": null,
+      "change_over": false
      }
     ],
     "total_liabilities_minor": 188000,
@@ -835,7 +846,12 @@
      "estimated": true,
      "why": "This is the total the books owe for tax; the return for the period itself could not be read, so the amount and its date are an estimate.",
      "form": "GSTR-3B",
-     "short": "GST"
+     "short": "GST",
+     "earlier": {
+      "payable_minor": 0,
+      "before": "2027-04-01",
+      "counted": false
+     }
     },
     "series": [
      {
@@ -1506,6 +1522,15 @@
      "worst": "d90_plus",
      "no_terms_minor": 0,
      "terms": "ok"
+    },
+    "tb_control": {
+     "customer": {
+      "code": "1300",
+      "list_minor": 118000,
+      "tb_minor": 118000,
+      "differs_minor": 0
+     },
+     "supplier": null
     }
    },
    "optional": [
@@ -1856,7 +1881,10 @@
        "doc": null,
        "files": [],
        "count": 0,
-       "flag": null
+       "flag": null,
+       "flag_why": "No tax invoice on file",
+       "cite": "ato.gov.au",
+       "cite_status": "checked"
       }
      }
     ],
@@ -1903,9 +1931,17 @@
      "why": "no sales posted in this period",
      "prior": {
       "minor": null,
-      "why": "no sales posted in this period"
+      "why": "no sales posted in this period",
+      "currency": "INR",
+      "through": "2026-04-09",
+      "bills": 1,
+      "partial": false
      },
-     "change_bp": null
+     "change_bp": null,
+     "currency": "INR",
+     "through": "2027-04-09",
+     "bills": 1,
+     "partial": false
     },
     "bars": [
      {
@@ -2229,11 +2265,19 @@
       },
       "reopen": {
        "may": false,
-       "why": null
+       "why": null,
+       "first": {
+        "fiscal_year": "2026-27",
+        "period": 1,
+        "start_date": "2026-04-01"
+       }
       },
       "lock_trail": [],
       "before_books": true,
-      "profit_minor": -70000
+      "profit_minor": -70000,
+      "open_below_locked": true,
+      "checked": 0,
+      "of": 0
      }
     ],
     "books_start": {
@@ -2467,7 +2511,9 @@
       "part_to": "2026-10-20",
       "before_books": true,
       "stagger": 1,
-      "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file"
+      "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
+      "state": "open",
+      "closed": false
      }
     ],
     "period": {
@@ -2479,7 +2525,10 @@
      "due": "2026-10-28",
      "ended": true,
      "stagger": 1,
-     "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file"
+     "due_rule": "the 28th day after the end of the Tax Period (ER Art. 64(1)); a weekend or national holiday moves it to the first business day after (RET §2.1) — a calendar decides that, not this file",
+     "state": "open",
+     "closed": false,
+     "part_to": "2026-11-28"
     },
     "boxes": [
      {
@@ -2672,7 +2721,11 @@
       "group_label": "Trade receivables",
       "dr_minor": 118000,
       "cr_minor": 0,
-      "net_minor": 118000
+      "net_minor": 118000,
+      "prior_net_minor": 100000,
+      "change_minor": 18000,
+      "change_bp": 1800,
+      "change_over": false
      }
     ],
     "over_rule": {
@@ -2683,7 +2736,8 @@
     "compare": null,
     "total_dr_minor": 297000,
     "total_cr_minor": 297000,
-    "balanced": true
+    "balanced": true,
+    "bank": []
    },
    "optional": [
     "bank",
@@ -2902,7 +2956,7 @@
   },
   "GET /api/crm/parties": {
    "status": 200,
-   "note": "roles is an OBJECT, never a list. dues is one nested object (null when the Ledger is off). A walk-in is in walk_ins, not parties. No unread count, no next follow-up, no late-dues flag, no per-kind counts are sent.",
+   "note": "roles is an OBJECT, never a list. dues is one nested object (null when the Ledger is off). A walk-in is in walk_ins, not parties. dues carries the books' named figures (owes_us_minor, we_owe_minor, net_minor, net_label, customer_oldest_due), never a merged due day; ?heads=1 adds heads (the books' totals over the filtered set). No unread count, no next follow-up, no late-dues flag, no per-kind counts are sent.",
    "example": {
     "parties": [
      {
@@ -2972,19 +3026,15 @@
       },
       "dues": {
        "balance_minor": 38165,
-       "oldest_due": "2026-08-15",
+       "net_minor": 38165,
+       "owes_us_minor": 100000,
+       "we_owe_minor": 61835,
+       "net_label": "they owe you",
+       "customer_oldest_due": "2026-09-01",
+       "customer_no_terms": false,
        "side": "both",
        "open_side": true,
-       "sides": {
-        "customer": {
-         "balance_minor": 100000
-        },
-        "supplier": {
-         "balance_minor": -61835
-        }
-       },
-       "overdue": true,
-       "no_terms": false
+       "overdue": true
       },
       "gstin": {
        "value": "33ABCDE1234F1Z5",
@@ -2996,7 +3046,11 @@
       "unbilled": {
        "n": 0,
        "minor": 0,
-       "currency": null
+       "currency": null,
+       "by_currency": [],
+       "no_currency": 0,
+       "unpriced": 0,
+       "cost_hidden": false
       },
       "contact_prefs": {
        "migrated": false,
@@ -3203,19 +3257,15 @@
     },
     "dues": {
      "balance_minor": 38165,
-     "oldest_due": "2026-08-15",
+     "net_minor": 38165,
+     "owes_us_minor": 100000,
+     "we_owe_minor": 61835,
+     "net_label": "they owe you",
+     "customer_oldest_due": "2026-09-01",
+     "customer_no_terms": false,
      "side": "both",
      "open_side": true,
-     "sides": {
-      "customer": {
-       "balance_minor": 100000
-      },
-      "supplier": {
-       "balance_minor": -61835
-      }
-     },
-     "overdue": true,
-     "no_terms": false
+     "overdue": true
     },
     "gstin": {
      "value": "33ABCDE1234F1Z5",
@@ -3316,7 +3366,11 @@
     "unbilled": {
      "n": 0,
      "minor": 0,
-     "currency": null
+     "currency": null,
+     "by_currency": [],
+     "no_currency": 0,
+     "unpriced": 0,
+     "cost_hidden": false
     },
     "bills": {
      "n": 1,
@@ -5025,6 +5079,7 @@
     "message": "This entry was already reversed by MJ/2026-27/000008.",
     "entry_no": "MJ/2026-27/000008",
     "entry_id": "00000000-0000-4000-8000-000000000134",
+    "posting_date": "2026-10-02",
     "type": "https://chitbridge.com/problems/already_reversed",
     "title": "Already reversed",
     "status": 409,
@@ -7790,5 +7845,5 @@
    "optional": []
   }
  },
- "_about": "THE API'S COPY IS THE MASTER (chitbridge-api docs/contracts/web-api.json). chitbridge-web keeps e2e/fixtures/web-api.contract.json - the same file. tests/web-api-contract.test.cjs holds the API's real answers to it; chitbridge-web e2e/contract.cjs holds every stand-in to it. Change the shape of an answer here (node tests/web-api-contract.test.cjs --write), then copy the file across."
+ "_about": "THE API'S COPY IS THE MASTER (chitbridge-api docs/contracts/web-api.json) and the ONLY copy anyone edits. chitbridge-web's e2e/fixtures/web-api.contract.json is GENERATED from it by scripts/vendor-till.cjs at the api sha pinned in the web's vendor.lock.json, and web CI fails a fixture that differs from that output. The api's contract test holds the API's real answers to it; chitbridge-web e2e/contract.cjs holds every stand-in to it. Change the shape of an answer here (the api contract test, run with --write); a web PR that needs a new field gets it from the api PR (twin), never by editing the fixture."
 }

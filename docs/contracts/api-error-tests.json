@@ -539,6 +539,13 @@
   403,
   500
  ],
+ "GET /api/books/suspense/items": [
+  400,
+  401,
+  403,
+  404,
+  500
+ ],
  "GET /api/books/terms": [
   401,
   403,
@@ -3076,6 +3083,7 @@
  "POST /api/entities/register": [
   400,
   409,
+  422,
   500
  ],
  "POST /api/entities/verify": [

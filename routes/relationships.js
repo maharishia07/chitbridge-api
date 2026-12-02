@@ -743,7 +743,7 @@ router.get('/customers', grantFront, auth, ...checked('GET /customers'), async (
        JOIN identities i ON i.identity_id = cl.customer_identity_id
        WHERE cl.owner_entity_id = $1
          AND ${frag(customerGroups.NOT_SELF_CUSTOMER_SQL)}
-         AND ${frag(customerGroups.NOT_A_SUPPLIER_SQL)}
+         AND ${frag(customerGroups.CUSTOMER_ROLE_SQL)}
        ORDER BY cl.last_txn_at DESC NULLS LAST`,
           [owner]
         )
@@ -1031,8 +1031,7 @@ const policy = require('../lib/policy');
 
 /** N1: an offer's amount in the SUPPLIER's own money (its stated currency; none stated → the bare amount); only a rupee supplier reads ₹ */
 function offerMoney(amount, currency) {
-  const digits = require('../lib/money').decimals(require('../lib/country-setup').currencyStated(currency));
-  return require('../lib/money-words').moneyWords(Math.round(Number(amount) * Math.pow(10, digits)), currency);
+  return require('../lib/money-words').moneyWords(require('../lib/money').toMinor(Number(amount), require('../lib/country-setup').currencyStated(currency)), currency); /* the books' one minor-unit helper */
 }
 
 /**

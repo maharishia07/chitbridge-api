@@ -71,7 +71,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   await post('purchase_bill', '2026-07-07', 600, 60, 'H1'); await post('purchase_return', '2026-07-08', 200, 20, 'DH1');
   eq('an unlinked return reduces nothing', shape(await ask('2026-07-07', '2026-07-08')), [1, 6000, 0, 6000]);
   await post('purchase_bill', '2026-07-10', 600, 60, 'J1'); await post('purchase_return', '2026-07-11', 800, 80, 'DJ1', { against_ref: 'pur:J1' });
-  eq('a return larger than the purchase is held ON ACCOUNT by the books (no link), so it reduces nothing; the per-purchase cap in returnedAgainst never lets one go below 0', shape(await ask('2026-07-10', '2026-07-11')), [1, 6000, 0, 6000]);
+  eq('unpaid3 ruling PM/area-queue/books-tax.md:91: a return larger than the purchase (800.00 on 600.00) is linked up to what the bill owes and its excess is supplier credit: the whole purchase is returned, so the claim at risk is 60.00 - 60.00 = 0; the per-purchase cap in returnedAgainst never lets one go below 0', shape(await ask('2026-07-10', '2026-07-11')), [1, 6000, 6000, 0]);
   await post('purchase_bill', '2026-07-13', 600, 60, 'K1'); await post('purchase_return', '2026-07-14', 200, 20, 'DK1', { against_ref: 'pur:K1' });
   const kEntry = X.T.entries.filter((e) => e.event_type === 'purchase_return').pop();
   await X.B.reverseEntry(X.db, AU, kEntry.entry_id, { owner: true, date: '2026-07-15', reason: 'wrong supplier' });
@@ -92,6 +92,24 @@ const call = (port, method, p, body) => new Promise((done) => {
   const real2 = Ev.unsupportedIn; Ev.unsupportedIn = async (...a2) => Object.assign(await real2(...a2), { returned_items: [] });
   const dropped = await Ev.unsupportedIn(X.db, AU, { pack, cur: 'AUD' }, '2026-07-21', '2026-07-22'); Ev.unsupportedIn = real2;
   ok('mutation (returns not listed) breaks the list = banner guard', !(dropped.gross_minor - dropped.returned_items.reduce((sum, it) => sum + it.tax_minor, 0) === dropped.tax_minor));
+  /* two returns on ONE purchase (laneBT 30 Nov): HAND, AUD, purchase M1 GST 60.00 flagged, two returns of GST 40.00 each against it -> returned = min(60.00, 80.00) = 60.00, rows 40.00 + 20.00 (each takes what is still unallocated), tax = 0; before the fix the rows were 40.00 + 40.00 = 80.00 and gross - list = -20.00 */
+  const listSum = (c) => c.returned_items.reduce((sum, it) => sum + it.tax_minor, 0);
+  await post('purchase_bill', '2026-08-01', 600, 60, 'M1'); await post('purchase_return', '2026-08-02', 400, 40, 'DM1', { against_ref: 'pur:M1' }); await post('purchase_return', '2026-08-03', 400, 40, 'DM2', { against_ref: 'pur:M1' });
+  const two = await ask('2026-08-01', '2026-08-03');
+  eq('two returns on one purchase: 60.00 claimed, 60.00 returned, nothing at risk', shape(two), [1, 6000, 6000, 0]);
+  eq('the rows are 40.00 then 20.00 (the remaining), not 40.00 twice', two.returned_items.map((it) => it.tax_minor), [4000, 2000]);
+  ok('GUARD: the list adds to returned_minor and gross - list = tax_minor (two returns)', listSum(two) === two.returned_minor && two.gross_minor - listSum(two) === two.tax_minor);
+  await post('purchase_bill', '2026-08-05', 600, 60, 'N1'); await post('purchase_return', '2026-08-06', 600, 60, 'DQ1', { against_ref: 'pur:N1' });
+  const exact = await ask('2026-08-05', '2026-08-06');
+  eq('a return of exactly the claim: one row of 60.00', [shape(exact), exact.returned_items.map((it) => it.tax_minor)], [[1, 6000, 6000, 0], [6000]]);
+  await post('purchase_bill', '2026-08-08', 600, 60, 'O1'); for (const n of ['DO1', 'DO2', 'DO3']) await post('purchase_return', '2026-08-09', 400, 40, n, { against_ref: 'pur:O1' });
+  const three = await ask('2026-08-08', '2026-08-09');
+  eq('three returns of 40.00 on a 60.00 claim: the bill is used up after two, so the third is held on account (not linked, no row): rows 40.00, 20.00 and the list still adds to 60.00', three.returned_items.map((it) => it.tax_minor), [4000, 2000]);
+  for (const [name, c] of [['G1', await ask('2026-07-04', '2026-07-05')], ['J1', await ask('2026-07-10', '2026-07-11')], ['PV1', listed], ['three', three]]) ok('GUARD: list adds to returned_minor (' + name + ')', listSum(c) === c.returned_minor);
+  /* mutation: the old per-row cap (each row min(return, the whole figure)) breaks the list = returned guard */
+  const real3 = Ev.unsupportedIn; Ev.unsupportedIn = async (...a3) => { const c = await real3(...a3); return Object.assign(c, { returned_items: c.returned_items.map((it) => Object.assign({}, it, { tax_minor: Math.min(4000, c.returned_minor) })) }); };
+  const oldCap = await Ev.unsupportedIn(X.db, AU, { pack, cur: 'AUD' }, '2026-08-01', '2026-08-03'); Ev.unsupportedIn = real3;
+  ok('mutation (per-row cap at the total) breaks the list = returned guard', listSum(oldCap) !== oldCap.returned_minor);
   srv.close();
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
