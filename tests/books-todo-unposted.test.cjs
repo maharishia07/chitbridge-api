@@ -137,7 +137,8 @@ const quiet = () => { const L = require(path.join(H.API, 'lib', 'logger')); cons
   await section('T8 · every kind but bills_not_in_books is coded WITH its button (action is optional in the shape, so nothing else would notice a lost one)', async () => {
     /* STATIC, over lib/books-todo.js: a world that makes all twelve kinds needs GST, a closed year, recurring and accrual templates, a parked advice and a rated-less bill at once — too heavy for one fixture;
        books-todo.test.cjs already asserts a live row of its kinds carries its action. Here each add-call is cut at its kind literal and must hold { label, screen, call }. */
-    const src = require('fs').readFileSync(path.join(H.API, 'lib', 'books-todo.js'), 'utf8');
+    /* a kind may be added by a helper module the todo calls (books-card-clearing.addUnmatchedRow, books-start.addOutsideRow), so the scan reads the todo AND each such helper that exists */
+    const src = ['books-todo.js', 'books-card-clearing.js', 'books-start.js'].filter((file) => require('fs').existsSync(path.join(H.API, 'lib', file))).map((file) => require('fs').readFileSync(path.join(H.API, 'lib', file), 'utf8')).join(String.fromCharCode(10));
     const calls = {};
     const re = /(?:^|[^\w])(?:add|addRow)\(\s*'([a-z_]+)',/g;
     const starts = []; let m;
