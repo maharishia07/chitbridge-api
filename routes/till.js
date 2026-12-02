@@ -2157,26 +2157,13 @@ async function liveOffer(db, entity_id, offer_id) {
   return { offer };
 }
 
-/* the price column as the catalogue declares it: required, a number (catwrite.validateAgainst reads this row as it reads schema_fields) */
-const PRICE_FIELD = [{ field_key: 'price', field_name: 'Price', field_type: 'number', required: true }];
-/**
- * the sentence that refuses a typed price, or null when it is fine. CTR-168: Number() reads null, "" and [] as 0 and true as 1 - a shelf price
- * wiped by a blank. What is no number at all is refused by the catalogue's own check, in PATCH /products' words (catwrite.validateAgainst);
- * a negative or a word keeps its frozen sentence.
- */
-function priceRefusal(price, sent) {
-  const isUsable = Number.isFinite(price) && price >= 0;
-  const noNumber = isUsable ? catwrite.validateAgainst(PRICE_FIELD, { price: sent }) : null;
-  if (noNumber) return noNumber;
-  return isUsable ? null : 'price must be a number, zero or more';
-}
 // @does A product and a new price in, a counter key or a shop sign-in -> we change the shelf price in the shop's currency if the person may, and tell open counters -> the old and new price.
 router.post('/price', auth, auth.requireScope('till'), ...checked('POST /price'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
     const { item_id, price, sent, by } = priceInput(req.body);
     if (!item_id) return refuseBad(req, res, 'item_id required');
-    const badPrice = priceRefusal(price, sent);
+    const badPrice = sellablePrice.refusalOfTyped(price, sent);
     if (badPrice) return refuseBad(req, res, badPrice);
     /* [OFFR-04] a price typed at the counter is the same write as PATCH /products — the same gate (lib/cost.writeRefusal) */
     const refused = await require('../lib/cost').writeRefusal(req, entity_id, ['price']);
