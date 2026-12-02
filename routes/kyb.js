@@ -12,6 +12,7 @@ const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error
 const { contract, faultOf, credentialFault, credentialInputFault } = require('../lib/kyb-contract'); // the contract (each route's operation) and the one way a fault is worded
 const kyb = require('../lib/kyb');
 const entityId = (req) => auth.entityOf(req);
+const seatCut = require('../lib/seat-cut'); /* ONEP-4: the one response-edge cut */
 
 // Section 1 — Yourself (free)
 // @does Signed-in business -> we assemble what we know about it for its know-your-business section, free of charge -> the Yourself section.
@@ -44,10 +45,10 @@ router.get('/position', auth, ...contract.checked('GET /position'), async (req, 
 });
 // Section 3 — Risk (free)
 // @does Signed-in business -> we read its chits and work out its risk picture, free of charge -> the risk summary.
-router.get('/risk', auth, ...contract.checked('GET /risk'), async (req, res) => {
+router.get('/risk', auth, ...contract.checked('GET /risk'), seatCut.edge('GET /api/kyb/risk'), async (req, res) => {
   try {
     const answer = await kyb.risk(entityId(req));
-    res.json((await require('../lib/money-seat').noMoney(req)) ? require('../lib/dues-view').noMoneyRisk(answer) : answer); // drift 19b: trade amounts are books money; the seat GET /dues refuses gets names, percentages and counts, no amounts
+    res.json(answer); // drift 19b: the seat-cut edge hides trade amounts (books money) from the seat GET /dues refuses: names, percentages and counts stay
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Risk failed'));
   }
