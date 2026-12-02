@@ -36,7 +36,7 @@ const stepList = chits.slice(chits.indexOf('const SEND_STEPS = ['), chits.indexO
 ok('…decided (sendBody) before the engine is asked for the invoice (sendMoney; lib/send-money reads the chit currency_code) and the money block is written', chits.search(/currency_code = statedMoney\s*\?/) >= 0 && stepList.indexOf('sendBody,') < stepList.indexOf('sendMoney,') && /currency: currency_code,\s*at,/.test(read('lib/send-money.js')));
 
 const books = read('lib/books.js');
-ok('lib/books.enable() reads the Country setup (lib/country-setup.profile)', /const cs = await CS\.profile\(h, entity, \{ constitution: false \}\)/.test(books) && /const CS = require\('\.\/country-setup'\)/.test(books));
+ok('lib/books.enable() reads the Country setup (lib/country-setup.profile)', /const cs = await (?:CS|countrySetup)\.profile\(h, entity, \{ constitution: false \}\)/.test(books) && /const (?:CS|countrySetup) = require\('\.\/country-setup'\)/.test(books));
 /* INT5b: main's CX0 order kept — the caller's, then a ledger already open (its country is fixed), then the setup's */
 ok('…the country comes from the setup when the caller names none', /o\.country \|\| \(cur && cur\.country\) \|\| \(cs\.country && cs\.country\.code\) \|\| ''\)/.test(books));   /* STD2 · T2-NATDEF: none → NO_COUNTRY, never 'IN' */
 /* INT5b: the year is the pack's before a stored month (CS2 — a stored month may be the old country's); the money is this country's setup's before the pack's */
