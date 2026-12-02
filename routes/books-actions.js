@@ -48,7 +48,7 @@ async function ledgerOn(req, res, next) {
     return answer(req, res, err);
   }
 }
-const ACTION_AUDITOR_WORDS = 'An auditor proposes an adjusting journal. Everything else is the firm's or the owner's.';
+const ACTION_AUDITOR_WORDS = "An auditor proposes an adjusting journal. Everything else is the firm's or the owner's.";
 const actingAuditor = (req) => !!req.acting_for_grant && req.identity && req.identity.acting_preset === 'auditor';
 const actingAdviser = (req) => !!req.acting_for_grant && req.identity && req.identity.acting_preset === 'adviser';
 /** the firm's team only (prepare, review): a person acting under a live ADVISER grant, never the owner and never an auditor */
