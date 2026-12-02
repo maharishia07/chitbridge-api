@@ -174,7 +174,7 @@ function create() {
       const all = (await allLines(e, from, to, account_id, party_id)).filter((l) => !(noOpening && Number(l.period) === 0));
       const before = (l) => after && after.date && (l.posting_date < after.date || (l.posting_date === after.date && l.entry_no <= String(after.no)));
       const sum = (rows, k) => rows.reduce((t, l) => t + Number(l[k] || 0), 0), b = all.filter(before);
-      return { entries: new Set(all.map((l) => l.entry_id)).size, dr: sum(all, 'dr_minor'), cr: sum(all, 'cr_minor'), before_dr: sum(b, 'dr_minor'), before_cr: sum(b, 'cr_minor'), by_line: !!(account_id || party_id) };
+      return { entries: new Set(all.map((l) => l.entry_id)).size, dr: sum(all, 'dr_minor'), cr: sum(all, 'cr_minor'), before_dr: sum(b, 'dr_minor'), before_cr: sum(b, 'cr_minor'), by_line: !!(account_id || party_id), ...(arguments[8] ? { sales_by_day: all.filter((l) => String(l.account_role || '').startsWith('sales')).reduce((m, l) => { const day = String(l.posting_date).slice(0, 10); const v = (m[day] || 0) + Number(l.cr_minor || 0) - Number(l.dr_minor || 0); if (v) m[day] = v; else delete m[day]; return m; }, {}) } : {}) };
     },
     async entries(db, e, from, to) { return clone(T.entries.filter((h) => h.entity_id === e && h.posting_date >= from && h.posting_date <= to)); },
     async yearRows(db, e, fy) {

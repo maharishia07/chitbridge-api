@@ -470,6 +470,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/practice-sums-differential.realstack.cjs
+      - name: DRIFT per-day sales (#1462) · GET /api/books/daybook sales_by_day (json_object_agg subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-daybook-sales-day.realstack.cjs
       - name: O60 · practice statement terms (the shop credit days and each customer own, books-practice.statement) and open items on real Postgres as cb_app, RLS on - the over-60 figures equal the hand case
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
