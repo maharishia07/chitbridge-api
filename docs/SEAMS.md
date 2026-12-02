@@ -15,15 +15,15 @@ of file each thing is; this says what already does the job.
 | 194 | `words` | `variant.browser.js` |  |
 | 168 | `withEntity` | `books-hooks.js` |  |
 | 154 | `answer` | `availability.js` | from March; then nearest. |
-| 151 | `item` | `bank-band.js` |  |
+| 150 | `item` | `bank-band.js` |  |
 | 150 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 142 | `money` | `bill-privacy.js` | the api's line money: |
-| 126 | `list` | `cap-flag.js` |  |
+| 127 | `list` | `cap-flag.js` |  |
 | 122 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 117 | `entry` | `books-store.js` |  |
 | 116 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
+| 110 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 110 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
-| 108 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 108 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 104 | `next` | `dayopen.js` | the next thing to do — |
 | 101 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
@@ -34,7 +34,7 @@ of file each thing is; this says what already does the job.
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 89 | `count` | `money-check.js` | the count /health reads |
 | 88 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
-| 87 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 88 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 87 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 87 | `register` | `regulation.js` | register(pack) → the pack — |
 | 86 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
@@ -76,10 +76,10 @@ of file each thing is; this says what already does the job.
 | 58 | `sheet` | `cap-employees.js` |  |
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
+| 56 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 55 | `status` | `books-backfill.js` | read: |
 | 55 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 55 | `statement` | `books-practice.js` | the one statement a client's books answer ($1 the client, $2 today). |
-| 55 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 55 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 54 | `closeModal` | `app.html` |  |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
@@ -90,15 +90,15 @@ of file each thing is; this says what already does the job.
 | 51 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 51 | `mine` | `crm.js` | `opt.removedOk`: |
+| 50 | `sentence` | `one-person.js` |  |
 | 50 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 50 | `rate` | `convert.js` | A rate, with its evidence. |
 | 50 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 50 | `hold` | `orders.js` |  |
-| 49 | `sentence` | `one-person.js` |  |
 | 49 | `shell` | `pick.js` |  |
 | 49 | `rules` | `docnumber.js` | the rule set for a country — |
 | 47 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
-| 47 | `order` | `cap-iddocs.js` | var LIST = null; |
+| 46 | `order` | `cap-iddocs.js` | var LIST = null; |
 | 46 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 45 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 44 | `load` | `books-grant-view.js` |  |
@@ -112,8 +112,8 @@ of file each thing is; this says what already does the job.
 | 43 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 43 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 42 | `opts` | `books-grant-filters.js` |  |
+| 42 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 42 | `names` | `shortcuts.js` |  |
-| 41 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 41 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `modal` | `app.html` |  |
 | 40 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
@@ -123,14 +123,14 @@ of file each thing is; this says what already does the job.
 | 38 | `ensureCap` | `app.html` |  |
 | 38 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
+| 37 | `bkMoney` | `cap-books.js` |  |
 | 37 | `note` | `device-id.js` | note(where, problem) — |
 | 37 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 37 | `guess` | `move-in.js` | `table` (optional, PR1): |
-| 36 | `bkMoney` | `cap-books.js` |  |
-| 36 | `shown` | `country-compare.js` | one side's value for the line: |
 | 36 | `reason` | `lab-kit.js` | W9: |
+| 35 | `bkDate` | `cap-books.js` |  |
+| 35 | `shown` | `country-compare.js` | one side's value for the line: |
 | 35 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
-| 34 | `bkDate` | `cap-books.js` |  |
 | 34 | `panel` | `sides.js` |  |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
@@ -148,23 +148,23 @@ of file each thing is; this says what already does the job.
 | 33 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 32 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ? '' : |
 | 32 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
+| 32 | `head` | `list-ctl.js` |  |
 | 32 | `post` | `books-manual.js` | POST /events — |
 | 32 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 32 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
+| 31 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 31 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 30 | `card` | `cap-shop.js` |  |
 | 30 | `step` | `cart.js` |  |
-| 30 | `head` | `list-ctl.js` |  |
+| 30 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 30 | `field` | `ui-field.js` | the part: |
 | 30 | `summary` | `catalogue-read.js` | A count a person can act on: |
 | 30 | `move` | `rail.js` | Order = the order the server refused in: |
-| 30 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 30 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 30 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
-| 29 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 29 | `chart` | `fx-rates.js` |  |
 | 29 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
 | 28 | `cblog` | `core.js` | const __cblog = []; |

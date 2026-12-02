@@ -1,6 +1,6 @@
 /**
  * scripts/guards-select.cjs — A PR RUNS THE GUARDS THE CHANGE CAN REACH, PLUS A FIXED INVARIANTS LIST (cispeed, 29 Nov 2026; Athi: "PR CI = changed area + invariants; full suite on develop + nightly").
- * OWNS      the choice of which listed guards a pull request runs: the tests the KG1 trace map says reach each changed module (the web's tools/graph/trace.cjs: no second map), the invariants, and the rule for when to give up and run all.
+ * OWNS      the choice of which listed guards a pull request runs: the tests the KG1 trace map says reach each changed module (the web's tools/graph/trace.cjs: no second map), the invariants, the SHARED guards (below), and the rule for when to give up and run all.
  * CALLED BY scripts/guards-run.cjs (runGuards) when `--select <trace.json> --base <ref>` is on the command line (ci.yml guards job, pull_request only); every other run keeps the full list.
  * FLOW      changed files (git diff base...HEAD) ──▶ core / unmapped / non-code? ──▶ full list; else tests reaching each module + the changed tests + INVARIANTS ──▶ intersect with the list ──▶ files to run
  * OWNER     cb-qa
@@ -8,6 +8,7 @@
  */
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
+const { defaultBase } = require('../tools/base-ref.cjs');
 
 /** run whatever the change, in every PR: cross-cutting guards that no single module reaches (ratchets, enrolment, schema and RLS, hosting, the runner itself) */
 const INVARIANTS = ['every-test-is-enrolled', 'filesize-ratchet', 'readability-guard', 'schema-lint', 'generated-files', 'hosting-neutral', 'api-tools', 'backup-guard', 'rls-read-wide-guard', 'text-of-ratchet', 'guards-parallel'].map((name) => name + '.test.cjs');
@@ -17,6 +18,25 @@ const CORE = /^(lib\/books[^/]*\.js|lib\/ledger[^/]*\.js|server\.js|middleware\/
 
 /** a change that no test can see: prose only */
 const PROSE = /^(docs\/|[^/]+\.md$)/;
+
+/**
+ * SHARED GUARDS (1 Dec 2026): a guard whose verdict depends on files the PR did not touch. Two kinds, found by reading each test's source, never by a hand list (a list rots):
+ *   SCAN      lists a folder or git's files AND reads them (readdirSync / ls-files / glob / a walk): no-bare-exit passed a PR whose new test had a bare exit.
+ *   RATCHET   holds a baseline, budget or ceiling (a const named BASELINE/BUDGET/CEILING/RATCHET/ALLOW*, or a *.baseline.json): realstack-shop-day went red on develop when another PR fixed a listed site.
+ * The trace map cannot see either kind (the test does not require the module it watches), so they join the invariants: always run. Over-matching only costs seconds; under-matching is the bug.
+ */
+const SCAN_SOURCE = /readdirSync\(|ls-files|\bglobSync\(|function walk|const walk/;
+const RATCHET_SOURCE = /\b(const|let|var)\s+[A-Z_]*(BASELINE|BUDGET|CEILING|RATCHET|ALLOW\w*|GRANDFATHER\w*|KNOWN\w*)\b|baseline\.json/;
+/** the guard file names (under tests/) that are scans or ratchets; reads each listed file once */
+function sharedGuards(listed, testsDir) {
+  const dir = testsDir || path.join(__dirname, '..', 'tests');
+  return (listed || require('./guards-list.cjs').GUARDS).filter((name) => {
+    const file = path.join(dir, name);
+    if (!fs.existsSync(file)) return false; /* listed but absent (the list is filtered by existence elsewhere): not shared */
+    const src = fs.readFileSync(file, 'utf8');
+    return (SCAN_SOURCE.test(src) && /readFileSync/.test(src)) || RATCHET_SOURCE.test(src);
+  });
+}
 
 const sourceDirs = /^(lib|routes|middleware|governance|tools|scripts)\//;
 
@@ -28,9 +48,9 @@ function testsReaching(trace, file) {
 }
 
 /** { files, why }: the guards to run for this change; files is the full list when anything is core, unmapped or not understood */
-function pick({ listed, changed, trace }) {
+function pick({ listed, changed, trace, shared }) {
   if (!changed.length) return { files: listed, why: 'no changed file found: full list' };
-  const wanted = new Set(INVARIANTS);
+  const wanted = new Set(INVARIANTS.concat(shared || sharedGuards(listed)));
   for (const file of changed) {
     if (CORE.test(file)) return { files: listed, why: 'core file changed (' + file + '): full list' };
     if (PROSE.test(file)) continue;
@@ -41,7 +61,7 @@ function pick({ listed, changed, trace }) {
     reach.forEach((test) => wanted.add(test));
   }
   const files = listed.filter((test) => wanted.has(test));
-  return { files, why: files.length + ' of ' + listed.length + ' guards: those reaching ' + changed.length + ' changed file(s) plus ' + INVARIANTS.length + ' invariants' };
+  return { files, why: files.length + ' of ' + listed.length + ' guards: those reaching ' + changed.length + ' changed file(s) plus ' + INVARIANTS.length + ' invariants and ' + (wanted.size - INVARIANTS.length) + ' shared (scan / ratchet) guards' };
 }
 
 /** the list runGuards should run: the narrowed one with `--select <trace.json> --base <ref>`, else the list it was given */
@@ -52,10 +72,10 @@ function narrow(listed, argv) {
   const root = path.join(__dirname, '..');
   let trace = {};
   try { trace = JSON.parse(fs.readFileSync(path.resolve(argv[at + 1]), 'utf8')); } catch (err) { console.log('  select: no readable trace map (' + err.message + '): full list'); return listed; }
-  const diff = spawnSync('git', ['diff', '--name-only', (baseAt >= 0 ? argv[baseAt + 1] : 'origin/develop') + '...HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true });
+  const diff = spawnSync('git', ['diff', '--name-only', (baseAt >= 0 ? argv[baseAt + 1] : defaultBase()) + '...HEAD'], { cwd: root, encoding: 'utf8', windowsHide: true });
   const changed = diff.status === 0 ? diff.stdout.split('\n').filter(Boolean) : [];
   const chosen = pick({ listed, changed, trace });
   console.log('  select: ' + chosen.why);
   return chosen.files;
 }
-module.exports = { narrow, pick, INVARIANTS };
+module.exports = { narrow, pick, INVARIANTS, sharedGuards };

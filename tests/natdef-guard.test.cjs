@@ -37,7 +37,6 @@ ok('zero `|| \'INR\'` / `|| \'IN\'` in lib, routes and the till master (' + hits
 const ALLOW = {
   'lib/raiseticket.js': [1, 'a support ticket\'s subject names the day it was raised — a label, the server\'s NOW'],
   'routes/connectors.js': [1, 'a signal chit\'s subject names the day it arrived — a label, the server\'s NOW'],
-  'lib/forms.js': [1, 'a form field derived as "today" pre-fills an editable box — the person types over it'],
   'routes/integrations.js': [1, 'an API key\'s NAME carries the day it was minted — a label'],
   'routes/products.js': [2, 'the catalogue export\'s FILE NAME carries the day — a label'],
   'routes/counters.js': [1, 'a counter key\'s NAME carries the day it was paired — a label'],
