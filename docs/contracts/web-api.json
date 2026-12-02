@@ -1260,6 +1260,12 @@
     },
     "sales_by_day": {
      "2026-10-31": 0
+    },
+    "drcr_by_day": {
+     "2026-10-31": {
+      "dr_minor": 0,
+      "cr_minor": 0
+     }
     }
    },
    "optional": [
@@ -1269,7 +1275,8 @@
     "entries[].source_chit_id"
    ],
    "free": [
-    "sales_by_day"
+    "sales_by_day",
+    "drcr_by_day"
    ]
   },
   "GET /api/books/dues": {

@@ -4669,7 +4669,8 @@
             ]
           },
           "since": {},
-          "sales_by_day": {}
+          "sales_by_day": {},
+          "drcr_by_day": {}
         },
         "additionalProperties": false
       },
