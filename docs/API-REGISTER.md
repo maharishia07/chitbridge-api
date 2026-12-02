@@ -2637,7 +2637,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **PATCH /api/crm/followups** · crm · cb-crm · partial
 - does: A previous[] list from a hand-over in -> we put each follow-up back with who held it, through the one follow-up mover, naming any we could not -> how many moved and the named skips.
-- errors: 0 code(s) [-] · statuses 401, 403, 422, 429, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 429, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 8) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): party_followup · writes (derived): party_followup · callers: - · actions: -
 
