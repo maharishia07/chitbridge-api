@@ -43,7 +43,8 @@
     "pack-kit": "1.112.1",
     "reg-in": "1.112.1",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.112.1",
+    "reg-au": "1.115.0",
+    "reg-au-v104": "1.115.0",
     "reg-ae-law": "1.102.0",
     "reg-ae": "1.112.1",
     "reg-sg": "1.110.0",
@@ -240,6 +241,9 @@
     "reg-au-adjust": [
       "lib/reg-au-adjust.js"
     ],
+    "reg-au-v104": [
+      "lib/reg-au-v104.js"
+    ],
     "posting-bad-debt": [
       "lib/posting-bad-debt.js"
     ],
@@ -273,6 +277,7 @@
       "reg-in",
       "reg-au-movein",
       "reg-au-adjust",
+      "reg-au-v104",
       "reg-au",
       "reg-ae-law",
       "reg-ae",
@@ -332,7 +337,7 @@
     "pack-kit": "3359c0c40947e79ad4b13ff28c1a6b4aaad5e0623c764ed2fd45e9a76d7cd2d6",
     "reg-in": "f17a738ddc7ca1b0c5a2fffeff8399a1b91b1a36a30ec826c05b6ce073c26ac4",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
-    "reg-au": "d79b107d220dbb58bf9e532f08d72e88332e3b66eb202553b6418b5c6e7f5486",
+    "reg-au": "a14c99eb61449f02ca916b5123d5bcae9e2a5046b79507f72b2b0cbe542c0313",
     "reg-ae-law": "6b09f4a26d61b7f6f10d14def453db83a43e4e2551663c9c453c78f6e9a248a2",
     "reg-ae": "d15847adfac43f24874edf7701d2d6742247081f68d124e9cc52d73046c606e7",
     "reg-sg": "fb23b745ef13258f54bf9c72f38c397e28e3c4f7d461094587f39bbded8883bd",
@@ -346,6 +351,7 @@
     "reg-in-bank": "c388d77f0d28f176c01d42168aca2678213e32d6770873e61b61b0bd91f7f8f8",
     "reg-in-movein": "9152fdb8e3248df22e0eb57392ed488b3d025df5cd26e9e5a59574603dbc65a6",
     "reg-au-adjust": "d412c3239b8b320b5028ef3dbaec659d51eb45713ec2d89c6d32a24cb4ddbb2a",
+    "reg-au-v104": "53f79c7a3f0e5daf1d980b6432dd0ddb29f3c1222823330d439f41a9ab908826",
     "posting-bad-debt": "5bc22a859d8c0d36485b391a83fad7b6df766af36833ade9473c0a393358462b",
     "tax-slab-words": "d938d89e95088644c0f3e2d51b5cb0ac284235a28a9994feb06810766060138f",
     "words": "ba632cadb10fac72414dc7d61105c1b52e71d72b63aee3b20dd8012157761cbd",
