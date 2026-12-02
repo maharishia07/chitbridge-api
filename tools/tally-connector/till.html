@@ -5436,25 +5436,7 @@ var CloudHost = {
      * must still be RIGHT — a fallback that quietly reverted to the pre-2026-09-18 bug would be worse than a
      * blank screen, because it looks like an answer. [[feedback-silence-is-the-bug]]
      */
-    var t = (window.CBRollup && CBRollup.totals) ? CBRollup.totals(mine) : (function(){
-      /* [till expenses] the identical fallback rule as the engine's own totals() — an expense is not counted
-       * as a sale and leaves whatever tender it was paid from, same reasoning as a credit note two lines up. */
-      var by2 = {}, total2 = 0, count2 = 0, back2 = 0, red2 = 0, exp2 = 0;
-      mine.forEach(function(b){
-        total2 = rmoney(total2 + (b.total||0));
-        if (b.kind === 'credit_note') {
-          var split2 = creditNoteSplit(b); back2 = rmoney(back2 + split2.refunded); red2 = rmoney(red2 + split2.reduced);
-          (b.refunds||[]).forEach(function(x){ by2[x.how] = rmoney((by2[x.how]||0) - (Number(x.amount)||0)); });
-        } else if (b.kind === 'expense') {
-          exp2 = rmoney(exp2 + Math.abs(Number(b.total)||0));
-          (b.spent||[]).forEach(function(x){ by2[x.how] = rmoney((by2[x.how]||0) - (Number(x.amount)||0)); });
-        } else {
-          count2++;
-          (b.payments||[]).forEach(function(p){ by2[p.how] = rmoney((by2[p.how]||0) + (p.amount||0)); });
-        }
-      });
-      return { count: count2, total: total2, by: by2, refunds: back2, reduced: red2, expenses: exp2 };
-    })();
+    var t = dayFigures(mine);   /* ⭐ DRIFT counter.today.total: the ONE reader — the header, the menu card and the day panel all read this */
     var by = t.by, total = t.total, count = t.count, back = t.refunds;
     return { snapshot: snap || null, online: lineUp() && !!this.cred(), queued: queue.length,
              today: { count: count, total: total, by: by, returns: rmoney(back), expenses: rmoney(t.expenses || 0) },
@@ -9021,7 +9003,7 @@ async function retainRun(){
       /* ⭐ the same fold the program does — one rule, two hosts [[feedback-adopt-dont-reinvent]] */
       /* ⚠️ summary(period, key, totals, opts) — read off lib/rollup.js, not guessed from the name */
       var sum = (window.CBRollup && CBRollup.summary && CBRollup.totals)
-        ? CBRollup.summary('day', d, CBRollup.totals(byDay[d]),
+        ? CBRollup.summary('day', d, dayFigures(byDay[d]),
             { till: (STATE && STATE.till) || null, source: null })
         : { period: 'day', key: d, totals: { count: byDay[d].length } };
       var have = (await DB.get('sum:' + d)) || null;
@@ -9488,7 +9470,7 @@ function menuFig(id){
   try {
     if (id === 'shopdet') { var g = (S && S.shop && S.shop.gstin) || ''; return g ? shopTaxWord() : 'no ' + shopTaxWord(); }
     if (id === 'day')     { return (typeof WHO !== 'undefined' && WHO && WHO.name) ? 'open' : 'not open'; }
-    if (id === 'today')   { var bills = TODAY_BILLS || []; var t = bills.reduce(function(a, b){ return a + (Number(b.total) || 0); }, 0); return money(t); }
+    if (id === 'today')   { return money(dayFigures(TODAY_BILLS || []).total); }   /* the ONE reader — the header pill's figure */
     if (id === 'alerts')  { return String(alertCount()); }
   } catch (e) { cbQuiet('menuFig:1', e); }
   return '';
@@ -10349,13 +10331,35 @@ function menuTodoSummary(){
  * which is what bizDayStart() is for and what the day-close sheet already uses.
  */
 var TODAY_BILLS = null, TODAY_AT = 0;
+/**
+ * ⭐⭐ ONE READER OF THE DAY'S FIGURES (DRIFT counter.today.total, 28 Nov 2026). The header pill (CloudHost.state), the menu card's
+ * figure (menuFig) and the day panel (menuTodayBody) each added the day's bills up by hand and could disagree — a stock note was a
+ * bill in one, a return a sale in another. They all read THIS: the engine's CBRollup.totals(rows), and its own fallback when the
+ * engine did not load (the fallback is the old, right code — never a simpler version of it).
+ * → { count, returns, gross (sold), refunds, reduced, expenseCount, expenses, total (what the shop kept = gross − refunds − reduced − expenses), by }
+ * docs/one-figure/counter-today.json; tests/one-figure-counter-today.test.cjs.
+ */
+function dayFigures(rows){
+  if (window.CBRollup && CBRollup.totals) return CBRollup.totals(rows);
+  var by = {}, count = 0, returnCount = 0, gross = 0, refunds = 0, reduced = 0, expenseCount = 0, expenseTotal = 0;
+  function tenderInto(list, sign){ (list||[]).forEach(function(x){ by[x.how] = rmoney((by[x.how]||0) + sign * (Number(x.amount)||0)); }); }
+  function isStockNote(b){ return b.doc === 'despatch' || b.doc === 'receive' || (!!b.business_json && (b.business_json.doc === 'despatch' || b.business_json.doc === 'receive')); }   /* a stock note is no bill (rollup.isStockNote) */
+  function addCreditNote(b){ returnCount++; var split = creditNoteSplit(b); refunds = rmoney(refunds + split.refunded); reduced = rmoney(reduced + split.reduced); tenderInto(b.refunds, -1); }
+  function addExpense(b){ expenseCount++; expenseTotal = rmoney(expenseTotal + Math.abs(Number(b.total)||0)); tenderInto(b.spent, -1); }
+  function addSale(b){ count++; gross = rmoney(gross + (Number(b.total)||0)); tenderInto(b.payments, 1); }
+  (rows || []).forEach(function(b){
+    if (!b || isStockNote(b)) return;
+    if (b.kind === 'credit_note') addCreditNote(b); else if (b.kind === 'expense') addExpense(b); else addSale(b);
+  });
+  return { count: count, returns: returnCount, gross: gross, refunds: refunds, reduced: reduced, expenseCount: expenseCount, expenses: expenseTotal, total: rmoney(gross - refunds - reduced - expenseTotal), by: by };
+}
 async function todayBills(){
   /* a short memo so opening the menu three times does not re-read the store three times */
   if (TODAY_BILLS && Date.now() - TODAY_AT < 20000) return TODAY_BILLS;
   var all = [];
   try { all = (await HOST.bills()) || []; } catch (_) { all = []; }
   var since = bizDayStart().getTime();
-  TODAY_BILLS = all.filter(function(b){ return b && b.at && new Date(b.at).getTime() >= since; })
+  TODAY_BILLS = all.filter(function(b){ return b && b.at && !isDocRow(b) && new Date(b.at).getTime() >= since; })   /* the header drops document rows too (CTR-197/M128) */
                    .sort(function(a, b){ return new Date(a.at) - new Date(b.at); });
   TODAY_AT = Date.now();
   return TODAY_BILLS;
@@ -10406,29 +10410,12 @@ function menuTodayBody(){
   var bills = TODAY_BILLS;
   if (!bills) { todayBills().then(function(){ try { paintMenu(); } catch (e) { cbQuiet('menuTodayBody:1', e); } }); }
   bills = bills || [];
-  /* ⚠️ THE SAME RULES AS THE HEADER — see CloudHost.state(). Written twice, so they must agree twice.
-   * [till expenses] `spent` joins `back` here for the identical reason: neither is a sale made today. */
-  var back = bills.filter(isReturnRow);
-  var spent = bills.filter(isExpenseRow);
-  var n = bills.length - back.length - spent.length;
-  /* ⚠️ M48 (walk 2026-10-10): a return of YESTERDAY's bill showed "Today's sale −₹50.00 · Bills 0" — this summed every row,
-     credit notes and expenses included. A sale is never negative: Sales are the sale rows; Net is what is left after the rest. */
-  var net = bills.reduce(function(a, b){ return rmoney(a + (Number(b.total) || 0)); }, 0);
-  var total = bills.filter(function(b){ return !isReturnRow(b) && !isExpenseRow(b); })
-                   .reduce(function(a, b){ return rmoney(a + (Number(b.total) || 0)); }, 0);
+  /* ⭐ THE SAME FIGURES AS THE HEADER AND THE MENU CARD: all three read dayFigures() — the day's arithmetic is written once.
+   * Sales are the sale rows (gross); Net is what is left after returns and expenses (total); a sale is never negative (M48, 2026-10-10). */
+  var figures = dayFigures(bills);
+  var n = figures.count, net = figures.total, total = figures.gross, by = figures.by;
   var saved = bills.reduce(function(a, b){ return a + (Number(b.saved) || 0); }, 0);
-  var returned = back.reduce(function(a, b){ return rmoney(a + Math.abs(Number(b.total) || 0)); }, 0);
-  var expensed = spent.reduce(function(a, b){ return rmoney(a + Math.abs(Number(b.total) || 0)); }, 0);
-  /* how the money came in, less what went back out (a refund) or was paid out (an expense) in the same tender */
-  var by = {};
-  bills.forEach(function(b){
-    if (isReturnRow(b)) { (b.refunds || []).forEach(function(x){
-      var how = String(x.how || 'Cash'); by[how] = rmoney((by[how] || 0) - (Number(x.amount) || 0)); }); return; }
-    if (isExpenseRow(b)) { (b.spent || []).forEach(function(x){
-      var how = String(x.how || 'Cash'); by[how] = rmoney((by[how] || 0) - (Number(x.amount) || 0)); }); return; }
-    (b.payments || []).forEach(function(pmt){
-      var how = String(pmt.how || 'cash'); by[how] = rmoney((by[how] || 0) + (Number(pmt.amount) || 0)); });
-  });
+  var returned = rmoney(figures.refunds + figures.reduced), expensed = figures.expenses;
   /* what moved: quantity per product across today's lines */
   var moved = {};
   bills.forEach(function(b){ (b.lines || []).forEach(function(l){
@@ -22912,7 +22899,7 @@ function dayCloseSheet(rows){
    * `modes` — which counts money TAKEN per tender and leaves refunds to `cash_back`, deliberately, because a
    * drawer count wants those two on separate lines.
    */
-  var rt0 = (window.CBRollup && CBRollup.totals) ? CBRollup.totals(rows || []) : null;
+  var rt0 = dayFigures(rows || []);   /* the ONE reader (docs/one-figure/counter-today.json) */
   var returnFigures = returnedFigures(rt0, back);
   var d = { bills: rt0 ? rt0.count : (rows || []).filter(function(b){ return !isReturnRow(b) && !isExpenseRow(b); }).length,
             first:null, last:null, gross:0, saved:0, total:0, taxable:0, tax:0,
@@ -23319,7 +23306,7 @@ async function daySummarySend(m){
   if (!(HOST && HOST.daySummary)) return false;
   try {
     if (!(window.CBRollup && CBRollup.summary && CBRollup.totals)) throw new Error('the day summary engine did not load');
-    var sum = CBRollup.summary('day', m.day, CBRollup.totals(DAY_ROWS || []),
+    var sum = CBRollup.summary('day', m.day, dayFigures(DAY_ROWS || []),
       { till: tillStamp(tillId(), WHO || null), source: null, at: m.at });
     sum.bill_nos = dayBillNos(); /* AJ-F-08: the bills this summary holds, so the live day counts each once (routes/till.js inFiling) */
     var r = await HOST.daySummary(sum);

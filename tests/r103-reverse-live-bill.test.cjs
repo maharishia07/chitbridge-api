@@ -29,7 +29,7 @@ const ok = (name, cond, why) => { if (cond) console.log('   ok   ' + name); else
   const route = read('routes/books.js'), mod = read('lib/books-live-bill.js'), at = route.indexOf("router.post('/entries/:id/reverse'"), line = route.slice(at, route.indexOf('\n', at));
   ok('the reverse route has the live-bill guard in its chain, after the input check and before the handler', line.indexOf("checked('POST /entries/:id/reverse')") < line.indexOf('LiveBill.refuseLiveBill') && line.indexOf('LiveBill.refuseLiveBill') < line.indexOf('async (req, res)'));
   ok('the guard refuses ENTRY_OF_LIVE_BILL (409) and otherwise goes on (next)', /ENTRY_OF_LIVE_BILL/.test(mod) && /status: 409/.test(mod) && mod.includes('return next();'));
-  ok('the day book answers may_reverse + why from the same reader', route.includes('LiveBill.markReverseAnswers(h, e, entries)') && mod.includes('item.may_reverse = ') && /words: LIVE_BILL_WORDS/.test(mod));
+  ok('the day book answers may_reverse + why from the same reader', /LiveBill\.markReverseAnswers\((?:h|handle), e, entries\)/.test(route) && mod.includes('item.may_reverse = ') && /words: LIVE_BILL_WORDS/.test(mod));
   const books = read('lib/books.js'), rev = books.slice(books.indexOf('async function reverseEntry'), books.indexOf('async function reverseEntry') + 500);
   ok('reverseEntry (the one writer) holds no live-bill check: the cancel path stays open', !/LIVE_BILL|liveBill/.test(rev));
   ok('no other door calls the route: chit-move and books-hooks reach the writer directly', !/liveBill/i.test(read('lib/chit-move.js')) && !/liveBill/i.test(read('lib/books-hooks.js')));
