@@ -15,10 +15,10 @@ of file each thing is; this says what already does the job.
 | 194 | `words` | `variant.browser.js` |  |
 | 168 | `withEntity` | `books-hooks.js` |  |
 | 154 | `answer` | `availability.js` | from March; then nearest. |
+| 151 | `item` | `bank-band.js` |  |
 | 151 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 150 | `item` | `bank-band.js` |  |
 | 142 | `money` | `bill-privacy.js` | the api's line money: |
-| 127 | `list` | `cap-flag.js` |  |
+| 128 | `list` | `cap-flag.js` |  |
 | 122 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 117 | `entry` | `books-store.js` |  |
 | 116 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
@@ -26,15 +26,15 @@ of file each thing is; this says what already does the job.
 | 110 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 108 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 105 | `next` | `dayopen.js` | the next thing to do — |
-| 101 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 102 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 99 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
-| 98 | `again` | `signin-ui.js` |  |
+| 99 | `again` | `signin-ui.js` |  |
 | 96 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 96 | `pack` | `books-store-packs.js` |  |
+| 89 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 89 | `count` | `money-check.js` | the count /health reads |
 | 88 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
-| 88 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 87 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 87 | `register` | `regulation.js` | register(pack) → the pack — |
 | 86 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
@@ -131,12 +131,12 @@ of file each thing is; this says what already does the job.
 | 36 | `reason` | `lab-kit.js` | W9: |
 | 35 | `bkDate` | `cap-books.js` |  |
 | 35 | `shown` | `country-compare.js` | one side's value for the line: |
+| 34 | `form` | `accounts-shell-unsaved.js` |  |
 | 34 | `panel` | `sides.js` |  |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 34 | `governance` | `home-facts.js` |  |
 | 34 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
-| 33 | `form` | `accounts-shell-unsaved.js` |  |
 | 33 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 33 | `next` | `cap-stock.js` | the next level: |
 | 33 | `control` | `period-pick.js` | the control: |
@@ -196,7 +196,9 @@ of file each thing is; this says what already does the job.
 | 25 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 25 | `actions` | `rail-actions.js` | the whole answer for GET /chits/:id |
 | 24 | `done` | `attach-ui.js` |  |
+| 24 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 24 | `show` | `books-grant-drill.js` |  |
+| 24 | `country` | `cap-catalogue.js` | the shop's country, off its own record (the pack the chip's words come from) |
 | 24 | `counts` | `cap-flag.js` | function list(call, o) { return askFlag(call, 'flagsList', { query: |
 | 24 | `send` | `cap-quotes.js` |  |
 | 24 | `account` | `cap-settings.js` |  |
@@ -207,5 +209,3 @@ of file each thing is; this says what already does the job.
 | 24 | `claim` | `reward-store.js` | Both holders locked, the balance read on the same handle, the due expiries written, then both halves; a half t |
 | 24 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |
 | 24 | `keep` | `signin.js` | see. |
-| 23 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
-| 23 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
