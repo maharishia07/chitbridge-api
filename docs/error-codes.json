@@ -4859,7 +4859,7 @@
    "status": "422",
    "title": "Country setup pending",
    "shopkeeper": "Finish the country setup before using the ledger.",
-   "hint": "Open Country setup and complete it.",
+   "hint": "Open Country setup and answer what the body lists in missing[].field (timezone, tax_registration, period, basis).",
    "owner_area": "country-setup",
    "since": "2026-10-22",
    "raised_by": [
