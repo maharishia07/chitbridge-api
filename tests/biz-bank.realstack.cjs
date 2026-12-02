@@ -137,16 +137,18 @@ const says = (r, re, why) => expect(re.test(JSON.stringify(r.b)), why + ': the r
     expect(same(delta(a, await tb(S)), {}), 'the second reverse moved the books');
   });
 
-  await kase('MNY-BANK-28', 'two staff accept the same line in the same second: ONE entry of 33.00; the second answer is duplicate:true; a different account on the second does not stack', async () => {
+  await kase('MNY-BANK-28', 'two staff accept the same line in the same second: ONE entry of 33.00; the other press with a different account is 409 EVENT_REF_REUSED (R12a), the same body again is duplicate:true', async () => {
     const a = await tb(S), key = ref('race');
     const body = (cls) => ({ kind: 'expense', class: cls, amount_minor: 3300, paid_from: 'bank', narration: 'LINE -33.00', client_ref: key });
     const [x, y] = await Promise.all([post(S, body('rent')), post(S, body('telephone'))]);
-    expect(x.status === 200 && y.status === 200, 'both answered 200 ' + x.status + ' ' + y.status + ' ' + JSON.stringify([x.b, y.b]).slice(0, 300));
-    expect([x.b.duplicate, y.b.duplicate].filter(Boolean).length === 1, 'exactly one of the two is the duplicate: ' + JSON.stringify([x.b.duplicate, y.b.duplicate]));
+    /* Since 22 Nov (R12a, lib/books-event-guard; 10f507acc): one reference sent again with ANOTHER body is 409 EVENT_REF_REUSED, never a silent 200 duplicate. So the two presses (rent / telephone, the same ref) answer
+       one 200 (the entry) and one 409 EVENT_REF_REUSED; the same body again is the duplicate:true replay. Hand: ONE entry of 33.00 {1500:-3300, one expense:3300}. The old expectation (both 200, one duplicate) was the pre-R12a rule. */
+    const answers = [x, y], wonIdx = answers.findIndex((r) => r.status === 200), lost = answers[1 - wonIdx];
+    expect(wonIdx >= 0 && answers.filter((r) => r.status === 200).length === 1 && lost.status === 409 && lost.b.code === 'EVENT_REF_REUSED', 'one press 200, the other 409 EVENT_REF_REUSED: ' + x.status + ' ' + y.status + ' ' + JSON.stringify([x.b, y.b]).slice(0, 300));
     const d = delta(a, await tb(S));
     expect(d[1500] === -3300 && Object.keys(d).length === 2, 'two entries stacked or none: ' + JSON.stringify(d) + ', hand one entry {1500:-3300, one expense:3300}');
-    const third = await post(S, body('rent'));
-    expect(third.b.duplicate === true, 'a later press is not the duplicate: ' + JSON.stringify(third.b).slice(0, 200));
+    const third = await post(S, body(wonIdx === 0 ? 'rent' : 'telephone'));
+    expect(third.status === 200 && third.b.duplicate === true, 'a later press of the same body is the duplicate: ' + JSON.stringify(third.b).slice(0, 200));
   });
 
   await kase('MNY-BANK-29', 'card settlement net of fee: deposit 1,079.10 + fee 19.00 + GST 1.90 = 1,100.00 cleared; Dr bank 107910, Dr 6090 1900, Dr 2210 190, Cr 1520 110000', async () => {
