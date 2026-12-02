@@ -45,8 +45,8 @@
     "reg-au-movein": "1.98.0",
     "reg-au": "1.115.0",
     "reg-au-v104": "1.115.0",
-    "reg-ae-law": "1.102.0",
-    "reg-ae": "1.112.1",
+    "reg-ae-law": "1.116.0",
+    "reg-ae": "1.116.0",
     "reg-sg": "1.110.0",
     "reg-my": "1.110.0",
     "reg-us": "1.110.0",
@@ -64,8 +64,8 @@
     "posting-rcm-base": "1.112.0",
     "posting-depreciation": "1.112.1",
     "ledger-present": "1.113.0",
-    "reg-nz-data": "1.111.6",
-    "reg-nz": "1.111.6"
+    "reg-nz-data": "1.116.0",
+    "reg-nz": "1.116.0"
   },
   "adopt": {
     "money": [
@@ -338,8 +338,8 @@
     "reg-in": "f17a738ddc7ca1b0c5a2fffeff8399a1b91b1a36a30ec826c05b6ce073c26ac4",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
     "reg-au": "a14c99eb61449f02ca916b5123d5bcae9e2a5046b79507f72b2b0cbe542c0313",
-    "reg-ae-law": "6b09f4a26d61b7f6f10d14def453db83a43e4e2551663c9c453c78f6e9a248a2",
-    "reg-ae": "d15847adfac43f24874edf7701d2d6742247081f68d124e9cc52d73046c606e7",
+    "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
+    "reg-ae": "6e36894711f5a44d448530d68fd3e6ea79d2fc6e6fcf3ca039e6ede3a1f3e63d",
     "reg-sg": "fb23b745ef13258f54bf9c72f38c397e28e3c4f7d461094587f39bbded8883bd",
     "reg-my": "7b7f9539b37340fea6ba5e2c82452949c7575f44d997778882146d0d0fada746",
     "reg-us": "0a5a7c574af76ab81b40739f7594f8e16e3fc374b6699271b7b482889eb7af57",
@@ -358,7 +358,7 @@
     "posting-rcm-base": "f20c7a0c68699540491485e3f676e22760ba0b5ab9abbd79f989ab5b663df3d1",
     "posting-depreciation": "f6b24c3394f270f53a510142e565cffa158da9301c5c1820fa0b5dca0d37ab31",
     "ledger-present": "ab222ae8dfe37e12cb7279b25503ead424533ec9fab91f0fc7037d493930f891",
-    "reg-nz-data": "9782b435cf7328d5b73c76f2043e26eaf71668ea2aabefd62ccff7f83ef3b52e",
-    "reg-nz": "9d055c7734c5d41a98f1d46e9621acf97901efabc84be7eb9f7a63e2d0229b72"
+    "reg-nz-data": "b06aa6446c6054740eb6df373636e4172e3a9171948f43e637ceae0c04324ae7",
+    "reg-nz": "af52373f93b1d4fbbdabd05bee87bc6530b8f8d711eb27f76550d877c0ceb508"
   }
 }
