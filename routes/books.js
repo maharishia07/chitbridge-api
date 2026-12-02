@@ -796,7 +796,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       if (lastYear) lastYear.rows = reportPeriod.withGroupLabels(lastYear.rows, shared.pack);
       out.was = lastYear && (Number(lastYear.total_dr_minor) || Number(lastYear.total_cr_minor)) ? lastYear : null;
       const bank = await require('../lib/bank-rec-log').onTrialBalance(handle, e, asOf, out.rows, await S.accounts(handle, e), curOf(req)); /* RANK 9: the bank agreement, the Bank page's own rule (null before b864) */
-      const unmatched = await require('../lib/books-card-clearing').unmatchedClearing(handle, e, await S.accounts(handle, e), asOf, curOf(req)); /* W-23: the ONE read of a clearing account in credit; the rows below copy it */
+      const unmatched = await require('../lib/books-card-clearing').unmatchedOf(handle, e, asOf, curOf(req)); /* W-23: the ONE read of a clearing account in credit; the rows below copy it */
       return Object.assign(out, { bank, unmatched: new Set(unmatched.map((item) => item.code)) });
     });
     res.json(await forBooksDoor(req, e, 'trial_balance', {

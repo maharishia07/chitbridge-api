@@ -1,3 +1,4 @@
+// @guard
 /**
  * clearing-unmatched-one-reader.test.cjs — W-23/W-25 (walk 2 Dec 2026): a clearing account (card 1520, UPI 1510) in CREDIT is read ONCE (lib/books-card-clearing.unmatchedClearing) and the trial balance row and the To do copy it.
  * HAND-COMPUTED (minor units): card 1520 net -55,000 (a payout with no sale: A$550.00 in credit) → unmatched_minor 55,000; UPI 1510 net -12,000 → 12,000; a card in DEBIT (+30,000) is not flagged; a bank account in credit is never read here (R9 owns it).
@@ -28,6 +29,7 @@ const handleOf = (nets) => ({ query: async () => ({ rows: Object.keys(nets).map(
   const rows = [];
   Clearing.addUnmatchedRow((kind, count, words, action, items) => rows.push({ kind, count, words, action, items }), both);
   ok('the To do row: kind clearing_not_cleared, names 1520, says no sale is behind it, opens Bank, carries the minor units', rows[0] && rows[0].kind === 'clearing_not_cleared' && rows[0].count === 2 && /1520 Card and EFTPOS settlements and 1 more hold/.test(rows[0].words) && /no sale/.test(rows[0].words) && rows[0].action.screen === 'bank' && rows[0].items[0].unmatched_minor === 55000, JSON.stringify(rows[0]));
+  ok('a read that cannot be made leaves the flag out and never fails the caller (unmatchedOf)', (await Clearing.unmatchedOf({ query: async () => { throw new Error('no table'); } }, 'e1', '2026-12-02', 'AUD')).length === 0);
   const none = [];
   Clearing.addUnmatchedRow((kind) => none.push(kind), []);
   ok('nothing in credit: no row', none.length === 0);
