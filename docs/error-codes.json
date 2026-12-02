@@ -4920,6 +4920,8 @@
     "GET /api/governance/profile/readiness",
     "GET /api/governance/readiness",
     "GET /api/governance/readiness/:bridge_id",
+    "GET /api/kyb/risk",
+    "GET /api/kyb/yourself",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
     "PATCH /api/entities/profile",
@@ -8520,6 +8522,9 @@
     "GET /api/integrations/status",
     "GET /api/integrations/stock/:handle",
     "GET /api/invoice/:chit_id",
+    "GET /api/kyb/position",
+    "GET /api/kyb/risk",
+    "GET /api/kyb/yourself",
     "GET /api/marketing/came-back",
     "GET /api/network-design/availability",
     "GET /api/network-offers",
@@ -8785,6 +8790,8 @@
     "POST /api/integrations/profile",
     "POST /api/invoice/build",
     "POST /api/keys",
+    "POST /api/kyb/credential",
+    "POST /api/kyb/field",
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
@@ -9392,7 +9399,13 @@
    "hint": "Type the name of the paper (for example Village NOC) and add it.",
    "owner_area": "kyb",
    "since": "2026-10-24",
-   "raised_by": []
+   "raised_by": [
+    "GET /api/kyb/position",
+    "GET /api/kyb/risk",
+    "GET /api/kyb/yourself",
+    "POST /api/kyb/credential",
+    "POST /api/kyb/field"
+   ]
   },
   {
    "code": "KYB_REFUSED",
@@ -9402,7 +9415,13 @@
    "hint": "Read the line shown, change what you sent and try again.",
    "owner_area": "kyb",
    "since": "2026-10-24",
-   "raised_by": []
+   "raised_by": [
+    "GET /api/kyb/position",
+    "GET /api/kyb/risk",
+    "GET /api/kyb/yourself",
+    "POST /api/kyb/credential",
+    "POST /api/kyb/field"
+   ]
   },
   {
    "code": "LABEL_IS_PERIOD",
@@ -11522,6 +11541,9 @@
     "GET /api/integrations/streams",
     "GET /api/invoice/:chit_id",
     "GET /api/keys",
+    "GET /api/kyb/position",
+    "GET /api/kyb/risk",
+    "GET /api/kyb/yourself",
     "GET /api/marketing/came-back",
     "GET /api/marks",
     "GET /api/marks/:thread_id/messages",
@@ -11802,6 +11824,8 @@
     "POST /api/integrations/profile",
     "POST /api/invoice/build",
     "POST /api/keys",
+    "POST /api/kyb/credential",
+    "POST /api/kyb/field",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
     "POST /api/marks/query",
@@ -12207,6 +12231,8 @@
     "GET /api/governance/profile/readiness",
     "GET /api/governance/readiness",
     "GET /api/governance/readiness/:bridge_id",
+    "GET /api/kyb/risk",
+    "GET /api/kyb/yourself",
     "GET /api/till/summary",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
@@ -12350,6 +12376,8 @@
     "GET /api/governance/profile/readiness",
     "GET /api/governance/readiness",
     "GET /api/governance/readiness/:bridge_id",
+    "GET /api/kyb/risk",
+    "GET /api/kyb/yourself",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
     "PATCH /api/entities/profile",
@@ -16986,6 +17014,7 @@
     "GET /api/signin/sessions",
     "POST /api/capture/:id/convert",
     "POST /api/capture/stores",
+    "POST /api/kyb/credential",
     "POST /api/service/:chit_id/pause",
     "POST /api/service/:chit_id/pause/:pause_id/answer",
     "POST /api/service/:chit_id/pause/:pause_id/end",
