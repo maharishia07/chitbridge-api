@@ -64,7 +64,7 @@ const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live
     assert.ok(/router\.post\('\/:id\/return', auth, noKey, firmOrOwner,/.test(src));
   });
   await t('the migration admits the role only as a prepared journal under a live auditor grant', () => {
-    const sql = read('migrations', 'b923_books_action_step_auditor.sql');
+    const sql = read('migrations', 'b924_books_action_step_auditor.sql');
     assert.ok(/role <> 'auditor' OR \(step = 'prepared' AND grant_id IS NOT NULL AND kind = 'journal'\)/.test(sql));
     assert.ok(/g\.preset = 'auditor' AND g\.revoked_at IS NULL AND g\.expires_at > now\(\)/.test(sql));
   });

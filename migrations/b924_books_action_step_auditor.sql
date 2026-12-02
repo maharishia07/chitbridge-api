@@ -1,8 +1,8 @@
--- b923_books_action_step_auditor.sql — ACC-375 (2 Dec 2026): an AUDITOR can PROPOSE an adjusting journal in the same maker-checker queue the adviser firms and the shop's Bookkeeper use (b867, b884).
+-- b924_books_action_step_auditor.sql — ACC-375 (2 Dec 2026): an AUDITOR can PROPOSE an adjusting journal in the same maker-checker queue the adviser firms and the shop's Bookkeeper use (b867, b884).
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first, AFTER b867 and b884 (it edits that table). Safe to repeat (DROP ... IF EXISTS first, then ADD / CREATE).
 --    It touches no existing row. The api is correct BEFORE and AFTER this file runs: until it runs, an auditor's proposal is answered 403 ACTION_NOT_ALLOWED ("The approval list cannot take this yet") and nothing is written.
--- NUMBER. b922 is the highest on develop; this is b923. Rename before landing if another round took it.
+-- NUMBER. b922 is the highest on develop and b923 is api #1627 (dep_method); this is b924. Rename before landing if another round took it.
 -- WHAT IT CHANGES (books_action_step, one table, no new table):
 --    role   gains 'auditor' — the auditor's PROPOSED adjusting entry; the owner accepts it through the ONE posting writer; the auditor never reviews, accepts, returns or posts.
 --    shape  an auditor step is only ever the first one: step 'prepared', kind 'journal', and it names its auditor grant.
