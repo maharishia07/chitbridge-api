@@ -81,9 +81,9 @@ of file each thing is; this says what already does the job.
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 56 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 55 | `status` | `books-backfill.js` | read: |
+| 55 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 54 | `closeModal` | `app.html` |  |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
-| 54 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 53 | `gate` | `country-setup.js` | gate(h, entity): |
 | 52 | `open` | `cap-attention.js` | a count pressed: |
 | 51 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
