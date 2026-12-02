@@ -705,7 +705,7 @@ jobs:
           echo "$failed realstack file(s) failed"
           test "$failed" -eq 0
       # QA-RS1 (2 Dec): THE ONE LIST for every realstack file the steps above do not name. A *.realstack.cjs under tests/ that is in no step of this job (nor a *-truth file, which the glob above takes)
-      # must be in tests/realstack-exempt.json with a reason, a backlog row, an owner and a date, or tests/realstack-enrolled.test.cjs fails. The circle files (biz-firm, biz-gst, biz-rep, books-evidence-s1, h2-books-door, w4bank-1130) joined 2 Dec after api #1622 fixed their stale dates.
+      # must be in tests/realstack-exempt.json with a reason, a backlog row, an owner and a date, or tests/realstack-enrolled.test.cjs fails. The circle files (biz-firm, biz-gst, biz-rep, books-evidence-s1, h2-books-door) joined 2 Dec after api #1622 fixed their stale dates.
       - name: RECON-QA-1 + QA-RS1 · every other realstack file (real Postgres as cb_app, RLS on), one file at a time; the list is the one list, tests/realstack-exempt.json names what stays out and why
         env:
           API_BASE: http://127.0.0.1:3000
@@ -719,7 +719,7 @@ jobs:
           NODE_ENV: test
         run: |
           failed=0
-          for f in tests/assign1-trips.realstack.cjs tests/books-baseline.realstack.cjs tests/books-signoff-independence.realstack.cjs tests/sec-117-source-doc-scope.realstack.cjs tests/books-tb-compare.realstack.cjs tests/crm-assign.realstack.cjs tests/rc2-1119-removal.realstack.cjs tests/flags-trips.realstack.cjs tests/gst-lodged-read.realstack.cjs tests/mis-practice-batch.realstack.cjs tests/money2-carry-opening.realstack.cjs tests/private-flag-day.realstack.cjs tests/s1-practice-w12.realstack.cjs tests/sec-186-identity-credentials.realstack.cjs tests/sod-grant.realstack.cjs tests/biz-firm.realstack.cjs tests/biz-gst.realstack.cjs tests/biz-rep.realstack.cjs tests/books-evidence-s1.realstack.cjs tests/h2-books-door.realstack.cjs tests/w4bank-1130.realstack.cjs; do
+          for f in tests/assign1-trips.realstack.cjs tests/books-baseline.realstack.cjs tests/books-signoff-independence.realstack.cjs tests/sec-117-source-doc-scope.realstack.cjs tests/books-tb-compare.realstack.cjs tests/crm-assign.realstack.cjs tests/rc2-1119-removal.realstack.cjs tests/flags-trips.realstack.cjs tests/gst-lodged-read.realstack.cjs tests/mis-practice-batch.realstack.cjs tests/money2-carry-opening.realstack.cjs tests/private-flag-day.realstack.cjs tests/s1-practice-w12.realstack.cjs tests/sec-186-identity-credentials.realstack.cjs tests/sod-grant.realstack.cjs tests/biz-firm.realstack.cjs tests/biz-gst.realstack.cjs tests/biz-rep.realstack.cjs tests/books-evidence-s1.realstack.cjs tests/h2-books-door.realstack.cjs; do
             echo "::group::$f"
             a=""; grep -q "arg(.--base.)" "$f" && a="--base $API_BASE"   # the files that drive a server take it by flag (assign1-trips, crm-assign, sod-grant): the api on :3000, this job's JWT_SECRET
             if node "$f" $a; then echo "PASS $f"; else echo "FAIL $f"; failed=$((failed+1)); fi

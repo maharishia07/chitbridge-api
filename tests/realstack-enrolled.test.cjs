@@ -1,5 +1,6 @@
-/**
 // @type: unit
+// @guard
+/**
  * realstack-enrolled.test.cjs — A REAL-STACK FILE NO CI STEP RUNS IS ON AN EXPLICIT, DATED, OWNED LIST OR THE BUILD FAILS (QA-RS1, 2 Dec 2026).
  * WHY: the auditor-circle files (acc-265, biz-*, h2-books-door, w4bank-1130 ...) ran in no CI step, so they rotted silently: a stale asOf, a moved wages account, a month-lock rule
  * (api #1622 fixed them by hand). The pattern, not the files: nothing forced a new tests/*.realstack.cjs to be run by anything.
