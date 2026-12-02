@@ -1,3 +1,5 @@
+// @guard
+// @type: contract
 /**
  * tests/sec-200-no-personal-email.test.cjs - SEC-200: no personal mailbox in tracked files. Test seats are @test.chitbridge, examples example.com.
  * Fails when a tracked file holds (a) the owner's personal identity or (b) any address on a personal-mail domain that is not in ALLOWED_EXAMPLES.
@@ -25,5 +27,5 @@ for (const f of gitGrep(['-l', '-i', '-E', 'athi[.]narayanan|narayanan[.]74']).f
 for (const m of gitGrep(['-h', '-i', '-o', '-E', ADDR, '--', '.', ':!' + SELF])) {
   if (!ALLOWED_EXAMPLES.has(m.toLowerCase())) bad.push('address on a personal-mail domain: ' + m.replace(/^.{3}/, '***'));
 }
-if (bad.length) { console.log('FAIL SEC-200:\n  ' + [...new Set(bad)].join('\n  ')); process.exit(1); }
-console.log('sec-200: ok (no personal identity; only the ' + ALLOWED_EXAMPLES.size + ' allow-listed example addresses on personal-mail domains)');
+if (bad.length) { console.log('FAIL SEC-200:\n  ' + [...new Set(bad)].join('\n  ')); process.exitCode = 1; } else
+console.log('sec-200: ok, 2 checks (no personal identity; only the ' + ALLOWED_EXAMPLES.size + ' allow-listed example addresses on personal-mail domains)');
