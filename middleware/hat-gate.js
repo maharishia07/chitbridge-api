@@ -191,6 +191,11 @@ module.exports = function hatGate(req, res, next) {
 
   if (isSelfScoped(req) || isAuditorPropose(req)) return next();
 
+  return refuseWrite(req, res);
+};
+
+/** the refusal of a write by a seat that cannot edit: the 403 in words (READ_ONLY | COMMENT_ONLY) */
+function refuseWrite(req, res) {
   /**
    * ⚠️ THE MESSAGE NAMES THE HAT AND WHO CAN CHANGE IT. A bare "Forbidden" tells someone they are blocked and
    * leaves them to guess whether it is a bug, a stale login, or deliberate — so they ask the owner, who looks
@@ -202,10 +207,10 @@ module.exports = function hatGate(req, res, next) {
    * — caught immediately by the test suite, which is the whole argument for having driven these rules through
    * real express rather than asserting the predicates.
    */
-  const lvl = access.levelOf(req.identity);
-  const message = 'Your access is set to "' + (SAYS[lvl] || lvl) + '", which can read records but not change them. ' + 'The account owner can change this in Employees.';
+  const level = access.levelOf(req.identity);
+  const message = 'Your access is set to "' + (SAYS[level] || level) + '", which can read records but not change them. ' + 'The account owner can change this in Employees.';
   /* RFC 9457 through the one helper (col14 role_matrix): the level picks the registered code (READ_ONLY | COMMENT_ONLY); the three old keys ride as the frozen legacy body */
-  return problem(req, res, { status: 403, code: LEVEL_CODE[lvl] || 'READ_ONLY', detail: message, legacy: { error: 'Not permitted', message, access_level: lvl } });
-};
+  return problem(req, res, { status: 403, code: LEVEL_CODE[level] || 'READ_ONLY', detail: message, legacy: { error: 'Not permitted', message, access_level: level } });
+}
 module.exports.SELF_SCOPED = SELF_SCOPED;
 module.exports.isAuditorPropose = isAuditorPropose;
