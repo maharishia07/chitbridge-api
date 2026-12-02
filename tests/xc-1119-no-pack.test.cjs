@@ -44,8 +44,8 @@ ok('a mixed firm (AU + IN clients) gets the neutral filing verb, a one-country f
   assert.strictEqual(P.filingVerbOf([], 'AU'), 'lodge');
 });
 ok('a client with its books off still carries its own country and currency, and says its pack is missing', () => {
-  const row = P.whoOf({ entity_id: 'e1', setting: null, identity: { country: 'nz', currency_code: 'NZD' } }, { grantor_name: 'Kiwi', preset: 'adviser', grant_id: 'g1' });
-  assert.strictEqual(row.country, 'CA'); assert.strictEqual(row.currency, 'NZD'); assert.strictEqual(row.books_on, false);
+  const row = P.whoOf({ entity_id: 'e1', setting: null, identity: { country: 'ca', currency_code: 'CAD' } }, { grantor_name: 'Kiwi', preset: 'adviser', grant_id: 'g1' });
+  assert.strictEqual(row.country, 'CA'); assert.strictEqual(row.currency, 'CAD'); assert.strictEqual(row.books_on, false);
   assert.strictEqual(row.pack_missing, noPack.packMissing('CA'));
   const au = P.whoOf({ entity_id: 'e2', setting: null, identity: { country: 'AU', currency_code: 'AUD' } }, { preset: 'adviser' });
   assert.strictEqual(au.pack_missing, null);
