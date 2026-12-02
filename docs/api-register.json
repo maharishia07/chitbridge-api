@@ -5695,7 +5695,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 117,
+   "line": 124,
    "hash": "705d9ff341c6b10d",
    "does": "A state, mine, page in -> we list the adviser actions of this store (the firm's team and the owner) -> the page of actions with the total.",
    "errors": {
@@ -5835,7 +5835,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 119,
+   "line": 126,
    "hash": "9d0c2f6dc1addf4d",
    "does": "An action id in -> we read the action with every step (who, role, when, why returned) -> the action (the firm's team or the owner).",
    "errors": {
@@ -47477,11 +47477,11 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 121,
-   "hash": "b74f17e4e7bf0080",
+   "line": 128,
+   "hash": "14feb80c2993dca1",
    "does": "A store, a kind, a body and a reference in -> we PREPARE the action, nothing is posted (the firm's team, or the shop's own Bookkeeper when the owner approves) -> the action waiting for review or for the owner's OK.",
    "errors": {
-    "count": 5,
+    "count": 6,
     "statuses": [
      401,
      403,
@@ -47493,6 +47493,7 @@
     ],
     "codes": [
      "ACTION_FIRM_ONLY",
+     "ACTION_KIND_NOT_FOR_AUDITOR",
      "BOOKS_OWNER_APPROVES_OFF",
      "LEDGER_OFF",
      "SIGN_IN_FOR_LEDGER",
@@ -47590,7 +47591,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-20 batch 1123 PR#1389 head 13809b8f8 (Athi approved the review 20 Nov) stage2: diff origin/main...13809b8f8 read per route; 13 machine columns true; kind gains event and the shop Bookkeeper may prepare when the owner asked to approve (409 BOOKS_OWNER_APPROVES_OFF in words otherwise); existing kinds and the firm door unchanged",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-03 PR#1635 head 1eaaab36f acc375-aje: diff origin/develop...HEAD of routes/books-actions.js read; auditor under a live auditor grant may PROPOSE a journal only (auditorProposes gate; any other kind 422 ACTION_KIND_NOT_FOR_AUDITOR, registered with its shopkeeper sentence), preparer stamped auditor:true; review, accept and post stay firm/owner; existing kinds, adviser and bookkeeper doors unchanged; 13 machine columns true on the regenerated row; cb-security passed, 14 of 14 hand-computed IN checks on sit-in",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -47619,7 +47620,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 130,
+   "line": 137,
    "hash": "6de8ed14ad8d4b05",
    "does": "An action id, the body hash and the confirmed total in -> the owner accepts and the existing writer posts once -> the action and the entry numbered.",
    "errors": {
@@ -47760,7 +47761,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 125,
+   "line": 132,
    "hash": "a73d432e769c87eb",
    "does": "An action id, the body hash and a reason in -> we end the round, nothing is posted (a colleague of the firm or the owner) -> the action returned.",
    "errors": {
@@ -47901,7 +47902,7 @@
    "owner_area": "books-actions",
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
-   "line": 123,
+   "line": 130,
    "hash": "16150ea11b6d4d93",
    "does": "An action id and the body hash shown in -> a DIFFERENT person of the firm reviews that very body -> the action waiting for the owner to accept.",
    "errors": {

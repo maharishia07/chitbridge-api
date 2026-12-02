@@ -185,7 +185,11 @@
    "owner_area": "accounting",
    "since": "2026-12-02",
    "raised_by": [
-    "POST /api/books-actions"
+    "POST /api/books-actions",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
    ]
   },
   {

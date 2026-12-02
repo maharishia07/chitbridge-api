@@ -33,7 +33,7 @@ of file each thing is; this says what already does the job.
 | 99 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 90 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 90 | `count` | `money-check.js` | the count /health reads |
+| 89 | `count` | `money-check.js` | the count /health reads |
 | 88 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
 | 87 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
@@ -47,8 +47,8 @@ of file each thing is; this says what already does the job.
 | 82 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 79 | `toast` | `cb-words.js` |  |
 | 79 | `record` | `access-events.js` |  |
+| 79 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 79 | `failed` | `service.js` | what every catch answers: |
-| 78 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 75 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 72 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 72 | `host` | `chit-sheet.js` |  |
@@ -64,7 +64,7 @@ of file each thing is; this says what already does the job.
 | 69 | `account` | `home-facts.js` | OMITTED: |
 | 68 | `body` | `books-acting.js` | a write's body: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
-| 67 | `write` | `junitresults.js` | control characters are not legal XML at all — |
+| 68 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `view` | `country-ready.js` |  |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 65 | `note` | `dbwatch.js` |  |
@@ -78,8 +78,8 @@ of file each thing is; this says what already does the job.
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 57 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 57 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 57 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
-| 56 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 55 | `status` | `books-backfill.js` | read: |
 | 55 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 54 | `closeModal` | `app.html` |  |
