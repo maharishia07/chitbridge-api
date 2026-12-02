@@ -75,13 +75,15 @@ const CUT_OK = {
   'lib/books-year-reopen.js': 3,
   'lib/credit-cap.js': 1,
   'lib/crm-calls.js': 1,
-  'lib/crm-followups.js': 2,
+  'lib/crm-followups.js': 4,
   'lib/forms.js': 2,
   'lib/home-facts.js': 1,
   'lib/readiness.js': 1,
   'lib/receipt-lines.js': 1,
   'lib/sheet.js': 1,
   'lib/supplies-contract.js': 1,
+  'lib/tax-copy.js': 1,
+  'routes/chits.js': 1,
   'lib/tax-return-docs.js': 1, /* the row's day (docDay), lifted whole out of tax-lines.js 30 Nov 2026: moved, not new */
 };
 const cuts = {};

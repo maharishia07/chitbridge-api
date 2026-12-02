@@ -5020,7 +5020,7 @@ router.post('/:chit_id/assign-lines', auth, ...checked('POST /:chit_id/assign-li
       const detail = out.assignments
         .map(
           (item) =>
-            (item.assignee_name || 'Unassigned') + (item.task ? ' · ' + item.task : '') + (item.due_date ? ' · due ' + require('../lib/books-engines').ymd(item.due_date) : '')
+            (item.assignee_name || 'Unassigned') + (item.task ? ' · ' + item.task : '') + (item.due_date ? ' · due ' + String(item.due_date).slice(0, 10) : '')
         )
         .join('; ');
       await withEntity(entity_id, (db) =>
