@@ -8448,7 +8448,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 428,
-   "hash": "64cef12c02904cd0",
+   "hash": "24dfc2c88429463c",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -8556,7 +8556,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "64cef12c02904cd0"
+    "stale_since": "24dfc2c88429463c"
    },
    "status": "partial",
    "callers": [
