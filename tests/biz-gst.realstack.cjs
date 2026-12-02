@@ -29,6 +29,8 @@ const shop = async (tag) => { const s = await freshShop(RUN + tag, 'Gst ' + tag,
   ok(await j('/health'), 'health');
 
   await kase('MNY-GST-15', 'a month of four bank lines: rental 33.00 (taxable) 3.00 + fee 15.00 (input-taxed) 0.00 + Bunnings 66.00 (taxable) 6.00 + wages 4,250.00 (none): 2210 = 900; not 396.73 (4,364.00 / 11)', async () => {
+    /* HAND (AUD cents): 2210 = 300 (rental) + 600 (Bunnings) = 900; the fee and the wages claim nothing. 1500 bank = -(3000 + 300 + 1500 + 6000 + 600 + 425000) = -436400. Dr: 6010 rent 3000 · 6090 fee 1500 · 6190 Bunnings 6000 · wages 425000.
+       Wages sit on 6015 since 21 Nov (f83f665a7: batch 1126 moved the AU wages role 5100 -> 6015; reg-au.js keeps 5100 only as a retired code). The 2 Dec red (books 6015 vs hand 5100) was this stale code, not the GST: 2210 = 900 matched. */
     const s = await shop('a');
     ok(await post(s, { class: 'rent', amount_minor: 3000, input_tax_minor: 300, narration: 'EFTPOS TERMINAL RENTAL' }), 'rental');
     ok(await post(s, { class: 'bank_charges', amount_minor: 1500, narration: 'ACCOUNT SERVICE FEE' }), 'fee');
@@ -37,7 +39,7 @@ const shop = async (tag) => { const s = await freshShop(RUN + tag, 'Gst ' + tag,
     const t = await tb(s);
     expect(t[2210] === 900, '1B / GST paid 2210 = ' + t[2210] + ', hand 900 (300 + 600)');
     expect(t[2210] !== 39673, '1B read all 4,364.00 / 11');
-    expect(same(t, { 1500: -436400, 2210: 900, 5100: 425000, 6010: 3000, 6090: 1500, 6190: 6000 }), 'books ' + JSON.stringify(t) + ', hand {1500:-436400, 2210:900, 5100:425000, 6010:3000, 6090:1500, 6190:6000}');
+    expect(same(t, { 1500: -436400, 2210: 900, 6010: 3000, 6015: 425000, 6090: 1500, 6190: 6000 }), 'books ' + JSON.stringify(t) + ', hand {1500:-436400, 2210:900, 6010:3000, 6015:425000, 6090:1500, 6190:6000}');
   });
 
   /* the inverse at the DOOR, apart: the proposal side is proved above (MNY-BANK-03 suggests no tax); this asks whether the api itself refuses a typed claim on the bank-charges class. A rule question, not a defect: the class 6090 holds merchant fees (taxable) beside account fees (input-taxed), so the door takes the person's tax answer. Known-red until Athi says where the rule lives. */

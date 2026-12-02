@@ -484,6 +484,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-daybook-sales-day.realstack.cjs
+      - name: O60 · practice statement terms (the shop credit days and each customer own, books-practice.statement) and open items on real Postgres as cb_app, RLS on - the over-60 figures equal the hand case
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/practice-over60.realstack.cjs
       - name: DRIFT 8 payables held (#1464) · held_minor / held_bills on /dues and /overview on real Postgres as cb_app, RLS on - hand case, shop B sees none of shop H's held bill, both doors timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
