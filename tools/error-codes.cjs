@@ -20,6 +20,9 @@ const { buildGraph } = require('./error-trace.cjs');
 const ROOT = path.resolve(__dirname, '..');
 const MD_FILE = path.join(ROOT, 'docs', 'ERROR-CODES.md');
 const JSON_FILE = path.join(ROOT, 'docs', 'error-codes.json');
+const MARKS_FILE = path.join(ROOT, 'docs', 'error-code-marks.json');
+const MARK_KINDS = ['api-only', 'middleware', 'dead'];
+const CIRCLE_CODE = /^(BANK|BOOKS?|BAS|LEDGER|RECON|PARTY|PARTIES|CRM|COLLECTION|PAYABLE|FINANCE|GST|PERIOD|VOUCHER|JOURNAL)/; /* the auditor circle, as toolset/coverage/error-capture.cjs names it */
 const COLUMNS = ['code', 'status', 'title', 'shopkeeper', 'hint', 'owner_area', 'since'];
 const START_MARK = '<!-- codes:start -->';
 const END_MARK = '<!-- codes:end -->';
@@ -204,9 +207,36 @@ function unknownsOf(root) {
 /** the json that the table implies (stable text so the check is byte equality); raised_by is GENERATED from the code, never in the table */
 const jsonOf = (rows, root) => {
   const routes = routesOf(root);
-  const codes = rows.slice().sort((left, right) => (left.code < right.code ? -1 : 1)).map((row) => Object.assign({}, row, { raised_by: routes[row.code] || [] }));
-  return JSON.stringify({ generated_from: 'docs/ERROR-CODES.md', columns: COLUMNS, generated_columns: ['raised_by'], codes }, null, 1) + '\n';
+  const marks = marksOf(root).marks;
+  const codes = rows.slice().sort((left, right) => (left.code < right.code ? -1 : 1)).map((row) => Object.assign({}, row, { raised_by: routes[row.code] || [] }, marks[row.code] ? { mark: marks[row.code].mark } : {}));
+  return JSON.stringify({ generated_from: 'docs/ERROR-CODES.md', columns: COLUMNS, generated_columns: ['raised_by', 'mark'], codes }, null, 1) + '\n';
 };
+
+/** docs/error-code-marks.json: { marks: { CODE: { mark, why } }, unraised_unmarked_max } - why a code has no route or no screen (api-only | middleware | dead) */
+function marksOf(root) {
+  const file = root ? path.join(root, 'docs', 'error-code-marks.json') : MARKS_FILE;
+  return Object.assign({ marks: {}, unraised_unmarked_max: 0 }, fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});
+}
+
+/** the registered codes with no route in raised_by and no mark: nobody can say what raises them (never to go up; a circle code is never one of them) */
+function unraisedUnmarked(rows, root) {
+  const routes = routesOf(root);
+  const marks = marksOf(root).marks;
+  return rows.filter((row) => !(routes[row.code] || []).length && !marks[row.code]).map((row) => row.code).sort();
+}
+
+/** the problems of the marks file: an unregistered code, an unknown kind, a missing why, a circle code nobody raises, a count above its ceiling */
+function marksProblems(rows, root) {
+  const { marks, unraised_unmarked_max: ceiling } = marksOf(root);
+  const known = new Set(rows.map((row) => row.code));
+  const problems = Object.keys(marks).filter((code) => !known.has(code)).map((code) => 'docs/error-code-marks.json marks ' + code + ', which is not a row of docs/ERROR-CODES.md');
+  Object.keys(marks).filter((code) => !MARK_KINDS.includes(marks[code].mark) || !marks[code].why).forEach((code) => problems.push('docs/error-code-marks.json: ' + code + ' needs a mark of ' + MARK_KINDS.join(' | ') + ' and a why'));
+  const open = unraisedUnmarked(rows, root);
+  const circle = open.filter((code) => CIRCLE_CODE.test(code));
+  if (circle.length) problems.push('circle codes no route raises and no mark explains: ' + circle.join(', ') + ' (wire the route, or mark the code in docs/error-code-marks.json, or delete the row)');
+  if (open.length > ceiling) problems.push(open.length + ' codes have no route that raises them and no mark; the ceiling in docs/error-code-marks.json is ' + ceiling + ' and only goes down');
+  return problems;
+}
 
 /**
  * The json on disk equals the json the table implies. raised_by is derived from docs/api-register.json, which develop-regen (the bot) rewrites after every merge, so in regen mode
@@ -237,6 +267,7 @@ function check() {
   const { rows, problems } = readRows();
   const missing = unregistered(rows);
   if (missing.length) problems.push('code literals not in docs/ERROR-CODES.md: ' + missing.join(', '));
+  problems.push(...marksProblems(rows));
   const jsonOnDisk = fs.existsSync(JSON_FILE) ? fs.readFileSync(JSON_FILE, 'utf8') : '';
   if (!jsonEquals(jsonOnDisk, jsonOf(rows), process.env.CB_GENERATED === 'regen')) problems.push('docs/error-codes.json is not what the table says: run node tools/error-codes.cjs --write');
   return { rows, problems };
@@ -274,4 +305,4 @@ function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { routesOf, unknownsOf, scanCodes, parseTable, renderTable, readRows, jsonOf, unregistered, pendingCount, check, jsonEquals, COLUMNS, PENDING };
+module.exports = { marksOf, marksProblems, unraisedUnmarked, MARK_KINDS, CIRCLE_CODE, routesOf, unknownsOf, scanCodes, parseTable, renderTable, readRows, jsonOf, unregistered, pendingCount, check, jsonEquals, COLUMNS, PENDING };

@@ -349,6 +349,7 @@ const GUARDS_PART = [
   'aj-double-count.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'books-replay-locked-month.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'error-trace.test.cjs', // red1129: enrolled by the integrator, green on sit-in
+  'error-codes-raisers.test.cjs', // errReg 2 Dec: a code no route raises needs a mark; no circle code unexplained
   'lv-counter-1129.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'queue1-crm-dues-seat.test.cjs', // red1129: enrolled by the integrator, green on sit-in
   'queue1-rail-credit-against.test.cjs', // red1129: enrolled by the integrator, green on sit-in

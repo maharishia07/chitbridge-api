@@ -22,7 +22,7 @@ const put = (rel, text) => {
   fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
   fs.writeFileSync(path.join(root, rel), text);
 };
-const rows = ['VIA_CALL', 'VIA_MEMBER', 'VIA_INLINE', 'VIA_TABLE', 'VIA_NAME', 'VIA_KEY', 'NEVER_REACHED', 'OTHER_ROUTE'];
+const rows = ['VIA_EXPORT_ALIAS', 'VIA_THUNK', 'VIA_MOUNT', 'VIA_CALL', 'VIA_MEMBER', 'VIA_INLINE', 'VIA_TABLE', 'VIA_NAME', 'VIA_KEY', 'NEVER_REACHED', 'OTHER_ROUTE'];
 put('docs/ERROR-CODES.md', '<!-- codes:start -->\n| code | status | title | shopkeeper | hint | owner_area | since |\n|---|---|---|---|---|---|---|\n'
   + rows.map((code) => '| ' + code + ' | 409 | t | s | - | x | 2026-11-22 |').join('\n') + '\n<!-- codes:end -->\n');
 put('lib/helper.js', [
@@ -42,6 +42,18 @@ put('lib/helper.js', [
   'module.exports = { viaCall, viaMember, viaInline, tableOf, named, SAYS, neverCalled };',
   '',
 ].join('\n'));
+put('lib/helper2.js', [
+  "function runIt() { return { status: 422, code: 'VIA_EXPORT_ALIAS' }; }",
+  "function previewIt() { return { status: 422, code: 'VIA_THUNK' }; }",
+  'module.exports = { run: runIt, preview: previewIt };',
+  '',
+].join('\n'));
+put('lib/mount.js', [
+  'module.exports = function mount(router) {',
+  "  router.post('/m', (req, res) => res.status(422).json({ code: 'VIA_MOUNT' }));",
+  '};',
+  '',
+].join('\n'));
 const routeLines = [
   "const helper = require('../lib/helper');",
   "const { viaMember, tableOf, named } = require('../lib/helper');",
@@ -53,11 +65,15 @@ const routeLines = [
   '});',
   "router.post('/b', auth, named);",
   "router.post('/keyed', auth, check('POST /keyed'), (req, res) => {});",
+  "const H2 = () => require('../lib/helper2');",
+  "router.post('/alias', auth, async (req, res) => { await require('../lib/helper2').run(); });",
+  "router.post('/thunk', auth, async (req, res) => { await H2().preview(); });",
+  "router.post('/mount', auth, async (req, res) => { require('../lib/mount')(router); });",
   '',
 ];
 put('routes/x.js', routeLines.join('\n'));
 const route = (method, p, line) => ({ key: method + ' /api/x' + p, method, path: '/api/x' + p, file: 'routes/x.js', line, errors: { codes: [] } });
-put('docs/api-register.json', JSON.stringify({ routes: [route('GET', '/a', 3), route('POST', '/b', 9), route('POST', '/keyed', 10)] }));
+put('docs/api-register.json', JSON.stringify({ routes: [route('GET', '/a', 3), route('POST', '/b', 9), route('POST', '/keyed', 10), route('POST', '/alias', 12), route('POST', '/thunk', 13), route('POST', '/mount', 14)] }));
 
 const found = routesOf(root);
 assert.deepStrictEqual(found.VIA_CALL, ['GET /api/x/a'], 'alias.fn() is followed');
@@ -65,9 +81,12 @@ assert.deepStrictEqual(found.VIA_MEMBER, ['GET /api/x/a'], 'a destructured membe
 assert.deepStrictEqual(found.VIA_INLINE, ['GET /api/x/a'], 'require(...).fn() written in place is followed');
 assert.deepStrictEqual(found.VIA_TABLE, ['GET /api/x/a'], 'a table the helper names is read');
 assert.deepStrictEqual(found.VIA_NAME, ['POST /api/x/b'], 'a handler handed over by name is followed');
+assert.deepStrictEqual(found.VIA_EXPORT_ALIAS, ['POST /api/x/alias'], 'a call by the exported name reaches the function it is exported from (run: runIt)');
+assert.deepStrictEqual(found.VIA_THUNK, ['POST /api/x/thunk'], 'H2().fn() follows a thunk: const H2 = () => require(...)');
+assert.deepStrictEqual(found.VIA_MOUNT, ['POST /api/x/mount'], "require('./m')(router) follows a module whose export is one function");
 assert.ok(found.NEVER_REACHED === undefined, 'a code no call reaches stays unknown, never guessed');
 fs.rmSync(root, { recursive: true, force: true });
 /* tools/error-trace.cjs itself (unit): the function spans a call is resolved against, and the requires a file makes */
 assert.deepStrictEqual(functionsOf(['function a() {', '  return 1;', '}', 'const b = () => 2;', 'function c() { return 3; }']).map((fn) => [fn.name, fn.from, fn.to]), [['a', 1, 3], ['b', 4, 4], ['c', 5, 5]], 'functionsOf gives each function its name and its 1-based line span');
-assert.deepStrictEqual(requiresOf("const x = require('npm-pkg');", path.join(process.cwd(), 'routes', 'y.js'), process.cwd()), { aliases: {}, members: {} }, 'a package that is not ours is not followed (never guessed)');
-console.log('error-trace.test: 8 passed');
+assert.deepStrictEqual(requiresOf("const x = require('npm-pkg');", path.join(process.cwd(), 'routes', 'y.js'), process.cwd()), { aliases: {}, members: {}, thunks: {}, exported: {} }, 'a package that is not ours is not followed (never guessed)');
+console.log('error-trace.test: 11 passed');
