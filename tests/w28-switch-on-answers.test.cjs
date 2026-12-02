@@ -32,7 +32,7 @@ const shop = (country, currency, tz, gov) => {
   GOV = Object.assign({ fy_start_month: country === 'AU' ? 7 : 4, tax_registration: null, setup_source: {}, country_setup_at: new Date() }, gov);
 };
 const fields = async () => {
-  try { await CS.requireAnswers(h, 'E1'); return []; } catch (e) {
+  try { await M.requireAnswers(h, 'E1'); return []; } catch (e) {
     assert.equal(e.code, 'COUNTRY_SETUP_PENDING'); assert.equal(e.status, 422);
     return e.missing.map((m) => m.field);
   }
@@ -62,7 +62,7 @@ test('every answer given: the switch is not refused (the same rule for all three
 });
 test('a missing answer is named in the sentence and rides on the error body (the stable ids the web card reads)', async () => {
   shop('AU', 'AUD', 'Australia/Sydney');
-  await assert.rejects(() => CS.requireAnswers(h, 'E1'), (e) => /tax registration/.test(e.message) && e.missing[0].field === 'tax_registration' && e.missing[0].label === 'Tax registration');
+  await assert.rejects(() => M.requireAnswers(h, 'E1'), (e) => /tax registration/.test(e.message) && e.missing[0].field === 'tax_registration' && e.missing[0].label === 'Tax registration');
   const spec = require('../lib/books-contract').refusalOf(M.switchOnRefusal({ zones: ['A', 'B'], timezone: null, tax: { registered: null }, asks: [], asked: {} }));
   assert.equal(spec.status, 422);
   assert.equal(spec.code, 'COUNTRY_SETUP_PENDING');
@@ -71,7 +71,7 @@ test('a missing answer is named in the sentence and rides on the error body (the
 test('a read that throws keeps the switch open for the call (the gate pattern); never a 500', async () => {
   shop('AU', 'AUD', null);
   const broken = { query: async () => { throw new Error('boom'); } };
-  assert.equal(await CS.requireAnswers(broken, 'E2'), null);
+  assert.equal(await M.requireAnswers(broken, 'E2'), null);
 });
 test('W-06 · AU offers the BAS period and the GST basis from its pack; cash is offered as coming and refused in words, never the default', () => {
   const pack = regulation.packFor('AU');
@@ -92,5 +92,5 @@ test('a held BAS frequency is the return query { frequency }; an AE stagger stay
 });
 test('the route asks the rule: POST /enable calls requireAnswers after the gate', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  assert.match(src, /CS\.gate\(h, ctx\(req\)\); await CS\.requireAnswers\(h, ctx\(req\)\)/);
+  assert.match(src, /CS\.gate\(h, ctx\(req\)\); await require\('\.\.\/lib\/country-setup-missing'\)\.requireAnswers\(h, ctx\(req\)\)/);
 });
