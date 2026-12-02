@@ -30,6 +30,8 @@ function it(name, fn) {
 }
 
 /* ⚠️ locale first — CBGov reads CBLocale.REGIONS and must not carry a second copy of those maps */
+/* the regions are read from the registered packs (locale.browser.js, #1639): this sandbox has no page that loaded them, so it hands the engine the same pack list the server has, as web's CBShopTime.usePacks does */
+globalThis.CBRegulation = require('../lib/regulation');
 (0, eval)(fs.readFileSync(LOCALE, 'utf8'));
 (0, eval)(fs.readFileSync(SRC, 'utf8'));
 const G = globalThis.CBGov;
@@ -59,9 +61,9 @@ it('⭐ the time zone beats the language tag (M196: an en-US browser in India is
   assert.strictEqual(G.countryOf({ language: 'en-IN', timeZone: 'Asia/Dubai' }).value, 'AE');
   assert.ok(/time zone/.test(G.countryOf({ language: 'en-US', timeZone: 'Asia/Kolkata' }).from));
 });
-it('a second language is tried before giving up: ["ta","en-LK"] → Sri Lanka', () => {
-  const c = G.countryOf({ language: 'ta', languages: ['ta', 'en-LK'], timeZone: 'Europe/Zurich' });
-  assert.strictEqual(c.value, 'LK');
+it('a second language is tried before giving up: ["ta","en-SG"] → Singapore (a registered pack; Sri Lanka has no pack, so it is no longer a region)', () => {
+  const c = G.countryOf({ language: 'ta', languages: ['ta', 'en-SG'], timeZone: 'Europe/Zurich' });
+  assert.strictEqual(c.value, 'SG');
 });
 /**
  * ⚠️⚠️ UNKNOWN IS A REAL ANSWER. Country decides tax, currency and every format; a silent default of IN would
