@@ -20,6 +20,7 @@ const FN_DEFS = [
   /^(\s*)(?:exports\.|module\.exports\.)([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>)/,
   /^(\s*)(?:async\s+)?([A-Za-z_$][\w$]*)\s*:\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>)/,
   /^(\s*)(?:async\s+)?([A-Za-z_$][\w$]*)\s*\([^()]*\)\s*\{\s*(?:\/[*/].*)?$/,
+  /^()module\.exports()\s*=\s*(?:async\s*)?function\b/ /* a module whose export IS the function (name ''): require('./m')(args) */,
   /^()(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/ /* a table at column 0 (a contract of refusals): reached by naming it */,
 ];
 
@@ -83,7 +84,7 @@ function requiresOf(text, file, root) {
   bindRequires(text, resolve, aliases, members);
   bindAliasMembers(text, aliases, members);
   bindDestructuredRequires(text, resolve, members);
-  return { aliases, members };
+  return { aliases, members, thunks: thunksOf(text, resolve), exported: exportAliasesOf(text) };
 }
 
 /** const x = require('./m') is an alias; const x = require('./m').y is a member */
@@ -107,6 +108,24 @@ function bindAliasMembers(text, aliases, members) {
       if (!members[local]) members[local] = { file: aliases[hit[2]], member };
     });
   }
+}
+
+/** const M = () => require('../lib/m')  gives { M: file }: M().fn() reaches fn of that module */
+function thunksOf(text, resolve) {
+  const thunks = {};
+  for (const hit of text.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*\(\s*\)\s*=>\s*require\(\s*'([^']+)'\s*\)/g)) {
+    const target = resolve(hit[2]);
+    if (target) thunks[hit[1]] = target;
+  }
+  return thunks;
+}
+
+/** module.exports = { run: runBackfill } gives { run: 'runBackfill' }: a caller names the export, the code lives in the function */
+function exportAliasesOf(text) {
+  const exported = {};
+  const block = /module\.exports\s*=\s*\{([^}]*)\}/.exec(text);
+  if (block) for (const hit of block[1].matchAll(/([A-Za-z_$][\w$]*)\s*:\s*([A-Za-z_$][\w$]*)\s*(?:,|$)/g)) exported[hit[1]] = hit[2];
+  return exported;
 }
 
 /** const { a, b: c } = require('./m') */
@@ -137,7 +156,13 @@ function fileInfoOf(root, sourceFiles) {
 
 /** what a name stands for inside a file: its spans, its column-0 tables (naming one is using it), and the route-keyed contract lines */
 function namedSpans(fileInfo) {
-  const spansNamed = (file, name) => (fileInfo[file] ? fileInfo[file].fns.filter((fn) => fn.name === name).map((fn) => ({ file, from: fn.from, to: fn.to })) : []);
+  const spansOf = (file, name) => fileInfo[file].fns.filter((fn) => fn.name === name).map((fn) => ({ file, from: fn.from, to: fn.to }));
+  const spansNamed = (file, name) => {
+    if (!fileInfo[file]) return [];
+    const direct = spansOf(file, name);
+    const alias = fileInfo[file].requires.exported[name];
+    return direct.length || !alias ? direct : spansOf(file, alias); /* run: runBackfill */
+  };
   const tablesNamed = (file, name) => (fileInfo[file] ? fileInfo[file].fns.filter((fn) => fn.name === name && fn.table).map((fn) => ({ file, from: fn.from, to: fn.to })) : []);
   /** the lines of a file that open a table entry keyed by a route key ('POST /ask': { … refusals: NAME … }): what a route says about itself in its contract */
   const keyedIn = (file, key) => {
@@ -172,6 +197,17 @@ const LINE_COLLECTORS = [
     for (const hit of text.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\s*\.\s*([A-Za-z_$][\w$]*)\s*[,)]/g)) {
       const target = here.requires.aliases[hit[1]];
       if (target) out.push(...named.spansNamed(target, hit[2])); /* a helper handed over by name: router.get('/x', alias.handler) */
+    }
+  },
+  (named, here, span, text, out) => {
+    for (const hit of text.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)\(\)\s*\.\s*([A-Za-z_$][\w$]*)\s*\(/g)) {
+      if (here.requires.thunks[hit[1]]) out.push(...named.spansNamed(here.requires.thunks[hit[1]], hit[2])); /* M().preview(): M = () => require('../lib/x') */
+    }
+  },
+  (named, here, span, text, out, raw) => {
+    for (const hit of raw.matchAll(/require\(\s*'(\.[^']+)'\s*\)\s*\(/g)) {
+      const target = resolveSpec(here.file, hit[1]);
+      if (target) out.push(...named.spansNamed(target, '')); /* require('./mount')(router, deps): a module whose export is one function */
     }
   },
   (named, here, span, text, out, raw) => {

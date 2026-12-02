@@ -53098,6 +53098,17 @@
                     "null"
                   ]
                 },
+                "closing_source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "file",
+                    "typed",
+                    null
+                  ]
+                },
                 "status": {
                   "type": "string",
                   "enum": [
