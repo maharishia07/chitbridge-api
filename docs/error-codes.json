@@ -4083,6 +4083,16 @@
    ]
   },
   {
+   "code": "CLOSING_INVALID",
+   "status": "400",
+   "title": "Closing is not a whole number",
+   "shopkeeper": "The statement closing is a whole number of cents, such as -125000 for an overdrawn account.",
+   "hint": "Send the closing as a whole number of cents, negative when the account is overdrawn.",
+   "owner_area": "finance",
+   "since": "2026-12-02",
+   "raised_by": []
+  },
+  {
    "code": "CODE_ISSUE_LIMIT",
    "status": "429",
    "title": "Too many codes",
