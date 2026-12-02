@@ -3083,6 +3083,7 @@
  "POST /api/entities/register": [
   400,
   409,
+  422,
   500
  ],
  "POST /api/entities/verify": [

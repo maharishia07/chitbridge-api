@@ -7,7 +7,8 @@
  * CARD      qa/offline-guards
  */
 'use strict';
-const { pick, INVARIANTS } = require('../scripts/guards-select.cjs');
+const { pick, INVARIANTS, sharedGuards } = require('../scripts/guards-select.cjs');
+const { GUARDS } = require('../scripts/guards-list.cjs');
 let checks = 0, bad = 0;
 const check = (name, ok) => { checks++; if (!ok) { bad++; console.log('FAIL ' + name); } };
 const listed = ['a.test.cjs', 'b.test.cjs', 'c.test.cjs', 'd.test.cjs'].concat(INVARIANTS);
@@ -22,5 +23,19 @@ check('a module missing from the map runs the full list', pick({ listed, changed
 check('a file outside the source folders runs the full list', pick({ listed, changed: ['public/x.js'], trace }).files === listed);
 check('no changed file found runs the full list', pick({ listed, changed: [], trace }).files === listed);
 check('a mix with one core file is full', pick({ listed, changed: ['routes/x.js', 'lib/ledger.js'], trace }).files === listed);
+// 1 Dec 2026 (platform): scan and ratchet guards run on EVERY PR. Real list, real tests/, prose-only change (the narrowest selection there is).
+const prose = pick({ listed: GUARDS, changed: ['README.md'], trace }).files;
+const shared = sharedGuards(GUARDS);
+check('the scan/ratchet classifier finds a real set (>= 100 of the list; a broken pattern finds none)', shared.length >= 100);
+check('no-bare-exit (a repo-wide scan) runs on a prose-only PR', prose.indexOf('no-bare-exit.test.cjs') >= 0);
+check('realstack-shop-day (a shared baseline) runs on a prose-only PR', prose.indexOf('realstack-shop-day.test.cjs') >= 0);
+check('every scan/ratchet guard runs on a prose-only PR', shared.every((name) => prose.indexOf(name) >= 0));
+check('the prose-only set is still a small fraction of the list (the narrowing is not undone)', prose.length < GUARDS.length / 3);
+const tmp = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'gsel-'));
+const put = (name, text) => require('fs').writeFileSync(require('path').join(tmp, name), text);
+put('scan.test.cjs', "const fs = require('fs'); fs.readdirSync(__dirname).forEach((f) => fs.readFileSync(f));");
+put('ratchet.test.cjs', 'const PRODUCT_UTC_BASELINE = { a: 1 };');
+put('plain.test.cjs', "const x = require('../lib/x.js'); x.run();");
+check('a new scan and a new ratchet are classified, a plain test is not (no list edit needed)', sharedGuards(['scan.test.cjs', 'ratchet.test.cjs', 'plain.test.cjs'], tmp).join() === 'scan.test.cjs,ratchet.test.cjs');
 console.log(checks + ' checks' + (bad ? ', ' + bad + ' FAILED' : ''));
 process.exitCode = bad ? 1 : 0;

@@ -15,7 +15,16 @@ exists() { [ -n "$1" ] && git ls-remote --exit-code --heads "$url" "$1" >/dev/nu
 twin="$head"
 if [ -n "$from" ]; then case "$head" in "$from"*) twin="$to${head#"$from"}";; esac; fi
 if [ -z "$base" ]; then case "$head" in main|develop) base="$head";; *) base="develop";; esac; fi
-if exists "$twin"; then ref="$twin"; kind=twin
+# A twin branch left behind by a MERGED PR is stale: use it only while its PR is OPEN (GitHub API via gh; no gh / no answer = keep the old rule, a branch that exists).
+# TWIN_OPEN_LIST (space-separated branch names) stands in for the API in the fixture test.
+open_pr() {
+  if [ "${TWIN_OPEN_LIST+set}" = set ]; then case " $TWIN_OPEN_LIST " in *" $1 "*) return 0;; *) return 1;; esac; fi
+  command -v gh >/dev/null 2>&1 || return 0
+  local n; n=$(GH_TOKEN="${TWIN_TOKEN:-${GH_TOKEN:-}}" gh pr list --repo "${TWIN_OWNER:-maharishia07}/$repo" --head "$1" --state open --json number --jq length 2>/dev/null) || return 0
+  [ -z "$n" ] && return 0
+  [ "$n" -gt 0 ]
+}
+if exists "$twin" && open_pr "$twin"; then ref="$twin"; kind=twin
 elif exists "$base"; then ref="$base"; kind=base
 else ref=main; kind=main; fi
 echo "twin-ref: $repo -> $ref ($kind; head=$head base=$base)" >&2

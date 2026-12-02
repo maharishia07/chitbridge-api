@@ -13,10 +13,11 @@ git(tmp, 'init', '-q', '--bare', rem); fs.mkdirSync(work); git(work, 'init', '-q
 git(work, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', 'x');
 for (const b of ['main', 'develop', 'feat/has-twin', 'batch/web-1']) git(work, 'push', '-q', rem, 'HEAD:refs/heads/' + b);
 let n = 0;
-function pick(head, base, ...args) {
+function pick(head, base, ...args) { return pickWith({}, head, base, ...args); }
+function pickWith(extra, head, base, ...args) {
   const o = path.join(tmp, 'o' + (n++));
   const r = spawnSync('bash', [path.join(root, 'tools', 'twin-ref.sh'), 'chitbridge-sib', ...args], { encoding: 'utf8', windowsHide: true,
-    env: { ...process.env, HEAD_REF: head, BASE_REF: base, TWIN_URL_BASE: tmp.split(path.sep).join('/'), GITHUB_OUTPUT: o } });
+    env: { ...process.env, HEAD_REF: head, BASE_REF: base, TWIN_URL_BASE: tmp.split(path.sep).join('/'), GITHUB_OUTPUT: o, ...extra } });
   return { out: fs.existsSync(o) ? fs.readFileSync(o, 'utf8').trim().split(/\r?\n/).join(' ') : '', log: r.stderr + '' };
 }
 let r = pick('feat/none', 'develop'); ok(/ref=develop kind=base/.test(r.out) && /-> develop/.test(r.log), 'develop PR, no twin -> develop (log line names the ref)');
@@ -26,6 +27,10 @@ r = pick('batch/api-1', 'develop', 'batch/api-', 'batch/web-'); ok(/ref=batch\/w
 r = pick('batch/api-2', 'develop', 'batch/api-', 'batch/web-'); ok(/ref=develop kind=base/.test(r.out), 'renamed twin missing -> base');
 r = pick('feat/none', 'release/x'); ok(/ref=main kind=main/.test(r.out), 'base not on the remote -> main last');
 r = pick('feat/none', ''); ok(/ref=develop kind=base/.test(r.out), 'push run on a feature branch -> develop');
+/* platform 1202: a twin branch whose PR is merged (not in the open list) is stale: fall to the base; an open one still wins */
+r = pickWith({ TWIN_OPEN_LIST: '' }, 'feat/has-twin', 'develop'); ok(/ref=develop kind=base/.test(r.out), 'a same-named branch with no OPEN PR (merged twin) -> base, not the stale twin');
+r = pickWith({ TWIN_OPEN_LIST: 'feat/has-twin' }, 'feat/has-twin', 'develop'); ok(/ref=feat\/has-twin kind=twin/.test(r.out), 'a same-named branch whose PR is open -> the twin');
+r = pickWith({ TWIN_OPEN_LIST: 'batch/web-1' }, 'batch/api-1', 'develop', 'batch/api-', 'batch/web-'); ok(/ref=batch\/web-1 kind=twin/.test(r.out), 'the prefix-renamed twin counts while its PR is open');
 fs.rmSync(tmp, { recursive: true, force: true });
 /* (2) lint */
 const wfDir = path.join(root, '.github', 'workflows');

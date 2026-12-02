@@ -27,6 +27,19 @@ assert.deepStrictEqual([two.count, two.total_minor], [1, -3000]);
 assert.strictEqual(S.caveatOf(answer, money, 'u9'), null, 'an account with nothing parked from it: no caveat');
 assert.strictEqual(S.caveatOf(answer, money).count, 2, 'no account asked: the whole shop');
 
+/* BROUGHT FORWARD (server's figure; the page never adds). HAND: parks Oct 2 cr 7500, Oct 20 dr 2000 (Oct net cr 5500), Nov 2 cr 1000; as at Nov 30 -> [Oct cr 5500], the Nov park is not carried */
+const bf = (rows, day) => S.caveatOf(Object.assign(itemsOf(rows, day), { as_at: day }), money, 'u2').brought_forward;
+const mine = (no, date, minor, extra) => row(no, date, minor, Object.assign({ other_accounts: ['u2'] }, extra));
+assert.deepStrictEqual(bf([mine('MJ/1', '2026-10-02', 7500), mine('MJ/2', '2026-10-20', -2000), mine('MJ/3', '2026-11-02', 1000)], '2026-11-30'), [{ month: '2026-10', amount_minor: 5500, side: 'cr' }]);
+/* 3 parks across 2 months: Sep cr 3000, Oct cr 7500, Nov cr 1000 -> Sep 3000 then Oct 7500 (oldest first) */
+assert.deepStrictEqual(bf([mine('MJ/1', '2026-09-15', 3000), mine('MJ/2', '2026-10-02', 7500), mine('MJ/3', '2026-11-04', 1000)], '2026-11-30'), [{ month: '2026-09', amount_minor: 3000, side: 'cr' }, { month: '2026-10', amount_minor: 7500, side: 'cr' }]);
+/* the park's own month carries nothing: null, never [] or 0 */
+assert.strictEqual(bf([mine('MJ/1', '2026-10-02', 7500)], '2026-10-31'), null);
+/* a part-cleared park carries what is left: Oct cr 7500, cleared 2000 in Nov -> Oct 5500 */
+assert.deepStrictEqual(bf([mine('MJ/1', '2026-10-02', 7500), row('MJ/2', '2026-11-10', -2000, { source_ref: 'manual:suspense-clear:MJ/1:x' })], '2026-11-30'), [{ month: '2026-10', amount_minor: 5500, side: 'cr' }]);
+/* a debit month beside a credit month: separate sides; a month that nets to nil is dropped */
+assert.deepStrictEqual(bf([mine('MJ/1', '2026-09-03', -400), mine('MJ/2', '2026-10-02', 700), mine('MJ/3', '2026-10-09', -700), mine('MJ/4', '2026-11-04', 100)], '2026-11-30'), [{ month: '2026-09', amount_minor: 400, side: 'dr' }]);
+
 const AU = { country: 'AU', currency: 'AUD' };
 const line = (account) => ({ account, dr: 1, cr: 0 });
 assert.strictEqual(S.refuseEventInto(AU, 'contra', { from: 'bank', to: '2900' }), undefined, 'the park is judged by guardPark, not here');

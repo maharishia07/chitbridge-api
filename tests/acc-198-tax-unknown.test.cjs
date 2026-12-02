@@ -132,6 +132,11 @@ const IN_UNREG = '11111111-3333-4111-8111-198198198198', IN_REG = '11111111-4444
   ok('IN, registered (a GSTIN) · the bill posts with its tax as today', !r5.queued && posted(IN_REG, 'bill:freg1') === 1, JSON.stringify(r5));
   TC.copyOf = wasC; TC.entryFor = wasE;
 
+  /* lib/books-sale-waits (moved out of books-hooks, same answers): the question is asked only when nobody said, and a missing entry is refused as nothing to wait on, never a throw */
+  const SW = require(path.join(H.API, 'lib', 'books-sale-waits'));
+  eq('books-sale-waits · mayChargeTax: never said = null (ask), unregistered = false, regular = true', [SW.mayChargeTax({ RegType: 'unknown' }), SW.mayChargeTax({ RegType: 'unregistered' }), SW.mayChargeTax({ RegType: 'regular' })], [null, false, true]);
+  eq('books-sale-waits · no entry: registrationWait and saleUndecided answer null, they never throw', [safe(() => SW.registrationWait(null, 'B1')), safe(() => SW.saleUndecided(null, null, 'B1'))], [null, null]);
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed\n\n' + (pass + fail) + ' checks');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

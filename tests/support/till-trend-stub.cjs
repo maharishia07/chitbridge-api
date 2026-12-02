@@ -41,7 +41,7 @@ mock('/db', {
 /** a full month's day keys (the coverage rule: a month is whole when every day of it sent a summary) */
 const daysOf = (m) => { const [y, mo] = m.split('-').map(Number); const n = new Date(Date.UTC(y, mo, 0)).getUTCDate(); return Array.from({ length: n }, (_, i) => m + '-' + String(i + 1).padStart(2, '0')); };
 /** the month key k months before this one (UTC) */
-const monthsBack = (k) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 7); };
+const monthsBack = (k) => { const R = require('../../lib/rollup'); const [y, m] = R.monthKey(Date.now()).split('-').map(Number); return R.monthKey(Date.UTC(y, m - 1 - k, 1)); }; /* k months before the month the route cuts its slots from: rollup.series(now) is UTC throughout (rollup.monthKey), the same reader, so 18:30-24:00 UTC on a month-end agrees */
 
 /** the real router on a free port; get(query) asks GET /api/till/summary?<query> and counts the trips it made */
 function start() {

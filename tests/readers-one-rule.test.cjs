@@ -38,7 +38,6 @@ const TABLES = {
       ["kind = 'mark' AND act = 'note' AND line_key", 'the re-open note itself (a mark): it IS the re-opened flag LIVE() reads'],
       ["kind = 'mark' AND act = 'note' AND line_key LIKE", 'the re-open notes of one account (a mark): the history Reopen.readOf reads'],
       ["AND kind = 'statement' AND seq = $3", 'one sign-off by number, to re-open it: the row asked for, whatever its state (it answers "already re-opened")'],
-      ["FROM bank_rec_log WHERE entity_id = $1 AND kind = 'statement'), 0)", 'unsigned(): "marks since the newest statement" counts a statement of ANY state: a re-opened sign-off still means a statement was loaded; the exception is recorded by bank4 in tests/bank-rec-reopen.test.cjs (owner decision)'],
       ['FROM bank_rec_log ms JOIN journal_entry', 'the entries made after ONE already-chosen sign-off row (ms), joined by its own seq: the row was picked by a live reader'],
     ]
   },
@@ -77,9 +76,9 @@ for (const table of Object.keys(TABLES)) {
     assert.deepStrictEqual(wanted.filter(([start]) => !bodies.some((body) => body.includes(start))).map(([start]) => start), []);
   });
 }
-/* account_balance: readers agree (no row-state exists: a projection of dr/cr by period); its 33 routes differ only by their gate (a seat question: P-E, tests/dues-one-reader.test.cjs). One reader HOME: the books store reads it, the practice roll-up reads its own totals. A reader in a third file is a second reader. */
-t('account_balance: read only by lib/books-store.js (the one reader) and lib/books-practice.js (the firm roll-up)', () => {
+/* account_balance: readers agree (no row-state exists: a projection of dr/cr by period); its 33 routes differ only by their gate (a seat question: P-E, tests/dues-one-reader.test.cjs). One reader HOME: the books store (and its split-out SQL part) reads it; the practice roll-up asks the store's SQL texts (accountMonthRowsSql, currencyCountSql, roleNetSql) and names no table. A reader in any other file is a second reader. */
+t('account_balance: read only by lib/books-store.js and its split-out part lib/books-store-sql.js (the one reader) ; the firm roll-up lib/books-practice.js asks them and reads none itself', () => {
   const files = [...new Set(readersOf('account_balance', SOURCES, read).map((r) => r.file))].sort();
-  assert.deepStrictEqual(files, ['lib/books-practice.js', 'lib/books-store.js']);
+  assert.deepStrictEqual(files, ['lib/books-store-sql.js', 'lib/books-store.js']);
 });
 console.log(process.exitCode ? 'readers-one-rule FAILED' : 'readers-one-rule ok (' + pass + ' checks)');

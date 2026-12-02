@@ -108,7 +108,7 @@ function standIn(statements) {
   const src = (f) => fs.readFileSync(path.join(HERE, f), 'utf8');
   const unfiltered = src('lib/bank-rec-log.js').split('\n').concat(src('lib/bank-rec-signoff.js').split('\n'))
     .filter((l) => /kind = 'statement'/.test(l) && !/INSERT/.test(l) && !/LIVE\(/.test(l) && !/seq = \$3|seq = ANY|seq = \$2/.test(l)).map((l) => l.trim().slice(0, 100));
-  check('every reader of kind=statement carries LIVE, except the history list in read() (shows every sign-off, re-opened ones marked) and the MAX(seq) of unsigned() (found: ' + unfiltered.length + ')', unfiltered.length === 2 && unfiltered.some((l) => /MAX\(seq\)/.test(l)), unfiltered);
+  check('every reader of kind=statement carries LIVE, except the history list in read() (shows every sign-off, re-opened ones marked; unsigned() now carries LIVE, B-1) (found: ' + unfiltered.length + ')', unfiltered.length === 1, unfiltered);
   check('LATEST_SQL and NEWEST_ANY_SQL carry LIVE', Log.LATEST_SQL('$1').includes("ro.line_key = 'reopen:'") && Log.NEWEST_ANY_SQL('$1').includes("ro.line_key = 'reopen:'"));
   const route = src('routes/books.js');
   check('the re-open route is mounted on the books router and sits behind bankWriter (owner, in-house accountant; auditor and staff 403)', /bank-rec-reopen-route/.test(route) && /deps\.noKey, deps\.editor, deps\.bankWriter, deps\.on/.test(src('lib/bank-rec-reopen-route.js')));

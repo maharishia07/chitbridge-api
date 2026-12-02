@@ -13,7 +13,8 @@ assert.deepStrictEqual([five.late, five.bucket, five.today], [true, 'late', fals
 assert.deepStrictEqual([now.late, now.bucket, now.today], [false, 'today', true]);
 assert.strictEqual(F.shape({ followup_id: 'f', due_at: '2026-10-05T06:00:00Z', done_at: '2026-10-06T00:00:00Z' }, 'IN', T).late, false, 'a done follow-up is never late');
 /* dues: the same rule marks the party and counts the banner — the two cannot differ */
-const parties = [{ dues: { balance_minor: 48165, oldest_due: '2026-10-01' } }, { dues: { balance_minor: -5000, oldest_due: '2026-10-10' } }, { dues: { balance_minor: 0, oldest_due: '2026-09-01' } }, { dues: null }];
+/* CRM-PARTY-MONEY: late = what a CUSTOMER owes (owes_us_minor) past the customer half's own due day (customer_oldest_due); a supplier-only or settled party is never late */
+const parties = [{ dues: { owes_us_minor: 48165, customer_oldest_due: '2026-10-01' } }, { dues: { owes_us_minor: 0, we_owe_minor: 5000, customer_oldest_due: null } }, { dues: { owes_us_minor: 0, customer_oldest_due: '2026-09-01' } }, { dues: null }];
 const real = Date; /* markLate reads the shop's today from the clock: pin it */
 global.Date = class extends real { constructor(...a) { super(...(a.length ? a : ['2026-10-10T08:00:00Z'])); } static now() { return real.parse('2026-10-10T08:00:00Z'); } };
 const alerts = crm.markLate(parties, 'IN');
