@@ -6,6 +6,7 @@
  * OWNS      both directions: a line in G1 is in the drill (drill sum = G1, split_ok true); a 4290 line with no GST (not read by taxedIncomeLines) is in neither. MUTATION: boxesOf without its rows argument → split_ok false, drill 200.00 short.
  * CALLED BY scripts/guards.cjs · CI. No database: a handle answering taxedIncomeLines by its SQL, zero for every other read.
  * ⭐ A mismatch is reported, never recomputed: two CARRIED totals (the box, its ledgers' sum).
+ * TRACE     docs/one-figure/bas-g1-drill.json (the figure record that names this test)
  * CARD      14-accounting/README
  */
 const assert = require('assert');
