@@ -1,0 +1,60 @@
+/**
+ * disputed-one-writer.guard.test.cjs — the GUARD of DESIGN-DISPUTED-RAIL-READ (s10, slice 1): the rail's dispute is READ by the books, never written into them, and the
+ * read never reaches a write path.
+ *   G1  lib/books-rail-held.js is required ONLY by the read seam (books-side-items.js: dues and the cash view). So books.js (partyItems, lockedItems,
+ *       proposeFor, paymentOutcome, confirmItems, writeAllocation, cheques, write-off, reversal), books-payment-advice.js, books-store.js, books-replay.js, books-hooks.js and every
+ *       route never see a derived item: no money outcome moves, no allocation freeze (coordinator's ruling, 2 Dec 2026).
+ *   G2  the readers of the seam (books-dues.js, books-cashflow.js) never write; no file may set `derived: true` except books-rail-held.js.
+ *   G3  dispute-may.disputesOf (the batch statement) is called only by books-rail-held.js.
+ *   G4  the readers of chit_disputes are a NAME LIST (taken from `git grep -l chit_disputes -- lib routes` on 2 Dec 2026). It may only SHRINK: a new file that reads the table fails here;
+ *       the owner decides (cb-rail) and adds it with a reason, or reuses dispute-may.
+ * Red first: add `require('./books-rail-held')` to lib/books.js, or `derived: true` to routes/chits.js, or a new reader of chit_disputes: each fails this guard.
+ */
+// @guard
+'use strict';
+const fs = require('fs'), path = require('path');
+const API = path.join(__dirname, '..');
+let pass = 0, fail = 0;
+const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
+
+const sources = [];
+['lib', 'routes', 'middleware'].forEach((dir) => {
+  const root = path.join(API, dir);
+  if (!fs.existsSync(root)) return;
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
+    const full = path.join(d, e.name);
+    if (e.isDirectory()) { if (e.name !== 'node_modules') walk(full); } else if (/\.(js|cjs)$/.test(e.name)) sources.push({ file: path.relative(API, full).replace(/\\/g, '/'), text: fs.readFileSync(full, 'utf8') });
+  });
+  walk(root);
+});
+const filesWith = (re) => sources.filter((s) => re.test(s.text)).map((s) => s.file).sort();
+
+/* G1 */
+const SEAMS = ['lib/books-side-items.js'];
+const users = filesWith(/require\([^)]*books-rail-held/).filter((f) => f !== 'lib/books-rail-held.js');
+ok('G1 books-rail-held is required only by the read seam', JSON.stringify(users) === JSON.stringify(SEAMS), 'found: ' + users.join(', '));
+['lib/books.js', 'lib/books-payment-advice.js', 'lib/books-store.js', 'lib/books-replay.js', 'lib/books-hooks.js'].forEach((f) => {
+  const s = sources.find((x) => x.file === f);
+  ok('G1 ' + f + ' never touches the disputed flag (a write path reads raw rows)', !s || !/require\([^)]*books-rail-held|railHeldRows/.test(s.text));
+});
+ok('G1 no route requires it', filesWith(/require\([^)]*books-rail-held|railHeldRows/).every((f) => !f.startsWith('routes/')));
+
+/* G2: the readers of the flagged rows (dues, the cash view) never write: a derived row cannot be stored by an echo */
+const READERS_OF_SEAM = filesWith(/require\([^)]*books-side-items/);
+ok('G2 the readers of the seam are dues and the cash view only', JSON.stringify(READERS_OF_SEAM) === JSON.stringify(['lib/books-cashflow.js', 'lib/books-dues.js']), 'found: ' + READERS_OF_SEAM.join(', '));
+READERS_OF_SEAM.forEach((f) => ok('G2 ' + f + ' never writes (no insertItems, itemRow, writeStatus, confirmItems)', !/insertItems|itemRow|writeStatus|confirmItems|writeAllocation/.test(sources.find((x) => x.file === f).text)));
+const setters = filesWith(/derived\s*:\s*true/).filter((f) => f !== 'lib/reporting.js'); /* reporting.js: its own unrelated `derived` (a report column) */
+ok('G2 only books-rail-held.js sets derived: true', JSON.stringify(setters) === JSON.stringify(['lib/books-rail-held.js']), 'found: ' + setters.join(', '));
+
+/* G3 */
+const callers = filesWith(/\bdisputesOf\s*\(/).filter((f) => f !== 'lib/dispute-may.js');
+ok('G3 disputesOf is called only by books-rail-held.js', JSON.stringify(callers) === JSON.stringify(['lib/books-rail-held.js']), 'found: ' + callers.join(', '));
+
+/* G4: may only shrink */
+const READERS = ['lib/beckn-map.js', 'lib/bill-steps.js', 'lib/books-rail-held.js', 'lib/books-store.js', 'lib/capabilities.js', 'lib/chit-move.js', 'lib/ctpreturn.js', 'lib/dispute-audience.js', 'lib/dispute-may.js', 'lib/home-facts.js', 'lib/reference.js', 'lib/retention.js', 'lib/select.js', 'routes/actors.js', 'routes/chits.js', 'routes/crm.js'];
+const readers = filesWith(/chit_disputes/);
+const added = readers.filter((f) => !READERS.includes(f));
+ok('G4 no new file reads chit_disputes (the list may only shrink)', added.length === 0, 'new: ' + added.join(', '));
+
+console.log('\n' + (fail ? '  FAIL ' + fail + ' failed' : '  ok ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
+process.exitCode = fail ? 1 : 0;
