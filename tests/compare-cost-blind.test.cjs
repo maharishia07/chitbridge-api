@@ -17,7 +17,7 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + n
 const SHOP = '11111111-1111-4111-8111-111111111111', SNAP = '99999999-9999-4999-8999-999999999999';
 const SAY = 'Your access does not include costs and margins, so this report is hidden.';
 const OWNER = { identity_id: SHOP, identity_type: 'entity', display_name: 'Test Shop' };
-const actor = (extra) => Object.assign({ identity_id: '22222222-2222-4222-8222-222222222222', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', whole_entity: true, display_name: 'Manager' }, extra);
+const actor = (extra) => Object.assign({ identity_id: '22222222-2222-4222-8222-222222222222', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', hat: 'manager', whole_entity: true, display_name: 'Manager' }, extra);
 let WHO = OWNER;
 const authStub = Object.assign((req, res, next) => { req.identity = WHO; next(); }, { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
 const get = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.1', port, path: p, method: 'GET' }, (res) => { let raw = ''; res.on('data', (c) => raw += c); res.on('end', () => { let j = {}; try { j = JSON.parse(raw || '{}'); } catch (_) {} done({ status: res.statusCode, body: j, raw }); }); }).end(); });
