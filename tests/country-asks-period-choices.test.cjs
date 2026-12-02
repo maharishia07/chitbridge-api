@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/country-asks-period-choices.test.cjs — W-43 (Walk 2 Dec 2026): the "Return period" question is the pack's own returns.periodChoices, read as data.
