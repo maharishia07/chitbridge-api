@@ -71,7 +71,7 @@ const outside = (async () => {
   ok('AE (no outside_rows in its pack): no row, whatever its return is', aeRows.length === 0, labels(aeRows));
   const monthlyFirst = Object.assign({}, pack, { returns: Object.assign({}, pack.returns, { frequencies: ['monthly', 'quarterly'] }) });
   const monthly = await BS.outsideReturns(handleOf({ registered_on: '2026-07-01', created: '2026-12-02' }), 'e1', monthlyFirst, '2026-12-02', today);
-  ok('the period is the pack's first frequency, not a hard-coded quarterly: monthly first lists Jul to Nov (5 periods)', monthly.length === 5, labels(monthly));
+  ok('the period is the first frequency of the pack, not a hard-coded quarterly: monthly first lists Jul to Nov (5 periods)', monthly.length === 5, labels(monthly));
   const noField = Object.assign({}, pack, { returns: Object.assign({}, pack.returns, { outside_rows: undefined }) });
   ok('a pack without the field lists none (a pinned older version, or another country)', (await BS.outsideReturns(handleOf({ registered_on: '2026-07-01' }), 'e1', noField, '2026-12-02', today)).length === 0);
   const stub = { query: async (sql) => (/fiscal_period/.test(sql) ? { rows: FY27 } : { rows: [] }) };
