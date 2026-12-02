@@ -1,3 +1,4 @@
+// @type: unit
 'use strict';
 /**
  * tests/pg-date-string.test.cjs — a Postgres `date` column reaches the code as 'YYYY-MM-DD', never a JS Date (laneDateCol, 3 Dec 2026; api #1629 / GP-6).
@@ -7,7 +8,7 @@
  *   2. no `String(<x>).slice(0, 10)` in lib/ or routes/ unless <x> is on ALLOW below with the reason it is already a string.
  *      A row's date goes through books-engines.ymd. (A MOMENT, a timestamptz, is read by books-hooks.dayOf — never by this cut either.)
  * Run: node tests/pg-date-string.test.cjs   (add DUMP=1 to print every match, to build the list)
- * CARD      14-accounting/README
+ * CARD      qa/offline-guards
  */
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
