@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 // @type: unit
 /**
  * error-codes-raisers.test.cjs — every registered error code either has a route that raises it or a mark that says why not (lane errReg, 2 Dec 2026).
@@ -25,7 +26,7 @@ const put = (rel, text) => {
 };
 const table = (codes) => codes.map((code) => ({ code, status: '409', title: 't', shopkeeper: 's', hint: '-', owner_area: 'x', since: '2026-12-02' }));
 const rows = table(['BANK_RAISED', 'BANK_ORPHAN', 'OTHER_ORPHAN']);
-put('routes/x.js', ["router.get('/a', (req, res) => res.status(409).json({ code: 'BANK_RAISED' }));", "function lonely() { return { status: 409, code: 'BANK_ORPHAN' }; }", ''].join('\n'));
+put('routes/x.js', ["router.get('/a', (req, res) => {", "  res.status(409).json({ code: 'BANK_RAISED' });", '});', "function lonely() { return { status: 409, code: 'BANK_ORPHAN' }; }", ''].join('\n'));
 put('docs/api-register.json', JSON.stringify({ routes: [{ key: 'GET /api/x/a', method: 'GET', path: '/api/x/a', file: 'routes/x.js', line: 1, errors: { codes: [] } }] }));
 const marks = (body) => put('docs/error-code-marks.json', JSON.stringify(body));
 

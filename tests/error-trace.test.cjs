@@ -66,14 +66,20 @@ const routeLines = [
   "router.post('/b', auth, named);",
   "router.post('/keyed', auth, check('POST /keyed'), (req, res) => {});",
   "const H2 = () => require('../lib/helper2');",
-  "router.post('/alias', auth, async (req, res) => { await require('../lib/helper2').run(); });",
-  "router.post('/thunk', auth, async (req, res) => { await H2().preview(); });",
-  "router.post('/mount', auth, async (req, res) => { require('../lib/mount')(router); });",
+  "router.post('/alias', auth, async (req, res) => {",
+  "  await require('../lib/helper2').run();",
+  '});',
+  "router.post('/thunk', auth, async (req, res) => {",
+  '  await H2().preview();',
+  '});',
+  "router.post('/mount', auth, async (req, res) => {",
+  "  require('../lib/mount')(router);",
+  '});',
   '',
 ];
 put('routes/x.js', routeLines.join('\n'));
 const route = (method, p, line) => ({ key: method + ' /api/x' + p, method, path: '/api/x' + p, file: 'routes/x.js', line, errors: { codes: [] } });
-put('docs/api-register.json', JSON.stringify({ routes: [route('GET', '/a', 3), route('POST', '/b', 9), route('POST', '/keyed', 10), route('POST', '/alias', 12), route('POST', '/thunk', 13), route('POST', '/mount', 14)] }));
+put('docs/api-register.json', JSON.stringify({ routes: [route('GET', '/a', 3), route('POST', '/b', 9), route('POST', '/keyed', 10), route('POST', '/alias', 12), route('POST', '/thunk', 15), route('POST', '/mount', 18)] }));
 
 const found = routesOf(root);
 assert.deepStrictEqual(found.VIA_CALL, ['GET /api/x/a'], 'alias.fn() is followed');
