@@ -17,6 +17,7 @@ const INFRA = [
   'bank-statement-page.js',
   'bill-checks.js',
   'books-evidence.js',
+  'books-start.js', /* PATTERN-A: the books' start day, one reader; dates only, no money or tax rule */
   'books-lock-note.js',
   'books-stray-tax.js',
   'books-cashflow-return.js',
