@@ -39,6 +39,9 @@ const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.
     ok('the page cuts 10 Nov: its own lines add up to less than the day figure the server sends', (addPage(page)['2026-11-10'] || { dr_minor: 0 }).dr_minor < page.drcr_by_day['2026-11-10'].dr_minor, JSON.stringify(addPage(page)));
     const days = Object.values(page.drcr_by_day), sum = (k) => days.reduce((t, d) => t + d[k], 0);
     ok('the days add up to the range totals carried beside them', page.totals && sum('dr_minor') === page.totals.dr_minor && sum('cr_minor') === page.totals.cr_minor, JSON.stringify([page.totals, days]));
+    /* P2 extra drift: the entry count per day is the server's too (10 Nov two bills, 11 Nov one) and the days add up to the range total carried beside them */
+    ok('golden: entries_by_day over a one-entry page = { 10 Nov: 2, 11 Nov: 1 }, the days add up to total', JSON.stringify(page.entries_by_day) === JSON.stringify({ '2026-11-10': 2, '2026-11-11': 1 }) && Object.values(page.entries_by_day).reduce((t, n) => t + n, 0) === page.total, JSON.stringify([page.entries_by_day, page.total]));
+    ok('MUTATION: a head that counts the loaded page says 1 entry for 10 Nov, the server says 2', (page.entries || []).filter((e) => e.posting_date === '2026-11-10').length === 1 && page.entries_by_day['2026-11-10'] === 2);
     ok('MUTATION: a head that adds the loaded page up disagrees with the server on the cut day', JSON.stringify(addPage(page)) !== JSON.stringify(page.drcr_by_day));
   } finally { srv.close(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;

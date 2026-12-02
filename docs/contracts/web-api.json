@@ -1266,6 +1266,9 @@
       "dr_minor": 0,
       "cr_minor": 0
      }
+    },
+    "entries_by_day": {
+     "2026-10-31": 0
     }
    },
    "optional": [
@@ -1276,7 +1279,8 @@
    ],
    "free": [
     "sales_by_day",
-    "drcr_by_day"
+    "drcr_by_day",
+    "entries_by_day"
    ]
   },
   "GET /api/books/dues": {
