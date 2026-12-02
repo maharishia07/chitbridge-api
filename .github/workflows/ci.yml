@@ -428,6 +428,13 @@ jobs:
           S41_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/isolation-s41.test.cjs
+      - name: DRIFT entries per day (#1469) · GET /api/books/daybook entries_by_day (json_object_agg COUNT DISTINCT subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-daybook-entries-day.realstack.cjs
       - name: DRIFT card clearing (#1468) · GET /api/books/bank/statement-files card_unsettled (per-day net of the card ledgers, first in first out) on real Postgres as cb_app, RLS on - hand case, the seeded shop against an owner-role read, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
@@ -470,6 +477,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/practice-sums-differential.realstack.cjs
+      - name: DRIFT Dr/Cr per day (#1467) · GET /api/books/daybook drcr_by_day (json_build_array subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-daybook-drcr-day.realstack.cjs
       - name: DRIFT per-day sales (#1462) · GET /api/books/daybook sales_by_day (json_object_agg subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
