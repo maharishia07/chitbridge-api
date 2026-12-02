@@ -24,7 +24,7 @@ of file each thing is; this says what already does the job.
 | 118 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 113 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 111 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 110 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
+| 111 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 105 | `next` | `dayopen.js` | the next thing to do — |
 | 104 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 103 | `pack` | `books-store-packs.js` |  |
@@ -33,7 +33,7 @@ of file each thing is; this says what already does the job.
 | 99 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 90 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 90 | `count` | `money-check.js` | the count /health reads |
+| 89 | `count` | `money-check.js` | the count /health reads |
 | 88 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
 | 87 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
@@ -47,8 +47,8 @@ of file each thing is; this says what already does the job.
 | 82 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 79 | `toast` | `cb-words.js` |  |
 | 79 | `record` | `access-events.js` |  |
+| 79 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 79 | `failed` | `service.js` | what every catch answers: |
-| 78 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 75 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 72 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 72 | `host` | `chit-sheet.js` |  |
@@ -64,7 +64,7 @@ of file each thing is; this says what already does the job.
 | 69 | `account` | `home-facts.js` | OMITTED: |
 | 68 | `body` | `books-acting.js` | a write's body: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
-| 67 | `write` | `junitresults.js` | control characters are not legal XML at all — |
+| 68 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 65 | `view` | `country-ready.js` |  |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 65 | `note` | `dbwatch.js` |  |
@@ -78,8 +78,8 @@ of file each thing is; this says what already does the job.
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 57 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 57 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 57 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
-| 56 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 55 | `status` | `books-backfill.js` | read: |
 | 55 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 54 | `closeModal` | `app.html` |  |
@@ -177,6 +177,7 @@ of file each thing is; this says what already does the job.
 | 27 | `side` | `books-grant-reports.js` |  |
 | 27 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
 | 27 | `more` | `lab-kit.js` | idKey: |
+| 27 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 27 | `plan` | `crm-leads.js` | versus new is the owner's decision (docs/critique/CRM-247-248.md), never made here. |
 | 27 | `match` | `itemmatch.js` | actually state. |
 | 26 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
@@ -186,7 +187,6 @@ of file each thing is; this says what already does the job.
 | 26 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 26 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 26 | `receipt` | `books-events-batch.js` | the receipt: |
-| 26 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
 | 26 | `reply` | `private-flag.js` | Refused in words: |
 | 26 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |

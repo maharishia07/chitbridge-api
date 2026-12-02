@@ -177,6 +177,22 @@
    ]
   },
   {
+   "code": "ACTION_KIND_NOT_FOR_AUDITOR",
+   "status": "422",
+   "title": "Action not accepted",
+   "shopkeeper": "An auditor proposes an adjusting journal. Everything else is the firm's or the owner's.",
+   "hint": "Propose a journal; the owner decides.",
+   "owner_area": "accounting",
+   "since": "2026-12-02",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
+   ]
+  },
+  {
    "code": "ACTION_NOT_ALLOWED",
    "status": "403",
    "title": "Access ended",
