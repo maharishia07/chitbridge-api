@@ -750,7 +750,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BAD_PURPOSE | 400 | Bad purpose | Purpose is service or marketing. | Pick one of those. | crm | 2026-10-23 |
 | CHANNEL_NOT_SENDABLE | 400 | Channel not sendable | Only WhatsApp can be sent from here today. | Use WhatsApp. | crm | 2026-10-23 |
 | CONSENT_WITHDRAWN | 403 | Consent withdrawn | They took back their consent. | Do not message them on this channel. | crm | 2026-10-23 |
-| CRM_BAD_REQUEST | 400 | Bad request | What was sent is not in the form CRM expects. | Send the fields as one JSON object, each once. | crm | 2026-10-23 |
+| CRM_BAD_REQUEST | 422 | Bad request | What was sent is not in the form CRM expects. | Send the fields as one JSON object, each once. | crm | 2026-10-23 |
 | GROUPS_NOT_MIGRATED | 409 | Groups not set up | Named groups arrive after the next update. Groups cannot be named or listed yet. | Try again after the next update. | crm | 2026-11-07 |
 | HAS_DUES | 409 | Open dues | There are open dues on this party. | Settle the dues first, then remove them. | crm | 2026-10-23 |
 | DUES_UNKNOWN | 409 | Dues not read | We could not read what this party owes just now, so it was not removed. | Try again in a moment. | crm | 2026-11-30 |

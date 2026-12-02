@@ -5127,7 +5127,7 @@
   },
   {
    "code": "CRM_BAD_REQUEST",
-   "status": "400",
+   "status": "422",
    "title": "Bad request",
    "shopkeeper": "What was sent is not in the form CRM expects.",
    "hint": "Send the fields as one JSON object, each once.",

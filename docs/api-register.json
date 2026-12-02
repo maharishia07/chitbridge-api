@@ -5,8 +5,8 @@
   "routes": 706,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 705,
+  "partial": 25,
+  "meets": 681,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -1355,7 +1355,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 445,
-   "hash": "2067c7efa6139a2c",
+   "hash": "47172ee22f9e94eb",
    "does": "A follow-up id in -> we remove that follow-up from the shop's list -> ok, or not-found.",
    "errors": {
     "count": 0,
@@ -1364,6 +1364,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -1387,7 +1388,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -1409,6 +1410,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -1460,10 +1462,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); remove() owner-or-assignee rule unchanged since the 2026-11-17 sign; 13 columns read yes (hash b5c87eae67d33d01 -> 2067c7efa6139a2c)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "47172ee22f9e94eb"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm.js"
    ],
@@ -1490,7 +1493,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 754,
-   "hash": "b9e82e9953752b7f",
+   "hash": "798dd14e76960e54",
    "does": "A group name from the owner -> we delete the group from every customer -> the name and how many were removed; owner only.",
    "errors": {
     "count": 0,
@@ -1499,6 +1502,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -1520,7 +1524,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -1542,6 +1546,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -1593,10 +1598,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 7001297d46e5ab68 -> b9e82e9953752b7f)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "798dd14e76960e54"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-groups-sheet.js"
    ],
@@ -1623,7 +1629,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 462,
-   "hash": "2d3e6d49caf3438b",
+   "hash": "d36d5bc92f785320",
    "does": "A party id from the owner in -> we hide that party from the lists and delete nothing, so chits and notes stay -> ok with the party id; owner only.",
    "errors": {
     "count": 0,
@@ -1632,6 +1638,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -1654,7 +1661,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -1676,6 +1683,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -1727,10 +1735,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: hash unmoved: removeParty and isLead always call the reader whatever the seat (internal check, response hidden); refusals 409 HAS_DUES and 409 DUES_UNKNOWN (registered this commit), 404 NOT_FOUND unchanged. 13 machine columns read true on the register row at 2d3e6d49caf3438b. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "d36d5bc92f785320"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-record.js"
    ],
@@ -19423,7 +19432,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 515,
-   "hash": "5c03e033a8c955f0",
+   "hash": "3919753b72a349d5",
    "does": "Optional scope and page in -> we build the call desk queue of who to ring and what outcomes can be logged -> a page of calls with late and today counts.",
    "errors": {
     "count": 0,
@@ -19431,6 +19440,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -19450,7 +19460,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -19471,6 +19481,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -19524,10 +19535,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); calls read follow-up rows, shape unchanged; 13 columns read yes (hash 13508e79399781eb -> 5c03e033a8c955f0)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "3919753b72a349d5"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-calls.js"
    ],
@@ -19554,7 +19566,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 387,
-   "hash": "fd38a8251e14126b",
+   "hash": "f8939f4a9a64ecb9",
    "does": "Optional scope, done flag and page in -> we read the shop's follow-ups with late and today counts -> a page of follow-ups and what the caller may do.",
    "errors": {
     "count": 0,
@@ -19562,6 +19574,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -19581,7 +19594,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -19602,6 +19615,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -19655,10 +19669,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); plus scope=unassigned (additive query value, same envelope, IS NULL filter, readable by every editor like scope=all); 13 columns read yes (hash b0ff2a933d7638b5 -> fd38a8251e14126b)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "f8939f4a9a64ecb9"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm.js"
    ],
@@ -19685,7 +19700,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 104,
-   "hash": "f698e5aab6cbadf8",
+   "hash": "4f9523825abc1105",
    "does": "Optional view, consent flag and page in -> we list the shop's customers, suppliers and leads with their balances and alerts -> a page of parties.",
    "errors": {
     "count": 0,
@@ -19693,6 +19708,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -19712,7 +19728,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -19733,6 +19749,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -19784,10 +19801,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: adds ?heads=1 (declared query, bounds.oneOf [1]; an invalid value answers legacy 400 CRM_BAD_REQUEST like q/view/with on this route; the S4 422 flip is an area-wide cb-crm+cb-api item, recorded not done here); response gains optional heads (allow-list, absent unless asked) and per-row owes_us_minor/we_owe_minor/net_minor/net_label (legacy _minor in the books currency, foreign beside); seat views by whitelist (blind, no_money) in the api-output-shapes.json union with null and cost_hidden; money now from the books one reader partyDues. 13 machine columns read true on the register row at f698e5aab6cbadf8. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "4f9523825abc1105"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-leads.js",
     "cap-crm.js",
@@ -19820,7 +19838,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 147,
-   "hash": "ddb5fb9c13d9272b",
+   "hash": "58a4658400dfd7ce",
    "does": "A party id in -> we read that party's record with its relationship totals, points and open follow-ups -> the party record, or not-your-party.",
    "errors": {
     "count": 0,
@@ -19829,6 +19847,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -19852,7 +19871,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -19874,6 +19893,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -19925,10 +19945,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: record carries the same additive named money keys from the one reader; seat whitelist views in the shape file; unknown:true (200) when the books read fails, never 0; a foreign id is still the one 404. 13 machine columns read true on the register row at ddb5fb9c13d9272b. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "58a4658400dfd7ce"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-books.js",
     "cap-crm-groups-window.js",
@@ -19959,7 +19980,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 644,
-   "hash": "b09fcc80d1f69502",
+   "hash": "32e5246e35a69831",
    "does": "A party id in -> we read their contact preferences and the consent law words for the shop's country -> the preferences and the law text.",
    "errors": {
     "count": 0,
@@ -19968,6 +19989,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -19990,7 +20012,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -20012,6 +20034,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -20063,10 +20086,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash e66b014ff4cfc9a3 -> b09fcc80d1f69502)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "32e5246e35a69831"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-privacy.js"
    ],
@@ -20093,7 +20117,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 211,
-   "hash": "0567b01144e0a807",
+   "hash": "035becffcd0a7270",
    "does": "A party id and an optional page cursor in -> we gather their chits, messages, disputes, notes and follow-ups into one history -> a newest-first timeline page.",
    "errors": {
     "count": 0,
@@ -20102,6 +20126,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -20130,7 +20155,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -20152,6 +20177,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -20203,10 +20229,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1512 stage2 RE-SIGN at 0567b01144e0a807: diff origin/develop...HEAD read (routes/crm.js, lib/crm-timeline-ledger.js, lib/crm-timeline-rows.js, tests). SEMANTICS change on the ledger rows, KEYS the same ({kind,at,ref,ledger_kind,source,amount_minor,currency,doc_date}; no new key, status or code): the rows now come from books-store.ledgerLines (the party Ledger section's own reader), one row per journal entry (Dr less Cr on the party) instead of party_item rows (a receipt was advance + allocation pair = three rows, so the rows did not add up; now a payment is one row and they add up to the balance). Row count therefore falls for receipts; `ref` is the entry number (was the bill/payment ref text); `at` is the posting day plus its place in the day (was created_at instant), so the cursor next_before still never cuts a day in two; ledger_kind bill|receipt now from the account role and the sign. Web readers (cap-crm-timeline.js, cap-crm-record.js) read ledger_kind, amount_minor and ref as text only. Blind and no-money hiders: ledgerEntry still passes every row through dues-view.blindLedgerEntry (amount_minor null + cost_hidden true on the supplier side, all rows for no-money) and the shape is unchanged; test crm-read 30 checks and the one-reader guard pass; registers shows trips_budgeted true with the extra accounts read. FIELDS.md timeline paragraph rewritten for the new meaning. Business rule owner: accounting (books-store reader), crm consumes it. 13 machine columns true.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "035becffcd0a7270"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-record.js",
     "cap-crm.js"
@@ -20235,7 +20262,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 686,
-   "hash": "5d7d9073586ec0db",
+   "hash": "350d278d392b46c3",
    "does": "Optional open flag and page from the owner or an editor -> we read the register of privacy requests -> a page of requests with open and late counts; viewers are refused.",
    "errors": {
     "count": 0,
@@ -20243,6 +20270,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -20264,7 +20292,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -20285,6 +20313,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -20336,10 +20365,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); plus limit now bounded by B.limit() through queryBounds (column 16 page cap, pager unchanged); 13 columns read yes (hash b5bf2f9d13f9710a -> 5d7d9073586ec0db)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "350d278d392b46c3"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-privacy.js"
    ],
@@ -43198,14 +43228,14 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 435,
-   "hash": "16ef40fa90b074ce",
+   "hash": "0abc1b9314f37f3e",
    "does": "A previous[] list from a hand-over in -> we put each follow-up back with who held it, through the one follow-up mover, naming any we could not -> how many moved and the named skips.",
    "errors": {
     "count": 0,
     "statuses": [
-     400,
      401,
      403,
+     422,
      429,
      500
     ],
@@ -43230,7 +43260,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -43248,9 +43278,9 @@
     "trips_budgeted": true
    },
    "declared": [
-    400,
     401,
     403,
+    422,
     429,
     500
    ],
@@ -43300,10 +43330,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder; batch 1120 api, PR#1375) 2026-11-19 stage2: RE-SIGN after 156bdc412 (maintainability guard pass), diff 3c0c247e2..9622452b5 read in full; the Undo audit-row block (SAVEPOINT, access_events followups_restored, same transaction as the move, rollback-to-savepoint on a refused insert) moved verbatim from routes/crm.js into lib/crm-followups.js restoreFollowupsAudited(handle, owner, previous, by); same row content, same by fallback, same no-row-when-nothing-moved rule, same trip count; input schema, 409 STALE_FOLLOWUP, 429 limiter, response { moved, skipped } and registered codes unchanged; 13 machine columns read yes (hash 1b875dc24438df94 -> 16ef40fa90b074ce)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "0abc1b9314f37f3e"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -43326,7 +43357,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 419,
-   "hash": "5a5cf9a0c078b73e",
+   "hash": "ade4e878c4c69865",
    "does": "A follow-up id and changes in -> we update the follow-up, refusing a done flag that is not true or false -> the saved follow-up.",
    "errors": {
     "count": 0,
@@ -43335,6 +43366,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -43356,7 +43388,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -43378,6 +43410,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -43427,10 +43460,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); lib/crm-followups.js patch(): a new assignee must pass mustBeAssignable (not on team or a leaver 400 BAD_ASSIGNEE, view-only 400 ASSIGNEE_VIEW_ONLY, the one assignable rule of lib/assign-chit) and done/reopen on an assigned row is the owner or holder only (403 NOT_HOLDER_DONE, unassigned stays anyone's); status codes 400/403 declared, sentences plain, no key removed; BFLA: the holder test uses the token identity, never the body. The holder-only done rule is CRM's (cb-crm, ASSIGN-CRM-MARKETING note gap a); I sign the contract and codes, not the product rule; 13 columns read yes (hash 33318eb6af2768b4 -> 5a5cf9a0c078b73e)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "ade4e878c4c69865"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm.js"
    ],
@@ -65374,7 +65408,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 402,
-   "hash": "31a304923dab0041",
+   "hash": "dbad909487562ff6",
    "does": "A party and what to follow up in -> we check it is one of the shop's parties and save the follow-up -> the new follow-up.",
    "errors": {
     "count": 0,
@@ -65382,6 +65416,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -65406,7 +65441,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -65427,6 +65462,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -65478,10 +65514,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); create() assignee runs mustBeAssignable (400 BAD_ASSIGNEE for a stranger or a leaver, 400 ASSIGNEE_VIEW_ONLY for a view-only person); owner assignee always allowed; 201 shape unchanged; 13 columns read yes (hash a8a53cba6b45d665 -> 31a304923dab0041)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "dbad909487562ff6"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-record.js",
     "cap-crm.js",
@@ -65512,7 +65549,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 742,
-   "hash": "5b8c974f9d6b59d0",
+   "hash": "deddee562f8e3e70",
    "does": "A group name with members to add or remove, from the owner or an editor -> we change the group in one transaction -> the group name, who was added or removed, and its count.",
    "errors": {
     "count": 0,
@@ -65520,6 +65557,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -65545,7 +65583,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -65566,6 +65604,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -65617,10 +65656,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash dc7d46a6e3e12747 -> 5b8c974f9d6b59d0)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "deddee562f8e3e70"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-groups-sheet.js"
    ],
@@ -65647,7 +65687,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 479,
-   "hash": "1d7529f749b34bc2",
+   "hash": "5fb273ad29d667e1",
    "does": "A lead's name, phone and optional stage in -> we add them as a local customer marked as a lead at that stage -> the new lead, or a refusal if they exist.",
    "errors": {
     "count": 0,
@@ -65655,6 +65695,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -65682,7 +65723,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -65703,6 +65744,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -65754,10 +65796,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 apisign lane: read routes/crm.js:461 + lib/memberships.js diff (26adb0627, A-F-46): start stage is still limited to lead|demo|trial|parked|lost (LEAD_GROUPS), so customer is refused 400 BAD_GROUP as before; body, 201 answer and codes unchanged. CSV import merge change is the CRM area rule (cb-crm), not this door. 13 machine columns true on the register row.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "5fb273ad29d667e1"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-leads.js"
    ],
@@ -65784,7 +65827,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 551,
-   "hash": "77434544d2c3283a",
+   "hash": "d0ec4aca3d23f16a",
    "does": "Rows of leads from an editor, optionally a dry run -> we add new leads, merge ones we know and skip bad rows -> the counts and a per-row result; nothing saved on a dry run.",
    "errors": {
     "count": 0,
@@ -65792,6 +65835,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -65811,7 +65855,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -65832,6 +65876,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -65883,10 +65928,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 1b98e6ce8b06db3b -> 77434544d2c3283a)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "d0ec4aca3d23f16a"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-leads.js"
    ],
@@ -65913,7 +65959,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 668,
-   "hash": "cea2f6634fedc2a5",
+   "hash": "b8cb2cfe60d90913",
    "does": "A party id and what the customer said about contact -> we note it as staff-recorded consent, never as the customer's own answer -> the saved preference.",
    "errors": {
     "count": 0,
@@ -65922,6 +65968,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -65943,7 +65990,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -65965,6 +66012,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66016,10 +66064,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash e3f8180ed3e9269b -> cea2f6634fedc2a5)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "b8cb2cfe60d90913"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-privacy.js"
    ],
@@ -66046,7 +66095,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 364,
-   "hash": "5d02ed7bdfc18d8d",
+   "hash": "f9b5a4b864e18116",
    "does": "A party id and a call, message, visit or note in -> we check the contact rules for outbound contact and log it against that party -> the saved interaction.",
    "errors": {
     "count": 0,
@@ -66055,6 +66104,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66081,7 +66131,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -66103,6 +66153,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66154,10 +66205,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 785eb787c08de857 -> 5d02ed7bdfc18d8d)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "f9b5a4b864e18116"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-groups-window.js",
     "cap-crm-record.js"
@@ -66186,7 +66238,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 531,
-   "hash": "5929eacc65a5803f",
+   "hash": "bb6acb6480c11916",
    "does": "A party id and a call outcome in -> we log the call and set the next follow-up and stage it suggests -> the interaction, follow-up, stage and suggestion.",
    "errors": {
     "count": 0,
@@ -66195,6 +66247,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66214,7 +66267,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -66236,6 +66289,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66287,10 +66341,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); the next follow-up files on the caller (an editor), so mustBeAssignable cannot refuse it; 13 columns read yes (hash 9bd2e77e454eb27a -> 5929eacc65a5803f)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "bb6acb6480c11916"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-calls.js"
    ],
@@ -66317,7 +66372,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 565,
-   "hash": "d8ddfb9dd33fe94a",
+   "hash": "5fcb14cbaa194032",
    "does": "A lead's id and a stage in -> we record the new stage as a fresh entry, refusing anyone who has already traded -> ok with the lead's stage and date.",
    "errors": {
     "count": 0,
@@ -66326,6 +66381,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66350,7 +66406,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -66372,6 +66428,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66423,10 +66480,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 apisign lane: re-sign: route text unmoved but KINDS.lead_stage.groups now includes customer (A-F-46), so POST accepts stage customer as a Move-to (the way back): additive accepted value, same 400 BAD_GROUP for anything else, same 409 IS_CUSTOMER for a party that has traded, answer shape unchanged. Whether a customer move should be allowed is cb-crm rule. 13 machine columns true on the register row.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "5fcb14cbaa194032"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-leads.js"
    ],
@@ -66453,7 +66511,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 698,
-   "hash": "8ef63c2f632919df",
+   "hash": "9afda6a7f7c5630d",
    "does": "A privacy request, optionally about a party -> we log it in the register -> the saved request.",
    "errors": {
     "count": 0,
@@ -66461,6 +66519,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -66482,7 +66541,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -66503,6 +66562,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -66554,10 +66614,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash afd2b3b81ec2c619 -> 8ef63c2f632919df)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "9afda6a7f7c5630d"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-privacy.js"
    ],
@@ -66584,7 +66645,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 713,
-   "hash": "c1d848b46e756dd6",
+   "hash": "cdc7ac28898e254a",
    "does": "A request id and the answer from the owner -> we record the shop's answer to the privacy request -> the updated request; owner only.",
    "errors": {
     "count": 0,
@@ -66593,6 +66654,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66616,7 +66678,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -66638,6 +66700,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66689,10 +66752,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash e02413e2974eb23c -> c1d848b46e756dd6)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "cdc7ac28898e254a"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-privacy.js"
    ],
@@ -66719,7 +66783,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 766,
-   "hash": "27705e35b442e4e0",
+   "hash": "9a57d3bc541883ef",
    "does": "A segment key, a message and an optional dry flag from the owner or an editor -> we count who may be messaged, or send to each allowed member -> the counts, who was refused and why.",
    "errors": {
     "count": 0,
@@ -66728,6 +66792,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66747,7 +66812,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -66769,6 +66834,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66820,10 +66886,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 57a3696e9ad8ab93 -> 27705e35b442e4e0)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "9a57d3bc541883ef"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-groups-send.js"
    ],
@@ -66850,7 +66917,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 592,
-   "hash": "5345c5fb9d3ed00b",
+   "hash": "3cdce5ba282ecb4b",
    "does": "A walk-in's phone and optional name in -> we add them as a customer and move the points held on that phone to them in one go -> the new party and the points claimed.",
    "errors": {
     "count": 0,
@@ -66858,6 +66925,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -66883,7 +66951,7 @@
     "missing_input_answer": true,
     "error_shape": true,
     "codes_registered": true,
-    "error_tests": true,
+    "error_tests": false,
     "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
@@ -66904,6 +66972,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -66955,10 +67024,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 4bf9c5a4b74c017e -> 5345c5fb9d3ed00b)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "3cdce5ba282ecb4b"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-crm-record.js"
    ],
