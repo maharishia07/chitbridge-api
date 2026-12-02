@@ -148,14 +148,14 @@ const bankWriter = roleGate('owner', (req, res, next) => (!req.api_key && (isOwn
  * do) is refused with the sentence, 422 with a code, on every books route, on or off; never India's rules by default (DECISIONS
  * 2026-10-03). lib/country-setup.gate: one cached read per shop per minute, inside the same withEntity.
  */
-const CS = require('../lib/country-setup');
+const countrySetup = require('../lib/country-setup');
 /** the gate middleware: the country first (422 with its sentence), then the ledger switch (404 when off); sets req.books and req.booksCountry */
 async function gateOn(req, res, next, whenOff) {
   try {
     const e = ctx(req);
     let st = null;
     const s = await withEntity(e, async (h) => {
-      st = await CS.gate(h, e);
+      st = await countrySetup.gate(h, e);
       return B.settingOf(h, e);
     });
     if (!s || !s.enabled) {
@@ -195,7 +195,7 @@ router.get('/status', auth, owner, ...checked('GET /status'), async (req, res) =
   try {
     const e = ctx(req);
     /* ⭐ CS1: `country` says whether the books MAY open here — { books, code, why, required, country } — so the switch is greyed WITH its sentence */
-    const r = await withEntity(e, async (h) => ({ s: await B.settingOf(h, e), country: await CS.status(h, e) }));
+    const r = await withEntity(e, async (h) => ({ s: await B.settingOf(h, e), country: await countrySetup.status(h, e) }));
     const s = r.s;
     res.json({ migrated: s !== null, enabled: !!(s && s.enabled), walkin_grain: s ? s.walkin_grain : null, engines: E.status(), country: r.country });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
@@ -205,7 +205,7 @@ router.post('/enable', auth, owner, ...checked('POST /enable'), async (req, res)
   try {
     const b = req.body || {};
     /* ⭐ CS1: the switch itself is refused for a pack-less country — the server decides, in the same sentence the screen shows */
-    await withEntity(ctx(req), (h) => CS.gate(h, ctx(req)));
+    await withEntity(ctx(req), (h) => countrySetup.gate(h, ctx(req)));
     const grain = ['day', 'shift', 'bill'].indexOf(b.walkin_grain) >= 0 ? b.walkin_grain : undefined;
     const r = await B.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
     require('../lib/books-hooks').forget(ctx(req));
