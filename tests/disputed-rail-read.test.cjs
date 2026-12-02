@@ -9,6 +9,7 @@
  *   Access: the SQL names only the state columns of MY copy; an unreadable dispute table gives the books flag only (never an exception, never a derived row); nothing is written.
  * Each check fails with lib/books-rail-held.js (or the seam in books-side-items.js) removed. Run it with the api test runner (CI).
  */
+// @guard
 'use strict';
 process.env.DATABASE_URL = '';
 const path = require('path');

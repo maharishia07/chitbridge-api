@@ -10,6 +10,7 @@
  *       the owner decides (cb-rail) and adds it with a reason, or reuses dispute-may.
  * Red first: add `require('./books-rail-held')` to lib/books.js, or `derived: true` to routes/chits.js, or a new reader of chit_disputes: each fails this guard.
  */
+// @guard
 'use strict';
 const fs = require('fs'), path = require('path');
 const API = path.join(__dirname, '..');
