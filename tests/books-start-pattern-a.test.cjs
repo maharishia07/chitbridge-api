@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-start-pattern-a.test.cjs — PATTERN-A (walk 2 Dec 2026, W-11 · W-13 · W-15): EVERY PERIOD READER RESPECTS THE BOOKS' START (lib/books-start).
  * FIXTURE   a fresh AU shop: GST registered 1 Jul 2026, books switched on 2 Dec 2026 (mid-year), nothing posted yet; today 2026-12-02; FY 2026-27 months all open.
