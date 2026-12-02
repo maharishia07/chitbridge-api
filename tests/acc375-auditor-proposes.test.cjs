@@ -68,6 +68,16 @@ const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live
     assert.ok(/role <> 'auditor' OR \(step = 'prepared' AND grant_id IS NOT NULL AND kind = 'journal'\)/.test(sql));
     assert.ok(/g\.preset = 'auditor' AND g\.revoked_at IS NULL AND g\.expires_at > now\(\)/.test(sql));
   });
+  await t('the 51st open proposal of one auditor grant is a 429; the 50th is not', async () => {
+    const handle = (n) => ({ query: async () => ({ rows: [{ n }] }) });
+    await action.refuseAuditorQueueFull(handle(action.AUDITOR_OPEN_MAX - 1), 's', 'g');
+    await assert.rejects(() => action.refuseAuditorQueueFull(handle(action.AUDITOR_OPEN_MAX), 's', 'g'), (err) => err.code === 'ACTION_QUEUE_FULL' && err.status === 429);
+  });
+  await t('an adviser grant of the same firm cannot review or return an auditor proposal: another grant is a 404', async () => {
+    const first = { grant_id: 'auditor-grant' };
+    await assert.rejects(() => action.refuseUnlessNamedOfGrant({ grant_id: 'adviser-grant', named: true }, first), (err) => err.status === 404);
+    await action.refuseUnlessNamedOfGrant({ grant_id: 'auditor-grant', named: true }, first);
+  });
   console.log(fail ? fail + ' FAILED' : 'all ok');
   process.exit(fail ? 1 : 0);
 })();
