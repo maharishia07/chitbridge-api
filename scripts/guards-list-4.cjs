@@ -71,5 +71,6 @@ const GUARDS_PART = [
   'sit-probe-names-holder.test.cjs', // sit-probe names the lock holder (#1552; enrolled 2026-11-30, every-test-is-enrolled)
   'sec-117-rc11-source-read-hostile.test.cjs', // SEC-117 RC-11 (api 1487): a books grant reads only a chit the granted books name; one 404, entity from the grant, cost-blind cut; recipients cut to role/name/bridge id (enrolled 2026-11-30)
   'dues-row-bills-page-one-figure.test.cjs', // enrolled 2026-11-30 (every-test-is-enrolled): net-gross #3 dues row balance = bills page owed less on account
+  'sec-200-no-personal-email.test.cjs', // SEC-200: no personal mailbox or personal-mail-domain address in a tracked file outside a shrink-only example list (enrolled 2026-12-02)
 ];
 module.exports = { GUARDS_PART };
