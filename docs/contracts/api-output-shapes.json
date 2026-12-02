@@ -52010,6 +52010,20 @@
                     "id": {
                       "type": "string"
                     },
+                    "id_shape": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "length": {
+                          "type": "integer"
+                        },
+                        "numeric": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
                     "return": {
                       "type": [
                         "string",

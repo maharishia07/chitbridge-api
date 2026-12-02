@@ -15,6 +15,7 @@
  * MIN fail-closed
  */
 'use strict';
+require('../lib/country-setup-missing').requireAnswers = async () => null; /* W-28: these in-memory shops are not about the switch-on rule (tests/w28-switch-on-answers is) */
 const { rig, counter, SUPP, SHOP } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
 

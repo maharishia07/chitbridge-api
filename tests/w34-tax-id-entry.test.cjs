@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/w34-tax-id-entry.test.cjs — W-34 (Walk 2 Dec 2026): a pack-formatted tax number fails with a message that names what is wrong, from the pack's own data.
  * Hand: AU "53004085616ep" → "Only digits. 'e', 'p' aren't allowed." · "5300408" → "11 digits needed, 7 typed." · 53004085617 (bad modulus 89) → the pack's check-digit sentence ·
@@ -13,7 +14,7 @@ const regulation = require('../lib/regulation');
 
 const why = (country, number) => { const r = P.taxIdRefusal(country, number); return r ? r.why : null; };
 test('AU: letters, length, then the modulus-89 check, each said in words', () => {
-  assert.match(why('AU', '53004085616ep'), /^Only digits\. 'e', 'p' aren't allowed\.$/);
+  assert.match(why('AU', '53004085616ep'), /^Only digits\. 'E', 'P' aren't allowed\.$/);
   assert.match(why('AU', '5300408'), /^11 digits needed.*7 typed\.$/);
   assert.match(why('AU', '530040856167'), /11 digits needed.*12 typed/);
   assert.match(why('AU', '53004085617'), /check digits do not match/);

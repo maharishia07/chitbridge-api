@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/w28-switch-on-answers.test.cjs — W-28 / W-06 (Walk 2 Dec 2026): the books switch on only when every answer the country's PACK requires is given.
  * Hand: AU (eleven zones, BAS monthly|quarterly, GST basis accrual|cash) with nothing answered → missing = timezone, tax_registration, period, basis (in that order);

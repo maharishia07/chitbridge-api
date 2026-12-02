@@ -39,8 +39,8 @@ const RUN = 'g3p' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 const madeIdentities = [];
 const FIRM = { country: 'AU', currency: 'AUD' };
 const SHOPS = [
-  { code: 'AU', country: 'AU', currency: 'AUD', setup: { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' }, source: { tax: 'typed' } } },
-  { code: 'AE', country: 'AE', currency: 'AED', setup: { country: 'AE', currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', tax: { registered: false } } },
+  { code: 'AU', country: 'AU', currency: 'AUD', setup: { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' }, source: { tax: 'typed' } } },
+  { code: 'AE', country: 'AE', currency: 'AED', setup: { country: 'AE', particulars: { period: '4' }, currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', tax: { registered: false } } },
   { code: 'IN', country: 'IN', currency: 'INR', setup: { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } } }
 ];
 const SEATS = ['adviser', 'auditor'];
