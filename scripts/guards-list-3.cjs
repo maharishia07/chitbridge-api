@@ -495,5 +495,6 @@ const GUARDS_PART = [
   'w4acc-bas-wages-boxes.test.cjs', // wave7 1130: enrolled (every-test-is-enrolled)
   'cat353-offer-scope-save.test.cjs', // CAT-353: an offer with an unreadable scope is refused at save
   'home-facts-network.test.cjs', // firm-connect-1138: the Home network card, owner only
+  'realstack-enrolled.test.cjs', // QA-RS1 (2 Dec): a tests/*.realstack.cjs that no CI step runs is on tests/realstack-exempt.json (reason, row, owner, review_by) or this fails
 ];
 module.exports = { GUARDS_PART };

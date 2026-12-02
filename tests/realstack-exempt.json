@@ -1,0 +1,28 @@
+{
+ "_about": "QA-RS1 (2 Dec 2026): a tests/*.realstack.cjs that no step of the integration job in .github/workflows/ci.yml runs MUST be listed here with a reason, a backlog row, an owner and a review_by date (YYYY-MM-DD). tests/realstack-enrolled.test.cjs fails on a file in neither place, on a listed file that CI now runs (delete the line), and on a review_by date that has passed (enrol it, or renew with a new reason).",
+ "exempt": [
+  {"file": "acc-265-cancel-credit-note.realstack.cjs", "reason": "still red on a product row: AC-1/2/3/5 (api #1622 body); enrol when the refusal says has_credit_note", "row": "ACC-265 (R4 residual)", "owner": "cb-accounting", "review_by": "2026-12-16"},
+  {"file": "acc-265b-note-after-cancel.realstack.cjs", "reason": "still red on a product row: B-2 (the refusal says paid, not has_credit_note; api #1622 body)", "row": "ACC-265b (R4 residual B-2)", "owner": "cb-accounting", "review_by": "2026-12-16"},
+  {"file": "adviser-bank.realstack.cjs", "reason": "still red on a product row: cases 5, 7, 13 (access codes; api #1622 body)", "row": "ACC-176b (adviser access codes)", "owner": "cb-accounting", "review_by": "2026-12-16"},
+  {"file": "grant-seat.realstack.cjs", "reason": "R3: held for the SEC-203 / ACC-176 ruling (laneQA brief 2 Dec)", "row": "SEC-203 / ACC-176", "owner": "cb-security", "review_by": "2026-12-16"},
+  {"file": "assign1.realstack.cjs", "reason": "R3: held for the SEC-203 / ACC-176 ruling; also takes --base --old --n against a second api", "row": "SEC-203 / ACC-176", "owner": "cb-security", "review_by": "2026-12-16"},
+  {"file": "walkeve-assign.realstack.cjs", "reason": "R3: held for the SEC-203 / ACC-176 ruling; also takes --base --old --n against a second api", "row": "SEC-203 / ACC-176", "owner": "cb-security", "review_by": "2026-12-16"},
+  {"file": "biz-bank.realstack.cjs", "reason": "R8: needs the chitbridge-engines checkout (CB_ENGINES_DIR), which the integration job does not clone; green on sit-in 2 Dec (api #1622: 17/17)", "row": "QA-RS1 R8 (engines in the integration job)", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "bb-p1-1.realstack.cjs", "reason": "R8: needs the chitbridge-engines checkout (CB_ENGINES_DIR / CB_ENG_DIR)", "row": "QA-RS1 R8 (engines in the integration job)", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "msg2-before-b877.realstack.cjs", "reason": "by design runs on a database WITHOUT b877; the integration database has every migration", "row": "QA-RS1 R8 (scratch db without b877)", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "onerule-practice-page.realstack.cjs", "reason": "R8: needs FIRM_ID and the 150-client practice seed", "row": "QA-RS1 R8 (FIRM_ID + practice seed)", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "net-98-differential.realstack.cjs", "reason": "R8: needs NET98_OWNER_URL and the local network seed", "row": "QA-RS1 R8 (network seed)", "owner": "cb-network", "review_by": "2026-12-16"},
+  {"file": "practice500-yoy.realstack.cjs", "reason": "R8: the 500-client practice seed (a load shape), not in this job", "row": "QA-RS1 R8 (practice seed)", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "review-mark.realstack.cjs", "reason": "R8: needs CB_TRIPS and MARK_CAPTURE_OUT, a local-stack run", "row": "QA-RS1 R8 (local stack env)", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "shop-bookkeeper.realstack.cjs", "reason": "R8: writes TRUTH_JSON, a walk-shaped run on a seeded shop", "row": "QA-RS1 R8 (walk env)", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "shop-bookkeeper-approves.realstack.cjs", "reason": "R8: writes TRUTH_JSON, a walk-shaped run on a seeded shop", "row": "QA-RS1 R8 (walk env)", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "sec-199-identities-as-app.realstack.cjs", "reason": "needs CB_OWNER_DB_URL and not proven green on a box since 2 Dec; enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-security", "review_by": "2026-12-16"},
+  {"file": "biz-bank-1590.realstack.cjs", "reason": "not proven green on a box since 2 Dec; needs only DATABASE_URL as cb_app, enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "biz-loan.realstack.cjs", "reason": "not proven green on a box since 2 Dec; enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "biz-open.realstack.cjs", "reason": "not proven green on a box since 2 Dec; enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "books-baseline-route.realstack.cjs", "reason": "not proven green on a box since 2 Dec; needs ADMIN and DATABASE_URL, enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "books-sold-totals.realstack.cjs", "reason": "not proven green on a box since 2 Dec; enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "journal-balance.realstack.cjs", "reason": "not proven green on a box since 2 Dec; enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "private-flag-isolation.realstack.cjs", "reason": "not proven green on a box since 2 Dec; enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"}
+ ]
+}
