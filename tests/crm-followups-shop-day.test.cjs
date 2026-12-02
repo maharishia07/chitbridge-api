@@ -19,4 +19,4 @@ const handle = { query: async () => ({ rows: [{ zone: 'AU' }] }) };
     assert.strictEqual(pinned.today, '2099-01-01', 'a pinned moment keeps its own shop day');
   } finally { clock.reset(); }
   console.log('crm-followups-shop-day: ok · 3 checks');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
