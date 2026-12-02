@@ -7051,7 +7051,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1316,
-   "hash": "17268caa3a1d4a3a",
+   "hash": "f0020b3926b9a67b",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
     "count": 3,
@@ -7170,7 +7170,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-02 PR#1618 bank-api-1202 RE-SIGN at 17268caa3a1d4a3a (diff 45841c9a4 read: books-contract body lists, output shapes, bank-rec-signoff closingSourceOf, bank-statement-file closingOf; 13 machine columns true): closing_source (file|typed|null) added to the statements[] shape, additive; read only. EARLIER SIGN-OFF: cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at f0020b3926b9a67b: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at f0020b3926b9a67b: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -49412,7 +49412,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1347,
-   "hash": "058fbc9268300a8e",
+   "hash": "808f8ae2108951f4",
    "does": "A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.",
    "errors": {
     "count": 3,
@@ -49531,7 +49531,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-02 PR#1618 bank-api-1202 RE-SIGN at 058fbc9268300a8e (diff 45841c9a4 read: books-contract body lists, output shapes, bank-rec-signoff closingSourceOf, bank-statement-file closingOf; 13 machine columns true): closing_minor optional whole number in the closed body list, 400 CLOSING_INVALID (registered) otherwise; stored, not returned. EARLIER SIGN-OFF: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: WALK U 1129 (d4a9e9039, U-F-01/02/03): a bank reconciliation write needs the books seat (owner, in-house accountant, adviser grant, never a Cashier or API key), else the registered 403 OWNER_ONLY in BANK_WRITE_WORDS; the 403 is declared; handler body otherwise unchanged.",
+    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: WALK U 1129 (d4a9e9039, U-F-01/02/03): a bank reconciliation write needs the books seat (owner, in-house accountant, adviser grant, never a Cashier or API key), else the registered 403 OWNER_ONLY in BANK_WRITE_WORDS; the 403 is declared; handler body otherwise unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -49561,7 +49561,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1300,
-   "hash": "a4e93ee7b5abe469",
+   "hash": "58a8e7a966a940f5",
    "does": "A bank account with its period, opening and closing balances in -> we store the reconciled statement in the log -> the saved statement (editors).",
    "errors": {
     "count": 3,
@@ -49676,7 +49676,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-02 PR#1618 bank-api-1202 RE-SIGN at a4e93ee7b5abe469 (diff 45841c9a4 read: books-contract body lists, output shapes, bank-rec-signoff closingSourceOf, bank-statement-file closingOf; 13 machine columns true): closing_typed optional boolean in the closed body list (non-boolean refused 4xx), 409 BANK_SIGNOFF_CLOSING_DIFFERS (registered); closing_source only on the stored row. EARLIER SIGN-OFF: cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 58a8e7a966a940f5: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 58a8e7a966a940f5: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
