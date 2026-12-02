@@ -60,7 +60,7 @@ const stateOf = (who) => ({ sellerId: who, sender_id: who, purpose: 'invoice', b
   await ok('UC-CC-004: the setup read and save answers carry tax_checked + the sentence for CA (and nothing for AU)', () => {
     assert.deepStrictEqual(Object.keys(noPack.noticeOf('CA')), ['tax_checked', 'notice']);
     assert.strictEqual(noPack.noticeOf('CA').tax_checked, false);
-    assert.ok(noPack.noticeOf('nz').notice.startsWith(noPack.packMissing('CA')));
+    assert.ok(noPack.noticeOf('ca').notice.startsWith(noPack.packMissing('CA')));
     assert.deepStrictEqual(noPack.noticeOf('AU'), { tax_checked: true, notice: null });
     const gov = fs.readFileSync(root('routes/governance.js'), 'utf8');
     assert.strictEqual((gov.match(/tax_checked: (setup|out)\.tax_checked, notice: (setup|out)\.notice/g) || []).length, 2, 'both the GET and the PUT answer carry them');
