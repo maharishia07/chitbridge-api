@@ -774,7 +774,9 @@
     "liabilities[].change_minor",
     "liabilities[].change_over",
     "liabilities[].net_of",
-    "schedule_iii.equity_and_liabilities.heads[].ledgers[].role"
+    "schedule_iii.equity_and_liabilities.heads[].ledgers[].role",
+    "compare.month.before_books",
+    "compare.year.before_books"
    ],
    "also_optional": [
     "assets[].change_bp",
@@ -2461,7 +2463,8 @@
    },
    "optional": [
     "by_line.expense[].term",
-    "by_line.income[].term"
+    "by_line.income[].term",
+    "compare_before_books"
    ],
    "also_optional": [
     "by_line.expense[].term",
