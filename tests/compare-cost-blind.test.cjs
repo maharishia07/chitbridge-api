@@ -1,3 +1,6 @@
+#!/usr/bin/env node
+// @guard
+// @type: unit
 /**
  * compare-cost-blind.test.cjs — ONEP-4 / F1 (2 Dec 2026, ISO 27001 A.8.3): a compare snapshot carries our TB / P&L / BS figures (cost of sales, margins),
  * so GET /compare/:id and GET /compare/:id/csv refuse a reader WITHOUT can_see_costs (403 COST_BLIND, the same words as /books/pl), JSON and CSV alike,
@@ -21,7 +24,7 @@ const get = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.1
 const DOORS = ['/compare/' + SNAP, '/compare/' + SNAP + '/csv'];
 (async () => {
   console.log('\n══ ONEP-4 · the compare (JSON and CSV) is cost-gated like the reports ══');
-  if (!H.enginesSrc().dir) { console.log('\n   SKIP: ' + H.enginesSrc().why + '\n'); process.exit(1); }
+  if (!H.enginesSrc().dir) { console.log('\n   SKIP: ' + H.enginesSrc().why + '\n'); process.exitCode = 1; return; }
   H.load({ auth: authStub });
   const express = require('express');
   const app = express(); app.use(express.json()); app.use('/api/books', require(path.join(H.API, 'routes', 'books')));
@@ -47,5 +50,5 @@ const DOORS = ['/compare/' + SNAP, '/compare/' + SNAP + '/csv'];
   }
   srv.close();
   console.log('\n' + (fail ? '  FAILED ' + fail : '  passed ' + pass) + ' · ' + (pass + fail) + ' checks\n');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
