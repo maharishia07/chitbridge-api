@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 233 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 228 | `rows` | `crm.js` | still in them: |
+| 229 | `rows` | `crm.js` | still in them: |
 | 210 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 201 | `words` | `variant.browser.js` |  |
 | 168 | `withEntity` | `books-hooks.js` |  |
@@ -29,7 +29,7 @@ of file each thing is; this says what already does the job.
 | 104 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 103 | `pack` | `books-store-packs.js` |  |
 | 101 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
-| 100 | `again` | `signin-ui.js` |  |
+| 101 | `again` | `signin-ui.js` |  |
 | 99 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 90 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
@@ -53,9 +53,9 @@ of file each thing is; this says what already does the job.
 | 72 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 72 | `host` | `chit-sheet.js` |  |
 | 71 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
+| 71 | `named` | `bank-rec-log.js` | W15-71: |
 | 71 | `shape` | `books-practice.js` | a client's practice row: |
 | 71 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
-| 70 | `named` | `bank-rec-log.js` | W15-71: |
 | 70 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 70 | `view` | `books-payables.js` | group: |
 | 70 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
@@ -71,9 +71,9 @@ of file each thing is; this says what already does the job.
 | 64 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 63 | `live` | `receivables.js` | the allocations that still count: |
 | 62 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
+| 62 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 61 | `lines` | `cart.js` |  |
 | 61 | `name` | `role-names.js` | the one word for the role |
-| 61 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 59 | `sheet` | `cap-employees.js` |  |
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 57 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
