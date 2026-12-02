@@ -1421,6 +1421,7 @@
     "GET /api/crm/parties/:id",
     "GET /api/crm/parties/:id/contact-prefs",
     "GET /api/crm/parties/:id/timeline",
+    "GET /api/relationships/suppliers",
     "PATCH /api/crm/followups/:id",
     "POST /api/crm/followups",
     "POST /api/crm/parties/:id/contact-prefs",
@@ -1547,6 +1548,7 @@
    "owner_area": "counters",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/relationships/suppliers",
     "POST /api/crm/leads",
     "POST /api/crm/walk-ins/add",
     "POST /api/relationships/suppliers"
@@ -4918,8 +4920,6 @@
     "GET /api/governance/profile/readiness",
     "GET /api/governance/readiness",
     "GET /api/governance/readiness/:bridge_id",
-    "GET /api/kyb/risk",
-    "GET /api/kyb/yourself",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
     "PATCH /api/entities/profile",
@@ -7850,6 +7850,7 @@
    "since": "2026-11-07",
    "raised_by": [
     "DELETE /api/crm/groups/:name",
+    "GET /api/relationships/suppliers",
     "POST /api/crm/groups",
     "POST /api/relationships/suppliers"
    ]
@@ -8519,9 +8520,6 @@
     "GET /api/integrations/status",
     "GET /api/integrations/stock/:handle",
     "GET /api/invoice/:chit_id",
-    "GET /api/kyb/position",
-    "GET /api/kyb/risk",
-    "GET /api/kyb/yourself",
     "GET /api/marketing/came-back",
     "GET /api/network-design/availability",
     "GET /api/network-offers",
@@ -8787,8 +8785,6 @@
     "POST /api/integrations/profile",
     "POST /api/invoice/build",
     "POST /api/keys",
-    "POST /api/kyb/credential",
-    "POST /api/kyb/field",
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
@@ -9396,13 +9392,7 @@
    "hint": "Type the name of the paper (for example Village NOC) and add it.",
    "owner_area": "kyb",
    "since": "2026-10-24",
-   "raised_by": [
-    "GET /api/kyb/position",
-    "GET /api/kyb/risk",
-    "GET /api/kyb/yourself",
-    "POST /api/kyb/credential",
-    "POST /api/kyb/field"
-   ]
+   "raised_by": []
   },
   {
    "code": "KYB_REFUSED",
@@ -9412,13 +9402,7 @@
    "hint": "Read the line shown, change what you sent and try again.",
    "owner_area": "kyb",
    "since": "2026-10-24",
-   "raised_by": [
-    "GET /api/kyb/position",
-    "GET /api/kyb/risk",
-    "GET /api/kyb/yourself",
-    "POST /api/kyb/credential",
-    "POST /api/kyb/field"
-   ]
+   "raised_by": []
   },
   {
    "code": "LABEL_IS_PERIOD",
@@ -11538,9 +11522,6 @@
     "GET /api/integrations/streams",
     "GET /api/invoice/:chit_id",
     "GET /api/keys",
-    "GET /api/kyb/position",
-    "GET /api/kyb/risk",
-    "GET /api/kyb/yourself",
     "GET /api/marketing/came-back",
     "GET /api/marks",
     "GET /api/marks/:thread_id/messages",
@@ -11821,8 +11802,6 @@
     "POST /api/integrations/profile",
     "POST /api/invoice/build",
     "POST /api/keys",
-    "POST /api/kyb/credential",
-    "POST /api/kyb/field",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
     "POST /api/marks/query",
@@ -12228,8 +12207,6 @@
     "GET /api/governance/profile/readiness",
     "GET /api/governance/readiness",
     "GET /api/governance/readiness/:bridge_id",
-    "GET /api/kyb/risk",
-    "GET /api/kyb/yourself",
     "GET /api/till/summary",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
@@ -12373,8 +12350,6 @@
     "GET /api/governance/profile/readiness",
     "GET /api/governance/readiness",
     "GET /api/governance/readiness/:bridge_id",
-    "GET /api/kyb/risk",
-    "GET /api/kyb/yourself",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
     "PATCH /api/entities/profile",
@@ -13183,6 +13158,7 @@
     "GET /api/entities/policy",
     "GET /api/keys",
     "GET /api/network-design/availability",
+    "GET /api/relationships/suppliers",
     "GET /api/signin/sessions",
     "PATCH /api/actors/:id",
     "PATCH /api/books-grants/:id",
@@ -14617,6 +14593,7 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
+    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14655,6 +14632,7 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
+    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14667,6 +14645,7 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
+    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14679,6 +14658,7 @@
    "owner_area": "relationships",
    "since": "2026-10-30",
    "raised_by": [
+    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14691,6 +14671,7 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
+    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14703,6 +14684,7 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
+    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14728,6 +14710,7 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
+    "GET /api/relationships/suppliers",
     "PATCH /api/relationships/customers/:id",
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/relationships/suppliers"
@@ -14742,6 +14725,7 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
+    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -15160,6 +15144,19 @@
    ]
   },
   {
+   "code": "SEAT_CUT_FAILED",
+   "status": "500",
+   "title": "Answer not cut",
+   "shopkeeper": "We could not hide what your access does not allow, so nothing was shown.",
+   "hint": "Try again; if it stays, tell the person who runs this server.",
+   "owner_area": "security",
+   "since": "2026-12-02",
+   "raised_by": [
+    "GET /api/kyb/risk",
+    "GET /api/relationships/customers"
+   ]
+  },
+  {
    "code": "SELF",
    "status": "400",
    "title": "Cannot connect to itself",
@@ -15510,6 +15507,7 @@
    "since": "2026-10-22",
    "raised_by": [
     "GET /api/marketing/came-back",
+    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -16988,7 +16986,6 @@
     "GET /api/signin/sessions",
     "POST /api/capture/:id/convert",
     "POST /api/capture/stores",
-    "POST /api/kyb/credential",
     "POST /api/service/:chit_id/pause",
     "POST /api/service/:chit_id/pause/:pause_id/answer",
     "POST /api/service/:chit_id/pause/:pause_id/end",
