@@ -26,7 +26,7 @@ of file each thing is; this says what already does the job.
 | 111 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 109 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 105 | `next` | `dayopen.js` | the next thing to do — |
-| 102 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 103 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 99 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 99 | `again` | `signin-ui.js` |  |
 | 97 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
