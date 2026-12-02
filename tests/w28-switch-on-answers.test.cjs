@@ -95,3 +95,14 @@ test('the route asks the rule: POST /enable calls requireAnswers after the gate'
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'routes', 'books.js'), 'utf8');
   assert.match(src, /CS\.gate\(h, ctx\(req\)\); await require\('\.\.\/lib\/country-setup-missing'\)\.requireAnswers\(h, ctx\(req\)\)/);
 });
+
+test('W-41 · a refused setup answer names its field and carries its words (the one renderer), never the generic 400', () => {
+  const pack = regulation.packFor('IN');
+  assert.throws(() => A.mergeAsked({}, { period: 'monthly' }, pack), (e) => e.status === 400 && e.say === e.message && e.field === 'particulars.period');
+  const au = regulation.packFor('AU');
+  assert.throws(() => A.mergeAsked({}, { basis: 'cash' }, au), (e) => e.field === 'particulars.basis' && /not supported yet/.test(e.say));
+  const { countrySetupFault } = require('../lib/governance-contract');
+  const spec = countrySetupFault(Object.assign(new Error('x'), { say: 'This country does not ask for the period.', status: 400, code: 'COUNTRY_SETUP_BAD', field: 'particulars.period' }), {}, 'generic', 422);
+  assert.equal(spec.field, 'particulars.period');
+  assert.equal(spec.detail, 'This country does not ask for the period.');
+});
