@@ -53,11 +53,11 @@ of file each thing is; this says what already does the job.
 | 72 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 72 | `host` | `chit-sheet.js` |  |
 | 71 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
+| 71 | `shape` | `books-practice.js` | a client's practice row: |
 | 71 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 70 | `named` | `bank-rec-log.js` | W15-71: |
 | 70 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 70 | `view` | `books-payables.js` | group: |
-| 70 | `shape` | `books-practice.js` | a client's practice row: |
 | 70 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 70 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 69 | `facts` | `bill-steps.js` | MY state_log — |
