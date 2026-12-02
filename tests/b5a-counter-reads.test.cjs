@@ -20,7 +20,7 @@ let BILL_ROWS = [], FILED = [], OFFER_ROWS = [], ZONE = 'Asia/Kolkata';
 const LOG = [];
 function rowsFor(sql, params) {
   const text = String(sql);
-  if (/COALESCE.timezone, country. AS zone/.test(text)) return [{ zone: ZONE }];
+  if (/COALESCE.(i.)?timezone, (i.)?country. AS zone/.test(text)) return [{ zone: ZONE }]; /* the shop row (till-summary SHOP_YEAR_SQL) carries the zone; no country there = no books day tax */
   if (/WITH lines AS/.test(text)) return OFFER_ROWS;
   if (/'summary' ->> 'period'/.test(text)) return FILED.map((summary) => ({ business_json: { summary } }));
   if (!/h\.sender_entity_id = \$1 AND h\.purpose IN/.test(text)) return [];
