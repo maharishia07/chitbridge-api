@@ -34,7 +34,7 @@
     "posting-voucher": "1.110.12",
     "posting": "1.110.14",
     "ledger-read": "1.107.0",
-    "ledger": "1.110.13",
+    "ledger": "1.113.0",
     "bookpack": "1.110.0",
     "period": "1.82.0",
     "gst-returns": "1.110.10",
@@ -57,7 +57,8 @@
     "reg-in-bank": "1.99.0",
     "reg-in-movein": "1.110.0",
     "reg-au-adjust": "1.110.15",
-    "posting-bad-debt": "1.110.15"
+    "posting-bad-debt": "1.110.15",
+    "ledger-present": "1.113.0"
   },
   "adopt": {
     "money": [
@@ -235,6 +236,9 @@
     ],
     "posting-bad-debt": [
       "lib/posting-bad-debt.js"
+    ],
+    "ledger-present": [
+      "lib/ledger-present.js"
     ]
   },
   "bundles": {
@@ -294,7 +298,7 @@
     "posting-voucher": "a969f7e66c3a6ca4b88a6c3a3dbd51f93cb96ec2d08b3c7a3e48104f392eca99",
     "posting": "7d1f2f1be4b2ecb499e4136e188c6191355dcbd6274f33089ad84021fb8a932b",
     "ledger-read": "174730caf1016487c37d7194f7266ef5274c22281988ca6cb4f1d0ca3583099e",
-    "ledger": "a79aefe2efa7c5aa3ad6cd228c447e947ea4ef23229ed1201870de5a0fd98a0f",
+    "ledger": "6a08edafa22678d88687df57272445902ac3c5289d65facc621d034399d087e3",
     "bookpack": "8517804b461ec9e331531124e7884bc34a863696a0926113aa6044b1a636c0b2",
     "period": "ba398d52483d06484f10aa06c8451a26a2653e0822403103d5e66007d8772e0f",
     "gst-returns": "e130e5a0ac41fac624e2cd1029b5aa9dc1ce3749af171958a6fc8482479bcc74",
@@ -317,6 +321,7 @@
     "reg-in-bank": "c388d77f0d28f176c01d42168aca2678213e32d6770873e61b61b0bd91f7f8f8",
     "reg-in-movein": "9152fdb8e3248df22e0eb57392ed488b3d025df5cd26e9e5a59574603dbc65a6",
     "reg-au-adjust": "d412c3239b8b320b5028ef3dbaec659d51eb45713ec2d89c6d32a24cb4ddbb2a",
-    "posting-bad-debt": "5bc22a859d8c0d36485b391a83fad7b6df766af36833ade9473c0a393358462b"
+    "posting-bad-debt": "5bc22a859d8c0d36485b391a83fad7b6df766af36833ade9473c0a393358462b",
+    "ledger-present": "ab222ae8dfe37e12cb7279b25503ead424533ec9fab91f0fc7037d493930f891"
   }
 }
