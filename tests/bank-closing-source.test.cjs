@@ -57,7 +57,7 @@ let n = 0; const ok = async (what, fn) => { await fn(); n++; console.log('  ok  
   });
   await ok('4 the kept file closes at 2,121,250 and 2,121,250 is signed: stored file', async () => {
     keptClosing = { closing_minor: 2121250 }; await sign({ file_hash: 'file1', closing_typed: false });
-    const row = rows[rows.length - 1]; assert.ok(/closing_source)/.test(row.sql.split('VALUES')[0]), row.sql); assert.strictEqual(row.args[row.args.length - 1], 'file'); assert.strictEqual(fileReads, 1);
+    const row = rows[rows.length - 1]; assert.ok(/closing_source\)/.test(row.sql.split('VALUES')[0]), row.sql); assert.strictEqual(row.args[row.args.length - 1], 'file'); assert.strictEqual(fileReads, 1);
   });
   await ok('5 the kept file closes at 2,149,100 and 2,121,250 is signed: refused 409 BANK_SIGNOFF_CLOSING_DIFFERS, nothing stored', async () => {
     keptClosing = { closing_minor: 2149100 }; const before = rows.length;
