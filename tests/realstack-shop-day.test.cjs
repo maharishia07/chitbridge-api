@@ -56,7 +56,6 @@ ok('the ratchet list holds no file that is already clean (delete its line)', !fi
  * Hits today are listed per file with their kind, the list may only SHRINK (fix the line, lower or delete its number). A new product hit fails.
  * lib/tax-engine.browser.js is an adopted bundle (fixed in chitbridge-engines, not here). */
 const PRODUCT_UTC_BASELINE = {
-  'lib/tax-slab.js': 1,       // DEFAULT of resolve({asOf}) feeding `pending` only; every api caller passes shop-clock.today(zone); adopted copy, fix = engines release
   'lib/counters-store.js': 1, // a LABEL ("counter … · date"), not a business day
   'routes/counters.js': 1,    // a LABEL
   'routes/integrations.js': 1,// a LABEL
