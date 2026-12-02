@@ -148,14 +148,14 @@ const bankWriter = roleGate('owner', (req, res, next) => (!req.api_key && (isOwn
  * do) is refused with the sentence, 422 with a code, on every books route, on or off; never India's rules by default (DECISIONS
  * 2026-10-03). lib/country-setup.gate: one cached read per shop per minute, inside the same withEntity.
  */
-const CS = require('../lib/country-setup');
+const countrySetup = require('../lib/country-setup');
 /** the gate middleware: the country first (422 with its sentence), then the ledger switch (404 when off); sets req.books and req.booksCountry */
 async function gateOn(req, res, next, whenOff) {
   try {
     const e = ctx(req);
     let st = null;
     const s = await withEntity(e, async (h) => {
-      st = await CS.gate(h, e);
+      st = await countrySetup.gate(h, e);
       return B.settingOf(h, e);
     });
     if (!s || !s.enabled) {
@@ -195,7 +195,7 @@ router.get('/status', auth, owner, ...checked('GET /status'), async (req, res) =
   try {
     const e = ctx(req);
     /* ⭐ CS1: `country` says whether the books MAY open here — { books, code, why, required, country } — so the switch is greyed WITH its sentence */
-    const r = await withEntity(e, async (h) => ({ s: await B.settingOf(h, e), country: await CS.status(h, e) }));
+    const r = await withEntity(e, async (h) => ({ s: await B.settingOf(h, e), country: await countrySetup.status(h, e) }));
     const s = r.s;
     res.json({ migrated: s !== null, enabled: !!(s && s.enabled), walkin_grain: s ? s.walkin_grain : null, engines: E.status(), country: r.country });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
@@ -205,7 +205,7 @@ router.post('/enable', auth, owner, ...checked('POST /enable'), async (req, res)
   try {
     const b = req.body || {};
     /* ⭐ CS1: the switch itself is refused for a pack-less country — the server decides, in the same sentence the screen shows */
-    await withEntity(ctx(req), (h) => CS.gate(h, ctx(req)));
+    await withEntity(ctx(req), (h) => countrySetup.gate(h, ctx(req)));
     const grain = ['day', 'shift', 'bill'].indexOf(b.walkin_grain) >= 0 ? b.walkin_grain : undefined;
     const r = await B.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
     require('../lib/books-hooks').forget(ctx(req));
@@ -796,14 +796,15 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       if (lastYear) lastYear.rows = reportPeriod.withGroupLabels(lastYear.rows, shared.pack);
       out.was = lastYear && (Number(lastYear.total_dr_minor) || Number(lastYear.total_cr_minor)) ? lastYear : null;
       const bank = await require('../lib/bank-rec-log').onTrialBalance(handle, e, asOf, out.rows, await S.accounts(handle, e), curOf(req)); /* RANK 9: the bank agreement, the Bank page's own rule (null before b864) */
-      return Object.assign(out, { bank });
+      const unmatched = await require('../lib/books-card-clearing').unmatchedClearing(handle, e, await S.accounts(handle, e), asOf, curOf(req)); /* W-23: the ONE read of a clearing account in credit; the rows below copy it */
+      return Object.assign(out, { bank, unmatched: new Set(unmatched.map((item) => item.code)) });
     });
     res.json(await forBooksDoor(req, e, 'trial_balance', {
       currency: curOf(req),
       asOf,
       shown_as_at: asOf /* AUDBS (28 Nov): the heading says the day the figures were READ at: a report for any day you pick, future included, is headed with that day (Xero, QuickBooks, MYOB); never a capped day over figures of another */,
       fy_from: fyStart(req, asOf) /* the year the as-at day is in: the year each line reads its entries from */,
-      rows: reportPeriod.compareTrialRows(tb.rows, tb.was && tb.was.rows, curOf(req)).map((item) => ({ code: item.code, name: item.name, group: item.group, group_label: item.group_label, dr_minor: item.debit_minor, cr_minor: item.credit_minor, net_minor: item.net_minor, ...(tb.was ? { prior_net_minor: item.prior_net_minor, change_minor: item.change_minor, change_bp: item.change_bp, change_over: item.change_over } : {}) })),
+      rows: reportPeriod.compareTrialRows(tb.rows, tb.was && tb.was.rows, curOf(req)).map((item) => ({ code: item.code, name: item.name, group: item.group, group_label: item.group_label, dr_minor: item.debit_minor, cr_minor: item.credit_minor, net_minor: item.net_minor, ...(tb.unmatched.has(String(item.code)) ? { clearing_unmatched: true } : {}), ...(tb.was ? { prior_net_minor: item.prior_net_minor, change_minor: item.change_minor, change_bp: item.change_bp, change_over: item.change_over } : {}) })),
       over_rule: reportPeriod.overRule(curOf(req)) /* ASA 520: the one threshold a change is highlighted at, as the P&L states it */,
       compare: tb.was ? { how: 'year', as_at: earlier } : null /* the day last year's figures are read at; null = no earlier figures (the first year of the books) */,
       total_dr_minor: tb.total_dr_minor,
