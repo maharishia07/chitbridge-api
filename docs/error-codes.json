@@ -15184,6 +15184,19 @@
    ]
   },
   {
+   "code": "SEAT_CUT_FAILED",
+   "status": "500",
+   "title": "Answer not cut",
+   "shopkeeper": "We could not hide what your access does not allow, so nothing was shown.",
+   "hint": "Try again; if it stays, tell the person who runs this server.",
+   "owner_area": "security",
+   "since": "2026-12-02",
+   "raised_by": [
+    "GET /api/kyb/risk",
+    "GET /api/relationships/customers"
+   ]
+  },
+  {
    "code": "SELF",
    "status": "400",
    "title": "Cannot connect to itself",
