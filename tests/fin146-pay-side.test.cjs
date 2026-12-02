@@ -98,6 +98,7 @@ const { ok, eq, done } = counter();
   const r3 = await pay(C3, 'out', 3000, { allocate: 'none', acknowledge: ['nothing_owed'] });
   ok('refund 30.00 recorded', r3.status === 200, JSON.stringify(r3.body));
   eq('Debtors +3000, Creditors untouched', [net('debtors') - d0, net('creditors') - c0], [3000, 0]);
+  eq('GB-5: the refund outcome adds up (applied 0 + on account 3000 = the payment, never -3000)', [r3.body.outcome.applied_minor, r3.body.outcome.on_account_minor], [0, 3000]);
 
   console.log('\n── IN · a supplier-only party with an open debtors invoice pays IN');
   const S2 = '77777777-7777-4777-8777-777777777777';
@@ -109,6 +110,7 @@ const { ok, eq, done } = counter();
   eq('Debtors -30000 (the invoice cleared), Creditors untouched', [net('debtors') - dd, net('creditors') - cc], [-30000, 0]);
   const sup = await pay(SUPP, 'in', 500, { allocate: 'none', acknowledge: ['nothing_owed'] });
   ok('a supplier refund IN with nothing open is recorded', sup.status === 200, JSON.stringify(sup.body));
+  eq('GB-5: the supplier refund IN outcome adds up (on account 500)', [sup.body.outcome.applied_minor, sup.body.outcome.on_account_minor], [0, 500]);
   eq('…and lands on Creditors (-500), Debtors untouched', [net('creditors') - cc, net('debtors') - dd], [-500, -30000]);
   R.close();
   done();
