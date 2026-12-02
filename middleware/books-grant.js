@@ -222,8 +222,8 @@ const usableRoles = (req) => [grants.ADVISER, grants.AUDITOR].filter((role) => m
 const reviewRoles = (req) => [grants.ADVISER, grants.AUDITOR].filter((role) => mayReview(req, role));
 
 /** the synthetic identity of the member's books for this grant: an auditor (the existing auditor preset, as a value) or an adviser, who acts for the owner (editor level, the owner's gates on the books router) */
-function syntheticOf(real, grant) {
-  const adviser = delegation.mayActIn(AREA, 'write', { identity: real, via: 'grant', role: grant.preset }).may; /* the grant is the ceiling, the seat narrows: a reviewer on an adviser grant acts as a commenter (the hat gate then says COMMENT_ONLY to any write) */
+function syntheticOf(real, grant, proposing) {
+  const adviser = proposing === true || delegation.mayActIn(AREA, 'write', { identity: real, via: 'grant', role: grant.preset }).may; /* ACC-375: an auditor's PROPOSAL (proposing = the one door, and the seat may review) is made at editor level so the hat gate lets the step through; the route then admits the journal kind only */ /* the grant is the ceiling, the seat narrows: a reviewer on an adviser grant acts as a commenter (the hat gate then says COMMENT_ONLY to any write) */
   return {
     identity_id: real.identity_id,
     bridge_id: real.bridge_id,
@@ -288,6 +288,8 @@ function markProposal(req, verdict) {
 }
 /** ACC-375: who may WRITE under a grant: an adviser's action doors (never a marks read), and the auditor's ONE door, the proposal; each writes only its own step, in one normal transaction stamped with the grant */
 const writesUnderGrant = (req, grant) => (grant.preset === grants.ADVISER && req.method !== 'GET' && !(isMarks(req) && markReadDoor(req))) || (grant.preset === grants.AUDITOR && auditorProposeDoor(req));
+/** ACC-375: this request is an auditor's proposal: the one door, under a live auditor grant, by a seat that may review under it */
+const proposesAsAuditor = (req, grant) => grant.preset === grants.AUDITOR && auditorProposeDoor(req) && delegation.mayActIn(AREA, 'review', { identity: req.identity, via: 'grant', role: grant.preset }).may;
 /** the request, run as the grant says: the bank page's adviser writes flagged for the owner gates, an adviser's action doors in one normal transaction stamped with the grant, everything else READ ONLY */
 async function runStamped(req, next, verdict) {
   /* the bank page's writes under an adviser_posts grant: the OWNER gates of POST /events read this flag (set here from the live grant row, never from the request) */
@@ -352,7 +354,7 @@ async function actOn(req, res, next) {
     return refuse(req, res, denied.status, denied.code, denied.words);
   }
   req.realIdentity = req.identity;
-  req.identity = syntheticOf(req.realIdentity, verdict.grant);
+  req.identity = syntheticOf(req.realIdentity, verdict.grant, proposesAsAuditor(req, verdict.grant));
   req.acting_for_grant = verdict.grant.grant_id;
   req.acting_firm_name = verdict.firm_name || null;
   return runStamped(req, next, verdict);

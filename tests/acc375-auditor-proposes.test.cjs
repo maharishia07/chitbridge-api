@@ -35,6 +35,11 @@ const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live
     assert.strictEqual(grants.verdictOf(live('auditor'), { method: 'POST', listed: false, auditor_propose: false }), 'read_only');
     assert.strictEqual(grants.verdictOf(live('auditor'), { method: 'DELETE', listed: true }), 'read_only');
   });
+  await t('the proposal is made at editor level for that ONE request only (the hat gate lets the step through; found on sit-in: COMMENT_ONLY)', () => {
+    const src = read('middleware', 'books-grant.js');
+    assert.ok(/syntheticOf\(req\.realIdentity, verdict\.grant, proposesAsAuditor\(req, verdict\.grant\)\)/.test(src));
+    assert.ok(/proposesAsAuditor = \(req, grant\) => grant\.preset === grants\.AUDITOR && auditorProposeDoor\(req\)/.test(src));
+  });
   await t('an ended auditor grant proposes nothing', () => {
     assert.notStrictEqual(grants.verdictOf({ preset: 'auditor', revoked_at: new Date(), unexpired: true, edge_live: true }, { method: 'POST', auditor_propose: true }), 'allowed');
   });
