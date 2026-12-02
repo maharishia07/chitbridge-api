@@ -42,6 +42,7 @@ The header lines carry CALLED BY and FLOW; this index does not repeat them, so i
 | `lib/books-pack.js` | the sealed books pack: its manifest (retention per country pack), its files, the Tally export beside it. | 16-finance/books-pack |
 | `lib/books-payables.js` | CB Finance payables: each supplier's open bills aged 0-30 / 31-45 / 46-60 / 60+, the India MSME day-45 flag and risk, and the supplier's early-pay offer with its owner … | 16-finance/books-cashflow |
 | `lib/books-period.js` | the period-end entries: closing stock · depreciation · accruals · the tax set-off and payment (gst/close · gst/pay, country-first) · the return read · year close. | 16-finance/month-and-year-end |
+| `lib/books-practice-yoy.js` | the practice row's year on year: yoyDates (the two ranges' dates, from books-report-period) and yoyOf (the row's year-on-year keys and state code); moved out of lib/books-practice.js, no change of output | 14-accounting/README |
 | `lib/books-reconcile.js` | the frequent finder of a posting-purpose chit that has no entry (the derived outbox), its pool guard and cap, and the figures GET /health reads | 14-accounting/books-health-to-do-outbox |
 | `lib/books-recurring.js` | recurring entries (b281): templates that are events not journals, the daily sweep that proposes or auto-posts a due one, and the accrual reversals due that day | 14-accounting/recurring-entries |
 | `lib/books-replay.js` | allocationHash · replayOf · ALLOC_REPLAY_WINDOW_MS — nothing else decides what a replay is | 16-finance/collections |
