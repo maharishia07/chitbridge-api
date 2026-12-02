@@ -18,7 +18,7 @@ const month = (period, y, m, status, asDate) => {
 };
 const figures = [{ fiscal_year: '2026-27', period: 7, entries: 2 }];
 for (const asDate of [true, false]) {
-  const rows = [month(6, 2026, 8, 'open', asDate), month(7, 2026, 9, 'locked', asDate), month(8, 2026, 10, 'open', asDate)]; /* Sep, Oct (locked), Nov */
+  const rows = [month(6, 2026, 8, 'open', asDate), month(7, 2026, 9, 'soft_locked', asDate), month(8, 2026, 10, 'open', asDate)]; /* Sep, Oct (locked), Nov */
   const line = Advice.booksLockLine(rows, figures);
   const label = asDate ? 'a Date column' : 'a string column';
   ok(label + ': the books start on 2026-10-01 (the first month holding an entry), never "Thu Oct 01"', line.books_start && line.books_start.start_date === '2026-10-01', JSON.stringify(line.books_start));
