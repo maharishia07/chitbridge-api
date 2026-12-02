@@ -30,8 +30,7 @@ router.post('/events/batch', auth, noKey, ownerOrAccountant, on, ...checked('POS
       isHeld: () => require('../lib/books-approval').bindsRequest(req, entity),
       said: (err) => refusalOf(err, req)
     }, req.body && req.body.events);
-    const words = (req.body && req.body.events) || [];
-    if (!batch.refusal) await require('../lib/books-tax-invoice-mark').recordHeld(req, (batch.results || []).filter((one) => one && one.ok && !one.duplicate).map((one) => ({ word: (words[one.index] || {}).tax_invoice, out: one }))); /* the batch answer has no note: a word not kept leaves the line flagged (fails closed). W-42: one rule for the owner's word, the same helper as POST /events */
+    await require('../lib/books-tax-invoice-mark').recordHeldBatch(req, batch); /* W-42: one rule for the owner's word, the same helper as POST /events; the batch answer has no note, so a word not kept leaves the line flagged (fails closed) */
     if (batch.refusal) return refuse(req, res, batch.refusal.status, batch.refusal.code, batch.refusal.detail, batch.refusal.detail);
     res.json({ posted: batch.posted, failed: batch.failed, results: batch.results, ok: batch.ok, capability: batch.capability, request_id: batch.request_id, written: batch.written, held: batch.held, refused: batch.refused });
   } catch (err) {

@@ -1770,26 +1770,26 @@ const givenLines = (list, currency) => require('../lib/books-manual').givenLines
 // @does Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).
 router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries'), require('../lib/books-approval').heldGate('journal', refusalOf), async (req, res) => {
   try {
-    const b = req.body || {};
+    const entryBody = req.body || {};
     /* against_ref (F4): the bill this journal settles — postEntry sets the party line against it (itemsFor → confirmItems), as a write-off does.
        CB Finance · Payables sends the early-pay discount this way: Dr the supplier against the bill · Cr Discount received (books-payables.view `record`). */
     const entity = ctx(req);
-    const ref = clientRef(b.client_ref);
+    const ref = clientRef(entryBody.client_ref);
     const event = {
       type: 'manual',
       owner: true,
-      narration: require('../lib/books-input').narration(b.narration) || undefined,
-      date: dateQ(b.date, today(req)),
+      narration: require('../lib/books-input').narration(entryBody.narration) || undefined,
+      date: dateQ(entryBody.date, today(req)),
       currency: curOf(req),
       strict_date: true,
-      lines: givenLines(b.lines, curOf(req)),
-      ref: b.ref || null,
+      lines: givenLines(entryBody.lines, curOf(req)),
+      ref: entryBody.ref || null,
       source_ref: require('../lib/bank-source-ref').sourceRefOf('manual', ref),
       by: byOf(req),
-      against_ref: b.against_ref ? String(b.against_ref).slice(0, 120) : null
+      against_ref: entryBody.against_ref ? String(entryBody.against_ref).slice(0, 120) : null
     };
     /* R12a, GOR-03: the same client_ref with ANOTHER journal is 409 EVENT_REF_REUSED naming the entry_no (the one compare, books-event-guard.onSeen, under the ref's lock); the same journal replays */
-    const door = require('../lib/books-suspense').doorFor(entity, req.books, b, event, require('../lib/books-event-guard').guardOf(entity, event)); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await B.postEntry(null, entity, event, door.opts);
+    const door = require('../lib/books-suspense').doorFor(entity, req.books, entryBody, event, require('../lib/books-event-guard').guardOf(entity, event)); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await B.postEntry(null, entity, event, door.opts);
     /* the writer's answer, key for key (a replay has duplicate and no doc_date; a switched-off ledger has off): named so the allow-list reads them */
     res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: out.note || door.note() || undefined });
   } catch (err) {
