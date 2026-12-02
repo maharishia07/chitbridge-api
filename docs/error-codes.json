@@ -692,6 +692,8 @@
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/party/:id/statement",
     "GET /api/books/pl",
     "GET /api/books/todo",
@@ -1421,7 +1423,6 @@
     "GET /api/crm/parties/:id",
     "GET /api/crm/parties/:id/contact-prefs",
     "GET /api/crm/parties/:id/timeline",
-    "GET /api/relationships/suppliers",
     "PATCH /api/crm/followups/:id",
     "POST /api/crm/followups",
     "POST /api/crm/parties/:id/contact-prefs",
@@ -1548,7 +1549,6 @@
    "owner_area": "counters",
    "since": "2026-10-22",
    "raised_by": [
-    "GET /api/relationships/suppliers",
     "POST /api/crm/leads",
     "POST /api/crm/walk-ins/add",
     "POST /api/relationships/suppliers"
@@ -4702,6 +4702,8 @@
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/pl",
     "GET /api/books/suspense/items",
     "GET /api/books/trial-balance",
@@ -7852,7 +7854,6 @@
    "since": "2026-11-07",
    "raised_by": [
     "DELETE /api/crm/groups/:name",
-    "GET /api/relationships/suppliers",
     "POST /api/crm/groups",
     "POST /api/relationships/suppliers"
    ]
@@ -13186,7 +13187,6 @@
     "GET /api/entities/policy",
     "GET /api/keys",
     "GET /api/network-design/availability",
-    "GET /api/relationships/suppliers",
     "GET /api/signin/sessions",
     "PATCH /api/actors/:id",
     "PATCH /api/books-grants/:id",
@@ -14621,7 +14621,6 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14660,7 +14659,6 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14673,7 +14671,6 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14686,7 +14683,6 @@
    "owner_area": "relationships",
    "since": "2026-10-30",
    "raised_by": [
-    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14699,7 +14695,6 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14712,7 +14707,6 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -14738,7 +14732,6 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/relationships/suppliers",
     "PATCH /api/relationships/customers/:id",
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/relationships/suppliers"
@@ -14753,7 +14746,6 @@
    "owner_area": "relationships",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
@@ -15535,7 +15527,6 @@
    "since": "2026-10-22",
    "raised_by": [
     "GET /api/marketing/came-back",
-    "GET /api/relationships/suppliers",
     "POST /api/relationships/suppliers"
    ]
   },
