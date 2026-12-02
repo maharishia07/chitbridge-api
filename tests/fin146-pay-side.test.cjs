@@ -8,7 +8,7 @@
  *   ADV    the same party holds a customer advance of 20.00 and also a creditors bill → a refund out still clears the advance on Debtors (B6-12 first), the bill stays open
  *   REF    a customer advance only (no creditors bill) refunded out → Debtors 0 (B6-12 unchanged)
  *   IN     a supplier-only party with an open debtors invoice of 300.00 pays IN 300.00 → debtors 0, creditors untouched; with nothing open the supplier refund IN stays on Creditors
- *   CHQ    a cheque out of 600.00 held → cleared → bounced on that customer-only party: every step on Creditors, never Debtors (the side is read from the cheque's own rows)
+ *   CHQ    a cheque out held → deposited → cleared, and a second held → deposited → bounced, on that customer-only party: every step on Creditors, never Debtors (the side is read from the cheque's own rows)
  *   TWO    two payments out in turn: 250.00 then 500.00 → 600 - 250 = 350 open, then 350 settled and 150 paid ahead, all on Creditors
  * Run: node tests/fin146-pay-side.test.cjs   (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
  * CARD      14-accounting/README
@@ -57,21 +57,27 @@ const { ok, eq, done } = counter();
   eq('Creditors +15000: we paid 150.00 ahead', net('creditors'), 15000);
   eq('Debtors still untouched', net('debtors'), 0);
 
-  console.log('\n── CHQ · a cheque out held → cleared → bounced');
+  console.log('\n── CHQ · a cheque out held → deposited → cleared; a second held → deposited → bounced (a cleared cheque cannot bounce: the decided order)');
   const before = net('creditors');
-  await journal(CUST, 'creditors', 'cr', 60000);
-  const held = await pay(CUST, 'out', 60000, { mode: 'cheque', cheque_no: '000123', cheque_bank: 'Test Bank', cheque_date: D });
+  await journal(CUST, 'creditors', 'cr', 61000);
+  const held = await pay(CUST, 'out', 61000, { mode: 'cheque', cheque_no: '000123', cheque_bank: 'Test Bank', cheque_date: D });
   ok('the cheque out is recorded', held.status === 200, JSON.stringify(held.body));
   const id = held.body.payment && held.body.payment.payment_id;
-  const step = (status) => q('POST', '/cheques/' + id + '/status', { status, date: D });
-  const dep = await step('deposited');
+  const step = (cheque, status) => q('POST', '/cheques/' + cheque + '/status', { status, date: D });
+  const dep = await step(id, 'deposited');
   ok('deposited', dep.status === 200, JSON.stringify(dep.body));
-  const clr = await step('cleared');
+  const clr = await step(id, 'cleared');
   ok('cleared', clr.status === 200, JSON.stringify(clr.body));
-  eq('cleared: Creditors back to the pre-bill figure (the 600.00 paid), Debtors untouched', [net('creditors') - before, net('debtors')], [0, 0]);
-  const bnc = await step('bounced');
-  ok('bounced after clearing', bnc.status === 200, JSON.stringify(bnc.body));
-  eq('bounced: the 600.00 is owed again on Creditors (-60000), Debtors untouched', [net('creditors') - before, net('debtors')], [-60000, 0]);
+  eq('cleared: Creditors back to the pre-bill figure (the 610.00 paid), Debtors untouched', [net('creditors') - before, net('debtors')], [0, 0]);
+  await journal(CUST, 'creditors', 'cr', 62000);
+  const held2 = await pay(CUST, 'out', 62000, { mode: 'cheque', cheque_no: '000124', cheque_bank: 'Test Bank', cheque_date: D });
+  ok('a second cheque out is recorded', held2.status === 200, JSON.stringify(held2.body));
+  const id2 = held2.body.payment && held2.body.payment.payment_id;
+  await step(id2, 'deposited');
+  const bnc = await step(id2, 'bounced');
+  ok('bounced (from deposited)', bnc.status === 200, JSON.stringify(bnc.body));
+  eq('bounced: the 620.00 is still owed on Creditors (-62000), Debtors untouched', [net('creditors') - before, net('debtors')], [-62000, 0]);
+  eq('the bounced cheque\'s status row sits on Creditors, none on Debtors', [T.items.filter((i) => i.ref === 'pay:' + id2 && roleOf(i.account_id) === 'creditors').length > 0, T.items.filter((i) => i.ref === 'pay:' + id2 && roleOf(i.account_id) === 'debtors').length], [true, 0]);
 
   console.log('\n── ADV · an advance and a creditors bill: the advance is refunded first (B6-12)');
   const C2 = '55555555-5555-4555-8555-555555555555';
