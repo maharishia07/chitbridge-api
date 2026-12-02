@@ -590,6 +590,7 @@ async function scaleThen(shopId) {
   );
   /* the shop's own price_includes_tax flag (lib/policy, default yes) — the same reader tax-copy.partiesFor uses when the server re-checks the bill */
   const priceIncludesTax = require(path.join(API, 'lib', 'policy')).flagOf(meRow.policy_flags, 'price_includes_tax') === 'yes';
+  /** a walk-in buyer row for the e-invoice, unregistered, in the seller's own country */
   const buyerOf = (name) => ({
     LglNm: name,
     Gstin: null,
@@ -601,6 +602,7 @@ async function scaleThen(shopId) {
     entity_id: null,
     Pos: seller.State
   });
+  /** one seeded basket of lines for a day, at the pack's tax rate */
   const basketOf = (rate, dayIx, basketIndex) => {
     const random = PLAN_LIB.rng(SEED * 1000003 + dayIx * 101 + basketIndex);
     /* the plan draws an IN slab (5 / 12 / 18); a one-rate pack (AU 10 % · AE 5 %) maps it to its standard rate, as the shelf was added (WX-R2R) */
@@ -672,6 +674,7 @@ async function scaleThen(shopId) {
       else months += (closed.b.locked || []).length;
     }
   };
+  /** wait for the day's posts to land, then close the books for the month that period date is in */
   const closeMonth = async (periodDate) => {
     await drain();
     const periodYear = fyOf(periodDate),
