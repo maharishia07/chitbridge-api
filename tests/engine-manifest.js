@@ -644,6 +644,8 @@ const ENGINE_OTHER = [
   'regulation.js', 'reg-in.js', 'reg-au.js', 'reg-ae.js',
   /* engines v1.98.0: parts split out of the engines above for the file-size ceiling, ADOPTED with them (posting-voucher, reg-au-movein, reg-ae-law) */
   'posting-voucher.js', 'reg-au-movein.js', 'reg-ae-law.js', 'tax-export.js', 'reg-in-bank.js', 'posting-bad-debt.js', 'reg-au-adjust.js', /* engines v1.110.x: bad-debt posting rules and AU GST adjustment members, adopted */
+  /* engines v1.111.x/v1.112.0 (2 Dec): parts split out for the size ceiling, adopted with their parents, and the NZ pack */
+  'tax-slab-words.js', 'words.js', 'posting-rcm-base.js', 'posting-depreciation.js', 'ledger-present.js', 'reg-nz-data.js', 'reg-nz.js',
   /* R5 (2026-10-16): the shared country helpers and the country registry, adopted at v1.53.x */
   'pack-kit.js', 'country.js',
   /* the country packs added by the runbook (SG v1.54.0 · MY v1.55.0 · US v1.56.0 · JP v1.57.0) — RUNBOOK Q8 lists this step */
