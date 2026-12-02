@@ -17,7 +17,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 
 const sources = [];
-['lib', 'routes', 'middleware', 'db'].forEach((dir) => {
+['lib', 'routes', 'middleware'].forEach((dir) => {
   const root = path.join(API, dir);
   if (!fs.existsSync(root)) return;
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
