@@ -4618,6 +4618,19 @@
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
+    "PUT /api/governance/country-setup"
+   ]
+  },
+  {
+   "code": "COUNTRY_NOT_OFFERED",
+   "status": "422",
+   "title": "Country not open yet",
+   "shopkeeper": "That country is not open for new businesses yet.",
+   "hint": "Pick a country from the list.",
+   "owner_area": "country-setup",
+   "since": "2026-12-01",
+   "raised_by": [
+    "POST /api/entities/register",
     "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
@@ -4790,18 +4803,6 @@
     "POST /api/network-design/build",
     "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
-   ]
-  },
-  {
-   "code": "COUNTRY_NOT_OFFERED",
-   "status": "422",
-   "title": "Country not open yet",
-   "shopkeeper": "That country is not open for new businesses yet.",
-   "hint": "Pick a country from the list.",
-   "owner_area": "country-setup",
-   "since": "2026-12-01",
-   "raised_by": [
-    "POST /api/entities/register"
    ]
   },
   {
@@ -12000,6 +12001,7 @@
     "POST /api/chits/:chit_id/proposals",
     "POST /api/chits/:chit_id/proposals/:proposal_id/counter",
     "POST /api/chits/send",
+    "POST /api/entities/register",
     "POST /api/forms/:key/issue",
     "POST /api/forms/:key/resolve",
     "POST /api/governance/compliance",
