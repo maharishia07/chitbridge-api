@@ -18,6 +18,7 @@ const INFRA = [
   'bill-checks.js',
   'books-evidence.js',
   'books-start.js', /* PATTERN-A: the books' start day, one reader; dates only, no money or tax rule */
+  'books-tax-invoice-mark.js', /* W-42: writes the owner's held word through review-mark after a post; no rule, no money */
   'books-lock-note.js',
   'books-stray-tax.js',
   'books-cashflow-return.js',
