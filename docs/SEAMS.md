@@ -9,14 +9,14 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 229 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 230 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 222 | `rows` | `crm.js` | still in them: |
-| 206 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 207 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 194 | `words` | `variant.browser.js` |  |
 | 168 | `withEntity` | `books-hooks.js` |  |
 | 154 | `answer` | `availability.js` | from March; then nearest. |
+| 151 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 150 | `item` | `bank-band.js` |  |
-| 150 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 142 | `money` | `bill-privacy.js` | the api's line money: |
 | 127 | `list` | `cap-flag.js` |  |
 | 122 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
@@ -25,12 +25,12 @@ of file each thing is; this says what already does the job.
 | 110 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 110 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 108 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
-| 104 | `next` | `dayopen.js` | the next thing to do — |
+| 105 | `next` | `dayopen.js` | the next thing to do — |
 | 101 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 99 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 98 | `again` | `signin-ui.js` |  |
-| 95 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
-| 95 | `pack` | `books-store-packs.js` |  |
+| 96 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 96 | `pack` | `books-store-packs.js` |  |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 89 | `count` | `money-check.js` | the count /health reads |
 | 88 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
@@ -84,8 +84,8 @@ of file each thing is; this says what already does the job.
 | 54 | `closeModal` | `app.html` |  |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
+| 53 | `gate` | `country-setup.js` | gate(h, entity): |
 | 52 | `open` | `cap-attention.js` | a count pressed: |
-| 52 | `gate` | `country-setup.js` | gate(h, entity): |
 | 51 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 51 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
@@ -122,15 +122,15 @@ of file each thing is; this says what already does the job.
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 38 | `ensureCap` | `app.html` |  |
 | 38 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
+| 38 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `bkMoney` | `cap-books.js` |  |
 | 37 | `note` | `device-id.js` | note(where, problem) — |
+| 37 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 37 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
-| 37 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 36 | `reason` | `lab-kit.js` | W9: |
 | 35 | `bkDate` | `cap-books.js` |  |
 | 35 | `shown` | `country-compare.js` | one side's value for the line: |
-| 35 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 34 | `panel` | `sides.js` |  |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
@@ -154,9 +154,9 @@ of file each thing is; this says what already does the job.
 | 32 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
+| 32 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 31 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
-| 31 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 30 | `card` | `cap-shop.js` |  |
 | 30 | `step` | `cart.js` |  |
 | 30 | `group` | `cart.js` | A heading's control adds ONE of each — |
@@ -181,6 +181,7 @@ of file each thing is; this says what already does the job.
 | 26 | `check` | `network-app.js` |  |
 | 26 | `label` | `screen-id.js` |  |
 | 26 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
+| 26 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 26 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 26 | `receipt` | `books-events-batch.js` | the receipt: |
 | 26 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
@@ -190,7 +191,6 @@ of file each thing is; this says what already does the job.
 | 26 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
 | 25 | `held` | `books-grant-api.js` |  |
 | 25 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
-| 25 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 25 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
 | 25 | `totals` | `orders.js` | ONE READER for what an order comes to, so no screen adds up its own version |
 | 25 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
