@@ -968,9 +968,9 @@ router.post('/customers/:id/groups', auth, ...checked('POST /customers/:id/group
     const sent = req.body && req.body.groups;
     if (sent !== undefined && !Array.isArray(sent)) return problem(req, res, { status: 400, ...words.groupsNotList() });
     const groups = customerGroups.cleanGroups(sent);
-    const r = await withEntity(owner, (db) => customerGroups.setGroups(db, owner, req.params.id, groups));
-    if (!r.rows.length) return problem(req, res, { status: 404, ...words.notFound() });
-    res.json({ ok: true, groups: r.rows[0].groups });
+    const saved = await withEntity(owner, (db) => customerGroups.setGroups(db, owner, req.params.id, groups));
+    if (!saved.rows.length) return problem(req, res, { status: 404, ...words.notFound() });
+    res.json({ ok: true, groups: saved.rows[0].groups });
   } catch (err) {
     if (err && err.code === '42703') return problem(req, res, { status: 409, ...words.groupsNotMigrated() });
     problem(req, res, failed(err, req, 'Set groups failed'));
@@ -1049,10 +1049,10 @@ async function tradedWith(shop, counterparty_id, since, windowRows) {
 // @does Optional since date -> we list every business the shop has traded with, from the chits, so none needs adding first -> counterparties to score.
 router.get('/scorecard', auth, queryDay('since'), ...checked('GET /scorecard'), async (req, res) => {
   try {
-    const me = auth.entityOf(req);
+    const shopId = auth.entityOf(req);
     // Derived from the CHITS, not from a saved supplier list: a supplier you have never traded with has nothing
     // to score, and a counterparty you trade with daily belongs here whether or not anyone added them.
-    const list = await select.counterparties(me, { since: req.query.since });
+    const list = await select.counterparties(shopId, { since: req.query.since });
     res.json({ counterparties: list, note: list.length ? undefined : 'no trades yet — nothing to score' });
   } catch (err) {
     problem(req, res, failed(err, req, 'Scorecard list failed'));
@@ -1062,11 +1062,11 @@ router.get('/scorecard', auth, queryDay('since'), ...checked('GET /scorecard'), 
 // @does A counterparty id and optional since date -> we score how they trade with us from the shared chit copies and the shop's overdue policy -> their scorecard, or not-found.
 router.get('/scorecard/:entity_id', auth, queryDay('since'), ...checked('GET /scorecard/:entity_id'), async (req, res) => {
   try {
-    const me = auth.entityOf(req);
-    const flags = await policy.get(me); // overdue is a POLICY, never a constant baked into a report
-    const rows = await select.rows(me, { counterparty_id: req.params.entity_id, since: req.query.since, limit: 5000 });
-    if (!(await tradedWith(me, req.params.entity_id, req.query.since, rows))) return problem(req, res, { status: 404, ...words.notFound() });
-    const card = await costView.measureFor(req, me, rows, { overdue_days: flags.overdue_days, card: true });
+    const shopId = auth.entityOf(req);
+    const flags = await policy.get(shopId); // overdue is a POLICY, never a constant baked into a report
+    const rows = await select.rows(shopId, { counterparty_id: req.params.entity_id, since: req.query.since, limit: 5000 });
+    if (!(await tradedWith(shopId, req.params.entity_id, req.query.since, rows))) return problem(req, res, { status: 404, ...words.notFound() });
+    const card = await costView.measureFor(req, shopId, rows, { overdue_days: flags.overdue_days, card: true });
     res.json(Object.assign({ counterparty_id: req.params.entity_id, name: (rows[0] || {}).counterparty_name || null }, card));
   } catch (err) {
     problem(req, res, failed(err, req, 'Scorecard failed'));

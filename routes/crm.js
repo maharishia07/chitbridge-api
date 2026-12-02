@@ -347,8 +347,8 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
  * contactOf(body) → { channel, purpose } for a contact the shop makes, else null (MKT-SRV1 G2). An out call is the phone; an out message is
  * body.channel, else whatsapp (the one message kind the log offers); purpose is body.purpose, else service. Unknown words → 400 in words.
  */
-function contactOf(b) {
-  const x = b || {},
+function contactOf(body) {
+  const x = body || {},
     kind = String(x.kind || '').toLowerCase(),
     dir = String(x.direction || '').toLowerCase();
   if (dir !== 'out' || (kind !== 'call' && kind !== 'message')) return null;
@@ -698,13 +698,13 @@ router.get('/privacy-requests', auth, noKey, ...checked('GET /privacy-requests')
 router.post('/privacy-requests', auth, noKey, ...checked('POST /privacy-requests'), async (req, res) => {
   try {
     const owner = ctx(req),
-      b = req.body || {};
-    if (b.party_id != null && !UUID.test(String(b.party_id))) throw bad(NOT_A_PARTY_ID, 400, 'BAD_ID');
-    const r = await withEntity(owner, async (h) => {
-      if (b.party_id) await mine(h, owner, b.party_id, { removedOk: true });
-      return PV.logRequest(h, owner, b, byOf(req));
+      posted = req.body || {};
+    if (posted.party_id != null && !UUID.test(String(posted.party_id))) throw bad(NOT_A_PARTY_ID, 400, 'BAD_ID');
+    const logged = await withEntity(owner, async (h) => {
+      if (posted.party_id) await mine(h, owner, posted.party_id, { removedOk: true });
+      return PV.logRequest(h, owner, posted, byOf(req));
     });
-    res.status(201).json({ request: r });
+    res.status(201).json({ request: logged });
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
@@ -716,8 +716,8 @@ router.post('/privacy-requests/:id/answer', auth, noKey, ...checked('POST /priva
     const owner = ctx(req),
       id = String(req.params.id || '');
     if (!UUID.test(id)) throw bad('That is not a request id.', 400, 'BAD_ID');
-    const r = await withEntity(owner, (h) => PV.answerRequest(h, owner, id, req.body, byOf(req)));
-    res.json({ request: r });
+    const answered = await withEntity(owner, (h) => PV.answerRequest(h, owner, id, req.body, byOf(req)));
+    res.json({ request: answered });
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
