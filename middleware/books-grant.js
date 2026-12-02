@@ -286,6 +286,8 @@ function markProposal(req, verdict) {
   const may = verdict.grant.preset === grants.ADVISER && verdict.grant.bank_propose === true && proposeDoor(req);
   if (may && require('../lib/access').canEdit(req.identity)) req.acting_bank_propose = true;
 }
+/** ACC-375: who may WRITE under a grant: an adviser's action doors (never a marks read), and the auditor's ONE door, the proposal; each writes only its own step, in one normal transaction stamped with the grant */
+const writesUnderGrant = (req, grant) => (grant.preset === grants.ADVISER && req.method !== 'GET' && !(isMarks(req) && markReadDoor(req))) || (grant.preset === grants.AUDITOR && auditorProposeDoor(req));
 /** the request, run as the grant says: the bank page's adviser writes flagged for the owner gates, an adviser's action doors in one normal transaction stamped with the grant, everything else READ ONLY */
 async function runStamped(req, next, verdict) {
   /* the bank page's writes under an adviser_posts grant: the OWNER gates of POST /events read this flag (set here from the live grant row, never from the request) */
@@ -295,8 +297,7 @@ async function runStamped(req, next, verdict) {
   }
   markProposal(req, verdict);
   /* an adviser's GET is read only like an auditor's; the action doors (POST) run in one normal transaction stamped with the grant: they write ONLY the action's own step, never the books */
-  if (verdict.grant.preset === grants.ADVISER && req.method !== 'GET' && !(isMarks(req) && markReadDoor(req))) return reqctx.runActingFor(verdict.grant.grant_id, () => next(), { name: req.realIdentity.display_name, firm: verdict.firm_name || null });
-  if (verdict.grant.preset === grants.AUDITOR && auditorProposeDoor(req)) return reqctx.runActingFor(verdict.grant.grant_id, () => next(), { name: req.realIdentity.display_name, firm: verdict.firm_name || null }); /* ACC-375: the proposal writes ONLY its own step, in one normal transaction stamped with the grant */
+  if (writesUnderGrant(req, verdict.grant)) return reqctx.runActingFor(verdict.grant.grant_id, () => next(), { name: req.realIdentity.display_name, firm: verdict.firm_name || null });
   return reqctx.runReadOnly(() => next());
 }
 

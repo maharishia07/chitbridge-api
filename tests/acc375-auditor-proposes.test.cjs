@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * tests/acc375-auditor-proposes.test.cjs — ACC-375 (an auditor PROPOSES an adjusting journal): the guard half that needs no database.
  *   · the auditor's ONE write: the look allows a POST that is the proposal door, and every other non-GET stays read_only (the adviser's rule is untouched)
@@ -24,6 +25,7 @@ const t = async (name, fn) => {
 const read = (...parts) => fs.readFileSync(path.join(API, ...parts), 'utf8');
 const grants = require(path.join(API, 'lib', 'books-grant.js'));
 const action = require(path.join(API, 'lib', 'books-action.js'));
+const queue = require(path.join(API, 'lib', 'books-action-queue.js'));
 const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live: true });
 
 (async () => {
@@ -70,8 +72,8 @@ const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live
   });
   await t('the 51st open proposal of one auditor grant is a 429; the 50th is not', async () => {
     const handle = (n) => ({ query: async () => ({ rows: [{ n }] }) });
-    await action.refuseAuditorQueueFull(handle(action.AUDITOR_OPEN_MAX - 1), 's', 'g');
-    await assert.rejects(() => action.refuseAuditorQueueFull(handle(action.AUDITOR_OPEN_MAX), 's', 'g'), (err) => err.code === 'ACTION_QUEUE_FULL' && err.status === 429);
+    await queue.refuseQueueFull(handle(queue.AUDITOR_OPEN_MAX - 1), 's', 'g', 'journal', true, ['returned']);
+    await assert.rejects(() => queue.refuseQueueFull(handle(queue.AUDITOR_OPEN_MAX), 's', 'g', 'journal', true, ['returned']), (err) => err.code === 'ACTION_QUEUE_FULL' && err.status === 429);
   });
   await t('an adviser grant of the same firm cannot review or return an auditor proposal: another grant is a 404', async () => {
     const first = { grant_id: 'auditor-grant' };
@@ -79,5 +81,5 @@ const live = (preset) => ({ preset, revoked_at: null, unexpired: true, edge_live
     await action.refuseUnlessNamedOfGrant({ grant_id: 'auditor-grant', named: true }, first);
   });
   console.log(fail ? fail + ' FAILED' : 'all ok');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
