@@ -516,10 +516,10 @@ router.get('/me', auth, ...checked('GET /me'), async (req, res) => {
     if (req.identity.identity_type !== 'actor' && result.rows[0].user_id) {
       try {
         result.rows[0].network_public_count = await require('../lib/platform-count').publicUnder(result.rows[0].user_id); /* SEC-198: the platform door (a count across shops) */
-      } catch (_) {
+      } catch (err) {
         /* ⚠️ ABSENT, NOT ZERO. A failed count must not render as "nothing under you is public" — that is a
            definite statement, and this is the absence of one. The screen shows nothing rather than a lie. */
-        result.rows[0].network_public_count = null;
+        result.rows[0].network_public_count = null; log.fellBack('entities GET /: the platform count was not read, shown as absent', err);
       }
     }
     if (req.identity.identity_type === 'actor') {
@@ -805,7 +805,6 @@ async function writeProfileRow({ shop, body, userId, handler, currency, idSql })
     return refused;
   });
 }
-
 
 /**
  * The cap on THIS entity's catalogue visibility — the operator who provisioned it, then the plan.
