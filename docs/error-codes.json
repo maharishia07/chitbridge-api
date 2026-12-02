@@ -1735,6 +1735,29 @@
    ]
   },
   {
+   "code": "BANK_SIGNOFF_CLOSING_DIFFERS",
+   "status": "409",
+   "title": "Closing differs from the kept statement file",
+   "shopkeeper": "The statement file you kept closes at a different amount than the one you are signing, so it was not saved.",
+   "hint": "Check the closing balance on the statement, then sign off.",
+   "owner_area": "finance",
+   "since": "2026-12-02",
+   "raised_by": [
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books/bank/statements",
+    "POST /api/books/check",
+    "POST /api/books/outbox/retry",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
    "code": "BANK_SIGNOFF_DIFFERENCE",
    "status": "409",
    "title": "Bank and books differ",
@@ -4197,6 +4220,16 @@
    "raised_by": [
     "POST /api/chits/:chit_id/messages"
    ]
+  },
+  {
+   "code": "CLOSING_INVALID",
+   "status": "400",
+   "title": "Closing is not a whole number",
+   "shopkeeper": "The statement closing is a whole number of cents, such as -125000 for an overdrawn account.",
+   "hint": "Send the closing as a whole number of cents, negative when the account is overdrawn.",
+   "owner_area": "finance",
+   "since": "2026-12-02",
+   "raised_by": []
   },
   {
    "code": "CODE_ISSUE_LIMIT",
