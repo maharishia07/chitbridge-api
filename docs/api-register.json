@@ -5,8 +5,8 @@
   "routes": 706,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 706,
+  "partial": 2,
+  "meets": 704,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -67938,13 +67938,14 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 235,
-   "hash": "74b43decd67c527f",
+   "hash": "6667612abf2f27c0",
    "does": "A new business's details (public, rate limited) -> we start its registration and send a code to confirm -> an asked answer, or a refusal saying what to fix.",
    "errors": {
     "count": 0,
     "statuses": [
      400,
      409,
+     422,
      500
     ],
     "codes": []
@@ -67987,6 +67988,7 @@
    "declared": [
     400,
     409,
+    422,
     500
    ],
    "notes": [],
@@ -68035,10 +68037,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-18 batch 1118v2: handler and diff vs main and vs cfea8a18f read; a text query/body value is now read through the one textOf (FUZZ-8): an object, list or number is refused 400 INVALID_INPUT in the one error shape (accepted by Athi, DECISIONS 18 Nov evening), strings answer as before, no key, status or code removed; additive refusal only; 13 columns true",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "6667612abf2f27c0"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "app.html",
     "cap-register.js",
@@ -92674,7 +92677,7 @@
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
    "line": 502,
-   "hash": "100e91770b18645d",
+   "hash": "b1ccdf3d5f97c913",
    "does": "Country, currency and year start in -> we let the owner save the shop's country setup and refresh the books switches -> the saved profile (owner only).",
    "errors": {
     "count": 1,
@@ -92776,10 +92779,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 batch 1126 head bc409b7eb vs last sign 75fb226da stage2: diff read (same diff: PUT answer gains asks and asked as GET; body particulars is a merge-patch kept in tax_registration.asked, a changed country drops the old pack answers; owner-only door unchanged, same 400/422 refusals; additive; 13 machine columns true)",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "b1ccdf3d5f97c913"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-country.js"
    ],
