@@ -81,4 +81,4 @@ let n = 0; const ok = async (what, fn) => { await fn(); n++; console.log('  ok  
     assert.throws(() => File.validate(Object.assign({}, base, { closing_minor: 12.5 }), 'AUD'), /whole number/);
   });
   console.log('\n  ' + n + ' passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
