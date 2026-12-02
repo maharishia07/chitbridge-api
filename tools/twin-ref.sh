@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tools/twin-ref.sh — which branch of a sibling repo (web / engines / api) does this CI run check out?  ONE chooser, every twin step calls it.
 # Order: 1) the same-named branch (twin PRs check each other)  2) the PR's BASE branch (github.base_ref; a push run uses its own branch if
-# that is main/develop, else develop)  3) main, last.  A develop PR with no twin is therefore guarded against develop, never frozen main.
+# that is main/develop, else develop)  3) develop (a stacked PR whose base has no twin branch), 4) main only when the repo has no develop.  A develop PR with no twin is therefore guarded against develop, never frozen main.
 # usage: bash tools/twin-ref.sh <repo-name> [<from-prefix> <to-prefix>]   e.g.  chitbridge-web batch/api- batch/web-
 # env:   HEAD_REF (github.head_ref || github.ref_name) · BASE_REF (github.base_ref, empty on push) · TWIN_TOKEN (private repo) · TWIN_URL_BASE (tests)
 # out:   ref=<branch> and kind=twin|base|main to $GITHUB_OUTPUT (stdout when unset), plus one log line naming the ref.
@@ -26,6 +26,7 @@ open_pr() {
 }
 if exists "$twin" && open_pr "$twin"; then ref="$twin"; kind=twin
 elif exists "$base"; then ref="$base"; kind=base
+elif exists develop; then ref=develop; kind=develop   # a PR stacked on a non-develop base (area/bank-api-1201): the develop line, never frozen main (2 Dec: engines-only develop code was missing, 7 guards red)
 else ref=main; kind=main; fi
 echo "twin-ref: $repo -> $ref ($kind; head=$head base=$base)" >&2
 out="${GITHUB_OUTPUT:-/dev/stdout}"
