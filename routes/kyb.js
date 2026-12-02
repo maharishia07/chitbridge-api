@@ -10,14 +10,14 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { contract, faultOf, credentialFault, credentialInputFault } = require('../lib/kyb-contract'); // the contract (each route's operation) and the one way a fault is worded
-const kyb = require('../lib/kyb');
+const knowYourBusiness = require('../lib/kyb');
 const entityId = (req) => auth.entityOf(req);
 
 // Section 1 — Yourself (free)
 // @does Signed-in business -> we assemble what we know about it for its know-your-business section, free of charge -> the Yourself section.
 router.get('/yourself', auth, ...contract.checked('GET /yourself'), async (req, res) => {
   try {
-    res.json(await kyb.yourself(entityId(req)));
+    res.json(await knowYourBusiness.yourself(entityId(req)));
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Yourself failed'));
   }
@@ -28,7 +28,7 @@ router.post('/credential', auth, ...contract.checked('POST /credential'), async 
   const refused = credentialInputFault(req.body); // CMP-23: a field that is not text, or a valid_until that is not a real day, is refused before the database
   if (refused) return problem(req, res, refused);
   try {
-    res.json(await kyb.addCredential(entityId(req), req.body || {}));
+    res.json(await knowYourBusiness.addCredential(entityId(req), req.body || {}));
   } catch (err) {
     problem(req, res, credentialFault(err, req)); // a refusal the library meant (a 400, fixed words) keeps its status and its words; anything else is the generic 500
   }
@@ -37,7 +37,7 @@ router.post('/credential', auth, ...contract.checked('POST /credential'), async 
 // @does Signed-in business with optional vertical and origin -> we work out where it can sell, in broad terms, free of charge -> the position.
 router.get('/position', auth, ...contract.checked('GET /position'), async (req, res) => {
   try {
-    res.json(await kyb.position(entityId(req), { vertical: req.query.vertical, origin: req.query.origin }));
+    res.json(await knowYourBusiness.position(entityId(req), { vertical: req.query.vertical, origin: req.query.origin }));
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Position failed'));
   }
@@ -46,7 +46,7 @@ router.get('/position', auth, ...contract.checked('GET /position'), async (req, 
 // @does Signed-in business -> we read its chits and work out its risk picture, free of charge -> the risk summary.
 router.get('/risk', auth, ...contract.checked('GET /risk'), require('../lib/seat-cut').edge('GET /api/kyb/risk'), async (req, res) => {
   try {
-    const answer = await kyb.risk(entityId(req));
+    const answer = await knowYourBusiness.risk(entityId(req));
     res.json(answer); // drift 19b: the seat-cut edge hides trade amounts (books money) from the seat GET /dues refuses: names, percentages and counts stay
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Risk failed'));
@@ -56,7 +56,7 @@ router.get('/risk', auth, ...contract.checked('GET /risk'), require('../lib/seat
 // @does Signed-in business -> we run the field and direction search, reusing the last 24 hours and charging usage only when it runs afresh -> the field section.
 router.post('/field', auth, ...contract.checked('POST /field'), async (req, res) => {
   try {
-    res.json(await kyb.field(entityId(req)));
+    res.json(await knowYourBusiness.field(entityId(req)));
   } catch (err) {
     problem(req, res, faultOf(err, req, 'Field failed'));
   }
