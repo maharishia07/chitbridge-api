@@ -65,32 +65,24 @@ const CUT_SHAPES = [
 const cutCount = (text) => text.split('\n').filter(code).map((l) => l.replace(/\/\*.*?\*\//g, '')).reduce((t, l) => t + CUT_SHAPES.reduce((u, re) => u + (l.match(re) || []).length, 0), 0);
 /* the ratchet, 30 Nov 2026: file → count today. Each is a cut of a stored day or a moment that the as-at / shop-day work replaces on touch. MAY ONLY FALL. */
 const CUT_OK = {
-  'lib/bank-rec-log.js': 4,
-  'lib/bill-checks.js': 1,
   'lib/books-card-clearing.js': 2,
   'lib/books-cashflow-return.js': 3,
   'lib/books-lock-note.js': 2,
   'lib/books-manual-bill-tax.js': 1,
-  'lib/books-month-advice.js': 3,
-  'lib/books-needs.js': 1,
   'lib/books-pack-pin.js': 3,
   'lib/books-period-choices.js': 3,
   'lib/books-practice.js': 1,
   'lib/books-year-reopen.js': 3,
   'lib/credit-cap.js': 1,
   'lib/crm-calls.js': 1,
-  'lib/crm-followups.js': 4,
+  'lib/crm-followups.js': 2,
   'lib/forms.js': 2,
   'lib/home-facts.js': 1,
-  'lib/parallel-run.js': 1,
-  'lib/practice-health.js': 1,
   'lib/readiness.js': 1,
   'lib/receipt-lines.js': 1,
   'lib/sheet.js': 1,
   'lib/supplies-contract.js': 1,
-  'lib/tax-copy.js': 1, /* the other cut left with the reversed-gap words (lib/tax-copy-words.js), which now reads the SQL's day text whole */
   'lib/tax-return-docs.js': 1, /* the row's day (docDay), lifted whole out of tax-lines.js 30 Nov 2026: moved, not new */
-  'routes/chits.js': 1,
 };
 const cuts = {};
 for (const f of ours) { if (f === 'lib/books-engines.js') continue; const n = cutCount(src(f)); if (n) cuts[f] = n; }

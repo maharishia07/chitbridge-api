@@ -22,14 +22,7 @@ const naiveAsUtc = (() => {
   return (s) => (s == null ? s : tz(/[zZ]$|[+-]\d\d(:?\d\d)?$/.test(s) || /infinity$/.test(s) ? s : s.replace(/( BC)?$/, '+00$1')));
 })();
 pg.types.setTypeParser(1114, naiveAsUtc);                                          /* timestamp without time zone */
-/**
- * ⭐ A `date` COLUMN ARRIVES AS 'YYYY-MM-DD' — THE TEXT, NEVER A JS Date (laneDateCol, 3 Dec; found on GP-6 / api #1629).
- * node-pg's own parser builds a date at LOCAL midnight (new Date(y, m, d)). String(row.some_date).slice(0, 10) of that is
- * "Thu Oct 01", which every YYYY-MM-DD reader then drops without a word; read with toISOString() it is the day BEFORE east of UTC.
- * A calendar day has no clock and no zone, so it is not turned into a moment at all. This is the ONE enforcer: 1082 (date) keeps the text the database sent (no date[] column exists; add 1182 with its first one). Readers: books-engines.ymd (it still reads a real Date, for a `new Date()`
- * the code made itself). A MOMENT (timestamp 1114 above, timestamptz 1184) is a different type and is not touched.
- * Guard: tests/pg-date-string.test.cjs (the parser is set, and no String(row date).slice(0, 10) in lib/ or routes/). A pool opened OUTSIDE this file (tools/, scripts/, tests) keeps node-pg's Date: books-engines.ymd reads that too.
- */
+/** ⭐ A `date` COLUMN ARRIVES AS 'YYYY-MM-DD' TEXT, NEVER A JS Date (laneDateCol, api #1650). node-pg builds a date at LOCAL midnight; String(d).slice(0, 10) of it is "Thu Oct 01" and toISOString() is the day BEFORE east of UTC. A calendar day has no clock or zone: the ONE enforcer keeps the text. Reader: books-engines.ymd (also reads a Date made in code or by a pool opened outside this file). A moment (1114 above, timestamptz) is untouched. Guard: tests/pg-date-string.test.cjs. */
 pg.types.setTypeParser(1082, (text) => text);                                       /* date */
 pg.defaults.parseInputDatesAsUTC = true;
 const SESSION_TZ = "SET TimeZone = 'UTC'";
