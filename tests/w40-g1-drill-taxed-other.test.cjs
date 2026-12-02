@@ -40,4 +40,4 @@ const sumOf = (box) => box.accounts.reduce((t, x) => t + (x.amount_minor || 0), 
   assert.strictEqual(noGst.drill.split_ok, true);
   assert.strictEqual(undone.drill.split_ok, false, 'MUTATION: without the rows argument the drill is short and says so');
   console.log('   ok  w40: G1 ' + withGst.g1.amount_minor + ' = drill ' + sumOf(withGst.drill) + '; no-GST line in neither; mutation red');
-})().catch((e) => { console.error('   FAIL ' + (e && e.stack)); process.exit(1); });
+})().catch((e) => { console.error('   FAIL ' + (e && e.stack)); process.exitCode = 1; });

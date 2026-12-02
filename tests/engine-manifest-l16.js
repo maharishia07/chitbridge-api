@@ -17,6 +17,7 @@ const INFRA = [
   'bank-statement-page.js',
   'bill-checks.js',
   'books-evidence.js',
+  'books-box-rows.js', /* W-40: lists a return box's ledgers from the rows it was read from; no sum, no rule */
   'books-lock-note.js',
   'books-stray-tax.js',
   'books-cashflow-return.js',
