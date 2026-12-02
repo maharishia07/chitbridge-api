@@ -138,8 +138,7 @@ const quiet = () => { const L = require(path.join(H.API, 'lib', 'logger')); cons
     /* STATIC, over lib/books-todo.js: a world that makes all twelve kinds needs GST, a closed year, recurring and accrual templates, a parked advice and a rated-less bill at once — too heavy for one fixture;
        books-todo.test.cjs already asserts a live row of its kinds carries its action. Here each add-call is cut at its kind literal and must hold { label, screen, call }. */
     /* a kind may be added by a helper module the todo calls (clearing_not_cleared: books-card-clearing.addUnmatchedRow), so the scan reads the todo AND each such helper */
-    const src = ['books-todo.js', 'books-card-clearing.js'].map((file) => require('fs').readFileSync(path.join(H.API, 'lib', file), 'utf8')).join('
-');
+    const src = ['books-todo.js', 'books-card-clearing.js'].map((file) => require('fs').readFileSync(path.join(H.API, 'lib', file), 'utf8')).join(String.fromCharCode(10));
     const calls = {};
     const re = /(?:^|[^\w])(?:add|addRow)\(\s*'([a-z_]+)',/g;
     const starts = []; let m;
