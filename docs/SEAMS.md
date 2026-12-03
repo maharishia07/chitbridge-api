@@ -27,7 +27,7 @@ of file each thing is; this says what already does the job.
 | 111 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 106 | `next` | `dayopen.js` | the next thing to do — |
 | 105 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 104 | `pack` | `books-store-packs.js` |  |
+| 105 | `pack` | `books-store-packs.js` |  |
 | 101 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 101 | `again` | `signin-ui.js` |  |
 | 99 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
@@ -55,12 +55,12 @@ of file each thing is; this says what already does the job.
 | 71 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 71 | `named` | `bank-rec-log.js` | W15-71: |
 | 71 | `shape` | `books-practice.js` | a client's practice row: |
+| 71 | `account` | `home-facts.js` | OMITTED: |
 | 71 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 71 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 70 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 70 | `view` | `books-payables.js` | group: |
 | 70 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
-| 70 | `account` | `home-facts.js` | OMITTED: |
 | 69 | `facts` | `bill-steps.js` | MY state_log — |
 | 68 | `body` | `books-acting.js` | a write's body: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
@@ -162,7 +162,6 @@ of file each thing is; this says what already does the job.
 | 31 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 31 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
-| 30 | `payment` | `books-store.js` |  |
 | 30 | `summary` | `catalogue-read.js` | A count a person can act on: |
 | 30 | `chart` | `fx-rates.js` |  |
 | 30 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
@@ -171,6 +170,7 @@ of file each thing is; this says what already does the job.
 | 30 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
 | 29 | `cblog` | `core.js` | const __cblog = []; |
 | 29 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
+| 29 | `payment` | `books-store.js` |  |
 | 29 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 28 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 28 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
