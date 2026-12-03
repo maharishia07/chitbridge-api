@@ -7288,7 +7288,7 @@
    "reported_facts": {
     "paged_read": {
      "kind": "list",
-     "mode": "offset",
+     "mode": "none",
      "default": 200,
      "max": 200,
      "unasked": "bounded",
@@ -7980,7 +7980,8 @@
    "reported_causes": {
     "resource_cap": [],
     "paged_read": [
-     "whole_when_unasked"
+     "no_server_max",
+     "unproven_unasked"
     ],
     "stale_write_refused_na": [
      "read"
@@ -7989,11 +7990,11 @@
    "reported_facts": {
     "paged_read": {
      "kind": "list",
-     "mode": "offset",
-     "default": 100,
-     "max": 500,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "unknown",
+     "via": "behind a lib the scan cannot follow: cash flow months: lib/books-cashflow"
     }
    },
    "human": {
@@ -8925,7 +8926,8 @@
    "reported_causes": {
     "resource_cap": [],
     "paged_read": [
-     "whole_when_unasked"
+     "no_server_max",
+     "unproven_unasked"
     ],
     "stale_write_refused_na": [
      "read"
@@ -8934,11 +8936,11 @@
    "reported_facts": {
     "paged_read": {
      "kind": "list",
-     "mode": "offset",
-     "default": 100,
-     "max": 500,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "unknown",
+     "via": "behind a lib the scan cannot follow: receivables and payables by party: lib/books-dues"
     }
    },
    "human": {
@@ -9338,7 +9340,7 @@
     "resource_cap": [],
     "paged_read": [
      "no_server_max",
-     "whole_when_unasked"
+     "unproven_unasked"
     ],
     "stale_write_refused_na": [
      "read"
@@ -9350,8 +9352,8 @@
      "mode": "none",
      "default": null,
      "max": null,
-     "unasked": "everything",
-     "via": "reads limit/page, names no maximum"
+     "unasked": "unknown",
+     "via": "behind a lib the scan cannot follow: the exchange rates of the shop"
     }
    },
    "human": {
@@ -9734,7 +9736,8 @@
    "reported_causes": {
     "resource_cap": [],
     "paged_read": [
-     "whole_when_unasked"
+     "no_server_max",
+     "unproven_unasked"
     ],
     "stale_write_refused_na": [
      "read"
@@ -9743,11 +9746,11 @@
    "reported_facts": {
     "paged_read": {
      "kind": "list",
-     "mode": "offset",
-     "default": 100,
-     "max": 500,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "unknown",
+     "via": "behind a lib the scan cannot follow: the books health checks list"
     }
    },
    "human": {
@@ -10031,7 +10034,7 @@
    "reported_causes": {
     "resource_cap": [],
     "paged_read": [
-     "whole_when_unasked"
+     "unproven_unasked"
     ],
     "stale_write_refused_na": [
      "read"
@@ -10041,10 +10044,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": 100,
-     "max": 500,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "default": null,
+     "max": 200,
+     "unasked": "unknown",
+     "via": "behind a lib the scan cannot follow: the loans list: P().listLoans"
     }
    },
    "human": {
@@ -10289,7 +10292,7 @@
     "resource_cap": [],
     "paged_read": [
      "no_server_max",
-     "whole_when_unasked"
+     "unproven_unasked"
     ],
     "stale_write_refused_na": [
      "read"
@@ -10301,8 +10304,8 @@
      "mode": "none",
      "default": null,
      "max": null,
-     "unasked": "everything",
-     "via": "reads limit/page, names no maximum"
+     "unasked": "unknown",
+     "via": "behind a lib the scan cannot follow: the move-in proofs: lib/move-in-proof list"
     }
    },
    "human": {
@@ -10684,7 +10687,8 @@
    "reported_causes": {
     "resource_cap": [],
     "paged_read": [
-     "whole_when_unasked"
+     "no_server_max",
+     "unproven_unasked"
     ],
     "stale_write_refused_na": [
      "read"
@@ -10693,11 +10697,11 @@
    "reported_facts": {
     "paged_read": {
      "kind": "list",
-     "mode": "offset",
-     "default": 100,
-     "max": 500,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "unknown",
+     "via": "behind a lib the scan cannot follow: the MIS overview rows: lib/books-mis read()"
     }
    },
    "human": {
@@ -11912,7 +11916,7 @@
     "resource_cap": [],
     "paged_read": [
      "no_server_max",
-     "whole_when_unasked"
+     "unproven_unasked"
     ],
     "stale_write_refused_na": [
      "read"
@@ -11924,8 +11928,8 @@
      "mode": "none",
      "default": null,
      "max": null,
-     "unasked": "everything",
-     "via": "reads limit/page, names no maximum"
+     "unasked": "unknown",
+     "via": "behind a lib the scan cannot follow: the recurring entries: RC().list"
     }
    },
    "human": {
