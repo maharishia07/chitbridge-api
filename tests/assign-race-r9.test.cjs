@@ -14,7 +14,11 @@ process.env.DATABASE_URL = '';
 const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'assign-bulk.js'), 'utf8');
 let fail = 0, n = 0;
 const check = (name, ok) => { n++; if (!ok) { fail++; console.log('  FAIL ' + name); } };
-check('holder read is FOR UPDATE', /SELECT assigned_to_actor_id FROM chit_status[^`]*FOR UPDATE/.test(src));
+/* a tripwire only: the PROOF is tests/assign-race.realstack.cjs (two simultaneous requests). The lock now lives in lib/assign-chit.js lockHolder, read by both doors. */
+const lockSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'assign-chit.js'), 'utf8');
+check('holder read is FOR UPDATE, in the one lockHolder', /function lockHolder[\s\S]*SELECT assigned_to_actor_id FROM chit_status[^`]*FOR UPDATE/.test(lockSrc));
+check('bulk reads the holder through lockHolder', /lockHolder\(client, batchState\.entity_id/.test(src));
+check('the single door reads the holder through lockHolder', /lockHolder\(client, entity_id, chit_id\)/.test(fs.readFileSync(path.join(__dirname, '..', 'routes', 'actors.js'), 'utf8')));
 const { heldByOther } = require('../lib/assign-bulk');
 check('seat vs other holder', heldByOther('A', 'B') === true);
 check('seat vs own', heldByOther('A', 'A') === false);

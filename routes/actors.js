@@ -1393,6 +1393,7 @@ router.put(
       // shadowed to the tx client so the existing calls flow through the context (and the assign becomes atomic).
       await withEntity(entity_id, async (client) => {
         const handle = (t, p) => client.query(t, p);
+        await require('../lib/assign-chit').lockHolder(client, entity_id, chit_id); /* PULLRACE: the holder is locked BEFORE it is read, as the bulk door does: a second request waits, then reads the new holder */
         // Verify chit belongs to this entity
         const chit = await handle(
           `SELECT cs.*, i.display_name as actor_name,
