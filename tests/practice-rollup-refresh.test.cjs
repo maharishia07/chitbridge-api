@@ -53,8 +53,8 @@ it('the sweep names the enumeration, and the live verdict is the list read own (
 });
 it('fail closed: a stored row of a grant that is no longer live is deleted, and no row is written for a grant the live read did not keep', () => {
   const text = source('practice-rollup-refresh.js');
-  assert.ok(/NOT (grant_id = ANY($2::uuid[]))/.test(text) && /liveGrantIds/.test(text));
-  assert.ok(/batch.kept[i]/.test(text), 'rows are written only for grants in the live batch');
+  assert.ok(text.includes('NOT (grant_id = ANY($2::uuid[]))') && text.includes('liveGrantIds'));
+  assert.ok(text.includes('batch.kept[i]'), 'rows are written only for grants in the live batch');
 });
 it('the list read and the refresh share ONE computation (computeCore is called by practice())', () => assert.ok(/computeCore\(live, given, asked, present\)/.test(source('books-practice.js'))));
 console.log('\n  ' + checks + ' checks');
