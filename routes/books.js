@@ -1154,8 +1154,7 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
       });
       if (!rec.payment.duplicate) rec.outcome = await outcomeFor(h, e, q, rec, name);
       rec.advice = await adviceOf(req, h, e, { question: q, rec, payer: who, date, reference: b.reference });
-      rec.side = await B.paySide(h, e, party, direction, { payment_id: rec.payment.payment_id }); /* FIN-146b: the one side reader; the answer below names its own keys, so this never reaches the body */
-      return rec;
+      return Object.assign(rec, { side: await B.paySide(h, e, party, direction, { payment_id: rec.payment.payment_id }) }); /* FIN-146b: the one side reader; the answer below names its own keys, so this never reaches the body */
     });
     /* a bill settled here is a step of R-1400 (lib/bill-privacy) — after the commit, best effort, as /confirm does for "Choose the bills" */
     if (out.allocation && out.allocation.settled && out.allocation.settled.length) {
