@@ -153,17 +153,17 @@ const countrySetup = require('../lib/country-setup');
 async function gateOn(req, res, next, whenOff) {
   try {
     const e = ctx(req);
-    let st = null;
-    const s = await withEntity(e, async (h) => {
-      st = await countrySetup.gate(h, e);
-      return B.settingOf(h, e);
+    let countryState = null;
+    const setting = await withEntity(e, async (handle) => {
+      countryState = await countrySetup.gate(handle, e);
+      return B.settingOf(handle, e);
     });
-    if (!s || !s.enabled) {
-      if (whenOff) return await whenOff(req, res, e, st); /* WALK S S-F-07: a read of a shop with nothing yet answers empty, 200 (empty is not missing) */
+    if (!setting || !setting.enabled) {
+      if (whenOff) return await whenOff(req, res, e, countryState); /* WALK S S-F-07: a read of a shop with nothing yet answers empty, 200 (empty is not missing) */
       return problem(req, res, { status: 404, code: 'LEDGER_OFF', detail: 'This shop has not switched the ledger on.', legacy: { error: SAID.notFound } });
     }
-    req.books = s;
-    req.booksCountry = st || null;
+    req.books = setting;
+    req.booksCountry = countryState || null;
     next();
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 }
@@ -203,14 +203,14 @@ router.get('/status', auth, owner, ...checked('GET /status'), async (req, res) =
 // @does Optional walk-in grain in -> we check the country allows books, switch the shop's books on and lay the chart of accounts -> the opened setting (owner only).
 router.post('/enable', auth, owner, ...checked('POST /enable'), async (req, res) => {
   try {
-    const b = req.body || {};
+    const body = req.body || {};
     /* ⭐ CS1: the switch itself is refused for a pack-less country — the server decides, in the same sentence the screen shows */
     await withEntity(ctx(req), (h) => countrySetup.gate(h, ctx(req)));
-    const grain = ['day', 'shift', 'bill'].indexOf(b.walkin_grain) >= 0 ? b.walkin_grain : undefined;
+    const grain = ['day', 'shift', 'bill'].indexOf(body.walkin_grain) >= 0 ? body.walkin_grain : undefined;
     const enabled = await B.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
     require('../lib/books-hooks').forget(ctx(req));
     /* P-F-02 / S2-F-07: a start date chosen at the switch posts the bills from that day, through the ONE backfill (books-backfill) */
-    const late = b.start_date ? await require('../lib/books-backfill').run(ctx(req), { start_date: String(b.start_date), by: byOf(req) }) : null;
+    const late = body.start_date ? await require('../lib/books-backfill').run(ctx(req), { start_date: String(body.start_date), by: byOf(req) }) : null;
     res.json({ ok: enabled.ok, accounts_added: enabled.accounts_added, fiscal_year: enabled.fiscal_year, parties_numbered: enabled.parties_numbered, backfill: late });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
@@ -1085,11 +1085,12 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
         why: prop.why,
         warnings,
         words: B.previewWords(prop, name, q.direction),
+        side: await B.paySide(h, e, q.party, q.direction), /* FIN-146b: record-time side, the same reader recordPayment asks */
         mark_actions: marking ? marking.mark_actions : undefined,
         checks: marking ? true : undefined /* says the rows below carry the bill checks, so a caller never mistakes an older answer for "every bill paid" */
       };
     });
-    res.json(await forPayer(req, e, 'preview', q.direction, { currency: out.currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }));
+    res.json(await forPayer(req, e, 'preview', q.direction, { currency: out.currency, party: out.party, open_minor: out.open_minor, proposal: out.proposal, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why, warnings: out.warnings, words: out.words, ...(out.checks ? { mark_actions: out.mark_actions, checks: true } : {}) }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1154,7 +1155,7 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
       });
       if (!rec.payment.duplicate) rec.outcome = await outcomeFor(h, e, q, rec, name);
       rec.advice = await adviceOf(req, h, e, { question: q, rec, payer: who, date, reference: b.reference });
-      return rec;
+      rec.side = await B.paySide(h, e, party, direction, { payment_id: rec.payment.payment_id }); return rec; /* FIN-146b: the one side reader; the answer below names its own keys, so this never reaches the body */
     });
     /* a bill settled here is a step of R-1400 (lib/bill-privacy) — after the commit, best effort, as /confirm does for "Choose the bills" */
     if (out.allocation && out.allocation.settled && out.allocation.settled.length) {
@@ -1166,7 +1167,7 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
         console.error('bill money steps:', e2.message);
       }
     }
-    res.json(await forPayer(req, e, 'record', direction, { ok: true, payment: out.payment, posted: out.posted, allocation: out.allocation, outcome: out.outcome, advice: out.advice })); /* a replay has no allocation or outcome: undefined leaves the JSON as before */
+    res.json(await forPayer(req, e, 'record', direction, { ok: true, payment: out.payment, posted: out.posted, allocation: out.allocation, outcome: out.outcome, advice: out.advice }, out.side)); /* a replay has no allocation or outcome: undefined leaves the JSON as before */
   } catch (err) {
     if (err && err.code === 'ALREADY_PAID') return alreadyPaid(res, err);
     problem(req, res, refusalOf(err, req));
@@ -1188,11 +1189,12 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
     const out = await withEntity(e, async (h) => {
       const p = await S.payment(h, e, id);
       if (!p) return null;
-      const advice = await B.adviceFor(h, e, p, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready: await S.adviceReady(h, e) });
-      return Object.assign(advice, { direction: p.direction }); /* RAIL-146m: the side decides who may read the figures */
+      const found = {}, advice = await B.adviceFor(h, e, p, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready: await S.adviceReady(h, e), found });
+      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, h, e, found.pay_account_id)) || await B.paySide(h, e, p.party_id, p.direction, { payment_id: p.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
+      return Object.assign(advice, { direction: p.direction, side }); /* RAIL-146m: the side decides who may read the figures (FIN-146b: the derived side) */
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    res.json(await forPayer(req, e, 'advice', out.direction, { currency: curOf(req), payment_id: out.payment_id, party: out.party, advice: out.advice, may: out.may, words: out.words, body: out.body, share: out.share }));
+    res.json(await forPayer(req, e, 'advice', out.direction, { currency: curOf(req), payment_id: out.payment_id, party: out.party, advice: out.advice, may: out.may, words: out.words, body: out.body, share: out.share }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1315,7 +1317,7 @@ router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req
   try {
     const e = ctx(req), from = req.query.from ? dateQ(req.query.from) : null,
       to = req.query.to ? dateQ(req.query.to) : null,
-      marksPage = BANK_LOG.marksPageOf(req.query); /* the NEWEST marks, a page of at most 5000; marks_limit=0 reads none (the Bank home) */
+      marksPage = BANK_LOG.marksPageOf(req.query.limit == null || req.query.limit === '' ? req.query : Object.assign({}, req.query, { limit: String(pageLimit.limitOf(req.query.limit, 200, 200)) })); /* the standard limit is a list page size (1 to 200, limitOf); marks_limit keeps its own 0 to 5000; the NEWEST marks, marks_limit=0 reads none (the Bank home) */
     if (await costBlindStops(req, res, e)) return;
     const out = await withEntity(e, async (handle) => {
       const account = await bankAccountOf(handle, e, req.query.account);
@@ -1484,11 +1486,12 @@ router.post('/payments/:id/propose', auth, noKey, editor, payOut('stored'), on, 
         on_account_minor: prop.items.length ? prop.on_account_minor : 0,
         skipped: prop.skipped,
         why: prop.why,
-        direction: p.direction
+        direction: p.direction,
+        side: await B.paySide(h, e, p.party_id, p.direction, { payment_id: id })
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    res.json(await forPayer(req, e, 'propose', out.direction, { payment_id: id, proposal: out.proposal, open_minor: out.open_minor, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why }));
+    res.json(await forPayer(req, e, 'propose', out.direction, { payment_id: id, proposal: out.proposal, open_minor: out.open_minor, apply_minor: out.apply_minor, on_account_minor: out.on_account_minor, skipped: out.skipped, why: out.why }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
