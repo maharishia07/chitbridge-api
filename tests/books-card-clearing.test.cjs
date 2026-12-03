@@ -33,6 +33,6 @@ assert.strictEqual(CARD_SETTLE_DAYS, 7);
   const settled = { query: async () => ({ rows: [{ account_id: 'a1', day: '2026-11-26', net_minor: '55000' }, { account_id: 'a1', day: '2026-11-27', net_minor: '-55000' }] }) };
   assert.deepStrictEqual(await openCard(settled, 'e', chart, TODAY, 'AUD'), [], 'takings settled to the bank: nothing open');
   const read = (file) => fs.readFileSync(require('path').join(__dirname, '..', file), 'utf8');
-  assert.ok(/card_sales/.test(read('lib/bank-open.js')) && /chart: await S.accounts(h, e), shopDay: today(req)/.test(read('routes/books.js')), 'GET /bank/rail hands the chart and the shop day to openDocuments (else books.card_sales is empty and every settlement is asked)');
+  assert.ok(/card_sales/.test(read('lib/bank-open.js')) && /chart: await S.accounts(handle, entity), shopDay: today(req)/.test(read('routes/books.js')), 'GET /bank/rail hands the chart and the shop day to openDocuments (else books.card_sales is empty and every settlement is asked)');
   console.log('books-card-clearing: refusal-free, 14 passed');
 })();
