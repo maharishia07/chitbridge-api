@@ -1,3 +1,4 @@
+// @guard
 /**
  * fin146b-refund-cheque-side.test.cjs — FIN-146b: a cheque REFUND out to a customer clears as the refund, and the dues view's payment side reads the ONE derived side (books.paySide).
  * OWNER     cb-finance
@@ -25,7 +26,7 @@ const { ok, eq, done } = counter();
   const net = (role) => T.lines.filter((l) => roleOf(l.account_id) === role).reduce((t, l) => t + (Number(l.dr_minor) - Number(l.cr_minor)), 0);
   let n = 0;
   const invoice = (minor) => q('POST', '/entries', { narration: 'inv ' + ++n, date: D, client_ref: 'inv-' + n, lines: [{ code: code('debtors'), dr_minor: minor, party_id: CUST }, { code: code('sales') || '4000', cr_minor: minor }] });
-  const pay = (direction, amount_minor, extra) => q('POST', '/payments', Object.assign({ party_id: CUST, direction, currency: 'INR', mode: 'cash', received_at: D, amount_minor, client_ref: 'p-' + ++n }, extra || {}));
+  const pay = (direction, amount_minor, extra) => q('POST', '/payments', Object.assign({ party_id: CUST, direction, currency: 'INR', mode: 'cash', received_at: D, amount_minor, client_ref: 'p-' + ++n, acknowledge: ['nothing_owed', 'excess', 'same_again', 'just_settled'] }, extra || {}));
   const step = (id, status) => q('POST', '/cheques/' + id + '/status', { status, date: D });
   const moneyRoles = ['bank', 'cash', 'undeposited', 'cheques_in_hand'];
   const money = () => T.lines.filter((l) => moneyRoles.includes(roleOf(l.account_id))).reduce((t, l) => t + (Number(l.dr_minor) - Number(l.cr_minor)), 0);

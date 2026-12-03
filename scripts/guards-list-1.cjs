@@ -383,7 +383,6 @@ const GUARDS_PART = [
   'books-manual-modes.test.cjs', // ⭐ ACC-300: the owner's events offer the country pack's payment modes (IN keeps UPI, AU and AE do not) and every mode offered posts; a mode outside the pack is refused with the same words
   'fin-combos-books.test.cjs', // FIN-COMBOS 20 Nov: refund side by party role (B6-12), debit note against a booked bill (B6-14), fx on the line (C4), strict amounts, client_ref reuse and look-alike (R12a, R4)
   'fin146-pay-side.test.cjs', // FIN-146 (2 Dec): the payment side follows the open item (out on a creditor bill, cheque held→cleared→bounced, in on a debtors invoice), role the fallback
-  'fin146b-refund-cheque-side.test.cjs', // FIN-146b (3 Dec): a cheque refund out to a customer clears as the refund; dues-view side = books.paySide
   'books-past-years.test.cjs', // past years: a closed year opens read-only, can_close_if_lodged, period.state (past-years lane)
   'books-lodged-later.test.cjs', // past years: returns_lodged on an already closed year records the declaration, repeat idempotent (past-years lane)
   'past-years-auditor-party.test.cjs', // past years: the auditor party sees the closed years

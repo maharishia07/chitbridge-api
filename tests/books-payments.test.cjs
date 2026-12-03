@@ -601,7 +601,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     console.log('          store calls for GET /payments/:id/advice: ' + t0.length + ' (' + t0.join(' ') + ')');
     ok('GET /payments/:id/advice answers the same block (party · may · words · body) in ONE withEntity, never a per-row read: ≤ 12 store calls, items once',
       g0.status === 200 && g0.body.party.on_rail === true && g0.body.words === A.words && JSON.stringify(g0.body.body) === JSON.stringify(A.body) && JSON.stringify(g0.body.may) === JSON.stringify(A.may)
-      && t0.length <= 12 && t0.filter((k) => k === 'items').length <= 1, g0.status + ' ' + JSON.stringify(g0.body).slice(0, 300));
+      && t0.length <= 12 && t0.filter((k) => k === 'items').length <= 1, g0.status + ' calls ' + t0.length + ' ' + t0.join(' ') + ' ' + JSON.stringify(g0.body).slice(0, 200));
     ok('…an unknown payment is a 404 in words', (await q('GET', '/payments/' + CH2 + '/advice')).status === 404);
     /* ── To-do: the advice not yet sent (test 10) ── */
     const td0 = (await q('GET', '/todo')).body.find((x) => x.kind === 'advices_to_send');
