@@ -48,6 +48,15 @@ check('closedUrl: a malformed escape and a word are no id (the route answers the
 check('closedUrl: a list, a static path and another API are no door', ['/api/chits/inbox', '/api/chits', '/api/work/list', '/api/books/' + sample, '/api/tax/ledger'].every((url) => closedUrl(url) === null));
 check('closedUrl: a longer segment is no uuid door', closedUrl('/api/chits/' + sample + 'x') === null);
 
+/* the chit in the BODY (cb-security, 3 Dec): every route that reads req.body.chit_id is a body door or outside with its reason, found by reading the router files */
+const guard = require('../lib/job-read-guard');
+const READS_BODY_CHIT = /req\.body\.chit_id\b|\{[^}]*\bchit_id\b[^}]*\}\s*=\s*req\.body/;
+const bodyFiles = fs.readdirSync(path.join(API, 'routes')).filter((file) => file.endsWith('.js') && READS_BODY_CHIT.test(fs.readFileSync(path.join(API, 'routes', file), 'utf8'))).map((file) => 'routes/' + file);
+for (const file of bodyFiles) check(file + ' reads the chit from the body: it must be a body door (BODY_DOORS) or outside with a reason (OUTSIDE_BODY)', guard.BODY_DOORS.some((door) => door.file === file) || !!guard.OUTSIDE_BODY[file]);
+check('every body door file is in the list the scan found (no stale door)', guard.BODY_DOORS.every((door) => bodyFiles.includes(door.file)), guard.BODY_DOORS.map((door) => door.file).filter((file) => !bodyFiles.includes(file)).join());
+check('a body door is POST /api/attachments and POST /api/folders/move only, not a lookalike', guard.BODY_DOORS.every((door) => door.method === 'POST') && guard.BODY_DOORS[0].path.test('/api/attachments') && !guard.BODY_DOORS[0].path.test('/api/attachments/' + sample) && guard.BODY_DOORS[1].path.test('/api/folders/move') && !guard.BODY_DOORS[1].path.test('/api/folders/moved'));
+for (const [file, why] of Object.entries(guard.OUTSIDE_BODY)) check(file + ' stays outside, and says why', why.length > 20 && bodyFiles.includes(file));
+
 /* (2) the rule over a stand-in database */
 const register = require('../lib/assign-register');
 const seat = (extra) => Object.assign({ identity: { identity_id: 'ACTOR-1', identity_type: 'actor', parent_entity_id: 'FIRM', hat: 'act' } }, extra || {});

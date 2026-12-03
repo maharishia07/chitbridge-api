@@ -99,6 +99,11 @@ const UNKNOWN = '99999999-9999-4999-8999-999999999999';
   ok('A marks unread the job B holds: 404, byte-identical to an unknown id\'s', heldWrite.status === 404 && heldWrite.same === unknownWrite.same, heldWrite.same + ' <> ' + unknownWrite.same);
   ok('B (the holder) marks it unread: not 404 (the holder\'s own writes pass)', (await call(B.token, 'POST', '/api/chits/' + j0 + '/unread')).status !== 404);
   ok('the manager writes on it: not 404', (await call(M.token, 'POST', '/api/chits/' + j0 + '/unread')).status !== 404);
+  /* the chit in the BODY (cb-security): an attachment filed under a held client job answers as under an unknown chit */
+  const fileUnder = (token, id) => call(token, 'POST', '/api/attachments', { chit_id: id, name: 'note.txt', mime: 'text/plain', data_base64: Buffer.from('hello ' + RUN).toString('base64') });
+  const attachHeld = await fileUnder(A.token, j0), attachNone = await fileUnder(A.token, UNKNOWN);
+  ok('POST /api/attachments under the job B holds, by A: answers exactly as under an unknown chit', attachHeld.same === attachNone.same && attachHeld.status !== 200, attachHeld.same + ' <> ' + attachNone.same);
+  ok('POST /api/attachments under it by B (the holder): not the unknown-chit answer', (await fileUnder(B.token, j0)).same !== attachNone.same);
   const pullHeld = await call(A.token, 'PUT', '/api/actors/assign/' + j0, { action: 'pull' });
   ok('A pulling the held client keeps its OWN refusal (the assign doors are outside the guard): 403, not 404', pullHeld.status === 403, pullHeld.same);
   const handBack = await call(B.token, 'PUT', '/api/actors/assign/' + j0, { action: 'return' });
