@@ -2513,13 +2513,9 @@ route('post', '/assets/:id/method', (req, shopId, setting, body) => {
 });
 /** POST /assets/:id/dispose { date, proceeds?, into?, client_ref } */
 // @does An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).
-route('post', '/assets/:id/dispose', (req, e, setting, body, by) => {
-  if (!UUID.test(String(req.params.id))) {
-    const x = new Error('Not found');
-    x.code = 'BOOKS_NOT_FOUND';
-    throw x;
-  }
-  return P().disposeAsset(e, setting, String(req.params.id), body, by);
+route('post', '/assets/:id/dispose', (req, shopId, setting, body, by) => {
+  if (!UUID.test(String(req.params.id))) throw Object.assign(new Error('Not found'), { code: 'BOOKS_NOT_FOUND' });
+  return P().disposeAsset(shopId, setting, String(req.params.id), body, by);
 });
 /** GET /depreciation/schedule?fy&through → { currency, fy, through, entity_basis, basis_assumed, basis_rule, assets: [{ asset_id, name, asset_class, put_to_use, cost_minor, rate_pct, ytd_minor, posted_minor, due_minor, wdv_after_minor }], by_class: [{ class, due_minor }], total_due_minor } — the depreciation to a day, posting nothing */
 // @does A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).
