@@ -86,9 +86,9 @@
    "key": "GET /api/books/bank/log",
    "path": "/api/books/bank/log",
    "mode": "offset",
-   "default": 100,
-   "max": 500,
-   "unasked": "everything"
+   "default": 200,
+   "max": 200,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/bank/statement-files",
@@ -336,7 +336,7 @@
    "mode": "offset",
    "default": 300,
    "max": 1000,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/crm/followups",
@@ -344,7 +344,7 @@
    "mode": "offset",
    "default": 300,
    "max": 1000,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/crm/parties",

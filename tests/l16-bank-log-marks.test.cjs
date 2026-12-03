@@ -55,11 +55,17 @@ function stub(all) {
     assert.strictEqual(out.marks_next, out.marks[0].seq);
   });
   await t('marks_before pages back: the older 1,000 come next, then marks_next is null', async () => {
-    const first = await BRL.read(stub(six), E, ACCOUNT, null, null);
+    const first = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 5000, before: null });
     const second = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 5000, before: first.marks_next });
     assert.strictEqual(second.marks.length, 1000);
     assert.strictEqual(second.marks[second.marks.length - 1].seq, first.marks[0].seq - 1);
     assert.strictEqual(second.marks_next, null);
+  });
+  await t('REQ-1133a: nothing asked is ONE default page, the newest 200, with marks_next to the older ones (not the 5000 ceiling)', async () => {
+    const out = await BRL.read(stub(six), E, ACCOUNT, null, null);
+    assert.strictEqual(out.marks.length, 200);
+    assert.strictEqual(out.marks[199].line_key, 'k6000');
+    assert.strictEqual(out.marks_next, out.marks[0].seq);
   });
   await t('marks_limit: a smaller page, and 0 reads no marks at all (the Bank home needs only the sign-offs)', async () => {
     const small = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 100 });

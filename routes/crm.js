@@ -382,12 +382,12 @@ router.post('/parties/:id/interactions', auth, noKey, ...checked('POST /parties/
   }
 });
 
-/** ?scope=mine|all|unassigned&done=0|1&page=&limit= → { followups, total, page, limit, late, today, shop_day, may } — one statement; none asked = every row */
+/** ?scope=mine|all|unassigned&done=0|1&page=&limit= → { followups, total, page, limit, late, today, shop_day, may } — one statement; none asked = one default page */
 // @does Optional scope, done flag and page in -> we read the shop's follow-ups with late and today counts -> a page of follow-ups and what the caller may do.
 router.get('/followups', auth, noKey, ...checked('GET /followups'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+      page = PL.pageArgs({ page: req.query.page, limit: req.query.limit || PAGE_DEFAULT }, PAGE_DEFAULT, PAGE_MAX); /* nothing asked = one default page (REQ-1133a) */
     const out = await withEntity(owner, (h) =>
       F.page(h, owner, { scope: ['mine', 'unassigned'].includes(req.query.scope) ? req.query.scope : 'all', done: String(req.query.done) === '1', me: byOf(req), page })
     );
@@ -515,7 +515,7 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
 router.get('/calls', auth, noKey, ...checked('GET /calls'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+      page = PL.pageArgs({ page: req.query.page, limit: req.query.limit || PAGE_DEFAULT }, PAGE_DEFAULT, PAGE_MAX); /* nothing asked = one default page (REQ-1133a) */
     const queue = await withEntity(owner, (h) =>
       require('../lib/crm-calls').queue(h, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write })
     );

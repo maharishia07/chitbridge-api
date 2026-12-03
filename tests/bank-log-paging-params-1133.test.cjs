@@ -25,11 +25,12 @@ t('the same value in both names is fine', marksPageOf({ limit: '5', marks_limit:
 t('two different values are refused, none wins', refused({ limit: '5', marks_limit: '6' }, 'MARKS_LIMIT_INVALID') && refused({ before: '5', marks_before: '6' }, 'MARKS_CURSOR_INVALID'));
 t('page is refused with the cursor sentence, not ignored', refused({ page: '2' }, 'MARKS_CURSOR_INVALID'));
 t('offset is refused too', refused({ offset: '10' }, 'MARKS_CURSOR_INVALID'));
-t('a blank page is no page', marksPageOf({ page: '' }).limit === 5000);
+t('a blank page is no page', marksPageOf({ page: '' }).limit === 200);
 const route = require('fs').readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8'), pageLimit = require(path.join(__dirname, '..', 'lib', 'page-limit.js'));
 t('the standard limit goes through limitOf in the route (1 to 200): 500 is capped to 200, never a 5000-row page', route.includes("pageLimit.limitOf(req.query.limit, 200, 200)") && pageLimit.limitOf('500', 200, 200) === 200 && pageLimit.limitOf('50', 200, 200) === 50);
 t('marks_limit keeps its own 0 to 5000 range: 5000 works, 0 reads none, 5001 is refused', marksPageOf({ marks_limit: '5000' }).limit === 5000 && marksPageOf({ marks_limit: '0' }).limit === 0 && refused({ marks_limit: '5001' }, 'MARKS_LIMIT_INVALID'));
 t('a cursor of 0 is still refused', refused({ before: '0' }, 'MARKS_CURSOR_INVALID'));
-t('nothing asked is the default page as before', JSON.stringify(marksPageOf({})) === '{"limit":5000,"before":null}');
+t('nothing asked is ONE default page of the newest 200 marks (REQ-1133a), not the 5000 ceiling', JSON.stringify(marksPageOf({})) === '{"limit":200,"before":null}');
+t('the register says the bank log is bounded when nothing is asked (REQ-1133a: the newest 200 marks, never the 5000 ceiling)', JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'docs', 'contracts', 'paged-read-routes.json'), 'utf8')).routes.find((r) => r.key === 'GET /api/books/bank/log').unasked === 'bounded');
 console.log(fail ? '\n' + fail + ' FAILED' : '\nall ok');
 process.exitCode = fail ? 1 : 0;
