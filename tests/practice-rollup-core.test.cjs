@@ -92,7 +92,7 @@ it('every placeholder of the page SQL has a value, for each sort, first page and
     assert.strictEqual(4 + params.length, highest, sort + ' ' + JSON.stringify(cursor) + ': placeholders vs params');
     for (let n = 5; n <= highest; n++) assert.ok(used.has(n), '$' + n + ' is skipped');
     assert.strictEqual(params[0], 51, 'limit + 1 (peek)');
-    assert.ok(/WHERE NOT s\.pending/.test(text) && /\$1::uuid/.test(text), 'firm named in the SQL');
+    assert.ok(/WHERE TRUE/.test(text) && !/NOT s\.pending/.test(text) && /\$1::uuid/.test(text), 'firm named in the SQL, pending rows paged too');
   }
 });
 it('the page SQL names the firm and joins the live set (a row of a client not in the set is unreachable)', () => assert.ok(/unnest\(\$2::uuid\[\], \$3::uuid\[\], \$4::boolean\[\]\)/.test(R.pageSql('urgency', null, 10).text)));
