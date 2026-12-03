@@ -446,12 +446,12 @@ async function ask(req, res, next) {
      * Customers are not person sessions (issueToken: no jti) — exactly the storefront's token.
      */
     if (found.identity && found.identity.identity_type === 'customer') {
-      const c = found.identity;
-      const row = (await boundRead(query, c.identity_id, 'SELECT otp_contact, phone FROM identities WHERE identity_id = $1', [c.identity_id])).rows[0] || {};
+      const customer = found.identity;
+      const row = (await boundRead(query, customer.identity_id, 'SELECT otp_contact, phone FROM identities WHERE identity_id = $1', [customer.identity_id])).rows[0] || {};
       const to = row.otp_contact || row.phone || '';
-      const otp = await identityAuth.issueOtp(query, c, undefined, 'customer');
-      if (to) askMail(sendOtp(to.includes('@') ? 'email' : 'phone', to, c.display_name, otp));
-      note(req, c, 'ask', 'otp');
+      const otp = await identityAuth.issueOtp(query, customer, undefined, 'customer');
+      if (to) askMail(sendOtp(to.includes('@') ? 'email' : 'phone', to, customer.display_name, otp));
+      note(req, customer, 'ask', 'otp');
       return answer(null, otp);
     }
 
@@ -1012,5 +1012,5 @@ router.post('/pin', auth, ...contract.checked('POST /pin', schemaOptions), pinCh
 router.openapi = { paths: contract.pathsOf(), schemas: {} }; // S9: the five routes that read an input (lib/signin-contract.js)
 
 router.handlers = { ask: askDoor, verify: verifyDoor, pin, checkLogin };
-Object.assign(router, { askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
+Object.assign(router, { askAnswerOf: () => (mailIsDown() ? MAIL_DOWN_ANSWER : ASK_ANSWER), askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
 module.exports = router;
