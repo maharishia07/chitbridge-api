@@ -50,6 +50,7 @@ const FEED_PAGE = 30,
 /** how far back the feed and the badge look — an integer, so it is safe inside the SQL text below */
 const FEED_DAYS = Math.max(1, parseInt(process.env.NOTIF_FEED_DAYS || '90', 10) || 90);
 /* RAIL-216: the buyer's `payment_marked` row has a NULL actor ON PURPOSE — `sl.action_by_identity_id <> $2` is then NULL (not true), so the bell and the badge never count it; do not rewrite that test as IS DISTINCT FROM (tests/rail-216-void-paid.test.cjs section 10) */
+const seatClosedSql = (headerAlias, statusAlias) => require('../lib/assign-register').seatClosedSql(headerAlias, statusAlias);
 const FEED_FROM = `FROM state_log sl
          JOIN chit_status cs
            ON cs.chit_id = sl.chit_id AND cs.entity_id = $1 AND cs.deleted_at IS NULL
@@ -63,6 +64,8 @@ const FEED_FROM = `FROM state_log sl
           AND NOT (${billPrivacy.billSql('ch', 'cs')} AND ${billPrivacy.foreignStepSql('sl', '$1')})
           /* A JOB chit's received copy is the sending firm's assignment record, not the client's work: never the client's news (Fable review A4; lib/work-rows keeps it out of the rows by the same marker) */
           AND NOT (cs.direction = 'received' AND ch.business_json ? 'job')
+          /* H-h1-008 PR1b: the SENT copy of a client job another person holds is not a seat's news either (the list twin of mayReadJob, assign-register seatClosedSql) */
+          AND (ch.chit_id IS NULL OR ${seatClosedSql('ch', 'cs')})
           AND NOT EXISTS (SELECT 1 FROM notif_dismissed nd
                            WHERE nd.entity_id = $1 AND nd.log_id = sl.log_id)
           /* ⚠️ BOUNDED (external review 2026-09-25): with no date bound this re-sorted the shop's WHOLE state_log on every
@@ -109,9 +112,9 @@ async function badgeOf(entity_id, caller_id, limit, internal, mayAnswer) {
     }
   }
   if (!counted) counted = await countOf(false);
-  const r = counted.rows[0] || { count: 0, total: 0, seen_at: null };
-  const asks = r.asks | 0; /* the owner's waiting firm requests: counted until answered, outside the watermark */
-  return { count: r.count + (r.news_fresh || 0) + asks, total: r.total + (r.news_total || 0), seen_at: r.seen_at, asks };
+  const answer = counted.rows[0] || { count: 0, total: 0, seen_at: null };
+  const asks = answer.asks | 0; /* the owner's waiting firm requests: counted until answered, outside the watermark */
+  return { count: answer.count + (answer.news_fresh || 0) + asks, total: answer.total + (answer.news_total || 0), seen_at: answer.seen_at, asks };
 }
 
 /** the feed page: the caller's newest events (one statement, the shared fragment FEED_FROM); the DISTINCT ON note inside says why it is wrapped */

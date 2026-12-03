@@ -42,6 +42,17 @@ SELECT * FROM (
            AND sl.action_by_identity_id IS DISTINCT FROM '00000000-0000-0000-0000-000000000000'
            AND NOT EXISTS (SELECT 1 FROM identities bpi WHERE bpi.identity_id = sl.action_by_identity_id AND bpi.parent_entity_id = '00000000-0000-0000-0000-000000000000')))
           AND NOT (cs.direction = 'received' AND ch.business_json ? 'job')
+          /* H-h1-008 PR1b: the sent copy of a client job another person holds is no seat's news (assign-register seatClosedSql, the list twin of mayReadJob) */
+          AND (ch.chit_id IS NULL OR (COALESCE((SELECT (to_jsonb(s) ->> 'client_access') IS NULL OR (to_jsonb(s) ->> 'client_access') = 'all' FROM entity_actor_settings s WHERE s.entity_id = cs.entity_id::uuid), true) OR NULLIF(current_setting('app.current_actor', true), '') IS NULL OR NULLIF(current_setting('app.current_actor', true), '') = cs.entity_id::text
+        OR NOT (ch.business_json ? 'job')
+        OR EXISTS (SELECT 1 FROM identities seat WHERE seat.identity_id = NULLIF(current_setting('app.current_actor', true), '')::uuid AND seat.parent_entity_id = cs.entity_id AND seat.hat = 'manager')
+        OR NOT ((ch.business_json -> 'job' ->> 'plug' = 'client' AND EXISTS (SELECT 1 FROM chit_status hcs
+            JOIN chit_header hch ON hch.chit_id = hcs.chit_id AND hch.entity_id = hcs.entity_id
+            CROSS JOIN LATERAL jsonb_array_elements(hch.all_recipients) hr
+           WHERE hcs.assigned_to_actor_id IS NOT NULL AND hcs.assigned_to_actor_id <> NULLIF(current_setting('app.current_actor', true), '')::uuid AND hcs.entity_id = cs.entity_id AND hcs.direction = 'sent'
+             AND hcs.deleted_at IS NULL AND hcs.current_status NOT IN ('completed','cancelled','rejected')
+             AND hch.business_json -> 'job' ->> 'plug' = 'client' AND (COALESCE(ch.business_json -> 'job' ->> 'role', '') = '' OR hch.business_json -> 'job' ->> 'role' = COALESCE(ch.business_json -> 'job' ->> 'role', ''))
+             AND hr ->> 'role' IS DISTINCT FROM 'sender' AND hr ->> 'entity_id' = (SELECT jr ->> 'entity_id' FROM jsonb_array_elements(ch.all_recipients) jr WHERE jr ->> 'role' IS DISTINCT FROM 'sender' LIMIT 1))))))
           AND NOT EXISTS (SELECT 1 FROM notif_dismissed nd
                            WHERE nd.entity_id = '00000000-0000-0000-0000-000000000000' AND nd.log_id = sl.log_id)
           AND sl.created_at > now() - interval '90 days'

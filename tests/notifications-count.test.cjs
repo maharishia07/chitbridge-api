@@ -94,7 +94,9 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
       .replace(/\$\{FEED_DAYS\}/g, String(Math.max(1, parseInt(process.env.NOTIF_FEED_DAYS || '90', 10) || 90)))
       /* the bill-privacy predicate it interpolates (lib/bill-privacy, 2026-10-01), filled in the same way */
       .replace("${billPrivacy.billSql('ch', 'cs')}", () => require(path.join(API, 'lib', 'bill-privacy')).billSql('ch', 'cs'))
-      .replace("${billPrivacy.foreignStepSql('sl', '$1')}", () => require(path.join(API, 'lib', 'bill-privacy')).foreignStepSql('sl', '$1')));
+      .replace("${billPrivacy.foreignStepSql('sl', '$1')}", () => require(path.join(API, 'lib', 'bill-privacy')).foreignStepSql('sl', '$1'))
+      /* the seat's list condition it interpolates (H-h1-008 PR1b: assign-register seatClosedSql), filled in the same way */
+      .replace("${seatClosedSql('ch', 'cs')}", () => require(path.join(API, 'lib', 'assign-register')).seatClosedSql('ch', 'cs')));
     assert.ok(countSql.indexOf(frag) >= 0, 'the count does not use FEED_FROM');
     assert.ok(feedSql.indexOf(frag) >= 0, 'the feed does not use FEED_FROM');
     assert.ok(/notif_dismissed/.test(frag) && /sl\.entity_id = \$1 OR sl\.action IN/.test(frag),
