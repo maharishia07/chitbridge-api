@@ -66,11 +66,6 @@ const grantFront = require('../middleware/books-grant'), firm = require('../lib/
 const PAGE_DEFAULT = 300,
   PAGE_MAX = 1000; /* one page of this file's follow-ups and calls (300 = the queue's old silent cut, now a page with a total) */
 
-/** the page a follow-up or call list is asked for: nothing asked = ONE default page (a limit with a fallback), never every row (REQ-1133a) */
-function firstPageOf(query) {
-  return PL.pageArgs({ page: query.page, limit: query.limit || PAGE_DEFAULT }, PAGE_DEFAULT, PAGE_MAX);
-}
-
 const ctx = (req) => auth.entityOf(req);
 const byOf = (req) => (req.identity && req.identity.identity_id) || null;
 const UUID = crm.UUID;
@@ -387,14 +382,14 @@ router.post('/parties/:id/interactions', auth, noKey, ...checked('POST /parties/
   }
 });
 
-/** ?scope=mine|all|unassigned&done=0|1&page=&limit= → { followups, total, page, limit, late, today, shop_day, may } — one statement; none asked = one default page */
+/** ?scope=mine|all|unassigned&done=0|1&page=&limit= → { followups, total, page, limit, late, today, shop_day, may } — one statement; none asked = one default page (REQ-1133a) */
 // @does Optional scope, done flag and page in -> we read the shop's follow-ups with late and today counts -> a page of follow-ups and what the caller may do.
 router.get('/followups', auth, noKey, ...checked('GET /followups'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = firstPageOf(req.query);
-    const out = await withEntity(owner, (h) =>
-      F.page(h, owner, { scope: ['mine', 'unassigned'].includes(req.query.scope) ? req.query.scope : 'all', done: String(req.query.done) === '1', me: byOf(req), page })
+      page = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const out = await withEntity(owner, (handle) =>
+      F.page(handle, owner, { scope: ['mine', 'unassigned'].includes(req.query.scope) ? req.query.scope : 'all', done: String(req.query.done) === '1', me: byOf(req), page })
     );
     /* S34: the pager's keys (capped and cap_note only when the page was cut short), the counts, the shop's day, then may */
     // prettier-ignore
@@ -520,9 +515,9 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
 router.get('/calls', auth, noKey, ...checked('GET /calls'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = firstPageOf(req.query);
-    const queue = await withEntity(owner, (h) =>
-      require('../lib/crm-calls').queue(h, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write })
+      page = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const queue = await withEntity(owner, (handle) =>
+      require('../lib/crm-calls').queue(handle, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write })
     );
     /* S34: the pager's keys (capped and cap_note only when the page was cut short), then the call desk's own (lib/crm-calls queueAnswer) */
     // prettier-ignore
