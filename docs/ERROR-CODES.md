@@ -23,7 +23,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | AI_UNAVAILABLE | 503 | AI not connected | The AI is not available just now. | Try again later, or raise the request by hand. | capture | 2026-10-23 |
 | ALL_REFUSED | varies | All refused | Every send was refused, so nothing went out. | Open Offers sent to see why. | marketing-results | 2026-10-22 |
 | ALL_SENT | varies | All sent | Not an error. Everything on this counter has been sent. | Nothing to do. | verdict | 2026-10-22 |
-| ALREADY_ASSIGNED | 400 | Already assigned | Someone already holds this task. | Ask them to hand it back first. | actors | 2026-10-23 |
+| ALREADY_ASSIGNED | 409 | Already assigned | Someone just took this. | Pick another one, or ask them to hand it back. | actors | 2026-10-23 |
 | ALREADY_CLAIMED | 409 | Already claimed | This business has already been claimed. | Sign in with its claim code, or ask the network for a new one. | network | 2026-10-23 |
 | ALREADY_IN_BOX | 409 | Statement already kept | This statement file is already kept for this account. | Open the kept statement instead of adding it again. | books | 2026-11-17 |
 | ALREADY_PAID | 409 | Already paid | This looks like a payment you already recorded. | Check the list, then confirm if it is really a new one. | books | 2026-10-22 |
