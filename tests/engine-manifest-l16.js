@@ -17,6 +17,8 @@ const INFRA = [
   'bank-statement-page.js',
   'bill-checks.js',
   'books-evidence.js',
+  'books-missed-years.js', /* REQ rule 16: previews and posts an asset's missed years; the ENGINE works every figure, the api's one minor-unit arithmetic adds them */
+  'books-year-waits.js', /* names what a year close waits on (assets, method, the shop's day); no figure, no rule */
   'books-start.js', /* PATTERN-A: the books' start day, one reader; dates only, no money or tax rule */
   'books-box-rows.js', /* W-40: lists a return box's ledgers from the rows it was read from; no sum, no rule */
   'books-tax-invoice-mark.js', /* W-42: writes the owner's held word through review-mark after a post; no rule, no money */

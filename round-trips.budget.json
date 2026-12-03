@@ -2870,6 +2870,22 @@
       "status": 200,
       "basis": "live from sit-in 2026-11-06"
     },
+    "GET /api/books/assets/:id/missed-years": {
+      "file": "books.js",
+      "trips": 8,
+      "wire": null,
+      "fired": true,
+      "status": 422,
+      "basis": "REQ rule 16 hand count by reading the code path (no run): begin, the register probe, the asset, the methods, the log, the periods read by postingDateFor, commit; the engine works every year in memory (no query per year). The offline stub reaches a 422 floor; live measure on sit-au after land."
+    },
+    "POST /api/books/assets/:id/missed-years": {
+      "file": "books.js",
+      "trips": 20,
+      "wire": null,
+      "fired": true,
+      "status": 422,
+      "basis": "REQ rule 16 hand count: the preview's 7 reads, then per missed year ONE source_ref read, ONE posting (about 5) and ONE register update; 2 years = 7 + 2 x 6 = 19, ceiling 20. The offline stub reaches a 422 floor; live measure on sit-au after land."
+    },
     "POST /api/books/assets/:id/method": {
       "file": "books.js",
       "trips": 4,
