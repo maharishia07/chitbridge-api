@@ -3,6 +3,7 @@
  * Fails when: the stamp is undone (a staff entry loses its name/role) · an owner entry carries the company name · a job stamps a person · an adviser loses firm/role ·
  * an old row (no role) is read as a person · insertEntry stops asking books-person · another file than books-store writes by_role.
  * Run: node tests/books-person-stamp.test.cjs
+ * @guard
  * CARD 14-accounting/ledger-accounts-day-book-entries-reverse
  */
 'use strict';
@@ -44,5 +45,5 @@ async function stamped(wrap) {
   const strays = ['lib', 'routes', 'middleware'].flatMap((d) => fs.readdirSync(path.join(__dirname, '..', d)).filter((f) => /\.js$/.test(f)).map((f) => d + '/' + f)).filter((f) => !['lib/books-store.js', 'lib/books-person.js', 'lib/books-daybook.js'].includes(f) && /by_role/.test(src(f)));
   ok('no other file writes by_role', strays.length === 0, strays.join(', '));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

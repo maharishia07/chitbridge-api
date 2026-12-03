@@ -288,11 +288,6 @@ function attachActorRow(identity, actor) {
   identity.can_see_costs = actor.can_see_costs === true;
 }
 
-/** V2-03: the signed-in person an entry is stamped with: { name, owner } for a person's login, null for a key (a till or connector is no person). The owner test is lib/owner.isOwner, never display_name (the company's). */
-function personOfRequest(req) {
-  return req.api_key ? null : { name: req.identity.display_name || null, owner: require('../lib/owner').isOwner(req) };
-}
-
 const auth = async (req, res, next) => {
   if (req && DECIDED.has(req)) return require('../lib/reqctx').runWithActor(req.identity.identity_id, () => require('./hat-gate')(req, res, next));
   try {
@@ -356,7 +351,7 @@ const auth = async (req, res, next) => {
      * write "the business changed it" into a column that exists to name someone.
      */
     DECIDED.add(req);
-    return require('../lib/reqctx').runWithActor(req.identity.identity_id, () => gate(req, res, next), personOfRequest(req)); /* V2-03: the ONE place the signed-in person is set */
+    return require('../lib/reqctx').runWithActor(req.identity.identity_id, () => gate(req, res, next), require('../lib/books-person').personOfRequest(req)); /* V2-03: the ONE place the person is set */
   } catch (err) {
     if (err.name === 'TokenExpiredError') {
       return refusedWith(req, res, 401, 'TOKEN_EXPIRED', { error: 'Unauthorised', message: 'Token expired — please log in again' });
