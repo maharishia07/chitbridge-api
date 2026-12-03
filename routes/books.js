@@ -2203,17 +2203,17 @@ router.get('/periods', auth, periodsReader, on, ...checked('GET /periods'), asyn
   try {
     const e = ctx(req);
     const fy = req.query.fy ? String(req.query.fy) : null;
-    const { rows, figures, setting, taxStates, trail, marks } = await withEntity(e, async (h) => {
-      const all = await S.periods(h, e, null),
-        books = await B.settingOf(h, e);
-      const figures = await S.periodFigures(h, e, null); /* every year: the books start and the lock line are read across years, whatever year the page asks */
+    const { rows, figures, setting, taxStates, trail, marks } = await withEntity(e, async (handle) => {
+      const all = await S.periods(handle, e, null),
+        books = await B.settingOf(handle, e);
+      const figures = await S.periodFigures(handle, e, null); /* every year: the books start and the lock line are read across years, whatever year the page asks */
       /* REP-69 A: the months are chosen by entries, not by an SV sum: a bank-fed client has income and no SV entry. ONE-FIGURE: a month's "sales" is the profit and loss's income for that month (its total_income_minor: the sales ledgers, before tax) — the entry totals the store sums carry the tax in them, so they only count the entries */
       const byMonth = new Map(all.map((item) => [item.fiscal_year + '|' + Number(item.period), item]));
       const withSales = !req.reads_money ? [] : figures.filter((x) => x.entries > 0 && byMonth.get(x.fiscal_year + '|' + x.period) && Number(x.period) >= 1);
-      const monthlyPl = await B.profitAndLossMonths(h, e, withSales.map((x) => { const month = byMonth.get(x.fiscal_year + '|' + x.period); return { from: E.ymd(month.start_date), to: E.ymd(month.end_date) }; })); /* ONE read of the lines for every month, the P&L engine once per month */
+      const monthlyPl = await B.profitAndLossMonths(handle, e, withSales.map((x) => { const month = byMonth.get(x.fiscal_year + '|' + x.period); return { from: E.ymd(month.start_date), to: E.ymd(month.end_date) }; })); /* ONE read of the lines for every month, the P&L engine once per month */
       withSales.forEach((item, n) => { item.sales_minor = Number(monthlyPl[n].total_income_minor || 0); item.profit_minor = Number(monthlyPl[n].profit_minor || 0); /* C-F-01: income less expenses, before tax, from the same P&L read: a month of rent and fees is a loss, not "no income" */ });
-      const marks = req.query.marks ? await require('../db').trySavepoint(h, () => require('../lib/books-period-choices').checkedByMonth(h, e, all, figures), null) : null; /* a read that fails inside the transaction is rolled back to its savepoint: the picker then names no count. ?marks=1: each month's checked n of m (review-mark's rule, one read) */
-      return { rows: all, figures, setting: books, taxStates: await P().returnStatesFor(h, e, books, all), trail: await S.lockTrail(h, e, fy), marks };
+      const marks = req.query.marks ? await require('../db').trySavepoint(handle, () => require('../lib/books-period-choices').checkedByMonth(handle, e, all, figures), null) : null; /* a read that fails inside the transaction is rolled back to its savepoint: the picker then names no count. ?marks=1: each month's checked n of m (review-mark's rule, one read) */
+      return { rows: all, figures, setting: books, taxStates: await P().returnStatesFor(handle, e, books, all), trail: await S.lockTrail(handle, e, fy), marks };
     });
     /* the dates as dates ('YYYY-MM-DD'), never a Date through JSON — that is the day before, east of UTC */
     const dated = rows.map((item) => Object.assign({}, item, { start_date: E.ymd(item.start_date), end_date: E.ymd(item.end_date) }));
@@ -2508,10 +2508,10 @@ async function movedByLockNotes(owner, form) {
   const moved = (await withEntity(owner, (h) => S.movedByLock(h, owner))).filter((entry) => inSpan(entry.posting_date) || inSpan(entry.doc_date));
   return moved.map((entry) => entry.entry_no + ' · ' + entry.words);
 }
-/** TOUR-FIX1: the 200 answer of a return that is made from the rail, not the ledgers (India: GSTR-1 / 3B) */
-function returnFromRailAnswer(err) {
+/** TOUR-FIX1: the 200 answer of a return that is made from the rail, not the ledgers (India: GSTR-1 / 3B); NW-15: a shop that SAID it is not registered hears the sentence AU and AE say (books-return-registration.notRegisteredWhy) */
+function returnFromRailAnswer(err, registration) {
   const pack = err.pack || null;
-  const why = pack === 'IN' ? "Your GSTR-1 and GSTR-3B are made from your bills, not from these books. Close and pay the month's GST here." : err.message;
+  const why = registration === 'unregistered' ? require('../lib/books-return-registration').notRegisteredWhy(pack, 'GST return') : pack === 'IN' ? "Your GSTR-1 and GSTR-3B are made from your bills, not from these books. Close and pay the month's GST here." : err.message;
   return { form: null, pack, code: err.code, why, rail: pack === 'IN' ? '/api/tax/gstr' : null };
 }
 /** GET /returns?period&frequency&simpler&stagger&emirate — BAS1: the shop's OWN return (AU BAS · AE VAT201) READ from the posted books for one period, with the pack's period
@@ -2529,7 +2529,7 @@ router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async 
     // prettier-ignore
     res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, needs_code: form.needs_code, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers });
   } catch (err) {
-    if (err && err.code === 'RETURN_FROM_RAIL') return res.json(returnFromRailAnswer(err));
+    if (err && err.code === 'RETURN_FROM_RAIL') return res.json(returnFromRailAnswer(err, await require('../lib/country-setup').registrationOfShop(ctx(req)).catch(require('../lib/logger').orElse('GET /returns: the registration answer', null))));
     problem(req, res, refusalOf(err, req));
   }
 });
@@ -2670,7 +2670,7 @@ router.post('/fx-revalue', auth, noKey, on, owner, ...checked('POST /fx-revalue'
 
 router.openapi = { paths: pathsOf(), schemas: {} };
 module.exports = router;
-module.exports._test = { isOwner, minorOf, flat, manifestView, sourceOf };
+module.exports._test = { isOwner, minorOf, flat, manifestView, sourceOf, returnFromRailAnswer };
 /* the books' refusals answered the same way from another door (routes/chits.js POST /:chit_id/payment — drift D1) */
 module.exports.fail = fail;
 /* the gates every ledger route sits behind, for a sibling router that must keep the ledger's rules (routes/books-money.js) */
