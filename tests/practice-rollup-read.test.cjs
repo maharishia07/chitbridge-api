@@ -106,6 +106,13 @@ const call = (query, extra) => R.storedPractice('F', Object.assign({ actor: 'me'
     await assert.rejects(() => call({ held: 'all', limit: 2, bank: 'reconciled', cursor: page.next }), (e) => e.code === 'CURSOR_STALE' && e.status === 400);
     await call({ held: 'all', limit: 2, bank: 'none', cursor: page.next });
   });
+  await it('a request with ONLY a filter word takes the stored path: a good value narrows, a bad value is 422 (never dropped)', async () => {
+    assert.strictEqual(R.wanted({ status: 'help' }), true); assert.strictEqual(R.wanted({ role: 'auditor' }), true); assert.strictEqual(R.wanted({ page: '1', limit: '50' }), false);
+    seed(5, () => null); world.match = new Set(['c2', 'c4']);
+    const answer = await call({ status: 'help' });
+    assert.deepStrictEqual(answer.clients.map((c) => c.entity_id).sort(), ['c2', 'c4']); assert.strictEqual(answer.counts.everyone, 2);
+    await assert.rejects(() => call({ status: 'bogus' }), (e) => e.status === 422 && e.code === 'FILTER_VALUE_NOT_ALLOWED'); world.match = null;
+  });
   await it('the new sorts are accepted and the page answers (name, oldest, due, ends)', async () => {
     seed(5, () => null);
     for (const sort of ['health', 'name', 'oldest', 'due', 'ends']) assert.ok((await call({ held: 'all', sort })).clients.length > 0, sort);
