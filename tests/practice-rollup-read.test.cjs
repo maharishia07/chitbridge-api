@@ -29,7 +29,7 @@ stand('../db', { withEntity: async (firm, fn) => fn({ query: async (text, params
 } }) });
 stand('../lib/books-practice', { stageWords: () => ({}), eachInSlices: async (ids) => { trips++; return { rows: ids.map((id) => ({ entity_id: id, n: 3 })) }; }, filingVerbOf: () => 'lodge', readLiveClients: async () => ({ kept: world.clients, holders: world.holders, zone: { country: 'AU' }, ended: 0, own_trade: false }) });
 stand('../lib/books-grant', { asEntity: async (firm, fn) => { trips++; return fn({}); }, roleColumnsReady: async () => false, writeLogRows: async (tx, wr, rows) => { logged.push(rows.length); } });
-stand('../lib/books-baseline', { TABLE: 'books_review_baseline', LIST_READ: 'list' });
+stand('../lib/books-baseline', { TABLE: 'books_review_baseline', LIST_READ: 'list', sinceFor: (points, client, grantStart) => ({ at: grantStart || null, never: true }), changedWhere: (alias, param) => alias + '.created_at > ' + param + '::timestamptz' });
 const R = require('../lib/practice-rollup-read');
 const boundBand = (answer) => answer.band.bands.flatMap((one) => one.tiles || []);
 const call = (query, extra) => R.storedPractice('F', Object.assign({ actor: 'me', query, today: '2026-12-03', roles: ['auditor'] }, extra), ['auditor'], { books_review_baseline: true });
@@ -98,4 +98,4 @@ const call = (query, extra) => R.storedPractice('F', Object.assign({ actor: 'me'
     assert.ok(answer.as_of_oldest);
   });
   console.log('\n  ' + checks + ' checks');
-})().catch((failure) => { console.error(failure); process.exit(1); });
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });
