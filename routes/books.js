@@ -1019,16 +1019,16 @@ async function partyOf(db, e, party) {
 }
 /** M30: who is asking (viewer · commenter · editor — lib/access, the rail ladder) and the shop's own name (the advice names its sender; a co-assist's token names the person) */
 const levelOf = (req) => require('../lib/access').levelOf(req.identity);
-async function meName(req, db, e) {
-  return req.identity && req.identity.identity_type === 'entity' && req.identity.display_name ? req.identity.display_name : (await S.shopName(db, e)) || 'We';
+async function meName(req, db, entity) {
+  return req.identity && req.identity.identity_type === 'entity' && req.identity.display_name ? req.identity.display_name : (await S.shopName(db, entity)) || 'We';
 }
 /* RAIL-146i/m/n: the three reader cuts (forReader, forPayer, forBooksDoor) live in lib/seat-cut.js (ONEP-4): ONE can_see_costs read, the dues-view rules, the owner's bytes untouched */
 const { forReader, forPayer, forBooksDoor } = require('../lib/seat-cut');
 /** MONEY-01 A7: the four reports show costs and margins, so a reader without can_see_costs is refused in these words (fail closed; no cost-stripped variant) */
 const REPORT_COST_BLIND_SAY = 'Your access does not include costs and margins, so this report is hidden.';
 /** B3: a kept bank statement shows every supplier payment, so a reader without can_see_costs is refused (403 COST_BLIND) — the SAME ONE test /bank/rail asks (lib/cost.isCostBlind, fail-closed; a grant's can_see_costs rides the acting identity). true = answered. */
-async function costBlindStops(req, res, e, words) {
-  if (!(await require('../lib/cost').isCostBlind(req, e))) return false;
+async function costBlindStops(req, res, entity, words) {
+  if (!(await require('../lib/cost').isCostBlind(req, entity))) return false;
   const said = words || require('../lib/cost').COST_BLIND_READ_SAY;
   problem(req, res, { status: 403, code: 'COST_BLIND', detail: said, legacy: { error: 'Not permitted', message: said } });
   return true;
@@ -2053,21 +2053,25 @@ router.post('/compare/snapshots', auth, noKey, on, moneyReader, ...checked('POST
     problem(req, res, refusalOf(err, req));
   }
 });
-/** the compare for one snapshot: its parts and our figures for its period in ONE transaction (chart · the period's entry lines · TB / P&L / BS · the BAS / VAT201);
- *  India's GSTR-3B is the rail's own read (lib/tax-copy ledgerFor) after it — the one second read. Each of our parts that cannot be read is said, not thrown. */
-async function compareRead(req) {
-  const e = ctx(req),
-    id = String(req.params.id);
-  if (!UUID.test(id)) {
-    const x = new Error('Not found');
-    x.code = 'BOOKS_NOT_FOUND';
-    throw x;
+/** India's own GSTR-3B for the month of `to`, read from the rail (lib/tax-copy ledgerFor); a month it cannot read whole comes back as a refused Error that the compare says on that part, never a short month compared */
+async function indiaReturnFromRail(entity, to) {
+  try {
+    const taxCopy = require('../lib/tax-copy'),
+      taxLines = require('../lib/tax-lines'),
+      ledgerCopy = await taxCopy.ledgerFor(entity, to.slice(0, 7), { carriedItc: true });
+    if ((ledgerCopy.dropped || []).length) throw new Error('ACC-266 C5: ' + ledgerCopy.dropped.length + ' bill(s) could not be read — a short month is not compared');
+    return Object.assign(PR.gstr3bBoxes(taxLines.gstr3b(ledgerCopy.ledger, ledgerCopy.me, ledgerCopy.bounds.period)), { short: 'GSTR-3B' });
+  } catch (err) {
+    const unread = new Error('Our GSTR-3B for ' + to.slice(0, 7) + ' could not be read from the rail.');
+    unread.refused = true;
+    return unread;
   }
-  const pack = B.packOf(req.books),
-    currency = curOf(req);
-  const fetched = await withEntity(e, async (db) => {
+}
+/** the snapshot's parts and OUR figures for its period, read in ONE transaction; each of our parts an engine refuses is the refusal itself, said on that part → { parts, chart, lines, ours, from, to } */
+async function compareFetch(req, entity, id, pack) {
+  return withEntity(entity, async (db) => {
     if (!(await S.compareReady())) throw notMigrated();
-    const parts = await S.compareParts(db, e, id);
+    const parts = await S.compareParts(db, entity, id);
     if (!parts.length) {
       const x = new Error('That snapshot is not here.');
       x.code = 'BOOKS_NOT_FOUND';
@@ -2086,30 +2090,33 @@ async function compareRead(req) {
         return err instanceof Error ? err : new Error(String(err));
       }
     };
-    const chart = await S.accounts(db, e),
-      lines = await S.entryLines(db, e, from, to, null, null);
-    if (hasPart('tb')) ours.tb = await partOrRefusal(() => B.trialBalance(db, e, to));
-    if (hasPart('pl')) ours.pl = await partOrRefusal(() => B.profitAndLoss(db, e, from, to));
-    if (hasPart('bs')) ours.bs = await partOrRefusal(() => B.balanceSheet(db, e, to, B.entityBasisOf(req.books)));
+    const chart = await S.accounts(db, entity),
+      lines = await S.entryLines(db, entity, from, to, null, null);
+    if (hasPart('tb')) ours.tb = await partOrRefusal(() => B.trialBalance(db, entity, to));
+    if (hasPart('pl')) ours.pl = await partOrRefusal(() => B.profitAndLoss(db, entity, from, to));
+    if (hasPart('bs')) ours.bs = await partOrRefusal(() => B.balanceSheet(db, entity, to, B.entityBasisOf(req.books)));
     if (hasPart('ret') && pack.id !== 'IN') {
       const returnPart = parts.find((item) => item.part === 'ret'),
         full = (returnPart.rows || []).some((item) => /^G(2|3|10|11)\b/i.test(String(item.name)));
-      ours.ret = await partOrRefusal(() => P().taxReturn(e, req.books, { on: to, simpler: full ? '0' : undefined }, db));
+      ours.ret = await partOrRefusal(() => P().taxReturn(entity, req.books, { on: to, simpler: full ? '0' : undefined }, db));
     }
     return { parts, chart, lines, ours, from, to };
   });
-  if (fetched.parts.some((item) => item.part === 'ret') && pack.id === 'IN') {
-    try {
-      const taxCopy = require('../lib/tax-copy'),
-        taxLines = require('../lib/tax-lines'),
-        ledgerCopy = await taxCopy.ledgerFor(e, fetched.to.slice(0, 7), { carriedItc: true });
-      if ((ledgerCopy.dropped || []).length) throw new Error('ACC-266 C5: ' + ledgerCopy.dropped.length + ' bill(s) could not be read — a short month is not compared');
-      fetched.ours.ret = Object.assign(PR.gstr3bBoxes(taxLines.gstr3b(ledgerCopy.ledger, ledgerCopy.me, ledgerCopy.bounds.period)), { short: 'GSTR-3B' });
-    } catch (err) {
-      fetched.ours.ret = new Error('Our GSTR-3B for ' + fetched.to.slice(0, 7) + ' could not be read from the rail.');
-      fetched.ours.ret.refused = true;
-    }
+}
+/** the compare for one snapshot: its parts and our figures for its period in ONE transaction (chart · the period's entry lines · TB / P&L / BS · the BAS / VAT201);
+ *  India's GSTR-3B is the rail's own read (lib/tax-copy ledgerFor) after it — the one second read. Each of our parts that cannot be read is said, not thrown. */
+async function compareRead(req) {
+  const e = ctx(req),
+    id = String(req.params.id);
+  if (!UUID.test(id)) {
+    const x = new Error('Not found');
+    x.code = 'BOOKS_NOT_FOUND';
+    throw x;
   }
+  const pack = B.packOf(req.books),
+    currency = curOf(req);
+  const fetched = await compareFetch(req, e, id, pack);
+  if (fetched.parts.some((item) => item.part === 'ret') && pack.id === 'IN') fetched.ours.ret = await indiaReturnFromRail(e, fetched.to);
   const comparison = PR.compare({ parts: fetched.parts, chart: fetched.chart, ours: fetched.ours, lines: fetched.lines, currency: currency, from: fetched.from, to: fetched.to });
   const firstPart = fetched.parts[0];
   return Object.assign(
