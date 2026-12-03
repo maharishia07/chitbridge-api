@@ -98,7 +98,7 @@ const reqOf = (body) => ({ body, identity: { identity_id: FIRM, identity_type: '
   check('mixed 3 jobs + 12 tasks: jobs never capped, tasks stop at 10: assigned 13, skipped 2', mix.assigned.length === 13 && mix.skipped.length === 2, JSON.stringify([mix.assigned.length, mix.skipped.length]));
   check('mixed: only the 10 tasks are counted (10 writes)', countWrites() === 10, String(countWrites()));
 
-  /* push: CAPACITY (3 Dec): a task to a full seat is REFUSED (409, the bulk door's code), a job is never capped or counted */
+  /* push: CAPACITY (3 Dec): a task to a full seat warns (a manual hand-assign is never refused on the cap); a job is never capped or counted */
   const pushChit = require(path.join(API, 'lib', 'actors-assign-jobs')).ASSIGN_JOBS.push;
   const push = async (plug) => {
     const seen = { body: null, status: 200 };
@@ -113,10 +113,10 @@ const reqOf = (body) => ({ body, identity: { identity_id: FIRM, identity_type: '
   check('push a job to a full seat: not refused, no warning', pj.status === 200 && pj.body && pj.body.warning === null, JSON.stringify(pj));
   check('push a job: the count is not written', jobPushWrites === 0, String(jobPushWrites));
   const pt = await push(null);
-  check('push a task to a full seat: refused 409 ASSIGN_AT_CAPACITY, nothing written', pt.status === 409 && JSON.stringify(pt.body).includes('ASSIGN_AT_CAPACITY') && countWrites() === 0, JSON.stringify(pt));
+  check('push a task to a full seat: ALLOWED with the warning "at maximum load" (a human may exceed the cap, DECISIONS-SLICE1 (d)); the count is written (1)', pt.status === 200 && /at maximum load/.test((pt.body && pt.body.warning) || '') && countWrites() === 1, JSON.stringify(pt));
   Object.assign(seat, { current_task_count: 9 });
   const pr = await push(null);
-  check('push a task to a seat with room: 200 and the count is written (1)', pr.status === 200 && countWrites() === 1, JSON.stringify(pr));
+  check('push a task to a seat with room: 200, no warning, the count is written (1)', pr.status === 200 && pr.body.warning === null && countWrites() === 1, JSON.stringify(pr));
 
   /* the auto door */
   const { autoAssign } = require(path.join(API, 'lib', 'auto-assign'));

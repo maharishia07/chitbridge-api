@@ -2,11 +2,11 @@
 /**
  * tests/assign-capacity.realstack.cjs - CAPACITY (3 Dec 2026): max_tasks is ONE rule at every door, on a REAL server and a REAL Postgres (RLS on, as cb_app), a throwaway database only.
  * HAND-COMPUTED (shop S: owner; staff X max_tasks 2, staff Y max_tasks 10; six open unassigned tasks T1..T6 planted):
- *   1 pull   X pulls T1 and T2: 200, 200 (count 2). X pulls T3: 409 ASSIGN_AT_CAPACITY, T3 stays unassigned, count stays 2.
- *   2 push   the owner pushes T3 to X: 409 ASSIGN_AT_CAPACITY (the same code and sentence as the pull). The owner pushes T3 to Y: 200, Y's count 1.
- *   3 bulk   the owner bulk-assigns [T4, T5] to X: assigned 0, both skipped with code ASSIGN_AT_CAPACITY (the same code again), X's count stays 2.
- *   4 same   the three refusals carry one code; Y (room) takes T4 by pull: 200 (the rule is the person's number, not a global one).
- *   5 held   the owner pushes T1 (X's own) to X again: not refused (it adds nothing).
+ * DECISIONS-SLICE1 (d): the cap limits AUTO-assign; a human may exceed it, so the single doors WARN; the bulk door keeps its coded per-row skip (slice 1 line 79).
+ *   1 pull   X pulls T1 and T2: 200, no warning (count 2). X pulls T3 at the cap: 200 WITH the warning "at maximum load"; X holds T3, count 3.
+ *   2 push   the owner pushes T4 to X (over the cap): 200 with the same warning, count 4. The owner pushes T5 to Y (room): 200, no warning, Y's count 1.
+ *   3 bulk   the owner bulk-assigns [T6] to X: assigned 0, skipped with code ASSIGN_AT_CAPACITY, X's count stays 4.
+ *   4 same   Y (room) pulls T6: 200, no warning (the rule is the person's own number).
  * Run: DATABASE_URL=postgres://cb_app:cbapp@127.0.0.1:55421/cb_x JWT_SECRET=... node tests/assign-capacity.realstack.cjs --base http://127.0.0.1:3611
  * CARD 01-rail-core-the-chit/assign
  */
@@ -59,30 +59,26 @@ const code = (r) => r.body && r.body.code;
   const T = []; for (let n = 0; n < 6; n++) T.push(await task(S));
 
   console.log('1 pull');
-  ok('X pulls T1: 200', (await call(X.token, 'PUT', '/api/actors/assign/' + T[0], { action: 'pull' })).status === 200);
-  ok('X pulls T2: 200', (await call(X.token, 'PUT', '/api/actors/assign/' + T[1], { action: 'pull' })).status === 200);
-  const full = await call(X.token, 'PUT', '/api/actors/assign/' + T[2], { action: 'pull' });
-  ok('X pulls T3 at max_tasks 2: 409 ASSIGN_AT_CAPACITY', full.status === 409 && code(full) === 'ASSIGN_AT_CAPACITY', JSON.stringify(full));
-  ok('T3 stays unassigned, X\'s count stays 2', (await holder(S, T[2])) === null && (await countOf(S, X.id)) === 2);
+  const p1 = await call(X.token, 'PUT', '/api/actors/assign/' + T[0], { action: 'pull' }), p2 = await call(X.token, 'PUT', '/api/actors/assign/' + T[1], { action: 'pull' });
+  ok('X pulls T1 and T2: 200, no warning', p1.status === 200 && p2.status === 200 && p1.body.warning === null && p2.body.warning === null, JSON.stringify([p1.body, p2.body]));
+  const over = await call(X.token, 'PUT', '/api/actors/assign/' + T[2], { action: 'pull' });
+  ok('X pulls T3 at max_tasks 2: 200 with the warning "at maximum load"', over.status === 200 && /at maximum load/.test((over.body && over.body.warning) || ''), JSON.stringify(over));
+  ok('X holds T3, count 3', (await holder(S, T[2])) === X.id && (await countOf(S, X.id)) === 3);
 
   console.log('2 push');
-  const push = await call(S.token, 'PUT', '/api/actors/assign/' + T[2], { action: 'push', target_actor_id: X.id });
-  ok('the owner pushes T3 to X: 409 ASSIGN_AT_CAPACITY, the same code', push.status === 409 && code(push) === 'ASSIGN_AT_CAPACITY', JSON.stringify(push));
-  ok('the sentence is the same for pull and push (the same register row)', !!(full.body && push.body) && full.body.title === push.body.title, JSON.stringify([full.body, push.body]));
-  const toY = await call(S.token, 'PUT', '/api/actors/assign/' + T[2], { action: 'push', target_actor_id: Y.id });
-  ok('the owner pushes T3 to Y (room): 200, Y\'s count 1', toY.status === 200 && (await countOf(S, Y.id)) === 1, JSON.stringify(toY));
+  const push = await call(S.token, 'PUT', '/api/actors/assign/' + T[3], { action: 'push', target_actor_id: X.id });
+  ok('the owner pushes T4 to X over the cap: 200 with the same warning, count 4', push.status === 200 && /at maximum load/.test((push.body && push.body.warning) || '') && (await countOf(S, X.id)) === 4, JSON.stringify(push));
+  const toY = await call(S.token, 'PUT', '/api/actors/assign/' + T[4], { action: 'push', target_actor_id: Y.id });
+  ok('the owner pushes T5 to Y (room): 200, no warning, Y\'s count 1', toY.status === 200 && toY.body.warning === null && (await countOf(S, Y.id)) === 1, JSON.stringify(toY));
 
   console.log('3 bulk');
-  const bulk = await call(S.token, 'POST', '/api/chits/assign-bulk', { chit_ids: [T[3], T[4]], target_actor_id: X.id });
-  ok('bulk [T4, T5] to X: assigned 0, both skipped with ASSIGN_AT_CAPACITY', bulk.status === 200 && bulk.body.assigned === 0 && bulk.body.skipped.length === 2 && bulk.body.skipped.every((skip) => skip.code === 'ASSIGN_AT_CAPACITY'), JSON.stringify(bulk.body));
-  ok('X\'s count stays 2', (await countOf(S, X.id)) === 2);
+  const bulk = await call(S.token, 'POST', '/api/chits/assign-bulk', { chit_ids: [T[5]], target_actor_id: X.id });
+  ok('bulk [T6] to X: assigned 0, skipped with ASSIGN_AT_CAPACITY (the bulk door keeps its coded skip)', bulk.status === 200 && bulk.body.assigned === 0 && bulk.body.skipped.length === 1 && bulk.body.skipped[0].code === 'ASSIGN_AT_CAPACITY', JSON.stringify(bulk.body));
+  ok('X\'s count stays 4', (await countOf(S, X.id)) === 4);
 
   console.log('4 the number is the person\'s own');
-  ok('Y pulls T4: 200', (await call(Y.token, 'PUT', '/api/actors/assign/' + T[3], { action: 'pull' })).status === 200);
-
-  console.log('5 a chit already held adds nothing');
-  const again = await call(S.token, 'PUT', '/api/actors/assign/' + T[0], { action: 'push', target_actor_id: X.id });
-  ok('the owner pushes T1 (X\'s own) to X again: not refused for capacity', code(again) !== 'ASSIGN_AT_CAPACITY', JSON.stringify(again));
+  const yPull = await call(Y.token, 'PUT', '/api/actors/assign/' + T[5], { action: 'pull' });
+  ok('Y pulls T6: 200, no warning', yPull.status === 200 && yPull.body.warning === null, JSON.stringify(yPull));
 
   console.log(pass + ' pass, ' + fail + ' fail');
   process.exit(fail ? 1 : 0);

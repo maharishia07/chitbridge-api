@@ -1031,8 +1031,7 @@
    "since": "2026-11-17",
    "raised_by": [
     "POST /api/chits/assign-bulk",
-    "POST /api/chits/hand-over-all",
-    "PUT /api/actors/assign/:chit_id"
+    "POST /api/chits/hand-over-all"
    ]
   },
   {
