@@ -648,10 +648,10 @@
   },
   {
    "code": "ALREADY_ASSIGNED",
-   "status": "400",
+   "status": "409",
    "title": "Already assigned",
-   "shopkeeper": "Someone already holds this task.",
-   "hint": "Ask them to hand it back first.",
+   "shopkeeper": "Someone just took this.",
+   "hint": "Pick another one, or ask them to hand it back.",
    "owner_area": "actors",
    "since": "2026-10-23",
    "raised_by": [
@@ -10549,6 +10549,7 @@
     "GET /api/books/assets",
     "GET /api/books/assets/:id/missed-years",
     "GET /api/books/attention",
+    "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
