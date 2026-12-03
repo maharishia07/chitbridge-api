@@ -111,7 +111,7 @@ function checkWords() {
   const key = words.keyFence();
   check('keyFence: the sign-in sentence, SIGN_IN', key.code === 'SIGN_IN' && sameValue(key.legacy, { code: 'SIGN_IN', error: 'Sign in to use CRM.', message: 'Sign in to use CRM.' }), key);
   const schema = words.schemaOptions.legacy([{ detail: 'body must be an object.' }]);
-  check('schemaOptions: a body the schema refuses is answered 400 in the CRM\'s own three keys', words.schemaOptions.status === 400 && sameValue(schema, { code: 'CRM_BAD_REQUEST', error: 'body must be an object.', message: 'body must be an object.' }), schema);
+  check('schemaOptions: a body the schema refuses is answered 422 in the CRM\'s own three keys', words.schemaOptions.status === 422 && sameValue(schema, { code: 'CRM_BAD_REQUEST', error: 'body must be an object.', message: 'body must be an object.' }), schema);
 }
 
 /** every code the words answer under is a row of docs/ERROR-CODES.md with its sentence written */
@@ -135,13 +135,13 @@ function checkContractShape(routes) {
   check('every refusal an operation declares is a Problem', operations.every((key) => Object.keys(contract.OPERATIONS[key].responses).filter((status) => Number(status) >= 400).every((status) => JSON.stringify(contract.OPERATIONS[key].responses[status]).includes('Problem'))));
 }
 
-/** K-1 (B2): a value no column can hold is a 400 in words, never a 500; an id in a body that is no uuid answers EXACTLY as an unknown uuid does on that route (S41) */
+/** K-1 (B2): a value no column can hold is a 422 in words, never a 500; an id in a body that is no uuid answers EXACTLY as an unknown uuid does on that route (S41) */
 function checkJunk(recording) {
   console.log('\n-- a junk value is refused like an unknown one, never a 500 --');
   const answers = Object.entries(recording).filter(([key]) => /\|junk-/.test(key));
   check('every junk scene answers, and none answers a 5xx (' + answers.length + ' scenes)', answers.length >= 18 && answers.every(([, one]) => one.status < 500), answers.filter(([, one]) => one.status >= 500).map(([key]) => key));
   const stored = answers.filter(([key]) => /-nul$/.test(key) && !/-(group|group-drop|stage|segment-key|send-text)-nul$/.test(key));
-  check('a NUL byte in text a column keeps is the one "Cannot save this text" 400, with no word of the database (' + stored.length + ' routes)', stored.length >= 8 && stored.every(([, one]) => one.status === 400 && one.body.code === 'CRM_BAD_REQUEST' && one.body.error === 'Cannot save this text' && !/invalid|byte sequence|pg 2/.test(JSON.stringify(one.body))));
+  check('a NUL byte in text a column keeps is the one "Cannot save this text" 422, with no word of the database (' + stored.length + ' routes)', stored.length >= 8 && stored.every(([, one]) => one.status === 422 && one.body.code === 'CRM_BAD_REQUEST' && one.body.error === 'Cannot save this text' && !/invalid|byte sequence|pg 2/.test(JSON.stringify(one.body))));
   const pair = (junk, unknown) => {
     const [a, b] = [junk, unknown].map((id) => Object.entries(recording).find(([key]) => key.endsWith('|' + id)));
     const same = (one) => JSON.stringify({ status: one.status, code: one.body.code, error: one.body.error, message: one.body.message });
@@ -211,7 +211,7 @@ function writeAllowList(proved) {
   fs.writeFileSync(EVIDENCE_FILE, JSON.stringify(Object.assign({}, onDisk, { routes: sorted }), null, 1) + '\n');
 }
 
-/** S33 strict input: each of the 13 writes refuses a body key no one reads with the old 400 (CRM_BAD_REQUEST, its three keys) naming the key as UNKNOWN_FIELD (middleware/validate.js) */
+/** S33 strict input: each of the 13 writes refuses a body key no one reads with 422 (CRM_BAD_REQUEST, its three keys) naming the key as UNKNOWN_FIELD (middleware/validate.js) */
 async function checkStrictInput(port) {
   console.log('\n-- strict input: a key no one reads is refused by name --');
   for (const [method, path] of S.STRICT_WRITES) {
@@ -219,7 +219,7 @@ async function checkStrictInput(port) {
     const answer = await lab.send(port, method, MOUNT + path.replace(':id', S.IDS.chola).replace(':key', 'regular'), { zz_unknown_field: 'x' });
     const body = answer.json || {};
     const named = (body.errors || []).some((entry) => entry.field === 'zz_unknown_field' && entry.code === 'UNKNOWN_FIELD');
-    check(method + ' ' + MOUNT + path + ': zz_unknown_field is refused 400 by name, in the CRM\'s three keys', answer.status === 400 && named && body.code === 'CRM_BAD_REQUEST' && body.message === body.error, { status: answer.status, body });
+    check(method + ' ' + MOUNT + path + ': zz_unknown_field is refused 422 by name, in the CRM\'s three keys', answer.status === 422 && named && body.code === 'CRM_BAD_REQUEST' && body.message === body.error, { status: answer.status, body });
   }
 }
 

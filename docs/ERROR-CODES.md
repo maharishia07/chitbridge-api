@@ -596,6 +596,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | REQUEST_TIMEOUT | 503 | Request timeout | That took too long, so it was stopped. | Try again in a moment. | limits | 2026-10-22 |
 | REQUIRED | 409 | Required | Your catalogue requires this column. | Make it optional first, then remove it. | schemas | 2026-10-22 |
 | RETURN_FROM_RAIL | 422 | Return comes from bills | Your return is made from your bills, not from these books. | Use the GST page. | books | 2026-10-23 |
+| RETURN_PERIOD_NEEDS_BALANCE_MONTH | 422 | Balance month needed | A six-monthly return ends in your balance-date month, and that month is not stored yet. Nothing was closed. | Choose monthly or two-monthly under Country setup, or wait for the balance month to be asked. | books | 2026-12-03 |
+| RETURN_PERIOD_UNKNOWN | 422 | Return period not offered | That return period is not one this country offers. Nothing was changed. | Pick the return period again under Country setup. | books | 2026-12-03 |
 | ROOT_HANDLE_NEEDED | varies | Network name needed | Set your User ID, or choose a network name, before building. | Set it in your profile, or send a network name. | network-build-run | 2026-10-22 |
 | ROOT_HANDLE_TAKEN | varies | Network name taken | That network name is already taken. | Choose another network name. | network-build-run | 2026-10-22 |
 | ROOT_HANDLE_UNUSABLE | varies | Network name unusable | Your User ID cannot be a network name. | Change your User ID in Settings first. | network-build-run | 2026-10-22 |
@@ -753,7 +755,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BAD_PURPOSE | 400 | Bad purpose | Purpose is service or marketing. | Pick one of those. | crm | 2026-10-23 |
 | CHANNEL_NOT_SENDABLE | 400 | Channel not sendable | Only WhatsApp can be sent from here today. | Use WhatsApp. | crm | 2026-10-23 |
 | CONSENT_WITHDRAWN | 403 | Consent withdrawn | They took back their consent. | Do not message them on this channel. | crm | 2026-10-23 |
-| CRM_BAD_REQUEST | 400 | Bad request | What was sent is not in the form CRM expects. | Send the fields as one JSON object, each once. | crm | 2026-10-23 |
+| CRM_BAD_REQUEST | 422 | Bad request | What was sent is not in the form CRM expects. | Send the fields as one JSON object, each once. | crm | 2026-10-23 |
 | GROUPS_NOT_MIGRATED | 409 | Groups not set up | Named groups arrive after the next update. Groups cannot be named or listed yet. | Try again after the next update. | crm | 2026-11-07 |
 | HAS_DUES | 409 | Open dues | There are open dues on this party. | Settle the dues first, then remove them. | crm | 2026-10-23 |
 | DUES_UNKNOWN | 409 | Dues not read | We could not read what this party owes just now, so it was not removed. | Try again in a moment. | crm | 2026-11-30 |

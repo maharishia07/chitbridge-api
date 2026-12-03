@@ -783,7 +783,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       asOf = dateQ(req.query.asOf, today(req));
     const reportPeriod = require('../lib/books-report-period'),
       earlier = reportPeriod.yearBefore(asOf);
-    const tb = await withEntity(e, async (handle) => {
+    const trialBalance = await withEntity(e, async (handle) => {
       const shared = await B.ledgerCtx(handle, e); /* one context for both days: the chart, settings and carried years are read once */
       const out = await B.trialBalance(handle, e, asOf, shared);
       out.rows = reportPeriod.withGroupLabels(out.rows, shared.pack); /* RW3-22: the statements' own line per account */
@@ -792,20 +792,21 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       if (lastYear) lastYear.rows = reportPeriod.withGroupLabels(lastYear.rows, shared.pack);
       out.was = lastYear && (Number(lastYear.total_dr_minor) || Number(lastYear.total_cr_minor)) ? lastYear : null;
       const bank = await require('../lib/bank-rec-log').onTrialBalance(handle, e, asOf, out.rows, await S.accounts(handle, e), curOf(req)); /* RANK 9: the bank agreement, the Bank page's own rule (null before b864) */
-      return Object.assign(out, { bank });
+      const unmatched = await require('../lib/books-card-clearing').unmatchedOf(handle, e, asOf, curOf(req)); /* W-23: the ONE read of a clearing account in credit; the rows below copy it */
+      return Object.assign(out, { bank, unmatched: new Set(unmatched.map((item) => item.code)) });
     });
     res.json(await forBooksDoor(req, e, 'trial_balance', {
       currency: curOf(req),
       asOf,
       shown_as_at: asOf /* AUDBS (28 Nov): the heading says the day the figures were READ at: a report for any day you pick, future included, is headed with that day (Xero, QuickBooks, MYOB); never a capped day over figures of another */,
       fy_from: fyStart(req, asOf) /* the year the as-at day is in: the year each line reads its entries from */,
-      rows: reportPeriod.compareTrialRows(tb.rows, tb.was && tb.was.rows, curOf(req)).map((item) => ({ code: item.code, name: item.name, group: item.group, group_label: item.group_label, dr_minor: item.debit_minor, cr_minor: item.credit_minor, net_minor: item.net_minor, ...(tb.was ? { prior_net_minor: item.prior_net_minor, change_minor: item.change_minor, change_bp: item.change_bp, change_over: item.change_over } : {}) })),
+      rows: reportPeriod.compareTrialRows(trialBalance.rows, trialBalance.was && trialBalance.was.rows, curOf(req)).map((item) => ({ code: item.code, name: item.name, group: item.group, group_label: item.group_label, dr_minor: item.debit_minor, cr_minor: item.credit_minor, net_minor: item.net_minor, ...(trialBalance.unmatched.has(String(item.code)) ? { clearing_unmatched: true } : {}), ...(trialBalance.was ? { prior_net_minor: item.prior_net_minor, change_minor: item.change_minor, change_bp: item.change_bp, change_over: item.change_over } : {}) })),
       over_rule: reportPeriod.overRule(curOf(req)) /* ASA 520: the one threshold a change is highlighted at, as the P&L states it */,
-      compare: tb.was ? { how: 'year', as_at: earlier } : null /* the day last year's figures are read at; null = no earlier figures (the first year of the books) */,
-      total_dr_minor: tb.total_dr_minor,
-      total_cr_minor: tb.total_cr_minor,
-      balanced: tb.balanced,
-      ...(tb.bank ? { bank: tb.bank } : {})
+      compare: trialBalance.was ? { how: 'year', as_at: earlier } : null /* the day last year's figures are read at; null = no earlier figures (the first year of the books) */,
+      total_dr_minor: trialBalance.total_dr_minor,
+      total_cr_minor: trialBalance.total_cr_minor,
+      balanced: trialBalance.balanced,
+      ...(trialBalance.bank ? { bank: trialBalance.bank } : {})
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1019,16 +1020,16 @@ async function partyOf(db, e, party) {
 }
 /** M30: who is asking (viewer · commenter · editor — lib/access, the rail ladder) and the shop's own name (the advice names its sender; a co-assist's token names the person) */
 const levelOf = (req) => require('../lib/access').levelOf(req.identity);
-async function meName(req, db, e) {
-  return req.identity && req.identity.identity_type === 'entity' && req.identity.display_name ? req.identity.display_name : (await S.shopName(db, e)) || 'We';
+async function meName(req, db, entity) {
+  return req.identity && req.identity.identity_type === 'entity' && req.identity.display_name ? req.identity.display_name : (await S.shopName(db, entity)) || 'We';
 }
 /* RAIL-146i/m/n: the three reader cuts (forReader, forPayer, forBooksDoor) live in lib/seat-cut.js (ONEP-4): ONE can_see_costs read, the dues-view rules, the owner's bytes untouched */
 const { forReader, forPayer, forBooksDoor } = require('../lib/seat-cut');
 /** MONEY-01 A7: the four reports show costs and margins, so a reader without can_see_costs is refused in these words (fail closed; no cost-stripped variant) */
 const REPORT_COST_BLIND_SAY = 'Your access does not include costs and margins, so this report is hidden.';
 /** B3: a kept bank statement shows every supplier payment, so a reader without can_see_costs is refused (403 COST_BLIND) — the SAME ONE test /bank/rail asks (lib/cost.isCostBlind, fail-closed; a grant's can_see_costs rides the acting identity). true = answered. */
-async function costBlindStops(req, res, e, words) {
-  if (!(await require('../lib/cost').isCostBlind(req, e))) return false;
+async function costBlindStops(req, res, entity, words) {
+  if (!(await require('../lib/cost').isCostBlind(req, entity))) return false;
   const said = words || require('../lib/cost').COST_BLIND_READ_SAY;
   problem(req, res, { status: 403, code: 'COST_BLIND', detail: said, legacy: { error: 'Not permitted', message: said } });
   return true;
@@ -2055,21 +2056,25 @@ router.post('/compare/snapshots', auth, noKey, on, moneyReader, ...checked('POST
     problem(req, res, refusalOf(err, req));
   }
 });
-/** the compare for one snapshot: its parts and our figures for its period in ONE transaction (chart · the period's entry lines · TB / P&L / BS · the BAS / VAT201);
- *  India's GSTR-3B is the rail's own read (lib/tax-copy ledgerFor) after it — the one second read. Each of our parts that cannot be read is said, not thrown. */
-async function compareRead(req) {
-  const e = ctx(req),
-    id = String(req.params.id);
-  if (!UUID.test(id)) {
-    const x = new Error('Not found');
-    x.code = 'BOOKS_NOT_FOUND';
-    throw x;
+/** India's own GSTR-3B for the month of `to`, read from the rail (lib/tax-copy ledgerFor); a month it cannot read whole comes back as a refused Error that the compare says on that part, never a short month compared */
+async function indiaReturnFromRail(entity, to) {
+  try {
+    const taxCopy = require('../lib/tax-copy'),
+      taxLines = require('../lib/tax-lines'),
+      ledgerCopy = await taxCopy.ledgerFor(entity, to.slice(0, 7), { carriedItc: true });
+    if ((ledgerCopy.dropped || []).length) throw new Error('ACC-266 C5: ' + ledgerCopy.dropped.length + ' bill(s) could not be read — a short month is not compared');
+    return Object.assign(PR.gstr3bBoxes(taxLines.gstr3b(ledgerCopy.ledger, ledgerCopy.me, ledgerCopy.bounds.period)), { short: 'GSTR-3B' });
+  } catch (err) {
+    const unread = new Error('Our GSTR-3B for ' + to.slice(0, 7) + ' could not be read from the rail.');
+    unread.refused = true;
+    return unread;
   }
-  const pack = B.packOf(req.books),
-    currency = curOf(req);
-  const fetched = await withEntity(e, async (db) => {
+}
+/** the snapshot's parts and OUR figures for its period, read in ONE transaction; each of our parts an engine refuses is the refusal itself, said on that part → { parts, chart, lines, ours, from, to } */
+async function compareFetch(req, entity, id, pack) {
+  return withEntity(entity, async (db) => {
     if (!(await S.compareReady())) throw notMigrated();
-    const parts = await S.compareParts(db, e, id);
+    const parts = await S.compareParts(db, entity, id);
     if (!parts.length) {
       const x = new Error('That snapshot is not here.');
       x.code = 'BOOKS_NOT_FOUND';
@@ -2088,30 +2093,33 @@ async function compareRead(req) {
         return err instanceof Error ? err : new Error(String(err));
       }
     };
-    const chart = await S.accounts(db, e),
-      lines = await S.entryLines(db, e, from, to, null, null);
-    if (hasPart('tb')) ours.tb = await partOrRefusal(() => B.trialBalance(db, e, to));
-    if (hasPart('pl')) ours.pl = await partOrRefusal(() => B.profitAndLoss(db, e, from, to));
-    if (hasPart('bs')) ours.bs = await partOrRefusal(() => B.balanceSheet(db, e, to, B.entityBasisOf(req.books)));
+    const chart = await S.accounts(db, entity),
+      lines = await S.entryLines(db, entity, from, to, null, null);
+    if (hasPart('tb')) ours.tb = await partOrRefusal(() => B.trialBalance(db, entity, to));
+    if (hasPart('pl')) ours.pl = await partOrRefusal(() => B.profitAndLoss(db, entity, from, to));
+    if (hasPart('bs')) ours.bs = await partOrRefusal(() => B.balanceSheet(db, entity, to, B.entityBasisOf(req.books)));
     if (hasPart('ret') && pack.id !== 'IN') {
       const returnPart = parts.find((item) => item.part === 'ret'),
         full = (returnPart.rows || []).some((item) => /^G(2|3|10|11)\b/i.test(String(item.name)));
-      ours.ret = await partOrRefusal(() => P().taxReturn(e, req.books, { on: to, simpler: full ? '0' : undefined }, db));
+      ours.ret = await partOrRefusal(() => P().taxReturn(entity, req.books, { on: to, simpler: full ? '0' : undefined }, db));
     }
     return { parts, chart, lines, ours, from, to };
   });
-  if (fetched.parts.some((item) => item.part === 'ret') && pack.id === 'IN') {
-    try {
-      const taxCopy = require('../lib/tax-copy'),
-        taxLines = require('../lib/tax-lines'),
-        ledgerCopy = await taxCopy.ledgerFor(e, fetched.to.slice(0, 7), { carriedItc: true });
-      if ((ledgerCopy.dropped || []).length) throw new Error('ACC-266 C5: ' + ledgerCopy.dropped.length + ' bill(s) could not be read — a short month is not compared');
-      fetched.ours.ret = Object.assign(PR.gstr3bBoxes(taxLines.gstr3b(ledgerCopy.ledger, ledgerCopy.me, ledgerCopy.bounds.period)), { short: 'GSTR-3B' });
-    } catch (err) {
-      fetched.ours.ret = new Error('Our GSTR-3B for ' + fetched.to.slice(0, 7) + ' could not be read from the rail.');
-      fetched.ours.ret.refused = true;
-    }
+}
+/** the compare for one snapshot: its parts and our figures for its period in ONE transaction (chart · the period's entry lines · TB / P&L / BS · the BAS / VAT201);
+ *  India's GSTR-3B is the rail's own read (lib/tax-copy ledgerFor) after it — the one second read. Each of our parts that cannot be read is said, not thrown. */
+async function compareRead(req) {
+  const e = ctx(req),
+    id = String(req.params.id);
+  if (!UUID.test(id)) {
+    const x = new Error('Not found');
+    x.code = 'BOOKS_NOT_FOUND';
+    throw x;
   }
+  const pack = B.packOf(req.books),
+    currency = curOf(req);
+  const fetched = await compareFetch(req, e, id, pack);
+  if (fetched.parts.some((item) => item.part === 'ret') && pack.id === 'IN') fetched.ours.ret = await indiaReturnFromRail(e, fetched.to);
   const comparison = PR.compare({ parts: fetched.parts, chart: fetched.chart, ours: fetched.ours, lines: fetched.lines, currency: currency, from: fetched.from, to: fetched.to });
   const firstPart = fetched.parts[0];
   return Object.assign(
@@ -2556,7 +2564,7 @@ router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async 
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
     /* the pack's return, every key it can carry named (S34); a key this return does not carry is undefined, and JSON leaves it out */
     // prettier-ignore
-    res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers });
+    res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, needs_code: form.needs_code, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers });
   } catch (err) {
     if (err && err.code === 'RETURN_FROM_RAIL') return res.json(returnFromRailAnswer(err));
     problem(req, res, refusalOf(err, req));
