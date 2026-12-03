@@ -37,7 +37,9 @@ async function rig(shopRow, shopDay) {
   const srv = app.listen(0); const port = srv.address().port;
   const q = (m, p, b) => call(port, m, '/api/books' + p, b);
   await X.store.saveSetting(X.db, SHOP, shopRow ? { enabled: false, country: shopRow.country } : { enabled: false });
+  if (shopRow) X.db.answerSetup(shopRow.country); /* W-28: a non-India shop has answered its setup before the switch */
   const en = await q('POST', '/enable', {});
+  X.db.govRow = null; require(path.join(H.API, 'lib', 'country-setup'))._reset();
   if (!en.body.ok) throw new Error('could not enable the ledger: ' + JSON.stringify(en.body));
   X.T.parties.push({ owner: SHOP, party_id: SUPP, party_no: 'P-00002', name: 'Kumar Traders', supplier: true, credit_days: 30 });
   return { X, q, srv, SHOP, CUST, SUPP, asOwner: () => { WHO = OWNER; }, asStaff: () => { WHO = STAFF; }, close: () => srv.close() };
