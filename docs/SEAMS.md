@@ -33,8 +33,8 @@ of file each thing is; this says what already does the job.
 | 101 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 93 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 91 | `count` | `money-check.js` | the count /health reads |
+| 90 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 89 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 89 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 88 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 88 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
