@@ -28,7 +28,7 @@ const restore = () => { Assets.depreciationOwed = real.owed; Period.methodsToCho
     ok('owed assets and an unchosen one are both named: not run in front, no method behind', both.front.length === 1 && both.front[0].name === 'depreciation_not_run' && /Desk/.test(both.front[0].why) && both.back.length === 1 && both.back[0].name === 'depreciation_method_not_chosen' && /Chair/.test(both.back[0].why), JSON.stringify(both));
     stub([], [], '2027-08-01');
     const none = await Waits.yearWaits(null, 'E', {}, '2026-27', range, deps());
-    ok('nothing owed, nothing unchosen, the year has ended → nothing is named', none.front.length === 0 && none.back.length === 0, JSON.stringify(none));
+    ok('nothing owed, nothing unchosen, the year has ended → nothing is named', none.front.length === 0 && none.back.length === 0 && none.shopDay === '2027-08-01', JSON.stringify(none));
     stub([{ asset_id: 'A', name: 'Desk' }], [], '2027-03-01');
     const running = await Waits.yearWaits(null, 'E', {}, '2026-27', range, deps());
     ok('a year still running is named FIRST, before the depreciation not run', running.front.map((item) => item.name).join() === 'year_not_ended,depreciation_not_run', JSON.stringify(running));
