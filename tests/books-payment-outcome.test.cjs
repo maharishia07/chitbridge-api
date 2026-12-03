@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/books-payment-outcome.test.cjs — lib/books-payment-outcome: the sign and the sentence of a payment's outcome (FIN-146 / GB-5), hand figures, no database.
  * OWNS      onAccountOf: a usual payment's own row is − (on account = −row), a refund's row is + (on account = +row), a cheque holds nothing, no row = amount − applied and never below 0 ·
