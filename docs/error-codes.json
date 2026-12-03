@@ -1029,7 +1029,8 @@
    "hint": "Nothing to do: the answer says who went over the limit.",
    "owner_area": "actors",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "dead"
   },
   {
    "code": "ASSIGN_HELD_BY_OTHER",
