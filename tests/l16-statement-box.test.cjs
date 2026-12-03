@@ -131,7 +131,7 @@ const refused = (code) => (err) => err.statementBox === true && err.code === cod
   });
   await t('DUPLICATE: the same file on the same account is refused "already in the box", nothing stored', async () => {
     const shop = fakeShop({ existing: [earlier({ sha256: hex(TEXT), period_from: '2026-10-01', period_to: '2026-10-31' })] });
-    await assert.rejects(() => BSF.add(shop.withEntity, ENTITY, ACCOUNT, 'AUD', body(), by), (err) => err.code === 'ALREADY_IN_BOX' && err.status === 409 && /Already in the box/.test(err.message));
+    await assert.rejects(() => BSF.add(shop.withEntity, ENTITY, ACCOUNT, 'AUD', body(), by), (err) => err.code === 'ALREADY_IN_BOX' && err.status === 409 && /This statement is already kept/.test(err.message));
     assert.strictEqual(shop.put.length + shop.inserted.length, 0, 'no bytes, no row');
   });
   await t('OVERLAP: dates that cross are stored with the flag, and the answer says so', async () => {
