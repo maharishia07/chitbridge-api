@@ -50,13 +50,13 @@ it('the tab counts add up from the same live set (a holder who left reads as Una
 it('q searches the whole live set by the sort key, accents and case ignored', () => assert.deepStrictEqual(clients.filter((c) => R.matchesQ(c, 'ABACO')).map((c) => c.client_entity_id), ['c1', 'c2']));
 
 const stored = (costsOk) => ({ costs_ok: costsOk, row_json: rows[3] });
-it('a drop withholds the costed figures', () => {
+it('fail closed: a drop withholds the costed figures', () => {
   const gated = R.gateCosts(stored(true), false);
   assert.strictEqual(gated.withheld, true);
   for (const key of R.COSTED) assert.strictEqual(gated.row.health[key], null);
   assert.strictEqual(gated.row.health.withheld.costs, 'costs');
 });
-it('a raise withholds too, until the row is recomputed', () => assert.strictEqual(R.gateCosts(stored(false), true).withheld, true));
+it('fail closed: a raise withholds too, until the row is recomputed', () => assert.strictEqual(R.gateCosts(stored(false), true).withheld, true));
 it('the same flag keeps the figures (positive control)', () => {
   const gated = R.gateCosts(stored(true), true);
   assert.strictEqual(gated.withheld, false);
