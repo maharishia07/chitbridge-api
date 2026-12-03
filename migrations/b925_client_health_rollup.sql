@@ -42,10 +42,10 @@ CREATE TABLE IF NOT EXISTS client_health_summary (
   row_json         jsonb       NOT NULL DEFAULT '{}'::jsonb,   -- the shaped practice row minus the per-caller parts
   CONSTRAINT client_health_summary_pk PRIMARY KEY (firm_entity_id, client_entity_id, grant_id),
   CONSTRAINT client_health_summary_not_self CHECK (firm_entity_id <> client_entity_id));
--- WHY: the keyset page of the urgency order (health, then the work waiting, then the name key, then the client): the firm's list at 1,000 clients reads one page of it
-CREATE INDEX IF NOT EXISTS client_health_summary_urgency_idx ON client_health_summary (firm_entity_id, status_rank, action_count DESC, name_key, client_entity_id) WHERE NOT pending;
+-- WHY: the keyset page of the urgency order, pending rows included and last (health, then the work waiting, then the name key, then the client): the firm's list at 1,000 clients reads one page of it
+CREATE INDEX IF NOT EXISTS client_health_summary_urgency_idx ON client_health_summary (firm_entity_id, status_rank, action_count DESC, name_key, client_entity_id);
 -- WHY: the keyset page of the oldest-wait order (the auditor seat): longest-waiting query first, no wait last
-CREATE INDEX IF NOT EXISTS client_health_summary_oldest_idx ON client_health_summary (firm_entity_id, oldest_days DESC NULLS LAST, name_key, client_entity_id) WHERE NOT pending;
+CREATE INDEX IF NOT EXISTS client_health_summary_oldest_idx ON client_health_summary (firm_entity_id, oldest_days DESC NULLS LAST, name_key, client_entity_id);
 -- WHY: the sweep deletes by client and the enumeration joins by client; the primary key leads with the firm
 CREATE INDEX IF NOT EXISTS client_health_summary_client_idx ON client_health_summary (client_entity_id);
 
