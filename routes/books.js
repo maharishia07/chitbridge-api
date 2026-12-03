@@ -39,7 +39,7 @@ const Daybook = require('../lib/books-daybook');
 const { WORD, fyStart, sourceOf, traceOf, momentOf, pageQ, cursorOf, partyNames, postedByIn, UUID } = Daybook; // the Day book's readers (a line's source, the page asked for, who posted)
 const { withEntity } = require('../db');
 const { clientRef } = require('../lib/books-input'); /* the one client_ref reader: over 80 characters is 422, never cut */
-const B = require('../lib/books'), statementNotes = require('../lib/books-statement-notes');
+const B = require('../lib/books'), statementNotes = require('../lib/books-statement-notes'), statementLine = require('../lib/books-statement-line');
 const { flat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
 const E = require('../lib/books-engines'); const moneyOps = require('../lib/books-money-ops');
 const S = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
@@ -569,37 +569,6 @@ router.get('/evidence/:id', auth, moneyReader, on, ...checked('GET /evidence/:id
  *  items once, so each payment's unapplied part is the engine's `outstanding` (the figure the preview and the outcome already use).
  *  M30: `advice` = { chit_id, state: none·sent·delivered·shared·disputed, shared_at } from the payments' b285 columns (one read) and my copy's chit status
  *  (one read) — 'none' for every line while b285 has not run (books-store adviceReady), never a 42703. */
-/** a statement line's reversal facts: what it reverses, what reversed it and why */
-function reversalOf(entryMeta) {
-  return { reverses_entry_id: entryMeta.reverses_entry_id || null, reversed_by: entryMeta.reversed_by || null, reversed_why: B.reversalWhy(entryMeta.reversed_narration) };
-}
-/** a statement line's words: the narration in words, else the event's plain name, else its type */
-function lineWords(item, entryMeta, said) {
-  return require('../lib/books-narration').inWords(item.narration, said) || WORD[entryMeta.event_type] || entryMeta.event_type || '';
-}
-/** one line of a party statement: the entry's money, its words, where it came from and (for a payment) the advice state; `read` holds what the statement read once (meta, byRef, lookup, said, adviceOf, payIdOf) */
-function statementLineOf(item, read) {
-  const entryMeta = read.meta.get(String(item.entry_id)) || {},
-    pid = read.payIdOf(entryMeta),
-    mine = pid && read.byRef ? read.byRef['pay:' + pid] : null;
-  return {
-    date: item.date,
-    what: lineWords(item, entryMeta, read.said),
-    ref: item.jv_no,
-    source_chit_id: entryMeta.source_chit_id || null,
-    source: read.lookup.has(String(item.entry_id)) ? sourceOf(read.lookup.get(String(item.entry_id))) : null, ...traceOf(read.lookup.get(String(item.entry_id))) /* P-H */,
-    dr_minor: item.dr_minor,
-    cr_minor: item.cr_minor,
-    running_minor: item.running_minor,
-    entry_id: item.entry_id || null,
-    entry_no: item.jv_no || null,
-    event_type: entryMeta.event_type || null,
-    ...reversalOf(entryMeta),
-    payment_id: pid,
-    unapplied_minor: pid ? (mine ? -Number(mine.outstanding_minor) : 0) : null,
-    advice: pid ? read.adviceOf(pid) : null
-  };
-}
 // @does A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.
 router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party/:id/statement'), async (req, res) => {
   try {
@@ -641,7 +610,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
         code: st.code,
         opening_minor: st.opening_minor,
         closing_minor: st.closing_minor,
-        lines: st.rows.map((item) => statementLineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf }))
+        lines: st.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf }))
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
