@@ -1859,6 +1859,24 @@ The five ride beside `items[]`. web `public/app/core.js` SIBS now lists them, so
 |---|---|---|
 | GET /api/books-grants/practice `clients[].health` | `receivables_over60_disputed_minor` | integer minor (the shop's money) or null · the part of `receivables_over60_minor` that is DISPUTED: bills 61 days or more past their due date that carry a dispute status. It is IN `receivables_over60_minor`, never taken out of it, and named apart so the tile can say how much of the late money is argued. DERIVED, READ NOT RECOMPUTED: lib/books-practice lateReceivablesOf reads the follow-up ageing of the ONE due reader (books-engines.dues, the way Collections does), bucket `disputed` 61-90 + 90+; the due date is the bill's own, else its date + the customer's credit days (own, else the shop's: lib/finance-terms.daysReaderOf over the `terms` the practice statement carries), else the bill date (no_terms). null where the books are off, the costs are hidden or an engine refuses the items (the same cases as `receivables_over60_minor`); 0 when nothing late is disputed. Source: lib/books-practice.js. Tests: tests/practice-over60.test.cjs (hand case, no database) and tests/practice-over60.realstack.cjs (the statement on real Postgres). |
 
+## The practice list from the stored client health · `held` `q` `sort` `cursor` and `more` `next` `counts` (client-health PR 4, docs #267 REQ sections 3, 5, 7, 2026-12-03)
+
+Taken only when the request carries one of `held`, `q`, `sort`, `cursor` AND migration b925 has run; every other request answers as before, with `page`, `limit`, `total`, `has_more`.
+
+| Route | Key | Meaning |
+|---|---|---|
+| GET /api/books-grants/practice (query) | `held` | `mine` · `unassigned` · `all` (the default) · a colleague's person id (letters, digits, `_` and `-`, at most 80). Applied to the whole live set of clients, not to the page. Anything else is 422 `HELD_NOT_ALLOWED`. |
+| GET /api/books-grants/practice (query) | `q` | name search, at most 100 characters, applied to the whole live set (the same name key the order uses). Empty or absent = no search. |
+| GET /api/books-grants/practice (query) | `sort` | only `health` (the seat's own order: lib/practice-rollup `seatSort`). Any other word is 422 `SORT_NOT_ALLOWED`; never ignored. |
+| GET /api/books-grants/practice (query) | `cursor` | the `next` of the last answer, opaque. Bound to the sort, the held filter, the search and the seat: a cursor made under another one is 400 `CURSOR_STALE` (the list starts again from the top). |
+| GET /api/books-grants/practice | `more` · `next` | boolean · string or null. The keyset page helper (REQ-1133): `more` true when another page follows; `next` is the cursor for it, null on the last page. `limit` is the page size asked (default 50, at most the contract's own maximum 200). |
+| GET /api/books-grants/practice | `total` · `total_capped` | integer · boolean. Derived: the number of clients the held filter and the search leave, capped at 1000; `total_capped` is true when there were more than 1000 (then the figure is a floor, show "1000+"). |
+| GET /api/books-grants/practice | `counts` | `{ everyone, mine, unassigned, held_by_others }`, integers. Derived by lib/practice-rollup `countsOf` over the whole live set (the live grant verdict, the live holder), whatever `held` and `q` say, so the tabs keep their numbers while one is open. |
+| GET /api/books-grants/practice | `held` (answer) | string. The held view this answer is for, `all` when none was asked. |
+| GET /api/books-grants/practice | `as_of_oldest` · `stale_n` | ISO time or null · integer. Derived: the oldest `clients[].rollup.as_of` among the rows shown; how many shown rows are not `current` (older, warn or pending). The screen says how old, never hides it. |
+| GET /api/books-grants/practice `clients[]` | `rollup` | `{ state, code, as_of?, day?, costs_withheld? }`. Derived by lib/practice-rollup `stateOf`: `state` current · older · warn · pending against the client's own shop day; `code` null · ROLLUP_STALE · ROLLUP_REFRESHING · ROLLUP_PENDING (words in docs/ERROR-CODES.md); `as_of` when the stored row was computed; `day` only on warn; `costs_withheld` true when the stored row was made under another costs flag than the live grant, so its costed figures are left off (fail closed). A live client with no stored row is `pending`, shown last as "Being prepared". |
+| GET /api/books-grants/practice `clients[]` (stored path) | `changed` | `{ n, since, never }` or null. The entries posted since THIS person's check point, read for the PAGE's clients only; null on a "Being prepared" row. The band's `changed` tile is left off on this path (it would need every client's books), never drawn as 0. |
+
 ## The stored client health (b925, 3 Dec 2026; REQ PM/REQ-CLIENT-HEALTH-ROLLUP-2026-12-03.md)
 
 | Route | Key | Meaning |

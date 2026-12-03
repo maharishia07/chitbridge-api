@@ -2697,6 +2697,54 @@
           "has_more": {
             "type": "boolean"
           },
+          "total_capped": {
+            "type": "boolean"
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "required": [
+              "everyone",
+              "mine",
+              "unassigned",
+              "held_by_others"
+            ],
+            "properties": {
+              "everyone": {
+                "type": "integer"
+              },
+              "mine": {
+                "type": "integer"
+              },
+              "unassigned": {
+                "type": "integer"
+              },
+              "held_by_others": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "held": {
+            "type": "string"
+          },
+          "as_of_oldest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stale_n": {
+            "type": "integer"
+          },
           "words": {
             "type": "object",
             "required": [
