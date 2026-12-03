@@ -358,7 +358,7 @@ const INFRA_LIBS = [
   'books-reconcile.js',
   'books-store.js', 'books-store-sql.js', 'books-pl-class.js', 'books-day-sales.js' /* DRIFT: the Day book's per-day SQL columns, store-side, infra */, 'books-store-late.js', /* ONE-FIGURE RC2: the one read of tax entries posted after a close: store-side, infra */ 'books-nightly.js', 'books-pack.js', 'books-assets.js', 'books-period.js', 'books-manual.js', 'books-bank-tax.js', 'bank-pay-needs.js', /* BB-P1-3: a bank line to a party with no account or bill is asked: store-side door, no engine logic */ 'books-year-past.js', 'books-year-reopen.js', 'ledger-months.js', /* ACC-381: the ledger's month bands, one SQL read, no rule of its own */ 'books-evidence-attach.js', /* 2026-11-20: store-side books doors (lock-date reopen, receipt on an entry): infra, no engine logic */
   /* [BOOKS v2] the repeating entries (b281 store + the daily sweep) and the To-do feed — SQL, the clock and counting; every figure is an engine's or the books' (2026-10-03) */
-  'books-recurring.js', 'books-todo.js', 'books-fx-payment.js', 'books-waits.js', 'books-locked-wait.js', 'books-waiting-row.js', 'books-bill-order.js',
+  'books-recurring.js', 'books-todo.js', 'books-fx-payment.js', 'books-payment-outcome.js' /* FIN-146: the sign and the sentence of a payment's outcome, split out of books.js; the figures are passed in */, 'books-waits.js', 'books-locked-wait.js', 'books-waiting-row.js', 'books-bill-order.js',
   /* [CB FINANCE F3] the cash position: gathers the five sources (one query each) and projects the engines' figures day by day — the dues are CBReceivables', the balance CBLedger's, GST CBPosting's set-off; the only rule of its own is "the first day below zero" (2026-10-12) */
   'books-cashflow.js', 'books-side-items.js', /* SPEED 1129: which party items a control account's reader loads (open documents from today, every row for a past day): a choice of rows, no figure */
   'repeat-supply.js',   /* RI1: the repeat-supply agreement beside the chit — bound to the table (b303), the chit's own send path and the status writer */
@@ -457,7 +457,7 @@ const INFRA_LIBS = [
   'channels.js',           // channel binding lookup — plumbing for an inbound number
   'cost.js',               // arithmetic over line costs
   'cost-view.js',          // RAIL-146: what a cost-blind co-assist may READ of a chit — an answer-side filter over the shop's own permission, never a rule about what the chit means
-  'money-seat.js', 'dues-view.js', // money-seat: drift 19b/35a, the one lazy "does the books gate refuse this seat" question; dues-view: RAIL-146i: what a cost-blind co-assist may READ of a party's dues (finance's R1-R6) — the same answer-side filter; the figures stay the books', nothing computed
+  'seat-cut.js', 'dues-view.js', // seat-cut: ONEP-4, the one response-edge cut by seat (absorbed money-seat, drift 19b/35a); dues-view: RAIL-146i: what a cost-blind co-assist may READ of a party's dues (finance's R1-R6) — the same answer-side filter; the figures stay the books', nothing computed
   'cost-write.js',         // RAIL-147: what a cost-blind co-assist may WRITE on a chit (the amend and reprice doors) — a gate over the shop's own permission, never a rule about what the chit means
   'folder-rules.js',       // filing rules evaluation — a router, not a rule-maker
   'people.js',             // P1: arranges what routes/actors.js and lib/access.js already decide into the Employees list — greys, decides nothing new
@@ -643,7 +643,7 @@ const ENGINE_OTHER = [
      BAS1 (2026-10-12): reg-au · reg-ae at v1.39.0 (the BAS / VAT201 labels carry their ledger roles) */
   'regulation.js', 'reg-in.js', 'reg-au.js', 'reg-ae.js',
   /* engines v1.98.0: parts split out of the engines above for the file-size ceiling, ADOPTED with them (posting-voucher, reg-au-movein, reg-ae-law) */
-  'posting-voucher.js', 'reg-au-movein.js', 'reg-ae-law.js', 'tax-export.js', 'reg-in-bank.js', 'posting-bad-debt.js', 'reg-au-adjust.js', 'tax-slab-words.js', 'words.js', 'posting-rcm-base.js', 'posting-depreciation.js', 'ledger-present.js', 'reg-nz-data.js', 'reg-nz.js', /* engines v1.110.x: bad-debt posting rules and AU GST adjustment members, adopted; 1.111.x/1.112.0 (2 Dec): tax-slab-words, words, posting parts, ledger-present and the NZ pack */
+  'posting-voucher.js', 'reg-au-movein.js', 'reg-ae-law.js', 'tax-export.js', 'reg-in-bank.js', 'posting-bad-debt.js', 'reg-au-adjust.js', 'reg-au-v104.js', 'tax-slab-words.js', 'words.js', 'posting-rcm-base.js', 'posting-depreciation.js', 'ledger-present.js', 'reg-nz-data.js', 'reg-nz.js', /* engines v1.110.x: bad-debt posting rules and AU GST adjustment members, adopted; 1.111.x/1.112.0 (2 Dec): tax-slab-words, words, posting parts, ledger-present and the NZ pack */
   /* R5 (2026-10-16): the shared country helpers and the country registry, adopted at v1.53.x */
   'pack-kit.js', 'country.js',
   /* the country packs added by the runbook (SG v1.54.0 · MY v1.55.0 · US v1.56.0 · JP v1.57.0) — RUNBOOK Q8 lists this step */

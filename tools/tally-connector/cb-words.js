@@ -3,7 +3,7 @@
  * ID        SCR045
  * RISK      plain
  * OWNER     cb-ux-locale
- * OWNS      cbQuiet · cbQuietLog (the ONE STD-CATCH logger, moved from till.html 30 Nov 2026: every page that loads this has it) · cbStampRefusal (the one stamp of data-cb-error-code, ERR-14) · cbLang · CBSTR · tx · txf · txn · bidiWrap · cbIsRawId · rewordPlain · friendlyErr · failWords · bodyWords · cbApiParam · toast · toastHost · toastLevel · CBConfirm
+ * OWNS      cbQuiet · cbQuietLog (the ONE STD-CATCH logger, moved from till.html 30 Nov 2026: every page that loads this has it) · cbStampRefusal (the one stamp of data-cb-error-code, ERR-14) · cbRefusalSaid (a screen's friendlier sentence keeps the code) · cbRefusalFresh · cbLang · CBSTR · tx · txf · txn · bidiWrap · cbIsRawId · rewordPlain · friendlyErr · failWords · bodyWords · cbApiParam · toast · toastHost · toastLevel · CBConfirm
  * CALLED BY every page that speaks through tx() or toast(): the back-office pages (before app/accounts-shell.js) and the customer pages
  *           (shop · store · network-shop · embed), which load THIS and never accounts-shell.js (CUSTOMER-DELINK, 21 Nov 2026: a customer page loads no back-office code)
  * FLOW      loaded after helpers.js (esc) → the page's own script calls tx / toast / CBConfirm
@@ -264,15 +264,25 @@ var REFUSAL_FRESH_MS = 3000;
 function cbStampRefusal(root) {
   var last = typeof window !== 'undefined' ? window.CB_LAST_REFUSAL : null;
   if (!last || !last.code || !root || root.nodeType !== 1 || Date.now() - (last.at || 0) > REFUSAL_FRESH_MS) return 0;
-  var words = String(last.message || ''), stamped = 0;
+  var stamped = 0;
   var stampCode = function (node) { if (!node.hasAttribute('data-cb-error-code')) { node.setAttribute('data-cb-error-code', last.code); stamped++; } };
-  var inner = function (node) { return !Array.prototype.some.call(node.children || [], function (kid) { return (kid.textContent || '').indexOf(words) >= 0; }); };
+  /* the api's words, or the screen's own friendlier ones it registered with cbRefusalSaid */
+  var holds = function (text) { return [String(last.message || ''), String(last.said || '')].some(function (words) { return words.length > 3 && text.indexOf(words) >= 0; }); };
+  var inner = function (node) { return !Array.prototype.some.call(node.children || [], function (kid) { return holds(kid.textContent || ''); }); };
   var nodes = [root].concat(Array.prototype.slice.call(root.querySelectorAll ? root.querySelectorAll('*') : []));
   nodes.forEach(function (node) {
     if (node.closest && node.closest('[data-cb-error-code]')) return; /* a card or toast already carries its code */
-    if (node.getAttribute('role') === 'alert' || (words.length > 3 && (node.textContent || '').indexOf(words) >= 0 && inner(node))) stampCode(node);
+    if (node.getAttribute('role') === 'alert' || (holds(node.textContent || '') && inner(node))) stampCode(node);
   });
   return stamped;
+}
+/**
+ * cbRefusalSaid(e, words) → words. A screen that swaps the api's sentence for its own friendlier one on a refusal says so here, so the line or toast that paints
+ * those words still carries data-cb-error-code (cbStampRefusal, toastRefusal) and the person keeps the friendly sentence: toast(cbRefusalSaid(e, tx('...'))).
+ */
+function cbRefusalSaid(e, words) {
+  if (e && e.code) e.said = words;
+  return words;
 }
 if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
   var _refusalWatch = new MutationObserver(function (list) {
@@ -284,16 +294,21 @@ if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') 
   var _refusalStart = function () { if (document.body) _refusalWatch.observe(document.body, { childList: true, subtree: true, characterData: true }); };
   if (document.body) _refusalStart(); else document.addEventListener('DOMContentLoaded', _refusalStart);
 }
+/** cbRefusalFresh(last, msg) → true when msg, painted right after the refusal `last`, is the screen's re-wording of it: an error-sounding toast, or any the screen registered with cbRefusalSaid */
+function cbRefusalFresh(last, msg) {
+  return Date.now() - (last.at || 0) <= REFUSAL_FRESH_MS && (last.said === msg || toastLevel(msg) === 'error');
+}
 /** toastRefusal(msg) → { attr, hint } html bits when msg is the api's last refusal (B7): the error code attribute and the next-step line; empty otherwise */
 function toastRefusal(msg) {
   const last = window.CB_LAST_REFUSAL;
   if (!last) return { attr: '', hint: '' };
   const same = last.message === msg;
   /* ERR-14: a toast painted right after a refusal carries its code even when the screen re-worded it; the hint only when it is the api's own words */
-  const fresh = !same && Date.now() - (last.at || 0) <= REFUSAL_FRESH_MS && toastLevel(msg) === 'error';
+  const fresh = !same && cbRefusalFresh(last, msg);
   if (!same && !fresh) return { attr: '', hint: '' };
   return { attr: last.code ? ' data-cb-error-code="' + esc(last.code) + '"' : '', hint: same && last.hint ? ' <span class="toast-hint">' + esc(last.hint) + '</span>' : '' };
 }
+/** toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it carries an Undo; it carries the error code of a refusal it paints */
 function toast(msg, undo) {
   const _lvl = toastLevel(msg);
   if (typeof cblog === 'function') cblog(_lvl, msg);

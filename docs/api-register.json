@@ -260,7 +260,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2436,
+   "line": 2442,
    "hash": "56dcc688b1e76707",
    "does": "A template id in -> we stop it, deleting nothing that it posted -> the stopped template (owner only).",
    "errors": {
@@ -6655,7 +6655,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2491,
+   "line": 2497,
    "hash": "2ab4eb1a7d3f5b87",
    "does": "An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).",
    "errors": {
@@ -6790,7 +6790,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 718,
+   "line": 714,
    "hash": "e376c8c02b2c1137",
    "does": "A date range (and one kind) in -> we count the entries with no tax invoice, no file, no source and the open queries, or list those behind one -> the counts, or a page of entries.",
    "errors": {
@@ -7050,7 +7050,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1316,
+   "line": 1311,
    "hash": "17268caa3a1d4a3a",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
@@ -7201,7 +7201,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1215,
+   "line": 1210,
    "hash": "509c42ae5de6c585",
    "does": "A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.",
    "errors": {
@@ -7344,8 +7344,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1365,
-   "hash": "0a43cb7dafad6f83",
+   "line": 1360,
+   "hash": "7e6a1c174e90978f",
    "does": "A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.",
    "errors": {
     "count": 3,
@@ -7457,7 +7457,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#1547 bankfix2 RE-SIGN at abd29a3ac01230c0 (diff read: lib/bank-status.js, bank-rec-log.js, books-practice.js, home-facts-bank.js): answer keys status, why, moved_minor (absolute), moved_signed_minor, books_now_minor, apart_now_minor, earlier_untied_n/minor, since[], since_n on unexplained.accounts[] and signed_as_at.accounts[]; closed enums (status reconciled|not_reconciled|not_comparable; why unexplained|books_moved|earlier_untied, headline also not_comparable) listed in the closed shape; I added the keys to docs/contracts/api-output-shapes.json (this moved the hash from 15fa84a61d116e51). One status object, money keys integer minor, additive only, errors unchanged, 13 machine columns true. Prior: cb-api 2026-11-29 PR#1503 stage2 (bank sign-off re-open, lane apisign3): diff since the last sign-off (PR#1468 adf00ac4b) read: the route handler and chain unchanged; lib/books-card-clearing.js fifoOf now sums and subtracts through books-money-ops (integer minor units, same values); this PR adds the ADDITIVE key legacy_difference_minor (integer or null) to each signed_as_at.accounts[] line via evidenceFields, and I added it to the closed shape in docs/contracts/api-output-shapes.json (the shape was already narrower than the line the handler answers: statement_end, signed_to, open_lines, evidence_words, books_now_minor, moved_minor, stale are not listed either; enforcement mode would drop them, report mode, the default, passes them; named for cb-accounting, not changed here), 13 machine columns true. Old answers unchanged. Prior: cb-api (independent reviewer, not the builder) 2026-11-28 PR#1468 stage2: diff read for routes/books.js GET /bank/statement-files, lib/books-card-clearing.js, lib/bank-statement-file.js, lib/books-year-past.js and the contracts. GET /bank/statement-files gains card_unsettled { threshold_days, accounts[] } (integer minor, read-only FIFO over the card-role ledgers of the chart, empty accounts when none; never changes the books; same seats as the route, which the owner and the auditor both read); old keys, statuses and sentences unchanged, additive only. New code LABEL_IS_PERIOD (400, registered with its shopkeeper sentence and next step) refuses a label that reads as a period on POST /bank/statement-files; 400 sits beside its sibling LABEL_TOO_LONG and is already in the route's declared inline statuses; the list answer never shows a period-shaped label kept earlier. The hand-added web-api.json entries part_to (period, periods[]) and stage.to on GET /api/books/returns are real: books-year-past.js emits part_to only for a running period and stage.to for the 'part' word, both listed as optional. 13 machine columns true. | re-signed 2026-11-30 PR#1562 (bank C-01, FABLE-1130C-01) at 0a43cb7dafad6f83: PR diff read (lib/bank-status.js, bank-rec-log.js, home-facts-bank.js, books-todo.js; no route handler, gate or input changed), the reply gains `later_statement` ({name, period_from, period_to} or null; optional on signed_as_at/log/trial-balance bank rows, always present on unexplained.accounts[] and by_currency[]) and `why: contradicted` with null figures (never 0); added to the closed output shape (docs/contracts/api-output-shapes.json: later_statement, why enum, nullable unexplained_minor/apart_minor/apart_now_minor), FIELDS.md row and web-api.json optional list; additive for the web (a new key, no key renamed or removed; the figures that were integers can now be null only when why is contradicted, a value no earlier sign-off could produce); I ran bank-contradicted-one-reader, bank-status-one-reader, bankfix-signed-as-at, l16-fable3-unexplained, bank-as-at, home-facts, readers-one-rule, api-allowlist 48/0, api-contract 34/0; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at 7e6a1c174e90978f: diff origin/develop...HEAD read for this route: new key books_start (YYYY-MM-DD or null) from lib/books-start.startOf; FIELDS row, contract and shape carry it; read-only keys, no status or code change, 13 machine columns true | prior: cb-api 2026-11-30 PR#1547 bankfix2 RE-SIGN at abd29a3ac01230c0 (diff read: lib/bank-status.js, bank-rec-log.js, books-pr",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7486,7 +7486,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1386,
+   "line": 1382,
    "hash": "794152508f78061e",
    "does": "A kept statement's id in -> we serve its bytes and record who opened it -> the file.",
    "errors": {
@@ -7626,7 +7626,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 880,
-   "hash": "15aa3504ca9123e6",
+   "hash": "16bbe4ac1255eeab",
    "does": "An as-at date in -> we read assets, liabilities and equity -> the balance sheet and whether it balances.",
    "errors": {
     "count": 2,
@@ -7732,7 +7732,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#1569 PF-3 suspense carry (independent review, not the builder; diff read: lib/books-carry-help.js carryForRead, lib/books.js carriedIn/carryOut/carriedLine, lib/books-opening.js yearsView, routes/books.js comment only): routes/ handler text and OpenAPI untouched so hash UNMOVED. Reply change on this read: an uncleared Suspense in the previous year is no longer refused 409 SUSPENSE_NOT_NIL; the read answers 200 with Suspense carried as ONE account-grain balance row (TB and BS balance, retained and profit unchanged); SIT business run 58/60 hand figures (the 2 FAILs predate the PR). Closing the year still refuses 422 naming Suspense (POST /year/:fy/close, books-year.test 21/21). No new code, status or request key; 13 columns re-read true. Not hidden: Suspense stays a visible row and the years strip names it. Business owner cb-accounting. Follow-up: SUSPENSE_NOT_NIL is now emitted nowhere (kept registered for web friendlyErr), retire or keep decided by cb-accounting. Prior: cb-api 2026-11-29 PR#1504 R7-16 re-sign, diff origin/develop...HEAD read (routes/books.js sides(): one ADDITIVE integer key total_liab_equity_minor on compare.month and compare.year, read from the same engine total (x.bs.total_liabilities_minor) the top-level total_liab_equity_minor already carries; chain, gates, statuses, errors and operation unchanged), 13 machine columns true, stage2. Checked by hand because the hash cannot see a lib key: api-output-shapes.json holds compare as an open node, so the new key is neither dropped nor in need of a shape line; docs/contracts/web-api.json example carries it on both sides (118000 month, 0 year); docs/FIELDS.md has the row; test books-report-compare asserts it. Behaviour owner cb-accounting, no behaviour changed beyond the additive key. Prior: cb-api 2026-11-28 batch/api-1138 re-sign (AUDBS 9f9a3dc41), diff f9665a5bd...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: shown_as_at is now the day asked (asOf) instead of the day capped to the shop today; same key, same string date type, no new key, no status, error or auth change; the heading-day rule is an accounting-area behaviour the member meant (Xero, QuickBooks, MYOB heading), flagged to the coordinator.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at 16bbe4ac1255eeab: diff origin/develop...HEAD read for this route: compare.month/year carry {as_at, before_books:true} (no totals) when the earlier day is before the books start; same status, same other keys; keys optional in contract, FIELDS row line 407; read-only keys, no status or code change, 13 machine columns true | prior: cb-api 2026-11-30 PR#1569 PF-3 suspense carry (independent review, not the builder; diff read: lib/books-carry-help.js c",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -7763,7 +7763,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 746,
+   "line": 742,
    "hash": "1d0f115b10c4880c",
    "does": "A horizon in days and a date in -> we read the cash held and what falls due in and out -> the cash position (owner only).",
    "errors": {
@@ -7899,7 +7899,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1580,
+   "line": 1576,
    "hash": "de2f296354f491ce",
    "does": "Optionally all in -> we read the cheques received and issued with their status and reminders for post-dated ones -> the cheque list.",
    "errors": {
@@ -8036,7 +8036,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1965,
+   "line": 1961,
    "hash": "70b8bec6adb0d24f",
    "does": "Nothing in -> we list the parallel-run snapshots loaded from the old package -> the snapshots and whether the caller may load more.",
    "errors": {
@@ -8170,11 +8170,11 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2139,
-   "hash": "ad735cc66909b5e6",
+   "line": 2142,
+   "hash": "c9a01226c862dcdb",
    "does": "A snapshot id in -> we compare each line of the old package's report with our books and name the cause of each difference -> the comparison.",
    "errors": {
-    "count": 2,
+    "count": 3,
     "statuses": [
      401,
      403,
@@ -8183,17 +8183,12 @@
      500
     ],
     "codes": [
+     "COST_BLIND",
      "LEDGER_OFF",
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [
-    "books_compare_part",
-    "identities",
-    "journal_entry",
-    "journal_line",
-    "ledger_account"
-   ],
+   "reads": [],
    "writes": [],
    "money": false,
    "actions": [],
@@ -8282,7 +8277,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1647 ONEP-4/F1 re-sign, read routes/books.js diff onep4-pr2...HEAD per route and the 13 machine columns (all true in the regenerated register): the only handler change is costBlindStops(req,res,ctx(req),REPORT_COST_BLIND_SAY) first in the try, a refusal through problem() as 403 COST_BLIND (code registered in error-codes.json, words = /books/pl REPORT_COST_BLIND_SAY); 403 already declared inline in lib/books-contract.js; owner and can_see_costs seats unchanged (SIT sit-ae2 in the PR comment); input/output schema, chain, operation unchanged. Behaviour for a seat WITHOUT can_see_costs changes (200 -> 403): cb-accounting owns that rule, ONEP-4 F1 decision. Human items: names clear, sentence plain, backward compatible for the intended seats.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -8311,11 +8306,11 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2148,
-   "hash": "c2b92c4124fd8757",
+   "line": 2152,
+   "hash": "a7e04f9d75448e97",
    "does": "A snapshot id in -> we make the same comparison as above -> a CSV file for the auditor.",
    "errors": {
-    "count": 2,
+    "count": 3,
     "statuses": [
      401,
      403,
@@ -8324,17 +8319,12 @@
      500
     ],
     "codes": [
+     "COST_BLIND",
      "LEDGER_OFF",
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [
-    "books_compare_part",
-    "identities",
-    "journal_entry",
-    "journal_line",
-    "ledger_account"
-   ],
+   "reads": [],
    "writes": [],
    "money": false,
    "actions": [],
@@ -8422,7 +8412,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1647 ONEP-4/F1 re-sign, read routes/books.js diff onep4-pr2...HEAD per route and the 13 machine columns (all true in the regenerated register): the only handler change is costBlindStops(req,res,ctx(req),REPORT_COST_BLIND_SAY) first in the try, a refusal through problem() as 403 COST_BLIND (code registered in error-codes.json, words = /books/pl REPORT_COST_BLIND_SAY); 403 already declared inline in lib/books-contract.js; owner and can_see_costs seats unchanged (SIT sit-ae2 in the PR comment); input/output schema, chain, operation unchanged. Behaviour for a seat WITHOUT can_see_costs changes (200 -> 403): cb-accounting owns that rule, ONEP-4 F1 decision. Re-sign 2026-12-03 (HEAD 233efc8c4): local r renamed to compared in this handler, read git show HEAD -- routes/books.js, 3 lines, pure rename, no behaviour change, 13 columns unchanged. Human items: names clear, sentence plain, backward compatible for the intended seats.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -8585,7 +8575,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2514,
+   "line": 2520,
    "hash": "5b6160d7495ac964",
    "does": "A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).",
    "errors": {
@@ -8716,7 +8706,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 664,
+   "line": 660,
    "hash": "0271cf740c0b4c2d",
    "does": "Customer or supplier side, optionally the finance view in -> we read who owes what by age (limits and interest for the owner only) -> the dues list.",
    "errors": {
@@ -8860,7 +8850,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1736,
+   "line": 1732,
    "hash": "40f5c8ce19b8f3bf",
    "does": "Nothing in -> we list the kinds of manual entry the shop can post and their fields -> the grid of events.",
    "errors": {
@@ -9130,7 +9120,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2608,
+   "line": 2614,
    "hash": "41fa80b890e7fc8c",
    "does": "Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.",
    "errors": {
@@ -9267,7 +9257,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2661,
+   "line": 2667,
    "hash": "64f42fd843aa0bae",
    "does": "A year and month in -> we work out the gain or loss on foreign balances without posting -> the revaluation preview (owner only).",
    "errors": {
@@ -9404,7 +9394,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2576,
+   "line": 2582,
    "hash": "2ab43ed250857b5b",
    "does": "Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.",
    "errors": {
@@ -9824,7 +9814,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2567,
+   "line": 2573,
    "hash": "cc08fdedaa61866c",
    "does": "Optionally a page and a limit in -> we read each loan's opening and what is still owed from the posted journal -> the loans, a page at a time.",
    "errors": {
@@ -10083,7 +10073,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1940,
+   "line": 1936,
    "hash": "c47c9807c957a1ad",
    "does": "Nothing in -> we read the latest 20 move-in imports with their match proof -> the list of imports (owner only).",
    "errors": {
@@ -10476,7 +10466,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 767,
+   "line": 763,
    "hash": "3d9a31bb95ba8b3e",
    "does": "A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.",
    "errors": {
@@ -10609,7 +10599,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2280,
+   "line": 2286,
    "hash": "9a401cac26483a22",
    "does": "Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).",
    "errors": {
@@ -10741,7 +10731,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2320,
+   "line": 2326,
    "hash": "b8ac3e34ecaed1c1",
    "does": "A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).",
    "errors": {
@@ -10875,7 +10865,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2350,
+   "line": 2356,
    "hash": "5502fa0a151f23e1",
    "does": "A pack id in -> we fetch the stored zip of that pack -> the zip file to download (owner only).",
    "errors": {
@@ -11008,7 +10998,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 697,
+   "line": 693,
    "hash": "7c7ac3285b6ec69f",
    "does": "A party, a side and a filter in -> we read that party's bills with what is still owed, their age, mark and evidence flag -> one page of bills and the counts.",
    "errors": {
@@ -11141,7 +11131,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 573,
-   "hash": "b602e297a1dec60e",
+   "hash": "f500eea630fdcc05",
    "does": "A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.",
    "errors": {
     "count": 1,
@@ -11254,7 +11244,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#1449 ONE-FIGURE RC12 RE-SIGN at b602e297a1dec60e (laneCF, on develop b35eece57): handler now calls B.partyStatement(h,e,id,null,from,to) instead of the local statementInput + E.ledger().partyStatement; same input as lib/books.lineRows, no role so the engine reads the party own account; validation chain, seats, statuses, answer keys unchanged, golden closing 11800 in tests/one-figure-party-statement.test.cjs; earlier sign-off kept: cb-api 2026-11-29 PR#1511 stage2 RE-SIGN (apisign2) at 8172854f1178f004: diff 2b2294d27..HEAD read. Moved by develop's traceOf (made_by, recorded_at on each statement row, #1526) and #1511's rows[].what through books-narration.inWords (one namesOf read per statement, falls back to the event word). Additive keys, same key and type for what; no new status, code or request key. 13 machine columns true, register --check ok.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1647 RE-SIGN at f500eea630fdcc05: diff f9ba04a23 read (git show HEAD -- routes/books.js), pure rename of local m to entryMeta inside the lines map (lines 614-636), every use renamed, node --check ok, no key, status, code or input change; 13 machine columns true, register 706 rows. earlier sign-off kept: cb-api 2026-11-30 PR#1449 ONE-FIGURE RC12 RE-SIGN at b602e297a1dec60e (laneCF, on develop b35eece57): handler now calls B.partyStatement(h,e,id,null,from,to) instead of the local statementInput + E.ledger().partyStatement; same input as lib/books.lineRows, no role so the engine reads the party own account; validation chain, seats, statuses, answer keys unchanged, golden closing 11800 in tests/one-figure-party-statement.test.cjs; earlier sign-off kept: cb-api 2026-11-29 PR#1511 stage2 RE-SIGN (apisign2) at 8172854f1178f004: diff 2b2294d27..HEAD read. Moved by develop's traceOf (made_by, recorded_at on each statement row, #1526) and #1511's rows[].what through books-narration.inWords (one namesOf read per statement, falls back to the event word). Additive keys, same key and type for what; no new status, code or request key. 13 machine columns true, register --check ok.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11283,7 +11273,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1188,
+   "line": 1183,
    "hash": "acec143eb3526d03",
    "does": "A payment id in -> we read whether a payment advice was sent to the other party and what may be done next -> the advice state.",
    "errors": {
@@ -11420,8 +11410,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2232,
-   "hash": "fd0a79df071aa942",
+   "line": 2237,
+   "hash": "abf1c0c779651e8e",
    "does": "Optionally a year in -> we read each month's lock state, figures (sales_minor is ex-tax, the P&L's income, since 15 Nov 2026), tax return state and change trail -> the periods.",
    "errors": {
     "count": 1,
@@ -11529,7 +11519,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-26 batch 1130 re-sign (resign), diff bdb975f0e..HEAD read for this route: handler text unchanged since the w4left sign-off; the hash moved because the published output shape (api-output-shapes.json) now lists the two additive optional keys the handler already sent, return_name and months_to_lock, matching the books-contract row; same seats, gates, statuses; 13 machine columns true, stage2.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at abf1c0c779651e8e: diff origin/develop...HEAD read for this route: beginDay from lib/books-start feeds periodAdvice and markBeforeBooks; rows may carry before_books:true; FIELDS rows 102-103, contract optional; read-only keys, no status or code change, 13 machine columns true | prior: cb-api 2026-11-26 batch 1130 re-sign (resign), diff bdb975f0e..HEAD read for this route: handler text unchanged since th",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11562,8 +11552,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 820,
-   "hash": "4ecf01321bc26a46",
+   "line": 817,
+   "hash": "79087149360b03c1",
    "does": "A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.",
    "errors": {
     "count": 2,
@@ -11673,7 +11663,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: MONEY-01 (fold 4c6b09db2): the four reports refuse a cost-blind reader first (costBlindStops, REPORT_COST_BLIND_SAY, the existing 403 OWNER_ONLY path); answer shape unchanged.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at 79087149360b03c1: diff origin/develop...HEAD read for this route: new key compare_before_books (boolean, compare is null then); FIELDS row, contract example and closed schema carry it; read-only keys, no status or code change, 13 machine columns true | prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, ",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11704,7 +11694,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2405,
+   "line": 2411,
    "hash": "58a479cf5e5cf697",
    "does": "Nothing in -> we list the recurring entries with their next date and whether one is due -> the list (owner only).",
    "errors": {
@@ -11839,8 +11829,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2552,
-   "hash": "7ac6b036a72a5a90",
+   "line": 2558,
+   "hash": "f2152a5bb3c894e3",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -11946,7 +11936,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1511 stage2 RE-SIGN at 7ac6b036a72a5a90: diff origin/develop...HEAD read (lib/books-evidence.js, routes/books.js, contracts). unsupported_input.returned_items[] ({entry_id, entry_no, against_entry_id, against_no, tax_minor}) is added: the purchase returns netted against the flagged purchases, so the See-them list adds up to the BAS banner (gross - listed = tax_minor); an array, [] when none; additive. This is a LIB-ONLY key on a closed shape (built in lib/books-evidence.unsupportedIn, route text unchanged): checked by hand that api-output-shapes.json lists it on the closed unsupported_input node (without it the output allow-list filter would drop it), web-api.json sample and books-answers.json carry it, FIELDS.md row added by cb-api in this PR; tests/web-api-contract conforms. Contract hand-patch: regenerating web-api.json with --write rewrites unrelated rows, so the one-key additive patch is kept and checked by the contract test instead. No new status, code or request key. 13 machine columns true.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1651 stage2 RE-SIGN at f2152a5bb3c894e3 (head fae449901): diff origin/develop...HEAD read (routes/books.js, lib/books-period.js, books-period-state.js, country-asks.js, books-cashflow-return.js, contracts). Route change = one key: needs_code added to the named res.json key list; value comes from periodTable.code (RETURN_PERIOD_NEEDS_BALANCE_MONTH, a 6-monthly NZ shop with no stored balance month), undefined and so OMITTED otherwise: additive, no status or existing key changed. Registered codes RETURN_PERIOD_NEEDS_BALANCE_MONTH and RETURN_PERIOD_UNKNOWN (422) carry shopkeeper sentences in ERROR-CODES.md and error-codes.json, no tax names. FIELDS.md row present. api-output-shapes.json patched BY HAND with the one additive key (string, optional): accepted because the key is named in the handler literal and the capture tool cannot record a NZ 6-monthly answer; same precedent as PR#1511; HTTP test tests/books-returns.test.cjs (NZ 6-monthly: 200 + needs + needs_code on the wire; 2-monthly A: periods, no needs_code) fails without the key. Register re-run with --check at this head: register ok, hash matches, 13 machine columns true. Business behaviour of the period resolve belongs to cb-accounting (their call, not reviewed here). Sign is conditional on CI green at the final head.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11976,7 +11966,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 194,
-   "hash": "96bced48d2bf40a7",
+   "hash": "c6229ee1cba5c053",
    "does": "Nothing in -> we read whether the shop's books are switched on and whether its country allows them -> the switch state, walk-in grain and country verdict (owner only).",
    "errors": {
     "count": 1,
@@ -12075,7 +12065,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). PURE: the hash moved with the route summary (the @does line) or a moved helper; handler logic unchanged. 13 machine columns true. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at c6229ee1cba5c053: diff origin/develop...HEAD read for this route: rename CS to countrySetup only, same call, no behaviour change; read-only keys, no status or code change, 13 machine columns true | prior: cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...6",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12373,7 +12363,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2468,
+   "line": 2474,
    "hash": "0e61a15919187cd1",
    "does": "Nothing in -> we read what needs doing in the books and the action for each -> a list of to-do kinds with counts.",
    "errors": {
@@ -12507,8 +12497,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 783,
-   "hash": "912a735506d015db",
+   "line": 779,
+   "hash": "3e5d717fa6d4b9d9",
    "does": "An as-at date in -> we read every account's debit and credit total -> the trial balance and whether it balances.",
    "errors": {
     "count": 2,
@@ -12616,7 +12606,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#1547 bankfix2 RE-SIGN at 524749324f593a10 (diff read: lib/bank-status.js, bank-rec-log.js, books-practice.js, home-facts-bank.js): bank[] gains the same status keys (lib/bank-status.js booksFields); bank[] typed in the closed shape (this moved the hash from c86196b8310c4394); state gains not_comparable (web to show as not reconciled). One status object, money keys integer minor, additive only, errors unchanged, 13 machine columns true. Prior: cb-api 2026-11-28 batch/api-1138 re-sign (AUDBS 9f9a3dc41), diff f9665a5bd...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: shown_as_at is now the day asked (asOf) instead of the day capped to the shop today; same key, same string date type, no new key, no status, error or auth change; the heading-day rule is an accounting-area behaviour the member meant (Xero, QuickBooks, MYOB heading), flagged to the coordinator. | re-signed 2026-11-30 PR#1562 (bank C-01, FABLE-1130C-01) at 912a735506d015db: PR diff read (lib/bank-status.js, bank-rec-log.js, home-facts-bank.js, books-todo.js; no route handler, gate or input changed), the reply gains `later_statement` ({name, period_from, period_to} or null; optional on signed_as_at/log/trial-balance bank rows, always present on unexplained.accounts[] and by_currency[]) and `why: contradicted` with null figures (never 0); added to the closed output shape (docs/contracts/api-output-shapes.json: later_statement, why enum, nullable unexplained_minor/apart_minor/apart_now_minor), FIELDS.md row and web-api.json optional list; additive for the web (a new key, no key renamed or removed; the figures that were integers can now be null only when why is contradicted, a value no earlier sign-off could produce); I ran bank-contradicted-one-reader, bank-status-one-reader, bankfix-signed-as-at, l16-fable3-unexplained, bank-as-at, home-facts, readers-one-rule, api-allowlist 48/0, api-contract 34/0; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1631 RE-SIGN at 3e5d717fa6d4b9d9: diff ae994dede..1bc47d6af read for this handler: only tb renamed trialBalance (every use, incl. the unmatched Set and rows map); same keys, gate, statuses, errors via problem(); other hunks in routes/books.js are develop merges (ONEP-4 seat-cut, compare cost-blind), not this route; 13 machine columns true, register regenerated at the head. | prior: cb-api 2026-12-03 PR#1631 (W-23 redsapi) RE-SIGN at 1ac2bb0fabb67667: diff origin/develop...HEAD read (routes/books.js, lib/books-card-clearing.js, books-todo.js, web-api.json, FIELDS.md): rows[] gains optional clearing_unmatched:true only on a transit (card/UPI) ledger in credit, read once via unmatchedOf; additive, no key renamed or removed, rows is an open shape in api-output-shapes, listed in web-api.json also_optional and FIELDS.md; no input, gate, status or error change, errors still via problem(); read failure falls back to no flag with a logged fellBack, never a 500; 13 machine columns true. Business rule (clearing in credit = not yet matched to sales) belongs to accounting. | prior: cb-api 2026-11-30 PR#1547 bankfix2 RE-SIGN at 524749324f593a10 (diff read: lib/bank-status.js, bank-rec-log.js, books-practice.js, home-facts-bank.js): bank[] gains the same status keys (lib/bank-status.js booksFields); bank[] typed in the closed shape (this moved the hash from c86196b8310c4394); state gains not_comparable (web to show as not reconciled). One status object, money keys integer minor, additive only, errors unchanged, 13 machine columns true. Prior: cb-api 2026-11-28 batch/api-1138 re-sign (AUDBS 9f9a3dc41), diff f9665a5bd...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: shown_as_at is now the day asked (asOf) instead of the day capped to the shop today; same key, same string date type, no new key, no status, error or auth change; the heading-day rule is an accounting-area behaviour the member meant (Xero, QuickBooks, MYOB heading), flagged to the coordinator. | re-signed 2026-11-30 PR#1562 (bank C-01, FABLE-1130C-01) at 912a735506d015db: PR diff read (lib/bank-status.js, bank-rec-log.js, home-facts-bank.js, books-todo.js; no route handler, gate or input changed), the reply gains `later_statement` ({name, period_from, period_to} or null; optional on signed_as_at/log/trial-balance bank rows, always present on unexplained.accounts[] and by_currency[]) and `why: contradicted` with null figures (never 0); added to the closed output shape (docs/contracts/api-output-shapes.json: later_statement, why enum, nullable unexplained_minor/apart_minor/apart_now_minor), FIELDS.md row and web-api.json optional list; additive for the web (a new key, no key renamed or removed; the figures that were integers can now be null only when why is contradicted, a value no earlier sign-off could produce); I ran bank-contradicted-one-reader, bank-status-one-reader, bankfix-signed-as-at, l16-fable3-unexplained, bank-as-at, home-facts, readers-one-rule, api-allowlist 48/0, api-contract 34/0; 13 machine columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12647,7 +12637,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2209,
+   "line": 2214,
    "hash": "a2acf5b6e7c00268",
    "does": "A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.",
    "errors": {
@@ -19422,14 +19412,14 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 515,
-   "hash": "5c03e033a8c955f0",
+   "hash": "92898a0302cbea1c",
    "does": "Optional scope and page in -> we build the call desk queue of who to ring and what outcomes can be logged -> a page of calls with late and today counts.",
    "errors": {
     "count": 0,
     "statuses": [
-     400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -19467,9 +19457,9 @@
     "trips_budgeted": true
    },
    "declared": [
-    400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -19523,7 +19513,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); calls read follow-up rows, shape unchanged; 13 columns read yes (hash 13508e79399781eb -> 5c03e033a8c955f0)",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1636 RE-SIGN at 92898a0302cbea1c: diff origin/develop...58e8348fa read; routes/crm.js untouched, the contract table dropped the inline 400 (and the 'invalid: 400' declaration). Handler read: no throw or status 400 in the handler; the libs it calls (crm.list, F.page, crm-calls.queue, privacy.requests, restoreFollowupsAudited) have no 400 throw (restoreFollowups stale is 409, mustBeAssignable 400 is caught into a named skip); crmFault badValue (NUL byte) is now 422 CRM_BAD_REQUEST, declared in the register statuses [401,403,422,...]; PATCH followups keeps inline 429 (undoLimiter). Client-visible: 400 to 422 only for the NUL-byte text case. 13 machine columns true. Business rules belong to crm. | prior: cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); calls read follow-up rows, shape unchanged; 13 columns read yes (hash 13508e79399781eb -> 5c03e033a8c955f0)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -19553,14 +19543,14 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 387,
-   "hash": "fd38a8251e14126b",
+   "hash": "5cb72263bd2baee4",
    "does": "Optional scope, done flag and page in -> we read the shop's follow-ups with late and today counts -> a page of follow-ups and what the caller may do.",
    "errors": {
     "count": 0,
     "statuses": [
-     400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -19598,9 +19588,9 @@
     "trips_budgeted": true
    },
    "declared": [
-    400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -19654,7 +19644,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); plus scope=unassigned (additive query value, same envelope, IS NULL filter, readable by every editor like scope=all); 13 columns read yes (hash b0ff2a933d7638b5 -> fd38a8251e14126b)",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1636 RE-SIGN at 5cb72263bd2baee4: diff origin/develop...58e8348fa read; routes/crm.js untouched, the contract table dropped the inline 400 (and the 'invalid: 400' declaration). Handler read: no throw or status 400 in the handler; the libs it calls (crm.list, F.page, crm-calls.queue, privacy.requests, restoreFollowupsAudited) have no 400 throw (restoreFollowups stale is 409, mustBeAssignable 400 is caught into a named skip); crmFault badValue (NUL byte) is now 422 CRM_BAD_REQUEST, declared in the register statuses [401,403,422,...]; PATCH followups keeps inline 429 (undoLimiter). Client-visible: 400 to 422 only for the NUL-byte text case. 13 machine columns true. Business rules belong to crm. | prior: cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); plus scope=unassigned (additive query value, same envelope, IS NULL filter, readable by every editor like scope=all); 13 columns read yes (hash b0ff2a933d7638b5 -> fd38a8251e14126b)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -19684,14 +19674,14 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 104,
-   "hash": "f698e5aab6cbadf8",
+   "hash": "553a193176ff181e",
    "does": "Optional view, consent flag and page in -> we list the shop's customers, suppliers and leads with their balances and alerts -> a page of parties.",
    "errors": {
     "count": 0,
     "statuses": [
-     400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -19729,9 +19719,9 @@
     "trips_budgeted": true
    },
    "declared": [
-    400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -19783,7 +19773,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: adds ?heads=1 (declared query, bounds.oneOf [1]; an invalid value answers legacy 400 CRM_BAD_REQUEST like q/view/with on this route; the S4 422 flip is an area-wide cb-crm+cb-api item, recorded not done here); response gains optional heads (allow-list, absent unless asked) and per-row owes_us_minor/we_owe_minor/net_minor/net_label (legacy _minor in the books currency, foreign beside); seat views by whitelist (blind, no_money) in the api-output-shapes.json union with null and cost_hidden; money now from the books one reader partyDues. 13 machine columns read true on the register row at f698e5aab6cbadf8. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1636 RE-SIGN at 553a193176ff181e: diff origin/develop...58e8348fa read; routes/crm.js untouched, the contract table dropped the inline 400 (and the 'invalid: 400' declaration). Handler read: no throw or status 400 in the handler; the libs it calls (crm.list, F.page, crm-calls.queue, privacy.requests, restoreFollowupsAudited) have no 400 throw (restoreFollowups stale is 409, mustBeAssignable 400 is caught into a named skip); crmFault badValue (NUL byte) is now 422 CRM_BAD_REQUEST, declared in the register statuses [401,403,422,...]; PATCH followups keeps inline 429 (undoLimiter). Client-visible: 400 to 422 only for the NUL-byte text case. 13 machine columns true. Business rules belong to crm. | prior: cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: adds ?heads=1 (declared query, bounds.oneOf [1]; an invalid value answers legacy 400 CRM_BAD_REQUEST like q/view/with on this route; the S4 422 flip is an area-wide cb-crm+cb-api item, recorded not done here); response gains optional heads (allow-list, absent unless asked) and per-row owes_us_minor/we_owe_minor/net_minor/net_label (legacy _minor in the books currency, foreign beside); seat views by whitelist (blind, no_money) in the api-output-shapes.json union with null and cost_hidden; money now from the books one reader partyDues. 13 machine columns read true on the register row at f698e5aab6cbadf8. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -20092,7 +20082,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 211,
-   "hash": "0567b01144e0a807",
+   "hash": "035becffcd0a7270",
    "does": "A party id and an optional page cursor in -> we gather their chits, messages, disputes, notes and follow-ups into one history -> a newest-first timeline page.",
    "errors": {
     "count": 0,
@@ -20101,6 +20091,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -20151,6 +20142,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -20202,7 +20194,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1512 stage2 RE-SIGN at 0567b01144e0a807: diff origin/develop...HEAD read (routes/crm.js, lib/crm-timeline-ledger.js, lib/crm-timeline-rows.js, tests). SEMANTICS change on the ledger rows, KEYS the same ({kind,at,ref,ledger_kind,source,amount_minor,currency,doc_date}; no new key, status or code): the rows now come from books-store.ledgerLines (the party Ledger section's own reader), one row per journal entry (Dr less Cr on the party) instead of party_item rows (a receipt was advance + allocation pair = three rows, so the rows did not add up; now a payment is one row and they add up to the balance). Row count therefore falls for receipts; `ref` is the entry number (was the bill/payment ref text); `at` is the posting day plus its place in the day (was created_at instant), so the cursor next_before still never cuts a day in two; ledger_kind bill|receipt now from the account role and the sign. Web readers (cap-crm-timeline.js, cap-crm-record.js) read ledger_kind, amount_minor and ref as text only. Blind and no-money hiders: ledgerEntry still passes every row through dues-view.blindLedgerEntry (amount_minor null + cost_hidden true on the supplier side, all rows for no-money) and the shape is unchanged; test crm-read 30 checks and the one-reader guard pass; registers shows trips_budgeted true with the extra accounts read. FIELDS.md timeline paragraph rewritten for the new meaning. Business rule owner: accounting (books-store reader), crm consumes it. 13 machine columns true.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api 2026-11-29 PR#1512 stage2 RE-SIGN at 0567b01144e0a807: diff origin/develop...HEAD read (routes/crm.js, lib/crm-timeline-ledger.js, lib/crm-timeline-rows.js, tests). SEMANTICS change on the ledger rows, KEYS the same ({kind,at,ref,ledger_kind,source,amount_minor,currency,doc_date}; no new key, status or code): the rows now come from books-store.ledgerLines (the party Ledger section's own reader), one row per journal entry (Dr less Cr on the party) instead of party_item rows (a receipt was advance + allocation pair = three rows, so the rows did not add up; now a payment is one row and they add up to the balance). Row count therefore falls for receipts; `ref` is the entry number (was the bill/payment ref text); `at` is the posting day plus its place in the day (was created_at instant), so the cursor next_before still never cuts a day in two; ledger_kind bill|receipt now from the account role and the sign. Web readers (cap-crm-timeline.js, cap-crm-record.js) read ledger_kind, amount_minor and ref as text only. Blind and no-money hiders: ledgerEntry still passes every row through dues-view.blindLedgerEntry (amount_minor null + cost_hidden true on the supplier side, all rows for no-money) and the shape is unchanged; test crm-read 30 checks and the one-reader guard pass; registers shows trips_budgeted true with the extra accounts read. FIELDS.md timeline paragraph rewritten for the new meaning. Business rule owner: accounting (books-store reader), crm consumes it. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -20234,14 +20226,14 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 686,
-   "hash": "5d7d9073586ec0db",
+   "hash": "3405bf0bb45f6e72",
    "does": "Optional open flag and page from the owner or an editor -> we read the register of privacy requests -> a page of requests with open and late counts; viewers are refused.",
    "errors": {
     "count": 0,
     "statuses": [
-     400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -20281,9 +20273,9 @@
     "trips_budgeted": true
    },
    "declared": [
-    400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -20335,7 +20327,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); plus limit now bounded by B.limit() through queryBounds (column 16 page cap, pager unchanged); 13 columns read yes (hash b5bf2f9d13f9710a -> 5d7d9073586ec0db)",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1636 RE-SIGN at 3405bf0bb45f6e72: diff origin/develop...58e8348fa read; routes/crm.js untouched, the contract table dropped the inline 400 (and the 'invalid: 400' declaration). Handler read: no throw or status 400 in the handler; the libs it calls (crm.list, F.page, crm-calls.queue, privacy.requests, restoreFollowupsAudited) have no 400 throw (restoreFollowups stale is 409, mustBeAssignable 400 is caught into a named skip); crmFault badValue (NUL byte) is now 422 CRM_BAD_REQUEST, declared in the register statuses [401,403,422,...]; PATCH followups keeps inline 429 (undoLimiter). Client-visible: 400 to 422 only for the NUL-byte text case. 13 machine columns true. Business rules belong to crm. | prior: cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); plus limit now bounded by B.limit() through queryBounds (column 16 page cap, pager unchanged); 13 columns read yes (hash b5bf2f9d13f9710a -> 5d7d9073586ec0db)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -21024,7 +21016,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 2322,
+   "line": 2321,
    "hash": "060a5c407fc62544",
    "does": "Signed-in business -> we read its plan and work out each quota and what its rules allow -> the plan, the quota states and the allowed envelope.",
    "errors": {
@@ -21277,7 +21269,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 395,
-   "hash": "9acf8ae7d4ab0dc8",
+   "hash": "80cf2aa8ef5bb125",
    "does": "Signed-in caller -> we read its own profile, settings and identity details -> the caller's own business record.",
    "errors": {
     "count": 0,
@@ -21380,7 +21372,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: answer gains seat (lib/seat-abilities.seatOf, UX-221) and shop (the parent identity facts, UX-217) inside the open entity object, and an actor seat now reads the SHOP timezone, currency, country and gstn (lib/me-shop, DRIFT 29); additive, no key removed, no status or auth change, legacy keys frozen; the shop-scoped overlay is a settings-area behaviour the member meant. | re-signed 2026-12-02 PR#1639 (W-36): diff origin/develop...HEAD read (handler, lib/entities-me.packLocaleOf, FIELDS row), 13 machine columns true, stage2: answer gains optional entity.locale {format,langs,cur}|null from the country pack data; additive, no key removed, no status/auth/chain change; entity is an open object in api-output-shapes.json so no shape edit needed; FIELDS row present; hash regenerated at head.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1649 stage2 RE-SIGN at 80cf2aa8ef5bb125: diff origin/develop...HEAD read: the catch around network_public_count now logs via log.fellBack with err, value stays null when not read; answer, statuses and keys unchanged; 13 machine columns true | prior: cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), ",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -21556,7 +21548,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1637,
+   "line": 1636,
    "hash": "a9856e763ccbe71d",
    "does": "Platform operators only -> we total businesses across the platform by class and population, refusing everyone else outright -> the cross-business MIS report.",
    "errors": {
@@ -21825,7 +21817,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1520,
+   "line": 1519,
    "hash": "6a13bf4d7882b36c",
    "does": "Platform operators only -> we read the registered populations with their desk and counts -> the list of populations.",
    "errors": {
@@ -21957,7 +21949,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1382,
+   "line": 1381,
    "hash": "bd72f1910c24b423",
    "does": "Signed-in business -> we read where each kind of work is routed, plus its folders, people and teams to choose from -> the routing rows and the choices.",
    "errors": {
@@ -22087,7 +22079,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1365,
+   "line": 1364,
    "hash": "003d5303fcd66629",
    "does": "Signed-in business with a work kind and details -> we show where such work would be routed, changing nothing -> the preview of who would get it.",
    "errors": {
@@ -22596,7 +22588,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1184,
+   "line": 1183,
    "hash": "387414ee576f9b88",
    "does": "Signed-in business with an optional number of days -> we read its usage per day from the ledger -> the usage totals and the daily rows.",
    "errors": {
@@ -29669,7 +29661,7 @@
    "owner_agent": "cb-compliance",
    "file": "routes/kyb.js",
    "line": 38,
-   "hash": "b0f37b81e66d9766",
+   "hash": "e74980a24e83ed43",
    "does": "Signed-in business with optional vertical and origin -> we work out where it can sell, in broad terms, free of charge -> the position.",
    "errors": {
     "count": 0,
@@ -29766,7 +29758,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-30 PR#588 stage2 (B6 batch 3)",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash b0f37b81e66d9766 -> e74980a24e83ed43 moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/kyb.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api 2026-10-30 PR#588 stage2 (B6 batch 3)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -29796,7 +29788,7 @@
    "owner_agent": "cb-compliance",
    "file": "routes/kyb.js",
    "line": 47,
-   "hash": "19f1b5e93e51d55e",
+   "hash": "b17e4fdf88d69680",
    "does": "Signed-in business -> we read its chits and work out its risk picture, free of charge -> the risk summary.",
    "errors": {
     "count": 0,
@@ -29895,7 +29887,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-11-28 PR#1427 (drift 19b/35a): handler diff and lib/dues-view.noMoneyRisk + lib/money-seat read after the hash moved; 13 columns true on the regenerated register. Seats the books gate refuses (cashier, view-only; not owner, in-house accountant, live grant or auditor) get facts.concentration value and total null plus cost_hidden:true; names, pct, counts, exposures, expiring stand; same status, same one error shape, no new code, no key removed. Contract: published schema said value/total number and had no cost_hidden, so the output shape (api-output-shapes.json) now marks value/total number|null and adds optional cost_hidden boolean (additive on keys, a nullability change on value/total: breaking in the strict type sense for a typed client, not for web, which only reads display strings via the seat that sees no money; acknowledged here, owner answer unchanged). Business rule belongs to books/security (who reads money), already decided by mayReadMoney. PRIOR: cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as re",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash e9584b66f630afb1 -> b17e4fdf88d69680 moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/kyb.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api independent re-sign (not the builder) 2026-12-03 PR#1643/#1644 ONEP-4 (route hash 19f1b5e93e51d55e -> e9584b66f630afb1 moved): diff origin/develop...HEAD read. The inline money-seat noMoney + dues-view.noMoneyRisk call in the handler became the one edge lib/seat-cut.edge('GET /api/kyb/risk') in the chain; same status, same keys, same cut (value/total null + cost_hidden for the seat GET /dues refuses), no business change. New error SEAT_CUT_FAILED goes through problem(), registered in docs/ERROR-CODES.md + error-codes.json (node tools/error-codes.cjs --check passes); kyb.js has no column-0 require so error-trace keeps every kyb raised_by. 13 machine columns true on the register regenerated at the pr2 head. SIT proof sit-ae2: 22/22 guard tests, by hand view-only seat value null, in-house accountant sees values. PRIOR: cb-api independent re-sign (not the builder) 2026-11-28 PR#1427 (drift 19b/35a): handler diff and lib/dues-view.noMoneyRisk + lib/money-seat read after the hash moved; 13 columns true on the regenerated register. Seats the books gate refuses (cashier, view-only; not owner, in-house accountant, live grant or auditor) get facts.concentration value and total null plus cost_hidden:true; names, pct, counts, exposures, expiring stand; same status, same one error shape, no new code, no key removed. Contract: published schema said value/total number and had no cost_hidden, so the output shape (api-output-shapes.json) now marks value/total number|null and adds optional cost_hidden boolean (additive on keys, a nullability change on value/total: breaking in the strict type sense for a typed client, not for web, which only reads display strings via the seat that sees no money; acknowledged here, owner answer unchanged). Business rule belongs to books/security (who reads money), already decided by mayReadMoney. PRIOR: cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as re",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -29925,7 +29917,7 @@
    "owner_agent": "cb-compliance",
    "file": "routes/kyb.js",
    "line": 18,
-   "hash": "e07b4c4feb40a728",
+   "hash": "99434a3f12ca5309",
    "does": "Signed-in business -> we assemble what we know about it for its know-your-business section, free of charge -> the Yourself section.",
    "errors": {
     "count": 0,
@@ -30021,7 +30013,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash e07b4c4feb40a728 -> 99434a3f12ca5309 moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/kyb.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -34065,7 +34057,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
    "line": 723,
-   "hash": "292339b9e5ac9ff7",
+   "hash": "38514a2d68b4b42b",
    "does": "Optional segment filter -> we list the shop's customers with their segment, contacts and groups -> the customers.",
    "errors": {
     "count": 0,
@@ -34169,7 +34161,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#1576 RE-SIGN on the final head 8e4bcad10, ONE entry for this route (the 2e6bcf63 row removed; route hash 292339b9e5ac9ff7 unmoved by diff origin/develop...HEAD, register regenerated at this head: 706 of 706 meet): handler untouched; its list now reads party money through lib/party-fields decorate calling the books one per-party reader books-dues.partyDues (no second reader, no arithmetic in party-fields), the row keys, closed output shape, statuses and auth are unchanged (same keys, balance null on unknown); stampListRow is a pure extract. 13 machine columns read true. Earlier: cb-api 2026-11-30 PR#1580 RE-SIGN (route hash moved, diff origin/develop...HEAD read: the one filter customerGroups.NOT_A_SUPPLIER_SQL becomes CUSTOMER_ROLE_SQL, the one reader of is-X-a-customer; no output, status or auth change); earlier: cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: a seat the books gate refuses (lib/money-seat.noMoney) gets balance null + cost_hidden:true on each row (drift 35a, same masking as GET /crm/parties), every row carries phone (lib/party-phone), otp_contact still deleted (merge resolution kept both statements); phone and cost_hidden are in the closed output shape; no status or auth change.",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643/#1644 ONEP-4 (route hash 292339b9e5ac9ff7 -> 38514a2d68b4b42b moved): diff origin/develop...HEAD read. The inline hideDues (money-seat noMoney + dues-view.noMoneyRow) in the handler became the one edge lib/seat-cut.edge('GET /api/relationships/customers') in the chain; same row keys, closed output shape, statuses and auth, same cut (balance_minor null + cost_hidden), no business change. SEAT_CUT_FAILED through problem(), registered (error-codes --check passes). 13 machine columns true on the register regenerated at the pr2 head. SIT proof sit-ae2: 22/22 guard tests, view-only seat balance null, in-house accountant sees balances, owner unchanged. PRIOR: cb-api 2026-11-30 PR#1576 RE-SIGN on the final head 8e4bcad10, ONE entry for this route (the 2e6bcf63 row removed; route hash 292339b9e5ac9ff7 unmoved by diff origin/develop...HEAD, register regenerated at this head: 706 of 706 meet): handler untouched; its list now reads party money through lib/party-fields decorate calling the books one per-party reader books-dues.partyDues (no second reader, no arithmetic in party-fields), the row keys, closed output shape, statuses and auth are unchanged (same keys, balance null on unknown); stampListRow is a pure extract. 13 machine columns read true. Earlier: cb-api 2026-11-30 PR#1580 RE-SIGN (route hash moved, diff origin/develop...HEAD read: the one filter customerGroups.NOT_A_SUPPLIER_SQL becomes CUSTOMER_ROLE_SQL, the one reader of is-X-a-customer; no output, status or auth change); earlier: cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: a seat the books gate refuses (lib/money-seat.noMoney) gets balance null + cost_hidden:true on each row (drift 35a, same masking as GET /crm/parties), every row carries phone (lib/party-phone), otp_contact still deleted (merge resolution kept both statements); phone and cost_hidden are in the closed output shape; no status or auth change.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -34462,7 +34454,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
    "line": 1050,
-   "hash": "afebf4d8f77fd1b3",
+   "hash": "d1114e478923183e",
    "does": "Optional since date -> we list every business the shop has traded with, from the chits, so none needs adding first -> counterparties to score.",
    "errors": {
     "count": 0,
@@ -34560,7 +34552,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-30 PR#588 stage2 (B6 batch 3)",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash afebf4d8f77fd1b3 -> d1114e478923183e moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/relationships.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api 2026-10-30 PR#588 stage2 (B6 batch 3)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -34586,7 +34578,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
    "line": 1063,
-   "hash": "00f435ab5f1dde1d",
+   "hash": "c935025bfd6c2cea",
    "does": "A counterparty id and optional since date -> we score how they trade with us from the shared chit copies and the shop's overdue policy -> their scorecard, or not-found.",
    "errors": {
     "count": 0,
@@ -34685,7 +34677,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-30 PR#617 stage2 (re-sign)",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash 00f435ab5f1dde1d -> c935025bfd6c2cea moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/relationships.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api 2026-10-30 PR#617 stage2 (re-sign)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -42515,7 +42507,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1409,
+   "line": 1405,
    "hash": "ea9f32623126546e",
    "does": "A payment id and an advice chit in -> we link or unlink the advice that went with that payment -> the payment's advice state.",
    "errors": {
@@ -42664,7 +42656,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2425,
+   "line": 2431,
    "hash": "1a7e40a5e7c050bb",
    "does": "A template id and the fields to change in -> we change only those fields -> the template (owner only).",
    "errors": {
@@ -43197,14 +43189,14 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 435,
-   "hash": "16ef40fa90b074ce",
+   "hash": "0abc1b9314f37f3e",
    "does": "A previous[] list from a hand-over in -> we put each follow-up back with who held it, through the one follow-up mover, naming any we could not -> how many moved and the named skips.",
    "errors": {
     "count": 0,
     "statuses": [
-     400,
      401,
      403,
+     422,
      429,
      500
     ],
@@ -43247,9 +43239,9 @@
     "trips_budgeted": true
    },
    "declared": [
-    400,
     401,
     403,
+    422,
     429,
     500
    ],
@@ -43299,7 +43291,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder; batch 1120 api, PR#1375) 2026-11-19 stage2: RE-SIGN after 156bdc412 (maintainability guard pass), diff 3c0c247e2..9622452b5 read in full; the Undo audit-row block (SAVEPOINT, access_events followups_restored, same transaction as the move, rollback-to-savepoint on a refused insert) moved verbatim from routes/crm.js into lib/crm-followups.js restoreFollowupsAudited(handle, owner, previous, by); same row content, same by fallback, same no-row-when-nothing-moved rule, same trip count; input schema, 409 STALE_FOLLOWUP, 429 limiter, response { moved, skipped } and registered codes unchanged; 13 machine columns read yes (hash 1b875dc24438df94 -> 16ef40fa90b074ce)",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1636 RE-SIGN at 0abc1b9314f37f3e: diff origin/develop...58e8348fa read; routes/crm.js untouched, the contract table dropped the inline 400 (and the 'invalid: 400' declaration). Handler read: no throw or status 400 in the handler; the libs it calls (crm.list, F.page, crm-calls.queue, privacy.requests, restoreFollowupsAudited) have no 400 throw (restoreFollowups stale is 409, mustBeAssignable 400 is caught into a named skip); crmFault badValue (NUL byte) is now 422 CRM_BAD_REQUEST, declared in the register statuses [401,403,422,...]; PATCH followups keeps inline 429 (undoLimiter). Client-visible: 400 to 422 only for the NUL-byte text case. 13 machine columns true. Business rules belong to crm. | prior: cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent re-sign, not the builder; batch 1120 api, PR#1375) 2026-11-19 stage2: RE-SIGN after 156bdc412 (maintainability guard pass), diff 3c0c247e2..9622452b5 read in full; the Undo audit-row block (SAVEPOINT, access_events followups_restored, same transaction as the move, rollback-to-savepoint on a refused insert) moved verbatim from routes/crm.js into lib/crm-followups.js restoreFollowupsAudited(handle, owner, previous, by); same row content, same by fallback, same no-row-when-nothing-moved rule, same trip count; input schema, 409 STALE_FOLLOWUP, 429 limiter, response { moved, skipped } and registered codes unchanged; 13 machine columns read yes (hash 1b875dc24438df94 -> 16ef40fa90b074ce)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -43325,7 +43317,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 419,
-   "hash": "5a5cf9a0c078b73e",
+   "hash": "ade4e878c4c69865",
    "does": "A follow-up id and changes in -> we update the follow-up, refusing a done flag that is not true or false -> the saved follow-up.",
    "errors": {
     "count": 0,
@@ -43334,6 +43326,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -43377,6 +43370,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -43426,7 +43420,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); lib/crm-followups.js patch(): a new assignee must pass mustBeAssignable (not on team or a leaver 400 BAD_ASSIGNEE, view-only 400 ASSIGNEE_VIEW_ONLY, the one assignable rule of lib/assign-chit) and done/reopen on an assigned row is the owner or holder only (403 NOT_HOLDER_DONE, unassigned stays anyone's); status codes 400/403 declared, sentences plain, no key removed; BFLA: the holder test uses the token identity, never the body. The holder-only done rule is CRM's (cb-crm, ASSIGN-CRM-MARKETING note gap a); I sign the contract and codes, not the product rule; 13 columns read yes (hash 33318eb6af2768b4 -> 5a5cf9a0c078b73e)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); lib/crm-followups.js patch(): a new assignee must pass mustBeAssignable (not on team or a leaver 400 BAD_ASSIGNEE, view-only 400 ASSIGNEE_VIEW_ONLY, the one assignable rule of lib/assign-chit) and done/reopen on an assigned row is the owner or holder only (403 NOT_HOLDER_DONE, unassigned stays anyone's); status codes 400/403 declared, sentences plain, no key removed; BFLA: the holder test uses the token identity, never the body. The holder-only done rule is CRM's (cb-crm, ASSIGN-CRM-MARKETING note gap a); I sign the contract and codes, not the product rule; 13 columns read yes (hash 33318eb6af2768b4 -> 5a5cf9a0c078b73e)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -43455,7 +43449,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1153,
+   "line": 1152,
    "hash": "20f9a1debd6a5b5d",
    "does": "A business id in the address (platform operators only) -> we mark it erased and refuse sealed system accounts -> a done answer, or not found when nothing matched.",
    "errors": {
@@ -43983,7 +43977,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 850,
+   "line": 849,
    "hash": "b8c64c0ba9e3572c",
    "does": "Shop details to change (owner or an editor, and only the owner may change the tax number) -> we validate and save them, saying which rule failed -> the saved profile.",
    "errors": {
@@ -48457,7 +48451,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 399,
-   "hash": "392f5e16c42fe81a",
+   "hash": "85a1da8d18cbc245",
    "does": "A name and a parent account in -> we add a new account to the chart and log it -> the new account (owner only).",
    "errors": {
     "count": 2,
@@ -48566,7 +48560,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true | re-signed 2026-12-03 PR#1644 (ONEP-4 PR 2): diff origin/onep4-seat-cut..HEAD -- routes/books.js read for this route: handler local r renamed to added (4 reads), same call, same reply keys; operation, validation chain, error codes, status codes unchanged; 13 machine columns true, stage2.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48599,7 +48593,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2590,
+   "line": 2596,
    "hash": "883aadc80e16edab",
    "does": "A reference, kind, class, amount and date in -> we post an accrual and schedule its reversal -> the entry (owner only).",
    "errors": {
@@ -48734,7 +48728,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2592,
+   "line": 2598,
    "hash": "a55d1e5c5f0f3d18",
    "does": "An accrual reference in -> we post the reversal of that accrual -> the entry (owner only).",
    "errors": {
@@ -48869,7 +48863,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2501,
+   "line": 2507,
    "hash": "494d8856e4e2304f",
    "does": "An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).",
    "errors": {
@@ -49004,7 +48998,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2504,
+   "line": 2510,
    "hash": "612f08e3666ed2dd",
    "does": "An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).",
    "errors": {
@@ -49270,7 +49264,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1270,
+   "line": 1265,
    "hash": "001ea5835216dea3",
    "does": "A bank account and marks (accept, undo, note, attach) in -> we append them to that account's reconciliation log -> the saved marks (editors).",
    "errors": {
@@ -49412,7 +49406,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1347,
+   "line": 1342,
    "hash": "058fbc9268300a8e",
    "does": "A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.",
    "errors": {
@@ -49561,7 +49555,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1300,
+   "line": 1295,
    "hash": "a4e93ee7b5abe469",
    "does": "A bank account with its period, opening and closing balances in -> we store the reconciled statement in the log -> the saved statement (editors).",
    "errors": {
@@ -49706,7 +49700,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1313,
+   "line": 1308,
    "hash": "ab2a2bcdd2b6bb6c",
    "does": "A bank account, a sign-off number and a reason in -> we record that the sign-off was re-opened (who, when, why), the sign-off itself kept -> the re-open.",
    "errors": {
@@ -49975,7 +49969,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1684,
+   "line": 1680,
    "hash": "33ee947164f73eec",
    "does": "A cheque id and deposited, cleared or bounced in -> we move the cheque on in order and post it when it clears -> the new status (editors).",
    "errors": {
@@ -50116,7 +50110,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2526,
+   "line": 2532,
    "hash": "33a6f34c83d2e319",
    "does": "A date and a stock value, typed or valued from the stock ledger, in -> we post the closing stock entry -> the entry (owner only).",
    "errors": {
@@ -50251,7 +50245,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1987,
+   "line": 1983,
    "hash": "43dd7669e23cd32b",
    "does": "A report file (CSV, Excel or Tally XML) from the old package in -> we read its columns and guess the fields -> the headers and guesses.",
    "errors": {
@@ -50386,7 +50380,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2005,
+   "line": 2001,
    "hash": "bddc32d2a9b7e4e4",
    "does": "A report file with its label, part and period in -> we store it as a snapshot part for the parallel run, insert-only -> the snapshot id and its lines.",
    "errors": {
@@ -50527,7 +50521,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2595,
+   "line": 2601,
    "hash": "1cf2e045c0688334",
    "does": "A from account, a to account, an amount and a date in -> we post the transfer between cash, bank and UPI -> the entry (owner only).",
    "errors": {
@@ -50658,7 +50652,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2523,
+   "line": 2529,
    "hash": "a47c2f7354db20ba",
    "does": "A financial year and an optional day in -> we post the depreciation to that day from the register in one entry, once per day -> the entry (owner only).",
    "errors": {
@@ -50794,7 +50788,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 204,
-   "hash": "23da848c32e16c50",
+   "hash": "6573ee95dd9fb0c4",
    "does": "Optional walk-in grain in -> we check the country allows books, switch the shop's books on and lay the chart of accounts -> the opened setting (owner only).",
    "errors": {
     "count": 1,
@@ -50901,7 +50895,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: lateBooks 1129 (850b11bc3, P-F-02/S2-F-07): an optional start_date posts the earlier bills once through the one backfill (lib/books-backfill) and the answer gains backfill; body key listed (strict_input true), output shape and operation carry it; additive. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1647 RE-SIGN at 6573ee95dd9fb0c4: diff origin/develop read for this handler: local rename r to enabled (PR#1644) in the B.enable call and the res.json fields only; same call, same keys, no status or code change, no behaviour change; 13 machine columns true | prior: cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at 8ea73b9c2c69141f: diff origin/develop...HEAD read for this route: rename CS to countrySetup only, same call, no behaviour change; read-only keys, no status or code change, 13 machine columns true | prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, ",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50930,7 +50924,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1771,
+   "line": 1767,
    "hash": "06947ebd80192e89",
    "does": "Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).",
    "errors": {
@@ -51072,8 +51066,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1803,
-   "hash": "b778b175473c2f41",
+   "line": 1799,
+   "hash": "9ffb79d12c602932",
    "does": "An entry id and a reason in -> we post its reversal and reopen the bills it settled, refusing a second reversal -> the reversal entry (the owner and the shop's Bookkeeper; held for the owner's OK when the shop asked).",
    "errors": {
     "count": 3,
@@ -51180,7 +51174,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at b778b175473c2f41: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at b778b175473c2f41: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved | re-signed 2026-12-03 PR#1644 (ONEP-4 PR 2): diff origin/onep4-seat-cut..HEAD -- routes/books.js read for this route: handler locals r to reversed and m to already (all reads follow), same call, same 409 ALREADY_REVERSED text and legacy keys, same reply keys; operation, validation chain, error codes, status codes unchanged; 13 machine columns true, stage2.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -51209,7 +51203,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1759,
+   "line": 1755,
    "hash": "0d5d77cd04084a6f",
    "does": "A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).",
    "errors": {
@@ -51614,7 +51608,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2632,
+   "line": 2638,
    "hash": "606beb0384aeac40",
    "does": "A date, a currency and a rate in -> we add the rate, insert-only, so a correction is a newer row -> the rate (owner only).",
    "errors": {
@@ -51749,7 +51743,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2642,
+   "line": 2648,
    "hash": "1f338a5abdd52927",
    "does": "A CSV of rates in -> we add the good rows and list the refused ones with why -> the count added, the refused lines and the rates (owner only).",
    "errors": {
@@ -51884,7 +51878,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2689,
+   "line": 2695,
    "hash": "4b7487faffa78551",
    "does": "A year and month in -> we post the revaluation of foreign balances and its reversal once -> the entry numbers and the gain (owner only).",
    "errors": {
@@ -52021,7 +52015,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2529,
+   "line": 2535,
    "hash": "364aaaf8b236c7c3",
    "does": "A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).",
    "errors": {
@@ -52156,7 +52150,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2531,
+   "line": 2537,
    "hash": "60e3d6b0bee9a080",
    "does": "A period, the amounts, the bank and a challan number in -> we post the tax payment once per attempt -> the entry (owner only).",
    "errors": {
@@ -52293,7 +52287,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2585,
+   "line": 2591,
    "hash": "07bd49fb783e91dc",
    "does": "A lender, an amount and the account it landed in -> we post the loan taken -> the entry (owner only).",
    "errors": {
@@ -52424,7 +52418,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2587,
+   "line": 2593,
    "hash": "eda61d92402c3606",
    "does": "A loan reference with principal, interest and a date in -> we post the instalment split between them -> the entry (owner only).",
    "errors": {
@@ -52686,7 +52680,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1921,
+   "line": 1917,
    "hash": "2508438bc0fd71d7",
    "does": "The same file with confirm true in -> we add and merge the parties or items in one transaction and keep a match proof -> the counts and the proof (owner only).",
    "errors": {
@@ -52826,7 +52820,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1878,
+   "line": 1874,
    "hash": "fc34e35b5d4c8383",
    "does": "A customer, supplier or item file from another package in -> we read its columns and guess which field each is -> the headers, guesses and sample rows (owner only).",
    "errors": {
@@ -52960,7 +52954,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1903,
+   "line": 1899,
    "hash": "680acd483c4646e7",
    "does": "The file and the owner's column choices in -> we plan the move-in without writing anything -> what would be added, merged, skipped or held (owner only).",
    "errors": {
@@ -53095,7 +53089,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1854,
+   "line": 1850,
    "hash": "47e20fef7f36a950",
    "does": "Opening balance rows in -> we post the opening entry, with any difference going to Suspense -> the entry (owner only).",
    "errors": {
@@ -53643,7 +53637,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2303,
+   "line": 2309,
    "hash": "e8ab8c81221fef6a",
    "does": "A pack kind, year and period in -> we build the accountant's pack and store its file -> the pack id, checksum and manifest (owner only).",
    "errors": {
@@ -53777,7 +53771,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2381,
+   "line": 2387,
    "hash": "3dfa6a55bb99683e",
    "does": "A pack id in -> we record that the owner downloaded and confirmed the pack, and log it -> the pack (owner only).",
    "errors": {
@@ -53916,7 +53910,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1708,
+   "line": 1704,
    "hash": "634a19b9ec10e261",
    "does": "A party, a bill and disputed true or false in -> we mark or release that bill as disputed so it takes no payment -> the updated bill state (editors).",
    "errors": {
@@ -54057,7 +54051,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1123,
+   "line": 1118,
    "hash": "c1a30e050bb97323",
    "does": "A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).",
    "errors": {
@@ -54203,7 +54197,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1534,
+   "line": 1530,
    "hash": "de1e0d6bb4f11a38",
    "does": "A payment id and the chosen allocations in -> we post the settlement of those bills once, a repeat answers the first -> the allocated items (editors).",
    "errors": {
@@ -54341,7 +54335,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1466,
+   "line": 1462,
    "hash": "6c766729a993bf0c",
    "does": "A payment id in -> we propose which open bills it should settle, oldest first -> the proposed lines and the amount left on account (editors).",
    "errors": {
@@ -54475,7 +54469,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1063,
+   "line": 1058,
    "hash": "dec9844e4b5c3105",
    "does": "A party, amount and mode in -> we work out how the payment would settle the open bills, posting nothing -> a preview with the proposed split and warnings.",
    "errors": {
@@ -54615,7 +54609,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2170,
+   "line": 2175,
    "hash": "d2339f9318c7f13d",
    "does": "A year, a month and lock or unlock in -> we lock (soft or hard) or reopen that month with a reason -> the month's status (owner only).",
    "errors": {
@@ -54748,7 +54742,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2161,
+   "line": 2166,
    "hash": "516389d85ac6095c",
    "does": "A hard-locked month and a reason in -> we open it again if it is the last locked month, and log it -> the month (owner only).",
    "errors": {
@@ -54884,7 +54878,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1749,
+   "line": 1745,
    "hash": "b090c29e84b15e78",
    "does": "A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.",
    "errors": {
@@ -55018,7 +55012,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2414,
+   "line": 2420,
    "hash": "c62280340547dca3",
    "does": "A name, an event, a frequency and a next date in -> we save a recurring entry template -> the template (owner only).",
    "errors": {
@@ -55152,7 +55146,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2447,
+   "line": 2453,
    "hash": "c7e98f2331b94e07",
    "does": "A template id in -> we post the due day as a journal entry once and move the template on -> what was posted (owner only).",
    "errors": {
@@ -55286,7 +55280,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2457,
+   "line": 2463,
    "hash": "b2dc53df2b556d0c",
    "does": "A template id in -> we skip the due day without posting and move the template on -> the skipped day (owner only).",
    "errors": {
@@ -55697,7 +55691,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1817,
+   "line": 1813,
    "hash": "a05698838067e334",
    "does": "A customer and an amount in -> we post a bad-debt write-off once per client_ref -> the entry (owner only).",
    "errors": {
@@ -55836,7 +55830,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2184,
+   "line": 2189,
    "hash": "bc88ea59eb49abe4",
    "does": "A financial year in -> we close the year, carry the opening balances forward and lock it, or refuse with plain reasons -> the result (owner only).",
    "errors": {
@@ -55978,7 +55972,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2200,
+   "line": 2205,
    "hash": "44da8d2b1074c35e",
    "does": "A closed year and a reason in -> we open that year again if it is the newest closed one, and log it -> the year (owner only).",
    "errors": {
@@ -65374,7 +65368,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 402,
-   "hash": "31a304923dab0041",
+   "hash": "dbad909487562ff6",
    "does": "A party and what to follow up in -> we check it is one of the shop's parties and save the follow-up -> the new follow-up.",
    "errors": {
     "count": 0,
@@ -65382,6 +65376,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -65427,6 +65422,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -65478,7 +65474,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); create() assignee runs mustBeAssignable (400 BAD_ASSIGNEE for a stranger or a leaver, 400 ASSIGNEE_VIEW_ONLY for a view-only person); owner assignee always allowed; 201 shape unchanged; 13 columns read yes (hash a8a53cba6b45d665 -> 31a304923dab0041)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); create() assignee runs mustBeAssignable (400 BAD_ASSIGNEE for a stranger or a leaver, 400 ASSIGNEE_VIEW_ONLY for a view-only person); owner assignee always allowed; 201 shape unchanged; 13 columns read yes (hash a8a53cba6b45d665 -> 31a304923dab0041)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -65512,7 +65508,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 742,
-   "hash": "5b8c974f9d6b59d0",
+   "hash": "deddee562f8e3e70",
    "does": "A group name with members to add or remove, from the owner or an editor -> we change the group in one transaction -> the group name, who was added or removed, and its count.",
    "errors": {
     "count": 0,
@@ -65520,6 +65516,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -65566,6 +65563,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -65617,7 +65615,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash dc7d46a6e3e12747 -> 5b8c974f9d6b59d0)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash dc7d46a6e3e12747 -> 5b8c974f9d6b59d0)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -65647,7 +65645,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 479,
-   "hash": "1d7529f749b34bc2",
+   "hash": "5fb273ad29d667e1",
    "does": "A lead's name, phone and optional stage in -> we add them as a local customer marked as a lead at that stage -> the new lead, or a refusal if they exist.",
    "errors": {
     "count": 0,
@@ -65655,6 +65653,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -65703,6 +65702,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -65754,7 +65754,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 apisign lane: read routes/crm.js:461 + lib/memberships.js diff (26adb0627, A-F-46): start stage is still limited to lead|demo|trial|parked|lost (LEAD_GROUPS), so customer is refused 400 BAD_GROUP as before; body, 201 answer and codes unchanged. CSV import merge change is the CRM area rule (cb-crm), not this door. 13 machine columns true on the register row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent re-sign, not the builder) 2026-11-21 apisign lane: read routes/crm.js:461 + lib/memberships.js diff (26adb0627, A-F-46): start stage is still limited to lead|demo|trial|parked|lost (LEAD_GROUPS), so customer is refused 400 BAD_GROUP as before; body, 201 answer and codes unchanged. CSV import merge change is the CRM area rule (cb-crm), not this door. 13 machine columns true on the register row.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -65784,7 +65784,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 551,
-   "hash": "77434544d2c3283a",
+   "hash": "d0ec4aca3d23f16a",
    "does": "Rows of leads from an editor, optionally a dry run -> we add new leads, merge ones we know and skip bad rows -> the counts and a per-row result; nothing saved on a dry run.",
    "errors": {
     "count": 0,
@@ -65792,6 +65792,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -65832,6 +65833,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -65883,7 +65885,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 1b98e6ce8b06db3b -> 77434544d2c3283a)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 1b98e6ce8b06db3b -> 77434544d2c3283a)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -65913,7 +65915,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 668,
-   "hash": "cea2f6634fedc2a5",
+   "hash": "b8cb2cfe60d90913",
    "does": "A party id and what the customer said about contact -> we note it as staff-recorded consent, never as the customer's own answer -> the saved preference.",
    "errors": {
     "count": 0,
@@ -65922,6 +65924,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -65965,6 +65968,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66016,7 +66020,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash e3f8180ed3e9269b -> cea2f6634fedc2a5)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash e3f8180ed3e9269b -> cea2f6634fedc2a5)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -66046,7 +66050,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 364,
-   "hash": "5d02ed7bdfc18d8d",
+   "hash": "f9b5a4b864e18116",
    "does": "A party id and a call, message, visit or note in -> we check the contact rules for outbound contact and log it against that party -> the saved interaction.",
    "errors": {
     "count": 0,
@@ -66055,6 +66059,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66103,6 +66108,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66154,7 +66160,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 785eb787c08de857 -> 5d02ed7bdfc18d8d)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 785eb787c08de857 -> 5d02ed7bdfc18d8d)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -66186,7 +66192,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 531,
-   "hash": "5929eacc65a5803f",
+   "hash": "bb6acb6480c11916",
    "does": "A party id and a call outcome in -> we log the call and set the next follow-up and stage it suggests -> the interaction, follow-up, stage and suggestion.",
    "errors": {
     "count": 0,
@@ -66195,6 +66201,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66236,6 +66243,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66287,7 +66295,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); the next follow-up files on the caller (an editor), so mustBeAssignable cannot refuse it; 13 columns read yes (hash 9bd2e77e454eb27a -> 5929eacc65a5803f)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); the next follow-up files on the caller (an editor), so mustBeAssignable cannot refuse it; 13 columns read yes (hash 9bd2e77e454eb27a -> 5929eacc65a5803f)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -66317,7 +66325,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 565,
-   "hash": "d8ddfb9dd33fe94a",
+   "hash": "5fcb14cbaa194032",
    "does": "A lead's id and a stage in -> we record the new stage as a fresh entry, refusing anyone who has already traded -> ok with the lead's stage and date.",
    "errors": {
     "count": 0,
@@ -66326,6 +66334,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66372,6 +66381,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66423,7 +66433,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 apisign lane: re-sign: route text unmoved but KINDS.lead_stage.groups now includes customer (A-F-46), so POST accepts stage customer as a Move-to (the way back): additive accepted value, same 400 BAD_GROUP for anything else, same 409 IS_CUSTOMER for a party that has traded, answer shape unchanged. Whether a customer move should be allowed is cb-crm rule. 13 machine columns true on the register row.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent re-sign, not the builder) 2026-11-21 apisign lane: re-sign: route text unmoved but KINDS.lead_stage.groups now includes customer (A-F-46), so POST accepts stage customer as a Move-to (the way back): additive accepted value, same 400 BAD_GROUP for anything else, same 409 IS_CUSTOMER for a party that has traded, answer shape unchanged. Whether a customer move should be allowed is cb-crm rule. 13 machine columns true on the register row.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -66453,7 +66463,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 698,
-   "hash": "8ef63c2f632919df",
+   "hash": "22adcd2efc98aeda",
    "does": "A privacy request, optionally about a party -> we log it in the register -> the saved request.",
    "errors": {
     "count": 0,
@@ -66461,6 +66471,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -66503,6 +66514,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -66554,7 +66566,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash afd2b3b81ec2c619 -> 8ef63c2f632919df)",
+    "signed_off_by_date": "cb-api 2026-12-02 moved, body identical (tool): tools/api-resign-moves.cjs against c79ca67b8 proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -66584,7 +66596,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 713,
-   "hash": "c1d848b46e756dd6",
+   "hash": "f9c937191964b452",
    "does": "A request id and the answer from the owner -> we record the shop's answer to the privacy request -> the updated request; owner only.",
    "errors": {
     "count": 0,
@@ -66593,6 +66605,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66638,6 +66651,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66689,7 +66703,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash e02413e2974eb23c -> c1d848b46e756dd6)",
+    "signed_off_by_date": "cb-api 2026-12-02 moved, body identical (tool): tools/api-resign-moves.cjs against c79ca67b8 proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -66719,7 +66733,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 766,
-   "hash": "27705e35b442e4e0",
+   "hash": "9a57d3bc541883ef",
    "does": "A segment key, a message and an optional dry flag from the owner or an editor -> we count who may be messaged, or send to each allowed member -> the counts, who was refused and why.",
    "errors": {
     "count": 0,
@@ -66728,6 +66742,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": []
@@ -66769,6 +66784,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -66820,7 +66836,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 57a3696e9ad8ab93 -> 27705e35b442e4e0)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 57a3696e9ad8ab93 -> 27705e35b442e4e0)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -66850,7 +66866,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 592,
-   "hash": "5345c5fb9d3ed00b",
+   "hash": "3cdce5ba282ecb4b",
    "does": "A walk-in's phone and optional name in -> we add them as a customer and move the points held on that phone to them in one go -> the new party and the points claimed.",
    "errors": {
     "count": 0,
@@ -66858,6 +66874,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -66904,6 +66921,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -66955,7 +66973,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 4bf9c5a4b74c017e -> 5345c5fb9d3ed00b)",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-12-02 PR#1636 stage2 RE-SIGN (t17-crm-422 at 9fa57dfbc, diff origin/develop...HEAD read): the CRM schema refusal and the NUL-byte refusal (lib/crm-contract.js schemaOptions, badValue) answer 422 (API-S4: understood, not processable) instead of 400, code CRM_BAD_REQUEST and the three legacy keys (code, error, message) unchanged, ERROR-CODES row CRM_BAD_REQUEST now 422; routes/crm.js untouched, no business rule moved; semantic refusals the handlers raise themselves stay 400 (inline: [400]; the five path-only rows keep invalid: 400 as the schema cannot refuse a plain path id); web caller grepped (cap-crm-privacy.js reads the 400 words only for the consent-note semantic refusals, which still answer 400; a malformed body the UI never sends now reads 422); error tests regenerated on sit-ae2 with frozen legacy entries at 422, 3 body-not-an-object scenes added; the one failed evidence check (GET /api/crm/parties viewer-asks) is a stub SQL error in the evidence world, no route or handler of it changed here; 13 machine columns true (register --check ok). Earlier sign-offs kept beneath. | cb-api (independent reviewer, not the builder) 2026-11-18 next/integ-1118v2-sign over integ-1118v2-api baadf0af0 (local, no PR yet; diff e9d5e316e..baadf0af0 read per route) stage2: hash moved only because lib/crm-contract.js REFUSALS gained ASSIGNEE_VIEW_ONLY (400) and NOT_HOLDER_DONE (403) in the operation extension of every session crm route; handler and answer unchanged for this route; both codes registered in docs/error-codes.json with shopkeeper sentences (2026-11-18, owner crm); 13 columns read yes (hash 4bf9c5a4b74c017e -> 5345c5fb9d3ed00b)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -67803,7 +67821,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1610,
+   "line": 1609,
    "hash": "3c261678a79ac355",
    "does": "A code, label and note (platform operators only) -> we add a new population to the registry -> the new population, or a sentence saying why not.",
    "errors": {
@@ -73166,7 +73184,7 @@
    "owner_agent": "cb-compliance",
    "file": "routes/kyb.js",
    "line": 27,
-   "hash": "7aea49ad0b8bbbea",
+   "hash": "449c69f1e4dfe10a",
    "does": "A credential we do not list, with its details (signed-in) -> we add it to the business record as declared -> the saved credential, or a refusal naming the field.",
    "errors": {
     "count": 0,
@@ -73266,7 +73284,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-07 PR#865 stage2 (sign-off pass, shared)",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash 7aea49ad0b8bbbea -> 449c69f1e4dfe10a moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/kyb.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api 2026-11-07 PR#865 stage2 (sign-off pass, shared)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -73296,7 +73314,7 @@
    "owner_agent": "cb-compliance",
    "file": "routes/kyb.js",
    "line": 57,
-   "hash": "c7243483b6c92dfa",
+   "hash": "bb86cf83fb992eb7",
    "does": "Signed-in business -> we run the field and direction search, reusing the last 24 hours and charging usage only when it runs afresh -> the field section.",
    "errors": {
     "count": 0,
@@ -73399,7 +73417,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash c7243483b6c92dfa -> bb86cf83fb992eb7 moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/kyb.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -79235,7 +79253,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
    "line": 962,
-   "hash": "035dcc95b8adf401",
+   "hash": "1daa61868269dd0e",
    "does": "A customer id and a list of group names -> we replace that customer's groups with the cleaned names -> ok and the groups; not for API keys.",
    "errors": {
     "count": 0,
@@ -79338,7 +79356,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-12 batch c12-m9 (member #1176 b10-crm-mint, merge d4e97f6a) stage2: handler read: groups that is not a list is refused 400 in words (CRM-233, groupsNotList registered) and the customer groups stay as they were (was cleared silently); a body with no groups key keeps its frozen answer; 13 columns true; api-problem-crm, api-problem-relationships, b10-crm-door, b10-crm-mint, party-live green",
+    "signed_off_by_date": "cb-api independent re-sign (not the builder) 2026-12-03 PR#1643 ONEP-4 (route hash 035dcc95b8adf401 -> 1daa61868269dd0e moved): read git diff 96c97959a..6d328bbc1 (commit 'touched route files end better') for routes/relationships.js; the change is a pure local-variable rename (no change to status, keys, input check, error code, query or any money rule), node --check clean; 13 machine columns true on the register regenerated at the head. No contract, FIELDS or error-code change. PRIOR: cb-api (independent reviewer, not the builder) 2026-11-12 batch c12-m9 (member #1176 b10-crm-mint, merge d4e97f6a) stage2: handler read: groups that is not a list is refused 400 in words (CRM-233, groupsNotList registered) and the customer groups stay as they were (was cleared silently); a body with no groups key keeps its frozen answer; 13 columns true; api-problem-crm, api-problem-relationships, b10-crm-door, b10-crm-mint, party-live green",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -92276,7 +92294,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1576,
+   "line": 1575,
    "hash": "1e6bdde2d70a0960",
    "does": "A population code and a desk business id, or empty to clear (platform operators only) -> we set which desk serves that population -> the updated population.",
    "errors": {
@@ -92411,7 +92429,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1493,
+   "line": 1492,
    "hash": "b0e5f4d41975080d",
    "does": "A work kind with a folder, person and team, or empty to clear (signed-in) -> we save where that kind of work goes -> an ok with the kind, or a refusal.",
    "errors": {

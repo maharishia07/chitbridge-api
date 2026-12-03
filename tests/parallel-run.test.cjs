@@ -188,9 +188,9 @@ const byName = (lines, n) => lines.find((l) => l.name === n || l.their_name === 
       Object.assign(WHO, { identity_id: 'abababab-0000-4000-8000-000000000001', identity_type: 'actor', parent_entity_id: SHOP, whole_entity: false });
       const no = await q('GET', '/compare');
       assert.strictEqual(no.status, 403); assert.strictEqual(no.body.message, require('../lib/books-readers').READ_MONEY_WORDS);
-      const C0 = require('../lib/cost'), keep = C0.canRead; C0.canRead = async () => true; WHO.whole_entity = true;
+      const C0 = require('../lib/cost'), keep = C0.canRead; C0.canRead = async () => true; WHO.whole_entity = true; WHO.can_see_costs = true; /* ONEP-4/F1: the compare asks costBlindStops -> the identity's own can_see_costs fact */
       try { assert.strictEqual((await q('GET', '/compare/' + id)).status, 200); } finally { C0.canRead = keep; }
-      Object.assign(WHO, { identity_id: SHOP, identity_type: 'entity', parent_entity_id: undefined, whole_entity: undefined });
+      Object.assign(WHO, { identity_id: SHOP, identity_type: 'entity', parent_entity_id: undefined, whole_entity: undefined, can_see_costs: undefined });
     });
     await ta('before the books comparison update runs: GET /compare says so (ready false, Load greyed with the sentence); a load answers 503 in words — never a 500', async () => {
       X.T.compareReady = false;
