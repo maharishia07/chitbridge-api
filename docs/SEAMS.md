@@ -14,7 +14,7 @@ of file each thing is; this says what already does the job.
 | 216 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 204 | `words` | `variant.browser.js` |  |
 | 170 | `withEntity` | `books-hooks.js` |  |
-| 164 | `answer` | `availability.js` | from March; then nearest. |
+| 165 | `answer` | `availability.js` | from March; then nearest. |
 | 154 | `item` | `bank-band.js` |  |
 | 152 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 148 | `money` | `bill-privacy.js` | the api's line money: |
@@ -39,9 +39,9 @@ of file each thing is; this says what already does the job.
 | 89 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 88 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
+| 87 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 86 | `read` | `books-grant-asks.js` |  |
 | 86 | `items` | `books-store.js` | PERF1: |
-| 86 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 85 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 83 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
@@ -54,14 +54,14 @@ of file each thing is; this says what already does the job.
 | 74 | `shape` | `books-practice.js` | a client's practice row: |
 | 73 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 73 | `host` | `chit-sheet.js` |  |
-| 72 | `named` | `bank-rec-log.js` | W15-71: |
+| 73 | `named` | `bank-rec-log.js` | W15-71: |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 71 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
+| 71 | `facts` | `bill-steps.js` | MY state_log — |
 | 71 | `account` | `home-facts.js` | OMITTED: |
 | 71 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 70 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
-| 70 | `facts` | `bill-steps.js` | MY state_log — |
 | 70 | `view` | `books-payables.js` | group: |
 | 68 | `body` | `books-acting.js` | a write's body: |
 | 68 | `write` | `junitresults.js` | control characters are not legal XML at all — |
