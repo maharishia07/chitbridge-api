@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// @guard
+// @type: unit
+/**
+ * list-bounded-behind-lib-1133.test.cjs — REQ-1133a: GET /loans and GET /move-in/imports are bounded when nothing is asked, behind a lib the paged-read scan cannot follow; each claim carries the text that proves it.
+ * HAND CASES: loans -> default 100, max 500, bounded, no causes; move-in imports -> default 20, max 20, bounded, no causes; each lib file still holds its proof text (undo the paging in the lib and this fails, so the claim cannot outlive it);
+ *   a route that is NOT in the map is not called proven (dues stays an unproven list behind a lib: cause unproven_unasked).
+ * MIN fail-closed: the proof text is read from the lib at test time, never trusted.
+ * MIN refusal-path: an unlisted list behind a lib is refused as unproven.
+ * OWNS    the proof of the two lists the register used to count as unproven.
+ * CALLED BY scripts/guards.cjs · CI. Pure: no database.
+ * FLOW    list-allowance.BOUNDED_BEHIND_A_LIB ──▶ paged-read.factsOf ──▶ { kind: list, unasked: bounded } · the lib file ──▶ its proof text
+ * CARD    28-platform-and-operations/api-standard
+ */
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const { BOUNDED_BEHIND_A_LIB } = require('../lib/list-allowance');
+const { factsOf, causesOf } = require('../lib/paged-read');
+let pass = 0, fail = 0;
+const check = (what, fn) => { try { fn(); pass++; console.log('  ok  ' + what); } catch (e) { fail++; console.log('  FAIL ' + what + '\n      ' + e.message); } };
+const facts = (routePath) => factsOf({ method: 'GET', file: 'routes/books.js', path: routePath, text: 'res.json(await X.y(req));', treeText: 'res.json(await X.y(req));', fileText: '', urlSchema: null, root: path.join(__dirname, '..') });
+
+check('loans: bounded, default 100, max 500, no causes', () => {
+  const f = facts('/api/books/loans');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 100, 500, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('move-in imports: bounded, default 20, max 20, no causes', () => {
+  const f = facts('/api/books/move-in/imports');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 20, 20, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('every claim still holds its proof text in the lib (the claim cannot outlive the paging)', () => {
+  for (const [key, claim] of Object.entries(BOUNDED_BEHIND_A_LIB)) {
+    const text = fs.readFileSync(path.join(__dirname, '..', claim.file), 'utf8');
+    assert.ok(text.includes(claim.proof), key + ': ' + claim.file + ' no longer holds "' + claim.proof + '"');
+  }
+});
+check('a list behind a lib that is NOT proven stays failing (dues: unproven_unasked)', () => {
+  const f = facts('/api/books/dues');
+  assert.deepStrictEqual([f.kind, f.unasked], ['list', 'unknown']);
+  assert.deepStrictEqual(causesOf(f), ['unproven_unasked']);
+});
+console.log(pass + ' passed, ' + fail + ' failed');
+if (fail) process.exitCode = 1;
