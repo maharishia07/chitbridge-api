@@ -24,4 +24,4 @@ const found = [];
 files.forEach((rel) => lineHits(fs.readFileSync(path.join(root, rel), 'utf8')).forEach(([line, text]) => found.push(rel + ':' + line + ' ' + text.trim().slice(0, 90))));
 ok('no api-owned file picks a pack list\'s first method or reads the shop depreciation_method (' + files.length + ' files read)', found.length === 0, found.join('\n          '));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

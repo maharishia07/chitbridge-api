@@ -54,5 +54,5 @@ const AU = { country: 'AU' };
     ok('AE (slm only): nothing to choose and no refusal, 1,200.00 charged (120000), needs_method empty', ae.needs_method.length === 0 && ae.assets[0].due_minor === 120000 && ae.total_due_minor === 120000, JSON.stringify(ae));
   } finally { db.withEntity = realWith; Assets.use(null); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

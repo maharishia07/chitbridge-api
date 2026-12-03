@@ -59,4 +59,4 @@ const sql = written.stdout || '';
 ok('the script writes ONE guarded UPDATE for the asset set (WHERE dep_method IS NULL), a LEFT NULL comment for the one no method reproduces, nothing for the chosen one',
   written.status === 0 && (sql.match(/^UPDATE fixed_asset/gm) || []).length === 1 && /dep_method = 'prime_cost' WHERE entity_id = 'E1' AND asset_id = 'A1' AND dep_method IS NULL/.test(sql) && /LEFT NULL .*asset A2/.test(sql) && !/A3/.test(sql), written.stderr + sql);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

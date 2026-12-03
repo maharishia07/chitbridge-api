@@ -93,5 +93,5 @@ const attempt = async (shop, body, store) => {
     ok('an UPDATE that took no row on an asset that exists answers "posted", not "ok"', answer.ok === false && answer.posted === true && refusedRow.length === 2, JSON.stringify(answer));
   } finally { db.withEntity = realWith; Assets.use(null); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

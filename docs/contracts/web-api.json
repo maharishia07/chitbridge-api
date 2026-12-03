@@ -406,7 +406,8 @@
       "method": "it_act_wdv",
       "life_years": 3,
       "rate_pct": 40,
-      "wdv_minor": 4200000
+      "wdv_minor": 4200000,
+      "needs_method": false
      }
     ],
     "net_block": [
@@ -5050,7 +5051,9 @@
     "lines": 2,
     "items": 0,
     "note": null,
-    "duplicate": true
+    "duplicate": true,
+    "needs_method": [],
+    "recommendation": null
    },
    "optional": [
     "basis_rule",
@@ -5063,9 +5066,11 @@
     "items",
     "lines",
     "moved",
+    "needs_method",
     "note",
     "nothing_to_post",
     "posting_date",
+    "recommendation",
     "through",
     "why"
    ]

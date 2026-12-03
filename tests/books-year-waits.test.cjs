@@ -41,5 +41,5 @@ const restore = () => { Assets.depreciationOwed = real.owed; Period.methodsToCho
     ok('FAIL CLOSED: a failed asset read reaches the caller, it is never read as "nothing owed"', thrown && /read failed/.test(thrown.message));
   } finally { restore(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

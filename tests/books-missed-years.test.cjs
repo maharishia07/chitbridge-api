@@ -72,5 +72,5 @@ const run = async (fn) => { try { return { done: await fn() }; } catch (err) { r
     ok('nothing missed: it says so and posts nothing', complete && complete.nothing_to_post === true && events.length === 0);
   } finally { books.postingDateFor = realDate; store.entriesBySourceBase = realEntries; Assets.use(null); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
