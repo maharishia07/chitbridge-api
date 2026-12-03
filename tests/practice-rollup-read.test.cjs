@@ -24,7 +24,7 @@ const seed = (count, hold) => {
 };
 stand('../db', { withEntity: async (firm, fn) => fn({ query: async (text, params) => {
   trips++;
-  if (/WHERE NOT s\.pending/.test(text) && /ORDER BY/.test(text)) { const ids = new Set(params[1]); const limit = params[4]; return { rows: world.stored.filter((r) => ids.has(r.client_entity_id)).slice(0, limit) }; }
+  if (/ORDER BY/.test(text)) { const ids = new Set(params[1]); const limit = params[4]; return { rows: world.stored.filter((r) => ids.has(r.client_entity_id)).slice(0, limit) }; }
   return { rows: world.stored.map((r) => ({ facts: { health: { status: 'watch', codes: [] }, bas: {}, bank: { state: 'reconciled' }, queries: { on_us: 0 }, checked: {}, grant: { can_see_costs: true }, stage: 'books_in' }, pending: false })) };
 } }) });
 stand('../lib/books-practice', { stageWords: () => ({}), eachInSlices: async (ids) => { trips++; return { rows: ids.map((id) => ({ entity_id: id, n: 3 })) }; }, filingVerbOf: () => 'lodge', readLiveClients: async () => ({ kept: world.clients, holders: world.holders, zone: { country: 'AU' }, ended: 0, own_trade: false }) });
@@ -76,6 +76,11 @@ const call = (query, extra) => R.storedPractice('F', Object.assign({ actor: 'me'
     seed(3, () => null); world.stored = world.stored.slice(0, 2);
     const clients = (await call({ held: 'all' })).clients; assert.strictEqual(clients.length, 3);
     assert.strictEqual(clients[2].rollup.code, 'ROLLUP_PENDING');
+  });
+  await it('a stored pending row is paged and shown as Being prepared (never unreachable)', async () => {
+    seed(3, () => null); world.stored[2] = rowOf(3, { pending: true, computed_at: null, computed_for_day: null, row_json: {} });
+    const clients = (await call({ held: 'all' })).clients;
+    assert.strictEqual(clients.length, 3); assert.strictEqual(clients.find((c) => c.entity_id === 'c3').rollup.code, 'ROLLUP_PENDING');
   });
   await it('looks are logged for the PAGE only, never for every live client', async () => {
     seed(300, () => null); logged = []; await call({ held: 'all', limit: 50 });
