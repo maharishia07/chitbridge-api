@@ -72,7 +72,7 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     assert.strictEqual(r.body.calls.find((c) => c.party_id === P(1)).new, true); assert.strictEqual(r.body.late, 1); assert.strictEqual(r.body.count, 3);
     assert.deepStrictEqual(r.body.outcomes.map((o) => o.key), ['no_answer', 'call_back', 'interested', 'demo_booked', 'not_now', 'wrong_number']);
     assert.ok(r.body.outcomes.every((o) => !('days' in o)), 'the web holds no days'); assert.deepStrictEqual(r.body.may, { ok: true, write: { may: true, code: null, why: null } });
-    assert.strictEqual(r.body.total, 3); assert.strictEqual(r.body.page, 1); assert.strictEqual(r.body.limit, 3); assert.strictEqual(r.body.shop_day, day(0));
+    assert.strictEqual(r.body.total, 3); assert.strictEqual(r.body.page, 1); assert.strictEqual(r.body.limit, 300, 'REQ-1133a: nothing asked = ONE page of 300 (firstPageOf), never every row'); assert.strictEqual(r.body.shop_day, day(0));
   });
   await ita('W2-CRM (CRM-PAGE): ?page=2&limit=1 → one row, total 3, page 2, limit 1 — and late counts the WHOLE queue, not the page; a page past the end still says total 3', async () => {
     const r = await t.get('/calls?scope=all&page=2&limit=1'); assert.strictEqual(r.status, 200, JSON.stringify(r.body));

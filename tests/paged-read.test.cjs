@@ -31,6 +31,11 @@ check('firstPageOf (lib/page-limit: a limit with a fallback) answers one default
   assert.deepStrictEqual([f.default, f.max, f.unasked], [300, 1000, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
+check('a lib page reader that calls firstPageOf is followed: the party bills read (lib/books-party-bills read) is one page of 25, max 100, when nothing is asked (REQ-1133a, 3 Dec)', () => {
+  const text = "router.get('/party/:id/bills', async (req, res) => { const out = await withEntity(e, async (h) => require('../lib/books-party-bills').read(h, e, req, { query: req.query })); res.json(out); });";
+  const f = facts(text, { file: 'routes/books.js', urlSchema: { properties: { page: {}, limit: { maximum: 100 } } } });
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked, f.via], ['list', 25, 100, 'bounded', 'firstPageOf']);
+});
 check('a list that reads a limit but names no maximum fails with no_server_max', () => {
   const f = facts("const n = Number(req.query.limit); const r = await q('select 1 limit $1', [n]); res.json({ rows: r.rows });");
   assert.deepStrictEqual([f.kind, f.max], ['list', null]);

@@ -75,11 +75,11 @@ const asCo = (id) => t.as('E1', { identity: { identity_id: id, parent_entity_id:
     assert.deepStrictEqual(F.AFTER, { today: 0, tomorrow: 1, '3days': 3, week: 7 }, 'the ONE table the call desk reads too');
     r = await t.patch('/followups/' + b.followup_id, { after: 'today' }); assert.strictEqual(r.body.followup.today, true);   /* back to today for the tests below */
   });
-  await ita('W2-CRM (CRM-PAGE): the one pager — ?page=2&limit=1 → one row, total 3, page 2, limit 1; late · today count the WHOLE set; shop_day is the shop\'s day; no page asked = every row with its total', async () => {
+  await ita('W2-CRM (CRM-PAGE): the one pager — ?page=2&limit=1 → one row, total 3, page 2, limit 1; late · today count the WHOLE set; shop_day is the shop\'s day; no page asked = ONE page of 300 with its total (REQ-1133a)', async () => {
     const pg = (await t.get('/followups?scope=all&page=2&limit=1')).body;
     assert.strictEqual(pg.followups.length, 1); assert.strictEqual(pg.total, 3); assert.strictEqual(pg.page, 2); assert.strictEqual(pg.limit, 1);
     assert.strictEqual(pg.late, 1); assert.strictEqual(pg.today, 1); assert.strictEqual(pg.shop_day, day(0));
-    const all = (await t.get('/followups?scope=all')).body; assert.strictEqual(all.followups.length, 3); assert.strictEqual(all.total, 3); assert.strictEqual(all.limit, 3); assert.strictEqual(all.page, 1);
+    const all = (await t.get('/followups?scope=all')).body; assert.strictEqual(all.followups.length, 3); assert.strictEqual(all.total, 3); assert.strictEqual(all.limit, 300, 'REQ-1133a: nothing asked = one page of 300 (firstPageOf)'); assert.strictEqual(all.page, 1);
     const past = (await t.get('/followups?scope=all&page=5&limit=2')).body; assert.strictEqual(past.followups.length, 0); assert.strictEqual(past.total, 3, 'a page past the end still says the true total');
     assert.strictEqual((await t.get('/followups?scope=all&limit=1000000')).body.limit, 1000, 'the server\'s max, never the client\'s word');
     assert.ok(all.may && all.may.write && all.may.write.may === true, 'the owner may write (may rides the list)');
