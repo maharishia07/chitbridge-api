@@ -18,7 +18,7 @@ const { refusalOf } = require('../lib/books-contract');
 const { moneyReader, on, checked } = require('./books').gates;
 const Books = require('../lib/books');
 
-/** GET /suspense/items?as_at&limit (default 100, at most 500: the open items first, then the cleared, oldest first) → { currency, as_at, parked: [{ ref, entry_no, date, side, amount_minor, cleared_minor, open_minor, state (open | partly_cleared | cleared), line, days_open, narration }], count, total_minor (credit minus debit), oldest, balance_minor (the ledger read the other way), balanced, items_total, limit } — `parked` is the first page; the figures (count, total_minor, balance_minor) are always over ALL items */
+/** GET /suspense/items?as_at&limit&page (default 100, at most 500: the open items first, then the cleared, oldest first) → { currency, as_at, parked: [{ ref, entry_no, date, side, amount_minor, cleared_minor, open_minor, state (open | partly_cleared | cleared), line, days_open, narration }], count, total_minor (credit minus debit), oldest, balance_minor (the ledger read the other way), balanced, items_total, limit } — `parked` is the first page; the figures (count, total_minor, balance_minor) are always over ALL items */
 // @does A day in -> we read the Suspense ledger's postings and link each clear to its park -> the aged items and their total (which must equal the 2900 balance).
 router.get('/suspense/items', auth, moneyReader, on, ...checked('GET /suspense/items'), async (req, res) => {
   try {
@@ -27,7 +27,7 @@ router.get('/suspense/items', auth, moneyReader, on, ...checked('GET /suspense/i
     const asAt = require('../lib/books-period').dateGiven(req.query.as_at, null, require('../lib/shop-clock').today(req.books));
     const out = await require('../db').withEntity(entity, async (handle) => require('../lib/books-suspense').itemsAsAt(handle, entity, (await Books.chartOf(handle, entity)).chart, asAt, Books.curOf(req.books)));
     const { items, ...figures } = out; /* the list goes out as `parked` (not `items`: the web's api() would collapse the answer to the bare array) */
-    res.json(Object.assign({ currency: Books.curOf(req.books) }, figures, require('../lib/books-suspense').pageOf(items, require('../lib/page-limit').limitOf(req.query.limit, 100, 500)))); /* a list is paginated: the open items first, a server maximum, the total beside */
+    res.json(Object.assign({ currency: Books.curOf(req.books) }, figures, require('../lib/books-suspense').pageOf(items, require('../lib/page-limit').limitOf(req.query.limit, 100, 500), require('../lib/page-limit').pageOf(req.query.page)))); /* a list is paginated: the open items first, a server maximum, the total beside */
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

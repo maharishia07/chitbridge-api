@@ -2852,6 +2852,9 @@
                 },
                 "wdv_minor": {
                   "type": "number"
+                },
+                "needs_method": {
+                  "type": "boolean"
                 }
               },
               "additionalProperties": false,
@@ -2915,6 +2918,58 @@
       "observed": 3,
       "open": [],
       "closed_by": "recordings"
+    },
+    "GET /api/books/assets/:id/missed-years": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "asset_id",
+          "name",
+          "asset_class",
+          "method",
+          "currency",
+          "years",
+          "total_minor",
+          "dated",
+          "basis_rule"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "asset_class": {
+            "type": "string"
+          },
+          "method": {},
+          "currency": {
+            "type": "string"
+          },
+          "years": {},
+          "total_minor": {
+            "type": "number"
+          },
+          "dated": {
+            "type": "string"
+          },
+          "basis_rule": {}
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/assets/22222222-2222-4222-8222-222222222222/missed-years"
+      }
     },
     "GET /api/books/attention": {
       "status": "200",
@@ -4769,6 +4824,21 @@
                 },
                 "wdv_after_minor": {
                   "type": "number"
+                },
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "needs_method": {
+                  "type": "boolean"
+                },
+                "compare": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
@@ -4801,6 +4871,18 @@
           },
           "total_due_minor": {
             "type": "number"
+          },
+          "needs_method": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -5980,6 +6062,7 @@
           "balanced",
           "parked",
           "items_total",
+          "page",
           "limit"
         ],
         "properties": {
@@ -6068,6 +6151,9 @@
             }
           },
           "items_total": {
+            "type": "number"
+          },
+          "page": {
             "type": "number"
           },
           "limit": {
@@ -12710,6 +12796,74 @@
       "example": {
         "url": "/api/books-grants/00000000-0000-4000-8000-0000000000a1/revoke",
         "body": {}
+      }
+    },
+    "POST /api/books/assets/:id/method": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "asset_id",
+          "method"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/assets/22222222-2222-4222-8222-222222222222/method",
+        "body": {
+          "method": "prime_cost"
+        }
+      }
+    },
+    "POST /api/books/assets/:id/missed-years": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "nothing_to_post",
+          "why",
+          "years"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "nothing_to_post": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string"
+          },
+          "years": {}
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/assets/22222222-2222-4222-8222-222222222222/missed-years",
+        "body": {
+          "years": []
+        }
       }
     },
     "POST /api/books/backfill": {
@@ -23658,6 +23812,18 @@
           },
           "off": {
             "type": "boolean"
+          },
+          "needs_method": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
