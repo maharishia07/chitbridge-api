@@ -140,6 +140,11 @@ async function captureBooks() {
     await q('POST', '/depreciation/run', { fy: '2025-26' }, '/depreciation/run');
     await q('POST', '/depreciation/run', { fy: '2026-27', client_ref: 'dep-27' }, '/depreciation/run');
     const asset = ((await call(port, 'GET', '/api/books/assets?asOf=2027-03-31')).body.assets || [])[0];
+    if (asset) {
+      await q('GET', '/assets/' + asset.asset_id + '/missed-years', null, '/assets/:id/missed-years');
+      await q('POST', '/assets/' + asset.asset_id + '/missed-years', { years: [] }, '/assets/:id/missed-years');
+      await q('POST', '/assets/' + asset.asset_id + '/method', { method: 'slm' }, '/assets/:id/method');
+    }
     if (asset) await q('POST', '/assets/' + asset.asset_id + '/dispose', { date: '2027-04-05', proceeds_minor: 2000000, into: 'bank', client_ref: 'sell-1' }, '/assets/:id/dispose');
     /* M1 (PAY-FIX): a tax close locks the months it covers, so everything dated in them is posted BEFORE the close (as in life) */
     await q('POST', '/accruals', { ref: 'ELEC-9', kind: 'outstanding', class: 'electricity', amount_minor: 120000, date: '2026-09-30' }, '/accruals');

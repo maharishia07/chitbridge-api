@@ -23,7 +23,7 @@ db.withEntity = (entity, fn) => fn({ query: async () => ({ rows: [] }) });
 const AU = { country: 'AU' }, IN = { country: 'IN' };
 const ID = '55555555-5555-4555-8555-000000000001';
 const attempt = async (shop, body, store) => {
-  Assets.use(Object.assign({ exists: async () => true, setMethod: async () => ({ ok: true }) }, store || {}));
+  Assets.use(Object.assign({ exists: async () => true, get: async () => ({ asset_id: ID }), setMethod: async () => ({ ok: true }) }, store || {}));
   try { return { done: await Period.setAssetMethod('11111111-9999-4111-8111-111111111111', shop, ID, body) }; } catch (err) { return { err }; }
 };
 
@@ -40,6 +40,8 @@ const attempt = async (shop, body, store) => {
     ok('a country whose basis lists no method has nothing to choose: refused in words, nothing written', oneWay.err && oneWay.err.refused === true && /one way to depreciate/.test(oneWay.err.message) && wrote === 0, oneWay.err && oneWay.err.message);
     const posted = await attempt(AU, { method: 'diminishing_value' }, { setMethod: async () => ({ ok: false, posted: true }) });
     ok('depreciation already posted for the asset: 422-class refusal DEP_METHOD_POSTED with the way out in words', posted.err && posted.err.code === 'DEP_METHOD_POSTED' && posted.err.refused === true && /Reverse its depreciation/.test(posted.err.message), posted.err && posted.err.message);
+    const absent = await attempt(AU, { method: 'slm' }, { get: async () => null });
+    ok('an asset that is not this shop's answers BOOKS_NOT_FOUND BEFORE the method is judged (404, not a 400 about the method)', absent.err && absent.err.code === 'BOOKS_NOT_FOUND', absent.err && absent.err.message);
     const unknown = await attempt(AU, { method: 'prime_cost' }, { setMethod: async () => ({ ok: false, missing: true }) });
     ok('an asset that is not this shop\'s (or not there): BOOKS_NOT_FOUND', unknown.err && unknown.err.code === 'BOOKS_NOT_FOUND', unknown.err && unknown.err.message);
     const waiting = await attempt(AU, { method: 'prime_cost' }, { setMethod: async () => { throw Object.assign(new Error('column dep_method does not exist'), { code: '42703' }); } });
