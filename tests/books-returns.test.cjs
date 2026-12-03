@@ -20,7 +20,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const eq = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringify(want), 'got ' + JSON.stringify(got) + '  want ' + JSON.stringify(want));
 
-const AU = 'aaaaaaaa-1111-4111-8111-111111111111', AE = 'eeeeeeee-1111-4111-8111-111111111111', IN = '11111111-1111-4111-8111-111111111111', SUPP = '33333333-3333-4333-8333-333333333333';
+const AU = 'aaaaaaaa-1111-4111-8111-111111111111', AE = 'eeeeeeee-1111-4111-8111-111111111111', IN = '11111111-1111-4111-8111-111111111111', NZ = 'dddddddd-1111-4111-8111-111111111111', SUPP = '33333333-3333-4333-8333-333333333333';
 const owner = (id, name) => ({ identity_id: id, identity_type: 'entity', display_name: name });
 const STAFF = { identity_id: '44444444-4444-4444-8444-444444444444', parent_entity_id: AU, identity_type: 'actor' };
 let WHO = owner(AU, 'Bondi Grocer');
@@ -42,6 +42,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   const IDS = {
     [AU]: { identity_id: AU, gstn: null, display_name: 'Bondi Grocer', country: 'AU', policy_flags: {} },
     [AE]: { identity_id: AE, gstn: null, display_name: 'Deira Stores', country: 'AE', policy_flags: {} },
+    [NZ]: { identity_id: NZ, gstn: null, display_name: 'Kiwi Corner', country: 'NZ', policy_flags: {} },
     [IN]: { identity_id: IN, gstn: '33AAAAA0000A1Z5', display_name: 'Mayur Traders', country: 'IN', policy_flags: {} },
   };
   const q0 = X.dbStub.query;
@@ -205,6 +206,17 @@ const call = (port, method, p, body) => new Promise((done) => {
     ok('the No tax invoice flag reads a Date (a date column) the same as a YYYY-MM-DD string', !!flagFor(new Date(2026, 9, 3)) && !!flagFor('2026-10-03'));
   }
 
+
+  /* ── W-48: a NZ shop that chose 6-monthly — the HTTP answer carries needs + needs_code (no balance month is stored: Athi's open decision), and 2-monthly A builds its periods ── */
+  WHO = owner(NZ, 'Kiwi Corner');
+  await X.store.saveSetting(X.db, NZ, { enabled: false, country: 'NZ' });
+  const enNz = await q('POST', '/enable', {});
+  ok('NZ: the ledger is on', enNz.status === 200 && enNz.body.ok, JSON.stringify(enNz.body));
+  r = await q('GET', '/returns?frequency=6-monthly');
+  ok('NZ 6-monthly → 200 with needs balance_month and the code RETURN_PERIOD_NEEDS_BALANCE_MONTH on the wire', r.status === 200 && r.body.needs === 'balance_month' && r.body.needs_code === 'RETURN_PERIOD_NEEDS_BALANCE_MONTH', JSON.stringify(r.body).slice(0, 300));
+  r = await q('GET', '/returns?frequency=2-monthly&stagger=A');
+  ok('NZ 2-monthly A → 200, periods ending Jan, Mar, May, Jul, Sep, Nov, no needs_code', r.status === 200 && !r.body.needs && r.body.needs_code === undefined && (r.body.periods || []).some((p) => String(p.end).slice(5, 7) === '03'), JSON.stringify(r.body).slice(0, 300));
+  WHO = owner(AU, 'Bondi Grocer');
   srv.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed\n');
   process.exit(fail ? 1 : 0);

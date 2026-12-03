@@ -442,6 +442,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-card-unsettled.realstack.cjs
+      - name: FIN-146 · the four quadrants of a payment (customer in, customer refund, supplier out, supplier refund) on real Postgres as cb_app - hand figures written before the run, the row sign + on account + balance + the control account moved
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/biz-pay-side.realstack.cjs
       - name: CAT-264a · the commercial stamp (b845) on real Postgres as cb_app, RLS on — each key of the one list moves it; is_active, a rename and the CUR-1 backfill do not
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41

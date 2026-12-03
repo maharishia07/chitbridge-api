@@ -1,0 +1,9 @@
+{
+  "figure": "bas-g1-drill",
+  "says": "The ledgers behind a return box (the drill, 'N ledgers') have ONE lister: books-period.boxesOf, from the chart's roles AND the period's own rows (the same rows the engine's box was read from). A role that exists only on rows (AU G1's sales_taxed_other: GST-taxed income on Sundry income) is listed by its rows; each ledger's figure is the engine's returnFor over its rows, never a second sum.",
+  "covers": ["au.bas.G1.drill"],
+  "owner": "lib/books-period.js",
+  "owner_fn": "boxesOf",
+  "guarded_by": "w40-g1-drill-taxed-other.test.cjs",
+  "decided": "2026-12-02 W-40 (sit-au cb-business run: G1 box 1,232,000 against a drill of 1,212,000, split_ok false; cb-critic GO). Both directions tested: a line in G1 is in the drill, a line not in G1 is not. Trace: docs/one-figure/bas-g1-drill.json, mutation in tests/w40-g1-drill-taxed-other.test.cjs."
+}
