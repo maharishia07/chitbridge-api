@@ -872,4 +872,5 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ROLLUP_PENDING | varies | Being prepared | This client's figures are being prepared and will show soon. | Check again in a few minutes. | books-grants | 2026-12-03 |
 | ROLLUP_REFRESHING | varies | Figures are old | These figures are from an earlier day and are being refreshed. | Wait for the refresh, or check the date shown. | books-grants | 2026-12-03 |
 | ROLLUP_STALE | varies | Figures are from earlier | These figures are from earlier today or yesterday; the date is shown. | Nothing to do; they refresh by themselves. | books-grants | 2026-12-03 |
+| CURSOR_STALE | 400 | The list changed | The list changed, so it starts again from the top. | Reload the page of clients. | books-grants | 2026-12-03 |
 <!-- codes:end -->

@@ -5987,6 +5987,16 @@
    ]
   },
   {
+   "code": "CURSOR_STALE",
+   "status": "400",
+   "title": "The list changed",
+   "shopkeeper": "The list changed, so it starts again from the top.",
+   "hint": "Reload the page of clients.",
+   "owner_area": "books-grants",
+   "since": "2026-12-03",
+   "raised_by": []
+  },
+  {
    "code": "CYCLE",
    "status": "409",
    "title": "Would loop",
