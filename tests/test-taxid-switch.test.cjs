@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 // AW-11 (docs/critique/TEST-TAXID-PLAN.md §4): lib/dev-otp.js mayAcceptTestTaxId() — may THIS install accept a reserved test tax ID?
 // Three things at once: TEST_TAXID_OK=1 · NODE_ENV a positive open word · a database host that parses and is not a managed host.
 // Undo any one of the three and a row below goes red. TESTER_NAMES must change nothing.
@@ -72,4 +73,4 @@ t('boot WARN while the flag is set, silent when it is not', () => {
 });
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
