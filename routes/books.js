@@ -2575,6 +2575,12 @@ const FXR = require('../lib/fx-rates');
 const FX_NOT_READY = FXR.WAITS.rates;
 const FX_PAGE = 500,
   FX_PAGE_MAX = 500; /* PG-3: the same 500 rows a read always answered, now a page with `more` */
+/** the rates of ONE page, newest first: the statement reads one row more than the page, so `more` says whether another follows (the till's peek) */
+async function fxPageOf(entity, query, paging, ready) {
+  if (!ready) return pageLimit.peek([], paging.limit);
+  const asked = await withEntity(entity, (handle) => FXR.list(handle, entity, { from: query.from, limit: paging.limit + 1, offset: paging.offset }));
+  return pageLimit.peek(asked, paging.limit, () => paging.page + 1);
+}
 const FX_OWNER_ONLY = 'Only the owner or the shop’s own accountant may add a rate.'; /* UX-222: DECISIONS 22 Nov item 5 — the manager-hat accountant sets FX rates (POST /fx-rates is ownerOrAccountant) */
 function fxMay(req, ready) {
   if (!ready) return { may: false, why: FX_NOT_READY };
@@ -2587,9 +2593,8 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
     const e = ctx(req),
       ready = await FXR.ready(),
       fx = B.packOf(req.books).fx || {};
-    const paging = pageLimit.firstPageOf(req.query, FX_PAGE, FX_PAGE_MAX);
-    const asked = ready ? await withEntity(e, (h) => FXR.list(h, e, { from: req.query.from, limit: paging.limit + 1, offset: paging.offset })) : [];
-    const page = pageLimit.peek(asked, paging.limit, () => paging.page + 1); /* one row more than the page says whether another follows */
+    const paging = pageLimit.firstPageOf(req.query, FX_PAGE, FX_PAGE_MAX),
+      page = await fxPageOf(e, req.query, paging, ready);
     /* ⭐ ACC-377 (d): ?from=AUD&suggest_for=2026-11-01 — a day with no rate gets the newest earlier one (within 7 days) as a SUGGESTION the owner confirms by adding it; never applied by itself */
     const suggestion = ready && req.query.from && req.query.suggest_for ? await withEntity(e, (handle) => FXR.suggest(handle, e, textOf(req.query.from).toUpperCase(), curOf(req), textOf(req.query.suggest_for))) : null;
     res.json({
