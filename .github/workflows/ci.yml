@@ -491,6 +491,12 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/practice-sums-differential.realstack.cjs
+      - name: FIRM LIST (#1659) · the set-based practice marks read (ONE message, several clients) on real Postgres as cb_app, RLS on - each client's row = that client read alone, A never carries B; the slice time is printed
+        env:
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/practice-marks-slice.realstack.cjs
       - name: DRIFT Dr/Cr per day (#1467) · GET /api/books/daybook drcr_by_day (json_build_array subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
@@ -759,7 +765,7 @@ jobs:
           NODE_ENV: test
         run: |
           failed=0
-          for f in tests/assign1-trips.realstack.cjs tests/books-baseline.realstack.cjs tests/books-signoff-independence.realstack.cjs tests/sec-117-source-doc-scope.realstack.cjs tests/books-tb-compare.realstack.cjs tests/crm-assign.realstack.cjs tests/assign-race.realstack.cjs tests/rc2-1119-removal.realstack.cjs tests/flags-trips.realstack.cjs tests/gst-lodged-read.realstack.cjs tests/mis-practice-batch.realstack.cjs tests/money2-carry-opening.realstack.cjs tests/private-flag-day.realstack.cjs tests/s1-practice-w12.realstack.cjs tests/sec-186-identity-credentials.realstack.cjs tests/sod-grant.realstack.cjs tests/biz-firm.realstack.cjs tests/biz-gst.realstack.cjs tests/biz-rep.realstack.cjs tests/books-evidence-s1.realstack.cjs tests/h2-books-door.realstack.cjs; do
+          for f in tests/assign1-trips.realstack.cjs tests/books-baseline.realstack.cjs tests/books-signoff-independence.realstack.cjs tests/sec-117-source-doc-scope.realstack.cjs tests/books-tb-compare.realstack.cjs tests/crm-assign.realstack.cjs tests/job-read-doors.realstack.cjs tests/assign-race.realstack.cjs tests/rc2-1119-removal.realstack.cjs tests/flags-trips.realstack.cjs tests/gst-lodged-read.realstack.cjs tests/mis-practice-batch.realstack.cjs tests/money2-carry-opening.realstack.cjs tests/private-flag-day.realstack.cjs tests/s1-practice-w12.realstack.cjs tests/sec-186-identity-credentials.realstack.cjs tests/sod-grant.realstack.cjs tests/biz-firm.realstack.cjs tests/biz-gst.realstack.cjs tests/biz-rep.realstack.cjs tests/books-evidence-s1.realstack.cjs tests/h2-books-door.realstack.cjs; do
             echo "::group::$f"
             a=""; grep -q "arg(.--base.)" "$f" && a="--base $API_BASE"   # the files that drive a server take it by flag (assign1-trips, crm-assign, sod-grant): the api on :3000, this job's JWT_SECRET
             if node "$f" $a; then echo "PASS $f"; else echo "FAIL $f"; failed=$((failed+1)); fi

@@ -614,7 +614,7 @@ const ENGINE_OTHER = [
   'country-shown.js',         /* REQ-COUNTRY-FIRST: the one list of countries a registrant may choose and the register / setup gates that judge a choice against it; reads the pack list through country-setup, no rule of an engine */
   'country-asks.js', 'country-setup-missing.js', 'tax-id-shape.js', /* AE-F-03 · W-28 · W-34: the questions a pack puts at setup and the answers kept per shop - beside country-setup.js, the pack decides which questions exist */
   'tax-facts.js',             /* CMP-13: the owner's registration answer read one way, moved out of country-setup.js (same bucket as its parent) — infra, no rule of an engine */
-  'assign-chit.js',           /* TA1 (14 Oct): the one writer of identities.current_task_count — a counter, no rule of its own; who takes a chit stays assign.js / the routes */
+  'assign-chit.js', 'job-read-guard.js', /* TA1 (14 Oct): the one writer of identities.current_task_count — a counter, no rule of its own; who takes a chit stays assign.js / the routes · H-h1-008: job-read-guard, the one door guard of a client job chit's reads (infra: the rule is assign-register mayReadJob) */
   'move-in.js', 'move-in-bulk.js', /* move-in-bulk (CON-164): the contacts file as a set, no rule of its own; */ /* IM1: the Xero / QBO importer — plans purely, writes through books / party-fields / catalogue-write on the shop's handle */
   'move-in-gate.js',          /* move-in W1.1 (18 Oct): the country gate — reads engines country.moveInFor / fingerprint, refuses in words; no rule of its own */
   'move-in-proof.js',         /* move-in W1.10 (18 Oct): the match proof kept with the import (b765) — counts and shows, computes no money */
