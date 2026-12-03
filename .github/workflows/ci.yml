@@ -413,6 +413,7 @@ jobs:
           AUTH_RATE_LIMIT_MAX: "100000"
           CHECK_LOGIN_RATE_LIMIT_MAX: "100000"
           CATALOGUE_RATE_LIMIT_MAX: "10000000"
+          REGISTER_STEP1_FLOOR_MS: "0"   # W3-03 (#1678): the 700 ms register step-1 floor is off only under NODE_ENV=test; this server runs as development and the truth files register hundreds of shops (T2 4 min -> past the 15 min cap). The floor itself is proven by tests/w3-03-step1-same.test.cjs.
         run: |
           node server.js > api.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:3000/health && break || sleep 1; done
