@@ -22,6 +22,7 @@ const rowsFor = (sql) => {
   if (/FROM entity_profile/.test(sql)) return [{ sectors: planted.sectors || [], vault: null }];
   if (/FROM entity_compliance/.test(sql)) return planted.compliance;
   if (/FROM identity_documents/.test(sql)) return planted.docs;
+  if (/FROM entity_governance/.test(sql)) return planted.taxReg ? [{ vertical: null, tax_registration: planted.taxReg }] : []; /* AW-12: the owner's tax answer (CMP-13) */
   return [];
 };
 require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: Object.assign({}, realDb, {
@@ -106,6 +107,22 @@ const srv = app.listen(0, '127.0.0.1', async () => {
     const au = await get();
     t('AU shop: Address · Phone · ABN · ACN · GST registration (CMP-13) — no PAN, no GSTIN anywhere', labelsOf(au) === 'address:Address proven,phone:Phone verified,tax_id:ABN,acn:ACN on file,gst_registration:GST registration' && !/GSTIN|PAN/.test(JSON.stringify(au.j.trade_ready)), labelsOf(au));
     t('AU shop: the ABN on file -> tax_id done', ck(au, 'tax_id') === true);
+    /* AW-12 (walk 3 Dec, sit-au): a shop saved as Not registered, no ABN, showed "GST registration ✓". The check's words now carry the ANSWER (one reader: tax-facts.taxFactsOf) */
+    const regCheck = (r) => r.j.trade_ready.checks.find((c) => c.key === 'gst_registration');
+    planted = base(); planted.me.country = 'AU'; planted.me.gstn = null; planted.me.policy_flags = { gst_registration: 'unregistered' }; planted.compliance = [];
+    const auNo = regCheck(await get());
+    t('AW-12 AU saved as Not registered, no ABN -> "Not registered for GST", never "GST registration ✓"', auNo.label === 'Not registered for GST' && auNo.done === true, JSON.stringify(auNo));
+    planted = base(); planted.me.country = 'AU'; planted.me.gstn = null; planted.me.policy_flags = {}; planted.taxReg = { registered: false }; planted.compliance = [];
+    const auNo2 = regCheck(await get());
+    t('AW-12 AU governance answer registered:false -> "Not registered for GST"', auNo2.label === 'Not registered for GST', JSON.stringify(auNo2));
+    planted = base(); planted.me.country = 'AU'; planted.me.gstn = null; planted.me.policy_flags = {}; planted.taxReg = { registered: true, scheme: 'regular' }; planted.compliance = [];
+    const auYes = regCheck(await get());
+    t('AW-12 AU registered -> "GST registered" ticked', auYes.label === 'GST registered' && auYes.done === true, JSON.stringify(auYes));
+    planted = base(); planted.me.country = 'AU'; planted.me.gstn = null; planted.me.policy_flags = {}; planted.compliance = [];
+    const auNone = regCheck(await get());
+    t('AW-12 AU unanswered -> "GST registration", not ticked (never assumed either way)', auNone.label === 'GST registration' && auNone.done === false, JSON.stringify(auNone));
+    const hdr = fs.readFileSync(path.join(API, 'lib', 'entity-header.js'), 'utf8');
+    t('AW-12 GUARD: the registration answer is read only through tax-facts.taxFactsOf, and its words only through pack-words', /taxFactsOf\(/.test(hdr) && !/registered for|GST registered/i.test(hdr.replace(/\/\*[\s\S]*?\*\//g, '')) && /tradeChecksFor\(country, taxRegistered\)/.test(hdr));
     planted = base(); planted.me.country = 'AE'; planted.me.gstn = '100123456700003'; planted.compliance = [comp('AE-DED', 'trade_licence', 200)];
     const ae = await get();
     t('AE shop: Address · Phone · TRN · Trade licence; the gathered trade licence counts', labelsOf(ae) === 'address:Address proven,phone:Phone verified,tax_id:TRN,trade_licence:Trade licence' && ck(ae, 'trade_licence') === true, labelsOf(ae));
