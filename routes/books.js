@@ -1311,7 +1311,7 @@ router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req
   try {
     const e = ctx(req), from = req.query.from ? dateQ(req.query.from) : null,
       to = req.query.to ? dateQ(req.query.to) : null,
-      marksPage = BANK_LOG.marksPageOf(req.query); /* the NEWEST marks, a page of at most 5000; marks_limit=0 reads none (the Bank home) */
+      marksPage = BANK_LOG.marksPageOf(req.query.limit == null || req.query.limit === '' ? req.query : Object.assign({}, req.query, { limit: String(pageLimit.limitOf(req.query.limit, 200, 200)) })); /* the standard limit is a list page size (1 to 200, limitOf); marks_limit keeps its own 0 to 5000; the NEWEST marks, marks_limit=0 reads none (the Bank home) */
     if (await costBlindStops(req, res, e)) return;
     const out = await withEntity(e, async (handle) => {
       const account = await bankAccountOf(handle, e, req.query.account);
