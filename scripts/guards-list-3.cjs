@@ -26,6 +26,7 @@ const GUARDS_PART = [
   'units-alias.test.js', // QA wave 2: a rename is never a conversion
   'schedule-apply.test.cjs', // QA wave 2: publish on a date: applyDue picks only this shop's due rows, one writer, b203 absent answers not enabled
   'schedule-apply-claim.test.cjs', // NET-98 critic MUST 3: two readers at one due moment lay a parked patch once (claim: FOR UPDATE SKIP LOCKED + guarded stamp)
+  'practice-marks-trips.test.cjs', // FIRM LIST 3 Dec: the practice marks read is set-based, trips fixed whatever the clients
   'mis-practice-marks.test.cjs', // MIS 0b/0c: the practice row's queries open and entries checked = the client's own page (review-mark openCount, coverage), a mark altered by a seal included
   'speed17-marks-key-uncast.test.cjs', // l17 speed: the marks key (entry_id) is compared as a uuid, never entry_id::text, so its index serves the practice read at depth
   'sold-one-rule.test.cjs',
