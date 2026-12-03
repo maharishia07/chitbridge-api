@@ -593,14 +593,11 @@ async function scaleThen(shopId) {
   /** a walk-in buyer row for the e-invoice, unregistered, in the seller's own country */
   const buyerOf = (name) => ({
     LglNm: name,
-    Gstin: null,
-    State: null,
+    Gstin: null, State: null,
     Country: seller.Country || COUNTRY,
     RegType: 'unregistered',
-    Ph: null,
-    Em: null,
-    entity_id: null,
-    Pos: seller.State
+    Ph: null, Em: null,
+    entity_id: null, Pos: seller.State
   });
   /** one seeded basket of lines for a day, at the pack's tax rate */
   const basketOf = (rate, dayIx, basketIndex) => {
