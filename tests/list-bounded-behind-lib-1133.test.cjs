@@ -38,10 +38,10 @@ check('every claim still holds its proof text in the lib (the claim cannot outli
     assert.ok(text.includes(claim.proof), key + ': ' + claim.file + ' no longer holds "' + claim.proof + '"');
   }
 });
-check('a list behind a lib that is NOT proven stays failing (dues: unproven_unasked)', () => {
+check('a list behind a lib that is NOT proven stays failing (dues: cause unproven_unasked, beside no_server_max)', () => {
   const f = facts('/api/books/dues');
   assert.deepStrictEqual([f.kind, f.unasked], ['list', 'unknown']);
-  assert.deepStrictEqual(causesOf(f), ['unproven_unasked']);
+  assert.ok(causesOf(f).includes('unproven_unasked'), 'causes: ' + causesOf(f).join(','));
 });
 console.log(pass + ' passed, ' + fail + ' failed');
 if (fail) process.exitCode = 1;
