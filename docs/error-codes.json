@@ -1024,15 +1024,13 @@
   {
    "code": "ASSIGN_AT_CAPACITY",
    "status": "409",
-   "title": "Already full",
-   "shopkeeper": "This person already holds as many tasks as they can take.",
-   "hint": "Pick someone else, or raise their limit.",
+   "title": "Retired: not raised",
+   "shopkeeper": "RETIRED 3 Dec 2026 — a hand-assign is never refused on the task limit (DECISIONS-SLICE1 line 151: the limit steers auto-assign only), so the bulk door now warns instead and the auto door does not raise it.",
+   "hint": "Nothing to do: the answer says who went over the limit.",
    "owner_area": "actors",
    "since": "2026-11-17",
-   "raised_by": [
-    "POST /api/chits/assign-bulk",
-    "POST /api/chits/hand-over-all"
-   ]
+   "raised_by": [],
+   "mark": "dead"
   },
   {
    "code": "ASSIGN_HELD_BY_OTHER",
