@@ -62,7 +62,7 @@
     "tax-slab-words": "1.112.0",
     "words": "1.111.6",
     "posting-rcm-base": "1.112.0",
-    "posting-depreciation": "1.112.1",
+    "posting-depreciation": "1.119.0",
     "ledger-present": "1.113.0",
     "reg-nz-data": "1.116.0",
     "reg-nz": "1.116.0"
@@ -356,7 +356,7 @@
     "tax-slab-words": "d938d89e95088644c0f3e2d51b5cb0ac284235a28a9994feb06810766060138f",
     "words": "ba632cadb10fac72414dc7d61105c1b52e71d72b63aee3b20dd8012157761cbd",
     "posting-rcm-base": "f20c7a0c68699540491485e3f676e22760ba0b5ab9abbd79f989ab5b663df3d1",
-    "posting-depreciation": "f6b24c3394f270f53a510142e565cffa158da9301c5c1820fa0b5dca0d37ab31",
+    "posting-depreciation": "c168d25aed4cab8607717111e172af06fd838e466d35af7ed6b1075cf14d41d2",
     "ledger-present": "ab222ae8dfe37e12cb7279b25503ead424533ec9fab91f0fc7037d493930f891",
     "reg-nz-data": "b06aa6446c6054740eb6df373636e4172e3a9171948f43e637ceae0c04324ae7",
     "reg-nz": "af52373f93b1d4fbbdabd05bee87bc6530b8f8d711eb27f76550d877c0ceb508"
