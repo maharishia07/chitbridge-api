@@ -1832,7 +1832,6 @@ The five ride beside `items[]`. web `public/app/core.js` SIBS now lists them, so
 |---|---|---|
 | GET /api/books/overview | `year_split` | present only when the period crosses the shop's year start: `at` (first day of the new year), `before` and `after` ({from, to, income_minor, expenses_minor, profit_minor}, each year's own P&L; the totals above are their sum), `partial` (true when the books began inside the period: the part before is empty because there was no ledger) |
 | GET /api/books/overview | `income.change_why` · `expenses.change_why` · `profit.change_why` | words, present only when `change_bp` is null because a side is partial (the books began inside the period or its comparison) |
-||||||| parent of 01c0a38d9 (GET /api/books/may: one predicate per action, read by the gate and by the screen (REQ-ACTION-GRANT, 21 actions of four screens, 2026-11-30, L))
 
 ## GET /api/books/may · `may` (FIELD-ACTION-MAY, REQ-ACTION-GRANT, docs PR #170, 30 Nov 2026)
 
