@@ -22,6 +22,7 @@ const router = express.Router();
 router.get('/:chit_id', (req, res) => res.json({}));
 router.get('/', (req, res) => res.json({}));
 app.use('/api/chits', router);
+app.use('/api/gated', (req, res) => { res.locals.code = 'RATE_LIMITED'; res.status(429).json({}); }); /* a middleware that refuses before any route matched */
 
 const ask = (p, who) => new Promise((resolve) => http.get({ host: '127.0.0.1', port: server.address().port, path: p, headers: who ? { 'x-test-who': who } : {} }, (r) => { r.resume(); r.on('end', resolve); }));
 let server;
@@ -31,6 +32,7 @@ let server;
   await ask('/api/chits/xyz789', 'staff');
   await ask('/api/chits', null);
   await ask('/api/nothing-here/77', null);
+  await ask('/api/gated/0f8fad5b-d9cb-469f-a165-70867728950e', null);
   server.close();
   const byId = (id) => lines.find((l) => l.id === id);
   const o = byId('rid-owner'), s = byId('rid-staff'), a = byId('rid-none');
@@ -38,8 +40,10 @@ let server;
   ok(s && s.seat === 'staff' && s.route === '/api/chits/:chit_id' && s.entity === 'ent-1', 'a staff line: seat staff, same route, the shop is the entity');
   ok(o && o.path === '/api/chits/abc123' && o.id === 'rid-owner' && o.entity === 'ent-1' && o.person === 'ent-1' && 'ms' in o && 'status' in o && 'bytes' in o && 'code' in o, 'the existing keys are kept (id, path, entity, person, ms, status, bytes, code)');
   ok(a && a.seat === 'anon' && a.route === '/api/chits', 'no sign-in: seat anon, a root route keeps its mount');
+  const refused = lines.find((l) => l.path === '/api/gated/0f8fad5b-d9cb-469f-a165-70867728950e');
+  ok(refused && refused.status === 429 && refused.code === 'RATE_LIMITED' && refused.route === '/api/gated/:id', 'EC-1: a middleware refusal before any route matched carries the path pattern, not null (' + JSON.stringify(refused && [refused.status, refused.route]) + ')');
   const none = lines.find((l) => l.path === '/api/nothing-here/77');
-  ok(none && none.route === null && none.status === 404, 'no route matched: route null');
+  ok(none && none.route === null && none.status === 404, 'no route matched and no code: route stays null (a plain 404)');
   lines.forEach((l) => ok(SEAT_NAMES.concat('customer').includes(l.seat), 'seat is one of the seat words: ' + l.seat));
   const text = JSON.stringify(lines);
   ok(!/example\.com|Asha|Ravi|\+91980|@/.test(text), 'no e-mail, name or phone on any request line');
