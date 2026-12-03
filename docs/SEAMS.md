@@ -10,11 +10,11 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 234 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 233 | `rows` | `crm.js` | still in them: |
+| 234 | `rows` | `crm.js` | still in them: |
 | 213 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 204 | `words` | `variant.browser.js` |  |
 | 169 | `withEntity` | `books-hooks.js` |  |
-| 159 | `answer` | `availability.js` | from March; then nearest. |
+| 160 | `answer` | `availability.js` | from March; then nearest. |
 | 154 | `item` | `bank-band.js` |  |
 | 151 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 146 | `money` | `bill-privacy.js` | the api's line money: |
@@ -79,9 +79,9 @@ of file each thing is; this says what already does the job.
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 58 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 57 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 56 | `status` | `books-backfill.js` | read: |
 | 56 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
-| 55 | `status` | `books-backfill.js` | read: |
 | 55 | `gate` | `country-setup.js` | gate(h, entity): |
 | 54 | `closeModal` | `app.html` |  |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
