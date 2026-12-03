@@ -2787,7 +2787,8 @@
     "rows[].change_bp",
     "rows[].change_minor",
     "rows[].change_over",
-    "rows[].prior_net_minor"
+    "rows[].prior_net_minor",
+    "rows[].clearing_unmatched"
    ],
    "also_optional": [
     "bank",
