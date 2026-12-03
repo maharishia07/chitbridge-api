@@ -74,7 +74,7 @@ const throws = (fn) => { try { fn(); return null; } catch (e) { return e; } };
 
   // ── books-daybook: the page asked for, the source of a line
   const daybook = require('../lib/books-daybook.js');
-  t('daybook: nothing asked is the whole range (no page)', daybook.pageQ({}) === null);
+  t('daybook: nothing asked is ONE default page (REQ-1133a: never the whole range)', daybook.pageQ({}) !== null && daybook.pageQ({}).limit === 500);
   t('daybook: a limit is clamped to the server maximum', daybook.pageQ({ limit: '99999' }).limit <= 500);
   t('daybook: a keyset cursor is read, a junk one is none', daybook.pageQ({ after: '2026-04-01|JV-9' }).after.no === 'JV-9' && daybook.pageQ({ limit: 5, after: 'junk' }).after === null);
   t('daybook: only uuids name entries', daybook.pageQ({ entries: 'nope,3f2504e0-4f89-41d3-9a0c-0305e82c3301' }).entries.length === 1);
