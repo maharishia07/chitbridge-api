@@ -5868,6 +5868,9 @@
           "needs": {
             "type": "string"
           },
+          "needs_code": {
+            "type": "string"
+          },
           "needs_answer": {},
           "emirates": {},
           "staggers": {

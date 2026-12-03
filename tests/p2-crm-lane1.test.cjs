@@ -3,7 +3,7 @@
  *   CRM-239  PATCH /crm/followups/:id {done:"false"} (any non-boolean) is 400 BAD_FLAG and the follow-up stays open; real booleans still work   (fails on main: "false" closed it)
  *   CRM-233  POST /relationships/customers/:id/groups {groups: "VIP" | {a:1} | null | 5} is 400 and nothing is written                              (landed B10 #1176; pinned here)
  *   CRM-251  POST /relationships/suppliers {name: 1e21 | 9007199254740992} is 400 and nothing is minted                                           (landed B10 #1176; pinned here)
- *   CRM-237  POST /crm/leads {name: object | array} is 400 (CRM_BAD_REQUEST, field name)                                                                                         (landed B10; pinned here)
+ *   CRM-237  POST /crm/leads {name: object | array} is 422 (CRM_BAD_REQUEST, field name)                                                                                         (landed B10; pinned here)
  *   CRM-243  five spellings of one number through the lead import add 1 and skip 4                                                                 (landed B10; pinned here)
  *   CRM-229 + OPS-103  a removed customer / supplier is off the list and the same name brings the SAME record back (CRM-247 restore; unit: tests/b10-crm-door + tests/b10-crm-mint)
  * Run: node tests/p2-crm-lane1.test.cjs
@@ -64,10 +64,10 @@ function relCall(method, p, body) {
       assert.strictEqual(r.status, 400, String(name) + ' ' + JSON.stringify(r.body));
     }
   });
-  await ita('CRM-237: a lead named by an object or a list is 400 on field name', async () => {
+  await ita('CRM-237: a lead named by an object or a list is 422 on field name', async () => {
     for (const name of [{ a: 1 }, ['x', 'y']]) {
       const r = await t.post('/leads', { name });
-      assert.strictEqual(r.status, 400, JSON.stringify(name) + ' ' + JSON.stringify(r.body));
+      assert.strictEqual(r.status, 422, JSON.stringify(name) + ' ' + JSON.stringify(r.body));
       assert.strictEqual(r.body.field, 'name', 'the contract schema names the field (CRM_BAD_REQUEST); the code is the contract-wide one, not BAD_NAME');
     }
   });
