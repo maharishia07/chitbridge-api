@@ -7,7 +7,8 @@
  */
 'use strict';
 const assert = require('assert');
-const { fifoOf, unsettledCard, CARD_SETTLE_DAYS } = require('../lib/books-card-clearing');
+const fs = require('fs');
+const { fifoOf, unsettledCard, openCard, CARD_SETTLE_DAYS } = require('../lib/books-card-clearing');
 const TODAY = '2026-11-28';
 const d = (day, net_minor) => ({ day, net_minor });
 const base = [d('2026-07-01', 100000), d('2026-07-03', -100000), d('2026-09-01', 92400)];
@@ -24,5 +25,14 @@ assert.strictEqual(CARD_SETTLE_DAYS, 7);
   assert.deepStrictEqual(out.accounts.map((item) => [item.code, item.balance_minor, item.aged_minor, item.since, item.age_days, item.currency]), [['1520', 92400, 92400, '2026-09-01', 88, 'AUD']]);
   assert.deepStrictEqual((await unsettledCard({ query: async () => ({ rows: [] }) }, 'e', chart, TODAY, 'AUD')).accounts, [], 'nothing posted: nothing flagged');
   assert.deepStrictEqual((await unsettledCard(handle, 'e', [chart[1]], TODAY, 'AUD')).accounts, [], 'a shop with no card ledger: nothing');
-  console.log('books-card-clearing: refusal-free, 8 passed');
+  /* W-56 (walk 3 Dec): openCard is the ONE read of what the card clearing still holds, however young; the bank rail's card_sales is it. Both directions: takings on the books (the till) -> open 55000 since the day; nothing posted -> nothing open (the settlement is then no clearing, the engine asks). */
+  const young = { query: async () => ({ rows: [{ account_id: 'a1', day: '2026-11-27', net_minor: '55000' }] }) };
+  assert.deepStrictEqual((await openCard(young, 'e', chart, TODAY, 'AUD')).map((item) => [item.code, item.balance_minor, item.since]), [['1520', 55000, '2026-11-27']], 'a 1-day-old takings is open though the flag (7 days) ignores it');
+  assert.deepStrictEqual((await unsettledCard(young, 'e', chart, TODAY, 'AUD')).accounts, [], 'the Bank home flag is unchanged: 1 day old is not aged');
+  assert.deepStrictEqual(await openCard({ query: async () => ({ rows: [] }) }, 'e', chart, TODAY, 'AUD'), [], 'no takings on the books: nothing open');
+  const settled = { query: async () => ({ rows: [{ account_id: 'a1', day: '2026-11-26', net_minor: '55000' }, { account_id: 'a1', day: '2026-11-27', net_minor: '-55000' }] }) };
+  assert.deepStrictEqual(await openCard(settled, 'e', chart, TODAY, 'AUD'), [], 'takings settled to the bank: nothing open');
+  const read = (file) => fs.readFileSync(require('path').join(__dirname, '..', file), 'utf8');
+  assert.ok(/card_sales/.test(read('lib/bank-open.js')) && /openDocuments\([^)]*\{[^}]*chart: await S\.accounts\([^)]*\)[^}]*shopDay: today\(req\)/.test(read('routes/books.js')), 'GET /bank/rail hands the chart and the shop day to openDocuments (else books.card_sales is empty and every settlement is asked)');
+  console.log('books-card-clearing: refusal-free, 14 passed');
 })();

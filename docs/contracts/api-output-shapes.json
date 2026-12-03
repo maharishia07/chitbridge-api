@@ -3239,7 +3239,8 @@
             "type": "object",
             "required": [
               "parties",
-              "open_items"
+              "open_items",
+              "card_sales"
             ],
             "properties": {
               "parties": {
@@ -3304,6 +3305,20 @@
                   },
                   "additionalProperties": false,
                   "x-closed-by": "recordings"
+                }
+              },
+              "card_sales": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["code", "open_minor", "currency", "since"],
+                  "properties": {
+                    "code": { "type": "string" },
+                    "open_minor": { "type": "number" },
+                    "currency": { "type": "string" },
+                    "since": { "type": "string" }
+                  },
+                  "additionalProperties": false
                 }
               }
             },
