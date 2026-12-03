@@ -2767,154 +2767,71 @@
           "asOf": {
             "type": "string"
           },
-          "assets": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "entity",
-                "asset_id",
-                "name",
-                "asset_class",
-                "cost_minor",
-                "currency",
-                "put_to_use",
-                "source_entry_id",
-                "source_chit_id",
-                "accumulated_minor",
-                "last_dep_fy",
-                "fy_charged_minor",
-                "purchased_on",
-                "disposed_on",
-                "disposal_entry_id",
-                "proceeds_minor",
-                "created_by",
-                "method",
-                "life_years",
-                "rate_pct",
-                "wdv_minor"
-              ],
-              "properties": {
-                "entity": {
-                  "type": "string"
-                },
-                "asset_id": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "asset_class": {
-                  "type": "string"
-                },
-                "cost_minor": {
-                  "type": "number"
-                },
-                "currency": {
-                  "type": "string"
-                },
-                "put_to_use": {
-                  "type": "string"
-                },
-                "source_entry_id": {
-                  "type": "string"
-                },
-                "source_chit_id": {},
-                "accumulated_minor": {
-                  "type": "number"
-                },
-                "last_dep_fy": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "fy_charged_minor": {
-                  "type": "number"
-                },
-                "purchased_on": {
-                  "type": "string"
-                },
-                "disposed_on": {},
-                "disposal_entry_id": {},
-                "proceeds_minor": {},
-                "created_by": {
-                  "type": "string"
-                },
-                "method": {
-                  "type": "string"
-                },
-                "life_years": {
-                  "type": "number"
-                },
-                "rate_pct": {
-                  "type": "number"
-                },
-                "wdv_minor": {
-                  "type": "number"
-                }
-              },
-              "additionalProperties": false,
-              "x-closed-by": "recordings"
-            }
-          },
-          "net_block": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "asset_class",
-                "count",
-                "cost_minor",
-                "accumulated_minor",
-                "wdv_minor",
-                "ledger_cost_minor",
-                "ledger_accumulated_minor",
-                "ledger_wdv_minor",
-                "agrees"
-              ],
-              "properties": {
-                "asset_class": {
-                  "type": "string"
-                },
-                "count": {
-                  "type": "number"
-                },
-                "cost_minor": {
-                  "type": "number"
-                },
-                "accumulated_minor": {
-                  "type": "number"
-                },
-                "wdv_minor": {
-                  "type": "number"
-                },
-                "ledger_cost_minor": {
-                  "type": "number"
-                },
-                "ledger_accumulated_minor": {
-                  "type": "number"
-                },
-                "ledger_wdv_minor": {
-                  "type": "number"
-                },
-                "agrees": {
-                  "type": "boolean"
-                }
-              },
-              "additionalProperties": false,
-              "x-closed-by": "recordings"
-            }
-          },
+          "assets": {},
+          "net_block": {},
           "total_wdv_minor": {
             "type": "number"
           }
         },
         "additionalProperties": false
       },
-      "observed": 3,
+      "observed": 1,
       "open": [],
-      "closed_by": "recordings"
+      "example": {
+        "url": "/api/books/assets"
+      }
+    },
+    "GET /api/books/assets/:id/missed-years": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "asset_id",
+          "name",
+          "asset_class",
+          "method",
+          "currency",
+          "years",
+          "total_minor",
+          "dated",
+          "basis_rule"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "asset_class": {
+            "type": "string"
+          },
+          "method": {},
+          "currency": {
+            "type": "string"
+          },
+          "years": {},
+          "total_minor": {
+            "type": "number"
+          },
+          "dated": {
+            "type": "string"
+          },
+          "basis_rule": {}
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/assets/22222222-2222-4222-8222-222222222222/missed-years"
+      }
     },
     "GET /api/books/attention": {
       "status": "200",
@@ -4769,6 +4686,21 @@
                 },
                 "wdv_after_minor": {
                   "type": "number"
+                },
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "needs_method": {
+                  "type": "boolean"
+                },
+                "compare": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
@@ -4801,6 +4733,18 @@
           },
           "total_due_minor": {
             "type": "number"
+          },
+          "needs_method": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -12710,6 +12654,74 @@
       "example": {
         "url": "/api/books-grants/00000000-0000-4000-8000-0000000000a1/revoke",
         "body": {}
+      }
+    },
+    "POST /api/books/assets/:id/method": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "asset_id",
+          "method"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/assets/22222222-2222-4222-8222-222222222222/method",
+        "body": {
+          "method": "prime_cost"
+        }
+      }
+    },
+    "POST /api/books/assets/:id/missed-years": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "nothing_to_post",
+          "why",
+          "years"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "nothing_to_post": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string"
+          },
+          "years": {}
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/assets/22222222-2222-4222-8222-222222222222/missed-years",
+        "body": {
+          "years": []
+        }
       }
     },
     "POST /api/books/backfill": {
@@ -23658,6 +23670,18 @@
           },
           "off": {
             "type": "boolean"
+          },
+          "needs_method": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
