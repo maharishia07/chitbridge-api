@@ -1,3 +1,4 @@
+// @guard
 /**
  * no-conflict-markers.test.cjs - no tracked file under docs/ or lib/ carries a git conflict marker (a merge once left a `|||||||` line in docs/API-CHANGELOG.md and docs/FIELDS.md, both read as table text and shipped to develop, 3 Dec 2026).
  * A marker is a whole line: <<<<<<< or >>>>>>> or ||||||| followed by a space or the line end, or exactly =======.
