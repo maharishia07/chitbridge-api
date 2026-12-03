@@ -105,7 +105,7 @@ const UNKNOWN = '99999999-9999-4999-8999-999999999999';
   ok('POST /api/attachments under the job B holds, by A: answers exactly as under an unknown chit', attachHeld.same === attachNone.same && attachHeld.status !== 200, attachHeld.same + ' <> ' + attachNone.same);
   ok('POST /api/attachments under it by B (the holder): not the unknown-chit answer', (await fileUnder(B.token, j0)).same !== attachNone.same);
   const pullHeld = await call(A.token, 'PUT', '/api/actors/assign/' + j0, { action: 'pull' });
-  ok('A pulling the held client keeps its OWN refusal (the assign doors are outside the guard): 403, not 404', pullHeld.status === 403, pullHeld.same);
+  ok('A pulling the held client keeps its OWN refusal (the assign doors are outside the guard): 409 ALREADY_ASSIGNED with its words, not the guard\'s 404', pullHeld.status === 409 && pullHeld.body && pullHeld.body.code === 'ALREADY_ASSIGNED', pullHeld.same);
   const handBack = await call(B.token, 'PUT', '/api/actors/assign/' + j0, { action: 'return' });
   ok('the HOLDER\'s own hand-over (return to the pool) still works: 200', handBack.status === 200, handBack.same);
   ok('and then A writes on the pooled client: not 404', (await call(A.token, 'POST', '/api/chits/' + j0 + '/unread')).status !== 404);
