@@ -17,6 +17,13 @@ let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('  ok   ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n         ' + String((e && e.message) || e).slice(0, 300)); } };
 
 console.log('\nl16 firm-dash · practice rule (offline)');
+t('FW2-10: the cash reason says when the cash runs short, never "cash 0 days" beside a cash figure', () => {
+  assert.deepStrictEqual(H.statusOf({ cash_days: 0 }).reasons, ['cash short today']);
+  assert.deepStrictEqual(H.statusOf({ cash_days: 1 }).reasons, ['cash short in 1 day']);
+  assert.deepStrictEqual(H.statusOf({ cash_days: 12.7 }).reasons, ['cash short in 12 days']);
+  assert.deepStrictEqual(H.statusOf({ cash_days: -3 }).reasons, ['cash short today'], 'a shortfall day already passed is today');
+  assert.strictEqual(H.statusOf({ cash_days: 30, profit_quarter_minor: 5 }).reasons.some((r) => /cash/.test(r)), false, 'at the help line: no cash reason');
+});
 t('sales down 28% is Needs help, with its reason in words', () => {
   const v = H.statusOf({ sales_trend_pct: -28, profit_quarter_minor: 5 });
   assert.strictEqual(v.status, 'help'); assert.ok(v.reasons.includes('sales down 28% on the 3 months before'));
