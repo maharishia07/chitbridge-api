@@ -3,7 +3,7 @@
 // @guard
 /**
  * tests/w14-return-due-next.test.cjs — W-14 (walk 2 Dec 2026, Athi): the To do says the return due NEXT (calm) and lists rows late → due soon → tidy-ups.
- * OWNS      the offline checks of lib/return-overdue.js dueNext (on the pack's own table, through books-cashflow-return.nextReturnDue) and lib/books-todo.js toneOf / inWorkOrder.
+ * OWNS      the offline checks of lib/return-overdue.js dueNext (on the pack's own table, through books-cashflow-return.nextReturnDue) and lib/books-todo-order.js toneOf / inWorkOrder.
  * HAND FIGURES (AU quarterly, the pack's due days: FY27 Q1 Jul–Sep 2026 due 28 Oct 2026 · Q2 Oct–Dec due 28 Feb 2027 · Q3 Jan–Mar due 28 Apr 2027):
  *   21 Nov 2026, Q1 closed: Q2 is running and due in 99 days → no row (a running quarter far from its due day is not a to-do).
  *   10 Jan 2027, Q1 closed: Q2 has ended, due 28 Feb 2027 → the row, 49 days left (10 Jan → 31 Jan = 21, + 28).
@@ -16,7 +16,7 @@
 'use strict';
 process.env.NODE_ENV = 'test';
 const assert = require('assert');
-const R = require('../lib/return-overdue'), T = require('../lib/books-todo');
+const R = require('../lib/return-overdue'), T = require('../lib/books-todo-order');
 const pack = require('../lib/books').packOf({ country: 'AU', fy_start_month: 7, functional_currency: 'AUD', enabled: true });
 const closedEnds = (ends) => (item) => ends.includes(item.end);
 let pass = 0;
