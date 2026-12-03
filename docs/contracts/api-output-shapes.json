@@ -3256,10 +3256,11 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["code", "open_minor", "since"],
+                  "required": ["code", "open_minor", "currency", "since"],
                   "properties": {
                     "code": { "type": "string" },
                     "open_minor": { "type": "number" },
+                    "currency": { "type": "string" },
                     "since": { "type": "string" }
                   },
                   "additionalProperties": false

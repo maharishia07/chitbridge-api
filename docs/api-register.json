@@ -5,8 +5,8 @@
   "routes": 706,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 706,
+  "partial": 1,
+  "meets": 705,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -7202,7 +7202,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1209,
-   "hash": "509c42ae5de6c585",
+   "hash": "33849efabd9fe4d3",
    "does": "A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.",
    "errors": {
     "count": 1,
@@ -7222,7 +7222,8 @@
     "chit_detail",
     "chit_header",
     "chit_status",
-    "identities"
+    "identities",
+    "ledger_account"
    ],
    "writes": [],
    "money": false,
@@ -7313,10 +7314,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "33849efabd9fe4d3"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-bank.js",
     "cap-books.js"
