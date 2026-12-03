@@ -38,9 +38,11 @@ const ita = async (what, fn) => { try { await fn(); pass++; console.log('  ok  '
     const r = (await t.get('/followups?scope=all&limit=9999')).body;
     assert.ok(r.limit <= 1000, 'limit ' + r.limit);
   });
-  await ita('both routes read the page through firstPageOf (a limit with a fallback) (nothing asked = one default page)', () => {
+  await ita('both routes read the page through PL.firstPageOf: nothing asked = one default page of 300, page 2 limit 2 = offset 2', () => {
     const text = fs.readFileSync(path.join(__dirname, '..', 'routes', 'crm.js'), 'utf8');
-    assert.ok(text.includes('limit: query.limit || PAGE_DEFAULT')); assert.strictEqual(text.split('page = firstPageOf(req.query)').length - 1, 2);
+    assert.strictEqual(text.split('PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)').length - 1, 2);
+    const PL = require('../lib/page-limit'), none = PL.firstPageOf({}, 300, 1000), two = PL.firstPageOf({ limit: '2', page: '2' }, 300, 1000);
+    assert.deepStrictEqual([none.limit, none.offset, none.asked], [300, 0, true]); assert.deepStrictEqual([two.limit, two.offset], [2, 2]);
   });
   console.log(process.exitCode ? '\nFAILED' : '\nall ok (' + pass + ')');
 })();

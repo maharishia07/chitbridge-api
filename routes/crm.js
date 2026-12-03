@@ -9,31 +9,8 @@
  * CARD      11-crm-and-marketing/crm-routes
  * routes/crm.js — docs/design/crm/PLAN.md Phases 3 and 4 (API side). The page is the browser's; this file shapes answers.
  *
- *   GET    /api/crm/parties                     the whole list, ONE row per party (a party on both lists is one row, two roles); total · page · limit
- *                                              (no ?limit = the whole list, CAP); ?with=consent → each party's contact_prefs { migrated, may } (MKT-SRV1 G1)
- *   GET    /api/crm/parties/:id                 the record; the id of a merged party opens the survivor
- *   GET    /api/crm/parties/:id/contact-prefs   history · may (per channel × purpose, with a code) · law (the shop's country's words — T3-P3-CONSENT)
- *   GET    /api/crm/parties/:id/timeline        chits · disputes · messages · ledger · interactions · follow-ups · changes, newest first, paged
- *   POST   /api/crm/parties/:id/interactions    log a call / visit / message / note (b276); an OUT call/message asks privacy.gate → 403 { code, why }
- *   GET    /api/crm/followups                   ?scope=mine|all&done=0|1&page=&limit= — total · page · limit (the one pager), late · today of the whole set, shop_day   (b276)
- *   POST   /api/crm/followups · PATCH /followups/:id ({ done } · { due_at: a date } · { after: today|tomorrow|3days|week } · { assignee_user_id } · { what }) · DELETE /followups/:id   (b276)
- *   ⭐ W2-CRM: GET /parties · /parties/:id · /followups answer `may { write, remove }`; GET /calls `may.write` — the server's may/why for every CRM action
- *   DELETE /api/crm/parties/:id                 "Remove from my parties" — owner, no open dues, hides the row, deletes no history (b276)
- *   GET    /api/crm/parties?view=leads          only the leads (no trade yet), each with its stage; `leads_migrated` false until b297
- *   POST   /api/crm/leads                       one lead = a local party (added_via 'lead') + its first stage                          (b297)
- *   POST   /api/crm/leads/import                ≤500 rows a browser parsed from a CSV → added · merged · skipped (why); `dry` previews  (b297)
- *   GET    /api/crm/calls                      ?scope=mine|all — today's call queue (ONE query) + the outcome buttons       (b276; stage b297)
- *   POST   /api/crm/parties/:id/outcome         one tap after a call: call logged + next follow-up + stage, ONE transaction (b276; b297 for a stage move)
- *   POST   /api/crm/parties/:id/stage           "Move to…" — a new memberships row (kind lead_stage); the old rows are the history      (b297)
- *   POST   /api/crm/walk-ins/add                a phone that holds points → a local customer; the points move to them
- *   POST   /api/crm/parties/:id/contact-prefs   one new row: yes · no · withdraw (append-only — the old rows are the proof)        (b306)
- *   GET    /api/crm/privacy-requests            CO1 K4/K11: the register of privacy requests and grievances, ?open=1              (b307)
- *   POST   /api/crm/privacy-requests            log one: who · kind · when it came in → the due date the law sets                 (b307)
- *   POST   /api/crm/privacy-requests/:id/answer the owner answers it, once (done · partly · refused + what was done)             (b307)
- *   GET    /api/crm/segments                    T3-P2-CRM: segments (the one SQL rule) + named groups, each with count · offers · who may be sent offers
- *   POST   /api/crm/groups                      { name, add[], remove[] } — a named group written on customer_list.groups (b205), one transaction
- *   DELETE /api/crm/groups/:name                the owner takes a group off every customer
- *   POST   /api/crm/segments/:key/send          { text, dry? } — a message to a segment or a group through the one gate; dry = the count, by code
+ * ROUTES: one row each in docs/API-REGISTER.md (generated) and lib/crm-contract.js. GET /parties with no ?limit answers the whole list (CAP; REQ-1133 not flipped yet);
+ * GET /followups and GET /calls answer ONE default page when nothing is asked (REQ-1133a, PL.firstPageOf).
  *
  * ANSWERS (API-STANDARD S1): every refusal is a Problem that keeps the keys it always had { code, error, message, why? } (docs/contracts/api-legacy.json); the words and the
  *   contract of each route are lib/crm-contract.js. FLOW  auth → noKey → schema check → handler (idOf: a party or follow-up id that is no uuid is 400 BAD_ID) → res.json | problem(req, res, crmFault(e, req) | keyFence() | notYourParty() | noSuchFollowup())
