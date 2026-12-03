@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * tests/capacity-one-rule.test.cjs - CAPACITY (3 Dec 2026): ONE max_tasks rule for every door. The rule is lib/assign-chit.js atCapacity; the guard fails when a door spells its own comparison.
  * Behaviour: the pure rule (cap, default, extra) and the room the auto door's least_loaded pick finds. The proof through the doors (single pull, single push, bulk: the same refusal) is tests/assign-capacity.realstack.cjs.
@@ -38,6 +39,8 @@ check('no door spells its own cap comparison (offenders: ' + offenders.join(', '
 const doors = { 'lib/assign-bulk.js': /atCapacity\(/, 'lib/auto-assign.js': /atCapacity\(/, 'lib/actors-assign-jobs.js': /atCapacity\(\{ current_task_count: chitRow\.my_task_count[\s\S]*atCapacity\(target\)/ };
 for (const [file, shape] of Object.entries(doors)) check(file + ' asks the one rule', shape.test(fs.readFileSync(path.join(API, file), 'utf8')));
 
-if (fail) process.exit(1);
-console.log('capacity-one-rule: ok');
-console.log(String(n) + ' checks');
+if (fail) process.exitCode = 1;
+else {
+  console.log('capacity-one-rule: ok');
+  console.log(String(n) + ' checks');
+}
