@@ -7202,7 +7202,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1210,
-   "hash": "f583f470b1ff3d65",
+   "hash": "509c42ae5de6c585",
    "does": "A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.",
    "errors": {
     "count": 1,
@@ -7222,8 +7222,7 @@
     "chit_detail",
     "chit_header",
     "chit_status",
-    "identities",
-    "ledger_account"
+    "identities"
    ],
    "writes": [],
    "money": false,
@@ -7314,7 +7313,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1652 RE-SIGN at f583f470b1ff3d65, conditional on CI green at the final head: commit a73a77715 moved the hash after the d148967dd sign; diff read, routes/books.js rail handler only renames e to entity and h to handle (no behaviour), plus an in-memory store line and a test line; 13 machine columns true. | prior: cb-api 2026-12-03 PR#1652 W-56 re-sign at d148967dd: read routes/books.js diff (handler passes chart + shopDay to openDocuments; same chain, auth moneyReader, 400 window, no new error), lib/bank-open.js + books-card-clearing.openCard (read-only, the one FIFO reader, unsettledCard unchanged), api-output-shapes.json card_sales closed {code,open_minor,currency,since} all required, FIELDS row; additive key, no behaviour change to other readers; 13 machine columns true; conditional on CI green at final head.",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

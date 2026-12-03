@@ -1031,7 +1031,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.
 - errors: 1 code(s) [LEDGER_OFF] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 3; share cap-bank.js 2/8, cap-books.js 2/43) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): chit_detail, chit_header, chit_status, identities, ledger_account · writes (derived): - · callers: cap-bank.js, cap-books.js · actions: -
+- reads (derived): chit_detail, chit_header, chit_status, identities · writes (derived): - · callers: cap-bank.js, cap-books.js · actions: -
 
 **GET /api/books/bank/statement-files** · books · cb-accounting · meets standard
 - does: A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.
