@@ -3,9 +3,9 @@
  * Fails when: the stamp is undone (a staff entry loses its name/role) · an owner entry carries the company name · a job stamps a person · an adviser loses firm/role ·
  * an old row (no role) is read as a person · insertEntry stops asking books-person · another file than books-store writes by_role.
  * Run: node tests/books-person-stamp.test.cjs
- * @guard
  * CARD 14-accounting/ledger-accounts-day-book-entries-reverse
  */
+// @guard
 'use strict';
 const fs = require('fs'), path = require('path');
 const reqctx = require('../lib/reqctx'), schema = require('../lib/schema'), store = require('../lib/books-store'), daybook = require('../lib/books-daybook');
