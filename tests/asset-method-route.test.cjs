@@ -42,6 +42,23 @@ const attempt = async (shop, body, store) => {
     ok('an asset that is not this shop\'s (or not there): BOOKS_NOT_FOUND', unknown.err && unknown.err.code === 'BOOKS_NOT_FOUND', unknown.err && unknown.err.message);
     const waiting = await attempt(AU, { method: 'prime_cost' }, { setMethod: async () => { throw Object.assign(new Error('column dep_method does not exist'), { code: '42703' }); } });
     ok('the b923 column missing: BOOKS_NOT_MIGRATED in words, no default method', waiting.err && waiting.err.code === 'BOOKS_NOT_MIGRATED' && /after the next update/.test(waiting.err.message) && !/dep_method|42703/.test(waiting.err.message), waiting.err && waiting.err.message);
+    /* create-with-method (POST /assets { method }): checked BEFORE anything posts, kept by the same one writer */
+    ok('no method named at creation → none kept, nothing asked', Period.chosenAtCreate(AU, {}) === null && Period.chosenAtCreate(AU, { method: null }) === null);
+    ok('a pack code named at creation is accepted as is', Period.chosenAtCreate(AU, { method: 'diminishing_value' }) === 'diminishing_value');
+    let badAtCreate = null;
+    try { Period.chosenAtCreate(AU, { method: 'slm' }); } catch (err) { badAtCreate = err; }
+    ok('a method the pack does not list is refused at creation (400 plain question), before any entry posts', badAtCreate && badAtCreate.code === 'BOOKS_BAD_REQUEST' && badAtCreate.status === 400, badAtCreate && badAtCreate.message);
+    let oneWayAtCreate = null;
+    try { Period.chosenAtCreate(IN, { method: 'slm' }); } catch (err) { oneWayAtCreate = err; }
+    ok('a country with one way to depreciate refuses a named method at creation', oneWayAtCreate && /one way to depreciate/.test(oneWayAtCreate.message));
+    const keptCalls = [];
+    Assets.use({ setMethod: async (h, e, id, chosen) => { keptCalls.push([id, chosen]); return { ok: true }; } });
+    const answered = await Period.newAssetAnswer({}, 'E1', { asset_id: ID, cost_minor: 1000000, accumulated_minor: 0 }, 'prime_cost');
+    ok('the new row answers with its method and written-down value, the method kept through Assets.setMethod once', answered.method === 'prime_cost' && answered.wdv_minor === 1000000 && keptCalls.length === 1 && keptCalls[0][0] === ID && keptCalls[0][1] === 'prime_cost', JSON.stringify([answered, keptCalls]));
+    keptCalls.length = 0;
+    const plain = await Period.newAssetAnswer({}, 'E1', { asset_id: ID, cost_minor: 500000, accumulated_minor: 100000 }, null);
+    ok('no method named: the row answers as before (wdv 400000, no method key) and the writer is not called', plain.wdv_minor === 400000 && !('method' in plain) && keptCalls.length === 0, JSON.stringify(plain));
+    ok('no row (a repeat of the same bill): nothing to keep, nothing called', (await Period.newAssetAnswer({}, 'E1', null, 'prime_cost')) === null && keptCalls.length === 0);
     /* the real SQL of the one writer: scoped to the shop, and only while nothing is posted */
     Assets.use(null);
     const seen = [];

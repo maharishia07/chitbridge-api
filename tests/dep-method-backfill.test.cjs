@@ -38,6 +38,12 @@ ok('the plan sets A1 (from NULL, with its source), lists A2, leaves A3 (already 
   plan.set.length === 1 && plan.set[0].asset_id === 'A1' && plan.set[0].from === null && plan.set[0].to === 'prime_cost' && /dep_log figures/.test(plan.set[0].source) && plan.listed.length === 1 && plan.listed[0].asset_id === 'A2', JSON.stringify(plan));
 const decoy = Backfill.backfillPlan([Object.assign(asset([line('2026-27', 200000)]), { shop_setting_method: 'diminishing_value' })], ctx);
 ok('a shop setting never decides it: the same asset still reads prime_cost from its figures', decoy.set[0].to === 'prime_cost');
+/* a shop pinned to an older pack is read under THAT pack: the pack of each posted year comes from packOn(the year's last day), never one latest pack for every year (DB-79) */
+const askedDays = [];
+const pinned = Backfill.methodsReproducing(asset([line('2026-27', 200000), line('2027-28', 200000)]), Object.assign({}, ctx, { packOn: (day) => { askedDays.push(day); return au; } }));
+ok('each posted year asks for the pack in force on its last day (2027-06-30 and 2028-06-30) and still reads prime_cost', pinned.method === 'prime_cost' && askedDays.indexOf('2027-06-30') >= 0 && askedDays.indexOf('2028-06-30') >= 0, JSON.stringify([pinned, askedDays]));
+const withoutPin = Backfill.methodsReproducing(asset([line('2026-27', 200000)]), ctx);
+ok('with no pin given the one pack is used for every year (the same answer)', withoutPin.method === 'prime_cost');
 const unreadable = Backfill.methodsReproducing(asset([{ ref: 'depreciation:nonsense', fy: 'not-a-year', minor: 100 }]), ctx);
 ok('FAIL CLOSED: a posted line naming a year the pack does not know → null with a reason, never a throw and never a method', unreadable.method === null && /does not know/.test(unreadable.why), JSON.stringify(unreadable));
 /* the script that writes the SQL file Athi runs: one UPDATE for the asset set, a comment for the one left NULL, nothing for the one already chosen, and it never connects */
