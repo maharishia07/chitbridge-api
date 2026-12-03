@@ -569,6 +569,31 @@ router.get('/evidence/:id', auth, moneyReader, on, ...checked('GET /evidence/:id
  *  items once, so each payment's unapplied part is the engine's `outstanding` (the figure the preview and the outcome already use).
  *  M30: `advice` = { chit_id, state: none·sent·delivered·shared·disputed, shared_at } from the payments' b285 columns (one read) and my copy's chit status
  *  (one read) — 'none' for every line while b285 has not run (books-store adviceReady), never a 42703. */
+/** one line of a party statement: the entry's money, its words, where it came from and (for a payment) the advice state; `read` holds what the statement read once (meta, byRef, lookup, said, adviceOf, payIdOf) */
+function statementLineOf(item, read) {
+  const entryMeta = read.meta.get(String(item.entry_id)) || {},
+    pid = read.payIdOf(entryMeta),
+    mine = pid && read.byRef ? read.byRef['pay:' + pid] : null;
+  return {
+    date: item.date,
+    what: require('../lib/books-narration').inWords(item.narration, read.said) || WORD[entryMeta.event_type] || entryMeta.event_type || '',
+    ref: item.jv_no,
+    source_chit_id: entryMeta.source_chit_id || null,
+    source: read.lookup.has(String(item.entry_id)) ? sourceOf(read.lookup.get(String(item.entry_id))) : null, ...traceOf(read.lookup.get(String(item.entry_id))) /* P-H */,
+    dr_minor: item.dr_minor,
+    cr_minor: item.cr_minor,
+    running_minor: item.running_minor,
+    entry_id: item.entry_id || null,
+    entry_no: item.jv_no || null,
+    event_type: entryMeta.event_type || null,
+    reverses_entry_id: entryMeta.reverses_entry_id || null,
+    reversed_by: entryMeta.reversed_by || null,
+    reversed_why: B.reversalWhy(entryMeta.reversed_narration),
+    payment_id: pid,
+    unapplied_minor: pid ? (mine ? -Number(mine.outstanding_minor) : 0) : null,
+    advice: pid ? read.adviceOf(pid) : null
+  };
+}
 // @does A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.
 router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party/:id/statement'), async (req, res) => {
   try {
@@ -610,30 +635,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
         code: st.code,
         opening_minor: st.opening_minor,
         closing_minor: st.closing_minor,
-        lines: st.rows.map((item) => {
-          const entryMeta = meta.get(String(item.entry_id)) || {},
-            pid = payIdOf(entryMeta),
-            mine = pid && byRef ? byRef['pay:' + pid] : null;
-          return {
-            date: item.date,
-            what: require('../lib/books-narration').inWords(item.narration, said) || WORD[entryMeta.event_type] || entryMeta.event_type || '',
-            ref: item.jv_no,
-            source_chit_id: entryMeta.source_chit_id || null,
-            source: lookup.has(String(item.entry_id)) ? sourceOf(lookup.get(String(item.entry_id))) : null, ...traceOf(lookup.get(String(item.entry_id))) /* P-H */,
-            dr_minor: item.dr_minor,
-            cr_minor: item.cr_minor,
-            running_minor: item.running_minor,
-            entry_id: item.entry_id || null,
-            entry_no: item.jv_no || null,
-            event_type: entryMeta.event_type || null,
-            reverses_entry_id: entryMeta.reverses_entry_id || null,
-            reversed_by: entryMeta.reversed_by || null,
-            reversed_why: B.reversalWhy(entryMeta.reversed_narration),
-            payment_id: pid,
-            unapplied_minor: pid ? (mine ? -Number(mine.outstanding_minor) : 0) : null,
-            advice: pid ? adviceOf(pid) : null
-          };
-        })
+        lines: st.rows.map((item) => statementLineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf }))
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
