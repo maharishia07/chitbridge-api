@@ -31,7 +31,7 @@ stand('../lib/books-practice', { stageWords: () => ({}), eachInSlices: async (id
 stand('../lib/books-grant', { asEntity: async (firm, fn) => { trips++; return fn({}); }, roleColumnsReady: async () => false, writeLogRows: async (tx, wr, rows) => { logged.push(rows.length); } });
 stand('../lib/books-baseline', { TABLE: 'books_review_baseline', LIST_READ: 'list' });
 const R = require('../lib/practice-rollup-read');
-const boundBand = (answer) => answer.band.flatMap((one) => one.tiles || []);
+const boundBand = (answer) => answer.band.bands.flatMap((one) => one.tiles || []);
 const call = (query, extra) => R.storedPractice('F', Object.assign({ actor: 'me', query, today: '2026-12-03', roles: ['auditor'] }, extra), ['auditor'], { books_review_baseline: true });
 
 (async () => {
