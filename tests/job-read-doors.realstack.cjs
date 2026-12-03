@@ -71,6 +71,16 @@ const UNKNOWN = '99999999-9999-4999-8999-999999999999';
     ok(name + ': that 404 is byte-identical to an unknown id\'s', held.same === none.same, held.same + ' <> ' + none.same);
   }
 
+  console.log('1b every form of the same id (cb-security: each was a bypass)');
+  const noneAt = (await call(B.token, 'GET', '/api/chits/' + UNKNOWN)).same;
+  const formsOf = { 'percent-encoded digit': '%31' + j0.slice(1), 'percent-encoded hyphens': j0.replace(/-/g, '%2D'), '32 hex, no hyphens': j0.replace(/-/g, ''), 'braces': '{' + j0 + '}', 'braces percent-encoded': '%7B' + j0 + '%7D', 'upper case': j0.toUpperCase() };
+  for (const [name, form] of Object.entries(formsOf)) {
+    const via = await call(B.token, 'GET', '/api/chits/' + form);
+    ok(name + ': B reading A\'s client job by that form is 404, byte-identical to an unknown id\'s', via.status === 404 && via.same === noneAt, via.same + ' <> ' + noneAt);
+  }
+  const viaInvoice = await call(B.token, 'GET', '/api/invoice/' + j0), noneInvoice = await call(B.token, 'GET', '/api/invoice/' + UNKNOWN);
+  ok('GET /api/invoice/:id (the B2B voucher read) is a door too: the held client job answers as an unknown id', viaInvoice.same === noneInvoice.same, viaInvoice.same + ' <> ' + noneInvoice.same);
+
   console.log('2 mine, 3 the pool, 4 skips');
   ok('A reads his own client job: GET /api/chits/:id 200', (await call(A.token, 'GET', '/api/chits/' + j0)).status === 200);
   ok('A reads his own client job: messages 200', (await call(A.token, 'GET', '/api/chits/' + j0 + '/messages')).status === 200);
