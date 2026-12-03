@@ -49,6 +49,8 @@ const grantAdviser = (client, firm) => withEntity(client.id, (db) => db.query(`I
 const jobOf = (firm, client) => withEntity(firm.id, async (db) => (await db.query(`SELECT cs.chit_id FROM chit_status cs JOIN chit_header ch ON ch.chit_id = cs.chit_id AND ch.entity_id = cs.entity_id WHERE cs.entity_id = $1 AND cs.direction = 'sent' AND ch.business_json ->> 'client_ref' = $2`, [firm.id, 'job:client:adviser:' + client.id + ':standing'])).rows[0].chit_id);
 const give = (firm, token, client, who) => call(token, 'POST', '/api/chits/assign-bulk', { plug: 'client', role: 'adviser', subject_ids: [client.id], target_actor_id: who ? who.id : null });
 const UNKNOWN = '99999999-9999-4999-8999-999999999999';
+/* The assign door answers INSIDE its transaction (routes/actors.js withEntity -> res.json, then COMMIT): a client that reads the 200 and at once sends the next request can beat the COMMIT (CI run 47203947776, 5b, once in many runs). So after every hand-over the test waits for the COMMITTED holder (chit_status), a state wait with a 5 s ceiling, never a sleep; the product's guard is not what it waits on. */
+const heldBy = async (firm, chit, actor) => { for (let n = 0; n < 200; n++) { const got = await withEntity(firm.id, async (db) => (await db.query(`SELECT assigned_to_actor_id FROM chit_status WHERE chit_id = $1 AND entity_id = $2 AND direction = 'sent'`, [chit, firm.id])).rows[0]); if (got && String(got.assigned_to_actor_id || '') === String(actor ? actor.id : '')) return true; await new Promise((done) => setTimeout(done, 25)); } return false; };
 
 (async () => {
   const P = await business('p');
@@ -90,6 +92,7 @@ const UNKNOWN = '99999999-9999-4999-8999-999999999999';
 
   console.log('5 hand-off');
   ok('M gives C0 to B', (await give(P, M.token, C[0], B)).body.assigned === 1);
+  ok('committed: B holds it', await heldBy(P, j0, B));
   ok('A (handed off) now reads it: 404', (await call(A.token, 'GET', '/api/chits/' + j0)).status === 404);
   ok('B reads it: 200', (await call(B.token, 'GET', '/api/chits/' + j0)).status === 200);
 
@@ -108,13 +111,16 @@ const UNKNOWN = '99999999-9999-4999-8999-999999999999';
   ok('A pulling the held client keeps its OWN refusal (the assign doors are outside the guard): 409 ALREADY_ASSIGNED with its words, not the guard\'s 404', pullHeld.status === 409 && pullHeld.body && pullHeld.body.code === 'ALREADY_ASSIGNED', pullHeld.same);
   const handBack = await call(B.token, 'PUT', '/api/actors/assign/' + j0, { action: 'return' });
   ok('the HOLDER\'s own hand-over (return to the pool) still works: 200', handBack.status === 200, handBack.same);
+  ok('committed: the pool holds it again', await heldBy(P, j0, null));
   ok('and then A writes on the pooled client: not 404', (await call(A.token, 'POST', '/api/chits/' + j0 + '/unread')).status !== 404);
   /* the real order (cb-security): A holds, A hands to the pool, B writes */
   const aTakes = await call(A.token, 'PUT', '/api/actors/assign/' + j0, { action: 'pull' });
   ok('A picks the pooled client up: 200 (A holds it now)', aTakes.status === 200, aTakes.same);
+  ok('committed: A holds it', await heldBy(P, j0, A));
   const bWhileAHolds = await call(B.token, 'POST', '/api/chits/' + j0 + '/unread');
   ok('B writes while A holds it: 404, byte-identical to an unknown id\'s', bWhileAHolds.status === 404 && bWhileAHolds.same === unknownWrite.same, bWhileAHolds.same);
   ok('A hands it back to the pool: 200', (await call(A.token, 'PUT', '/api/actors/assign/' + j0, { action: 'return' })).status === 200);
+  ok('committed: the pool holds it again', await heldBy(P, j0, null));
   ok('B writes on the pooled client: not 404', (await call(B.token, 'POST', '/api/chits/' + j0 + '/unread')).status !== 404);
 
   console.log('6 switch all');
