@@ -76,6 +76,22 @@ const call = (port, route, body) => new Promise((resolve) => {
   t('the register door runs the gate before ask()', entities.includes('countryGate, step1.userIdGate, signin.handlers.ask, registerNew'));
 
   console.log('— the time —');
+  const floorAt = (nodeEnv, override) => {
+    if (nodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = nodeEnv;
+    if (override === undefined) delete process.env.REGISTER_STEP1_FLOOR_MS; else process.env.REGISTER_STEP1_FLOOR_MS = override;
+    return step1.floorMs();
+  };
+  /* SEALED FIRST (cb-security on #1678): an override of 0 never switches the floor off unless NODE_ENV is a positive open word. Red if the sealed check is removed. */
+  for (const sealed of ['production', 'uat', 'staging', 'live', 'prod', ' production', 'PRODUCTION', 'prd', undefined]) {
+    const shown = sealed === undefined ? '(unset)' : JSON.stringify(sealed);
+    t('sealed NODE_ENV ' + shown + ': REGISTER_STEP1_FLOOR_MS=0 is ignored, the floor is 700', floorAt(sealed, '0') === 700, String(step1.floorMs()));
+  }
+  t('open (development): an empty override is no override, the floor is 700', floorAt('development', '') === 700, String(step1.floorMs()));
+  t('open (development): an override past 5000 (1e9) is ignored, the floor is 700', floorAt('development', '1e9') === 700, String(step1.floorMs()));
+  t('open (development): REGISTER_STEP1_FLOOR_MS=0 switches the floor off', floorAt('development', '0') === 0, String(step1.floorMs()));
+  t('open (test) with no override: the floor is off', floorAt('test', undefined) === 0, String(step1.floorMs()));
+  t('open (development) with no override: the floor is 700', floorAt('development', undefined) === 700, String(step1.floorMs()));
+  process.env.NODE_ENV = 'test';
   process.env.REGISTER_STEP1_FLOOR_MS = '150';
   t('the floor reads its env (and is off under NODE_ENV=test unless set)', step1.floorMs() === 150);
   const app = express(); app.use(express.json());
