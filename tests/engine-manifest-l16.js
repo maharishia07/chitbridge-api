@@ -17,6 +17,7 @@ const INFRA = [
   'bank-statement-page.js',
   'bill-checks.js',
   'books-evidence.js',
+  'books-dep-parts.js', /* the depreciation pieces split out of books-period: hand each asset's method to the engine, relay its answer, name a run's ref; the engine works every figure */
   'books-missed-years.js', /* REQ rule 16: previews and posts an asset's missed years; the ENGINE works every figure, the api's one minor-unit arithmetic adds them */
   'books-year-waits.js', /* names what a year close waits on (assets, method, the shop's day); no figure, no rule */
   'books-start.js', /* PATTERN-A: the books' start day, one reader; dates only, no money or tax rule */
