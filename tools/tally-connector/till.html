@@ -4121,13 +4121,14 @@ var WHO = null;   /* { id, name } — who is standing at this counter, kept on t
 function shopCur(){ return (typeof S !== 'undefined' && S && S.shop && S.shop.currency) || null; }
 function curSym(){
   var cur = shopCur(); if (!cur) return '';
-  if (window.CBLocale && CBLocale.symbol) { try { return CBLocale.symbol(cur) || cur; } catch (e) { cbQuiet('curSym:1', e); } }
+  /* NW-05 (W3-08): a bare "$" cannot be told from USD, so the drawn sign is the currency's own (A$), the money field's rule (web ui-money.js drawnSign) */
+  if (window.CBLocale && CBLocale.symbol) { try { var bare = CBLocale.symbol(cur) || cur; return (bare === '$' && CBLocale.moneySign && CBLocale.moneySign(cur)) || bare; } catch (e) { cbQuiet('curSym:1', e); } }
   return cur;
 }
-var money = function(n){
+var money = function(amount){
   var cur = shopCur();
-  if (cur && window.CBLocale && CBLocale.money) { try { return CBLocale.money(n, cur); } catch (e) { cbQuiet('money:1', e); } }
-  return r2(n).toFixed(2);
+  if (cur && window.CBLocale && CBLocale.money) { try { return CBLocale.money(amount, cur); } catch (e) { cbQuiet('money:1', e); } }
+  return r2(amount).toFixed(2);
 };
 /* ⭐ CS2 (2026-10-13): a COUNT ("1,234 products") reads in the shop's own locale through the same engine — CBLocale.number is hydrated from the shop's
    country (CBLocale.hydrate → REGIONS[country].format), so an Australian counter groups 1,234,567 and an Indian one 12,34,567. Three places pinned
@@ -7564,13 +7565,13 @@ function rcvVendorPick(){
  */
 function custKnown(){
   var list = (S && S.customers) || [];
-  var nm = String((document.getElementById('cname') || {}).value || '').trim().toLowerCase();
-  var ph = String((document.getElementById('cphone') || {}).value || '').replace(/[^0-9]/g, '');
-  if (!nm && ph.length < 6) return null;
+  var typedName = String((document.getElementById('cname') || {}).value || '').trim().toLowerCase();
+  var typedPhone = String((document.getElementById('cphone') || {}).value || '').replace(/[^0-9]/g, '');
+  if (!typedName && typedPhone.length < 6) return null;
   var tail = function(p){ return String(p || '').replace(/[^0-9]/g, '').slice(-10); };
   var hits = [];
-  if (ph.length >= 6) hits = list.filter(function(c){ return c && c.identity_id && tail(c.phone) && tail(c.phone) === tail(ph); });
-  if (!hits.length) return oneByName(list, nm, 'identity_id');   /* no phone match: the counter's one name rule (STD1) */
+  if (typedPhone.length >= 6) hits = list.filter(function(c){ return c && c.identity_id && tail(c.phone) && tail(c.phone) === tail(typedPhone); });
+  if (!hits.length) return oneByName(list, typedName, 'identity_id');   /* no phone match: the counter's one name rule (STD1) */
   return hits.length === 1 ? hits[0] : null;
 }
 /**
