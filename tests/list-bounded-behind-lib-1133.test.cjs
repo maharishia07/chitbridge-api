@@ -32,6 +32,16 @@ check('move-in imports: bounded, default 20, max 20, no causes', () => {
   assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 20, 20, 'bounded']);
   assert.deepStrictEqual(causesOf(f), []);
 });
+check('overview: a fixed-shape summary, bounded at the 12 month bars (lib/books-mis BARS), no causes (3 Dec)', () => {
+  const f = facts('/api/books/overview');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 12, 12, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('cashflow: one row per day of the horizon, 7 unasked and 30 at most (lib/books-cashflow HORIZONS), no causes (3 Dec)', () => {
+  const f = facts('/api/books/cashflow');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 7, 30, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
 check('every claim still holds its proof text in the lib (the claim cannot outlive the paging)', () => {
   for (const [key, claim] of Object.entries(BOUNDED_BEHIND_A_LIB)) {
     const text = fs.readFileSync(path.join(__dirname, '..', claim.file), 'utf8');
