@@ -39,8 +39,9 @@ const quote = (text) => "'" + String(text).replace(/'/g, "''") + "'";
 const out = ['-- dep_method backfill (REQ-DEPRECIATION-METHOD rule 13): set ONLY where exactly one pack method reproduces the posted dep_log figures to the cent.', '-- Run AFTER b923 (the column) and BEFORE the api deploy. Safe to repeat. Production SQL is Athi\'s.', 'BEGIN;'];
 const log = [];
 shops.forEach((shop) => {
-  const pack = packPin.packAt({ country: shop.country }),
-    plan = Backfill.backfillPlan(shop.assets || [], { pack, entity: basisOf(shop, pack), currency: shop.currency });
+  const setting = { country: shop.country, pack_version: shop.pack_version, pack_history: shop.pack_history },
+    pack = packPin.packAt(setting),
+    plan = Backfill.backfillPlan(shop.assets || [], { pack, packOn: (day) => packPin.packAt(setting, day), entity: basisOf(shop, pack), currency: shop.currency });
   plan.set.forEach((item) => {
     out.push('UPDATE fixed_asset SET dep_method = ' + quote(item.to) + ' WHERE entity_id = ' + quote(shop.entity_id) + ' AND asset_id = ' + quote(item.asset_id) + ' AND dep_method IS NULL; -- ' + item.source.replace(/\n/g, ' '));
     log.push([shop.entity_id, item.asset_id, 'NULL', item.to, item.source]);
