@@ -27,17 +27,18 @@ stand('../db', { withEntity: async (firm, fn) => fn({ query: async (text, params
   if (/WHERE NOT s\.pending/.test(text) && /ORDER BY/.test(text)) { const ids = new Set(params[1]); const limit = params[4]; return { rows: world.stored.filter((r) => ids.has(r.client_entity_id)).slice(0, limit) }; }
   return { rows: world.stored.map((r) => ({ facts: { health: { status: 'watch', codes: [] }, bas: {}, bank: { state: 'reconciled' }, queries: { on_us: 0 }, checked: {}, grant: { can_see_costs: true }, stage: 'books_in' }, pending: false })) };
 } }) });
-stand('../lib/books-practice', { stageWords: () => ({}), filingVerbOf: () => 'lodge', readLiveClients: async () => ({ kept: world.clients, holders: world.holders, zone: { country: 'AU' }, ended: 0, own_trade: false }) });
+stand('../lib/books-practice', { stageWords: () => ({}), eachInSlices: async (ids) => { trips++; return { rows: ids.map((id) => ({ entity_id: id, n: 3 })) }; }, filingVerbOf: () => 'lodge', readLiveClients: async () => ({ kept: world.clients, holders: world.holders, zone: { country: 'AU' }, ended: 0, own_trade: false }) });
 stand('../lib/books-grant', { asEntity: async (firm, fn) => { trips++; return fn({}); }, roleColumnsReady: async () => false, writeLogRows: async (tx, wr, rows) => { logged.push(rows.length); } });
 stand('../lib/books-baseline', { TABLE: 'books_review_baseline', LIST_READ: 'list' });
 const R = require('../lib/practice-rollup-read');
+const boundBand = (answer) => answer.band.flatMap((one) => one.tiles || []);
 const call = (query, extra) => R.storedPractice('F', Object.assign({ actor: 'me', query, today: '2026-12-03', roles: ['auditor'] }, extra), ['auditor'], { books_review_baseline: true });
 
 (async () => {
   await it('trips are constant in N: 5 clients and 300 clients cost the same statements', async () => {
     seed(5, () => null); trips = 0; await call({ held: 'all' }); const small = trips;
     seed(300, () => null); trips = 0; await call({ held: 'all' }); assert.strictEqual(trips, small);
-    assert.ok(small <= 4, 'page + band facts + one look write, got ' + small);
+    assert.ok(small <= 5, 'page + changed + band facts + one look write, got ' + small);
   });
   await it('no ceiling at 500: 700 live clients are all counted and reachable', async () => {
     seed(700, () => null); const answer = await call({ held: 'all', limit: 50 });
@@ -79,6 +80,11 @@ const call = (query, extra) => R.storedPractice('F', Object.assign({ actor: 'me'
   await it('looks are logged for the PAGE only, never for every live client', async () => {
     seed(300, () => null); logged = []; await call({ held: 'all', limit: 50 });
     assert.deepStrictEqual(logged, [50]);
+  });
+  await it('changed: each page row carries its own count from one grouped read, and the band draws no changed tile (never a false 0)', async () => {
+    seed(4, () => null); const answer = await call({ held: 'all' });
+    assert.ok(answer.clients.every((row) => row.changed && row.changed.n === 3), 'the page rows carry changed.n');
+    assert.ok(!boundBand(answer).some((tile) => tile.key === 'changed'), 'no changed tile on the stored path');
   });
   await it('stale rows are said: an older day turns the row to older / warn and the answer counts them', async () => {
     seed(3, () => null); world.stored[0].computed_for_day = '2026-12-02'; world.stored[1].computed_for_day = '2026-12-01';
