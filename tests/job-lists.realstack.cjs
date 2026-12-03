@@ -78,6 +78,14 @@ const VIEWS = ['orders_in', 'orders_out', 'tasks_in', 'tasks_out', 'all'];
     ok(who + ' /sent shows all three', r.ids.includes(j0) && r.ids.includes(j1) && r.ids.includes(j2), JSON.stringify(r));
   }
 
+  console.log('3b the other list doors (cb-security: a real request per door)');
+  const unreadOf = async (token) => ((await call(token, 'GET', '/api/chits/unread')).body || {}).unread || [];
+  const bUnread = await unreadOf(B.token), aUnread = await unreadOf(A.token);
+  ok('GET /api/chits/unread: B does not see the job A holds, A does', !bUnread.includes(j0) && aUnread.includes(j0), JSON.stringify([bUnread.length, aUnread.length]));
+  const bell = async (token) => (await call(token, 'GET', '/api/notifications?limit=100')).text;
+  ok('GET /api/notifications: the held client job is no news to B (the feed), while the owner still hears it', !(await bell(B.token)).includes(j0) && (await bell(P.token)).includes(j0) , 'B or the owner feed differs');
+  ok('GET /api/notifications?count=1: B\'s badge is a number, not an error', (await call(B.token, 'GET', '/api/notifications?count=1')).status === 200);
+
   console.log('4 hand-off');
   ok('M gives C0 to B', (await give(M.token, C[0], B)).body.assigned === 1);
   ok('A\'s /sent no longer shows C0, B\'s does', !(await sentOf(A.token)).ids.includes(j0) && (await sentOf(B.token)).ids.includes(j0));

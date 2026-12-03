@@ -40,6 +40,17 @@ check('no other file spells its own "another person holds this" list test (' + s
 const heldDefault = register.holds.toString();
 check('holds() still reads the default binding (unchanged text for holds / holdsAmong / holdersAmong)', /heldFrom\(copy, false, true\)/.test(heldDefault));
 
+/* cb-security (3 Dec): a request that carries NO actor fails CLOSED; only code with no request at all (a job, a webhook) reads everything */
+const context = require('../lib/reqctx');
+const noRequest = register.seatClosedSql('ch', 'cs');
+const requestNoActor = context.runWithRequest('req-1', {}, () => register.seatClosedSql('ch', 'cs'));
+const requestWithActor = context.runWithRequest('req-2', {}, () => context.runWithActor('actor-1', () => register.seatClosedSql('ch', 'cs')));
+check('no request at all (a job): the actor arm reads everything', /IS NULL/.test(noRequest) && /app\.current_actor/.test(noRequest));
+check('a request with NO actor: only the switch or a non-job chit passes (fail closed, no actor arm)', !/app\.current_actor/.test(requestNoActor) && /NOT \(ch\.business_json \? 'job'\)/.test(requestNoActor) && !/hcs/.test(requestNoActor), requestNoActor);
+check('a request with an actor: the full condition', requestWithActor === noRequest);
+check('the notification feed asks it too (the sent copy of a held client job rings no seat\'s bell)', /seatClosedSql\('ch', 'cs'\)/.test(fs.readFileSync(path.join(API, 'routes', 'notifications.js'), 'utf8')));
+check('GET /api/chits/unread asks it too', /\/unread[\s\S]{0,900}seatClosedSql\('ch', 'cs'\)/.test(fs.readFileSync(path.join(API, 'routes', 'chits.js'), 'utf8')));
+
 if (fail) process.exitCode = 1;
 else {
   console.log('job-lists-one-predicate: ok');

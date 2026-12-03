@@ -3911,17 +3911,17 @@ router.get('/unread', auth, async (req, res) => {
     const entity_id = entityId(req);
     const actor_id = req.identity.identity_id;
     // B1 RLS: caller reads only its own entity_id rows -> run inside withEntity(me).
-    const r = await withEntity(entity_id, (db) =>
+    const found = await withEntity(entity_id, (db) =>
       db.query(
         `SELECT DISTINCT cs.chit_id
-         FROM chit_status cs
+         FROM chit_status cs JOIN chit_header ch ON ch.chit_id = cs.chit_id AND ch.entity_id = cs.entity_id AND ch.direction = cs.direction
          LEFT JOIN chit_reads cr ON cr.chit_id = cs.chit_id AND cr.actor_id = $2
-        WHERE cs.entity_id = $1 AND cs.deleted_at IS NULL
+        WHERE cs.entity_id = $1 AND cs.deleted_at IS NULL AND ${require('../lib/assign-register').seatClosedSql('ch', 'cs')}
           AND (cr.read_at IS NULL OR cs.updated_at > cr.read_at)`,
         [entity_id, actor_id]
       )
     );
-    res.json({ unread: r.rows.map((x) => x.chit_id) });
+    res.json({ unread: found.rows.map((row) => row.chit_id) });
   } catch (err) {
     problem(req, res, failed(err, req, 'Unread failed'));
   }
