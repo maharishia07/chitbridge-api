@@ -205,7 +205,7 @@ router.post('/enable', auth, owner, ...checked('POST /enable'), async (req, res)
   try {
     const body = req.body || {};
     /* ⭐ CS1: the switch itself is refused for a pack-less country — the server decides, in the same sentence the screen shows */
-    await withEntity(ctx(req), async (h) => { await countrySetup.gate(h, ctx(req)); await require('../lib/country-setup-missing').requireAnswers(h, ctx(req)); }); /* W-28: the gate, then every answer the pack requires */
+    await withEntity(ctx(req), async (handle) => { await countrySetup.gate(handle, ctx(req)); await require('../lib/country-setup-missing').requireAnswers(handle, ctx(req)); }); /* W-28: the gate, then every answer the pack requires */
     const grain = ['day', 'shift', 'bill'].indexOf(body.walkin_grain) >= 0 ? body.walkin_grain : undefined;
     const enabled = await B.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
     require('../lib/books-hooks').forget(ctx(req));
