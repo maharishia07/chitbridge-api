@@ -38,6 +38,7 @@ const fakeClient = {
     if (/jsonb_array_elements/.test(text)) return { rows: subjects.map((s, i) => ({ subject_id: s, chit_id: chitId(i + 1) })) };
     if (/SELECT DISTINCT chit_id, business_json/.test(text)) return { rows: (params[1] || []).filter((id) => plugOfChit[id]).map((id) => ({ chit_id: id, plug: plugOfChit[id] })) };
     if (/SELECT assigned_to_actor_id FROM chit_status/.test(text)) return { rows: [{ assigned_to_actor_id: null }] };
+    if (/FOR UPDATE OF i/.test(text)) return { rows: [{ display_name: seat.display_name, current_task_count: seat.current_task_count, max_tasks: seat.max_tasks, default_max: 10 }] }; /* seatFull: the single doors' capacity read */
     return { rows: [], rowCount: 1 };
   }
 };
@@ -98,23 +99,25 @@ const reqOf = (body) => ({ body, identity: { identity_id: FIRM, identity_type: '
   check('mixed 3 jobs + 12 tasks: jobs never capped, tasks stop at 10: assigned 13, skipped 2', mix.assigned.length === 13 && mix.skipped.length === 2, JSON.stringify([mix.assigned.length, mix.skipped.length]));
   check('mixed: only the 10 tasks are counted (10 writes)', countWrites() === 10, String(countWrites()));
 
-  /* push: the warning is for tasks only, and a job is not counted */
+  /* push: CAPACITY (3 Dec): a task to a full seat is REFUSED (409, the bulk door's code), a job is never capped or counted */
   const pushChit = require(path.join(API, 'lib', 'actors-assign-jobs')).ASSIGN_JOBS.push;
   const push = async (plug) => {
-    let out = null;
-    const res = { json: (b) => (out = b), status() { return this; } };
+    const seen = { body: null, status: 200 };
+    const res = new Proxy({}, { get: (_, name) => (...args) => { if (name === 'status') seen.status = args[0]; if (['json', 'send', 'end'].includes(name)) seen.body = args[0]; return res; } });
     log = [];
-    await pushChit({ req: { identity: { identity_id: FIRM }, body: {} }, res, client: fakeClient, handle: (t, p) => fakeClient.query(t, p), entity_id: FIRM, chit_id: chitId(1), action_by_id: FIRM, action_by_name: 'Firm', target_actor_id: SEAT, chitRow: { job_plug: plug, assigned_to_actor_id: null } });
-    return out;
+    await pushChit({ req: { identity: { identity_id: FIRM }, body: {}, headers: {} }, res, client: fakeClient, handle: (t, p) => fakeClient.query(t, p), entity_id: FIRM, chit_id: chitId(1), action_by_id: FIRM, action_by_name: 'Firm', target_actor_id: SEAT, chitRow: { job_plug: plug, assigned_to_actor_id: null } });
+    return seen;
   };
   Object.assign(seat, { max_tasks: 10, current_task_count: 10 });
   const pj = await push('client');
   const jobPushWrites = countWrites();
-  const pt = await push(null);
-  check('push a job to a full seat: no warning', pj && pj.warning === null, JSON.stringify(pj));
+  check('push a job to a full seat: not refused, no warning', pj.status === 200 && pj.body && pj.body.warning === null, JSON.stringify(pj));
   check('push a job: the count is not written', jobPushWrites === 0, String(jobPushWrites));
-  check('push a task to a full seat: "at maximum load"', pt && /at maximum load/.test(pt.warning || ''), JSON.stringify(pt));
-  check('push a task: the count is written (1)', countWrites() === 1, String(countWrites()));
+  const pt = await push(null);
+  check('push a task to a full seat: refused 409 ASSIGN_AT_CAPACITY, nothing written', pt.status === 409 && JSON.stringify(pt.body).includes('ASSIGN_AT_CAPACITY') && countWrites() === 0, JSON.stringify(pt));
+  Object.assign(seat, { current_task_count: 9 });
+  const pr = await push(null);
+  check('push a task to a seat with room: 200 and the count is written (1)', pr.status === 200 && countWrites() === 1, JSON.stringify(pr));
 
   /* the auto door */
   const { autoAssign } = require(path.join(API, 'lib', 'auto-assign'));
