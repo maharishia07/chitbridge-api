@@ -1,8 +1,8 @@
+// @guard
 /**
  * books-todo-return-owed.test.cjs — CW3-02 (walk 4 Dec): the To do row "tax for <month> is still to pay" runs for every registered country, not India only.
  * Stand-ins replace the three readers (what is owed, the registration answer, the pack's return calendar) so the test pins the ROW: the pack's tax word, the due day the
  * calendar gives, and both ways (registered AE gets it; unregistered gets none; a BAS pack keeps its own rows).
- * @guard
  * CARD      14-accounting/books-health-to-do-outbox
  */
 'use strict';
