@@ -13,6 +13,7 @@
  * MIN refusal-path
  * MIN fail-closed
  */
+// @guard
 'use strict';
 const { rig, counter, SHOP } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
