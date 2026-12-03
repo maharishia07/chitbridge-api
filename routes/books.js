@@ -197,9 +197,9 @@ router.get('/status', auth, owner, ...checked('GET /status'), async (req, res) =
   try {
     const e = ctx(req);
     /* ⭐ CS1: `country` says whether the books MAY open here — { books, code, why, required, country } — so the switch is greyed WITH its sentence */
-    const r = await withEntity(e, async (h) => ({ s: await B.settingOf(h, e), country: await countrySetup.status(h, e) }));
-    const s = r.s;
-    res.json({ migrated: s !== null, enabled: !!(s && s.enabled), walkin_grain: s ? s.walkin_grain : null, engines: E.status(), country: r.country });
+    const opened = await withEntity(e, async (h) => ({ s: await B.settingOf(h, e), country: await countrySetup.status(h, e) }));
+    const setting = opened.s;
+    res.json({ migrated: setting !== null, enabled: !!(setting && setting.enabled), walkin_grain: setting ? setting.walkin_grain : null, engines: E.status(), country: opened.country });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does Optional walk-in grain in -> we check the country allows books, switch the shop's books on and lay the chart of accounts -> the opened setting (owner only).
