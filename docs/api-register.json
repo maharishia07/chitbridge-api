@@ -39,7 +39,7 @@
     "failing": 0
    },
    "parameterised_query": {
-    "applies": 279,
+    "applies": 278,
     "failing": 1
    },
    "rate_limited": {
@@ -3528,7 +3528,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1558,
+   "line": 1528,
    "hash": "27989228bbc4300f",
    "does": "A co-assist id and page in -> we find the chits currently assigned to that person in your shop -> their task list with their load and cap.",
    "errors": {
@@ -3659,7 +3659,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1743,
+   "line": 1713,
    "hash": "fc5e0732d1c1249b",
    "does": "Optional person and page in -> we read the sign-in and access trail kept for your shop -> a page of who did what and when.",
    "errors": {
@@ -3909,7 +3909,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1428,
+   "line": 1398,
    "hash": "0756c97d3e81e58c",
    "does": "Nothing in -> we read your shop's rules for handing out work (pull or push, default load, auto-assign) and make the defaults if there are none -> the settings.",
    "errors": {
@@ -51703,7 +51703,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-02 PR#1642 W-42 stage2 RE-SIGN at 0d5d77cd04084a6f: diff origin/develop...HEAD read for this route (handler, lib/books-tax-invoice-mark.recordHeld, books-evidence heldAmong, mark-adopters acc.tax_invoice), 13 machine columns true; no new key, no status or code change, same shape; the only answer change is one sentence appended to the existing note key on POST /events when the owner word was not kept (none on /events/batch); owner-only, fails closed; business rule is cb-accounting, adopter reviewed by cb-security SEC-117 | prior: cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 912cb8518d79d7ce: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1655 W-56 SIGN, hash unchanged 0d5d77cd04084a6f, conditional on CI green at the final head: diff #1652...HEAD read (lib/books-bank-tax.js outputTaxOf split out of withBankOutputTax with the same checks; lib/books-manual.js BUILD.bank_sale). The new kind reads only amount, output_tax_minor, tax_rate, into/how, date, narration, client_ref, all already read by the route; a bad body answers through the existing periodLib ask/refuse and badRequest paths (422 family, 400 for a non-whole tax figure as other_income already does), UNKNOWN_FIELD 422 for any other key, nothing posted; no new code, status or answer key; bank_sale kept out of the typed-kind sentence. tests/books-bank-sale.test.cjs pins the refusals with nothing posted. 13 machine columns true. Business rule: books (accounting). | prior: cb-api 2026-12-02 PR#1642 W-42 stage2 RE-SIGN at 0d5d77cd04084a6f: diff origin/develop...HEAD read for this route (handler, lib/books-tax-invoice-mark.recordHeld, books-evidence heldAmong, mark-adopters acc.tax_invoice), 13 machine columns true; no new key, no status or code change, same shape; the only answer change is one sentence appended to the existing note key on POST /events when the owner word was not kept (none on /events/batch); owner-only, fails closed; business rule is cb-accounting, adopter reviewed by cb-security SEC-117 | prior: cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 912cb8518d79d7ce: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -89868,7 +89868,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1524,
+   "line": 1494,
    "hash": "05d936a5609b61cb",
    "does": "Which co-assist and who covers them on leave in -> we let the owner set that cover person, refusing self or an unfit person -> the saved delegate (owner only).",
    "errors": {
@@ -90028,7 +90028,8 @@
     "chit_status",
     "entity_actor_settings",
     "identities",
-    "party_followup"
+    "party_followup",
+    "state_log"
    ],
    "money": false,
    "actions": [],
@@ -90147,7 +90148,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1657,
+   "line": 1627,
    "hash": "6c56aafbf9b01bf9",
    "does": "A chit and pool or another co-assist in -> we let the owner take it off this person and return it to the pool or give it to someone else, logged -> the routed task (owner only).",
    "errors": {
@@ -90280,7 +90281,7 @@
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
    "line": 1376,
-   "hash": "cffe4a64918c5c69",
+   "hash": "ae038701ef39aecf",
    "does": "A chit and pull, push or return in -> we move the assignment: take it, hand it to a named co-assist, or give it back to the pool -> the new assignment.",
    "errors": {
     "count": 0,
@@ -90295,8 +90296,6 @@
     "codes": []
    },
    "reads": [
-    "chit_header",
-    "chit_status",
     "identities"
    ],
    "writes": [],
@@ -90356,7 +90355,7 @@
    },
    "reported_applies": {
     "bfla_role_check": false,
-    "parameterised_query": true,
+    "parameterised_query": false,
     "rate_limited": true,
     "role_matrix": true,
     "junk_fuzz": true,
@@ -90385,7 +90384,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder; local batch next/assign1-apigaps, no PR yet) 2026-11-18 stage2: diff read (routes/actors.js:1346-1385, lib/actors-contract.js): optional note 1..200 added to the closed body, 403 CHIT_NOT_PERMITTED (Problem) for a job chit push or return by someone who is neither partner, manager nor holder, via lib/assign-register jobRefusalOf; task chits unchanged; new 403 scene in api-problem-actors with frozen answer; 13 columns true.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1662 RE-SIGN at ae038701ef39aecf (deliberate contract change): read git diff origin/develop...HEAD. A pull of a chit someone already holds now answers 409 ALREADY_ASSIGNED (API-STANDARD S6: 409 = conflict with current state; was 400, which means unreadable). Code stays the same registered code; docs/error-codes.json and ERROR-CODES.md move status 400 to 409 with the shopkeeper sentence 'Someone just took this.' and a hint; the frozen scenario assign-pull-already-held in docs/contracts/api-legacy.json moves 400 to 409 with the new message, changed on purpose in this PR (S2: legacy keys error 'Already assigned' and message kept, the message words changed). Web grep (chitbridge-web public): the only callers of PUT /api/actors/assign send push and return; none reads a 400 status or the words 'Already assigned', so no web caller breaks; the pull action has no web caller. 409 was already declared by the route (statuses 400 401 403 404 409 500, taken_back). The rest is the lock (lockHolder FOR UPDATE, the bulk door's own path, so two simultaneous pulls: one wins, the loser gets the 409), a moved handler body into lib/actors-assign-jobs.assignOne with the same checks in the same order (404 chit not found, job gate 403, then the job); no new input or key. 13 machine columns true on fresh generation. Conditional on CI green at the final head and the S28 notice line in the changelog for the status change. | prior: cb-api (independent re-sign, not the builder; local batch next/assign1-apigaps, no PR yet) 2026-11-18 stage2: diff read (routes/actors.js:1346-1385, lib/actors-contract.js): optional note 1..200 added to the closed body, 403 CHIT_NOT_PERMITTED (Problem) for a job chit push or return by someone who is neither partner, manager nor holder, via lib/assign-register jobRefusalOf; task chits unchanged; new 403 scene in api-problem-actors with frozen answer; 13 columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -90689,7 +90688,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1450,
+   "line": 1420,
    "hash": "b48a31d99f5d4c3a",
    "does": "Assignment model, default load, visibility and auto-assign rules in -> we let the owner save how work is handed out in the shop -> the saved settings (owner only).",
    "errors": {
