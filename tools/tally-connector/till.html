@@ -26855,9 +26855,13 @@ function retPaint(){
     + (owed.offered ? '<div class="u" data-testid="till-ret-owed-note">' + esc(owed.sentence) + '</div>' : '')
     + (retPaidSet(RET_FOR).length && !retOtherMay() ? '<div class="u" data-testid="till-ret-tender-note">' + esc(retOtherSaid(RET_FOR)) + '</div>' : '')
     + (retIsOther(RET_FOR, RET_HOW) ? '<label class="u" data-testid="till-ret-reason-row">Why another way <input data-cbsid="CTR008-I16" data-testid="till-ret-reason" value="' + esc(RET_REASON) + '" placeholder="e.g. card machine down" onchange="retReasonSet(this.value)" oninput="retReasonSet(this.value)"></label>' : '')
-    + '<div class="rettotal"><span>' + tx('To give back') + '</span><b data-testid="till-ret-total">' + money(m.total) + '</b></div>';
+    + '<div class="rettotal"><span>' + retWords(RET_HOW).total + '</span><b data-testid="till-ret-total">' + money(m.total) + '</b></div>';
   var go = document.getElementById('retgo');
-  if (go) { go.disabled = !(m.total > 0); go.textContent = m.total > 0 ? txf('Give back {total}', { total: money(m.total) }) : tx('Nothing chosen'); }
+  if (go) { go.disabled = !(m.total > 0); go.textContent = m.total > 0 ? txf(retWords(RET_HOW).button, { total: money(m.total) }) : tx('Nothing chosen'); }
+}
+/** NW-08: the return's total line and button say what happens: "Reduce what they owe" hands nothing back, so it never reads "Give back" */
+function retWords(how){
+  return how === RET_OWED ? { total: tx('Reduce what they owe'), button: '{total} off what they owe' } : { total: tx('To give back'), button: 'Give back {total}' }; /* both buttons' words are in the hi/ar packs already */
 }
 function retClose(){
   var d = document.getElementById('retdlg'); if (d && d.open) { try { d.close(); } catch (e) { cbQuiet('retClose:1', e); } }
