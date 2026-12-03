@@ -22,7 +22,7 @@ it('every books table has a touch trigger or a reviewed exemption', () => {
   for (const table of BOOKS_TABLES) assert.ok(triggered.includes(table), table + ' has no books_touch trigger in b925');
   for (const table of triggered) assert.ok(BOOKS_TABLES.includes(table) || EXEMPT[table], table + ' is triggered but is not a books table in this guard');
 });
-it('journal_entry (insert-only) and chit_messages (the thread: on_us reads the last message) get the INSERT trigger only', () => assert.ok(/IF t NOT IN ('journal_entry', 'chit_messages') THEN/.test(sql)));
+it('journal_entry (insert-only) and chit_messages (the thread: on_us reads the last message) get the INSERT trigger only', () => assert.ok(/IF t NOT IN \('journal_entry', 'chit_messages'\) THEN/.test(sql)));
 it('the stamp is one upsert per statement, debounced, and holds no health formula', () => {
   assert.ok(/FOR EACH STATEMENT/.test(sql) && /REFERENCING NEW TABLE AS nt/.test(sql));
   assert.ok(/touched_at < now\(\) - interval '5 seconds'/.test(sql));
