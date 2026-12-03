@@ -19,7 +19,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | method | path | owner area | file:line | schema_in | schema_out | error_shape | codes_registered | missing_input_answer | error_tests | status_codes | strict_input | output_allowlist | foreign_id_404 | idempotent_money_write | inbound_validated | trips_budgeted | status | bfla_role_check (reported) | parameterised_query (reported) | rate_limited (reported) | role_matrix (reported, col 14) | junk_fuzz (reported, col 17) | resource_cap (reported, col 16) | audit_logged (reported, col 18) | stale_write_refused (reported, col 19) | documented_example (reported, col 20) | paged_read (reported, col 21) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | DELETE | /api/actors/:id/pin | actors | routes/actors.js:796 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| DELETE | /api/books/recurring/:id | books | routes/books.js:2434 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| DELETE | /api/books/recurring/:id | books | routes/books.js:2442 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | DELETE | /api/catalogue/:bridge_id/my-documents/:id | catalogue | routes/catalogue.js:1914 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
 | DELETE | /api/channels/:id | channels | routes/channels.js:147 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | DELETE | /api/chits/:chit_id | chits | routes/chits.js:6599 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
@@ -67,51 +67,51 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/books-grants/log | books-grants | routes/books-grants.js:121 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books-grants/practice | books-grants | routes/books-grants.js:71 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/accounts | books | routes/books.js:369 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/assets | books | routes/books.js:2489 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/assets | books | routes/books.js:2497 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/attention | books | routes/books.js:714 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/backfill | books | routes/books.js:224 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
-| GET | /api/books/bank/log | books | routes/books.js:1310 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
-| GET | /api/books/bank/rail | books | routes/books.js:1209 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/bank/statement-files | books | routes/books.js:1359 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/bank/statement-files/:id/file | books | routes/books.js:1381 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/bs | books | routes/books.js:879 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/bank/log | books | routes/books.js:1311 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
+| GET | /api/books/bank/rail | books | routes/books.js:1210 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/bank/statement-files | books | routes/books.js:1360 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/bank/statement-files/:id/file | books | routes/books.js:1382 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/bs | books | routes/books.js:880 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/cashflow | books | routes/books.js:742 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
-| GET | /api/books/cheques | books | routes/books.js:1575 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/compare | books | routes/books.js:1960 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/compare/:id | books | routes/books.js:2134 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/compare/:id/csv | books | routes/books.js:2144 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/cheques | books | routes/books.js:1576 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/compare | books | routes/books.js:1961 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/compare/:id | books | routes/books.js:2142 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/compare/:id/csv | books | routes/books.js:2152 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/daybook | books | routes/books.js:428 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/depreciation/schedule | books | routes/books.js:2512 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
+| GET | /api/books/depreciation/schedule | books | routes/books.js:2520 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
 | GET | /api/books/dues | books | routes/books.js:660 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
-| GET | /api/books/events | books | routes/books.js:1731 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/events | books | routes/books.js:1732 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/evidence/:id | books | routes/books.js:552 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/fx-rates | books | routes/books.js:2606 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
-| GET | /api/books/fx-revalue | books | routes/books.js:2659 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/gst/lodged | books | routes/books.js:2574 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
+| GET | /api/books/fx-rates | books | routes/books.js:2614 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
+| GET | /api/books/fx-revalue | books | routes/books.js:2667 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/gst/lodged | books | routes/books.js:2582 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
 | GET | /api/books/health | books | routes/books.js:317 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
 | GET | /api/books/ledger/:account | books | routes/books.js:467 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
-| GET | /api/books/loans | books | routes/books.js:2565 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | no |
+| GET | /api/books/loans | books | routes/books.js:2573 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | no |
 | GET | /api/books/may | books-may | routes/books-may.js:24 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
-| GET | /api/books/move-in/imports | books | routes/books.js:1935 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
+| GET | /api/books/move-in/imports | books | routes/books.js:1936 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
 | GET | /api/books/opening | books-opening | routes/books-opening.js:57 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/opening/years | books-opening | routes/books-opening.js:67 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/overview | books | routes/books.js:763 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
-| GET | /api/books/packs | books | routes/books.js:2278 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/packs/:id | books | routes/books.js:2318 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/packs/:id/file | books | routes/books.js:2348 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/packs | books | routes/books.js:2286 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/packs/:id | books | routes/books.js:2326 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/packs/:id/file | books | routes/books.js:2356 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/party/:id/bills | books | routes/books.js:693 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
 | GET | /api/books/party/:id/statement | books | routes/books.js:573 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/payments/:id/advice | books | routes/books.js:1182 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/periods | books | routes/books.js:2229 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/pl | books | routes/books.js:816 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/recurring | books | routes/books.js:2403 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
-| GET | /api/books/returns | books | routes/books.js:2550 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/payments/:id/advice | books | routes/books.js:1183 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/periods | books | routes/books.js:2237 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/pl | books | routes/books.js:817 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/recurring | books | routes/books.js:2411 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | no |
+| GET | /api/books/returns | books | routes/books.js:2558 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/status | books | routes/books.js:194 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/suspense/items | books-suspense | routes/books-suspense.js:23 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
 | GET | /api/books/terms | books | routes/books.js:255 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/todo | books | routes/books.js:2466 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/todo | books | routes/books.js:2474 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/trial-balance | books | routes/books.js:779 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/year/:fy/status | books | routes/books.js:2206 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/year/:fy/status | books | routes/books.js:2214 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/capture/consolidate | capture | routes/capture.js:343 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/capture/pending | capture | routes/capture.js:113 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/capture/stores | capture | routes/capture.js:368 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
@@ -340,8 +340,8 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | OPTIONS | * | preflight | routes/preflight.js:17 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | PATCH | /api/actors/:id | actors | routes/actors.js:531 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | no | no | yes |
 | PATCH | /api/books-grants/:id | books-grants | routes/books-grants.js:103 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
-| PATCH | /api/books/payments/:id | books | routes/books.js:1404 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| PATCH | /api/books/recurring/:id | books | routes/books.js:2423 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
+| PATCH | /api/books/payments/:id | books | routes/books.js:1405 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| PATCH | /api/books/recurring/:id | books | routes/books.js:2431 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/combo-templates/:id | combo-templates | routes/combo-templates.js:111 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/connectors/:actorId/connections/:connId | connectors | routes/connectors.js:967 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/counters/:id | counters | routes/counters.js:107 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
@@ -385,61 +385,61 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/books-grants/:id/revoke | books-grants | routes/books-grants.js:112 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | POST | /api/books-grants/practice/baseline | books-grants | routes/books-grants.js:82 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | no | yes | no | yes |
 | POST | /api/books/accounts | books | routes/books.js:399 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/books/accruals | books | routes/books.js:2588 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/accruals/:ref/reverse | books | routes/books.js:2590 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/assets | books | routes/books.js:2499 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/assets/:id/dispose | books | routes/books.js:2502 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/accruals | books | routes/books.js:2596 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/accruals/:ref/reverse | books | routes/books.js:2598 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/assets | books | routes/books.js:2507 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/assets/:id/dispose | books | routes/books.js:2510 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books/backfill | books | routes/books.js:218 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
-| POST | /api/books/bank/marks | books | routes/books.js:1264 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/books/bank/statement-files | books | routes/books.js:1341 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/bank/statements | books | routes/books.js:1294 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/books/bank/statements/:seq/reopen | books | routes/books.js:1307 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
+| POST | /api/books/bank/marks | books | routes/books.js:1265 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/books/bank/statement-files | books | routes/books.js:1342 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/bank/statements | books | routes/books.js:1295 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/books/bank/statements/:seq/reopen | books | routes/books.js:1308 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
 | POST | /api/books/check | books | routes/books.js:349 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/cheques/:id/status | books | routes/books.js:1679 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/closing-stock | books | routes/books.js:2524 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/compare/preflight | books | routes/books.js:1982 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/compare/snapshots | books | routes/books.js:2000 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/contra | books | routes/books.js:2593 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/depreciation/run | books | routes/books.js:2521 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/cheques/:id/status | books | routes/books.js:1680 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/closing-stock | books | routes/books.js:2532 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/compare/preflight | books | routes/books.js:1983 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/compare/snapshots | books | routes/books.js:2001 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/contra | books | routes/books.js:2601 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/depreciation/run | books | routes/books.js:2529 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books/enable | books | routes/books.js:204 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/books/entries | books | routes/books.js:1766 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/entries/:id/reverse | books | routes/books.js:1798 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/events | books | routes/books.js:1754 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/entries | books | routes/books.js:1767 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/entries/:id/reverse | books | routes/books.js:1799 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/events | books | routes/books.js:1755 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books/events/batch | books-events-batch | routes/books-events-batch.js:25 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
 | POST | /api/books/evidence | books-evidence | routes/books-evidence.js:30 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
-| POST | /api/books/fx-rates | books | routes/books.js:2630 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/fx-rates/import | books | routes/books.js:2640 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/fx-revalue | books | routes/books.js:2687 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/gst/close | books | routes/books.js:2527 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/gst/pay | books | routes/books.js:2529 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/loans | books | routes/books.js:2583 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/loans/:ref/emi | books | routes/books.js:2585 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/fx-rates | books | routes/books.js:2638 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/fx-rates/import | books | routes/books.js:2648 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/fx-revalue | books | routes/books.js:2695 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/gst/close | books | routes/books.js:2535 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/gst/pay | books | routes/books.js:2537 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/loans | books | routes/books.js:2591 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/loans/:ref/emi | books | routes/books.js:2593 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books/money-check/resolve | books-money | routes/books-money.js:25 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/move-in/import | books | routes/books.js:1916 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/books/move-in/preflight | books | routes/books.js:1873 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/move-in/preview | books | routes/books.js:1898 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/opening | books | routes/books.js:1849 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/move-in/import | books | routes/books.js:1917 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/books/move-in/preflight | books | routes/books.js:1874 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/move-in/preview | books | routes/books.js:1899 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/opening | books | routes/books.js:1850 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books/opening/preview | books-opening | routes/books-opening.js:36 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books/opening/replace | books-opening | routes/books-opening.js:46 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | POST | /api/books/outbox/retry | books | routes/books.js:357 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/packs | books | routes/books.js:2301 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/packs/:id/ack | books | routes/books.js:2379 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/books/parties/:id/dispute | books | routes/books.js:1703 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/payments | books | routes/books.js:1117 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/books/payments/:id/confirm | books | routes/books.js:1529 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/books/payments/:id/propose | books | routes/books.js:1461 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/payments/preview | books | routes/books.js:1057 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/periods/:fy/:p/:act | books | routes/books.js:2167 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
-| POST | /api/books/periods/:fy/:p/reopen | books | routes/books.js:2158 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| POST | /api/books/preview | books | routes/books.js:1744 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/recurring | books | routes/books.js:2412 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/recurring/:id/post | books | routes/books.js:2445 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/recurring/:id/skip | books | routes/books.js:2455 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/packs | books | routes/books.js:2309 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/packs/:id/ack | books | routes/books.js:2387 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/books/parties/:id/dispute | books | routes/books.js:1704 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/payments | books | routes/books.js:1118 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/books/payments/:id/confirm | books | routes/books.js:1530 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/books/payments/:id/propose | books | routes/books.js:1462 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/payments/preview | books | routes/books.js:1058 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/periods/:fy/:p/:act | books | routes/books.js:2175 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
+| POST | /api/books/periods/:fy/:p/reopen | books | routes/books.js:2166 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| POST | /api/books/preview | books | routes/books.js:1745 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/recurring | books | routes/books.js:2420 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/recurring/:id/post | books | routes/books.js:2453 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/recurring/:id/skip | books | routes/books.js:2463 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/books/setting | books | routes/books.js:230 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | POST | /api/books/terms | books | routes/books.js:296 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/write-off | books | routes/books.js:1812 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/books/year/:fy/close | books | routes/books.js:2181 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| POST | /api/books/year/:fy/reopen | books | routes/books.js:2197 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| POST | /api/books/write-off | books | routes/books.js:1813 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/books/year/:fy/close | books | routes/books.js:2189 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| POST | /api/books/year/:fy/reopen | books | routes/books.js:2205 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | POST | /api/capture/:id/convert | capture | routes/capture.js:150 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/capture/:id/dismiss | capture | routes/capture.js:161 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/capture/:id/raise | capture | routes/capture.js:139 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
@@ -1073,13 +1073,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A snapshot id in -> we compare each line of the old package's report with our books and name the cause of each difference -> the comparison.
 - errors: 3 code(s) [COST_BLIND, LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-compare.js 1/6) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_compare_part, identities, journal_entry, journal_line, ledger_account · writes (derived): - · callers: cap-compare.js · actions: -
+- reads (derived): - · writes (derived): - · callers: cap-compare.js · actions: -
 
 **GET /api/books/compare/:id/csv** · books · cb-accounting · meets standard
 - does: A snapshot id in -> we make the same comparison as above -> a CSV file for the auditor.
 - errors: 3 code(s) [COST_BLIND, LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_compare_part, identities, journal_entry, journal_line, ledger_account · writes (derived): - · callers: - · actions: -
+- reads (derived): - · writes (derived): - · callers: - · actions: -
 
 **GET /api/books/daybook** · books · cb-accounting · meets standard
 - does: A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.
@@ -2589,19 +2589,19 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **GET /api/crm/calls** · crm · cb-crm · meets standard
 - does: Optional scope and page in -> we build the call desk queue of who to ring and what outcomes can be logged -> a page of calls with late and today counts.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 12; share cap-crm-calls.js 2/3) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-crm-calls.js · actions: -
 
 **GET /api/crm/followups** · crm · cb-crm · meets standard
 - does: Optional scope, done flag and page in -> we read the shop's follow-ups with late and today counts -> a page of follow-ups and what the caller may do.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 8; share cap-crm.js 1/9) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-crm.js · actions: -
 
 **GET /api/crm/parties** · crm · cb-crm · meets standard
 - does: Optional view, consent flag and page in -> we list the shop's customers, suppliers and leads with their balances and alerts -> a page of parties.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 4 (wire 15; share cap-crm-leads.js 4/4, cap-crm.js 4/9, cap-finance-terms.js 4/7) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-crm-leads.js, cap-crm.js, cap-finance-terms.js, cap-opening-bills.js · actions: -
 
@@ -2619,13 +2619,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **GET /api/crm/parties/:id/timeline** · crm · cb-crm · meets standard
 - does: A party id and an optional page cursor in -> we gather their chits, messages, disputes, notes and follow-ups into one history -> a newest-first timeline page.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 11; share cap-crm-record.js 1/8, cap-crm.js 1/9) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): books_change_log, chit_disputes, chit_messages, memberships, party_followup, party_interaction · writes (derived): party_interaction · callers: cap-crm-record.js, cap-crm.js · actions: -
 
 **GET /api/crm/privacy-requests** · crm · cb-crm · meets standard
 - does: Optional open flag and page from the owner or an editor -> we read the register of privacy requests -> a page of requests with open and late counts; viewers are refused.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 5; share cap-crm-privacy.js 1/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): privacy_request · writes (derived): - · callers: cap-crm-privacy.js · actions: -
 
@@ -2637,85 +2637,85 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **PATCH /api/crm/followups** · crm · cb-crm · meets standard
 - does: A previous[] list from a hand-over in -> we put each follow-up back with who held it, through the one follow-up mover, naming any we could not -> how many moved and the named skips.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 429, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 401, 403, 422, 429, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 8) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): party_followup · writes (derived): party_followup · callers: - · actions: -
 
 **PATCH /api/crm/followups/:id** · crm · cb-crm · meets standard
 - does: A follow-up id and changes in -> we update the follow-up, refusing a done flag that is not true or false -> the saved follow-up.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-crm.js 1/9) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): party_followup · callers: cap-crm.js · actions: -
 
 **POST /api/crm/followups** · crm · cb-crm · meets standard
 - does: A party and what to follow up in -> we check it is one of the shop's parties and save the follow-up -> the new follow-up.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 0 (wire 0; share cap-crm-record.js 0/8, cap-crm.js 0/9, cap-finance-cheques.js 0/1) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_disputes, chit_messages · writes (derived): party_followup · callers: cap-crm-record.js, cap-crm.js, cap-finance-cheques.js · actions: -
 
 **POST /api/crm/groups** · crm · cb-crm · meets standard
 - does: A group name with members to add or remove, from the owner or an editor -> we change the group in one transaction -> the group name, who was added or removed, and its count.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-crm-groups-sheet.js 1/2) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_disputes, chit_messages, customer_list · writes (derived): customer_list · callers: cap-crm-groups-sheet.js · actions: -
 
 **POST /api/crm/leads** · crm · cb-crm · meets standard
 - does: A lead's name, phone and optional stage in -> we add them as a local customer marked as a lead at that stage -> the new lead, or a refusal if they exist.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 0 (wire 0; share cap-crm-leads.js 0/4) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): customer_list, identities, supplier_list · writes (derived): customer_list, identities, memberships · callers: cap-crm-leads.js · actions: -
 
 **POST /api/crm/leads/import** · crm · cb-crm · meets standard
 - does: Rows of leads from an editor, optionally a dry run -> we add new leads, merge ones we know and skip bad rows -> the counts and a per-row result; nothing saved on a dry run.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 0 (wire 0; share cap-crm-leads.js 0/4) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-crm-leads.js · actions: -
 
 **POST /api/crm/parties/:id/contact-prefs** · crm · cb-crm · meets standard
 - does: A party id and what the customer said about contact -> we note it as staff-recorded consent, never as the customer's own answer -> the saved preference.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-crm-privacy.js 1/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): party_contact_pref · callers: cap-crm-privacy.js · actions: -
 
 **POST /api/crm/parties/:id/interactions** · crm · cb-crm · meets standard
 - does: A party id and a call, message, visit or note in -> we check the contact rules for outbound contact and log it against that party -> the saved interaction.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share cap-crm-groups-window.js 1/4, cap-crm-record.js 1/8) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): chit_disputes, chit_messages, identities, party_contact_pref · writes (derived): party_interaction · callers: cap-crm-groups-window.js, cap-crm-record.js · actions: -
 
 **POST /api/crm/parties/:id/outcome** · crm · cb-crm · meets standard
 - does: A party id and a call outcome in -> we log the call and set the next follow-up and stage it suggests -> the interaction, follow-up, stage and suggestion.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-crm-calls.js 1/3) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-crm-calls.js · actions: -
 
 **POST /api/crm/parties/:id/stage** · crm · cb-crm · meets standard
 - does: A lead's id and a stage in -> we record the new stage as a fresh entry, refusing anyone who has already traded -> ok with the lead's stage and date.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 0 (wire 0; share cap-crm-leads.js 0/4) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): customer_list, supplier_list · writes (derived): memberships · callers: cap-crm-leads.js · actions: -
 
 **POST /api/crm/privacy-requests** · crm · cb-crm · meets standard
 - does: A privacy request, optionally about a party -> we log it in the register -> the saved request.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-crm-privacy.js 1/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): privacy_request · callers: cap-crm-privacy.js · actions: -
 
 **POST /api/crm/privacy-requests/:id/answer** · crm · cb-crm · meets standard
 - does: A request id and the answer from the owner -> we record the shop's answer to the privacy request -> the updated request; owner only.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-crm-privacy.js 1/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): privacy_request · writes (derived): privacy_request · callers: cap-crm-privacy.js · actions: -
 
 **POST /api/crm/segments/:key/send** · crm · cb-crm · meets standard
 - does: A segment key, a message and an optional dry flag from the owner or an editor -> we count who may be messaged, or send to each allowed member -> the counts, who was refused and why.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 0 (wire 0; share cap-crm-groups-send.js 0/1) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: cap-crm-groups-send.js · actions: -
 
 **POST /api/crm/walk-ins/add** · crm · cb-crm · meets standard
 - does: A walk-in's phone and optional name in -> we add them as a customer and move the points held on that phone to them in one go -> the new party and the points claimed.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 0 (wire 0; share cap-crm-record.js 0/8) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): customer_list, identities · writes (derived): customer_list, identities · callers: cap-crm-record.js · actions: -
 
