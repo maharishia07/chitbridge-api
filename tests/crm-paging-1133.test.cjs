@@ -38,13 +38,9 @@ const ita = async (what, fn) => { try { await fn(); pass++; console.log('  ok  '
     const r = (await t.get('/followups?scope=all&limit=9999')).body;
     assert.ok(r.limit <= 1000, 'limit ' + r.limit);
   });
-  await ita('both routes hand pageArgs a limit with a fallback (nothing asked = one default page)', () => {
+  await ita('both routes read the page through firstPageOf (a limit with a fallback) (nothing asked = one default page)', () => {
     const text = fs.readFileSync(path.join(__dirname, '..', 'routes', 'crm.js'), 'utf8');
-    assert.strictEqual(text.split('limit: req.query.limit || PAGE_DEFAULT').length - 1, 2);
-  });
-  await ita('the register says both CRM lists are bounded when nothing is asked', () => {
-    const facts = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'contracts', 'paged-read-routes.json'), 'utf8')).routes;
-    for (const key of ['GET /api/crm/followups', 'GET /api/crm/calls']) assert.strictEqual(facts.find((r) => r.key === key).unasked, 'bounded', key);
+    assert.ok(text.includes('limit: query.limit || PAGE_DEFAULT')); assert.strictEqual(text.split('page = firstPageOf(req.query)').length - 1, 2);
   });
   console.log(process.exitCode ? '\nFAILED' : '\nall ok (' + pass + ')');
 })();

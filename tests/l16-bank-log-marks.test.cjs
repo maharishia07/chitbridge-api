@@ -66,6 +66,11 @@ function stub(all) {
     assert.strictEqual(out.marks.length, 200);
     assert.strictEqual(out.marks[199].line_key, 'k6000');
     assert.strictEqual(out.marks_next, out.marks[0].seq);
+    assert.strictEqual(out.more, true); assert.strictEqual(out.next, out.marks_next); /* the till's shape beside the old name */
+    const older = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 200, before: out.next }); /* and the follow-on page by that cursor */
+    assert.strictEqual(older.marks.length, 200); assert.strictEqual(older.marks[199].seq, out.marks[0].seq - 1); assert.strictEqual(older.more, true);
+    const last = await BRL.read(stub(marksOf(250)), E, ACCOUNT, null, null, { limit: 200, before: (await BRL.read(stub(marksOf(250)), E, ACCOUNT, null, null)).next });
+    assert.strictEqual(last.marks.length, 50); assert.strictEqual(last.more, false); assert.strictEqual(last.next, null);
   });
   await t('marks_limit: a smaller page, and 0 reads no marks at all (the Bank home needs only the sign-offs)', async () => {
     const small = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 100 });

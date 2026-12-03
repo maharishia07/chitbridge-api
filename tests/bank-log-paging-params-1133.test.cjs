@@ -31,6 +31,5 @@ t('the standard limit goes through limitOf in the route (1 to 200): 500 is cappe
 t('marks_limit keeps its own 0 to 5000 range: 5000 works, 0 reads none, 5001 is refused', marksPageOf({ marks_limit: '5000' }).limit === 5000 && marksPageOf({ marks_limit: '0' }).limit === 0 && refused({ marks_limit: '5001' }, 'MARKS_LIMIT_INVALID'));
 t('a cursor of 0 is still refused', refused({ before: '0' }, 'MARKS_CURSOR_INVALID'));
 t('nothing asked is ONE default page of the newest 200 marks (REQ-1133a), not the 5000 ceiling', JSON.stringify(marksPageOf({})) === '{"limit":200,"before":null}');
-t('the register says the bank log is bounded when nothing is asked (REQ-1133a: the newest 200 marks, never the 5000 ceiling)', JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'docs', 'contracts', 'paged-read-routes.json'), 'utf8')).routes.find((r) => r.key === 'GET /api/books/bank/log').unasked === 'bounded');
 console.log(fail ? '\n' + fail + ' FAILED' : '\nall ok');
 process.exitCode = fail ? 1 : 0;

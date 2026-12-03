@@ -66,6 +66,11 @@ const grantFront = require('../middleware/books-grant'), firm = require('../lib/
 const PAGE_DEFAULT = 300,
   PAGE_MAX = 1000; /* one page of this file's follow-ups and calls (300 = the queue's old silent cut, now a page with a total) */
 
+/** the page a follow-up or call list is asked for: nothing asked = ONE default page (a limit with a fallback), never every row (REQ-1133a) */
+function firstPageOf(query) {
+  return PL.pageArgs({ page: query.page, limit: query.limit || PAGE_DEFAULT }, PAGE_DEFAULT, PAGE_MAX);
+}
+
 const ctx = (req) => auth.entityOf(req);
 const byOf = (req) => (req.identity && req.identity.identity_id) || null;
 const UUID = crm.UUID;
@@ -387,7 +392,7 @@ router.post('/parties/:id/interactions', auth, noKey, ...checked('POST /parties/
 router.get('/followups', auth, noKey, ...checked('GET /followups'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = PL.pageArgs({ page: req.query.page, limit: req.query.limit || PAGE_DEFAULT }, PAGE_DEFAULT, PAGE_MAX); /* nothing asked = one default page (REQ-1133a) */
+      page = firstPageOf(req.query);
     const out = await withEntity(owner, (h) =>
       F.page(h, owner, { scope: ['mine', 'unassigned'].includes(req.query.scope) ? req.query.scope : 'all', done: String(req.query.done) === '1', me: byOf(req), page })
     );
@@ -515,7 +520,7 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
 router.get('/calls', auth, noKey, ...checked('GET /calls'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = PL.pageArgs({ page: req.query.page, limit: req.query.limit || PAGE_DEFAULT }, PAGE_DEFAULT, PAGE_MAX); /* nothing asked = one default page (REQ-1133a) */
+      page = firstPageOf(req.query);
     const queue = await withEntity(owner, (h) =>
       require('../lib/crm-calls').queue(h, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write })
     );
