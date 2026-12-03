@@ -46,7 +46,7 @@ ok('item8: with Q1 overdue the checked count FOLLOWS Q1, label and window from t
   assert.strictEqual(shaped.checked.period.label, shaped.bas.overdue.label, 'the row: count label = overdue label');
 });
 ok('item8: the count window is the resolver window (addMarks reads period.start / period.end)', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-practice.js'), 'utf8');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-practice-marks.js'), 'utf8'); /* the marks read moved here (FIRM LIST 3 Dec) */
   assert.ok(/from = period \? period\.start/.test(src) && /period\.end < today \? period\.end : today/.test(src));
 });
 console.log('\n' + passed + ' passed');
@@ -65,7 +65,7 @@ process.exit(0);ok('item8: with Q1 overdue the checked count FOLLOWS Q1, label a
   assert.strictEqual(shaped.checked.period.label, shaped.bas.overdue.label, 'the row: count label = overdue label');
 });
 ok('item8: the count window is the resolver window (addMarks reads period.start / period.end)', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-practice.js'), 'utf8');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-practice-marks.js'), 'utf8'); /* the marks read moved here (FIRM LIST 3 Dec) */
   assert.ok(/from = period \? period\.start/.test(src) && /period\.end < today \? period\.end : today/.test(src));
 });
 

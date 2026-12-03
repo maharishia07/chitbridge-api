@@ -29,6 +29,8 @@ let BAD = null; /* set only by the bad-client case */
 function answer(bound, sql, params) {
   if (bound === BAD) throw new Error('the unreadable client');
   const marks = isLoud(bound) ? LOUD : QUIET;
+  if (/FROM chit_messages/.test(sql)) return { rows: marks.filter((m) => ['open', 'hold'].includes(m.class)).map((m) => ({ thread: m.thread_id, us: false, last_day: null })) }; /* first: its text carries the ids sub-select of the open marks */
+  if (/ARRAY[(]SELECT/.test(sql) && /LEFT JOIN LATERAL|FROM journal_entry s/.test(sql)) return { rows: Object.entries(ENTRIES).map(([id, e]) => ({ id, label: e.no, date: e.date, succ_id: null, succ_no: null, succ_at: null, succ_who: null })) }; /* the now-reads: the superset, as Postgres answers the sub-select */
   if (/FROM \(SELECT DISTINCT ON \(subject_id\) subject_id, class, thread_id FROM review_mark/.test(sql)) return { rows: marks.filter((m) => ['open', 'hold'].includes(m.class)) };
   if (/SELECT DISTINCT ON \(subject_id\) subject_id FROM review_mark/.test(sql)) return { rows: marks.map((m) => ({ subject_id: m.subject_id })) };
   if (/SELECT l\.\*/.test(sql)) return { rows: marks.filter((m) => params[2].includes(m.subject_id)) };
