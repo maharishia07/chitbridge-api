@@ -5994,7 +5994,8 @@
    "hint": "Reload the page of clients.",
    "owner_area": "books-grants",
    "since": "2026-12-03",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "api-only"
   },
   {
    "code": "CYCLE",

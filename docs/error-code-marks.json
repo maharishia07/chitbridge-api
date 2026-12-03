@@ -33,6 +33,10 @@
   "ROLLUP_STALE": {
    "mark": "api-only",
    "why": "A state word on a client row of the firm list (rollup.code), not an answer of a route: the figures are being prepared, are from an earlier day, or are older than today. Shown beside the figure, never raised as an error."
+  },
+  "CURSOR_STALE": {
+   "mark": "api-only",
+   "why": "Raised by lib/practice-rollup decode (a list cursor that no longer fits the sort, filter, search or seat) and answered by routes/books-grants.js through its words path; the screen resets to page 1 by itself, so no screen shows it."
   }
  }
 }
