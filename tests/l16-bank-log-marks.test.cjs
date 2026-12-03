@@ -55,11 +55,22 @@ function stub(all) {
     assert.strictEqual(out.marks_next, out.marks[0].seq);
   });
   await t('marks_before pages back: the older 1,000 come next, then marks_next is null', async () => {
-    const first = await BRL.read(stub(six), E, ACCOUNT, null, null);
+    const first = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 5000, before: null });
     const second = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 5000, before: first.marks_next });
     assert.strictEqual(second.marks.length, 1000);
     assert.strictEqual(second.marks[second.marks.length - 1].seq, first.marks[0].seq - 1);
     assert.strictEqual(second.marks_next, null);
+  });
+  await t('REQ-1133a: nothing asked is ONE default page, the newest 200, with marks_next to the older ones (not the 5000 ceiling)', async () => {
+    const out = await BRL.read(stub(six), E, ACCOUNT, null, null);
+    assert.strictEqual(out.marks.length, 200);
+    assert.strictEqual(out.marks[199].line_key, 'k6000');
+    assert.strictEqual(out.marks_next, out.marks[0].seq);
+    assert.strictEqual(out.more, true); assert.strictEqual(out.next, out.marks_next); /* the till's shape beside the old name */
+    const older = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 200, before: out.next }); /* and the follow-on page by that cursor */
+    assert.strictEqual(older.marks.length, 200); assert.strictEqual(older.marks[199].seq, out.marks[0].seq - 1); assert.strictEqual(older.more, true);
+    const last = await BRL.read(stub(marksOf(250)), E, ACCOUNT, null, null, { limit: 200, before: (await BRL.read(stub(marksOf(250)), E, ACCOUNT, null, null)).next });
+    assert.strictEqual(last.marks.length, 50); assert.strictEqual(last.more, false); assert.strictEqual(last.next, null);
   });
   await t('marks_limit: a smaller page, and 0 reads no marks at all (the Bank home needs only the sign-offs)', async () => {
     const small = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 100 });
@@ -83,7 +94,8 @@ function stub(all) {
     const first = await BRL.read(stub(six), E, ACCOUNT, null, null);
     assert.ok(first.marks_next !== null);
     assert.strictEqual(first.exceptions, null, 'a truncated page');
-    const older = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 5000, before: first.marks_next });
+    const big = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 5000, before: null });
+    const older = await BRL.read(stub(six), E, ACCOUNT, null, null, { limit: 5000, before: big.marks_next });
     assert.strictEqual(older.marks_next, null);
     assert.strictEqual(older.exceptions, null, 'an older page has not seen the newer accepts');
     const whole = await BRL.read(stub(marksOf(30)), E, ACCOUNT, null, null);
@@ -92,7 +104,7 @@ function stub(all) {
   await t('the options are validated in words: a limit 0 to 5000, a cursor a whole number', () => {
     assert.throws(() => BRL.marksPageOf({ marks_limit: '5001' }), (err) => err.code === 'MARKS_LIMIT_INVALID' && err.status === 400);
     assert.throws(() => BRL.marksPageOf({ marks_before: 'abc' }), (err) => err.code === 'MARKS_CURSOR_INVALID' && err.status === 400);
-    assert.deepStrictEqual(BRL.marksPageOf({}), { limit: 5000, before: null });
+    assert.deepStrictEqual(BRL.marksPageOf({}), { limit: 200, before: null }); /* REQ-1133a: nothing asked = the newest 200 */
     assert.deepStrictEqual(BRL.marksPageOf({ marks_limit: '0' }), { limit: 0, before: null });
   });
   console.log('\n' + pass + ' passed');

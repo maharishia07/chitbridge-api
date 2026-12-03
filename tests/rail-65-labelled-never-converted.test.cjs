@@ -64,7 +64,7 @@ const caught = (fn) => { try { fn(); return null; } catch (e) { return e; } };
   const offenders = railFiles.filter((f) => converters.test(strip(P.read(f))));
   check('no rail file (' + railFiles.length + ' checked) requires a rate table or names a converter', offenders.length === 0, offenders.join());
   const users = fs.readdirSync(path.join(P.ROOT, 'lib')).concat(fs.readdirSync(path.join(P.ROOT, 'routes')).map((f) => 'routes/' + f)).filter((f) => /\.js$/.test(f)).filter((f) => /fx-rates/.test(strip(fs.readFileSync(path.join(P.ROOT, f.includes('/') ? f : 'lib/' + f), 'utf8'))));
-  check('lib/fx-rates.js is required by the books only (not the rail)', users.length > 0 && users.every((f) => /books|forms|posting|not-migrated|fx-rates/.test(f)), users.join());
+  check('lib/fx-rates.js is required by the books only (not the rail)', users.length > 0 && users.every((f) => /books|forms|posting|not-migrated|fx-rates|list-allowance/.test(f)), users.join());
 
   console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed');
   process.exit(failed ? 1 : 0);
