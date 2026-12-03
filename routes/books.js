@@ -1285,13 +1285,13 @@ function statementFault(err) {
   return { status, code: err.code, detail: err.message, legacy };
 }
 /** AM-F-05 (Athi, 22 Nov): a sign-off for a period that ends in a LOCKED month waits on the Waiting list, in words (the owner's press posts it) → { waiting } or { statement } */
-async function signOffStatement(req, e, body) {
+async function signOffStatement(req, entity, body) {
   const lockedWait = require('../lib/books-locked-wait');
-  return withEntity(e, async (handle) => {
-    const account = await bankAccountOf(handle, e, body.account, true);
-    const held = /^\d{4}-\d{2}-\d{2}$/.test(String(body.period_to || '')) ? await lockedWait.heldIfLocked(handle, e, req.books, body.period_to) : null;
-    if (held) return { waiting: { words: await lockedWait.parkStatement(handle, e, account, body, { by: byOf(req), acting: actingOf(req) }, held), posts_on: held.posts_on } };
-    return { statement: await BANK_LOG.appendStatement(handle, e, account, curOf(req), body, byOf(req), actingOf(req)) };
+  return withEntity(entity, async (handle) => {
+    const account = await bankAccountOf(handle, entity, body.account, true);
+    const held = /^\d{4}-\d{2}-\d{2}$/.test(String(body.period_to || '')) ? await lockedWait.heldIfLocked(handle, entity, req.books, body.period_to) : null;
+    if (held) return { waiting: { words: await lockedWait.parkStatement(handle, entity, account, body, { by: byOf(req), acting: actingOf(req) }, held), posts_on: held.posts_on } };
+    return { statement: await BANK_LOG.appendStatement(handle, entity, account, curOf(req), body, byOf(req), actingOf(req)) };
   });
 }
 /** POST /bank/statements { account, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, exceptions_minor, statement_end (the statement's last day; the sign-off may not run past it: 409 BANK_SIGNOFF_PAST_STATEMENT; absent = kept as not recorded), unmatched_lines (the statement lines still needing a decision; above 0 = 409 BANK_LINES_UNMATCHED), currency, file_hash } → { statement } — editor; the carried BRS figures, a re-sign is a new row. A bank/books difference the server works out from the figures that is not nil = 409 BANK_SIGNOFF_DIFFERENCE (Athi 29 Nov: no month is signed with a difference; sign-offs already stored are not refused retroactively). */
