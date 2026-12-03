@@ -161,10 +161,10 @@ of file each thing is; this says what already does the job.
 | 32 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 31 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 31 | `group` | `cart.js` | A heading's control adds ONE of each — |
+| 31 | `more` | `lab-kit.js` | idKey: |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 31 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 30 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
-| 30 | `more` | `lab-kit.js` | idKey: |
 | 30 | `plan` | `books-missed-years.js` |  |
 | 30 | `summary` | `catalogue-read.js` | A count a person can act on: |
 | 30 | `chart` | `fx-rates.js` |  |

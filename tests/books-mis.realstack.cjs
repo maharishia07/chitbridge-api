@@ -52,6 +52,8 @@ const dayAt = (daysAgo) => shopDayAt(-daysAgo); /* the shop's day, not the UTC o
       if (ago % 7 === 0) { await B.postEntry(null, SHOP, { type: 'purchase_bill', ref: 'P' + tag, date, currency: 'AUD', party: supplier, source_ref: 'rig:p' + tag, by_rate: [{ rate: 10, taxable: 3000, gst: 300 }], paid: {}, round_off: 0 }); n++; }
     }
     console.log('  seeded ' + n + ' entries over ' + days + ' days in ' + Math.round((Date.now() - t0) / 1000) + ' s');
+    /* The rig just wrote 541 entries; until autovacuum's analyze lands (up to a minute, later when it is busy with the other tests' tables) the planner has no statistics and fp 64a73b8f9be6 runs 0.6-2.3 s a call. A run whose analyze landed inside the timed loop read p95 3.6-4.1 s (api CI 3 Dec: PRs 1652 and 1660, develop runs 47020808004 and 47044853428). The owner role (CB_FRESH_DB_URL, CI only) gathers them now, so the speed line measures the code, not the autovacuum clock. */
+    if (process.env.CB_FRESH_DB_URL) { const { Client } = require('pg'); const admin = new Client({ connectionString: process.env.CB_FRESH_DB_URL }); await admin.connect(); try { await admin.query('ANALYZE'); } finally { await admin.end(); } }
     const pl = (await call(owner, '/api/books/pl?preset=ytd')).body, dues = (await call(owner, '/api/books/dues')).body, cash = (await call(owner, '/api/books/cashflow?days=30')).body;
     const first = await call(owner, '/api/books/overview?period=ytd'), o = first.body;
     ok('the overview answers 200', first.status === 200 && o && o.sales, JSON.stringify(first.body).slice(0, 300));
