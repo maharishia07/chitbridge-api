@@ -1470,6 +1470,16 @@
      }
     ],
     "total_minor": 59000,
+    "total": 1,
+    "limit": 100,
+    "more": false,
+    "next": null,
+    "groups": {
+     "overdue": { "count": 0, "total_minor": 0 },
+     "msme": { "count": 1, "total_minor": 59000 },
+     "week": { "count": 0, "total_minor": 0 },
+     "later": { "count": 0, "total_minor": 0 }
+    },
     "needs": {
      "customer": {
       "parties": 1,

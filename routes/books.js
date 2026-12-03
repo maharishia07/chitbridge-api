@@ -35,6 +35,8 @@ const express = require('express');
 const router = express.Router(); router.use(require('../middleware/books-grant')); /* ACC-176: a request that names a member's books (X-Books-For) is read-only for a live grant; no header, no effect */
 const auth = require('../middleware/auth');
 const pageLimit = require('../lib/page-limit');
+const DUES_PAGE_DEFAULT = 100,
+  DUES_PAGE_MAX = 200; /* PG-1: one page of GET /dues parties (the contract's limit bound is 200) */
 const Daybook = require('../lib/books-daybook');
 const { WORD, fyStart, sourceOf, traceOf, momentOf, pageQ, cursorOf, partyNames, postedByIn, UUID } = Daybook; // the Day book's readers (a line's source, the page asked for, who posted)
 const { withEntity } = require('../db');
@@ -622,7 +624,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
 /**
  * GET /dues?asOf&side=customer|supplier → { currency, asOf, parties: [{ party_id, party_no, name, side, balance_minor (+ they owe
  * you, − you owe them), oldest_due, disputed_minor, buckets }], total_minor } — CBReceivables.outstanding → CBLedger.ageing.
- * Without `side`: both, one row per party (a party on both lists nets). ⚠️ A supplier's buckets are Schedule III's
+ * ⭐ PG-1: ONE page of `parties` (?limit 1-200, default 100 · ?after= the cursor the last answer's `next` gave) → + total · limit · more · next; every total/aged_totals/needs/groups beside it is the WHOLE set's. Without `side`: both, one row per party (a party on both lists nets). ⚠️ A supplier's buckets are Schedule III's
  * PAYABLE ones (not_due · lt_1y · y1_2 · y2_3 · gt_3y) — the six receivable columns do not apply to them.
  * ⭐ ?side=supplier&finance=1 (CB Finance · Payables, F4 — lib/books-payables.view): each supplier row + `payable` { total_minor, buckets (the engine's due-date set,
  *   every country) + buckets_msme (India only), msme, msme_risk, msme_words, pay_by, group (msme · overdue · week · later), terms, early, bills[] }, and `payables` { total_minor }
@@ -645,16 +647,17 @@ router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), async (r
       return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: no, legacy: { error: no, message: no } });
     }
     if (req.query.side && ['customer', 'supplier'].indexOf(req.query.side) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
+    if (!Dues.isCursor(req.query.after)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'That page marker is not one of ours.', 'That page marker is not one of ours.');
     const e = ctx(req),
       asOf = agedAt(req);
     const sides = req.query.side === 'customer' ? ['debtors'] : req.query.side === 'supplier' ? ['creditors'] : ['debtors', 'creditors'];
     const pay = fin && req.query.side === 'supplier'; /* F4 Payables: the supplier side of CB Finance */
     const { rows: out, payables, tbControl } = await withEntity(e, (h) => Dues.read(h, e, { req, fin, pay, sides, asOf, partyNames, control: req.query.control === '1' }));
-    res.json(
-      await forReader(req, e, {
+    /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
+    const whole = await forReader(req, e, {
         currency: curOf(req), asOf, parties: out, total_minor: moneyOps.sumMinor(out, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(out.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(out.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(fin && sides.includes('debtors'), payables, out, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
-      })
-    );
+      });
+    res.json(Object.assign({}, whole, Dues.pageOfParties(whole.parties, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
