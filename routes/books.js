@@ -207,11 +207,11 @@ router.post('/enable', auth, owner, ...checked('POST /enable'), async (req, res)
     /* ⭐ CS1: the switch itself is refused for a pack-less country — the server decides, in the same sentence the screen shows */
     await withEntity(ctx(req), (h) => countrySetup.gate(h, ctx(req)));
     const grain = ['day', 'shift', 'bill'].indexOf(b.walkin_grain) >= 0 ? b.walkin_grain : undefined;
-    const r = await B.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
+    const enabled = await B.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
     require('../lib/books-hooks').forget(ctx(req));
     /* P-F-02 / S2-F-07: a start date chosen at the switch posts the bills from that day, through the ONE backfill (books-backfill) */
     const late = b.start_date ? await require('../lib/books-backfill').run(ctx(req), { start_date: String(b.start_date), by: byOf(req) }) : null;
-    res.json({ ok: r.ok, accounts_added: r.accounts_added, fiscal_year: r.fiscal_year, parties_numbered: r.parties_numbered, backfill: late });
+    res.json({ ok: enabled.ok, accounts_added: enabled.accounts_added, fiscal_year: enabled.fiscal_year, parties_numbered: enabled.parties_numbered, backfill: late });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does A start date in -> we post every bill from that day through the one posting path, once, and say how many were posted, wait, or sit in the opening balances -> the counts and the words (owner only, safe to press again).
@@ -403,7 +403,7 @@ router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (r
     let parent = b.parent_id;
     if (!parent && b.parent_code)
       parent = ((await withEntity(e, (h) => S.accounts(h, e))).find((item) => String(item.code) === String(b.parent_code) && item.is_group) || {}).account_id;
-    const r = await B.addAccount(null, e, {
+    const added = await B.addAccount(null, e, {
       name: b.name,
       parent_id: parent,
       code: b.code != null ? b.code : b.account_code,
@@ -413,8 +413,8 @@ router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (r
     res.json({
       ok: true,
       account: Object.assign(
-        { code: r.code, account_id: r.account_id, name: r.name },
-        r.source_code !== undefined ? { source_code: r.source_code, source_code_written: r.source_code_written } : {}
+        { code: added.code, account_id: added.account_id, name: added.name },
+        added.source_code !== undefined ? { source_code: added.source_code, source_code_written: added.source_code_written } : {}
       )
     });
   } catch (err) {
@@ -611,24 +611,24 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
         opening_minor: st.opening_minor,
         closing_minor: st.closing_minor,
         lines: st.rows.map((item) => {
-          const m = meta.get(String(item.entry_id)) || {},
-            pid = payIdOf(m),
+          const entryMeta = meta.get(String(item.entry_id)) || {},
+            pid = payIdOf(entryMeta),
             mine = pid && byRef ? byRef['pay:' + pid] : null;
           return {
             date: item.date,
-            what: require('../lib/books-narration').inWords(item.narration, said) || WORD[m.event_type] || m.event_type || '',
+            what: require('../lib/books-narration').inWords(item.narration, said) || WORD[entryMeta.event_type] || entryMeta.event_type || '',
             ref: item.jv_no,
-            source_chit_id: m.source_chit_id || null,
+            source_chit_id: entryMeta.source_chit_id || null,
             source: lookup.has(String(item.entry_id)) ? sourceOf(lookup.get(String(item.entry_id))) : null, ...traceOf(lookup.get(String(item.entry_id))) /* P-H */,
             dr_minor: item.dr_minor,
             cr_minor: item.cr_minor,
             running_minor: item.running_minor,
             entry_id: item.entry_id || null,
             entry_no: item.jv_no || null,
-            event_type: m.event_type || null,
-            reverses_entry_id: m.reverses_entry_id || null,
-            reversed_by: m.reversed_by || null,
-            reversed_why: B.reversalWhy(m.reversed_narration),
+            event_type: entryMeta.event_type || null,
+            reverses_entry_id: entryMeta.reverses_entry_id || null,
+            reversed_by: entryMeta.reversed_by || null,
+            reversed_why: B.reversalWhy(entryMeta.reversed_narration),
             payment_id: pid,
             unapplied_minor: pid ? (mine ? -Number(mine.outstanding_minor) : 0) : null,
             advice: pid ? adviceOf(pid) : null
@@ -652,10 +652,6 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
  *   beside the parties — the bills are F3's own (books-cashflow.datedSide 'out'), so the total IS the cash view's outgoing dues. Owner only, as Collections.
  *   Trips added: cheques 1 · Udyam ids 1 · supplier terms 1 (+ the terms-column check, cached). Nothing per party.
  */
-/** RAIL-146i: the /dues answer for THIS reader — ONE can_see_costs read (lib/cost.isCostBlind, fail-closed); an actor without it sees no supplier-side money (lib/dues-view R1-R6); the owner's bytes are untouched */
-async function forReader(req, e, answer) {
-  return (await require('../lib/cost').isCostBlind(req, e)) ? require('../lib/dues-view').blindDuesAnswer(answer) : answer;
-}
 /*
  * ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (E.dues → books-engines.netOpen — net of its receipts on
  * account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party.
@@ -1026,17 +1022,8 @@ const levelOf = (req) => require('../lib/access').levelOf(req.identity);
 async function meName(req, db, e) {
   return req.identity && req.identity.identity_type === 'entity' && req.identity.display_name ? req.identity.display_name : (await S.shopName(db, e)) || 'We';
 }
-/** RAIL-146m: a payment answer for THIS reader — a supplier payment (out) asks can_see_costs ONCE (lib/cost.isCostBlind, fail-closed) and a blind
- *  co-assist gets the same shape with the purchase money null (lib/dues-view R7); a customer payment and the owner never read the flag — their bytes are untouched */
-async function forPayer(req, e, kind, direction, answer, side) {
-  const DV = require('../lib/dues-view');
-  if (!(side ? DV.paymentSide(direction, side) === 'supplier' : direction === 'out')) return answer; /* FIN-146b: the derived side (when the door has it) decides whose money this is, not the direction alone */
-  return (await require('../lib/cost').isCostBlind(req, e)) ? DV.blindPayment(kind, answer, direction, side) : answer;
-}
-/** RAIL-146n: the statement / ledger / cheques answer for THIS reader: ONE can_see_costs read (fail-closed), then lib/dues-view R9; the owner and a cost-seeing actor get their bytes untouched */
-async function forBooksDoor(req, e, kind, answer, opt) {
-  return (await require('../lib/cost').isCostBlind(req, e)) ? require('../lib/dues-view').blindBooks(kind, answer, opt) : answer;
-}
+/* RAIL-146i/m/n: the three reader cuts (forReader, forPayer, forBooksDoor) live in lib/seat-cut.js (ONEP-4): ONE can_see_costs read, the dues-view rules, the owner's bytes untouched */
+const { forReader, forPayer, forBooksDoor } = require('../lib/seat-cut');
 /** MONEY-01 A7: the four reports show costs and margins, so a reader without can_see_costs is refused in these words (fail closed; no cost-stripped variant) */
 const REPORT_COST_BLIND_SAY = 'Your access does not include costs and margins, so this report is hidden.';
 /** B3: a kept bank statement shows every supplier payment, so a reader without can_see_costs is refused (403 COST_BLIND) — the SAME ONE test /bank/rail asks (lib/cost.isCostBlind, fail-closed; a grant's can_see_costs rides the acting identity). true = answered. */
@@ -1814,12 +1801,12 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
 router.post('/entries/:id/reverse', auth, ownerOrAccountant, on, ...checked('POST /entries/:id/reverse'), LiveBill.refuseLiveBill, require('../lib/books-approval').heldGate('reverse', refusalOf), async (req, res) => {
   try {
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const r = await B.reverseEntry(null, ctx(req), String(req.params.id), { by: byOf(req), reason: (req.body || {}).reason, before: require('../lib/books-suspense').reverseGuard(ctx(req), String(req.params.id)), date: (req.body || {}).date ? dateQ((req.body || {}).date, today(req)) : undefined /* BB-P1-1: the day the bank returned a cheque; none = the original's month, as before */ });
-    if (r && r.duplicate) {
-      const m = 'This entry was already reversed by ' + r.entry_no + '.';
-      return problem(req, res, { status: 409, code: 'ALREADY_REVERSED', detail: m, legacy: { error: 'Already reversed', message: m, entry_no: r.entry_no, entry_id: r.entry_id, posting_date: r.posting_date || null } });
+    const reversed = await B.reverseEntry(null, ctx(req), String(req.params.id), { by: byOf(req), reason: (req.body || {}).reason, before: require('../lib/books-suspense').reverseGuard(ctx(req), String(req.params.id)), date: (req.body || {}).date ? dateQ((req.body || {}).date, today(req)) : undefined /* BB-P1-1: the day the bank returned a cheque; none = the original's month, as before */ });
+    if (reversed && reversed.duplicate) {
+      const already = 'This entry was already reversed by ' + reversed.entry_no + '.';
+      return problem(req, res, { status: 409, code: 'ALREADY_REVERSED', detail: already, legacy: { error: 'Already reversed', message: already, entry_no: reversed.entry_no, entry_id: reversed.entry_id, posting_date: reversed.posting_date || null } });
     }
-    res.json({ ok: r.ok, off: r.off, entry_id: r.entry_id, entry_no: r.entry_no, posting_date: r.posting_date, moved: r.moved, reverses: r.reverses, reverses_entry_id: r.reverses_entry_id, items: r.items, reopened: r.reopened, words: r.words });
+    res.json({ ok: reversed.ok, off: reversed.off, entry_id: reversed.entry_id, entry_no: reversed.entry_no, posting_date: reversed.posting_date, moved: reversed.moved, reverses: reversed.reverses, reverses_entry_id: reversed.reverses_entry_id, items: reversed.items, reopened: reversed.reopened, words: reversed.words });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2149,6 +2136,7 @@ async function compareRead(req) {
 // @does A snapshot id in -> we compare each line of the old package's report with our books and name the cause of each difference -> the comparison.
 router.get('/compare/:id', auth, noKey, on, moneyReader, ...checked('GET /compare/:id'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ONEP-4/F1: the compare holds our TB / P&L / BS, refused like /pl, before the snapshot is even looked up */
     res.json(await compareRead(req));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2158,10 +2146,11 @@ router.get('/compare/:id', auth, noKey, on, moneyReader, ...checked('GET /compar
 // @does A snapshot id in -> we make the same comparison as above -> a CSV file for the auditor.
 router.get('/compare/:id/csv', auth, noKey, on, moneyReader, ...checked('GET /compare/:id/csv'), async (req, res) => {
   try {
-    const r = await compareRead(req);
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ONEP-4/F1: the compare holds our TB / P&L / BS, refused like /pl, before the snapshot is even looked up */
+    const compared = await compareRead(req);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="parallel-run-' + r.snapshot.period_to + '.csv"');
-    res.send(PR.csv(r, r.currency));
+    res.setHeader('Content-Disposition', 'attachment; filename="parallel-run-' + compared.snapshot.period_to + '.csv"');
+    res.send(PR.csv(compared, compared.currency));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
