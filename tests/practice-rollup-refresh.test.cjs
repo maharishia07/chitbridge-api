@@ -57,4 +57,26 @@ it('fail closed: a stored row of a grant that is no longer live is deleted, and 
   assert.ok(text.includes('batch.kept[i]'), 'rows are written only for grants in the live batch');
 });
 it('the list read and the refresh share ONE computation (computeCore is called by practice())', () => assert.ok(/computeCore\(live, given, asked, present\)/.test(source('books-practice.js'))));
-console.log('\n  ' + checks + ' checks');
+(async () => {
+  const pair = (n) => ({ firm_entity: 'F1', client_entity: 'c' + n, grant_id: 'g' + n, computed_at: null, touched_at: null });
+  const world = (count) => { const rows = Array.from({ length: count }, (_, i) => pair(i + 1)); return { rows, pairs: async () => rows.map((r) => Object.assign({}, r)), done: (set) => rows.forEach((r) => { if (set.has(r.client_entity)) r.computed_at = new Date().toISOString(); }) }; };
+  const note = (what) => { checks++; console.log('  ok  ' + what); };
+  const first = world(250), calls = []; let rests = 0;
+  const result = await R.sweep({ pairs: first.pairs, refresh: async (firm, set) => { calls.push(set.size); first.done(set); }, rest: async () => { rests++; } });
+  assert.deepStrictEqual(calls, [100, 100, 50], 'a 250-client first fill takes three back-to-back batches');
+  assert.strictEqual(result.passes, 3); assert.strictEqual(rests, 3);
+  assert.strictEqual((await first.pairs()).filter((r) => !r.computed_at).length, 0, 'no row is left pending');
+  note('first fill: pending empties in back-to-back batches without waiting a cadence');
+  const stuck = world(150); let attempts = 0;
+  await R.sweep({ pairs: stuck.pairs, refresh: async () => { attempts++; }, rest: async () => {} });
+  assert.strictEqual(attempts, 2, 'a client that never gets computed is tried once per sweep'); note('a stuck client is tried once per sweep (no endless loop)');
+  const slow = world(500); let clock = 0, batches = 0;
+  await R.sweep({ pairs: slow.pairs, refresh: async (firm, set) => { batches++; slow.done(set); }, rest: async () => { clock += 1000; }, now: () => clock, budget: 900 });
+  assert.strictEqual(batches, 2, 'the time budget stops the back-to-back run'); note('the time budget bounds one sweep');
+  const busy = world(10); let release = null; const gate = new Promise((resolve) => { release = resolve; }); let started = 0;
+  const running = R.sweep({ pairs: busy.pairs, refresh: async (firm, set) => { started++; await gate; busy.done(set); }, rest: async () => {} });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const second = await R.sweep({ pairs: busy.pairs, refresh: async () => { started += 100; }, rest: async () => {} });
+  assert.deepStrictEqual(second, { skipped: 'a sweep is running' }); release(); await running; assert.strictEqual(started, 1); note('a sweep never overlaps another');
+  console.log('\n  ' + checks + ' checks');
+})().catch((failure) => { console.error(failure); process.exit(1); });
