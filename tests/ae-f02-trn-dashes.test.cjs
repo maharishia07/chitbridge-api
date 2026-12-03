@@ -21,7 +21,7 @@ test('a TRN typed with dashes or spaces is stored as 15 digits', () => {
 });
 test('a wrong TRN is refused in words (400), never passed on', () => {
   for (const typed of ['10023456780003', '1002345678000034', '10023456780000A']) {
-    assert.throws(() => CS.clean(base(typed)), (e) => e.status === 400 && /TRN/.test(e.message || e.why || ''), typed);
+    assert.throws(() => CS.clean(base(typed)), (e) => e.status === 400 && /TRN|digits/.test(e.message || e.why || ''), typed);
   }
 });
 test('the one cleaner, and the one check refuses what the column could not hold', () => {

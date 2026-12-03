@@ -21,12 +21,31 @@ const results = [];
 const LOG = require('./call-log.cjs');   /* what the run sent, for the SIT junit's endpoint rows */
 
 /** the doors (the seed's own j()); an unsigned write is a public door, each call its own attempt with its own Idempotency-Key (API-3 S36) */
-async function j(path, { method = 'GET', token, body } = {}) {
+async function jOnce(path, { method = 'GET', token, body } = {}) {
   const once = method !== 'GET' ? { 'idempotency-key': crypto.randomUUID() } : {}; /* FIN-63: every write is one attempt with its own key (the books money doors require it) */
   const r = await fetch(API + path, { method, headers: Object.assign({ 'content-type': 'application/json', 'x-device-id': DEVICE }, token ? { authorization: 'Bearer ' + token } : {}, once), body: body ? JSON.stringify(body) : undefined });
   LOG.record(method, path, r.status);
   let b = null; try { b = await r.json(); } catch (_) { /* a reply with no JSON body (bytes, 204) is read as {} */ }
   return { status: r.status, b: b || {} };
+}
+/** W-28: the books switch on only when the pack's own answers are given. The ONE place a test answers them: a switch-on refused COUNTRY_SETUP_PENDING gets its missing
+ *  answers from the shop's own profile (zone: the first the pack names; tax registration: not registered; each required ask: the pack's first takeable option) and is sent once more. */
+async function answerSetup(token, missing) {
+  const profile = ok(await jOnce('/api/governance/country-setup', { token }), 'country profile').b;
+  const owed = new Set((missing || []).map((item) => item.field));
+  const particulars = Object.assign({}, profile.asked || {});
+  for (const ask of profile.asks || []) if (owed.has(ask.key)) particulars[ask.key] = (ask.options.find((option) => !option.coming) || ask.options[0]).value;
+  const tax = owed.has('tax_registration') ? Object.assign({}, profile.tax, { registered: false }) : profile.tax;
+  const timezone = owed.has('timezone') ? (profile.zones || [])[0] : profile.timezone;
+  const save = { country: profile.country.code, currency: profile.currency, fy_start_month: profile.fy_start_month, timezone, tax, particulars };
+  ok(await jOnce('/api/governance/country-setup', { method: 'PUT', token, body: save }), 'country answers');
+}
+async function j(path, opts) {
+  const reply = await jOnce(path, opts);
+  const o = opts || {};
+  if (path !== '/api/books/enable' || o.method !== 'POST' || !o.token || reply.status !== 422 || reply.b.code !== 'COUNTRY_SETUP_PENDING') return reply;
+  await answerSetup(o.token, reply.b.missing);
+  return jOnce(path, opts);
 }
 /** a call the JSON door `j` cannot make (multipart, bytes): the same device id rides it, as the web's fetch wrapper (public/app/device-id.js) stamps every real call (SEC-113) */
 function raw(path, token, init) { const o = init || {}; return fetch(API + path, Object.assign({}, o, { headers: Object.assign({ 'x-device-id': DEVICE }, token ? { authorization: 'Bearer ' + token } : {}, o.headers || {}) })); }
@@ -121,7 +140,14 @@ async function freshShop(tag, label, opts) {
   /* the country step as the Country setup screen sends it; `country · currency · fy_start_month · timezone` default to the IN shop, a multi-zone country (AU) must state its zone */
   const country = { country: o.country || 'IN', currency: o.currency || 'INR', fy_start_month: o.fy_start_month || 4 };
   if (o.timezone) country.timezone = o.timezone;
-  ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body: Object.assign(country, o.tax ? { tax: o.tax } : {}) }), 'country');
+  const body = Object.assign(country, o.tax ? { tax: o.tax } : {});
+  const first = ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body }), 'country').b || {};
+  /* W-28: the books switch on only when the pack's required asks are answered (AU: BAS period, GST basis): answer each with the pack's first takeable option unless the test says otherwise */
+  const owed = (first.asks || []).filter((ask) => ask.required && !(first.asked || {})[ask.key]);
+  if (owed.length) {
+    const particulars = Object.assign({}, ...owed.map((ask) => ({ [ask.key]: (ask.options.find((option) => !option.coming) || ask.options[0]).value })), o.particulars || {});
+    ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body: Object.assign({}, body, { particulars }) }), 'country answers');
+  }
   return shop;
 }
 /** a check the run cannot make yet (a later stage's ids): recorded as a skip, never a pass and never a red */

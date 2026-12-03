@@ -26,7 +26,7 @@ function keysAt(file, anchor, before, after) {
 const READERS = [
   { name: 'Day book entry', file: 'lib/books-daybook.js', anchor: /\.\.\.traceOf\(line\)/, before: 10, after: 14, need: ['entry_id', 'entry_no', 'made_by', 'recorded_at', 'source', 'bank_line'], gaps: {} },
   { name: 'Ledger line', file: 'routes/books.js', anchor: /ref: item\.entry_no,/, before: 5, after: 14, need: ['entry_id', 'entry_no', 'source', 'event_type', 'made_by', 'recorded_at'], gaps: {} },
-  { name: 'Party statement line', file: 'routes/books.js', anchor: /ref: item\.jv_no,/, before: 4, after: 20, need: ['entry_id', 'entry_no', 'source', 'made_by', 'recorded_at'], gaps: {} },
+  { name: 'Party statement line', file: 'lib/books-statement-line.js', anchor: /ref: item\.jv_no,/, before: 4, after: 20, need: ['entry_id', 'entry_no', 'source', 'made_by', 'recorded_at'], gaps: {} },
   { name: 'See-them list entry (evidence attention)', file: 'lib/books-evidence.js', anchor: /entries: listed\.rows\.map|const entries = listed\.rows\.map/, before: 1, after: 3, need: ['entry_id', 'entry_no', 'posting_date', 'event_type'], gaps: { source: 'cb-accounting: the See-them row has no source key; the web opens the entry by entry_id' } }
 ];
 READERS.forEach((r) => {

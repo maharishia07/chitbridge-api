@@ -39,7 +39,7 @@ const Daybook = require('../lib/books-daybook');
 const { WORD, fyStart, sourceOf, traceOf, momentOf, pageQ, cursorOf, partyNames, postedByIn, UUID } = Daybook; // the Day book's readers (a line's source, the page asked for, who posted)
 const { withEntity } = require('../db');
 const { clientRef } = require('../lib/books-input'); /* the one client_ref reader: over 80 characters is 422, never cut */
-const B = require('../lib/books'), statementNotes = require('../lib/books-statement-notes');
+const B = require('../lib/books'), statementNotes = require('../lib/books-statement-notes'), statementLine = require('../lib/books-statement-line');
 const { flat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
 const E = require('../lib/books-engines'); const moneyOps = require('../lib/books-money-ops');
 const S = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
@@ -205,7 +205,7 @@ router.post('/enable', auth, owner, ...checked('POST /enable'), async (req, res)
   try {
     const body = req.body || {};
     /* ⭐ CS1: the switch itself is refused for a pack-less country — the server decides, in the same sentence the screen shows */
-    await withEntity(ctx(req), (h) => countrySetup.gate(h, ctx(req)));
+    await withEntity(ctx(req), async (handle) => { await countrySetup.gate(handle, ctx(req)); await require('../lib/country-setup-missing').requireAnswers(handle, ctx(req)); }); /* W-28: the gate, then every answer the pack requires */
     const grain = ['day', 'shift', 'bill'].indexOf(body.walkin_grain) >= 0 ? body.walkin_grain : undefined;
     const enabled = await B.enable(null, ctx(req), { by: byOf(req), walkin_grain: grain });
     require('../lib/books-hooks').forget(ctx(req));
@@ -610,30 +610,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
         code: st.code,
         opening_minor: st.opening_minor,
         closing_minor: st.closing_minor,
-        lines: st.rows.map((item) => {
-          const entryMeta = meta.get(String(item.entry_id)) || {},
-            pid = payIdOf(entryMeta),
-            mine = pid && byRef ? byRef['pay:' + pid] : null;
-          return {
-            date: item.date,
-            what: require('../lib/books-narration').inWords(item.narration, said) || WORD[entryMeta.event_type] || entryMeta.event_type || '',
-            ref: item.jv_no,
-            source_chit_id: entryMeta.source_chit_id || null,
-            source: lookup.has(String(item.entry_id)) ? sourceOf(lookup.get(String(item.entry_id))) : null, ...traceOf(lookup.get(String(item.entry_id))) /* P-H */,
-            dr_minor: item.dr_minor,
-            cr_minor: item.cr_minor,
-            running_minor: item.running_minor,
-            entry_id: item.entry_id || null,
-            entry_no: item.jv_no || null,
-            event_type: entryMeta.event_type || null,
-            reverses_entry_id: entryMeta.reverses_entry_id || null,
-            reversed_by: entryMeta.reversed_by || null,
-            reversed_why: B.reversalWhy(entryMeta.reversed_narration),
-            payment_id: pid,
-            unapplied_minor: pid ? (mine ? -Number(mine.outstanding_minor) : 0) : null,
-            advice: pid ? adviceOf(pid) : null
-          };
-        })
+        lines: st.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf }))
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
@@ -1020,6 +997,7 @@ async function partyOf(db, e, party) {
 }
 /** M30: who is asking (viewer · commenter · editor — lib/access, the rail ladder) and the shop's own name (the advice names its sender; a co-assist's token names the person) */
 const levelOf = (req) => require('../lib/access').levelOf(req.identity);
+/** the signed-in person's display name, for the made-by words */
 async function meName(req, db, entity) {
   return req.identity && req.identity.identity_type === 'entity' && req.identity.display_name ? req.identity.display_name : (await S.shopName(db, entity)) || 'We';
 }
@@ -1259,6 +1237,7 @@ router.post('/bank/marks', auth, noKey, editor, bankWriter, on, ...checked('POST
 });
 /** a statement sign-off's refusals answered in words, by code (BOOKS_NOT_MIGRATED 503; CURRENCY_MISMATCH, STATEMENT_ALREADY_SIGNED AM-F-04, BOOKS_FIGURE_DIFFERS WALK U U-F-02: 409) → the problem to send, or null (refusalOf answers any other error) */
 const STATEMENT_FAULT_STATUS = { BOOKS_NOT_MIGRATED: 503, CURRENCY_MISMATCH: 409, STATEMENT_ALREADY_SIGNED: 409, BOOKS_FIGURE_DIFFERS: 409 };
+/** the refusal a bank-statement read answers for a thrown fault, or null when it is not one */
 function statementFault(err) {
   const status = err && STATEMENT_FAULT_STATUS[err.code];
   if (!status) return null;
@@ -1266,13 +1245,13 @@ function statementFault(err) {
   return { status, code: err.code, detail: err.message, legacy };
 }
 /** AM-F-05 (Athi, 22 Nov): a sign-off for a period that ends in a LOCKED month waits on the Waiting list, in words (the owner's press posts it) → { waiting } or { statement } */
-async function signOffStatement(req, e, body) {
+async function signOffStatement(req, entity, body) {
   const lockedWait = require('../lib/books-locked-wait');
-  return withEntity(e, async (handle) => {
-    const account = await bankAccountOf(handle, e, body.account, true);
-    const held = /^\d{4}-\d{2}-\d{2}$/.test(String(body.period_to || '')) ? await lockedWait.heldIfLocked(handle, e, req.books, body.period_to) : null;
-    if (held) return { waiting: { words: await lockedWait.parkStatement(handle, e, account, body, { by: byOf(req), acting: actingOf(req) }, held), posts_on: held.posts_on } };
-    return { statement: await BANK_LOG.appendStatement(handle, e, account, curOf(req), body, byOf(req), actingOf(req)) };
+  return withEntity(entity, async (handle) => {
+    const account = await bankAccountOf(handle, entity, body.account, true);
+    const held = /^\d{4}-\d{2}-\d{2}$/.test(String(body.period_to || '')) ? await lockedWait.heldIfLocked(handle, entity, req.books, body.period_to) : null;
+    if (held) return { waiting: { words: await lockedWait.parkStatement(handle, entity, account, body, { by: byOf(req), acting: actingOf(req) }, held), posts_on: held.posts_on } };
+    return { statement: await BANK_LOG.appendStatement(handle, entity, account, curOf(req), body, byOf(req), actingOf(req)) };
   });
 }
 /** POST /bank/statements { account, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, exceptions_minor, statement_end (the statement's last day; the sign-off may not run past it: 409 BANK_SIGNOFF_PAST_STATEMENT; absent = kept as not recorded), unmatched_lines (the statement lines still needing a decision; above 0 = 409 BANK_LINES_UNMATCHED), currency, file_hash } → { statement } — editor; the carried BRS figures, a re-sign is a new row. A bank/books difference the server works out from the figures that is not nil = 409 BANK_SIGNOFF_DIFFERENCE (Athi 29 Nov: no month is signed with a difference; sign-offs already stored are not refused retroactively). */

@@ -18,11 +18,11 @@ test('every pack: the period options are its periodChoices, labels distinct; a s
     const ask = periodOf(pack);
     if (returns.staggers || returns.periodChoices) assert.ok(ask, pack.id + ': a pack with a stagger table asks the return period');
     if (!ask) continue;
-    assert.deepEqual(ask.options, returns.periodChoices.map((c) => ({ value: String(c.value), label: c.label })), pack.id);
+    if (returns.periodChoices) assert.deepEqual(ask.options, returns.periodChoices.map((c) => ({ value: String(c.value), label: c.label })), pack.id);
     assert.equal(new Set(ask.options.map((o) => o.label)).size, ask.options.length, pack.id + ': labels distinct: ' + ask.options.map((o) => o.label).join(' | '));
   }
 });
-test('NZ: Every month · Every two months (A) · Every two months (B) · Every six months; AE: the words it always had; AU asks no period', () => {
+test('NZ: Every month · Every two months (A) · Every two months (B) · Every six months; AE: the words it always had; AU offers its frequencies', () => {
   const nz = periodOf(regulation.packFor('NZ')).options;
   assert.deepEqual(nz.map((o) => o.value), ['monthly', '2-monthly-A', '2-monthly-B', '6-monthly']);
   assert.deepEqual(nz.map((o) => o.label.split(' (')[0]), ['Every month', 'Every two months', 'Every two months', 'Every six months']);
@@ -33,5 +33,5 @@ test('NZ: Every month · Every two months (A) · Every two months (B) · Every s
     { value: '3', label: 'Every three months, from Apr (tax year ends March)' },
     { value: '4', label: 'Every month' }
   ]);
-  assert.equal(periodOf(regulation.packFor('AU')), undefined);
+  assert.deepEqual(periodOf(regulation.packFor('AU')).options.map((o) => o.value), ['quarterly', 'monthly']); /* W-06: AU has no periodChoices yet; it offers its frequencies */
 });

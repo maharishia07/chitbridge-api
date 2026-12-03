@@ -123,12 +123,12 @@ router.post('/logout', auth, personOnly, ...contract.checked('POST /logout', sch
 router.get('/sessions', auth, personOnly, ...contract.checked('GET /sessions', schemaOptions), async (req, res) => {
   try {
     const devices = await sessions.devicesOf(query, shopOf(req));
-    const t = Math.floor(Date.now() / 1000),
+    const nowSeconds = Math.floor(Date.now() / 1000),
       out = [];
     for (const [device_id, d] of Object.entries(devices)) {
       if (!d || d.revoked_at) continue;
       for (const s of d.sessions || []) {
-        if (!s || s.by !== me(req) || Number(s.exp) <= t) continue;
+        if (!s || s.by !== me(req) || Number(s.exp) <= nowSeconds) continue;
         out.push({
           jti: s.jti,
           device_id,
@@ -151,7 +151,7 @@ router.get('/sessions', auth, personOnly, ...contract.checked('GET /sessions', s
 router.get('/devices', auth, personOnly, ownerOnly, ...contract.checked('GET /devices', schemaOptions), async (req, res) => {
   try {
     const devices = await sessions.devicesOf(query, shopOf(req));
-    const t = Math.floor(Date.now() / 1000);
+    const nowSeconds = Math.floor(Date.now() / 1000);
     res.json({
       devices: Object.entries(devices).map(([device_id, d]) => ({
         device_id,
@@ -162,7 +162,7 @@ router.get('/devices', auth, personOnly, ownerOnly, ...contract.checked('GET /de
         seen: d.seen || null,
         revoked_at: d.revoked_at || null,
         till_prefix: (d.till && d.till.prefix) || null,
-        sessions: (d.sessions || []).filter((item) => item && Number(item.exp) > t).length
+        sessions: (d.sessions || []).filter((item) => item && Number(item.exp) > nowSeconds).length
       }))
     });
   } catch (e) {
@@ -390,7 +390,7 @@ async function stagePendingUserId(row, typed) {
  * (valid, nobody else holds it) ONLY IF the verify request body repeats that same id as user_id or id (the owner's consent to the value); otherwise verify succeeds without renaming. Either way the staging is cleared. No staged id → the one email_verified statement, as before.
  */
 async function markVerified(identity, body) {
-  const marked = await boundRead(query, identity.identity_id, `UPDATE identities SET email_verified = TRUE WHERE identity_id = $1 RETURNING policy_flags->>'pending_user_id' AS pending_user_id`, [identity.identity_id]);
+  require('../lib/signin-existing').note(body, identity); /* W3-03: the lookup row's email_verified, read BEFORE the write below */ const marked = await boundRead(query, identity.identity_id, `UPDATE identities SET email_verified = TRUE WHERE identity_id = $1 RETURNING policy_flags->>'pending_user_id' AS pending_user_id`, [identity.identity_id]);
   const staged = marked && marked.rows && marked.rows[0] ? marked.rows[0].pending_user_id : null; // read on the write that proves the mailbox: the sign-in SELECT stays as it was
   if (!staged) return;
   const typedUserId = (body && (body.user_id || body.id)) || '';
@@ -614,7 +614,7 @@ async function verify(req, res) {
     }
 
     /* ⚠️ NO identity_type FILTER on the e-mail / user_id lookups (a handle is unique whatever type owns it) — but ACCOUNTS only (SEC-130) */
-    const COLS = `identity_id, bridge_id, display_name, email, user_id, identity_type,
+    const COLS = `identity_id, bridge_id, display_name, email, email_verified, user_id, identity_type,
                     ${SECRET_COLS}, pin_attempts, pin_locked_at, otp_expires_at, otp_attempts, owner_scope, parent_entity_id`;
     let rows;
     if (email) rows = await accountsTypedAs('email', email, COLS);
@@ -1002,7 +1002,7 @@ const padded = (handler) => (req, res, next) => {
   req.contactPad = contactShaped(typedByVerify(req)) ? identityAuth.CONTACT_HASHES - 1 : 0;
   return handler(req, res, next);
 };
-const verifyDoor = padded(junkAsUnknown(verify, typedByVerify));
+const verifyDoor = require('../lib/signin-existing').answering(padded(junkAsUnknown(verify, typedByVerify))); /* W3-03: already_registered, after the right code only */
 // @does A mobile, e-mail or User ID typed at sign-in, no sign-in needed -> we find the account and send the first code (a new e-mail is not registered here but at /api/entities/register) -> a plain answer that never reveals who exists.
 router.post('/ask', door('signin'), ...contract.checked('POST /ask', schemaOptions), askChecks, validate, askAccountCap, askDoor);
 // @does The code or PIN typed with the account id, no sign-in needed -> we check it, open the shop's account if first time and start a session -> a session token or a refusal.

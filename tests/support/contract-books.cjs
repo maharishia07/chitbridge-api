@@ -247,8 +247,11 @@ async function captureBooks() {
       OWNER.identity_id = shop; DAY = country === 'AU' ? '2026-10-20' : '2026-06-10';
       await X.store.saveSetting(X.db, shop, { enabled: false, country });
       /* WX-R2R: /enable opens on the shop's Country setup (lib/country-setup.profile) — this shop's own row, not the stand-in's India one */
-      const inRow = X.db.countryRow; X.db.countryRow = { country, currency_code: cur, gstn: null, timezone: null, policy_flags: {} };
-      try { await q('POST', '/enable', {}); } finally { X.db.countryRow = inRow; }
+      const inRow = X.db.countryRow, inGov = X.db.govRow;
+      /* W-28: /enable asks the pack's own answers first — this shop has given its zone, its registration and its period and basis (the return's own held-answer read stays empty: AE still says needs: stagger) */
+      X.db.countryRow = { country, currency_code: cur, gstn: null, timezone: country === 'AU' ? 'Australia/Sydney' : 'Asia/Dubai', policy_flags: {} };
+      X.db.answerSetup(country);
+      try { require('../../lib/country-setup')._reset(); const switchedOn = await q('POST', '/enable', {}); if (switchedOn.status !== 200) throw new Error(country + ' shop: POST /enable answered ' + switchedOn.status + ' ' + JSON.stringify(switchedOn.body).slice(0, 300)); } finally { X.db.countryRow = inRow; X.db.govRow = inGov; }
       X.T.parties.push({ owner: shop, party_id: SUPP, party_no: 'P-00001', name: 'Kumar Traders', supplier: true, credit_days: 30 });
       await X.B.postEntry(X.db, shop, { type: 'walkin_day', ref: 'D1', date: d1, currency: cur, modes: { cash: 1000 / rate * 1 + 10 }, by_rate: [Object.assign({ rate, taxable: 1000 / rate }, { [head]: 10 })], round_off: 0, source_ref: 'walkin:C1:' + d1 });
       await X.B.postEntry(X.db, shop, { type: 'purchase_bill', ref: 'P1', date: d2, currency: cur, party: SUPP, by_rate: [Object.assign({ rate, taxable: 5000 / rate }, { [head]: 50 })], paid: {}, round_off: 0, source_ref: 'pur:P1' });

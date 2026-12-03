@@ -29948,6 +29948,9 @@
           "token": {
             "type": "string"
           },
+          "already_registered": {
+            "type": "boolean"
+          },
           "entity": {
             "type": "object",
             "required": [
@@ -52245,6 +52248,20 @@
                     },
                     "id": {
                       "type": "string"
+                    },
+                    "id_shape": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "length": {
+                          "type": "integer"
+                        },
+                        "numeric": {
+                          "type": "boolean"
+                        }
+                      }
                     },
                     "return": {
                       "type": [
