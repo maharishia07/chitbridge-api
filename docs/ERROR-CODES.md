@@ -853,7 +853,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | JOB_ROLE_NOT_GRANTED | 403 | No access for that role | This client has not given you the access that job needs. | Ask the client to give your firm that access. | chits | 2026-11-17 |
 | JOB_CLIENT_UNREACHABLE | 409 | Client not reachable | This client cannot be reached on ChitBridge right now, so the job was not opened. | Try again later. | chits | 2026-11-17 |
 | JOB_NOT_OPEN | 404 | No job open | No job is open for this client and role. | Open the job first. | chits | 2026-11-17 |
-| ASSIGN_AT_CAPACITY | 409 | Already full | This person already holds as many tasks as they can take. | Pick someone else, or raise their limit. | actors | 2026-11-17 |
+| ASSIGN_AT_CAPACITY | 409 | Retired: not raised | RETIRED 3 Dec 2026 — a hand-assign is never refused on the task limit (DECISIONS-SLICE1 line 151: the limit steers auto-assign only), so the bulk door now warns instead and the auto door does not raise it. | Nothing to do: the answer says who went over the limit. | actors | 2026-11-17 |
 | ASSIGN_HELD_BY_OTHER | 403 | Held by someone else | Someone else already holds one of these clients. Only the partner or a manager can move it. | Ask the partner or a manager. | actors | 2026-11-19 |
 | ASSIGN_PICKUP_OFF | 403 | Picking up is off | Your practice has turned off picking up clients. | Ask the partner or a manager to assign. | actors | 2026-11-19 |
 | TARGET_CANNOT_HOLD | 400 | Cannot hold this work | That person cannot hold this kind of work (view-only, off shift, or the shop is in pull mode), so it stayed where it was. | Pick someone who can edit and is on shift. | chits | 2026-11-18 |
