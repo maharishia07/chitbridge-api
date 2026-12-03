@@ -1243,13 +1243,12 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       return { rows, names, books, me: await meName(req, handle, entity) };
     });
     const R = require('../lib/rail'),
-      lvl = R.byLevel(levelOf(req), 'ask'),
-      rail_chits = railChitsOf(req, out.rows);
+      lvl = R.byLevel(levelOf(req), 'ask');
     const parties = [...out.names.values()]
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
     /* ⚠️ `rail_chits`, never `chits`: the web's api() collapses a `chits` array and would drop parties / may (core.js unwrap) */
-    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits, parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
+    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: railChitsOf(req, out.rows), parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
