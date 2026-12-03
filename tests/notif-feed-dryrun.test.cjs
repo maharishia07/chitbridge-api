@@ -34,6 +34,7 @@ function liveFeedFrom() {
   return m[1]
     .replace('${billPrivacy.billSql(\'ch\', \'cs\')}', billPrivacy.billSql('ch', 'cs'))
     .replace('${billPrivacy.foreignStepSql(\'sl\', \'$1\')}', billPrivacy.foreignStepSql('sl', '$1'))
+    .replace('${seatClosedSql(\'ch\', \'cs\')}', require(path.join(API, 'lib', 'assign-register')).seatClosedSql('ch', 'cs')) /* H-h1-008 PR1b: the list twin of mayReadJob rides in the live statement */
     .replace('${FEED_DAYS}', days)
     .replace(/\$[12]\b/g, '\'' + UUID + '\'');
 }

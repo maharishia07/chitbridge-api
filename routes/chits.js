@@ -3916,7 +3916,7 @@ router.get('/unread', auth, async (req, res) => {
         `SELECT DISTINCT cs.chit_id
          FROM chit_status cs JOIN chit_header ch ON ch.chit_id = cs.chit_id AND ch.entity_id = cs.entity_id AND ch.direction = cs.direction
          LEFT JOIN chit_reads cr ON cr.chit_id = cs.chit_id AND cr.actor_id = $2
-        WHERE cs.entity_id = $1 AND cs.deleted_at IS NULL AND ${require('../lib/assign-register').seatClosedSql('ch', 'cs')}
+        WHERE cs.entity_id = $1 AND cs.deleted_at IS NULL AND ${frag(require('../lib/assign-register').seatClosedSql('ch', 'cs'))}
           AND (cr.read_at IS NULL OR cs.updated_at > cr.read_at)`,
         [entity_id, actor_id]
       )

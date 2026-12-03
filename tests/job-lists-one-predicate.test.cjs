@@ -49,7 +49,7 @@ check('no request at all (a job): the actor arm reads everything', /IS NULL/.tes
 check('a request with NO actor: only the switch or a non-job chit passes (fail closed, no actor arm)', !/app\.current_actor/.test(requestNoActor) && /NOT \(ch\.business_json \? 'job'\)/.test(requestNoActor) && !/hcs/.test(requestNoActor), requestNoActor);
 check('a request with an actor: the full condition', requestWithActor === noRequest);
 check('the notification feed asks it too (the sent copy of a held client job rings no seat\'s bell)', /seatClosedSql\('ch', 'cs'\)/.test(fs.readFileSync(path.join(API, 'routes', 'notifications.js'), 'utf8')));
-check('GET /api/chits/unread asks it too', /\/unread[\s\S]{0,900}seatClosedSql\('ch', 'cs'\)/.test(fs.readFileSync(path.join(API, 'routes', 'chits.js'), 'utf8')));
+check('GET /api/chits/unread asks it too', /\/unread[\s\S]{0,900}seatClosedSql\('ch', 'cs'\)/.test(require('../tools/chits-files.cjs').read(API))); /* the chits route's code, read through the ONE list of its files (tools/chits-files.cjs) */
 
 if (fail) process.exitCode = 1;
 else {
