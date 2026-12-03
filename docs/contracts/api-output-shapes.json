@@ -29900,6 +29900,9 @@
           "token": {
             "type": "string"
           },
+          "already_registered": {
+            "type": "boolean"
+          },
           "entity": {
             "type": "object",
             "required": [
