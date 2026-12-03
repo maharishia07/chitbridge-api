@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * tests/practice-marks-trips.test.cjs — FIRM LIST (3 Dec 2026): the practice list's marks read costs a FIXED number of round trips, never one per client.
  * The defect (load run 3 Dec, 150 clients): GET /books-grants/practice made 159 DB trips (150 of them one readBatch per client), 7.6 s p95, budget 4.

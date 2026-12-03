@@ -30,7 +30,8 @@
       "method": "it_act_wdv",
       "life_years": 3,
       "rate_pct": 40,
-      "wdv_minor": 4200000
+      "wdv_minor": 4200000,
+      "needs_method": false
      }
     ],
     "net_block": [
@@ -78,7 +79,8 @@
       "method": "it_act_wdv",
       "life_years": 3,
       "rate_pct": 40,
-      "wdv_minor": 2520000
+      "wdv_minor": 2520000,
+      "needs_method": false
      }
     ],
     "net_block": [
@@ -126,7 +128,8 @@
       "method": "it_act_wdv",
       "life_years": 3,
       "rate_pct": 40,
-      "wdv_minor": 180000
+      "wdv_minor": 180000,
+      "needs_method": false
      }
     ],
     "net_block": [
@@ -169,7 +172,10 @@
       "ytd_minor": 17951,
       "posted_minor": 0,
       "due_minor": 17951,
-      "wdv_after_minor": 162049
+      "wdv_after_minor": 162049,
+      "method": null,
+      "needs_method": false,
+      "compare": null
      }
     ],
     "by_class": [
@@ -179,7 +185,9 @@
       "due_minor": 17951
      }
     ],
-    "total_due_minor": 17951
+    "total_due_minor": 17951,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "GET /api/books/depreciation/schedule|period-075": {
@@ -206,7 +214,10 @@
       "ytd_minor": 22500,
       "posted_minor": 22500,
       "due_minor": 0,
-      "wdv_after_minor": 877500
+      "wdv_after_minor": 877500,
+      "method": null,
+      "needs_method": false,
+      "compare": null
      }
     ],
     "by_class": [
@@ -216,7 +227,9 @@
       "due_minor": 0
      }
     ],
-    "total_due_minor": 0
+    "total_due_minor": 0,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "GET /api/books/move-in/imports|movein-006": {
@@ -1234,7 +1247,9 @@
     "moved": false,
     "lines": 2,
     "items": 0,
-    "note": null
+    "note": null,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "POST /api/books/depreciation/run|period-008": {
@@ -1267,7 +1282,9 @@
     "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it.",
     "ok": true,
     "nothing_to_post": true,
-    "why": "There are no assets in the register for 2025-26."
+    "why": "There are no assets in the register for 2025-26.",
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "POST /api/books/depreciation/run|period-047": {
@@ -1303,7 +1320,9 @@
     "moved": false,
     "lines": 2,
     "items": 0,
-    "note": null
+    "note": null,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "POST /api/books/depreciation/run|period-065": {
@@ -1342,7 +1361,9 @@
     "basis_assumed": true,
     "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it.",
     "ok": false,
-    "off": true
+    "off": true,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "POST /api/books/depreciation/run|period-072": {
@@ -1378,7 +1399,9 @@
     "moved": false,
     "lines": 2,
     "items": 0,
-    "note": null
+    "note": null,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "POST /api/books/depreciation/run|period-073": {
@@ -1430,7 +1453,9 @@
     "moved": false,
     "lines": 2,
     "items": 0,
-    "note": null
+    "note": null,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "POST /api/books/depreciation/run|period-077": {
@@ -1471,7 +1496,9 @@
     "moved": false,
     "lines": 2,
     "items": 0,
-    "note": null
+    "note": null,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "POST /api/books/depreciation/run|period-078": {
@@ -1523,7 +1550,9 @@
     "moved": false,
     "lines": 2,
     "items": 0,
-    "note": null
+    "note": null,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "POST /api/books/depreciation/run|period-081": {
@@ -1559,7 +1588,9 @@
     "moved": false,
     "lines": 2,
     "items": 0,
-    "note": null
+    "note": null,
+    "needs_method": [],
+    "recommendation": null
    }
   },
   "POST /api/books/enable|close-001": {

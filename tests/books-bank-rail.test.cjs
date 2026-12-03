@@ -53,6 +53,7 @@ const call = (port, method, p) => new Promise((done) => {
 
   const r = await q('/bank/rail?from=2026-10-01&to=2026-10-31');
   eq('1 · 200 · my advice and my question, nothing else; the window echoed', [r.status, r.body.from, r.body.to, (r.body.rail_chits || []).map((c) => c.chit_id)], [200, '2026-10-01', '2026-10-31', ['c1', 'q1']]);
+  eq('1 · W-56 books.card_sales is a list, empty while no card takings are on the books (the engine then asks, it does not clear)', Array.isArray(r.body.books && r.body.books.card_sales) ? r.body.books.card_sales : 'missing', []);
   const c1 = (r.body.rail_chits || [])[0] || {};
   eq('1 · the advice: party, my side of the copy, the bills it settles (lines without a bill are left out), no other business_json key',
     [c1.direction, c1.party, c1.line_items, Object.keys(c1.business_json || {}).sort()],
