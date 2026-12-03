@@ -287,7 +287,7 @@ function attachActorRow(identity, actor) {
   identity.whole_entity = actor.whole_entity === true;
   identity.can_see_costs = actor.can_see_costs === true;
 }
-
+/** the auth gate: judge the token or key, attach req.identity, then hand on inside the actor's request scope (who is acting, for entries and change logs) */
 const auth = async (req, res, next) => {
   if (req && DECIDED.has(req)) return require('../lib/reqctx').runWithActor(req.identity.identity_id, () => require('./hat-gate')(req, res, next));
   try {

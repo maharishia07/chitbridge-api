@@ -34,6 +34,10 @@ async function stamped(wrap) {
   ok('adviser under a grant: their name, firm and role adviser (and the grant)', adviser.by_name === 'Priya Nair' && adviser.by_firm === 'Nair & Co' && adviser.by_role === 'adviser' && /grant_id/.test(adviser.sql));
   const keyed = await stamped((write) => reqctx.runWithActor('id-3', write, null));
   ok('a key (no person) is a system entry, not a person', keyed.by_role === 'system');
+  schema.hasColumn = async () => false; /* the migration has not run: the person column is unavailable */
+  const before = await stamped((write) => reqctx.runWithActor('id-2', write, { name: 'Asha Rao', owner: false }));
+  ok('fail-closed: with the columns unavailable (b871/b893 not run) the insert stays as it was and refuses to stamp a name', !/by_name|by_role/.test(before.sql) && !before.values.includes('Asha Rao'));
+  schema.hasColumn = async () => true;
   /* reading: old rows are never guessed */
   ok('old row (no role, no grant) reads null = "person not recorded"', daybook.personRow({ by_name: COMPANY, by_firm: null, grant_id: null, by_role: null }) === null);
   ok('old adviser row (grant, no role) reads adviser', daybook.personRow({ by_name: 'P', by_firm: 'F', grant_id: 'g', by_role: null }).role === 'adviser');
