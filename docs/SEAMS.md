@@ -33,9 +33,9 @@ of file each thing is; this says what already does the job.
 | 101 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 93 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 91 | `count` | `money-check.js` | the count /health reads |
-| 90 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 90 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
+| 89 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 89 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 88 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
@@ -149,6 +149,7 @@ of file each thing is; this says what already does the job.
 | 33 | `next` | `cap-stock.js` | the next level: |
 | 33 | `step` | `cart.js` |  |
 | 33 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
+| 33 | `head` | `list-ctl.js` |  |
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 33 | `post` | `books-manual.js` | POST /events — |
@@ -157,7 +158,6 @@ of file each thing is; this says what already does the job.
 | 33 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 33 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 32 | `card` | `cap-shop.js` |  |
-| 32 | `head` | `list-ctl.js` |  |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 31 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 31 | `group` | `cart.js` | A heading's control adds ONE of each — |
