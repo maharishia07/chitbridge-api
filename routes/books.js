@@ -230,12 +230,12 @@ router.get('/backfill', auth, owner, on, ...checked('GET /backfill'), async (req
 router.post('/setting', auth, owner, on, ...checked('POST /setting'), async (req, res) => {
   try {
     const e = ctx(req),
-      b = req.body || {},
+      sent = req.body || {},
       s = req.books;
-    const grain = ['day', 'shift', 'bill'].indexOf(b.walkin_grain) >= 0 ? b.walkin_grain : s.walkin_grain;
-    const enabled = b.enabled !== false; let restamped = null;
+    const grain = ['day', 'shift', 'bill'].indexOf(sent.walkin_grain) >= 0 ? sent.walkin_grain : s.walkin_grain;
+    const enabled = sent.enabled !== false; let restamped = null;
     await withEntity(e, async (h) => {
-      await S.saveSetting(h, e, Object.assign({}, s, { enabled, walkin_grain: grain })); if (b.pack_version) restamped = await require('../lib/books-pack-pin').restampFor(h, e, s, b, byOf(req)); /* pack pinning: forward only, from a tax-period start, audited; periods already closed keep their version */
+      await S.saveSetting(h, e, Object.assign({}, s, { enabled, walkin_grain: grain })); if (sent.pack_version) restamped = await require('../lib/books-pack-pin').restampFor(h, e, s, sent, byOf(req)); /* pack pinning: forward only, from a tax-period start, audited; periods already closed keep their version */
       if (grain !== s.walkin_grain)
         await S.logChange(h, e, { by: byOf(req), table_name: 'books_setting', row_id: e, field: 'walkin_grain', old: s.walkin_grain, new: grain });
       if (!enabled) await S.logChange(h, e, { by: byOf(req), table_name: 'books_setting', row_id: e, field: 'enabled', old: 'true', new: 'false' });
@@ -1211,43 +1211,26 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
 // @does A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.
 router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), async (req, res) => {
   try {
-    const e = ctx(req),
+    const entity = ctx(req),
       to = dateQ(req.query.to, today(req)),
       from0 = dateQ(req.query.from, to);
     const from = from0 > to ? to : from0;
     if ((Date.parse(to) - Date.parse(from)) / 86400000 > 400)
       return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Too long', 'Choose a statement of 400 days or fewer.');
-    const out = await withEntity(e, async (h) => {
-      const rows = await S.bankRailChits(h, e, from, to, 500);
-      const names = await partyNames(h, e);
-      const withCosts = !(await require('../lib/cost').isCostBlind(req, e)); /* a supplier's bills are cost money (RAIL-146i) */
-      const books = await require('../lib/bank-open').openDocuments(h, e, { names, currency: curOf(req), withCosts });
-      return { rows, names, books, me: await meName(req, h, e) };
+    const out = await withEntity(entity, async (handle) => {
+      const rows = await S.bankRailChits(handle, entity, from, to, 500);
+      const names = await partyNames(handle, entity);
+      const withCosts = !(await require('../lib/cost').isCostBlind(req, entity)); /* a supplier's bills are cost money (RAIL-146i) */
+      const books = await require('../lib/bank-open').openDocuments(handle, entity, { names, currency: curOf(req), withCosts, chart: await S.accounts(handle, entity), shopDay: today(req) }); /* W-56: card_sales = what the card clearing ledger still holds, so a settlement with nothing open to clear is asked, not cleared */
+      return { rows, names, books, me: await meName(req, handle, entity) };
     });
     const R = require('../lib/rail'),
       lvl = R.byLevel(levelOf(req), 'ask');
-    const li = (x) => ({
-      ref_chit_id: x.ref_chit_id || null,
-      bill_no: x.bill_no || null,
-      applied_minor: Number.isInteger(x.applied_minor) ? x.applied_minor : null
-    });
-    const rail_chits = out.rows.map((item) => {
-      const bj = item.business_json || {};
-      return {
-        chit_id: item.chit_id,
-        direction: item.direction,
-        status: item.status || null,
-        created_at: item.created_at ? new Date(item.created_at).toISOString() : null,
-        party: { id: item.party_id || null, name: item.party_name || null },
-        business_json: { kind: bj.kind, currency: bj.currency || null, payment_advice: req.acting_for_grant ? undefined : bj.payment_advice || undefined, /* a payee's bank details are the owner's (C6): an adviser reads the bank lines, not them */ bank_query: bj.bank_query || undefined },
-        line_items: (Array.isArray(item.line_items) ? item.line_items : []).filter((x) => x && x.ref_chit_id).map(li)
-      };
-    });
     const parties = [...out.names.values()]
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
     /* ⚠️ `rail_chits`, never `chits`: the web's api() collapses a `chits` array and would drop parties / may (core.js unwrap) */
-    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits, parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
+    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2508,16 +2491,16 @@ router.get('/assets', auth, owner, on, ...checked('GET /assets'), async (req, re
 /** POST /assets { name, class, cost | bill, date, put_to_use?, how | party_id, client_ref } → the purchase entry (MJ) and the register row · { existing: true, name, class, cost, accumulated?, date (before the books began), put_to_use? } → an opening entry and the row */
 // @does An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).
 route('post', '/assets', (req, e, setting, body, by) => P().addAsset(e, setting, body, by));
+const assetIdOf = (req) => { /* the asset id of the path, or a plain 404 for something that is not an id */ if (!UUID.test(String(req.params.id))) throw Object.assign(new Error('Not found'), { code: 'BOOKS_NOT_FOUND' }); return String(req.params.id); };
+// @does An asset id in -> we work out each missed year from the method the person chose, oldest first -> the years and what each would charge (nothing posted).
+router.get('/assets/:id/missed-years', auth, owner, on, ...checked('GET /assets/:id/missed-years'), async (req, res) => { try { res.json(await P().previewMissedYears(ctx(req), req.books, assetIdOf(req))); } catch (err) { problem(req, res, refusalOf(err, req)); } });
+// @does An asset id and the years the preview showed in -> we post each missed year as its own entry and add it to the register -> the entries (owner or accountant seat only).
+route('post', '/assets/:id/missed-years', (req, shopId, setting, body, by) => P().postMissedYears(shopId, setting, assetIdOf(req), body, by));
+// @does An asset id and a method in -> we keep the person's choice on that asset while nothing is posted for it -> the asset and its method (owner or accountant seat only).
+route('post', '/assets/:id/method', (req, shopId, setting, body) => P().setAssetMethod(shopId, setting, assetIdOf(req), body));
 /** POST /assets/:id/dispose { date, proceeds?, into?, client_ref } */
 // @does An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).
-route('post', '/assets/:id/dispose', (req, e, setting, body, by) => {
-  if (!UUID.test(String(req.params.id))) {
-    const x = new Error('Not found');
-    x.code = 'BOOKS_NOT_FOUND';
-    throw x;
-  }
-  return P().disposeAsset(e, setting, String(req.params.id), body, by);
-});
+route('post', '/assets/:id/dispose', (req, shopId, setting, body, by) => P().disposeAsset(shopId, setting, assetIdOf(req), body, by));
 /** GET /depreciation/schedule?fy&through → { currency, fy, through, entity_basis, basis_assumed, basis_rule, assets: [{ asset_id, name, asset_class, put_to_use, cost_minor, rate_pct, ytd_minor, posted_minor, due_minor, wdv_after_minor }], by_class: [{ class, due_minor }], total_due_minor } — the depreciation to a day, posting nothing */
 // @does A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).
 router.get('/depreciation/schedule', auth, owner, on, ...checked('GET /depreciation/schedule'), async (req, res) => {
