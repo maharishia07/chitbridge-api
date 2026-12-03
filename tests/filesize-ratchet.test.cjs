@@ -23,7 +23,6 @@ const WEB_TOOL = path.join(process.env.CB_WEB_DIR || path.join(API, '..', 'chitb
    size it may reach, why, and when it goes: after the stamp the baseline holds the size and the entry is deleted. Growth past max is red again. */
 const STAMP_WAIVERS = [
   { file: 'lib/bank-rec-log.js', max: 600, added: '2026-11-26', until: 'batch 1130 stamp', reason: 'rw1fin/w4 bank-rec log growth in the 1130 batch; R8-04 the accepted link reader and its SQL twin (the one owner of bank_rec_log SQL, one-reader-tables)' },
-  { file: 'lib/books-cashflow.js', max: 551, added: '2026-11-30', until: 'batch 1130 stamp', reason: 'rw2acc growth in the 1130 batch; drift 8b (PR 1465) overdraftOf + overdraftWords, the one reader of the cash view overdraft (+20 lines on develop 531)' },
   { file: 'lib/books-period.js', max: 1871, added: '2026-11-26', until: 'batch 1130 stamp', reason: 'rw2acc growth in the 1130 batch' },
   { file: 'lib/books-store.js', max: 2158, added: '2026-11-26', until: 'batch 1130 stamp', reason: 'rw2acc growth in the 1130 batch' },
   { file: 'tests/engine-manifest.js', max: 1078, added: '2026-12-02', until: 'next batch stamp', reason: 'REQ-COUNTRY-FIRST (#1594): one enrolment line for lib/country-shown.js (ENGINE_OTHER); the list is a register, one line per file' },
