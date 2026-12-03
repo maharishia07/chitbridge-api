@@ -1,4 +1,3 @@
-// @guard
 /**
  * hc-journal-lines-chunked.test.cjs — the hard-cases walk (docs #281, P2): a journal entry with more than 4,368 lines answered HTTP 500 in every country (sit-in: 4,368 → 200, 4,370 → 500).
  * CAUSE     lib/books-store.js insertLines built ONE INSERT with 15 bind values per line; Postgres takes at most 65,535 (4,369 × 15 = 65,535).

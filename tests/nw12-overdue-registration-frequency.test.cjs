@@ -1,4 +1,3 @@
-// @guard
 /**
  * nw12-overdue-registration-frequency.test.cjs — NW-12 (night walk 3 Dec 2026, NIGHT-02 AU): the To do warned "BAS FY27 Q1 (Jul–Sept 2026) was due 28 Oct 2026 and is not closed in the books"
  * for a shop that said it is NOT registered for GST and lodges MONTHLY; its "Open BAS" opened "This shop is not registered for GST, so there is no BAS to lodge."
@@ -65,7 +64,7 @@ const handle = { query: async () => ({ rows: [] }) };
     const { overdue } = await BS.overdueAndStart(handle, 'e1', SHOP, pack, today);
     assert.strictEqual(overdue.length, 1);
   });
-  await ok('registrationHeld reads THE rule in the caller's handle: registered false → unregistered; nothing said → unknown; registered true → regular', async () => {
+  await ok("registrationHeld reads THE rule in the caller's handle: registered false → unregistered; nothing said → unknown; registered true → regular", async () => {
     const handleWith = (said) => ({ query: async (sql) => ({ rows: /entity_governance/.test(sql) ? [{ tax_registration: said }] : [{ gstn: null, country: 'AU', reg_type: null }] }) });
     assert.strictEqual(await realRegistrationHeld(handleWith({ registered: false }), 'e1'), 'unregistered');
     assert.strictEqual(await realRegistrationHeld(handleWith(null), 'e1'), 'unknown');
