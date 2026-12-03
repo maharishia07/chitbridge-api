@@ -106,7 +106,7 @@ const nameless = (s) => !/held traders|elsewhere|shop x|partyx|shopx/i.test(Stri
     reset();
     const fresh = await post('/api/entities/register', { email: 'brand-new@fresh.test', display_name: 'Fresh Co', user_id: 'freshcompany' });
     const held = await post('/api/entities/register', { email: E, display_name: 'Probe Co', user_id: 'probecompany' });
-    t('register on a fresh e-mail answers 200 "code sent"', fresh.status === 200 && /code sent|code issued/i.test(fresh.body.message || ''), fresh.status + ' ' + JSON.stringify(fresh.body));
+    t('register on a fresh e-mail answers 200 "code sent"', fresh.status === 200 && /code we sent|code sent|code issued/i.test(fresh.body.message || ''), fresh.status + ' ' + JSON.stringify(fresh.body));
     t('⭐ register on an e-mail a shop minted onto a party: the SAME status as a fresh one (was a 500)', held.status === fresh.status, held.status + ' ' + JSON.stringify(held.body));
     t('⭐ …and the SAME message, naming no holder', held.body.message === fresh.body.message && nameless(JSON.stringify(held.body).split(E).join('')), JSON.stringify(held.body));
     t('⭐ the INSERT still runs for the held address (the refusal is the database refuses it, not a skipped call)', INSERTS === 2, 'inserts ' + INSERTS);

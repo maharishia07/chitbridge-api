@@ -80,12 +80,11 @@ const quiet = (fn) => async () => { const k = console.log; console.log = () => {
     const nf = await quiet(() => register('outage-free@shop.test'))();
     HELD.add('outage-held@shop.test');
     const oh = await quiet(() => register('outage-held@shop.test'))();
-    t('a NEW address with the mailer down says "We couldn\'t send your code" (the honest words)', nf.status === 200 && /couldn.t send your code/.test(nf.body.message), nf.raw);
-    t('a HELD address with the mailer down says the SAME words (before: "Verification code sent")', oh.status === 200 && oh.body.message === nf.body.message, oh.raw + ' vs ' + nf.raw);
+    t('a NEW address and a HELD address with the mailer down say the SAME words (W3-03 P2: one answer, no send outcome told)', nf.status === 200 && oh.status === 200 && oh.body.message === nf.body.message && JSON.stringify(Object.keys(oh.body).sort()) === JSON.stringify(Object.keys(nf.body).sort()), oh.raw + ' vs ' + nf.raw);
     MAIL = { delivered: true };
     HELD.add('ok-held@shop.test');
     const okf = await quiet(() => register('ok-free@shop.test'))(), okh = await quiet(() => register('ok-held@shop.test'))();
-    t('with the mailer up both say "Verification code sent to your email"', okf.body.message === 'Verification code sent to your email' && okh.body.message === okf.body.message, okf.raw + ' vs ' + okh.raw);
+    t('with the mailer up both say the ONE answer of the ask door, byte for byte, and no longer "Verification code sent" or the typed e-mail', JSON.stringify(okf.body) === JSON.stringify(okh.body) && /^If that sign-in exists/.test(okf.body.message) && okf.body.email === undefined, okf.raw + ' vs ' + okh.raw);
   } finally {
     await new Promise((r) => server.close(r));
   }
