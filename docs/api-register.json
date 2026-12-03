@@ -72,7 +72,7 @@
    },
    "paged_read": {
     "applies": 79,
-    "failing": 45
+    "failing": 44
    }
   },
   "resource_cap_causes": {},
@@ -7051,7 +7051,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1313,
-   "hash": "17268caa3a1d4a3a",
+   "hash": "8f10a8cbba723969",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
     "count": 3,
@@ -7133,7 +7133,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -7149,9 +7149,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -7160,17 +7158,17 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": 100,
-     "max": 500,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "default": 200,
+     "max": 200,
+     "unasked": "bounded",
+     "via": "limitOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-02 PR#1618 bank-api-1202 RE-SIGN at 17268caa3a1d4a3a (diff 45841c9a4 read: books-contract body lists, output shapes, bank-rec-signoff closingSourceOf, bank-statement-file closingOf; 13 machine columns true): closing_source (file|typed|null) added to the statements[] shape, additive; read only. EARLIER SIGN-OFF: cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at f0020b3926b9a67b: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1625 RE-SIGN at 8f10a8cbba723969, head b1c9a9bb5, conditional on CI green at the final head: diff 55c38697a..b1c9a9bb5 read, three files only. routes/books.js: the standard limit goes through pageLimit.limitOf(req.query.limit, 200, 200) (1 to 200, over-large capped to 200) before marksPageOf; marks_limit keeps its own 0 to 5000, lib/bank-rec-log.js untouched. lib/books-contract.js: queryBounds limit bounds.limit(). Test updated. resource_cap 0, paged_read true; 13 machine columns true; no change to answer shape or codes. Business rule: books (accounting). | prior: cb-api 2026-12-03 PR#1625 (REQ-1133a) SIGN at e0a7e76bfc1a1a02, conditional on CI green at b9f0786ad: diff origin/develop...HEAD read. routes untouched; lib/bank-rec-log.js marksPageOf now runs lib/page-limit standardWords: the standard words limit and before answer as aliases of marks_limit and marks_before (same value in both, or two different values refused MARKS_LIMIT_INVALID / MARKS_CURSOR_INVALID 400), page and offset sent to this cursor list are refused 400 MARKS_CURSOR_INVALID in words instead of silently ignored; both codes already registered, 400 already declared inline; query list gains limit and before (books-contract); no new key in the answer. Follow-up for review: the standard prefers 422 for a bad value, this list keeps its existing 400 family for marks paging. 13 machine columns true, register 706 of 706 after sign. Business rule: books (accounting). | prior: cb-api 2026-12-02 PR#1618 bank-api-1202 RE-SIGN at 17268caa3a1d4a3a (diff 45841c9a4 read: books-contract body lists, output shapes, bank-rec-signoff closingSourceOf, bank-statement-file closingOf; 13 machine columns true): closing_source (file|typed|null) added to the statements[] shape, additive; read only. EARLIER SIGN-OFF: cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at f0020b3926b9a67b: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12097,7 +12095,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-suspense.js",
    "line": 23,
-   "hash": "8dfd8b5543df4263",
+   "hash": "bb804115f42b8c4f",
    "does": "A day in -> we read the Suspense ledger's postings and link each clear to its park -> the aged items and their total (which must equal the 2900 balance).",
    "errors": {
     "count": 1,
@@ -12203,7 +12201,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 8dfd8b5543df4263: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1625 (REQ-1133a) SIGN at bb804115f42b8c4f, conditional on CI green at b9f0786ad: diff origin/develop...HEAD read. routes/books-suspense.js: new optional ?page (page-limit pageOf, 1 when absent or not a number) slices the same ordered list; answer gains page (integer) beside items_total and limit; figures count/total_minor/balance_minor still over ALL items; page added to the closed shape in api-output-shapes.json (and required list), query list, doc comment; no gate, status or error change; additive. 13 machine columns true, register 706 of 706 after sign. Business rule: books (accounting). | prior: cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 8dfd8b5543df4263: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
