@@ -2,22 +2,22 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 706,
+  "routes": 709,
   "no_does": 1,
   "not_started": 0,
   "partial": 0,
-  "meets": 706,
+  "meets": 709,
   "columns": {
    "strict_input": {
-    "applies": 362,
+    "applies": 364,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 706,
+    "applies": 709,
     "failing": 0
    },
    "foreign_id_404": {
-    "applies": 216,
+    "applies": 219,
     "failing": 0
    },
    "idempotent_money_write": {
@@ -29,7 +29,7 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 706,
+    "applies": 709,
     "failing": 0
    }
   },
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 706,
-    "failing": 517
+    "applies": 709,
+    "failing": 520
    },
    "role_matrix": {
-    "applies": 706,
-    "failing": 642
+    "applies": 709,
+    "failing": 645
    },
    "junk_fuzz": {
-    "applies": 706,
-    "failing": 65
+    "applies": 709,
+    "failing": 68
    },
    "resource_cap": {
-    "applies": 706,
+    "applies": 709,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 410,
-    "failing": 356
+    "applies": 412,
+    "failing": 358
    },
    "stale_write_refused": {
     "applies": 64,
     "failing": 62
    },
    "documented_example": {
-    "applies": 706,
-    "failing": 704
+    "applies": 709,
+    "failing": 707
    },
    "paged_read": {
     "applies": 79,
@@ -77,7 +77,7 @@
   },
   "resource_cap_causes": {},
   "tolerant_outward": 26,
-  "output_allowlist_from_recordings": 180
+  "output_allowlist_from_recordings": 183
  },
  "machine_columns": [
   "schema_in",
@@ -377,7 +377,7 @@
     "trips": 2,
     "wire": 6,
     "screens": [
-     "cap-period.js 2/67"
+     "cap-period.js 2/68"
     ]
    },
    "measured": {
@@ -6656,7 +6656,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2500,
-   "hash": "2ab4eb1a7d3f5b87",
+   "hash": "43b3c02df5d49241",
    "does": "An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).",
    "errors": {
     "count": 2,
@@ -6761,7 +6761,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true | re-signed 2026-12-03 PR#1657 (depreciation method): handler line unchanged; the answer rows gain one additive boolean needs_method (lib/books-period.js:200; method was already there); shape node is develop's closed block (closed_by recordings, observed 3) plus that one key, so the row allow-list is intact; 13 machine columns true at 25ba8f8b9 (contract-tests + register in scratch, restored)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -6773,8 +6773,139 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "cap-period.js 2/67"
+     "cap-period.js 2/68"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "GET /api/books/assets/:id/missed-years",
+   "method": "GET",
+   "path": "/api/books/assets/:id/missed-years",
+   "owner_area": "books",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books.js",
+   "line": 2513,
+   "hash": "1e3d0f4b79827f76",
+   "does": "An asset id in -> we work out each missed year from the method the person chose, oldest first -> the years and what each would charge (nothing posted).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     422,
+     500
+    ],
+    "codes": [
+     "LEDGER_OFF",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1657 (depreciation method, new route): diff origin/develop...HEAD read (routes/books.js, lib/books-contract.js, lib/books-missed-years.js, lib/books-period.js setAssetMethod, books-assets writer), api-error-tests/evidence rows observed on sit-grund throwaway sweep 6576/0 at f46930c78, register regenerated in scratch; read only; nothing posted; answer shape closed at the top (ok, asset_id, name, asset_class, method, currency, years, total_minor, dated, basis_rule), years[] rows built by code from the engine (no db row passes through), refusals are problem() with registered codes, 404 for unknown or foreign asset id, frozen legacy entry present; 13 machine columns true; business rules (method list, missed-year arithmetic) are cb-accounting's, not judged here",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 8,
+    "wire": null,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,
@@ -8574,7 +8705,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2523,
-   "hash": "5b6160d7495ac964",
+   "hash": "b2168126ae59ab80",
    "does": "A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).",
    "errors": {
     "count": 2,
@@ -8679,14 +8810,14 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true | re-signed 2026-12-03 PR#1657 (depreciation method): route handler unchanged; the hash moved with the contract/shape only: additive answer keys method, needs_method, compare per asset (shape nodes listed, closed); 13 machine columns true at f46930c78",
     "lifecycle": "stable"
    },
    "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": 3,
+    "trips": 4,
     "wire": null,
     "screens": []
    },
@@ -8965,7 +9096,7 @@
     "wire": 3,
     "screens": [
      "cap-entry.js 1/9",
-     "cap-period.js 1/67"
+     "cap-period.js 1/68"
     ]
    },
    "measured": {
@@ -9795,7 +9926,7 @@
      "books-grant-api.js 1/15",
      "cap-bank.js 1/8",
      "cap-books.js 1/43",
-     "cap-period.js 1/67"
+     "cap-period.js 1/68"
     ]
    },
    "measured": {
@@ -11535,7 +11666,7 @@
     "screens": [
      "books-grant-api.js 2/15",
      "cap-books.js 2/43",
-     "cap-period.js 2/67"
+     "cap-period.js 2/68"
     ]
    },
    "measured": {
@@ -11812,7 +11943,7 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "cap-period.js 2/67"
+     "cap-period.js 2/68"
     ]
    },
    "measured": {
@@ -11948,7 +12079,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/67"
+     "cap-period.js 1/68"
     ]
    },
    "measured": {
@@ -12480,7 +12611,7 @@
     "wire": 3,
     "screens": [
      "accounts.html 9/16",
-     "cap-period.js 9/67"
+     "cap-period.js 9/68"
     ]
    },
    "measured": {
@@ -12757,7 +12888,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/67"
+     "cap-period.js 1/68"
     ]
    },
    "measured": {
@@ -42771,7 +42902,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/67"
+     "cap-period.js 1/68"
     ]
    },
    "measured": {
@@ -48711,7 +48842,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/67"
+     "cap-period.js 4/68"
     ]
    },
    "measured": {
@@ -48846,7 +48977,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/67"
+     "cap-period.js 4/68"
     ]
    },
    "measured": {
@@ -48864,7 +48995,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2510,
-   "hash": "494d8856e4e2304f",
+   "hash": "11e44817823c21de",
    "does": "An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).",
    "errors": {
     "count": 2,
@@ -48969,7 +49100,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true | re-signed 2026-12-03 PR#1657 (depreciation method): diff origin/develop...HEAD read; new optional body key method (closed body schema lists it, a method the pack does not list is a 400 plain question before anything posts, kept by the one writer), handler line unchanged; 13 machine columns true in the register regenerated at f46930c78 (contract-tests + register, scratch, restored)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48981,7 +49112,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/67"
+     "cap-period.js 4/68"
     ]
    },
    "measured": {
@@ -48998,7 +49129,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2513,
+   "line": 2520,
    "hash": "612f08e3666ed2dd",
    "does": "An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).",
    "errors": {
@@ -49116,8 +49247,270 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/67"
+     "cap-period.js 4/68"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/assets/:id/method",
+   "method": "POST",
+   "path": "/api/books/assets/:id/method",
+   "owner_area": "books",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books.js",
+   "line": 2517,
+   "hash": "75d1a4a2182d5685",
+   "does": "An asset id and a method in -> we keep the person's choice on that asset while nothing is posted for it -> the asset and its method (owner or accountant seat only).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     422,
+     500
+    ],
+    "codes": [
+     "LEDGER_OFF",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "action"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1657 (depreciation method, new route): diff origin/develop...HEAD read (routes/books.js, lib/books-contract.js, lib/books-missed-years.js, lib/books-period.js setAssetMethod, books-assets writer), api-error-tests/evidence rows observed on sit-grund throwaway sweep 6576/0 at f46930c78, register regenerated in scratch; owner or accountant seat only; body { method } closed, a code the shop pack lists (400 plain question otherwise, IN proprietor refused in words), DEP_METHOD_POSTED 422 registered with shopkeeper sentence and way out, BOOKS_NOT_FOUND 404 for an unknown or another shop id (asset looked up before the method is judged), BOOKS_NOT_MIGRATED in words; the one writer is an atomic UPDATE scoped to entity_id and dep_log empty; non-uuid id 404; 13 machine columns true; business rules (method list, missed-year arithmetic) are cb-accounting's, not judged here",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 4,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/books/assets/:id/missed-years",
+   "method": "POST",
+   "path": "/api/books/assets/:id/missed-years",
+   "owner_area": "books",
+   "owner_agent": "cb-accounting",
+   "file": "routes/books.js",
+   "line": 2515,
+   "hash": "4a513786be300be1",
+   "does": "An asset id and the years the preview showed in -> we post each missed year as its own entry and add it to the register -> the entries (owner or accountant seat only).",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     401,
+     403,
+     404,
+     422,
+     500
+    ],
+    "codes": [
+     "LEDGER_OFF",
+     "OWNER_ONLY"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    404,
+    422,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body",
+    "legacy keys frozen in docs/contracts/api-legacy.json"
+   ],
+   "output_allowlist_basis": "recordings",
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "action"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1657 (depreciation method, new route): diff origin/develop...HEAD read (routes/books.js, lib/books-contract.js, lib/books-missed-years.js, lib/books-period.js setAssetMethod, books-assets writer), api-error-tests/evidence rows observed on sit-grund throwaway sweep 6576/0 at f46930c78, register regenerated in scratch; body { years } closed; a list that is not exactly the missed years posts nothing (BOOKS_REFUSED in words); each year its own entry and own ref, a repeat skips (\"already posted\") so a replay posts nothing twice; money summed through the one minor-unit helper; 404 for unknown or foreign id; 13 machine columns true; business rules (method list, missed-year arithmetic) are cb-accounting's, not judged here",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 20,
+    "wire": null,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,
@@ -50228,7 +50621,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/67"
+     "cap-period.js 4/68"
     ]
    },
    "measured": {
@@ -50653,7 +51046,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2532,
-   "hash": "a47c2f7354db20ba",
+   "hash": "138fc6ec5afe3771",
    "does": "A financial year and an optional day in -> we post the depreciation to that day from the register in one entry, once per day -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -50758,7 +51151,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true | re-signed 2026-12-03 PR#1657 (depreciation method): route handler unchanged; hash moved with the contract/shape only: additive answer keys needs_method[] and recommendation (shape nodes listed); 13 machine columns true at f46930c78",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50767,10 +51160,10 @@
    ],
    "offline": "online-only",
    "round_trips": {
-    "trips": 4,
+    "trips": 5,
     "wire": null,
     "screens": [
-     "cap-period.js 4/67"
+     "cap-period.js 5/68"
     ]
    },
    "measured": {
@@ -52133,7 +52526,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/67"
+     "cap-period.js 4/68"
     ]
    },
    "measured": {
@@ -52270,7 +52663,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/67"
+     "cap-period.js 4/68"
     ]
    },
    "measured": {
@@ -55129,7 +55522,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/67"
+     "cap-period.js 1/68"
     ]
    },
    "measured": {
@@ -55263,7 +55656,7 @@
     "trips": 6,
     "wire": null,
     "screens": [
-     "cap-period.js 6/67"
+     "cap-period.js 6/68"
     ]
    },
    "measured": {
@@ -55397,7 +55790,7 @@
     "trips": 5,
     "wire": null,
     "screens": [
-     "cap-period.js 5/67"
+     "cap-period.js 5/68"
     ]
    },
    "measured": {
@@ -55415,7 +55808,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 230,
-   "hash": "b1a8f0a27e7b8521",
+   "hash": "b0a8055abdc7bc36",
    "does": "Walk-in grain and on or off in -> we save the shop's books setting and log the change -> the saved setting (owner only).",
    "errors": {
     "count": 2,
@@ -55522,7 +55915,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 PR#1437 re-sign (1138 proof Finding 1), diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the body now declares pack_version and pack_from (the restamp door was refused 422 by the closed body) and the answer carries pack_version ({from,version,was} or null); restamp is forward-only from a period start (lib/books-pack-pin restamp), refusals carry registered codes BOOKS_PACK_BACKWARD / BOOKS_PACK_FROM / BOOKS_PACK_VERSION_UNKNOWN / BOOKS_NOT_ON, owner-only gate unchanged; proved through the LIVE route in tests/acc420-setting-route.test.cjs (200 restamp, backward and non-period-start refused; mutation: drop the two keys = red). | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-11-28 PR#1437 re-sign (1138 proof Finding 1), diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the body now declares pack_version and pack_from (the restamp door was refused 422 by the closed body) and the answer carries pack_version ({from,version,was} or null); restamp is forward-only from a period start (lib/books-pack-pin restamp), refusals carry registered codes BOOKS_PACK_BACKWARD / BOOKS_PACK_FROM / BOOKS_PACK_VERSION_UNKNOWN / BOOKS_NOT_ON, owner-only gate unchanged; proved through the LIVE route in tests/acc420-setting-route.test.cjs (200 restamp, backward and non-period-start refused; mutation: drop the two keys = red). | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true | re-signed 2026-12-03 PR#1657 (rename only): the body local b renamed to sent in routes/books.js, api-resign-moves reports PROVEN local-rename (body identical); 13 machine columns true at f46930c78",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55955,7 +56348,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/67"
+     "cap-period.js 1/68"
     ]
    },
    "measured": {
@@ -91704,7 +92097,7 @@
      "cap-mark.js 0/3",
      "cap-marketing.js 0/5",
      "cap-opening.js 0/13",
-     "cap-period.js 0/67",
+     "cap-period.js 0/68",
      "cap-quotes.js 0/7",
      "cap-register.js 0/23",
      "cap-settings.js 0/21",

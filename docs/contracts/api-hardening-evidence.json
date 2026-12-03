@@ -1676,6 +1676,12 @@
   "POST /api/books/assets": {
    "strict_input": true
   },
+  "POST /api/books/assets/:id/missed-years": {
+   "strict_input": true
+  },
+  "POST /api/books/assets/:id/method": {
+   "strict_input": true
+  },
   "POST /api/books/assets/:id/dispose": {
    "strict_input": true
   },
