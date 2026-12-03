@@ -9,9 +9,9 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 233 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 232 | `rows` | `crm.js` | still in them: |
-| 212 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 234 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 233 | `rows` | `crm.js` | still in them: |
+| 213 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 204 | `words` | `variant.browser.js` |  |
 | 169 | `withEntity` | `books-hooks.js` |  |
 | 159 | `answer` | `availability.js` | from March; then nearest. |
@@ -33,11 +33,11 @@ of file each thing is; this says what already does the job.
 | 99 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 93 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
+| 90 | `count` | `money-check.js` | the count /health reads |
 | 89 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
-| 89 | `count` | `money-check.js` | the count /health reads |
 | 88 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
+| 88 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
-| 87 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 87 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 86 | `read` | `books-grant-asks.js` |  |
 | 86 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
@@ -79,9 +79,9 @@ of file each thing is; this says what already does the job.
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 58 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 57 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 56 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 55 | `status` | `books-backfill.js` | read: |
-| 55 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 55 | `gate` | `country-setup.js` | gate(h, entity): |
 | 54 | `closeModal` | `app.html` |  |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
@@ -199,6 +199,7 @@ of file each thing is; this says what already does the job.
 | 25 | `held` | `books-grant-api.js` |  |
 | 25 | `account` | `cap-settings.js` |  |
 | 25 | `said` | `cap-shop.js` |  |
+| 25 | `label` | `bill-privacy.js` | label(step, mine) — |
 | 25 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |
 | 25 | `update` | `folder-rules.js` |  |
 | 25 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
@@ -208,4 +209,3 @@ of file each thing is; this says what already does the job.
 | 24 | `show` | `books-grant-drill.js` |  |
 | 24 | `country` | `cap-catalogue.js` | the shop's country, off its own record (the pack the chip's words come from) |
 | 24 | `counts` | `cap-flag.js` | function list(call, o) { return askFlag(call, 'flagsList', { query: |
-| 24 | `send` | `cap-quotes.js` |  |
