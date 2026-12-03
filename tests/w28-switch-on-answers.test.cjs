@@ -87,13 +87,13 @@ test('W-06 · AU offers the BAS period and the GST basis from its pack; cash is 
   assert.deepEqual(A.asksOf(regulation.packFor('IN')), [], 'India offers one basis and no period choice: it asks nothing');
 });
 test('a held BAS frequency is the return query { frequency }; an AE stagger stays { stagger }', () => {
-  assert.deepEqual(A.returnQueryOf({ period: 'monthly' }, {}), { frequency: 'monthly' });
-  assert.deepEqual(A.returnQueryOf({ period: '4' }, {}), { stagger: '4' });
-  assert.deepEqual(A.returnQueryOf({ period: 'monthly' }, { frequency: 'quarterly' }), { frequency: 'quarterly' });
+  assert.deepEqual(A.returnQueryOf({ period: 'monthly' }, {}, regulation.packFor('AU')), { frequency: 'monthly' });
+  assert.deepEqual(A.returnQueryOf({ period: '4' }, {}, regulation.packFor('AE')), { frequency: 'monthly', stagger: '4' });
+  assert.deepEqual(A.returnQueryOf({ period: 'monthly' }, { frequency: 'quarterly' }, regulation.packFor('AU')), { frequency: 'quarterly' });
 });
 test('the route asks the rule: POST /enable calls requireAnswers after the gate', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  assert.match(src, /CS\.gate\(h, ctx\(req\)\); await require\('\.\.\/lib\/country-setup-missing'\)\.requireAnswers\(h, ctx\(req\)\)/);
+  assert.match(src, /countrySetup\.gate\(h, ctx\(req\)\); await require\('\.\.\/lib\/country-setup-missing'\)\.requireAnswers\(h, ctx\(req\)\)/);
 });
 
 test('W-41 · a refused setup answer names its field and carries its words (the one renderer), never the generic 400', () => {

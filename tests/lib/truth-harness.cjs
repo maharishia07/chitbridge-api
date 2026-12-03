@@ -121,7 +121,14 @@ async function freshShop(tag, label, opts) {
   /* the country step as the Country setup screen sends it; `country · currency · fy_start_month · timezone` default to the IN shop, a multi-zone country (AU) must state its zone */
   const country = { country: o.country || 'IN', currency: o.currency || 'INR', fy_start_month: o.fy_start_month || 4 };
   if (o.timezone) country.timezone = o.timezone;
-  ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body: Object.assign(country, o.tax ? { tax: o.tax } : {}) }), 'country');
+  const body = Object.assign(country, o.tax ? { tax: o.tax } : {});
+  const first = ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body }), 'country').b || {};
+  /* W-28: the books switch on only when the pack's required asks are answered (AU: BAS period, GST basis): answer each with the pack's first takeable option unless the test says otherwise */
+  const owed = (first.asks || []).filter((ask) => ask.required && !(first.asked || {})[ask.key]);
+  if (owed.length) {
+    const particulars = Object.assign({}, ...owed.map((ask) => ({ [ask.key]: (ask.options.find((option) => !option.coming) || ask.options[0]).value })), o.particulars || {});
+    ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body: Object.assign({}, body, { particulars }) }), 'country answers');
+  }
   return shop;
 }
 /** a check the run cannot make yet (a later stage's ids): recorded as a skip, never a pass and never a red */
