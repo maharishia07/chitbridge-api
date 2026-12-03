@@ -19,7 +19,7 @@ const SAY = 'Your access does not include costs and margins, so this report is h
 const OWNER = { identity_id: SHOP, identity_type: 'entity', display_name: 'Test Shop' };
 const actor = (extra) => Object.assign({ identity_id: '22222222-2222-4222-8222-222222222222', identity_type: 'actor', parent_entity_id: SHOP, access_level: 'editor', hat: 'manager', whole_entity: true, display_name: 'Manager' }, extra);
 let WHO = OWNER;
-const authStub = Object.assign((req, res, next) => { req.identity = WHO; next(); }, { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
+const authStub = Object.assign((req, res, next) => { req.identity = WHO; req.acting_for_grant = WHO.acting_for_grant; /* the grant front sets this request flag from the identity */ next(); }, { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
 const get = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.1', port, path: p, method: 'GET' }, (res) => { let raw = ''; res.on('data', (c) => raw += c); res.on('end', () => { let j = {}; try { j = JSON.parse(raw || '{}'); } catch (_) {} done({ status: res.statusCode, body: j, raw }); }); }).end(); });
 const DOORS = ['/compare/' + SNAP, '/compare/' + SNAP + '/csv'];
 (async () => {
