@@ -8,9 +8,9 @@
  */
 // @guard
 'use strict';
-const B = require('../lib/books');
+const books = require('../lib/books');
 const Assets = require('../lib/books-assets');
-const Store = require('../lib/books-store');
+const store = require('../lib/books-store');
 const Missed = require('../lib/books-missed-years');
 const Cash = require('../lib/books-cashflow');
 const Period = require('../lib/books-period');
@@ -19,9 +19,9 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + n
 const SHOP = { country: 'AU' }, ENTITY = 'E1', ASSET = 'A1';
 const asset = { asset_id: ASSET, name: 'Desk', asset_class: 'office', cost_minor: 1000000, currency: 'AUD', put_to_use: '2024-07-01', accumulated_minor: 0, disposed_on: null };
 let events = [], moved = [], log = [], method = 'prime_cost', already = [];
-const realDate = B.postingDateFor, realEntries = Store.entriesBySourceBase;
-B.postingDateFor = async () => ({ date: '2027-02-01' });
-Store.entriesBySourceBase = async () => already;
+const realDate = books.postingDateFor, realEntries = store.entriesBySourceBase;
+books.postingDateFor = async () => ({ date: '2027-02-01' });
+store.entriesBySourceBase = async () => already;
 const deps = {
   withEntity: (entity, fn) => fn({ query: async () => ({ rows: [] }) }),
   postOwn: async (handle, entity, event) => { events.push(event); return { ok: true, entry_no: 'JV/' + events.length }; },
@@ -70,7 +70,7 @@ const run = async (fn) => { try { return { done: await fn() }; } catch (err) { r
     reset('prime_cost', [{ ref: 'depreciation:2024-25', fy: '2024-25', minor: 200000 }, { ref: 'depreciation:2025-26', fy: '2025-26', minor: 200000 }]);
     const complete = (await run(() => Missed.post(ENTITY, SHOP, ASSET, { years: [] }, 'by', deps))).done;
     ok('nothing missed: it says so and posts nothing', complete && complete.nothing_to_post === true && events.length === 0);
-  } finally { B.postingDateFor = realDate; Store.entriesBySourceBase = realEntries; Assets.use(null); }
+  } finally { books.postingDateFor = realDate; store.entriesBySourceBase = realEntries; Assets.use(null); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();
