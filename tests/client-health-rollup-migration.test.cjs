@@ -29,7 +29,7 @@ it('the stamp is one upsert per statement, debounced, and holds no health formul
   assert.ok(/touched_at < now\(\) - interval '5 seconds'/.test(sql));
   assert.ok(!/status_rank|action_count/.test(/CREATE OR REPLACE FUNCTION public\.books_touch_new[\s\S]*?\$\$;/.exec(sql)[0]));
 });
-const fn = (/CREATE OR REPLACE FUNCTION ops\.f_health_pairs\(\)[\s\S]*?\$\$;/.exec(sql) || [''])[0];
+const fn = (/CREATE FUNCTION ops\.f_health_pairs\(\)[\s\S]*?\$\$;/.exec(sql) || [''])[0];
 it('the enumeration is a definer with the path pinned and pg_temp last', () => {
   assert.ok(/SECURITY DEFINER/.test(fn));
   assert.ok(/SET search_path = pg_catalog, public, pg_temp/.test(fn));
