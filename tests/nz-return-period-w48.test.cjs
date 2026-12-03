@@ -53,7 +53,7 @@ test('the return-due reader (books-cashflow-return) reads the same held query: N
 });
 test('stored guard: the To do / year close readers carry the held period query (source pin on the one reader)', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../lib/books-cashflow-return.js'), 'utf8');
-  assert.ok(/heldAnswersInto/.test(src) && /nextReturnDue(pack, asOf, held)/.test(src), 'nextReturnFigure reads the held answers');
+  assert.ok(/heldAnswersInto/.test(src) && src.includes('nextReturnDue(pack, asOf, held)'), 'nextReturnFigure reads the held answers');
 });
 test('an unknown value: refused with a code; a held answer the pack no longer offers is dropped, not trusted', () => {
   assert.throws(() => P.returnPeriods(NZ, { frequency: 'weekly' }, DAY), (e) => e.code === 'RETURN_PERIOD_UNKNOWN' && e.refused === true);

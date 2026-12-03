@@ -76,7 +76,8 @@ test('a value the pack does not offer, or a key it does not ask, is a 400 in wor
   }
 });
 test('the return reads the held answers; a value the screen sends wins', () => {
-  assert.deepEqual(A.returnQueryOf({ region: 'Dubai', period: '4' }, {}), { emirate: 'Dubai', stagger: '4' });
-  assert.deepEqual(A.returnQueryOf({ region: 'Dubai', period: '4' }, { emirate: 'Ajman' }), { emirate: 'Ajman', stagger: '4' });
-  assert.deepEqual(A.returnQueryOf({}, { period: 'x' }), { period: 'x' });
+  const AE = require('../lib/regulation').packFor('AE'); /* W-48: the saved period resolves through the pack's own choice: AE '4' = { monthly, stagger '4' } */
+  assert.deepEqual(A.returnQueryOf({ region: 'Dubai', period: '4' }, {}, AE), { emirate: 'Dubai', frequency: 'monthly', stagger: '4' });
+  assert.deepEqual(A.returnQueryOf({ region: 'Dubai', period: '4' }, { emirate: 'Ajman' }, AE), { emirate: 'Ajman', frequency: 'monthly', stagger: '4' });
+  assert.deepEqual(A.returnQueryOf({}, { period: 'x' }, AE), { period: 'x' });
 });
