@@ -64,7 +64,7 @@ const tripsFor = async (n) => { trips = 0; switches = 0; const rows = rowsOf(n);
     const { rows } = await tripsFor(150);
     rows.forEach((row, i) => assert.deepStrictEqual([row.queries.open, row.entries_checked], [i % 2 === 0 ? 2 : 0, 1], 'client ' + i));
   });
-  await t('one unreadable client: its slice is read client by client, the others keep their figures, the bad one keeps its row as it was', async () => {
+  await t('fail closed: one unreadable client (the database refuses it) is never shown as zero, its slice is read client by client, the others keep their figures, the bad one keeps its row as it was', async () => {
     BAD = idOf(7);
     const rows = rowsOf(30); trips = 0;
     await P.withMarks(rows, TODAY);
