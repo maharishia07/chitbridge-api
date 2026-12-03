@@ -369,8 +369,18 @@ router.get('/followups', auth, noKey, ...checked('GET /followups'), async (req, 
       F.page(handle, owner, { scope: ['mine', 'unassigned'].includes(req.query.scope) ? req.query.scope : 'all', done: String(req.query.done) === '1', me: byOf(req), page })
     );
     /* S34: the pager's keys (capped and cap_note only when the page was cut short), the counts, the shop's day, then may */
-    // prettier-ignore
-    res.json({ followups: out.followups, total: out.total, page: out.page, limit: out.limit, capped: out.capped, cap_note: out.cap_note, late: out.late, today: out.today, shop_day: out.shop_day, may: crmMay(req) });
+    res.json({
+      followups: out.followups,
+      total: out.total,
+      page: out.page,
+      limit: out.limit,
+      capped: out.capped,
+      cap_note: out.cap_note,
+      late: out.late,
+      today: out.today,
+      shop_day: out.shop_day,
+      may: crmMay(req)
+    });
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
@@ -497,8 +507,20 @@ router.get('/calls', auth, noKey, ...checked('GET /calls'), async (req, res) => 
       require('../lib/crm-calls').queue(handle, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write })
     );
     /* S34: the pager's keys (capped and cap_note only when the page was cut short), then the call desk's own (lib/crm-calls queueAnswer) */
-    // prettier-ignore
-    res.json({ calls: queue.calls, total: queue.total, page: queue.page, limit: queue.limit, capped: queue.capped, cap_note: queue.cap_note, count: queue.count, late: queue.late, today: queue.today, outcomes: queue.outcomes, may: queue.may, shop_day: queue.shop_day });
+    res.json({
+      calls: queue.calls,
+      total: queue.total,
+      page: queue.page,
+      limit: queue.limit,
+      capped: queue.capped,
+      cap_note: queue.cap_note,
+      count: queue.count,
+      late: queue.late,
+      today: queue.today,
+      outcomes: queue.outcomes,
+      may: queue.may,
+      shop_day: queue.shop_day
+    });
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
