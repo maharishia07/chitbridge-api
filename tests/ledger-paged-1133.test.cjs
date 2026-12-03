@@ -1,3 +1,5 @@
+// @guard
+// @type: unit
 'use strict';
 /**
  * tests/ledger-paged-1133.test.cjs — REQ-1133a: GET /ledger/:account answers ONE page when nothing is asked (500 lines, the running balance carried by pageSums), never the whole range; the web follows `next` for the rest.
