@@ -51,12 +51,12 @@ of file each thing is; this says what already does the job.
 | 79 | `failed` | `service.js` | what every catch answers: |
 | 76 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 74 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 73 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 73 | `host` | `chit-sheet.js` |  |
 | 73 | `shape` | `books-practice.js` | a client's practice row: |
-| 72 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
+| 72 | `named` | `bank-rec-log.js` | W15-71: |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
-| 71 | `named` | `bank-rec-log.js` | W15-71: |
 | 71 | `account` | `home-facts.js` | OMITTED: |
 | 71 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 70 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
@@ -136,6 +136,7 @@ of file each thing is; this says what already does the job.
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 34 | `form` | `accounts-shell-unsaved.js` |  |
 | 34 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
+| 34 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 34 | `control` | `period-pick.js` | the control: |
 | 34 | `panel` | `sides.js` |  |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
@@ -147,7 +148,6 @@ of file each thing is; this says what already does the job.
 | 33 | `next` | `cap-stock.js` | the next level: |
 | 33 | `step` | `cart.js` |  |
 | 33 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ? '' : |
-| 33 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 33 | `post` | `books-manual.js` | POST /events — |
