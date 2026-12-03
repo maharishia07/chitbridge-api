@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/lib/books-realdb.cjs - the shared parts of the day book's real-Postgres steps (api #1462 sales_by_day, #1467 drcr_by_day, #1468 card_unsettled): shops made through the real doors,
+ * tests/lib/books-realdb.cjs - the shared parts of the day book's real-Postgres steps (api #1462 sales_by_day, #1467 drcr_by_day, #1468 card_unsettled, #1469 entries_by_day): shops made through the real doors,
  * a cash sale posted through the books' own door as the shop (withEntity under cb_app, RLS on), the seeded Mayur shop signed in, and a timed read against a budget.
  * OWNS     one way to make shop A (the CI seed), a fresh shop with books on, one sale, one timing; nothing about what a column means.
  * CALLED BY tests/books-daybook-sales-day.realstack.cjs, tests/books-daybook-drcr-day.realstack.cjs (and any later day-book column that wants a real-Postgres step).

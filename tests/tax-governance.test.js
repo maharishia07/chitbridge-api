@@ -53,7 +53,7 @@ test('⭐ and as the catalogue default it is inherited without any entity author
 
 test('the governed rate reaches lib/tax.js unchanged — intra halves it, inter puts it all on IGST', () => {
   const slabs = G.slabsFromLayer(IN, 'IN');
-  const r = S.resolve({ item_data: { tax_slab: 'IN-GST-18' }, face: {}, slabs, categories: [] });
+  const r = S.resolve({ item_data: { tax_slab: 'IN-GST-18' }, face: {}, slabs, categories: [], asOf: '2026-12-02' });
   const line = S.applyToLine({ qty: 1, price: 100 }, r);
   const intra = tax.determine({ lines: [line], seller: { Country: 'IN', State: '33' }, buyer: { Pos: '33' } });
   const inter = tax.determine({ lines: [line], seller: { Country: 'IN', State: '33' }, buyer: { Pos: '29' } });

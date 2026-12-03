@@ -1,11 +1,11 @@
 {
   "figure": "cash.overdraft (the part of a cash or bank ledger that is overdrawn: counted in the cash view's cash, listed as a liability on the Balance Sheet)",
-  "owner": "lib/books-cashflow.js",
+  "owner": "lib/books-cashflow-opening.js",
   "owner_fn": "overdraftOf",
   "forbidden": ["overdraft_minor"],
   "allowed_elsewhere": ["lib/books-mis.js", "routes/books.js"],
   "covers": [
-    "The Cash view (GET /api/books/cashflow overdraft_minor / overdraft_words) and the Overview cash block (GET /api/books/overview cash.overdraft_minor) read the overdraft ONLY through books-cashflow.overdraftOf; books-mis.js and routes/books.js only carry the key through.",
+    "The Cash view (GET /api/books/cashflow overdraft_minor / overdraft_words) and the Overview cash block (GET /api/books/overview cash.overdraft_minor) read the overdraft ONLY through overdraftOf (lib/books-cashflow-opening.js, re-exported by books-cashflow); books-mis.js and routes/books.js only carry the key through.",
     "Decided with the standard: a repayable-on-demand overdraft is part of cash and cash equivalents in the cash flow statement (IAS 7 para 8), so the cash view counts it (opening_minor is net, unchanged); the Balance Sheet lists it as a liability, not offset (IAS 1 para 32; engine ledger R9 moves a ledger in credit to bank_od). Both read the same ledger balance; the cash view now SAYS it.",
     "tests/one-figure-cash-overdraft.test.cjs proves the cash view's overdraft equals the Balance Sheet's bank_od liability on the same books."
   ],
