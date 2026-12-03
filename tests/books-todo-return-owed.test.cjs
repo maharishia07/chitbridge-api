@@ -2,6 +2,7 @@
  * books-todo-return-owed.test.cjs — CW3-02 (walk 4 Dec): the To do row "tax for <month> is still to pay" runs for every registered country, not India only.
  * Stand-ins replace the three readers (what is owed, the registration answer, the pack's return calendar) so the test pins the ROW: the pack's tax word, the due day the
  * calendar gives, and both ways (registered AE gets it; unregistered gets none; a BAS pack keeps its own rows).
+ * @guard
  * CARD      14-accounting/books-health-to-do-outbox
  */
 'use strict';
@@ -40,5 +41,5 @@ const rowOf = (country, pack) => owedLine.returnOwedLine({}, 'e1', { country }, 
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-todo-return-owed.js'), 'utf8').split('\n').filter((l) => !/^\s*(\*|\/\*|\/\/)/.test(l)).join('\n');
   ok('guard: the row names no country and takes its due day from the pack calendar (returnDueFor), never a typed one', !/['"](IN|AE|AU)['"]/.test(src) && /returnDueFor/.test(src));
   console.log('\n' + (fail ? '  FAILED ' + fail : '  passed ' + pass) + ' · ' + (pass + fail) + ' checks\n');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.error(e); process.exit(1); });
