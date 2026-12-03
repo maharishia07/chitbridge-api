@@ -226,7 +226,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | COUNTRY_CHANGE_IS_NEW_ENTITY | 409 | Country and money are fixed | This business has already traded, so its country and currency cannot change. | Register a new business for the other country or currency. | country-setup | 2026-11-08 |
 | COUNTRY_SETUP_BAD | 400 | Country setup answer not accepted | That answer cannot be saved: the country, money, year start, tax number or tax scheme is missing or not one we offer. | Fix the field named in the message and save again. | country-setup | 2026-11-06 |
 | COUNTRY_SETUP_NOT_MIGRATED | 503 | Country setup not ready | Country setup arrives after the next update. Selling and the rail work meanwhile. | Carry on selling; come back after the update. | governance | 2026-10-23 |
-| COUNTRY_SETUP_PENDING | 422 | Country setup pending | Finish the country setup before using the ledger. | Open Country setup and complete it. | country-setup | 2026-10-22 |
+| COUNTRY_SETUP_PENDING | 422 | Country setup pending | Finish the country setup before using the ledger. | Open Country setup and answer what the body lists in missing[].field (timezone, tax_registration, period, basis). | country-setup | 2026-10-22 |
 | COVER_CONFLICT | 400 | Cover conflict | Going off would leave someone without cover. | Wait until the other person is back, or change who covers. | actors | 2026-10-22 |
 | CRM_NOT_MIGRATED | 503 | Crm not migrated | Follow-ups and call notes arrive after the next update. Nothing was saved; write it down and add it after the update. | Try again after the next update. | crm | 2026-11-07 |
 | CTP_CROSS_DISPUTE | 409 | Retired: not raised | RETIRED 25 Oct 2026 — disputes now cross installations (RAIL-106), so this refusal is no longer given. | Nothing to do: open the dispute as usual. | ctp | 2026-10-25 |
@@ -853,7 +853,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | JOB_ROLE_NOT_GRANTED | 403 | No access for that role | This client has not given you the access that job needs. | Ask the client to give your firm that access. | chits | 2026-11-17 |
 | JOB_CLIENT_UNREACHABLE | 409 | Client not reachable | This client cannot be reached on ChitBridge right now, so the job was not opened. | Try again later. | chits | 2026-11-17 |
 | JOB_NOT_OPEN | 404 | No job open | No job is open for this client and role. | Open the job first. | chits | 2026-11-17 |
-| ASSIGN_AT_CAPACITY | 409 | Already full | This person already holds as many tasks as they can take. | Pick someone else, or raise their limit. | actors | 2026-11-17 |
+| ASSIGN_AT_CAPACITY | 409 | Retired: not raised | RETIRED 3 Dec 2026 — a hand-assign is never refused on the task limit (DECISIONS-SLICE1 line 151: the limit steers auto-assign only), so the bulk door now warns instead and the auto door does not raise it. | Nothing to do: the answer says who went over the limit. | actors | 2026-11-17 |
 | ASSIGN_HELD_BY_OTHER | 403 | Held by someone else | Someone else already holds one of these clients. Only the partner or a manager can move it. | Ask the partner or a manager. | actors | 2026-11-19 |
 | ASSIGN_PICKUP_OFF | 403 | Picking up is off | Your practice has turned off picking up clients. | Ask the partner or a manager to assign. | actors | 2026-11-19 |
 | TARGET_CANNOT_HOLD | 400 | Cannot hold this work | That person cannot hold this kind of work (view-only, off shift, or the shop is in pull mode), so it stayed where it was. | Pick someone who can edit and is on shift. | chits | 2026-11-18 |

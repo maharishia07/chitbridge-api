@@ -8,6 +8,7 @@
  * UNIT      lib/books-manual.js
  */
 'use strict';
+require('../lib/country-setup-missing').requireAnswers = async () => null; /* W-28: these in-memory shops are not about the switch-on rule (tests/w28-switch-on-answers is) */
 const { rig, counter } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
 const AE = { country: 'AE', currency_code: 'AED', gstn: '100234567800003', timezone: 'Asia/Dubai', policy_flags: { gst_registration: 'regular' } };

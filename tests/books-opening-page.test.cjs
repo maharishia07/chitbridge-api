@@ -10,6 +10,7 @@
  * CARD      14-accounting/README
  */
 'use strict';
+require('../lib/country-setup-missing').requireAnswers = async () => null; /* W-28: these in-memory shops are not about the switch-on rule (tests/w28-switch-on-answers is) */
 const path = require('path');
 const express = require('express');
 const { rig, counter, SHOP, CUST, SUPP } = require('./support/books-manual-rig.cjs');

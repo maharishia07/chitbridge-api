@@ -59,7 +59,7 @@ async function firmPhase(h, i) {
   const p = plan(i), say = h.say;
   const firm = await signIn(h.callApi, h.firm, h.firmName, h.code);
   const cs = await h.callApi('/api/governance/country-setup', { token: firm.token });
-  if (!cs.b.done) await h.callApi('/api/governance/country-setup', { method: 'PUT', token: firm.token, body: { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false }, source: { country: 'seed-e', currency: 'seed-e', fy_start_month: 'seed-e', tax: 'seed-e' } } });
+  if (!cs.b.done) await h.callApi('/api/governance/country-setup', { method: 'PUT', token: firm.token, body: { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false }, source: { country: 'seed-e', currency: 'seed-e', fy_start_month: 'seed-e', tax: 'seed-e' } } });
   if (!h.topup) await edgeAndGrants();
   async function edgeAndGrants() {
   const me = (await h.callApi('/api/entities/me', { token: h.token })).b, row = me.entity || me.identity || me;

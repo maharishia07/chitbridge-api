@@ -1913,8 +1913,7 @@
     "pass": true
    },
    "output_allowlist": {
-    "pass": false,
-    "why": "not reached: answered 409"
+    "pass": true
    },
    "foreign_id_404": {
     "pass": true
