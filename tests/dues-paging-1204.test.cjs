@@ -63,7 +63,7 @@ const call = (port, p, method) => new Promise((done) => {
   ok('plain /dues carries no groups (the finance views only)', (await q('/dues?' + day + '&limit=2')).body.groups === undefined);
   ok('no page asked: ONE bounded page with the page facts, never a bare list', (await q('/dues?' + day)).body.limit === 100);
   const bad = await q('/dues?' + day + '&after=abc'), big = await q('/dues?' + day + '&limit=201');
-  ok('a cursor that is no number is a 400', bad.status === 400, bad.status + ' ' + JSON.stringify(bad.body).slice(0, 120));
+  ok('a cursor that is no number is the schema 422 (as a limit past 200)', bad.status === 422, bad.status + ' ' + JSON.stringify(bad.body).slice(0, 120));
   ok('limit past 200 is refused (the contract bound), not obeyed', big.status >= 400 && big.status < 500, String(big.status));
   srv.close();
   console.log('\n  ' + (fail ? '✗' : '✓') + ' ' + pass + ' passed · ' + fail + ' failed\n');

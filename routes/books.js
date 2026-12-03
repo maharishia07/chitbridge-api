@@ -647,7 +647,6 @@ router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), async (r
       return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: no, legacy: { error: no, message: no } });
     }
     if (req.query.side && ['customer', 'supplier'].indexOf(req.query.side) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
-    if (!Dues.isCursor(req.query.after)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'That page marker is not one of ours.', 'That page marker is not one of ours.');
     const entity = ctx(req),
       asOf = agedAt(req);
     const sides = req.query.side === 'customer' ? ['debtors'] : req.query.side === 'supplier' ? ['creditors'] : ['debtors', 'creditors'];
