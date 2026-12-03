@@ -41,7 +41,7 @@ const attempt = async (shop, body, store) => {
     const posted = await attempt(AU, { method: 'diminishing_value' }, { setMethod: async () => ({ ok: false, posted: true }) });
     ok('depreciation already posted for the asset: 422-class refusal DEP_METHOD_POSTED with the way out in words', posted.err && posted.err.code === 'DEP_METHOD_POSTED' && posted.err.refused === true && /Reverse its depreciation/.test(posted.err.message), posted.err && posted.err.message);
     const absent = await attempt(AU, { method: 'slm' }, { get: async () => null });
-    ok('an asset that is not this shop's answers BOOKS_NOT_FOUND BEFORE the method is judged (404, not a 400 about the method)', absent.err && absent.err.code === 'BOOKS_NOT_FOUND', absent.err && absent.err.message);
+    ok('an asset that is not this shop\'s answers BOOKS_NOT_FOUND BEFORE the method is judged (404, not a 400 about the method)', absent.err && absent.err.code === 'BOOKS_NOT_FOUND', absent.err && absent.err.message);
     const unknown = await attempt(AU, { method: 'prime_cost' }, { setMethod: async () => ({ ok: false, missing: true }) });
     ok('an asset that is not this shop\'s (or not there): BOOKS_NOT_FOUND', unknown.err && unknown.err.code === 'BOOKS_NOT_FOUND', unknown.err && unknown.err.message);
     const waiting = await attempt(AU, { method: 'prime_cost' }, { setMethod: async () => { throw Object.assign(new Error('column dep_method does not exist'), { code: '42703' }); } });
