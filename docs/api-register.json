@@ -5,8 +5,8 @@
   "routes": 706,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 706,
+  "partial": 1,
+  "meets": 705,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -6381,7 +6381,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-grants.js",
    "line": 71,
-   "hash": "325125bf67d3cf56",
+   "hash": "84c2e38c484b0c2f",
    "does": "Optional page and limit in -> we read, for every client that lets this firm read its books right now, the work waiting and the business's health from the client's own books (sales are the one SOLD rule, this year to date against the same dates last year), one look logged per client -> the rule, the band of counts over ALL clients and the clients worst first (a page of at most 100 when asked, else all) (a firm's person only; live grants only).",
    "errors": {
     "count": 3,
@@ -6487,10 +6487,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-01 PR#1605 one-reader-bal-1201 RE-SIGN at 325125bf67d3cf56 (route body unmoved, the answer changed): diff read for lib/books-practice.js (statement $4, cashRowsOf dayFor, grantsRead grantor_timezone and grantor_country) and lib/books-store-sql.js (roleNetSql asOf). GET /api/books-grants/practice: each client's cash (cash figure and cash_days) is now the trial balance on that client's own shop day, not the firm's day: entries dated after the day and a later year's opening are left out. Value change only: no key added, removed or renamed, types unchanged (integer minor), so api-output-shapes.json and web-api.json need no entry and no web twin; no request key, status or code; same statement, no new trip (the zone columns ride the existing grants read). An asked day (given.today) still holds for all. 13 machine columns true (register --check ok, hash unchanged). Business rule (cash follows the shop day, SPECBAL G2) belongs to books/accounting; not changed here. Nit: say it in FIELDS.md under the cash figure, a docs note for cb-docs. Prior: cb-api 2026-11-30 PR#1547 bankfix2 RE-SIGN at 325125bf67d3cf56 (diff read: lib/bank-status.js, bank-rec-log.js, books-practice.js, home-facts-bank.js): each client bank gains the ONE statusSlice (status, why, words, moved_minor, moved_signed_minor); route hash unchanged. One status object, money keys integer minor, additive only, errors unchanged, 13 machine columns true. Prior: cb-api (independent reviewer, not the builder) 2026-11-29 PR#1484 stage2 RE-SIGN at 325125bf67d3cf56 (route body unmoved, the answer changed): diff read for lib/books-practice.js (checkedPeriodOf, oldestOverdueOf, overdueListOf, markStatements/markFigures window, shape). GET /api/books-grants/practice checked.period gains follows ('overdue' | 'quarter'): when a return is overdue the period is the OLDEST overdue period (lib/return-overdue, the same one the Due cell names) and its start/end/label replace the quarter's; else the pack's quarter as before (follows 'quarter'); the no-table form { start, end: null, label: null, follows: 'quarter' } and null (no quarter yet) as before. The count window moves with it: markFigures reads from period.start to the earlier of period.end and today (bound params, same statements, the SAME resolver for label and window via row.checked_period, no new query or trip), so checked.n and checked.of now count the named period. Key names and types unchanged, follows is a new key of a closed two-word set, additive; no request key, status or code. 13 machine columns true. Nit: the practice page now shows a different period than the plain quarter when overdue: the screen must read follows, not assume a quarter. Business rule (the count follows the oldest overdue) belongs to the accounting/practice area; not changed here. || cb-api 2026-12-01 PR#1604 o60 RE-SIGN at 325125bf67d3cf56 (route body unmoved, the answer changed): diff read for lib/books-practice.js (lateReceivablesOf, openFiguresOf, statement terms column) and lib/finance-terms.js (daysReaderOf). GET /api/books-grants/practice clients[].health gains receivables_over60_disputed_minor (integer minor or null, the disputed part of receivables_over60_minor, which now includes it; null where the other health figures are null); receivables_over60_minor and share_pct now age by the one due reader (own due date, else date plus credit days). Additive key; the clients[] item node is open in api-output-shapes.json (no additionalProperties false), so the output allow-list passes the key and no shape entry is needed (the file is derived, not hand-edited); web-api.json carries no practice route so no web fixture twin; FIELDS.md row present. No request key, status or code; one statement, no new trip. 13 machine columns true (register --check ok, hash unchanged). Business rule (disputed money stays in the over-60 figure) belongs to finance/accounting; not changed here. Prior: cb-api 2026-11-30 PR#1547 bankfix2 RE-SIGN at 325125bf67d3cf56 (diff read: lib/bank-status.js, bank-rec-log.js, books-practice.js, home-facts-bank.js): each client bank gains the ONE statusSlice (status, why, words, moved_minor, moved_signed_minor); route hash unchanged. One status object, money keys integer minor, additive only, errors unchanged, 13 machine columns true. Prior: cb-api (independent reviewer, not the builder) 2026-11-29 PR#1484 stage2 RE-SIGN at 325125bf67d3cf56 (route body unmoved, the answer changed): diff read for lib/books-practice.js (checkedPeriodOf, oldestOverdueOf, overdueListOf, markStatements/markFigures window, shape). GET /api/books-grants/practice checked.period gains follows ('overdue' | 'quarter'): when a return is overdue the period is the OLDEST overdue period (lib/return-overdue, the same one the Due cell names) and its start/end/label replace the quarter's; else the pack's quarter as before (follows 'quarter'); the no-table form { start, end: null, label: null, follows: 'quarter' } and null (no quarter yet) as before. The count window moves with it: markFigures reads from period.start to the earlier of period.end and today (bound params, same statements, the SAME resolver for label and window via row.checked_period, no new query or trip), so checked.n and checked.of now count the named period. Key names and types unchanged, follows is a new key of a closed two-word set, additive; no request key, status or code. 13 machine columns true. Nit: the practice page now shows a different period than the plain quarter when overdue: the screen must read follows, not assume a quarter. Business rule (the count follows the oldest overdue) belongs to the accounting/practice area; not changed here.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "84c2e38c484b0c2f"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "books-practice.js"
    ],
