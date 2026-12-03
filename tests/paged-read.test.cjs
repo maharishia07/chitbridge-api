@@ -26,6 +26,11 @@ check('pageArgs handed a limit with a fallback is bounded', () => {
   const f = facts("const pg = PL.pageArgs({ page: req.query.page, limit: req.query.limit || 25 }, 25, 100); const r = await q('select 1'); res.json({ rows: r.rows });");
   assert.strictEqual(f.unasked, 'bounded');
 });
+check('firstPageOf (lib/page-limit: a limit with a fallback) answers one default page when nothing is asked: bounded (REQ-1133a)', () => {
+  const f = facts("const pg = PL.firstPageOf(req.query, 300, 1000); const r = await q('select 1'); res.json(PL.pageOut('rows', r.rows, pg));");
+  assert.deepStrictEqual([f.default, f.max, f.unasked], [300, 1000, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
 check('a list that reads a limit but names no maximum fails with no_server_max', () => {
   const f = facts("const n = Number(req.query.limit); const r = await q('select 1 limit $1', [n]); res.json({ rows: r.rows });");
   assert.deepStrictEqual([f.kind, f.max], ['list', null]);
