@@ -22,6 +22,8 @@ const naiveAsUtc = (() => {
   return (s) => (s == null ? s : tz(/[zZ]$|[+-]\d\d(:?\d\d)?$/.test(s) || /infinity$/.test(s) ? s : s.replace(/( BC)?$/, '+00$1')));
 })();
 pg.types.setTypeParser(1114, naiveAsUtc);                                          /* timestamp without time zone */
+/** ⭐ A `date` COLUMN ARRIVES AS 'YYYY-MM-DD' TEXT, NEVER A JS Date (laneDateCol, api #1650). node-pg builds a date at LOCAL midnight; String(d).slice(0, 10) of it is "Thu Oct 01" and toISOString() is the day BEFORE east of UTC. A calendar day has no clock or zone: the ONE enforcer keeps the text. Reader: books-engines.ymd (also reads a Date made in code or by a pool opened outside this file). A moment (1114 above, timestamptz) is untouched. Guard: tests/pg-date-string.test.cjs. */
+pg.types.setTypeParser(1082, (text) => text);                                       /* date */
 pg.defaults.parseInputDatesAsUTC = true;
 const SESSION_TZ = "SET TimeZone = 'UTC'";
 /* P1 speed money-01 F1 (1130): JIT OFF. The open-items statement (a recursive CTE) is costed at ~26M rows, which crosses jit_above_cost, and Postgres then spends 2.4-13.6 s COMPILING a query that runs in 30-120 ms (sit-ae2, 5,000 to 10,000 rows). This is an OLTP api: no statement here is long enough to repay a compile. Rides the same trips as the zone pin. */

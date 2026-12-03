@@ -79,10 +79,10 @@ const pad = (n) => String(n).padStart(2, '0');
     }
     const a = got[A.name].neu;
     ok('A by hand: cash 137000 = 7000 opening (period 0 counts) + 100000 + 50000 - 20000 (bank_od and the unroled asset left out)', Number(a.cash_minor) === 137000, a.cash_minor);
-    ok('A by hand: the quarter 10-12 holds sales 100000, income 105000, expense 80000, cost of sales 50000: profit 25000, margin 50.0', Number(a.profit_quarter_minor) === 25000 && Number(a.gross_margin_pct) === 50, JSON.stringify([a.profit_quarter_minor, a.gross_margin_pct]));
+    ok('A by hand: the quarter 10-12 holds sales 100000, income 105000, expense 80000, cost of sales 50000: profit 25000, margin 50.0', Number(a.profit_quarter_minor) === 25000 && Number(a.gross_sales_minor) === 100000 && Number(a.gross_cost_minor) === 50000 && require('../lib/books-report-period').marginPctOf(a.gross_sales_minor, a.gross_cost_minor) === 50, JSON.stringify([a.profit_quarter_minor, a.gross_sales_minor, a.gross_cost_minor])); /* RC8: the statement hands the sales and the cost of sales; the percent is the one rule's (books-report-period.marginPctOf) */
     ok('A one currency; B two', Number(a.currencies) === 1 && Number(got[B.name].neu.currencies) === 2, a.currencies);
     const g0 = got[G.name].neu;
-    ok('G the zero-row client: no profit, no margin, cash 0, 0 currencies', g0.profit_quarter_minor === null && g0.gross_margin_pct === null && Number(g0.cash_minor) === 0 && Number(g0.currencies) === 0, JSON.stringify(g0).slice(0, 300));
+    ok('G the zero-row client: no profit, no margin, cash 0, 0 currencies', g0.profit_quarter_minor === null && g0.gross_sales_minor === null && g0.gross_cost_minor === null && Number(g0.cash_minor) === 0 && Number(g0.currencies) === 0, JSON.stringify(g0).slice(0, 300));
     /* the client's own cash read (accountNet over the cash ledgers) = the practice cash, on the valid shops */
     const dbh = { query: (t, p) => c.query(t, p) };
     for (const s of [A, B, D, F]) {
