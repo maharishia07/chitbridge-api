@@ -569,6 +569,14 @@ router.get('/evidence/:id', auth, moneyReader, on, ...checked('GET /evidence/:id
  *  items once, so each payment's unapplied part is the engine's `outstanding` (the figure the preview and the outcome already use).
  *  M30: `advice` = { chit_id, state: none·sent·delivered·shared·disputed, shared_at } from the payments' b285 columns (one read) and my copy's chit status
  *  (one read) — 'none' for every line while b285 has not run (books-store adviceReady), never a 42703. */
+/** a statement line's reversal facts: what it reverses, what reversed it and why */
+function reversalOf(entryMeta) {
+  return { reverses_entry_id: entryMeta.reverses_entry_id || null, reversed_by: entryMeta.reversed_by || null, reversed_why: B.reversalWhy(entryMeta.reversed_narration) };
+}
+/** a statement line's words: the narration in words, else the event's plain name, else its type */
+function lineWords(item, entryMeta, said) {
+  return require('../lib/books-narration').inWords(item.narration, said) || WORD[entryMeta.event_type] || entryMeta.event_type || '';
+}
 /** one line of a party statement: the entry's money, its words, where it came from and (for a payment) the advice state; `read` holds what the statement read once (meta, byRef, lookup, said, adviceOf, payIdOf) */
 function statementLineOf(item, read) {
   const entryMeta = read.meta.get(String(item.entry_id)) || {},
@@ -576,7 +584,7 @@ function statementLineOf(item, read) {
     mine = pid && read.byRef ? read.byRef['pay:' + pid] : null;
   return {
     date: item.date,
-    what: require('../lib/books-narration').inWords(item.narration, read.said) || WORD[entryMeta.event_type] || entryMeta.event_type || '',
+    what: lineWords(item, entryMeta, read.said),
     ref: item.jv_no,
     source_chit_id: entryMeta.source_chit_id || null,
     source: read.lookup.has(String(item.entry_id)) ? sourceOf(read.lookup.get(String(item.entry_id))) : null, ...traceOf(read.lookup.get(String(item.entry_id))) /* P-H */,
@@ -586,9 +594,7 @@ function statementLineOf(item, read) {
     entry_id: item.entry_id || null,
     entry_no: item.jv_no || null,
     event_type: entryMeta.event_type || null,
-    reverses_entry_id: entryMeta.reverses_entry_id || null,
-    reversed_by: entryMeta.reversed_by || null,
-    reversed_why: B.reversalWhy(entryMeta.reversed_narration),
+    ...reversalOf(entryMeta),
     payment_id: pid,
     unapplied_minor: pid ? (mine ? -Number(mine.outstanding_minor) : 0) : null,
     advice: pid ? read.adviceOf(pid) : null
