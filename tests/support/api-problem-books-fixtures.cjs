@@ -72,7 +72,7 @@ const MANUAL_PREVIEW = { ok: true, kind: 'expense', voucher: { series: 'MJ', typ
 const SHOP_TERMS = { credit_days: 30, credit_limit_minor: null, interest: null, early: null };
 const PAID = { party_id: PARTY, amount_minor: 1000, mode: 'cash' };
 const PAYMENT_PATCH = (recorded) => ({ books: { recordPayment: async () => recorded, paySide: async () => 'customer', paymentOutcome: async () => OUTCOME, adviceFor: async () => ADVICE(true) }, store: { adviceReady: async () => true, payment: async () => PAY_ROW } });
-const ADVICE_PATCH_READY = (sendOk, set) => ({ store: { payment: async () => PAY_ROW, adviceReady: async () => true, setAdvice: async () => set, adviceStates: async () => ({ [CHIT]: 'sent' }) }, books: { adviceFor: async () => ADVICE(sendOk), sideOfAccount: async () => 'customer', paySide: async () => 'customer' } });
+const ADVICE_PATCH_READY = (sendOk, set) => ({ store: { payment: async () => PAY_ROW, adviceReady: async () => true, setAdvice: async () => set, adviceStates: async () => ({ [CHIT]: 'sent' }) }, books: { adviceFor: async () => ADVICE(sendOk), controlOf: async () => ({ account_id: null }), paySide: async () => 'customer' } });
 const OPENING_REFUSAL = (words, code) => Object.assign(new Error(words), { code, refused: true });
 const OPENING_PREVIEW = { currency: 'INR', date: DAY, debit_minor: 1000, credit_minor: 0, difference_minor: 1000, side: 'cr', bills: [], refusals: [], can_save: false };
 const OPENING_SAVED = { date: DAY, dates: [DAY], default_date: DAY, currency: 'INR', pinned: [], entries: [], lines: [], suspense_minor: 0 };

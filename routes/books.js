@@ -1190,7 +1190,7 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
       const p = await S.payment(h, e, id);
       if (!p) return null;
       const found = {}, advice = await B.adviceFor(h, e, p, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready: await S.adviceReady(h, e), found });
-      const side = (await B.sideOfAccount(h, e, found.pay_account_id)) || await B.paySide(h, e, p.party_id, p.direction, { payment_id: p.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
+      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, h, e, found.pay_account_id)) || await B.paySide(h, e, p.party_id, p.direction, { payment_id: p.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
       return Object.assign(advice, { direction: p.direction, side }); /* RAIL-146m: the side decides who may read the figures (FIN-146b: the derived side) */
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
