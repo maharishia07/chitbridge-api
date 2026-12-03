@@ -39090,6 +39090,7 @@
             "type": "number"
           },
           "next": {},
+          "more": {},
           "totals": {
             "type": "object"
           },
