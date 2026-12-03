@@ -13,6 +13,7 @@
  * Run: node tests/finance-followup.test.cjs
  */
 'use strict';
+require('../lib/country-setup-missing').requireAnswers = async () => null; /* W-28: these in-memory shops are not about the switch-on rule (tests/w28-switch-on-answers is) */
 const path = require('path');
 const http = require('http');
 const H = require('./support/books-harness.cjs');
