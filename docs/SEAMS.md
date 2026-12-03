@@ -17,7 +17,7 @@ of file each thing is; this says what already does the job.
 | 160 | `answer` | `availability.js` | from March; then nearest. |
 | 154 | `item` | `bank-band.js` |  |
 | 151 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 146 | `money` | `bill-privacy.js` | the api's line money: |
+| 147 | `money` | `bill-privacy.js` | the api's line money: |
 | 134 | `list` | `cap-flag.js` |  |
 | 130 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 128 | `entry` | `books-store.js` |  |
