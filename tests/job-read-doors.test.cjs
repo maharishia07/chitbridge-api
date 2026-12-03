@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * tests/job-read-doors.test.cjs - H-h1-008 (3 Dec 2026): the GUARD of the one read gate of a client job chit.
  * (1) every routes/*.js file with a GET/HEAD route that names a chit in its address is in lib/job-read-guard READ_DOORS and mounts jobReadGuard on that param (so a new door fails here, not in production);
@@ -62,7 +63,7 @@ const fake = (rows) => { const log = []; return { log, query: async (sql, params
   db = fake([{ everyone: false, job: { plug: 'client', role: 'adviser', subject: null } }]);
   check('a job chit that names no client is closed to a seat (fail closed)', (await register.mayReadJob(db, { entity_id: 'FIRM', chit_id: 'C', req: seat() })) === false);
   check('one function, two names (the messages door of routes/chits.js still says the old one)', register.mayReadJobThread === register.mayReadJob && typeof register.mayReadJob === 'function');
-  if (fail) process.exit(1);
+  if (fail) { process.exitCode = 1; return; }
   console.log('job-read-doors: ok');
   console.log(String(n) + ' checks');
 })();
