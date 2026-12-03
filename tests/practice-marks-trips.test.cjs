@@ -46,7 +46,7 @@ db.readBatch = async (entityId, actor, statements) => { /* the real one: the bin
   return statements.map((one) => { if (one.entity) { bound = String(one.entity); switches++; } return answer(bound, one.text, one.params); });
 };
 db.inlineSql = (text) => text;
-const P = require(lib('books-practice-marks.js'));
+const P = require('../lib/books-practice-marks.js');
 const rowsOf = (n) => Array.from({ length: n }, (_, i) => ({ entity_id: idOf(i), quarter_start: QS, setting: { country: 'AU', enabled: true, fy_start_month: 7 }, month_rows: [] }));
 let pass = 0, fail = 0;
 const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n         ' + String((e && e.message) || e).slice(0, 300)); } };
