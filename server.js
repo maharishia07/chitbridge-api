@@ -185,7 +185,6 @@ app.use(apiCsp);
 app.use(cors(corsOptions));
 app.use('/', require('./routes/preflight').withOptions(corsOptions)); // OPTIONS * — the browser preflight (moved to routes/preflight.js, same options, same place)
 
-
 /**
  * ⚠️ THE PROVIDER WEBHOOKS NEED THE RAW BODY, AND MUST CLAIM IT BEFORE express.json DOES.
  *
@@ -225,8 +224,7 @@ app.use((req, res, next) => {
   });
   next();
 });
-/* ACC-176b · X-Books-For is read only by the books screens: anywhere else it is refused, nothing done. ERR-14 (3 Dec): this door sits BELOW the logger, so its refusals (BOOKS_FOR_NOT_HERE, BOOKS_FOR_READ_ONLY) get a request line with code and id, like every other refusal */
-app.use(require('./middleware/books-grant').refuseElsewhere);
+app.use(require('./middleware/books-grant').refuseElsewhere); // ACC-176b · X-Books-For is read only by the books screens: anywhere else it is refused, nothing done. ERR-14 (3 Dec): this door sits BELOW the logger, so its refusals (BOOKS_FOR_NOT_HERE, BOOKS_FOR_READ_ONLY) get a request line with code and id, like every other refusal
 
 /* E01: the parsers sit BELOW the request id and the logger, so a body refused by the parser (413) still gets an id and a log line */
 app.use('/api/capture/webhook', express.raw({ type: () => true, limit: '2mb' }));
@@ -576,7 +574,6 @@ const SWEEPS = [
   ['books reconciler', () => require('./lib/books-reconcile')], /* ACC-266: the 30-second reconciler — a saved bill with no ledger entry is found and posted (BOOKS_RECONCILE=0 turns it off) */
   ['crm sweep', () => require('./lib/crm-followups')] /* the follow-up sweep → the bell, every 6 h, once a day per follow-up (CRM_SWEEP=0 turns it off) */
 ];
-
 /** open the port, warm the identity view, say where the api answers, then start each background sweep (one that will not start is said, never fatal) */
 function startServing() {
   app.listen(PORT, HOST, () => {
