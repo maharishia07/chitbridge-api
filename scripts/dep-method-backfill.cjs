@@ -8,14 +8,18 @@
 // CALLED BY Athi's land order: b923 (the column) → this file's SQL → the api deploy. This script only WRITES A FILE; it never connects to a database and never runs SQL.
 'use strict';
 /*
- * 1) Athi runs this READ-ONLY query (Supabase SQL editor, as postgres) after b923 and saves the one-cell JSON result as export.json:
- *      SELECT coalesce(jsonb_agg(s), '[]') FROM (
- *        SELECT e.entity_id, e.setting->>'country' AS country, e.setting->>'entity_basis' AS entity_basis, e.setting->>'functional_currency' AS currency,
+ * 1) Athi runs this READ-ONLY query (Supabase SQL editor, as postgres) AFTER b923 and saves the one-cell JSON result as export.json.
+ *    The books setting lives in books_setting (one row per shop: entity_id, country, functional_currency, pack_version, pack_history; baseline 000 + b914).
+ *    There is NO entity_basis column anywhere today (lib/books.js entityBasisOf: "Nothing holds it today"), so the api reads every shop under the pack's default
+ *    one-owner basis and this script does the same; the export carries no entity_basis. pack_version/pack_history are exported so a shop pinned to an older pack is read under it.
+ *      SELECT coalesce(jsonb_agg(s), '[]'::jsonb) FROM (
+ *        SELECT e.entity_id, e.country, e.functional_currency AS currency, e.pack_version, e.pack_history,
  *               (SELECT jsonb_agg(jsonb_build_object('asset_id', a.asset_id, 'asset_class', a.asset_class, 'cost_minor', a.cost_minor, 'currency', a.currency,
  *                       'put_to_use', a.put_to_use, 'dep_method', a.dep_method, 'dep_log', a.dep_log))
- *                  FROM fixed_asset a WHERE a.entity_id = e.entity_id AND jsonb_array_length(coalesce(a.dep_log, '[]')) > 0) AS assets
- *          FROM <the table that holds each shop's books setting> e) s WHERE s.assets IS NOT NULL;
- *    (cb-db names the settings table when it signs the file; the export shape is what this script reads: { entity_id, country, entity_basis, currency, assets: [...] }.)
+ *                  FROM fixed_asset a WHERE a.entity_id = e.entity_id AND jsonb_array_length(a.dep_log) > 0) AS assets
+ *          FROM books_setting e) s WHERE s.assets IS NOT NULL;
+ *    (fixed_asset.dep_log is jsonb NOT NULL DEFAULT '[]' (b891). The script reads { entity_id, country, currency, pack_version, pack_history, assets: [...] }.
+ *     ⚠️ DB-79 CHANGE still open in the code below: packPin.packAt({ country }) ignores pack_version/pack_history; pass the setting and each year's day.)
  * 2) node scripts/dep-method-backfill.cjs export.json > dep-method-backfill.sql
  * 3) Athi reads the file (every asset set says why; every asset left NULL says why) and runs it. The UPDATEs only touch rows whose dep_method is still NULL, so it is safe to repeat.
  */
