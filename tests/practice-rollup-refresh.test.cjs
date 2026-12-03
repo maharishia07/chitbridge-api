@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 /** tests/practice-rollup-refresh.test.cjs — the refresh writer, offline (no database): staleness, what is stored, and the enforcer that this file is the ONLY writer of client_health_summary (REQ D1).
  *  The SQL itself and the live read are proven by the integration job and the SIT run, not here.
  *  MUTANTS: a second lib file that writes the table → "one writer"; refreshFirm without noLog → "a refresh is not a look"; without uncapped → "no ceiling"; staleOf ignoring touched_at → "touched after compute". */
