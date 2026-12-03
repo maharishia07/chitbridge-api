@@ -45465,7 +45465,12 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "deprecated": true,
+            "x-sunset": "2027-03-03"
+          },
+          "access_note": {
+            "type": "string"
           }
         },
         "additionalProperties": false

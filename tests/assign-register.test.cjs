@@ -272,7 +272,7 @@ check('assign-bulk: chit_ids XOR { plug, role, subject_ids }, target null = the 
 check('A1 clientAccessOf: absent, null and all read all; assigned and any garbage word read assigned (fail closed, as clientAccessSql)', ['all', null, undefined].every((w) => register.clientAccessOf(w) === 'all') && ['assigned', 'x', ''].every((w) => register.clientAccessOf(w) === 'assigned'));
 const asReq = (identity, extra) => ({ identity: Object.assign({ identity_type: 'actor', parent_entity_id: 'P' }, identity), ...(extra || {}) });
 const ownerReq = { identity: { identity_type: 'entity', identity_id: 'P' } };
-check('A2 verdictOf: the partner may_assign, may_take false (holds nothing)', JSON.stringify(register.verdictOf(ownerReq)) === '{"may_assign":true,"may_take":false}');
+check('A2 verdictOf: the partner may_assign and (RW-02, Athi 3 Dec: the owner holds clients like any staff) may_take', JSON.stringify(register.verdictOf(ownerReq)) === '{"may_assign":true,"may_take":true}');
 check('A2 verdictOf: a manager hat may_assign and may_take', JSON.stringify(register.verdictOf(asReq({ hat: 'manager' }))) === '{"may_assign":true,"may_take":true}');
 check('A2 verdictOf: staff (act) neither: taking from the pool stays OFF', JSON.stringify(register.verdictOf(asReq({ hat: 'act' }))) === '{"may_assign":false,"may_take":false}');
 check('A2 verdictOf: an api key and a grant-synthetic manager neither', !register.verdictOf(asReq({ hat: 'manager' }, { api_key: 'k' })).may_assign && !register.verdictOf(asReq({ hat: 'manager', acting_for_grant: true })).may_assign);
