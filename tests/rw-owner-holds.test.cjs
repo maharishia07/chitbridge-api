@@ -27,8 +27,8 @@ const check = (name, ok, extra) => { n++; if (!ok) { fail++; console.log('  FAIL
     return { row, sql: (seen[1] || {}).sql || '' };
   };
   const forClient = await askedFor('client'), forTask = await askedFor('task');
-  check('RW-02: the owner arm is in the question for a CLIENT (the seat word)', /OR identity_id = \$2/.test(forClient.sql) && !!forClient.row, forClient.sql);
-  check('RW-02: and NOT for a task (a task stays with an editor of the team)', !/OR identity_id = \$2/.test(forTask.sql), forTask.sql);
+  check('RW-02: the owner arm is in the question for a CLIENT (the seat word)', /OR \(identity_id = \$1 AND identity_id = \$2/.test(forClient.sql) && !!forClient.row && /^SELECT [^;]* FROM identities WHERE identity_id = \$1 AND parent_entity_id = \$2 AND identity_type = 'actor'/.test(forClient.sql), forClient.sql);
+  check('RW-02: and NOT for a task (a task stays with an editor of the team)', !/identity_id = \$2\)/.test(forTask.sql) && !/OR \(identity_id/.test(forTask.sql), forTask.sql);
 
   const register = require('../lib/assign-register');
   const ownerReq = { identity: { identity_id: OWNER, identity_type: 'entity' } };
