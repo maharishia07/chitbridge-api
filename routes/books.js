@@ -153,17 +153,17 @@ const countrySetup = require('../lib/country-setup');
 async function gateOn(req, res, next, whenOff) {
   try {
     const e = ctx(req);
-    let st = null;
-    const s = await withEntity(e, async (h) => {
-      st = await countrySetup.gate(h, e);
-      return B.settingOf(h, e);
+    let countryState = null;
+    const setting = await withEntity(e, async (handle) => {
+      countryState = await countrySetup.gate(handle, e);
+      return B.settingOf(handle, e);
     });
-    if (!s || !s.enabled) {
-      if (whenOff) return await whenOff(req, res, e, st); /* WALK S S-F-07: a read of a shop with nothing yet answers empty, 200 (empty is not missing) */
+    if (!setting || !setting.enabled) {
+      if (whenOff) return await whenOff(req, res, e, countryState); /* WALK S S-F-07: a read of a shop with nothing yet answers empty, 200 (empty is not missing) */
       return problem(req, res, { status: 404, code: 'LEDGER_OFF', detail: 'This shop has not switched the ledger on.', legacy: { error: SAID.notFound } });
     }
-    req.books = s;
-    req.booksCountry = st || null;
+    req.books = setting;
+    req.booksCountry = countryState || null;
     next();
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 }
