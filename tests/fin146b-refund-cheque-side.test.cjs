@@ -72,8 +72,11 @@ const { ok, eq, done } = counter();
   eq('UNCHANGED, direction in: the receipt cheque\'s money row stays -10000 (a usual payment\'s sign)', rowSum('pay:' + iid), -10000);
 
   console.log('\n── OUT · a cheque out on a creditors bill (a usual payment) keeps its row -');
-  await q('POST', '/entries', { narration: 'bill', date: D, client_ref: 'bill-1', lines: [{ code: code('purchases') || '5000', dr_minor: 30000 }, { code: code('creditors'), cr_minor: 30000, party_id: CUST }] });
-  const out = await pay('out', 30000, { mode: 'cheque', cheque_no: '000204', cheque_bank: 'Test Bank', cheque_date: D, allocate: 'oldest_first' });
+  /* a customer-only party (no credit held) with a creditors bill: Mala still holds a 200.00 advance, which the ADV rule refunds first, so this case is its own party */
+  const C3 = '55555555-5555-4555-8555-555555555555';
+  T.parties.push({ owner: SHOP, party_id: C3, party_no: 'P-00003', name: 'Rani', customer: true, credit_days: 10 });
+  await q('POST', '/entries', { narration: 'bill', date: D, client_ref: 'bill-1', lines: [{ code: code('purchases') || '5000', dr_minor: 30000 }, { code: code('creditors'), cr_minor: 30000, party_id: C3 }] });
+  const out = await pay('out', 30000, { party_id: C3, mode: 'cheque', cheque_no: '000204', cheque_bank: 'Test Bank', cheque_date: D, allocate: 'oldest_first' });
   const oid = out.body.payment && out.body.payment.payment_id;
   await step(oid, 'deposited');
   ok('cleared', (await step(oid, 'cleared')).status === 200, JSON.stringify(out.body));
