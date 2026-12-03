@@ -287,6 +287,12 @@
   404,
   500
  ],
+ "GET /api/books/assets/:id/missed-years": [
+  401,
+  403,
+  404,
+  500
+ ],
  "GET /api/books/attention": [
   401,
   403,
@@ -2076,6 +2082,18 @@
   500
  ],
  "POST /api/books/assets/:id/dispose": [
+  401,
+  403,
+  404,
+  500
+ ],
+ "POST /api/books/assets/:id/method": [
+  401,
+  403,
+  404,
+  500
+ ],
+ "POST /api/books/assets/:id/missed-years": [
   401,
   403,
   404,

@@ -17,6 +17,9 @@ const INFRA = [
   'bank-statement-page.js',
   'bill-checks.js',
   'books-evidence.js',
+  'books-dep-parts.js', /* the depreciation pieces split out of books-period: hand each asset's method to the engine, relay its answer, name a run's ref; the engine works every figure */
+  'books-missed-years.js', /* REQ rule 16: previews and posts an asset's missed years; the ENGINE works every figure, the api's one minor-unit arithmetic adds them */
+  'books-year-waits.js', /* names what a year close waits on (assets, method, the shop's day); no figure, no rule */
   'books-start.js', /* PATTERN-A: the books' start day, one reader; dates only, no money or tax rule */
   'books-box-rows.js', /* W-40: lists a return box's ledgers from the rows it was read from; no sum, no rule */
   'books-tax-invoice-mark.js', /* W-42: writes the owner's held word through review-mark after a post; no rule, no money */
@@ -128,6 +131,7 @@ const INFRA = [
   'connect-asks.js', 'connect-caps.js', 'firm-invite.js', 'books-visits.js', 'home-facts-network.js', /* firm-connect-1138: who asked to connect and waits, the caps on asking, the fixed invite e-mail, the grouping of Who-looked into visits: plumbing between a screen and edge rows, no money or tax rule (INFRA) */
 ];
 const PENDING = [
+  'dep-method-backfill.js', /* REQ-DEPRECIATION-METHOD rule 13: adds the posted lines of a year and an opening value to hand the engine; the engine alone works the figures (cb-capability decides if the opening arithmetic moves into it) */
   'books-opening.js',
   'books-report-period.js',
   'books-return-split.js',

@@ -1752,7 +1752,19 @@ l16-scale: a CACHE of a year's carried-forward opening, never a book; read only 
 | Route | Key | Meaning |
 |---|---|---|
 | table `fixed_asset` (kept by migrations/b891_fixed_asset_schedule.sql; not sent in any answer) | `dep_log` | jsonb list of `{ ref, fy, minor }`: what each depreciation run (its journal source_ref) charged this asset, so reversing that entry takes exactly that back and the run can be made again. Written by lib/books-assets.js (addDepreciation, undoDepreciation). |
-| table `fixed_asset` (kept by migrations/b923_fixed_asset_dep_method.sql; not sent in any answer yet) | `dep_method` | text, NULL = not chosen (never back-filled, never defaulted): the country-pack code of the depreciation method a person chose for this one asset (e.g. prime_cost, diminishing_value, slm, wdv). No SQL CHECK; the engine validates it against the pack's list. REQ-DEPRECIATION-METHOD rule 13. Written and read by lib/books-assets.js (cb-accounting's PR). |
+| table `fixed_asset` (kept by migrations/b923_fixed_asset_dep_method.sql; sent as `method` on the register, the schedule and the run) | `dep_method` | text, NULL = not chosen (never defaulted; set only by a person, or by the one logged backfill that reads the posted figures: lib/dep-method-backfill.js): the country-pack code of the depreciation method a person chose for this one asset (e.g. prime_cost, diminishing_value, slm, wdv). No SQL CHECK; the engine validates it against the pack's list. REQ-DEPRECIATION-METHOD rule 13. Written ONLY by Assets.setMethod (lib/books-assets.js, atomic, refused once the asset has a dep_log line); read by Assets.methods. |
+
+## Depreciation by asset: choice, comparison, the ones still to choose (REQ-DEPRECIATION-METHOD, 3 Dec 2026)
+
+| Route | Key | Meaning |
+|---|---|---|
+| `GET /api/books/assets`, `GET /api/books/depreciation/schedule` (each asset) | `method` | The method this asset is charged by: the person's choice, or the one a one-method basis has; null while nobody chose. The engine resolves it; the api never fills it. |
+| `GET /api/books/assets` (each asset) | `needs_method` | true while a person still has to choose this asset's method (nothing is posted for it). The screen says "choose a method", never "0 due". |
+| `GET /api/books/depreciation/schedule` (each asset) | `compare` | For an asset with no method: the engine's side-by-side { id, class, options: [{ method, amount }], recommended, recommended_reason } (the larger deduction is MARKED, never chosen). null otherwise. |
+| `GET /api/books/depreciation/schedule`, `POST /api/books/depreciation/run` | `needs_method` | The ids of the assets left out because no method was chosen (the run posts the others only). Empty when every asset has one. |
+| `GET /api/books/depreciation/schedule`, `POST /api/books/depreciation/run` | `recommendation` | The engine's comparison for the year: { by_asset, by_class }, each with its options and the marked method. Relayed unchanged; null for a basis with no method to choose. |
+| `POST /api/books/assets/:id/method` | `method`, `asset_id` | The choice kept for the asset (a code the country pack lists). Refused with DEP_METHOD_POSTED once anything is posted for the asset. |
+| `GET /api/books/year/:fy/status` (refusals) | `depreciation_method_not_chosen` | A named line (not a block) listing the assets the year close is still waiting on a method for. |
 
 ## PUT/GET /api/governance/country-setup · `asks` · `asked` · body `particulars` (AE-F-03, 2026-11-21)
 
