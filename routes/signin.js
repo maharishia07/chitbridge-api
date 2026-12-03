@@ -123,12 +123,12 @@ router.post('/logout', auth, personOnly, ...contract.checked('POST /logout', sch
 router.get('/sessions', auth, personOnly, ...contract.checked('GET /sessions', schemaOptions), async (req, res) => {
   try {
     const devices = await sessions.devicesOf(query, shopOf(req));
-    const t = Math.floor(Date.now() / 1000),
+    const nowSeconds = Math.floor(Date.now() / 1000),
       out = [];
     for (const [device_id, d] of Object.entries(devices)) {
       if (!d || d.revoked_at) continue;
       for (const s of d.sessions || []) {
-        if (!s || s.by !== me(req) || Number(s.exp) <= t) continue;
+        if (!s || s.by !== me(req) || Number(s.exp) <= nowSeconds) continue;
         out.push({
           jti: s.jti,
           device_id,
@@ -151,7 +151,7 @@ router.get('/sessions', auth, personOnly, ...contract.checked('GET /sessions', s
 router.get('/devices', auth, personOnly, ownerOnly, ...contract.checked('GET /devices', schemaOptions), async (req, res) => {
   try {
     const devices = await sessions.devicesOf(query, shopOf(req));
-    const t = Math.floor(Date.now() / 1000);
+    const nowSeconds = Math.floor(Date.now() / 1000);
     res.json({
       devices: Object.entries(devices).map(([device_id, d]) => ({
         device_id,
@@ -162,7 +162,7 @@ router.get('/devices', auth, personOnly, ownerOnly, ...contract.checked('GET /de
         seen: d.seen || null,
         revoked_at: d.revoked_at || null,
         till_prefix: (d.till && d.till.prefix) || null,
-        sessions: (d.sessions || []).filter((item) => item && Number(item.exp) > t).length
+        sessions: (d.sessions || []).filter((item) => item && Number(item.exp) > nowSeconds).length
       }))
     });
   } catch (e) {
@@ -390,10 +390,9 @@ async function stagePendingUserId(row, typed) {
  * (valid, nobody else holds it) ONLY IF the verify request body repeats that same id as user_id or id (the owner's consent to the value); otherwise verify succeeds without renaming. Either way the staging is cleared. No staged id → the one email_verified statement, as before.
  */
 async function markVerified(identity, body) {
-  const marked = await boundRead(query, identity.identity_id, `UPDATE identities i SET email_verified = TRUE FROM (SELECT email_verified AS was FROM identities WHERE identity_id = $1) o WHERE i.identity_id = $1 RETURNING i.policy_flags->>'pending_user_id' AS pending_user_id, o.was AS was_verified`, [identity.identity_id]); /* W3-03: o.was = the flag BEFORE this write */
-  const wasVerified = !!(marked && marked.rows && marked.rows[0] && marked.rows[0].was_verified === true);
+  const marked = await boundRead(query, identity.identity_id, `UPDATE identities SET email_verified = TRUE FROM (SELECT email_verified AS was FROM identities WHERE identity_id = $1) o WHERE identities.identity_id = $1 RETURNING policy_flags->>'pending_user_id' AS pending_user_id, o.was AS was_verified`, [identity.identity_id]); require('../lib/signin-existing').note(body, marked); /* W3-03: o.was = the flag BEFORE this write */
   const staged = marked && marked.rows && marked.rows[0] ? marked.rows[0].pending_user_id : null; // read on the write that proves the mailbox: the sign-in SELECT stays as it was
-  if (!staged) return wasVerified;
+  if (!staged) return;
   const typedUserId = (body && (body.user_id || body.id)) || '';
   const consented = String(typedUserId).trim().toLowerCase() === staged;
   try {
@@ -405,10 +404,7 @@ async function markVerified(identity, body) {
   } catch (e) {
     log.fellBack('signin markVerified: the staged User ID was not applied — the account keeps its first one', e);
   }
-  return wasVerified; /* W3-03: true = this e-mail already had a verified sign-in before this code */
 }
-/** W3-03 · alreadyRegistered(wasVerified, body) — the register panel (the only sender of agreed_at) verified an e-mail that ALREADY had a verified sign-in: the answer says so, AFTER the right code (the mailbox is proved, so it tells nothing to a stranger). Never set for a plain sign-in. */
-const alreadyRegistered = (wasVerified, body) => wasVerified === true && !!body && typeof body.agreed_at === 'string' && body.agreed_at !== '';
 /** the existing account's id; at the register door (not login mode) a pending account first STAGES the User ID typed again (SEC-109) */
 async function accountIdAfterRestart(req, row) {
   if (req.signinDoor === 'register' && req.body.mode !== 'login') await stagePendingUserId(row, req.body.user_id);
@@ -652,9 +648,8 @@ async function verify(req, res) {
      * through all of this; running it on the actor's own id would mint a second, bogus governance stamp.
      */
     let mintedConstitution = null;
-    let wasVerified = false;
     if (identity.identity_type !== 'actor' && identity.identity_type !== 'customer') {
-      wasVerified = await markVerified(identity, req.body);
+      await markVerified(identity, req.body);
 
       /**
        * ⭐⭐ THE GOVERNANCE LAYER THE BROWSER WORKED OUT ([REG-2]/[REG-3]). ⚠️ COALESCE, NEVER OVERWRITE — this runs on every
@@ -829,7 +824,6 @@ async function verify(req, res) {
        * only when a co-assist just signed in by code and holds no PIN yet.
        */
       ...(identity.identity_type === 'actor' && !identity.pin_hash ? { requires_pin_setup: true } : {}),
-      ...(alreadyRegistered(wasVerified, req.body) ? { already_registered: true } : {}), /* W3-03: the registration form met an existing shop: the page says so, in words */
       entity: {
         identity_id: identity.identity_id,
         bridge_id: identity.bridge_id,
@@ -1008,7 +1002,7 @@ const padded = (handler) => (req, res, next) => {
   req.contactPad = contactShaped(typedByVerify(req)) ? identityAuth.CONTACT_HASHES - 1 : 0;
   return handler(req, res, next);
 };
-const verifyDoor = padded(junkAsUnknown(verify, typedByVerify));
+const verifyDoor = require('../lib/signin-existing').answering(padded(junkAsUnknown(verify, typedByVerify))); /* W3-03: already_registered, after the right code only */
 // @does A mobile, e-mail or User ID typed at sign-in, no sign-in needed -> we find the account and send the first code (a new e-mail is not registered here but at /api/entities/register) -> a plain answer that never reveals who exists.
 router.post('/ask', door('signin'), ...contract.checked('POST /ask', schemaOptions), askChecks, validate, askAccountCap, askDoor);
 // @does The code or PIN typed with the account id, no sign-in needed -> we check it, open the shop's account if first time and start a session -> a session token or a refusal.
@@ -1018,5 +1012,5 @@ router.post('/pin', auth, ...contract.checked('POST /pin', schemaOptions), pinCh
 router.openapi = { paths: contract.pathsOf(), schemas: {} }; // S9: the five routes that read an input (lib/signin-contract.js)
 
 router.handlers = { ask: askDoor, verify: verifyDoor, pin, checkLogin };
-Object.assign(router, { alreadyRegistered, askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
+Object.assign(router, { askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
 module.exports = router;
