@@ -38,5 +38,17 @@ ok('the plan sets A1 (from NULL, with its source), lists A2, leaves A3 (already 
   plan.set.length === 1 && plan.set[0].asset_id === 'A1' && plan.set[0].from === null && plan.set[0].to === 'prime_cost' && /dep_log figures/.test(plan.set[0].source) && plan.listed.length === 1 && plan.listed[0].asset_id === 'A2', JSON.stringify(plan));
 const decoy = Backfill.backfillPlan([Object.assign(asset([line('2026-27', 200000)]), { shop_setting_method: 'diminishing_value' })], ctx);
 ok('a shop setting never decides it: the same asset still reads prime_cost from its figures', decoy.set[0].to === 'prime_cost');
+/* the script that writes the SQL file Athi runs: one UPDATE for the asset set, a comment for the one left NULL, nothing for the one already chosen, and it never connects */
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const exportFile = path.join(os.tmpdir(), 'dep-method-export-' + process.pid + '.json');
+fs.writeFileSync(exportFile, JSON.stringify([{ entity_id: 'E1', country: 'AU', entity_basis: 'company', currency: 'AUD', assets: [asset([line('2026-27', 200000)]), asset([line('2026-27', 123456)], { asset_id: 'A2' }), asset([line('2026-27', 200000)], { asset_id: 'A3', dep_method: 'diminishing_value' })] }]));
+const written = spawnSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'dep-method-backfill.cjs'), exportFile], { encoding: 'utf8', windowsHide: true });
+fs.unlinkSync(exportFile);
+const sql = written.stdout || '';
+ok('the script writes ONE guarded UPDATE for the asset set (WHERE dep_method IS NULL), a LEFT NULL comment for the one no method reproduces, nothing for the chosen one',
+  written.status === 0 && (sql.match(/^UPDATE fixed_asset/gm) || []).length === 1 && /dep_method = 'prime_cost' WHERE entity_id = 'E1' AND asset_id = 'A1' AND dep_method IS NULL/.test(sql) && /LEFT NULL .*asset A2/.test(sql) && !/A3/.test(sql), written.stderr + sql);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
