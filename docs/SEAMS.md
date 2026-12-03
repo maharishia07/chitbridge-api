@@ -11,13 +11,13 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 233 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 231 | `rows` | `crm.js` | still in them: |
-| 211 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 212 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 201 | `words` | `variant.browser.js` |  |
 | 168 | `withEntity` | `books-hooks.js` |  |
 | 158 | `answer` | `availability.js` | from March; then nearest. |
 | 153 | `item` | `bank-band.js` |  |
 | 151 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 144 | `money` | `bill-privacy.js` | the api's line money: |
+| 145 | `money` | `bill-privacy.js` | the api's line money: |
 | 130 | `list` | `cap-flag.js` |  |
 | 127 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 125 | `entry` | `books-store.js` |  |
@@ -55,12 +55,12 @@ of file each thing is; this says what already does the job.
 | 71 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 71 | `named` | `bank-rec-log.js` | W15-71: |
 | 71 | `shape` | `books-practice.js` | a client's practice row: |
+| 71 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 71 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 70 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
+| 70 | `view` | `books-payables.js` | group: |
 | 70 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
-| 70 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 69 | `facts` | `bill-steps.js` | MY state_log — |
-| 69 | `view` | `books-payables.js` | group: |
 | 69 | `account` | `home-facts.js` | OMITTED: |
 | 68 | `body` | `books-acting.js` | a write's body: |
 | 68 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
@@ -196,6 +196,7 @@ of file each thing is; this says what already does the job.
 | 25 | `held` | `books-grant-api.js` |  |
 | 25 | `account` | `cap-settings.js` |  |
 | 25 | `said` | `cap-shop.js` |  |
+| 25 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |
 | 25 | `update` | `folder-rules.js` |  |
 | 25 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
 | 25 | `totals` | `orders.js` | ONE READER for what an order comes to, so no screen adds up its own version |
@@ -208,4 +209,3 @@ of file each thing is; this says what already does the job.
 | 24 | `shows` | `edition.js` |  |
 | 24 | `label` | `bill-privacy.js` | label(step, mine) — |
 | 24 | `terms` | `books-store-parties.js` | the party's credit terms, from whichever list holds them (a customer's for a sale, a supplier's for a purchase |
-| 24 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |

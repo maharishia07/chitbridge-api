@@ -611,24 +611,24 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
         opening_minor: st.opening_minor,
         closing_minor: st.closing_minor,
         lines: st.rows.map((item) => {
-          const m = meta.get(String(item.entry_id)) || {},
-            pid = payIdOf(m),
+          const entryMeta = meta.get(String(item.entry_id)) || {},
+            pid = payIdOf(entryMeta),
             mine = pid && byRef ? byRef['pay:' + pid] : null;
           return {
             date: item.date,
-            what: require('../lib/books-narration').inWords(item.narration, said) || WORD[m.event_type] || m.event_type || '',
+            what: require('../lib/books-narration').inWords(item.narration, said) || WORD[entryMeta.event_type] || entryMeta.event_type || '',
             ref: item.jv_no,
-            source_chit_id: m.source_chit_id || null,
+            source_chit_id: entryMeta.source_chit_id || null,
             source: lookup.has(String(item.entry_id)) ? sourceOf(lookup.get(String(item.entry_id))) : null, ...traceOf(lookup.get(String(item.entry_id))) /* P-H */,
             dr_minor: item.dr_minor,
             cr_minor: item.cr_minor,
             running_minor: item.running_minor,
             entry_id: item.entry_id || null,
             entry_no: item.jv_no || null,
-            event_type: m.event_type || null,
-            reverses_entry_id: m.reverses_entry_id || null,
-            reversed_by: m.reversed_by || null,
-            reversed_why: B.reversalWhy(m.reversed_narration),
+            event_type: entryMeta.event_type || null,
+            reverses_entry_id: entryMeta.reverses_entry_id || null,
+            reversed_by: entryMeta.reversed_by || null,
+            reversed_why: B.reversalWhy(entryMeta.reversed_narration),
             payment_id: pid,
             unapplied_minor: pid ? (mine ? -Number(mine.outstanding_minor) : 0) : null,
             advice: pid ? adviceOf(pid) : null
@@ -2134,6 +2134,7 @@ async function compareRead(req) {
 // @does A snapshot id in -> we compare each line of the old package's report with our books and name the cause of each difference -> the comparison.
 router.get('/compare/:id', auth, noKey, on, moneyReader, ...checked('GET /compare/:id'), async (req, res) => {
   try {
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ONEP-4/F1: the compare holds our TB / P&L / BS, refused like /pl, before the snapshot is even looked up */
     res.json(await compareRead(req));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2143,10 +2144,11 @@ router.get('/compare/:id', auth, noKey, on, moneyReader, ...checked('GET /compar
 // @does A snapshot id in -> we make the same comparison as above -> a CSV file for the auditor.
 router.get('/compare/:id/csv', auth, noKey, on, moneyReader, ...checked('GET /compare/:id/csv'), async (req, res) => {
   try {
-    const r = await compareRead(req);
+    if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return; /* ONEP-4/F1: the compare holds our TB / P&L / BS, refused like /pl, before the snapshot is even looked up */
+    const compared = await compareRead(req);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="parallel-run-' + r.snapshot.period_to + '.csv"');
-    res.send(PR.csv(r, r.currency));
+    res.setHeader('Content-Disposition', 'attachment; filename="parallel-run-' + compared.snapshot.period_to + '.csv"');
+    res.send(PR.csv(compared, compared.currency));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
