@@ -1243,8 +1243,8 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       return { rows, names, books, me: await meName(req, handle, entity) };
     });
     const R = require('../lib/rail'),
-      lvl = R.byLevel(levelOf(req), 'ask');
-    const rail_chits = railChitsOf(req, out.rows);
+      lvl = R.byLevel(levelOf(req), 'ask'),
+      rail_chits = railChitsOf(req, out.rows);
     const parties = [...out.names.values()]
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
