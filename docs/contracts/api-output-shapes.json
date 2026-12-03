@@ -5980,6 +5980,7 @@
           "balanced",
           "parked",
           "items_total",
+          "page",
           "limit"
         ],
         "properties": {
@@ -6068,6 +6069,9 @@
             }
           },
           "items_total": {
+            "type": "number"
+          },
+          "page": {
             "type": "number"
           },
           "limit": {

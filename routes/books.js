@@ -153,17 +153,17 @@ const countrySetup = require('../lib/country-setup');
 async function gateOn(req, res, next, whenOff) {
   try {
     const e = ctx(req);
-    let st = null;
-    const s = await withEntity(e, async (h) => {
-      st = await countrySetup.gate(h, e);
-      return B.settingOf(h, e);
+    let countryState = null;
+    const setting = await withEntity(e, async (handle) => {
+      countryState = await countrySetup.gate(handle, e);
+      return B.settingOf(handle, e);
     });
-    if (!s || !s.enabled) {
-      if (whenOff) return await whenOff(req, res, e, st); /* WALK S S-F-07: a read of a shop with nothing yet answers empty, 200 (empty is not missing) */
+    if (!setting || !setting.enabled) {
+      if (whenOff) return await whenOff(req, res, e, countryState); /* WALK S S-F-07: a read of a shop with nothing yet answers empty, 200 (empty is not missing) */
       return problem(req, res, { status: 404, code: 'LEDGER_OFF', detail: 'This shop has not switched the ledger on.', legacy: { error: SAID.notFound } });
     }
-    req.books = s;
-    req.booksCountry = st || null;
+    req.books = setting;
+    req.booksCountry = countryState || null;
     next();
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 }
@@ -1314,7 +1314,7 @@ router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req
   try {
     const e = ctx(req), from = req.query.from ? dateQ(req.query.from) : null,
       to = req.query.to ? dateQ(req.query.to) : null,
-      marksPage = BANK_LOG.marksPageOf(req.query); /* the NEWEST marks, a page of at most 5000; marks_limit=0 reads none (the Bank home) */
+      marksPage = BANK_LOG.marksPageOf(req.query.limit == null || req.query.limit === '' ? req.query : Object.assign({}, req.query, { limit: String(pageLimit.limitOf(req.query.limit, 200, 200)) })); /* the standard limit is a list page size (1 to 200, limitOf); marks_limit keeps its own 0 to 5000; the NEWEST marks, marks_limit=0 reads none (the Bank home) */
     if (await costBlindStops(req, res, e)) return;
     const out = await withEntity(e, async (handle) => {
       const account = await bankAccountOf(handle, e, req.query.account);
