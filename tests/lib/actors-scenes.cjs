@@ -331,7 +331,7 @@ function extras(tools) {
   ];
 
   /* ── PUT /api/actors/assign/:chit_id: pull · push · return (a mode switch: flagged, not split) ── */
-  const CHIT_ROW = (more) => row(/SELECT cs\.\*, i\.display_name as actor_name/, Object.assign({}, PERSON_ROW, more));
+  const CHIT_ROW = (more) => row(/SELECT cs\.\*, i\.identity_id AS person_id/, Object.assign({}, PERSON_ROW, more));
   const TARGET = ASSIGNABLE('identity_id, display_name, current_task_count, max_tasks', { identity_id: OTHER, display_name: 'Meena', current_task_count: 0, max_tasks: 10 });
   const assign = [
     X('assign-unknown-action', 'PUT ' + at('/assign/:chit_id'), 400, { body: { action: 'steal' } }),

@@ -1024,15 +1024,13 @@
   {
    "code": "ASSIGN_AT_CAPACITY",
    "status": "409",
-   "title": "Already full",
-   "shopkeeper": "This person already holds as many tasks as they can take.",
-   "hint": "Pick someone else, or raise their limit.",
+   "title": "Retired: not raised",
+   "shopkeeper": "RETIRED 3 Dec 2026 — a hand-assign is never refused on the task limit (DECISIONS-SLICE1 line 151: the limit steers auto-assign only), so the bulk door now warns instead and the auto door does not raise it.",
+   "hint": "Nothing to do: the answer says who went over the limit.",
    "owner_area": "actors",
    "since": "2026-11-17",
-   "raised_by": [
-    "POST /api/chits/assign-bulk",
-    "POST /api/chits/hand-over-all"
-   ]
+   "raised_by": [],
+   "mark": "dead"
   },
   {
    "code": "ASSIGN_HELD_BY_OTHER",
@@ -6014,6 +6012,17 @@
    "raised_by": [
     "GET /api/books/bank/statement-files"
    ]
+  },
+  {
+   "code": "CURSOR_STALE",
+   "status": "400",
+   "title": "The list changed",
+   "shopkeeper": "The list changed, so it starts again from the top.",
+   "hint": "Reload the page of clients.",
+   "owner_area": "books-grants",
+   "since": "2026-12-03",
+   "raised_by": [],
+   "mark": "api-only"
   },
   {
    "code": "CYCLE",
@@ -15192,6 +15201,39 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen"
    ]
+  },
+  {
+   "code": "ROLLUP_PENDING",
+   "status": "varies",
+   "title": "Being prepared",
+   "shopkeeper": "This client's figures are being prepared and will show soon.",
+   "hint": "Check again in a few minutes.",
+   "owner_area": "books-grants",
+   "since": "2026-12-03",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "ROLLUP_REFRESHING",
+   "status": "varies",
+   "title": "Figures are old",
+   "shopkeeper": "These figures are from an earlier day and are being refreshed.",
+   "hint": "Wait for the refresh, or check the date shown.",
+   "owner_area": "books-grants",
+   "since": "2026-12-03",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "ROLLUP_STALE",
+   "status": "varies",
+   "title": "Figures are from earlier",
+   "shopkeeper": "These figures are from earlier today or yesterday; the date is shown.",
+   "hint": "Nothing to do; they refresh by themselves.",
+   "owner_area": "books-grants",
+   "since": "2026-12-03",
+   "raised_by": [],
+   "mark": "api-only"
   },
   {
    "code": "ROOT_HANDLE_NEEDED",

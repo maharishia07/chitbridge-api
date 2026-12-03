@@ -86,35 +86,37 @@ const reqOf = (body) => ({ body, identity: { identity_id: FIRM, identity_type: '
   log = [];
   const ids = Array.from({ length: 12 }, (_, i) => chitId(i + 1));
   const tasks = await bulkAssign(reqOf({ chit_ids: ids, target_actor_id: SEAT }));
-  check('12 task chits, cap 10: assigned 10', tasks.assigned.length === 10, String(tasks.assigned.length));
-  check('12 task chits, cap 10: 2 skipped ASSIGN_AT_CAPACITY "at capacity (10)"', tasks.skipped.length === 2 && tasks.skipped.every((s) => s.code === 'ASSIGN_AT_CAPACITY' && s.reason === 'at capacity (10)'), JSON.stringify(tasks.skipped).slice(0, 200));
-  check('12 task chits: 10 take writes', countWrites() === 10, String(countWrites()));
+  check('12 task chits, cap 10: all 12 assigned (a hand-assign is never refused on the cap, DECISIONS-SLICE1 line 151)', tasks.assigned.length === 12 && tasks.skipped.length === 0, JSON.stringify([tasks.assigned.length, tasks.skipped]).slice(0, 200));
+  check('12 task chits, cap 10: the answer carries the ONE overload sentence (one line for the one person)', /^Seat already has 0 of a maximum 10 tasks\. This makes 12: you are overloading them\.$/.test(tasks.access_note || ''), String(tasks.access_note));
+  check('12 task chits: 12 take writes (tasks are counted)', countWrites() === 12, String(countWrites()));
 
   /* a mixed batch: 3 jobs first, then 12 tasks */
   const mixed = Array.from({ length: 15 }, (_, i) => chitId(i + 1));
   plugOfChit = { [mixed[0]]: 'client', [mixed[1]]: 'client', [mixed[2]]: 'client' };
   log = [];
   const mix = await bulkAssign(reqOf({ chit_ids: mixed, target_actor_id: SEAT }));
-  check('mixed 3 jobs + 12 tasks: jobs never capped, tasks stop at 10: assigned 13, skipped 2', mix.assigned.length === 13 && mix.skipped.length === 2, JSON.stringify([mix.assigned.length, mix.skipped.length]));
-  check('mixed: only the 10 tasks are counted (10 writes)', countWrites() === 10, String(countWrites()));
+  check('mixed 3 jobs + 12 tasks: all 15 assigned, nothing skipped; only the tasks go over (2)', mix.assigned.length === 15 && mix.skipped.length === 0 && /you are overloading them/.test(mix.access_note || ''), JSON.stringify([mix.assigned.length, mix.skipped.length, mix.access_note]));
+  check('mixed: only the 12 tasks are counted (12 writes)', countWrites() === 12, String(countWrites()));
 
-  /* push: the warning is for tasks only, and a job is not counted */
+  /* push: CAPACITY (3 Dec): a task to a full seat warns (a manual hand-assign is never refused on the cap); a job is never capped or counted */
   const pushChit = require(path.join(API, 'lib', 'actors-assign-jobs')).ASSIGN_JOBS.push;
   const push = async (plug) => {
-    let out = null;
-    const res = { json: (b) => (out = b), status() { return this; } };
+    const seen = { body: null, status: 200 };
+    const res = new Proxy({}, { get: (_, name) => name === 'then' ? undefined : (...args) => { /* never a thenable: an async door that returns res would wait on it for ever */ if (name === 'status') seen.status = args[0]; if (['json', 'send', 'end'].includes(name)) seen.body = args[0]; return res; } });
     log = [];
-    await pushChit({ req: { identity: { identity_id: FIRM }, body: {} }, res, client: fakeClient, handle: (t, p) => fakeClient.query(t, p), entity_id: FIRM, chit_id: chitId(1), action_by_id: FIRM, action_by_name: 'Firm', target_actor_id: SEAT, chitRow: { job_plug: plug, assigned_to_actor_id: null } });
-    return out;
+    await pushChit({ req: { identity: { identity_id: FIRM }, body: {}, headers: {} }, res, client: fakeClient, handle: (t, p) => fakeClient.query(t, p), entity_id: FIRM, chit_id: chitId(1), action_by_id: FIRM, action_by_name: 'Firm', target_actor_id: SEAT, chitRow: { job_plug: plug, assigned_to_actor_id: null } });
+    return seen;
   };
   Object.assign(seat, { max_tasks: 10, current_task_count: 10 });
   const pj = await push('client');
   const jobPushWrites = countWrites();
-  const pt = await push(null);
-  check('push a job to a full seat: no warning', pj && pj.warning === null, JSON.stringify(pj));
+  check('push a job to a full seat: not refused, no warning', pj.status === 200 && pj.body && pj.body.warning === null, JSON.stringify(pj));
   check('push a job: the count is not written', jobPushWrites === 0, String(jobPushWrites));
-  check('push a task to a full seat: "at maximum load"', pt && /at maximum load/.test(pt.warning || ''), JSON.stringify(pt));
-  check('push a task: the count is written (1)', countWrites() === 1, String(countWrites()));
+  const pt = await push(null);
+  check('push a task to a full seat: ALLOWED with the warning "at maximum load" (a human may exceed the cap, DECISIONS-SLICE1 (d)); the count is written (1)', pt.status === 200 && /^Seat already has 10 of a maximum 10 tasks\. This makes 11: you are overloading them\.$/.test((pt.body && pt.body.warning) || '') && countWrites() === 1, JSON.stringify(pt));
+  Object.assign(seat, { current_task_count: 9 });
+  const pr = await push(null);
+  check('push a task to a seat with room: 200, no warning, the count is written (1)', pr.status === 200 && pr.body.warning === null && countWrites() === 1, JSON.stringify(pr));
 
   /* the auto door */
   const { autoAssign } = require(path.join(API, 'lib', 'auto-assign'));
