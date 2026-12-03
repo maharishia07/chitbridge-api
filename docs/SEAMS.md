@@ -9,12 +9,12 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
+| 235 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 235 | `rows` | `crm.js` | still in them: |
-| 234 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 214 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 204 | `words` | `variant.browser.js` |  |
 | 170 | `withEntity` | `books-hooks.js` |  |
-| 160 | `answer` | `availability.js` | from March; then nearest. |
+| 161 | `answer` | `availability.js` | from March; then nearest. |
 | 154 | `item` | `bank-band.js` |  |
 | 151 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 147 | `money` | `bill-privacy.js` | the api's line money: |
@@ -59,9 +59,9 @@ of file each thing is; this says what already does the job.
 | 71 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 71 | `account` | `home-facts.js` | OMITTED: |
 | 71 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
+| 70 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 70 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 70 | `view` | `books-payables.js` | group: |
-| 69 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 69 | `facts` | `bill-steps.js` | MY state_log — |
 | 68 | `body` | `books-acting.js` | a write's body: |
 | 68 | `write` | `junitresults.js` | control characters are not legal XML at all — |
@@ -104,12 +104,12 @@ of file each thing is; this says what already does the job.
 | 47 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 46 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 46 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
+| 45 | `guard` | `amend.js` | would disturb what has gone out. |
 | 44 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 44 | `opts` | `books-grant-filters.js` |  |
 | 44 | `load` | `books-grant-view.js` |  |
 | 44 | `money` | `cart.js` |  |
 | 44 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
-| 44 | `guard` | `amend.js` | would disturb what has gone out. |
 | 44 | `changes` | `books-store.js` |  |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 43 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |

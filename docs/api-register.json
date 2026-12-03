@@ -16985,7 +16985,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-30 PR#1563 area/rail-20261130-1: middleware queryDay(date_from,date_to) now runs before filtersReadable on this route (handler hash unchanged). Read the diff of routes/chits.js, lib/list-filters.js and the tests: a bad day (7, -1, abc, 2026-02-30, given twice) is now 400 problem+json VALIDATION_FAILED (field named, no driver text, database never asked) instead of a 500 or FILTER_INVALID; empty is not asked; a day with a time still passes; assigned_to stays FILTER_INVALID. No schema, output or success-path change; web uses no FILTER_INVALID (grep public/ 0). Frozen legacy scenarios for inbox and folder re-pointed to assigned_to; error-codes raised_by regenerated. 13 machine columns still true; ratchet 0 of 704, raw error text 0.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1669 RE-SIGN at 5e307d94c4d6152e (route body unmoved, the rows changed; one note carries the list doors: GET /api/chits/inbox, sent, rollup, work/list, work facts and counts, Home, open orders, folders): read git diff origin/develop...HEAD of lib/assign-register.js, lib/select.js, lib/folder-inventory.js. A new predicate seatClosedSql (the list twin of mayReadJob, one heldFrom meaning with holds()) is added in select.whereOf and in inboxSql, so rows, totals and counts all leave out a client job another staff member holds, never masked; it is true for switch 'all', no request actor, the owner, a manager, a chit that is no job, and a client nobody else holds (the pool stays readable). Shape check: no key, status, input or error code is added or changed; the list envelope (rows, total, page, limit) is computed from the same filtered set, so a total never counts a hidden row; fresh generation 709 of 709 meet and these route hashes are unchanged. API-CHANGELOG row added on #1666's branch covers the behaviour. Business behaviour (who sees which client) is the firm access rule decided 3 Dec (owner area cb-rail, H-h1-008); cb-api did not judge it. Cost: one correlated EXISTS per listed row only when the job marker is present; check trips and slow-SQL on CI. Conditional on CI green at the final head. | prior: cb-api (independent re-sign, not the builder) 2026-11-30 PR#1563 area/rail-20261130-1: middleware queryDay(date_from,date_to) now runs before filtersReadable on this route (handler hash unchanged). Read the diff of routes/chits.js, lib/list-filters.js and the tests: a bad day (7, -1, abc, 2026-02-30, given twice) is now 400 problem+json VALIDATION_FAILED (field named, no driver text, database never asked) instead of a 500 or FILTER_INVALID; empty is not asked; a day with a time still passes; assigned_to stays FILTER_INVALID. No schema, output or success-path change; web uses no FILTER_INVALID (grep public/ 0). Frozen legacy scenarios for inbox and folder re-pointed to assigned_to; error-codes raised_by regenerated. 13 machine columns still true; ratchet 0 of 704, raw error text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -18600,7 +18600,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 3908,
-   "hash": "1524b1fea6fa0ce1",
+   "hash": "d8f1b677afb98da6",
    "does": "Nothing in -> we list the chits you have not read since they last changed, for actors only -> the unread chit ids.",
    "errors": {
     "count": 0,
@@ -18699,7 +18699,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-10-29 PR#551 stage2 (B6 batch 1)",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1669 RE-SIGN at d8f1b677afb98da6 (GET /api/chits/unread: the SQL text moved again, this time the condition is wrapped in the repo's frag() marker): read git diff origin/develop...HEAD of routes/chits.js. Same answer {unread: [chit ids]}, statuses 401 and 500 as before, one error shape (problem(), failed(err, req, ...)); no input, key or code change. The query still runs inside withEntity(entity_id), so the shop's row security binds as before, and the seat condition seatClosedSql('ch','cs') (the list twin of mayReadJob) is added to the WHERE: a staff seat is told unread only for chits it may read, a client job another staff member holds is left out; the owner, a manager and a seat with the switch 'all' see the same list as before. frag() marks the interpolated text as a built fragment: it holds only constants (the gated plug names) and column aliases, no request value, and every request value stays a $n parameter. The chit_header join (same entity and direction) only gives the condition its alias. 13 machine columns true on fresh generation (709 of 709 meet). Conditional on CI green at the final head. | prior: cb-api 2026-12-03 PR#1669 RE-SIGN at 9e3ffdf6a828e592 (GET /api/chits/unread: handler changed): read git diff a14bc37de..40cbe0b19. The unread read now joins chit_header and adds the one list predicate seatClosedSql, so the `unread` array of chit ids leaves out a client job another staff member holds; shape {unread: [ids]} and statuses unchanged, no new key or input. seatClosedSql also now fails CLOSED for a request that carries no actor (a gated job chit is left out), while a job or webhook with no request at all reads everything; the manager's own API key lists as a manager but the by-id guard stays stricter for a key (documented, never leakier). 13 columns true on fresh generation (709 of 709). Business rule (who sees which client): cb-rail, H-h1-008; cb-api judged shape only. Conditional on CI green at the final head. | prior: cb-api 2026-10-29 PR#551 stage2 (B6 batch 1)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -31751,7 +31751,7 @@
    "owner_area": "notifications",
    "owner_agent": "cb-rail",
    "file": "routes/notifications.js",
-   "line": 174,
+   "line": 177,
    "hash": "d01ee3c7fdf751ef",
    "does": "Signed-in caller with an optional page or count -> we read what is new for them, or just the count for the badge -> the notification feed or the number.",
    "errors": {
@@ -31854,7 +31854,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 PR#(firm-connect-1138 api, open pending) stage2 re-sign, diff read (badgeOf + badgeAsksSql): the owner asks count now rides as one scalar column of the ?count=1 badge statement (no extra statement, no extra trip; staff and keys get none), badge keys { count, total, seen_at, asks } in the closed shape, count includes the waiting requests; the FEED answer is back to its old keys (no asks key, no request rows); legacy keys and order kept; generic 500; 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1669 RE-SIGN at d01ee3c7fdf751ef (GET /api/notifications and its badge, route hash unchanged): FEED_FROM adds the one list predicate seatClosedSql for the SENT copy of a client job another staff member holds, so the feed rows and the badge count both leave it out (one fragment serves both, never a masked row); the rename r to answer in badgeOf is cosmetic. No key, status or input change. Conditional on CI green at the final head. | prior: cb-api 2026-11-28 PR#(firm-connect-1138 api, open pending) stage2 re-sign, diff read (badgeOf + badgeAsksSql): the owner asks count now rides as one scalar column of the ?count=1 badge statement (no extra statement, no extra trip; staff and keys get none), badge keys { count, total, seen_at, asks } in the closed shape, count includes the waiting requests; the FEED answer is back to its old keys (no asks key, no request rows); legacy keys and order kept; generic 500; 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -76675,7 +76675,7 @@
    "owner_area": "notifications",
    "owner_agent": "cb-rail",
    "file": "routes/notifications.js",
-   "line": 292,
+   "line": 295,
    "hash": "8ca0946b1d787775",
    "does": "A list of event ids, or all (signed-in) -> we clear those notifications for the caller so they stop showing -> how many were cleared.",
    "errors": {
@@ -76813,7 +76813,7 @@
    "owner_area": "notifications",
    "owner_agent": "cb-rail",
    "file": "routes/notifications.js",
-   "line": 240,
+   "line": 243,
    "hash": "2d4ccaf0dddfb510",
    "does": "Signed-in caller opens the panel -> we stamp the time they last looked so the badge resets -> a done answer with that time.",
    "errors": {
