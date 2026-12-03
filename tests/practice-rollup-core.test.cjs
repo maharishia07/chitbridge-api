@@ -79,7 +79,7 @@ it('a cursor from another sort, filter, q or seat is CURSOR_STALE; its own is re
   const bound = { sort: 'urgency', held: 'mine', q: '', seat: 'auditor' };
   const cursor = R.cursorOf('urgency', bound, { status_rank: 1, action_count: 2, name_key: 'mira', client_entity_id: 'c4' });
   assert.deepStrictEqual(R.decode(cursor, bound).key, [1, 2, 'mira', 'c4']);
-  for (const other of [{ sort: 'oldest' }, { held: 'all' }, { q: 'x' }, { seat: 'accountant' }]) assert.throws(() => R.decode(cursor, Object.assign({}, bound, other)), (e) => e.code === 'CURSOR_STALE' && e.status === 400);
+  for (const other of [{ sort: 'oldest' }, { held: 'all' }, { q: 'x' }, { seat: 'accountant' }]) assert.throws(() => R.decode(cursor, Object.assign({}, bound, other)), (e) => e.code === 'CURSOR_STALE' && e.status === 400 && typeof e.words === 'string' && e.words.length > 3);
   assert.throws(() => R.decode('not-a-cursor', bound), (e) => e.code === 'CURSOR_STALE');
   assert.strictEqual(R.decode(null, bound), null);
 });
