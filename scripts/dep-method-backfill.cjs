@@ -36,7 +36,7 @@ const basisOf = (shop, pack) => {
   return shop.entity_basis && bases[shop.entity_basis] ? shop.entity_basis : Object.keys(bases).find((name) => name !== 'company') || Object.keys(bases)[0] || 'proprietor';
 };
 const quote = (text) => "'" + String(text).replace(/'/g, "''") + "'";
-const out = ['-- dep_method backfill (REQ-DEPRECIATION-METHOD rule 13): set ONLY where exactly one pack method reproduces the posted dep_log figures to the cent.', '-- Run AFTER b923 (the column) and BEFORE the api deploy. Safe to repeat. Production SQL is Athi\'s.', 'BEGIN;'];
+const out = ['-- dep_method backfill (REQ-DEPRECIATION-METHOD rule 13): set ONLY where exactly one pack method reproduces the posted dep_log figures to the cent.', '-- Run AFTER b923 (the column) and BEFORE the api deploy. Safe to repeat. Production SQL is Athi\'s.', 'BEGIN;', "SET LOCAL lock_timeout = '5s';"];
 const log = [];
 shops.forEach((shop) => {
   const setting = { country: shop.country, pack_version: shop.pack_version, pack_history: shop.pack_history },
@@ -51,7 +51,7 @@ shops.forEach((shop) => {
     log.push([shop.entity_id, item.asset_id, 'NULL', 'NULL', 'left: ' + item.why]);
   });
 });
-out.push('COMMIT;', '-- the log (asset, from, to, source), one row each:');
+out.push('-- read-back: a role without BYPASSRLS would update 0 rows without an error; this must equal ' + log.filter((row) => row[3] !== 'NULL').length + ':', "SELECT count(*) AS now_set FROM fixed_asset WHERE dep_method IS NOT NULL AND asset_id IN (" + (log.filter((row) => row[3] !== 'NULL').map((row) => quote(row[1])).join(', ') || 'NULL') + ');', 'COMMIT;', '-- the log (asset, from, to, source), one row each:');
 log.forEach((row) => out.push('--   ' + row.join(' | ')));
 out.push('-- After it runs, the b923 CHECK row "no row back-filled" reads false for the assets set above: that is expected.');
 process.stdout.write(out.join('\n') + '\n');
