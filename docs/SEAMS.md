@@ -26,7 +26,7 @@ of file each thing is; this says what already does the job.
 | 111 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 110 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 107 | `pack` | `books-store-packs.js` |  |
-| 106 | `next` | `dayopen.js` | the next thing to do — |
+| 107 | `next` | `dayopen.js` | the next thing to do — |
 | 104 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 102 | `again` | `signin-ui.js` |  |
 | 101 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
@@ -35,8 +35,8 @@ of file each thing is; this says what already does the job.
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 89 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 89 | `count` | `money-check.js` | the count /health reads |
+| 88 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
-| 87 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 87 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 86 | `read` | `books-grant-asks.js` |  |
 | 86 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
