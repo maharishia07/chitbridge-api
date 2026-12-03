@@ -21,8 +21,7 @@
  */
 const fs = require('fs');
 const Backfill = require('../lib/dep-method-backfill');
-const Pin = require('../lib/books-pack-pin');
-const E = require('../lib/books-engines');
+const packPin = require('../lib/books-pack-pin');
 
 const file = process.argv[2];
 if (!file) { console.error('usage: node scripts/dep-method-backfill.cjs export.json > dep-method-backfill.sql'); process.exit(2); }
@@ -36,7 +35,7 @@ const quote = (text) => "'" + String(text).replace(/'/g, "''") + "'";
 const out = ['-- dep_method backfill (REQ-DEPRECIATION-METHOD rule 13): set ONLY where exactly one pack method reproduces the posted dep_log figures to the cent.', '-- Run AFTER b923 (the column) and BEFORE the api deploy. Safe to repeat. Production SQL is Athi\'s.', 'BEGIN;'];
 const log = [];
 shops.forEach((shop) => {
-  const pack = Pin.packAt({ country: shop.country }),
+  const pack = packPin.packAt({ country: shop.country }),
     plan = Backfill.backfillPlan(shop.assets || [], { pack, entity: basisOf(shop, pack), currency: shop.currency });
   plan.set.forEach((item) => {
     out.push('UPDATE fixed_asset SET dep_method = ' + quote(item.to) + ' WHERE entity_id = ' + quote(shop.entity_id) + ' AND asset_id = ' + quote(item.asset_id) + ' AND dep_method IS NULL; -- ' + item.source.replace(/\n/g, ' '));
