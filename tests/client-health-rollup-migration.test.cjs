@@ -12,8 +12,8 @@ let checks = 0;
 const it = (what, fn) => { fn(); checks++; console.log('  ok  ' + what); };
 
 /** the books tables that hold a client's books (entity_id). Adding one means a trigger in the migration list OR a reviewed line in EXEMPT with its reason. */
-const BOOKS_TABLES = ['journal_entry', 'bank_rec_log', 'review_mark', 'fiscal_period', 'books_setting', 'party_item'];
-const EXEMPT = { chit_messages: 'the query thread: on_us is stale until the next sweep (named gap, REQ R5; sender_entity_id, not entity_id)', books_change_log: 'a log row of a change a stamped table already made' };
+const BOOKS_TABLES = ['journal_entry', 'bank_rec_log', 'review_mark', 'fiscal_period', 'books_setting', 'party_item', 'chit_messages'];
+const EXEMPT = { books_change_log: 'a log row of a change a stamped table already made' };
 
 const listed = (/FOREACH t IN ARRAY ARRAY\[([^\]]*)\]/.exec(sql) || [])[1] || '';
 const triggered = [...listed.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
@@ -22,7 +22,7 @@ it('every books table has a touch trigger or a reviewed exemption', () => {
   for (const table of BOOKS_TABLES) assert.ok(triggered.includes(table), table + ' has no books_touch trigger in b925');
   for (const table of triggered) assert.ok(BOOKS_TABLES.includes(table) || EXEMPT[table], table + ' is triggered but is not a books table in this guard');
 });
-it('journal_entry (insert-only) gets the INSERT trigger only', () => assert.ok(/IF t <> 'journal_entry' THEN/.test(sql)));
+it('journal_entry (insert-only) and chit_messages (the thread: on_us reads the last message) get the INSERT trigger only', () => assert.ok(/IF t NOT IN ('journal_entry', 'chit_messages') THEN/.test(sql)));
 it('the stamp is one upsert per statement, debounced, and holds no health formula', () => {
   assert.ok(/FOR EACH STATEMENT/.test(sql) && /REFERENCING NEW TABLE AS nt/.test(sql));
   assert.ok(/touched_at < now\(\) - interval '5 seconds'/.test(sql));

@@ -91,12 +91,12 @@ END $$;
 DO $do$
 DECLARE t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['journal_entry', 'bank_rec_log', 'review_mark', 'fiscal_period', 'books_setting', 'party_item'] LOOP
+  FOREACH t IN ARRAY ARRAY['journal_entry', 'bank_rec_log', 'review_mark', 'fiscal_period', 'books_setting', 'party_item', 'chit_messages'] LOOP
     IF to_regclass('public.' || t) IS NOT NULL THEN
       EXECUTE format('DROP TRIGGER IF EXISTS books_touch_ins ON public.%I', t);
       EXECUTE format('CREATE TRIGGER books_touch_ins AFTER INSERT ON public.%I REFERENCING NEW TABLE AS nt FOR EACH STATEMENT EXECUTE FUNCTION public.books_touch_new()', t);
-      -- journal_entry is insert-only (books_insert_only refuses UPDATE and DELETE), so it needs no other trigger; the rest also change by UPDATE
-      IF t <> 'journal_entry' THEN
+      -- INSERT only: journal_entry is insert-only (books_insert_only refuses UPDATE and DELETE); chit_messages: a query thread's last message is what on_us reads, a read mark or keep (UPDATE) must not stamp. The rest also change by UPDATE
+      IF t NOT IN ('journal_entry', 'chit_messages') THEN
         EXECUTE format('DROP TRIGGER IF EXISTS books_touch_upd ON public.%I', t);
         EXECUTE format('CREATE TRIGGER books_touch_upd AFTER UPDATE ON public.%I REFERENCING NEW TABLE AS nt FOR EACH STATEMENT EXECUTE FUNCTION public.books_touch_new()', t);
       END IF;
