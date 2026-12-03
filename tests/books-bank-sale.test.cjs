@@ -43,9 +43,9 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', t
   ok('it is the till\'s own walk-in sales entry, a Sales voucher (not a journal)', entry.event_type === 'walkin_day', JSON.stringify(entry));
   const E = require('../lib/books-engines');
   const salesSeries = (require('../lib/books').packOf ? E.packs().VOUCHER_SERIES.Sales : null);
-  ok('the entry number is in the SALES series the till's own walk-in entry takes, not MJ (' + entry.entry_no + ')', !!salesSeries && String(entry.entry_no).split('/')[0] === salesSeries && !/^MJ//.test(entry.entry_no), JSON.stringify(entry));
+  ok('the entry number is in the SALES series the till walk-in entry takes, not MJ (' + entry.entry_no + ')', !!salesSeries && String(entry.entry_no).split('/')[0] === salesSeries && !/^MJ[/]/.test(entry.entry_no), JSON.stringify(entry));
   const journal = await q('POST', '/events', { kind: 'other_income', class: 'interest_received', into: 'bank', date: D, amount: 20, narration: 'Interest', client_ref: 'bs-mj' });
-  ok('a typed entry of the owner (other income) still takes MJ', journal.status === 200 && /^MJ//.test((entryOf('ev:other_income:bs-mj') || {}).entry_no || ''), JSON.stringify(journal.body));
+  ok('a typed entry of the owner (other income) still takes MJ', journal.status === 200 && /^MJ[/]/.test((entryOf('ev:other_income:bs-mj') || {}).entry_no || ''), JSON.stringify(journal.body));
   const ls = linesOf(entry);
   eq('Dr = Cr', ls.reduce((t, l) => t + l[1], 0), ls.reduce((t, l) => t + l[2], 0));
 
