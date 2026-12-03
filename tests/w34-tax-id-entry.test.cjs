@@ -42,3 +42,12 @@ test('the save refuses it in words (400 COUNTRY_SETUP_BAD) through the one valid
   const { cleanTax } = require('../lib/country-setup-clean').boundTo({ refuse_: (code, message, status) => Object.assign(new Error(message), { code, status }), registeredOf: (v) => v === true, zoneOk: () => true });
   assert.throws(() => cleanTax('AU', { registered: true, number: '53004085616ep' }), (e) => e.status === 400 && /Only digits/.test(e.message));
 });
+test('NZ: an IRD number is 8 or 9 digits (found on sit-au 3 Dec: 49091850 was refused "9 digits needed, 8 typed")', () => {
+  assert.deepEqual(S.shapeOf(regulation.packFor('NZ')), { length: 9, min: 8, numeric: true });
+  assert.equal(why('NZ', '49091850'), null);
+  assert.equal(why('NZ', '49-091-850'), null);
+  assert.equal(why('NZ', '136410132'), null);
+  assert.match(why('NZ', '4909'), /^8 or 9 digits needed, 4 typed\.$/);
+  assert.match(why('NZ', '1364101321'), /^8 or 9 digits needed, 10 typed\.$/);
+  assert.match(why('NZ', '4909185x'), /Only digits/);
+});
