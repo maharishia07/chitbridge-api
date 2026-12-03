@@ -1199,26 +1199,6 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
     problem(req, res, refusalOf(err, req));
   }
 });
-/** the rail chits a bank line may name, as the screen reads them: the chit, its party and the bills it settled (a payee's bank details stay the owner's, C6) */
-function railChitsOf(req, rows) {
-  const li = (x) => ({
-    ref_chit_id: x.ref_chit_id || null,
-    bill_no: x.bill_no || null,
-    applied_minor: Number.isInteger(x.applied_minor) ? x.applied_minor : null
-  });
-  return rows.map((item) => {
-    const bj = item.business_json || {};
-    return {
-      chit_id: item.chit_id,
-      direction: item.direction,
-      status: item.status || null,
-      created_at: item.created_at ? new Date(item.created_at).toISOString() : null,
-      party: { id: item.party_id || null, name: item.party_name || null },
-      business_json: { kind: bj.kind, currency: bj.currency || null, payment_advice: req.acting_for_grant ? undefined : bj.payment_advice || undefined, /* a payee's bank details are the owner's (C6): an adviser reads the bank lines, not them */ bank_query: bj.bank_query || undefined },
-      line_items: (Array.isArray(item.line_items) ? item.line_items : []).filter((x) => x && x.ref_chit_id).map(li)
-    };
-  });
-}
 /**
  * GET /bank/rail?from&to (BR1) — THE RAIL LEG of the bank reconciliation the device runs (DECISIONS: the statement never leaves the device; the
  *   page asks only for what the other party already TOLD us): → { currency, from, to, me, rail_chits: [{ chit_id, direction, status, created_at,
@@ -1250,7 +1230,7 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
     /* ⚠️ `rail_chits`, never `chits`: the web's api() collapses a `chits` array and would drop parties / may (core.js unwrap) */
-    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: railChitsOf(req, out.rows), parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
+    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
