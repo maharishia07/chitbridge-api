@@ -31,8 +31,10 @@ check('the entries read (a ledger line opening its journal) is still exactly tho
   const id = '11111111-1111-4111-8111-111111111111';
   assert.deepStrictEqual(D.daybookPageQ({ entries: id }), { entries: [id] });
 });
-check('the Ledger keeps pageQ (its running balance reads the whole range from the opening): null when nothing asked', () => {
-  assert.strictEqual(D.pageQ({}), null);
+check('the Ledger reads pageQ: nothing asked is ONE page of the server maximum (REQ-1133a), never null = every row; the Day book keeps its own 100', () => {
+  const ledger = D.pageQ({});
+  assert.ok(ledger && ledger.limit === S.PAGE_MAX && ledger.after === null);
+  assert.strictEqual(D.daybookPageQ({}).limit, S.PAGE_DEFAULT);
 });
 check('the route reads GET /daybook through daybookPageQ, never pageQ (fails on the old route)', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
