@@ -6,6 +6,7 @@
  * HAND-COMPUTED  N clients, alternating "loud" (2 queries open, 1 checked) and "quiet" (0 open, 1 checked): row i is loud when i is even.
  *   trips(N) <= 6 (MARK_SLICES) for N = 1, 10, 30, 150, 500; trips(500) = trips(150) = trips(30) (no growth with N); every client keeps ITS OWN answer (a loud row reads 2 open, a quiet row 0) and a switch
  *   of binding rides on the first statement of each client (150 clients = 150 switches). One bad client in a slice is read on its own and the others keep their figures.
+ * MIN refusal-path · MIN fail-closed (one client the database refuses never shows as zero; its slice is read again client by client)
  * OWNS      the offline check that withMarks is set-based.   CALLED BY scripts/guards.cjs.   CARD  04-network/ACC-176-AUDITOR-GRANT
  */
 'use strict';
