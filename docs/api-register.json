@@ -5,8 +5,8 @@
   "routes": 706,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 706,
+  "partial": 1,
+  "meets": 705,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -11840,7 +11840,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2548,
-   "hash": "7ac6b036a72a5a90",
+   "hash": "f2152a5bb3c894e3",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -11946,10 +11946,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-29 PR#1511 stage2 RE-SIGN at 7ac6b036a72a5a90: diff origin/develop...HEAD read (lib/books-evidence.js, routes/books.js, contracts). unsupported_input.returned_items[] ({entry_id, entry_no, against_entry_id, against_no, tax_minor}) is added: the purchase returns netted against the flagged purchases, so the See-them list adds up to the BAS banner (gross - listed = tax_minor); an array, [] when none; additive. This is a LIB-ONLY key on a closed shape (built in lib/books-evidence.unsupportedIn, route text unchanged): checked by hand that api-output-shapes.json lists it on the closed unsupported_input node (without it the output allow-list filter would drop it), web-api.json sample and books-answers.json carry it, FIELDS.md row added by cb-api in this PR; tests/web-api-contract conforms. Contract hand-patch: regenerating web-api.json with --write rewrites unrelated rows, so the one-key additive patch is kept and checked by the contract test instead. No new status, code or request key. 13 machine columns true.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "f2152a5bb3c894e3"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-period.js"
    ],
