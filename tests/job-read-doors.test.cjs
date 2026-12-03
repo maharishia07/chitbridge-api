@@ -21,22 +21,30 @@ const check = (name, ok, extra) => { n++; if (!ok) { fail++; console.log('  FAIL
 
 /* (1) the doors: found by reading the router files, never listed by hand */
 const { DOORS, closedUrl, NO_CHIT } = require('../lib/job-read-guard');
-const GET_WITH_CHIT = /router\.(get|head|all)\(\s*['"`][^'"`]*:(chit_id|chitId)/;
-const found = fs.readdirSync(path.join(API, 'routes')).filter((file) => file.endsWith('.js') && GET_WITH_CHIT.test(fs.readFileSync(path.join(API, 'routes', file), 'utf8'))).map((file) => 'routes/' + file);
+/* ANY route path (any verb, on one line or several) that names a chit in its address: a string literal that starts with a slash and holds :chit_id or :chitId */
+const NAMES_A_CHIT = /['"`]\/[^'"`\n]*:(chit_id|chitId)\b/;
+const found = fs.readdirSync(path.join(API, 'routes')).filter((file) => file.endsWith('.js') && NAMES_A_CHIT.test(fs.readFileSync(path.join(API, 'routes', file), 'utf8'))).map((file) => 'routes/' + file);
 const viaChits = ['routes/chit-proposals.js', 'routes/chits-trace.js']; /* mounted INSIDE routes/chits.js (router.use), so under /api/chits/ */
-for (const file of found) check(file + ' has a GET with a chit id in its address: it must be a door (lib/job-read-guard DOORS) or mounted inside routes/chits.js', DOORS.some((door) => door.file === file) || viaChits.includes(file));
+const OUTSIDE = { 'routes/actors.js': 'PUT /assign/:chit_id and the hand-over doors keep their own held-by-other rule (ASSIGN_HELD_BY_OTHER, 403 with its words)' }; /* a file may stay outside the guard only with its reason written here */
+for (const file of found) check(file + ' names a chit in a route address: it must be a door (lib/job-read-guard DOORS), mounted inside routes/chits.js, or outside with a reason', DOORS.some((door) => door.file === file) || viaChits.includes(file) || !!OUTSIDE[file]);
+check('every door file is in the list the scan found (no stale door)', DOORS.every((door) => found.includes(door.file)), DOORS.map((door) => door.file).filter((file) => !found.includes(file)).join());
 const serverSrc = fs.readFileSync(path.join(API, 'server.js'), 'utf8');
 const guardAt = serverSrc.indexOf('job-read-guard');
 check('server.js mounts jobReadGuard', guardAt > 0);
 for (const door of DOORS) {
-  const base = door.prefix.replace(/\/$/, '').replace(/\/invoice$/, '');
+  const base = door.prefix.replace(/\/$/, '').replace(/\/tax\/invoice$/, '/tax');
   const mountAt = serverSrc.indexOf("app.use('" + base + "'");
   check(door.file + ' is mounted at ' + base + ' in server.js, AFTER the guard (so the guard is in front of it)', mountAt > guardAt && guardAt > 0, 'guard at ' + guardAt + ', mount at ' + mountAt);
 }
 const sample = '11111111-1111-4111-8111-111111111111';
 check('closedUrl: a by-id read at a door has its id pointed at no chit', closedUrl('/api/chits/' + sample).url === '/api/chits/' + NO_CHIT && closedUrl('/api/chits/' + sample).chit_id === sample);
 check('closedUrl: a sub-read and a query string keep everything else', closedUrl('/api/chits/' + sample + '/messages?thread_type=all').url === '/api/chits/' + NO_CHIT + '/messages?thread_type=all');
-check('closedUrl: the tax invoice, work, service and adopt doors', ['/api/tax/invoice/', '/api/work/', '/api/service/', '/api/adopt/'].every((prefix) => closedUrl(prefix + sample).url === prefix + NO_CHIT));
+check('closedUrl: the tax invoice, invoice, work, service and adopt doors', ['/api/tax/invoice/', '/api/invoice/', '/api/work/', '/api/service/', '/api/adopt/'].every((prefix) => closedUrl(prefix + sample).url === prefix + NO_CHIT));
+/* cb-security (3 Dec): every FORM of an id the database reads as the same uuid is the same chit: each was a bypass of the plain-form match */
+const forms = { 'percent-encoded digit': '%31' + sample.slice(1), 'percent-encoded hyphen': sample.replace(/-/g, '%2D'), '32 hex, no hyphens': sample.replace(/-/g, ''), 'braces': '{' + sample + '}', 'braces percent-encoded': '%7B' + sample + '%7D', 'upper case': sample.toUpperCase(), 'hyphens moved': '1111-1111-1111-4111-8111-1111-1111-1111'.replace(/-/g, '').replace(/^(.{4})(.{4})(.*)$/, '$1-$2$3') };
+for (const [name, form] of Object.entries(forms)) check('closedUrl: ' + name + ' is read as the same chit (' + form + ')', !!closedUrl('/api/chits/' + form + '/messages') && closedUrl('/api/chits/' + form + '/messages').chit_id.length === 36 && closedUrl('/api/chits/' + form + '/messages').url === '/api/chits/' + NO_CHIT + '/messages');
+check('closedUrl: the prefix in another letter case is the same door', closedUrl('/API/Chits/' + sample).url === '/API/Chits/' + NO_CHIT);
+check('closedUrl: a malformed escape and a word are no id (the route answers them itself)', closedUrl('/api/chits/%E0%A4%A') === null && closedUrl('/api/invoice/build') === null);
 check('closedUrl: a list, a static path and another API are no door', ['/api/chits/inbox', '/api/chits', '/api/work/list', '/api/books/' + sample, '/api/tax/ledger'].every((url) => closedUrl(url) === null));
 check('closedUrl: a longer segment is no uuid door', closedUrl('/api/chits/' + sample + 'x') === null);
 
