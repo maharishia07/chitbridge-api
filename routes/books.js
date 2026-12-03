@@ -2508,8 +2508,7 @@ router.get('/assets', auth, owner, on, ...checked('GET /assets'), async (req, re
 /** POST /assets { name, class, cost | bill, date, put_to_use?, how | party_id, client_ref } → the purchase entry (MJ) and the register row · { existing: true, name, class, cost, accumulated?, date (before the books began), put_to_use? } → an opening entry and the row */
 // @does An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).
 route('post', '/assets', (req, e, setting, body, by) => P().addAsset(e, setting, body, by));
-/** the asset id of the path, or a plain 404 for something that is not an id */
-const assetIdOf = (req) => { if (!UUID.test(String(req.params.id))) throw Object.assign(new Error('Not found'), { code: 'BOOKS_NOT_FOUND' }); return String(req.params.id); };
+const assetIdOf = (req) => { /* the asset id of the path, or a plain 404 for something that is not an id */ if (!UUID.test(String(req.params.id))) throw Object.assign(new Error('Not found'), { code: 'BOOKS_NOT_FOUND' }); return String(req.params.id); };
 // @does An asset id in -> we work out each missed year from the method the person chose, oldest first -> the years and what each would charge (nothing posted).
 router.get('/assets/:id/missed-years', auth, owner, on, ...checked('GET /assets/:id/missed-years'), async (req, res) => { try { res.json(await P().previewMissedYears(ctx(req), req.books, assetIdOf(req))); } catch (err) { problem(req, res, refusalOf(err, req)); } });
 // @does An asset id and the years the preview showed in -> we post each missed year as its own entry and add it to the register -> the entries (owner or accountant seat only).

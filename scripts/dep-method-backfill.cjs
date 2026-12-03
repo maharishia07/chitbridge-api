@@ -19,7 +19,7 @@
  *                  FROM fixed_asset a WHERE a.entity_id = e.entity_id AND jsonb_array_length(a.dep_log) > 0) AS assets
  *          FROM books_setting e) s WHERE s.assets IS NOT NULL;
  *    (fixed_asset.dep_log is jsonb NOT NULL DEFAULT '[]' (b891). The script reads { entity_id, country, currency, pack_version, pack_history, assets: [...] }.
- *     ⚠️ DB-79 CHANGE still open in the code below: packPin.packAt({ country }) ignores pack_version/pack_history; pass the setting and each year's day.)
+ *     Each posted year is read under the pack version in force on its last day (the export's pack_version and pack_history); a version this build does not hold stops the run with BOOKS_PACK_VERSION_UNKNOWN.)
  * 2) node scripts/dep-method-backfill.cjs export.json > dep-method-backfill.sql
  * 3) Athi reads the file (every asset set says why; every asset left NULL says why) and runs it. The UPDATEs only touch rows whose dep_method is still NULL, so it is safe to repeat.
  */

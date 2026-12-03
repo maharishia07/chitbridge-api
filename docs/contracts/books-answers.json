@@ -1265,9 +1265,7 @@
     "fy": "2026-27",
     "entity_basis": "proprietor",
     "basis_assumed": true,
-    "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it.",
-    "needs_method": [],
-    "recommendation": null
+    "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it."
    }
   },
   "POST /api/books/depreciation/run|period-011": {
@@ -1419,9 +1417,7 @@
     "fy": "2027-28",
     "entity_basis": "proprietor",
     "basis_assumed": true,
-    "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it.",
-    "needs_method": [],
-    "recommendation": null
+    "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it."
    }
   },
   "POST /api/books/depreciation/run|period-074": {
@@ -1518,9 +1514,7 @@
     "fy": "2027-28",
     "entity_basis": "proprietor",
     "basis_assumed": true,
-    "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it.",
-    "needs_method": [],
-    "recommendation": null
+    "entity_note": "The entity type is not set for this shop yet, so depreciation was worked as a proprietor (Income-tax Act written-down value). Set books.entity_basis to change it."
    }
   },
   "POST /api/books/depreciation/run|period-079": {

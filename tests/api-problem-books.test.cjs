@@ -250,10 +250,7 @@ const WRITES_READY = [
   /* S35 (Wave M · M3): the own id of a route whose other worlds (unknown, foreign) run the real code over the stand-in db; inWorlds is what those worlds keep too */
   X('compare-read', 'GET /api/books/compare/:id', 200, { patch: COMPARE_PATCH, inWorlds: COMPARE_READY }),
   X('compare-read-csv', 'GET /api/books/compare/:id/csv', 200, { patch: COMPARE_PATCH, inWorlds: COMPARE_READY }),
-  X('pack-file-served', 'GET /api/books/packs/:id/file', 200, { patch: { pack: { download: async () => ({ found: true, stored: true, pack: PACK_FULL, bytes: Buffer.from('zip') }) } } }),
-  X('asset-method-kept', 'POST /api/books/assets/:id/method', 200, { body: { method: 'prime_cost' }, patch: { period: { setAssetMethod: async () => ({ ok: true, asset_id: PARTY, method: 'prime_cost' }) } } }),
-  X('asset-missed-years-previewed', 'GET /api/books/assets/:id/missed-years', 200, { patch: { period: { previewMissedYears: async () => ({ ok: true, asset_id: PARTY, name: 'Press', asset_class: 'plant', method: null, currency: 'INR', years: [], total_minor: 0, dated: DAY, basis_rule: null }) } } }),
-  X('asset-missed-years-posted', 'POST /api/books/assets/:id/missed-years', 200, { body: { years: [] }, patch: { period: { postMissedYears: async () => ({ ok: true, nothing_to_post: true, why: 'No year is missing for this asset.', years: [] }) } } }),
+  X('pack-file-served', 'GET /api/books/packs/:id/file', 200, { patch: { pack: { download: async () => ({ found: true, stored: true, pack: PACK_FULL, bytes: Buffer.from('zip') }) } } }), ...require('./support/api-problem-books-asset-extras.cjs')(X, PARTY, DAY),
   X('asset-disposed', 'POST /api/books/assets/:id/dispose', 200, { body: { date: DAY }, patch: { period: { disposeAsset: async () => Object.assign({ asset: ASSET_DISPOSED }, JOURNAL, { moved: false }) } } })
 ];
 /* ── API-8 (2 of 2): months and the year, audit packs, recurring entries, exchange rates, the parallel run and the move-in preflight ── */

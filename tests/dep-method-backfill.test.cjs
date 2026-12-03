@@ -58,5 +58,22 @@ fs.unlinkSync(exportFile);
 const sql = written.stdout || '';
 ok('the script writes ONE guarded UPDATE for the asset set (WHERE dep_method IS NULL), a LEFT NULL comment for the one no method reproduces, nothing for the chosen one',
   written.status === 0 && (sql.match(/^UPDATE fixed_asset/gm) || []).length === 1 && /dep_method = 'prime_cost' WHERE entity_id = 'E1' AND asset_id = 'A1' AND dep_method IS NULL/.test(sql) && /LEFT NULL .*asset A2/.test(sql) && !/A3/.test(sql), written.stderr + sql);
+/* a shop PINNED to an older pack (b914 pack_version / pack_history): the script reads each year under the version in force on that day. Reverting the script to packAt({ country }) turns these red. */
+const runScript = (shopFields) => {
+  const file = path.join(os.tmpdir(), 'dep-method-pin-' + process.pid + '-' + Math.random().toString(36).slice(2) + '.json');
+  fs.writeFileSync(file, JSON.stringify([Object.assign({ entity_id: 'E1', country: 'AU', entity_basis: 'company', currency: 'AUD', assets: [asset([line('2026-27', 200000)])] }, shopFields)]));
+  const out = spawnSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'dep-method-backfill.cjs'), file], { encoding: 'utf8', windowsHide: true });
+  fs.unlinkSync(file);
+  return out;
+};
+const unpinned = runScript({});
+const pinnedHistory = runScript({ pack_version: '1.0.0', pack_history: [{ from: '2020-01-01', version: '1.0.0' }, { from: '2027-01-01', version: '1.0.3' }] });
+const pinnedStamp = runScript({ pack_version: '1.0.0' });
+const latestAu = Pin.packAt({ country: 'AU' }).version;
+ok('no pin: the latest AU pack is read and the file says which (pack ' + latestAu + ')', unpinned.status === 0 && unpinned.stdout.includes('(pack ' + latestAu + ')'), unpinned.stdout);
+ok('a two-version history follows the pinned one: the year ending 2027-06-30 is read under 1.0.3 (the version in force that day), not the latest', pinnedHistory.status === 0 && /\(pack 1\.0\.3\)/.test(pinnedHistory.stdout) && !pinnedHistory.stdout.includes('(pack ' + latestAu + ')'), pinnedHistory.stdout);
+ok('a single stamp pins every year to that version (pack 1.0.0)', pinnedStamp.status === 0 && /\(pack 1\.0\.0\)/.test(pinnedStamp.stdout), pinnedStamp.stdout);
+const unknownPin = runScript({ pack_version: '9.9.9' });
+ok('a version this build does not hold stops the run (non-zero exit) with BOOKS_PACK_VERSION_UNKNOWN, no SQL written', unknownPin.status !== 0 && /BOOKS_PACK_VERSION_UNKNOWN/.test(unknownPin.stderr) && !/UPDATE fixed_asset/.test(unknownPin.stdout), unknownPin.stderr.slice(0, 300));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
