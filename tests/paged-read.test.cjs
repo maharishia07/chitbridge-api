@@ -26,6 +26,11 @@ check('pageArgs handed a limit with a fallback is bounded', () => {
   const f = facts("const pg = PL.pageArgs({ page: req.query.page, limit: req.query.limit || 25 }, 25, 100); const r = await q('select 1'); res.json({ rows: r.rows });");
   assert.strictEqual(f.unasked, 'bounded');
 });
+check('firstPageOf (lib/page-limit: a limit with a fallback) answers one default page when nothing is asked: bounded (REQ-1133a)', () => {
+  const f = facts("const pg = PL.firstPageOf(req.query, 300, 1000); const r = await q('select 1'); res.json(PL.pageOut('rows', r.rows, pg));");
+  assert.deepStrictEqual([f.default, f.max, f.unasked], [300, 1000, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
 check('a list that reads a limit but names no maximum fails with no_server_max', () => {
   const f = facts("const n = Number(req.query.limit); const r = await q('select 1 limit $1', [n]); res.json({ rows: r.rows });");
   assert.deepStrictEqual([f.kind, f.max], ['list', null]);
@@ -66,8 +71,12 @@ check('the register: every GET row carries the facts and the new list routes nee
   const register = require('../docs/api-register.json');
   const rows = register.routes;
   assert.ok(rows.every((row) => row.reported_facts && row.reported_facts.paged_read && typeof row.reported.paged_read === 'boolean'));
-  const noMax = rows.filter((row) => row.reported_facts.paged_read.kind === 'list' && row.reported_facts.paged_read.max === null).map((row) => row.key);
+  const { listBehindLib } = require('../lib/list-allowance');
+  const noMaxAll = rows.filter((row) => row.reported_facts.paged_read.kind === 'list' && row.reported_facts.paged_read.max === null);
+  const behind = noMaxAll.filter((row) => listBehindLib(row.file || 'books.js', row.path)).map((row) => row.key); /* REQ-1133: known lists behind a lib; the allowance list may only shrink */
+  const noMax = noMaxAll.map((row) => row.key).filter((key) => !behind.includes(key));
   assert.ok(noMax.length <= 3, 'lists with no server maximum rose above 3: ' + noMax.join(', '));
+  assert.ok(behind.length <= 8, 'lists behind a lib with no visible maximum rose above 8: ' + behind.join(', '));
 });
 check('docs/contracts/paged-read-routes.json (the web scan reads its copy) equals what the register says', () => {
   const fs = require('fs');
