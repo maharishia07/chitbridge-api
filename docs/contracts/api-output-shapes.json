@@ -3184,7 +3184,8 @@
             "type": "object",
             "required": [
               "parties",
-              "open_items"
+              "open_items",
+              "card_sales"
             ],
             "properties": {
               "parties": {
@@ -3249,6 +3250,19 @@
                   },
                   "additionalProperties": false,
                   "x-closed-by": "recordings"
+                }
+              },
+              "card_sales": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["code", "open_minor", "since"],
+                  "properties": {
+                    "code": { "type": "string" },
+                    "open_minor": { "type": "number" },
+                    "since": { "type": "string" }
+                  },
+                  "additionalProperties": false
                 }
               }
             },
