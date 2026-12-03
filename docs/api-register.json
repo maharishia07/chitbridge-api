@@ -12597,7 +12597,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: LV-05/LV-06 (fixLV 1d696599f): an isOwner flag is handed to the todo builder so held entries are told only to the owner; same answer keys, doors and statuses.",
+    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: LV-05/LV-06 (fixLV 1d696599f): an isOwner flag is handed to the todo builder so held entries are told only to the owner; same answer keys, doors and statuses. | note 2026-12-03 PR#1685 (W-14): return_due kind + stable reorder (late, due soon, tidy), same keys/doors/statuses, backward_compatible true, items node open so period/label/due/days_left pass; route hash unmoved, no re-sign",
     "lifecycle": "stable"
    },
    "status": "meets standard",

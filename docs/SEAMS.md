@@ -20,13 +20,13 @@ of file each thing is; this says what already does the job.
 | 148 | `money` | `bill-privacy.js` | the api's line money: |
 | 134 | `list` | `cap-flag.js` |  |
 | 131 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 128 | `entry` | `books-store.js` |  |
+| 129 | `entry` | `books-store.js` |  |
 | 119 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
+| 112 | `next` | `dayopen.js` | the next thing to do — |
 | 111 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 110 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 109 | `pack` | `books-store-packs.js` |  |
-| 109 | `next` | `dayopen.js` | the next thing to do — |
 | 104 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 103 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 102 | `again` | `signin-ui.js` |  |
@@ -36,13 +36,13 @@ of file each thing is; this says what already does the job.
 | 90 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 90 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
+| 89 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 88 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
-| 88 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
 | 86 | `read` | `books-grant-asks.js` |  |
+| 86 | `items` | `books-store.js` | PERF1: |
 | 86 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
-| 85 | `items` | `books-store.js` | PERF1: |
 | 85 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 83 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 80 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
@@ -129,9 +129,9 @@ of file each thing is; this says what already does the job.
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
+| 37 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 36 | `bkDate` | `cap-books.js` |  |
 | 36 | `reason` | `lab-kit.js` | W9: |
-| 36 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 35 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 34 | `form` | `accounts-shell-unsaved.js` |  |
@@ -148,7 +148,7 @@ of file each thing is; this says what already does the job.
 | 34 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 33 | `next` | `cap-stock.js` | the next level: |
 | 33 | `step` | `cart.js` |  |
-| 33 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ? '' : |
+| 33 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 33 | `post` | `books-manual.js` | POST /events — |
@@ -185,6 +185,7 @@ of file each thing is; this says what already does the job.
 | 27 | `match` | `itemmatch.js` | actually state. |
 | 27 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
 | 26 | `done` | `attach-ui.js` |  |
+| 26 | `held` | `books-grant-api.js` |  |
 | 26 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 26 | `check` | `network-app.js` |  |
 | 26 | `label` | `screen-id.js` |  |
@@ -198,7 +199,6 @@ of file each thing is; this says what already does the job.
 | 26 | `reply` | `private-flag.js` | Refused in words: |
 | 26 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |
 | 25 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
-| 25 | `held` | `books-grant-api.js` |  |
 | 25 | `account` | `cap-settings.js` |  |
 | 25 | `said` | `cap-shop.js` |  |
 | 25 | `label` | `bill-privacy.js` | label(step, mine) — |
