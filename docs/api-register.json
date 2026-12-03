@@ -5,8 +5,8 @@
   "routes": 706,
   "no_does": 1,
   "not_started": 0,
-  "partial": 2,
-  "meets": 704,
+  "partial": 0,
+  "meets": 706,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -20892,7 +20892,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 248,
-   "hash": "2e02dd6ab59d5113",
+   "hash": "6778dbc58fd2e5f1",
    "does": "Nothing in (public, before sign-in) -> we read the business types and countries a new registrant may choose -> the choices with what each applies.",
    "errors": {
     "count": 0,
@@ -20987,11 +20987,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "2e02dd6ab59d5113"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-21 GREY-VERT re-sign, hash 40fdcd90b8ecda55 -> 6778dbc58fd2e5f1: handler and git show HEAD read; one additive boolean key ready on each constitutions[] item (govresolve.setupReady, pure, no I/O), existing keys unchanged so backward compatible; closed output schema updated (api-output-shapes.json, required+boolean); public pre-auth route but ready is a static register verdict, no per-person or tenant data, no leak; trips unchanged (1 constitution query + cached installation read, map is in-memory); 13 columns re-checked after regeneration; business rule (service-desk shown grey at sign-up) belongs to cb-vertical/cb-settings, not changed here",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "register-form.js"
    ],
@@ -50789,7 +50788,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 204,
-   "hash": "00654be923a63f86",
+   "hash": "6573ee95dd9fb0c4",
    "does": "Optional walk-in grain in -> we check the country allows books, switch the shop's books on and lay the chart of accounts -> the opened setting (owner only).",
    "errors": {
     "count": 1,
@@ -50896,11 +50895,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "00654be923a63f86"
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1647 RE-SIGN at 6573ee95dd9fb0c4: diff origin/develop read for this handler: local rename r to enabled (PR#1644) in the B.enable call and the res.json fields only; same call, same keys, no status or code change, no behaviour change; 13 machine columns true | prior: cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at 8ea73b9c2c69141f: diff origin/develop...HEAD read for this route: rename CS to countrySetup only, same call, no behaviour change; read-only keys, no status or code change, 13 machine columns true | prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, ",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "accounts-shell.js"
    ],
