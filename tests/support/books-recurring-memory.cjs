@@ -6,7 +6,7 @@ function memoryTemplates() {
   const gone = () => { const e = new Error('relation "recurring_entry" does not exist'); e.code = '42P01'; throw e; };
   m.store = {
     async exists() { return m.migrated; },
-    async list(h, e) { if (!m.migrated) gone(); return clone(rows.filter((r) => r.entity === e)); },
+    async list(h, e, w) { if (!m.migrated) gone(); const all = clone(rows.filter((r) => r.entity === e)), from = (w && w.offset) || 0; return w && w.limit ? all.slice(from, from + w.limit) : all; },
     async get(h, e, id) { if (!m.migrated) gone(); const r = rows.find((x) => x.entity === e && x.recurring_id === id); return r ? clone(r) : null; },
     async insert(h, e, t) {
       if (!m.migrated) gone();

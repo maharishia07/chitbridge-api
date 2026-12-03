@@ -307,10 +307,12 @@ router.post('/terms', auth, owner, on, ...checked('POST /terms'), async (req, re
     res.json({ ok: true, terms: out });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
+const HEALTH_PAGE = 50,
+  HEALTH_PAGE_MAX = 200; /* the Waiting list's page: a screen that needs every row follows ?page= until `waiting` is shorter than `limit` */
 /**
  * GET /health → { enabled, currency, country, walkin_grain, last_check, engines, year: { fiscal_year, from, start_month }, waiting: [{ id, chit_id, ref, reason, tries, since, job, todo, name, candidates }],
- *               total, page, limit, todo: { accept, add_supplier, record } }
- * — the web's probe (404 = off) and the to-do list: `waiting` is every post that failed or was parked, least-tried first,
+ *               total, page, limit, capped?, cap_note?, todo: { accept, add_supplier, record } }
+ * — the web's probe (404 = off) and the to-do list: `waiting` is ONE PAGE (?page=&limit=, default 50, at most 200) of the posts that failed or were parked, least-tried first,
  * each with the `reason` it could not post (lib/books-hooks waitingRow; POST /outbox/retry tries them again).
  */
 // @does Nothing in -> we read the health of the books: postings still waiting to reach the ledger, the to-do counts and the year's checks -> one health summary.
@@ -319,8 +321,8 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
     const e = ctx(req);
     /* STD1: the waiting list is a PAGE (50, least-tried first) with its total; `todo` is the ONE count by what each row asks (books-store
        waitingCount, GROUP BY over every open row) — Home, the Accounts card and Books' To do say the same numbers. Same transaction. */
-    const LIMIT = 50;
-    const [waiting, counts] = await withEntity(e, async (h) => [await S.waiting(h, e, LIMIT), await S.waitingCount(h, e)]);
+    const paging = pageLimit.firstPageOf(req.query, HEALTH_PAGE, HEALTH_PAGE_MAX); /* PG-2: ?page=&limit= follow the list; nothing asked = the first 50 (lib/page-limit, the till's pager) */
+    const [waiting, counts] = await withEntity(e, async (h) => [await S.waiting(h, e, paging.limit, paging.offset), await S.waitingCount(h, e)]);
     /* ⭐ WX-R2R + CX2 (2026-10-13): ONE health shape for the shop's year and country (INT5b) — `year` = the shop's YEAR, as the reads below default
        it (fyStart — the pack's year on the setting's fy_start_month; the screens paint it instead of assuming April), and `country` = the CS1 status
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
@@ -335,10 +337,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       last_check: req.books.last_check || null,
       engines: E.status(),
       year: { fiscal_year: fy, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
-      waiting: waiting.map(require('../lib/books-hooks').waitingRow),
-      total: counts.total,
-      page: 1,
-      limit: LIMIT,
+      ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
     });
   } catch (err) {
@@ -2371,11 +2370,16 @@ router.post('/packs/:id/ack', auth, owner, on, ...checked('POST /packs/:id/ack')
 
 /* ── recurring entries (b281, DRAFT) and the To-do ─────────────────────────────────────────────────────────── */
 const RC = () => require('../lib/books-recurring');
-/** GET /recurring → { recurring: [{ recurring_id, name, event, frequency, next_on, end_on, auto, active, last_done_on, due }] } · 503 BOOKS_NOT_MIGRATED until b281 runs */
+const RECURRING_PAGE = 200,
+  RECURRING_PAGE_MAX = 500; /* PG-3: a shop's templates are a handful; the page is the ceiling, `more` says when it was reached */
+/** GET /recurring?page=&limit= → { recurring: [{ recurring_id, name, event, frequency, next_on, end_on, auto, active, last_done_on, due }], more, next, page, limit } · ONE page (default 200, at most 500; PG-3): follow `next` while `more` · 503 BOOKS_NOT_MIGRATED until b281 runs */
 // @does Nothing in -> we list the recurring entries with their next date and whether one is due -> the list (owner only).
 router.get('/recurring', auth, owner, on, ...checked('GET /recurring'), async (req, res) => {
   try {
-    res.json({ recurring: await RC().list(ctx(req)) });
+    const paging = pageLimit.firstPageOf(req.query, RECURRING_PAGE, RECURRING_PAGE_MAX),
+      asked = await RC().list(ctx(req), { limit: paging.limit + 1, offset: paging.offset }); /* one row more than the page says whether another follows (the till's peek) */
+    const page = pageLimit.peek(asked, paging.limit, () => paging.page + 1);
+    res.json({ recurring: page.rows, more: page.more, next: page.next, page: paging.page, limit: paging.limit });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2569,19 +2573,23 @@ route('post', '/contra', (req, e, setting, body, by) => P().contra(e, setting, b
    never fetched, never assumed. Everyone who may read the books may read the rates (an auditor checks them); only the owner adds one or revalues. ── */
 const FXR = require('../lib/fx-rates');
 const FX_NOT_READY = FXR.WAITS.rates;
+const FX_PAGE = 500,
+  FX_PAGE_MAX = 500; /* PG-3: the same 500 rows a read always answered, now a page with `more` */
 const FX_OWNER_ONLY = 'Only the owner or the shop’s own accountant may add a rate.'; /* UX-222: DECISIONS 22 Nov item 5 — the manager-hat accountant sets FX rates (POST /fx-rates is ownerOrAccountant) */
 function fxMay(req, ready) {
   if (!ready) return { may: false, why: FX_NOT_READY };
   return require('../lib/seat-abilities').mayDo('fx_rates', req) ? { may: true, why: null } : { may: false, why: FX_OWNER_ONLY };
 }
-/** GET /fx-rates?from=USD → { currency, ready, why, may: { add }, sources, rule: { standard, tax_rate_rule, official_name }, rates: [{ rate_id, date, from, to, rate, source, source_ref, created_at }] } — one transaction */
+/** GET /fx-rates?from=USD&page=&limit= → { currency, ready, why, may: { add }, sources, rule: { standard, tax_rate_rule, official_name }, rates: [{ rate_id, date, from, to, rate, source, source_ref, created_at }], more, next, page, limit } — newest day first, ONE page (default 500, at most 500; PG-3): follow `next` while `more` · one transaction */
 // @does Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.
 router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req, res) => {
   try {
     const e = ctx(req),
       ready = await FXR.ready(),
       fx = B.packOf(req.books).fx || {};
-    const rates = ready ? await withEntity(e, (h) => FXR.list(h, e, { from: req.query.from })) : [];
+    const paging = pageLimit.firstPageOf(req.query, FX_PAGE, FX_PAGE_MAX);
+    const asked = ready ? await withEntity(e, (h) => FXR.list(h, e, { from: req.query.from, limit: paging.limit + 1, offset: paging.offset })) : [];
+    const page = pageLimit.peek(asked, paging.limit, () => paging.page + 1); /* one row more than the page says whether another follows */
     /* ⭐ ACC-377 (d): ?from=AUD&suggest_for=2026-11-01 — a day with no rate gets the newest earlier one (within 7 days) as a SUGGESTION the owner confirms by adding it; never applied by itself */
     const suggestion = ready && req.query.from && req.query.suggest_for ? await withEntity(e, (handle) => FXR.suggest(handle, e, textOf(req.query.from).toUpperCase(), curOf(req), textOf(req.query.suggest_for))) : null;
     res.json({
@@ -2592,7 +2600,11 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
       may: { add: fxMay(req, ready) },
       sources: FXR.SOURCES,
       rule: { standard: fx.standard || null, tax_rate_rule: fx.tax_rate_rule || null, official_name: fx.official_name || null },
-      rates
+      rates: page.rows,
+      more: page.more,
+      next: page.next,
+      page: paging.page,
+      limit: paging.limit
     });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
