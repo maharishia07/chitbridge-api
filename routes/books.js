@@ -783,7 +783,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       asOf = dateQ(req.query.asOf, today(req));
     const reportPeriod = require('../lib/books-report-period'),
       earlier = reportPeriod.yearBefore(asOf);
-    const tb = await withEntity(e, async (handle) => {
+    const trialBalance = await withEntity(e, async (handle) => {
       const shared = await B.ledgerCtx(handle, e); /* one context for both days: the chart, settings and carried years are read once */
       const out = await B.trialBalance(handle, e, asOf, shared);
       out.rows = reportPeriod.withGroupLabels(out.rows, shared.pack); /* RW3-22: the statements' own line per account */
@@ -800,13 +800,13 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       asOf,
       shown_as_at: asOf /* AUDBS (28 Nov): the heading says the day the figures were READ at: a report for any day you pick, future included, is headed with that day (Xero, QuickBooks, MYOB); never a capped day over figures of another */,
       fy_from: fyStart(req, asOf) /* the year the as-at day is in: the year each line reads its entries from */,
-      rows: reportPeriod.compareTrialRows(tb.rows, tb.was && tb.was.rows, curOf(req)).map((item) => ({ code: item.code, name: item.name, group: item.group, group_label: item.group_label, dr_minor: item.debit_minor, cr_minor: item.credit_minor, net_minor: item.net_minor, ...(tb.unmatched.has(String(item.code)) ? { clearing_unmatched: true } : {}), ...(tb.was ? { prior_net_minor: item.prior_net_minor, change_minor: item.change_minor, change_bp: item.change_bp, change_over: item.change_over } : {}) })),
+      rows: reportPeriod.compareTrialRows(trialBalance.rows, trialBalance.was && trialBalance.was.rows, curOf(req)).map((item) => ({ code: item.code, name: item.name, group: item.group, group_label: item.group_label, dr_minor: item.debit_minor, cr_minor: item.credit_minor, net_minor: item.net_minor, ...(trialBalance.unmatched.has(String(item.code)) ? { clearing_unmatched: true } : {}), ...(trialBalance.was ? { prior_net_minor: item.prior_net_minor, change_minor: item.change_minor, change_bp: item.change_bp, change_over: item.change_over } : {}) })),
       over_rule: reportPeriod.overRule(curOf(req)) /* ASA 520: the one threshold a change is highlighted at, as the P&L states it */,
-      compare: tb.was ? { how: 'year', as_at: earlier } : null /* the day last year's figures are read at; null = no earlier figures (the first year of the books) */,
-      total_dr_minor: tb.total_dr_minor,
-      total_cr_minor: tb.total_cr_minor,
-      balanced: tb.balanced,
-      ...(tb.bank ? { bank: tb.bank } : {})
+      compare: trialBalance.was ? { how: 'year', as_at: earlier } : null /* the day last year's figures are read at; null = no earlier figures (the first year of the books) */,
+      total_dr_minor: trialBalance.total_dr_minor,
+      total_cr_minor: trialBalance.total_cr_minor,
+      balanced: trialBalance.balanced,
+      ...(trialBalance.bank ? { bank: trialBalance.bank } : {})
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
