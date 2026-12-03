@@ -79,7 +79,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "DELETE /api/crm/groups/:name": {
@@ -87,7 +87,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "DELETE /api/crm/parties/:id": {
@@ -95,7 +95,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "DELETE /api/definitions/:id": {
@@ -919,7 +919,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "GET /api/crm/followups": {
@@ -927,7 +927,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "GET /api/crm/parties": {
@@ -935,7 +935,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "GET /api/crm/parties/:id": {
@@ -943,7 +943,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "GET /api/crm/parties/:id/contact-prefs": {
@@ -951,7 +951,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "GET /api/crm/parties/:id/timeline": {
@@ -959,7 +959,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "GET /api/crm/privacy-requests": {
@@ -967,7 +967,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "GET /api/definitions": {
@@ -1831,7 +1831,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "PATCH /api/crm/followups/:id": {
@@ -1839,7 +1839,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "PATCH /api/entities/:id/erase": {
@@ -3143,7 +3143,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/groups": {
@@ -3151,7 +3151,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/leads": {
@@ -3159,7 +3159,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/leads/import": {
@@ -3167,7 +3167,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/parties/:id/contact-prefs": {
@@ -3175,7 +3175,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/parties/:id/interactions": {
@@ -3183,7 +3183,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/parties/:id/outcome": {
@@ -3191,7 +3191,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/parties/:id/stage": {
@@ -3199,7 +3199,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/privacy-requests": {
@@ -3207,7 +3207,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/privacy-requests/:id/answer": {
@@ -3215,7 +3215,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/segments/:key/send": {
@@ -3223,7 +3223,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/crm/walk-ins/add": {
@@ -3231,7 +3231,7 @@
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
-    400
+    422
    ]
   },
   "POST /api/csp-report": {
