@@ -37,16 +37,16 @@ async function who(req, res) {
     return null;
   }
   const entity = auth.entityOf(req);
-  return { entity, actor: req.identity && req.identity.identity_id, me: railActions.meOf(req), verdict: await require('./../lib/assign-register').verdictFor(req), blind: await cost.isCostBlind(req, entity) };
+  return { entity, actor: req.identity && req.identity.identity_id, me: railActions.meOf(req), verdict: await require('./../lib/assign-register').verdictFor(req), owner: require('../lib/owner').isOwner(req), blind: await cost.isCostBlind(req, entity) };
 }
 
 // @does View, status, assignee, search words and paging in -> we list the tasks and orders you hold -> a page of work rows with counts.
 router.get('/list', auth, checked('GET /list'), async (req, res) => {
   const ctx = await who(req, res);
   if (!ctx) return;
-  const q = req.query || {};
+  const asked = req.query || {};
   try {
-    const out = await work.list(ctx, { view: q.view, status: q.status, assigned: q.assigned, q: q.q, page: q.page, limit: q.limit });
+    const out = await work.list(ctx, { view: asked.view, status: asked.status, assigned: asked.assigned, q: asked.q, page: asked.page, limit: asked.limit });
     res.json({ view: out.view, page: out.page, limit: out.limit, truncated: out.truncated, counts: out.counts, total: out.total, rows: out.rows }); // S34: every root key named
   } catch (e) {
     problem(req, res, failed(e, req));

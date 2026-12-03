@@ -45,6 +45,8 @@ const check = (name, ok, extra) => { n++; if (!ok) { fail++; console.log('  FAIL
   check('RW-03: nothing skipped, nothing moved (already there): the target', actualHolder(target, [], []) === target);
   check('RW-03: a skip that is not a lost race (not found) keeps the target', actualHolder(target, [], [{ code: 'NOT_FOUND', reason: 'not found' }]) === target);
 
+  const rows = fs.readFileSync(path.join(API, 'lib', 'work-rows.js'), 'utf8'), workRoute = fs.readFileSync(path.join(API, 'routes', 'work.js'), 'utf8');
+  check('RW-02: the owner gets may_take only on a CLIENT job row, never on a task or order row (no Assign to me the server would refuse)', rows.includes('ctx.owner && !row.client ? { may_take: false } : {}') && workRoute.includes("owner: require('../lib/owner').isOwner(req)"));
   const jobs = fs.readFileSync(path.join(API, 'lib', 'actors-assign-jobs.js'), 'utf8');
   check('RW-03: single push and pull answer the overload sentence through ONE helper (access_note, warning as its deprecated twin)', (jobs.match(/\.\.\.overloadKeys\(/g) || []).length === 2 && /const overloadKeys = /.test(jobs) && /access_note/.test(jobs));
   const fields = fs.readFileSync(path.join(API, 'docs', 'FIELDS.md'), 'utf8');
