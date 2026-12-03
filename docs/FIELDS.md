@@ -1747,6 +1747,7 @@ l16-scale: a CACHE of a year's carried-forward opening, never a book; read only 
 | Route | Key | Meaning |
 |---|---|---|
 | table `fixed_asset` (kept by migrations/b891_fixed_asset_schedule.sql; not sent in any answer) | `dep_log` | jsonb list of `{ ref, fy, minor }`: what each depreciation run (its journal source_ref) charged this asset, so reversing that entry takes exactly that back and the run can be made again. Written by lib/books-assets.js (addDepreciation, undoDepreciation). |
+| table `fixed_asset` (kept by migrations/b923_fixed_asset_dep_method.sql; not sent in any answer yet) | `dep_method` | text, NULL = not chosen (never back-filled, never defaulted): the country-pack code of the depreciation method a person chose for this one asset (e.g. prime_cost, diminishing_value, slm, wdv). No SQL CHECK; the engine validates it against the pack's list. REQ-DEPRECIATION-METHOD rule 13. Written and read by lib/books-assets.js (cb-accounting's PR). |
 
 ## PUT/GET /api/governance/country-setup · `asks` · `asked` · body `particulars` (AE-F-03, 2026-11-21)
 
