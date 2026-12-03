@@ -11,7 +11,7 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 237 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 236 | `rows` | `crm.js` | still in them: |
-| 216 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 217 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 204 | `words` | `variant.browser.js` |  |
 | 170 | `withEntity` | `books-hooks.js` |  |
 | 165 | `answer` | `availability.js` | from March; then nearest. |
@@ -24,8 +24,8 @@ of file each thing is; this says what already does the job.
 | 119 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 112 | `next` | `dayopen.js` | the next thing to do — |
+| 111 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 111 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
-| 110 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 109 | `pack` | `books-store-packs.js` |  |
 | 104 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 103 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
@@ -73,7 +73,7 @@ of file each thing is; this says what already does the job.
 | 64 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 63 | `lines` | `cart.js` |  |
 | 62 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
-| 61 | `name` | `role-names.js` | the one word for the role |
+| 60 | `name` | `role-names.js` | the one word for the role |
 | 60 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 59 | `sheet` | `cap-employees.js` |  |
 | 59 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
