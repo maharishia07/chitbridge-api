@@ -1277,6 +1277,7 @@ router.post('/bank/marks', auth, noKey, editor, bankWriter, on, ...checked('POST
 });
 /** a statement sign-off's refusals answered in words, by code (BOOKS_NOT_MIGRATED 503; CURRENCY_MISMATCH, STATEMENT_ALREADY_SIGNED AM-F-04, BOOKS_FIGURE_DIFFERS WALK U U-F-02: 409) → the problem to send, or null (refusalOf answers any other error) */
 const STATEMENT_FAULT_STATUS = { BOOKS_NOT_MIGRATED: 503, CURRENCY_MISMATCH: 409, STATEMENT_ALREADY_SIGNED: 409, BOOKS_FIGURE_DIFFERS: 409 };
+/** the refusal a bank-statement read answers for a thrown fault, or null when it is not one */
 function statementFault(err) {
   const status = err && STATEMENT_FAULT_STATUS[err.code];
   if (!status) return null;
