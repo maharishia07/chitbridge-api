@@ -1930,7 +1930,16 @@
       "closing_minor": 118000
      }
     ],
-    "closing_minor": 118000
+    "closing_minor": 118000,
+    "page_opening_minor": 0,
+    "total": 1,
+    "page": 1,
+    "limit": 500,
+    "next": null,
+    "totals": {
+     "dr_minor": 0,
+     "cr_minor": 0
+    }
    },
    "optional": [
     "lines[].evidence.cite",
@@ -1941,7 +1950,13 @@
    "also_optional": [
     "lines[].evidence.cite",
     "lines[].evidence.cite_status",
-    "lines[].evidence.flag_why"
+    "lines[].evidence.flag_why",
+    "page_opening_minor",
+    "total",
+    "page",
+    "limit",
+    "next",
+    "totals"
    ]
   },
   "GET /api/books/overview": {

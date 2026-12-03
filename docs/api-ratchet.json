@@ -4,7 +4,7 @@
  "updated": "2026-12-03",
  "total": 709,
  "not_meeting": 0,
- "codes_total": 865,
+ "codes_total": 866,
  "codes_pending": 0,
  "raw_error_writes": 0,
  "routes_without_does": 1,
@@ -27,7 +27,7 @@
   "audit_logged": 358,
   "stale_write_refused": 62,
   "documented_example": 707,
-  "paged_read": 44
+  "paged_read": 36
  },
  "debt": []
 }

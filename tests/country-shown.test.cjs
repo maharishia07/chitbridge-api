@@ -37,7 +37,7 @@ require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: {
   trySavepoint: async (db, fn, fb) => { try { return await fn(db); } catch (_) { return fb; } }
 } };
 const signin = require(path.join(API, 'routes', 'signin'));
-signin.sendCode = async (req, res, who) => res.json({ ok: true, email: who.email });
+require(path.join(API, 'lib', 'signin-step1')).registered = async (res, who) => res.json({ ok: true, email: who.email }); /* W3-03 P2: registerNew answers through lib/signin-step1 */
 const { registerNew } = require(path.join(API, 'routes', 'entities'));
 const SHOWN = require(path.join(API, 'lib', 'country-shown')); /* the one list and its gates */
 const { countryGate } = SHOWN;

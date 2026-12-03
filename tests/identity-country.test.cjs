@@ -69,7 +69,7 @@ const srcOf = (rel) => blank(fs.readFileSync(path.join(API, rel), 'utf8').replac
     query: fakeQ, withEntity: async (_e, fn) => fn({ query: fakeQ }), withTransaction: async (fn) => fn({ query: fakeQ }),
     trySavepoint: async (db, fn, fb) => { try { return await fn(db); } catch (_) { return fb; } } }) };
   const signin = require(path.join(API, 'routes', 'signin'));
-  signin.sendCode = async (req, res, who) => res.json({ ok: true, email: who.email });
+  require(path.join(API, 'lib', 'signin-step1')).registered = async (res, who) => res.json({ ok: true, email: who.email }); /* W3-03 P2: registerNew answers through lib/signin-step1 */
   const { registerNew } = require(path.join(API, 'routes', 'entities'));
   const run = (body) => new Promise((done) => {
     const res = { statusCode: 200, status(c) { this.statusCode = c; return this; }, json(b) { done({ status: this.statusCode, body: b }); } };

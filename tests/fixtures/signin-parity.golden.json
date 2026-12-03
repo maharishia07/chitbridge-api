@@ -627,8 +627,8 @@
     {
      "status": 200,
      "body": {
-      "message": "Dev mode — verification code issued",
-      "email": "new@shop.test",
+      "message": "If that sign-in exists, enter your PIN or the code we sent.",
+      "need": "pin_or_code",
       "dev_otp": "123456"
      }
     }

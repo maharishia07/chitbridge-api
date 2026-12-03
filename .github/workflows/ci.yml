@@ -413,6 +413,7 @@ jobs:
           AUTH_RATE_LIMIT_MAX: "100000"
           CHECK_LOGIN_RATE_LIMIT_MAX: "100000"
           CATALOGUE_RATE_LIMIT_MAX: "10000000"
+          REGISTER_STEP1_FLOOR_MS: "0"   # W3-03 (#1678): the truth files register hundreds of shops; with the 700 ms register step-1 floor T2 went 4 min -> past the 15 min cap. This override ONLY works because this server runs NODE_ENV=development (an open word in lib/dev-otp OPEN_ENVS); under a sealed or unset NODE_ENV lib/signin-step1 floorMs ignores it and holds 700. Proven by tests/w3-03-step1-same.test.cjs.
         run: |
           node server.js > api.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:3000/health && break || sleep 1; done
@@ -497,6 +498,12 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/practice-marks-slice.realstack.cjs
+      - name: FIRM LIST filters · the ten column filters (every value IN and OUT), advice by the costs flag, combinations, five sorts walked by cursor, on real Postgres as cb_app with RLS - the SQL of the stored client health, hand sets written before the run
+        env:
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/practice-rollup-filters.realstack.cjs
       - name: DRIFT Dr/Cr per day (#1467) · GET /api/books/daybook drcr_by_day (json_build_array subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000

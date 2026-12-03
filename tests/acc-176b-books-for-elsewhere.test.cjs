@@ -29,4 +29,7 @@ const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
 assert.ok(server.indexOf('refuseElsewhere') > 0 && server.indexOf('refuseElsewhere') < server.indexOf("app.use('/api/entities'"), 'mounted before the routers');
 /* the mount must be CODE, not text after a // on the same line (it was, once: the guard passed and nothing was refused) */
 assert.ok(server.split(String.fromCharCode(10)).some((line) => line.split('//')[0].includes("app.use(require('./middleware/books-grant').refuseElsewhere)")), 'the mount is on a code part of a line');
+/* ERR-14 (3 Dec, laneCircleHygiene SIT run): mounted above the request logger, its BOOKS_FOR_NOT_HERE / BOOKS_FOR_READ_ONLY refusals left NO log line; the door sits below the logger */
+const mountAt = server.indexOf("app.use(require('./middleware/books-grant').refuseElsewhere)"), loggerAt = server.indexOf("log.info('request'");
+assert.ok(loggerAt > 0 && mountAt > loggerAt, 'refuseElsewhere is mounted above the request logger: its refusals get no request line (code, id, route, shop, seat)');
 console.log('acc-176b-books-for-elsewhere: ok');

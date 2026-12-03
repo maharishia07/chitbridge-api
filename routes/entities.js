@@ -83,13 +83,7 @@ const { boundRead } = require('../lib/bound-read'); /* SEC-198: the identities r
  */
 const signin = require('./signin');
 const { textOf } = require('../lib/input-hygiene');
-
-/** the User ID asked for, judged, and the one to suggest instead. K-1: a NUL byte in the id or the name is no User ID: answered as an empty one is (no suggestion), before any lookup or insert. */
-function userIdVerdict(wanted, display_name) {
-  if (signin.holdsNul(display_name) || signin.holdsNul(wanted)) return { verdict: handleLib.checkRoot(''), suggestion: null };
-  const suggestion = handleLib.checkRoot(handleLib.slug(display_name)).ok ? handleLib.slug(display_name) : null;
-  return { verdict: handleLib.checkRoot(wanted), suggestion };
-}
+const step1 = require('../lib/signin-step1'); // W3-03 P2: the register door's one answer, floor and User ID gate
 
 /**
  * ⭐ SEC-130 (A) · mailAlreadyOnFile(email): the held address gets ONE mail through the same mailer, awaited like a new address's code, so the two paths do the same
@@ -116,8 +110,8 @@ async function emailHeldByNoAccount(sql, args, res) {
     return false;
   } catch (e) {
     if (e && e.code === '23505' && /email/i.test(String(e.constraint || e.detail || ''))) {
-      const sent = await mailAlreadyOnFile(args[3]);
-      res.json({ message: signin.sentWords(sent), email: args[3] });
+      Promise.resolve(mailAlreadyOnFile(args[3])).catch((err) => console.error('already-on-file mail not sent:', err.message)); /* not awaited: the new address's code is not either (W3-03 P2) */
+      res.json(signin.askAnswerOf()); /* the SAME words as a new address and an existing sign-in */
       return true;
     }
     throw e;
@@ -140,7 +134,7 @@ async function registerNew(req, res) {
     const bridge_id = generateBridgeId();
     const identity_id = uuidv4();
     const wanted = textOf(req.body.user_id) || handleLib.slug(display_name);
-    const { verdict, suggestion } = userIdVerdict(wanted, display_name);
+    const { verdict, suggestion } = step1.userIdVerdict(wanted, display_name);
     if (!verdict.ok) {
       return problem(req, res, { status: 400, ...contract.words.userIdInvalid(verdict.reason, { suggestion }) });
     }
@@ -186,7 +180,7 @@ async function registerNew(req, res) {
       }
     }
     console.log(`New entity registered: ${display_name} / ${bridge_id}`);
-    return await signin.sendCode(req, res, { identity_id, email, display_name }, {});
+    return await step1.registered(res, { identity_id, email, display_name }, signin.askAnswerOf());
   } catch (err) {
     console.error('Register error:', err.message);
     problem(req, res, failed(err, req, 'Registration failed'));
@@ -205,21 +199,21 @@ const prefSetRoute = (fixedKind) =>
     const set = prefSetOf(kind);
     if (!set || !set.column) return problem(req, res, contract.words.unknownPrefSet());
     try {
-      const p = prefPatch(set, req.body || {});
-      if (p.error) return problem(req, res, contract.words.badPreference(p.error));
-      const prefs = p.set;
+      const patched = prefPatch(set, req.body || {});
+      if (patched.error) return problem(req, res, contract.words.badPreference(patched.error));
+      const prefs = patched.set;
 
       const bad = set.check(prefs);
       if (bad) return problem(req, res, contract.words.badPreference(bad));
 
       /* ⚠️ A MERGE-PATCH, NEVER THE WHOLE COLUMN (CU2). This UPDATE used to write `= $1`, so a theme push erased every
          other key in ui_prefs — the shop's product-rows choice with it. Only the keys sent change; the rest stay. */
-      const r = await query(`UPDATE identities SET ${frag(set.column)} = ${frag(MERGE_PATCH_SQL(set.column))} WHERE identity_id = $2 RETURNING ${frag(set.column)} AS v`, [
+      const written = await query(`UPDATE identities SET ${frag(set.column)} = ${frag(MERGE_PATCH_SQL(set.column))} WHERE identity_id = $2 RETURNING ${frag(set.column)} AS v`, [
         JSON.stringify(prefs),
         req.identity.identity_id,
-        p.drop
+        patched.drop
       ]);
-      const merged = (r && r.rows && r.rows[0] && r.rows[0].v) || prefs;
+      const merged = (written && written.rows && written.rows[0] && written.rows[0].v) || prefs;
       res.json({ ok: true, kind, prefs: merged, [set.column]: merged });
     } catch (err) {
       /* ⚠️ Before the migration runs, the column does not exist. The person's preference still works from
@@ -232,7 +226,7 @@ const prefSetRoute = (fixedKind) =>
   };
 
 // @does A new business's details (public, rate limited) -> we start its registration and send a code to confirm -> an asked answer, or a refusal saying what to fix.
-router.post('/register', signin.door('register'), signin.askAddressCap, ...checked('POST /register'), signin.askChecks, validate, require('../lib/country-shown').countryGate, signin.handlers.ask, registerNew);
+router.post('/register', signin.door('register'), step1.floor(), signin.askAddressCap, ...checked('POST /register'), signin.askChecks, validate, require('../lib/country-shown').countryGate, step1.userIdGate, signin.handlers.ask, registerNew);
 // @does The code from the registration e-mail (public, rate limited) -> we verify it and finish creating the business -> the new account's sign-in, or a refusal.
 router.post('/verify', signin.door('entity-verify'), declaresStatuses(VERIFY_REFUSALS), ...checked('POST /verify'), signin.verifyChecks, validate, signin.handlers.verify);
 
