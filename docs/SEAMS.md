@@ -14,14 +14,14 @@ of file each thing is; this says what already does the job.
 | 214 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 204 | `words` | `variant.browser.js` |  |
 | 170 | `withEntity` | `books-hooks.js` |  |
-| 161 | `answer` | `availability.js` | from March; then nearest. |
+| 162 | `answer` | `availability.js` | from March; then nearest. |
 | 154 | `item` | `bank-band.js` |  |
 | 151 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 147 | `money` | `bill-privacy.js` | the api's line money: |
 | 134 | `list` | `cap-flag.js` |  |
 | 130 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 128 | `entry` | `books-store.js` |  |
-| 118 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
+| 119 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 111 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 110 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
@@ -35,10 +35,10 @@ of file each thing is; this says what already does the job.
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 90 | `count` | `money-check.js` | the count /health reads |
 | 89 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
+| 89 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 88 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 88 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
-| 88 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 86 | `read` | `books-grant-asks.js` |  |
 | 86 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
@@ -67,8 +67,8 @@ of file each thing is; this says what already does the job.
 | 68 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 67 | `view` | `country-ready.js` |  |
 | 66 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
+| 66 | `note` | `dbwatch.js` |  |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
-| 65 | `note` | `dbwatch.js` |  |
 | 64 | `live` | `receivables.js` | the allocations that still count: |
 | 64 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 63 | `lines` | `cart.js` |  |

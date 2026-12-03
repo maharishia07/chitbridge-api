@@ -2944,7 +2944,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: The code from the registration e-mail (public, rate limited) -> we verify it and finish creating the business -> the new account's sign-in, or a refusal.
 - errors: 0 code(s) [-] · statuses 400, 403, 409, 500, 503 · money n (derived)
 - effect: offline online-only · round trips 0 (wire 0; share app.html 0/109, intake.html 0/5, register-form.js 0/3) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): identities · writes (derived): - · callers: app.html, intake.html, register-form.js · actions: -
+- reads (derived): - · writes (derived): - · callers: app.html, intake.html, register-form.js · actions: -
 
 **PUT /api/entities/populations/:code/desk** · entities · cb-network · meets standard
 - does: A population code and a desk business id, or empty to clear (platform operators only) -> we set which desk serves that population -> the updated population.
@@ -4482,7 +4482,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: The code or PIN typed with the account id, no sign-in needed -> we check it, open the shop's account if first time and start a session -> a session token or a refusal.
 - errors: 0 code(s) [-] · statuses 400, 403, 409, 500, 503 · money n (derived)
 - effect: offline online-only · round trips 11 (wire 18; share signin-ui.js 11/22) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): constitution, entity_governance, identities, installation · writes (derived): entity_governance, identities, signup_context · callers: signin-ui.js · actions: -
+- reads (derived): - · writes (derived): - · callers: signin-ui.js · actions: -
 
 ### signin-provider (cb-security, 8 of 8 with a description)
 

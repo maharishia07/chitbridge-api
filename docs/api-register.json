@@ -35773,7 +35773,7 @@
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
    "line": 151,
-   "hash": "edb76b75208461bd",
+   "hash": "ae9e177433a85913",
    "does": "Nothing in -> we list every device signed in to the shop with who used it and how many live sessions it holds -> the device list (owner only).",
    "errors": {
     "count": 0,
@@ -35872,7 +35872,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-08 PR#1028: sign-in behaviour unchanged (enumeration, rate limits, OTP and tester-code paths untouched); output allow-lists match the handler keys, recording-closed ones never drop a key; all 13 columns read and true on the register row, tests re-run green",
+    "signed_off_by_date": "cb-api 2026-12-03 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -36391,7 +36391,7 @@
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
    "line": 123,
-   "hash": "c6f20bf2d163747a",
+   "hash": "d89748f46edaf4e7",
    "does": "Nothing in -> we list your own live sign-ins across devices, marking this one, and whether you may see all devices -> your sessions.",
    "errors": {
     "count": 0,
@@ -36490,7 +36490,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-08 PR#1028: sign-in behaviour unchanged (enumeration, rate limits, OTP and tester-code paths untouched); output allow-lists match the handler keys, recording-closed ones never drop a key; all 13 columns read and true on the register row, tests re-run green",
+    "signed_off_by_date": "cb-api 2026-12-03 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -46259,7 +46259,7 @@
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
    "line": 841,
-   "hash": "30f526a079dd8092",
+   "hash": "58fccded03d568f2",
    "does": "Co-assist key and PIN or first code in -> we sign them in exactly as the common sign-in does (an old address kept alive) -> a session token or a refusal.",
    "errors": {
     "count": 0,
@@ -46357,7 +46357,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-18 next/fuzz500-api (local, no PR yet), re-sign after the column-17 junk-fuzz 500s: username required text (<=320), pin numeric text as the legacy chain already demanded (refused as a Problem in the same 400 words instead of a bare 400), nested body refused; good sign-in unchanged, proved by api-problem-signin and api-problem-actors; 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1672 RE-SIGN at 58fccded03d568f2 (POST /api/actors/login; the handler is the shared verify door, now wrapped): the answer is unchanged for an actor: an actor's sign-in never reaches markVerified (it is for entity and user accounts, identity_type actor skipped), so nothing is noted and no key is added; the actor-login answer shape (ACTOR_LOGIN_ANSWER) is unchanged; error answers pass through untouched. Same note as POST /api/signin/verify of this date for the wrapper. 13 columns true. Conditional on CI green at the final head. | prior: cb-api (independent reviewer, not the builder) 2026-11-18 next/fuzz500-api (local, no PR yet), re-sign after the column-17 junk-fuzz 500s: username required text (<=320), pin numeric text as the legacy chain already demanded (refused as a Problem in the same 400 words instead of a bare 400), nested body refused; good sign-in unchanged, proved by api-problem-signin and api-problem-actors; 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -68494,7 +68494,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 237,
-   "hash": "e8ded17dee03496c",
+   "hash": "d484d1b75b24d97e",
    "does": "The code from the registration e-mail (public, rate limited) -> we verify it and finish creating the business -> the new account's sign-in, or a refusal.",
    "errors": {
     "count": 0,
@@ -68507,9 +68507,7 @@
     ],
     "codes": []
    },
-   "reads": [
-    "identities"
-   ],
+   "reads": [],
    "writes": [],
    "money": false,
    "actions": [],
@@ -68594,7 +68592,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-12 PR#1148 stage2: handlers re-read and 13 columns checked after the hash moved; typed body fields now refused in the one error shape (no silent coercion), web and till callers send strings and numbers of the declared type, answers otherwise unchanged",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1672 RE-SIGN (reworked design, supersedes my d3bee18f5 note): read git diff origin/develop...HEAD of routes/signin.js, lib/signin-existing.js, lib/signin-contract.js. The verify handler is untouched; the verify door is wrapped by signin-existing.answering, which adds `already_registered: true` to a success answer that carries a token, only when markVerified noted (before its write, from the lookup row's email_verified, now in COLS) that the e-mail was already verified AND the body carries a non-empty agreed_at (the register panel only). So: after the right code only (no oracle before it), never false, never for a plain sign-in, never when the markVerified path is not reached. Error answers pass through untouched. The one UPDATE statement is back to its old shape. Output shape: ENTITY_VERIFY_ANSWER declares already_registered (BOOL, optional) and the closed shape of POST /api/signin/verify lists it; FIELDS row (source named lib/signin-existing) and API-CHANGELOG row present. No input, status or code change; no new code in the error register. 13 machine columns true on fresh generation. Conditional on CI green at the final head. | prior: cb-api 2026-12-03 PR#1672 RE-SIGN at ceec157a1ce64f86 (handler hash moved: POST /api/entities/verify is signin's verify, whole): read git diff origin/develop...HEAD of routes/signin.js, lib/signin-contract.js, docs/FIELDS.md. markVerified now reads the email_verified flag before its one write (UPDATE ... FROM a one-row subselect, same statement, same boundRead, so no extra round trip) and returns it; the verify answer adds the optional boolean `already_registered: true`, only when the flag was already true AND the body carries a non-empty `agreed_at` (the register panel is the only sender), so it is said after the right code only (the mailbox is proved; nothing is learned by a stranger, no oracle before the code), never for a plain sign-in, never `false`. No new input, status or error code; the answer is otherwise unchanged. Output shape: the contract answer ENTITY_VERIFY_ANSWER declares `already_registered` (BOOL) beside requires_pin_setup, and docs/contracts/api-output-shapes.json now lists it for POST /api/signin/verify (added by this sign-off commit, the shape being closed). entities/verify has no recorded success shape (observed 0): unchanged. FIELDS row present with the rule. API-CHANGELOG row added (additive). 13 machine columns true on fresh generation. The web must say it in words (web area). Conditional on CI green at the final head. | prior: cb-api (independent re-sign, not the builder) 2026-11-12 PR#1148 stage2: handlers re-read and 13 columns checked after the hash moved; typed body fields now refused in the one error shape (no silent coercion), web and till callers send strings and numbers of the declared type, answers otherwise unchanged",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -83342,7 +83340,7 @@
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
    "line": 1009,
-   "hash": "cc9b07d8bcc06ba5",
+   "hash": "6642f0a8121dcc9c",
    "does": "The code or PIN typed with the account id, no sign-in needed -> we check it, open the shop's account if first time and start a session -> a session token or a refusal.",
    "errors": {
     "count": 0,
@@ -83355,17 +83353,8 @@
     ],
     "codes": []
    },
-   "reads": [
-    "constitution",
-    "entity_governance",
-    "identities",
-    "installation"
-   ],
-   "writes": [
-    "entity_governance",
-    "identities",
-    "signup_context"
-   ],
+   "reads": [],
+   "writes": [],
    "money": false,
    "actions": [],
    "derived": [
@@ -83450,7 +83439,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-12 PR#1171 stage2: re-checked on 22a3cce0, hash unchanged, 13 columns pass; the staged User ID is applied only when the body repeats it as user_id or id, both keys already documented in the verify body contract (id, user_id), no new key, status, code or sentence",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1672 RE-SIGN (reworked design, supersedes my d3bee18f5 note): read git diff origin/develop...HEAD of routes/signin.js, lib/signin-existing.js, lib/signin-contract.js. The verify handler is untouched; the verify door is wrapped by signin-existing.answering, which adds `already_registered: true` to a success answer that carries a token, only when markVerified noted (before its write, from the lookup row's email_verified, now in COLS) that the e-mail was already verified AND the body carries a non-empty agreed_at (the register panel only). So: after the right code only (no oracle before it), never false, never for a plain sign-in, never when the markVerified path is not reached. Error answers pass through untouched. The one UPDATE statement is back to its old shape. Output shape: ENTITY_VERIFY_ANSWER declares already_registered (BOOL, optional) and the closed shape of POST /api/signin/verify lists it; FIELDS row (source named lib/signin-existing) and API-CHANGELOG row present. No input, status or code change; no new code in the error register. 13 machine columns true on fresh generation. Conditional on CI green at the final head. | prior: cb-api 2026-12-03 PR#1672 RE-SIGN at e2d6019dbb561f1d (the hash moved with the closed output shape; the shared verify handler gained one optional key): same diff read as the POST /api/entities/verify note of this date. `already_registered: true` is optional, boolean, set only after a correct code on a register attempt (agreed_at in the body) for an already verified e-mail; closed output shape updated; FIELDS and API-CHANGELOG rows present; no input, status or code change; 13 columns true. Conditional on CI green at the final head. | prior: cb-api (independent reviewer, not the builder) 2026-11-12 PR#1171 stage2: re-checked on 22a3cce0, hash unchanged, 13 columns pass; the staged User ID is applied only when the body repeats it as user_id or id, both keys already documented in the verify body contract (id, user_id), no new key, status, code or sentence",
     "lifecycle": "stable"
    },
    "status": "meets standard",
