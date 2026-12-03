@@ -64,17 +64,17 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://chitbridge-web.
   .split(',')
   .map((item) => item.trim())
   .filter(Boolean);
+/**
+ * ⚠ A REFUSED ORIGIN IS A DECISION THIS API MADE, NOT A FAULT IT SUFFERED. Found 2026-09-12 walking the
+ * counter through a dev proxy: OPTIONS /api/till/snapshot came back 500, which sent me looking for a broken
+ * server. The allowlist was working exactly as written — localhost:4173 is correctly not on it — but a bare
+ * Error falls through to the catch-all handler, which answers 500 and logs 'unhandled'.
+ * ⭐ The log entry is the worse half: a policy refusal filed as an unhandled error teaches you to skim past
+ * the one line that would have told you the answer.
+ */
 const corsOptions = {
   origin(origin, cb) {
     if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
-    /**
-     * ⚠ A REFUSED ORIGIN IS A DECISION THIS API MADE, NOT A FAULT IT SUFFERED. Found 2026-09-12 walking the
-     * counter through a dev proxy: OPTIONS /api/till/snapshot came back 500, which sent me looking for a broken
-     * server. The allowlist was working exactly as written — localhost:4173 is correctly not on it — but a bare
-     * Error falls through to the catch-all handler, which answers 500 and logs 'unhandled'.
-     * ⭐ The log entry is the worse half: a policy refusal filed as an unhandled error teaches you to skim past
-     * the one line that would have told you the answer.
-     */
     const err = new Error(`Origin ${origin} not allowed by CORS`);
     err.status = 403;
     err.code = 'ORIGIN_NOT_ALLOWED';
@@ -403,7 +403,7 @@ app.use('/api/ctp', ctpRouter); // POST /api/ctp/deliver
 
 app.use('/api/entities', entitiesRouter);
 app.use('/api/connections', connectionsRouter);
-app.use('/api/chits', chitsRouter);
+app.use(require('./lib/job-read-guard').jobReadGuard); app.use('/api/chits', chitsRouter); /* H-h1-008: a seat reads no client job another person holds, at any by-id read door (chits · work · tax invoice · service · adopt): ONE guard in front of them all */
 app.use('/api/events', require('./routes/events'));
 const serviceLimiter = () =>
   rateLimit({

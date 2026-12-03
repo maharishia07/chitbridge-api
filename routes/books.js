@@ -1211,43 +1211,26 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
 // @does A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.
 router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), async (req, res) => {
   try {
-    const e = ctx(req),
+    const entity = ctx(req),
       to = dateQ(req.query.to, today(req)),
       from0 = dateQ(req.query.from, to);
     const from = from0 > to ? to : from0;
     if ((Date.parse(to) - Date.parse(from)) / 86400000 > 400)
       return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Too long', 'Choose a statement of 400 days or fewer.');
-    const out = await withEntity(e, async (h) => {
-      const rows = await S.bankRailChits(h, e, from, to, 500);
-      const names = await partyNames(h, e);
-      const withCosts = !(await require('../lib/cost').isCostBlind(req, e)); /* a supplier's bills are cost money (RAIL-146i) */
-      const books = await require('../lib/bank-open').openDocuments(h, e, { names, currency: curOf(req), withCosts });
-      return { rows, names, books, me: await meName(req, h, e) };
+    const out = await withEntity(entity, async (handle) => {
+      const rows = await S.bankRailChits(handle, entity, from, to, 500);
+      const names = await partyNames(handle, entity);
+      const withCosts = !(await require('../lib/cost').isCostBlind(req, entity)); /* a supplier's bills are cost money (RAIL-146i) */
+      const books = await require('../lib/bank-open').openDocuments(handle, entity, { names, currency: curOf(req), withCosts, chart: await S.accounts(handle, entity), shopDay: today(req) }); /* W-56: card_sales = what the card clearing ledger still holds, so a settlement with nothing open to clear is asked, not cleared */
+      return { rows, names, books, me: await meName(req, handle, entity) };
     });
     const R = require('../lib/rail'),
       lvl = R.byLevel(levelOf(req), 'ask');
-    const li = (x) => ({
-      ref_chit_id: x.ref_chit_id || null,
-      bill_no: x.bill_no || null,
-      applied_minor: Number.isInteger(x.applied_minor) ? x.applied_minor : null
-    });
-    const rail_chits = out.rows.map((item) => {
-      const bj = item.business_json || {};
-      return {
-        chit_id: item.chit_id,
-        direction: item.direction,
-        status: item.status || null,
-        created_at: item.created_at ? new Date(item.created_at).toISOString() : null,
-        party: { id: item.party_id || null, name: item.party_name || null },
-        business_json: { kind: bj.kind, currency: bj.currency || null, payment_advice: req.acting_for_grant ? undefined : bj.payment_advice || undefined, /* a payee's bank details are the owner's (C6): an adviser reads the bank lines, not them */ bank_query: bj.bank_query || undefined },
-        line_items: (Array.isArray(item.line_items) ? item.line_items : []).filter((x) => x && x.ref_chit_id).map(li)
-      };
-    });
     const parties = [...out.names.values()]
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
     /* ⚠️ `rail_chits`, never `chits`: the web's api() collapses a `chits` array and would drop parties / may (core.js unwrap) */
-    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits, parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
+    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

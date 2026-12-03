@@ -508,7 +508,8 @@
        "date": "2026-09-05",
        "currency": "INR"
       }
-     ]
+     ],
+     "card_sales": []
     },
     "may": {
      "ask": {
