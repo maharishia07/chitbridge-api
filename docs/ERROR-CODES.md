@@ -23,7 +23,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | AI_UNAVAILABLE | 503 | AI not connected | The AI is not available just now. | Try again later, or raise the request by hand. | capture | 2026-10-23 |
 | ALL_REFUSED | varies | All refused | Every send was refused, so nothing went out. | Open Offers sent to see why. | marketing-results | 2026-10-22 |
 | ALL_SENT | varies | All sent | Not an error. Everything on this counter has been sent. | Nothing to do. | verdict | 2026-10-22 |
-| ALREADY_ASSIGNED | 400 | Already assigned | Someone already holds this task. | Ask them to hand it back first. | actors | 2026-10-23 |
+| ALREADY_ASSIGNED | 409 | Already assigned | Someone just took this. | Pick another one, or ask them to hand it back. | actors | 2026-10-23 |
 | ALREADY_CLAIMED | 409 | Already claimed | This business has already been claimed. | Sign in with its claim code, or ask the network for a new one. | network | 2026-10-23 |
 | ALREADY_IN_BOX | 409 | Statement already kept | This statement file is already kept for this account. | Open the kept statement instead of adding it again. | books | 2026-11-17 |
 | ALREADY_PAID | 409 | Already paid | This looks like a payment you already recorded. | Check the list, then confirm if it is really a new one. | books | 2026-10-22 |
@@ -122,6 +122,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | COUNT_MOVED | 409 | The count moved | The count has changed since you looked, so nothing was accepted. | Open the bill again to see the new figure. | chits | 2026-11-21 |
 | CURRENCY_NEEDED | 400 | Statement currency needed | Say which currency this statement is in. Nothing is assumed. | Pick the currency and send it again. | books | 2026-11-17 |
 | CURSOR_INVALID | 400 | Page marker not valid | That page marker did not come from this list. | Start again from the newest statements. | books | 2026-11-17 |
+| DEP_METHOD_POSTED | 422 | Depreciation method already used | This asset has depreciation posted, so its method cannot be changed. | Reverse its depreciation first if the method was wrong, then choose again. | books | 2026-12-03 |
 | EVENT_REF_REUSED | 409 | Reference already used | That reference was already used for a different entry, so nothing was posted. | Send a new reference for a new entry. | accounting | 2026-11-20 |
 | FY_FIXED_AFTER_BOOKS | 409 | Financial year is fixed | The financial year does not change once the shop has bills or books entries. | Register a new business if the year was set wrongly. | country-setup | 2026-11-21 |
 | LOOKS_LIKE_EARLIER | 200 | Looks like an earlier entry | This looks like an earlier entry: the same day, accounts, amounts and party. It was posted; reverse it if it was a repeat. | Reverse the new entry if it was a repeat. | accounting | 2026-11-20 |
@@ -852,7 +853,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | JOB_ROLE_NOT_GRANTED | 403 | No access for that role | This client has not given you the access that job needs. | Ask the client to give your firm that access. | chits | 2026-11-17 |
 | JOB_CLIENT_UNREACHABLE | 409 | Client not reachable | This client cannot be reached on ChitBridge right now, so the job was not opened. | Try again later. | chits | 2026-11-17 |
 | JOB_NOT_OPEN | 404 | No job open | No job is open for this client and role. | Open the job first. | chits | 2026-11-17 |
-| ASSIGN_AT_CAPACITY | 409 | Already full | This person already holds as many tasks as they can take. | Pick someone else, or raise their limit. | actors | 2026-11-17 |
+| ASSIGN_AT_CAPACITY | 409 | Retired: not raised | RETIRED 3 Dec 2026 — a hand-assign is never refused on the task limit (DECISIONS-SLICE1 line 151: the limit steers auto-assign only), so the bulk door now warns instead and the auto door does not raise it. | Nothing to do: the answer says who went over the limit. | actors | 2026-11-17 |
 | ASSIGN_HELD_BY_OTHER | 403 | Held by someone else | Someone else already holds one of these clients. Only the partner or a manager can move it. | Ask the partner or a manager. | actors | 2026-11-19 |
 | ASSIGN_PICKUP_OFF | 403 | Picking up is off | Your practice has turned off picking up clients. | Ask the partner or a manager to assign. | actors | 2026-11-19 |
 | TARGET_CANNOT_HOLD | 400 | Cannot hold this work | That person cannot hold this kind of work (view-only, off shift, or the shop is in pull mode), so it stayed where it was. | Pick someone who can edit and is on shift. | chits | 2026-11-18 |

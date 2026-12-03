@@ -338,6 +338,14 @@
     422
    ]
   },
+  "GET /api/books/assets/:id/missed-years": {
+   "cases": 3,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/attention": {
    "cases": 2,
    "failed": 0,
@@ -2171,6 +2179,22 @@
    ]
   },
   "POST /api/books/assets/:id/dispose": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/assets/:id/method": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/assets/:id/missed-years": {
    "cases": 4,
    "failed": 0,
    "missing_input_ok": true,

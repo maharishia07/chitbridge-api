@@ -186,7 +186,7 @@ const keysRoute = require('../lib/api-keys'); // PEOPLE-SRV1 (G4): the one key l
 // ⚠️ ONE generator (lib/bridgeid.js) — this was one of six copies, on the weak-PRNG side of the split.
 const generateBridgeId = require('../lib/bridgeid').generateBridgeId;
 const crmFollowups = require('../lib/crm-followups'); // CRM leaver: a leaver's open follow-ups move with their tasks
-const { ASSIGN_JOBS } = require('../lib/actors-assign-jobs'); // the three jobs of PUT /assign/:chit_id
+const { assignOne } = require('../lib/actors-assign-jobs'); // PUT /assign/:chit_id: the lock, the read, the gate and the job (pull, push or return)
 
 /* ⚠️ SECURITY FIX BY CONSOLIDATION. This issued a co-assist LOGIN OTP from Math.random(), whose V8 state is
    recoverable — an attacker able to observe some output can predict a victim's code. The S4 reviewer fix said
@@ -1381,40 +1381,10 @@ router.put(
   ...checked('PUT /assign/:chit_id'),
   async (req, res) => {
     try {
-      const chit_id = req.params.chit_id;
-      // entity_id   = participant entity context (parent for actors, self for entities)
-      // action_by_* = whoever is performing — entity admin or actor, never remapped
+      // entity_id = participant entity context (parent for actors, self for entities); the person acting is never remapped
+      // B1 RLS: the whole assignment (chit_status + state_log, all own-entity) runs in withEntity(me), so it is atomic
       const entity_id = auth.entityOf(req);
-      const action_by_id = req.identity.identity_id;
-      const action_by_name = req.identity.display_name;
-      const { action, target_actor_id } = req.body;
-
-      // B1 RLS: the whole assignment (chit_status + state_log, all own-entity) runs in withEntity(me); `db` is
-      // shadowed to the tx client so the existing calls flow through the context (and the assign becomes atomic).
-      await withEntity(entity_id, async (client) => {
-        const handle = (t, p) => client.query(t, p);
-        // Verify chit belongs to this entity
-        const chit = await handle(
-          `SELECT cs.*, i.display_name as actor_name,
-                (SELECT h.business_json -> 'job' ->> 'plug' FROM chit_header h WHERE h.chit_id = cs.chit_id AND h.entity_id = cs.entity_id) AS job_plug
-         FROM chit_status cs
-         LEFT JOIN identities i ON i.identity_id = cs.assigned_to_actor_id
-         WHERE cs.chit_id = $1 AND cs.entity_id = $2`,
-          [chit_id, entity_id]
-        );
-
-        if (chit.rows.length === 0) {
-          return problem(req, res, { status: 404, ...words.chitNotFound() });
-        }
-
-        const cs = chit.rows[0];
-
-        /* ASSIGN-1 (W3): a JOB chit's push / return needs the partner, a manager or its current holder; pull is self only (lib/assign-register jobRefusalOf) */
-        const jobRefused = await require('../lib/assign-register').jobRefusalOf(client, req, { entity_id, chit_id, action, holder_id: cs.assigned_to_actor_id });
-        if (jobRefused) return problem(req, res, { status: 403, code: jobRefused.code, detail: jobRefused.words });
-        const assignJob = ASSIGN_JOBS[action];
-        if (assignJob) return assignJob({ req, res, client, handle, entity_id, chit_id, action_by_id, action_by_name, chitRow: cs, target_actor_id });
-      });
+      await withEntity(entity_id, (client) => assignOne(req, res, client, entity_id));
     } catch (err) {
       console.error('Assign error:', err.message);
       problem(req, res, failed(err, req, 'Assignment failed'));

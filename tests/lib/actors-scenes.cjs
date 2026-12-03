@@ -331,13 +331,13 @@ function extras(tools) {
   ];
 
   /* ── PUT /api/actors/assign/:chit_id: pull · push · return (a mode switch: flagged, not split) ── */
-  const CHIT_ROW = (more) => row(/SELECT cs\.\*, i\.display_name as actor_name/, Object.assign({}, PERSON_ROW, more));
+  const CHIT_ROW = (more) => row(/SELECT cs\.\*, i\.identity_id AS person_id/, Object.assign({}, PERSON_ROW, more));
   const TARGET = ASSIGNABLE('identity_id, display_name, current_task_count, max_tasks', { identity_id: OTHER, display_name: 'Meena', current_task_count: 0, max_tasks: 10 });
   const assign = [
     X('assign-unknown-action', 'PUT ' + at('/assign/:chit_id'), 400, { body: { action: 'steal' } }),
     X('assign-bad-target-id', 'PUT ' + at('/assign/:chit_id'), 400, { body: { action: 'push', target_actor_id: 'nope' } }),
     X('assign-chit-not-found', 'PUT ' + at('/assign/:chit_id'), 404, { body: { action: 'pull' } }),
-    X('assign-pull-already-held', 'PUT ' + at('/assign/:chit_id'), 400, { body: { action: 'pull' }, setup: { sqlRows: CHIT_ROW({ assigned_to_actor_id: OTHER, actor_name: 'Meena' }) } }),
+    X('assign-pull-already-held', 'PUT ' + at('/assign/:chit_id'), 409, { body: { action: 'pull' }, setup: { sqlRows: CHIT_ROW({ assigned_to_actor_id: OTHER, actor_name: 'Meena' }) } }),
     X('assign-pull-made', 'PUT ' + at('/assign/:chit_id'), 200, { body: { action: 'pull' }, setup: { who: STAFF, sqlRows: CHIT_ROW({ assigned_to_actor_id: null }) } }),
     /* RAIL-173: the bill was cancelled / rejected after it posted — the rail's gate says taken_back, nothing is written, the answer is the 409 */
     X('assign-pull-bill-taken-back', 'PUT ' + at('/assign/:chit_id'), 409, { body: { action: 'pull' }, patch: { railStatus: { statusGate: async () => ({ ok: false, why: 'taken_back', from: 'cancelled', write: async () => undefined }) } }, setup: { who: STAFF, sqlRows: CHIT_ROW({ assigned_to_actor_id: null }) } }),
