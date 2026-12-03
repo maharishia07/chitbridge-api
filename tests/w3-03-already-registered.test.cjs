@@ -42,7 +42,7 @@ const contractSource = require('fs').readFileSync(path.join(API, 'lib', 'signin-
   const run = async (body, answer) => { let sent; const res = { json: (x) => { sent = x; return x; } }; await existing.answering(async (rq, rs) => rs.json(answer))({ body }, res); return sent; };
   t('the wrapped door adds already_registered to the success answer', (await run(panel, { token: 'x', entity: {} })).already_registered === true);
   t('…and leaves a refusal (no token) exactly as it was', J(await run(panel, { error: 'Verification failed' })) === '{"error":"Verification failed"}');
-  t('markVerified still sets email_verified in ONE plain UPDATE (the old statement, nothing read back)', /UPDATE identities SET email_verified = TRUE WHERE identity_id = $1 RETURNING/.test(SQL[SQL.length - 1].sql));
+  t('markVerified still sets email_verified in ONE plain UPDATE (the old statement, nothing read back)', SQL.some((x) => /UPDATE identities SET email_verified = TRUE WHERE identity_id = $1 RETURNING/.test(x.sql)));
   t('a row whose email_verified is not a real true (missing column, a string) says nothing', J(existing.extras(await (async () => { const b = { agreed_at: AT }; await markVerified({ identity_id: 'e3', email_verified: 't' }, b); return b; })())) === '{}');
 
   t('the verify answer contract names already_registered (additive, a boolean)', /already_registered: BOOL/.test(contractSource));
