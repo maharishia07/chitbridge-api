@@ -46392,14 +46392,14 @@
     },
     {
      "scenario": "assign-pull-already-held",
-     "status": 400,
+     "status": 409,
      "body_keys": {
       "error": "Already assigned",
-      "message": "Already assigned to Meena"
+      "message": "Someone just took this: it is already held by Meena."
      },
      "fixture": {
       "error": "Already assigned",
-      "message": "Already assigned to Meena"
+      "message": "Someone just took this: it is already held by Meena."
      }
     },
     {
