@@ -1637,6 +1637,8 @@ FIN-70 bank reconciliation record, insert-only; two kinds of row (mark = a step 
 | `bank_rec_log.grant_id` | uuid | the adviser/auditor grant it was made under (b871); NULL for the owner |
 | `bank_rec_log.by_name` | text | the person name at the act (b871, max 200) |
 | `bank_rec_log.by_firm` | text | the firm name at the act (b871, max 200) |
+| `journal_entry.by_role` | text | who made the entry, kept at the write (b893): adviser · staff · owner · system; NULL = made before (read as "person not recorded", never guessed). `by_name` is the PERSON (empty for owner), `by_firm` the adviser's firm |
+| `GET /api/books/daybook` (each `entries[]`) `posted_by` | object or null | `{ name, role, firm }` of the person who made the entry (V2-03; widened from `{ name, firm }`); `null` = person not recorded |
 
 ### `bank_statement_file` · b872 · owner area: Finance / Books (cb-finance)
 
