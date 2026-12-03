@@ -226,6 +226,11 @@
    "junk_fuzz": true,
    "output_allowlist_basis": "recordings"
   },
+  "GET /api/books/assets/:id/missed-years": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
+   "foreign_id_404": true
+  },
   "GET /api/books/attention": {
    "output_allowlist": true,
    "output_allowlist_basis": "recordings",
@@ -1603,6 +1608,16 @@
    "output_allowlist_basis": "recordings",
    "output_allowlist": true,
    "junk_fuzz": true,
+   "foreign_id_404": true
+  },
+  "POST /api/books/assets/:id/method": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
+   "foreign_id_404": true
+  },
+  "POST /api/books/assets/:id/missed-years": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
    "foreign_id_404": true
   },
   "POST /api/books/backfill": {
