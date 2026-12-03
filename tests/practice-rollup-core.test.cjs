@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 /** tests/practice-rollup-core.test.cjs — the pure core of the stored client health (lib/practice-rollup.js), offline, no database.
  *  Proves: the stored sort key and the in-process sort agree (REQ R1); the held filter both directions and the tab counts add up; the costs gate on a raise AND a drop (cb-security);
  *  the as-of states (Q1); a cursor from another sort / filter / q / seat is CURSOR_STALE; every placeholder of the page SQL has a value; per-caller parts never reach a stored row.
