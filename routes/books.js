@@ -1218,7 +1218,7 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       const rows = await S.bankRailChits(h, e, from, to, 500);
       const names = await partyNames(h, e);
       const withCosts = !(await require('../lib/cost').isCostBlind(req, e)); /* a supplier's bills are cost money (RAIL-146i) */
-      const books = await require('../lib/bank-open').openDocuments(h, e, { names, currency: curOf(req), withCosts });
+      const books = await require('../lib/bank-open').openDocuments(h, e, { names, currency: curOf(req), withCosts, chart: await S.accounts(h, e), shopDay: today(req) }); /* W-56: card_sales = what the card clearing ledger still holds, so a settlement with nothing open to clear is asked, not cleared */
       return { rows, names, books, me: await meName(req, h, e) };
     });
     const R = require('../lib/rail'),
