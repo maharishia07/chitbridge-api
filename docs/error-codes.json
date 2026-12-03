@@ -5994,7 +5994,9 @@
    "hint": "Reload the page of clients.",
    "owner_area": "books-grants",
    "since": "2026-12-03",
-   "raised_by": [],
+   "raised_by": [
+    "GET /api/books-grants/practice"
+   ],
    "mark": "api-only"
   },
   {
@@ -7962,6 +7964,18 @@
     "POST /api/network-design/validate",
     "PUT /api/connections/:id/respond",
     "PUT /api/network-design"
+   ]
+  },
+  {
+   "code": "HELD_NOT_ALLOWED",
+   "status": "422",
+   "title": "Not a view of the list",
+   "shopkeeper": "Show Mine, Unassigned, Everyone, or one colleague.",
+   "hint": "Pick one of the tabs.",
+   "owner_area": "books-grants",
+   "since": "2026-12-03",
+   "raised_by": [
+    "GET /api/books-grants/practice"
    ]
   },
   {
@@ -15117,7 +15131,9 @@
    "hint": "Check again in a few minutes.",
    "owner_area": "books-grants",
    "since": "2026-12-03",
-   "raised_by": [],
+   "raised_by": [
+    "GET /api/books-grants/practice"
+   ],
    "mark": "api-only"
   },
   {
@@ -15128,7 +15144,9 @@
    "hint": "Wait for the refresh, or check the date shown.",
    "owner_area": "books-grants",
    "since": "2026-12-03",
-   "raised_by": [],
+   "raised_by": [
+    "GET /api/books-grants/practice"
+   ],
    "mark": "api-only"
   },
   {
@@ -15139,7 +15157,9 @@
    "hint": "Nothing to do; they refresh by themselves.",
    "owner_area": "books-grants",
    "since": "2026-12-03",
-   "raised_by": [],
+   "raised_by": [
+    "GET /api/books-grants/practice"
+   ],
    "mark": "api-only"
   },
   {
@@ -15835,6 +15855,18 @@
    "owner_area": "simulator",
    "since": "2026-10-24",
    "raised_by": []
+  },
+  {
+   "code": "SORT_NOT_ALLOWED",
+   "status": "422",
+   "title": "Not an order of the list",
+   "shopkeeper": "The list is sorted by health, in your seat's own order; no other order is offered.",
+   "hint": "Leave the order as it is.",
+   "owner_area": "books-grants",
+   "since": "2026-12-03",
+   "raised_by": [
+    "GET /api/books-grants/practice"
+   ]
   },
   {
    "code": "SOURCE_STORE_MISSING",

@@ -62,8 +62,8 @@ const call = (query, extra) => R.storedPractice('F', Object.assign({ actor: 'me'
     seed(6, () => null); const page = await call({ held: 'all', limit: 2 });
     assert.strictEqual(page.more, true); assert.ok(page.next);
     await assert.rejects(() => call({ held: 'mine', cursor: page.next }), (e) => e.code === 'CURSOR_STALE' && e.status === 400 && e.words);
-    await assert.rejects(() => call({ sort: 'name' }), (e) => e.code === 'SORT_NOT_ALLOWED' && e.status === 400);
-    await assert.rejects(() => call({ held: 'a b;' }), (e) => e.code === 'HELD_NOT_ALLOWED');
+    await assert.rejects(() => call({ sort: 'name' }), (e) => e.code === 'SORT_NOT_ALLOWED' && e.status === 422);
+    await assert.rejects(() => call({ held: 'a b;' }), (e) => e.code === 'HELD_NOT_ALLOWED' && e.status === 422);
   });
   await it('fail closed: a stored row computed with costs, read for a grant that lost costs, shows no costed figure', async () => {
     seed(2, () => null); world.clients[0] = grantOf(1, false);
