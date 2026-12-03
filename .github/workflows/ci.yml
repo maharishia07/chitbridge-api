@@ -497,6 +497,12 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/practice-marks-slice.realstack.cjs
+      - name: FIRM LIST filters · the ten column filters (every value IN and OUT), advice by the costs flag, combinations, five sorts walked by cursor, on real Postgres as cb_app with RLS - the SQL of the stored client health, hand sets written before the run
+        env:
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/practice-rollup-filters.realstack.cjs
       - name: DRIFT Dr/Cr per day (#1467) · GET /api/books/daybook drcr_by_day (json_build_array subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000

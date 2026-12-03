@@ -7167,6 +7167,18 @@
    ]
   },
   {
+   "code": "FILTER_VALUE_NOT_ALLOWED",
+   "status": "422",
+   "title": "Not a filter of the list",
+   "shopkeeper": "That is not a filter this list offers; pick one from the list.",
+   "hint": "Pick one of the filters shown.",
+   "owner_area": "books-grants",
+   "since": "2026-12-04",
+   "raised_by": [
+    "GET /api/books-grants/practice"
+   ]
+  },
+  {
    "code": "FIRM_DIRECTION",
    "status": "409",
    "title": "Connected the other way round",
@@ -15953,8 +15965,8 @@
    "code": "SORT_NOT_ALLOWED",
    "status": "422",
    "title": "Not an order of the list",
-   "shopkeeper": "The list is sorted by health, in your seat's own order; no other order is offered.",
-   "hint": "Leave the order as it is.",
+   "shopkeeper": "Sort the list by health, name, oldest query, return due or access end.",
+   "hint": "Pick one of those orders.",
    "owner_area": "books-grants",
    "since": "2026-12-03",
    "raised_by": [

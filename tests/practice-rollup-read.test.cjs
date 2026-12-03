@@ -13,7 +13,7 @@ const it = async (what, fn) => { await fn(); checks++; console.log('  ok  ' + wh
 
 const stand = (name, exports) => { const file = require.resolve(name); require.cache[file] = { id: file, filename: file, loaded: true, exports }; };
 let trips = 0, logged = [];
-const world = { clients: [], holders: new Map(), stored: [] };
+const world = { clients: [], holders: new Map(), stored: [], match: null };
 const rowOf = (n, over) => Object.assign({ firm_entity_id: 'F', client_entity_id: 'c' + n, grant_id: 'g' + n, computed_at: '2026-12-03T01:00:00Z', computed_for_day: '2026-12-03', costs_ok: true, pending: false, status_rank: n % 3, action_count: n % 5, oldest_days: null, name_key: 'client ' + String(n).padStart(4, '0'), row_json: { entity_id: 'c' + n, name: 'Client ' + n, country: 'AU', health: { status: 'watch', profit_quarter_minor: 900, gross_margin_pct: 20, loss_months_running: 0 }, grant: { can_see_costs: true } } }, over || {});
 const grantOf = (n, costs) => ({ grantor_entity: 'c' + n, grant_id: 'g' + n, grantor_name: 'Client ' + n, preset: 'auditor', can_see_costs: costs !== false, grantor_timezone: 'Australia/Sydney', grantor_country: 'AU' });
 const seed = (count, hold) => {
@@ -24,6 +24,7 @@ const seed = (count, hold) => {
 };
 stand('../db', { withEntity: async (firm, fn) => fn({ query: async (text, params) => {
   trips++;
+  if (text.startsWith('SELECT s.client_entity_id')) { const ids = new Set(params[1]); return { rows: [...ids].filter((id) => !world.match || world.match.has(id)).map((id) => ({ client_entity_id: id })) }; }
   if (/ORDER BY/.test(text)) { const ids = new Set(params[1]); const limit = params[4]; return { rows: world.stored.filter((r) => ids.has(r.client_entity_id)).slice(0, limit) }; }
   return { rows: world.stored.map((r) => ({ facts: { health: { status: 'watch', codes: [] }, bas: {}, bank: { state: 'reconciled' }, queries: { on_us: 0 }, checked: {}, grant: { can_see_costs: true }, stage: 'books_in' }, pending: false })) };
 } }) });
@@ -81,6 +82,33 @@ const call = (query, extra) => R.storedPractice('F', Object.assign({ actor: 'me'
     seed(3, () => null); world.stored[2] = rowOf(3, { pending: true, computed_at: null, computed_for_day: null, row_json: {} });
     const clients = (await call({ held: 'all' })).clients;
     assert.strictEqual(clients.length, 3); assert.strictEqual(clients.find((c) => c.entity_id === 'c3').rollup.code, 'ROLLUP_PENDING');
+  });
+  await it('a column filter narrows the list AND the tab counts (one statement for the match, constant in N)', async () => {
+    seed(6, (n) => (n % 2 ? 'me' : null)); world.match = new Set(['c1', 'c2', 'c3']); trips = 0;
+    const answer = await call({ held: 'all', status: 'help' }); const small = trips;
+    assert.deepStrictEqual(answer.clients.map((c) => c.entity_id).sort(), ['c1', 'c2', 'c3']);
+    assert.deepStrictEqual(answer.counts, { everyone: 3, mine: 2, unassigned: 1, held_by_others: 0 }, 'the tabs add up over the FILTERED set');
+    assert.strictEqual(answer.total, 3);
+    seed(300, () => null); world.match = new Set(world.clients.slice(0, 120).map((g) => g.grantor_entity)); trips = 0; await call({ held: 'all', status: 'help' });
+    assert.strictEqual(trips, small, 'trips do not follow the number of clients'); world.match = null;
+  });
+  await it('role is decided on the live grant (no SQL): only that role stays, counts follow', async () => {
+    seed(4, () => null); world.clients[0].preset = 'adviser'; world.clients[1].preset = 'adviser';
+    const answer = await call({ held: 'all', role: 'adviser' });
+    assert.deepStrictEqual(answer.clients.map((c) => c.entity_id).sort(), ['c1', 'c2']); assert.strictEqual(answer.counts.everyone, 2);
+  });
+  await it('fail closed: an unknown filter value is 422 in words; a cursor from other filters is CURSOR_STALE', async () => {
+    seed(6, () => null); world.match = null;
+    await assert.rejects(() => call({ status: 'bogus' }), (e) => e.status === 422 && e.code === 'FILTER_VALUE_NOT_ALLOWED' && typeof e.words === 'string');
+    await assert.rejects(() => call({ sort: 'bogus' }), (e) => e.status === 422 && e.code === 'SORT_NOT_ALLOWED');
+    const page = await call({ held: 'all', limit: 2, bank: 'none' });
+    assert.ok(page.next, 'a next cursor exists');
+    await assert.rejects(() => call({ held: 'all', limit: 2, bank: 'reconciled', cursor: page.next }), (e) => e.code === 'CURSOR_STALE' && e.status === 400);
+    await call({ held: 'all', limit: 2, bank: 'none', cursor: page.next });
+  });
+  await it('the new sorts are accepted and the page answers (name, oldest, due, ends)', async () => {
+    seed(5, () => null);
+    for (const sort of ['health', 'name', 'oldest', 'due', 'ends']) assert.ok((await call({ held: 'all', sort })).clients.length > 0, sort);
   });
   await it('looks are logged for the PAGE only, never for every live client', async () => {
     seed(300, () => null); logged = []; await call({ held: 'all', limit: 50 });
