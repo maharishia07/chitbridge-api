@@ -2581,6 +2581,13 @@ async function fxPageOf(entity, query, paging, ready) {
   const asked = await withEntity(entity, (handle) => FXR.list(handle, entity, { from: query.from, limit: paging.limit + 1, offset: paging.offset }));
   return pageLimit.peek(asked, paging.limit, () => paging.page + 1);
 }
+/** ⭐ ACC-377 (d): ?from=AUD&suggest_for=2026-11-01 — a day with no rate gets the newest earlier one (within 7 days) as a SUGGESTION the owner confirms by adding it; never applied by itself */
+async function fxSuggestionOf(entity, req, ready) {
+  if (!ready || !req.query.from || !req.query.suggest_for) return null;
+  return withEntity(entity, (handle) => FXR.suggest(handle, entity, textOf(req.query.from).toUpperCase(), curOf(req), textOf(req.query.suggest_for)));
+}
+/** the country pack's FX rule as the screen reads it: the standard, the tax-rate rule and the official source's name (null where the pack names none) */
+const fxRuleOf = (fx) => ({ standard: fx.standard || null, tax_rate_rule: fx.tax_rate_rule || null, official_name: fx.official_name || null });
 const FX_OWNER_ONLY = 'Only the owner or the shop’s own accountant may add a rate.'; /* UX-222: DECISIONS 22 Nov item 5 — the manager-hat accountant sets FX rates (POST /fx-rates is ownerOrAccountant) */
 function fxMay(req, ready) {
   if (!ready) return { may: false, why: FX_NOT_READY };
@@ -2595,8 +2602,7 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
       fx = B.packOf(req.books).fx || {};
     const paging = pageLimit.firstPageOf(req.query, FX_PAGE, FX_PAGE_MAX),
       page = await fxPageOf(e, req.query, paging, ready);
-    /* ⭐ ACC-377 (d): ?from=AUD&suggest_for=2026-11-01 — a day with no rate gets the newest earlier one (within 7 days) as a SUGGESTION the owner confirms by adding it; never applied by itself */
-    const suggestion = ready && req.query.from && req.query.suggest_for ? await withEntity(e, (handle) => FXR.suggest(handle, e, textOf(req.query.from).toUpperCase(), curOf(req), textOf(req.query.suggest_for))) : null;
+    const suggestion = await fxSuggestionOf(e, req, ready);
     res.json({
       ...(req.query.suggest_for ? { suggestion } : {}),
       currency: curOf(req),
@@ -2604,7 +2610,7 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
       why: ready ? null : FX_NOT_READY,
       may: { add: fxMay(req, ready) },
       sources: FXR.SOURCES,
-      rule: { standard: fx.standard || null, tax_rate_rule: fx.tax_rate_rule || null, official_name: fx.official_name || null },
+      rule: fxRuleOf(fx),
       rates: page.rows,
       more: page.more,
       next: page.next,
