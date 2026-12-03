@@ -13,6 +13,8 @@
 'use strict';
 const Assets = require('../lib/books-assets');
 const Period = require('../lib/books-period');
+const Parts = require('../lib/books-dep-parts');
+const Store = require('../lib/books-store');
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const db = require('../db');
@@ -59,6 +61,26 @@ const attempt = async (shop, body, store) => {
     const plain = await Period.newAssetAnswer({}, 'E1', { asset_id: ID, cost_minor: 500000, accumulated_minor: 100000 }, null);
     ok('no method named: the row answers as before (wdv 400000, no method key) and the writer is not called', plain.wdv_minor === 400000 && !('method' in plain) && keptCalls.length === 0, JSON.stringify(plain));
     ok('no row (a repeat of the same bill): nothing to keep, nothing called', (await Period.newAssetAnswer({}, 'E1', null, 'prime_cost')) === null && keptCalls.length === 0);
+    /* the small steps in lib/books-dep-parts, each both ways */
+    const reg = [{ asset_id: 'in', put_to_use: '2026-07-01', disposed_on: null }, { asset_id: 'late', put_to_use: '2027-03-01', disposed_on: null }, { asset_id: 'sold', put_to_use: '2025-01-01', disposed_on: '2026-02-01' }, { asset_id: 'soldin', put_to_use: '2025-01-01', disposed_on: '2026-09-01' }];
+    const held = Parts.heldAssets(reg, { entity_bases: { company: {} } }, 'company', { range: { start: '2026-07-01', end: '2027-06-30' }, through: '2026-12-31' });
+    ok('heldAssets: in use by the day and not sold before the year → kept; put to use later or sold last year → left out', held.map((x) => x.asset_id).sort().join() === 'in,soldin', held.map((x) => x.asset_id).join());
+    const words = Parts.methodWords('A', new Set(['A']), new Map([['A', { chosen: null, id: 'A' }]]));
+    ok('methodWords: an asset that needs a method carries its comparison and no method', words.needs_method === true && words.method === null && words.compare && words.compare.id === 'A', JSON.stringify(words));
+    const chosenWords = Parts.methodWords('B', new Set(), new Map([['B', { chosen: 'prime_cost' }]]));
+    ok('methodWords: a chosen asset carries its method and no comparison', chosenWords.method === 'prime_cost' && chosenWords.needs_method === false && chosenWords.compare === null, JSON.stringify(chosenWords));
+    ok('nothingDueWords: names the day when assets exist, the year when the register holds none', /to 2027-06-30/.test(Parts.nothingDueWords({ rows: [1] }, '2027-06-30', '2026-27')) && /no assets in the register for 2026-27/.test(Parts.nothingDueWords({ rows: [] }, '2027-06-30', '2026-27')));
+    const report = Parts.runReport({ needs_method: ['B'], recommendation: null, basis_rule: 'div40', by_class: [{ class: 'office', rate_pct: 20, due_minor: 200000 }], rows: [{ asset_id: 'A', asset_class: 'office', due_minor: 200000 }] }, '2027-06-30', 'AUD', { fy: '2026-27' }, (minor) => minor / 100);
+    ok('runReport: the run answer keeps its shape (class · rate · amount in major units), says which assets still need a method', report.by_class[0].amount === 2000 && report.by_asset[0].amount === 2000 && JSON.stringify(report.needs_method) === '["B"]' && report.fy === '2026-27', JSON.stringify(report));
+    const realEntries = Store.entriesBySourceBase;
+    Store.entriesBySourceBase = async (h, e, ref) => (ref.endsWith(':add1') ? [{ reversed: false }] : []);
+    const second = await Parts.supplementRef(null, 'E1', 'depreciation:2026-27', { redoRef: (ref) => ref });
+    ok('supplementRef: add1 is taken by a live entry → the next run is add2', second === 'depreciation:2026-27:add2', second);
+    Store.entriesBySourceBase = async () => { throw new Error('read failed'); };
+    let readFailed = null;
+    try { await Parts.supplementRef(null, 'E1', 'depreciation:2026-27', { redoRef: (ref) => ref }); } catch (err) { readFailed = err; }
+    ok('FAIL CLOSED: a failed read of the earlier entries reaches the caller, no ref is guessed', readFailed && /read failed/.test(readFailed.message));
+    Store.entriesBySourceBase = realEntries;
     /* the real SQL of the one writer: scoped to the shop, and only while nothing is posted */
     Assets.use(null);
     const seen = [];
