@@ -390,9 +390,10 @@ async function stagePendingUserId(row, typed) {
  * (valid, nobody else holds it) ONLY IF the verify request body repeats that same id as user_id or id (the owner's consent to the value); otherwise verify succeeds without renaming. Either way the staging is cleared. No staged id → the one email_verified statement, as before.
  */
 async function markVerified(identity, body) {
-  const marked = await boundRead(query, identity.identity_id, `UPDATE identities SET email_verified = TRUE WHERE identity_id = $1 RETURNING policy_flags->>'pending_user_id' AS pending_user_id`, [identity.identity_id]);
+  const marked = await boundRead(query, identity.identity_id, `UPDATE identities i SET email_verified = TRUE FROM (SELECT email_verified AS was FROM identities WHERE identity_id = $1) o WHERE i.identity_id = $1 RETURNING i.policy_flags->>'pending_user_id' AS pending_user_id, o.was AS was_verified`, [identity.identity_id]); /* W3-03: o.was = the flag BEFORE this write */
+  const wasVerified = !!(marked && marked.rows && marked.rows[0] && marked.rows[0].was_verified === true);
   const staged = marked && marked.rows && marked.rows[0] ? marked.rows[0].pending_user_id : null; // read on the write that proves the mailbox: the sign-in SELECT stays as it was
-  if (!staged) return;
+  if (!staged) return wasVerified;
   const typedUserId = (body && (body.user_id || body.id)) || '';
   const consented = String(typedUserId).trim().toLowerCase() === staged;
   try {
@@ -404,7 +405,10 @@ async function markVerified(identity, body) {
   } catch (e) {
     log.fellBack('signin markVerified: the staged User ID was not applied — the account keeps its first one', e);
   }
+  return wasVerified; /* W3-03: true = this e-mail already had a verified sign-in before this code */
 }
+/** W3-03 · alreadyRegistered(wasVerified, body) — the register panel (the only sender of agreed_at) verified an e-mail that ALREADY had a verified sign-in: the answer says so, AFTER the right code (the mailbox is proved, so it tells nothing to a stranger). Never set for a plain sign-in. */
+const alreadyRegistered = (wasVerified, body) => wasVerified === true && !!body && typeof body.agreed_at === 'string' && body.agreed_at !== '';
 /** the existing account's id; at the register door (not login mode) a pending account first STAGES the User ID typed again (SEC-109) */
 async function accountIdAfterRestart(req, row) {
   if (req.signinDoor === 'register' && req.body.mode !== 'login') await stagePendingUserId(row, req.body.user_id);
@@ -648,8 +652,9 @@ async function verify(req, res) {
      * through all of this; running it on the actor's own id would mint a second, bogus governance stamp.
      */
     let mintedConstitution = null;
+    let wasVerified = false;
     if (identity.identity_type !== 'actor' && identity.identity_type !== 'customer') {
-      await markVerified(identity, req.body);
+      wasVerified = await markVerified(identity, req.body);
 
       /**
        * ⭐⭐ THE GOVERNANCE LAYER THE BROWSER WORKED OUT ([REG-2]/[REG-3]). ⚠️ COALESCE, NEVER OVERWRITE — this runs on every
@@ -824,6 +829,7 @@ async function verify(req, res) {
        * only when a co-assist just signed in by code and holds no PIN yet.
        */
       ...(identity.identity_type === 'actor' && !identity.pin_hash ? { requires_pin_setup: true } : {}),
+      ...(alreadyRegistered(wasVerified, req.body) ? { already_registered: true } : {}), /* W3-03: the registration form met an existing shop: the page says so, in words */
       entity: {
         identity_id: identity.identity_id,
         bridge_id: identity.bridge_id,
@@ -1012,5 +1018,5 @@ router.post('/pin', auth, ...contract.checked('POST /pin', schemaOptions), pinCh
 router.openapi = { paths: contract.pathsOf(), schemas: {} }; // S9: the five routes that read an input (lib/signin-contract.js)
 
 router.handlers = { ask: askDoor, verify: verifyDoor, pin, checkLogin };
-Object.assign(router, { askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
+Object.assign(router, { alreadyRegistered, askAccountCap, askAddressCap, sentWords, stagePendingUserId, markVerified, holdsNul, door, askChecks, verifyChecks, pinChecks, sendCode, events });
 module.exports = router;
