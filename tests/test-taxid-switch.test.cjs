@@ -4,6 +4,7 @@
 // Undo any one of the three and a row below goes red. TESTER_NAMES must change nothing.
 // Run: node tests/test-taxid-switch.test.cjs
 const assert = require('node:assert');
+const makeSwitch = require('../lib/test-taxid-switch');
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); console.log('  ok  ' + name); pass++; } catch (e) { console.log('  XX  ' + name + ' — ' + e.message); fail++; } };
 
