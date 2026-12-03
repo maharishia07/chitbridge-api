@@ -93,7 +93,7 @@ test('a held BAS frequency is the return query { frequency }; an AE stagger stay
 });
 test('the route asks the rule: POST /enable calls requireAnswers after the gate', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  assert.match(src, /countrySetup\.gate\(h, ctx\(req\)\); await require\('\.\.\/lib\/country-setup-missing'\)\.requireAnswers\(h, ctx\(req\)\)/);
+  assert.match(src, /countrySetup\.gate\((\w+), ctx\(req\)\); await require\('\.\.\/lib\/country-setup-missing'\)\.requireAnswers\(\1, ctx\(req\)\)/);
 });
 
 test('W-41 · a refused setup answer names its field and carries its words (the one renderer), never the generic 400', () => {
