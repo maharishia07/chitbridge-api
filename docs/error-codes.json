@@ -177,6 +177,22 @@
    ]
   },
   {
+   "code": "ACTION_KIND_NOT_FOR_AUDITOR",
+   "status": "422",
+   "title": "Action not accepted",
+   "shopkeeper": "An auditor proposes an adjusting journal. Everything else is the firm's or the owner's.",
+   "hint": "Propose a journal; the owner decides.",
+   "owner_area": "accounting",
+   "since": "2026-12-02",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
+   ]
+  },
+  {
    "code": "ACTION_NOT_ALLOWED",
    "status": "403",
    "title": "Access ended",
@@ -692,6 +708,8 @@
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/party/:id/statement",
     "GET /api/books/pl",
     "GET /api/books/todo",
@@ -1825,6 +1843,18 @@
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "BEFORE_BOOKS_START",
+   "status": "422",
+   "title": "Before your books start",
+   "shopkeeper": "This period is before the day your books start, so there is nothing here to close.",
+   "hint": "If you lodged it outside ChitBridge, leave it. To have its figures here, bring them in as opening balances.",
+   "owner_area": "accounting",
+   "since": "2026-12-02",
+   "raised_by": [
+    "POST /api/books/gst/close"
    ]
   },
   {
@@ -4700,6 +4730,8 @@
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/pl",
     "GET /api/books/suspense/items",
     "GET /api/books/trial-balance",
@@ -9985,6 +10017,8 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/marks"
    ]
   },
@@ -10010,6 +10044,8 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/marks"
    ]
   },
@@ -10136,6 +10172,8 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/marks"
    ]
   },
@@ -10191,6 +10229,8 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/marks"
    ]
   },
@@ -15157,6 +15197,19 @@
    "raised_by": [
     "GET /api/entities/search",
     "POST /api/ctp/query"
+   ]
+  },
+  {
+   "code": "SEAT_CUT_FAILED",
+   "status": "500",
+   "title": "Answer not cut",
+   "shopkeeper": "We could not hide what your access does not allow, so nothing was shown.",
+   "hint": "Try again; if it stays, tell the person who runs this server.",
+   "owner_area": "security",
+   "since": "2026-12-02",
+   "raised_by": [
+    "GET /api/kyb/risk",
+    "GET /api/relationships/customers"
    ]
   },
   {

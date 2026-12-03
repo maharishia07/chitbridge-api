@@ -71,7 +71,7 @@ const CUT_OK = {
   'lib/books-cashflow-return.js': 3,
   'lib/books-lock-note.js': 2,
   'lib/books-manual-bill-tax.js': 1,
-  'lib/books-month-advice.js': 3,
+  'lib/books-month-advice.js': 1,
   'lib/books-needs.js': 1,
   'lib/books-pack-pin.js': 3,
   'lib/books-period-choices.js': 3,

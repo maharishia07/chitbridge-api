@@ -656,6 +656,7 @@
     "compare": {
      "month": {
       "as_at": "2027-02-28",
+      "before_books": false,
       "total_assets_minor": 118000,
       "total_liabilities_minor": 188000,
       "total_equity_minor": -70000,
@@ -664,6 +665,7 @@
      },
      "year": {
       "as_at": "2026-03-31",
+      "before_books": true,
       "total_assets_minor": 0,
       "total_liabilities_minor": 0,
       "total_equity_minor": 0,
@@ -774,7 +776,19 @@
     "liabilities[].change_minor",
     "liabilities[].change_over",
     "liabilities[].net_of",
-    "schedule_iii.equity_and_liabilities.heads[].ledgers[].role"
+    "schedule_iii.equity_and_liabilities.heads[].ledgers[].role",
+    "compare.month.before_books",
+    "compare.year.before_books",
+    "compare.month.total_assets_minor",
+    "compare.month.total_liabilities_minor",
+    "compare.month.total_equity_minor",
+    "compare.month.total_liab_equity_minor",
+    "compare.month.net_assets_minor",
+    "compare.year.total_assets_minor",
+    "compare.year.total_liabilities_minor",
+    "compare.year.total_equity_minor",
+    "compare.year.total_liab_equity_minor",
+    "compare.year.net_assets_minor"
    ],
    "also_optional": [
     "assets[].change_bp",
@@ -1260,6 +1274,15 @@
     },
     "sales_by_day": {
      "2026-10-31": 0
+    },
+    "drcr_by_day": {
+     "2026-10-31": {
+      "dr_minor": 0,
+      "cr_minor": 0
+     }
+    },
+    "entries_by_day": {
+     "2026-10-31": 0
     }
    },
    "optional": [
@@ -1269,7 +1292,9 @@
     "entries[].source_chit_id"
    ],
    "free": [
-    "sales_by_day"
+    "sales_by_day",
+    "drcr_by_day",
+    "entries_by_day"
    ]
   },
   "GET /api/books/dues": {
@@ -2446,11 +2471,13 @@
       "label": "This year to date"
      }
     ],
-    "compare": null
+    "compare": null,
+    "compare_before_books": true
    },
    "optional": [
     "by_line.expense[].term",
-    "by_line.income[].term"
+    "by_line.income[].term",
+    "compare_before_books"
    ],
    "also_optional": [
     "by_line.expense[].term",
