@@ -5,7 +5,6 @@
     "lib/amend.js": 709,
     "lib/api-keys.js": 660,
     "lib/bank-rec-log.js": 594,
-    "lib/books-cashflow.js": 531,
     "lib/books-engines.js": 559,
     "lib/books-hooks.js": 2308,
     "lib/books-manual.js": 599,
