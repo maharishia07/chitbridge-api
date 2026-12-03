@@ -11842,7 +11842,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2550,
-   "hash": "f2152a5bb3c894e3",
+   "hash": "7ac6b036a72a5a90",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -11948,7 +11948,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1651 stage2 RE-SIGN at f2152a5bb3c894e3 (head fae449901): diff origin/develop...HEAD read (routes/books.js, lib/books-period.js, books-period-state.js, country-asks.js, books-cashflow-return.js, contracts). Route change = one key: needs_code added to the named res.json key list; value comes from periodTable.code (RETURN_PERIOD_NEEDS_BALANCE_MONTH, a 6-monthly NZ shop with no stored balance month), undefined and so OMITTED otherwise: additive, no status or existing key changed. Registered codes RETURN_PERIOD_NEEDS_BALANCE_MONTH and RETURN_PERIOD_UNKNOWN (422) carry shopkeeper sentences in ERROR-CODES.md and error-codes.json, no tax names. FIELDS.md row present. api-output-shapes.json patched BY HAND with the one additive key (string, optional): accepted because the key is named in the handler literal and the capture tool cannot record a NZ 6-monthly answer; same precedent as PR#1511; HTTP test tests/books-returns.test.cjs (NZ 6-monthly: 200 + needs + needs_code on the wire; 2-monthly A: periods, no needs_code) fails without the key. Register re-run with --check at this head: register ok, hash matches, 13 machine columns true. Business behaviour of the period resolve belongs to cb-accounting (their call, not reviewed here). Sign is conditional on CI green at the final head.",
+    "signed_off_by_date": "cb-api 2026-11-29 PR#1511 stage2 RE-SIGN at 7ac6b036a72a5a90: diff origin/develop...HEAD read (lib/books-evidence.js, routes/books.js, contracts). unsupported_input.returned_items[] ({entry_id, entry_no, against_entry_id, against_no, tax_minor}) is added: the purchase returns netted against the flagged purchases, so the See-them list adds up to the BAS banner (gross - listed = tax_minor); an array, [] when none; additive. This is a LIB-ONLY key on a closed shape (built in lib/books-evidence.unsupportedIn, route text unchanged): checked by hand that api-output-shapes.json lists it on the closed unsupported_input node (without it the output allow-list filter would drop it), web-api.json sample and books-answers.json carry it, FIELDS.md row added by cb-api in this PR; tests/web-api-contract conforms. Contract hand-patch: regenerating web-api.json with --write rewrites unrelated rows, so the one-key additive patch is kept and checked by the contract test instead. No new status, code or request key. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
