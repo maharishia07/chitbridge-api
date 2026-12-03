@@ -2505,6 +2505,16 @@ router.get('/assets', auth, owner, on, ...checked('GET /assets'), async (req, re
 /** POST /assets { name, class, cost | bill, date, put_to_use?, how | party_id, client_ref } → the purchase entry (MJ) and the register row · { existing: true, name, class, cost, accumulated?, date (before the books began), put_to_use? } → an opening entry and the row */
 // @does An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).
 route('post', '/assets', (req, e, setting, body, by) => P().addAsset(e, setting, body, by));
+/** POST /assets/:id/method { method } → { ok, asset_id, method }: a person chooses the depreciation method of one asset (a code the country pack lists); refused once anything is posted for it (DEP_METHOD_POSTED) */
+// @does An asset id and a method in -> we keep the person's choice on that asset while nothing is posted for it -> the asset and its method (owner or accountant seat only).
+route('post', '/assets/:id/method', (req, e, setting, body) => {
+  if (!UUID.test(String(req.params.id))) {
+    const x = new Error('Not found');
+    x.code = 'BOOKS_NOT_FOUND';
+    throw x;
+  }
+  return P().setAssetMethod(e, setting, String(req.params.id), body);
+});
 /** POST /assets/:id/dispose { date, proceeds?, into?, client_ref } */
 // @does An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).
 route('post', '/assets/:id/dispose', (req, e, setting, body, by) => {

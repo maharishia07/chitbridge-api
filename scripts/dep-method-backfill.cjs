@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// scripts/dep-method-backfill.cjs — turns a READ-ONLY export of assets with posted depreciation into the SQL file Athi runs (REQ-DEPRECIATION-METHOD rule 13, amended 3 Dec 2026)
+// OWNER     cb-accounting
+// OWNS      the one-off, logged backfill of fixed_asset.dep_method: the method is READ FROM THE POSTED FIGURES (lib/dep-method-backfill), never from the shop setting or the pack's old fallback
+// FLOW      export.json (the read-only query below) ──▶ lib/dep-method-backfill per shop ──▶ docs/backfill/dep-method-<day>.sql: one UPDATE per asset set, a comment per asset left NULL, a log SELECT
+// CARD      14-accounting/month-and-year-end
+// RISK      money
+// CALLED BY Athi's land order: b923 (the column) → this file's SQL → the api deploy. This script only WRITES A FILE; it never connects to a database and never runs SQL.
+'use strict';
+/*
+ * 1) Athi runs this READ-ONLY query (Supabase SQL editor, as postgres) after b923 and saves the one-cell JSON result as export.json:
+ *      SELECT coalesce(jsonb_agg(s), '[]') FROM (
+ *        SELECT e.entity_id, e.setting->>'country' AS country, e.setting->>'entity_basis' AS entity_basis, e.setting->>'functional_currency' AS currency,
+ *               (SELECT jsonb_agg(jsonb_build_object('asset_id', a.asset_id, 'asset_class', a.asset_class, 'cost_minor', a.cost_minor, 'currency', a.currency,
+ *                       'put_to_use', a.put_to_use, 'dep_method', a.dep_method, 'dep_log', a.dep_log))
+ *                  FROM fixed_asset a WHERE a.entity_id = e.entity_id AND jsonb_array_length(coalesce(a.dep_log, '[]')) > 0) AS assets
+ *          FROM <the table that holds each shop's books setting> e) s WHERE s.assets IS NOT NULL;
+ *    (cb-db names the settings table when it signs the file; the export shape is what this script reads: { entity_id, country, entity_basis, currency, assets: [...] }.)
+ * 2) node scripts/dep-method-backfill.cjs export.json > dep-method-backfill.sql
+ * 3) Athi reads the file (every asset set says why; every asset left NULL says why) and runs it. The UPDATEs only touch rows whose dep_method is still NULL, so it is safe to repeat.
+ */
+const fs = require('fs');
+const Backfill = require('../lib/dep-method-backfill');
+const Pin = require('../lib/books-pack-pin');
+const E = require('../lib/books-engines');
+
+const file = process.argv[2];
+if (!file) { console.error('usage: node scripts/dep-method-backfill.cjs export.json > dep-method-backfill.sql'); process.exit(2); }
+const shops = JSON.parse(fs.readFileSync(file, 'utf8'));
+/** the shop's entity basis as the api reads it (books-period.basisFor): the setting's own when the pack lists it, else the pack's first non-company basis */
+const basisOf = (shop, pack) => {
+  const bases = pack.entity_bases || {};
+  return shop.entity_basis && bases[shop.entity_basis] ? shop.entity_basis : Object.keys(bases).find((name) => name !== 'company') || Object.keys(bases)[0] || 'proprietor';
+};
+const quote = (text) => "'" + String(text).replace(/'/g, "''") + "'";
+const out = ['-- dep_method backfill (REQ-DEPRECIATION-METHOD rule 13): set ONLY where exactly one pack method reproduces the posted dep_log figures to the cent.', '-- Run AFTER b923 (the column) and BEFORE the api deploy. Safe to repeat. Production SQL is Athi\'s.', 'BEGIN;'];
+const log = [];
+shops.forEach((shop) => {
+  const pack = Pin.packAt({ country: shop.country }),
+    plan = Backfill.backfillPlan(shop.assets || [], { pack, entity: basisOf(shop, pack), currency: shop.currency });
+  plan.set.forEach((item) => {
+    out.push('UPDATE fixed_asset SET dep_method = ' + quote(item.to) + ' WHERE entity_id = ' + quote(shop.entity_id) + ' AND asset_id = ' + quote(item.asset_id) + ' AND dep_method IS NULL; -- ' + item.source.replace(/\n/g, ' '));
+    log.push([shop.entity_id, item.asset_id, 'NULL', item.to, item.source]);
+  });
+  plan.listed.forEach((item) => {
+    out.push('-- LEFT NULL (a person chooses): entity ' + shop.entity_id + ' asset ' + item.asset_id + ' — ' + item.why.replace(/\n/g, ' '));
+    log.push([shop.entity_id, item.asset_id, 'NULL', 'NULL', 'left: ' + item.why]);
+  });
+});
+out.push('COMMIT;', '-- the log (asset, from, to, source), one row each:');
+log.forEach((row) => out.push('--   ' + row.join(' | ')));
+out.push('-- After it runs, the b923 CHECK row "no row back-filled" reads false for the assets set above: that is expected.');
+process.stdout.write(out.join('\n') + '\n');

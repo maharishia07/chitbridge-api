@@ -27,7 +27,7 @@ let failed = 0, passed = 0;
 const check = (ok, text) => { if (ok) passed++; else { failed++; console.log('  FAIL ' + text); } };
 
 const EXPECTED = [
-  'GET /assets', 'POST /assets', 'POST /assets/:id/dispose', 'POST /depreciation/run', 'GET /depreciation/schedule',
+  'GET /assets', 'POST /assets', 'POST /assets/:id/dispose', 'POST /assets/:id/method', 'POST /depreciation/run', 'GET /depreciation/schedule',
   'GET /recurring', 'POST /recurring', 'PATCH /recurring/:id', 'DELETE /recurring/:id', 'POST /recurring/:id/post', 'POST /recurring/:id/skip', 'POST /accruals', 'POST /accruals/:ref/reverse',
   'GET /api/books-grants', 'POST /api/books-grants', 'PATCH /api/books-grants/:id', 'POST /api/books-grants/:id/revoke', 'GET /api/books-grants/log',
   'POST /gst/close', 'POST /gst/pay', 'POST /periods/:fy/:p/:act'

@@ -93,6 +93,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /todo` | What needs doing in CB Accounts: bills to accept, months not locked, and the rest | yes | yes | yes | yes | reads | - | auth > noKey > on |
 | `GET /assets` | The fixed-asset register and the net block | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /assets` | Buy a fixed asset (the purchase entry, the tax on a bill claimed) or add one owned before the books began (an opening entry); the register row | yes | - | - | - | - | - | (contract) owner > on |
+| `POST /assets/:id/method` | Choose the depreciation method of one asset, from the methods the country offers; refused once anything is posted for it | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /assets/:id/dispose` | Dispose of a fixed asset | yes | - | - | - | - | - | (contract) owner > on |
 | `GET /depreciation/schedule` | The depreciation to a day per asset and class, posting nothing | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /depreciation/run` | Post the depreciation to a day (a month end; the year end when left out) from the register | yes | - | - | - | - | - | (contract) owner > on |
@@ -111,4 +112,4 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |
 | `POST /fx-revalue` | Post the revaluation and its reversal (owner); idempotent | yes | - | - | - | - | - | auth > noKey > on > owner |
 
-104 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
+105 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
