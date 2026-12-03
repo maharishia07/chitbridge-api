@@ -79,4 +79,4 @@ it('the list read and the refresh share ONE computation (computeCore is called b
   const second = await R.sweep({ pairs: busy.pairs, refresh: async () => { started += 100; }, rest: async () => {} });
   assert.deepStrictEqual(second, { skipped: 'a sweep is running' }); release(); await running; assert.strictEqual(started, 1); note('a sweep never overlaps another');
   console.log('\n  ' + checks + ' checks');
-})().catch((failure) => { console.error(failure); process.exit(1); });
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });
