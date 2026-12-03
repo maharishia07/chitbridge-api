@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 /** tests/client-health-rollup-migration.test.cjs — the b925 file's shape, read as text (offline; the SQL itself is proven by the S41 fresh-DB rebuild, never here).
  *  Guards: (1) every books table that carries an entity_id has a touch trigger or is on the reviewed exempt list, so a new books table cannot be forgotten (cb-db 3 Dec);
  *  (2) the enumeration function is a definer with a pinned path, ids and stamps only, no PUBLIC execute (cb-security 3 Dec); (3) both tables are forced-RLS with the firm policy.

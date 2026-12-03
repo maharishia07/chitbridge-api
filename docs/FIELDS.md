@@ -1856,3 +1856,11 @@ The five ride beside `items[]`. web `public/app/core.js` SIBS now lists them, so
 | Route | Key | Meaning |
 |---|---|---|
 | GET /api/books-grants/practice `clients[].health` | `receivables_over60_disputed_minor` | integer minor (the shop's money) or null · the part of `receivables_over60_minor` that is DISPUTED: bills 61 days or more past their due date that carry a dispute status. It is IN `receivables_over60_minor`, never taken out of it, and named apart so the tile can say how much of the late money is argued. DERIVED, READ NOT RECOMPUTED: lib/books-practice lateReceivablesOf reads the follow-up ageing of the ONE due reader (books-engines.dues, the way Collections does), bucket `disputed` 61-90 + 90+; the due date is the bill's own, else its date + the customer's credit days (own, else the shop's: lib/finance-terms.daysReaderOf over the `terms` the practice statement carries), else the bill date (no_terms). null where the books are off, the costs are hidden or an engine refuses the items (the same cases as `receivables_over60_minor`); 0 when nothing late is disputed. Source: lib/books-practice.js. Tests: tests/practice-over60.test.cjs (hand case, no database) and tests/practice-over60.realstack.cjs (the statement on real Postgres). |
+
+## The stored client health (b925, 3 Dec 2026; REQ PM/REQ-CLIENT-HEALTH-ROLLUP-2026-12-03.md)
+
+| Route | Key | Meaning |
+|---|---|---|
+| table `client_health_summary` (written only by `lib/practice-rollup-refresh.js`) | `row_json` | the shaped practice row of ONE client for ONE grant, exactly what `lib/books-practice` shape and `lib/practice-health` returned at `computed_at`, minus every per-caller part (changed, last look, role, read_only, holder). Never a second calculation. A row computed under another costs flag than the live grant (`costs_ok`) is withheld |
+| table `client_health_summary` | `facts` | the slim copy `practice-health.bandOf` reads (status, bas, bank state, queries, checked, stage), no per-caller key; costed fields dropped for a grant without costs |
+| table `client_health_summary` | `computed_at`, `computed_for_day` | when the figures were computed and the CLIENT's own shop day they are of; the list shows nothing extra on the same day, "as of" on an older row, a warning beyond one shop day (FIELD-ROLLUP-AS-OF) |

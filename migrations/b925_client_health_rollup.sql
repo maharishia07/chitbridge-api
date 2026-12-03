@@ -105,7 +105,8 @@ BEGIN
 END $do$;
 
 /* the worker's enumeration: ids and stamps only (cb-security 3 Dec: nothing a name or an amount could ride). Not revoked and not past its end; the network edge is the worker's liveById. EXECUTE to cb_app only. */
-CREATE OR REPLACE FUNCTION ops.f_health_pairs()
+DROP FUNCTION IF EXISTS ops.f_health_pairs();
+CREATE FUNCTION ops.f_health_pairs()
 RETURNS TABLE(firm_entity uuid, client_entity uuid, grant_id uuid, can_see_costs boolean, touched_at timestamptz, computed_at timestamptz)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
   SELECT g.grantee_entity, g.grantor_entity, g.grant_id, g.can_see_costs, t.touched_at, s.computed_at
