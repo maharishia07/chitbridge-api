@@ -69,8 +69,8 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /compare` | The parallel-run snapshots (owner, accountant or bookkeeper, auditor) | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |
 | `POST /compare/preflight` | Read the other system's report and guess its columns, nothing stored | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |
 | `POST /compare/snapshots` | Store the other system's report as a snapshot, never posted | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |
-| `GET /compare/:id` | One snapshot compared with the ledger | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |
-| `GET /compare/:id/csv` | The same compare as a CSV file for the auditor | yes | yes | - | - | - | - | auth > noKey > on > moneyReader |
+| `GET /compare/:id` | One snapshot compared with the ledger | yes | needs the Sees costs flag | - | - | - | - | auth > noKey > on > moneyReader > costBlindStops |
+| `GET /compare/:id/csv` | The same compare as a CSV file for the auditor | yes | needs the Sees costs flag | - | - | - | - | auth > noKey > on > moneyReader > costBlindStops |
 | `POST /periods/:fy/:p/:act` | Lock or unlock one month (owner); the act is lock or unlock | yes | - | - | - | - | - | auth > owner > on |
 | `POST /year/:fy/reopen` | Open the newest closed year again (owner), with a reason; logged; refused in words when it is not the newest closed year | yes | - | - | - | - | - | auth > owner > on |
 | `POST /periods/:fy/:p/reopen` | Open the last hard-locked month again (owner), with a reason; logged | yes | - | - | - | - | - | auth > owner > on |
