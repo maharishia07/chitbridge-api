@@ -390,7 +390,7 @@ async function stagePendingUserId(row, typed) {
  * (valid, nobody else holds it) ONLY IF the verify request body repeats that same id as user_id or id (the owner's consent to the value); otherwise verify succeeds without renaming. Either way the staging is cleared. No staged id → the one email_verified statement, as before.
  */
 async function markVerified(identity, body) {
-  const marked = await boundRead(query, identity.identity_id, `UPDATE identities SET email_verified = TRUE FROM (SELECT email_verified AS was FROM identities WHERE identity_id = $1) o WHERE identities.identity_id = $1 RETURNING policy_flags->>'pending_user_id' AS pending_user_id, o.was AS was_verified`, [identity.identity_id]); require('../lib/signin-existing').note(body, marked); /* W3-03: o.was = the flag BEFORE this write */
+  require('../lib/signin-existing').note(body, identity); /* W3-03: the lookup row's email_verified, read BEFORE the write below */ const marked = await boundRead(query, identity.identity_id, `UPDATE identities SET email_verified = TRUE WHERE identity_id = $1 RETURNING policy_flags->>'pending_user_id' AS pending_user_id`, [identity.identity_id]);
   const staged = marked && marked.rows && marked.rows[0] ? marked.rows[0].pending_user_id : null; // read on the write that proves the mailbox: the sign-in SELECT stays as it was
   if (!staged) return;
   const typedUserId = (body && (body.user_id || body.id)) || '';
@@ -614,7 +614,7 @@ async function verify(req, res) {
     }
 
     /* ⚠️ NO identity_type FILTER on the e-mail / user_id lookups (a handle is unique whatever type owns it) — but ACCOUNTS only (SEC-130) */
-    const COLS = `identity_id, bridge_id, display_name, email, user_id, identity_type,
+    const COLS = `identity_id, bridge_id, display_name, email, email_verified, user_id, identity_type,
                     ${SECRET_COLS}, pin_attempts, pin_locked_at, otp_expires_at, otp_attempts, owner_scope, parent_entity_id`;
     let rows;
     if (email) rows = await accountsTypedAs('email', email, COLS);

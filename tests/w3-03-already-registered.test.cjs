@@ -11,11 +11,11 @@ process.env.JWT_SECRET = 'test-only-secret-w3-03';
 const API = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const t = (name, ok, extra) => { if (ok) { pass++; console.log('  ok  ' + name); } else { fail++; console.log('  FAIL ' + name + (extra ? '\n       ' + extra : '')); } };
-let SQL = [], WAS = false;
+let SQL = [];
 const q = async (sql, args) => {
   const text = String((sql && sql.text) || sql);
   SQL.push({ sql: text, args });
-  if (/UPDATE identities SET email_verified = TRUE/.test(text)) return { rows: [{ pending_user_id: null, was_verified: WAS }], rowCount: 1 };
+  if (/UPDATE identities SET email_verified = TRUE/.test(text)) return { rows: [{ pending_user_id: null }], rowCount: 1 };
   return { rows: [], rowCount: 1 };
 };
 const stub = (rel, exports) => { const p = require.resolve(path.join(API, rel)); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
@@ -28,24 +28,22 @@ const contractSource = require('fs').readFileSync(path.join(API, 'lib', 'signin-
 
 (async () => {
   const AT = '2026-12-03T01:00:00.000Z', J = (x) => JSON.stringify(x);
-  WAS = true;
   const panel = { agreed_at: AT }, plain = {};
-  await markVerified({ identity_id: 'e1' }, panel);
-  await markVerified({ identity_id: 'e1' }, plain);
-  t('verified BEFORE this code + the register panel (agreed_at) => already_registered', J(existing.extras(panel)) === '{"already_registered":true}');
+  await markVerified({ identity_id: 'e1', email_verified: true }, panel);
+  await markVerified({ identity_id: 'e1', email_verified: true }, plain);
+  t('the lookup row was verified BEFORE this code + the register panel (agreed_at) => already_registered', J(existing.extras(panel)) === '{"already_registered":true}');
   t('…the same e-mail at a PLAIN sign-in (no agreed_at) => nothing said', J(existing.extras(plain)) === '{}');
-  WAS = false;
   const first = { agreed_at: AT };
-  await markVerified({ identity_id: 'e2' }, first);
+  await markVerified({ identity_id: 'e2', email_verified: false }, first);
   t('a first registration (never verified before) => nothing said', J(existing.extras(first)) === '{}');
   t('a request that never went through markVerified (an actor, a customer) => nothing said', J(existing.extras({ agreed_at: AT })) === '{}');
   t('the one rule fails closed on anything but a real true', alreadyRegistered(undefined, { agreed_at: AT }) === false && alreadyRegistered('t', { agreed_at: AT }) === false && alreadyRegistered(true, null) === false && alreadyRegistered(true, { agreed_at: '' }) === false);
   /* the wrapped door: only a success answer (it carries a token) gains the key; a refusal is untouched */
   const run = async (body, answer) => { let sent; const res = { json: (x) => { sent = x; return x; } }; await existing.answering(async (rq, rs) => rs.json(answer))({ body }, res); return sent; };
-  WAS = true; await markVerified({ identity_id: 'e1' }, panel);
   t('the wrapped door adds already_registered to the success answer', (await run(panel, { token: 'x', entity: {} })).already_registered === true);
   t('…and leaves a refusal (no token) exactly as it was', J(await run(panel, { error: 'Verification failed' })) === '{"error":"Verification failed"}');
-  t('…and the statement reads the old flag in the SAME write (one round trip, no race)', /FROM \(SELECT email_verified AS was FROM identities WHERE identity_id = \$1\) o/.test(SQL[SQL.length - 1].sql));
+  t('markVerified still sets email_verified in ONE plain UPDATE (the old statement, nothing read back)', /UPDATE identities SET email_verified = TRUE WHERE identity_id = $1 RETURNING/.test(SQL[SQL.length - 1].sql));
+  t('a row whose email_verified is not a real true (missing column, a string) says nothing', J(existing.extras(await (async () => { const b = { agreed_at: AT }; await markVerified({ identity_id: 'e3', email_verified: 't' }, b); return b; })())) === '{}');
 
   t('the verify answer contract names already_registered (additive, a boolean)', /already_registered: BOOL/.test(contractSource));
   console.log(pass + ' passed, ' + fail + ' failed');
