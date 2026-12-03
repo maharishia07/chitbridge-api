@@ -39,6 +39,7 @@ const INFRA = [
   'books-party-bills.js',
   'books-practice.js',
   'books-practice-yoy.js', /* split out of books-practice.js (1 Dec): the year-on-year dates and keys of the practice row, no rule of its own: the parent's class (infra) */
+  'practice-rollup.js', /* the stored client health (REQ-CLIENT-HEALTH-ROLLUP): keeps, orders and ages what the practice engine computed; no rule of its own: the parent's class (infra) */
   'books-practice-marks.js', /* split out of books-practice.js (3 Dec, FIRM LIST): the practice's marks read, set-based; no rule of its own (review-mark's reads): the parent's class (infra) */
   'mark-adopters.js',
   'mark-detect.js',

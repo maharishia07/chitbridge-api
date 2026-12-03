@@ -870,4 +870,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NEEDS_WHICH_ACCOUNT | 422 | Say which account | This bank payment names a supplier but no bill and no account, so nothing was posted. | Say what the payment was for, or pick the bill it settles, then send it again. | accounting | 2026-11-28 |
 | NEEDS_WHICH_BILL | 422 | Confirm which bill | This payment is the same amount as an open bill of theirs, so nothing was posted until you say which it is. | Use that bill, say it is a new expense (not_this_bill), or say which account it is for, then send it again. | accounting | 2026-11-28 |
 | SUSPENSE_HAS_CLEARS | 409 | Part already cleared | Part of this has been cleared out of Suspense. Clear or reverse the clearing first, then reverse this. | Reverse the clearing journal, then reverse the parked entry. | books | 2026-11-29 |
+| ROLLUP_PENDING | varies | Being prepared | This client's figures are being prepared and will show soon. | Check again in a few minutes. | books-grants | 2026-12-03 |
+| ROLLUP_REFRESHING | varies | Figures are old | These figures are from an earlier day and are being refreshed. | Wait for the refresh, or check the date shown. | books-grants | 2026-12-03 |
+| ROLLUP_STALE | varies | Figures are from earlier | These figures are from earlier today or yesterday; the date is shown. | Nothing to do; they refresh by themselves. | books-grants | 2026-12-03 |
+| CURSOR_STALE | 400 | The list changed | The list changed, so it starts again from the top. | Reload the page of clients. | books-grants | 2026-12-03 |
 <!-- codes:end -->
