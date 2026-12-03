@@ -298,7 +298,7 @@ const BSF = require(path.join(HERE, 'lib', 'bank-statement-file'));
 const EVIDENCE_PATCH = { evidence: { isEvidence: async () => true }, storage: { getBlob: async () => ({ name: 'bill.pdf', mime: 'application/pdf', size: 4, data: Buffer.from('%PDF') }) } };
 const RAIL_PATCH = {
   store: { bankRailChits: async () => [{ chit_id: PARTY, direction: 'in', status: 'sealed', created_at: DAY + 'T05:00:00.000Z', party_id: PARTY, party_name: 'Asha Stores', business_json: { kind: 'payment_advice', currency: 'INR' }, line_items: [{ ref_chit_id: PARTY, bill_no: 'B-101', applied_minor: 50000 }] }], parties: async () => [{ party_id: PARTY, name: 'Asha Stores', nickname: null, on_rail: true }] },
-  bankopen: { openDocuments: async () => ({ parties: [{ id: PARTY, name: 'Asha Stores', kind: 'customer' }], open_items: [{ ref: 'INV-1', bill_no: 'B-101', party: PARTY, side: 'receivable', open_minor: 50000, currency: 'INR', due_date: DAY }] }) }
+  bankopen: { openDocuments: async () => ({ parties: [{ id: PARTY, name: 'Asha Stores', kind: 'customer' }], open_items: [{ ref: 'INV-1', bill_no: 'B-101', party: PARTY, side: 'receivable', open_minor: 50000, currency: 'INR', due_date: DAY }], card_sales: [] }) }
 };
 const SF_READY = { schema: { hasTable: async () => true } }; /* the box's tables exist in the worlds that look for a file, so an unknown or another shop's id reaches the read and is the one 404 */
 const SF_FILE = { id: PARTY, account_id: PARTY, label: '..1234', period_from: '2026-10-01', period_to: '2026-10-31', currency: 'INR', name: 'oct.csv', size: 120, mime: 'text/csv', kind: 'csv', source: 'owner', overlaps: false, by_name: 'Test shop', by_firm: null, for_client: false, added_at: DAY + 'T05:00:00.000Z', read_at: null, reads: 0 };
