@@ -3921,6 +3921,7 @@
             },
             "additionalProperties": false
           },
+          "books_start": {},
           "may": {
             "type": "object"
           }
@@ -4668,7 +4669,9 @@
               "null"
             ]
           },
-          "since": {}
+          "since": {},
+          "sales_by_day": {},
+          "drcr_by_day": {}, "entries_by_day": {}
         },
         "additionalProperties": false
       },
@@ -5688,6 +5691,9 @@
           "by_line"
         ],
         "properties": {
+          "compare_before_books": {
+            "type": "boolean"
+          },
           "currency": {
             "type": "string"
           },
@@ -5856,6 +5862,9 @@
           "notes": {},
           "cite": {},
           "needs": {
+            "type": "string"
+          },
+          "needs_code": {
             "type": "string"
           },
           "needs_answer": {},
@@ -53116,6 +53125,17 @@
                   "type": [
                     "integer",
                     "null"
+                  ]
+                },
+                "closing_source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "file",
+                    "typed",
+                    null
                   ]
                 },
                 "status": {

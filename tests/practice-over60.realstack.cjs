@@ -47,7 +47,7 @@ const key = (f) => JSON.stringify([f.receivables_over60_minor, f.receivables_ove
   /** the statement as the practice list runs it, then the figures as practice() reads them */
   async function read(s) {
     await as(s.E);
-    const row = (await c.query(practice.statement(CASH_ROLES, false), [s.E, TODAY, '2000-01-01T00:00:00Z'])).rows[0];
+    const row = (await c.query(practice.statement(CASH_ROLES, false), [s.E, TODAY, '2000-01-01T00:00:00Z', TODAY])).rows[0];
     return { row, figures: practice.figuresOf(row, TODAY, true, row.setting) };
   }
   try {
@@ -62,7 +62,7 @@ const key = (f) => JSON.stringify([f.receivables_over60_minor, f.receivables_ove
     ok('D) a bill with its own stored due date keeps it: 60000 with the disputed 40000, share 60', key(d.figures) === '[60000,40000,60]', key(d.figures));
     /* RLS: under another shop's binding the shop A statement reads no open item and no terms */
     await as(B.E);
-    const seen = (await c.query(practice.statement(CASH_ROLES, false), [A.E, TODAY, '2000-01-01T00:00:00Z'])).rows[0];
+    const seen = (await c.query(practice.statement(CASH_ROLES, false), [A.E, TODAY, '2000-01-01T00:00:00Z', TODAY])).rows[0];
     ok('RLS: bound as shop B, the shop A statement carries no items and no customer terms', seen.items.length === 0 && seen.terms.parties.length === 0, JSON.stringify([seen.items.length, seen.terms]));
   } finally { await c.end(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

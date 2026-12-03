@@ -52,6 +52,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BAD_QTY | 400 | Quantity not above zero or not a number | A line, on a quote, on a chit being sent, on the pricing service or on the offers service, needs a quantity above 0, as a number. | Send a quantity above 0 on every line, as a number. | tax | 2026-10-23 |
 | BAD_RATE | 400 | Tax rate out of range or not a number | A line has a tax rate outside 0 to 100 percent, a cess below 0, or a rate that is not a number (on a chit being sent, a blank rate the shelf cannot fill too). | Send a rate from 0 to 100 (cess 0 or more), as a number. | tax | 2026-10-23 |
 | BAD_STATE | 409 | Not in that state | This connection is not in a state where that can be done. | Refresh the list and look at where it stands. | network | 2026-10-23 |
+| BEFORE_BOOKS_START | 422 | Before your books start | This period is before the day your books start, so there is nothing here to close. | If you lodged it outside ChitBridge, leave it. To have its figures here, bring them in as opening balances. | accounting | 2026-12-02 |
 | BAD_TYPE | 400 | Unknown connection type | A connection is either governance or commercial. | Send one of those two words. | network | 2026-10-23 |
 | BILL_NOT_RECORDED | varies | Bill not recorded | That bill has not reached ChitBridge yet. | It is tried again once the bill arrives. | till | 2026-10-22 |
 | BILL_NO_BAD | 422 | Bill number refused | The bill number is empty, too long or has a character the country does not allow, so the bill was not taken. | Number the bill again within the limit and send it. | chits | 2026-11-21 |
@@ -94,6 +95,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ACTION_ALERT_NOT_RECORDED | 503 | Could not tell the owner | We could not record this for the owner, so nothing was posted. | Try again. | network | 2026-11-15 |
 | BOOKS_GRANT_PRESET_INVALID | 422 | Access kind not accepted | Pick auditor or adviser. | Choose auditor or adviser. | network | 2026-11-14 |
 | ACTION_KIND_INVALID | 422 | Action not accepted | Say what is to be done: a journal, a reversal, a lock, an unlock or a year close. | Pick one of the five. | network | 2026-11-14 |
+| ACTION_KIND_NOT_FOR_AUDITOR | 422 | Action not accepted | An auditor proposes an adjusting journal. Everything else is the firm's or the owner's. | Propose a journal; the owner decides. | accounting | 2026-12-02 |
 | ACTION_BODY_INVALID | 422 | Action incomplete | The action is missing something it needs. | Fill in what the message names. | network | 2026-11-14 |
 | ACTION_PARTY_NOT_IN_V1 | 422 | Not for an adviser | An adviser journal cannot name a customer, a supplier or a bill. The owner enters those. | Ask the owner to enter it. | network | 2026-11-14 |
 | ACTION_REF_OPEN | 409 | Already waiting | An action with this reference is already waiting. Open it from the queue. | Open the waiting action. | network | 2026-11-14 |
@@ -163,6 +165,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PIN_ALREADY_SET | 409 | PIN already set | This person already has a PIN, so it cannot be set again this way. | Change it with the current PIN, or ask the owner to reset it. | signin | 2026-11-21 |
 | REFUND_TENDER_MISMATCH | 409 | Refund by another tender | This refund goes back by a different tender than the bill was paid with. | Refund by the tender the bill was paid with, or ask the owner or a manager to approve it with a reason. | chits | 2026-11-21 |
 | SEARCH_TOO_LONG | 400 | Search too long | The search can be at most 60 characters. | Shorten the search and try again. | books | 2026-11-17 |
+| SEAT_CUT_FAILED | 500 | Answer not cut | We could not hide what your access does not allow, so nothing was shown. | Try again; if it stays, tell the person who runs this server. | security | 2026-12-02 |
 | SIGN_IN_FOR_MARKS | 403 | Sign in as a person | Sign in as a person to work on marks. | A counter or device key cannot mark. | accounting | 2026-11-15 |
 | STORE_MISMATCH | 409 | Another store is open | This page is open on another store than the one you are working in. Nothing was saved. Open the store again. | Open the store again. | network | 2026-11-14 |
 | PREVIEW_TOTAL_DIFFERS | 409 | The total changed | The total changed since it was prepared. Nothing was posted. Open it again. | Open the action again. | network | 2026-11-14 |
@@ -235,6 +238,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BANK_MONTH_SIGNED | 200 | Bank month already signed off | The bank was signed off for this period, and this entry is dated inside it. If you save it, that sign-off will show as out of date until the bank is reconciled again. | Pick a date after the sign-off, or save and reconcile the bank again. | finance | 2026-11-29 |
 | BANK_SIGNOFF_DIFFERENCE | 409 | Bank and books differ | The bank and your books differ, so the month was not signed off and nothing was saved. | Explain the lines under Needs you on the Bank page until the difference is nil, then sign off. | finance | 2026-11-29 |
 | BANK_SIGNOFF_PAST_STATEMENT | 409 | Sign-off runs past the statement | This sign-off runs to a day after the statement itself ends, so it was not saved. | Sign off only as far as the statement goes, or load the rest of the statement first. | finance | 2026-11-28 |
+| BANK_SIGNOFF_CLOSING_DIFFERS | 409 | Closing differs from the kept statement file | The statement file you kept closes at a different amount than the one you are signing, so it was not saved. | Check the closing balance on the statement, then sign off. | finance | 2026-12-02 |
+| CLOSING_INVALID | 400 | Closing is not a whole number | The statement closing is a whole number of cents, such as -125000 for an overdrawn account. | Send the closing as a whole number of cents, negative when the account is overdrawn. | finance | 2026-12-02 |
 | BANK_SIGNOFF_NOT_LATEST | 409 | A later month is still signed | A later month is still signed off, so this one was not re-opened. | Re-open the latest signed month first, then this one. | finance | 2026-11-29 |
 | BANK_SIGNOFF_ALREADY_REOPENED | 409 | Sign-off already re-opened | This sign-off was already re-opened. | Sign the month off again from the Bank page. | finance | 2026-11-29 |
 | REOPEN_REASON_REQUIRED | 422 | Say why you are re-opening | Say why the sign-off is being re-opened, in 3 to 500 characters. | Type the reason and press Re-open again. | finance | 2026-11-29 |
@@ -591,6 +596,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | REQUEST_TIMEOUT | 503 | Request timeout | That took too long, so it was stopped. | Try again in a moment. | limits | 2026-10-22 |
 | REQUIRED | 409 | Required | Your catalogue requires this column. | Make it optional first, then remove it. | schemas | 2026-10-22 |
 | RETURN_FROM_RAIL | 422 | Return comes from bills | Your return is made from your bills, not from these books. | Use the GST page. | books | 2026-10-23 |
+| RETURN_PERIOD_NEEDS_BALANCE_MONTH | 422 | Balance month needed | A six-monthly return ends in your balance-date month, and that month is not stored yet. Nothing was closed. | Choose monthly or two-monthly under Country setup, or wait for the balance month to be asked. | books | 2026-12-03 |
+| RETURN_PERIOD_UNKNOWN | 422 | Return period not offered | That return period is not one this country offers. Nothing was changed. | Pick the return period again under Country setup. | books | 2026-12-03 |
 | ROOT_HANDLE_NEEDED | varies | Network name needed | Set your User ID, or choose a network name, before building. | Set it in your profile, or send a network name. | network-build-run | 2026-10-22 |
 | ROOT_HANDLE_TAKEN | varies | Network name taken | That network name is already taken. | Choose another network name. | network-build-run | 2026-10-22 |
 | ROOT_HANDLE_UNUSABLE | varies | Network name unusable | Your User ID cannot be a network name. | Change your User ID in Settings first. | network-build-run | 2026-10-22 |
@@ -748,7 +755,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BAD_PURPOSE | 400 | Bad purpose | Purpose is service or marketing. | Pick one of those. | crm | 2026-10-23 |
 | CHANNEL_NOT_SENDABLE | 400 | Channel not sendable | Only WhatsApp can be sent from here today. | Use WhatsApp. | crm | 2026-10-23 |
 | CONSENT_WITHDRAWN | 403 | Consent withdrawn | They took back their consent. | Do not message them on this channel. | crm | 2026-10-23 |
-| CRM_BAD_REQUEST | 400 | Bad request | What was sent is not in the form CRM expects. | Send the fields as one JSON object, each once. | crm | 2026-10-23 |
+| CRM_BAD_REQUEST | 422 | Bad request | What was sent is not in the form CRM expects. | Send the fields as one JSON object, each once. | crm | 2026-10-23 |
 | GROUPS_NOT_MIGRATED | 409 | Groups not set up | Named groups arrive after the next update. Groups cannot be named or listed yet. | Try again after the next update. | crm | 2026-11-07 |
 | HAS_DUES | 409 | Open dues | There are open dues on this party. | Settle the dues first, then remove them. | crm | 2026-10-23 |
 | DUES_UNKNOWN | 409 | Dues not read | We could not read what this party owes just now, so it was not removed. | Try again in a moment. | crm | 2026-11-30 |

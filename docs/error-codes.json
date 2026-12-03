@@ -10,7 +10,8 @@
   "since"
  ],
  "generated_columns": [
-  "raised_by"
+  "raised_by",
+  "mark"
  ],
  "codes": [
   {
@@ -167,6 +168,22 @@
    "hint": "Pick one of the five.",
    "owner_area": "network",
    "since": "2026-11-14",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch"
+   ]
+  },
+  {
+   "code": "ACTION_KIND_NOT_FOR_AUDITOR",
+   "status": "422",
+   "title": "Action not accepted",
+   "shopkeeper": "An auditor proposes an adjusting journal. Everything else is the firm's or the owner's.",
+   "hint": "Propose a journal; the owner decides.",
+   "owner_area": "accounting",
+   "since": "2026-12-02",
    "raised_by": [
     "POST /api/books-actions",
     "POST /api/books/entries",
@@ -525,7 +542,9 @@
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/capture/:id/structure",
     "POST /api/capture/webhook/whatsapp",
@@ -543,6 +562,8 @@
     "POST /api/governance/verify",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/signin/ask",
     "POST /api/signin/provider/link/finish",
     "PUT /api/actors/:id/status",
@@ -669,7 +690,9 @@
    "hint": "Open the kept statement instead of adding it again.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "ALREADY_PAID",
@@ -685,13 +708,17 @@
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/party/:id/statement",
     "GET /api/books/pl",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/move-in/preview",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
@@ -700,6 +727,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -1657,13 +1686,17 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -1680,13 +1713,17 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -1699,7 +1736,9 @@
    "hint": "Pick a date after the sign-off, or save and reconcile the bank again.",
    "owner_area": "finance",
    "since": "2026-11-29",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/preview"
+   ]
   },
   {
    "code": "BANK_SIGNOFF_ALREADY_REOPENED",
@@ -1709,7 +1748,36 @@
    "hint": "Sign the month off again from the Bank page.",
    "owner_area": "finance",
    "since": "2026-11-29",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statements/:seq/reopen"
+   ]
+  },
+  {
+   "code": "BANK_SIGNOFF_CLOSING_DIFFERS",
+   "status": "409",
+   "title": "Closing differs from the kept statement file",
+   "shopkeeper": "The statement file you kept closes at a different amount than the one you are signing, so it was not saved.",
+   "hint": "Check the closing balance on the statement, then sign off.",
+   "owner_area": "finance",
+   "since": "2026-12-02",
+   "raised_by": [
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements",
+    "POST /api/books/check",
+    "POST /api/books/enable",
+    "POST /api/books/outbox/retry",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
   },
   {
    "code": "BANK_SIGNOFF_DIFFERENCE",
@@ -1723,13 +1791,17 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -1742,7 +1814,9 @@
    "hint": "Re-open the latest signed month first, then this one.",
    "owner_area": "finance",
    "since": "2026-11-29",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statements/:seq/reopen"
+   ]
   },
   {
    "code": "BANK_SIGNOFF_PAST_STATEMENT",
@@ -1756,15 +1830,31 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "BEFORE_BOOKS_START",
+   "status": "422",
+   "title": "Before your books start",
+   "shopkeeper": "This period is before the day your books start, so there is nothing here to close.",
+   "hint": "If you lodged it outside ChitBridge, leave it. To have its figures here, bring them in as opening balances.",
+   "owner_area": "accounting",
+   "since": "2026-12-02",
+   "raised_by": [
+    "POST /api/books/gst/close"
    ]
   },
   {
@@ -2073,6 +2163,13 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/counter",
+    "POST /api/repeat/:id/decline",
+    "POST /api/repeat/:id/run",
+    "POST /api/repeat/:id/skip",
+    "POST /api/repeat/sweep",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
@@ -2241,6 +2338,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
@@ -2271,14 +2370,24 @@
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/books-grants/practice",
+    "GET /api/books/assets",
+    "GET /api/books/attention",
+    "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
+    "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/cheques",
+    "GET /api/books/compare",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
+    "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
+    "GET /api/books/events",
+    "GET /api/books/fx-rates",
     "GET /api/books/fx-revalue",
+    "GET /api/books/gst/lodged",
     "GET /api/books/health",
     "GET /api/books/ledger/:account",
     "GET /api/books/opening",
@@ -2286,8 +2395,11 @@
     "GET /api/books/overview",
     "GET /api/books/party/:id/bills",
     "GET /api/books/party/:id/statement",
+    "GET /api/books/payments/:id/advice",
     "GET /api/books/periods",
     "GET /api/books/pl",
+    "GET /api/books/returns",
+    "GET /api/books/suspense/items",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
     "GET /api/books/year/:fy/status",
@@ -2307,21 +2419,40 @@
     "GET /api/work/:chit_id",
     "GET /api/work/list",
     "GET /health",
+    "PATCH /api/books/recurring/:id",
     "PATCH /api/relationships/customers/:id",
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/accounts",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/marks",
+    "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/compare/preflight",
     "POST /api/books/compare/snapshots",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
     "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/fx-rates",
+    "POST /api/books/fx-rates/import",
     "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
     "POST /api/books/move-in/import",
     "POST /api/books/move-in/preflight",
     "POST /api/books/move-in/preview",
@@ -2330,13 +2461,19 @@
     "POST /api/books/opening/replace",
     "POST /api/books/outbox/retry",
     "POST /api/books/packs",
+    "POST /api/books/packs/:id/ack",
     "POST /api/books/parties/:id/dispute",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/books/payments/:id/propose",
     "POST /api/books/payments/preview",
     "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/periods/:fy/:p/reopen",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
     "POST /api/books/setting",
+    "POST /api/books/terms",
     "POST /api/books/write-off",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
@@ -2354,6 +2491,8 @@
     "POST /api/ctp/deliver",
     "POST /api/relationships/customers",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/signin/verify",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
@@ -2377,13 +2516,17 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -2396,7 +2539,8 @@
    "hint": "Open the client's books from the books screens.",
    "owner_area": "network",
    "since": "2026-11-15",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "middleware"
   },
   {
    "code": "BOOKS_FOR_READ_ONLY",
@@ -2406,7 +2550,8 @@
    "hint": "Read it; ask the firm or the owner to make the change.",
    "owner_area": "network",
    "since": "2026-11-19",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "middleware"
   },
   {
    "code": "BOOKS_GRANT_CAP_INVALID",
@@ -2575,6 +2720,7 @@
     "POST /api/chits/assign-bulk",
     "POST /api/chits/hand-over-all",
     "POST /api/chits/jobs/open",
+    "POST /api/flags",
     "POST /api/flags/:id/messages",
     "POST /api/flags/:id/remove",
     "POST /api/flags/:id/reopen",
@@ -2671,27 +2817,42 @@
    "owner_area": "books",
    "since": "2026-11-14",
    "raised_by": [
+    "DELETE /api/books/recurring/:id",
     "GET /api/books/bank/log",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
+    "GET /api/repeat/:id",
     "GET /health",
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
     "POST /api/books/assets/:id/dispose",
+    "POST /api/books/backfill",
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
     "POST /api/books/compare/snapshots",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
     "POST /api/books/money-check/resolve",
     "POST /api/books/move-in/import",
     "POST /api/books/move-in/preview",
@@ -2704,12 +2865,27 @@
     "POST /api/books/payments/:id/confirm",
     "POST /api/books/periods/:fy/:p/:act",
     "POST /api/books/periods/:fy/:p/reopen",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/recurring/:id/skip",
     "POST /api/books/write-off",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/agree",
+    "POST /api/repeat/:id/counter",
+    "POST /api/repeat/:id/decline",
+    "POST /api/repeat/:id/end",
+    "POST /api/repeat/:id/pause",
+    "POST /api/repeat/:id/refuse",
+    "POST /api/repeat/:id/resume",
+    "POST /api/repeat/:id/run",
+    "POST /api/repeat/:id/skip",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
@@ -2841,6 +3017,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/signin/verify",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
@@ -2868,7 +3046,10 @@
    "hint": "Switch the ledger on in the books settings, then try again.",
    "owner_area": "books",
    "since": "2026-11-21",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/backfill",
+    "POST /api/books/enable"
+   ]
   },
   {
    "code": "BOOKS_OWNER_APPROVES_OFF",
@@ -2927,7 +3108,9 @@
    "owner_area": "books",
    "since": "2026-11-28",
    "raised_by": [
-    "GET /api/books/todo"
+    "GET /api/books/gst/lodged",
+    "GET /api/books/todo",
+    "POST /api/books/gst/close"
    ]
   },
   {
@@ -2942,6 +3125,7 @@
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/books-grants/practice",
+    "GET /api/books/assets",
     "GET /api/books/attention",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
@@ -2953,9 +3137,12 @@
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
+    "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
+    "GET /api/books/events",
     "GET /api/books/fx-rates",
     "GET /api/books/fx-revalue",
+    "GET /api/books/gst/lodged",
     "GET /api/books/health",
     "GET /api/books/ledger/:account",
     "GET /api/books/opening",
@@ -2966,6 +3153,7 @@
     "GET /api/books/payments/:id/advice",
     "GET /api/books/periods",
     "GET /api/books/pl",
+    "GET /api/books/returns",
     "GET /api/books/suspense/items",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -3043,6 +3231,8 @@
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
@@ -3179,6 +3369,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/signin/verify",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
@@ -3603,7 +3795,9 @@
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -3621,6 +3815,8 @@
     "POST /api/ctp/deliver",
     "POST /api/invoice/build",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/tax/compute",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
@@ -4034,12 +4230,16 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/till/reward",
     "POST /api/till/reward/claim",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
@@ -4056,6 +4256,18 @@
    "since": "2026-11-21",
    "raised_by": [
     "POST /api/chits/:chit_id/messages"
+   ]
+  },
+  {
+   "code": "CLOSING_INVALID",
+   "status": "400",
+   "title": "Closing is not a whole number",
+   "shopkeeper": "The statement closing is a whole number of cents, such as -125000 for an overdrawn account.",
+   "hint": "Send the closing as a whole number of cents, negative when the account is overdrawn.",
+   "owner_area": "finance",
+   "since": "2026-12-02",
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
    ]
   },
   {
@@ -4367,7 +4579,9 @@
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/capture/:id/structure",
     "POST /api/capture/webhook/whatsapp",
@@ -4383,6 +4597,8 @@
     "POST /api/governance/ai-draft",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/signin/ask",
     "POST /api/signin/provider/link/finish",
     "PUT /api/actors/:id/status",
@@ -4512,6 +4728,8 @@
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/pl",
     "GET /api/books/suspense/items",
     "GET /api/books/trial-balance",
@@ -4619,6 +4837,7 @@
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
+    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -4938,7 +5157,7 @@
   },
   {
    "code": "CRM_BAD_REQUEST",
-   "status": "400",
+   "status": "422",
    "title": "Bad request",
    "shopkeeper": "What was sent is not in the form CRM expects.",
    "hint": "Send the fields as one JSON object, each once.",
@@ -5105,7 +5324,9 @@
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -5116,6 +5337,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
@@ -5353,7 +5576,9 @@
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -5364,6 +5589,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
@@ -5445,7 +5672,9 @@
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -5456,6 +5685,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
@@ -5547,7 +5778,9 @@
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -5558,6 +5791,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
@@ -5577,7 +5812,9 @@
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -5593,6 +5830,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
@@ -5649,10 +5888,14 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
@@ -5660,10 +5903,15 @@
     "POST /api/books/opening/preview",
     "POST /api/books/opening/replace",
     "POST /api/books/outbox/retry",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -5676,7 +5924,9 @@
    "hint": "Pick the currency and send it again.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "CURRENCY_NOT_ALLOWED",
@@ -5878,6 +6128,8 @@
     "POST /api/network-offers/:id/withdraw",
     "POST /api/network-offers/catalogue/publish",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/tax/compute",
     "POST /api/tax/rate",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
@@ -6037,12 +6289,17 @@
    "owner_area": "accounting",
    "since": "2026-11-20",
    "raised_by": [
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
    ]
   },
   {
@@ -6054,12 +6311,17 @@
    "owner_area": "accounting",
    "since": "2026-11-21",
    "raised_by": [
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
    ]
   },
   {
@@ -6074,13 +6336,28 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/backfill",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
     "POST /api/books/move-in/import",
     "POST /api/books/opening",
     "POST /api/books/opening/replace",
@@ -6088,12 +6365,15 @@
     "POST /api/books/parties/:id/dispute",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
+    "POST /api/books/recurring/:id/post",
     "POST /api/books/write-off",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
@@ -6344,7 +6624,9 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -6355,6 +6637,8 @@
     "POST /api/folders/:id/rules",
     "POST /api/folders/move",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/folders/inventory/:code"
@@ -6387,13 +6671,17 @@
     "GET /health",
     "PATCH /api/relationships/customers/:id",
     "PATCH /api/relationships/suppliers/:id",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/move-in/import",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -6571,13 +6859,26 @@
     "GET /health",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/backfill",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
     "POST /api/books/move-in/import",
     "POST /api/books/opening",
     "POST /api/books/opening/replace",
@@ -6585,12 +6886,15 @@
     "POST /api/books/parties/:id/dispute",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
+    "POST /api/books/recurring/:id/post",
     "POST /api/books/write-off",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
@@ -6659,18 +6963,34 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
+    "POST /api/books/recurring/:id/post",
     "POST /api/books/write-off",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -6693,7 +7013,9 @@
    "hint": "Pick the statement file again.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "FILE_NAME_NEEDED",
@@ -6703,7 +7025,9 @@
    "hint": "Name the file and send it again.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "FILE_NOT_KEPT",
@@ -6713,7 +7037,9 @@
    "hint": "Try again in a minute.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "FILE_NOT_OPENED",
@@ -6735,7 +7061,9 @@
    "hint": "Send a shorter period, or split the file.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "FILE_TYPE_NOT_KEPT",
@@ -6745,7 +7073,9 @@
    "hint": "Export the statement as CSV and send that.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "FILTER_INVALID",
@@ -6791,6 +7121,7 @@
     "GET /api/flags",
     "GET /api/flags/:id/messages",
     "GET /api/flags/counts",
+    "POST /api/flags",
     "POST /api/flags/:id/messages",
     "POST /api/flags/:id/remove",
     "POST /api/flags/:id/reopen",
@@ -6812,6 +7143,7 @@
     "GET /api/flags",
     "GET /api/flags/:id/messages",
     "GET /api/flags/counts",
+    "POST /api/flags",
     "POST /api/flags/:id/messages",
     "POST /api/flags/:id/remove",
     "POST /api/flags/:id/reopen",
@@ -6833,6 +7165,7 @@
     "GET /api/flags",
     "GET /api/flags/:id/messages",
     "GET /api/flags/counts",
+    "POST /api/flags",
     "POST /api/flags/:id/messages",
     "POST /api/flags/:id/remove",
     "POST /api/flags/:id/reopen",
@@ -6851,6 +7184,7 @@
    "owner_area": "accounting",
    "since": "2026-11-17",
    "raised_by": [
+    "POST /api/flags",
     "POST /api/flags/query"
    ]
   },
@@ -6863,6 +7197,7 @@
    "owner_area": "accounting",
    "since": "2026-11-17",
    "raised_by": [
+    "POST /api/flags",
     "POST /api/flags/query"
    ]
   },
@@ -6874,7 +7209,9 @@
    "hint": "Open the screen again.",
    "owner_area": "accounting",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/flags"
+   ]
   },
   {
    "code": "FLAG_KIND_INVALID",
@@ -6885,7 +7222,8 @@
    "owner_area": "accounting",
    "since": "2026-11-17",
    "raised_by": [
-    "GET /api/flags"
+    "GET /api/flags",
+    "POST /api/flags"
    ]
   },
   {
@@ -6896,7 +7234,9 @@
    "hint": "Open the screen again.",
    "owner_area": "accounting",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/flags"
+   ]
   },
   {
    "code": "FLAG_NOTE_REQUIRED",
@@ -6906,7 +7246,9 @@
    "hint": "Type the note.",
    "owner_area": "accounting",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/flags"
+   ]
   },
   {
    "code": "FLAG_NOTE_TOO_LONG",
@@ -6916,7 +7258,9 @@
    "hint": "Shorten the note.",
    "owner_area": "accounting",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/flags"
+   ]
   },
   {
    "code": "FLAG_NOT_A_NOTE",
@@ -6942,6 +7286,7 @@
     "GET /api/flags",
     "GET /api/flags/:id/messages",
     "GET /api/flags/counts",
+    "POST /api/flags",
     "POST /api/flags/:id/messages",
     "POST /api/flags/:id/remove",
     "POST /api/flags/:id/reopen",
@@ -6974,7 +7319,9 @@
    "hint": "Write the note on one record.",
    "owner_area": "accounting",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/flags"
+   ]
   },
   {
    "code": "FLAG_PERIOD_INVALID",
@@ -7072,6 +7419,7 @@
    "owner_area": "accounting",
    "since": "2026-11-17",
    "raised_by": [
+    "POST /api/flags",
     "POST /api/flags/query"
    ]
   },
@@ -7083,7 +7431,9 @@
    "hint": "Choose who sees it.",
    "owner_area": "accounting",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/flags"
+   ]
   },
   {
    "code": "FOLDER_BAD_REQUEST",
@@ -7333,8 +7683,57 @@
    "owner_area": "forms",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/backfill",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
+    "POST /api/books/opening",
+    "POST /api/books/opening/preview",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/write-off",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
     "POST /api/forms/:key/issue",
-    "POST /api/forms/:key/resolve"
+    "POST /api/forms/:key/resolve",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status",
+    "PUT /api/chits/:chit_id/void"
    ]
   },
   {
@@ -7517,7 +7916,9 @@
    "hint": "Pick the file again.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "HAS_DUES",
@@ -7621,7 +8022,8 @@
     "POST /api/supplies/purchase",
     "POST /api/till/reward",
     "POST /api/till/reward/claim"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "IDOC_CONSENT_REQUIRED",
@@ -9056,7 +9458,9 @@
    "hint": "Send the period as the statement's own period and keep the label to the account.",
    "owner_area": "books",
    "since": "2026-11-28",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "LABEL_TOO_LONG",
@@ -9066,7 +9470,9 @@
    "hint": "Shorten the label and send it again.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "LAB_CHIT_LIVE_SHOP",
@@ -9540,8 +9946,10 @@
    "owner_area": "accounting",
    "since": "2026-11-20",
    "raised_by": [
+    "POST /api/books/check",
     "POST /api/books/events",
-    "POST /api/books/events/batch"
+    "POST /api/books/events/batch",
+    "POST /api/books/recurring/:id/post"
    ]
   },
   {
@@ -9584,12 +9992,19 @@
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
     "GET /api/marks",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
     "POST /api/marks/:thread_id/messages",
     "POST /api/marks/query"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "MARK_BULK_NOT_ALLOWED",
@@ -9600,6 +10015,8 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/marks"
    ]
   },
@@ -9625,6 +10042,8 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/marks"
    ]
   },
@@ -9645,6 +10064,12 @@
     "GET /api/books/year/:fy/status",
     "GET /api/marks",
     "GET /api/marks/:thread_id/messages",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
@@ -9669,6 +10094,12 @@
     "GET /api/books/year/:fy/status",
     "GET /api/marks",
     "GET /api/marks/:thread_id/messages",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
@@ -9693,6 +10124,12 @@
     "GET /api/books/year/:fy/status",
     "GET /api/marks",
     "GET /api/marks/:thread_id/messages",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
@@ -9733,6 +10170,8 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/marks"
    ]
   },
@@ -9753,6 +10192,12 @@
     "GET /api/books/year/:fy/status",
     "GET /api/marks",
     "GET /api/marks/:thread_id/messages",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
     "POST /api/books/year/:fy/close",
     "POST /api/marks",
@@ -9782,6 +10227,8 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/marks"
    ]
   },
@@ -9865,7 +10312,9 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/disputes",
@@ -9875,6 +10324,8 @@
     "POST /api/flags/:id/messages",
     "POST /api/marks/:thread_id/messages",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/priority",
     "PUT /api/chits/:chit_id/priority-flag",
@@ -10020,6 +10471,7 @@
    "raised_by": [
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id",
+    "GET /api/books/assets",
     "GET /api/books/attention",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
@@ -10027,7 +10479,9 @@
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
+    "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
+    "GET /api/books/gst/lodged",
     "GET /api/books/ledger/:account",
     "GET /api/books/opening",
     "GET /api/books/opening/years",
@@ -10036,6 +10490,7 @@
     "GET /api/books/party/:id/statement",
     "GET /api/books/periods",
     "GET /api/books/pl",
+    "GET /api/books/returns",
     "GET /api/books/suspense/items",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",
@@ -10113,6 +10568,8 @@
     "POST /api/crm/segments/:key/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
@@ -10313,9 +10770,13 @@
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
     "GET /health",
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/assets",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
@@ -10323,6 +10784,9 @@
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
@@ -10332,6 +10796,8 @@
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
     "PUT /api/actors/:id/tasks/route",
@@ -10473,13 +10939,18 @@
    "owner_area": "accounting",
    "since": "2026-11-28",
    "raised_by": [
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
-    "POST /api/books/payments"
+    "POST /api/books/payments",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
    ]
   },
   {
@@ -10491,13 +10962,18 @@
    "owner_area": "accounting",
    "since": "2026-11-28",
    "raised_by": [
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
-    "POST /api/books/payments"
+    "POST /api/books/payments",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
    ]
   },
   {
@@ -10903,7 +11379,9 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/integrations/catalogue",
-    "GET /api/integrations/download/:id"
+    "GET /api/integrations/download/:id",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay"
    ]
   },
   {
@@ -11866,7 +12344,8 @@
     "POST /api/till/shop",
     "PUT /api/assist/catalogue-source",
     "PUT /api/governance/country-setup"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "NO_COUNTRY_PACK",
@@ -12504,6 +12983,7 @@
    "owner_area": "books",
    "since": "2026-11-17",
    "raised_by": [
+    "POST /api/books/assets",
     "POST /api/books/move-in/import",
     "POST /api/books/opening",
     "POST /api/books/opening/replace"
@@ -12518,6 +12998,7 @@
    "owner_area": "books",
    "since": "2026-11-17",
    "raised_by": [
+    "POST /api/books/assets",
     "POST /api/books/move-in/import",
     "POST /api/books/opening",
     "POST /api/books/opening/preview",
@@ -12731,8 +13212,16 @@
     "GET /api/books/recurring",
     "GET /api/books/returns",
     "GET /api/books/status",
+    "GET /api/counters",
+    "GET /api/crm/calls",
+    "GET /api/crm/followups",
+    "GET /api/crm/parties",
+    "GET /api/crm/parties/:id",
     "GET /api/crm/segments",
+    "GET /api/entities/policy",
+    "GET /api/keys",
     "GET /api/network-design/availability",
+    "GET /api/signin/sessions",
     "PATCH /api/actors/:id",
     "PATCH /api/books-grants/:id",
     "PATCH /api/books/recurring/:id",
@@ -12901,7 +13390,26 @@
    "hint": "Ask them to change it on their side.",
    "owner_area": "relationships",
    "since": "2026-10-25",
-   "raised_by": []
+   "raised_by": [
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "PATCH /api/relationships/customers/:id",
+    "PATCH /api/relationships/suppliers/:id",
+    "POST /api/books/backfill",
+    "POST /api/books/check",
+    "POST /api/books/enable",
+    "POST /api/books/move-in/import",
+    "POST /api/books/outbox/retry",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
   },
   {
    "code": "PAYMENT_ABOVE_QUOTE",
@@ -13068,7 +13576,9 @@
    "hint": "Fill both dates, the end not before the start.",
    "owner_area": "books",
    "since": "2026-11-17",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
   },
   {
    "code": "PERIOD_NOT_ENDED",
@@ -13079,6 +13589,13 @@
    "owner_area": "books",
    "since": "2026-11-17",
    "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/gst/close",
     "POST /api/books/periods/:fy/:p/:act"
    ]
   },
@@ -13093,6 +13610,12 @@
    "raised_by": [
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
     "POST /api/books/year/:fy/close"
    ]
   },
@@ -14268,7 +14791,9 @@
    "hint": "Type the reason and press Re-open again.",
    "owner_area": "finance",
    "since": "2026-11-29",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/books/bank/statements/:seq/reopen"
+   ]
   },
   {
    "code": "REPEAT_BAD_REQUEST",
@@ -14315,7 +14840,17 @@
    "hint": "Ask the customer to do it.",
    "owner_area": "repeat-supply",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/agree",
+    "POST /api/repeat/:id/counter",
+    "POST /api/repeat/:id/decline",
+    "POST /api/repeat/:id/end",
+    "POST /api/repeat/:id/pause",
+    "POST /api/repeat/:id/refuse",
+    "POST /api/repeat/:id/resume",
+    "POST /api/repeat/:id/run"
+   ]
   },
   {
    "code": "REPEAT_NOT_DUE",
@@ -14336,6 +14871,7 @@
    "owner_area": "repeat-supply",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/repeat/:id",
     "GET /api/work/:chit_id",
     "GET /api/work/facts",
     "GET /api/work/list",
@@ -14343,7 +14879,19 @@
     "POST /api/counters",
     "POST /api/counters/:id/assign",
     "POST /api/counters/:id/open",
-    "POST /api/counters/:id/release"
+    "POST /api/counters/:id/release",
+    "POST /api/repeat",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/agree",
+    "POST /api/repeat/:id/counter",
+    "POST /api/repeat/:id/decline",
+    "POST /api/repeat/:id/end",
+    "POST /api/repeat/:id/pause",
+    "POST /api/repeat/:id/refuse",
+    "POST /api/repeat/:id/resume",
+    "POST /api/repeat/:id/run",
+    "POST /api/repeat/:id/skip",
+    "POST /api/repeat/sweep"
    ]
   },
   {
@@ -14354,7 +14902,17 @@
    "hint": "Ask the shop that made it.",
    "owner_area": "repeat-supply",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/agree",
+    "POST /api/repeat/:id/counter",
+    "POST /api/repeat/:id/decline",
+    "POST /api/repeat/:id/end",
+    "POST /api/repeat/:id/pause",
+    "POST /api/repeat/:id/refuse",
+    "POST /api/repeat/:id/resume",
+    "POST /api/repeat/:id/run"
+   ]
   },
   {
    "code": "REPEAT_REASON_NEEDED",
@@ -14364,7 +14922,9 @@
    "hint": "Write the reason and try again.",
    "owner_area": "repeat-supply",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/repeat/:id/skip"
+   ]
   },
   {
    "code": "REPEAT_REFUSED",
@@ -14387,8 +14947,14 @@
     "POST /api/counters/:id/release",
     "POST /api/repeat",
     "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/agree",
     "POST /api/repeat/:id/counter",
     "POST /api/repeat/:id/decline",
+    "POST /api/repeat/:id/end",
+    "POST /api/repeat/:id/pause",
+    "POST /api/repeat/:id/refuse",
+    "POST /api/repeat/:id/resume",
+    "POST /api/repeat/:id/run",
     "POST /api/repeat/:id/skip",
     "POST /api/repeat/sweep"
    ]
@@ -14456,7 +15022,78 @@
    "owner_area": "books",
    "since": "2026-10-23",
    "raised_by": [
-    "GET /api/books/overview"
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
+    "GET /api/books/overview",
+    "GET /api/books/returns"
+   ]
+  },
+  {
+   "code": "RETURN_PERIOD_NEEDS_BALANCE_MONTH",
+   "status": "422",
+   "title": "Balance month needed",
+   "shopkeeper": "A six-monthly return ends in your balance-date month, and that month is not stored yet. Nothing was closed.",
+   "hint": "Choose monthly or two-monthly under Country setup, or wait for the balance month to be asked.",
+   "owner_area": "books",
+   "since": "2026-12-03",
+   "raised_by": [
+    "GET /api/books-grants/practice",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
+    "GET /api/books/gst/lodged",
+    "GET /api/books/overview",
+    "GET /api/books/periods",
+    "GET /api/books/returns",
+    "GET /api/books/todo",
+    "GET /api/books/year/:fy/status",
+    "GET /api/work/:chit_id",
+    "GET /api/work/list",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/setting",
+    "POST /api/books/year/:fy/close",
+    "POST /api/books/year/:fy/reopen"
+   ]
+  },
+  {
+   "code": "RETURN_PERIOD_UNKNOWN",
+   "status": "422",
+   "title": "Return period not offered",
+   "shopkeeper": "That return period is not one this country offers. Nothing was changed.",
+   "hint": "Pick the return period again under Country setup.",
+   "owner_area": "books",
+   "since": "2026-12-03",
+   "raised_by": [
+    "GET /api/books-grants/practice",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
+    "GET /api/books/gst/lodged",
+    "GET /api/books/overview",
+    "GET /api/books/periods",
+    "GET /api/books/returns",
+    "GET /api/books/todo",
+    "GET /api/books/year/:fy/status",
+    "GET /api/work/:chit_id",
+    "GET /api/work/list",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/periods/:fy/:p/:act",
+    "POST /api/books/setting",
+    "POST /api/books/year/:fy/close",
+    "POST /api/books/year/:fy/reopen"
    ]
   },
   {
@@ -14626,6 +15263,19 @@
    "raised_by": [
     "GET /api/entities/search",
     "POST /api/ctp/query"
+   ]
+  },
+  {
+   "code": "SEAT_CUT_FAILED",
+   "status": "500",
+   "title": "Answer not cut",
+   "shopkeeper": "We could not hide what your access does not allow, so nothing was shown.",
+   "hint": "Try again; if it stays, tell the person who runs this server.",
+   "owner_area": "security",
+   "since": "2026-12-02",
+   "raised_by": [
+    "GET /api/kyb/risk",
+    "GET /api/relationships/customers"
    ]
   },
   {
@@ -15297,13 +15947,17 @@
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
+    "POST /api/books/backfill",
     "POST /api/books/bank/statements",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ]
@@ -15853,11 +16507,14 @@
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/books/attention",
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
     "GET /api/books/dues",
     "GET /api/books/ledger/:account",
     "GET /api/books/overview",
     "GET /api/books/party/:id/bills",
+    "GET /api/books/returns",
     "GET /api/books/todo",
     "GET /api/crm/parties",
     "GET /api/crm/parties/:id",
@@ -15865,14 +16522,19 @@
     "GET /api/crm/segments",
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
+    "PATCH /api/books/recurring/:id",
     "PATCH /api/entities/profile",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/payments/preview",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
     "POST /api/chits/send",
     "POST /api/crm/segments/:key/send",
     "POST /api/integrations/profile",
@@ -15935,15 +16597,21 @@
     "GET /api/tax/invoice/:chit_id",
     "GET /api/tax/ledger",
     "GET /health",
+    "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/backfill",
     "POST /api/books/check",
+    "POST /api/books/enable",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/outbox/retry",
     "POST /api/books/packs",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post",
     "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/payment",
@@ -15953,6 +16621,8 @@
     "POST /api/ctp/deliver",
     "POST /api/invoice/build",
     "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
     "POST /api/tax/compute",
     "POST /api/till/rate",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
@@ -16327,6 +16997,7 @@
     "PATCH /api/relationships/customers/:id",
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/evidence",
     "POST /api/books/money-check/resolve",

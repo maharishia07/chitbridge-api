@@ -34,7 +34,7 @@ const handle = (bills, entries) => ({ query: async (sql, params) => (/FROM chit_
   });
   await t('the three doors call the one reader (ledger lines, party statement, Day book)', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-    assert.ok(src.includes("saidAll(h, e, lines, 'what')") && src.includes("saidAll(h, e, entries, 'narration')") && src.includes("namesOf(h, e, st.rows.map") && src.includes('.inWords(item.narration, said)'));
+    assert.ok(src.includes("saidAll(h, e, lines, 'what')") && /saidAll\((?:h|handle), e, entries, 'narration'\)/.test(src) && src.includes("namesOf(h, e, st.rows.map") && src.includes('.inWords(item.narration, said)'));
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
 })();
