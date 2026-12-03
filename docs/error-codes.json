@@ -17342,6 +17342,7 @@
     "POST /api/catalogue/:bridge_id/support",
     "POST /api/connectors/:actorId/regenerate-key",
     "POST /api/connectors/reissue-code",
+    "POST /api/entities/register",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/identity/documents/:scheme/verify",
     "POST /api/integrations/profile",

@@ -9,14 +9,14 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
+| 236 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 236 | `rows` | `crm.js` | still in them: |
-| 235 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 215 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 216 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 204 | `words` | `variant.browser.js` |  |
 | 170 | `withEntity` | `books-hooks.js` |  |
-| 163 | `answer` | `availability.js` | from March; then nearest. |
+| 164 | `answer` | `availability.js` | from March; then nearest. |
 | 154 | `item` | `bank-band.js` |  |
-| 151 | `problem` | `problem.js` | problem(req, res, spec) — |
+| 152 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 148 | `money` | `bill-privacy.js` | the api's line money: |
 | 134 | `list` | `cap-flag.js` |  |
 | 131 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
@@ -26,16 +26,16 @@ of file each thing is; this says what already does the job.
 | 111 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 110 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 109 | `pack` | `books-store-packs.js` |  |
-| 108 | `next` | `dayopen.js` | the next thing to do — |
+| 109 | `next` | `dayopen.js` | the next thing to do — |
 | 104 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 103 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 102 | `again` | `signin-ui.js` |  |
 | 101 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
-| 101 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 93 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 91 | `count` | `money-check.js` | the count /health reads |
 | 90 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 89 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
+| 90 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 88 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 88 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
@@ -51,18 +51,18 @@ of file each thing is; this says what already does the job.
 | 79 | `failed` | `service.js` | what every catch answers: |
 | 76 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 75 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 74 | `shape` | `books-practice.js` | a client's practice row: |
 | 73 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 73 | `host` | `chit-sheet.js` |  |
-| 73 | `shape` | `books-practice.js` | a client's practice row: |
 | 72 | `named` | `bank-rec-log.js` | W15-71: |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
+| 71 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 71 | `account` | `home-facts.js` | OMITTED: |
 | 71 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 70 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
-| 70 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
+| 70 | `facts` | `bill-steps.js` | MY state_log — |
 | 70 | `view` | `books-payables.js` | group: |
-| 69 | `facts` | `bill-steps.js` | MY state_log — |
 | 68 | `body` | `books-acting.js` | a write's body: |
 | 68 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 67 | `view` | `country-ready.js` |  |
@@ -89,13 +89,13 @@ of file each thing is; this says what already does the job.
 | 53 | `open` | `cap-attention.js` | a count pressed: |
 | 53 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 52 | `rate` | `convert.js` | A rate, with its evidence. |
+| 52 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 52 | `mine` | `crm.js` | `opt.removedOk`: |
 | 51 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
-| 51 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
+| 51 | `hold` | `orders.js` |  |
 | 50 | `sentence` | `one-person.js` |  |
 | 50 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 50 | `rules` | `docnumber.js` | the rule set for a country — |
-| 50 | `hold` | `orders.js` |  |
 | 49 | `shell` | `pick.js` |  |
 | 48 | `order` | `cap-iddocs.js` | var LIST = null; |
 | 47 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
@@ -143,6 +143,7 @@ of file each thing is; this says what already does the job.
 | 34 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 34 | `governance` | `home-facts.js` |  |
 | 34 | `group` | `identity.js` | again in a different costume. |
+| 34 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 34 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 34 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 33 | `next` | `cap-stock.js` | the next level: |
@@ -153,7 +154,6 @@ of file each thing is; this says what already does the job.
 | 33 | `post` | `books-manual.js` | POST /events — |
 | 33 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 33 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
-| 33 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 33 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 33 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 32 | `card` | `cap-shop.js` |  |
@@ -180,6 +180,7 @@ of file each thing is; this says what already does the job.
 | 28 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
 | 27 | `figures` | `bank-demo.js` |  |
 | 27 | `side` | `books-grant-reports.js` |  |
+| 27 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 27 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 27 | `match` | `itemmatch.js` | actually state. |
 | 27 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
@@ -189,7 +190,6 @@ of file each thing is; this says what already does the job.
 | 26 | `label` | `screen-id.js` |  |
 | 26 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 26 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
-| 26 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 26 | `receipt` | `books-events-batch.js` | the receipt: |
 | 26 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
