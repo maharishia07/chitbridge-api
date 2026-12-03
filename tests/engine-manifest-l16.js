@@ -128,6 +128,7 @@ const INFRA = [
   'connect-asks.js', 'connect-caps.js', 'firm-invite.js', 'books-visits.js', 'home-facts-network.js', /* firm-connect-1138: who asked to connect and waits, the caps on asking, the fixed invite e-mail, the grouping of Who-looked into visits: plumbing between a screen and edge rows, no money or tax rule (INFRA) */
 ];
 const PENDING = [
+  'dep-method-backfill.js', /* REQ-DEPRECIATION-METHOD rule 13: adds the posted lines of a year and an opening value to hand the engine; the engine alone works the figures (cb-capability decides if the opening arithmetic moves into it) */
   'books-opening.js',
   'books-report-period.js',
   'books-return-split.js',
