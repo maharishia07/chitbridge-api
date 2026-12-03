@@ -541,15 +541,7 @@ function create() {
 /** a db handle that accepts the savepoint chatter and nothing else. ⭐ CS1: the country gate's two reads (lib/country-setup, marked country-setup) — this rig's shop is an INDIAN shop whose setup is done;
  *  tests/country-setup.test.cjs stands in its own rows for the other countries. Reassign fakeDb.countryRow to change the answer. */
 const fakeDb = {
-  /** W-28: the shop has answered its country setup the way the pack asks it (tax registered; each required ask: the pack's first takeable option) — one place for every stand-in that switches a non-India shop on;
-   *  `fakeDb.govRow = null` afterwards puts the held-answer reads back to "none held" */
-  answerSetup(country) {
-    const pack = require('../../lib/regulation').packFor(country);
-    const asked = {};
-    for (const ask of require('../../lib/country-asks').asksOf(pack)) if (ask.required) asked[ask.key] = (ask.options.find((option) => !option.coming) || ask.options[0]).value;
-    fakeDb.govRow = { fy_start_month: country === 'AU' ? 7 : 1, tax_registration: { registered: true, asked }, setup_source: {}, country_setup_at: new Date() };
-    require('../../lib/country-setup')._reset();
-  },
+  answerSetup: (country) => require('./answered-setup.cjs')(fakeDb, country), /* W-28: the shop has answered the pack's setup (tests/support/answered-setup.cjs) */
   countryRow: { country: 'IN', currency_code: 'INR', gstn: '33AAAAA0000A1Z5', timezone: 'Asia/Kolkata', policy_flags: { gst_registration: 'regular' } },
   query: async (text, v) => {
     const t = String(text);
