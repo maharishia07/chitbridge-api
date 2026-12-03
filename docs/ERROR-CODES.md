@@ -96,6 +96,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | BOOKS_GRANT_PRESET_INVALID | 422 | Access kind not accepted | Pick auditor or adviser. | Choose auditor or adviser. | network | 2026-11-14 |
 | ACTION_KIND_INVALID | 422 | Action not accepted | Say what is to be done: a journal, a reversal, a lock, an unlock or a year close. | Pick one of the five. | network | 2026-11-14 |
 | ACTION_KIND_NOT_FOR_AUDITOR | 422 | Action not accepted | An auditor proposes an adjusting journal. Everything else is the firm's or the owner's. | Propose a journal; the owner decides. | accounting | 2026-12-02 |
+| ACTION_KIND_NOT_FOR_AUDITOR | 422 | Action not accepted | An auditor proposes an adjusting journal. Everything else is the firm's or the owner's. | Propose a journal; the owner decides. | accounting | 2026-12-02 |
 | ACTION_BODY_INVALID | 422 | Action incomplete | The action is missing something it needs. | Fill in what the message names. | network | 2026-11-14 |
 | ACTION_PARTY_NOT_IN_V1 | 422 | Not for an adviser | An adviser journal cannot name a customer, a supplier or a bill. The owner enters those. | Ask the owner to enter it. | network | 2026-11-14 |
 | ACTION_REF_OPEN | 409 | Already waiting | An action with this reference is already waiting. Open it from the queue. | Open the waiting action. | network | 2026-11-14 |
