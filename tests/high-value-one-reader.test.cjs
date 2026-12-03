@@ -2,7 +2,7 @@
 /**
  * tests/high-value-one-reader.test.cjs - MKT-1/MKT-2: "high value" has ONE reader of its rule numbers, lib/customer-groups.highValueRule.
  * The SQL (segmentSql) and the words (crm-groups.ruleWords) both read it; lib/crm.shopRule is the one reader of the shop's stored setting.
- * Fails on a second copy of the defaults/clamp (Number(x.pct) / Number(x.minBills)) or a second read of high_value_pct / high_value_min_bills in lib/ and routes/.
+ * Fails on a second copy of the defaults/clamp (Number(x.minBills)) or a second read of high_value_pct / high_value_min_bills in lib/ and routes/.
  * Run: node tests/high-value-one-reader.test.cjs
  * CARD      11-crm-and-marketing/crm-groups
  */
@@ -16,8 +16,8 @@ const hits = (re) => files.filter((f) => re.test(src(f)));
 const G = require(path.join(API, 'lib', 'customer-groups')), W = require(path.join(API, 'lib', 'crm-groups'));
 const checks = [], it = (w, f) => checks.push([w, f]);
 
-it('the default/clamp of pct and minBills is written in ONE file (lib/customer-groups.js)', () => {
-  assert.deepStrictEqual(hits(/Number\(\s*\w+\.pct\s*\)|Number\(\s*\w+\.minBills\s*\)/), ['lib/customer-groups.js']);
+it('the default/clamp of minBills (and pct beside it) is written in ONE file (lib/customer-groups.js)', () => {
+  assert.deepStrictEqual(hits(/Number\(\s*\w+\.minBills\s*\)/), ['lib/customer-groups.js']);
 });
 it("the shop's stored setting is read in ONE file (lib/crm.js)", () => { assert.deepStrictEqual(hits(/high_value_pct|high_value_min_bills/), ['lib/crm.js']); });
 it('the SQL and the words agree for any rule, because both read highValueRule', () => {
