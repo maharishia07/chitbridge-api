@@ -45,6 +45,20 @@ const check = (name, ok, extra) => { n++; if (!ok) { fail++; console.log('  FAIL
   check('RW-03: nothing skipped, nothing moved (already there): the target', actualHolder(target, [], []) === target);
   check('RW-03: a skip that is not a lost race (not found) keeps the target', actualHolder(target, [], [{ code: 'NOT_FOUND', reason: 'not found' }]) === target);
 
+  /* a pick-up SEAT picks up for ITSELF; only the partner or a manager gives work to someone else (DECISIONS firm-staff slice 1) */
+  const bulk = require('../lib/assign-bulk');
+  const seatCall = async (target) => {
+    const client = { query: async () => ({ rows: [] }) };
+    try { await bulk.staffGateIn(client, { identity: { identity_id: 'SEAT-1', identity_type: 'actor', parent_entity_id: OWNER, hat: 'act' } }, OWNER, { target_actor_id: target }, ['c1']); return { ok: true }; } catch (refusal) { return { ok: false, status: refusal.status, code: refusal.code, words: refusal.message }; }
+  };
+  check('seat gate: a seat picking up for ITSELF is let through', (await seatCall('SEAT-1')).ok === true);
+  check('seat gate: a seat releasing to the pool (no target) is let through', (await seatCall(null)).ok === true);
+  const toMate = await seatCall('COLLEAGUE-2'), toOwner = await seatCall(OWNER);
+  check('seat gate: a seat giving work to a teammate is refused 403 in words, nothing written', !toMate.ok && toMate.status === 403 && toMate.code === 'CHIT_NOT_PERMITTED' && /Only the partner or a manager can give work to someone else/.test(toMate.words), JSON.stringify(toMate));
+  check('seat gate: and to the owner too', !toOwner.ok && toOwner.status === 403, JSON.stringify(toOwner));
+  const managerReq = { identity: { identity_id: 'M', identity_type: 'actor', parent_entity_id: OWNER, hat: 'manager' } };
+  check('manager: is no staff here, so the seat gate is never asked (a manager gives to anyone); a seat naming a person IS staff', bulk.staffMayTry(managerReq, { target_actor_id: 'COLLEAGUE-2' }) === false && bulk.staffMayTry({ identity: seatReq.identity }, { target_actor_id: 'COLLEAGUE-2' }) === true);
+
   const rows = fs.readFileSync(path.join(API, 'lib', 'work-rows.js'), 'utf8'), workRoute = fs.readFileSync(path.join(API, 'routes', 'work.js'), 'utf8');
   check('RW-02: the owner gets may_take only on a CLIENT job row, never on a task or order row (no Assign to me the server would refuse)', rows.includes('ctx.owner && !row.client ? { may_take: false } : {}') && workRoute.includes("owner: require('../lib/owner').isOwner(req)"));
   const jobs = fs.readFileSync(path.join(API, 'lib', 'actors-assign-jobs.js'), 'utf8');
