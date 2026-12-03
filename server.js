@@ -211,7 +211,7 @@ app.use((req, res, next) => {
   req.id = /^[A-Za-z0-9._:-]{1,64}$/.test(given) ? given : require('crypto').randomUUID();
   res.setHeader('X-Request-Id', req.id); next();
 });
-app.use(require('./lib/problem').wwwAuthenticate); app.use(require('./middleware/books-grant').refuseElsewhere); // SEC-82 · every 401 carries the challenge · ACC-176b · X-Books-For is read only by the books screens: anywhere else it is refused, nothing done
+app.use(require('./lib/problem').wwwAuthenticate); // SEC-82 · every 401 carries the challenge
 
 app.use('/api', require('./middleware/no-store-signed-in')); // GOR-09: a signed-in answer is never cached (OWASP ASVS V8.3), set before the routes
 // Request logger (leveled — quiet with LOG_LEVEL=warn, verbose with LOG_LEVEL=debug)
@@ -225,6 +225,8 @@ app.use((req, res, next) => {
   });
   next();
 });
+/* ACC-176b · X-Books-For is read only by the books screens: anywhere else it is refused, nothing done. ERR-14 (3 Dec): this door sits BELOW the logger, so its refusals (BOOKS_FOR_NOT_HERE, BOOKS_FOR_READ_ONLY) get a request line with code and id, like every other refusal */
+app.use(require('./middleware/books-grant').refuseElsewhere);
 
 /* E01: the parsers sit BELOW the request id and the logger, so a body refused by the parser (413) still gets an id and a log line */
 app.use('/api/capture/webhook', express.raw({ type: () => true, limit: '2mb' }));
@@ -575,6 +577,7 @@ const SWEEPS = [
   ['crm sweep', () => require('./lib/crm-followups')] /* the follow-up sweep → the bell, every 6 h, once a day per follow-up (CRM_SWEEP=0 turns it off) */
 ];
 
+/** open the port, warm the identity view, say where the api answers, then start each background sweep (one that will not start is said, never fatal) */
 function startServing() {
   app.listen(PORT, HOST, () => {
     require('./lib/identity-secret').viewReady().catch((err) => log.warn('identity view not warmed', { reason: err.message })); /* warm the b874 answer so no request pays the probe */
