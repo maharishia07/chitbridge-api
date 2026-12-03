@@ -53,7 +53,7 @@ function rowsFor(sql, p) {
   if (/SELECT identity_id FROM identities WHERE identity_id = ANY/.test(s)) return [{ identity_id: A1 }];
   if (/SELECT identity_id, display_name/.test(s) && /FROM identities/.test(s)) return [{ identity_id: A1, display_name: 'Asha', current_task_count: 0, max_tasks: 10 }];
   /* actors PUT /assign */
-  if (/SELECT cs\.\*, i\.display_name as actor_name/.test(s)) return STATUS.filter((r) => r.chit_id === p[0] && r.entity_id === p[1]).map((r) => Object.assign({ assigned_to_actor_id: null, actor_name: null }, r));
+  if (/SELECT cs\.\*, i\.identity_id AS person_id/.test(s)) return STATUS.filter((r) => r.chit_id === p[0] && r.entity_id === p[1]).map((r) => Object.assign({ assigned_to_actor_id: null, actor_name: null }, r));
   return [];
 }
 const q = async (sql, p) => { const rows = rowsFor(sql, p); return { rows, rowCount: rows.length }; };

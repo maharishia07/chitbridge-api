@@ -102,7 +102,7 @@ const reqOf = (body) => ({ body, identity: { identity_id: FIRM, identity_type: '
   const pushChit = require(path.join(API, 'lib', 'actors-assign-jobs')).ASSIGN_JOBS.push;
   const push = async (plug) => {
     const seen = { body: null, status: 200 };
-    const res = new Proxy({}, { get: (_, name) => (...args) => { if (name === 'status') seen.status = args[0]; if (['json', 'send', 'end'].includes(name)) seen.body = args[0]; return res; } });
+    const res = new Proxy({}, { get: (_, name) => name === 'then' ? undefined : (...args) => { /* never a thenable: an async door that returns res would wait on it for ever */ if (name === 'status') seen.status = args[0]; if (['json', 'send', 'end'].includes(name)) seen.body = args[0]; return res; } });
     log = [];
     await pushChit({ req: { identity: { identity_id: FIRM }, body: {}, headers: {} }, res, client: fakeClient, handle: (t, p) => fakeClient.query(t, p), entity_id: FIRM, chit_id: chitId(1), action_by_id: FIRM, action_by_name: 'Firm', target_actor_id: SEAT, chitRow: { job_plug: plug, assigned_to_actor_id: null } });
     return seen;
