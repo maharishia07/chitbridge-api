@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// @type: unit
+/**
+ * tests/job-read-doors.test.cjs - H-h1-008 (3 Dec 2026): the GUARD of the one read gate of a client job chit.
+ * (1) every routes/*.js file with a GET/HEAD route that names a chit in its address is in lib/job-read-guard READ_DOORS and mounts jobReadGuard on that param (so a new door fails here, not in production);
+ * (2) the rule itself, mayReadJob, over a stand-in database: the owner, a manager and a grant skip it with no query; the switch off or a non-job chit is readable; a job chit under `assigned` asks holds() for THAT client.
+ * The SQL is proved on a real stack by tests/job-read-doors.realstack.cjs (two staff seats, a real Postgres): an in-memory fake cannot prove SQL.
+ * Run: node tests/job-read-doors.test.cjs
+ * CARD 01-rail-core-the-chit/assign
+ */
+'use strict';
+const path = require('path');
+const fs = require('fs');
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = '';
+const API = path.join(__dirname, '..');
+let fail = 0, n = 0;
+const check = (name, ok, extra) => { n++; if (!ok) { fail++; console.log('  FAIL ' + name + (extra ? ' :: ' + extra : '')); } };
+
+/* (1) the doors: found by reading the router files, never listed by hand */
+const { DOORS, closedUrl, NO_CHIT } = require('../lib/job-read-guard');
+const GET_WITH_CHIT = /router\.(get|head|all)\(\s*['"`][^'"`]*:(chit_id|chitId)/;
+const found = fs.readdirSync(path.join(API, 'routes')).filter((file) => file.endsWith('.js') && GET_WITH_CHIT.test(fs.readFileSync(path.join(API, 'routes', file), 'utf8'))).map((file) => 'routes/' + file);
+const viaChits = ['routes/chit-proposals.js', 'routes/chits-trace.js']; /* mounted INSIDE routes/chits.js (router.use), so under /api/chits/ */
+for (const file of found) check(file + ' has a GET with a chit id in its address: it must be a door (lib/job-read-guard DOORS) or mounted inside routes/chits.js', DOORS.some((door) => door.file === file) || viaChits.includes(file));
+const serverSrc = fs.readFileSync(path.join(API, 'server.js'), 'utf8');
+const guardAt = serverSrc.indexOf('job-read-guard');
+check('server.js mounts jobReadGuard', guardAt > 0);
+for (const door of DOORS) {
+  const base = door.prefix.replace(/\/$/, '').replace(/\/invoice$/, '');
+  const mountAt = serverSrc.indexOf("app.use('" + base + "'");
+  check(door.file + ' is mounted at ' + base + ' in server.js, AFTER the guard (so the guard is in front of it)', mountAt > guardAt && guardAt > 0, 'guard at ' + guardAt + ', mount at ' + mountAt);
+}
+const sample = '11111111-1111-4111-8111-111111111111';
+check('closedUrl: a by-id read at a door has its id pointed at no chit', closedUrl('/api/chits/' + sample).url === '/api/chits/' + NO_CHIT && closedUrl('/api/chits/' + sample).chit_id === sample);
+check('closedUrl: a sub-read and a query string keep everything else', closedUrl('/api/chits/' + sample + '/messages?thread_type=all').url === '/api/chits/' + NO_CHIT + '/messages?thread_type=all');
+check('closedUrl: the tax invoice, work, service and adopt doors', ['/api/tax/invoice/', '/api/work/', '/api/service/', '/api/adopt/'].every((prefix) => closedUrl(prefix + sample).url === prefix + NO_CHIT));
+check('closedUrl: a list, a static path and another API are no door', ['/api/chits/inbox', '/api/chits', '/api/work/list', '/api/books/' + sample, '/api/tax/ledger'].every((url) => closedUrl(url) === null));
+check('closedUrl: a longer segment is no uuid door', closedUrl('/api/chits/' + sample + 'x') === null);
+
+/* (2) the rule over a stand-in database */
+const register = require('../lib/assign-register');
+const seat = (extra) => Object.assign({ identity: { identity_id: 'ACTOR-1', identity_type: 'actor', parent_entity_id: 'FIRM', hat: 'act' } }, extra || {});
+const fake = (rows) => { const log = []; return { log, query: async (sql, params) => { log.push({ sql: String(sql), params }); return { rows: [rows.shift() || {}] }; } }; };
+(async () => {
+  let db = fake([]);
+  check('the owner is readable with no query', (await register.mayReadJob(db, { entity_id: 'FIRM', chit_id: 'C', req: { identity: { identity_id: 'FIRM', identity_type: 'entity' } } })) === true && db.log.length === 0);
+  db = fake([]);
+  check('a manager is readable with no query', (await register.mayReadJob(db, { entity_id: 'FIRM', chit_id: 'C', req: seat({ identity: { identity_id: 'M', identity_type: 'actor', parent_entity_id: 'FIRM', hat: 'manager' } }) })) === true && db.log.length === 0);
+  db = fake([]);
+  check('a firm reading under a grant is readable with no query', (await register.mayReadJob(db, { entity_id: 'FIRM', chit_id: 'C', req: seat({ acting_for_grant: true }) })) === true && db.log.length === 0);
+  db = fake([{ everyone: true, job: null }]);
+  check('switch off (everyone): readable in ONE statement', (await register.mayReadJob(db, { entity_id: 'FIRM', chit_id: 'C', req: seat() })) === true && db.log.length === 1);
+  db = fake([{ everyone: false, job: null }]);
+  check('switch assigned, the chit is no job chit: readable in ONE statement', (await register.mayReadJob(db, { entity_id: 'FIRM', chit_id: 'C', req: seat() })) === true && db.log.length === 1);
+  db = fake([{ everyone: false, job: { plug: 'client', role: 'adviser', subject: 'CLIENT-9' } }, { ok: false }]);
+  check('a job chit under assigned, another person holds the client: refused', (await register.mayReadJob(db, { entity_id: 'FIRM', chit_id: 'C', req: seat() })) === false);
+  check('... and holds() was asked about THAT client, that role and that actor', db.log.length === 2 && db.log[1].params.includes('CLIENT-9') && db.log[1].params.includes('adviser') && db.log[1].params.includes('ACTOR-1'), JSON.stringify(db.log[1] && db.log[1].params));
+  db = fake([{ everyone: false, job: { plug: 'client', role: 'adviser', subject: 'CLIENT-9' } }, { ok: true }]);
+  check('a job chit under assigned, nobody else holds the client (mine or the pool): readable', (await register.mayReadJob(db, { entity_id: 'FIRM', chit_id: 'C', req: seat() })) === true);
+  db = fake([{ everyone: false, job: { plug: 'client', role: 'adviser', subject: null } }]);
+  check('a job chit that names no client is closed to a seat (fail closed)', (await register.mayReadJob(db, { entity_id: 'FIRM', chit_id: 'C', req: seat() })) === false);
+  check('one function, two names (the messages door of routes/chits.js still says the old one)', register.mayReadJobThread === register.mayReadJob && typeof register.mayReadJob === 'function');
+  if (fail) process.exit(1);
+  console.log('job-read-doors: ok');
+  console.log(String(n) + ' checks');
+})();
