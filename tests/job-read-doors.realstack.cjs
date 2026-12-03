@@ -94,6 +94,13 @@ const UNKNOWN = '99999999-9999-4999-8999-999999999999';
   const handBack = await call(B.token, 'PUT', '/api/actors/assign/' + j0, { action: 'return' });
   ok('the HOLDER\'s own hand-over (return to the pool) still works: 200', handBack.status === 200, handBack.same);
   ok('and then A writes on the pooled client: not 404', (await call(A.token, 'POST', '/api/chits/' + j0 + '/unread')).status !== 404);
+  /* the real order (cb-security): A holds, A hands to the pool, B writes */
+  const aTakes = await call(A.token, 'PUT', '/api/actors/assign/' + j0, { action: 'pull' });
+  ok('A picks the pooled client up: 200 (A holds it now)', aTakes.status === 200, aTakes.same);
+  const bWhileAHolds = await call(B.token, 'POST', '/api/chits/' + j0 + '/unread');
+  ok('B writes while A holds it: 404, byte-identical to an unknown id\'s', bWhileAHolds.status === 404 && bWhileAHolds.same === unknownWrite.same, bWhileAHolds.same);
+  ok('A hands it back to the pool: 200', (await call(A.token, 'PUT', '/api/actors/assign/' + j0, { action: 'return' })).status === 200);
+  ok('B writes on the pooled client: not 404', (await call(B.token, 'POST', '/api/chits/' + j0 + '/unread')).status !== 404);
 
   console.log('6 switch all');
   await switchTo('all');
