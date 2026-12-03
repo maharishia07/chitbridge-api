@@ -48,7 +48,7 @@ const entry = (shop, date, narration, lines, ref) => j('/api/books/entries', { m
   });
 
   await kase('DC-2', 'day book October: sales per day', async () => {
-    const d = ok(await j('/api/books/daybook?from=2026-10-01&to=2026-10-31&limit=500', { token: shop.token }), 'daybook').b;
+    const d = ok(await j('/api/books/daybook?from=2026-10-01&to=2026-10-31&limit=200', { token: shop.token }), 'daybook').b;
     figures.sales_by_day = d.sales_by_day;
     figures.daybook_dates = (d.entries || []).map((e) => e.posting_date).sort();
     expect(JSON.stringify(d.sales_by_day) === JSON.stringify({ '2026-10-01': 100000, '2026-10-15': 50000, '2026-10-31': 30000 }), 'sales_by_day ' + JSON.stringify(d.sales_by_day));

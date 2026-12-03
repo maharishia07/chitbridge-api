@@ -29,7 +29,7 @@ const send = (shop, body) => j('/api/chits/send', { method: 'POST', token: shop.
 const billOf = (no, P, edit, customer) => { const b = bill(no, [[P, 1]], customer ? { customer } : undefined); if (edit) edit(b); return b; };
 const refusedAs = (r, field) => expect(r.status === 409 && r.b.code === 'CURRENCY_MISMATCH' && JSON.stringify(r.b).includes(field), 'want 409 CURRENCY_MISMATCH on ' + field + ', got ' + r.status + ' ' + JSON.stringify(r.b).slice(0, 260));
 const chitsOf = async (shop, no) => Number((await pg.query('SELECT count(*) AS n FROM chit_header WHERE entity_id = $1 AND business_json ->> $3 = $2', [shop.entity, no, 'client_ref'])).rows[0].n);
-const entriesOf = async (shop) => (await j('/api/books/daybook?from=' + dayAt(-2) + '&to=' + dayAt(2) + '&limit=500', { token: shop.token })).b.entries || [];
+const entriesOf = async (shop) => (await j('/api/books/daybook?from=' + dayAt(-2) + '&to=' + dayAt(2) + '&limit=200', { token: shop.token })).b.entries || [];
 const srcOf = (e) => String(e.source_chit_id || (e.source && e.source.chit_id) || '');
 
 (async () => {

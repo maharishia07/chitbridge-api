@@ -31,7 +31,7 @@ const { RUN, newShop, shopA, sale, daybook, timed, same } = require('./lib/books
     await kase('SD-1', 'hand case: 10 Nov 300000, 11 Nov 50000 over the range; a page of one entry answers the same; the page alone is short on the cut day', async () => {
       for (const [day, amount] of [['2026-11-10', 1000], ['2026-11-10', 2000], ['2026-11-11', 500]]) await sale(Hh, day, amount);
       const want = { '2026-11-10': 300000, '2026-11-11': 50000 };
-      const page = (await daybook(Hh, FROM, TO, '&limit=1&order=asc')).b, whole = (await daybook(Hh, FROM, TO, '&limit=500')).b;
+      const page = (await daybook(Hh, FROM, TO, '&limit=1&order=asc')).b, whole = (await daybook(Hh, FROM, TO, '&limit=200')).b;
       expect(page.entries && page.entries.length === 1 && same(page.sales_by_day, want), 'page of one: ' + JSON.stringify([page.entries && page.entries.length, page.sales_by_day]));
       expect(same(whole.sales_by_day, want), 'whole: ' + JSON.stringify(whole.sales_by_day));
       expect(page.total === 3 && page.totals && page.totals.dr_minor === page.totals.cr_minor, 'totals beside it changed: ' + JSON.stringify([page.total, page.totals]));

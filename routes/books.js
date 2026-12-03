@@ -434,7 +434,7 @@ router.get('/daybook', auth, moneyReader, on, ...checked('GET /daybook'), async 
     const asked = await Daybook.sinceAsked(req, e);
     if (asked.refusal) return problem(req, res, asked.refusal);
     const since = asked.since;
-    const sincePage = { limit: pageLimit.limitOf(req.query.limit, S.PAGE_DEFAULT, S.PAGE_MAX), page: pageLimit.pageOf(req.query.page) }; /* the changed list always pages (the default page, the server maximum) */
+    const sincePage = Daybook.sincePageQ(req.query); /* the changed list always pages (the default page, the server maximum) */
     let read = null;
     let markSide = null; /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
     const out = await withEntity(e, async (handle) => {
@@ -442,9 +442,9 @@ router.get('/daybook', auth, moneyReader, on, ...checked('GET /daybook'), async 
       const { lines, changed } = read;
       const names = await partyNames(handle, e, lines.map((item) => item.party_id).filter(Boolean));
       const entries = Daybook.entriesOf(lines, names, since);
-      if (since) entries.sort((x, y) => changed.ids.indexOf(x.entry_id) - changed.ids.indexOf(y.entry_id)); /* newest posted first, as the page was cut */
+      if (since) entries.sort((left, right) => changed.ids.indexOf(left.entry_id) - changed.ids.indexOf(right.entry_id)); /* newest posted first, as the page was cut */
       const rawOf = new Map();
-      for (const l of lines) (rawOf.get(l.entry_id) || rawOf.set(l.entry_id, []).get(l.entry_id)).push(l);
+      for (const line of lines) (rawOf.get(line.entry_id) || rawOf.set(line.entry_id, []).get(line.entry_id)).push(line);
       await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries); await Evidence.attach(handle, entries.map((x) => ({ item: x, chit_id: x.source && x.source.chit_id, ref: x.source && x.source.ref, source: x.source, entry: x, lines: rawOf.get(x.entry_id), bank_line: x.bank_line })), { pack: B.packOf(req.books), cur: curOf(req), flag: true }); /* ASA 500: each entry vouches to its source; ONE read of the page's files */
       await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */ const answered = await LiveBill.markReverseAnswers(handle, e, entries);
       markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id));
@@ -472,19 +472,19 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
       pg = pageQ(req.query);
     const party = UUID.test(textOf(req.query.party, { trim: false })) ? String(req.query.party) : null;
     let markSide = null; /* MARK & QUERY: the marks of these lines' entries, in this same transaction */
-    const out = await withEntity(e, async (h) => {
+    const out = await withEntity(e, async (handle) => {
       const key = String(req.params.account);
-      const chart = await S.accounts(h, e);
+      const chart = await S.accounts(handle, e);
       const a = require('../lib/bank-rec-log').accountIn(chart, key); /* the one reader of an account key: its code, its role or its id */
       if (!a) return null;
-      const lo = await B.ledgerOf(h, e, a, party, from, to),
+      const lo = await B.ledgerOf(handle, e, a, party, from, to),
         open = lo.opening_minor,
         taxRoles = OtherSide.taxRolesOf(B.packOf(req.books)); /* W15-89b: the pack's own tax ledgers stay out of "the other side" */
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
-      const p = pg && !pg.entries ? await S.entryPage(h, e, from, to, a.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
-      const t = p ? await S.pageSums(h, e, from, to, a.account_id, party, pg.after, !!lo.period0) : null;
-      const rows = (p ? p.rows : await S.entryLines(h, e, from, to, a.account_id, party, null, { others: true })).filter(
+      const p = pg && !pg.entries ? await S.entryPage(handle, e, from, to, a.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
+      const t = p ? await S.pageSums(handle, e, from, to, a.account_id, party, pg.after, !!lo.period0) : null;
+      const rows = (p ? p.rows : await S.entryLines(handle, e, from, to, a.account_id, party, null, { others: true })).filter(
         (item) => !(lo.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = t ? open + t.before_dr - t.before_cr : open;
@@ -517,13 +517,13 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         from,
         to,
         opening_minor: open,
-        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, a.account_id, party, !!lo.period0)),
-        closing_minor: await require('../lib/books-closing').closingOf(h, e, a, party, from, to, { currency: curOf(req), lo, sums: t || undefined }) /* RC5: the ONE closing */
+        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(handle, e, from, to, a.account_id, party, !!lo.period0)),
+        closing_minor: await require('../lib/books-closing').closingOf(handle, e, a, party, from, to, { currency: curOf(req), lo, sums: t || undefined }) /* RC5: the ONE closing */
       };
-      await require('../lib/books-narration').saidAll(h, e, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, e, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
-      markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
+      await require('../lib/books-narration').saidAll(handle, e, lines, 'what'); await Evidence.attach(handle, await require('../lib/bank-rec-log').ledgerItems(handle, e, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
+      markSide = await marksIn(handle, req, 'acc.audit', lines.map((item) => item.entry_id));
       if (markSide) for (const item of lines) item.mark = markSide.byId[String(item.entry_id)] || null;
-      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, a, { from, to, t, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (a.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
+      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, handle, e, a, { from, to, t, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (a.role === 'retained' && !party) base.carried = await B.carriedLine(handle, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
       base.chart_account = a; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
       return t
         ? Object.assign(base, {

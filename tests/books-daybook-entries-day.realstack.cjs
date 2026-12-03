@@ -31,7 +31,7 @@ const BUDGET_MS = Number(process.env.ENTRIES_DAY_BUDGET_MS || 400);
   try {
     await kase('ED-1', 'hand case: 10 Nov 2 entries, 11 Nov 1; a page of one entry answers the same; the days add up to total; a one-day range holds that day only', async () => {
       for (const [day, amount] of [['2026-11-10', 1000], ['2026-11-10', 2000], ['2026-11-11', 500]]) await sale(Hh, day, amount);
-      const page = (await daybook(Hh, FROM, TO, '&limit=1&order=asc')).b, whole = (await daybook(Hh, FROM, TO, '&limit=500')).b;
+      const page = (await daybook(Hh, FROM, TO, '&limit=1&order=asc')).b, whole = (await daybook(Hh, FROM, TO, '&limit=200')).b;
       expect(page.entries && page.entries.length === 1 && same(page.entries_by_day, HAND), 'page of one: ' + JSON.stringify([page.entries && page.entries.length, page.entries_by_day]));
       expect(same(whole.entries_by_day, HAND), 'whole: ' + JSON.stringify(whole.entries_by_day));
       expect(sum(page.entries_by_day) === page.total && page.total === 3, 'days vs total: ' + JSON.stringify([page.total, page.entries_by_day]));

@@ -54,8 +54,8 @@ const call = (port, p) => new Promise((done) => {
   /* ── the Day book ── */
   const whole = await q('/daybook' + R);
   ok('no page asked → ONE default page (1132: limit 100, page 1, total 23), here all 23 fit and next is null', whole.status === 200 && whole.body.entries.length === 23 && whole.body.limit === 100 && whole.body.page === 1 && whole.body.total === 23 && !whole.body.next, JSON.stringify(Object.keys(whole.body)));
-  const allAtOnce = await q('/daybook' + R + '&limit=500');
-  ok('the whole range is still reachable: limit=500 (the server maximum) answers all 23 in the same order as the default page', allAtOnce.status === 200 && allAtOnce.body.entries.length === 23 && allAtOnce.body.entries.map((e) => e.entry_no).join() === whole.body.entries.map((e) => e.entry_no).join(), String(allAtOnce.body.entries && allAtOnce.body.entries.length));
+  const allAtOnce = await q('/daybook' + R + '&limit=200');
+  ok('the whole range is still reachable: limit=200 (the server maximum) answers all 23 in the same order as the default page', allAtOnce.status === 200 && allAtOnce.body.entries.length === 23 && allAtOnce.body.entries.map((e) => e.entry_no).join() === whole.body.entries.map((e) => e.entry_no).join(), String(allAtOnce.body.entries && allAtOnce.body.entries.length));
   const seen = []; let after = null, pages = 0, first = null;
   do {
     const r = await q('/daybook' + R + '&limit=5' + (after ? '&after=' + encodeURIComponent(after) : '') + '&page=' + (pages + 1));
@@ -67,7 +67,7 @@ const call = (port, p) => new Promise((done) => {
   ok('Day book pages of 5: 5 pages, every entry once, in the unpaged order', pages === 5 && seen.join() === whole.body.entries.map((e) => e.entry_no).join(), pages + ' · ' + seen.length);
   ok('…each page says total · page · limit (top-level) and the range\'s Σ from the server', first.total === 23 && first.page === 1 && first.limit === 5 && first.totals && first.totals.dr_minor === first.totals.cr_minor && first.totals.dr_minor > 0, JSON.stringify({ t: first.total, p: first.page, l: first.limit, s: first.totals }));
   const big = await q('/daybook' + R + '&limit=100000');
-  ok('?limit above the server\'s maximum is the maximum (500), never the client\'s word', big.body.limit === 500, String(big.body.limit));
+  ok('?limit above the server\'s maximum is refused in words (AU4-04: the Ledger\'s one rule), never the client\'s word', big.status === 422 && big.body.code === 'INVALID_INPUT' && /at most 200/.test(JSON.stringify(big.body)), big.status + ' ' + JSON.stringify(big.body).slice(0, 160));
   const two = whole.body.entries.slice(3, 5).map((e) => e.entry_id);
   const ent = await q('/daybook' + R + '&entries=' + two.join(','));
   ok('?entries= → exactly those entries (a ledger line opens its own journal, not the year\'s)', ent.status === 200 && ent.body.entries.map((e) => e.entry_id).join() === two.join(), JSON.stringify(ent.body.entries && ent.body.entries.map((e) => e.entry_no)));

@@ -24,7 +24,7 @@ check('only an order or only a page number asked: still one page of the default 
   assert.strictEqual(D.daybookPageQ({ page: '2' }).limit, S.PAGE_DEFAULT);
 });
 check('a size past the server maximum is clamped; a cursor is read', () => {
-  assert.strictEqual(D.daybookPageQ({ limit: '99999' }).limit, S.PAGE_MAX);
+  assert.strictEqual(D.daybookPageQ({ limit: '99999' }).limit, require('../lib/bounds').LIMIT_MAX); /* AU4-04: the one maximum, the Ledger's (200) */
   assert.deepStrictEqual(D.daybookPageQ({ after: '2026-10-01|JV/1' }).after, { date: '2026-10-01', no: 'JV/1' });
 });
 check('the entries read (a ledger line opening its journal) is still exactly those entries', () => {
@@ -47,7 +47,7 @@ check('register column 21 for GET /daybook: bounded when nothing is asked, with 
   const reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'api-register.json'), 'utf8'));
   const row = (reg.routes || reg.rows).find((x) => x.key === 'GET /api/books/daybook');
   const facts = row.reported_facts.paged_read;
-  assert.deepStrictEqual([facts.kind, facts.unasked, facts.default, facts.max], ['list', 'bounded', 100, 500]);
+  assert.deepStrictEqual([facts.kind, facts.unasked, facts.default, facts.max], ['list', 'bounded', 100, 200]);
   assert.strictEqual(row.columns ? row.columns.paged_read !== false : true, true);
   assert.deepStrictEqual(causesOf(facts), []);
 });
