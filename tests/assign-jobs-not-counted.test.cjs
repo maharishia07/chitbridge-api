@@ -86,17 +86,17 @@ const reqOf = (body) => ({ body, identity: { identity_id: FIRM, identity_type: '
   log = [];
   const ids = Array.from({ length: 12 }, (_, i) => chitId(i + 1));
   const tasks = await bulkAssign(reqOf({ chit_ids: ids, target_actor_id: SEAT }));
-  check('12 task chits, cap 10: assigned 10', tasks.assigned.length === 10, String(tasks.assigned.length));
-  check('12 task chits, cap 10: 2 skipped ASSIGN_AT_CAPACITY "at capacity (10)"', tasks.skipped.length === 2 && tasks.skipped.every((s) => s.code === 'ASSIGN_AT_CAPACITY' && s.reason === 'at capacity (10)'), JSON.stringify(tasks.skipped).slice(0, 200));
-  check('12 task chits: 10 take writes', countWrites() === 10, String(countWrites()));
+  check('12 task chits, cap 10: all 12 assigned (a hand-assign is never refused on the cap, DECISIONS-SLICE1 line 151)', tasks.assigned.length === 12 && tasks.skipped.length === 0, JSON.stringify([tasks.assigned.length, tasks.skipped]).slice(0, 200));
+  check('12 task chits, cap 10: the answer says 2 went over the limit of 10', /at maximum load: 2 tasks went over the limit of 10/.test(tasks.access_note || ''), String(tasks.access_note));
+  check('12 task chits: 12 take writes (tasks are counted)', countWrites() === 12, String(countWrites()));
 
   /* a mixed batch: 3 jobs first, then 12 tasks */
   const mixed = Array.from({ length: 15 }, (_, i) => chitId(i + 1));
   plugOfChit = { [mixed[0]]: 'client', [mixed[1]]: 'client', [mixed[2]]: 'client' };
   log = [];
   const mix = await bulkAssign(reqOf({ chit_ids: mixed, target_actor_id: SEAT }));
-  check('mixed 3 jobs + 12 tasks: jobs never capped, tasks stop at 10: assigned 13, skipped 2', mix.assigned.length === 13 && mix.skipped.length === 2, JSON.stringify([mix.assigned.length, mix.skipped.length]));
-  check('mixed: only the 10 tasks are counted (10 writes)', countWrites() === 10, String(countWrites()));
+  check('mixed 3 jobs + 12 tasks: all 15 assigned, nothing skipped; only the tasks go over (2)', mix.assigned.length === 15 && mix.skipped.length === 0 && /2 tasks went over/.test(mix.access_note || ''), JSON.stringify([mix.assigned.length, mix.skipped.length, mix.access_note]));
+  check('mixed: only the 12 tasks are counted (12 writes)', countWrites() === 12, String(countWrites()));
 
   /* push: CAPACITY (3 Dec): a task to a full seat warns (a manual hand-assign is never refused on the cap); a job is never capped or counted */
   const pushChit = require(path.join(API, 'lib', 'actors-assign-jobs')).ASSIGN_JOBS.push;

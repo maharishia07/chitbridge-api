@@ -2,11 +2,11 @@
 /**
  * tests/assign-capacity.realstack.cjs - CAPACITY (3 Dec 2026): max_tasks is ONE rule at every door, on a REAL server and a REAL Postgres (RLS on, as cb_app), a throwaway database only.
  * HAND-COMPUTED (shop S: owner; staff X max_tasks 2, staff Y max_tasks 10; six open unassigned tasks T1..T6 planted):
- * DECISIONS-SLICE1 (d): the cap limits AUTO-assign; a human may exceed it, so the single doors WARN; the bulk door keeps its coded per-row skip (slice 1 line 79).
+ * DECISIONS-SLICE1 (d) + line 151: the cap limits AUTO-assign; a human's hand-assign never refuses on it, so EVERY manual door warns (single pull, single push, bulk).
  *   1 pull   X pulls T1 and T2: 200, no warning (count 2). X pulls T3 at the cap: 200 WITH the warning "at maximum load"; X holds T3, count 3.
  *   2 push   the owner pushes T4 to X (over the cap): 200 with the same warning, count 4. The owner pushes T5 to Y (room): 200, no warning, Y's count 1.
- *   3 bulk   the owner bulk-assigns [T6] to X: assigned 0, skipped with code ASSIGN_AT_CAPACITY, X's count stays 4.
- *   4 same   Y (room) pulls T6: 200, no warning (the rule is the person's own number).
+ *   3 bulk   the owner bulk-assigns [T6] to X: assigned 1, nothing skipped, access_note says X is at maximum load, X's count 5.
+ *   4 same   Y (room) pulls a seventh task: 200, no warning (the rule is the person's own number).
  * Run: DATABASE_URL=postgres://cb_app:cbapp@127.0.0.1:55421/cb_x JWT_SECRET=... node tests/assign-capacity.realstack.cjs --base http://127.0.0.1:3611
  * CARD 01-rail-core-the-chit/assign
  */
@@ -73,12 +73,13 @@ const code = (r) => r.body && r.body.code;
 
   console.log('3 bulk');
   const bulk = await call(S.token, 'POST', '/api/chits/assign-bulk', { chit_ids: [T[5]], target_actor_id: X.id });
-  ok('bulk [T6] to X: assigned 0, skipped with ASSIGN_AT_CAPACITY (the bulk door keeps its coded skip)', bulk.status === 200 && bulk.body.assigned === 0 && bulk.body.skipped.length === 1 && bulk.body.skipped[0].code === 'ASSIGN_AT_CAPACITY', JSON.stringify(bulk.body));
-  ok('X\'s count stays 4', (await countOf(S, X.id)) === 4);
+  ok('bulk [T6] to X over the cap: assigned 1, nothing skipped, the answer says X is at maximum load', bulk.status === 200 && bulk.body.assigned === 1 && bulk.body.skipped.length === 0 && /at maximum load/.test(bulk.body.access_note || ''), JSON.stringify(bulk.body));
+  ok('X\'s count is 5', (await countOf(S, X.id)) === 5);
 
   console.log('4 the number is the person\'s own');
-  const yPull = await call(Y.token, 'PUT', '/api/actors/assign/' + T[5], { action: 'pull' });
-  ok('Y pulls T6: 200, no warning', yPull.status === 200 && yPull.body.warning === null, JSON.stringify(yPull));
+  const seventh = await task(S);
+  const yPull = await call(Y.token, 'PUT', '/api/actors/assign/' + seventh, { action: 'pull' });
+  ok('Y pulls a task: 200, no warning', yPull.status === 200 && yPull.body.warning === null, JSON.stringify(yPull));
 
   console.log(pass + ' pass, ' + fail + ' fail');
   process.exit(fail ? 1 : 0);
