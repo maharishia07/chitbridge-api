@@ -707,6 +707,7 @@
   },
   "PUT /api/actors/assign/:chit_id": {
    "strict_input": true,
+   "output_allowlist": true,
    "foreign_id_404": true
   },
   "GET /api/actors/settings": {
