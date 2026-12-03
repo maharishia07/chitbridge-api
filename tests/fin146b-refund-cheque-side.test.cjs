@@ -46,6 +46,10 @@ const { ok, eq, done } = counter();
   eq('CLEARED: receivable 0, money -20000, Creditors untouched', [net('debtors'), money() - m0, net('creditors')], [0, -20000, 0]);
   eq('the refund rows sit on Debtors, none on Creditors', [T.items.filter((i) => i.ref === 'pay:' + id && roleOf(i.account_id) === 'debtors').length > 0, T.items.filter((i) => i.ref === 'pay:' + id && roleOf(i.account_id) === 'creditors').length], [true, 0]);
 
+  const rowSum = (ref) => T.items.filter((i) => i.ref === ref && i.ref_kind === 'advance').reduce((t, i) => t + Number(i.amount_minor), 0);
+  const partyBalance = (role) => T.items.filter((i) => roleOf(i.account_id) === role && ['bill', 'advance'].includes(i.ref_kind)).reduce((t, i) => t + Number(i.amount_minor), 0);
+  eq('CLEARED: the refund cheque\'s money row is +20000 (a refund\'s sign) and the customer\'s party balance is 0', [rowSum('pay:' + id), partyBalance('debtors')], [20000, 0]);
+
   console.log('\n── BOUNCE · a second refund cheque, deposited then bounced, posts nothing and stays on Debtors');
   await pay('in', 20000, { allocate: 'none' });
   const dB = net('debtors'), mB = money();
@@ -64,6 +68,15 @@ const { ok, eq, done } = counter();
   await step(iid, 'deposited');
   ok('cleared', (await step(iid, 'cleared')).status === 200);
   eq('Debtors -10000, money +10000', [net('debtors') - d1, money() - m1], [-10000, 10000]);
+  eq('UNCHANGED, direction in: the receipt cheque\'s money row stays -10000 (a usual payment\'s sign)', rowSum('pay:' + iid), -10000);
+
+  console.log('\n── OUT · a cheque out on a creditors bill (a usual payment) keeps its row -');
+  await q('POST', '/entries', { narration: 'bill', date: D, client_ref: 'bill-1', lines: [{ code: code('purchases') || '5000', dr_minor: 30000 }, { code: code('creditors'), cr_minor: 30000, party_id: CUST }] });
+  const out = await pay('out', 30000, { mode: 'cheque', cheque_no: '000204', cheque_bank: 'Test Bank', cheque_date: D, allocate: 'oldest_first' });
+  const oid = out.body.payment && out.body.payment.payment_id;
+  await step(oid, 'deposited');
+  ok('cleared', (await step(oid, 'cleared')).status === 200, JSON.stringify(out.body));
+  eq('UNCHANGED, direction out: the supplier cheque\'s money row stays -30000 and it sits on Creditors', [rowSum('pay:' + oid), T.items.some((i) => i.ref === 'pay:' + oid && roleOf(i.account_id) === 'creditors')], [-30000, true]);
 
   console.log('\n── SIDE · the dues view reads the books side');
   const booksSide = T.items.some((i) => i.ref === 'pay:' + id && roleOf(i.account_id) === 'debtors') ? 'customer' : 'supplier';
