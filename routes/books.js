@@ -325,8 +325,8 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
        it (fyStart — the pack's year on the setting's fy_start_month; the screens paint it instead of assuming April), and `country` = the CS1 status
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
     const pack = B.packOf(req.books),
-      A = E.packs(),
-      fy = A.fiscalYearOf(today(req), pack);
+      packs = E.packs(),
+      fy = packs.fiscalYearOf(today(req), pack);
     res.json({
       enabled: true,
       currency: curOf(req),
@@ -1319,6 +1319,14 @@ router.post('/bank/statement-files', auth, noKey, editor, bankWriter, on, ...che
     statementFail(req, res, err);
   }
 });
+/** the statements box of one shop for a read: the page of files + the sign-off grid + the books' start, the unexplained list, the card clearing, and (asOf) the sign-off as at a day */
+async function statementFilesRead(req, handle, e, months, asked) {
+  const chart = await S.accounts(handle, e);
+  const accounts = asked.map((key) => BANK_LOG.accountIn(chart, key)).filter((item, at, all) => item && all.indexOf(item) === at);
+  const box = await bankStatementPage.list(handle, e, { accounts, chart, months, limit: req.query.limit, after: req.query.after, q: req.query.q }); /* PG-4: always the page (no limit = the first 50), never the whole box */
+  const booksStart = await require('../lib/books-start').startOf(handle, e, await B.settingOf(handle, e)); /* PATTERN-A (W-15): the books' start, so the sign-off grid leaves out the months before it */
+  return Object.assign(box, { books_start: booksStart, unexplained: await BANK_LOG.unexplained(handle, e), card_unsettled: await require('../lib/books-card-clearing').unsettledCard(handle, e, chart, today(req), curOf(req)) }, req.query.asOf ? { signed_as_at: await BANK_LOG.signedAsAt(handle, e, dateQ(req.query.asOf), chart) } : {}); /* the practice list's own rule (newest sign-off per account, in its currency): one figure per account and per currency, never added across */
+}
 /** GET /bank/statement-files?accounts=<codes>&months=6&to=YYYY-MM[&limit=25&after=<cursor>&q=<search>][&asOf=YYYY-MM-DD → also signed_as_at: { asOf, accounts: [{ account_id, currency, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute: the remainder after the timing items, NOT statement minus books), tied, made_at }] } = the sign-off of each account on or before that day, newest period end first (the ONE rule, LATEST_SQL)] (the files are ALWAYS a page, newest first: limit 1 to 200, none asked = 50; lib/bank-statement-page; the cells and the count always cover the whole window) → { currency, today, months, books_start ('YYYY-MM-DD' | null: the day the books start, lib/books-start; a month whose last day is before it is "before your books", never a sign-off to do), card_unsettled: { threshold_days, accounts: [{ account_id, code, name, currency, balance_minor, aged_minor, since, age_days }] } (P2-11: card takings unsettled beyond threshold_days, oldest first in first out; empty when none), accounts: [{ account_id, code, name, label }], cells: [{ account_id, month, missing, file_ids }], unexplained: { accounts: [{ account_id, currency, unexplained_minor, to }], by_currency: [{ currency, unexplained_minor, to }], currency, unexplained_minor, to, count } (the newest sign-off of each account: the practice list's own rule), files: [{ id, account_id, label, period_from, period_to, name, size, source, overlaps, by_name, by_firm, for_client, added_at, read_at, reads }], older } — the page's own bank list names the accounts; a month with no file reads missing. Two reads. */
 // @does A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.
 router.get('/bank/statement-files', auth, noKey, on, ...checked('GET /bank/statement-files'), async (req, res) => {
@@ -1327,13 +1335,7 @@ router.get('/bank/statement-files', auth, noKey, on, ...checked('GET /bank/state
       months = bankStatementFile.windowOf(req.query, today(req)),
       asked = textOf(req.query.accounts, { trim: false }).split(',').map((item) => item.trim()).filter(Boolean).slice(0, 60);
     if (await costBlindStops(req, res, e)) return;
-    const out = await withEntity(e, async (handle) => {
-      const chart = await S.accounts(handle, e);
-      const accounts = asked.map((key) => BANK_LOG.accountIn(chart, key)).filter((item, at, all) => item && all.indexOf(item) === at);
-      const box = await bankStatementPage.list(handle, e, { accounts, chart, months, limit: req.query.limit, after: req.query.after, q: req.query.q }); /* PG-4: always the page (no limit = the first 50), never the whole box */
-      const booksStart = await require('../lib/books-start').startOf(handle, e, await B.settingOf(handle, e)); /* PATTERN-A (W-15): the books' start, so the sign-off grid leaves out the months before it */
-      return Object.assign(box, { books_start: booksStart, unexplained: await BANK_LOG.unexplained(handle, e), card_unsettled: await require('../lib/books-card-clearing').unsettledCard(handle, e, chart, today(req), curOf(req)) }, req.query.asOf ? { signed_as_at: await BANK_LOG.signedAsAt(handle, e, dateQ(req.query.asOf), chart) } : {}); /* the practice list's own rule (newest sign-off per account, in its currency): one figure per account and per currency, never added across */
-    });
+    const out = await withEntity(e, (handle) => statementFilesRead(req, handle, e, months, asked));
     res.json(Object.assign({ currency: curOf(req), today: today(req), may: { write: require('../lib/access').mayWrite(req), post: postVerdict(req) } /* W26: the Bank page draws Add / Match / Sign off from what the server says this seat may do */ }, out)); /* today = the shop's day (the one clock), so a month not over yet is told by the server's day, never the browser's */
   } catch (err) {
     const box = bankStatementFile.verdictOf(err);
