@@ -35,7 +35,7 @@ for (const dir of ['lib', 'routes']) {
   }
 }
 check('no door spells its own cap comparison (offenders: ' + offenders.join(', ') + ')', offenders.length === 0);
-const doors = { 'lib/assign-bulk.js': /atCapacity\(/, 'lib/auto-assign.js': /atCapacity\(/, 'lib/actors-assign-jobs.js': /seatFull\(client, entity_id, action_by_id\)[\s\S]*seatFull\(client, entity_id, target\.identity_id\)/ };
+const doors = { 'lib/assign-bulk.js': /atCapacity\(/, 'lib/auto-assign.js': /atCapacity\(/, 'lib/actors-assign-jobs.js': /atCapacity\(\{ current_task_count: chitRow\.my_task_count[\s\S]*atCapacity\(target\)/ };
 for (const [file, shape] of Object.entries(doors)) check(file + ' asks the one rule', shape.test(fs.readFileSync(path.join(API, file), 'utf8')));
 
 if (fail) process.exit(1);

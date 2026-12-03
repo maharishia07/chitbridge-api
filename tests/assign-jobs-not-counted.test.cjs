@@ -38,7 +38,6 @@ const fakeClient = {
     if (/jsonb_array_elements/.test(text)) return { rows: subjects.map((s, i) => ({ subject_id: s, chit_id: chitId(i + 1) })) };
     if (/SELECT DISTINCT chit_id, business_json/.test(text)) return { rows: (params[1] || []).filter((id) => plugOfChit[id]).map((id) => ({ chit_id: id, plug: plugOfChit[id] })) };
     if (/SELECT assigned_to_actor_id FROM chit_status/.test(text)) return { rows: [{ assigned_to_actor_id: null }] };
-    if (/FOR UPDATE OF i/.test(text)) return { rows: [{ display_name: seat.display_name, current_task_count: seat.current_task_count, max_tasks: seat.max_tasks, default_max: 10 }] }; /* seatFull: the single doors' capacity read */
     return { rows: [], rowCount: 1 };
   }
 };
