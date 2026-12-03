@@ -51,7 +51,7 @@ const t = (label, got, want) => { const ok = JSON.stringify(got) === JSON.string
   t('4 owner heads over the filtered set: owes us 3200 + 63900, we owe 467940, 2 customers, 1 supplier, not partial', [owner.body.heads.owes_us_minor, owner.body.heads.we_owe_minor, owner.body.heads.count_customers, owner.body.heads.count_suppliers, owner.body.heads.partial], [67100, 467940, 2, 1, false]);
   t('4 heads is ABSENT when not asked', (await stub.get('/parties')).body.heads, undefined);
   const refusal = await stub.get('/parties?heads=2');
-  t('4 heads=2 is refused with the one problem answer of this area (400 CRM_BAD_REQUEST, as every bound query of this router; cb-api to confirm S33 wants 400 here)', [refusal.status, refusal.body.code], [400, 'CRM_BAD_REQUEST']);
+  t('4 heads=2 is refused with the one problem answer of this area (422 CRM_BAD_REQUEST, API-S4, as every bound query of this router)', [refusal.status, refusal.body.code], [422, 'CRM_BAD_REQUEST']);
   t('4 owner both-sides row: two figures and the labelled net, no merged oldest_due', [dueOf(owner, BOTH).owes_us_minor, dueOf(owner, BOTH).we_owe_minor, dueOf(owner, BOTH).net_minor, dueOf(owner, BOTH).oldest_due], [63900, 467940, -404040, undefined]);
 
   /* no_money */

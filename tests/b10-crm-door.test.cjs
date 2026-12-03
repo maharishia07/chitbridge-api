@@ -87,12 +87,12 @@ D.pre = async (sql, p) => {
     const ok = await t.post('/followups', { party_id: P(4), what: 'ring', due_at: '2026-12-31' });
     assert.strictEqual(ok.status, 201, JSON.stringify(ok.body));
   });
-  await ita('CRM-237: a name that is not text (a number, an object, a list) is refused 400 at the door - a lead and a walk-in - and nothing is minted', async () => {
+  await ita('CRM-237: a name that is not text (a number, an object, a list) is refused 422 at the door - a lead and a walk-in - and nothing is minted', async () => {
     const before = D.queries.length;
     for (const name of [123, { first: 'x' }, ['x']]) {
       for (const [url, body] of [['/leads', { name }], ['/walk-ins/add', { name, phone: '+919840012321' }]]) {
         const r = await t.post(url, body);
-        assert.strictEqual(r.status, 400, url + ' ' + JSON.stringify(name) + ' ' + JSON.stringify(r.body));
+        assert.strictEqual(r.status, 422, url + ' ' + JSON.stringify(name) + ' ' + JSON.stringify(r.body));
       }
     }
     assert.ok(!D.queries.slice(before).some((q) => /^INSERT INTO identities/.test(q)), 'nothing minted');
