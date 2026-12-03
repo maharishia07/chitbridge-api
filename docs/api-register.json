@@ -5,8 +5,8 @@
   "routes": 706,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 706,
+  "partial": 1,
+  "meets": 705,
   "columns": {
    "strict_input": {
     "applies": 362,
@@ -7202,7 +7202,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1209,
-   "hash": "33849efabd9fe4d3",
+   "hash": "f583f470b1ff3d65",
    "does": "A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.",
    "errors": {
     "count": 1,
@@ -7314,10 +7314,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1652 W-56 re-sign at d148967dd: read routes/books.js diff (handler passes chart + shopDay to openDocuments; same chain, auth moneyReader, 400 window, no new error), lib/bank-open.js + books-card-clearing.openCard (read-only, the one FIFO reader, unsettledCard unchanged), api-output-shapes.json card_sales closed {code,open_minor,currency,since} all required, FIELDS row; additive key, no behaviour change to other readers; 13 machine columns true; conditional on CI green at final head.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "f583f470b1ff3d65"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-bank.js",
     "cap-books.js"
@@ -51318,7 +51319,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-02 PR#1642 W-42 stage2 RE-SIGN at 0d5d77cd04084a6f: diff origin/develop...HEAD read for this route (handler, lib/books-tax-invoice-mark.recordHeld, books-evidence heldAmong, mark-adopters acc.tax_invoice), 13 machine columns true; no new key, no status or code change, same shape; the only answer change is one sentence appended to the existing note key on POST /events when the owner word was not kept (none on /events/batch); owner-only, fails closed; business rule is cb-accounting, adopter reviewed by cb-security SEC-117 | prior: cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 912cb8518d79d7ce: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1655 W-56 SIGN, hash unchanged 0d5d77cd04084a6f, conditional on CI green at the final head: diff #1652...HEAD read (lib/books-bank-tax.js outputTaxOf split out of withBankOutputTax with the same checks; lib/books-manual.js BUILD.bank_sale). The new kind reads only amount, output_tax_minor, tax_rate, into/how, date, narration, client_ref, all already read by the route; a bad body answers through the existing periodLib ask/refuse and badRequest paths (422 family, 400 for a non-whole tax figure as other_income already does), UNKNOWN_FIELD 422 for any other key, nothing posted; no new code, status or answer key; bank_sale kept out of the typed-kind sentence. tests/books-bank-sale.test.cjs pins the refusals with nothing posted. 13 machine columns true. Business rule: books (accounting). | prior: cb-api 2026-12-02 PR#1642 W-42 stage2 RE-SIGN at 0d5d77cd04084a6f: diff origin/develop...HEAD read for this route (handler, lib/books-tax-invoice-mark.recordHeld, books-evidence heldAmong, mark-adopters acc.tax_invoice), 13 machine columns true; no new key, no status or code change, same shape; the only answer change is one sentence appended to the existing note key on POST /events when the owner word was not kept (none on /events/batch); owner-only, fails closed; business rule is cb-accounting, adopter reviewed by cb-security SEC-117 | prior: cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 912cb8518d79d7ce: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign",
     "lifecycle": "stable"
    },
    "status": "meets standard",
