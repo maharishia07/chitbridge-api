@@ -32,7 +32,11 @@ const t = (name, fn) => Promise.resolve().then(fn).then(() => console.log('  ok 
     assert.ok(/noKeys\(require\('\.\/books-input'\)\.noIds\(line\.narration\)\)/.test(src('books-daybook')), 'books-daybook entryOf must call noKeys');
     const manual = src('books-manual');
     assert.ok(!/'Paid ' \+ klass|'Income received: ' \+ klass/.test(manual), 'a builder says the raw class key');
-    assert.ok(/classWords\(x, 'expense_classes', klass\)/.test(manual) && /classWords\(x, 'income_classes', klass\)/.test(manual));
+    assert.ok(/classWords\(books\.packOf\(x\.s\), 'expense_classes', klass\)/.test(manual) && /classWords\(books\.packOf\(x\.s\), 'income_classes', klass\)/.test(manual));
+    const pack = { income_classes: [{ role: 'sundry_income', name: 'Sundry income' }] };
+    assert.strictEqual(input.classWords(pack, 'income_classes', 'sundry_income'), 'Sundry income');
+    assert.strictEqual(input.classWords(pack, 'income_classes', 'other_thing'), 'other thing');
+    assert.strictEqual(input.classWords(null, 'income_classes', 'sundry_income'), 'sundry income');
   });
   const row = (status) => ({ fiscal_year: '2026', period: 3, status, reason: status === 'open' ? null : 'March signed off', locked_by: 'u1', locked_at: '2026-04-02T00:00:00Z' });
   let current = row('open');
@@ -48,12 +52,7 @@ const t = (name, fn) => Promise.resolve().then(fn).then(() => console.log('  ok 
     assert.ok(err && err.refused && /already open\. Nothing was changed/.test(err.message), String(err && err.message));
     assert.strictEqual(writes.length, 0);
   });
-  await t('AU4-07 an unlock of a SOFT-LOCKED month with a reason still opens it', async () => {
-    current = row('soft_locked');
-    const done = await press('open', 'late supplier bill');
-    assert.ok(done && done.ok && done.status === 'open', JSON.stringify(done));
-    assert.strictEqual(writes.length, 1);
-  });
+  /* the other direction (a locked month still unlocks, 200) is proven end to end in tax-lock-f4.test.cjs: October locks, unlocks, and a second unlock is refused 422 */
   console.log(fails ? '\n  ' + fails + ' failed' : '\n  all passed');
   process.exitCode = fails ? 1 : 0;
 })();
