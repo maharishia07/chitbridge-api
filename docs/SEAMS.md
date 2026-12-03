@@ -17,9 +17,9 @@ of file each thing is; this says what already does the job.
 | 163 | `answer` | `availability.js` | from March; then nearest. |
 | 154 | `item` | `bank-band.js` |  |
 | 151 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 147 | `money` | `bill-privacy.js` | the api's line money: |
+| 148 | `money` | `bill-privacy.js` | the api's line money: |
 | 134 | `list` | `cap-flag.js` |  |
-| 130 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 131 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 128 | `entry` | `books-store.js` |  |
 | 119 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
@@ -50,7 +50,7 @@ of file each thing is; this says what already does the job.
 | 79 | `record` | `access-events.js` |  |
 | 79 | `failed` | `service.js` | what every catch answers: |
 | 76 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
-| 74 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 75 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 73 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 73 | `host` | `chit-sheet.js` |  |
 | 73 | `shape` | `books-practice.js` | a client's practice row: |
@@ -74,11 +74,11 @@ of file each thing is; this says what already does the job.
 | 63 | `lines` | `cart.js` |  |
 | 62 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 61 | `name` | `role-names.js` | the one word for the role |
-| 60 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 60 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 59 | `sheet` | `cap-employees.js` |  |
-| 59 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 59 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 59 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
-| 58 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 56 | `status` | `books-backfill.js` | read: |
 | 56 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
@@ -122,11 +122,11 @@ of file each thing is; this says what already does the job.
 | 39 | `note` | `device-id.js` | note(where, problem) — |
 | 39 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
+| 39 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 38 | `ensureCap` | `app.html` |  |
 | 38 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 38 | `shown` | `country-compare.js` | one side's value for the line: |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
-| 38 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 36 | `bkDate` | `cap-books.js` |  |
@@ -193,6 +193,7 @@ of file each thing is; this says what already does the job.
 | 26 | `receipt` | `books-events-batch.js` | the receipt: |
 | 26 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
+| 26 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
 | 26 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 26 | `reply` | `private-flag.js` | Refused in words: |
 | 26 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |
@@ -203,7 +204,6 @@ of file each thing is; this says what already does the job.
 | 25 | `label` | `bill-privacy.js` | label(step, mine) — |
 | 25 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |
 | 25 | `update` | `folder-rules.js` |  |
-| 25 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
 | 25 | `totals` | `orders.js` | ONE READER for what an order comes to, so no screen adds up its own version |
 | 25 | `actions` | `rail-actions.js` | the whole answer for GET /chits/:id |
 | 24 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
