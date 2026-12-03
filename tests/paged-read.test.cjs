@@ -81,7 +81,7 @@ check('the register: every GET row carries the facts and the new list routes nee
   const behind = noMaxAll.filter((row) => listBehindLib(row.file || 'books.js', row.path)).map((row) => row.key); /* REQ-1133: known lists behind a lib; the allowance list may only shrink */
   const noMax = noMaxAll.map((row) => row.key).filter((key) => !behind.includes(key));
   assert.ok(noMax.length <= 3, 'lists with no server maximum rose above 3: ' + noMax.join(', '));
-  assert.ok(behind.length <= 6, 'lists behind a lib with no visible maximum rose above 6: ' + behind.join(', '));
+  assert.ok(behind.length <= 4, 'lists behind a lib with no visible maximum rose above 4 (overview and cashflow proven bounded, 3 Dec): ' + behind.join(', '));
 });
 check('docs/contracts/paged-read-routes.json (the web scan reads its copy) equals what the register says', () => {
   const fs = require('fs');
