@@ -62,18 +62,18 @@ const code = (r) => r.body && r.body.code;
   const p1 = await call(X.token, 'PUT', '/api/actors/assign/' + T[0], { action: 'pull' }), p2 = await call(X.token, 'PUT', '/api/actors/assign/' + T[1], { action: 'pull' });
   ok('X pulls T1 and T2: 200, no warning', p1.status === 200 && p2.status === 200 && p1.body.warning === null && p2.body.warning === null, JSON.stringify([p1.body, p2.body]));
   const over = await call(X.token, 'PUT', '/api/actors/assign/' + T[2], { action: 'pull' });
-  ok('X pulls T3 at max_tasks 2: 200 with the warning "at maximum load"', over.status === 200 && /at maximum load/.test((over.body && over.body.warning) || ''), JSON.stringify(over));
+  ok('X pulls T3 at max_tasks 2: 200 with the warning "at maximum load"', over.status === 200 && (over.body && over.body.warning) === 'Person x already has 2 of a maximum 2 tasks. This makes 3: you are overloading them.', JSON.stringify(over));
   ok('X holds T3, count 3', (await holder(S, T[2])) === X.id && (await countOf(S, X.id)) === 3);
 
   console.log('2 push');
   const push = await call(S.token, 'PUT', '/api/actors/assign/' + T[3], { action: 'push', target_actor_id: X.id });
-  ok('the owner pushes T4 to X over the cap: 200 with the same warning, count 4', push.status === 200 && /at maximum load/.test((push.body && push.body.warning) || '') && (await countOf(S, X.id)) === 4, JSON.stringify(push));
+  ok('the owner pushes T4 to X over the cap: 200 with the same warning, count 4', push.status === 200 && (push.body && push.body.warning) === 'Person x already has 3 of a maximum 2 tasks. This makes 4: you are overloading them.' && (await countOf(S, X.id)) === 4, JSON.stringify(push));
   const toY = await call(S.token, 'PUT', '/api/actors/assign/' + T[4], { action: 'push', target_actor_id: Y.id });
   ok('the owner pushes T5 to Y (room): 200, no warning, Y\'s count 1', toY.status === 200 && toY.body.warning === null && (await countOf(S, Y.id)) === 1, JSON.stringify(toY));
 
   console.log('3 bulk');
   const bulk = await call(S.token, 'POST', '/api/chits/assign-bulk', { chit_ids: [T[5]], target_actor_id: X.id });
-  ok('bulk [T6] to X over the cap: assigned 1, nothing skipped, the answer says X is at maximum load', bulk.status === 200 && bulk.body.assigned === 1 && bulk.body.skipped.length === 0 && /at maximum load/.test(bulk.body.access_note || ''), JSON.stringify(bulk.body));
+  ok('bulk [T6] to X over the cap: assigned 1, nothing skipped, the answer says X is at maximum load', bulk.status === 200 && bulk.body.assigned === 1 && bulk.body.skipped.length === 0 && bulk.body.access_note === 'Person x already has 4 of a maximum 2 tasks. This makes 5: you are overloading them.', JSON.stringify(bulk.body));
   ok('X\'s count is 5', (await countOf(S, X.id)) === 5);
 
   console.log('4 the number is the person\'s own');

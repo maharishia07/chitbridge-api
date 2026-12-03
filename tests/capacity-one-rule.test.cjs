@@ -26,6 +26,14 @@ check('no cap anywhere: 10', atCapacity({ current_task_count: 10 }) === true && 
 check('tasks handed over earlier in the same call count (extra)', atCapacity({ current_task_count: 8, max_tasks: 10 }, 10, 2) === true);
 check('a missing count is 0', atCapacity({ max_tasks: 1 }, 1) === false);
 
+/* the WORDS (Athi, 3 Dec): one sentence from one place, saying who and by how much; a warning, never an error */
+const { overloadWords } = require('../lib/assign-chit');
+check('the overload sentence names who, how many they hold, their maximum and what this makes', overloadWords('Priya', 12, 12, 1) === 'Priya already has 12 of a maximum 12 tasks. This makes 13: you are overloading them.', overloadWords('Priya', 12, 12, 1));
+check('a batch says what it makes in all (adds 3 to a person holding 10 of 10)', overloadWords('Priya', 10, 10, 3) === 'Priya already has 10 of a maximum 10 tasks. This makes 13: you are overloading them.');
+check('a single door adds one when nothing is said', /This makes 6: /.test(overloadWords('Ben', 5, 5)));
+const wordSources = ['lib/actors-assign-jobs.js', 'lib/assign-bulk.js'].map((file) => fs.readFileSync(path.join(API, file), 'utf8'));
+check('push, pull and bulk all say it through overloadWords, none words it again', wordSources.every((src) => /overloadWords\(/.test(src)) && !wordSources.some((src) => /overloading|at maximum load/.test(src)));
+
 /* the guard: no door writes its own comparison of the count against a cap (the one rule is in lib/assign-chit.js) */
 const OWN = /current_task_count\s*(>=|<=|<|>)\s*\(?\s*[a-z_.]*max|\bload\s*>=\s*(taskCap|cap)\b|\bcurrent_task_count\s*\|\|\s*0\)\s*<\s*\(/;
 const offenders = [];
