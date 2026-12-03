@@ -8,6 +8,7 @@
 --    a shop that is restamped to the adding version (lib/books-store-pack.addChartAdditions, run by books-pack-pin.restamp) and for every NEW shop (enable); a shop that is never restamped needs THIS file.
 -- THE ROW. role bank_account_fees · code 6095 · name 'Bank account fees' · nature expense · parent: the same parent as the shop's 6090 row. tally_group / sch3_line / saft_grouping / pack_version are
 --    COPIED from the shop's own 6090 row (same group and statement line), never typed. Group, code and name are cb-country's call: if the pack row differs, this file is replaced BEFORE it is run.
+-- pack_version: a row written by THIS file carries the shop's own 6090 stamp; a row the api writes on restamp carries the version that added it (since_version). Both are labels of the same ledger; no figure reads them.
 -- 6090 IS NOT TOUCHED: its name, its postings and every lodged period stay exactly as they are.
 -- A SHOP THAT USES CODE 6095 ITSELF, or holds the role on another code: ON CONFLICT DO NOTHING skips it (a partial shop); the CHECK below counts it.
 -- ROLL BACK (only rows no entry or balance uses; the FKs refuse the rest):

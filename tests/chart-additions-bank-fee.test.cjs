@@ -28,6 +28,8 @@ const ok = async (what, fn) => { try { await fn(); n++; console.log('  ok  ' + w
     assert.strictEqual(inserted.length, 1);
     assert.deepStrictEqual([inserted[0].code, inserted[0].role, inserted[0].pack_version, inserted[0].parent_id], ['6095', 'bank_account_fees', '1.0.2', 'g']);
     assert.ok(chart.find((c) => c.code === '6090' && c.account_id === 'id90'), '6090 kept');
+    assert.deepStrictEqual([inserted[0].nature, inserted[0].is_group], ['expense', false]);
+    assert.ok(inserted[0].tally_group && inserted[0].sch3_line, 'the statement line columns are filled from the pack: ' + JSON.stringify(inserted[0]));
   });
   await ok('a re-run is a no-op: 0 added, 6095 reported as already there', async () => {
     const r = await SP.addChartAdditions({}, 'e1', withRow('1.0.2'), '1.0.2', 'owner1');
