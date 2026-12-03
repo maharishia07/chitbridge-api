@@ -15106,7 +15106,8 @@
    "hint": "Check again in a few minutes.",
    "owner_area": "books-grants",
    "since": "2026-12-03",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "api-only"
   },
   {
    "code": "ROLLUP_REFRESHING",
@@ -15116,7 +15117,8 @@
    "hint": "Wait for the refresh, or check the date shown.",
    "owner_area": "books-grants",
    "since": "2026-12-03",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "api-only"
   },
   {
    "code": "ROLLUP_STALE",
@@ -15126,7 +15128,8 @@
    "hint": "Nothing to do; they refresh by themselves.",
    "owner_area": "books-grants",
    "since": "2026-12-03",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "api-only"
   },
   {
    "code": "ROOT_HANDLE_NEEDED",
