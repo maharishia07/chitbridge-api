@@ -10475,6 +10475,7 @@
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/books/assets",
     "GET /api/books/attention",
+    "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
