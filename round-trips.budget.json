@@ -420,7 +420,7 @@
     },
     "GET /api/books/depreciation/schedule": {
       "file": "books.js",
-      "trips": 3,
+      "trips": 4,
       "wire": null,
       "fired": true,
       "status": 422,
@@ -2870,6 +2870,14 @@
       "status": 200,
       "basis": "live from sit-in 2026-11-06"
     },
+    "POST /api/books/assets/:id/method": {
+      "file": "books.js",
+      "trips": 4,
+      "wire": null,
+      "fired": true,
+      "status": 200,
+      "basis": "REQ-DEPRECIATION-METHOD hand count by reading the code path (no run): begin, the register probe, ONE atomic UPDATE (a second SELECT only when it refused), commit; same as dispose. Live measure on sit-au after land."
+    },
     "POST /api/books/check": {
       "file": "books.js",
       "trips": 10,
@@ -2917,7 +2925,7 @@
     },
     "POST /api/books/depreciation/run": {
       "file": "books.js",
-      "trips": 4,
+      "trips": 5,
       "wire": null,
       "fired": true,
       "status": 200,
