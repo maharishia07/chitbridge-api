@@ -72,7 +72,7 @@
    },
    "paged_read": {
     "applies": 79,
-    "failing": 37
+    "failing": 36
    }
   },
   "resource_cap_causes": {},
@@ -9872,7 +9872,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": true,
@@ -9888,9 +9888,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -9899,9 +9897,9 @@
     "paged_read": {
      "kind": "list",
      "mode": "keyset",
-     "default": 100,
+     "default": 500,
      "max": 500,
-     "unasked": "everything",
+     "unasked": "bounded",
      "via": "limitOf"
     }
    },
@@ -9909,7 +9907,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 810c277edddf4b93: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1680 RE-SIGN at 810c277edddf4b93 (hash unchanged, lib behaviour moved): diff origin/develop...a4e371cf7 read (lib/books-daybook.js pageQ(query, dflt = store.PAGE_MAX), daybookPageQ keeps 100); CI run 47154675046 green incl. api-standard; 13 machine columns true; paged_read bounded (keyset, default 500, max 500, next cursor); contract keys page_opening_minor, total, page, limit, next, totals declared in docs/contracts/web-api.json; no new status or error code (a bad limit is clamped, a bad after cursor reads as no cursor, as before). Web callers follow next (web #1014).",
     "lifecycle": "stable"
    },
    "status": "meets standard",
