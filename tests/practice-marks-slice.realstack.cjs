@@ -10,8 +10,9 @@
  */
 const assert = require('assert');
 const crypto = require('crypto');
-if (!process.env.ADMIN || !process.env.APP) { console.log('skipped: needs ADMIN and APP (a throwaway migrated database)'); process.exitCode = 0; return; }
-process.env.DATABASE_URL = process.env.APP;
+const ADMIN = process.env.ADMIN || process.env.TRUTH_DB, APP = process.env.APP || process.env.DATABASE_URL; /* CI names them TRUTH_DB (the owner role) and DATABASE_URL (cb_app) */
+if (!ADMIN || !APP) { console.log('skipped: needs ADMIN and APP (a throwaway migrated database)'); process.exitCode = 0; return; }
+process.env.DATABASE_URL = APP;
 process.env.NODE_ENV = 'test';
 const { Client } = require('pg');
 const canon = require('../lib/canon');
@@ -20,7 +21,7 @@ const uuid = () => crypto.randomUUID();
 const QS = '2026-10-01', TODAY = '2026-11-16';
 const MESSAGE = "INSERT INTO chit_messages (sender_entity_id, sender_display_name, thread_type, message_text, entity_id, subject_type, subject_id, msg_type) VALUES ($1,'Sender','external','hello',$2,'mark',$3,'info')";
 (async () => {
-  const admin = new Client({ connectionString: process.env.ADMIN });
+  const admin = new Client({ connectionString: ADMIN });
   await admin.connect();
   const q = (s, p) => admin.query(s, p);
   const unchanged = canon.seal(['successor_id'], { successor_id: null });
