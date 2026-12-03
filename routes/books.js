@@ -232,7 +232,7 @@ router.post('/setting', auth, owner, on, ...checked('POST /setting'), async (req
     const e = ctx(req),
       sent = req.body || {},
       s = req.books;
-    const grain = ['day', 'shift', 'bill'].indexOf(b.walkin_grain) >= 0 ? b.walkin_grain : s.walkin_grain;
+    const grain = ['day', 'shift', 'bill'].indexOf(sent.walkin_grain) >= 0 ? sent.walkin_grain : s.walkin_grain;
     const enabled = sent.enabled !== false; let restamped = null;
     await withEntity(e, async (h) => {
       await S.saveSetting(h, e, Object.assign({}, s, { enabled, walkin_grain: grain })); if (sent.pack_version) restamped = await require('../lib/books-pack-pin').restampFor(h, e, s, b, byOf(req)); /* pack pinning: forward only, from a tax-period start, audited; periods already closed keep their version */
