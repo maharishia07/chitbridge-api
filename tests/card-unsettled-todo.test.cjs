@@ -44,4 +44,4 @@ const AGED = [{ account_id: 'a1520', code: '1520', name: 'Card clearing', curren
     assert.deepStrictEqual(await CC.unsettledOf(failing, 'e1', '2026-12-03', 'AUD'), []);
   });
   console.log(n + ' passed');
-})().catch((err) => { console.error(err); process.exit(1); });
+})().catch((err) => { console.error(err); process.exitCode = 1; });

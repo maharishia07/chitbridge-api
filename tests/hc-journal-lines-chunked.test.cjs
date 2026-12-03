@@ -46,4 +46,4 @@ const lineNosOf = (sent, columns) => [].concat(...sent.map((q) => q.args.filter(
     assert.strictEqual(none.sent.length, 0);
   });
   console.log(n + ' passed');
-})().catch((err) => { console.error(err); process.exit(1); });
+})().catch((err) => { console.error(err); process.exitCode = 1; });

@@ -55,8 +55,9 @@ const handle = { query: async () => ({ rows: [] }) };
   });
   await ok('NW-12: said NOT registered → nothing overdue (the BAS page says there is no BAS to lodge)', async () => {
     registration = 'unregistered'; frequency = 'monthly';
-    const { overdue, start } = await BS.overdueAndStart(handle, 'e1', SHOP, pack, today);
+    const { overdue, start, closedOf } = await BS.overdueAndStart(handle, 'e1', SHOP, pack, today);
     assert.deepStrictEqual(overdue, []);
+    assert.strictEqual(closedOf({ period: 'Q2' }), true, 'every period reads closed: nothing is due next either');
     assert.strictEqual(start, '2026-07-01');
   });
   await ok('unknown (never said) is not "not registered": the overdue BAS stays', async () => {
@@ -71,4 +72,4 @@ const handle = { query: async () => ({ rows: [] }) };
     assert.strictEqual(await realRegistrationHeld(handleWith({ registered: true }), 'e1'), 'regular');
   });
   console.log(n + ' passed');
-})().catch((err) => { console.error(err); process.exit(1); });
+})().catch((err) => { console.error(err); process.exitCode = 1; });
