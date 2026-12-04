@@ -315,6 +315,7 @@
    "open_paths": [],
    "computes": [
     "lib/books-bill-bands.js:billBands",
+    "lib/books-cashflow.js:dateBill",
     "lib/books-cashflow.js:datedSide",
     "lib/books-cashflow.js:read",
     "lib/books-dues.js:agedTotals",
@@ -368,6 +369,7 @@
    "open_paths": [],
    "computes": [
     "lib/books-bill-bands.js:billBands",
+    "lib/books-cashflow.js:dateBill",
     "lib/books-cashflow.js:datedSide",
     "lib/books-dues.js:agedTotals",
     "lib/books-dues.js:readSide",
