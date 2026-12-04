@@ -309,7 +309,7 @@ const SF_REFUSES = (reason, code, status, more) => ({ brl: { accountIn: () => BA
 const BOX_ROWS = [
   X('evidence-read', 'GET /api/books/evidence/:id', 200, { patch: EVIDENCE_PATCH }),
   X('rail-read', 'GET /api/books/bank/rail', 200, { patch: RAIL_PATCH }),
-  X('statement-files-read', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2', patch: { bsf: { list: async () => SF_LIST } } }),
+  X('statement-files-read', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST) } } }), /* PG-4: no limit is still the page reader (first 50) */
   X('statement-files-paged', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2&limit=25', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST) } } }),
   X('statement-files-months-too-many', 'GET /api/books/bank/statement-files', 400, { url: MOUNT + '/bank/statement-files?accounts=1510&months=99' }),
   X('statement-files-months-asked-twice', 'GET /api/books/bank/statement-files', 422, { url: MOUNT + '/bank/statement-files?months=3&months=4' }),

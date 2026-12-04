@@ -11,7 +11,7 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 237 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 236 | `rows` | `crm.js` | still in them: |
-| 216 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 217 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 204 | `words` | `variant.browser.js` |  |
 | 170 | `withEntity` | `books-hooks.js` |  |
 | 165 | `answer` | `availability.js` | from March; then nearest. |
@@ -24,8 +24,8 @@ of file each thing is; this says what already does the job.
 | 119 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 112 | `next` | `dayopen.js` | the next thing to do — |
+| 111 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 111 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
-| 110 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 109 | `pack` | `books-store-packs.js` |  |
 | 104 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 103 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
@@ -51,10 +51,10 @@ of file each thing is; this says what already does the job.
 | 79 | `failed` | `service.js` | what every catch answers: |
 | 76 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 75 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 74 | `named` | `bank-rec-log.js` | W15-71: |
 | 74 | `shape` | `books-practice.js` | a client's practice row: |
 | 73 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 73 | `host` | `chit-sheet.js` |  |
-| 73 | `named` | `bank-rec-log.js` | W15-71: |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 71 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
@@ -73,7 +73,7 @@ of file each thing is; this says what already does the job.
 | 64 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 63 | `lines` | `cart.js` |  |
 | 62 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
-| 61 | `name` | `role-names.js` | the one word for the role |
+| 60 | `name` | `role-names.js` | the one word for the role |
 | 60 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 59 | `sheet` | `cap-employees.js` |  |
 | 59 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
@@ -186,6 +186,7 @@ of file each thing is; this says what already does the job.
 | 27 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
 | 26 | `done` | `attach-ui.js` |  |
 | 26 | `held` | `books-grant-api.js` |  |
+| 26 | `said` | `cap-shop.js` |  |
 | 26 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 26 | `check` | `network-app.js` |  |
 | 26 | `label` | `screen-id.js` |  |
@@ -200,7 +201,7 @@ of file each thing is; this says what already does the job.
 | 26 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |
 | 25 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 25 | `account` | `cap-settings.js` |  |
-| 25 | `said` | `cap-shop.js` |  |
+| 25 | `shows` | `edition.js` |  |
 | 25 | `label` | `bill-privacy.js` | label(step, mine) — |
 | 25 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |
 | 25 | `update` | `folder-rules.js` |  |
@@ -208,4 +209,3 @@ of file each thing is; this says what already does the job.
 | 25 | `actions` | `rail-actions.js` | the whole answer for GET /chits/:id |
 | 24 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 24 | `show` | `books-grant-drill.js` |  |
-| 24 | `country` | `cap-catalogue.js` | the shop's country, off its own record (the pack the chip's words come from) |
