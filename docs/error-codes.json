@@ -11004,7 +11004,8 @@
    "hint": "Send the owner the file, or ask them to import it.",
    "owner_area": "connect",
    "since": "2026-12-04",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "middleware"
   },
   {
    "code": "MSG_ABOVE_CEILING",
