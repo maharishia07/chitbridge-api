@@ -9793,7 +9793,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 469,
-   "hash": "8ea42e4d04b7cd7c",
+   "hash": "d4f17e42be4d991a",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9906,7 +9906,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-04 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api 2026-12-05 re-signed PR1727 (merge 13 fold), stage2: read the diff by eye. Route diff = renames only (p->page, t->sums) and LedgerMonths.monthSums -> S.monthSums (same function body moved to lib/books-store-sql.js, SQL text identical, now sharing ledgerLinesSql with pageSums, no-opening suffix preserved); validation chain, auth, errors, status codes (401/403/404/422/500), months/lines/totals answer keys unchanged; no new key, so no FIELDS row; no raw error text; read-only route, no money write. 13 machine columns true on fresh generation; tests acc381-ledger-months, books-store-sql, readers-one-rule green.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
