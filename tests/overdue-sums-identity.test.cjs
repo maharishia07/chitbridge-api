@@ -135,6 +135,11 @@ const newByParty = (bills, overdueOf) => {
     const geOne = (bills, lists) => { const out = new Map(); bills.forEach((bill, at) => { if ((lists[at] || []).includes('overdue') || Number(bill.days_overdue) >= 0) out.set(String(bill.party), (out.get(String(bill.party)) || 0) + Number(bill.owed_minor)); }); return out; };
     assert.notDeepStrictEqual(asObject(newByParty(BILLS, geOne)), asObject(oldByParty(BILLS)), '>= 0 days would count a bill due today');
   });
+  await t('fail closed: a pick that throws makes the sum throw (never a half-made total); a non-object pick adds nothing; a non-finite value adds 0, never NaN', () => {
+    assert.throws(() => Keyed.sumKeyed([1], ['a'], () => { throw new Error('unreadable'); }), /unreadable/);
+    assert.deepStrictEqual(Keyed.sumKeyed([1, 2], ['a'], () => 'text'), { a: 0 });
+    assert.deepStrictEqual(Keyed.sumKeyed([{ a: 'x' }, { a: undefined }, { a: 4 }], ['a'], (item) => item), { a: 4 });
+  });
   await t('sources: the three folds ask the one fold / the one rule, and the old loops are gone from lib/ (one reader each)', () => {
     const fs = require('fs'), path = require('path'), code = (file) => fs.readFileSync(path.join(__dirname, '..', 'lib', file), 'utf8').split('\n').filter((line) => !/^\s*(\*|\/\*|\/\/)/.test(line)).join('\n');
     assert.ok(/sumKeyed\(/.test(code('books-follow-rows.js')) && !/total\[key\] \+=/.test(code('books-follow-rows.js')));
