@@ -89,7 +89,7 @@ const newByParty = (bills, overdueOf) => {
     row.bills += 1;
     lists[at].forEach((kind) => (row[kind] = (row[kind] || 0) + 1));
   });
-  overdueOf(bills, lists).forEach((minor, party) => (byParty.get(party).overdue_minor = minor));
+  overdueOf(bills, lists).forEach((minor, party) => { if (byParty.has(party)) byParty.get(party).overdue_minor = minor; }); /* a mutated rule may name a party that raised no reason: the identity then differs, it must not throw */
   return byParty;
 };
 
