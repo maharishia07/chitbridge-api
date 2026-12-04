@@ -83,5 +83,12 @@ t('a return against a CLAIMED purchase stays and reduces 1B in its own period (1
 t('the close holds back the waiting purchase NET of its return (10.00)', () => {
   assert.strictEqual(W.holdBackAt({ currency: 'AUD', entries: [withReturn()] }, '2026-09-30'), 1000);
 });
-console.log(`books-credit-waits: ${pass} ok, ${fail} failed`);
-process.exitCode = fail ? 1 : 0;
+t('fail closed: a pack without a rule is untouched and a missing position adds nothing', () => {
+  assert.strictEqual(W.summary(null, 'AUD'), null);
+  assert.strictEqual(W.holdBackAt(null, '2026-09-30'), 0);
+  assert.deepStrictEqual(W.claimsOfClose(null, Q1), []);
+});
+W.record({}, 'e', 'u', 'gstclose:BAS:2026-Q1', 'BAS:2026-Q1', new Array(W.MAX_CLAIMED + 1).fill('x')).then(() => t('fail closed: an over-long claim list is refused', () => assert.fail('it was written')), (err) => t('fail closed: an over-long claim list is refused and writes no row', () => assert.strictEqual(err.code, 'CREDIT_CLAIMS_TOO_MANY'))).then(() => {
+  console.log(`books-credit-waits: ${pass} ok, ${fail} failed`);
+  process.exitCode = fail ? 1 : 0;
+});
