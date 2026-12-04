@@ -54,7 +54,9 @@ const { RUN, newShop, sale, same } = require('./lib/books-realdb.cjs');
       expect(JSON.stringify(row).includes('"owed_minor":5000'), 'the row is ' + JSON.stringify(row).slice(0, 300));
     });
     await kase('LM-4', 'AU shop on the CASH basis (#1720): a sale paid A$1,100.00 (GST 100.00) and a purchase UNPAID A$550.00 (GST 50.00) in the same month -> still to pay 10000 = the output only, the unpaid purchase GST held once (not 5000); gstStillToPay equals gstPayableAt', async () => {
-      const au = await freshShop(RUN + 'a', 'Still owed au', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' }, particulars: { period: 'quarterly', basis: 'cash' } });
+      const au = await freshShop(RUN + 'a', 'Still owed au', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' } });
+      /* the switch to the cash basis is made through the library (the empty shop may choose it, books-return-tax-basis refuseSwitch), so this step needs no box that already runs #1720 */
+      await require('../db').withEntity(au.entity, (handle) => require('../lib/country-setup.js').save(handle, au.entity, { country: 'AU', particulars: { period: 'quarterly', basis: 'cash' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' }, source: { tax: 'typed' } }, au.entity));
       ok(await j('/api/books/enable', { method: 'POST', token: au.token }), 'books on');
       const sup = ok(await j('/api/relationships/suppliers', { method: 'POST', token: au.token, body: { name: 'Cash basis supplier ' + RUN } }), 'supplier').b.supplier || {};
       const supplier = sup.supplier_identity_id || sup.supplier_entity_id || sup.party_id || sup.id;
