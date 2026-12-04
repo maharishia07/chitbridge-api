@@ -527,7 +527,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
       if (markSide) for (const item of lines) item.mark = markSide.byId[String(item.entry_id)] || null;
       base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, account, { from, to, t: sums, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
       base.chart_account = account; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
-      return t
+      return sums
         ? Object.assign(base, {
             page_opening_minor: pg.desc ? undefined : first,
             total: sums.entries,
