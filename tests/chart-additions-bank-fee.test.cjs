@@ -11,7 +11,9 @@ const Engines = require('../lib/books-engines'), Reg = require('../lib/regulatio
 const S = require('../lib/books-store'), SP = require('../lib/books-store-pack'), Pin = require('../lib/books-pack-pin');
 const AU = Reg.packFor('AU');
 const NEW = { role: 'bank_account_fees', code: '6095', name: 'Bank account fees', group: 'operating_expenses', line: 'finance_costs', since_version: '1.0.2' };
-const withRow = (version) => Object.assign({}, AU, { version, expense_classes: (AU.expense_classes || []).concat([NEW]) });
+/* the real AU pack now carries 6095 itself (since 1.0.4); the fixture starts from AU WITHOUT it so each case controls the row */
+const AU_PLAIN = Object.assign({}, AU, { expense_classes: (AU.expense_classes || []).filter((row) => row.code !== '6095') });
+const withRow = (version) => Object.assign({}, AU_PLAIN, { version, expense_classes: AU_PLAIN.expense_classes.concat([NEW]) });
 const groupRow = Engines.chartRows(withRow('1.0.2')).find((r) => r.key === 'operating_expenses');
 let chart, inserted, logged;
 S.accounts = async () => chart;
@@ -49,7 +51,7 @@ const ok = async (what, fn) => { try { await fn(); n++; console.log('  ok  ' + w
   await ok('a version below since_version adds nothing; a pack with no since_version rows adds nothing', async () => {
     fresh();
     assert.deepStrictEqual(await SP.addChartAdditions({}, 'e1', withRow('1.0.1'), '1.0.1'), { added: [], partial: [] });
-    assert.deepStrictEqual(await SP.addChartAdditions({}, 'e1', AU, '9.9.9'), { added: [], partial: [] });
+    assert.deepStrictEqual(await SP.addChartAdditions({}, 'e1', AU_PLAIN, '9.9.9'), { added: [], partial: [] });
     assert.strictEqual(inserted.length, 0);
   });
   await ok('restamp is the door: moving a posted shop to 1.0.2 runs the step and writes one audit row for it', async () => {
