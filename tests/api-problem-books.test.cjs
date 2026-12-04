@@ -356,10 +356,6 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
   X('import-not-confirmed', 'POST /api/books/move-in/import', 400, { body: {} }),
   X('dues-staff-collections', 'GET /api/books/dues', 403, { setup: { who: STAFF }, url: MOUNT + '/dues?finance=1' }),
   X('dues-staff-payables', 'GET /api/books/dues', 403, { setup: { who: STAFF }, url: MOUNT + '/dues?finance=1&side=supplier' }),
-  X('dues-ids-date', 'GET /api/books/dues/ids', 400, { url: MOUNT + '/dues/ids?asOf=2026-02-30' }),
-  X('dues-ids-staff-collections', 'GET /api/books/dues/ids', 403, { setup: { who: STAFF }, url: MOUNT + '/dues/ids?finance=1' }),
-  X('dues-ids-sort-not-allowed', 'GET /api/books/dues/ids', 422, { url: MOUNT + '/dues/ids?sort=password' }),
-  X('dues-sort-not-allowed', 'GET /api/books/dues', 422, { url: MOUNT + '/dues?sort=password' }),
   X('overview-period-unknown', 'GET /api/books/overview', 400, { url: MOUNT + '/overview?period=month' }),
   X('cashflow-staff-asks', 'GET /api/books/cashflow', 403, { setup: { who: STAFF } }),
   X('terms-not-migrated', 'POST /api/books/terms', 503, { body: {} }),
@@ -408,7 +404,7 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
   X('snapshot-part-twice', 'POST /api/books/compare/snapshots', 409, { body: { snapshot_id: PARTY, part: 'tb', source: 'tally' }, patch: { store: { compareReady: async () => true, compareParts: async () => [{ part: 'tb', label: 'x', source: 'tally' }] } }, who: 'auditor' }),
   X('advice-already-recorded', 'PATCH /api/books/payments/:id', 409, { body: { advice_chit_id: PARTY }, patch: ADVICE_PATCH(true) }),
   X('advice-not-ready', 'PATCH /api/books/payments/:id', 503, { body: { advice_chit_id: PARTY }, patch: ADVICE_PATCH(false) })
-]);
+]).concat(require('./problem-books-dues-rows.cjs')(X, MOUNT, STAFF));
 
 /* FIN-63: every call is its own attempt (a fresh Idempotency-Key: the money doors require one); `noKey` leaves it off to see the refusal */
 let attempts = 0;
