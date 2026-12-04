@@ -241,12 +241,12 @@ router.post('/verify', signin.door('entity-verify'), declaresStatuses(VERIFY_REF
 // @does Nothing in (public, before sign-in) -> we read the business types and countries a new registrant may choose -> the choices with what each applies.
 router.get('/constitutions', ...checked('GET /constitutions'), async (req, res) => {
   try {
-    const countrySetup = require('../lib/country-setup');
-    const at = await countrySetup.atSignup();
+    const CS = require('../lib/country-setup');
+    const at = await CS.atSignup();
     const spin = {
       installation: { key: at.installation.key, country: at.installation.country, name: at.installation.name || null, timezone: at.timezone },
       allowed_countries: at.allowed,
-      countries: countrySetup.offered(at, req.query && req.query.tz)
+      countries: CS.offered(at, req.query && req.query.tz)
     };
     try {
       const setupRows = await query(`SELECT constitution_key AS key, version, label, vertical, capabilities, is_default
