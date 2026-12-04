@@ -4218,6 +4218,11 @@
     "pass": true
    }
   },
+  "GET /api/books/dues/ids": {
+   "output_allowlist": {
+    "pass": true
+   }
+  },
   "GET /api/books/party/:id/bills": {
    "output_allowlist": {
     "pass": false,
