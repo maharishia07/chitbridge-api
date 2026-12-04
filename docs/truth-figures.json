@@ -640,25 +640,21 @@
    "key": "tb.total",
    "name": "Trial balance totals (debit and credit)",
    "census": "stmt.tb.totals",
-   "reader_sig": "\\.trialBalance\\(|\\bpageSums\\(",
+   "reader_sig": "\\.trialBalance\\(",
    "trace_verdict": "SAME",
    "enumerated": true,
    "declared": [],
    "open_paths": [],
-   "computes": [
-    "lib/books-closing.js:closingOf",
-    "lib/books-dues.js:controlOf",
-    "lib/books-store.js:pageSums"
-   ],
+   "computes": [],
    "reuses": [
-    "lib/bank-rec-signoff.js:booksBalanceAt",
-    "lib/books-daybook.js:linesRead",
     "lib/books.js:trialBalance",
     "lib/period.js:(top)",
     "routes/books.js:compareFetch",
     "routes/books.js:curOf"
    ],
-   "excluded": [],
+   "excluded": [
+    "lib/books-dues.js:controlOf"
+   ],
    "elsewhere": [
     "computes: engines:src/ledger.js trialBalance"
    ],
