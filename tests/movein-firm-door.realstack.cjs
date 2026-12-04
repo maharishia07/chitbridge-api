@@ -82,7 +82,7 @@ async function ledgerOn(M) {
 }
 
 const CSV = 'Account Code,Account Name,Debit,Credit\n1000,Bank,100.00,0\n3000,Capital,0,100.00\n';
-const dry = () => ({ kind: 'trial_balance', source: 'xero', source_country: 'AU', as_at: day, csv: CSV });
+const dry = () => ({ kind: 'trial_balance', source: 'xero', source_country: 'AU', as_at: day, csv: CSV, decisions: [{ incoming: 'Account Name', field: 'account' }, { incoming: 'Debit', field: 'debit' }, { incoming: 'Credit', field: 'credit' }] });
 const counts = (M) => withEntity(M.id, async (h) => {
   const one = async (sql) => Number((await h.query(sql, [M.id])).rows[0].n);
   return { imports: await one('SELECT count(*)::int AS n FROM move_in_import WHERE entity_id = $1'), entries: await one('SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1'), parties: await one('SELECT count(*)::int AS n FROM customer_list WHERE owner_entity_id = $1') };
