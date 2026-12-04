@@ -73,5 +73,6 @@ const GUARDS_PART = [
   'dues-row-bills-page-one-figure.test.cjs', // enrolled 2026-11-30 (every-test-is-enrolled): net-gross #3 dues row balance = bills page owed less on account
   'relationships-first-page.test.cjs', // enrolled 2026-12-04 (PG finish): the paged list routes answer one default page; source pin
   'connector-trace-first-page.test.cjs', // enrolled 2026-12-04 (PG finish): the paged list routes answer one default page; source pin
+  'folders-thread-first-page.test.cjs', // enrolled 2026-12-04 (PG finish): the paged list routes answer one default page; source pin
 ];
 module.exports = { GUARDS_PART };
