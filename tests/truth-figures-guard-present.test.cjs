@@ -16,7 +16,7 @@ const text = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 t('the FIGURES section is still in readers-one-rule.test.cjs and reads the register', () => {
   const guard = text('tests/readers-one-rule.test.cjs');
-  for (const part of ['docs/truth-figures.json', 'REGISTER.figures', 'unregistered(', 'figures hostile']) assert.ok(guard.includes(part), 'the guard no longer holds ' + part);
+  for (const part of ['docs/truth-figures.json', 'REGISTER.figures', 'unregistered(', 'figures hostile', 'COPY_MAX', 'BODY_BANS', 'body ban hostile']) assert.ok(guard.includes(part), 'the guard no longer holds ' + part);
 });
 t('readers-one-rule.test.cjs is still in the offline guards list', () => {
   const lists = fs.readdirSync(path.join(ROOT, 'scripts')).filter((f) => /^guards-list.*\.cjs$/.test(f)).map((f) => text('scripts/' + f)).join('\n');
