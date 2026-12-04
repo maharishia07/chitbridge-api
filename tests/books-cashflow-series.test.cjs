@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-cashflow-series.test.cjs — lib/books-cashflow-series.js, the series steps split out of books-cashflow.project (no behaviour change): the day items of each side, the running balance with its first short day, the uncounted block.
  * Hand-computed on a 3-day window from 2026-12-04 (INR minor units): opening 100000; in: a dated due 30000 (4 Dec) · out: a dated due 150000 (5 Dec) and a cheque out 20000 (6 Dec).
@@ -49,4 +50,4 @@ try { Series.runBalance({}, { today: TODAY, tEnd: END, asOf: '2026-12-04' }, 0, 
 ok('REFUSED / fail-closed: a window day with no row throws, never a partial series', refused);
 
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

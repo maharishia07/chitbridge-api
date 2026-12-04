@@ -1,3 +1,4 @@
+// @guard
 /**
  * overdue-one-figure-identity.test.cjs - the OVERDUE figure has ONE meaning on Dues (billBands / dues ageing) and on the cash position (books-cashflow.datedSide).
  * Fixture (hand-computed, as at 2026-12-04): party A has 30 credit days, party B none; bills either side of the due-day boundary; a promise (A), a dispute (B), a cheque in hand (A).
