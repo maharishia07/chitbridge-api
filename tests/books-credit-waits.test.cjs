@@ -1,0 +1,70 @@
+// @guard
+/**
+ * books-credit-waits.test.cjs — AU GST credit waits for the tax invoice (DECISIONS 4 Dec 2026; engines AU pack 1.0.5). Pure: the module's re-tag, hold-back and claim list, over hand figures. Run: node tests/books-credit-waits.test.cjs
+ * HAND (AUD): one purchase A$165.00 incl GST on 10 Aug 2026 (Q1 Jul-Sep): base 150.00 on purchases (code 5000), GST 15.00 on gst_paid (code 2310).
+ *   WAITING in Q1: purchases row 0.00, gst_paid row 0.00, a waiting row 15.00 · CLAIMED later in Q2: the same purchase is ADDED to Q2 (150.00 and 15.00) and Q1 stays as it was.
+ *   A pack with no creditWaits is not touched (a 1.0.4 period). Carried totals compared: what waited in Q1 (15.00) = what Q2 claims (1B 15.00).
+ * OWNER cb-accounting · CALLS lib/books-credit-waits (adjust · holdBackAt · claimsOfClose · summary)
+ */
+'use strict';
+const assert = require('assert');
+const W = require('../lib/books-credit-waits');
+let pass = 0, fail = 0;
+const t = (name, fn) => { try { fn(); console.log('  ok  ' + name); pass++; } catch (e) { console.log('  FAIL ' + name + '\n      ' + e.message); fail++; } };
+const PACK = { id: 'AU', currency: 'AUD', taxLedgers: { gst: { input: 'gst_paid', output: 'gst_collected' } }, asset_classes: [], returns: { creditWaits: { waiting_role: 'gst_paid_waiting' } } };
+const lines = [
+  { entry_id: 'e1', code: '5000', account_role: 'purchases', account_name: 'Purchases', dr_minor: 15000, cr_minor: 0, tax_rate: 10 },
+  { entry_id: 'e1', code: '2310', account_role: 'gst_paid', account_name: 'GST paid', dr_minor: 1500, cr_minor: 0, tax_rate: 10 },
+  { entry_id: 'e1', code: '2000', account_role: 'payables', account_name: 'Creditors', dr_minor: 0, cr_minor: 16500 }
+];
+const entry = (over) => Object.assign({ id: 'e1', posting: '2026-08-10', own: 'BAS:2026-Q1', tax_minor: 1500, lines, held: null, claimed_in: null, claimed_end: null, state: 'waiting', as_booked: false }, over);
+const rowsOf = () => [{ code: '5000', role: 'purchases', dr_minor: 15000, cr_minor: 0 }, { code: '2310', role: 'gst_paid', dr_minor: 1500, cr_minor: 0 }];
+const net = (rows, role) => rows.filter((row) => row.role === role).reduce((sum, row) => sum + row.dr_minor - row.cr_minor, 0);
+const Q1 = { key: 'BAS:2026-Q1' }, Q2 = { key: 'BAS:2026-Q2' };
+
+t('waiting: the purchase and its GST leave Q1, the GST shows at the waiting role (15.00)', () => {
+  const rows = W.adjust(rowsOf(), { entries: [entry()] }, Q1, { pack: PACK });
+  assert.strictEqual(net(rows, 'purchases'), 0);
+  assert.strictEqual(net(rows, 'gst_paid'), 0);
+  assert.strictEqual(net(rows, 'gst_paid_waiting'), 1500);
+});
+t('claimed in its own period (invoice held before the close): Q1 is untouched', () => {
+  const rows = W.adjust(rowsOf(), { entries: [entry({ claimed_in: 'BAS:2026-Q1', state: 'claimed' })] }, Q1, { pack: PACK });
+  assert.deepStrictEqual([net(rows, 'purchases'), net(rows, 'gst_paid'), net(rows, 'gst_paid_waiting')], [15000, 1500, 0]);
+});
+t('attached later, claimed in Q2: Q2 gains 150.00 and 15.00, Q1 reads as waiting; what waited = what Q2 claims', () => {
+  const position = { entries: [entry({ claimed_in: 'BAS:2026-Q2', state: 'claimed' })] };
+  const q2 = W.adjust([], position, Q2, { pack: PACK });
+  assert.strictEqual(net(q2, 'gst_paid'), 1500);
+  assert.strictEqual(net(q2, 'purchases'), 15000);
+  const q1 = W.adjust(rowsOf(), position, Q1, { pack: PACK });
+  assert.strictEqual(net(q1, 'gst_paid'), 0, 'Q1 does not keep a credit claimed in Q2');
+  assert.strictEqual(net(q2, 'gst_paid'), 1500, 'the credit is claimed once, in Q2');
+});
+t('a pack with no creditWaits: nothing is touched (no standing, no rows moved)', () => {
+  const rows = rowsOf();
+  assert.strictEqual(W.adjust(rows, null, Q1, { pack: PACK }), rows);
+  assert.deepStrictEqual([net(rows, 'gst_paid'), net(rows, 'purchases')], [1500, 15000]);
+  assert.strictEqual(W.ruleOf({ returns: {} }), null);
+});
+t('a 0% line of a claimed-later entry does not move (only taxable lines)', () => {
+  const free = lines.concat([{ entry_id: 'e1', code: '5010', account_role: 'purchases', dr_minor: 2000, cr_minor: 0, tax_rate: 0 }]);
+  const q2 = W.adjust([], { entries: [entry({ lines: free, claimed_in: 'BAS:2026-Q2', state: 'claimed' })] }, Q2, { pack: PACK });
+  assert.strictEqual(net(q2.filter((row) => row.code === '5010'), 'purchases'), 0);
+});
+t('the close holds back what still waits (15.00), and what is claimed in a later period; never an as-booked or an already-claimed entry', () => {
+  const position = { entries: [entry(), entry({ id: 'e2', state: 'claimed', claimed_in: 'BAS:2026-Q3', claimed_end: '2027-03-31', tax_minor: 700 }), entry({ id: 'e3', state: 'claimed', as_booked: true, tax_minor: 900 }), entry({ id: 'e4', posting: '2026-11-02', tax_minor: 400 })] };
+  assert.strictEqual(W.holdBackAt(position, '2026-09-30'), 1500 + 700, 'posted by the end: waiting + claimed later; e3 as booked, e4 posted after');
+  assert.strictEqual(W.holdBackAt(null, '2026-09-30'), 0);
+});
+t('claims of a close: only entries claimed in that period and not as booked', () => {
+  const position = { entries: [entry({ id: 'a', state: 'claimed', claimed_in: 'BAS:2026-Q2' }), entry({ id: 'b', state: 'claimed', claimed_in: 'BAS:2026-Q2', as_booked: true }), entry({ id: 'c' })] };
+  assert.deepStrictEqual(W.claimsOfClose(position, Q2), ['a']);
+});
+t('summary is cumulative with its currency and the original period; null without a rule', () => {
+  const s = W.summary({ waiting: { count: 1, tax_minor: 1500, items: [{ entry_id: 'e1', tax_minor: 1500, original_period: 'BAS:2026-Q1' }] }, lost: { count: 0, tax_minor: 0 } }, 'AUD');
+  assert.deepStrictEqual([s.count, s.tax_minor, s.currency, s.items[0].original_period], [1, 1500, 'AUD', 'BAS:2026-Q1']);
+  assert.strictEqual(W.summary(null, 'AUD'), null);
+});
+console.log(`books-credit-waits: ${pass} ok, ${fail} failed`);
+process.exit(fail ? 1 : 0);
