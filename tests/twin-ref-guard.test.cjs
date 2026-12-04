@@ -11,7 +11,10 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'twinref-'));
 const work = path.join(tmp, 'w'); const rem = path.join(tmp, 'chitbridge-sib');
 git(tmp, 'init', '-q', '--bare', rem); fs.mkdirSync(work); git(work, 'init', '-q');
 git(work, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', 'x');
-for (const b of ['main', 'develop', 'feat/has-twin', 'batch/web-1']) git(work, 'push', '-q', rem, 'HEAD:refs/heads/' + b);
+for (const b of ['main', 'develop', 'feat/stale']) git(work, 'push', '-q', rem, 'HEAD:refs/heads/' + b);
+/* platform 1204: develop moves on; feat/stale (cut from the old develop) no longer contains it. The live twins are cut from the new develop. */
+git(work, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '--allow-empty', '-m', 'develop moved');
+for (const b of ['develop', 'feat/has-twin', 'batch/web-1']) git(work, 'push', '-q', rem, 'HEAD:refs/heads/' + b);
 let n = 0;
 function pick(head, base, ...args) { return pickWith({}, head, base, ...args); }
 function pickWith(extra, head, base, ...args) {
@@ -36,6 +39,11 @@ r = pick('feat/none', ''); ok(/ref=develop kind=base/.test(r.out), 'push run on 
 r = pickWith({ TWIN_OPEN_LIST: '' }, 'feat/has-twin', 'develop'); ok(/ref=develop kind=base/.test(r.out), 'a same-named branch with no OPEN PR (merged twin) -> base, not the stale twin');
 r = pickWith({ TWIN_OPEN_LIST: 'feat/has-twin' }, 'feat/has-twin', 'develop'); ok(/ref=feat\/has-twin kind=twin/.test(r.out), 'a same-named branch whose PR is open -> the twin');
 r = pickWith({ TWIN_OPEN_LIST: 'batch/web-1' }, 'batch/api-1', 'develop', 'batch/api-', 'batch/web-'); ok(/ref=batch\/web-1 kind=twin/.test(r.out), 'the prefix-renamed twin counts while its PR is open');
+/* platform 1204: a same-named OPEN twin that lacks the twin repo's develop is stale -> base, with one log line saying why (undo the fix and these fail) */
+r = pickWith({ TWIN_OPEN_LIST: 'feat/stale' }, 'feat/stale', 'develop'); ok(/ref=develop kind=base/.test(r.out) && /stale/.test(r.log), 'stale twin (open, does not contain develop) -> develop, log says stale');
+r = pickWith({ TWIN_OPEN_LIST: 'feat/stale' }, 'feat/stale', 'main'); ok(/ref=main kind=base/.test(r.out), 'stale twin on a main PR -> its base');
+r = pickWith({ TWIN_OPEN_LIST: 'feat/has-twin' }, 'feat/has-twin', 'develop'); ok(/ref=feat\/has-twin kind=twin/.test(r.out) && !/stale/.test(r.log), 'twin that contains develop still wins (a real pair tests together)');
+r = pickWith({ TWIN_OPEN_LIST: 'feat/stale', TWIN_FRESH_CHECK: '0' }, 'feat/stale', 'develop'); ok(/ref=feat\/stale kind=twin/.test(r.out), 'TWIN_FRESH_CHECK=0 switches the check off');
 fs.rmSync(tmp, { recursive: true, force: true });
 /* (2) lint */
 const wfDir = path.join(root, '.github', 'workflows');
