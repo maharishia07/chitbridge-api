@@ -120,6 +120,7 @@
    },
    "unclassified": [],
    "reuses": [
+    "lib/move-in-ledger.js:applyProof",
     "lib/bank-rec-signoff.js:booksMustMatch",
     "lib/books-cashflow.js:read",
     "lib/books-daybook.js:linesRead",
@@ -920,6 +921,7 @@
    },
    "unclassified": [],
    "reuses": [
+    "lib/move-in-ledger.js:applyProof",
     "lib/books.js:trialBalance",
     "lib/period.js:(top)",
     "routes/books.js:compareFetch",
