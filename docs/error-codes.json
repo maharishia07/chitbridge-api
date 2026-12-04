@@ -12844,6 +12844,19 @@
    ]
   },
   {
+   "code": "OVERDUE",
+   "status": "varies",
+   "title": "Overdue bill",
+   "shopkeeper": "They have an overdue bill, so no offer by default.",
+   "hint": "Tick \"include customers with an overdue bill\" to send to them this time.",
+   "owner_area": "crm-groups",
+   "since": "2026-12-04",
+   "raised_by": [
+    "GET /api/crm/segments",
+    "POST /api/crm/segments/:key/send"
+   ]
+  },
+  {
    "code": "NO_PIN_SET",
    "status": "400",
    "title": "No PIN set",

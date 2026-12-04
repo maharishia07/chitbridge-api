@@ -217,6 +217,8 @@ const seg = (r, k) => r.body.segments.find((s) => s.key === k);
     r = await t.post('/segments/everyone/send', { text: 'hi' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'BAD_KEY');
     r = await t.post('/segments/regular/send', { text: 'hi', channel: 'email' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'CHANNEL_NOT_SENDABLE');
     r = await t.post('/segments/regular/send', { text: 'hi', channel: 'pigeon' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'BAD_CHANNEL');
+    r = await t.post('/segments/regular/send', { text: 'hi', dry: true, include_overdue: 'yes' }); assert.strictEqual(r.status, 400, JSON.stringify(r.body)); /* MK-B: a non-boolean flag is refused in words, never read as false */
+    assert.ok(String(r.body.error || '').length > 5);
     who({ access_level: 'viewer' }); r = await t.post('/segments/regular/send', { text: 'hi', dry: true }); assert.strictEqual(r.status, 403); owner();
   });
   await ita('a set that reaches more than 100 is refused (TOO_MANY) with the number, before any send', async () => {
