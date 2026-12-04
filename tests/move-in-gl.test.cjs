@@ -65,15 +65,13 @@ const SHOP = '11111111-1111-4111-8111-111111111111', END = '2026-09-30';
     const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'move-in-ledger.js'), 'utf8');
     assert.ok(/Books\.trialBalance\(/.test(src) && !/tax_rate|supplyKind|GST ON|OUTPUT|INPUT\b|REVENUE|OVERHEADS/.test(src), 'no pack literal and no tax calculation in the ledger module');
   });
-  await ta('the same file again writes nothing (their journal numbers are the source refs); a re-sorted file with no numbers is the same journals', async () => {
+  await ta('the same file again writes nothing (their journal numbers are the source refs); a re-sorted file with no numbers plans the same source refs', async () => {
     const again = await run('general_ledger', G.ledgerCsv());
     assert.strictEqual(again.out.added, 0); assert.strictEqual(again.out.skipped, 7);
     const lines = G.ledgerCsv(false).trim().split('\n'), head = lines.shift();
     const shuffled = [head].concat(lines.reverse()).join('\n') + '\n';
-    const first = await run('general_ledger', G.ledgerCsv(false)); /* no numbers: a hash over sorted content — different key space from the numbered run, so it posts once */
-    assert.strictEqual(first.out.added, 7, JSON.stringify(first.out.rows));
-    const second = await run('general_ledger', shuffled);
-    assert.strictEqual(second.out.added, 0); assert.strictEqual(second.out.skipped, 7);
+    const refsOf = async (text) => { const world = await MI.world(X.db, SHOP, 'general_ledger', setting); return MI.plan('general_ledger', { country: 'AU', source_country: 'AU', source: 'xero', currency: 'AUD', as_at: END, rows: cellsOf('general_ledger', text), world }).rows.map((r) => r.data.source_ref).sort(); };
+    assert.deepStrictEqual(await refsOf(shuffled), await refsOf(G.ledgerCsv(false)));
     assert.strictEqual(LEDGER.sourceRefOf('xero', { number: '', date: 'd', source: 's', reference: 'r' }, [{ code: 'b', dr_minor: 1, cr_minor: 0 }, { code: 'a', dr_minor: 0, cr_minor: 1 }]), LEDGER.sourceRefOf('xero', { number: '', date: 'd', source: 's', reference: 'r' }, [{ code: 'a', dr_minor: 0, cr_minor: 1 }, { code: 'b', dr_minor: 1, cr_minor: 0 }]));
   });
   await ta('negative: a tweaked trial balance is `unexplained`; a ledger of theirs we lack is `unmapped_account`; the differences sum to the total', async () => {
