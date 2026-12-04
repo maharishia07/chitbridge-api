@@ -1,8 +1,8 @@
--- b926_crm_activity_backfill.sql — customers billed in the books only get their CRM activity (boundary walk 2026-12-04, BW-01/02/07).
+-- b927_crm_activity_backfill.sql — customers billed in the books only get their CRM activity (boundary walk 2026-12-04, BW-01/02/07).
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat: it only RAISES txn_count / last_txn_at (GREATEST), never lowers, never inserts a row.
 --    The api is correct BEFORE and AFTER: from this change on, every books posting moves the two columns itself (lib/crm.touchFromItems); this file only brings the OLD books-only history level.
--- NUMBER. api develop ends at b925 (checked 4 Dec 2026) → b926. Check the open PRs for a reserved b926 and rename before landing.
+-- NUMBER. api develop ends at b925; b926 is taken by api #1676 (bank-fee backfill) → b927 (checked 4 Dec 2026). Check the open PRs for a reserved b927 and rename before landing.
 -- WHAT IT DOES. For each customer_list row: txn_count = max(its count, the number of bill documents the books hold for that party: party_item receivable, ref_kind 'bill', kind not opening_balance,
 --    amount > 0, not a reversal row); last_txn_at = max(its value, the latest receivable document date). A bill a chit made is already in txn_count, so GREATEST never counts it twice.
 -- OWNER: lib/crm.js touchFromItems (the live writer) · tests/crm-books-activity.test.cjs.
