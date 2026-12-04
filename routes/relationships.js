@@ -50,7 +50,10 @@ const refuseUnknownKeys = (allowed) => (req, res, next) => {
   const refused = unknownKeyRefusal(req.body, allowed);
   return refused ? problem(req, res, refused) : next();
 };
-const hasParty = (b, side) => PARTY_KEYS.some((item) => item in (b || {}) && !(side === 'supplier' && item === 'nickname')) || (side === 'customer' && 'name' in (b || {})); /* BW-05: a customer's `name` is the shop's own name for them (stored as the nickname) */
+/** does this PATCH body carry a party field (a supplier has no nickname; a customer's `name` counts)? */
+const hasParty = (sent, side) => carriesPartyKey(sent || {}, side) || (side === 'customer' && 'name' in (sent || {}));
+/** a PATCH body with one of the party keys (a supplier has no nickname) */
+const carriesPartyKey = (sent, side) => PARTY_KEYS.some((item) => item in sent && !(side === 'supplier' && item === 'nickname'));
 /** the party half of a PATCH: its own answer (404 / 409 / 400 in words) or null when the body carries none */
 async function partyPatch(req, res, side) {
   if (!hasParty(req.body, side)) return null;
@@ -653,14 +656,14 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
 // @does A supplier id from the shop's own list -> we read that supplier's catalogue columns and products for drafting an order -> the catalogue, or not-on-your-list.
 router.get('/suppliers/:supplier_entity_id/catalogue', auth, ...checked('GET /suppliers/:supplier_entity_id/catalogue'), async (req, res) => {
   try {
-    const sid = req.params.supplier_entity_id;
+    const supplierEntityId = req.params.supplier_entity_id;
     /* SEC-91: a shop reads a supplier's catalogue only from ITS OWN supplier list (or its own); a stranger and an unknown id get the same refusal, so no name or id of anyone else comes back */
-    const linked = String(sid) === String(ctx(req)) || (await withEntity(ctx(req), (db) => db.query(`SELECT 1 FROM supplier_list WHERE owner_entity_id = $1 AND supplier_entity_id = $2`, [ctx(req), sid]))).rows.length > 0;
+    const linked = String(supplierEntityId) === String(ctx(req)) || (await withEntity(ctx(req), (db) => db.query(`SELECT 1 FROM supplier_list WHERE owner_entity_id = $1 AND supplier_entity_id = $2`, [ctx(req), supplierEntityId]))).rows.length > 0;
     if (!linked) return problem(req, res, { status: 404, ...words.notOnYourList() });
     const sup = await query(
       `SELECT identity_id, display_name, bridge_id, currency_code, business_status
        FROM identities WHERE identity_id = $1 AND identity_type = 'entity' AND COALESCE(sealed, false) = false`,
-      [sid]
+      [supplierEntityId]
     );
     const supplier = sup.rows[0] || null;
     if (!supplier) return problem(req, res, { status: 404, ...words.notOnYourList() });
@@ -682,7 +685,7 @@ router.get('/suppliers/:supplier_entity_id/catalogue', auth, ...checked('GET /su
     //     bilateral consent, which supplier_list does not model. Do not add one until it does.
     const view = await catalogueView.buildPublicView({
       entity: supplier,
-      asOwner: String(sid) === String(ctx(req)) /* an entity reading its OWN catalogue sees it whole — Record a sale, Our own stock (2026-09-05) */,
+      asOwner: String(supplierEntityId) === String(ctx(req)) /* an entity reading its OWN catalogue sees it whole — Record a sale, Our own stock (2026-09-05) */,
       query,
       withEntity,
       catalogueBuild,
