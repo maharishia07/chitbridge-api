@@ -53,7 +53,7 @@ t('a 0% line of a claimed-later entry does not move (only taxable lines)', () =>
   assert.strictEqual(net(q2.filter((row) => row.code === '5010'), 'purchases'), 0);
 });
 t('the close holds back what still waits (15.00), and what is claimed in a later period; never an as-booked or an already-claimed entry', () => {
-  const position = { entries: [entry(), entry({ id: 'e2', state: 'claimed', claimed_in: 'BAS:2026-Q3', claimed_end: '2027-03-31', tax_minor: 700 }), entry({ id: 'e3', state: 'claimed', as_booked: true, tax_minor: 900 }), entry({ id: 'e4', posting: '2026-11-02', tax_minor: 400 })] };
+  const position = { currency: 'AUD', entries: [entry(), entry({ id: 'e2', state: 'claimed', claimed_in: 'BAS:2026-Q3', claimed_end: '2027-03-31', tax_minor: 700 }), entry({ id: 'e3', state: 'claimed', as_booked: true, tax_minor: 900 }), entry({ id: 'e4', posting: '2026-11-02', tax_minor: 400 })] };
   assert.strictEqual(W.holdBackAt(position, '2026-09-30'), 1500 + 700, 'posted by the end: waiting + claimed later; e3 as booked, e4 posted after');
   assert.strictEqual(W.holdBackAt(null, '2026-09-30'), 0);
 });
@@ -81,7 +81,7 @@ t('a return against a CLAIMED purchase stays and reduces 1B in its own period (1
   assert.strictEqual(net(rows, 'purchase_returns'), -5000);
 });
 t('the close holds back the waiting purchase NET of its return (10.00)', () => {
-  assert.strictEqual(W.holdBackAt({ entries: [withReturn()] }, '2026-09-30'), 1000);
+  assert.strictEqual(W.holdBackAt({ currency: 'AUD', entries: [withReturn()] }, '2026-09-30'), 1000);
 });
 console.log(`books-credit-waits: ${pass} ok, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
