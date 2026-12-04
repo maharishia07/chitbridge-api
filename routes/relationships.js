@@ -11,7 +11,7 @@
 // CARD 11-crm-and-marketing/relationships-routes
 const { frag } = require('../lib/sql-frag'); /* a built SQL fragment is marked; a value is a $n parameter */
 const express = require('express'), grantFront = require('../middleware/books-grant'), firm = require('../lib/crm-firm-read'); /* CON-165: the two list GETs below are the party pickers a firm seat reads under a books grant */
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), the party lists (firstPageOf) answer ONE default page when nothing is asked; the screens read them through apiEveryPage */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 const log = require('../lib/logger');
@@ -407,7 +407,7 @@ router.get('/suppliers', grantFront, auth, ...checked('GET /suppliers'), async (
     await partyFields.decorate(withEntity, owner, rows, 'supplier_entity_id', 'supplier');
     /* RAIL-146l: what the shop owes a supplier is purchase money - a login without can_see_costs gets null + cost_hidden (lib/dues-view R2), as on GET /dues and the CRM list; ONE can_see_costs read, the owner pays none */
     if (await require('../lib/cost').isCostBlind(req, owner)) rows.forEach(hideOwed);
-    res.json(firm.relationsFor(req, Object.assign({ count: rows.length }, PL.pageOut('suppliers', rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))), 'suppliers')); /* CON-165: the cut picker rows */
+    res.json(firm.relationsFor(req, Object.assign({ count: rows.length }, PL.pageOut('suppliers', rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))), 'suppliers')); /* CON-165: the cut picker rows */
   } catch (err) {
     problem(req, res, failed(err, req, 'Get suppliers failed'));
   }
@@ -640,7 +640,7 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
     res.json(
       Object.assign(
         { q: text, count: results.filter((item) => item && item.state === 'has').length, searched: rows.length },
-        PL.pageOut('results', results, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))
+        PL.pageOut('results', results, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))
       )
     );
   } catch (err) {
@@ -729,6 +729,7 @@ router.get('/customers', grantFront, auth, ...checked('GET /customers'), require
     let _g = true,
       _seg = customerGroups.SEGMENT_SQL;
     const _email = require('../lib/party-contact').emailSql('i', '$1', await require('../lib/party-contact').ready());
+    /** the customer list read, run again by the loop below when a column or table is not migrated yet */
     const _run = () =>
       withEntity(owner, (db) =>
         db.query(
@@ -749,22 +750,22 @@ router.get('/customers', grantFront, auth, ...checked('GET /customers'), require
         )
       );
     /* no party_item yet (42P01) → the segment without high_value, as before b273 */
-    let r;
-    for (let count = 0; !r && count < 3; count++) {
+    let read;
+    for (let count = 0; !read && count < 3; count++) {
       try {
-        r = await _run();
+        read = await _run();
       } catch (e) {
         if (e && e.code === '42703' && _g) _g = false;
         else if (e && e.code === '42P01' && _seg !== customerGroups.SEGMENT_SQL_BASE) _seg = customerGroups.SEGMENT_SQL_BASE;
         else throw e;
       }
     }
-    const rows = (segment ? r.rows.filter((item) => item.segment === segment) : r.rows).map((item) =>
+    const rows = (segment ? read.rows.filter((item) => item.segment === segment) : read.rows).map((item) =>
       Object.assign(item, { groups: Array.isArray(item.groups) ? item.groups : [] })
     );
     await partyFields.decorate(withEntity, owner, rows, 'customer_identity_id', 'customer');
     rows.forEach((item) => { item.phone = require('../lib/party-phone').phoneOf(item); delete item.otp_contact; }); /* drift 35a: customer dues are books money, null + cost_hidden for the seat GET /dues refuses, as GET /crm/parties; lens-sec 1129: the login phone is not a contact */ /* lens-sec 1129 (23b4c8830): the login phone is never a party's contact; decorate has used it for a minted party's phone above, the column itself is not sent */
-    res.json(firm.relationsFor(req, Object.assign({ count: rows.length, groups_migrated: _g }, PL.pageOut('customers', rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))), 'customers')); /* CON-165: a firm seat under a grant reads the cut picker rows */
+    res.json(firm.relationsFor(req, Object.assign({ count: rows.length, groups_migrated: _g }, PL.pageOut('customers', rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))), 'customers')); /* CON-165: a firm seat under a grant reads the cut picker rows */
   } catch (err) {
     problem(req, res, failed(err, req, 'Get customers failed'));
   }

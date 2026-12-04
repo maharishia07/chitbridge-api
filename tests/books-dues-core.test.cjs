@@ -42,7 +42,12 @@ const call = (port, p) => new Promise((done) => {
     else {
       const gold = JSON.parse(fs.readFileSync(GOLD, 'utf8'));
       ok('there is a golden of every request', Object.keys(gold).length === Object.keys(got).length, Object.keys(gold).join());
-      Object.keys(got).forEach((u) => ok(u + ' answers byte for byte as before the move', gold[u] && gold[u].status === got[u].status && gold[u].body === got[u].body, got[u].body.slice(0, 200)));
+      /* PG-1 (4 Dec 2026): the answer gained the page facts (total · limit · more · next) and, on the finance views, groups. Strip exactly those keys and the money is STILL byte for byte the answer before the move. */
+      const PAGE_KEYS = ['total', 'limit', 'more', 'next', 'groups'];
+      const withoutPage = (text) => { try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !Array.isArray(o.parties)) return text; PAGE_KEYS.forEach((k) => { delete o[k]; }); return JSON.stringify(o); } catch (e) { return text; } };
+      Object.keys(got).forEach((u) => ok(u + ' answers byte for byte as before the move (less the page keys)', gold[u] && gold[u].status === got[u].status && gold[u].body === withoutPage(got[u].body), got[u].body.slice(0, 200)));
+      const page = JSON.parse(got['/dues'].body);
+      ok('/dues carries the page facts: total 2 parties · limit 100 · no more · no next', page.total === 2 && page.limit === 100 && page.more === false && page.next === null, JSON.stringify([page.total, page.limit, page.more, page.next]));
     }
     ok('the money is really there (not an empty page matching an empty golden)', JSON.parse(got['/dues'].body).parties.length === 2 && JSON.parse(got['/dues?side=customer'].body).parties[0].balance_minor > 0 && JSON.parse(got['/dues?side=supplier'].body).parties[0].balance_minor < 0 && JSON.parse(got['/dues?side=supplier'].body).parties.length === 1, got['/dues'].body.slice(0, 300));
     ok('the cost-blind reader gets no supplier money (the seat rule stays in the route)', JSON.parse(got['/dues (cost-blind reader)'].body).cost_hidden === true, got['/dues (cost-blind reader)'].body.slice(0, 200));

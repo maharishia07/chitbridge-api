@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 237 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 236 | `rows` | `crm.js` | still in them: |
+| 237 | `rows` | `crm.js` | still in them: |
 | 217 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 204 | `words` | `variant.browser.js` |  |
 | 170 | `withEntity` | `books-hooks.js` |  |
@@ -21,7 +21,7 @@ of file each thing is; this says what already does the job.
 | 134 | `list` | `cap-flag.js` |  |
 | 131 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 129 | `entry` | `books-store.js` |  |
-| 119 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
+| 120 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 112 | `next` | `dayopen.js` | the next thing to do — |
 | 111 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
@@ -56,10 +56,10 @@ of file each thing is; this says what already does the job.
 | 73 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 73 | `host` | `chit-sheet.js` |  |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
+| 72 | `account` | `home-facts.js` | OMITTED: |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 71 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 71 | `facts` | `bill-steps.js` | MY state_log — |
-| 71 | `account` | `home-facts.js` | OMITTED: |
 | 71 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 70 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 70 | `view` | `books-payables.js` | group: |
@@ -98,10 +98,10 @@ of file each thing is; this says what already does the job.
 | 50 | `rules` | `docnumber.js` | the rule set for a country — |
 | 49 | `shell` | `pick.js` |  |
 | 48 | `order` | `cap-iddocs.js` | var LIST = null; |
+| 48 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 47 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 47 | `entries` | `books-store.js` |  |
 | 47 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
-| 47 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 46 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 46 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 45 | `guard` | `amend.js` | would disturb what has gone out. |
