@@ -11,12 +11,15 @@
  */
 const DECL = /^(?:async\s+)?function\s+(\w+)|^(?:const|let)\s+(\w+)\s*=\s*(?:async\s*)?(?:function|\([^)]*\)\s*=>|\w+\s*=>)|^ {2}(?:async\s+)?(\w+)\s*\([^)]*\)\s*\{\s*$/;
 
+const KEYWORDS = new Set(['if', 'for', 'while', 'switch', 'catch', 'with', 'return']);
+
 /** the declarations of one file as [offset, name], in order */
 function declarationsOf(text) {
   const out = []; let offset = 0;
   for (const line of text.split('\n')) {
     const found = DECL.exec(line);
-    if (found) out.push([offset, found[1] || found[2] || found[3]]);
+    const name = found && (found[1] || found[2] || found[3]);
+    if (name && !KEYWORDS.has(name)) out.push([offset, name]); /* "  if (x) {" at two spaces is a statement, never a method */
     offset += line.length + 1;
   }
   return out;

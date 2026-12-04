@@ -135,4 +135,40 @@ t('figures: an as-at word the register states for a /api/books route is what its
   }
   assert.deepStrictEqual(wrong, []);
 });
+/* ---- SIGN (INT-01): the register says, per route reader, whether the amount it answers for what is OWED is positive or negative. The data shapes do not change; the convention is explicit.
+   owed_positive = the size of what is owed, positive · owed_negative = a debt we owe is negative (a credit-side net) · natural = debit positive, credit negative, as the books carry it.
+   Enforced: every fact states one of the three; a stated source pin is still in the file that makes the sign; a stated fixture field, read from a stored real answer (tests/fixtures/truth-sign-in-circle5.json: a supplier we owe INR 2,900.00), has the sign the register says.
+   Not enforced: a route with no pin and no fixture field (the register says so by leaving them out); the customer side (the fixture has no customer owing). */
+const SIGNS = ['owed_positive', 'owed_negative', 'natural'];
+const SIGN_FIXTURE = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'truth-sign-in-circle5.json'), 'utf8'));
+/** "crm.parties[party_no=P-00001].dues.balance_minor" -> the value in the fixture (undefined when a step is missing) */
+const valueAt = (root, route) => route.split('.').reduce((node, step) => {
+  if (node === undefined || node === null) return undefined;
+  const keyed = /^(\w+)\[(\w+)=([^\]]+)\]$/.exec(step);
+  return keyed ? (node[keyed[1]] || []).find((item) => String(item[keyed[2]]) === keyed[3]) : node[step];
+}, root);
+const signOk = (sign, value) => (sign === 'owed_positive' ? value > 0 : sign === 'owed_negative' ? value < 0 : true);
+t('sign hostile: a stated sign that contradicts the fixture value is caught; the matching one is quiet', () => {
+  const fixture = { a: { rows: [{ code: '2100', net_minor: -290000 }] } };
+  assert.strictEqual(signOk('owed_positive', valueAt(fixture, 'a.rows[code=2100].net_minor')), false);
+  assert.strictEqual(signOk('owed_negative', valueAt(fixture, 'a.rows[code=2100].net_minor')), true);
+  assert.strictEqual(valueAt(fixture, 'a.rows[code=9999].net_minor'), undefined);
+});
+t('sign: every route reader of every figure states one of owed_positive, owed_negative, natural', () => {
+  assert.deepStrictEqual(REGISTER.figures.flatMap((f) => f.facts.filter((x) => !SIGNS.includes(x.sign)).map((x) => f.key + ' ' + x.route + ' sign=' + x.sign)), []);
+});
+t('sign: each source pin is still in its file (a change of the line that makes the sign needs a review of the register)', () => {
+  const lost = [];
+  for (const figure of REGISTER.figures) for (const fact of figure.facts) if (fact.sign_pin && !read(fact.sign_pin.file).includes(fact.sign_pin.snippet)) lost.push(figure.key + ' ' + fact.route + ' pin gone from ' + fact.sign_pin.file);
+  assert.deepStrictEqual(lost, []);
+});
+t('sign: each stated fixture field has the sign the register says (real answers of a shop that owes a supplier)', () => {
+  const wrong = [];
+  for (const figure of REGISTER.figures) for (const fact of figure.facts) {
+    if (!fact.sign_field) continue;
+    const value = valueAt(SIGN_FIXTURE, fact.sign_field);
+    if (typeof value !== 'number' || !signOk(fact.sign, value)) wrong.push(figure.key + ' ' + fact.route + ' ' + fact.sign_field + ' = ' + value + ' is not ' + fact.sign);
+  }
+  assert.deepStrictEqual(wrong, []);
+});
 console.log(process.exitCode ? 'readers-one-rule FAILED' : 'readers-one-rule ok (' + pass + ' checks)');
