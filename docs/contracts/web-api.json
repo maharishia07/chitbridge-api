@@ -3709,8 +3709,6 @@
    "status": 200,
    "example": {
     "migrated": true,
-    "by_offer": [],
-    "by_offer_migrated": true,
     "days": 14,
     "sent_n": 2,
     "came_back_n": 2,

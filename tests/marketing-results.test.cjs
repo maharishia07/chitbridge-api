@@ -124,6 +124,13 @@ const bill = (i, id, daysAgo, extra) => Object.assign({ chit_id: id, counterpart
     assert.ok(entry && entry.status === 200); ['customers', 'sent_n', 'came_back_n', 'days', 'money', 'why', 'total', 'page', 'limit'].forEach((key) => assert.ok(key in entry.example, key));
     assert.deepStrictEqual(entry.optional.slice().sort(), ['code', 'say']);
   });
+  await t('MK-C: by_offer (the books tagged sales) rides the answer ONLY with ?with=offer; the default answer keeps its trips and keys', async () => {
+    world.byOffer = { migrated: true, rows: [{ offer_id: 'O1', sales_minor: 9000, entries: 1 }] };
+    const plain = await R.cameBack('E1', { now: NOW }), asked = await R.cameBack('E1', { now: NOW, query: { with: 'offer' } });
+    assert.ok(!('by_offer' in plain) && !('by_offer_migrated' in plain), 'no by_offer by default');
+    assert.deepStrictEqual(asked.by_offer, [{ offer_id: 'O1', sales_minor: 9000, entries: 1 }]); assert.strictEqual(asked.by_offer_migrated, true);
+    world.byOffer = { migrated: true, rows: [] };
+  });
   srv.close();
   console.log('\n' + (failed ? 'FAILURES above - ' : '') + n + ' checks passed' + (failed ? ', ' + failed + ' failed' : ''));
   process.exit(failed ? 1 : 0);
