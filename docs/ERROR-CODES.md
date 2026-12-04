@@ -120,6 +120,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | COUNTRY_NOT_OFFERED | 422 | Country not open yet | That country is not open for new businesses yet. | Pick a country from the list. | country-setup | 2026-12-01 |
 | COUNTRY_SETUP_ZONE | 400 | Time zone needed | Pick the shop time zone from the ones offered for this country. | Choose one zone from the list shown. | country-setup | 2026-11-17 |
 | COUNT_MOVED | 409 | The count moved | The count has changed since you looked, so nothing was accepted. | Open the bill again to see the new figure. | chits | 2026-11-21 |
+| CREDIT_CLAIMS_TOO_MANY | 422 | Too many purchases to claim at once | This close would claim more than 5,000 purchases at once. Close an earlier period first. | Close the oldest open period, then this one. | cb-accounting | 2026-12-04 |
 | CURRENCY_NEEDED | 400 | Statement currency needed | Say which currency this statement is in. Nothing is assumed. | Pick the currency and send it again. | books | 2026-11-17 |
 | CURSOR_INVALID | 400 | Page marker not valid | That page marker did not come from this list. | Start again from the newest statements. | books | 2026-11-17 |
 | DEP_METHOD_POSTED | 422 | Depreciation method already used | This asset has depreciation posted, so its method cannot be changed. | Reverse its depreciation first if the method was wrong, then choose again. | books | 2026-12-03 |
@@ -520,6 +521,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NO_LINES | 400 | No lines sent | Send at least one line. | Add a line and send again. | tax | 2026-10-23 |
 | NO_MONEY | 422 | No money set | This shop has not said which money its books are kept in. | Set the money in Country setup. | catalogue-view | 2026-10-22 |
 | NO_PHONE | varies | No phone | This person has no phone number, so no offer was sent. | Add a phone number to their card. | crm-groups | 2026-10-22 |
+| OVERDUE | varies | Overdue bill | They have an overdue bill and were not chosen for this send. | Tick them in the list to include them. | crm-groups | 2026-12-04 |
 | NO_PIN_SET | 400 | No PIN set | No PIN is set yet. | Set your PIN when you sign in. | actors | 2026-10-23 |
 | NO_PLATFORM_ROOT | 404 | No platform operator | This installation has no platform operator set up. | Only the platform operator can use this. | platformroot | 2026-10-22 |
 | NO_PRICE | 422 | No price for a line | A line has no price on the shelf and none was sent. | Set its price on the shelf, or send one. | tax | 2026-10-23 |
@@ -863,6 +865,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CREDIT_NOTE_REASON_MISSING | 422 | Credit note needs a reason | A credit note here must say why it is issued, so it was not sent. Nothing was saved. | Add a short reason, such as goods returned or price corrected, and send it again. | accounting | 2026-11-22 |
 | STANDARD_UNKNOWN | 422 | Standard not known | That standard or document is not one we know, so nothing was recorded. | Check the names against your readiness list and send it again. | rail | 2026-11-22 |
 | MOVE_IN_MINT_BUSY | 409 | Move in numbers busy | Nothing was imported: the numbers for the new contacts could not be taken just now. | Try the same file again. | connect | 2026-11-27 |
+| MOVE_IN_OWNER_ONLY | 403 | Move in is the owner's | Your seat can check a client's move-in file, but only the owner can import it. Nothing was imported. | Send the owner the file, or ask them to import it. | connect | 2026-12-04 |
 | FIRM_DIRECTION | 409 | Connected the other way round | These two businesses are already connected the other way round: the firm is always the one that looks after the books. | Open your requests to see where it stands. | network | 2026-11-28 |
 | ASK_LIMIT | 429 | Too many requests to connect | You or that business have had a lot of requests to connect lately. | Wait for answers, or try again later. | network | 2026-11-28 |
 | ASK_COOLING_OFF | 429 | Refused a short while ago | That business refused your request a short while ago. | Try again a little later. | network | 2026-11-28 |

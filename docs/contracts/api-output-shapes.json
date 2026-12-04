@@ -5441,6 +5441,7 @@
       "schema": {
         "type": "object",
         "required": [
+          "as_at",
           "currency",
           "period",
           "sales",
@@ -5450,6 +5451,9 @@
           "cost_hidden"
         ],
         "properties": {
+          "as_at": {
+            "type": "string"
+          },
           "currency": {
             "type": "string"
           },
@@ -6058,6 +6062,9 @@
           "needs_answer": {},
           "emirates": {},
           "staggers": {
+            "type": "object"
+          },
+          "credit_waiting": {
             "type": "object"
           },
           "unsupported_input": {
@@ -8821,6 +8828,12 @@
                     "overdue": {
                       "type": "boolean"
                     },
+                    "overdue_days": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "unknown": {
                       "type": "boolean"
                     },
@@ -9099,6 +9112,12 @@
               },
               "overdue": {
                 "type": "boolean"
+              },
+              "overdue_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "unknown": {
                 "type": "boolean"
@@ -15040,7 +15059,8 @@
           "sent",
           "sent_n",
           "failed_n",
-          "refused_n"
+          "refused_n",
+          "overdue"
         ],
         "properties": {
           "key": {
@@ -15085,6 +15105,12 @@
           },
           "refused_n": {
             "type": "number"
+          },
+          "overdue": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           },
           "refusals_logged": {},
           "refusals_unlogged": {}
@@ -38860,6 +38886,15 @@
           "limit"
         ],
         "properties": {
+          "by_offer": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "by_offer_migrated": {
+            "type": "boolean"
+          },
           "migrated": {
             "type": "boolean"
           },
@@ -52193,7 +52228,8 @@
                 "vertical",
                 "capabilities",
                 "is_default",
-                "ready"
+                "ready",
+                "declares_firm"
               ],
               "properties": {
                 "key": {
@@ -52213,6 +52249,9 @@
                   "type": "boolean"
                 },
                 "ready": {
+                  "type": "boolean"
+                },
+                "declares_firm": {
                   "type": "boolean"
                 }
               },
