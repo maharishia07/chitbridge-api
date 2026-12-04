@@ -55,14 +55,13 @@ const call = (port, method, p, body) => new Promise((done) => {
   const waiting = r.body.credit_waiting || {};
   eq('hand: 1B counts only the purchase that needs no invoice, A$82.50 incl GST: 7.50', box1B.amount_minor, 750);
   eq('credit_waiting on the wire: 1 purchase, 15.00 AUD, the original period named', [waiting.count, waiting.tax_minor, waiting.currency, (waiting.items || []).map((item) => item.tax_minor)], [1, 1500, 'AUD', [1500]]);
+  ok('unsupported_input is omitted while a purchase waits (the credit is not claimed): ' + typeof r.body.unsupported_input, r.body.unsupported_input === undefined);
   ok('two carried totals tie: 1B + waiting = the GST on both purchases (22.50)', box1B.amount_minor + waiting.tax_minor === 2250);
-  /* mutation: the pack's rule removed (a 1.0.4 period): the whole 22.50 is back in 1B and credit_waiting is absent */
-  const pack = X.B.packOf({ country: 'AU' }), rule = pack.returns.creditWaits;
-  try { delete pack.returns.creditWaits; } catch (err) { console.log('   note: the pack is frozen here, the mutation is skipped'); }
-  const before = await ask('GET', '/returns?period=2026-Q1');
-  pack.returns.creditWaits = rule;
-  const boxBefore = (before.body.boxes || []).find((box) => box.code === '1B') || {};
-  ok('mutation (no creditWaits rule): 1B is 22.50 again and credit_waiting is absent: the test bites', boxBefore.amount_minor === 2250 && before.body.credit_waiting === undefined);
+  /* the other direction: the same shop read under pack 1.0.4 (a restamp-free shop): the whole 22.50 is in 1B, credit_waiting is absent and the old claim-with-no-invoice reading is back */
+  await X.store.saveSetting(X.db, AU, { enabled: true, country: 'AU', pack_version: '1.0.4' });
+  const older = await ask('GET', '/returns?period=2026-Q1');
+  const olderBox = (older.body.boxes || []).find((box) => box.code === '1B') || {};
+  ok('pack 1.0.4: 1B is 22.50 again, credit_waiting is absent and unsupported_input is back: the test bites both ways', olderBox.amount_minor === 2250 && older.body.credit_waiting === undefined && !!older.body.unsupported_input, JSON.stringify([olderBox.amount_minor, older.body.credit_waiting, !!older.body.unsupported_input]));
   server.close();
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;

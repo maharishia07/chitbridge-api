@@ -69,7 +69,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   const box = (r, code) => (r.body.boxes || []).find((b) => b.code === String(code)) || {};
 
   /* ── an Australian shop: the ledger on under the AU pack; July · August · September sales and a September purchase (Q1), an October sale (Q2) ── */
-  await X.store.saveSetting(X.db, AU, { enabled: false, country: 'AU' });
+  await X.store.saveSetting(X.db, AU, { enabled: false, country: 'AU', pack_version: '1.0.4' }); /* these figures are the claim-with-no-invoice reading (unsupported_input) that a shop on pack 1.0.4 keeps; pack 1.0.5 waits (tests/books-credit-waits-wire) */
   const en = await q('POST', '/enable', {});
   ok('AU: the ledger is on — the AU pack, AUD, the year from July', en.status === 200 && en.body.ok && en.body.fiscal_year === '2026-27' && codeOfRole(AU, 'gst_collected') === '2200', JSON.stringify(en.body));
   X.T.parties.push({ owner: AU, party_id: SUPP, party_no: 'P-00001', name: 'Metcash', supplier: true, credit_days: 30 });

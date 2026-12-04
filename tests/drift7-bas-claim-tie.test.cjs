@@ -41,7 +41,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   const srv = app.listen(0); const port = srv.address().port;
   const q = (m, p, b) => call(port, m, '/api/books' + p, b);
   const realDay = K.dayOf; K.dayOf = (ts, c) => (ts instanceof Date && Math.abs(ts.getTime() - Date.now()) < 5000 ? '2026-10-20' : realDay(ts, c));
-  await X.store.saveSetting(X.db, AU, { enabled: false, country: 'AU' });
+  await X.store.saveSetting(X.db, AU, { enabled: false, country: 'AU', pack_version: '1.0.4' }); /* the claim-with-no-invoice reading a shop on pack 1.0.4 keeps; pack 1.0.5 waits (tests/books-credit-waits-wire) */
   const en = await q('POST', '/enable', {});
   ok('AU: the ledger is on', en.status === 200 && en.body.ok, JSON.stringify(en.body));
   X.T.parties.push({ owner: AU, party_id: SUPP, party_no: 'P-00001', name: 'Metcash', supplier: true, credit_days: 30 });
