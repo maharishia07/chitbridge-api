@@ -74,6 +74,7 @@ async function viewFolder(e, id) {
 router.get('/', auth, ...checked('GET /'), async (req, res) => {
   try {
     const e = ent(req);
+    /** reads the folder rows, with or without the scope columns (a shop whose migration has not run answers without) */
     const readFolders = (withScope) =>
       withEntity(e, (db) =>
         db.query(

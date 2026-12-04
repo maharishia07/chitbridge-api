@@ -82,7 +82,7 @@ function actorScope(req) {
 /** step 2 of GET /messages: the badge count of unread external messages, scoped the same way as the list. */
 async function countUnreadMessages(req, { params, actorCond }) {
   /* ⚠️ THE SAME ACTOR SCOPE AS THE LIST: a badge counting what the actor cannot open would leak HOW MANY customer conversations the business has. */
-  const c = await withEntity(entityIdOf(req), (db) =>
+  const counted = await withEntity(entityIdOf(req), (db) =>
     db.query(
       `SELECT count(*)::int AS n FROM chit_messages m
           WHERE m.thread_type = 'external'
@@ -93,7 +93,7 @@ async function countUnreadMessages(req, { params, actorCond }) {
       params
     )
   );
-  return (c.rows[0] && c.rows[0].n) || 0;
+  return (counted.rows[0] && counted.rows[0].n) || 0;
 }
 /** step 3 of GET /messages: the external messages that still want this caller, newest first, at most 200. */
 async function listMessageRows(req, all, { params, actorCond }) {

@@ -5833,9 +5833,9 @@ router.post(
           const aud = await withEntity(entity_id, (db) =>
             db.query(`SELECT sender_entity_id, all_recipients FROM chit_header WHERE chit_id = $1 AND entity_id = $2 LIMIT 1`, [chit_id, entity_id])
           );
-          const h = aud.rows[0] || {};
+          const header = aud.rows[0] || {};
           const others = (
-            disputeRoster || [h.sender_entity_id].concat((Array.isArray(h.all_recipients) ? h.all_recipients : []).map((x) => x && x.entity_id))
+            disputeRoster || [header.sender_entity_id].concat((Array.isArray(header.all_recipients) ? header.all_recipients : []).map((x) => x && x.entity_id))
           ).filter((x) => x && String(x) !== String(entity_id));
           if (others.length) require('../lib/events').notifyAfter(res, others, { kind: 'message', id: chit_id, who: display_name || null });
         } catch (e) {
