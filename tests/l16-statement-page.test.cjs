@@ -36,9 +36,12 @@ function stub(pageRows) {
 (async () => {
   schema.hasTable = async () => true;
   const months = ['2026-10', '2026-11'];
-  await t('limit: a whole number 1 to 100, else a sentence (400)', () => {
-    for (const bad of ['0', '101', 'x', '2.5', '']) assert.throws(() => BSP.limitOf(bad), (err) => err.code === 'LIMIT_INVALID' && err.status === 400, bad);
+  await t('limit: a whole number 1 to 200 (the contract maximum, PG-4), else ONE sentence (400)', () => {
+    for (const bad of ['0', '201', 'x', '2.5', '']) assert.throws(() => BSP.limitOf(bad), (err) => err.code === 'LIMIT_INVALID' && err.status === 400, bad);
     assert.strictEqual(BSP.limitOf('25'), 25);
+    assert.strictEqual(BSP.limitOf('200'), 200);
+    assert.strictEqual(BSP.MAX_LIMIT, require('../lib/bounds').LIMIT_MAX);
+    assert.throws(() => BSP.limitOf('201'), (err) => /1 to 200./.test(err.message));
   });
   await t('cursor: round-trips, and a made-up one is a sentence (400)', () => {
     const c = BSP.cursorOf({ period_to: '2026-11-20', seq: '9' });
@@ -60,6 +63,11 @@ function stub(pageRows) {
     assert.ok(out.cells.every((cell) => 'overlaps' in cell && 'newest_id' in cell && 'newest_name' in cell && 'newest_to' in cell));
     assert.ok(db.log.some((q) => /ORDER BY period_to DESC, seq DESC LIMIT 3/.test(q.sql)), 'asks for size + 1 to know whether more exist');
     assert.ok(db.log.every((q) => /period_from <=|GROUP BY/.test(q.sql) || /file_id = ANY/.test(q.sql)), 'every statement is the window, a group or the page events: none reads the whole box');
+  });
+  await t('no limit asked (PG-4): a first page of DEFAULT_LIMIT, never the whole box', async () => {
+    const db = stub([row(1, '2026-10-31')]);
+    await BSP.list(db, E, { accounts: [A1], chart: [], months });
+    assert.ok(db.log.some((q) => new RegExp('ORDER BY period_to DESC, seq DESC LIMIT ' + (BSP.DEFAULT_LIMIT + 1)).test(q.sql)));
   });
   await t('the last page has no next', async () => {
     const out = await BSP.list(stub([row(1, '2026-10-31')]), E, { accounts: [A1], chart: [], months, limit: '25' });

@@ -41,9 +41,15 @@ t('pages of 100: 100 then 50, in the same order, no row lost or doubled', () => 
   assert.deepStrictEqual(p1.clients.concat(p2.clients).map((c) => c.name), ALL.map((c) => c.name));
   assert.strictEqual(p1.paging.total, p2.paging.total);
 });
-t('no page words: every one of the 150 (the web reads it this way)', () => {
-  const p = P.pageOf(ALL, P.pageAsked({}), {});
-  assert.deepStrictEqual([p.clients.length, p.paging.total, p.paging.has_more], [150, 150, false]);
+t('no page words (PG-5): the first page of up to 200 - all 150 here, has_more false', () => {
+  assert.strictEqual(P.pageAsked({}), null);
+  const p = P.pageOf(ALL, P.firstPage({}), {});
+  assert.deepStrictEqual([p.clients.length, p.paging.total, p.paging.has_more, p.paging.limit], [150, 150, false, 200]);
+});
+t('no page words (PG-5) past the maximum: 250 clients answer 200 and has_more, the second page the other 50 (the web reader follows it)', () => {
+  const BIG = ALL.concat(ALL.slice(0, 100).map((r, i) => Object.assign({}, r, { name: 'Extra ' + i })));
+  const p1 = P.pageOf(BIG, P.firstPage({}), {}), p2 = P.pageOf(BIG, P.pageAsked({ page: '2', limit: String(p1.paging.limit) }), {});
+  assert.deepStrictEqual([p1.clients.length, p1.paging.total, p1.paging.has_more, p2.clients.length, p2.paging.has_more], [200, 250, true, 50, false]);
 });
 t('the band is over all 150 on every page: stage tiles 65 / 30 / 21 / 21 / 13 and they sum to the total', () => {
   for (const q of [{}, { limit: '200' }, { page: '1', limit: '100' }, { page: '2', limit: '100' }, { page: '1', limit: '10' }]) {

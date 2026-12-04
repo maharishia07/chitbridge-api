@@ -3,7 +3,7 @@
 -- ⚠️ WAITING FOR ATHI'S YES (money rule: a new rule on the ledger) · NOT RUN · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat.
 -- WHY  journal_line has a one-sided CHECK per row and an insert-only trigger, but nothing that an ENTRY adds up: a code bug posting debit 118000 against credit 100000 minor
 --      would be stored, and only the trial balance would show it. Standard double-entry practice is to enforce it at commit, so the lines of one entry may arrive in any order
---      inside one transaction (lib/books-store.js insertLines writes one entry's lines in a single INSERT, inside the posting transaction).
+--      inside one transaction (lib/books-store.js insertLines writes one entry's lines in chunks of 1,000 rows per INSERT, inside the posting transaction).
 -- WHAT a DEFERRABLE INITIALLY DEFERRED constraint trigger on journal_line: at COMMIT, for every entry that got a line in the transaction, SUM(dr_minor) must equal SUM(cr_minor)
 --      (base-currency minor units, the columns the trial balance uses) or the whole transaction fails (23514). It looks only at entries touched in the transaction, so
 --      existing rows are never re-checked and nothing is changed or deleted. It does NOT compare journal_entry.total_minor.

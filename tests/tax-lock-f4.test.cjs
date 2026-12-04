@@ -81,9 +81,12 @@ const call = (port, method, p, body) => new Promise((done) => {
   ok('an amendment without a reason is refused (400/422), August stays locked', noReason.status >= 400 && rowOf(2).status === 'soft_locked', JSON.stringify(noReason.body));
 
   /* 3 · a month of no closed period opens plainly, as before */
+  DAY = '2026-11-05'; /* October has ended, so it can be locked (a running month cannot) */
   await q('POST', '/periods/' + FY + '/4/lock', { reason: 'October done' });
   const plainOpen = await q('POST', '/periods/' + FY + '/4/unlock', { reason: 'one more bill' });
   ok('October (Q2, not closed) locks and unlocks plainly (200)', plainOpen.status === 200 && rowOf(4).status === 'open', JSON.stringify(plainOpen.body));
+  const openAgain = await q('POST', '/periods/' + FY + '/4/unlock', { reason: 'again' });
+  ok('AU4-07: unlocking October again (already open) is refused 422 in words, nothing changes', openAgain.status === 422 && /already open. Nothing was changed/.test(openAgain.body.message || openAgain.body.detail || ''), JSON.stringify(openAgain.body));
 
   /* 4 · year close, then the year reopened: the Q1 lock outlives the year close */
   await q('POST', '/periods/' + FY + '/3/lock', { reason: 'locked again' });
