@@ -75,7 +75,7 @@ const dayOf = (n) => new Date(Date.UTC(2020, 0, 1 + n)).toISOString().slice(0, 1
   const h2 = await get('/health?page=2');
   ok('health: page 2 is the last 10 rows', h2.status === 200 && h2.body.waiting.length === 10 && h2.body.page === 2, JSON.stringify([h2.body.waiting && h2.body.waiting.length, h2.body.page]));
   const hBig = await get('/health?limit=100000');
-  ok('health: ?limit= above the maximum is answered at 200 and says so (capped)', hBig.status === 200 && hBig.body.limit === 200 && hBig.body.waiting.length === 60 && hBig.body.capped === true, JSON.stringify([hBig.body.limit, hBig.body.waiting && hBig.body.waiting.length, hBig.body.capped]));
+  ok('health: ?limit= above the maximum is answered at 200 (S47 clamp), all 60 rows, and nothing is cut so no cap note', hBig.status === 200 && hBig.body.limit === 200 && hBig.body.waiting.length === 60 && !hBig.body.capped, JSON.stringify([hBig.body.limit, hBig.body.waiting && hBig.body.waiting.length, hBig.body.capped]));
   const hAll = await readAll('/health', 'waiting', 'limit=25');
   ok('health: a caller that needs every row follows the pages: 60 rows, each once', hAll.rows.length === 60 && distinct(hAll.rows, 'chit_id') === 60, JSON.stringify([hAll.rows.length, distinct(hAll.rows, 'chit_id')]));
 
