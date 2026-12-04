@@ -97,8 +97,8 @@ of file each thing is; this says what already does the job.
 | 51 | `hold` | `orders.js` |  |
 | 50 | `shell` | `pick.js` |  |
 | 50 | `rules` | `docnumber.js` | the rule set for a country — |
+| 49 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 48 | `order` | `cap-iddocs.js` | var LIST = null; |
-| 48 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 48 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 48 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 47 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
@@ -186,6 +186,7 @@ of file each thing is; this says what already does the job.
 | 27 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 27 | `held` | `books-grant-api.js` |  |
 | 27 | `side` | `books-grant-reports.js` |  |
+| 27 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 27 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 27 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 27 | `match` | `itemmatch.js` | actually state. |
@@ -208,4 +209,3 @@ of file each thing is; this says what already does the job.
 | 25 | `label` | `bill-privacy.js` | label(step, mine) — |
 | 25 | `round` | `convert.js` | round HALF UP at a fixed dp, not toFixed's binary surprise — |
 | 25 | `update` | `folder-rules.js` |  |
-| 25 | `totals` | `orders.js` | ONE READER for what an order comes to, so no screen adds up its own version |
