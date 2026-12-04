@@ -135,6 +135,14 @@ const newByParty = (bills, overdueOf) => {
     const geOne = (bills, lists) => { const out = new Map(); bills.forEach((bill, at) => { if ((lists[at] || []).includes('overdue') || Number(bill.days_overdue) >= 0) out.set(String(bill.party), (out.get(String(bill.party)) || 0) + Number(bill.owed_minor)); }); return out; };
     assert.notDeepStrictEqual(asObject(newByParty(BILLS, geOne)), asObject(oldByParty(BILLS)), '>= 0 days would count a bill due today');
   });
+  await t('cost-blind: after the fold a supplier row still loses the money of what is overdue and keeps the counts (dues-view blindDuesRow, W15-114/R4)', () => {
+    const view = require('../lib/dues-view'), needs = Needs.sumNeeds(NEEDS_ROWS);
+    const seen = view.blindDuesRow({ party_id: 'p9', side: 'supplier', balance_minor: -500, needs });
+    assert.strictEqual(seen.needs.overdue_minor, null);
+    assert.strictEqual(seen.needs.bills, needs.bills);
+    assert.strictEqual(seen.needs.parties, needs.parties);
+    assert.strictEqual(view.blindDuesRow({ party_id: 'p1', side: 'customer', needs }).needs.overdue_minor, 1950, 'a customer row is not purchase money');
+  });
   await t('fail closed: a pick that throws makes the sum throw (never a half-made total); a non-object pick adds nothing; a non-finite value adds 0, never NaN', () => {
     assert.throws(() => Keyed.sumKeyed([1], ['a'], () => { throw new Error('unreadable'); }), /unreadable/);
     assert.deepStrictEqual(Keyed.sumKeyed([1, 2], ['a'], () => 'text'), { a: 0 });
