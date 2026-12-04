@@ -21,4 +21,5 @@ for (const head of ROUTES) {
     console.log('  ok  ' + head.trim());
   } catch (e) { fail++; console.log('  FAIL ' + head.trim() + '\n      ' + e.message); }
 }
-console.log(fail ? fail + ' failed' : 'all ok'); process.exit(fail ? 1 : 0);
+console.log(fail ? fail + ' failed' : 'all ok');
+process.exitCode = fail ? 1 : 0;
