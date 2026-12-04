@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-paging-pg23.test.cjs — THE THREE BOOKS LISTS THAT ANSWERED EVERY ROW ARE PAGES (PG-2 / PG-3, 4 Dec 2026), THROUGH REAL EXPRESS, no database.
  *
@@ -108,5 +109,5 @@ const dayOf = (n) => new Date(Date.UTC(2020, 0, 1 + n)).toISOString().slice(0, 1
 
   srv.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((err) => { console.error(err); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((err) => { console.error(err); process.exitCode = 1; });
