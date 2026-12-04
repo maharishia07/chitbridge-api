@@ -1,3 +1,4 @@
+// @guard
 /**
  * marketing-one-overdue.test.cjs — MK-B (Athi 4 Dec 2026, docs #317): a customer with an overdue bill is left out of offer audiences by default.
  * THE PRINCIPLE: "overdue" is decided ONCE, by the books' dues (crm.markLate → party.dues.overdue, M149). Marketing code only READS that flag; it never ages a bill itself.
