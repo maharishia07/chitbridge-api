@@ -9,13 +9,14 @@ const Store = require('../lib/books-store');
 const NZ = require('../lib/reg-nz'), AE = require('../lib/reg-ae'), AU = require('../lib/reg-au'), IN = require('../lib/reg-in');
 let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
-const boxOf = (built, number) => built.boxes.find((item) => String(item.box) === String(number));
+const boxOf = (built, number) => built.boxes.find((item) => String(item.code !== undefined ? item.code : item.box) === String(number));
 (async () => {
   const real = Store.taxedIncomeLines;
   let asked = null, calls = 0, lines = [{ code: 4290, dr_minor: '0', cr_minor: '25000' }];
   Store.taxedIncomeLines = async (db, e, from, to, role, skip) => { calls++; asked = { role, skip }; return lines; };
   const CHART = ['sales', 'sales_returns', 'sales_zero_rated', 'sales_exempt', 'sales_unanswered'].map((role) => ({ role, nature: 'income' })).concat([{ role: 'other_income', nature: 'income' }, { role: 'purchases', nature: 'expense' }]);
-  const read = async (pack, base) => { const rows = base.slice(); await Taxed.addTaxedRows({}, 'shop', { pack, chart: CHART }, '2026-10-01', '2026-10-31', rows); return rows; };
+  const EMPTY_DB = { query: async () => ({ rows: [] }) }; // every other reader of addTaxedRows (stated exports, adjustments, input tax, taxed-only) finds nothing
+  const read = async (pack, base) => { const rows = base.slice(); await Taxed.addTaxedRows(EMPTY_DB, 'shop', { pack, chart: CHART }, '2026-10-01', '2026-10-31', rows); return rows; };
   // NZ
   const nzBase = [{ code: '4000', role: 'sales', dr_minor: 0, cr_minor: 100000 }, { code: '2200', role: 'output_gst', dr_minor: 0, cr_minor: 18750 }];
   let rows = await read(NZ, nzBase);
@@ -35,7 +36,7 @@ const boxOf = (built, number) => built.boxes.find((item) => String(item.box) ===
   rows = await read(AE, aeBase);
   eq(asked.role, 'output_vat', 'AE reads the taxed income by its own output role');
   const box1 = boxOf(AE.returns.build(AE, '2026-10', rows, { emirate: null }), 1);
-  eq([box1.amount_minor, box1.vat_minor], [125000, 6250], 'AE Box 1 counts the commission (VAT-exclusive)');
+  eq([box1.amount_minor, box1.tax_minor !== undefined ? box1.tax_minor : box1.vat_minor], [125000, 6250], 'AE Box 1 counts the commission (VAT-exclusive)');
   eq(boxOf(AE.returns.build(AE, '2026-10', aeBase, { emirate: null }), 1).amount_minor, 100000, 'AE without taxed income: unchanged');
   // AU keeps its own role; IN (four heads) is not read through rows at all
   rows = await read(AU, [{ code: '4000', role: 'sales', dr_minor: 0, cr_minor: 100000 }]);
