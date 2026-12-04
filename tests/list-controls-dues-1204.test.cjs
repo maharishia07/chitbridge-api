@@ -12,7 +12,7 @@ const books = read('routes/books.js'), contract = read('lib/books-contract.js');
 t('one handler serves the page and the ids', () => {
   assert.ok(/const duesRoute = \(idsOnly\) => async \(req, res\) => \{/.test(books));
   assert.ok(/router\.get\('\/dues', auth, moneyReader, onDues, \.\.\.checked\('GET \/dues'\), duesRoute\(false\)\);/.test(books));
-  assert.ok(/router\.get\('\/dues\/ids', auth, moneyReader, onDues, \.\.\.checked\('GET \/dues\/ids'\), duesRoute\(true\)\);/.test(books));
+  assert.ok(/router\.get\('\/dues\/ids', auth, moneyReader, onDues, \.\.\.checked\('GET \/dues\/ids'\), \(req, res\) => duesRoute\(true\)\(req, res\)\.catch\(\(err\) => problem\(req, res, refusalOf\(err, req\)\)\)\);/.test(books), 'the ids door is the same duesRoute(true), with its error shape visible on the route');
 });
 t('the search and sort run after the seat cut and before the page is cut', () => {
   const at = books.indexOf('const whole = await forReader('), apply = books.indexOf('ListControls.apply(DUES_ROUTE, whole.parties, req.query)'), page = books.indexOf('Dues.pageOfParties(matched');
