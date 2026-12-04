@@ -1844,6 +1844,7 @@ The five ride beside `items[]`. web `public/app/core.js` SIBS now lists them, so
 | Route | Key | Meaning |
 |---|---|---|
 | GET /api/books/overview | `year_split` | present only when the period crosses the shop's year start: `at` (first day of the new year), `before` and `after` ({from, to, income_minor, expenses_minor, profit_minor}, each year's own P&L; the totals above are their sum), `partial` (true when the books began inside the period: the part before is empty because there was no ledger) |
+| GET /api/books/overview | `as_at` out · `asOf` in | INT-03 (4 Dec 2026): the day the whole read is at (`YYYY-MM-DD`): the `asOf` asked (the one as-at rule `agedAt`: a day that has happened), else the shop's today. `period`, `bars`, dues and `cash` are read at it, so a month-end read is month-end throughout and the card can say "as at". Read by: Overview (web cap-books-overview.js). |
 | GET /api/books/overview | `income.change_why` · `expenses.change_why` · `profit.change_why` | words, present only when `change_bp` is null because a side is partial (the books began inside the period or its comparison) |
 
 ## GET /api/books/may · `may` (FIELD-ACTION-MAY, REQ-ACTION-GRANT, docs PR #170, 30 Nov 2026)
