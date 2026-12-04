@@ -1,3 +1,5 @@
+// @type: unit
+// @guard
 /**
  * party-tax-ids.test.cjs — lib/party-tax-ids.js: a party's stored tax ids and the one reading of its GSTIN. Offline: a stub db handle.
  * Unit per rule · the refusal path (a read that fails answers an empty map, never a throw) · fail closed (no GSTIN is null, never a made-up value). Run: node tests/party-tax-ids.test.cjs
