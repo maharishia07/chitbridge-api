@@ -993,7 +993,7 @@ function outcomeFor(handle, entity, question, rec, name) {
 async function partyOf(db, e, party) {
   const names = await partyNames(db, e),
     partyRow = names.get(String(party)) || {};
-  return { names, name: require('../lib/party-key').partyName(partyRow) || 'this party', on_rail: partyRow.on_rail === true };
+  return { names, name: require('../lib/party-key').partyName(partyRow, { for: 'document' }) || 'this party', /* a payment advice goes out under the registered name */ on_rail: partyRow.on_rail === true };
 }
 /** M30: who is asking (viewer · commenter · editor — lib/access, the rail ladder) and the shop's own name (the advice names its sender; a co-assist's token names the person) */
 const levelOf = (req) => require('../lib/access').levelOf(req.identity);
