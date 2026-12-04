@@ -1,3 +1,4 @@
+// @guard
 /* tests/connector-trace-first-page.test.cjs: GET /connectors, /connectors/:actorId/connections, /connectors/:actorId/receipts and GET /chits/trace/batches answer ONE default page when nothing is asked (PG finish batch 1, 4 Dec 2026).
  * HAND CASES: each list reaches the client through firstPageOf (a server max, nothing asked = the first 50), never pageArgs on the bare query (nothing asked = every row, register column paged_read whole_when_unasked).
  * Reads the route source, as relationships-first-page does: no DB. The web half is chitbridge-web connector-trace-lists-follow-pages. */
