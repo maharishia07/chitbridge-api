@@ -46,6 +46,10 @@ const rowOf = (country, pack) => owedLine.returnOwedLine({}, 'e1', { country }, 
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-todo-return-owed.js'), 'utf8').split('\n').filter((l) => !/^\s*(\*|\/\*|\/\/)/.test(l)).join('\n');
   ok('guard: the row names no country and takes its due day from the pack calendar (returnDueFor), never a typed one', !/['"](IN|AE|AU)['"]/.test(src) && /returnDueFor/.test(src));
   ok('guard (FIG-GST-STILL-OWED fold): the row does no tax arithmetic of its own - no sum, difference or gstPayableAt here, it asks books-period gstStillToPay', !/sumMinor|diffMinor|gstPayableAt|gst_payment/.test(src) && /gstStillToPay/.test(src));
+  /* the dated tax basis (#1720): the still-to-pay of a month reads the basis through the SAME door as the close and the cash position (books-return-tax-basis pendingFor), never a tax reader of its own */
+  const periodText = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-period.js'), 'utf8'), stillText = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-still-owed.js'), 'utf8').split('\n').filter((l) => !/^\s*(\*|\/\*|\/\/)/.test(l)).join('\n');
+  const readsBasis = (name) => { const at = periodText.indexOf('async function ' + name); return at >= 0 && periodText.slice(at, periodText.indexOf('\nasync function ', at + 20)).includes('pendingFor('); };
+  ok('basis: the fallback of gstStillToPay asks gstPayableAt and the close (closeFigures) asks pendingFor too, so cash and accrual shops agree on both paths; no gstBalances or netOf in the still-owed file', readsBasis('gstPayableAt') && readsBasis('closeFigures') && /gstPayableAt/.test(stillText) && !/gstBalances|netOf|pendingFor/.test(stillText));
   console.log('\n' + (fail ? '  FAILED ' + fail : '  passed ' + pass) + ' · ' + (pass + fail) + ' checks\n');
   process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.error(e); process.exit(1); });
