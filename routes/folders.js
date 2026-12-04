@@ -61,20 +61,19 @@ const notHere = () => ({ status: 404, ...said('NOT_FOUND', 'Not found') });
 async function viewFolder(e, id) {
   const sys = await views.systemById(e, id);
   if (sys) return sys.on ? sys : false;
-  const r = await withEntity(e, (db) =>
+  const found = await withEntity(e, (db) =>
     db.query(`SELECT f.folder_id, f.name, to_jsonb(f)->>'kind' AS kind FROM folder f WHERE f.folder_id = $1 AND f.entity_id = $2`, [id, e])
   ).catch(log.orElse('folders viewFolder: the read failed — answered as a filed folder', null));
-  if (!r) return null;
-  const f = r.rows[0];
-  if (!f) return NOT_HERE;
-  return f.kind === 'view' ? f : null;
+  if (!found) return null;
+  const folder = found.rows[0];
+  if (!folder) return NOT_HERE;
+  return folder.kind === 'view' ? folder : null;
 }
 // GET /api/folders — the entity's folder tree (flat rows; the client builds the tree) with CURRENT (non-archived) counts.
 // @does Nothing in -> we read your folder tree with how many live chits sit in each -> the flat list of folders with counts.
 router.get('/', auth, ...checked('GET /'), async (req, res) => {
   try {
     const e = ent(req);
-    /** reads the folder rows, with or without the scope columns (a shop whose migration has not run answers without) */
     const readFolders = (withScope) =>
       withEntity(e, (db) =>
         db.query(
