@@ -22,6 +22,12 @@ function declarationsOf(text) {
   return out;
 }
 
+/** a match on a comment line (// … or * … or /* …) is a word about the figure, not a reader of it */
+function inComment(text, index) {
+  const start = text.lastIndexOf('\n', index) + 1, end = text.indexOf('\n', index), line = text.slice(start, end < 0 ? text.length : end).trimStart();
+  return /^(\/\/|\*|\/\*)/.test(line);
+}
+
 /** the function a match at `offset` sits in: the last declaration at or above it */
 function holderAt(decls, offset) {
   let name = '(top)';
@@ -35,6 +41,7 @@ function functionsMatching(signature, files, read) {
   for (const file of files) {
     const text = read(file), decls = declarationsOf(text), pattern = new RegExp(signature, 'g');
     for (const match of text.matchAll(pattern)) {
+      if (inComment(text, match.index)) continue;
       const ref = file + ':' + holderAt(decls, match.index);
       if (!found.has(ref)) found.set(ref, text.slice(0, match.index).split('\n').length);
     }
@@ -45,6 +52,7 @@ function functionsMatching(signature, files, read) {
 /** a registered "file:name": the file is there and the name is written in it (a rename turns the guard red, never quiet) */
 function functionNamed(ref, files, read) {
   const at = ref.indexOf(':'), file = ref.slice(0, at), name = ref.slice(at + 1);
+  if (name === '(top)') return files.includes(file);
   return files.includes(file) && new RegExp('\\b' + name.replace(/[^\w$]/g, '') + '\\b').test(read(file));
 }
 

@@ -24,12 +24,12 @@ t('readers-one-rule.test.cjs is still in the offline guards list', () => {
 });
 t('the scanner finds a planted reader of a signature, and nothing where there is none', () => {
   const scan = require('../tools/truth-figures-scan.cjs'), files = { 'lib/x.js': 'function a() {\n  return agedTotals(1);\n}\n', 'lib/y.js': 'function b() {\n  return 2;\n}\n' };
-  assert.deepStrictEqual([...scan.functionsMatching('agedTotals\(', Object.keys(files), (f) => files[f]).keys()], ['lib/x.js:a']);
+  assert.deepStrictEqual([...scan.functionsMatching('agedTotals\\(', Object.keys(files), (f) => files[f]).keys()], ['lib/x.js:a']);
 });
 t('the register has rows, every row a reader to guard with, and some baseline or reader rows overall', () => {
   const register = JSON.parse(text('docs/truth-figures.json'));
   assert.ok(register.figures.length >= 13, 'only ' + register.figures.length + ' figures');
   assert.deepStrictEqual(register.figures.filter((f) => !(f.computes.length + f.reuses.length)).map((f) => f.key), []);
-  assert.ok(register.figures.reduce((n, f) => n + f.computes.length + f.reuses.length + f.baseline.length, 0) >= 50, 'the register lists fewer than 50 readers in all: it looks emptied');
+  assert.ok(register.figures.reduce((n, f) => n + f.computes.length + f.reuses.length + f.baseline.length + f.excluded.length, 0) >= 50, 'the register lists fewer than 50 readers in all: it looks emptied');
 });
 console.log(process.exitCode ? 'truth-figures-guard-present FAILED' : 'truth-figures-guard-present ok (' + pass + ' checks)');

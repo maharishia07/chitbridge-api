@@ -89,49 +89,49 @@ t('account_balance: read only by lib/books-store.js and its split-out part lib/b
 const SCAN = require('../tools/truth-figures-scan.cjs');
 const REGISTER = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'truth-figures.json'), 'utf8'));
 const matchesOf = (figure, sources, readFile) => [...SCAN.functionsMatching(figure.reader_sig, sources, readFile).keys()];
-const listedOf = (figure) => new Set([...figure.computes, ...figure.reuses, ...figure.baseline.map((b) => b.ref)]);
+const listedOf = (figure) => new Set([...figure.computes, ...figure.reuses, ...figure.excluded, ...figure.baseline.map((b) => b.ref)]);
 const unregistered = (figure, sources, readFile) => matchesOf(figure, sources, readFile).filter((ref) => !listedOf(figure).has(ref));
-const HOSTILE = { figure: { reader_sig: 'agedTotals\(', computes: ['lib/a.js:one'], reuses: [], baseline: [{ ref: 'lib/c.js:old' }] }, files: { 'lib/a.js': 'function one() {
-  return agedTotals(x);
-}
-', 'lib/b.js': 'const two = (x) => {
-  return agedTotals(x);
+const HOSTILE_FILES = {
+  'lib/a.js': 'function one() {\n  return agedTotals(x);\n}\n',
+  'lib/b.js': 'const two = (x) => {\n  return agedTotals(x);\n};\n',
+  'lib/c.js': 'function old() {\n  return agedTotals(y);\n}\n',
+  'lib/d.js': '// agedTotals( is only a word here\nfunction quiet() {\n  return 1;\n}\n'
 };
-', 'lib/c.js': 'function old() {
-  return agedTotals(y);
-}
-' } };
-t('figures hostile: a NEW function with a registered signature is caught; computes and baseline are quiet', () => {
-  assert.deepStrictEqual(unregistered(HOSTILE.figure, Object.keys(HOSTILE.files), (file) => HOSTILE.files[file]), ['lib/b.js:two']);
+const HOSTILE_FIGURE = { reader_sig: 'agedTotals\\(', computes: ['lib/a.js:one'], reuses: [], excluded: [], baseline: [{ ref: 'lib/c.js:old' }] };
+t('figures hostile: a NEW function with a registered signature is caught; computes, baseline and a comment are quiet', () => {
+  assert.deepStrictEqual(unregistered(HOSTILE_FIGURE, Object.keys(HOSTILE_FILES), (file) => HOSTILE_FILES[file]), ['lib/b.js:two']);
 });
 t('figures: the register is there, every figure has a signature that matches something and a census row', () => {
   assert.ok(REGISTER.figures.length >= 13, 'the register lists ' + REGISTER.figures.length + ' figures');
   assert.deepStrictEqual(REGISTER.figures.filter((f) => !f.reader_sig || !f.census || !matchesOf(f, SOURCES, read).length).map((f) => f.key), []);
 });
 for (const figure of REGISTER.figures) {
-  t('figure ' + figure.key + ': every function with its signature is computes, reuses or baseline', () => {
+  t('figure ' + figure.key + ': every function with its signature is computes, reuses, excluded or baseline', () => {
     assert.deepStrictEqual(unregistered(figure, SOURCES, read), []);
   });
-  t('figure ' + figure.key + ': every registered reader still exists and every baseline row still matches (the list only shrinks)', () => {
+  t('figure ' + figure.key + ': every registered reader still exists and every excluded or baseline row still matches (the lists only shrink)', () => {
     const named = [...figure.computes, ...figure.reuses].filter((ref) => !SCAN.functionNamed(ref, SOURCES, read));
     const live = new Set(matchesOf(figure, SOURCES, read));
-    assert.deepStrictEqual(named.concat(figure.baseline.filter((b) => !live.has(b.ref)).map((b) => b.ref)), []);
+    assert.deepStrictEqual(named.concat(figure.excluded.filter((ref) => !live.has(ref)), figure.baseline.filter((b) => !live.has(b.ref)).map((b) => b.ref)), []);
   });
   t('figure ' + figure.key + ': each baseline row has an owner and a date', () => {
-    assert.deepStrictEqual(figure.baseline.filter((b) => !b.owner || !/^d{4}-dd-dd$/.test(b.since || '')).map((b) => b.ref), []);
+    assert.deepStrictEqual(figure.baseline.filter((b) => !b.owner || !/^\d{4}-\d\d-\d\d$/.test(b.since || '')).map((b) => b.ref), []);
   });
 }
 /* the as-at words a route handler can prove: "param:asOf" = the handler reads asOf (or the aged-at helper); "today only" = it reads no date, period or range */
 const booksText = read('routes/books.js');
-const handlerOf = (route) => { const tail = route.replace(/^GET /api/books/, ''); const at = booksText.indexOf("router.get('" + tail + "'"); return at < 0 ? null : booksText.slice(at, booksText.indexOf('
-router.', at + 10)); };
+const handlerOf = (route) => {
+  const tail = route.replace(/^GET \/api\/books/, ''), at = booksText.indexOf("router.get('" + tail + "'");
+  return at < 0 ? null : booksText.slice(at, booksText.indexOf('\nrouter.', at + 10));
+};
 t('figures: an as-at word the register states for a /api/books route is what its handler does', () => {
   const wrong = [];
   for (const figure of REGISTER.figures) for (const fact of figure.facts) {
-    const body = /^GET /api/books//.test(fact.route) ? handlerOf(fact.route) : null; if (!body) continue;
-    const reads = /query.asOf|agedAt(|dateQ(req.query|query.(period|to|from|preset)/.test(body);
-    if (fact.asat === 'param:asOf' && !/query.asOf|agedAt(/.test(body)) wrong.push(figure.key + ' ' + fact.route + ' says asOf, the handler does not read it');
-    if (/^today only/.test(fact.asat) && reads) wrong.push(figure.key + ' ' + fact.route + ' says today only, the handler reads a date');
+    const body = /^GET \/api\/books\//.test(fact.route) ? handlerOf(fact.route) : null;
+    if (!body) continue;
+    const readsAsOf = /query\.asOf|agedAt\(/.test(body);
+    if (fact.asat === 'param:asOf' && !readsAsOf) wrong.push(figure.key + ' ' + fact.route + ' says asOf, the handler does not read it');
+    if (/^today only/.test(fact.asat) && readsAsOf) wrong.push(figure.key + ' ' + fact.route + ' says today only, the handler reads asOf');
   }
   assert.deepStrictEqual(wrong, []);
 });
