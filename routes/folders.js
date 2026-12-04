@@ -61,13 +61,13 @@ const notHere = () => ({ status: 404, ...said('NOT_FOUND', 'Not found') });
 async function viewFolder(e, id) {
   const sys = await views.systemById(e, id);
   if (sys) return sys.on ? sys : false;
-  const r = await withEntity(e, (db) =>
+  const found = await withEntity(e, (db) =>
     db.query(`SELECT f.folder_id, f.name, to_jsonb(f)->>'kind' AS kind FROM folder f WHERE f.folder_id = $1 AND f.entity_id = $2`, [id, e])
   ).catch(log.orElse('folders viewFolder: the read failed — answered as a filed folder', null));
-  if (!r) return null;
-  const f = r.rows[0];
-  if (!f) return NOT_HERE;
-  return f.kind === 'view' ? f : null;
+  if (!found) return null;
+  const folder = found.rows[0];
+  if (!folder) return NOT_HERE;
+  return folder.kind === 'view' ? folder : null;
 }
 // GET /api/folders — the entity's folder tree (flat rows; the client builds the tree) with CURRENT (non-archived) counts.
 // @does Nothing in -> we read your folder tree with how many live chits sit in each -> the flat list of folders with counts.
@@ -119,7 +119,7 @@ router.get('/', auth, ...checked('GET /'), async (req, res) => {
       sysErr = safeErr(e2);
       console.error('system folders:', e2.message);
     }
-    const answer = PL.pageOut('folders', list.concat(rows), PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX));
+    const answer = PL.pageOut('folders', list.concat(rows), PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX));
     /* S34: a system folder (lib/folder-views systemFolders) and a shop's folder (the statement above) each carry the keys they always did, in their own order; the pager adds capped and cap_note only when it cut the list; system_error only when the system folders failed */
     // prettier-ignore
     res.json({ folders: answer.folders.map((x) => (x.system ? { folder_id: x.folder_id, parent_id: x.parent_id, name: x.name, code: x.code, kind: x.kind, system: x.system, scope: x.scope, side: x.side, ledger: x.ledger, sort: x.sort, count: x.count, total: x.total } : { folder_id: x.folder_id, parent_id: x.parent_id, name: x.name, sort: x.sort, scope: x.scope, kind: x.kind, count: x.count })), total: answer.total, page: answer.page, limit: answer.limit, capped: answer.capped, cap_note: answer.cap_note, system_error: sysErr || undefined });
@@ -440,7 +440,7 @@ router.get('/:id/chits', auth, ...checked('GET /:id/chits'), async (req, res) =>
     const blind = await cost.isCostBlind(req, e),
       ignored = costView.moneyParams(req, blind); /* RAIL-146j: ONE cost read per request */
     const arch = req.query.archived === '1' || req.query.archived === 'true';
-    const pg = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const pg = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
     /**
      * ⭐ A VIEW FOLDER answers with its rule's matches — a bill carrying its lifecycle (lib/bill-steps: step · code · label ·
      * by · at, and the history of every acceptance). ?state=open (default) | closed | all. An OFF system folder is absent.
@@ -610,7 +610,7 @@ router.get('/rules/vocabulary', auth, (req, res) => {
 router.get('/rules', auth, ...checked('GET /rules'), async (req, res) => {
   try {
     const found = await rules.list(ent(req), null);
-    const answer = PL.pageOut('rules', found.rules, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX));
+    const answer = PL.pageOut('rules', found.rules, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX));
     /* S34: a rule is the columns lib/folder-rules list selects (folder_rule: migrations/000_baseline_2026-10-21.sql), then what the list adds (note only when b132 is not run; capped and cap_note only when the pager cut the list) */
     // prettier-ignore
     res.json({ rules: answer.rules.map((x) => ({ rule_id: x.rule_id, folder_id: x.folder_id, name: x.name, when: x.when, enabled: x.enabled, sort: x.sort, stop_processing: x.stop_processing, last_matched_at: x.last_matched_at, match_count: x.match_count, created_at: x.created_at })), migrated: found.migrated, note: found.note, total: answer.total, page: answer.page, limit: answer.limit, capped: answer.capped, cap_note: answer.cap_note });
