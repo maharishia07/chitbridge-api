@@ -477,16 +477,16 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
     const out = await withEntity(e, async (h) => {
       const key = String(req.params.account);
       const chart = await S.accounts(h, e);
-      const a = require('../lib/bank-rec-log').accountIn(chart, key); /* the one reader of an account key: its code, its role or its id */
-      if (!a) return null;
-      const lo = await B.ledgerOf(h, e, a, party, from, to),
+      const account = require('../lib/bank-rec-log').accountIn(chart, key); /* the one reader of an account key: its code, its role or its id */
+      if (!account) return null;
+      const lo = await B.ledgerOf(h, e, account, party, from, to),
         open = lo.opening_minor,
         taxRoles = OtherSide.taxRolesOf(B.packOf(req.books)); /* W15-89b: the pack's own tax ledgers stay out of "the other side" */
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
-      const p = pg && !pg.entries ? await S.entryPage(h, e, from, to, a.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
-      const t = p ? await S.pageSums(h, e, from, to, a.account_id, party, pg.after, !!lo.period0) : null;
-      const rows = (p ? p.rows : await S.entryLines(h, e, from, to, a.account_id, party, null, { others: true })).filter(
+      const p = pg && !pg.entries ? await S.entryPage(h, e, from, to, account.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
+      const t = p ? await S.pageSums(h, e, from, to, account.account_id, party, pg.after, !!lo.period0) : null;
+      const rows = (p ? p.rows : await S.entryLines(h, e, from, to, account.account_id, party, null, { others: true })).filter(
         (item) => !(lo.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = t ? open + t.before_dr - t.before_cr : open;
@@ -514,19 +514,19 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         };
       });
       const base = {
-        account: { code: a.code, name: a.name, nature: a.nature },
+        account: { code: account.code, name: account.name, nature: account.nature },
         party,
         from,
         to,
         opening_minor: open,
-        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, a.account_id, party, !!lo.period0)),
-        closing_minor: await require('../lib/books-closing').closingOf(h, e, a, party, from, to, { currency: curOf(req), lo, sums: t || undefined }) /* RC5: the ONE closing */
+        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, account.account_id, party, !!lo.period0)),
+        closing_minor: await require('../lib/books-closing').closingOf(h, e, account, party, from, to, { currency: curOf(req), lo, sums: t || undefined }) /* RC5: the ONE closing */
       };
       await require('../lib/books-narration').saidAll(h, e, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, e, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
       markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
       if (markSide) for (const item of lines) item.mark = markSide.byId[String(item.entry_id)] || null;
-      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, a, { from, to, t, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (a.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
-      base.chart_account = a; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
+      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, account, { from, to, t, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
+      base.chart_account = account; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
       return t
         ? Object.assign(base, {
             page_opening_minor: pg.desc ? undefined : first,
@@ -2529,6 +2529,7 @@ function returnFromRailAnswer(err) {
 /* TOUR-FIX1: a shop whose return is not read from the ledgers (India: the GSTR from the rail) is an ANSWER, not a refusal — 200 with `form: null`,
    the code and the sentence the GST page shows above its close & pay (the 422 was swallowed by the page, 42 failed requests a visit on the tour) */
 // @does A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.
+// @does The shop's own return for one period read from its posted books, with the tax credit waiting for a tax invoice when the country pack holds one -> the return answer.
 router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async (req, res) => {
   try {
     const form = await P().taxReturn(ctx(req), req.books, req.query || {});
@@ -2536,7 +2537,7 @@ router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async 
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
     /* the pack's return, every key it can carry named (S34); a key this return does not carry is undefined, and JSON leaves it out */
     // prettier-ignore
-    res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, needs_code: form.needs_code, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers });
+    res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, needs_code: form.needs_code, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, credit_waiting: form.credit_waiting, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers });
   } catch (err) {
     if (err && err.code === 'RETURN_FROM_RAIL') return res.json(returnFromRailAnswer(err));
     problem(req, res, refusalOf(err, req));
