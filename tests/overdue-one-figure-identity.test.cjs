@@ -15,7 +15,7 @@ const H = require('./support/books-harness.cjs');
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exit(1); }
-H.load({});
+const X = H.load({});
 const E = require(path.join(H.API, 'lib', 'books-engines')), CF = require(path.join(H.API, 'lib', 'books-cashflow')), Bands = require(path.join(H.API, 'lib', 'books-bill-bands'));
 const A = 'party-A', B = 'party-B', ASOF = '2026-12-04';
 const creditDaysOf = (p) => (p === A ? 30 : null);
@@ -24,7 +24,7 @@ const dispute = (ref, party) => E.itemOf({ item_id: 'd-' + ref, party_id: party,
 
 /** both readers on one item set */
 function both(items, cheques, promises) {
-  const dues = E.dues(items, ASOF, 'receivable', { creditDaysOf });
+  const dues = E.dues(items, ASOF, 'receivable', { creditDaysOf, pack: X.B.packOf({ country: 'IN', functional_currency: 'INR' }) });
   const docs = Object.keys(dues.open.by_ref).map((r) => dues.open.by_ref[r]).filter((d) => d.outstanding_minor > 0);
   const bands = Bands.billBands(docs, ASOF, creditDaysOf, 'receivable');
   const sum = (list) => list.reduce((s, d) => s + d.outstanding_minor, 0);
