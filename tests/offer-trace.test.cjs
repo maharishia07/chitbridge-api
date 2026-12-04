@@ -57,7 +57,7 @@ const step = (id) => ({ name: 'offer', offer_id: id, amount: -10, label: 'x', sc
   await t('insertLines (the ONE writer): writes offer_id only when the column exists (the hasColumn guard); before b928 the INSERT is what it always was', async () => {
     const seen = [], db = { query: async (sql, args) => { seen.push({ sql, args }); return { rows: [] }; } };
     world.column = true; await Store.insertLines(db, 'E', 'X', [Object.assign({ offer_id: OFFER }, line)]);
-    assert.ok(/, offer_id) VALUES/.test(seen[0].sql) && seen[0].args.length === 13 && seen[0].args[12] === OFFER, 'column there: tag written');
+    assert.ok(seen[0].sql.includes(', offer_id) VALUES') && seen[0].args.length === 13 && seen[0].args[12] === OFFER, 'column there: tag written');
     world.column = false; await Store.insertLines(db, 'E', 'X', [Object.assign({ offer_id: OFFER }, line)]);
     assert.ok(!/offer_id/.test(seen[1].sql) && seen[1].args.length === 12, 'column absent: no offer_id in the statement, 12 values');
     world.column = true;
