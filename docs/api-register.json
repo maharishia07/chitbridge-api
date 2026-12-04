@@ -10589,7 +10589,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 742,
-   "hash": "e2f3fdba843eb577",
+   "hash": "3d9a31bb95ba8b3e",
    "does": "A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.",
    "errors": {
     "count": 1,
@@ -10694,7 +10694,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-04 RE-SIGN at e2f3fdba843eb577 (INT-03, commit 4b3c0ed91): read the diff; GET /overview takes optional query asOf through the one agedAt rule (routes/books.js:76, same as /cashflow and /dues; no asOf = shop today, so every existing caller is unchanged) and answers new required key as_at (YYYY-MM-DD = opts.today) in the output shape, listed in the contract query and out lists, FIELDS.md row present, additive; 13/13 machine columns true on a laptop register run (generator, CI re-checks); wire test asserts as_at with and without asOf through HTTP. Not checked by running: tests never run on this laptop.",
+    "signed_off_by_date": "cb-api 2026-11-30 RE-SIGN at 3d9a31bb95ba8b3e (develop red on api-standard, stale_since 3d9a31bb95ba8b3e). My PR#1567 sign-off recorded 6728c799eec2de53, read from the committed register, which was stale: the PR own year_split edit of api-output-shapes.json moved the OpenAPI operation, so the hash at the signed commit 5e0b43c6e was already 3d9a31bb95ba8b3e (regenerated and compared: handler text, chain and operation parts byte-equal between 5e0b43c6e and develop 27cc2a2a7). Shape reviewed unchanged in substance: optional year_split key, change_why on income/expenses/profit, 422 BOOKS_REFUSED on /pl, no catch swallowing a part error; 13 columns true on the regenerated register. Prior: cb-api (independent re-sign, not the builder) 2026-11-30 PR#1567 head bbfd7a142 PF-2: read lib/books-mis.js diff (plOf splits a range across the year start and adds the two years own P&Ls, no catch: any error is 5xx; partial = books began inside the range; change_bp null with change_why when either side is partial), api-output-shapes year_split key, FIELDS rows, API-CHANGELOG line, web-api note; /pl still 422 BOOKS_REFUSED (stored assert); optional key additive; route hash 6728c799eec2de53 unchanged (routes/ untouched); 13 columns pass. Open follow-up: the pre-existing prior-range catch in plBlock still answers no comparison on any error",
     "lifecycle": "stable"
    },
    "status": "meets standard",
