@@ -34942,7 +34942,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
    "line": 654,
-   "hash": "34ea3d3a80a87da1",
+   "hash": "d00acf3cc0944162",
    "does": "A supplier id from the shop's own list -> we read that supplier's catalogue columns and products for drafting an order -> the catalogue, or not-on-your-list.",
    "errors": {
     "count": 0,
@@ -35045,7 +35045,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
+    "signed_off_by_date": "cb-api re-sign 2026-12-04 PR#1699: diff read line by line; the only change is the local variable sid renamed supplierEntityId (query, linked check, asOwner); SEC-91 own-list 404, answer shape, codes unchanged; 13 columns pass; no behaviour change",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -44890,7 +44890,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/relationships.js",
    "line": 984,
-   "hash": "dd576f3429fe253d",
+   "hash": "f122509ed83fb939",
    "does": "A customer id and a segment override or party fields -> we save the change on the shop's side -> the updated customer.",
    "errors": {
     "count": 0,
@@ -44988,7 +44988,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-14 PR#1295 stage2 (CRM-45): handler and lib/party-fields.js saveOwn re-read, all 13 columns true; the answer is now one closed party shape {changed, party_no, party_id} naming each saved field that really changed (segment_override included), message kept; saveOwn is owner-scoped (stranger id answers 404 as before), column names are fixed in the route, values bound as parameters, one books_change_log row per real change; client-visible: answer gains party (additive, was {message} only on the no-party path); web callers read message only, none break; no behaviour change to what is saved",
+    "signed_off_by_date": "cb-api 2026-12-04 PR#1699 RE-SIGN at f122509ed83fb939: 13 of 13 read true on a fresh generation (709 of 709 meet after the edit); diff read at head 4697cd08: the body now also accepts name (a customer's own name for them, stored as customer_list.nickname, never the other business's display_name, empty refused 400 in words), contract body list and CUSTOMER_PATCH_KEYS widened together (strict, additionalProperties false still refuses any other key), the :id is the list id or the shop-scoped party_id and an id that names nothing falls through to the existing 404 so no foreign id answers differently; FIELDS row and API-CHANGELOG line written; output {message} and statuses unchanged, no raw error text; business rule (naming, party key) is cb-crm's, shape judged only. · Earlier: cb-api re-sign 2026-12-04 PR#1699: handler, lib/party-fields.listIdOf and ownNameOf, contract re-read; :id may be the list id or the party_id, resolved owner-scoped (a stranger id falls through to the same 404); body key name added to the closed contract and CUSTOMER_PATCH_KEYS, stored as nickname, empty refused 400 through the one problem shape, hint sentence lists name; additive, API-CHANGELOG line and FIELDS row present; 13 columns pass; business rule (nickname vs display_name) belongs to crm",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50349,10 +50349,8 @@
     "identities",
     "journal_entry"
    ],
-   "writes": [
-    "party_item"
-   ],
-   "money": true,
+   "writes": [],
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -51305,10 +51303,8 @@
     "journal_entry",
     "ledger_account"
    ],
-   "writes": [
-    "party_item"
-   ],
-   "money": true,
+   "writes": [],
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -53283,7 +53279,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: walk AR 6dd53b65e (AR-F-01..07) and fixAP 4cbec7ddd (AP-F-01..08): the answer gains header_hint and a refusal key from moveInReady (ready is withheld when the source is not built for the country); operation and output shape carry the new keys together; additive. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-12-04 PR#1721 RE-SIGN at hash fc34e35b5d4c8383 (unchanged): ACCESS change read in middleware/books-grant.js MOVEIN_DRY_DOORS + lib/books-may.js firmDoor: a firm seat under a live ADVISER grant reaches only this exact-path POST dry run (flag set from the live grant row, never header/body; case/encoded paths fail closed; run READ ONLY; auditor not listed); the import stays owner-only, 403 MOVE_IN_OWNER_ONLY (registered, middleware mark, shopkeeper sentence) through problem(); 13 machine columns true, register --check no FAIL, 709 of 709 meet. Not a laptop CI claim; CI regenerates. | cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: walk AR 6dd53b65e (AR-F-01..07) and fixAP 4cbec7ddd (AP-F-01..08): the answer gains header_hint and a refusal key from moveInReady (ready is withheld when the source is not built for the country); operation and output shape carry the new keys together; additive. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -53418,7 +53414,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: WALK AI 1129 (14310db78, AI-F-03): the move-in Suspense sentence is the engine figure (MI.previewSuspense, appended to notes inside the same entity read); same keys, notes is an existing open list. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
+    "signed_off_by_date": "cb-api 2026-12-04 PR#1721 RE-SIGN at hash 680acd483c4646e7 (unchanged): ACCESS change read in middleware/books-grant.js MOVEIN_DRY_DOORS + lib/books-may.js firmDoor: a firm seat under a live ADVISER grant reaches only this exact-path POST dry run (flag set from the live grant row, never header/body; case/encoded paths fail closed; run READ ONLY; auditor not listed); the import stays owner-only, 403 MOVE_IN_OWNER_ONLY (registered, middleware mark, shopkeeper sentence) through problem(); 13 machine columns true, register --check no FAIL, 709 of 709 meet. Not a laptop CI claim; CI regenerates. | cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: WALK AI 1129 (14310db78, AI-F-03): the move-in Suspense sentence is the engine figure (MI.previewSuspense, appended to notes inside the same entity read); same keys, notes is an existing open list. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -54290,10 +54286,8 @@
     "identities",
     "journal_entry"
    ],
-   "writes": [
-    "party_item"
-   ],
-   "money": true,
+   "writes": [],
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -54579,7 +54573,6 @@
     "party_item"
    ],
    "writes": [
-    "party_item",
     "state_log"
    ],
    "money": true,
@@ -56072,10 +56065,8 @@
     "books_payment",
     "journal_entry"
    ],
-   "writes": [
-    "party_item"
-   ],
-   "money": true,
+   "writes": [],
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
