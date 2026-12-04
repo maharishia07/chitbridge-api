@@ -72,7 +72,7 @@
    },
    "paged_read": {
     "applies": 79,
-    "failing": 33
+    "failing": 29
    }
   },
   "resource_cap_causes": {},
@@ -18191,8 +18191,8 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits-trace.js",
-   "line": 287,
-   "hash": "78cb044d14166bb2",
+   "line": 288,
+   "hash": "33646fd8b0a40356",
    "does": "Nothing in -> we list the traced batches you hold, origins first and capped at 200 -> the batches to click on the trace screen.",
    "errors": {
     "count": 0,
@@ -18256,7 +18256,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -18272,9 +18272,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -18285,15 +18283,15 @@
      "mode": "offset",
      "default": 20,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-13 PR#1205 re-sign (13 of 13 read in the register; routes/chits-trace.js diffed against the signed #1194 version: variable renames, stopOf lifted out, childRows probe flag, LIMIT 201 literal; behaviour and response shape unchanged: truncated, cap_note; error shape untouched)",
+    "signed_off_by_date": "cb-api 2026-12-04 PR#1700 RE-SIGN (13 of 13 read in a fresh register generation; diff read: pageArgs -> firstPageOf(query, 50, 200): nothing asked now answers the first page of 50 not every row, same envelope keys total/page/limit/capped/cap_note, asked limit still capped at server max; no new status or code, query/paths/SQL untouched, resource_cap and paged_read facts read via firstPageOf; web half chitbridge-web#1031 reads every page; other diff lines are what-comments) · Earlier: cb-api 2026-11-13 PR#1205 re-sign (13 of 13 read in the register; routes/chits-trace.js diffed against the signed #1194 version: variable renames, stopOf lifted out, childRows probe flag, LIMIT 201 literal; behaviour and response shape unchanged: truncated, cap_note; error shape untouched)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -18322,7 +18320,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits-trace.js",
-   "line": 334,
+   "line": 335,
    "hash": "4a578e765a4fcca1",
    "does": "A batch value in -> we rebuild the chain of your chits carrying that lot from who sent to whom -> the chain with mass-balance flags and whether it matched on batch or product.",
    "errors": {
@@ -18454,7 +18452,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits-trace.js",
-   "line": 375,
+   "line": 376,
    "hash": "8f9238406a761e84",
    "does": "Nothing in -> we list the networks you take part in, whether you run each and how many links you hold -> the networks.",
    "errors": {
@@ -18844,7 +18842,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/connectors.js",
    "line": 754,
-   "hash": "a1ba49d447eeb9e4",
+   "hash": "c237d61b2ef09555",
    "does": "Signed-in shop with the connector capability on -> we read its connector devices and systems with site, health and how many connections each has -> the connector list.",
    "errors": {
     "count": 0,
@@ -18912,7 +18910,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -18928,9 +18926,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -18941,15 +18937,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (coordinator, not the builder; written on Athi's word 17 Nov) 2026-11-17 next/shrink-api 31fb30ae: size split only — the handler or a helper it calls moved to a lib/ part, bodies identical, SQL text and statement order untouched, exports checked identical; behaviour proof on SIT by lane postsplit (hash d821ffddceedd12f -> a1ba49d447eeb9e4). Earlier: cb-api (independent re-sign, not the builder) 2026-11-13 SEC-75/DB-103 b855 (PR#1220 RC): statements on the RLS table now run bound to the shop (withEntity), same inputs, answers, codes and sentences; diff against origin/main read, 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-04 PR#1700 RE-SIGN (13 of 13 read in a fresh register generation; diff read: pageArgs -> firstPageOf(query, 50, 200): nothing asked now answers the first page of 50 not every row, same envelope keys total/page/limit/capped/cap_note, asked limit still capped at server max; no new status or code, query/paths/SQL untouched, resource_cap and paged_read facts read via firstPageOf; web half chitbridge-web#1031 reads every page; other diff lines are what-comments) · Earlier: cb-api (coordinator, not the builder; written on Athi's word 17 Nov) 2026-11-17 next/shrink-api 31fb30ae: size split only — the handler or a helper it calls moved to a lib/ part, bodies identical, SQL text and statement order untouched, exports checked identical; behaviour proof on SIT by lane postsplit (hash d821ffddceedd12f -> a1ba49d447eeb9e4). Earlier: cb-api (independent re-sign, not the builder) 2026-11-13 SEC-75/DB-103 b855 (PR#1220 RC): statements on the RLS table now run bound to the shop (withEntity), same inputs, answers, codes and sentences; diff against origin/main read, 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -18979,7 +18975,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/connectors.js",
    "line": 945,
-   "hash": "4c3607216e7d5572",
+   "hash": "61f7499a325cc405",
    "does": "A connector id in the address (signed-in shop with the connector capability on) -> we read its connections and mark each offline when the connector is offline -> the connections with signal state.",
    "errors": {
     "count": 0,
@@ -19049,7 +19045,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -19065,9 +19061,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -19075,18 +19069,18 @@
    "reported_facts": {
     "paged_read": {
      "kind": "list",
-     "mode": "offset",
+     "mode": "none",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (coordinator, not the builder; written on Athi's word 17 Nov) 2026-11-17 next/shrink-api 31fb30ae: size split only — the handler or a helper it calls moved to a lib/ part, bodies identical, SQL text and statement order untouched, exports checked identical; behaviour proof on SIT by lane postsplit (hash 01a7db15cfab548e -> 4c3607216e7d5572). Earlier: cb-api (independent re-sign, not the builder) 2026-11-13 SEC-75/DB-103 b855 (PR#1220 RC): statements on the RLS table now run bound to the shop (withEntity), same inputs, answers, codes and sentences; diff against origin/main read, 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-04 PR#1700 RE-SIGN (13 of 13 read in a fresh register generation; diff read: pageArgs -> firstPageOf(query, 50, 200): nothing asked now answers the first page of 50 not every row, same envelope keys total/page/limit/capped/cap_note, asked limit still capped at server max; no new status or code, query/paths/SQL untouched, resource_cap and paged_read facts read via firstPageOf; web half chitbridge-web#1031 reads every page; other diff lines are what-comments) · Earlier: cb-api (coordinator, not the builder; written on Athi's word 17 Nov) 2026-11-17 next/shrink-api 31fb30ae: size split only — the handler or a helper it calls moved to a lib/ part, bodies identical, SQL text and statement order untouched, exports checked identical; behaviour proof on SIT by lane postsplit (hash 01a7db15cfab548e -> 4c3607216e7d5572). Earlier: cb-api (independent re-sign, not the builder) 2026-11-13 SEC-75/DB-103 b855 (PR#1220 RC): statements on the RLS table now run bound to the shop (withEntity), same inputs, answers, codes and sentences; diff against origin/main read, 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -19251,7 +19245,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/connectors.js",
    "line": 692,
-   "hash": "2e92df1f968097a2",
+   "hash": "3c5162e7aa80f08e",
    "does": "An ERP connector id in the address (signed-in shop with the connector capability on) -> we read its receipt ledger, hash and outcome only, never the raw document -> the receipts.",
    "errors": {
     "count": 0,
@@ -19321,7 +19315,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -19337,9 +19331,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -19347,18 +19339,18 @@
    "reported_facts": {
     "paged_read": {
      "kind": "list",
-     "mode": "offset",
+     "mode": "none",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (coordinator, not the builder; written on Athi's word 17 Nov) 2026-11-17 next/shrink-api 31fb30ae: size split only — the handler or a helper it calls moved to a lib/ part, bodies identical, SQL text and statement order untouched, exports checked identical; behaviour proof on SIT by lane postsplit (hash 11be9936f414911a -> 2e92df1f968097a2). Earlier: cb-api (independent re-sign, not the builder) 2026-11-06 PR#762 k13 output shape, widened",
+    "signed_off_by_date": "cb-api 2026-12-04 PR#1700 RE-SIGN at 3c5162e7aa80f08e: 13 of 13 read true on a fresh register generation; diff read: the handler variable r renamed receiptRows after the earlier sign-off, otherwise pageArgs -> firstPageOf(query,50,200) as signed for the sibling list routes (nothing asked = first page of 50, same total/page/limit envelope, asked limit capped at server max); no new status or code, SQL and params untouched; the paging rule belongs to the pagination batch (web half reads every page). · Earlier: cb-api 2026-12-04 PR#1700 RE-SIGN (13 of 13 read in a fresh register generation; diff read: pageArgs -> firstPageOf(query, 50, 200): nothing asked now answers the first page of 50 not every row, same envelope keys total/page/limit/capped/cap_note, asked limit still capped at server max; no new status or code, query/paths/SQL untouched, resource_cap and paged_read facts read via firstPageOf; web half chitbridge-web#1031 reads every page; other diff lines are what-comments) · Earlier: cb-api (coordinator, not the builder; written on Athi's word 17 Nov) 2026-11-17 next/shrink-api 31fb30ae: size split only — the handler or a helper it calls moved to a lib/ part, bodies identical, SQL text and statement order untouched, exports checked identical; behaviour proof on SIT by lane postsplit (hash 11be9936f414911a -> 2e92df1f968097a2). Earlier: cb-api (independent re-sign, not the builder) 2026-11-06 PR#762 k13 output shape, widened",
     "lifecycle": "stable"
    },
    "status": "meets standard",
