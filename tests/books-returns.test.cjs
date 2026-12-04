@@ -71,7 +71,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   /* ── an Australian shop: the ledger on under the AU pack; July · August · September sales and a September purchase (Q1), an October sale (Q2) ── */
   await X.store.saveSetting(X.db, AU, { enabled: false, country: 'AU' });
   const en = await q('POST', '/enable', {});
-  await X.store.saveSetting(X.db, AU, { enabled: true, country: 'AU', pack_version: '1.0.4' }); require('../lib/books-hooks').forget(AU); /* these figures are the claim-with-no-invoice reading (unsupported_input) a shop on pack 1.0.4 keeps; pack 1.0.5 waits (tests/books-credit-waits-wire) */
+  await X.store.saveSetting(X.db, AU, { enabled: true, country: 'AU', fy_start_month: 7, functional_currency: 'AUD', pack_version: '1.0.4' }); require('../lib/books-hooks').forget(AU); /* these figures are the claim-with-no-invoice reading (unsupported_input) a shop on pack 1.0.4 keeps; pack 1.0.5 waits (tests/books-credit-waits-wire) */
   ok('AU: the ledger is on — the AU pack, AUD, the year from July', en.status === 200 && en.body.ok && en.body.fiscal_year === '2026-27' && codeOfRole(AU, 'gst_collected') === '2200', JSON.stringify(en.body));
   X.T.parties.push({ owner: AU, party_id: SUPP, party_no: 'P-00001', name: 'Metcash', supplier: true, credit_days: 30 });
   const day = (shop, cur, date, taxable, tax, head, ref) => X.B.postEntry(X.db, shop, { type: 'walkin_day', ref, date, currency: cur, modes: { cash: taxable + tax }, by_rate: [Object.assign({ rate: cur === 'AUD' ? 10 : 5, taxable }, { [head]: tax })], round_off: 0, source_ref: 'walkin:C1:' + date });
