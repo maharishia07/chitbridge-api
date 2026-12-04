@@ -119,8 +119,8 @@
    "path": "/api/books/dues",
    "mode": "offset",
    "default": 100,
-   "max": 500,
-   "unasked": "everything"
+   "max": 200,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/fx-rates",

@@ -44,7 +44,7 @@ const ASOF = '2026-10-12';
     bill('M2', MALA, 1000000, '2026-09-20', '2026-10-20'),    /* …by 30 Sep — expired */
     bill('R1', RAVI, 400000, '2026-10-01', '2026-10-15'),     /* due in 3 days */
   ];
-  const base = { asOf: ASOF, currency: 'INR', country: 'IN', payable_items: items, cheques: [], names, msme: new Set([KUMAR]), chart: CHART,
+  const base = { asOf: ASOF, currency: 'INR', country: 'IN', payable_items: items, creditDaysOf: () => null, cheques: [], names, msme: new Set([KUMAR]), chart: CHART,
     terms: new Map([[MALA, { credit_days: 30, terms: { early: { pct: 2, within_days: 10 } } }], [KUMAR, { credit_days: 30, terms: {} }]]) };
   const v = P.view(base), K = v.by_party[KUMAR], S = v.by_party[SRI], M = v.by_party[MALA], R = v.by_party[RAVI];
   const kb = (ref) => K.bills.find((b) => b.ref === ref);
@@ -106,12 +106,12 @@ const ASOF = '2026-10-12';
   /* ── ONE CALCULATION: Payables total = F3's outgoing ── */
   console.log('\n══ one calculation: Payables = the cash view\'s outgoing ══');
   const inside = items.filter((b) => b.due_date <= '2026-11-10');   /* every bill due inside a 30-day run from 12 Oct (overdue ones count today) */
-  const f3 = CF.project({ asOf: ASOF, days: 30, currency: 'INR', opening: [], receivable_items: [], payable_items: inside, cheques: [chq], promises: [], gst: null, names });
+  const f3 = CF.project({ customerDaysOf: () => null, supplierDaysOf: () => null, asOf: ASOF, days: 30, currency: 'INR', opening: [], receivable_items: [], payable_items: inside, cheques: [chq], promises: [], gst: null, names });
   const sum = (kind) => f3.series.reduce((t, d) => t + d.items.filter((i) => i.kind === kind).reduce((a, i) => a + i.amount_minor, 0), 0);
   const pv = P.view(Object.assign({}, base, { payable_items: inside, cheques: [chq] }));
   ok('Payables total = F3\'s bills to pay (due_out) over the same bills and cheques', pv.total_minor === sum('due_out') && pv.total_minor > 0, pv.total_minor + ' vs ' + sum('due_out'));
   ok('Payables total + cheques written = F3\'s whole outgoing (out_minor)', pv.total_minor + sum('cheque_out') === f3.out_minor, (pv.total_minor + sum('cheque_out')) + ' vs ' + f3.out_minor);
-  const f7 = CF.project({ asOf: ASOF, days: 7, currency: 'INR', opening: [], receivable_items: [], payable_items: items, cheques: [], promises: [], gst: null, names });
+  const f7 = CF.project({ customerDaysOf: () => null, supplierDaysOf: () => null, asOf: ASOF, days: 7, currency: 'INR', opening: [], receivable_items: [], payable_items: items, cheques: [], promises: [], gst: null, names });
   const weekly = Object.keys(v.by_party).reduce((t, pid) => t + v.by_party[pid].bills.filter((b) => b.due_date <= f7.to).reduce((a, b) => a + b.open_minor, 0), 0);
   ok('7 days: the bills Payables shows due by ' + f7.to + ' are exactly F3\'s 7-day outgoing', weekly === f7.out_minor, weekly + ' vs ' + f7.out_minor);
 
