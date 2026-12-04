@@ -103,10 +103,14 @@
      "lib/bank-rec-signoff.js:booksBalanceAt"
     ],
     "COPY": [
-     "lib/bookpack.js:(top)",
      "lib/ledger-months.js:monthSums"
     ],
     "CHECK": [
+     {
+      "ref": "lib/bookpack.js:(top)",
+      "checks": "a sealed export whose opening + movement = closing is its own control total, read from the rows handed in so the pack verifies itself offline; held to closingAsAt per account, and its tie failure proven on an altered month row",
+      "test": "tests/bookpack-closing-differential.test.cjs"
+     },
      {
       "ref": "lib/books-dues.js:controlOf",
       "checks": "the party list against the trial balance control account (differs_minor)",
