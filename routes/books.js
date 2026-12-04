@@ -35,6 +35,8 @@ const express = require('express');
 const router = express.Router(); router.use(require('../middleware/books-grant')); /* ACC-176: a request that names a member's books (X-Books-For) is read-only for a live grant; no header, no effect */
 const auth = require('../middleware/auth');
 const pageLimit = require('../lib/page-limit');
+const ListControls = require('../lib/list-controls');
+const DUES_ROUTE = 'GET /api/books/dues'; /* the register row of its sort and search: docs/contracts/list-sorts.json */
 const DUES_PAGE_DEFAULT = 100,
   DUES_PAGE_MAX = 200; /* PG-1: one page of GET /dues parties (the contract's limit bound is 200) */
 const Daybook = require('../lib/books-daybook');
@@ -635,8 +637,8 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
  * ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (E.dues → books-engines.netOpen — net of its receipts on
  * account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party.
  */
-// @does Customer or supplier side, optionally the finance view in -> we read who owes what by age (limits and interest for the owner only) -> the dues list.
-router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), async (req, res) => {
+/** the dues read: the page of parties (searched, sorted: lib/list-controls), or with idsOnly the ids of every party matching (the select-all of the list, at most 5,000) */
+const duesRoute = (idsOnly) => async (req, res) => {
   try {
     /* ?finance=1 (CB Finance · Collections): + credit_limit_minor · credit_limit_from · over_limit · interest_minor · interest_state · last_remind.
        Owner only — the server decides. The limit and the interest rate are the customer's TERMS (FIN-R1): own, else the shop default, else
@@ -656,11 +658,17 @@ router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), async (r
     const whole = await forReader(req, entity, {
         currency: curOf(req), asOf, parties: out, total_minor: moneyOps.sumMinor(out, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(out.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(out.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(fin && sides.includes('debtors'), payables, out, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
       });
-    res.json(Object.assign({}, whole, Dues.pageOfParties(whole.parties, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
+    const matched = ListControls.apply(DUES_ROUTE, whole.parties, req.query); /* the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
+    if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
+    res.json(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
-});
+};
+// @does Customer or supplier side, optionally the finance view, a search and a sort in -> we read who owes what by age (limits and interest for the owner only) -> one page of the dues list.
+router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), duesRoute(false));
+// @does The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.
+router.get('/dues/ids', auth, moneyReader, onDues, ...checked('GET /dues/ids'), duesRoute(true));
 
 /**
  * GET /party/:id/bills?side=customer|supplier&state=open|paid|all|part|unpaid&band&sort&dir&page&limit&asOf → { currency, party_id, side, asOf, bills: [{ ref, bill_no, date, due_date, days_overdue (null = not due), band, status, amount_minor, owed_minor,
