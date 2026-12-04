@@ -177,7 +177,7 @@ t('sign: each stated fixture field has the sign the register says (real answers:
    The ratchet: the COPY count per figure never rises above its committed number below, and a number above the real count must be lowered (it only falls; target 0). A CHECK names a stored test that exists.
    The body-level ban: the raw forms of the balance arithmetic (opening + Dr - Cr, a SQL SUM of dr/cr minor, a debit less credit difference) appear only in the files listed with their class and reason; a new file with the form fails, a listed file that no longer has it fails (the list only shrinks), and a renamed copy is caught because the ban reads the arithmetic, not the name.
    Limit: the ban covers the balance family only; the due-date, role, name and sign facts get their bans with their own fold PRs. */
-const COPY_MAX = { 'customer.owes': 4, 'customers.total': 5, 'past.due': 6, 'past.due.over60': 6, 'payables.total': 4 }; /* books.balance, bas.1A, bas.1B, gst.payable are folded to 0 (laneIntegrityAll2): monthSums and stillOwed ask the one helper */
+const COPY_MAX = { 'customer.owes': 2, 'customers.total': 3, 'past.due': 5, 'past.due.over60': 5, 'payables.total': 2 }; /* books.balance, bas.1A, bas.1B, gst.payable are folded to 0 (api #1727). 25 -> 17 (5 Dec, Athi): readSide is a CHECK (its list total is the party-list side of controlOf, tests/dues-tb-control.test.cjs) and books-party-bills read is its own figure party.bills.gross; these are reclassified, not folded */
 const copyMaxOf = (key) => COPY_MAX[key] || 0;
 t('classes: no computes ref of any figure is unclassified', () => {
   assert.deepStrictEqual(REGISTER.figures.flatMap((f) => f.unclassified.map((ref) => f.key + ' ' + ref)), []);
