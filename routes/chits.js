@@ -5902,7 +5902,7 @@ router.get('/:chit_id/messages', require('../middleware/books-grant'), auth, ...
       m.attachments = byMsg[m.message_id] || [];
     }
     ctpReturn.markMessages(result.rows, await ctpReturn.unconfirmed(entity_id, chit_id).catch(cbLog.orElse('chits GET /:chit_id/messages: the read failed — answered with none', null))); // RAIL-106: a message of mine the other installation has not confirmed carries ctp_unconfirmed (the sentence to show)
-    const thread = PAGE_LIMIT.pageOut('messages', result.rows, PAGE_LIMIT.pageArgs(req.query, LIST_PAGE, LIST_MAX));
+    const thread = PAGE_LIMIT.pageOut('messages', result.rows, PAGE_LIMIT.firstPageOf(req.query, LIST_PAGE, LIST_MAX));
     /* S34: count, then the page envelope (lib/page-limit pageOut); capped and cap_note only when the pager cut the thread */
     res.json({ count: result.rows.length, messages: thread.messages, total: thread.total, page: thread.page, limit: thread.limit, capped: thread.capped, cap_note: thread.cap_note });
   } catch (err) {
