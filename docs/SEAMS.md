@@ -11,7 +11,7 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 241 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 241 | `rows` | `crm.js` | still in them: |
-| 219 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 218 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 206 | `words` | `variant.browser.js` |  |
 | 171 | `withEntity` | `books-hooks.js` |  |
 | 166 | `answer` | `availability.js` | from March; then nearest. |
@@ -19,8 +19,8 @@ of file each thing is; this says what already does the job.
 | 152 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 150 | `money` | `bill-privacy.js` | the api's line money: |
 | 134 | `list` | `cap-flag.js` |  |
-| 133 | `entry` | `books-store.js` |  |
-| 132 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 134 | `entry` | `books-store.js` |  |
+| 131 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 120 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 114 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
@@ -57,8 +57,8 @@ of file each thing is; this says what already does the job.
 | 73 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 73 | `host` | `chit-sheet.js` |  |
 | 73 | `facts` | `bill-steps.js` | MY state_log — |
+| 73 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
-| 72 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 71 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 71 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
@@ -68,9 +68,9 @@ of file each thing is; this says what already does the job.
 | 68 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 67 | `view` | `country-ready.js` |  |
 | 66 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
+| 66 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 65 | `live` | `receivables.js` | the allocations that still count: |
-| 65 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 63 | `lines` | `cart.js` |  |
 | 63 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 61 | `name` | `role-names.js` | the one word for the role |
@@ -79,9 +79,9 @@ of file each thing is; this says what already does the job.
 | 59 | `sheet` | `cap-employees.js` |  |
 | 59 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 58 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
+| 57 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 56 | `status` | `books-backfill.js` | read: |
 | 56 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
-| 56 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 55 | `gate` | `country-setup.js` | gate(h, entity): |
 | 54 | `closeModal` | `app.html` |  |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
