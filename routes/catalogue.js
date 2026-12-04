@@ -511,6 +511,7 @@ router.param('bridge_id', (req, res, next, value, name) => (/^[/][^/]+[/]my-/.te
    names none: 404. The GET reads a thread and answers a product it was never part of with an empty list (RLS), so it answers a non-uuid the same way — in its handler. */
 const noSuchProduct = uuidParam(() => words.noSuchProduct());
 router.param('item_id', (req, res, next, value, name) => (req.method === 'GET' ? next() : noSuchProduct(req, res, next, value, name)));
+/** the live shop a catalogue address names (its bridge id or user id), or null */
 async function resolveEntity(handle) {
   const r = await query(
     `SELECT ${SHOP_COLS}
@@ -1708,13 +1709,7 @@ router.post(
       // B1 RLS: customer_list is owner-scoped (owner_entity_id = the shop) -> withEntity(shop).
       try {
         await withEntity(entity.identity_id, (db) =>
-          db.query(
-            `INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at)
-           VALUES ($1,$2,'end_customer','catalogue',1,NOW())
-           ON CONFLICT (owner_entity_id, customer_identity_id)
-           DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()`,
-            [entity.identity_id, c.identity_id]
-          )
+          require('../lib/crm-books-activity').countedCustomer(db, entity.identity_id, c.identity_id, 'end_customer', 'catalogue')
         );
       } catch (e) {
         console.log('customer auto-add skipped:', e.message);

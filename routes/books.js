@@ -1000,7 +1000,7 @@ function outcomeFor(handle, entity, question, rec, name) {
 async function partyOf(db, e, party) {
   const names = await partyNames(db, e),
     partyRow = names.get(String(party)) || {};
-  return { names, name: partyRow.name || partyRow.nickname || 'this party', on_rail: partyRow.on_rail === true };
+  return { names, name: require('../lib/party-key').partyName(partyRow, { for: 'document' }) || 'this party', /* a payment advice goes out under the registered name */ on_rail: partyRow.on_rail === true };
 }
 /** M30: who is asking (viewer · commenter · editor — lib/access, the rail ladder) and the shop's own name (the advice names its sender; a co-assist's token names the person) */
 const levelOf = (req) => require('../lib/access').levelOf(req.identity);
@@ -1213,7 +1213,7 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       lvl = R.byLevel(levelOf(req), 'ask');
     const parties = [...out.names.values()]
       .filter((item) => item.on_rail)
-      .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
+      .map((item) => ({ party_id: item.party_id, name: require('../lib/party-key').partyName(item) }));
     /* ⚠️ `rail_chits`, never `chits`: the web's api() collapses a `chits` array and would drop parties / may (core.js unwrap) */
     res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
   } catch (err) {
@@ -1611,7 +1611,7 @@ router.get('/cheques', auth, moneyReader, on, ...checked('GET /cheques'), async 
           payment_id: c.payment_id,
           party_id: c.party_id,
           party_no: p.party_no || null,
-          name: p.nickname || p.name || null,
+          name: require('../lib/party-key').partyName(p),
           direction: c.direction,
           amount_minor: Number(c.amount_minor),
           currency: c.currency,
