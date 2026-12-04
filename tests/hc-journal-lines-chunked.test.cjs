@@ -10,7 +10,7 @@ const assert = require('assert');
 const path = require('path');
 const schema = require(path.join(__dirname, '..', 'lib', 'schema.js'));
 let fxColumns = true;
-schema.hasColumn = async () => fxColumns; /* fxLinesReady reads schema.hasColumn('journal_line', 'txn_currency') at call time */
+schema.hasColumn = async (table, column) => (column === 'offer_id' ? false : fxColumns); /* fxLinesReady reads schema.hasColumn('journal_line', 'txn_currency') at call time; the offer_id column (b928, MK-C) is not part of these shapes */
 const S = require(path.join(__dirname, '..', 'lib', 'books-store.js'));
 const MAX_BINDS = 65535;
 let n = 0;
