@@ -15,7 +15,7 @@ const path = require('path');
 const H = require('./support/books-harness.cjs');
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
-if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exit(1); }
+if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
 const X = H.load({});
 const E = require(path.join(H.API, 'lib', 'books-engines')), CF = require(path.join(H.API, 'lib', 'books-cashflow')), Bands = require(path.join(H.API, 'lib', 'books-bill-bands'));
 const A = 'party-A', B = 'party-B', ASOF = '2026-12-04';

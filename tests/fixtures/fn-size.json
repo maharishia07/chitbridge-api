@@ -1,6 +1,6 @@
 {
   "limit": 80,
-  "long_functions": 99,
+  "long_functions": 97,
   "worst_complexity": 101,
   "worst_at": "lib/tax-engine.browser.js determine_",
   "long": {
@@ -13,10 +13,6 @@
     "lib/bill-steps.js": [
       "facts",
       "lifecycle"
-    ],
-    "lib/books-cashflow.js": [
-      "datedSide",
-      "project"
     ],
     "lib/books-pack.js": [
       "build"
