@@ -8790,6 +8790,12 @@
                     "overdue": {
                       "type": "boolean"
                     },
+                    "overdue_days": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "unknown": {
                       "type": "boolean"
                     },
@@ -9068,6 +9074,12 @@
               },
               "overdue": {
                 "type": "boolean"
+              },
+              "overdue_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "unknown": {
                 "type": "boolean"
@@ -15009,7 +15021,8 @@
           "sent",
           "sent_n",
           "failed_n",
-          "refused_n"
+          "refused_n",
+          "overdue"
         ],
         "properties": {
           "key": {
@@ -15054,6 +15067,12 @@
           },
           "refused_n": {
             "type": "number"
+          },
+          "overdue": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           },
           "refusals_logged": {},
           "refusals_unlogged": {}
