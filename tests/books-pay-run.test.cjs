@@ -45,5 +45,18 @@ const handleOf = (rows, seen) => ({ query: async (sql, args) => { seen.push({ sq
       assert.strictEqual(manual.catalogue({}).events.some((e) => e.kind === 'pay_run'), false);
     } finally { books.packOf = orig; }
   });
+  await it('the entry builder refuses the tax withheld above the gross pay in words, posts nothing, and a pack with no returns.payg fails closed: never queried, never a row', async () => {
+    const { build } = require('../lib/books-pay-run');
+    const helpers = { ownerEvent: (x, event) => event, narr: () => 'n', sourceRef: () => 'r' };
+    await assert.rejects(() => build({ cur: 'AUD', s: {} }, { gross_minor: 1000, withheld_minor: 2000 }, helpers), /cannot be more than the gross/);
+    const ok = await build({ cur: 'AUD', s: {} }, { gross_minor: 400000, withheld_minor: 80000, date: '2026-11-13' }, helpers);
+    assert.strictEqual(ok.ev.type, 'pay_run');
+    assert.strictEqual(ok.ev.gross, 4000);
+    assert.strictEqual(ok.ev.withheld, 800);
+    const seen = [], rows = [];
+    await payRunRows(handleOf([{ role: 'wages', dr_minor: '1', cr_minor: '0' }], seen), 'e1', { pack: { returns: {} } }, '2026-10-01', '2026-12-31', rows);
+    assert.strictEqual(seen.length, 0);
+    assert.strictEqual(rows.length, 0);
+  });
   console.log('\n' + pass + ' passed');
 })();
