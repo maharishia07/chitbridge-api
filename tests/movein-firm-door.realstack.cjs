@@ -76,7 +76,7 @@ const adv = (who, M, method, route, body) => call(who, method, '/api/books' + ro
 const day = shopToday();
 
 async function ledgerOn(M) {
-  await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
+  await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' }, particulars: { period: 'quarterly', basis: 'accrual' }, source: { tax: 'typed' } }, M.id));
   const on = await call(ownerOf(M), 'POST', '/api/books/enable', { body: {} });
   ok('the ledger of ' + M.tag + ' is on', on.status === 200, JSON.stringify(on));
 }
