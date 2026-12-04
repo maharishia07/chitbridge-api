@@ -62,6 +62,16 @@ it('a customer `name` is saved as the shop\'s own name (nickname); an empty one 
   assert.deepStrictEqual(PF.clean('customer', { name: '  Alpha   Coffee House ' }), { nickname: 'Alpha Coffee House' });
   assert.throws(() => PF.clean('customer', { name: '  ' }), /needs a name/);
 });
+it('the PATCH contract, the route key list and the hint all carry `name` (a key only in one of them is refused with 400)', () => {
+  const contract = require(path.join(API, 'lib', 'relationships-contract'));
+  const op = contract.OPERATIONS['PATCH /customers/:id'] || contract.OPERATIONS['PATCH /api/relationships/customers/:id'];
+  assert.ok(op, 'the operation is in the contract');
+  const body = JSON.stringify(op.body || op.requestBody || op);
+  assert.ok(/"name"/.test(body), 'the closed body schema allows name');
+  const route = require('fs').readFileSync(path.join(API, 'routes', 'relationships.js'), 'utf8');
+  assert.ok(/CUSTOMER_PATCH_KEYS = PARTY_KEYS\.concat\(\['segment_override', 'name'\]\)/.test(route), 'refuseUnknownKeys lets name through');
+  assert.ok(/Provide segment_override or a party field \(name,/.test(route), 'the hint names it');
+});
 it('a new bill takes the party days, else the shop default, else none', async () => {
   const books = require(path.join(API, 'lib', 'books'));
   const mk = (own, shop) => ({ query: async (sql) => /FROM books_setting/.test(sql) ? { rows: [{ terms: shop == null ? {} : { credit_days: shop } }] } : /credit_days/.test(sql) ? { rows: own == null ? [] : [{ credit_days: own }] } : { rows: [] } });
