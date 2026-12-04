@@ -330,7 +330,6 @@ const GUARDS_PART = [
   'govresolve-ctp.test.cjs',
   'govresolve-bounded.test.cjs', // NET-25: an installation declares only inside what the constitution allows (currency, timezone, region, country)
   'setup-ready.test.cjs', // GREY-VERT: GET /entities/constitutions carries ready per setup (service-desk false); govresolve.setupReady is the one register
-  'firm-declaration.test.cjs', // W3-04: a firm declared at sign-up (constitution vertical accounting-firm) is a firm through the one firmSql; the declaration grants nothing
   'relationships-availability.test.cjs', // OPS-55 has/miss/nocat/err states, OPS-57 bounded concurrency of 6
   'relationships-not-self.test.cjs', // a shop is never its own customer or supplier: both relationships lists leave the reader out (l16)
   /* ⭐⭐ CTP QUERY — the READ verb (Athi: catalogue PULL, by store id, same as local). A signed question,

@@ -241,18 +241,18 @@ router.post('/verify', signin.door('entity-verify'), declaresStatuses(VERIFY_REF
 // @does Nothing in (public, before sign-in) -> we read the business types and countries a new registrant may choose -> the choices with what each applies.
 router.get('/constitutions', ...checked('GET /constitutions'), async (req, res) => {
   try {
-    const CS = require('../lib/country-setup');
-    const at = await CS.atSignup();
+    const countrySetup = require('../lib/country-setup');
+    const at = await countrySetup.atSignup();
     const spin = {
       installation: { key: at.installation.key, country: at.installation.country, name: at.installation.name || null, timezone: at.timezone },
       allowed_countries: at.allowed,
-      countries: CS.offered(at, req.query && req.query.tz)
+      countries: countrySetup.offered(at, req.query && req.query.tz)
     };
     try {
-      const r = await query(`SELECT constitution_key AS key, version, label, vertical, capabilities, is_default
+      const setupRows = await query(`SELECT constitution_key AS key, version, label, vertical, capabilities, is_default
         FROM constitution WHERE active = true ORDER BY is_default DESC, label`);
       /* GREY-VERT: each setup says whether it is ready (govresolve.setupReady); a not-ready one is shown grey at sign-up, never chosen */
-      const rows = r.rows.map((row) => Object.assign({}, row, { ready: setupReady(row.key), declares_firm: row.vertical === FIRM_VERTICAL }));
+      const rows = setupRows.rows.map((row) => Object.assign({}, row, { ready: setupReady(row.key), declares_firm: row.vertical === FIRM_VERTICAL }));
       res.json(Object.assign({ constitutions: rows }, spin));
     } catch (e) {
       /* STD2: never silent — the catalogue is unread, so the person sees no vertical chooser (the default setup applies); the countries still paint. Logged with the request id, nothing of the cause is answered */

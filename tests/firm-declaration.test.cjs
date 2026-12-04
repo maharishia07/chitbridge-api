@@ -1,4 +1,5 @@
 // @type: unit
+// @guard
 /**
  * firm-declaration.test.cjs — W3-04 (Athi, 4 Dec 2026: "add the firm option at sign-up"): a firm that DECLARES itself at sign-up is a firm.
  * OWNS      govresolve.FIRM_VERTICAL / declaresFirmSql (the one declaration test) · lib/people firmSql + ownTradeSql carrying it · setupReady('practice') · verticalFrom of the firm setup
@@ -17,7 +18,6 @@ const check = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' 
 const gov = require(path.join(API, 'lib', 'govresolve'));
 const people = require(path.join(API, 'lib', 'people'));
 const declared = gov.declaresFirmSql('e.identity_id');
-const count = (text, part) => text.split(part).length - 1;
 const migration = fs.readFileSync(path.join(API, 'migrations', 'b929_practice_constitution.sql'), 'utf8');
 
 check('the firm setup is offered ready at sign-up', gov.setupReady('practice') === true);
@@ -26,7 +26,7 @@ check('the firm setup resolves to its own trade word through the one resolver', 
 check('the firm trade word names no goods pack (the callers of verticalOf read no lot fields for a firm)', JSON.stringify(gov.verticalFrom({ constitution: gov.FIRM_VERTICAL }).pack || null) === JSON.stringify(gov.verticalFrom({ constitution: 'zzz-unknown' }).pack || null));
 check('another vertical, or none, does not resolve as a firm', gov.verticalFrom({ constitution: 'service-desk' }).key !== gov.FIRM_VERTICAL && gov.verticalFrom({}).key === null);
 check('the declared test reads the stamp and the ACTIVE constitution vertical, nothing else', /entity_governance/.test(declared) && /dc\.active = true/.test(declared) && declared.includes("dc.vertical = 'accounting-firm'") && !/books_access_grant|chit_header|books_payment/.test(declared), declared);
-check('firmSql: declared OR (grant held AND no own trade); the data rule is kept', count(people.firmSql('e'), declared) === 1 && / OR \(EXISTS \(SELECT 1 FROM books_access_grant/.test(people.firmSql('e')), people.firmSql('e'));
+check('firmSql: declared OR (grant held AND no own trade); the data rule is kept', people.firmSql('e').startsWith('(' + declared + ' OR (') && / OR \(EXISTS \(SELECT 1 FROM books_access_grant/.test(people.firmSql('e')), people.firmSql('e'));
 check('ownTradeSql: a declared firm has no trade of its own, so own_trade agrees with the declaration', people.ownTradeSql('$1::uuid').startsWith('(NOT ' + gov.declaresFirmSql('$1::uuid') + ' AND ('), people.ownTradeSql('$1::uuid'));
 
 /* the declaration grants nothing: only these files may read the firm answer (words and landing); a data door or a grant check reading it fails here */
