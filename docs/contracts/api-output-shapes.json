@@ -8783,6 +8783,12 @@
                     "overdue": {
                       "type": "boolean"
                     },
+                    "overdue_days": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
                     "unknown": {
                       "type": "boolean"
                     },
@@ -9061,6 +9067,12 @@
               },
               "overdue": {
                 "type": "boolean"
+              },
+              "overdue_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "unknown": {
                 "type": "boolean"

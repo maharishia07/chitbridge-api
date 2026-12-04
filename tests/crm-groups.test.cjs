@@ -219,7 +219,7 @@ const seg = (r, k) => r.body.segments.find((s) => s.key === k);
     r = await t.post('/segments/everyone/send', { text: 'hi' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'BAD_KEY');
     r = await t.post('/segments/regular/send', { text: 'hi', channel: 'email' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'CHANNEL_NOT_SENDABLE');
     r = await t.post('/segments/regular/send', { text: 'hi', channel: 'pigeon' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'BAD_CHANNEL');
-    r = await t.post('/segments/regular/send', { text: 'hi', dry: true, include_overdue_ids: 'yes' }); assert.strictEqual(r.status, 400, JSON.stringify(r.body)); /* MK-B: a non-list is refused in words, never read as empty */
+    r = await t.post('/segments/regular/send', { text: 'hi', dry: true, include_overdue_ids: 'yes' }); assert.strictEqual(r.status, 422, JSON.stringify(r.body)); assert.strictEqual(r.body.code, 'CRM_BAD_REQUEST'); /* MK-B: a non-list is refused in words, never read as empty */
     assert.ok(String(r.body.error || '').length > 5);
     who({ access_level: 'viewer' }); r = await t.post('/segments/regular/send', { text: 'hi', dry: true }); assert.strictEqual(r.status, 403); owner();
   });
