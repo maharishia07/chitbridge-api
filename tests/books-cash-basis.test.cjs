@@ -53,6 +53,13 @@ const period = { start: '2026-10-01', end: '2026-12-31' };
     await assert.rejects(() => TB.refuseSwitch({}, 'e', { basis: 'accrual' }, { basis: 'cash' }, withEntries), (e) => e.refused === true && e.status === 400 && /cannot be changed/.test(e.say));
     await assert.rejects(() => TB.refuseSwitch({}, 'e', { basis: 'cash' }, {}, withEntries), (e) => e.code === 'COUNTRY_SETUP_BAD');
   });
+  await t('pendingFor: not a cash shop → null (the close reads the ledger as before); a cash shop under a pack that cannot read cash → a refusal in words, never the ledger balance', async () => {
+    const heads = [{ head: 'gst', output: 'gst_collected', input: 'gst_paid' }];
+    assert.strictEqual(await TB.pendingFor(handleOf({ basis: 'accrual' }), 'e', packWith, heads, '2026-12-31'), null);
+    assert.strictEqual(await TB.pendingFor(handleOf(undefined), 'e', packWithout, heads, '2026-12-31'), null);
+    const r = await TB.pendingFor(handleOf({ basis: 'cash' }), 'e', packWithout, heads, '2026-12-31');
+    assert.ok(r && /cash basis/.test(r.refusal));
+  });
   await t('books-cash-docs helpers: the label of a line, and the held flag of a bill (opening, a credit note as payer, an unknown payer)', () => {
     assert.strictEqual(CD.labelOf('sales', '10'), 'taxable'); assert.strictEqual(CD.labelOf('sales_gst_free', '0'), 'gst_free'); assert.strictEqual(CD.labelOf('sales_input_taxed', '0'), 'input_taxed');
     assert.strictEqual(CD.labelOf('purchases', '10'), 'taxable'); assert.strictEqual(CD.labelOf('purchases', '0'), 'free');
