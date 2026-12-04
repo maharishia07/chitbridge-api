@@ -1,4 +1,6 @@
 'use strict';
+// @type: unit
+// @guard
 /**
  * tests/movein-firm-door-guard.test.cjs — MOVE-IN SLICE 2 guard (offline, no database): the firm seat reaches EXACTLY two move-in doors (preflight, preview), the import and the imports list stay closed to an adviser, the auditor reaches none,
  * the owner gate admits the dry run only through the ONE firm-door input (lib/books-may firmDoor), and the proof stamp is set in the proof store, never read from a body.
