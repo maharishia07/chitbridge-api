@@ -6006,6 +6006,9 @@
           "staggers": {
             "type": "object"
           },
+          "credit_waiting": {
+            "type": "object"
+          },
           "unsupported_input": {
             "type": "object",
             "properties": {
