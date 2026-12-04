@@ -2242,7 +2242,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A chit id with a payment reference in -> we mark your bill paid and post it to the books once per press -> the paid chit, or 409 if the bill was withdrawn.
 - errors: 0 code(s) [-] · statuses 400, 401, 404, 409, 422, 500 · money y (derived)
 - effect: offline idempotent · round trips 0 (wire 0; share app.html 0/109) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): chit_header · writes (derived): books_outbox, chit_header · callers: app.html · actions: -
+- reads (derived): chit_header · writes (derived): chit_header · callers: app.html · actions: -
 
 **POST /api/chits/:chit_id/proposals** · chits · cb-rail · meets standard
 - does: A chit id and proposed changes in -> we send a proposal to the other party -> the proposal, or 409 if there is nobody to propose to.
