@@ -22,16 +22,20 @@ function declarationsOf(text) {
   return out;
 }
 
+/** the function a match at `offset` sits in: the last declaration at or above it */
+function holderAt(decls, offset) {
+  let name = '(top)';
+  for (const [declaredAt, declared] of decls) { if (declaredAt > offset) break; name = declared; }
+  return name;
+}
+
 /** every function whose file text carries the signature: Map "file:function" -> line of the first match */
 function functionsMatching(signature, files, read) {
-  const re = new RegExp(signature, 'g'), found = new Map();
+  const found = new Map();
   for (const file of files) {
-    const text = read(file), decls = declarationsOf(text); let match;
-    re.lastIndex = 0;
-    while ((match = re.exec(text))) {
-      let name = '(top)';
-      for (const [offset, declared] of decls) { if (offset <= match.index) name = declared; else break; }
-      const ref = file + ':' + name;
+    const text = read(file), decls = declarationsOf(text), pattern = new RegExp(signature, 'g');
+    for (const match of text.matchAll(pattern)) {
+      const ref = file + ':' + holderAt(decls, match.index);
       if (!found.has(ref)) found.set(ref, text.slice(0, match.index).split('\n').length);
     }
   }
