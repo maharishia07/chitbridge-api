@@ -72,7 +72,7 @@ const ITEMS = [
 
   /* ── 2 · the three consumers, pure first: the Cash view ── */
   const names = new Map([[VENKAT, { name: 'Venkat Traders', party_no: 'P-00007' }]]);
-  const base = { asOf: ASOF, days: 7, currency: 'INR', opening: [{ role: 'cash', code: '1400', name: 'Cash', balance_minor: 701000 }], receivable_items: ITEMS, payable_items: [], cheques: [], promises: [], gst: null, names, creditDaysOf: { in: () => null, out: () => null } };
+  const base = { asOf: ASOF, days: 7, currency: 'INR', opening: [{ role: 'cash', code: '1400', name: 'Cash', balance_minor: 701000 }], receivable_items: ITEMS, payable_items: [], cheques: [], promises: [], gst: null, names, customerDaysOf: () => null, supplierDaysOf: () => null };
   const r1 = CF.project(base);
   ok('Cash: Venkat\'s ₹490.00 comes in today (due today), not ₹4,490.00', r1.series[0].in_minor === 49000 && r1.in_minor === 49000 && r1.series[0].items[0].amount_minor === 49000 && r1.series[0].items[0].name === 'Venkat Traders', JSON.stringify(r1.series[0]));
   const lowRow = r1.series.find((x) => x.date === r1.lowest.date);

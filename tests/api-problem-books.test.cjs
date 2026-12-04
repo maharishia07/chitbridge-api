@@ -152,7 +152,7 @@ const CASH_PATCH = {
     read: async (h, entity, s, q) => {
       const cashflow = require(path.join(HERE, 'lib', 'books-cashflow'));
       const opening = [{ role: 'cash', code: '1000', name: 'Cash', balance_minor: 50000 }];
-      return cashflow.project({ creditDaysOf: { in: () => null, out: () => null }, asOf: q.asOf, days: q.days, currency: 'INR', opening, receivable_items: [], payable_items: [], cheques: [], promises: [], gst: { payable_minor: 0, form: 'GSTR-3B', short: 'GST', due_date: null, why: null }, names: new Map(), recurring: [] });
+      return cashflow.project({ customerDaysOf: () => null, supplierDaysOf: () => null, asOf: q.asOf, days: q.days, currency: 'INR', opening, receivable_items: [], payable_items: [], cheques: [], promises: [], gst: { payable_minor: 0, form: 'GSTR-3B', short: 'GST', due_date: null, why: null }, names: new Map(), recurring: [] });
     }
   }
 };

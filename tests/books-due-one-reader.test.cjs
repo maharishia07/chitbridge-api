@@ -40,12 +40,12 @@ ok('Payables: overdue group, pay_by = bill date, no_terms flag on bill and suppl
 
 const gst = { payable_minor: 25902, period_minor: 1252, period_start: '2026-10-01', due_date: '2027-01-28', form: 'BAS', short: 'BAS', why: null,
   earlier_returns: [{ period: '2026-Q1', label: 'FY27 Q1', due_date: '2026-10-28', payable_minor: 24650, overdue: true }] };
-const p = CF.project({ creditDaysOf: { in: () => null, out: () => null }, asOf: ASOF, days: 30, currency: 'AUD', opening: [{ role: 'bank', code: 'bank', name: 'Bank', balance_minor: 50000 }], receivable_items: [], payable_items: [item], cheques: [], promises: [], gst });
+const p = CF.project({ customerDaysOf: () => null, supplierDaysOf: () => null, asOf: ASOF, days: 30, currency: 'AUD', opening: [{ role: 'bank', code: 'bank', name: 'Bank', balance_minor: 50000 }], receivable_items: [], payable_items: [item], cheques: [], promises: [], gst });
 const today = p.series[0];
 ok('cash: today closes 50,000 - 21,800 - 24,650 = 3,550', today.balance_minor === 3550, JSON.stringify(today));
 ok('cash: lowest = 3,550 (with the BAS counted)', p.lowest.balance_minor === 3550, JSON.stringify(p.lowest));
 ok('cash: gst.earlier says what it counted', p.gst.earlier.counted_minor === 24650 && p.gst.earlier.other_minor === 0, JSON.stringify(p.gst.earlier));
-const p0 = CF.project({ creditDaysOf: { in: () => null, out: () => null }, asOf: ASOF, days: 30, currency: 'AUD', opening: [{ role: 'bank', code: 'bank', name: 'Bank', balance_minor: 50000 }], receivable_items: [], payable_items: [item], cheques: [], promises: [], gst: Object.assign({}, gst, { earlier_returns: [] }) });
+const p0 = CF.project({ customerDaysOf: () => null, supplierDaysOf: () => null, asOf: ASOF, days: 30, currency: 'AUD', opening: [{ role: 'bank', code: 'bank', name: 'Bank', balance_minor: 50000 }], receivable_items: [], payable_items: [item], cheques: [], promises: [], gst: Object.assign({}, gst, { earlier_returns: [] }) });
 ok('cash: no overdue return -> the BAS stays out (unchanged)', p0.lowest.balance_minor === 28200, JSON.stringify(p0.lowest));
 console.log(fail ? fail + ' FAILED' : 'all ok');
 process.exitCode = fail ? 1 : 0;

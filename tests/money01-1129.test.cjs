@@ -27,7 +27,7 @@ const src = (...p) => fs.readFileSync(path.join(H.API, ...p), 'utf8').replace(/\
   eq('A1 IN on 18 Nov: October falls due on 20 Nov (not 20 Dec)', [next.due_date, next.period_start], ['2026-11-20', '2026-10-01']);
   const late = RET.nextReturnDue(REG.packFor('IN'), '2026-11-25');
   eq('A1 IN on 25 Nov: October is past due, the month that holds the day is offered (20 Dec)', [late.due_date, late.period_start], ['2026-12-20', '2026-11-01']);
-  const base = { asOf: '2026-11-18', days: 30, currency: 'INR', opening: [{ role: 'bank', code: '1500', name: 'Bank', balance_minor: 9000000 }], receivable_items: [], payable_items: [], cheques: [], promises: [], names: new Map(), creditDaysOf: { in: () => null, out: () => null } };
+  const base = { asOf: '2026-11-18', days: 30, currency: 'INR', opening: [{ role: 'bank', code: '1500', name: 'Bank', balance_minor: 9000000 }], receivable_items: [], payable_items: [], cheques: [], promises: [], names: new Map(), customerDaysOf: () => null, supplierDaysOf: () => null };
   const r = CF.project(Object.assign({}, base, { gst: { payable_minor: 5000000, period_minor: 5000000, period_start: '2026-10-01', form: 'GSTR-3B', short: 'GST', due_date: next.due_date, why: null } }));
   eq('A1 hand: 5,000,000 paise goes out on 20 Nov, counted', [r.out_minor, r.gst.payable_minor, r.gst.counted, r.series.find((d) => d.date === '2026-11-20').out_minor], [5000000, 5000000, true, 5000000]);
   const est = CF.project(Object.assign({}, base, { gst: { payable_minor: 5000000, form: 'GSTR-3B', short: 'GST', due_date: '2026-11-20', why: null } }));
