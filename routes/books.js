@@ -653,10 +653,10 @@ const duesRoute = (idsOnly) => async (req, res) => {
       asOf = agedAt(req);
     const sides = req.query.side === 'customer' ? ['debtors'] : req.query.side === 'supplier' ? ['creditors'] : ['debtors', 'creditors'];
     const pay = fin && req.query.side === 'supplier'; /* F4 Payables: the supplier side of CB Finance */
-    const { rows: out, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin, pay, sides, asOf, partyNames, control: req.query.control === '1' }));
+    const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin, pay, sides, asOf, partyNames, control: req.query.control === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
     const whole = await forReader(req, entity, {
-        currency: curOf(req), asOf, parties: out, total_minor: moneyOps.sumMinor(out, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(out.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(out.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(fin && sides.includes('debtors'), payables, out, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
+        currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(dueRows.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(dueRows.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(fin && sides.includes('debtors'), payables, dueRows, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
       });
     const matched = ListControls.apply(DUES_ROUTE, whole.parties, req.query); /* the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
