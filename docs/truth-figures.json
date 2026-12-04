@@ -227,10 +227,10 @@
      "lib/books-dues.js:onePerParty"
     ],
     "CALLER": [
+     "lib/books-practice.js:lateReceivablesOf",
      "lib/party-fields.js:decorate"
     ],
     "COPY": [
-     "lib/books-practice.js:lateReceivablesOf",
      "lib/home-facts-finance.js:financeRead"
     ],
     "CHECK": [
@@ -321,9 +321,10 @@
      "lib/books-cashflow.js:datedSide",
      "lib/books-dues.js:agedTotals"
     ],
-    "CALLER": [],
+    "CALLER": [
+     "lib/books-practice.js:lateReceivablesOf"
+    ],
     "COPY": [
-     "lib/books-practice.js:lateReceivablesOf",
      "lib/home-facts-finance.js:financeRead",
      "routes/till.js:readDues"
     ],
@@ -436,17 +437,17 @@
      "lib/books-dues.js:agedTotals",
      "lib/books-engines.js:dues",
      "lib/books-engines.js:followTotal",
-     "lib/books-engines.js:followUp"
+     "lib/books-engines.js:followUp",
+     "lib/books-follow-rows.js:(top)",
+     "lib/books-needs.js:partyNeeds"
     ],
     "CALLER": [
-     "lib/books-cashflow.js:read"
+     "lib/books-cashflow.js:read",
+     "lib/books-needs.js:sumNeeds",
+     "lib/books-practice.js:lateReceivablesOf"
     ],
     "COPY": [
-     "lib/books-follow-rows.js:(top)",
-     "lib/books-needs.js:partyNeeds",
-     "lib/books-needs.js:sumNeeds",
-     "lib/books-party-bills.js:read",
-     "lib/books-practice.js:lateReceivablesOf"
+     "lib/books-party-bills.js:read"
     ],
     "CHECK": [
      {
@@ -517,15 +518,16 @@
      "lib/books-dues.js:agedTotals",
      "lib/books-engines.js:dues",
      "lib/books-engines.js:followTotal",
-     "lib/books-engines.js:followUp"
-    ],
-    "CALLER": [],
-    "COPY": [
+     "lib/books-engines.js:followUp",
      "lib/books-follow-rows.js:(top)",
-     "lib/books-needs.js:partyNeeds",
+     "lib/books-needs.js:partyNeeds"
+    ],
+    "CALLER": [
      "lib/books-needs.js:sumNeeds",
-     "lib/books-party-bills.js:read",
      "lib/books-practice.js:lateReceivablesOf"
+    ],
+    "COPY": [
+     "lib/books-party-bills.js:read"
     ],
     "CHECK": [
      {
@@ -578,9 +580,10 @@
      "lib/books-dues.js:agedTotals",
      "lib/books-payables.js:view"
     ],
-    "CALLER": [],
+    "CALLER": [
+     "lib/books-practice.js:lateReceivablesOf"
+    ],
     "COPY": [
-     "lib/books-practice.js:lateReceivablesOf",
      "lib/home-facts-finance.js:financeRead"
     ],
     "CHECK": [
