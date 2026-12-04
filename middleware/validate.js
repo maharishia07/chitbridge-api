@@ -7,6 +7,7 @@
 const { validationResult } = require('express-validator');
 const Ajv2020 = require('ajv/dist/2020');
 const { problem } = require('../lib/problem');
+const bounds = require('../lib/bounds');
 
 /**
  * validate — THE express-validator verdict, answered as the ONE Problem (API-STANDARD S1; column 17, 18 Nov: it answered a bare 400 { error, details } with no type, title, status or code,
@@ -136,6 +137,20 @@ function noteUnknownKeys(req, schema) {
   });
 }
 /**
+ * clampPageSizes(urlSchema, req) — S47, THE ONE ENFORCER: a page size (bounds.limit()) asked past its maximum is read as the maximum, never refused.
+ * req.query is rewritten before the schema looks (so every handler reads the clamped word) and marked (bounds.CLAMPED) so the answer still says `capped`.
+ */
+function clampPageSizes(urlSchema, req) {
+  Object.keys((urlSchema && urlSchema.properties) || {}).forEach((name) => {
+    if (!bounds.isPageSize(urlSchema.properties[name])) return;
+    const clamped = bounds.clampedPageSize(req.query[name]);
+    if (clamped === null) return;
+    req.query[name] = String(clamped);
+    Object.defineProperty(req.query, bounds.CLAMPED, { value: true, enumerable: false, configurable: true });
+  });
+}
+
+/**
  * schemaValidate(operation, options?) — express middleware. operation = the route's OpenAPI operation (requestBody + parameters).
  * options.status/code/legacy keep an outward route on its old refusal (S2: 400 and its frozen body) until its next major; default is S4's 422 INVALID_INPUT.
  * options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that counts what was sent, as definitions' two chains did).
@@ -143,9 +158,11 @@ function noteUnknownKeys(req, schema) {
 function schemaValidate(operation, options) {
   const choice = options || {};
   const bodyCheck = bodySchemaOf(operation) && bodyEngine.compile(bodySchemaOf(operation));
-  const urlCheck = urlSchemaOf(operation) && urlEngine.compile(urlSchemaOf(operation));
+  const urlSchema = urlSchemaOf(operation);
+  const urlCheck = urlSchema && urlEngine.compile(urlSchema);
   /* the middleware itself: reads req.body and the url facts, lets a fitting request on, refuses the rest with every field named */
   const schemaValidated = function schemaValidated(req, res, next) {
+    clampPageSizes(urlSchema, req);
     const urlFacts = Object.assign({}, req.query, req.params);
     const failures = (urlCheck ? errorsOf(urlCheck, urlFacts) : []).concat(bodyCheck ? errorsOf(bodyCheck, req.body === undefined ? {} : req.body) : []);
     if (!failures.length) { noteUnknownKeys(req, bodyCheck && bodySchemaOf(operation)); return next(); }

@@ -34,8 +34,9 @@ const LOGIN = 'POST /api/actors/login';
 /** [what, key, url, body, expected] */
 const CASES = [
   ['ledger: limit 200 passes', LEDGER, '/api/books/ledger/1300?limit=200', undefined, 200],
-  ['ledger: limit 201 is refused', LEDGER, '/api/books/ledger/1300?limit=201', undefined, 422],
-  ['ledger: limit 500 is refused', LEDGER, '/api/books/ledger/1300?limit=500', undefined, 422],
+  ['ledger: limit 201 is clamped, not refused (S47)', LEDGER, '/api/books/ledger/1300?limit=201', undefined, 200],
+  ['ledger: limit 500 is clamped, not refused (S47)', LEDGER, '/api/books/ledger/1300?limit=500', undefined, 200],
+  ['ledger: limit 0 is still refused', LEDGER, '/api/books/ledger/1300?limit=0', undefined, 422],
   ['ledger: no limit still passes', LEDGER, '/api/books/ledger/1300', undefined, 200],
   ['folder rule: sort as a word', RULE, '/api/folders/rules/' + ZERO, { sort: 'abc' }, 400],
   ['folder rule: sort as a list', RULE, '/api/folders/rules/' + ZERO, { sort: [1] }, 400],
