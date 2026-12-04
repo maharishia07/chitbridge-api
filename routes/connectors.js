@@ -472,6 +472,7 @@ async function emitErpChit({ actor, entity_id, cfg, doc_type, doc_ref, copyTo, p
   const emit = await emitSignalChit({ entity_id, actor, folder: cfg.folder || 'ERP', sub_type: 'erp:' + doc_type, cc: copyTo, kind: 'erp_document', signal: doc_type, value: doc_ref, extra, device_id: doc_ref, bridge_id: null });
   return emit.chit_id;
 }
+/** files one ERP document from a connector: claims its receipt (a replay or a conflict answers the stored state), then emits the signal chit */
 async function processErpDocument({ actor, entity_id, cfg, payload, doc_type, doc_ref, cc, idempotencyKey }) {
   const payload_hash = hashPayload(payload); // the ONLY trace of the raw document we keep
   const claim = await claimReceipt({ entityId: entity_id, actorId: actor.identity_id, docType: doc_type, docRef: doc_ref, payloadHash: payload_hash, idempotencyKey });

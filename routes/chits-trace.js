@@ -156,6 +156,7 @@ function traceGraph(me, net) {
       edges.push({ from, to });
     }
   };
+  /** put(row, depth): adds a chit to the trace once, with the depth it was first found at */
   const put = (row, depth) => {
     if (!nodes.has(row.chit_id))
       nodes.set(row.chit_id, {
