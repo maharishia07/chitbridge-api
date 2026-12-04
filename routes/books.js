@@ -722,11 +722,11 @@ router.get('/cashflow', auth, moneyReader, on, ...checked('GET /cashflow'), asyn
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return;
     const e = ctx(req),
-      CF = require('../lib/books-cashflow');
-    if (req.query.days !== undefined && CF.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick ' + CF.HORIZONS.join(' or ') + ' days.', 'Pick ' + CF.HORIZONS.join(' or ') + ' days.'); /* AX-F-07: a garbage horizon was read as 7 */
+      cashflowLib = require('../lib/books-cashflow');
+    if (req.query.days !== undefined && cashflowLib.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick ' + cashflowLib.HORIZONS.join(' or ') + ' days.', 'Pick ' + cashflowLib.HORIZONS.join(' or ') + ' days.'); /* AX-F-07: a garbage horizon was read as 7 */
     const days = req.query.days === undefined ? 7 : Number(req.query.days),
       asOf = agedAt(req); /* AX-F-07: the cash held is as at a day that has happened (E1: the one rule for every as-at read), never a future day answering zeros */
-    const cash = await withEntity(e, (h) => CF.read(h, e, req.books, { asOf, days }));
+    const cash = await withEntity(e, (h) => cashflowLib.read(h, e, req.books, { asOf, days }));
     // prettier-ignore
     res.json({ asOf: cash.asOf, days: cash.days, from: cash.from, to: cash.to, currency: cash.currency, opening_minor: cash.opening_minor, drawer_minor: cash.drawer_minor, bank_minor: cash.bank_minor, overdraft_minor: cash.overdraft_minor, overdraft_words: cash.overdraft_words, in_transit: cash.in_transit, in_transit_minor: cash.in_transit_minor, headline_includes: cash.headline_includes, headline_minor: cash.headline_minor, opening: cash.opening, in_minor: cash.in_minor, out_minor: cash.out_minor, closing_minor: cash.closing_minor, lowest: cash.lowest, shortfall: cash.shortfall, words: cash.words, uncounted: cash.uncounted, gst: cash.gst, series: cash.series });
   } catch (err) {
