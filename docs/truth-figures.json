@@ -197,7 +197,9 @@
      "sign_pin": {
       "file": "lib/books-dues-rows.js",
       "snippet": "balance_minor: sign * open"
-     }
+     },
+     "sign_fixture": "customer",
+     "sign_field": "dues.parties[party_no=P-00006].balance_minor"
     },
     {
      "route": "GET /api/crm/parties",
@@ -212,6 +214,17 @@
       "file": "lib/books-dues.js",
       "snippet": "we_owe_minor: supplier === null ? null : -supplier || 0"
      }
+    },
+    {
+     "route": "GET /api/crm/parties",
+     "sign": "owed_positive",
+     "asat": "today only",
+     "sign_note": "for a customer who owes us, dues.balance_minor and owes_us_minor are both positive",
+     "compare_keys": [
+      "party.balance:<party_no>:customer"
+     ],
+     "sign_fixture": "customer",
+     "sign_field": "crm.parties[party_no=P-00006].dues.owes_us_minor"
     }
    ]
   },
@@ -255,7 +268,9 @@
      "sign_pin": {
       "file": "lib/books-dues-rows.js",
       "snippet": "balance_minor: sign * open"
-     }
+     },
+     "sign_fixture": "customer",
+     "sign_field": "dues.aged_totals.customer.balance_minor"
     },
     {
      "route": "GET /api/books/overview",
@@ -264,7 +279,9 @@
      "sign_note": "to_collect.minor positive",
      "compare_keys": [
       "customers.total"
-     ]
+     ],
+     "sign_fixture": "customer",
+     "sign_field": "overview.to_collect.minor"
     },
     {
      "route": "GET /api/books/trial-balance",
@@ -273,7 +290,9 @@
      "sign_note": "debtors role net, debit positive",
      "compare_keys": [
       "customers.total"
-     ]
+     ],
+     "sign_fixture": "customer",
+     "sign_field": "tb.rows[code=1300].net_minor"
     }
    ]
   },

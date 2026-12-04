@@ -137,10 +137,11 @@ t('figures: an as-at word the register states for a /api/books route is what its
 });
 /* ---- SIGN (INT-01): the register says, per route reader, whether the amount it answers for what is OWED is positive or negative. The data shapes do not change; the convention is explicit.
    owed_positive = the size of what is owed, positive · owed_negative = a debt we owe is negative (a credit-side net) · natural = debit positive, credit negative, as the books carry it.
-   Enforced: every fact states one of the three; a stated source pin is still in the file that makes the sign; a stated fixture field, read from a stored real answer (tests/fixtures/truth-sign-in-circle5.json: a supplier we owe INR 2,900.00), has the sign the register says.
-   Not enforced: a route with no pin and no fixture field (the register says so by leaving them out); the customer side (the fixture has no customer owing). */
+   Enforced: every fact states one of the three; a stated source pin is still in the file that makes the sign; a stated fixture field, read from stored real answers (a shop that owes a supplier INR 2,900.00: tests/fixtures/truth-sign-in-circle5.json; a shop four customers owe AED 2,882.43: tests/fixtures/truth-sign-ae-customers.json), has the sign the register says.
+   Not enforced: a route with no pin and no fixture field (the register says so by leaving them out). */
 const SIGNS = ['owed_positive', 'owed_negative', 'natural'];
-const SIGN_FIXTURE = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'truth-sign-in-circle5.json'), 'utf8'));
+const fixtureNamed = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', file), 'utf8'));
+const SIGN_FIXTURES = { supplier: fixtureNamed('truth-sign-in-circle5.json'), customer: fixtureNamed('truth-sign-ae-customers.json') };
 /** "crm.parties[party_no=P-00001].dues.balance_minor" -> the value in the fixture (undefined when a step is missing) */
 const valueAt = (root, route) => route.split('.').reduce((node, step) => {
   if (node === undefined || node === null) return undefined;
@@ -162,11 +163,11 @@ t('sign: each source pin is still in its file (a change of the line that makes t
   for (const figure of REGISTER.figures) for (const fact of figure.facts) if (fact.sign_pin && !read(fact.sign_pin.file).includes(fact.sign_pin.snippet)) lost.push(figure.key + ' ' + fact.route + ' pin gone from ' + fact.sign_pin.file);
   assert.deepStrictEqual(lost, []);
 });
-t('sign: each stated fixture field has the sign the register says (real answers of a shop that owes a supplier)', () => {
+t('sign: each stated fixture field has the sign the register says (real answers: a shop that owes a supplier, a shop customers owe)', () => {
   const wrong = [];
   for (const figure of REGISTER.figures) for (const fact of figure.facts) {
     if (!fact.sign_field) continue;
-    const value = valueAt(SIGN_FIXTURE, fact.sign_field);
+    const value = valueAt(SIGN_FIXTURES[fact.sign_fixture || 'supplier'], fact.sign_field);
     if (typeof value !== 'number' || !signOk(fact.sign, value)) wrong.push(figure.key + ' ' + fact.route + ' ' + fact.sign_field + ' = ' + value + ' is not ' + fact.sign);
   }
   assert.deepStrictEqual(wrong, []);
