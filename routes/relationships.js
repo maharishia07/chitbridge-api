@@ -50,10 +50,7 @@ const refuseUnknownKeys = (allowed) => (req, res, next) => {
   const refused = unknownKeyRefusal(req.body, allowed);
   return refused ? problem(req, res, refused) : next();
 };
-/** does this PATCH body carry a party field (a supplier has no nickname; a customer's `name` counts)? */
-const hasParty = (sent, side) => carriesPartyKey(sent || {}, side) || (side === 'customer' && 'name' in (sent || {}));
-/** a PATCH body with one of the party keys (a supplier has no nickname) */
-const carriesPartyKey = (sent, side) => PARTY_KEYS.some((item) => item in sent && !(side === 'supplier' && item === 'nickname'));
+const hasParty = (sent, side) => PARTY_KEYS.concat(side === 'customer' ? ['name'] : []).some((item) => item in (sent || {}) && !(side === 'supplier' && item === 'nickname')); /* BW-05: a customer's `name` is the shop's own name for them (kept as the nickname) */
 /** the party half of a PATCH: its own answer (404 / 409 / 400 in words) or null when the body carries none */
 async function partyPatch(req, res, side) {
   if (!hasParty(req.body, side)) return null;
