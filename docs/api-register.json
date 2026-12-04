@@ -9248,7 +9248,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2588,
+   "line": 2589,
    "hash": "41fa80b890e7fc8c",
    "does": "Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.",
    "errors": {
@@ -9385,7 +9385,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2641,
+   "line": 2642,
    "hash": "64f42fd843aa0bae",
    "does": "A year and month in -> we work out the gain or loss on foreign balances without posting -> the revaluation preview (owner only).",
    "errors": {
@@ -9522,7 +9522,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2556,
+   "line": 2557,
    "hash": "2ab43ed250857b5b",
    "does": "Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.",
    "errors": {
@@ -9793,7 +9793,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 469,
-   "hash": "810c277edddf4b93",
+   "hash": "8ea42e4d04b7cd7c",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -9906,7 +9906,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1680 RE-SIGN at 810c277edddf4b93 (hash unchanged, lib behaviour moved): diff origin/develop...a4e371cf7 read (lib/books-daybook.js pageQ(query, dflt = store.PAGE_MAX), daybookPageQ keeps 100); CI run 47154675046 green incl. api-standard; 13 machine columns true; paged_read bounded (keyset, default 500, max 500, next cursor); contract keys page_opening_minor, total, page, limit, next, totals declared in docs/contracts/web-api.json; no new status or error code (a bad limit is clamped, a bad after cursor reads as no cursor, as before). Web callers follow next (web #1014).",
+    "signed_off_by_date": "cb-api 2026-12-04 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9941,7 +9941,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2547,
+   "line": 2548,
    "hash": "cc08fdedaa61866c",
    "does": "Optionally a page and a limit in -> we read each loan's opening and what is still owed from the posted journal -> the loans, a page at a time.",
    "errors": {
@@ -11943,8 +11943,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2532,
-   "hash": "f2152a5bb3c894e3",
+   "line": 2533,
+   "hash": "b1fa24d3d0efd670",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -12050,7 +12050,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-04 PR#1713 stage2 RE-SIGN at f2152a5bb3c894e3 (route file untouched; head bcf46b003): diff read (lib/books-period.js noLedgerReturn, lib/books-return-registration.js unregisteredNoReturn). A no-ledger-return pack (India) with registration unregistered answers 200 with the existing unregisteredAnswer shape (form:null, needs:registration, why, empty boxes) instead of the rail refusal; every key is one the AU/AE unregistered answer already carries, so the closed answer schema holds. Registered or unknown India shops still get the old answer. 13 columns true. Approved by cb-country and cb-accounting.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-04 PR#1697 at b1fa24d3d0efd670 (head 1baeba257): diff origin/develop...HEAD read (routes/books.js, lib/books-credit-waits.js, contracts, FIELDS.md, error-codes). Route change = one key: credit_waiting added to the named res.json key list; value comes from the pack (returns.creditWaits), undefined and so OMITTED for a pack without it: additive, no status or existing key changed. Contract: optional object in api-output-shapes/web-api/books-answers. Lib refusal CREDIT_CLAIMS_TOO_MANY carries refused:true and is registered with a sentence. Wire test tests/books-credit-waits-wire.test.cjs (real Express, AU 1.0.5 and 1.0.4, both directions) runs and passes in CI run 47283496592; all 13 machine columns true on the head register row. Business rule (credit waits) belongs to accounting, not re-judged here.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48697,7 +48697,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2570,
+   "line": 2571,
    "hash": "883aadc80e16edab",
    "does": "A reference, kind, class, amount and date in -> we post an accrual and schedule its reversal -> the entry (owner only).",
    "errors": {
@@ -48832,7 +48832,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2572,
+   "line": 2573,
    "hash": "a55d1e5c5f0f3d18",
    "does": "An accrual reference in -> we post the reversal of that accrual -> the entry (owner only).",
    "errors": {
@@ -50887,7 +50887,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2575,
+   "line": 2576,
    "hash": "1cf2e045c0688334",
    "does": "A from account, a to account, an amount and a date in -> we post the transfer between cash, bank and UPI -> the entry (owner only).",
    "errors": {
@@ -51974,7 +51974,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2612,
+   "line": 2613,
    "hash": "606beb0384aeac40",
    "does": "A date, a currency and a rate in -> we add the rate, insert-only, so a correction is a newer row -> the rate (owner only).",
    "errors": {
@@ -52109,7 +52109,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2622,
+   "line": 2623,
    "hash": "1f338a5abdd52927",
    "does": "A CSV of rates in -> we add the good rows and list the refused ones with why -> the count added, the refused lines and the rates (owner only).",
    "errors": {
@@ -52244,7 +52244,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2669,
+   "line": 2670,
    "hash": "4b7487faffa78551",
    "does": "A year and month in -> we post the revaluation of foreign balances and its reversal once -> the entry numbers and the gain (owner only).",
    "errors": {
@@ -52653,7 +52653,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2565,
+   "line": 2566,
    "hash": "07bd49fb783e91dc",
    "does": "A lender, an amount and the account it landed in -> we post the loan taken -> the entry (owner only).",
    "errors": {
@@ -52784,7 +52784,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2567,
+   "line": 2568,
    "hash": "eda61d92402c3606",
    "does": "A loan reference with principal, interest and a date in -> we post the instalment split between them -> the entry (owner only).",
    "errors": {
