@@ -62,4 +62,4 @@ const boxOf = (built, number) => built.boxes.find((item) => String(item.code !==
   eq([withExpense.payment.itc_carried.cgst, withExpense.payment.itc_carried.sgst], [withExpense.setoff.carried.cgst, withExpense.setoff.carried.sgst], 'payment carries what the set-off carries');
   eq([withExpense.payment.itc_carried.cgst, withExpense.payment.itc_carried.sgst], [71.19, 71.19], 'hand: 300 - 228.81 carried per head');
   console.log(n + ' checks');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
