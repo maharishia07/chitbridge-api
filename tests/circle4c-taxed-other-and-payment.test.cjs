@@ -1,3 +1,4 @@
+// @guard
 // tests/circle4c-taxed-other-and-payment.test.cjs — circle4c F1 + F3 (4 Dec 2026).
 // F1: income with output tax on a non-sales ledger (commission) is in the sales boxes of EVERY single-head pack: NZ GST101A Box 5/7/8 (IR375 p.12: Box 5 = all sales and income incl. GST; Box 8 = Box 7 x 3/23)
 //     and AE VAT201 Box 1 (FTA VAT Returns guide Box 1: all standard rated supplies, VAT-exclusive). Hand: sales 1,000.00 + 15% (NZ) / 5% (AE); commission net 250.00 + tax (NZ 37.50 / AE 12.50).

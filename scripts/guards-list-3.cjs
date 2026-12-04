@@ -379,7 +379,6 @@ const GUARDS_PART = [
   'in-f04-one-rate-list.test.cjs', // IN-F-04 one rate list
   'in-f05-upi-tender.test.cjs', // IN-F-05 UPI is a way to pay
   'in-f08-gstr3b-setoff.test.cjs', // IN-F-08 the GSTR-3B set-off preview
-  'circle4c-taxed-other-and-payment.test.cjs', // circle4c F1 taxed other income in the NZ/AE sales boxes; F3 GSTR-3B payment block one source
   'in-f09-expense-input-credit.test.cjs', // IN-F-09 Pay expense with GST; walk V V-F-06 (bill's supplier GSTIN), V-F-07 (off-rail ITC in 3B)
   'rail-buyer-supplier.test.cjs', // AE-F-19 add the rail seller as supplier and post
   'practice-words.test.cjs', // REP-73 B6: last-stage words from the country pack
