@@ -28,7 +28,7 @@ const call = (port, method, p, body) => new Promise((done) => {
 
 (async () => {
   console.log('AP-F-09 · AU BAS G10 / G11 are GST-INCLUSIVE from 2026-10-01 (ATO BAS Step 3; Athi 22 Nov 2026)');
-  const X = H.load({ auth: authStub });
+  const X = H.load({ auth: authStub, invoicesHeld: true });
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); return; }
   const IDS = { [AU]: { identity_id: AU, gstn: null, display_name: 'Bondi Grocer', country: 'AU', policy_flags: {} } };
   const q0 = X.dbStub.query;

@@ -120,6 +120,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | COUNTRY_NOT_OFFERED | 422 | Country not open yet | That country is not open for new businesses yet. | Pick a country from the list. | country-setup | 2026-12-01 |
 | COUNTRY_SETUP_ZONE | 400 | Time zone needed | Pick the shop time zone from the ones offered for this country. | Choose one zone from the list shown. | country-setup | 2026-11-17 |
 | COUNT_MOVED | 409 | The count moved | The count has changed since you looked, so nothing was accepted. | Open the bill again to see the new figure. | chits | 2026-11-21 |
+| CREDIT_CLAIMS_TOO_MANY | 422 | Too many purchases to claim at once | This close would claim more than 5,000 purchases at once. Close an earlier period first. | Close the oldest open period, then this one. | cb-accounting | 2026-12-04 |
 | CURRENCY_NEEDED | 400 | Statement currency needed | Say which currency this statement is in. Nothing is assumed. | Pick the currency and send it again. | books | 2026-11-17 |
 | CURSOR_INVALID | 400 | Page marker not valid | That page marker did not come from this list. | Start again from the newest statements. | books | 2026-11-17 |
 | DEP_METHOD_POSTED | 422 | Depreciation method already used | This asset has depreciation posted, so its method cannot be changed. | Reverse its depreciation first if the method was wrong, then choose again. | books | 2026-12-03 |

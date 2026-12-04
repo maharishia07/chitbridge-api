@@ -40,7 +40,7 @@ const call = (port, method, p, body, headers) => new Promise((done) => {
 
 (async () => {
   console.log('\n══ POST /api/books/gst/close · /gst/pay — the BAS period (AU) and the VAT201 period (AE), closed and paid in the app ══\n');
-  const X = H.load({ auth: authStub });
+  const X = H.load({ auth: authStub, invoicesHeld: true });
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); return; }
   const IDS = {
     [AU]: { identity_id: AU, gstn: null, display_name: 'Bondi Grocer', country: 'AU', policy_flags: {} },

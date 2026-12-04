@@ -504,17 +504,17 @@
      "The period's own set-off and tax payment entries (1) are left out of the boxes: they settle the tax, they are not sales or purchases."
     ],
     "cite": "ato.gov.au › GST labels on your BAS; Simpler BAS (turnover under A$10 million)",
-    "unsupported_input": {
-     "count": 1,
-     "tax_minor": 3000,
-     "gross_minor": 3000,
-     "returned_minor": 0,
-     "returned_items": [],
-     "from": "2026-07-01",
-     "to": "2026-09-30",
+    "credit_waiting": {
+     "count": 0,
+     "tax_minor": 0,
      "currency": "AUD",
-     "box": "1B",
-     "net_if_unclaimed_minor": 10000
+     "items": [],
+     "more": 0,
+     "lost": {
+      "currency": "AUD",
+      "count": 0,
+      "tax_minor": 0
+     }
     }
    }
   },

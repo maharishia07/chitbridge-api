@@ -33,7 +33,7 @@ const call = (port, method, p, body) => new Promise((done) => {
 
 (async () => {
   console.log('\n== F4: a closed tax period cannot be unlocked or posted into silently ==\n');
-  const X = H.load({ auth: authStub });
+  const X = H.load({ auth: authStub, invoicesHeld: true });
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); return; }
   X.T.identities.push({ identity_id: AU, gstn: '51824753556', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
   const K = require(path.join(H.API, 'lib', 'books-hooks'));
