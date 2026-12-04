@@ -1529,7 +1529,7 @@ router.get('/:id/tasks', auth, ...checked('GET /:id/tasks'), async (req, res) =>
   try {
     const entity_id = req.identity.identity_id;
     const actor_id = req.params.id;
-    const pg = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const pg = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
 
     // Verify actor belongs to this entity
     const actor = await db(
@@ -1714,7 +1714,7 @@ router.get('/access-events', auth, ...checked('GET /access-events'), async (req,
   try {
     const entity_id = auth.entityOf(req);
     const subject = String(req.query.subject || '').trim();
-    const pg = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const pg = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
     const params = [entity_id];
     let where = 'e.entity_id = $1';
     if (subject) {

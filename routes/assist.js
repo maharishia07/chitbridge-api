@@ -335,7 +335,7 @@ router.get('/catalogue-mine', auth, ...contract.checked('GET /catalogue-mine'), 
   /* M3: the same real sign-in as the write it mirrors */
   try {
     const entity = auth.entityOf(req);
-    const pg = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const pg = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
     let rows = [];
     try {
       /* ⭐ ONE network round trip for the adoption rows (readBatch); the transaction path stays as the fallback. */
@@ -495,7 +495,7 @@ router.get('/container/:id', ...contract.checked('GET /container/:id'), async (r
 router.get('/erp-handoffs', auth, ...contract.checked('GET /erp-handoffs'), async (req, res) => {
   try {
     const entity = auth.entityOf(req);
-    const pg = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const pg = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
     let rows = [];
     try {
       const r = await withEntity(entity, (db) =>
