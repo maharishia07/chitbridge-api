@@ -70,3 +70,16 @@ test('India, not registered: GET /returns answers the empty form and the no-retu
   assert.doesNotMatch(out.why, /made from your bills/);
   assert.deepEqual([out.pack, out.currency, out.boxes, out.payable_minor], ['IN', 'INR', [], 0]);
 });
+test('both readers agree on "not registered": the asks (taxFactsOf) and the return (registrationOf) say false / unregistered for exactly the same answers', () => {
+  const { taxFactsOf, numberRegisters } = require('../lib/tax-facts');
+  const taxRegs = [null, { registered: false }, { registered: true }, { scheme: 'unregistered' }, { scheme: 'composition' }, { registered: true, scheme: 'composition' }, { registered: false, scheme: 'regular' }];
+  const flagSets = [{}, { gst_registration: 'unregistered' }, { gst_registration: 'composition' }];
+  let compared = 0;
+  for (const country of ['IN', 'AU', 'AE']) for (const number of ['', 'N123']) for (const taxReg of taxRegs) for (const flags of flagSets) {
+    const facts = taxFactsOf(taxReg, number, flags, numberRegisters(country));
+    const answer = CS.registrationOf({ country, number, scheme: flags.gst_registration, tax_registration: taxReg });
+    assert.equal(facts.registered === false, answer === 'unregistered', JSON.stringify({ country, number, taxReg, flags, registered: facts.registered, answer }));
+    compared++;
+  }
+  assert.equal(compared, 3 * 2 * 7 * 3);
+});
