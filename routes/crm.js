@@ -775,6 +775,19 @@ router.post('/segments/:key/send', auth, noKey, ...checked('POST /segments/:key/
   }
 });
 
+/** who may: anyone signed in to the shop reads it (the rows are the ones the send would read); a cost-blind login or one the books refuse money to gets the money figures as null */
+// @does A segment or group key, with an optional search, sort, overdue filter and page (or ids=1), in -> we list the customers of that audience with what they owe, how late, their last visit and whether they may be messaged -> one page of rows, or every matching id.
+router.get('/segments/:key/audience', auth, noKey, ...checked('GET /segments/:key/audience'), async (req, res) => {
+  try {
+    const owner = ctx(req);
+    const answer = await require('../lib/crm-audience').audience(owner, req.params.key, req.query, { blind: await require('../lib/cost').isCostBlind(req, owner), no_money: await noMoney(req) });
+    /* S34: the keys lib/crm-audience answers: a page { rows, total, page, limit, capped?, cap_note? } or the ids { ids, total } */
+    res.json(answer.ids ? { ids: answer.ids, total: answer.total } : { rows: answer.rows, total: answer.total, page: answer.page, limit: answer.limit, capped: answer.capped, cap_note: answer.cap_note });
+  } catch (e) {
+    problem(req, res, crmFault(e, req));
+  }
+});
+
 router.openapi = { paths: contract.pathsOf(), schemas: {} };
 
 module.exports = router;
