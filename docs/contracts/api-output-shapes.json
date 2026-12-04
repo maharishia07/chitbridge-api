@@ -4976,6 +4976,22 @@
           "total_minor": {
             "type": "number"
           },
+          "total": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "groups": {},
           "payables": {},
           "follow_up_total": {},
           "needs": {},

@@ -1,3 +1,5 @@
+// @guard
+// @type: contract
 /**
  * dues-paging-1204.test.cjs — PG-1: GET /dues answers ONE bounded page of parties, every total beside it is the WHOLE set's, to the cent.
  * HAND-COMPUTED: five customers, one sale each of taxable 1000..5000 at 5% GST (cgst 2.5% + sgst 2.5%) → balances 105000 · 210000 · 315000 · 420000 · 525000 minor, total 1,575,000.
@@ -27,7 +29,7 @@ const call = (port, p, method) => new Promise((done) => {
   const duesBody = route.slice(route.indexOf("router.get('/dues'"), route.indexOf("router.get('/party/:id/bills'"));
   ok('GUARD: the /dues handler cuts ONE page through Dues.pageOfParties', /Dues\.pageOfParties\(/.test(duesBody));
   ok('GUARD: the /dues handler never answers `parties: out` whole', !/res\.json\(\s*await forReader\(/.test(duesBody));
-  if (!H.enginesSrc().dir) { console.log('\n   SKIP: ' + H.enginesSrc().why + '\n'); process.exit(1); }
+  if (!H.enginesSrc().dir) { console.log('\n   SKIP: ' + H.enginesSrc().why + '\n'); process.exitCode = 1; return; }
   const authFor = (who) => Object.assign((req, res, next) => { req.identity = who; next(); }, { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
   const X = H.load({ auth: authFor(mk(SHOP)) });
   [1, 2, 3, 4, 5].forEach((n) => X.T.parties.push({ owner: SHOP, party_id: ID(n), party_no: 'P-0000' + n, name: 'Cust ' + n, customer: true, credit_days: 10, credit_limit_minor: n === 3 ? 100000 : null }));
@@ -67,5 +69,5 @@ const call = (port, p, method) => new Promise((done) => {
   ok('limit past 200 is refused (the contract bound), not obeyed', big.status >= 400 && big.status < 500, String(big.status));
   srv.close();
   console.log('\n  ' + (fail ? '✗' : '✓') + ' ' + pass + ' passed · ' + fail + ' failed\n');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
