@@ -1,10 +1,12 @@
 #!/usr/bin/env node
+// @guard
 /**
  * page-size-clamp.test.cjs — API-STANDARD S47: a page size past the maximum is CLAMPED to it, never refused (decided 4 Dec 2026).
  *
  * OWNS      the guard that no route whose schema declares a page size (bounds.limit()) refuses ?limit= past 200, parametrised over every such route found on the loaded app,
  *           and the proof the guard bites: with the one clamp (bounds.clampedPageSize) undone, every one of those routes refuses again.
  * CALLED BY CI (tests/run-tests.js picks up *.test.cjs). No database: the real app's own schema checks behind a handler that answers the limit it was handed.
+ * @guard
  * FLOW      loaded app → every route whose schema check names a page size → ?limit=201 / 500 / 99999 → 200 with limit 200 and the cap marker; a word and 0 stay refused
  */
 'use strict';
@@ -63,6 +65,6 @@ async function main() {
     for (const route of ROUTES) check(refused(await ask(route, 'limit=201')), 'with the clamp undone ' + route.key + ' refuses 201 (so the checks above would fail)');
   } finally { bounds.clampedPageSize = real; }
   console.log('\n' + (failed ? 'FAILURES above - ' + failed + ' failed' : 'all checks passed') + ' over ' + ROUTES.length + ' routes');
-  process.exit(failed ? 1 : 0);
+  process.exitCode = failed ? 1 : 0;
 }
-main().catch((error) => { console.error(error); process.exit(1); });
+main().catch((error) => { console.error(error); process.exitCode = 1; });
