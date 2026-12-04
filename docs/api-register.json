@@ -5,8 +5,8 @@
   "routes": 709,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 708,
+  "partial": 0,
+  "meets": 709,
   "columns": {
    "strict_input": {
     "applies": 364,
@@ -11951,7 +11951,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2525,
-   "hash": "ec8096569afbd3f3",
+   "hash": "f2152a5bb3c894e3",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -12057,11 +12057,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "ec8096569afbd3f3"
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1651 stage2 RE-SIGN at f2152a5bb3c894e3 (head fae449901): diff origin/develop...HEAD read (routes/books.js, lib/books-period.js, books-period-state.js, country-asks.js, books-cashflow-return.js, contracts). Route change = one key: needs_code added to the named res.json key list; value comes from periodTable.code (RETURN_PERIOD_NEEDS_BALANCE_MONTH, a 6-monthly NZ shop with no stored balance month), undefined and so OMITTED otherwise: additive, no status or existing key changed. Registered codes RETURN_PERIOD_NEEDS_BALANCE_MONTH and RETURN_PERIOD_UNKNOWN (422) carry shopkeeper sentences in ERROR-CODES.md and error-codes.json, no tax names. FIELDS.md row present. api-output-shapes.json patched BY HAND with the one additive key (string, optional): accepted because the key is named in the handler literal and the capture tool cannot record a NZ 6-monthly answer; same precedent as PR#1511; HTTP test tests/books-returns.test.cjs (NZ 6-monthly: 200 + needs + needs_code on the wire; 2-monthly A: periods, no needs_code) fails without the key. Register re-run with --check at this head: register ok, hash matches, 13 machine columns true. Business behaviour of the period resolve belongs to cb-accounting (their call, not reviewed here). Sign is conditional on CI green at the final head.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
