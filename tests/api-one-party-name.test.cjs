@@ -1,3 +1,4 @@
+// @guard
 /**
  * CB API — ONE party-name rule (BW-04 follow-up; Athi 4 Dec: two methods = one helper). Offline source guard, the twin of the web tests/crm-one-name.test.cjs.
  * A party row is named by lib/party-key.partyName (nickname, else name, else display_name — the same order as web partyNameOf). A NEW inline

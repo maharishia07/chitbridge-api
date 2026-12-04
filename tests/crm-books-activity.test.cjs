@@ -1,3 +1,4 @@
+// @guard
 /**
  * CB CRM — the books move the party's CRM facts (boundary walk 2026-12-04, BW-01/02/06/07/08). Offline, fake db.
  * What it proves (each fails when its fix is undone):

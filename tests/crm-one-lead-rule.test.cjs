@@ -1,3 +1,4 @@
+// @guard
 /**
  * CB CRM — ONE lead / customer decision (boundary walk 2026-12-04, BW-01/02; Athi 4 Dec: a mismatch is two methods, the fix is one helper every reader calls).
  * Offline source guard. The lead test lives in lib/crm.js (hasTraded · isLead · isCustomer); a NEW inline test of `txn_count` against 0 or of a lead's
