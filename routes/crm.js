@@ -402,13 +402,13 @@ router.get('/followups', auth, noKey, ...checked('GET /followups'), async (req, 
 router.post('/followups', auth, noKey, ...checked('POST /followups'), async (req, res) => {
   try {
     const owner = ctx(req),
-      b = req.body || {};
-    if (!UUID.test(String(b.party_id || ''))) throw bad('Which party is it about?', 400, 'BAD_ID');
+      posted = req.body || {};
+    if (!UUID.test(String(posted.party_id || ''))) throw bad('Which party is it about?', 400, 'BAD_ID');
     const f = await withEntity(owner, async (h) => {
       await F.need(h);
-      const on = await require('../lib/books-store').partyOn(h, owner, b.party_id);
+      const on = await require('../lib/books-store').partyOn(h, owner, posted.party_id);
       if (!on.customer && !on.supplier) throw bad(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
-      return F.create(h, owner, b, byOf(req));
+      return F.create(h, owner, posted, byOf(req));
     });
     res.status(201).json({ followup: f });
   } catch (e) {
@@ -479,16 +479,16 @@ router.delete('/parties/:id', auth, noKey, ...checked('DELETE /parties/:id'), as
 router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) => {
   try {
     const owner = ctx(req),
-      b = req.body || {};
-    const name = String(b.name || '')
+      posted = req.body || {};
+    const name = String(posted.name || '')
       .replace(/\s+/g, ' ')
       .trim(); /* \s — the letter s was being replaced ("Esai" → "E ai"), found by the FX-L2C real walk */
     if (!name) throw bad('Give the lead a name.', 400, 'BAD_NAME');
     const L = require('../lib/local-identity');
-    const ph = L.phoneOf(b.phone); /* the one phone check (CRM-MINT1) */
-    if (ph.bad) throw bad('That phone number does not look right.', 400, 'BAD_PHONE');
-    const phone = ph.phone;
-    const stage = b.stage == null || b.stage === '' ? 'lead' : String(b.stage);
+    const parsedPhone = L.phoneOf(posted.phone); /* the one phone check (CRM-MINT1) */
+    if (parsedPhone.bad) throw bad('That phone number does not look right.', 400, 'BAD_PHONE');
+    const phone = parsedPhone.phone;
+    const stage = posted.stage == null || posted.stage === '' ? 'lead' : String(posted.stage);
     if (M.LEAD_GROUPS.indexOf(stage) < 0) throw bad('That is not one of the stages.', 400, 'BAD_GROUP');
     await M.need();
     const out = await withEntity(owner, async (h) => {
@@ -551,8 +551,8 @@ router.post('/parties/:id/outcome', auth, noKey, ...checked('POST /parties/:id/o
 router.post('/leads/import', auth, noKey, ...checked('POST /leads/import'), async (req, res) => {
   try {
     if (!require('../lib/access').canEdit(req.identity)) throw bad('Only an editor can import leads.', 403, 'VIEW_ONLY');
-    const b = req.body || {};
-    const out = await require('../lib/crm-leads').importLeads(ctx(req), b.rows, { by: byOf(req), dry: !!b.dry });
+    const posted = req.body || {};
+    const out = await require('../lib/crm-leads').importLeads(ctx(req), posted.rows, { by: byOf(req), dry: !!posted.dry });
     res.status(out.dry ? 200 : 201); /* a preview answers 200, a real import 201 (API-4c (2) asks which the contract should say) */
     res.json({ dry: out.dry, added: out.added, merged: out.merged, skipped: out.skipped, rows: out.rows }); /* S34: every key lib/crm-leads shape answers */
   } catch (e) {
