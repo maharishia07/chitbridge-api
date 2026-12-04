@@ -14,6 +14,8 @@ process.env.DATABASE_URL = ''; process.env.NODE_ENV = 'test';
 const API = path.join(__dirname, '..');
 const crm = require(path.join(API, 'lib', 'crm'));
 const PF = require(path.join(API, 'lib', 'party-fields'));
+const activity = require(path.join(API, 'lib', 'crm-books-activity'));
+const PK = require(path.join(API, 'lib', 'party-key'));
 const OWNER = '10000000-0000-4000-8000-000000000001', A = '10000000-0000-4000-8000-00000000000a', B = '10000000-0000-4000-8000-00000000000b';
 const checks = [], it = (w, f) => checks.push([w, f]);
 /** a fake db: records every UPDATE of customer_list; answers the journal_entry read with `chit` */
@@ -25,25 +27,25 @@ const bill = (party, ref, at, extra) => Object.assign({ party_id: party, side: '
 const pay = (party, at) => ({ party_id: party, side: 'receivable', ref: 'pay1', ref_kind: 'payment', kind: 'payment', amount_minor: -20000, doc_date: at, entry_id: 'E1' });
 
 it('a books-only bill counts once per document, dated by the document', async () => {
-  const db = fake(); await crm.touchFromItems(db, OWNER, [bill(A, 'INV1', '2026-11-10'), bill(A, 'INV1', '2026-11-10')]);
+  const db = fake(); await activity.touchFromItems(db, OWNER, [bill(A, 'INV1', '2026-11-10'), bill(A, 'INV1', '2026-11-10')]);
   assert.strictEqual(db.updates.length, 1); assert.strictEqual(db.updates[0].bills, 1); assert.strictEqual(db.updates[0].at, '2026-11-10');
   assert.ok(/GREATEST/.test(db.updates[0].sql), 'last activity never moves back');
 });
 it('two bills of one party count twice; two parties are two updates', async () => {
-  const db = fake(); await crm.touchFromItems(db, OWNER, [bill(A, 'INV1', '2026-11-10'), bill(A, 'INV2', '2026-11-12'), bill(B, 'INV3', '2026-11-01')]);
+  const db = fake(); await activity.touchFromItems(db, OWNER, [bill(A, 'INV1', '2026-11-10'), bill(A, 'INV2', '2026-11-12'), bill(B, 'INV3', '2026-11-01')]);
   assert.strictEqual(db.updates.length, 2); assert.strictEqual(db.updates.find((u) => u.party === A).bills, 2); assert.strictEqual(db.updates.find((u) => u.party === A).at, '2026-11-12');
 });
 it('a receipt marks last activity and counts no bill', async () => {
-  const db = fake(); await crm.touchFromItems(db, OWNER, [pay(A, '2026-12-03')]);
+  const db = fake(); await activity.touchFromItems(db, OWNER, [pay(A, '2026-12-03')]);
   assert.strictEqual(db.updates.length, 1); assert.strictEqual(db.updates[0].bills, 0); assert.strictEqual(db.updates[0].at, '2026-12-03');
 });
 it('an opening balance, a reversal row and a payable (supplier) row count no bill', async () => {
-  const db = fake(); await crm.touchFromItems(db, OWNER, [bill(A, 'OB', '2026-04-01', { kind: 'opening_balance' }), bill(B, 'INV9', '2026-11-01', { reverses: 'x' }), bill(B, 'BILL1', '2026-11-01', { side: 'payable' })]);
+  const db = fake(); await activity.touchFromItems(db, OWNER, [bill(A, 'OB', '2026-04-01', { kind: 'opening_balance' }), bill(B, 'INV9', '2026-11-01', { reverses: 'x' }), bill(B, 'BILL1', '2026-11-01', { side: 'payable' })]);
   assert.strictEqual(db.updates.reduce((n, u) => n + u.bills, 0), 0);
   assert.ok(db.updates.every((u) => u.party === A), 'reversal and payable rows are skipped');
 });
 it('an entry a chit made is counted by the chit path: no second bump of txn_count', async () => {
-  const db = fake('chit-1'); await crm.touchFromItems(db, OWNER, [bill(A, 'INV1', '2026-11-10')]);
+  const db = fake('chit-1'); await activity.touchFromItems(db, OWNER, [bill(A, 'INV1', '2026-11-10')]);
   assert.strictEqual(db.updates.reduce((n, u) => n + u.bills, 0), 0);
 });
 it('ONE customer rule: billed lead = customer, pure lead = counted apart, supplier-only = not a customer', () => {
@@ -54,9 +56,9 @@ it('ONE customer rule: billed lead = customer, pure lead = counted apart, suppli
 });
 it('the edit takes the list id OR the party_id (one key), scoped to the shop', async () => {
   let seen; const db = { query: async (sql, args) => { seen = { sql, args }; return { rows: [{ list_id: 'LIST1' }] }; } };
-  assert.strictEqual(await PF.listIdOf(db, OWNER, PF.SIDES.customer, A), 'LIST1');
+  assert.strictEqual(await PK.listIdOf(db, OWNER, PF.SIDES.customer, A), 'LIST1');
   assert.ok(/customer_list_id = \$2 OR customer_identity_id = \$2/.test(seen.sql) && /owner_entity_id = \$1/.test(seen.sql));
-  const none = { query: async () => ({ rows: [] }) }; assert.strictEqual(await PF.listIdOf(none, OWNER, PF.SIDES.customer, B), B);
+  const none = { query: async () => ({ rows: [] }) }; assert.strictEqual(await PK.listIdOf(none, OWNER, PF.SIDES.customer, B), B);
 });
 it('a customer `name` is saved as the shop\'s own name (nickname); an empty one is refused', () => {
   assert.deepStrictEqual(PF.clean('customer', { name: '  Alpha   Coffee House ' }), { nickname: 'Alpha Coffee House' });
@@ -73,10 +75,10 @@ it('the PATCH contract, the route key list and the hint all carry `name` (a key 
   assert.ok(/Provide segment_override or a party field \(name,/.test(route), 'the hint names it');
 });
 it('a new bill takes the party days, else the shop default, else none', async () => {
-  const books = require(path.join(API, 'lib', 'books'));
+  const books = require(path.join(API, 'lib', 'books-bill-days')), S = require(path.join(API, 'lib', 'books-store'));
   const mk = (own, shop) => ({ query: async (sql) => /FROM books_setting/.test(sql) ? { rows: [{ terms: shop == null ? {} : { credit_days: shop } }] } : /credit_days/.test(sql) ? { rows: own == null ? [] : [{ credit_days: own }] } : { rows: [] } });
-  assert.strictEqual(await books.creditDaysAtPosting(mk(7, 30), OWNER, A, 'customer'), 7);
-  assert.strictEqual(await books.creditDaysAtPosting(mk(null, 30), OWNER, A, 'customer'), 30);
-  assert.strictEqual(await books.creditDaysAtPosting(mk(null, null), OWNER, A, 'customer'), null);
+  assert.strictEqual(await books.creditDaysAtPosting(S, mk(7, 30), OWNER, A, 'customer'), 7);
+  assert.strictEqual(await books.creditDaysAtPosting(S, mk(null, 30), OWNER, A, 'customer'), 30);
+  assert.strictEqual(await books.creditDaysAtPosting(S, mk(null, null), OWNER, A, 'customer'), null);
 });
 (async () => { let ok = 0; for (const [w, f] of checks) { try { await f(); ok++; console.log('  ok  ' + w); } catch (e) { process.exitCode = 1; console.log('  FAIL ' + w + '\n      ' + e.message); } } console.log('  ' + ok + ' checks'); })();
