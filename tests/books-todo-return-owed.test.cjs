@@ -37,6 +37,12 @@ const rowOf = (country, pack) => owedLine.returnOwedLine({}, 'e1', { country }, 
   DUE = null;
   const noDay = await rowOf('AE', { id: 'AE', returns: { id: 'VAT201' } });
   ok('no due day known (AE with no stagger held): the row is still there, never a guessed day', noDay && !/due by/.test(noDay.words) && noDay.items[0].due === null, JSON.stringify(noDay));
+  const realStill = periods.gstStillToPay;
+  periods.gstStillToPay = async () => { throw new Error('database unavailable'); };
+  let failed = null;
+  try { await rowOf('AE', { id: 'AE', returns: { id: 'VAT201' } }); } catch (err) { failed = err; }
+  periods.gstStillToPay = realStill;
+  ok('fail closed: when the still-to-pay number cannot be read the row throws, it never shows a made-up zero or half-made row', !!failed && /unavailable/.test(failed.message));
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-todo-return-owed.js'), 'utf8').split('\n').filter((l) => !/^\s*(\*|\/\*|\/\/)/.test(l)).join('\n');
   ok('guard: the row names no country and takes its due day from the pack calendar (returnDueFor), never a typed one', !/['"](IN|AE|AU)['"]/.test(src) && /returnDueFor/.test(src));
   ok('guard (FIG-GST-STILL-OWED fold): the row does no tax arithmetic of its own - no sum, difference or gstPayableAt here, it asks books-period gstStillToPay', !/sumMinor|diffMinor|gstPayableAt|gst_payment/.test(src) && /gstStillToPay/.test(src));
