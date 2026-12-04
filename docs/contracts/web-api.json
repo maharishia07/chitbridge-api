@@ -1470,6 +1470,18 @@
      }
     ],
     "total_minor": 59000,
+    "total": 1,
+    "limit": 100,
+    "more": false,
+    "next": null,
+    "groups": {
+     "over": { "count": 0, "total_minor": 0 },
+     "coll": { "count": 1, "total_minor": 0 },
+     "overdue": { "count": 0, "total_minor": 0 },
+     "msme": { "count": 1, "total_minor": 59000 },
+     "week": { "count": 0, "total_minor": 0 },
+     "later": { "count": 0, "total_minor": 0 }
+    },
     "needs": {
      "customer": {
       "parties": 1,
@@ -1569,6 +1581,13 @@
    },
    "optional": [
     "follow_up_total",
+    "groups",
+    "groups.coll",
+    "groups.later",
+    "groups.msme",
+    "groups.over",
+    "groups.overdue",
+    "groups.week",
     "parties[].buckets.lt_1y",
     "parties[].buckets.lt_6m",
     "parties[].buckets.m6_1y",

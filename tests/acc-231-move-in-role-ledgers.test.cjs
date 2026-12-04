@@ -97,11 +97,12 @@ t('a ledger that already carries another source code falls back to ADD, not skip
 });
 
 console.log('\nACC-231 · expense and bank accounts: a preview row the person confirms');
-t('Bank Fees: added, with the candidates and the plain suggestion 6090; nothing merges by itself', () => {
+t('Bank Fees: added, with BOTH fee ledgers as candidates and NO pre-selection (a bare Bank Fees is not plainly an account fee: the charge_classes ask the person); nothing merges by itself', () => {
   const r = at(plan([['404', 'Bank Fees', 'Expense', 'GST Free Expenses']]), 2);
   assert.strictEqual(r.action, 'add');
-  assert.strictEqual(r.data.suggest, '6090');
-  assert.ok(r.data.candidates.some((c) => c.code === '6090') && /Looks like your 6090/.test(r.why), r.why);
+  assert.strictEqual(r.data.suggest, null);
+  assert.ok(['6090', '6095'].every((code) => r.data.candidates.some((c) => c.code === code)), 'both the merchant ledger and the input-taxed account-fee ledger are offered');
+  assert.ok(!/Looks like your/.test(r.why), r.why);
 });
 t('Light, Power, Heating and Cash Float: candidates but NO suggestion (names too far apart), nothing merges', () => {
   const pl = plan([['445', 'Light, Power, Heating', 'Expense', 'GST on Expenses'], ['091', 'Cash Float', 'Bank', 'BAS Excluded']]);
@@ -114,12 +115,12 @@ t('two near siblings get no suggestion: the margin over the second candidate is 
   const r = at(pl, 2);
   assert.strictEqual(r.action, 'add');
 });
-t('the confirmed answer merges: Bank Fees to 6090, Light Power to 6030, Cash Float to 1400 — each keeps their code', () => {
+t('the confirmed answer merges: Bank Fees to 6095 (the person chose the input-taxed account-fee ledger), Light Power to 6030, Cash Float to 1400 — each keeps their code', () => {
   const pl = plan(
     [['404', 'Bank Fees', 'Expense', 'GST Free Expenses'], ['445', 'Light, Power, Heating', 'Expense', 'GST on Expenses'], ['091', 'Cash Float', 'Bank', 'BAS Excluded']],
-    [{ line: 2, ref: '404', action: 'merge', code: '6090' }, { line: 3, ref: '445', action: 'merge', code: '6030' }, { line: 4, ref: '091', action: 'merge', code: '1400' }]
+    [{ line: 2, ref: '404', action: 'merge', code: '6095' }, { line: 3, ref: '445', action: 'merge', code: '6030' }, { line: 4, ref: '091', action: 'merge', code: '1400' }]
   );
-  assert.deepStrictEqual(pl.rows.map((r) => [r.action, r.data.code, r.data.source_code]), [['merge', '6090', '404'], ['merge', '6030', '445'], ['merge', '1400', '091']]);
+  assert.deepStrictEqual(pl.rows.map((r) => [r.action, r.data.code, r.data.source_code]), [['merge', '6095', '404'], ['merge', '6030', '445'], ['merge', '1400', '091']]);
   assert.ok(/You confirmed/.test(pl.rows[0].why));
 });
 t('refused in words: two confirmations onto one ledger · a code outside the candidates · the wrong reference · an answer for a row with nothing to confirm · a twin', () => {

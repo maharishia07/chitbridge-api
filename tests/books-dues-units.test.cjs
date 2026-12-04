@@ -59,11 +59,11 @@ const dbBill = (party, ref, minor, day, due) => ({ item_id: ref, entry_id: 'e-' 
   ok('openDocsByParty groups the open documents once per party and drops the settled', grouped.get('p1').length === 2 && !grouped.has('p2'));
   const dues = { ageing: { by_party: { p1: { undisputed: { d0_30: 1000 }, disputed: { d0_30: 50 }, total_minor: 1050 } } }, outstanding: { by_party: { p1: 1000, p2: 0 } }, follow: null };
   const needs = { by_party: new Map([['p1', { marks: 2 }]]) };
-  const row = Rows.partyRow({ currency: 'INR' }, 'debtors', 'p1', dues, grouped.get('p1'), needs);
+  const row = Rows.partyRow({ currency: 'INR', ageOpts: () => ({ creditDaysOf: () => null }) }, 'debtors', 'p1', dues, grouped.get('p1'), needs);
   ok('partyRow: a customer is positive, oldest due is the earliest, needs ride beside the balance', row.balance_minor === 1000 && row.side === 'customer' && row.oldest_due === '2026-09-20' && row.needs.marks === 2, JSON.stringify(row));
   ok('partyRow: the buckets carry the disputed share too and the disputed total is kept', row.buckets.d0_30 === 1050 && row.disputed_minor === 50);
-  ok('partyRow: a supplier row is signed negative', Rows.partyRow({ currency: 'INR' }, 'creditors', 'p1', dues, grouped.get('p1'), needs).balance_minor === -1000);
-  ok('refusal: a party that owes nothing and holds nothing open is not a row (E15)', Rows.partyRow({ currency: 'INR' }, 'debtors', 'p2', { ageing: { by_party: {} }, outstanding: { by_party: { p2: 0 } } }, [], needs) === null);
+  ok('partyRow: a supplier row is signed negative', Rows.partyRow({ currency: 'INR', ageOpts: () => ({ creditDaysOf: () => null }) }, 'creditors', 'p1', dues, grouped.get('p1'), needs).balance_minor === -1000);
+  ok('refusal: a party that owes nothing and holds nothing open is not a row (E15)', Rows.partyRow({ currency: 'INR', ageOpts: () => ({ creditDaysOf: () => null }) }, 'debtors', 'p2', { ageing: { by_party: {} }, outstanding: { by_party: { p2: 0 } } }, [], needs) === null);
   const into = { balance_minor: 1000, disputed_minor: 0, needs: { marks: 1 }, side: 'customer', oldest_due: '2026-10-01', buckets: { d0_30: 5 }, follow_up: 'cust' };
   Rows.mergeSides(into, { balance_minor: -300, disputed_minor: 0, needs: { marks: 2 }, side: 'supplier', oldest_due: '2026-09-01', buckets: { d0_30: -2, d31_60: 4 }, follow_up: 'supp' }, null, false);
   ok('mergeSides nets a party on both lists: balance, needs, buckets, earliest due; the customer half is what ages', into.balance_minor === 700 && into.needs.marks === 3 && into.side === 'both' && into.oldest_due === '2026-09-01' && into.buckets.d0_30 === 3 && into.buckets.d31_60 === 4 && into.follow_up === 'cust');

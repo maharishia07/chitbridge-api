@@ -35,6 +35,8 @@ const express = require('express');
 const router = express.Router(); router.use(require('../middleware/books-grant')); /* ACC-176: a request that names a member's books (X-Books-For) is read-only for a live grant; no header, no effect */
 const auth = require('../middleware/auth');
 const pageLimit = require('../lib/page-limit');
+const DUES_PAGE_DEFAULT = 100,
+  DUES_PAGE_MAX = 200; /* PG-1: one page of GET /dues parties (the contract's limit bound is 200) */
 const Daybook = require('../lib/books-daybook');
 const { WORD, fyStart, sourceOf, traceOf, momentOf, pageQ, cursorOf, partyNames, postedByIn, UUID } = Daybook; // the Day book's readers (a line's source, the page asked for, who posted)
 const { withEntity } = require('../db');
@@ -195,9 +197,9 @@ router.get('/status', auth, owner, ...checked('GET /status'), async (req, res) =
   try {
     const e = ctx(req);
     /* ⭐ CS1: `country` says whether the books MAY open here — { books, code, why, required, country } — so the switch is greyed WITH its sentence */
-    const r = await withEntity(e, async (h) => ({ s: await B.settingOf(h, e), country: await countrySetup.status(h, e) }));
-    const s = r.s;
-    res.json({ migrated: s !== null, enabled: !!(s && s.enabled), walkin_grain: s ? s.walkin_grain : null, engines: E.status(), country: r.country });
+    const opened = await withEntity(e, async (h) => ({ s: await B.settingOf(h, e), country: await countrySetup.status(h, e) }));
+    const setting = opened.s;
+    res.json({ migrated: setting !== null, enabled: !!(setting && setting.enabled), walkin_grain: setting ? setting.walkin_grain : null, engines: E.status(), country: opened.country });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does Optional walk-in grain in -> we check the country allows books, switch the shop's books on and lay the chart of accounts -> the opened setting (owner only).
@@ -621,7 +623,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
 /**
  * GET /dues?asOf&side=customer|supplier → { currency, asOf, parties: [{ party_id, party_no, name, side, balance_minor (+ they owe
  * you, − you owe them), oldest_due, disputed_minor, buckets }], total_minor } — CBReceivables.outstanding → CBLedger.ageing.
- * Without `side`: both, one row per party (a party on both lists nets). ⚠️ A supplier's buckets are Schedule III's
+ * ⭐ PG-1: ONE page of `parties` (?limit 1-200, default 100 · ?after= the cursor the last answer's `next` gave) → + total · limit · more · next; every total/aged_totals/needs/groups beside it is the WHOLE set's. Without `side`: both, one row per party (a party on both lists nets). ⚠️ A supplier's buckets are Schedule III's
  * PAYABLE ones (not_due · lt_1y · y1_2 · y2_3 · gt_3y) — the six receivable columns do not apply to them.
  * ⭐ ?side=supplier&finance=1 (CB Finance · Payables, F4 — lib/books-payables.view): each supplier row + `payable` { total_minor, buckets (the engine's due-date set,
  *   every country) + buckets_msme (India only), msme, msme_risk, msme_words, pay_by, group (msme · overdue · week · later), terms, early, bills[] }, and `payables` { total_minor }
@@ -644,16 +646,16 @@ router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), async (r
       return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: no, legacy: { error: no, message: no } });
     }
     if (req.query.side && ['customer', 'supplier'].indexOf(req.query.side) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
-    const e = ctx(req),
+    const entity = ctx(req),
       asOf = agedAt(req);
     const sides = req.query.side === 'customer' ? ['debtors'] : req.query.side === 'supplier' ? ['creditors'] : ['debtors', 'creditors'];
     const pay = fin && req.query.side === 'supplier'; /* F4 Payables: the supplier side of CB Finance */
-    const { rows: out, payables, tbControl } = await withEntity(e, (h) => Dues.read(h, e, { req, fin, pay, sides, asOf, partyNames, control: req.query.control === '1' }));
-    res.json(
-      await forReader(req, e, {
+    const { rows: out, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin, pay, sides, asOf, partyNames, control: req.query.control === '1' }));
+    /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
+    const whole = await forReader(req, entity, {
         currency: curOf(req), asOf, parties: out, total_minor: moneyOps.sumMinor(out, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(out.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(out.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(fin && sides.includes('debtors'), payables, out, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
-      })
-    );
+      });
+    res.json(Object.assign({}, whole, Dues.pageOfParties(whole.parties, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -811,34 +813,39 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
       if (prior && !beforeBooks) priorPl = await B.profitAndLoss(h, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
       return { now, was: priorPl, beforeBooks };
     });
-    const pl = out.now,
-      /* F-66: a comparison range that holds no income and no expense (before the books began) is NO comparison — never a "Last year A$0.00" with a change of the whole figure, like the trial balance and the balance sheet */
-      priorPl = reportPeriod.withFigures(out.was);
-    const withCompare = (lines, side) => reportPeriod.compareLines(lines, priorPl && (side === 'income' ? priorPl.income : priorPl.expenses), pl.total_income_minor, priorPl ? priorPl.total_income_minor : null, curOf(req));
-    res.json(await forBooksDoor(req, e, 'pl', {
-      currency: curOf(req),
-      from,
-      to,
-      income: flat(pl.income),
-      expense: flat(pl.expenses),
-      total_income_minor: pl.total_income_minor,
-      total_expense_minor: pl.total_expenses_minor,
-      profit_minor: pl.profit_minor,
-      gross_profit: reportPeriod.grossOf(flat(pl.income), flat(pl.expenses), curOf(req)) /* W18: sales less the cost of sales by account role; null when the period has no sales account */,
-      profit_share_bp: reportPeriod.shareOf(pl.profit_minor, pl.total_income_minor, curOf(req)),
-      total_income_share_bp: reportPeriod.shareOf(pl.total_income_minor, pl.total_income_minor, curOf(req)),
-      total_expense_share_bp: reportPeriod.shareOf(pl.total_expenses_minor, pl.total_income_minor, curOf(req)),
-      by_line: { income: withCompare(pl.income, 'income'), expense: withCompare(pl.expenses, 'expense') },
-      over_rule: reportPeriod.overRule(curOf(req)) /* ASA 520: the one threshold a change is highlighted at, stated for the page's note */,
-      period: Object.assign({ preset: picked ? picked.preset : 'custom', step: picked ? picked.step : 0, can_next: picked ? picked.can_next : false }, { from, to }, reportPeriod.throughOf(to, shopDay)) /* F-67: a range that runs past today says the day it is read to (the year box heads "1 Jul – 30 Jun" otherwise: the year to come) */,
-      presets: reportPeriod.PRESETS.map(([id, label]) => ({ id, label })),
-      compare_before_books: out.beforeBooks /* PATTERN-A: the comparison range ends before the books start: the page says so instead of a $0 column */,
-      compare: priorPl ? { how: compareKind, from: prior.from, to: prior.to, total_income_minor: priorPl.total_income_minor, total_expense_minor: priorPl.total_expenses_minor, profit_minor: priorPl.profit_minor, income_change_bp: reportPeriod.changeOf(pl.total_income_minor, priorPl.total_income_minor, curOf(req)), expense_change_bp: reportPeriod.changeOf(pl.total_expenses_minor, priorPl.total_expenses_minor, curOf(req)), profit_change_bp: reportPeriod.changeOf(pl.profit_minor, priorPl.profit_minor, curOf(req)), income_change_minor: moneyOps.diffMinor(pl.total_income_minor, priorPl.total_income_minor, curOf(req)), expense_change_minor: moneyOps.diffMinor(pl.total_expenses_minor, priorPl.total_expenses_minor, curOf(req)), profit_change_minor: moneyOps.diffMinor(pl.profit_minor, priorPl.profit_minor, curOf(req)), income_change_over: reportPeriod.overThreshold(pl.total_income_minor, priorPl.total_income_minor, curOf(req)), expense_change_over: reportPeriod.overThreshold(pl.total_expenses_minor, priorPl.total_expenses_minor, curOf(req)), profit_change_over: reportPeriod.overThreshold(pl.profit_minor, priorPl.profit_minor, curOf(req)) } : null
-    }));
+    res.json(await forBooksDoor(req, e, 'pl', plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind })));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
 });
+/** the profit-and-loss answer's body: the period's figures, each line's change against the comparison range, and the page's presets (the figures are the books' own, never added here) */
+function plAnswerOf({ currency, from, to, shopDay, out, picked, prior, compareKind }) {
+  const reportPeriod = require('../lib/books-report-period');
+  const pl = out.now,
+    /* F-66: a comparison range that holds no income and no expense (before the books began) is NO comparison — never a "Last year A$0.00" with a change of the whole figure, like the trial balance and the balance sheet */
+    priorPl = reportPeriod.withFigures(out.was);
+  const withCompare = (lines, side) => reportPeriod.compareLines(lines, priorPl && (side === 'income' ? priorPl.income : priorPl.expenses), pl.total_income_minor, priorPl ? priorPl.total_income_minor : null, currency);
+  return {
+    currency,
+    from,
+    to,
+    income: flat(pl.income),
+    expense: flat(pl.expenses),
+    total_income_minor: pl.total_income_minor,
+    total_expense_minor: pl.total_expenses_minor,
+    profit_minor: pl.profit_minor,
+    gross_profit: reportPeriod.grossOf(flat(pl.income), flat(pl.expenses), currency) /* W18: sales less the cost of sales by account role; null when the period has no sales account */,
+    profit_share_bp: reportPeriod.shareOf(pl.profit_minor, pl.total_income_minor, currency),
+    total_income_share_bp: reportPeriod.shareOf(pl.total_income_minor, pl.total_income_minor, currency),
+    total_expense_share_bp: reportPeriod.shareOf(pl.total_expenses_minor, pl.total_income_minor, currency),
+    by_line: { income: withCompare(pl.income, 'income'), expense: withCompare(pl.expenses, 'expense') },
+    over_rule: reportPeriod.overRule(currency) /* ASA 520: the one threshold a change is highlighted at, stated for the page's note */,
+    period: Object.assign({ preset: picked ? picked.preset : 'custom', step: picked ? picked.step : 0, can_next: picked ? picked.can_next : false }, { from, to }, reportPeriod.throughOf(to, shopDay)) /* F-67: a range that runs past today says the day it is read to (the year box heads "1 Jul – 30 Jun" otherwise: the year to come) */,
+    presets: reportPeriod.PRESETS.map(([id, label]) => ({ id, label })),
+    compare_before_books: out.beforeBooks /* PATTERN-A: the comparison range ends before the books start: the page says so instead of a $0 column */,
+    compare: priorPl ? { how: compareKind, from: prior.from, to: prior.to, total_income_minor: priorPl.total_income_minor, total_expense_minor: priorPl.total_expenses_minor, profit_minor: priorPl.profit_minor, income_change_bp: reportPeriod.changeOf(pl.total_income_minor, priorPl.total_income_minor, currency), expense_change_bp: reportPeriod.changeOf(pl.total_expenses_minor, priorPl.total_expenses_minor, currency), profit_change_bp: reportPeriod.changeOf(pl.profit_minor, priorPl.profit_minor, currency), income_change_minor: moneyOps.diffMinor(pl.total_income_minor, priorPl.total_income_minor, currency), expense_change_minor: moneyOps.diffMinor(pl.total_expenses_minor, priorPl.total_expenses_minor, currency), profit_change_minor: moneyOps.diffMinor(pl.profit_minor, priorPl.profit_minor, currency), income_change_over: reportPeriod.overThreshold(pl.total_income_minor, priorPl.total_income_minor, currency), expense_change_over: reportPeriod.overThreshold(pl.total_expenses_minor, priorPl.total_expenses_minor, currency), profit_change_over: reportPeriod.overThreshold(pl.profit_minor, priorPl.profit_minor, currency) } : null
+  };
+}
 /** GET /bs: a head's subtotal per figure, summed here from the very ledgers it lists (the page never adds) */
 function bsGroupsOf(list) {
   const heads = new Map();
@@ -2088,7 +2095,7 @@ async function compareRead(req) {
   const firstPart = fetched.parts[0];
   return Object.assign(
     {
-      currency: currency,
+      currency,
       snapshot: {
         snapshot_id: firstPart.snapshot_id,
         label: firstPart.label,
