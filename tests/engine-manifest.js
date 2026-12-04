@@ -342,6 +342,7 @@ const INFRA_LIBS = [
   'db-role.js', 'bound-read.js', 'platform-count.js',
   /* PERF1: the one page-size clamp every list route reads (a default, a server-side maximum) — plumbing, not a rule of the platform. (2026-10-14) */
   'page-limit.js',
+  'list-controls.js', /* sort, search and the ids of everything matching on a list route: the paging contract's other half, beside the pager (REQ-1133 s14) */
   /* PERF1 paged reads (26 Nov): paged-read.js reads a route's source to fill column 21 of the API register, list-allowance.js names the reads that are one record, a summary or a fixed list, with the reason — build-time register plumbing, not a rule of the platform. */
   'paged-read.js', 'list-allowance.js',
   /* HX1: where this installation is reached from outside (PUBLIC_API_BASE / PUBLIC_WEB_BASE) — hosting config, not a rule. (2026-10-13) */
