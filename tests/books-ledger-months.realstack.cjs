@@ -47,7 +47,7 @@ const { RUN, newShop, sale, same } = require('./lib/books-realdb.cjs');
       ok(await j('/api/books/enable', { method: 'POST', token: gst.token }), 'books on');
       const now = new Date(), day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 10)).toISOString().slice(0, 10);
       const id = '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + '9999';
-      const posted = await Books.postEntry(null, gst.entity, { type: 'sale_bill', date: day, currency: 'INR', party: null, source_chit_id: id, by_rate: [{ rate: 5, taxable: 1000 }], paid: { cash: 1050 }, round_off: 0, source_ref: 'bill:' + RUN + ':g' });
+      const posted = await Books.postEntry(null, gst.entity, { type: 'sale_bill', date: day, currency: 'INR', party: null, source_chit_id: id, by_rate: [{ rate: 5, taxable: 1000, gst: 50 }], paid: { cash: 1050 }, round_off: 0, source_ref: 'bill:' + RUN + ':g' });
       expect(posted && !posted.refused && !posted.error, 'taxed sale not posted: ' + JSON.stringify(posted).slice(0, 200));
       const todo = (await j('/api/books/todo', { token: gst.token })).b, text = JSON.stringify(todo), row = (todo.items || todo.todo || todo.rows || []).find((item) => item.kind === 'gst_due');
       expect(row, 'no gst_due row in the To do: ' + text.slice(0, 300));
