@@ -1,0 +1,34 @@
+{
+  "_about": "REQ-1133 section 14: the sort and search register of the list routes, ONE row per route (read by lib/list-controls.js). sorts: key -> { field of the row, kind text|number|time }; search: the fields `q` matches; id: the stable row id the ids answer and the tiebreak use. A route never spells its own sort list.",
+  "routes": {
+    "GET /api/crm/segments/:key/audience": {
+      "id": "party_id",
+      "search": [
+        "name",
+        "phone"
+      ],
+      "sorts": {
+        "name": {
+          "field": "name",
+          "kind": "text"
+        },
+        "owes_minor": {
+          "field": "owes_minor",
+          "kind": "number"
+        },
+        "late_days": {
+          "field": "late_days",
+          "kind": "number"
+        },
+        "last_visit": {
+          "field": "last_visit",
+          "kind": "time"
+        },
+        "consent": {
+          "field": "consent",
+          "kind": "text"
+        }
+      }
+    }
+  }
+}
