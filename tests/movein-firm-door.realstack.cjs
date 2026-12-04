@@ -85,7 +85,7 @@ const CSV = 'Account Code,Account Name,Debit,Credit\n1000,Bank,100.00,0\n3000,Ca
 const dry = () => ({ kind: 'trial_balance', source: 'xero', source_country: 'AU', as_at: day, csv: CSV });
 const counts = (M) => withEntity(M.id, async (h) => {
   const one = async (sql) => Number((await h.query(sql, [M.id])).rows[0].n);
-  return { imports: await one('SELECT count(*)::int AS n FROM move_in_import WHERE entity_id = $1'), entries: await one('SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1'), parties: await one('SELECT count(*)::int AS n FROM customer_list WHERE entity_id = $1') };
+  return { imports: await one('SELECT count(*)::int AS n FROM move_in_import WHERE entity_id = $1'), entries: await one('SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1'), parties: await one('SELECT count(*)::int AS n FROM customer_list WHERE owner_entity_id = $1') };
 });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 async function main() {
