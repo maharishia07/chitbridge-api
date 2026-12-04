@@ -20,6 +20,13 @@ for (const dir of ['lib', 'routes']) for (const file of fs.readdirSync(path.join
 }
 const extra = Object.keys(found).filter((key) => (found[key] || 0) > (SANCTIONED[key] || 0));
 assert.deepStrictEqual(extra, [], 'a second lead/customer test outside crm.hasTraded / isLead / isCustomer: ' + extra.map((key) => key + ' (' + found[key] + ')').join(', '));
+/* the ONE writer: txn_count is moved only by crm.traded (lib/crm.js); a statement that sets it anywhere else is a second counter */
+const WRITER = /SET\s+txn_count\s*=/i;
+const writers = [];
+for (const dir of ['lib', 'routes']) for (const file of fs.readdirSync(path.join(API, dir)).filter((name) => name.endsWith('.js'))) {
+  if (WRITER.test(fs.readFileSync(path.join(API, dir, file), 'utf8'))) writers.push(dir + '/' + file);
+}
+assert.deepStrictEqual(writers, ['lib/crm.js'], 'a second writer of customer_list.txn_count: ' + writers.join(', '));
 const crm = require(path.join(API, 'lib', 'crm'));
 assert.ok(crm.hasTraded(1) && crm.hasTraded('3') && !crm.hasTraded(0) && !crm.hasTraded(null), 'hasTraded: a counted bill, nothing else');
 assert.ok(/crm\.hasTraded\(c\.rows\[0\]\.txn_count\)/.test(fs.readFileSync(path.join(API, 'routes', 'crm.js'), 'utf8')), 'the stage route asks the helper');

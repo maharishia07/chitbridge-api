@@ -531,10 +531,30 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "CUST",
-     "SHOP"
+     "SHOP",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     null
     ]
    },
    {
@@ -1316,10 +1336,30 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "CUST",
-     "SHOP"
+     "SHOP",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     null
     ]
    },
    {
@@ -1972,10 +2012,12 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "SHOP"
+     "SHOP",
+     "entity",
+     "transaction"
     ]
    },
    {
@@ -1988,10 +2030,30 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "CUST"
+     "CUST",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     null
     ]
    },
    {
@@ -3283,10 +3345,30 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "CUST",
-     "SHOP"
+     "SHOP",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     null
     ]
    },
    {
@@ -5081,10 +5163,30 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "CUST"
+     "CUST",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     null
     ]
    },
    {
@@ -5097,10 +5199,30 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "CUST2"
+     "CUST2",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST2",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST2",
+     null
     ]
    },
    {
@@ -6472,10 +6594,30 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "CUST"
+     "CUST",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     null
     ]
    },
    {
@@ -7512,10 +7654,12 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "SHOP"
+     "SHOP",
+     "entity",
+     "transaction"
     ]
    },
    {
@@ -8176,10 +8320,12 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "SHOP"
+     "SHOP",
+     "entity",
+     "transaction"
     ]
    },
    {
@@ -8615,10 +8761,12 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "SHOP"
+     "SHOP",
+     "entity",
+     "transaction"
     ]
    },
    {
@@ -9374,10 +9522,12 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "SHOP"
+     "SHOP",
+     "entity",
+     "transaction"
     ]
    },
    {
@@ -9390,10 +9540,30 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "CUST"
+     "CUST",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     null
     ]
    },
    {
@@ -10185,10 +10355,12 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "SHOP"
+     "SHOP",
+     "entity",
+     "transaction"
     ]
    },
    {
@@ -10825,10 +10997,12 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "SHOP"
+     "SHOP",
+     "entity",
+     "transaction"
     ]
    },
    {
@@ -11674,10 +11848,30 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "CUST"
+     "CUST",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     null
     ]
    },
    {
@@ -13042,10 +13236,30 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "CUST",
-     "SHOP"
+     "SHOP",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     null
     ]
    },
    {
@@ -13673,10 +13887,30 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "CUST"
+     "CUST",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     null
     ]
    },
    {
@@ -15210,10 +15444,30 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "CUST",
-     "SHOP"
+     "SHOP",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     null
     ]
    },
    {
@@ -16810,10 +17064,30 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "CUST",
-     "SHOP"
+     "SHOP",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     null
     ]
    },
    {
@@ -18235,10 +18509,30 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "CUST",
-     "SHOP"
+     "SHOP",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     null
     ]
    },
    {
@@ -20982,10 +21276,30 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "CUST",
-     "SHOP"
+     "SHOP",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     null
     ]
    },
    {
@@ -22464,10 +22778,30 @@
    },
    {
     "via": "withEntity:SHOP",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "SHOP",
-     "CUST"
+     "CUST",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:SHOP",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "SHOP",
+     "CUST",
+     null
     ]
    },
    {
@@ -23863,10 +24197,30 @@
    },
    {
     "via": "withEntity:CUST",
-    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, 'entity', 'transaction', 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
     "params": [
      "CUST",
-     "SHOP"
+     "SHOP",
+     null
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at) VALUES ($1, $2, $3, $4, 1, NOW()) ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     "entity",
+     "transaction"
+    ]
+   },
+   {
+    "via": "withEntity:CUST",
+    "sql": "UPDATE customer_list SET txn_count = COALESCE(txn_count, 0) + 1, last_txn_at = COALESCE($3::timestamptz, NOW()) WHERE owner_entity_id = $1 AND customer_identity_id = $2 RETURNING customer_identity_id AS party_id, txn_count, last_txn_at",
+    "params": [
+     "CUST",
+     "SHOP",
+     null
     ]
    },
    {
