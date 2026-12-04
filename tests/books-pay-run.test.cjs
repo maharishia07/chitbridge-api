@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/books-pay-run.test.cjs — the api side of BAS W1 / W2 (REQ-BAS-WAGES-W1-W2, docs PR 327): the pay-run reader and the "Pay run" entry kind.
