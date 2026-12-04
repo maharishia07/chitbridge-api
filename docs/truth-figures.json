@@ -120,6 +120,7 @@
    },
    "unclassified": [],
    "reuses": [
+    "lib/move-in-ledger.js:applyProof",
     "lib/bank-rec-signoff.js:booksMustMatch",
     "lib/books-cashflow.js:read",
     "lib/books-daybook.js:linesRead",
@@ -366,7 +367,7 @@
     {
      "route": "GET /api/books/overview",
      "sign": "owed_positive",
-     "asat": "today only",
+     "asat": "param:asOf",
      "sign_note": "to_collect.minor positive",
      "compare_keys": [
       "customers.total"
@@ -596,7 +597,7 @@
     {
      "route": "GET /api/books/overview",
      "sign": "owed_positive",
-     "asat": "today only",
+     "asat": "param:asOf",
      "sign_note": "to_pay.minor positive (negated from the dues total)",
      "compare_keys": [
       "payables.total"
@@ -920,6 +921,7 @@
    },
    "unclassified": [],
    "reuses": [
+    "lib/move-in-ledger.js:applyProof",
     "lib/books.js:trialBalance",
     "lib/period.js:(top)",
     "routes/books.js:compareFetch",
@@ -1028,7 +1030,7 @@
     {
      "route": "GET /api/books/overview",
      "sign": "natural",
-     "asat": "today only",
+     "asat": "param:asOf",
      "sign_note": "profit.minor positive = profit",
      "compare_keys": [
       "pl.profit|<from>..<to>"
