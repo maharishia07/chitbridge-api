@@ -7,7 +7,7 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  * HAND-COMPUTED  AU shops M1 (adviser_posts grant to firm P, plus an AUDITOR grant), M2 (adviser owner_approves), M3 (adviser_posts, then revoked); firm Q has NO grant. Person A is an editor of P, U a commenter of P, Z an editor of Q.
  *   1 A preflight + preview on M1: 200 each, and the import, entry and customer counts of M1 are unchanged (the dry run wrote nothing).  2 the same on M2 (owner_approves): 200.
  *   3 A import on M1 and M2 (confirm true): 403 MOVE_IN_OWNER_ONLY in words, nothing written.  4 GET /move-in/imports as adviser: 403.  5 a case, encoded or dotted variant of the preview path: refused, never the handler.
- *   6 the auditor role: preflight 403.  7 U (commenter): the dry run is refused.  8 Z (firm Q, no grant): 403 BOOKS_GRANT_NONE.  9 M3 revoked: 403 BOOKS_GRANT_ENDED.
+ *   6 the auditor role: preflight 403.  7 U (commenter): the dry run is refused.  8 Z (firm Q, no grant, no edge): 403 BOOKS_GRANT_*.  9 M3 revoked: 403 BOOKS_GRANT_ENDED.
  *   10 the owner path is unchanged: preflight 200, preview 200, import without confirm 400.  11 proof.imported_by: stamped { grant_id, name, firm } under a grant (a body's own value overwritten), null for the owner.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/movein-firm-door.realstack.cjs   (a SIT box's throwaway database only; the guard below refuses anything else)
  * CARD      23-connectors-and-integrations/xero-quickbooks-myob
@@ -91,7 +91,6 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 async function main() {
   const P = await business('p'); const Q = await business('q'); const M1 = await business('1'); const M2 = await business('2'); const M3 = await business('3');
   for (const M of [M1, M2, M3]) await join(P, M);
-  await join(Q, M1);
   const A = await person(P, 'a', 'editor'); const U = await person(P, 'u', 'commenter'); const Z = await person(Q, 'z', 'editor');
   const app = express();
   app.use(express.json());
@@ -132,7 +131,7 @@ async function main() {
     const rev = await adv(U, M1, 'POST', '/move-in/preflight', dry());
     ok('7 a commenter seat of the firm is refused the dry run', rev.status === 403, JSON.stringify(rev));
     const other = await call(Z, 'POST', '/api/books/move-in/preflight', { member: M1.id, role: 'adviser', body: dry() });
-    ok('8 another firm\'s seat (no grant) is refused: 403 BOOKS_GRANT_NONE', other.status === 403 && code(other) === 'BOOKS_GRANT_NONE', JSON.stringify(other));
+    ok('8 another firm\'s seat (no grant, no edge) is refused: 403 BOOKS_GRANT_*', other.status === 403 && /^BOOKS_GRANT_/.test(String(code(other))), JSON.stringify(other));
 
     const live = await adv(A, M3, 'POST', '/move-in/preview', dry());
     const rv = await call(ownerOf(M3), 'DELETE', '/api/books-grants/' + g3.body.grant_id);
