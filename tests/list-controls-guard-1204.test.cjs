@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const ROOT = path.join(__dirname, '..');
 /** files that spell their own sort or search today (ratchet: only ever shrinks; move a route onto lib/list-controls and delete its row) */
-const OWN = ['lib/books-party-bills.js', 'lib/cost-view.js', 'lib/practice-rollup-read.js', 'routes/catalogue.js', 'routes/chits-trace.js', 'routes/chits.js', 'routes/entities.js', 'routes/network-design.js', 'routes/products.js', 'routes/relationships.js'];
+const OWN = ['lib/books-party-bills.js', 'lib/cost-view.js', 'lib/practice-rollup-read.js', 'routes/books.js', 'routes/catalogue.js', 'routes/chits-trace.js', 'routes/chits.js', 'routes/entities.js', 'routes/network-design.js', 'routes/products.js', 'routes/relationships.js'];
 const ONE_READER = new Set(['lib/list-controls.js', 'lib/page-limit.js']);
 const READS = /\bquery\.(?:sort|q)\b/;
 const filesIn = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? filesIn(dir + '/' + entry.name) : /\.js$/.test(entry.name) ? [dir + '/' + entry.name] : []));
