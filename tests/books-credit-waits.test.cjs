@@ -66,5 +66,22 @@ t('summary is cumulative with its currency and the original period; null without
   assert.deepStrictEqual([s.count, s.tax_minor, s.currency, s.items[0].original_period], [1, 1500, 'AUD', 'BAS:2026-Q1']);
   assert.strictEqual(W.summary(null, 'AUD'), null);
 });
+const retLines = [{ entry_id: 'r1', code: '2310', account_role: 'gst_paid', dr_minor: 0, cr_minor: 500, tax_rate: 10 }, { entry_id: 'r1', code: '5001', account_role: 'purchase_returns', dr_minor: 0, cr_minor: 5000, tax_rate: 10 }];
+const withReturn = (over) => entry(Object.assign({ net_minor: 1000, pair: [{ id: 'r1', posting: '2026-09-02', lines: retLines }] }, over));
+const rowsWithReturn = () => rowsOf().concat([{ code: '5001', role: 'purchase_returns', dr_minor: 0, cr_minor: 5000 }]).map((row) => (row.code === '2310' ? Object.assign(row, { cr_minor: 500 }) : row));
+t('a return against a WAITING purchase leaves with it: 1B nets to 0.00 and what waits is 10.00 (15.00 less the 5.00 returned)', () => {
+  const rows = W.adjust(rowsWithReturn(), { entries: [withReturn()] }, Q1, { pack: PACK });
+  assert.strictEqual(net(rows, 'gst_paid'), 0);
+  assert.strictEqual(net(rows, 'purchase_returns'), 0);
+  assert.strictEqual(net(rows, 'gst_paid_waiting'), 1000);
+});
+t('a return against a CLAIMED purchase stays and reduces 1B in its own period (10.00)', () => {
+  const rows = W.adjust(rowsWithReturn(), { entries: [withReturn({ claimed_in: 'BAS:2026-Q1', state: 'claimed' })] }, Q1, { pack: PACK });
+  assert.strictEqual(net(rows, 'gst_paid'), 1000);
+  assert.strictEqual(net(rows, 'purchase_returns'), -5000);
+});
+t('the close holds back the waiting purchase NET of its return (10.00)', () => {
+  assert.strictEqual(W.holdBackAt({ entries: [withReturn()] }, '2026-09-30'), 1000);
+});
 console.log(`books-credit-waits: ${pass} ok, ${fail} failed`);
 process.exit(fail ? 1 : 0);
