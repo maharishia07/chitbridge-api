@@ -1,11 +1,12 @@
 'use strict';
 const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, never the UTC day */
 /**
- * tests/bank-rail-party-gstin.realstack.cjs — lanePartyGstin (4 Dec 2026): GET /api/books/bank/rail `books.parties[].gstin` on a REAL Postgres as cb_app (RLS on), through the real route.
+ * tests/bank-rail-party-gstin-truth.realstack.cjs — lanePartyGstin (4 Dec 2026): GET /api/books/bank/rail `books.parties[].gstin` on a REAL Postgres as cb_app (RLS on), through the real route.
  * The Bank sheet of an India shop asks for the supplier GSTIN and defaults it from the supplier's stored party record (party_tax_id, written by party-fields.patch, the one writer).
  * HAND-COMPUTED  IN shop (INR), two suppliers on its list: S1 holds GSTIN 27AAPFU0939F1ZV (checksum V, profile-map.gstinChecksum), S2 holds none.
  *   1 the rail answers books.parties[S1].gstin = '27AAPFU0939F1ZV'.   2 books.parties[S2].gstin = null (never absent, never a made-up value).
- * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-rail-party-gstin.realstack.cjs   (throwaway database only; the guard below refuses anything else)
+ * A *-truth file: the integration job's glob runs it in CI (tests/realstack-enrolled.test.cjs).
+ * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-rail-party-gstin-truth.realstack.cjs   (throwaway database only; the guard below refuses anything else)
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
 const url = process.env.DATABASE_URL || '';
@@ -74,6 +75,6 @@ async function main() {
     ok('2 a supplier with none shows null (the key is there)', byId(S2.id).name === 'Plain Traders' && byId(S2.id).gstin === null, JSON.stringify(list));
   } finally { server.close(); }
   console.log('\n' + (fail ? '  FAILED ' + fail : '  passed ' + pass) + ' · ' + (pass + fail) + ' checks');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 }
-main().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exit(1); });
+main().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exitCode = 1; });
