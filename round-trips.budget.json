@@ -452,7 +452,7 @@
       "wire": 3,
       "fired": true,
       "status": 422,
-      "basis": "live from sit-in 2026-11-06; 1129 speed: the debtors and creditors reads are the OPEN documents from today (lib/books-side-items), same two statements, same wire: rows read fall with the history (3,605 -> 5 on a five-year fixture, tests/books-cashflow-open-items.test.cjs)"
+      "basis": "live from sit-in 2026-11-06; 1129 speed: the debtors and creditors reads are the OPEN documents from today (lib/books-side-items), same two statements, same wire: rows read fall with the history (3,605 -> 5 on a five-year fixture, tests/books-cashflow-open-items.test.cjs); 4 Dec overdue-one-reader: + customer terms and supplier terms (lib/finance-terms creditDaysResolver, ONE grouped read each plus the shop default; constant, never per party; this entry is not exercised live: status 422), read when the route answers"
     },
     "GET /api/books/cheques": {
       "file": "books.js",

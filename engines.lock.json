@@ -43,8 +43,8 @@
     "pack-kit": "1.112.1",
     "reg-in": "1.112.1",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.115.0",
-    "reg-au-v104": "1.120.1",
+    "reg-au": "1.122.0",
+    "reg-au-v104": "1.122.0",
     "reg-ae-law": "1.116.0",
     "reg-ae": "1.116.0",
     "reg-sg": "1.110.0",
@@ -65,7 +65,8 @@
     "posting-depreciation": "1.119.0",
     "ledger-present": "1.113.0",
     "reg-nz-data": "1.116.0",
-    "reg-nz": "1.116.0"
+    "reg-nz": "1.116.0",
+    "reg-au-v105": "1.122.0"
   },
   "adopt": {
     "money": [
@@ -267,6 +268,9 @@
     ],
     "reg-nz": [
       "lib/reg-nz.js"
+    ],
+    "reg-au-v105": [
+      "lib/reg-au-v105.js"
     ]
   },
   "bundles": {
@@ -278,6 +282,7 @@
       "reg-au-movein",
       "reg-au-adjust",
       "reg-au-v104",
+      "reg-au-v105",
       "reg-au",
       "reg-ae-law",
       "reg-ae",
@@ -337,7 +342,7 @@
     "pack-kit": "3359c0c40947e79ad4b13ff28c1a6b4aaad5e0623c764ed2fd45e9a76d7cd2d6",
     "reg-in": "f17a738ddc7ca1b0c5a2fffeff8399a1b91b1a36a30ec826c05b6ce073c26ac4",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
-    "reg-au": "a14c99eb61449f02ca916b5123d5bcae9e2a5046b79507f72b2b0cbe542c0313",
+    "reg-au": "251d463fd43b13d1ad8b36ff328312462b01c374a832cec61cf38c987386f30e",
     "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
     "reg-ae": "6e36894711f5a44d448530d68fd3e6ea79d2fc6e6fcf3ca039e6ede3a1f3e63d",
     "reg-sg": "fb23b745ef13258f54bf9c72f38c397e28e3c4f7d461094587f39bbded8883bd",
@@ -359,6 +364,7 @@
     "posting-depreciation": "c168d25aed4cab8607717111e172af06fd838e466d35af7ed6b1075cf14d41d2",
     "ledger-present": "ab222ae8dfe37e12cb7279b25503ead424533ec9fab91f0fc7037d493930f891",
     "reg-nz-data": "b06aa6446c6054740eb6df373636e4172e3a9171948f43e637ceae0c04324ae7",
-    "reg-nz": "af52373f93b1d4fbbdabd05bee87bc6530b8f8d711eb27f76550d877c0ceb508"
+    "reg-nz": "af52373f93b1d4fbbdabd05bee87bc6530b8f8d711eb27f76550d877c0ceb508",
+    "reg-au-v105": "c2e279cec41b0623843d61ba0ed3dfdf5ddc9ee99e146a76c346508ab4da01f8"
   }
 }

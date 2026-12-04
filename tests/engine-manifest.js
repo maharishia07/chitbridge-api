@@ -360,7 +360,7 @@ const INFRA_LIBS = [
   /* [BOOKS v2] the repeating entries (b281 store + the daily sweep) and the To-do feed — SQL, the clock and counting; every figure is an engine's or the books' (2026-10-03) */
   'books-recurring.js', 'books-todo.js', 'books-todo-order.js' /* W-14: the To do's late → soon → tidy order, split out of books-todo.js */, 'books-todo-return-owed.js' /* CW3-02: the tax-still-to-pay row, split out of books-todo.js; the pack's words and calendar, no rule here */, 'books-fx-payment.js', 'books-payment-outcome.js' /* FIN-146: the sign and the sentence of a payment's outcome, split out of books.js; the figures are passed in */, 'books-waits.js', 'books-locked-wait.js', 'books-waiting-row.js', 'books-bill-order.js',
   /* [CB FINANCE F3] the cash position: gathers the five sources (one query each) and projects the engines' figures day by day — the dues are CBReceivables', the balance CBLedger's, GST CBPosting's set-off; the only rule of its own is "the first day below zero" (2026-10-12) */
-  'books-cashflow.js', 'books-side-items.js', /* SPEED 1129: which party items a control account's reader loads (open documents from today, every row for a past day): a choice of rows, no figure */
+  'books-cashflow.js', 'books-cashflow-series.js' /* the series steps of project (day items, running balance, uncounted block): the figures are the engines', no rule */, 'books-side-items.js', /* SPEED 1129: which party items a control account's reader loads (open documents from today, every row for a past day): a choice of rows, no figure */
   'repeat-supply.js',   /* RI1: the repeat-supply agreement beside the chit — bound to the table (b303), the chit's own send path and the status writer */
   /* RW2-04 / FW-32 (zeroreds 26 Nov): the return's basis note reads the pack's own words and rows, no figure of their own; called by books-period.taxReturn like it. Owner cb-accounting. */
   'books-return-basis.js',
@@ -643,7 +643,7 @@ const ENGINE_OTHER = [
      BAS1 (2026-10-12): reg-au · reg-ae at v1.39.0 (the BAS / VAT201 labels carry their ledger roles) */
   'regulation.js', 'reg-in.js', 'reg-au.js', 'reg-ae.js',
   /* engines v1.98.0: parts split out of the engines above for the file-size ceiling, ADOPTED with them (posting-voucher, reg-au-movein, reg-ae-law) */
-  'posting-voucher.js', 'reg-au-movein.js', 'reg-ae-law.js', 'tax-export.js', 'reg-in-bank.js', 'posting-bad-debt.js', 'reg-au-adjust.js', 'reg-au-v104.js', 'tax-slab-words.js', 'words.js', 'posting-rcm-base.js', 'posting-depreciation.js', 'ledger-present.js', 'reg-nz-data.js', 'reg-nz.js', /* engines v1.110.x: bad-debt posting rules and AU GST adjustment members, adopted; 1.111.x/1.112.0 (2 Dec): tax-slab-words, words, posting parts, ledger-present and the NZ pack */
+  'posting-voucher.js', 'reg-au-movein.js', 'reg-ae-law.js', 'tax-export.js', 'reg-in-bank.js', 'posting-bad-debt.js', 'reg-au-adjust.js', 'reg-au-v104.js', 'reg-au-v105.js', 'tax-slab-words.js', 'words.js', 'posting-rcm-base.js', 'posting-depreciation.js', 'ledger-present.js', 'reg-nz-data.js', 'reg-nz.js', /* engines v1.110.x: bad-debt posting rules and AU GST adjustment members, adopted; 1.111.x/1.112.0 (2 Dec): tax-slab-words, words, posting parts, ledger-present and the NZ pack */
   /* R5 (2026-10-16): the shared country helpers and the country registry, adopted at v1.53.x */
   'pack-kit.js', 'country.js',
   /* the country packs added by the runbook (SG v1.54.0 · MY v1.55.0 · US v1.56.0 · JP v1.57.0) — RUNBOOK Q8 lists this step */
