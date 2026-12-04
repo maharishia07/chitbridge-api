@@ -55,8 +55,8 @@ of file each thing is; this says what already does the job.
 | 74 | `shape` | `books-practice.js` | a client's practice row: |
 | 73 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 73 | `host` | `chit-sheet.js` |  |
+| 73 | `facts` | `bill-steps.js` | MY state_log — |
 | 73 | `account` | `home-facts.js` | OMITTED: |
-| 72 | `facts` | `bill-steps.js` | MY state_log — |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 71 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
@@ -73,7 +73,7 @@ of file each thing is; this says what already does the job.
 | 65 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 63 | `lines` | `cart.js` |  |
 | 63 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
-| 60 | `name` | `role-names.js` | the one word for the role |
+| 61 | `name` | `role-names.js` | the one word for the role |
 | 60 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 60 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 59 | `sheet` | `cap-employees.js` |  |
@@ -136,13 +136,13 @@ of file each thing is; this says what already does the job.
 | 36 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 36 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 35 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
+| 35 | `head` | `list-ctl.js` |  |
 | 35 | `group` | `identity.js` | again in a different costume. |
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 35 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 34 | `form` | `accounts-shell-unsaved.js` |  |
 | 34 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 34 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
-| 34 | `head` | `list-ctl.js` |  |
 | 34 | `control` | `period-pick.js` | the control: |
 | 34 | `panel` | `sides.js` |  |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
