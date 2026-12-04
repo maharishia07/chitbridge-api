@@ -9,7 +9,7 @@
  *   S1-c  Auditor seat and View-only attach = 403 with a sentence; the firm (own login, and with X-Books-For) = 403/404 and nothing stored; the edit seat (Bookkeeper) may (200)
  *   S1-d  delete and replace of a file on an entry refused (409 ATTACHMENT_ADD_ONLY); a second file adds and the first stays (count 2)
  *   S1-e  the same file on a second entry: both rows carry "same file as entry N", the firm reads the same note; a different file stays silent; two genuinely different receipts that look alike (same amount, other bytes) stay silent
- *   S1-f  an expense with GST 30.00 and no tax invoice carries no_tax_invoice; a file on it clears it by the same rule; the BAS "claimed with no tax invoice" total (returns.unsupported_input.tax_minor) falls by exactly that entry's posted GST line
+ *   S1-f  an expense with GST 30.00 and no tax invoice carries no_tax_invoice; a file on it clears it by the same rule; the credit waiting for a tax invoice (returns.credit_waiting.tax_minor, AU pack 1.0.5; the old returns.unsupported_input for packs up to 1.0.4) falls by exactly that entry's posted GST line
  *   S1-g  shop B asks for shop A's file through GET /api/books/evidence/:id and gets the SAME answer as for a made-up id (404, same code)
  *   S1-h  BEFORE migration b887 (run this file on a box where it has NOT been applied): attach answers 503 in words, the Day book is unchanged, no 500. After the migration this row is skipped (and a-g run); before it, a-g are skipped.
  * CARD 14-accounting/ledger-accounts-day-book-entries-reverse
@@ -187,8 +187,10 @@ const signIn = async (person) => ok(await j('/api/actors/login', { method: 'POST
       const after = await bas();
       expect((await evidenceOf(A.token, bill.entry_id)).flag === null, 'the flag did not clear');
       expect((await attention(A.token)).no_tax_invoice === flaggedBefore - 1, 'the flagged count did not fall by 1');
-      expect(before.unsupported_input.tax_minor - after.unsupported_input.tax_minor === gstLine.dr_minor && before.unsupported_input.count - after.unsupported_input.count === 1, 'unsupported ' + JSON.stringify([before.unsupported_input, after.unsupported_input]));
-      return 'flag cleared · unsupported tax ' + before.unsupported_input.tax_minor + ' -> ' + after.unsupported_input.tax_minor;
+      /* AU pack 1.0.5: a purchase with no tax invoice is not claimed, so the return carries `credit_waiting` (the credit waiting NOW) and no `unsupported_input`; a file on the entry moves it back into the return */
+      expect(before.unsupported_input === undefined && after.unsupported_input === undefined, 'unsupported_input is sent under pack 1.0.5: ' + JSON.stringify([before.unsupported_input, after.unsupported_input]));
+      expect(before.credit_waiting.tax_minor - after.credit_waiting.tax_minor === gstLine.dr_minor && before.credit_waiting.count - after.credit_waiting.count === 1, 'credit waiting ' + JSON.stringify([before.credit_waiting, after.credit_waiting]));
+      return 'flag cleared · credit waiting ' + before.credit_waiting.tax_minor + ' -> ' + after.credit_waiting.tax_minor;
     });
 
     await kase('S1-g', 'shop B cannot fetch shop A\'s file: the same answer as for a made-up id', async () => {

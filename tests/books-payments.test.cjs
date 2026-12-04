@@ -391,7 +391,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       /taxCopy\.copyOn\(db, chit_id, entity_id\)/.test(tx) && /hooks\.chitPaid\(db, entity_id,/.test(tx) && tx.indexOf('hooks.chitPaid(') < tx.indexOf("jsonb_build_object('payment'")
       && /withEntity\(entity_id, \(db\) => markChitPaid\(db,/.test(route) && !/withEntity/.test(tx.slice(0, tx.indexOf('function pressPayment'))) && !/state_log/.test(routeAll) && /ALREADY_PAID/.test(routeAll) && /hooks\.park\(entity_id/.test(routeAll), tx.slice(0, 200));
     ok('the hook\'s own payment branch (the counter\'s money chit) and the door share recordChitPayment — one call site into recordPayment outside lib/books.js',
-      (fs.readFileSync(path.join(H.API, 'lib', 'books-hooks.js'), 'utf8').match(/B\.recordPayment\(/g) || []).length === 1);
+      (fs.readFileSync(path.join(H.API, 'lib', 'books-hooks.js'), 'utf8').match(/\b(?:B|booksLib)\.recordPayment\(/g) || []).length === 1);
     /* ⭐ THE GUARD: nothing in routes/ or lib/ but lib/books.js writes "paid" — a line that pairs a SQL write with the literal 'paid', or a state_log 'paid' row */
     const offenders = [];
     for (const dir of ['routes', 'lib']) for (const f of fs.readdirSync(path.join(H.API, dir)).filter((x) => /\.js$/.test(x))) {
