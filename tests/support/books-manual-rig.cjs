@@ -25,8 +25,8 @@ const call = (port, method, p, body) => new Promise((done) => {
 });
 
 /** → { X, q, asOwner, asStaff, srv, staff: { code }, close } or null (with the reason printed) when the engines are not there */
-async function rig(shopRow, shopDay) {
-  const X = H.load({ auth: authStub });
+async function rig(shopRow, shopDay, invoicesHeld) {
+  const X = H.load({ auth: authStub, invoicesHeld: !!invoicesHeld });
   if (shopRow) X.db.countryRow = shopRow; /* another country's identities row (the gate's and the registration's read); none = the India shop */
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); return null; }
   require.cache[require.resolve(path.join(H.API, 'lib', 'storage-object'))] = { exports: { available: async () => false } };

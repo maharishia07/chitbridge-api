@@ -1,0 +1,91 @@
+{
+ "dues": {
+  "currency": "INR",
+  "parties": [
+   {
+    "party_no": "P-00001",
+    "side": "supplier",
+    "balance_minor": -290000
+   }
+  ],
+  "aged_totals": {
+   "customer": {
+    "balance_minor": 0
+   },
+   "supplier": {
+    "balance_minor": -290000
+   }
+  }
+ },
+ "overview": {
+  "currency": "INR",
+  "to_collect": {
+   "minor": 0,
+   "parties": 0
+  },
+  "to_pay": {
+   "minor": 290000,
+   "parties": 1,
+   "held_minor": 0,
+   "held_bills": 0
+  }
+ },
+ "crm": {
+  "parties": [
+   {
+    "party_no": "P-00004",
+    "dues": {
+     "balance_minor": 0,
+     "net_minor": 0,
+     "owes_us_minor": 0,
+     "we_owe_minor": 0,
+     "net_label": null,
+     "customer_oldest_due": null,
+     "customer_no_terms": false,
+     "side": "customer",
+     "open_side": false,
+     "overdue": false
+    }
+   },
+   {
+    "party_no": "P-00003",
+    "dues": {
+     "balance_minor": 0,
+     "net_minor": 0,
+     "owes_us_minor": 0,
+     "we_owe_minor": 0,
+     "net_label": null,
+     "customer_oldest_due": null,
+     "customer_no_terms": false,
+     "side": "customer",
+     "open_side": false,
+     "overdue": false
+    }
+   },
+   {
+    "party_no": "P-00001",
+    "dues": {
+     "balance_minor": -290000,
+     "net_minor": -290000,
+     "owes_us_minor": 0,
+     "we_owe_minor": 290000,
+     "net_label": "you owe ₹2,900.00",
+     "customer_oldest_due": null,
+     "customer_no_terms": false,
+     "side": "supplier",
+     "open_side": true,
+     "overdue": false
+    }
+   }
+  ]
+ },
+ "tb": {
+  "currency": "INR",
+  "rows": [
+   {
+    "code": "2100",
+    "net_minor": -290000
+   }
+  ]
+ }
+}

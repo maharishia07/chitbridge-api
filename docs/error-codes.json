@@ -5098,6 +5098,18 @@
    ]
   },
   {
+   "code": "CREDIT_CLAIMS_TOO_MANY",
+   "status": "422",
+   "title": "Too many purchases to claim at once",
+   "shopkeeper": "This close would claim more than 5,000 purchases at once. Close an earlier period first.",
+   "hint": "Close the oldest open period, then this one.",
+   "owner_area": "cb-accounting",
+   "since": "2026-12-04",
+   "raised_by": [
+    "POST /api/books/gst/close"
+   ]
+  },
+  {
    "code": "CREDIT_NOTE_BEFORE_BILL",
    "status": "409",
    "title": "Credit note dated before its bill",
@@ -10985,6 +10997,17 @@
    ]
   },
   {
+   "code": "MOVE_IN_OWNER_ONLY",
+   "status": "403",
+   "title": "Move in is the owner's",
+   "shopkeeper": "Your seat can check a client's move-in file, but only the owner can import it. Nothing was imported.",
+   "hint": "Send the owner the file, or ask them to import it.",
+   "owner_area": "connect",
+   "since": "2026-12-04",
+   "raised_by": [],
+   "mark": "middleware"
+  },
+  {
    "code": "MSG_ABOVE_CEILING",
    "status": "409",
    "title": "Messaging level too high",
@@ -16730,6 +16753,7 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/gst/close",
     "POST /api/books/payments/preview",
     "POST /api/books/preview",
     "POST /api/books/recurring",
