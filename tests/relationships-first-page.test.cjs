@@ -1,3 +1,4 @@
+// @guard
 /* tests/relationships-first-page.test.cjs: the party lists answer ONE default page when nothing is asked (PG finish, 4 Dec 2026): GET /relationships/customers, /suppliers and /suppliers/availability.
  * HAND CASES: each of the three handlers pages through PL.firstPageOf (a server max, nothing asked = the first 50), never PL.pageArgs on the bare query (nothing asked = every row, column paged_read "whole_when_unasked").
  * Reads the route source, as tests/supplier-list-scope.test.cjs does: no DB. The web half is chitbridge-web tests/api-every-page.test.cjs (every screen reads these through apiEveryPage). */
