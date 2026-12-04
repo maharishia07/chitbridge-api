@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/move-in-gl.test.cjs — MOVE IN WITH HISTORY (REQ-MOVE-IN-QB-XERO-HISTORY-2026-12-04, slice 1): an anonymised Xero-style ledger (tests/support/move-in-xero-gl.cjs,
@@ -106,5 +107,5 @@ await ta('faults are HELD with a code and say why: unbalanced · unknown ledger 
     posted.forEach((e) => assert.strictEqual(String(e.posting_date || e.date).slice(0, 10), '2026-01-05', 'never moved'));
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((e) => { console.error(e); process.exitCode = 1; });
