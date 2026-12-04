@@ -16,7 +16,7 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', t
 
 (async () => {
   console.log('\n══ BB-P1-3 · bank line to a named supplier, one entry, through the real compose ══\n');
-  const R = await rig(REGISTERED);
+  const R = await rig(REGISTERED, undefined, true);
   if (!R) return;
   const { X, q } = R, T = X.T;
   const setup = require('../lib/country-setup'); /* the in-memory store has no b299 columns: the one reader's SQL is stood in by the same rule over the same row (as books-bank-line-tax.test.cjs) */

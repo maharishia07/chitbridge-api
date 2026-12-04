@@ -22,7 +22,7 @@ const H = require('./support/books-harness.cjs');
 const SHOP = '11111111-1111-4111-8111-111111111111', AU_SHOP = 'aaaaaaaa-1111-4111-8111-111111111111', CUST = '22222222-2222-4222-8222-222222222222', SUPP = '33333333-3333-4333-8333-333333333333';
 const WHO = { identity_id: SHOP, identity_type: 'entity', display_name: 'Mayur Traders' };
 const authStub = Object.assign((req, res, next) => { req.identity = Object.assign({}, WHO); next(); }, { entityOf: (req) => req.identity.parent_entity_id || req.identity.identity_id, requireScope: () => (req, res, next) => next() });
-const X = H.load({ auth: authStub });
+const X = H.load({ auth: authStub, invoicesHeld: true });
 if (!X.src.dir) { console.log('  SKIP  ' + X.src.why); process.exit(0); }
 const PR = require('../lib/parallel-run');
 
