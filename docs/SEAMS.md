@@ -97,8 +97,8 @@ of file each thing is; this says what already does the job.
 | 51 | `hold` | `orders.js` |  |
 | 50 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 50 | `shell` | `pick.js` |  |
-| 50 | `entries` | `books-store.js` |  |
 | 50 | `rules` | `docnumber.js` | the rule set for a country — |
+| 49 | `entries` | `books-store.js` |  |
 | 48 | `order` | `cap-iddocs.js` | var LIST = null; |
 | 48 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 48 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
@@ -188,6 +188,7 @@ of file each thing is; this says what already does the job.
 | 27 | `side` | `books-grant-reports.js` |  |
 | 27 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 27 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
+| 27 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 27 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 27 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 27 | `match` | `itemmatch.js` | actually state. |
@@ -197,7 +198,6 @@ of file each thing is; this says what already does the job.
 | 26 | `check` | `network-app.js` |  |
 | 26 | `label` | `screen-id.js` |  |
 | 26 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
-| 26 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 26 | `receipt` | `books-events-batch.js` | the receipt: |
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
 | 26 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
