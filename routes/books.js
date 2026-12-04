@@ -668,7 +668,7 @@ const duesRoute = (idsOnly) => async (req, res) => {
 // @does Customer or supplier side, optionally the finance view, a search and a sort in -> we read who owes what by age (limits and interest for the owner only) -> one page of the dues list.
 router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), duesRoute(false));
 // @does The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.
-router.get('/dues/ids', auth, moneyReader, onDues, ...checked('GET /dues/ids'), duesRoute(true));
+router.get('/dues/ids', auth, moneyReader, onDues, ...checked('GET /dues/ids'), (req, res) => duesRoute(true)(req, res).catch((err) => problem(req, res, refusalOf(err, req)))); /* duesRoute answers its own refusals; this net keeps the one error shape visible on the route */
 
 /**
  * GET /party/:id/bills?side=customer|supplier&state=open|paid|all|part|unpaid&band&sort&dir&page&limit&asOf → { currency, party_id, side, asOf, bills: [{ ref, bill_no, date, due_date, days_overdue (null = not due), band, status, amount_minor, owed_minor,
