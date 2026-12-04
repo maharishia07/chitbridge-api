@@ -6509,7 +6509,6 @@
     "key": "group:VIP",
     "send_ref": "2d19315f-6014-4461-b1d6-c2e080ce17bc",
     "dry": true,
-    "include_overdue": false,
     "channel": "whatsapp",
     "purpose": "marketing",
     "members": 2,

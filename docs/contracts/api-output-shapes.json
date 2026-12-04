@@ -14993,7 +14993,6 @@
           "key",
           "send_ref",
           "dry",
-          "include_overdue",
           "channel",
           "purpose",
           "members",
@@ -15013,9 +15012,6 @@
             "type": "string"
           },
           "dry": {
-            "type": "boolean"
-          },
-          "include_overdue": {
             "type": "boolean"
           },
           "channel": {

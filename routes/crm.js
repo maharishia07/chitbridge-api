@@ -769,7 +769,7 @@ router.post('/segments/:key/send', auth, noKey, ...checked('POST /segments/:key/
     const sent = await CG.send(ctx(req), req.params.key, req.body);
     /* S34: every key lib/crm-groups send answers (refusals_logged and refusals_unlogged only after a real send: undefined on a preview, so JSON leaves them out) */
     // prettier-ignore
-    res.json({ key: sent.key, send_ref: sent.send_ref, dry: sent.dry, include_overdue: sent.include_overdue, channel: sent.channel, purpose: sent.purpose, members: sent.members, may: sent.may, refused: sent.refused, refused_by: sent.refused_by, sent: sent.sent, sent_n: sent.sent_n, failed_n: sent.failed_n, refused_n: sent.refused_n, refusals_logged: sent.refusals_logged, refusals_unlogged: sent.refusals_unlogged });
+    res.json({ key: sent.key, send_ref: sent.send_ref, dry: sent.dry, channel: sent.channel, purpose: sent.purpose, members: sent.members, may: sent.may, refused: sent.refused, refused_by: sent.refused_by, sent: sent.sent, sent_n: sent.sent_n, failed_n: sent.failed_n, refused_n: sent.refused_n, refusals_logged: sent.refusals_logged, refusals_unlogged: sent.refusals_unlogged });
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
