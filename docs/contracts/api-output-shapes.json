@@ -3309,6 +3309,12 @@
                     },
                     "kind": {
                       "type": "string"
+                    },
+                    "gstin": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "additionalProperties": false,

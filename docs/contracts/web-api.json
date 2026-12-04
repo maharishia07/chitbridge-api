@@ -494,7 +494,8 @@
       {
        "id": "22222222-2222-4222-8222-222222222222",
        "name": "Ravi",
-       "kind": "customer"
+       "kind": "customer",
+       "gstin": "33AAAAA0000A1Z5"
       }
      ],
      "open_items": [

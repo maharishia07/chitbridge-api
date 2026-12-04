@@ -17,6 +17,9 @@ stub('books', {
   partyItems: async (handle, entity, party, accountId) => { reads.items++; return itemsBy[accountId] || []; }
 });
 stub('books-store', { billNos: async (handle, entity, refs) => { reads.billNos++; return Object.fromEntries(refs.map((ref) => [ref, 'INV-' + ref])); } });
+const PartyFields = require(path.join(API, 'lib', 'party-fields'));
+let taxRows = new Map(); /* the shop's stored tax ids per party, as party-fields.taxIdsByParty answers */
+PartyFields.taxIdsByParty = async () => taxRows;
 const BankOpen = require(path.join(API, 'lib', 'bank-open'));
 
 const names = new Map([
@@ -66,6 +69,15 @@ const names = new Map([
   let refused = null;
   try { await BankOpen.openDocuments({}, 'shop', { names, currency: 'INR' }); } catch (err) { refused = err; }
   ok('fail closed: two currencies in one control account is the engine refusal, not a quiet mix', refused && /Cannot mix currencies/.test(refused.message), refused && refused.message);
+  /* the supplier GSTIN the bank sheet defaults from: the party's stored record, both directions */
+  taxRows = new Map([['p2', [{ scheme: 'PAN', value: 'AAAPL1234C' }, { scheme: 'GSTIN', value: '33AAAAA0000A1Z5' }]]]);
+  itemsBy = { 'acct-customer': [], 'acct-supplier': [] };
+  const withTax = (await BankOpen.openDocuments({}, 'shop', { names, currency: 'INR' })).parties;
+  ok('a party with a stored GSTIN shows it', withTax.find((row) => row.id === 'p2').gstin === '33AAAAA0000A1Z5');
+  ok('a party with no GSTIN (another scheme only, or none) shows null', withTax.find((row) => row.id === 'p1').gstin === null && withTax.every((row) => 'gstin' in row));
+  const theirs = BankOpen.partiesOf(new Map([['p5', { party_id: 'p5', name: 'Theirs Co', supplier: true, gstin: '27AAAAA0000A1Z5' }]]), true, new Map());
+  ok('no stored one: the number the party identity itself carries; the shop stored one wins', theirs[0].gstin === '27AAAAA0000A1Z5' && PartyFields.gstinOf([{ scheme: 'GSTIN', value: '33AAAAA0000A1Z5' }], '27AAAAA0000A1Z5') === '33AAAAA0000A1Z5');
+  ok('a cost-blind reader gets the supplier row neither with nor without its GSTIN', !BankOpen.partiesOf(names, false, taxRows).some((row) => row.id === 'p2'));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exit(1); });
