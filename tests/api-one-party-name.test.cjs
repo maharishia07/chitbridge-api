@@ -28,5 +28,6 @@ assert.strictEqual(partyName({ nickname: 'Dee' }, { for: 'document' }), 'Dee');
 const booksRoute = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8');
 assert.ok(/partyName\(partyRow, \{ for: 'document' \}\)/.test(booksRoute), 'routes/books.js partyOf (payment advice, party statement) names the party in the DOCUMENT form');
 assert.ok(!/partyName\(partyRow\)/.test(booksRoute), 'a document reader must not use the screen form');
+for (const file of ['lib/books-pack.js', 'lib/books-payment-advice.js']) assert.ok(/partyName\([a-z]+, \{ for: 'document' \}\)/.test(fs.readFileSync(path.join(API, file), 'utf8')), file + ' goes out of the shop: the DOCUMENT form (registered name first)');
 assert.strictEqual(partyName({}), null); assert.strictEqual(partyName(null), null);
 console.log('  ok  one party-name rule: 6 checks');
