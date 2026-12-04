@@ -309,10 +309,12 @@ router.post('/terms', auth, owner, on, ...checked('POST /terms'), async (req, re
     res.json({ ok: true, terms: out });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
+const HEALTH_PAGE = 50,
+  HEALTH_PAGE_MAX = 200; /* the Waiting list's page: a screen that needs every row follows ?page= until `waiting` is shorter than `limit` */
 /**
  * GET /health → { enabled, currency, country, walkin_grain, last_check, engines, year: { fiscal_year, from, start_month }, waiting: [{ id, chit_id, ref, reason, tries, since, job, todo, name, candidates }],
- *               total, page, limit, todo: { accept, add_supplier, record } }
- * — the web's probe (404 = off) and the to-do list: `waiting` is every post that failed or was parked, least-tried first,
+ *               total, page, limit, capped?, cap_note?, todo: { accept, add_supplier, record } }
+ * — the web's probe (404 = off) and the to-do list: `waiting` is ONE PAGE (?page=&limit=, default 50, at most 200) of the posts that failed or were parked, least-tried first,
  * each with the `reason` it could not post (lib/books-hooks waitingRow; POST /outbox/retry tries them again).
  */
 // @does Nothing in -> we read the health of the books: postings still waiting to reach the ledger, the to-do counts and the year's checks -> one health summary.
@@ -321,8 +323,8 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
     const e = ctx(req);
     /* STD1: the waiting list is a PAGE (50, least-tried first) with its total; `todo` is the ONE count by what each row asks (books-store
        waitingCount, GROUP BY over every open row) — Home, the Accounts card and Books' To do say the same numbers. Same transaction. */
-    const LIMIT = 50;
-    const [waiting, counts] = await withEntity(e, async (h) => [await S.waiting(h, e, LIMIT), await S.waitingCount(h, e)]);
+    const paging = pageLimit.firstPageOf(req.query, HEALTH_PAGE, HEALTH_PAGE_MAX); /* PG-2: ?page=&limit= follow the list; nothing asked = the first 50 (lib/page-limit, the till's pager) */
+    const [waiting, counts] = await withEntity(e, async (h) => [await S.waiting(h, e, paging.limit, paging.offset), await S.waitingCount(h, e)]);
     /* ⭐ WX-R2R + CX2 (2026-10-13): ONE health shape for the shop's year and country (INT5b) — `year` = the shop's YEAR, as the reads below default
        it (fyStart — the pack's year on the setting's fy_start_month; the screens paint it instead of assuming April), and `country` = the CS1 status
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
@@ -337,10 +339,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       last_check: req.books.last_check || null,
       engines: E.status(),
       year: { fiscal_year: fy, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
-      waiting: waiting.map(require('../lib/books-hooks').waitingRow),
-      total: counts.total,
-      page: 1,
-      limit: LIMIT,
+      ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
     });
   } catch (err) {
@@ -477,16 +476,16 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
     const out = await withEntity(e, async (h) => {
       const key = String(req.params.account);
       const chart = await S.accounts(h, e);
-      const a = require('../lib/bank-rec-log').accountIn(chart, key); /* the one reader of an account key: its code, its role or its id */
-      if (!a) return null;
-      const lo = await B.ledgerOf(h, e, a, party, from, to),
+      const account = require('../lib/bank-rec-log').accountIn(chart, key); /* the one reader of an account key: its code, its role or its id */
+      if (!account) return null;
+      const lo = await B.ledgerOf(h, e, account, party, from, to),
         open = lo.opening_minor,
         taxRoles = OtherSide.taxRolesOf(B.packOf(req.books)); /* W15-89b: the pack's own tax ledgers stay out of "the other side" */
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
-      const p = pg && !pg.entries ? await S.entryPage(h, e, from, to, a.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
-      const t = p ? await S.pageSums(h, e, from, to, a.account_id, party, pg.after, !!lo.period0) : null;
-      const rows = (p ? p.rows : await S.entryLines(h, e, from, to, a.account_id, party, null, { others: true })).filter(
+      const p = pg && !pg.entries ? await S.entryPage(h, e, from, to, account.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
+      const t = p ? await S.pageSums(h, e, from, to, account.account_id, party, pg.after, !!lo.period0) : null;
+      const rows = (p ? p.rows : await S.entryLines(h, e, from, to, account.account_id, party, null, { others: true })).filter(
         (item) => !(lo.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = t ? open + t.before_dr - t.before_cr : open;
@@ -514,19 +513,19 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         };
       });
       const base = {
-        account: { code: a.code, name: a.name, nature: a.nature },
+        account: { code: account.code, name: account.name, nature: account.nature },
         party,
         from,
         to,
         opening_minor: open,
-        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, a.account_id, party, !!lo.period0)),
-        closing_minor: await require('../lib/books-closing').closingOf(h, e, a, party, from, to, { currency: curOf(req), lo, sums: t || undefined }) /* RC5: the ONE closing */
+        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, account.account_id, party, !!lo.period0)),
+        closing_minor: await require('../lib/books-closing').closingOf(h, e, account, party, from, to, { currency: curOf(req), lo, sums: t || undefined }) /* RC5: the ONE closing */
       };
       await require('../lib/books-narration').saidAll(h, e, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, e, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
       markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
       if (markSide) for (const item of lines) item.mark = markSide.byId[String(item.entry_id)] || null;
-      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, a, { from, to, t, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (a.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
-      base.chart_account = a; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
+      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, account, { from, to, t, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
+      base.chart_account = account; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
       return t
         ? Object.assign(base, {
             page_opening_minor: pg.desc ? undefined : first,
@@ -722,11 +721,11 @@ router.get('/cashflow', auth, moneyReader, on, ...checked('GET /cashflow'), asyn
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return;
     const e = ctx(req),
-      CF = require('../lib/books-cashflow');
-    if (req.query.days !== undefined && CF.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick ' + CF.HORIZONS.join(' or ') + ' days.', 'Pick ' + CF.HORIZONS.join(' or ') + ' days.'); /* AX-F-07: a garbage horizon was read as 7 */
+      cashflowLib = require('../lib/books-cashflow');
+    if (req.query.days !== undefined && cashflowLib.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick ' + cashflowLib.HORIZONS.join(' or ') + ' days.', 'Pick ' + cashflowLib.HORIZONS.join(' or ') + ' days.'); /* AX-F-07: a garbage horizon was read as 7 */
     const days = req.query.days === undefined ? 7 : Number(req.query.days),
       asOf = agedAt(req); /* AX-F-07: the cash held is as at a day that has happened (E1: the one rule for every as-at read), never a future day answering zeros */
-    const cash = await withEntity(e, (h) => CF.read(h, e, req.books, { asOf, days }));
+    const cash = await withEntity(e, (h) => cashflowLib.read(h, e, req.books, { asOf, days }));
     // prettier-ignore
     res.json({ asOf: cash.asOf, days: cash.days, from: cash.from, to: cash.to, currency: cash.currency, opening_minor: cash.opening_minor, drawer_minor: cash.drawer_minor, bank_minor: cash.bank_minor, overdraft_minor: cash.overdraft_minor, overdraft_words: cash.overdraft_words, in_transit: cash.in_transit, in_transit_minor: cash.in_transit_minor, headline_includes: cash.headline_includes, headline_minor: cash.headline_minor, opening: cash.opening, in_minor: cash.in_minor, out_minor: cash.out_minor, closing_minor: cash.closing_minor, lowest: cash.lowest, shortfall: cash.shortfall, words: cash.words, uncounted: cash.uncounted, gst: cash.gst, series: cash.series });
   } catch (err) {
@@ -735,7 +734,7 @@ router.get('/cashflow', auth, moneyReader, on, ...checked('GET /cashflow'), asyn
 });
 
 /**
- * GET /overview?period=week|mtd|quarter|ytd → { currency, period { word, from, to }, compare { how, from, to } | null, sales (SOLD, tax in: minor · prior · change_bp · through), bars[12], to_collect, to_pay, income · expenses · profit · gross · profit_share_bp, profit_by_month[12], cash (30 days), cost_hidden } — the owner's "How we are doing" (REQ-MIS-SHOWCASE, lib/books-mis).
+ * GET /overview?period=week|mtd|quarter|ytd[&asOf] → { as_at (the day every figure is read at: the asOf asked, else the shop's today), currency, period { word, from, to }, compare { how, from, to } | null, sales (SOLD, tax in: minor · prior · change_bp · through), bars[12], to_collect, to_pay, income · expenses · profit · gross · profit_share_bp, profit_by_month[12], cash (30 days), cost_hidden } — the owner's "How we are doing" (REQ-MIS-SHOWCASE, lib/books-mis).
  * ONE read, one transaction; every figure is the code its own page runs (the P&L, Dues, the cash view). A period it does not know is a 400, never the year to date. A reader without can_see_costs gets no costs, profit, to-pay or cash (cost_hidden); cash is also the owner's or a grant's.
  */
 // @does A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.
@@ -744,10 +743,10 @@ router.get('/overview', auth, moneyReader, on, ...checked('GET /overview'), asyn
     const misOverview = require('../lib/books-mis'),
       period = req.query.period === undefined ? 'ytd' : String(req.query.period);
     if (!misOverview.PERIODS.includes(period)) return refuse(req, res, 400, 'PERIOD_UNKNOWN', 'Pick week, month so far, quarter or year to date.');
-    const e = ctx(req),
-      asOfDay = today(req),
-      seat = await misOverview.seatOf(req, e, isOwner);
-    res.json(await withEntity(e, (handle) => misOverview.read(handle, e, req, { period, today: asOfDay, fyMonth: Number(fyStart(req, asOfDay).slice(5, 7)), seat })));
+    const entity = ctx(req),
+      asOfDay = agedAt(req), /* INT-03: the one as-at rule (E1) every dated read takes; no asOf = the shop's today, so a screen that asks for none is unchanged */
+      seat = await misOverview.seatOf(req, entity, isOwner);
+    res.json(await withEntity(entity, (handle) => misOverview.read(handle, entity, req, { period, today: asOfDay, fyMonth: Number(fyStart(req, asOfDay).slice(5, 7)), seat })));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2380,11 +2379,16 @@ router.post('/packs/:id/ack', auth, owner, on, ...checked('POST /packs/:id/ack')
 
 /* ── recurring entries (b281, DRAFT) and the To-do ─────────────────────────────────────────────────────────── */
 const RC = () => require('../lib/books-recurring');
-/** GET /recurring → { recurring: [{ recurring_id, name, event, frequency, next_on, end_on, auto, active, last_done_on, due }] } · 503 BOOKS_NOT_MIGRATED until b281 runs */
+const RECURRING_PAGE = 200,
+  RECURRING_PAGE_MAX = 500; /* PG-3: a shop's templates are a handful; the page is the ceiling, `more` says when it was reached */
+/** GET /recurring?page=&limit= → { recurring: [{ recurring_id, name, event, frequency, next_on, end_on, auto, active, last_done_on, due }], more, next, page, limit } · ONE page (default 200, at most 500; PG-3): follow `next` while `more` · 503 BOOKS_NOT_MIGRATED until b281 runs */
 // @does Nothing in -> we list the recurring entries with their next date and whether one is due -> the list (owner only).
 router.get('/recurring', auth, owner, on, ...checked('GET /recurring'), async (req, res) => {
   try {
-    res.json({ recurring: await RC().list(ctx(req)) });
+    const paging = pageLimit.firstPageOf(req.query, RECURRING_PAGE, RECURRING_PAGE_MAX),
+      asked = await RC().list(ctx(req), { limit: paging.limit + 1, offset: paging.offset }); /* one row more than the page says whether another follows (the till's peek) */
+    const page = pageLimit.peek(asked, paging.limit, () => paging.page + 1);
+    res.json({ recurring: page.rows, more: page.more, next: page.next, page: paging.page, limit: paging.limit });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2529,6 +2533,7 @@ function returnFromRailAnswer(err) {
 /* TOUR-FIX1: a shop whose return is not read from the ledgers (India: the GSTR from the rail) is an ANSWER, not a refusal — 200 with `form: null`,
    the code and the sentence the GST page shows above its close & pay (the 422 was swallowed by the page, 42 failed requests a visit on the tour) */
 // @does A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.
+// @does The shop's own return for one period read from its posted books, with the tax credit waiting for a tax invoice when the country pack holds one -> the return answer.
 router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async (req, res) => {
   try {
     const form = await P().taxReturn(ctx(req), req.books, req.query || {});
@@ -2536,7 +2541,7 @@ router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async 
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
     /* the pack's return, every key it can carry named (S34); a key this return does not carry is undefined, and JSON leaves it out */
     // prettier-ignore
-    res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, needs_code: form.needs_code, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers });
+    res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, needs_code: form.needs_code, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, credit_waiting: form.credit_waiting, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers });
   } catch (err) {
     if (err && err.code === 'RETURN_FROM_RAIL') return res.json(returnFromRailAnswer(err));
     problem(req, res, refusalOf(err, req));
@@ -2578,21 +2583,36 @@ route('post', '/contra', (req, e, setting, body, by) => P().contra(e, setting, b
    never fetched, never assumed. Everyone who may read the books may read the rates (an auditor checks them); only the owner adds one or revalues. ── */
 const FXR = require('../lib/fx-rates');
 const FX_NOT_READY = FXR.WAITS.rates;
+const FX_PAGE = 500,
+  FX_PAGE_MAX = 500; /* PG-3: the same 500 rows a read always answered, now a page with `more` */
+/** the rates of ONE page, newest first: the statement reads one row more than the page, so `more` says whether another follows (the till's peek) */
+async function fxPageOf(entity, query, paging, ready) {
+  if (!ready) return pageLimit.peek([], paging.limit);
+  const asked = await withEntity(entity, (handle) => FXR.list(handle, entity, { from: query.from, limit: paging.limit + 1, offset: paging.offset }));
+  return pageLimit.peek(asked, paging.limit, () => paging.page + 1);
+}
+/** ⭐ ACC-377 (d): ?from=AUD&suggest_for=2026-11-01 — a day with no rate gets the newest earlier one (within 7 days) as a SUGGESTION the owner confirms by adding it; never applied by itself */
+async function fxSuggestionOf(entity, req, ready) {
+  if (!ready || !req.query.from || !req.query.suggest_for) return null;
+  return withEntity(entity, (handle) => FXR.suggest(handle, entity, textOf(req.query.from).toUpperCase(), curOf(req), textOf(req.query.suggest_for)));
+}
+/** the country pack's FX rule as the screen reads it: the standard, the tax-rate rule and the official source's name (null where the pack names none) */
+const fxRuleOf = (fx) => ({ standard: fx.standard || null, tax_rate_rule: fx.tax_rate_rule || null, official_name: fx.official_name || null });
 const FX_OWNER_ONLY = 'Only the owner or the shop’s own accountant may add a rate.'; /* UX-222: DECISIONS 22 Nov item 5 — the manager-hat accountant sets FX rates (POST /fx-rates is ownerOrAccountant) */
 function fxMay(req, ready) {
   if (!ready) return { may: false, why: FX_NOT_READY };
   return require('../lib/seat-abilities').mayDo('fx_rates', req) ? { may: true, why: null } : { may: false, why: FX_OWNER_ONLY };
 }
-/** GET /fx-rates?from=USD → { currency, ready, why, may: { add }, sources, rule: { standard, tax_rate_rule, official_name }, rates: [{ rate_id, date, from, to, rate, source, source_ref, created_at }] } — one transaction */
+/** GET /fx-rates?from=USD&page=&limit= → { currency, ready, why, may: { add }, sources, rule: { standard, tax_rate_rule, official_name }, rates: [{ rate_id, date, from, to, rate, source, source_ref, created_at }], more, next, page, limit } — newest day first, ONE page (default 500, at most 500; PG-3): follow `next` while `more` · one transaction */
 // @does Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.
 router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req, res) => {
   try {
     const e = ctx(req),
       ready = await FXR.ready(),
       fx = B.packOf(req.books).fx || {};
-    const rates = ready ? await withEntity(e, (h) => FXR.list(h, e, { from: req.query.from })) : [];
-    /* ⭐ ACC-377 (d): ?from=AUD&suggest_for=2026-11-01 — a day with no rate gets the newest earlier one (within 7 days) as a SUGGESTION the owner confirms by adding it; never applied by itself */
-    const suggestion = ready && req.query.from && req.query.suggest_for ? await withEntity(e, (handle) => FXR.suggest(handle, e, textOf(req.query.from).toUpperCase(), curOf(req), textOf(req.query.suggest_for))) : null;
+    const paging = pageLimit.firstPageOf(req.query, FX_PAGE, FX_PAGE_MAX),
+      page = await fxPageOf(e, req.query, paging, ready);
+    const suggestion = await fxSuggestionOf(e, req, ready);
     res.json({
       ...(req.query.suggest_for ? { suggestion } : {}),
       currency: curOf(req),
@@ -2600,8 +2620,12 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
       why: ready ? null : FX_NOT_READY,
       may: { add: fxMay(req, ready) },
       sources: FXR.SOURCES,
-      rule: { standard: fx.standard || null, tax_rate_rule: fx.tax_rate_rule || null, official_name: fx.official_name || null },
-      rates
+      rule: fxRuleOf(fx),
+      rates: page.rows,
+      more: page.more,
+      next: page.next,
+      page: paging.page,
+      limit: paging.limit
     });
   } catch (err) {
     problem(req, res, refusalOf(err, req));

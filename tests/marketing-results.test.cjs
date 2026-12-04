@@ -21,6 +21,8 @@ stub('db', { query: async () => ({ rows: [] }), withEntity: async (o, fn) => fn(
 stub('lib/schema', { hasColumn: async () => world.migrated, hasTable: async () => true });
 stub('lib/policy', { get: async () => world.flags });
 stub('lib/select', { rows: async (owner, sel) => { world.selected.push(sel); return world.bills; } });
+world.byOffer = { migrated: true, rows: [] };
+stub('lib/offer-books', { salesByOffer: async () => world.byOffer }); /* MK-C: the ledger read has its own test (offer-trace.test.cjs) */
 const R = require('../lib/marketing-results.js');
 
 const send = (i, status, daysAgo, extra) => Object.assign({ party_id: P(i), status, reason: status === 'sent' ? null : 'x', send_ref: 'S' + i, created_at: ago(daysAgo), party_name: 'Cust ' + i }, extra);
@@ -109,17 +111,25 @@ const bill = (i, id, daysAgo, extra) => Object.assign({ chit_id: id, counterpart
     keyed.on = true; const no = await get('/api/marketing/came-back'); keyed.on = false;
     assert.strictEqual(no.status, 403); assert.strictEqual(no.body.code, 'SIGN_IN');
   });
-  await t('bad input to the route: a malformed page is held to page 1 with its rows (a read never answers 500), and asking twice gives the same page (replay); a limit past the declared bound is REFUSED 422 (column 16: B.limit(), never a silent clamp)', async () => {
+  await t('bad input to the route: a malformed page is held to page 1 with its rows (a read never answers 500), and asking twice gives the same page (replay); a limit past the declared bound is CLAMPED to it (S47), a negative one refused 422', async () => {
     world.sends = [send(1, 'sent', 5), send(2, 'sent', 5)]; world.bills = [bill(1, 'b1', 1), bill(2, 'b2', 1)];
     const first = await get('/api/marketing/came-back?page=abc'), again = await get('/api/marketing/came-back?page=abc');
     assert.strictEqual(first.status, 200); assert.strictEqual(first.body.page, 1); assert.strictEqual(first.body.customers.length, 2);
     assert.deepStrictEqual(first.body.customers, again.body.customers);
-    for (const bad of ['limit=-3', 'limit=9999']) { const refused = await get('/api/marketing/came-back?' + bad); assert.strictEqual(refused.status, 422, bad); assert.strictEqual(refused.body.code, 'INVALID_INPUT', bad); }
+    for (const bad of ['limit=-3']) { const refused = await get('/api/marketing/came-back?' + bad); assert.strictEqual(refused.status, 422, bad); assert.strictEqual(refused.body.code, 'INVALID_INPUT', bad); }
+    const clamped = await get('/api/marketing/came-back?limit=9999'); assert.strictEqual(clamped.status, 200); assert.ok(clamped.body.limit <= 200);
   });
   await t('the contract (docs/contracts/web-api.json) lists GET /api/marketing/came-back with the keys the web reads, and its not-yet-migrated keys as optional', () => {
     const entry = JSON.parse(require('fs').readFileSync(path.join(API, 'docs', 'contracts', 'web-api.json'), 'utf8')).routes['GET /api/marketing/came-back'];
     assert.ok(entry && entry.status === 200); ['customers', 'sent_n', 'came_back_n', 'days', 'money', 'why', 'total', 'page', 'limit'].forEach((key) => assert.ok(key in entry.example, key));
     assert.deepStrictEqual(entry.optional.slice().sort(), ['code', 'say']);
+  });
+  await t('MK-C: by_offer (the books tagged sales) rides the answer ONLY with ?with=offer; the default answer keeps its trips and keys', async () => {
+    world.byOffer = { migrated: true, rows: [{ offer_id: 'O1', sales_minor: 9000, entries: 1 }] };
+    const plain = await R.cameBack('E1', { now: NOW }), asked = await R.cameBack('E1', { now: NOW, query: { with: 'offer' } });
+    assert.ok(!('by_offer' in plain) && !('by_offer_migrated' in plain), 'no by_offer by default');
+    assert.deepStrictEqual(asked.by_offer, [{ offer_id: 'O1', sales_minor: 9000, entries: 1 }]); assert.strictEqual(asked.by_offer_migrated, true);
+    world.byOffer = { migrated: true, rows: [] };
   });
   srv.close();
   console.log('\n' + (failed ? 'FAILURES above - ' : '') + n + ' checks passed' + (failed ? ', ' + failed + ' failed' : ''));
