@@ -1982,6 +1982,7 @@
    "status": 200,
    "note": "MIS 17 Nov: weekdays[7] = this ISO week by weekday against the same week last year (sold_minor / last_year_minor null when no sale that day). MIS A4: a reader without can_see_costs gets sales, to_collect and the bars with to_pay absent (minor null) and none of income, expenses, profit, gross, profit_by_month, cash, and cost_hidden true; a figure with nothing behind it is {minor:null, why} (never 0). PF-2: a week across the financial-year start answers with year_split {at (first day of the new year), partial (true = the books began inside the period; the part before is empty), before/after ({from,to,income_minor,expenses_minor,profit_minor}, each year's own P&L, the totals above are their sum)}, and change_bp is null with change_why when a side is partial",
    "example": {
+    "as_at": "2027-04-10",
     "currency": "INR",
     "period": {
      "word": "ytd",
@@ -2644,6 +2645,18 @@
      "box": "1B",
      "net_if_unclaimed_minor": 1000
     },
+    "credit_waiting": {
+     "count": 0,
+     "tax_minor": 0,
+     "currency": "AUD",
+     "items": [],
+     "more": 0,
+     "lost": {
+      "currency": "AUD",
+      "count": 0,
+      "tax_minor": 0
+     }
+    },
     "needs": "stagger",
     "why": "The FTA assigns the Tax Period (ER Art. 62): say which stagger — 1 (Feb–Apr …), 2 (Mar–May …), 3 (Apr–Jun …) or 4 (monthly) — as on the registration; it is never guessed.",
     "emirates": [
@@ -2674,6 +2687,7 @@
     "asked.frequency",
     "asked.simpler",
     "asked.stagger",
+    "credit_waiting",
     "emirates",
     "needs",
     "period.closed",
@@ -3105,7 +3119,8 @@
        "customer_no_terms": false,
        "side": "both",
        "open_side": true,
-       "overdue": true
+       "overdue": true,
+       "overdue_days": 12
       },
       "gstin": {
        "value": "33ABCDE1234F1Z5",
@@ -3336,7 +3351,8 @@
      "customer_no_terms": false,
      "side": "both",
      "open_side": true,
-     "overdue": true
+     "overdue": true,
+     "overdue_days": 12
     },
     "gstin": {
      "value": "33ABCDE1234F1Z5",
@@ -6531,6 +6547,7 @@
     "sent_n": 0,
     "failed_n": 0,
     "refused_n": 2,
+    "overdue": [],
     "refusals_logged": 0,
     "refusals_unlogged": true
    },
