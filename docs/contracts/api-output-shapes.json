@@ -5422,6 +5422,7 @@
       "schema": {
         "type": "object",
         "required": [
+          "as_at",
           "currency",
           "period",
           "sales",
@@ -5431,6 +5432,9 @@
           "cost_hidden"
         ],
         "properties": {
+          "as_at": {
+            "type": "string"
+          },
           "currency": {
             "type": "string"
           },

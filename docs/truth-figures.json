@@ -366,7 +366,7 @@
     {
      "route": "GET /api/books/overview",
      "sign": "owed_positive",
-     "asat": "today only",
+     "asat": "param:asOf",
      "sign_note": "to_collect.minor positive",
      "compare_keys": [
       "customers.total"
@@ -596,7 +596,7 @@
     {
      "route": "GET /api/books/overview",
      "sign": "owed_positive",
-     "asat": "today only",
+     "asat": "param:asOf",
      "sign_note": "to_pay.minor positive (negated from the dues total)",
      "compare_keys": [
       "payables.total"
@@ -1028,7 +1028,7 @@
     {
      "route": "GET /api/books/overview",
      "sign": "natural",
-     "asat": "today only",
+     "asat": "param:asOf",
      "sign_note": "profit.minor positive = profit",
      "compare_keys": [
       "pl.profit|<from>..<to>"
