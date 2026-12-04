@@ -1,3 +1,4 @@
+// @guard
 /**
  * overdue-one-figure-identity.test.cjs - the OVERDUE figure has ONE meaning on Dues (billBands / dues ageing) and on the cash position (books-cashflow.datedSide).
  * Fixture (hand-computed, as at 2026-12-04): party A has 30 credit days, party B none; bills either side of the due-day boundary; a promise (A), a dispute (B), a cheque in hand (A).
@@ -70,4 +71,4 @@ ok('B KNOWN DIFFERENCE: dues overdue = N2 + N3 = 15000', b.duesOverdue === 15000
 ok('B KNOWN DIFFERENCE: cashflow overdue = N1 + N2 + N3 = 35000 (dated by the bill date: credit days null)', b.cashUnpromised === 35000, String(b.cashUnpromised));
 
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks\n');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
