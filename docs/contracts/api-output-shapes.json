@@ -6022,6 +6022,9 @@
           "staggers": {
             "type": "object"
           },
+          "credit_waiting": {
+            "type": "object"
+          },
           "unsupported_input": {
             "type": "object",
             "properties": {
@@ -52155,7 +52158,8 @@
                 "vertical",
                 "capabilities",
                 "is_default",
-                "ready"
+                "ready",
+                "declares_firm"
               ],
               "properties": {
                 "key": {
@@ -52175,6 +52179,9 @@
                   "type": "boolean"
                 },
                 "ready": {
+                  "type": "boolean"
+                },
+                "declares_firm": {
                   "type": "boolean"
                 }
               },
