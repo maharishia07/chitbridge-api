@@ -40,7 +40,7 @@ const ASOF = '2026-10-12';
     opening: [{ role: 'cash', code: '1400', name: 'Cash', balance_minor: 1000000 }, { role: 'bank', code: '1500', name: 'Bank', balance_minor: 4000000 }],
     receivable_items: [bill('SB-1', SRI, 'receivable', 3000000, '2026-09-01', '2026-09-30'), bill('SB-2', MALA, 'receivable', 2000000, '2026-10-04', '2026-10-14')],
     payable_items: [bill('PB-1', KUMAR, 'payable', 6000000, '2026-09-15', '2026-10-15')],
-    cheques: [], promises: [], gst: { payable_minor: 500000, form: 'GSTR-3B', short: 'GST', due_date: '2026-11-20', why: null }, names,
+    cheques: [], promises: [], gst: { payable_minor: 500000, form: 'GSTR-3B', short: 'GST', due_date: '2026-11-20', why: null }, names, creditDaysOf: { in: () => null, out: () => null },
   };
   const GST_OCT20 = { payable_minor: 500000, form: 'GSTR-3B', short: 'GST', due_date: '2026-10-20', why: null };   /* the words and the date are read()'s (returnDueFor): project() dates nothing itself */
   const r1 = CF.project(base);
@@ -60,7 +60,7 @@ const ASOF = '2026-10-12';
   ok('CARDCASH: a negative group is kept (refunds ahead of settlements) and an unknown pick is ignored', rN.in_transit[0].balance_minor === -5000 && rN.headline_minor === 4995000 && rN.headline_includes.join() === 'card');
   const rows2 = CF.channelRows({ a: { role: 'card', code: '1520', name: 'Card', net_minor: 92400 }, b: { role: 'card', code: '1521', name: 'Gateway', net_minor: 1000 }, c: { role: 'bank', code: '1500', name: 'Bank', net_minor: 5 }, d: { role: 'debtors', code: '1300', name: 'D', net_minor: 9 } }, 'INR');
   ok('CARDCASH: two accounts of one channel role are summed, other roles ignored', rows2.length === 2 && rows2.find((r) => r.role === 'card').balance_minor === 93400 && rows2.find((r) => r.role === 'bank').balance_minor === 5);
-  const rBank = CF.project({ asOf: ASOF, days: 7, currency: 'INR', opening: [{ role: 'bank', code: '1500', name: 'Bank', balance_minor: 100 }, { role: 'upi', code: '1510', name: 'UPI', balance_minor: 50 }], receivable_items: [], payable_items: [], cheques: [], promises: [], gst: null, names, recurring: [] });
+  const rBank = CF.project({ creditDaysOf: { in: () => null, out: () => null }, asOf: ASOF, days: 7, currency: 'INR', opening: [{ role: 'bank', code: '1500', name: 'Bank', balance_minor: 100 }, { role: 'upi', code: '1510', name: 'UPI', balance_minor: 50 }], receivable_items: [], payable_items: [], cheques: [], promises: [], gst: null, names, recurring: [] });
   ok('CARDCASH IN: bank_minor excludes UPI (India default change: UPI is shown apart)', rBank.bank_minor === 100 && rBank.in_transit_minor === 50);
   const pol = require(path.join(H.API, 'lib', 'policy'));
   ok('CARDCASH: the owner can set card, upi, and clear with ["none"] (an empty set is refused); none reads as cash only', pol.FLAGS.cash_headline_includes.options.join() === 'upi,card,none' && CF.project(Object.assign({}, base, { headline_includes: ['none'], opening: base.opening.concat([CARD]) })).headline_minor === 5000000);

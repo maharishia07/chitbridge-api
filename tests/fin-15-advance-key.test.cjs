@@ -18,7 +18,7 @@ let seq = 0;
 const item = (party, o, side) => Object.assign({ item_id: 'i-' + (++seq), party, party_id: party, side: side || 'receivable', currency: 'INR' }, o);
 const bill = (party, ref, minor, side) => item(party, { ref_kind: 'bill', kind: 'sale', ref, against_ref: ref, amount_minor: minor, date: '2026-10-01', doc_date: '2026-10-01', due_date: '2026-10-31', entry_id: 'e-' + ref }, side);
 const paid = (party, ref, minor, side) => item(party, { ref_kind: 'advance', kind: 'payment', ref, against_ref: ref, amount_minor: minor, date: '2026-10-10' }, side);
-const ctx = { currency: 'INR' }, needs = { by_party: new Map() };
+const ctx = { currency: 'INR', ageOpts: () => ({ creditDaysOf: () => null }) }, needs = { by_party: new Map() };
 const rowOf = (role, party, items) => {
   const side = role === 'creditors' ? 'payable' : 'receivable';
   const dues = E.dues(items, '2026-11-16', side, { pack: PACK });

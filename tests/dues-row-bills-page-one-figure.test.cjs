@@ -17,7 +17,7 @@ const item = (refKind, ref, amount, day) => E.itemOf({ item_id: ++next, party_id
 function both(items) {
   const dues = E.dues(items, '2026-11-28', 'receivable', { pack, creditDaysOf: () => null });
   const docs = Object.values(dues.open.by_ref).filter((doc) => doc.outstanding_minor > 0);
-  const row = Rows.partyRow({ currency: 'AUD' }, 'debtors', PARTY, dues, docs, { by_party: new Map() });
+  const row = Rows.partyRow({ currency: 'AUD', ageOpts: () => ({ creditDaysOf: () => null }) }, 'debtors', PARTY, dues, docs, { by_party: new Map() });
   const owed = docs.reduce((total, doc) => total + doc.outstanding_minor, 0), onAccount = Object.values(dues.open.unapplied_by_party).reduce((total, minor) => total + Number(minor), 0);
   return { row, owed, onAccount };
 }

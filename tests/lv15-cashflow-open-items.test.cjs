@@ -56,7 +56,7 @@ function history(side) {
   return rows;
 }
 const names = new Map(Array.from({ length: 12 }, (_, i) => ['p' + i, { name: 'Party ' + i, party_no: 'P-' + i }]));
-const inputFor = (recv, pay) => ({ asOf: ASOF, days: 30, currency: 'INR', opening: [{ role: 'cash', code: '1400', name: 'Cash', balance_minor: 900000 }], receivable_items: recv.map(E.itemOf), payable_items: pay.map(E.itemOf), cheques: [], promises: [], gst: null, names, recurring: [] });
+const inputFor = (recv, pay) => ({ asOf: ASOF, days: 30, currency: 'INR', opening: [{ role: 'cash', code: '1400', name: 'Cash', balance_minor: 900000 }], receivable_items: recv.map(E.itemOf), payable_items: pay.map(E.itemOf), cheques: [], promises: [], gst: null, names, recurring: [], creditDaysOf: { in: () => null, out: () => null } });
 
 (async () => {
   console.log('LV-15 · the cash view on the open documents');
