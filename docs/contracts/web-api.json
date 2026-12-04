@@ -6544,6 +6544,7 @@
     "sent_n": 0,
     "failed_n": 0,
     "refused_n": 2,
+    "overdue": [],
     "refusals_logged": 0,
     "refusals_unlogged": true
    },

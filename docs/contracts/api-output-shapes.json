@@ -15005,7 +15005,8 @@
           "sent",
           "sent_n",
           "failed_n",
-          "refused_n"
+          "refused_n",
+          "overdue"
         ],
         "properties": {
           "key": {
@@ -15050,6 +15051,12 @@
           },
           "refused_n": {
             "type": "number"
+          },
+          "overdue": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           },
           "refusals_logged": {},
           "refusals_unlogged": {}
