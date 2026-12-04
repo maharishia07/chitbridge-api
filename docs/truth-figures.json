@@ -602,14 +602,13 @@
    "enumerated": true,
    "declared": [],
    "open_paths": [],
-   "computes": [
-    "lib/books-store.js:pageSums"
-   ],
+   "computes": [],
    "reuses": [
     "lib/bank-rec-signoff.js:booksBalanceAt",
     "lib/books-closing.js:closingOf",
     "lib/books-daybook.js:if",
     "lib/books-dues.js:controlOf",
+    "lib/books-store.js:pageSums",
     "lib/books.js:trialBalance",
     "lib/period.js:(top)",
     "routes/books.js:compareFetch",
