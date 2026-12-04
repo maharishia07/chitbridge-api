@@ -8,7 +8,7 @@
 -- nothing: client books access still comes only from each client's own books_access_grant.
 -- Supabase → SQL Editor → paste → Run.
 INSERT INTO constitution (constitution_key, version, label, vertical, governance, capabilities, active, minted_at, is_default)
-SELECT 'practice', 'v1', 'Accounting or audit firm', 'accounting-firm', '{}'::jsonb, b.capabilities, true, now(), false
+SELECT 'practice', 'v1', 'I''m an accounting or audit firm', 'accounting-firm', '{}'::jsonb, b.capabilities, true, now(), false
   FROM constitution b
  WHERE b.constitution_key = 'base' AND b.active = true
  ORDER BY b.minted_at DESC
