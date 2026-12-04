@@ -134,7 +134,7 @@ async function main() {
     ok('8 another firm\'s seat (no grant, no edge) is refused: 403 BOOKS_GRANT_*', other.status === 403 && /^BOOKS_GRANT_/.test(String(code(other))), JSON.stringify(other));
 
     const live = await adv(A, M3, 'POST', '/move-in/preview', dry());
-    const rv = await call(ownerOf(M3), 'DELETE', '/api/books-grants/' + g3.body.grant_id);
+    const rv = await call(ownerOf(M3), 'POST', '/api/books-grants/' + g3.body.grant_id + '/revoke', { body: {} });
     const gone = await adv(A, M3, 'POST', '/move-in/preview', dry());
     ok('9 revoked grant: the dry run was 200, then 403 BOOKS_GRANT_ENDED (read live at every request)', live.status === 200 && rv.status < 300 && gone.status === 403 && code(gone) === 'BOOKS_GRANT_ENDED', JSON.stringify([live.status, rv.status, gone.status, code(gone)]));
 
