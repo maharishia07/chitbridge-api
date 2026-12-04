@@ -14,7 +14,8 @@ const boxOf = (built, number) => built.boxes.find((item) => String(item.box) ===
   const real = Store.taxedIncomeLines;
   let asked = null, calls = 0, lines = [{ code: 4290, dr_minor: '0', cr_minor: '25000' }];
   Store.taxedIncomeLines = async (db, e, from, to, role, skip) => { calls++; asked = { role, skip }; return lines; };
-  const read = async (pack, base) => { const rows = base.slice(); await Taxed.addTaxedRows({}, 'shop', { pack }, '2026-10-01', '2026-10-31', rows); return rows; };
+  const CHART = ['sales', 'sales_returns', 'sales_zero_rated', 'sales_exempt', 'sales_unanswered'].map((role) => ({ role, nature: 'income' })).concat([{ role: 'other_income', nature: 'income' }, { role: 'purchases', nature: 'expense' }]);
+  const read = async (pack, base) => { const rows = base.slice(); await Taxed.addTaxedRows({}, 'shop', { pack, chart: CHART }, '2026-10-01', '2026-10-31', rows); return rows; };
   // NZ
   const nzBase = [{ code: '4000', role: 'sales', dr_minor: 0, cr_minor: 100000 }, { code: '2200', role: 'output_gst', dr_minor: 0, cr_minor: 18750 }];
   let rows = await read(NZ, nzBase);
