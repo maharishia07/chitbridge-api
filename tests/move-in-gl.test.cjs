@@ -43,9 +43,10 @@ const SHOP = '11111111-1111-4111-8111-111111111111', END = '2026-09-30';
 
   /* the shop's chart and opening balances first (the existing kinds) */
   const chartWorld = await MI.world(X.db, SHOP, 'accounts', setting);
-  await MI.apply(X.db, SHOP, MI.plan('accounts', { country: 'AU', source_country: 'AU', source: 'xero', rows: MI.cells('accounts', MI.readFile({ csv: FIX('xero-accounts.csv') }), confirm('accounts', MI.readFile({ csv: FIX('xero-accounts.csv') }))), world: chartWorld }), ctx({ world: chartWorld, as_at: '2026-06-30' }));
+  await MI.apply(X.db, SHOP, MI.plan('accounts', { country: 'AU', source_country: 'AU', source: 'xero', rows: MI.cells('accounts', MI.readFile({ csv: FIX('xero-accounts.csv') }), confirm('accounts', MI.readFile({ csv: FIX('xero-accounts.csv') }))), world: chartWorld }), ctx({ world: chartWorld, as_at: '2026-07-01' }));
+  X.T.parties.push({ owner: SHOP, party_id: '22222222-2222-4222-8222-222222222222', party_no: 'P-00001', name: 'Bondi Pet Supplies', customer: true }, { owner: SHOP, party_id: '33333333-3333-4333-8333-333333333333', party_no: 'P-00002', name: 'Harbour Media', supplier: true });
   await ta('the opening trial balance (balance-sheet accounts only) posts as the opening entry', async () => {
-    const { out } = await run('trial_balance', G.openingCsv(), { as_at: '2026-06-30' });
+    const { out } = await run('trial_balance', G.openingCsv(), { as_at: '2026-07-01' });
     assert.strictEqual(out.added, 2, JSON.stringify(out.rows));
   });
 
