@@ -161,13 +161,13 @@ of file each thing is; this says what already does the job.
 | 33 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 33 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 32 | `more` | `lab-kit.js` | idKey: |
+| 32 | `chart` | `fx-rates.js` |  |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 31 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 31 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 31 | `plan` | `books-missed-years.js` |  |
-| 31 | `chart` | `fx-rates.js` |  |
 | 31 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 31 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 30 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
