@@ -518,6 +518,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-ledger-months.realstack.cjs
+      - name: Overdue sums (#1729, SPEC-FIGURES 7d) · GET /api/books/dues follow-up total and needs line equal the old bodies over the same rows, AU and IN shops, real Postgres as cb_app, RLS on
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/overdue-sums.realstack.cjs
       - name: DRIFT per-day sales (#1462) · GET /api/books/daybook sales_by_day (json_object_agg subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
