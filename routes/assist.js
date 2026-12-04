@@ -339,9 +339,9 @@ router.get('/catalogue-mine', auth, ...contract.checked('GET /catalogue-mine'), 
     let rows = [];
     try {
       /* ⭐ ONE network round trip for the adoption rows (readBatch); the transaction path stays as the fallback. */
-      let r;
+      let adopted;
       try {
-        r = (
+        adopted = (
           await readBatch(entity, null, [
             {
               text: `SELECT source_key, version, commercials, visible, updated_at FROM catalogue_adoption WHERE entity_id = $1 ORDER BY updated_at DESC`,
@@ -350,13 +350,13 @@ router.get('/catalogue-mine', auth, ...contract.checked('GET /catalogue-mine'), 
           ])
         )[0];
       } catch (_) {
-        r = await withEntity(entity, (db) =>
+        adopted = await withEntity(entity, (db) =>
           db.query(`SELECT source_key, version, commercials, visible, updated_at FROM catalogue_adoption WHERE entity_id = $1 ORDER BY updated_at DESC`, [
             entity
           ])
         );
       }
-      rows = r.rows || [];
+      rows = adopted.rows || [];
     } catch (dbErr) {
       return problem(req, res, { status: 503, ...words.catalogueStoreMissing() });
     }
@@ -498,13 +498,13 @@ router.get('/erp-handoffs', auth, ...contract.checked('GET /erp-handoffs'), asyn
     const pg = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
     let rows = [];
     try {
-      const r = await withEntity(entity, (db) =>
+      const handoffRows = await withEntity(entity, (db) =>
         db.query(
           'SELECT handoff_id, chit_id, summary, payload_hash, status, created_at FROM erp_handoff WHERE entity_id = $1 ORDER BY created_at DESC LIMIT 200',
           [entity]
         )
       );
-      rows = r.rows || [];
+      rows = handoffRows.rows || [];
     } catch (dbErr) {
       return problem(req, res, { status: 503, ...words.handoffStoreMissing() });
     }
