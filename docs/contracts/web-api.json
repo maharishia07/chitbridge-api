@@ -2625,6 +2625,18 @@
      "box": "1B",
      "net_if_unclaimed_minor": 1000
     },
+    "credit_waiting": {
+     "count": 0,
+     "tax_minor": 0,
+     "currency": "AUD",
+     "items": [],
+     "more": 0,
+     "lost": {
+      "currency": "AUD",
+      "count": 0,
+      "tax_minor": 0
+     }
+    },
     "needs": "stagger",
     "why": "The FTA assigns the Tax Period (ER Art. 62): say which stagger — 1 (Feb–Apr …), 2 (Mar–May …), 3 (Apr–Jun …) or 4 (monthly) — as on the registration; it is never guessed.",
     "emirates": [
