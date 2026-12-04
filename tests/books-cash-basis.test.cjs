@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/books-cash-basis.test.cjs — the shop's dated tax basis and the cash-basis return door (REQ-CASH-BASIS-GST-AU-2026-12-04, section 5)
