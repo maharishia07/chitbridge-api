@@ -60,9 +60,10 @@ const step = (id) => ({ name: 'offer', offer_id: id, amount: -10, label: 'x', sc
     assert.strictEqual(out[1].offer_id, null, 'an untagged line stays untagged');
   });
   await t('offer-books: the sales per offer id from the ledger; before b928 [] and migrated:false', async () => {
-    world.rows = [{ offer_id: OFFER, sales_minor: '9000', entries: 1 }];
-    const read = await Books.salesByOffer('OWNER', '2026-09-05');
-    assert.deepStrictEqual(read, { migrated: true, rows: [{ offer_id: OFFER, sales_minor: 9000, entries: 1 }] });
+    world.rows = [{ offer_id: OFFER, currency: 'AUD', sales_minor: '9000', entries: 1 }];
+    const read = await Books.salesByOffer('OWNER', '2026-09-05', '2026-12-04');
+    assert.deepStrictEqual(read, { migrated: true, rows: [{ offer_id: OFFER, currency: 'AUD', sales_minor: 9000, entries: 1 }] });
+    assert.deepStrictEqual(world.seen[0].args, ['OWNER', '2026-09-05', '2026-12-04'], 'both ends of the window are bound');
     assert.ok(/offer_id IS NOT NULL/.test(world.seen[0].sql) && /cr_minor - l\.dr_minor/.test(world.seen[0].sql));
     world.column = false;
     assert.deepStrictEqual(await Books.salesByOffer('OWNER', '2026-09-05'), { migrated: false, rows: [] });
