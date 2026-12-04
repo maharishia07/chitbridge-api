@@ -521,7 +521,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NO_LINES | 400 | No lines sent | Send at least one line. | Add a line and send again. | tax | 2026-10-23 |
 | NO_MONEY | 422 | No money set | This shop has not said which money its books are kept in. | Set the money in Country setup. | catalogue-view | 2026-10-22 |
 | NO_PHONE | varies | No phone | This person has no phone number, so no offer was sent. | Add a phone number to their card. | crm-groups | 2026-10-22 |
-| OVERDUE | varies | Overdue bill | They have an overdue bill, so no offer by default. | Tick "include customers with an overdue bill" to send to them this time. | crm-groups | 2026-12-04 |
+| OVERDUE | varies | Overdue bill | They have an overdue bill and were not chosen for this send. | Tick them in the list to include them. | crm-groups | 2026-12-04 |
 | NO_PIN_SET | 400 | No PIN set | No PIN is set yet. | Set your PIN when you sign in. | actors | 2026-10-23 |
 | NO_PLATFORM_ROOT | 404 | No platform operator | This installation has no platform operator set up. | Only the platform operator can use this. | platformroot | 2026-10-22 |
 | NO_PRICE | 422 | No price for a line | A line has no price on the shelf and none was sent. | Set its price on the shelf, or send one. | tax | 2026-10-23 |
