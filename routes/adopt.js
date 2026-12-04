@@ -123,7 +123,7 @@ async function receiverOf(entity_id) {
 
 /** the delivery itself, from THIS shop's own copy — never the sender's */
 async function deliveryOf(entity_id, chit_id) {
-  const r = await withEntity(entity_id, (db) =>
+  const found = await withEntity(entity_id, (db) =>
     db.query(
       `SELECT h.chit_id, h.purpose, h.business_json, h.created_at, h.sender_entity_id, d.line_items
        FROM chit_header h
@@ -132,7 +132,7 @@ async function deliveryOf(entity_id, chit_id) {
       [entity_id, chit_id]
     )
   );
-  return r.rows[0] || null;
+  return found.rows[0] || null;
 }
 
 /** ⚠️ the supplier's own designation (b216) — resale or own_use, answered once for the relationship */
@@ -159,7 +159,7 @@ async function senderWithKind(entity_id, chit) {
   const kind = await supplierKind(entity_id, chit.sender_entity_id);
   if (kind) {
     from.supply_kind = kind.supply_kind;
-    from.name = kind.nickname || from.name;
+    from.name = require('../lib/party-key').partyName({ nickname: kind.nickname, name: from.name });
   }
   return from;
 }

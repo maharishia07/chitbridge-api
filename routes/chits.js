@@ -1489,6 +1489,7 @@ async function orderCurrencyOf(sendState, sellerId, senderId) {
   const sellerCurrency = await sellerMoney(sellerId);
   return orderMoneyOf({ stated: sendState.business_json && sendState.business_json.currency, seller: sellerCurrency, sender: await sellerMoney(senderId), fallback: sendState.currency_code });
 }
+/** a sent chit's copy step: the self-copy rule (a pure self-chit may suppress its copy; any other chit keeps both) and the order-like recipients */
 async function sendSeller(sendState, req, res) {
   const { sender_id, purpose, business_json, receiverDetails } = sendState;
   let { line_items } = sendState;
@@ -2912,14 +2913,7 @@ async function addSenderToSellerCustomerList(sellerId, sender_id, receiver) {
   if (String(receiver.entity_id) !== String(sellerId) || String(sellerId) === String(sender_id)) return;
   try {
     await withEntity(sellerId, (db) =>
-      db.query(
-            `INSERT INTO customer_list
-           (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at)
-         VALUES ($1, $2, 'entity', 'transaction', 1, NOW())
-         ON CONFLICT (owner_entity_id, customer_identity_id)
-         DO UPDATE SET txn_count = customer_list.txn_count + 1, last_txn_at = NOW()`,
-        [sellerId, sender_id]
-      )
+      require('../lib/crm-books-activity').countedCustomer(db, sellerId, sender_id, 'entity', 'transaction')
     );
   } catch (e) {
     cbLog.fellBack('chits send: the seller was not added to the party list — the chit is sent without it', e);

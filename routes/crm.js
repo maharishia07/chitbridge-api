@@ -485,9 +485,9 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
       .trim(); /* \s — the letter s was being replaced ("Esai" → "E ai"), found by the FX-L2C real walk */
     if (!name) throw bad('Give the lead a name.', 400, 'BAD_NAME');
     const L = require('../lib/local-identity');
-    const ph = L.phoneOf(b.phone); /* the one phone check (CRM-MINT1) */
-    if (ph.bad) throw bad('That phone number does not look right.', 400, 'BAD_PHONE');
-    const phone = ph.phone;
+    const phoneCheck = L.phoneOf(b.phone); /* the one phone check (CRM-MINT1) */
+    if (phoneCheck.bad) throw bad('That phone number does not look right.', 400, 'BAD_PHONE');
+    const phone = phoneCheck.phone;
     const stage = b.stage == null || b.stage === '' ? 'lead' : String(b.stage);
     if (M.LEAD_GROUPS.indexOf(stage) < 0) throw bad('That is not one of the stages.', 400, 'BAD_GROUP');
     await M.need();
@@ -575,7 +575,7 @@ router.post('/parties/:id/stage', auth, noKey, ...checked('POST /parties/:id/sta
         id
       ]);
       if (!c.rows.length) throw bad('Not one of your leads.', 404, 'NOT_FOUND');
-      if (Number(c.rows[0].txn_count) > 0) throw bad('They are a customer now.', 409, 'IS_CUSTOMER');
+      if (crm.hasTraded(c.rows[0].txn_count)) throw bad('They are a customer now.', 409, 'IS_CUSTOMER');
       return M.add(h, owner, { kind: 'lead_stage', item_id: id, group: stage, by: byOf(req) });
     });
     res.json({ ok: true, party_id: id, lead: { stage: row.grp, since: crm.iso(row.at) } });
