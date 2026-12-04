@@ -12,7 +12,7 @@ const { shopCountrySql } = require('../lib/country-setup'); /* GOV-AU1 #164 · S
 const logger = require('../lib/logger');
 const { UUID } = require('../lib/namedentity'); // the one uuid shape
 const express = require('express');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), not asked = every row, as before */
+const PL = require('../lib/page-limit'); /* LIM2: the ONE pager — asked = a page (server max), nothing asked = ONE default page (firstPageOf) on these lists, the screens read them through apiEveryPage */
 const PAGE_DEFAULT = 50,
   PAGE_MAX = 200; /* one page of this file's lists */
 const router = express.Router();
@@ -704,7 +704,7 @@ router.get('/:actorId/receipts', auth, requireConnector, [param('actorId').isUUI
         [req.params.actorId]
       )
     );
-    res.json(PL.pageOut('receipts', r.rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX)));
+    res.json(PL.pageOut('receipts', r.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)));
   } catch (err) {
     problem(req, res, failed(err, req, 'List receipts failed'));
   }
@@ -766,7 +766,7 @@ router.get('/', auth, requireConnector, ...checked('GET /'), async (req, res) =>
       PL.pageOut(
         'connectors',
         r.rows.map((item) => ({ ...item, health: health(item.last_seen) })),
-        PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX)
+        PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)
       )
     );
   } catch (err) {
@@ -954,7 +954,7 @@ router.get('/:actorId/connections', auth, requireConnector, [param('actorId').is
     res.json(
       Object.assign(
         { actor_health: actorHealth, actor_last_seen: actor.last_seen },
-        PL.pageOut('connections', connections, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))
+        PL.pageOut('connections', connections, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))
       )
     );
   } catch (err) {
