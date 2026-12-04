@@ -10997,6 +10997,17 @@
    ]
   },
   {
+   "code": "MOVE_IN_OWNER_ONLY",
+   "status": "403",
+   "title": "Move in is the owner's",
+   "shopkeeper": "Your seat can check a client's move-in file, but only the owner can import it. Nothing was imported.",
+   "hint": "Send the owner the file, or ask them to import it.",
+   "owner_area": "connect",
+   "since": "2026-12-04",
+   "raised_by": [],
+   "mark": "middleware"
+  },
+  {
    "code": "MSG_ABOVE_CEILING",
    "status": "409",
    "title": "Messaging level too high",

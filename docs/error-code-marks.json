@@ -26,6 +26,10 @@
    "mark": "middleware",
    "why": "raised in middleware/books-grant.js for a write on a read-only door that carries X-Books-For"
   },
+  "MOVE_IN_OWNER_ONLY": {
+   "mark": "middleware",
+   "why": "raised in middleware/books-grant.js (refusalBeforeLook) when a firm seat under an adviser grant posts the move-in import: the import stays the owner's until the held path (slice 3); the route never runs, so no route owns it"
+  },
   "ROLLUP_PENDING": {
    "mark": "api-only",
    "why": "A state word on a client row of the firm list (rollup.code), not an answer of a route: the figures are being prepared, are from an earlier day, or are older than today. Shown beside the figure, never raised as an error."
