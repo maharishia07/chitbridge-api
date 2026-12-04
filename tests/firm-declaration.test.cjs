@@ -18,7 +18,7 @@ const gov = require(path.join(API, 'lib', 'govresolve'));
 const people = require(path.join(API, 'lib', 'people'));
 const declared = gov.declaresFirmSql('e.identity_id');
 const count = (text, part) => text.split(part).length - 1;
-const migration = fs.readFileSync(path.join(API, 'migrations', 'b927_practice_constitution.sql'), 'utf8');
+const migration = fs.readFileSync(path.join(API, 'migrations', 'b929_practice_constitution.sql'), 'utf8');
 
 check('the firm setup is offered ready at sign-up', gov.setupReady('practice') === true);
 check('a shop setup is still ready and service-desk still grey', gov.setupReady('base') === true && gov.setupReady('service-desk') === false);

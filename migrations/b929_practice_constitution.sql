@@ -1,4 +1,4 @@
--- b927 — the FIRM setup at sign-up (W3-04; Athi, 4 Dec 2026: "yes to W3-04, add the firm option at sign-up").
+-- b929 — the FIRM setup at sign-up (W3-04; Athi, 4 Dec 2026: "yes to W3-04, add the firm option at sign-up").
 -- ⭐ NOT YET RUN on production (production SQL is Athi's). Idempotent; safe to re-run.
 --
 -- One new constitution row (GOV layer 3): key 'practice', vertical 'accounting-firm'. Its governance is EMPTY on purpose: govresolve.cascade takes allowed and
@@ -14,3 +14,5 @@ SELECT 'practice', 'v1', 'I''m an accounting or audit firm', 'accounting-firm', 
  ORDER BY b.minted_at DESC
  LIMIT 1
 ON CONFLICT DO NOTHING;
+
+-- ROLLBACK (only if no shop is stamped on it): DELETE FROM constitution WHERE constitution_key = 'practice';
