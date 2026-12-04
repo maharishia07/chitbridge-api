@@ -59,7 +59,7 @@ async function main() {
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
-    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'IN', particulars: { period: 'monthly', basis: 'accrual' }, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: false }, source: { tax: 'typed' } }, M.id));
+    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'IN', particulars: {}, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: false }, source: { tax: 'typed' } }, M.id));
     const row1 = await addSupplier(M, S1, 'Gstin Traders');
     await addSupplier(M, S2, 'Plain Traders');
     await withEntity(M.id, (h) => PartyFields.patch(h, M.id, 'supplier', row1, { tax_ids: [{ scheme: 'GSTIN', value: GSTIN }] }, M.id));
