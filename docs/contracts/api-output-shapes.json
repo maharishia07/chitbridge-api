@@ -5076,7 +5076,11 @@
           "may",
           "sources",
           "rule",
-          "rates"
+          "rates",
+          "more",
+          "next",
+          "page",
+          "limit"
         ],
         "properties": {
           "currency": {
@@ -5130,7 +5134,22 @@
             "additionalProperties": false
           },
           "rates": {},
-          "suggestion": {}
+          "suggestion": {},
+          "more": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
         },
         "additionalProperties": false
       },
@@ -5929,10 +5948,29 @@
       "schema": {
         "type": "object",
         "required": [
-          "recurring"
+          "recurring",
+          "more",
+          "next",
+          "page",
+          "limit"
         ],
         "properties": {
-          "recurring": {}
+          "recurring": {},
+          "more": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
         },
         "additionalProperties": false
       },
