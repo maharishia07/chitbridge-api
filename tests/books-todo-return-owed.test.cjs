@@ -11,7 +11,7 @@ const path = require('path');
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 
-const periods = require('../lib/books-period'), state = require('../lib/books-period-state'), cash = require('../lib/books-cashflow-return');
+const periods = require('../lib/books-still-owed'),  state = require('../lib/books-period-state'), cash = require('../lib/books-cashflow-return');
 const owedLine = require('../lib/books-todo-return-owed');
 let STILL = 12500, REG = 'regular', DUE = '2026-12-28';
 periods.gstStillToPay = async () => STILL; /* the ONE still-to-pay number (FIG-GST-STILL-OWED); its own arithmetic is tested through it, this row only shows it */
