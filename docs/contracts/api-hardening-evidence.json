@@ -1575,9 +1575,6 @@
   "GET /api/books/dues": {
    "output_allowlist": true
   },
-  "GET /api/books/dues/ids": {
-   "output_allowlist": true
-  },
   "POST /api/books/payments/preview": {
    "strict_input": true
   },
