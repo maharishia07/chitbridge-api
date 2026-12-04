@@ -84,7 +84,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /packs/:id` | One audit pack and its manifest (owner or the shop accountant) | yes | yes | - | - | reads | - | auth > ownerOrAccountant > on |
 | `GET /packs/:id/file` | The pack as a zip file (owner or the shop accountant) | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
 | `POST /packs/:id/ack` | Say the pack was received | yes | - | - | - | - | - | auth > owner > on |
-| `GET /recurring` | The recurring entries | yes | - | - | - | reads | - | auth > owner > on |
+| `GET /recurring` | The recurring entries, a page at a time | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /recurring` | Add a recurring entry | yes | - | - | - | - | - | auth > owner > on |
 | `PATCH /recurring/:id` | Change a recurring entry; only the fields sent change | yes | - | - | - | - | - | auth > owner > on |
 | `DELETE /recurring/:id` | Stop a recurring entry; what it posted stays | yes | - | - | - | - | - | auth > owner > on |
@@ -108,7 +108,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /accruals` | Accrue an expense or income to be reversed later | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /accruals/:ref/reverse` | Reverse an accrual | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /contra` | Move money between cash, bank and UPI | yes | - | - | - | - | - | (contract) owner > on |
-| `GET /fx-rates` | The exchange rates the owner has entered | yes | yes | yes | yes | reads | reads | auth > noKey > on |
+| `GET /fx-rates` | The exchange rates the owner has entered, newest day first, a page at a time | yes | yes | yes | yes | reads | reads | auth > noKey > on |
 | `POST /fx-rates` | Add an exchange rate for a day (owner or the shop accountant); insert-only | yes | yes | - | - | - | - | auth > noKey > on > ownerOrAccountant |
 | `POST /fx-rates/import` | Import exchange rates from a CSV (owner or the shop accountant) | yes | yes | - | - | - | - | auth > noKey > on > ownerOrAccountant |
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |

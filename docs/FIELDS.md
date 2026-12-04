@@ -1908,6 +1908,12 @@ Taken only when the request carries one of `held`, `q`, `sort`, `cursor` AND mig
 | same | `sort` | health (the seat's own order, the default), name, oldest (longest-waiting query first), due (return due day, soonest first), ends (access end, soonest first); no value last; any other 422 SORT_NOT_ALLOWED; a cursor is bound to the sort, the filters, the search and the tab |
 | same (answer) | `counts` | the tab counts (everyone, mine, unassigned, held_by_others) over the clients the column filters and the search leave, never over the page |
 
+## GET /api/books/recurring · GET /api/books/fx-rates · `more` · `next` · `page` · `limit` (PG-3, 2026-12-04)
+
+| Key | Number | Source or derived | Written by | Read by |
+|---|---|---|---|---|
+| `more` · `next` · `page` · `limit` on the recurring entries and the exchange rates | `more` boolean (another page follows) · `next` the next page number or null · `page` >= 1 · `limit` (recurring: default 200, max 500; fx-rates: default 500, max 500; a larger ?limit= is clamped, never refused) | derived: the statement reads `limit + 1` rows and keeps `limit` (lib/page-limit peek, the till shape, REQ-1133); no total is counted | routes/books.js GET /recurring and GET /fx-rates | the Recurring and Rates screens (follow `next` while `more`); a caller that needs every row loops the pages |
+
 ## The tax basis: cash or accrual (PLANNED, no code stores it yet; laneIntegrityAll 4 Dec 2026; SPEC-FIGURES section 7c, docs #306)
 Athi said yes to cash-basis GST for the auditor circle, AU first (PM/ATHI-DECISIONS.md). Today the api reads accrual only (`lib/books-period.js` BAS_BASIS_NOTE; `lib/country-asks.js` offers the ask key `basis` only when a pack lists two or more takeable bases, and cash is not takeable). This row is written BEFORE the code, as the standard asks; it is not a claim that the key exists.
 
