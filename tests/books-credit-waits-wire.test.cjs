@@ -58,7 +58,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   ok('unsupported_input is omitted while a purchase waits (the credit is not claimed): ' + typeof r.body.unsupported_input, r.body.unsupported_input === undefined);
   ok('two carried totals tie: 1B + waiting = the GST on both purchases (22.50)', box1B.amount_minor + waiting.tax_minor === 2250);
   /* the other direction: the same shop read under pack 1.0.4 (a restamp-free shop): the whole 22.50 is in 1B, credit_waiting is absent and the old claim-with-no-invoice reading is back */
-  await X.store.saveSetting(X.db, AU, { enabled: true, country: 'AU', pack_version: '1.0.4' });
+  await X.store.saveSetting(X.db, AU, { enabled: true, country: 'AU', pack_version: '1.0.4' }); hooks.forget(AU);
   const older = await ask('GET', '/returns?period=2026-Q1');
   const olderBox = (older.body.boxes || []).find((box) => box.code === '1B') || {};
   ok('pack 1.0.4: 1B is 22.50 again, credit_waiting is absent and unsupported_input is back: the test bites both ways', olderBox.amount_minor === 2250 && older.body.credit_waiting === undefined && !!older.body.unsupported_input, JSON.stringify([olderBox.amount_minor, older.body.credit_waiting, !!older.body.unsupported_input]));
