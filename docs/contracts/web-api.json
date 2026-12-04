@@ -3119,7 +3119,8 @@
        "customer_no_terms": false,
        "side": "both",
        "open_side": true,
-       "overdue": true
+       "overdue": true,
+       "overdue_days": 12
       },
       "gstin": {
        "value": "33ABCDE1234F1Z5",
@@ -3350,7 +3351,8 @@
      "customer_no_terms": false,
      "side": "both",
      "open_side": true,
-     "overdue": true
+     "overdue": true,
+     "overdue_days": 12
     },
     "gstin": {
      "value": "33ABCDE1234F1Z5",
@@ -6545,6 +6547,7 @@
     "sent_n": 0,
     "failed_n": 0,
     "refused_n": 2,
+    "overdue": [],
     "refusals_logged": 0,
     "refusals_unlogged": true
    },

@@ -167,6 +167,30 @@ const seg = (r, k) => r.body.segments.find((s) => s.key === k);
     assert.strictEqual(T.outbound.length, 1); assert.strictEqual(T.outbound[0].to, '+919840000002');
     const s = await t.post('/segments/inactive/send', { text: 'Come back' }); assert.deepStrictEqual([s.body.may, s.body.sent.length], [0, 0]); assert.strictEqual(T.outbound.length, 1);
   });
+  await ita('MK-B (Athi 4 Dec): the preview LISTS overdue customers (amount, days) unticked; a send carries the chosen ids; unchosen are skipped with OVERDUE; consent always wins', async () => {
+    owner(); T.outbound = [];
+    const owes = (id) => { D.stored.customer[id] = { balance_minor: 5000, oldest_due: '2020-01-01' }; };
+    owes(P(2)); owes(P(5)); /* Chola (agreed) and Meena (said no) both owe, long overdue */
+    const seg = await t.get('/segments'), dealers = seg.body.groups.find((x) => x.name === 'Dealers');
+    assert.deepStrictEqual([dealers.reach.may, dealers.reach.refused_by.map((x) => x.code + ':' + x.n)], [0, ['OVERDUE:1']], 'Groups reach counts the unchosen overdue customer as not asked');
+    const dry = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer', dry: true });
+    assert.deepStrictEqual([dry.body.may, dry.body.refused[0].code, dry.body.overdue.length], [0, 'OVERDUE', 1]);
+    assert.deepStrictEqual([dry.body.overdue[0].party_id, dry.body.overdue[0].owes_minor, dry.body.overdue[0].chosen], [P(2), 5000, false]);
+    assert.ok(dry.body.overdue[0].late_days > 365, 'days late come from the one overdue rule: ' + dry.body.overdue[0].late_days);
+    const real = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer' });
+    assert.deepStrictEqual([real.body.may, real.body.sent.length, real.body.refused_n, real.body.refused[0].code], [0, 0, 1, 'OVERDUE'], 'not chosen: skipped, said so, never silent');
+    const pick = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer', dry: true, include_overdue_ids: [P(2)] });
+    assert.deepStrictEqual([pick.body.may, pick.body.refused_n, pick.body.overdue[0].chosen], [1, 0, true], 'chosen: asked');
+    const sent = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer', include_overdue_ids: [P(2)] });
+    assert.deepStrictEqual([sent.body.may, sent.body.sent.length, sent.body.sent[0].party_id], [1, 1, P(2)], 'a chosen overdue customer is sent');
+    const other = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer', dry: true, include_overdue_ids: [P(9), 'not-a-member'] });
+    assert.deepStrictEqual([other.body.may, other.body.refused[0].code], [0, 'OVERDUE'], 'ids of someone else change nothing');
+    const said = await t.post('/segments/inactive/send', { text: 'Come back', dry: true, include_overdue_ids: [P(5)] });
+    assert.deepStrictEqual([said.body.refused[0].code, said.body.overdue.length], ['SAID_NO', 0], 'consent wins even when chosen');
+    delete D.stored.customer[P(2)]; delete D.stored.customer[P(5)];
+    const back = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer', dry: true, include_overdue_ids: [P(2)] });
+    assert.deepStrictEqual([back.body.may, back.body.overdue.length], [1, 0], 'no longer overdue: asked, not listed');
+  });
   await ita('a member who agreed but has no phone is refused in words (no provider call)', async () => {
     T.prefs.push({ owner: 'E1', party_id: P(6), channel: 'whatsapp', purpose: 'marketing', allowed: true, basis: 'consent', withdrawn_at: null });
     const r = await t.post('/segments/high_value/send', { text: 'Thank you' }); assert.strictEqual(r.status, 200);
@@ -195,6 +219,8 @@ const seg = (r, k) => r.body.segments.find((s) => s.key === k);
     r = await t.post('/segments/everyone/send', { text: 'hi' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'BAD_KEY');
     r = await t.post('/segments/regular/send', { text: 'hi', channel: 'email' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'CHANNEL_NOT_SENDABLE');
     r = await t.post('/segments/regular/send', { text: 'hi', channel: 'pigeon' }); assert.strictEqual(r.status, 400); assert.strictEqual(r.body.code, 'BAD_CHANNEL');
+    r = await t.post('/segments/regular/send', { text: 'hi', dry: true, include_overdue_ids: 'yes' }); assert.strictEqual(r.status, 422, JSON.stringify(r.body)); assert.strictEqual(r.body.code, 'CRM_BAD_REQUEST'); /* MK-B: a non-list is refused in words, never read as empty */
+    assert.ok(String(r.body.error || '').length > 5);
     who({ access_level: 'viewer' }); r = await t.post('/segments/regular/send', { text: 'hi', dry: true }); assert.strictEqual(r.status, 403); owner();
   });
   await ita('a set that reaches more than 100 is refused (TOO_MANY) with the number, before any send', async () => {

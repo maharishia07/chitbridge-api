@@ -13337,6 +13337,19 @@
    ]
   },
   {
+   "code": "OVERDUE",
+   "status": "varies",
+   "title": "Overdue bill",
+   "shopkeeper": "They have an overdue bill and were not chosen for this send.",
+   "hint": "Tick them in the list to include them.",
+   "owner_area": "crm-groups",
+   "since": "2026-12-04",
+   "raised_by": [
+    "GET /api/crm/segments",
+    "POST /api/crm/segments/:key/send"
+   ]
+  },
+  {
    "code": "OVER_LIMIT",
    "status": "409",
    "title": "Over the credit limit",
