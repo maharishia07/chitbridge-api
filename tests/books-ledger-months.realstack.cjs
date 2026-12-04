@@ -7,13 +7,16 @@
  * Fixture: one fresh shop made here (hand case), cash sales with no tax.
  *   LM-1 hand case: 1,000.00 + 2,000.00 on 2026-10-10 and 500.00 on 2026-11-10 -> cash ledger over Oct..Nov: bands Oct Dr 300000 / Cr 0 / close 300000, Nov Dr 50000 / Cr 0 / close 350000;
  *        closing_minor 350000; a page of ONE line (limit=1) carries totals Dr 350000 and the same bands and closing (two carried totals compared, never computed twice)
+ *   LM-3 still-to-pay (FIG-GST-STILL-OWED fold, books-still-owed): an India shop registered for GST sells 1,000.00 at 5% on the 10th of the last ended month (cash 1,050.00): GST payable 50.00 = 5000 minor,
+ *        so the To do row gst_due carries owed_minor 5000 (hand-computed: 1,000.00 x 5%)
  *   LM-2 the bands equal an independent owner-role statement (plain GROUP BY over journal_line) for the same range
  * Run (CI integration job): API_BASE=http://127.0.0.1:3000 TRUTH_DB=postgres://postgres:postgres@127.0.0.1:55432/cb_s41 DATABASE_URL=postgres://cb_app:cbapp@localhost:5432/cb_s41 node tests/books-ledger-months.realstack.cjs
  * CARD 14-accounting/ledger-accounts-day-book-entries-reverse
  */
 const { Client } = require('pg');
 const H = require('./lib/truth-harness.cjs');
-const { DB, ok, j, kase, expect, finish } = H;
+const { DB, ok, j, kase, expect, finish, freshShop } = H;
+const Books = require('../lib/books');
 const { RUN, newShop, sale, same } = require('./lib/books-realdb.cjs');
 
 (async () => {
@@ -37,6 +40,17 @@ const { RUN, newShop, sale, same } = require('./lib/books-realdb.cjs');
          WHERE l.entity_id = $1 AND a.role = 'cash' AND h.posting_date BETWEEN $2 AND $3 GROUP BY 1 ORDER BY 1`, [shop.entity, FROM, TO])).rows.map((row) => [row.month, Number(row.dr), Number(row.cr)]);
       const got = (await ledger()).b.months.map((band) => [band.month, band.debit_minor, band.credit_minor]);
       expect(want.length === 2 && same(got, want), 'api ' + JSON.stringify(got) + ' vs owner statement ' + JSON.stringify(want));
+    });
+    await kase('LM-3', 'hand case: 1,000.00 at 5% sold last month -> the To do row "GST for <month> is still to pay" carries owed_minor 5000', async () => {
+      const gst = await freshShop(RUN + 'g', 'Still owed g', { tax: { registered: true, number: '33AAAPK9001M1ZW', scheme: 'regular' } });
+      ok(await j('/api/books/enable', { method: 'POST', token: gst.token }), 'books on');
+      const now = new Date(), day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 10)).toISOString().slice(0, 10);
+      const id = '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + '9999';
+      const posted = await Books.postEntry(null, gst.entity, { type: 'sale_bill', date: day, currency: 'INR', party: null, source_chit_id: id, by_rate: [{ rate: 5, taxable: 1000 }], paid: { cash: 1050 }, round_off: 0, source_ref: 'bill:' + RUN + ':g' });
+      expect(posted && !posted.refused && !posted.error, 'taxed sale not posted: ' + JSON.stringify(posted).slice(0, 200));
+      const todo = (await j('/api/books/todo', { token: gst.token })).b, text = JSON.stringify(todo), row = (todo.items || todo.todo || todo.rows || []).find((item) => item.kind === 'gst_due');
+      expect(row, 'no gst_due row in the To do: ' + text.slice(0, 300));
+      expect(JSON.stringify(row).includes('"owed_minor":5000'), 'the row is ' + JSON.stringify(row).slice(0, 300));
     });
   } finally { await pg.end(); }
   finish('books-ledger-months', process.env.LM_JSON);
