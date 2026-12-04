@@ -156,6 +156,7 @@ function traceGraph(me, net) {
       edges.push({ from, to });
     }
   };
+  /** put(row, depth): adds a chit to the trace once, with the depth it was first found at */
   const put = (row, depth) => {
     if (!nodes.has(row.chit_id))
       nodes.set(row.chit_id, {
@@ -316,7 +317,7 @@ router.get('/trace/batches', auth, ...checked('GET /trace/batches'), async (req,
         to_name: toName(row)
       });
     }
-    const answer = PAGE_LIMIT.pageOut('batches', batches, PAGE_LIMIT.pageArgs(req.query, LIST_PAGE, LIST_MAX));
+    const answer = PAGE_LIMIT.pageOut('batches', batches, PAGE_LIMIT.firstPageOf(req.query, LIST_PAGE, LIST_MAX));
     /* S34: a batch is the literal built above; the pager's keys follow (capped and cap_note only when it cut the list) */
     // prettier-ignore
     res.json({ count: batches.length, batches: answer.batches.map((x) => ({ chit_id: x.chit_id, product: x.product, qty: x.qty, unit: x.unit, is_origin: x.is_origin, network: x.network, sender_name: x.sender_name, to_name: x.to_name })), total: answer.total, page: answer.page, limit: answer.limit, capped: answer.capped, cap_note: answer.cap_note, ...(listCut ? { truncated: true, cap_note: answer.cap_note || 'only the newest ' + BATCH_ROWS + ' trace chits are listed; more exist' } : {}) });
