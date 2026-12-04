@@ -167,6 +167,28 @@ const seg = (r, k) => r.body.segments.find((s) => s.key === k);
     assert.strictEqual(T.outbound.length, 1); assert.strictEqual(T.outbound[0].to, '+919840000002');
     const s = await t.post('/segments/inactive/send', { text: 'Come back' }); assert.deepStrictEqual([s.body.may, s.body.sent.length], [0, 0]); assert.strictEqual(T.outbound.length, 1);
   });
+  await ita('MK-B (Athi 4 Dec): a customer with an OVERDUE bill is left out of the audience by default; include_overdue opts them in for that send; the consent gate still wins', async () => {
+    owner(); T.outbound = [];
+    const owes = (id) => { D.stored.customer[id] = { balance_minor: 5000, oldest_due: '2020-01-01' }; };
+    owes(P(2)); owes(P(5)); /* Chola (agreed) and Meena (said no) both owe, long overdue */
+    const seg = await t.get('/segments'), dealers = seg.body.groups.find((x) => x.name === 'Dealers');
+    assert.deepStrictEqual([dealers.count, dealers.reach.may, dealers.reach.not, dealers.reach.refused_by.map((x) => x.code + ':' + x.n)], [1, 0, 1, ['OVERDUE:1']], 'Groups reach drops the overdue customer');
+    const dry = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer', dry: true });
+    assert.deepStrictEqual([dry.body.include_overdue, dry.body.members, dry.body.may, dry.body.refused[0].code], [false, 1, 0, 'OVERDUE']);
+    assert.ok(/overdue bill/.test(dry.body.refused[0].why), dry.body.refused[0].why);
+    const real = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer' });
+    assert.deepStrictEqual([real.body.may, real.body.sent.length, real.body.refused_n], [0, 0, 1]);
+    assert.ok(T.outbound.every((o) => o.to !== '+919840000002' || (o.status || 'refused') === 'refused'), 'no send was attempted at the overdue customer');
+    const inc = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer', dry: true, include_overdue: true });
+    assert.deepStrictEqual([inc.body.include_overdue, inc.body.may, inc.body.refused_n], [true, 1, 0], 'opted in for this send');
+    const gate = await t.post('/segments/inactive/send', { text: 'Come back', dry: true });
+    assert.strictEqual(gate.body.refused[0].code, 'SAID_NO', 'consent is judged first: an overdue customer who said no is refused for the consent');
+    const both = await t.post('/segments/inactive/send', { text: 'Come back', dry: true, include_overdue: true });
+    assert.strictEqual(both.body.refused[0].code, 'SAID_NO', 'opting overdue in never overrides a no');
+    delete D.stored.customer[P(2)]; delete D.stored.customer[P(5)];
+    const back = await t.post('/segments/group:Dealers/send', { text: 'Diwali offer', dry: true });
+    assert.strictEqual(back.body.may, 1, 'a customer who is no longer overdue is back in the audience');
+  });
   await ita('a member who agreed but has no phone is refused in words (no provider call)', async () => {
     T.prefs.push({ owner: 'E1', party_id: P(6), channel: 'whatsapp', purpose: 'marketing', allowed: true, basis: 'consent', withdrawn_at: null });
     const r = await t.post('/segments/high_value/send', { text: 'Thank you' }); assert.strictEqual(r.status, 200);
