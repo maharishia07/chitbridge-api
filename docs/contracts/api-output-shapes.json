@@ -38822,6 +38822,15 @@
           "limit"
         ],
         "properties": {
+          "by_offer": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "by_offer_migrated": {
+            "type": "boolean"
+          },
           "migrated": {
             "type": "boolean"
           },

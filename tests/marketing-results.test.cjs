@@ -21,6 +21,8 @@ stub('db', { query: async () => ({ rows: [] }), withEntity: async (o, fn) => fn(
 stub('lib/schema', { hasColumn: async () => world.migrated, hasTable: async () => true });
 stub('lib/policy', { get: async () => world.flags });
 stub('lib/select', { rows: async (owner, sel) => { world.selected.push(sel); return world.bills; } });
+world.byOffer = { migrated: true, rows: [] };
+stub('lib/offer-books', { salesByOffer: async () => world.byOffer }); /* MK-C: the ledger read has its own test (offer-trace.test.cjs) */
 const R = require('../lib/marketing-results.js');
 
 const send = (i, status, daysAgo, extra) => Object.assign({ party_id: P(i), status, reason: status === 'sent' ? null : 'x', send_ref: 'S' + i, created_at: ago(daysAgo), party_name: 'Cust ' + i }, extra);

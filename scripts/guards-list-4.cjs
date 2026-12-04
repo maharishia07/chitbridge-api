@@ -63,6 +63,7 @@ const GUARDS_PART = [
   'crm-timeline-ledger-one-reader.test.cjs', // R8-03: the CRM timeline's ledger rows have one reader (enrolled 2026-11-29, every-test-is-enrolled)
   'one-reader-parity.test.cjs', // cold walk 29 Nov: Q2 'is a return overdue' reads one rule in every door (enrolled 2026-11-29, every-test-is-enrolled)
   'crm-both-sides-halves.test.cjs', // net-gross #4: the CRM party's dues carry each half (enrolled 2026-11-29, every-test-is-enrolled)
+  'offer-trace.test.cjs', // MK-C option 2 (4 Dec): the offer trace tag, both directions at each hop (enrolled 2026-12-04)
   'one-reader-crm-late.test.cjs', // cold walk Q3: a party with no terms is never late, one ageing (enrolled 2026-11-29, every-test-is-enrolled)
   'one-figure-cash-overdraft.test.cjs', // ONE-FIGURE drift 8b: the cash view's overdraft (counted as cash, IAS 7.8) = the Balance Sheet's bank_od liability (IAS 1.32), one reader, hand case, mutations red
   'one-figure-payables-held.test.cjs', // ONE-FIGURE drift 8: the held (disputed) supplier bills have ONE reader; Payables total + held = Overview To pay, golden hand-computed, guard + planted-reader mutation red
