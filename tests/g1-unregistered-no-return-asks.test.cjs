@@ -83,3 +83,14 @@ test('both readers agree on "not registered": the asks (taxFactsOf) and the retu
   }
   assert.equal(compared, 3 * 2 * 7 * 3);
 });
+
+test('the internal marker afterRegistration never reaches the wire, for any country and state', () => {
+  const asks = require('../lib/country-asks');
+  const packFor = require('../lib/regulation').packFor;
+  let seen = 0;
+  for (const country of ['IN', 'AU', 'AE']) for (const registered of [true, false, null]) {
+    for (const ask of asks.asksForShop(packFor(country), registered)) { assert.equal('afterRegistration' in ask, false, country + ' ' + registered + ' ' + ask.key); seen++; }
+  }
+  assert.ok(seen > 0);
+  assert.ok(asks.asksForShop(packFor('AE'), true).some((ask) => ask.key === 'period'), 'registered AE still asks the return period');
+});
