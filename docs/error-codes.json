@@ -17163,6 +17163,18 @@
    ]
   },
   {
+   "code": "TOO_MANY_TO_SELECT",
+   "status": "422",
+   "title": "Too many to select",
+   "shopkeeper": "Too many to select at once. Narrow the search.",
+   "hint": "Narrow the search, then select all again.",
+   "owner_area": "books",
+   "since": "2026-12-04",
+   "raised_by": [
+    "GET /api/books/dues/ids"
+   ]
+  },
+  {
    "code": "UNCLAIMED",
    "status": "409",
    "title": "Not claimed yet",
