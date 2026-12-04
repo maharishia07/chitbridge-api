@@ -29,5 +29,13 @@ t('the contract: q and sort on GET /dues, the closed ids answer and both refusal
   const line = (contract.split('\n').find((l) => l.startsWith("  'GET /dues/ids'")) || '');
   assert.ok(line && /SORT_NOT_ALLOWED/.test(line) && /TOO_MANY_TO_SELECT/.test(line) && /object\(\['ids', 'total'\]/.test(line));
 });
+t('the books refusal mapper keeps the two list codes (not the generic BOOKS_REFUSED)', () => {
+  const { refusalOf } = require('../lib/books-contract'), LC = require('../lib/list-controls');
+  for (const [fn, code] of [[() => LC.sortOf('GET /api/books/dues', { sort: 'password' }), 'SORT_NOT_ALLOWED'], [() => LC.idsOf('GET /api/books/dues', new Array(LC.ID_LIST_MAX + 1).fill({ party_id: 'x' })), 'TOO_MANY_TO_SELECT']]) {
+    let err = null; try { fn(); } catch (e) { err = e; }
+    const out = refusalOf(err, { id: 'r1', headers: {}, path: '/x' });
+    assert.strictEqual(out.status, 422); assert.strictEqual(out.code, code);
+  }
+});
 console.log(fail ? fail + ' failed' : 'all ok');
 process.exitCode = fail ? 1 : 0;
