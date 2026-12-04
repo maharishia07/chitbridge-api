@@ -86,9 +86,7 @@ const SHOP = '11111111-1111-4111-8111-111111111111', END = '2026-09-30';
     assert.ok(extra.out.compare.differences.some((d) => d.explained_by === 'unmapped_account' && d.theirs_minor === 5000), JSON.stringify(extra.out.compare.differences));
     const c = extra.out.compare; assert.strictEqual(c.differences.reduce((s, d) => s + d.difference_minor, 0), c.difference_total_minor);
   });
-  console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });  await ta('faults are HELD with a code and say why: unbalanced · unknown ledger · after the end date · bad amount; the rest still posts', async () => {
+await ta('faults are HELD with a code and say why: unbalanced · unknown ledger · after the end date · bad amount; the rest still posts', async () => {
     const text = 'Date,Journal Number,Source,Reference,Account,Debit,Credit\n'
       + '2026-09-10,101,MANJOURNAL,A,Sales (200),,10.00\n2026-09-10,101,MANJOURNAL,A,Advertising (400),9.00,\n'
       + '2026-09-11,102,MANJOURNAL,B,Mystery Ledger (777),5.00,\n2026-09-11,102,MANJOURNAL,B,Sales (200),,5.00\n'
@@ -109,4 +107,6 @@ const SHOP = '11111111-1111-4111-8111-111111111111', END = '2026-09-30';
     const posted = X.T.entries ? X.T.entries.filter((e) => /journal 201/.test(e.narration || '')) : [];
     posted.forEach((e) => assert.strictEqual(String(e.posting_date || e.date).slice(0, 10), '2026-01-05', 'never moved'));
   });
-
+  console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
