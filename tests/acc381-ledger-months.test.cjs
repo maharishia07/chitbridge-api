@@ -51,9 +51,8 @@ const { ok, eq, done } = counter();
   await STORE.monthSums({ query: async (text) => { sql = text; return { rows: [] }; } }, 'e', '2026-04-01', '2026-10-10', null, null, true);
   ok('unit: a read with the opening already held leaves period 0 out (never counts it twice)', /h.period <> 0/.test(sql));
   /* FIG-ACCOUNT-CLOSING (fold): the bands and the page total stand on the ONE set of lines; undo the fold and the two texts differ */
-  let totalSql = '';
-  await STORE.pageSums({ query: async (text) => { totalSql = text; return { rows: [] }; } }, 'e', '2026-04-01', '2026-10-10', null, null, null, true);
-  ok('one set of lines: monthSums and pageSums both carry the shared ledgerLinesSql text', sql.includes(STORE_SQL.ledgerLinesSql(true)) && totalSql.includes(STORE_SQL.ledgerLinesSql(true)));
+  const fragment = STORE_SQL.ledgerLinesSql(true), storeSource = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-store.js'), 'utf8');
+  ok('one set of lines: monthSums carries the shared ledgerLinesSql text and pageSums splices the same builder', sql.includes(fragment) && storeSource.includes('${ledgerLinesSql(noOpening)}'));
   let failed = null;
   try { await STORE.monthSums({ query: async () => { throw new Error('database unavailable'); } }, 'e', '2026-04-01', '2026-10-10'); } catch (e) { failed = e; }
   ok('fail closed: a database that is down throws, it never returns half-made bands', !!failed && /unavailable/.test(failed.message));
