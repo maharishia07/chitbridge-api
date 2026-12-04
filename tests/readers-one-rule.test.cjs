@@ -172,4 +172,53 @@ t('sign: each stated fixture field has the sign the register says (real answers:
   }
   assert.deepStrictEqual(wrong, []);
 });
+/* ---- CLASSES and BODY-LEVEL BANS (SPEC-FIGURES section 5, laneIntegrityAll PR 1) ----
+   Every computes ref of the register is ENGINE (the one helper), CALLER (relays it), COPY (own arithmetic of the same figure) or CHECK (a deliberate second reader held by a named stored test); none may be unclassified.
+   The ratchet: the COPY count per figure never rises above its committed number below, and a number above the real count must be lowered (it only falls; target 0). A CHECK names a stored test that exists.
+   The body-level ban: the raw forms of the balance arithmetic (opening + Dr - Cr, a SQL SUM of dr/cr minor, a debit less credit difference) appear only in the files listed with their class and reason; a new file with the form fails, a listed file that no longer has it fails (the list only shrinks), and a renamed copy is caught because the ban reads the arithmetic, not the name.
+   Limit: the ban covers the balance family only; the due-date, role, name and sign facts get their bans with their own fold PRs. */
+const COPY_MAX = { 'books.balance:1500': 2, 'customer.owes': 4, 'customers.total': 5, 'past.due': 6, 'past.due.over60': 6, 'payables.total': 4, 'bas.1A': 1, 'bas.1B': 1, 'gst.payable': 1 };
+const copyMaxOf = (key) => COPY_MAX[key] || 0;
+t('classes: no computes ref of any figure is unclassified', () => {
+  assert.deepStrictEqual(REGISTER.figures.flatMap((f) => f.unclassified.map((ref) => f.key + ' ' + ref)), []);
+});
+t('classes: the COPY count per figure is never above its committed number, and a committed number above the real count is lowered (the ratchet only falls)', () => {
+  const wrong = [];
+  for (const figure of REGISTER.figures) {
+    const have = figure.classes.COPY.length, max = copyMaxOf(figure.key);
+    if (have > max) wrong.push(figure.key + ' has ' + have + ' COPY readers, the committed number is ' + max + ': fold it or classify it as CHECK with a stored test');
+    if (have < max) wrong.push(figure.key + ' has ' + have + ' COPY readers, the committed number is ' + max + ': lower COPY_MAX (a fold landed)');
+  }
+  assert.deepStrictEqual(wrong, []);
+});
+t('classes: every CHECK names a stored test that exists', () => {
+  assert.deepStrictEqual(REGISTER.figures.flatMap((f) => f.classes.CHECK.filter((c) => !c.test || !fs.existsSync(path.join(ROOT, c.test))).map((c) => f.key + ' ' + c.ref + ' test=' + c.test)), []);
+});
+const codeOnly = (text) => text.split('\n').filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line)).join('\n');
+const BODY_BANS = [
+  { name: 'opening + sum Dr - sum Cr (the account closing formula)', pattern: /diffMinor\(\s*(?:\w+\.)?addMinor\([^,]*opening|opening\w*\s*\+\s*[\w.]*\b(?:dr|debit)\w*\s*-/,
+    allowed: { 'lib/books-closing.js': 'ENGINE closingOf (RC5, the one per-account closing)', 'lib/bookpack.js': 'COPY (counted, books.balance): a sealed export with its own sums; a decision for cb-accounting' } },
+  { name: 'a SQL SUM of dr_minor or cr_minor', pattern: /SUM\(\s*[A-Za-z_.]*(?:dr|cr)_minor/,
+    allowed: { 'lib/books-store.js': 'ENGINE: the shared SQL (pageSums)', 'lib/books-store-sql.js': 'ENGINE: the shared SQL fragments', 'lib/ledger-months.js': 'COPY (counted, books.balance): monthSums, a SQL copy of pageSums',
+      'lib/bank-status.js': 'CHECK candidate: MOVED_SQL (needs its test against closingAsAt before it may be called CHECK)', 'lib/books-card-clearing.js': 'another figure: the card clearing account', 'lib/books-store-gstclass.js': 'another figure: the GST classification',
+      'lib/books-store-kind.js': 'another figure: the entry kind sums', 'lib/books-store-late.js': 'another figure: the late entries', 'lib/books-suspense.js': 'another figure: the suspense account', 'lib/offrail-itc.js': 'another figure: the off-rail ITC' } },
+  { name: 'a debit less credit difference', pattern: /(?:dr_minor|debit_minor)\s*-\s*[A-Za-z_.]*(?:cr_minor|credit_minor)/,
+    allowed: { 'lib/bank-status.js': 'MOVED_SQL (see above)', 'lib/bookpack.js': 'COPY (counted)', 'lib/books-card-clearing.js': 'another figure', 'lib/books-daybook.js': 'the day book tender sums (another figure)', 'lib/books-practice.js': 'CHECK: the firm-wide bulk read (tests/practice-sums-differential.realstack.cjs)',
+      'lib/books-store-gstclass.js': 'another figure', 'lib/books-store-sql.js': 'ENGINE: the shared SQL', 'lib/books-store.js': 'ENGINE: the shared SQL', 'lib/books.js': 'the engine calls and the account-net helper', 'lib/offrail-itc.js': 'another figure' } }
+];
+const banBreaches = (ban, sources, readFile) => {
+  const has = sources.filter((file) => ban.pattern.test(codeOnly(readFile(file))));
+  return { unlisted: has.filter((file) => !(file in ban.allowed)), gone: Object.keys(ban.allowed).filter((file) => !has.includes(file)) };
+};
+t('body ban hostile: a renamed copy of the balance formula in a new file is caught; a listed file and a comment are quiet', () => {
+  const fake = { 'lib/zz-renamed.js': 'function whatever(a, b, c) {\n  return diffMinor(addMinor(a.opening_minor, b.dr), c.cr);\n}\n', 'lib/books-closing.js': 'const x = Ops.diffMinor(Ops.addMinor(lo.opening_minor, sums.dr, cur), sums.cr, cur);\n', 'lib/other.js': '// opening + dr - cr is only a word here\nfunction y() {\n  return 1;\n}\n' };
+  const result = banBreaches(BODY_BANS[0], Object.keys(fake), (file) => fake[file]);
+  assert.deepStrictEqual(result.unlisted, ['lib/zz-renamed.js']);
+});
+for (const ban of BODY_BANS) {
+  t('body ban: ' + ban.name + ' appears only in the listed files, and every listed file still has it (the list only shrinks)', () => {
+    const result = banBreaches(ban, SOURCES, read);
+    assert.deepStrictEqual(result, { unlisted: [], gone: [] });
+  });
+}
 console.log(process.exitCode ? 'readers-one-rule FAILED' : 'readers-one-rule ok (' + pass + ' checks)');
