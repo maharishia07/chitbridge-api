@@ -6,7 +6,7 @@
  "lib/bill-privacy.js": 1,
  "lib/bill-steps.js": 1,
  "lib/bookpack.js": 1,
- "lib/books-cashflow.js": 3,
+ "lib/books-cashflow.js": 1,
  "lib/books-cashflow-opening.js": 2,
  "lib/books-dues.js": 1,
  "lib/books-engines.js": 4,

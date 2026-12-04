@@ -5,8 +5,8 @@
  * IDENTITY: dues overdue = cash-position overdue (counted by promise + not counted) + the documented exclusions (disputed overdue, overdue covered by a cheque in hand).
  *           overdue.unpromised (uncounted.overdue_minor) = dues overdue - promised - disputed - cheque cover.
  * SHAPE A "as the books writer stores it": every bill carries its own due_date (receivables.itemsOfBill always sets one) -> the two readers agree.
- * SHAPE B "a bill row with NO stored due_date" (legacy / hand-made row) on a party WITH credit days -> the readers DIFFER: dues dates it date + credit days (followDocs), cashflow
- *   dueOf(bill, null) dates it on its bill date. This block PINS the known difference (a money decision for Athi: see the fix plan); it does not bless it.
+ * SHAPE B "a bill row with NO stored due_date" (legacy / hand-made row) on a party WITH credit days: BOTH readers date it date + credit days (cashflow was dueOf(bill, null) = the bill date: fixed, one credit-days reader passed in).
+ *   Also: a held (disputed) bill, a payable twin with the supplier's days, a bill with a stored due date (unchanged), and the refusals (no reader = refused).
  * Offline, the real engines. Run: node tests/overdue-one-figure-identity.test.cjs   (on a SIT box: toolset/sit-api-tests.sh)
  * CARD      16-finance/cash-position-and-cash-flow
  */
@@ -15,7 +15,7 @@ const path = require('path');
 const H = require('./support/books-harness.cjs');
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
-if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exit(1); }
+if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
 const X = H.load({});
 const E = require(path.join(H.API, 'lib', 'books-engines')), CF = require(path.join(H.API, 'lib', 'books-cashflow')), Bands = require(path.join(H.API, 'lib', 'books-bill-bands'));
 const A = 'party-A', B = 'party-B', ASOF = '2026-12-04';
@@ -29,7 +29,7 @@ function both(items, cheques, promises) {
   const docs = Object.keys(dues.open.by_ref).map((r) => dues.open.by_ref[r]).filter((d) => d.outstanding_minor > 0);
   const bands = Bands.billBands(docs, ASOF, creditDaysOf, 'receivable');
   const sum = (list) => list.reduce((s, d) => s + d.outstanding_minor, 0);
-  const side = CF.datedSide('in', items, cheques || [], promises || [], { currency: 'INR', asOf: ASOF });
+  const side = CF.datedSide('in', items, cheques || [], promises || [], { currency: 'INR', asOf: ASOF, creditDaysOf });
   return {
     duesOverdue: sum(docs.filter((d) => bands[d.ref] && bands[d.ref].overdue)),
     duesOverdueDisputed: sum(docs.filter((d) => bands[d.ref] && bands[d.ref].overdue && d.disputed)),
@@ -67,8 +67,22 @@ ok('A: boundary - due today not overdue, due yesterday overdue, on both readers'
 /* SHAPE B: no stored due_date; party A has 30 credit days (N1: 4 Nov + 30 = 4 Dec = today; N2: 1 Oct + 30 = 31 Oct; N3: party B, no terms) */
 const b = both([bill('N1', A, '2026-11-04', null, 20000), bill('N2', A, '2026-10-01', null, 10000), bill('N3', B, '2026-11-01', null, 5000)], [], []);
 ok('B: dues does NOT call N1 overdue (date + 30 credit days = today)', !b.bands.N1.overdue);
-ok('B KNOWN DIFFERENCE: dues overdue = N2 + N3 = 15000', b.duesOverdue === 15000, String(b.duesOverdue));
-ok('B KNOWN DIFFERENCE: cashflow overdue = N1 + N2 + N3 = 35000 (dated by the bill date: credit days null)', b.cashUnpromised === 35000, String(b.cashUnpromised));
+ok('B: dues overdue = N2 + N3 = 15000', b.duesOverdue === 15000, String(b.duesOverdue));
+ok('B: IDENTITY cashflow overdue = dues overdue = 15000 (was 35000: dated by the bill date)', b.cashUnpromised === 15000 && b.cashUnpromised === b.duesOverdue, String(b.cashUnpromised));
+/* the reverse direction: a bill WITH a stored due date is unchanged by the credit days (stored wins on both readers) */
+const st = both([bill('S1', A, '2026-10-01', '2026-10-05', 7000)], [], []);
+ok('B: a stored due date (5 Oct) beats the 30 credit days on both readers', st.duesOverdue === 7000 && st.cashUnpromised === 7000, JSON.stringify([st.duesOverdue, st.cashUnpromised]));
+/* a held (disputed) bill is dated by the same reader: 1 Oct + 30 = 31 Oct */
+const heldSide = CF.datedSide('in', [bill('H1', A, '2026-10-01', null, 9000), dispute('H1', A)], [], [], { currency: 'INR', asOf: ASOF, creditDaysOf });
+ok('B: a held bill is dated date + credit days (2026-10-31), not its bill date', heldSide.uncounted.disputed_bills.length === 1 && heldSide.uncounted.disputed_bills[0].due_date === '2026-10-31', JSON.stringify(heldSide.uncounted.disputed_bills));
+/* the payable twin: supplier with 30 days, bill 10 Nov, no stored due date -> due 10 Dec: not overdue, expected on 10 Dec (was: overdue, expected today) */
+const payDays = (p) => (p === 'sup-1' ? 30 : null);
+const pay = CF.datedSide('out', [E.itemOf({ item_id: 'p1', party_id: 'sup-1', side: 'payable', ref_kind: 'bill', ref: 'P1', against_ref: 'P1', amount_minor: 8000, currency: 'INR', doc_date: '2026-11-10', due_date: null })], [], [], { currency: 'INR', asOf: ASOF, creditDaysOf: payDays });
+ok('B: payable twin - due 2026-12-10, not overdue, expected 2026-12-10', pay.dated.length === 1 && pay.dated[0].due_date === '2026-12-10' && pay.dated[0].overdue === false && pay.dated[0].date === '2026-12-10', JSON.stringify(pay.dated));
+/* refusals: no reader, no answer (the silent fallback to no days is how the readers drifted) */
+const refuses = (fn) => { try { fn(); return false; } catch (err) { return /creditDaysOf/.test(err.message); } };
+ok('REFUSED: datedSide without a credit-days reader', refuses(() => CF.datedSide('in', [], [], [], { currency: 'INR', asOf: ASOF })));
+ok('REFUSED: project without the reader pair', refuses(() => CF.project({ asOf: ASOF, days: 7, currency: 'INR', opening: [], receivable_items: [], payable_items: [], cheques: [], promises: [], gst: null, names: new Map() })));
+ok('REFUSED: Payables heldOf without the suppliers reader', refuses(() => require(path.join(H.API, 'lib', 'books-payables')).heldOf({ asOf: ASOF, currency: 'INR', payable_items: [], cheques: [] })));
 
-console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks\n');
-process.exitCode = fail ? 1 : 0;
+
