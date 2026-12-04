@@ -996,7 +996,7 @@ router.patch(
         if (party) return res.json({ message: 'Customer updated', party });
         return problem(req, res, {
           status: 400,
-          ...words.nothingToUpdate('Provide segment_override or a party field (name, legal_name, nickname, phone, email, credit_days, credit_limit, state_code, tax_ids)')
+          ...words.nothingToUpdate('Provide segment_override or a party field (legal_name, nickname, phone, email, credit_days, credit_limit, state_code, tax_ids)')
         });
       }
       const saved = await withEntity(owner, (db) =>
