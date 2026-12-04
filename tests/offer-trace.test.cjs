@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/offer-trace.test.cjs — MK-C option 2 (Athi 4 Dec 2026): an offer's discount stays NET in the books and the SALES line carries the offer as a trace tag
@@ -18,7 +19,7 @@ const t = async (name, fn) => { try { await fn(); n++; console.log('  ok  ' + na
 const OFFER = '8f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b', OTHER = '11111111-2222-4333-8444-555555555555';
 
 const world = { column: true, rows: [], seen: [] };
-stub('lib/schema', { hasColumn: async () => world.column, hasTable: async () => true });
+stub('lib/schema', { hasColumn: async (table, col) => (col === 'offer_id' ? world.column : col !== 'txn_currency'), hasTable: async () => true }); /* the fx columns are absent here (12 plain values); offer_id follows world.column */
 stub('db', { query: async () => ({ rows: [] }), withEntity: async (o, fn) => fn({ query: async (sql, args) => { world.seen.push({ sql, args }); return { rows: world.rows }; } }) });
 const Hooks = require('../lib/books-hooks.js'), Store = require('../lib/books-store.js'), Books = require('../lib/offer-books.js');
 
@@ -52,6 +53,20 @@ const step = (id) => ({ name: 'offer', offer_id: id, amount: -10, label: 'x', sc
     assert.strictEqual(Store.lineValues('E', 'X', Object.assign({ offer_id: 'not-an-id' }, line), false, true).pop(), null);
     const full = Store.lineValues('E', 'X', Object.assign({ offer_id: OFFER, txn_currency: 'AUD' }, line), true, true);
     assert.strictEqual(full.length, 16); assert.strictEqual(full[15], OFFER); assert.strictEqual(full[12], 'AUD');
+  });
+  await t('insertLines (the ONE writer): writes offer_id only when the column exists (the hasColumn guard); before b928 the INSERT is what it always was', async () => {
+    const seen = [], db = { query: async (sql, args) => { seen.push({ sql, args }); return { rows: [] }; } };
+    world.column = true; await Store.insertLines(db, 'E', 'X', [Object.assign({ offer_id: OFFER }, line)]);
+    assert.ok(/, offer_id) VALUES/.test(seen[0].sql) && seen[0].args.length === 13 && seen[0].args[12] === OFFER, 'column there: tag written');
+    world.column = false; await Store.insertLines(db, 'E', 'X', [Object.assign({ offer_id: OFFER }, line)]);
+    assert.ok(!/offer_id/.test(seen[1].sql) && seen[1].args.length === 12, 'column absent: no offer_id in the statement, 12 values');
+    world.column = true;
+  });
+  await t('a reversal copies the tag and swaps the sides, so a full reversal nets by_offer to zero', () => {
+    const Books = require('../lib/books.js'), index = { byId: new Map([['A', { code: '4000', role: 'sales' }]]) };
+    const out = Books.swappedLines({ lines: [{ account_id: 'A', party_id: null, dr_minor: 0, cr_minor: 9000, currency: 'AUD', amount_txn_minor: 9000, fx_rate: 1, counter_id: null, tax_rate: '10', offer_id: OFFER }, { account_id: 'A', dr_minor: 9000, cr_minor: 0, currency: 'AUD', amount_txn_minor: 9000, fx_rate: 1 }] }, index);
+    assert.strictEqual(out[0].offer_id, OFFER); assert.strictEqual(out[0].dr_minor, 9000); assert.strictEqual(out[0].cr_minor, 0);
+    assert.strictEqual(out[1].offer_id, null, 'an untagged line stays untagged');
   });
   await t('offer-books: the sales per offer id from the ledger; before b928 [] and migrated:false', async () => {
     world.rows = [{ offer_id: OFFER, sales_minor: '9000', entries: 1 }];
