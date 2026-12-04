@@ -1,0 +1,121 @@
+{
+ "dues": {
+  "currency": "AED",
+  "parties": [
+   {
+    "party_no": "P-00007",
+    "side": "customer",
+    "balance_minor": 72586
+   },
+   {
+    "party_no": "P-00008",
+    "side": "customer",
+    "balance_minor": 72586
+   },
+   {
+    "party_no": "P-00010",
+    "side": "customer",
+    "balance_minor": 72586
+   },
+   {
+    "party_no": "P-00006",
+    "side": "customer",
+    "balance_minor": 70485
+   }
+  ],
+  "aged_totals": {
+   "customer": {
+    "balance_minor": 288243
+   },
+   "supplier": {
+    "balance_minor": 0
+   }
+  }
+ },
+ "overview": {
+  "currency": "AED",
+  "to_collect": {
+   "minor": 288243,
+   "parties": 4
+  },
+  "to_pay": {
+   "minor": 0,
+   "parties": 0,
+   "held_minor": 0,
+   "held_bills": 0
+  }
+ },
+ "crm": {
+  "parties": [
+   {
+    "party_no": "P-00006",
+    "dues": {
+     "balance_minor": 70485,
+     "net_minor": 70485,
+     "owes_us_minor": 70485,
+     "we_owe_minor": 0,
+     "net_label": "they owe you AED 704.85",
+     "customer_oldest_due": "2026-11-15",
+     "customer_no_terms": false,
+     "side": "customer",
+     "open_side": true,
+     "overdue": true
+    }
+   },
+   {
+    "party_no": "P-00007",
+    "dues": {
+     "balance_minor": 72586,
+     "net_minor": 72586,
+     "owes_us_minor": 72586,
+     "we_owe_minor": 0,
+     "net_label": "they owe you AED 725.86",
+     "customer_oldest_due": "2026-11-15",
+     "customer_no_terms": false,
+     "side": "customer",
+     "open_side": true,
+     "overdue": true
+    }
+   },
+   {
+    "party_no": "P-00008",
+    "dues": {
+     "balance_minor": 72586,
+     "net_minor": 72586,
+     "owes_us_minor": 72586,
+     "we_owe_minor": 0,
+     "net_label": "they owe you AED 725.86",
+     "customer_oldest_due": "2026-11-15",
+     "customer_no_terms": false,
+     "side": "customer",
+     "open_side": true,
+     "overdue": true
+    }
+   },
+   {
+    "party_no": "P-00010",
+    "dues": {
+     "balance_minor": 72586,
+     "net_minor": 72586,
+     "owes_us_minor": 72586,
+     "we_owe_minor": 0,
+     "net_label": "they owe you AED 725.86",
+     "customer_oldest_due": "2026-11-18",
+     "customer_no_terms": false,
+     "side": "customer",
+     "open_side": true,
+     "overdue": true
+    }
+   }
+  ]
+ },
+ "tb": {
+  "currency": "AED",
+  "rows": [
+   {
+    "code": "1300",
+    "net_minor": 288243
+   }
+  ]
+ }
+}
