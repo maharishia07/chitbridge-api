@@ -5422,6 +5422,7 @@
       "schema": {
         "type": "object",
         "required": [
+          "as_at",
           "currency",
           "period",
           "sales",
@@ -5431,6 +5432,9 @@
           "cost_hidden"
         ],
         "properties": {
+          "as_at": {
+            "type": "string"
+          },
           "currency": {
             "type": "string"
           },
@@ -6020,6 +6024,9 @@
           "needs_answer": {},
           "emirates": {},
           "staggers": {
+            "type": "object"
+          },
+          "credit_waiting": {
             "type": "object"
           },
           "unsupported_input": {
@@ -52155,7 +52162,8 @@
                 "vertical",
                 "capabilities",
                 "is_default",
-                "ready"
+                "ready",
+                "declares_firm"
               ],
               "properties": {
                 "key": {
@@ -52175,6 +52183,9 @@
                   "type": "boolean"
                 },
                 "ready": {
+                  "type": "boolean"
+                },
+                "declares_firm": {
                   "type": "boolean"
                 }
               },

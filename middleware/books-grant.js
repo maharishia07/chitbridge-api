@@ -98,6 +98,17 @@ const bankWrite = (req) => bankRoute(ADVISER_BANK_WRITES, req);
  */
 const PROPOSE_DOORS = new Set(['POST /api/books/events', 'POST /api/books/events/batch']);
 const proposeDoor = (req) => bankRoute(PROPOSE_DOORS, req);
+/**
+ * MOVE-IN FIRM DOOR (slice 2, cb-security 4 Dec): a firm seat under a live ADVISER grant may run the DRY RUN of a client's move-in: preflight and preview, and nothing else. A SEPARATE set on purpose (never ADVISER_BANK_WRITES, never bank_write):
+ * the doors write nothing, so they run READ ONLY (writesUnderGrant leaves them out). The IMPORT is not here: posting alone is consent for bank lines, not for history (requirement 7.1: held for the owner's accept, slice 3), so it is refused in words (MOVE_IN_OWNER_ONLY).
+ * Matched on the exact method and path (bankRoute: trailing slash cut; any other case or an encoded path is not in the set, so it fails CLOSED). The flag the `owner` gate reads (lib/books-may firmDoor) is set from the live grant row, never from a header or the body.
+ */
+const MOVEIN_DRY_DOORS = new Set(['POST /api/books/move-in/preflight', 'POST /api/books/move-in/preview']);
+const moveInDryDoor = (req) => bankRoute(MOVEIN_DRY_DOORS, req);
+const MOVEIN_IMPORT_WORDS = "Your seat can check a client's move-in file (the dry run), but only the owner can import it. Send the owner the file, or ask them to import it. Nothing was imported.";
+const moveInImportDoor = (req) => req.method === 'POST' && noSlash(fullPathOf(req)).toLowerCase() === '/api/books/move-in/import';
+/** the adviser's request for the import: refused in words before any look (the import is the owner's until the held path, slice 3) */
+const heldImport = (req) => moveInImportDoor(req) && grants.roleOf(roleNamed(req)) === grants.ADVISER;
 const BATCH_MAX = 100;
 function proposeBodyOk(req) {
   const body = req.body || {};
@@ -134,7 +145,9 @@ const evidenceRead = (req) => req.method === 'GET' && evidencePath(fullPathOf(re
 const proposeListed = (req) => proposeDoor(req) && proposeBodyOk(req);
 /** the bank doors an adviser may reach: the bank reads, a bank write with the Bank page's own body, a proposal with the Bank page's own body (BB-P1-2) */
 const bankListed = (req) => bankRead(req) || (bankWrite(req) && bankWriteBody(req)) || proposeListed(req);
-const adviserListed = (req) => adviserDoor(req.method, (req.baseUrl || '') + req.path) !== null || bankListed(req) || (req.method === 'GET' && (listedPattern(req.path) !== null || filePattern(req.path) !== null || adviserReadsExtra(req.path) || evidenceRead(req)));
+/** a named adviser door (the action doors) or the move-in dry-run door */
+const namedDoor = (req) => adviserDoor(req.method, (req.baseUrl || '') + req.path) !== null || moveInDryDoor(req);
+const adviserListed = (req) => namedDoor(req) || bankListed(req) || (req.method === 'GET' && (listedPattern(req.path) !== null || filePattern(req.path) !== null || adviserReadsExtra(req.path) || evidenceRead(req)));
 /** W4-03: the auditor's one file read: the kept statement loaded into the Bank page's reader (use=read, GET); the DOWNLOAD (use=download or none) stays held (MONEY-01 A6), and the grant's own log names the look */
 const statementReaderRead = (req) => req.method === 'GET' && filePattern(req.path) === '/bank/statement-files/:id/file' && !!req.query && req.query.use === 'read';
 const listedFor = (role, req) => (isPartyRead(req) ? true /* CON-165: the exact area path, GET only (isPartyRead): the look lists it for either role */ : isMarks(req) ? markReadDoor(req) !== null : role === grants.ADVISER ? adviserListed(req) : listedPattern(req.path) !== null || evidenceRead(req) || statementReaderRead(req));
@@ -287,13 +300,20 @@ function markProposal(req, verdict) {
   const may = verdict.grant.preset === grants.ADVISER && verdict.grant.bank_propose === true && proposeDoor(req);
   if (may && require('../lib/access').canEdit(req.identity)) req.acting_bank_propose = true;
 }
+/** MOVE-IN slice 2: a seat that may edit, under a live ADVISER grant, on the dry-run door: a NEW flag (never acting_bank_write), read by the one firm-door input of the owner gate (lib/books-may firmDoor) */
+function markMoveInDry(req, verdict) {
+  const may = verdict.grant.preset === grants.ADVISER && moveInDryDoor(req);
+  if (may && require('../lib/access').canEdit(req.identity)) req.acting_movein_dry = true;
+}
 /** ACC-375: an auditor's PROPOSAL: the one door, under a live auditor grant, by a seat that may review under it: sets the flag the hat gate reads (the named action `propose`); a real comment-only seat is refused by the gate's first pass, before any grant is known */
 function markAuditorProposal(req, verdict) {
   const may = verdict.grant.preset === grants.AUDITOR && auditorProposeDoor(req) && delegation.mayActIn(AREA, 'review', { identity: req.realIdentity, via: 'grant', role: verdict.grant.preset }).may;
   if (may) req.acting_auditor_proposes = true;
 }
 /** ACC-375: who may WRITE under a grant: an adviser's action doors (never a marks read), and the auditor's ONE door, the proposal; each writes only its own step, in one normal transaction stamped with the grant */
-const writesUnderGrant = (req, grant) => (grant.preset === grants.ADVISER && req.method !== 'GET' && !(isMarks(req) && markReadDoor(req))) || (grant.preset === grants.AUDITOR && auditorProposeDoor(req));
+/** an adviser's request that may write: not a GET, not a marks read, not the move-in dry run (it writes nothing: READ ONLY) */
+const adviserWrites = (req) => req.method !== 'GET' && !moveInDryDoor(req) && !(isMarks(req) && markReadDoor(req));
+const writesUnderGrant = (req, grant) => (grant.preset === grants.ADVISER && adviserWrites(req)) || (grant.preset === grants.AUDITOR && auditorProposeDoor(req));
 /** the request, run as the grant says: the bank page's adviser writes flagged for the owner gates, an adviser's action doors in one normal transaction stamped with the grant, everything else READ ONLY */
 async function runStamped(req, next, verdict) {
   /* the bank page's writes under an adviser_posts grant: the OWNER gates of POST /events read this flag (set here from the live grant row, never from the request) */
@@ -301,6 +321,7 @@ async function runStamped(req, next, verdict) {
     req.acting_bank_write = true;
     await require('../lib/books-action').alertBankFirst(verdict.grant.grantor_entity, { identity_id: req.realIdentity.identity_id, name: req.realIdentity.display_name, firm_name: verdict.firm_name || null, grant_id: verdict.grant.grant_id }); /* the owner's record of the first bank write, before it is made */
   }
+  markMoveInDry(req, verdict);
   markProposal(req, verdict);
   markAuditorProposal(req, verdict);
   /* an adviser's GET is read only like an auditor's; the action doors (POST) run in one normal transaction stamped with the grant: they write ONLY the action's own step, never the books */
@@ -345,11 +366,17 @@ const isPartyRead = (req) => req.method === 'GET' && delegation.areaOfPath(fullP
 /** is this request a write (any method but GET) on the party paths: refused read-only before it can reach a handler */
 const partyWrite = (req) => req.method !== 'GET' && delegation.areaOfPath(req.path) === 'parties';
 
+/** the refusals that need no look at the grant → { code, words } | null: a seat that may not open a client's books, a Reports seat past its three reports, the adviser's import (the owner's until slice 3). Also resolves the role the request works under (req.books_role). */
+async function refusalBeforeLook(req) {
+  if (!mayUseGrant(req)) return { code: 'BOOKS_GRANT_NOT_FOR_YOU', words: notForYouWords() };
+  if (seatRefuses(req)) return { code: 'BOOKS_GRANT_NOT_FOR_YOU', words: REPORTS_ONLY_WORDS };
+  req.books_role = await resolveRole(req);
+  return heldImport(req) ? { code: 'MOVE_IN_OWNER_ONLY', words: MOVEIN_IMPORT_WORDS } : null;
+}
 /** a request that names a member: who may, the look, then the synthetic identity: an auditor runs READ ONLY for the rest of the request, an adviser in one normal transaction stamped with the grant */
 async function actOn(req, res, next) {
-  if (!mayUseGrant(req)) return refuse(req, res, 403, 'BOOKS_GRANT_NOT_FOR_YOU', notForYouWords());
-  if (seatRefuses(req)) return refuse(req, res, 403, 'BOOKS_GRANT_NOT_FOR_YOU', REPORTS_ONLY_WORDS);
-  req.books_role = await resolveRole(req);
+  const early = await refusalBeforeLook(req);
+  if (early) return refuse(req, res, 403, early.code, early.words);
   if (isMarks(req) && markWriteDoor(req)) return markWrite(req, res, next);
   if (isMarks(req) && !markReadDoor(req)) return refuse(req, res, 403, 'MARK_WRITE_NOT_LISTED', 'This part of the books is not open to an auditor.');
   const verdict = await decide(req);
@@ -399,4 +426,4 @@ function refuseElsewhere(req, res, next) {
   return problem(req, res, { status: 403, code: 'BOOKS_FOR_NOT_HERE', detail: BOOKS_FOR_NOT_HERE, legacy: { error: BOOKS_FOR_NOT_HERE, message: BOOKS_FOR_NOT_HERE } });
 }
 
-module.exports = Object.assign(frontOf(require('./auth')), { isPartyRead, FILE_READS, bankWriteBody, proposeBodyOk, proposeDoor, listedFor, unclassifiedWrites, MARK_READ_DOORS, MARK_WRITE_DOORS, refuseElsewhere, frontOf, ROLE_HEADER, ADVISER_DOORS, ADVISER_EXTRA_READS, adviserDoor, GRANT_READS, GRANT_HELD_BACK, HEADER, mayUseGrant, mayReview, reviewRoles, seatKindOf, SEAT_CAPS, usableRoles, holdsSeat, syntheticOf, unclassifiedGets, listedPattern, routeForLog });
+module.exports = Object.assign(frontOf(require('./auth')), { MOVEIN_DRY_DOORS, moveInDryDoor, isPartyRead, FILE_READS, bankWriteBody, proposeBodyOk, proposeDoor, listedFor, unclassifiedWrites, MARK_READ_DOORS, MARK_WRITE_DOORS, refuseElsewhere, frontOf, ROLE_HEADER, ADVISER_DOORS, ADVISER_EXTRA_READS, adviserDoor, GRANT_READS, GRANT_HELD_BACK, HEADER, mayUseGrant, mayReview, reviewRoles, seatKindOf, SEAT_CAPS, usableRoles, holdsSeat, syntheticOf, unclassifiedGets, listedPattern, routeForLog });
