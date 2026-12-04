@@ -33,6 +33,7 @@ function load(opt) {
   require.cache[require.resolve(path.join(API, 'db'))] = { exports: dbStub };
   require.cache[require.resolve(path.join(API, 'lib', 'books-store'))] = { exports: store };
   if (o.auth) require.cache[require.resolve(path.join(API, 'middleware', 'auth'))] = { exports: o.auth };
+  if (o.invoicesHeld) { const Review = require(path.join(API, 'lib', 'review-mark')); Review.heldAmong = async (db, adopter, ids, more) => { (ids || []).forEach((id) => more && more.sinceInto && more.sinceInto.set(String(id), '2000-01-01T00:00:00Z')); return new Set((ids || []).map(String)); }; } /* a fixture whose purchases all hold their tax invoice: the tax credit is claimed in its own period (tax credit waits) */
   const E = require(path.join(API, 'lib', 'books-engines'));
   E.reset();
   const src = o.engines === false ? { dir: null, why: 'asked for none' } : enginesSrc();
