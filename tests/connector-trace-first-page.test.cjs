@@ -21,4 +21,5 @@ for (const [file, anchor] of CASES) {
     console.log('  ok  ' + file + ' ' + anchor.replace(/\s+/g, ' '));
   } catch (e) { fail++; console.log('  FAIL ' + file + '\n      ' + e.message); }
 }
-console.log(fail ? fail + ' failed' : 'all ok'); process.exit(fail ? 1 : 0);
+console.log(fail ? fail + ' failed' : 'all ok');
+process.exitCode = fail ? 1 : 0;
