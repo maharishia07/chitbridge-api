@@ -30145,7 +30145,7 @@
    "owner_agent": "cb-marketing",
    "file": "routes/marketing.js",
    "line": 37,
-   "hash": "af78ffbbf8b5baec",
+   "hash": "b87c8dd6dab6256d",
    "does": "Optional filters in -> we read which customers came back after an offer -> the who-came-back results (signed-in people, not keys).",
    "errors": {
     "count": 1,
@@ -30248,7 +30248,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (re-sign by the API surface specialist after its own change, no independent reviewer yet) 2026-11-18 next/col16fix-api: diff read for this route. The query `limit` is now declared B.limit() (integer 1 to 200) through lib/contract-kit queryBounds; the handler and the lib clamp are untouched (the lib cap is the same, never above 200). A limit above 200 or not a whole number is refused with the route own invalid status (named field) where it was clamped or defaulted; the web sends at most 200 here (grep of web: no limit above 200 on this route). 13 machine columns true; resource_cap now holds. Owner area to confirm the refusal of an out-of-range limit.",
+    "signed_off_by_date": "cb-api 2026-12-04 PR#1715 RE-SIGN at b87c8dd6dab6256d (head e9b2f6ec9, diff origin/develop...HEAD read): by_offer [{offer_id,sales_minor,entries}] and by_offer_migrated now ride the answer ONLY with the new optional query with=offer (B.oneOf([\"offer\"]) in lib/marketing-contract.js queryBounds, so any other word is refused 422 named field, never read as all); the default answer is unchanged (2 trips, 5 statements; absent keys, additive, out list unchanged on purpose; output shape node carries both keys optional; no web-api.json example change owed); read through lib/marketing-results byOffer then lib/offer-books salesByOffer (parameterised, entity-scoped via withEntity, pre-b928 answers [] and migrated:false); FIELDS rows present; 13 machine columns true, no error text relayed. Sign covers the route only: the posting side (lib/posting, books-store journal_line.offer_id b928, books-hooks tag, engines.lock) is cb-accounting and cb-marketing money behaviour, not reviewed here; wire test of ?with=junk through HTTP is covered by the generated contract junk case, no hand HTTP test in the PR. | cb-api (independent reviewer, not the builder) 2026-12-04 PR#1715 stage2 RE-SIGN (feat/mkc-offer-trace at a31099ff0, diff origin/develop...HEAD read): the answer gains by_offer [{offer_id,sales_minor,entries}] and by_offer_migrated (boolean) from lib/offer-books.js, added only on the migrated path (pager.pageOut spread) and absent in the not-migrated answer, so lib/marketing-contract.js out list stays unchanged on purpose (required keys unchanged; output_shapes and web-api.json example carry the two keys, additive, no key removed); no new error path (errors stay 401/403/422/500, SIGN_IN); salesByOffer reads parameterised, entity-scoped (withEntity, entity_id = $1) and returns numbers, no error text; FIELDS.md rows added for by_offer, by_offer_migrated and journal_line.offer_id; no web caller reads the keys yet; 13 machine columns read true on the regenerated register at this head (hash af78ffbbf8b5baec -> 2bc5f6d89bc73a95); laptop regen for reading only and docs restored, CI regenerates. Not reviewed here: the books posting tag and migration b928 (books/db areas) | cb-api (re-sign by the API surface specialist after its own change, no independent reviewer yet) 2026-11-18 next/col16fix-api: diff read for this route. The query `limit` is now declared B.limit() (integer 1 to 200) through lib/contract-kit queryBounds; the handler and the lib clamp are untouched (the lib cap is the same, never above 200). A limit above 200 or not a whole number is refused with the route own invalid status (named field) where it was clamped or defaulted; the web sends at most 200 here (grep of web: no limit above 200 on this route). 13 machine columns true; resource_cap now holds. Owner area to confirm the refusal of an out-of-range limit.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -60642,7 +60642,6 @@
     "chit_header"
    ],
    "writes": [
-    "books_outbox",
     "chit_header"
    ],
    "money": true,
