@@ -1350,9 +1350,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/books/cheques/:id/status** · books · cb-accounting · meets standard
 - does: A cheque id and deposited, cleared or bounced in -> we move the cheque on in order and post it when it clears -> the new status (editors).
-- errors: 1 code(s) [LEDGER_OFF] · statuses 400, 401, 403, 404, 422, 500 · money y (derived)
+- errors: 1 code(s) [LEDGER_OFF] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-books.js 1/43) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_payment, identities, journal_entry · writes (derived): party_item · callers: cap-books.js · actions: -
+- reads (derived): books_payment, identities, journal_entry · writes (derived): - · callers: cap-books.js · actions: -
 
 **POST /api/books/closing-stock** · books · cb-accounting · meets standard
 - does: A date and a stock value, typed or valued from the stock ledger, in -> we post the closing stock entry -> the entry (owner only).
@@ -1392,9 +1392,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/books/entries** · books · cb-accounting · meets standard
 - does: Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).
-- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 401, 403, 404, 409, 422, 500 · money y (derived)
+- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-books.js 1/43) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_payment, journal_entry, ledger_account · writes (derived): party_item · callers: cap-books.js · actions: -
+- reads (derived): books_payment, journal_entry, ledger_account · writes (derived): - · callers: cap-books.js · actions: -
 
 **POST /api/books/entries/:id/reverse** · books · cb-accounting · meets standard
 - does: An entry id and a reason in -> we post its reversal and reopen the bills it settled, refusing a second reversal -> the reversal entry (the owner and the shop's Bookkeeper; held for the owner's OK when the shop asked).
@@ -1494,9 +1494,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/books/parties/:id/dispute** · books · cb-accounting · meets standard
 - does: A party, a bill and disputed true or false in -> we mark or release that bill as disputed so it takes no payment -> the updated bill state (editors).
-- errors: 1 code(s) [LEDGER_OFF] · statuses 400, 401, 403, 404, 422, 500 · money y (derived)
+- errors: 1 code(s) [LEDGER_OFF] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-finance-pay.js 1/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_payment, identities, journal_entry · writes (derived): party_item · callers: cap-finance-pay.js · actions: -
+- reads (derived): books_payment, identities, journal_entry · writes (derived): - · callers: cap-finance-pay.js · actions: -
 
 **POST /api/books/payments** · books · cb-accounting · meets standard
 - does: A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).
@@ -1508,7 +1508,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A payment id and the chosen allocations in -> we post the settlement of those bills once, a repeat answers the first -> the allocated items (editors).
 - errors: 2 code(s) [LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 422, 500 · money y (derived)
 - effect: offline idempotent · round trips 5 (wire null) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_payment, identities, journal_entry, party_item · writes (derived): party_item, state_log · callers: - · actions: -
+- reads (derived): books_payment, identities, journal_entry, party_item · writes (derived): state_log · callers: - · actions: -
 
 **POST /api/books/payments/:id/propose** · books · cb-accounting · meets standard
 - does: A payment id in -> we propose which open bills it should settle, oldest first -> the proposed lines and the amount left on account (editors).
@@ -1572,9 +1572,9 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/books/write-off** · books · cb-accounting · meets standard
 - does: A customer and an amount in -> we post a bad-debt write-off once per client_ref -> the entry (owner only).
-- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 409, 422, 500 · money y (derived)
+- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 409, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 4 (wire null) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_payment, journal_entry · writes (derived): party_item · callers: - · actions: -
+- reads (derived): books_payment, journal_entry · writes (derived): - · callers: - · actions: -
 
 **POST /api/books/year/:fy/close** · books · cb-accounting · meets standard
 - does: A financial year in -> we close the year, carry the opening balances forward and lock it, or refuse with plain reasons -> the result (owner only).
