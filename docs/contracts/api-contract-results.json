@@ -3243,7 +3243,7 @@
    ]
   },
   "POST /api/crm/segments/:key/send": {
-   "cases": 5,
+   "cases": 6,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
