@@ -50,7 +50,7 @@ const refuseUnknownKeys = (allowed) => (req, res, next) => {
   const refused = unknownKeyRefusal(req.body, allowed);
   return refused ? problem(req, res, refused) : next();
 };
-const hasParty = (b, side) => PARTY_KEYS.some((item) => item in (b || {}) && !(side === 'supplier' && item === 'nickname'));
+const hasParty = (b, side) => PARTY_KEYS.some((item) => item in (b || {}) && !(side === 'supplier' && item === 'nickname')) || (side === 'customer' && 'name' in (b || {})); /* BW-05: a customer's `name` is the shop's own name for them (stored as the nickname) */
 /** the party half of a PATCH: its own answer (404 / 409 / 400 in words) or null when the body carries none */
 async function partyPatch(req, res, side) {
   if (!hasParty(req.body, side)) return null;
@@ -978,7 +978,7 @@ router.post('/customers/:id/groups', auth, ...checked('POST /customers/:id/group
 });
 
 // Manual segment override (optional)
-const CUSTOMER_PATCH_KEYS = PARTY_KEYS.concat('segment_override');
+const CUSTOMER_PATCH_KEYS = PARTY_KEYS.concat(['segment_override', 'name']);
 // @does A customer id and a segment override or party fields -> we save the change on the shop's side -> the updated customer.
 router.patch(
   '/customers/:id',
