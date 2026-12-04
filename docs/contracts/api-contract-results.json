@@ -474,6 +474,14 @@
     422
    ]
   },
+  "GET /api/books/health": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/ledger/:account": {
    "cases": 4,
    "failed": 0,
@@ -563,6 +571,14 @@
    ]
   },
   "GET /api/books/pl": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "GET /api/books/recurring": {
    "cases": 2,
    "failed": 0,
    "missing_input_ok": true,
