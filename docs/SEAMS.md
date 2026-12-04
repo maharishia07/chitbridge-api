@@ -11,9 +11,9 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 240 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 240 | `rows` | `crm.js` | still in them: |
-| 218 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 219 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 205 | `words` | `variant.browser.js` |  |
-| 170 | `withEntity` | `books-hooks.js` |  |
+| 171 | `withEntity` | `books-hooks.js` |  |
 | 165 | `answer` | `availability.js` | from March; then nearest. |
 | 154 | `item` | `bank-band.js` |  |
 | 152 | `problem` | `problem.js` | problem(req, res, spec) — |
@@ -58,10 +58,10 @@ of file each thing is; this says what already does the job.
 | 73 | `facts` | `bill-steps.js` | MY state_log — |
 | 73 | `account` | `home-facts.js` | OMITTED: |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
+| 72 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 71 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 71 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
-| 71 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 70 | `view` | `books-payables.js` | group: |
 | 69 | `body` | `books-acting.js` | a write's body: |
 | 68 | `write` | `junitresults.js` | control characters are not legal XML at all — |
@@ -95,9 +95,9 @@ of file each thing is; this says what already does the job.
 | 51 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 51 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `hold` | `orders.js` |  |
+| 50 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 50 | `shell` | `pick.js` |  |
 | 50 | `rules` | `docnumber.js` | the rule set for a country — |
-| 49 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 48 | `order` | `cap-iddocs.js` | var LIST = null; |
 | 48 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 48 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
@@ -118,7 +118,8 @@ of file each thing is; this says what already does the job.
 | 41 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 41 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 40 | `modal` | `app.html` |  |
-| 40 | `escJs` | `helpers.js` | A value placed inside a JS string literal of an inline handler, onclick="fn('" + escJs(x) + "')": |
+| 40 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
+| 40 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 40 | `says` | `adopt.js` |  |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `note` | `device-id.js` | note(where, problem) — |
@@ -127,7 +128,6 @@ of file each thing is; this says what already does the job.
 | 39 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 38 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 38 | `shown` | `country-compare.js` | one side's value for the line: |
-| 38 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
@@ -141,6 +141,7 @@ of file each thing is; this says what already does the job.
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 35 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 34 | `form` | `accounts-shell-unsaved.js` |  |
+| 34 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 34 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 34 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 34 | `control` | `period-pick.js` | the control: |
@@ -152,7 +153,6 @@ of file each thing is; this says what already does the job.
 | 33 | `card` | `cap-shop.js` |  |
 | 33 | `next` | `cap-stock.js` | the next level: |
 | 33 | `step` | `cart.js` |  |
-| 33 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 33 | `post` | `books-manual.js` | POST /events — |
@@ -186,6 +186,7 @@ of file each thing is; this says what already does the job.
 | 27 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 27 | `held` | `books-grant-api.js` |  |
 | 27 | `side` | `books-grant-reports.js` |  |
+| 27 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 27 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 27 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 27 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
@@ -193,7 +194,6 @@ of file each thing is; this says what already does the job.
 | 27 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 26 | `done` | `attach-ui.js` |  |
 | 26 | `said` | `cap-shop.js` |  |
-| 26 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 26 | `check` | `network-app.js` |  |
 | 26 | `label` | `screen-id.js` |  |
 | 26 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |

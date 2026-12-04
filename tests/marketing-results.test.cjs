@@ -21,6 +21,8 @@ stub('db', { query: async () => ({ rows: [] }), withEntity: async (o, fn) => fn(
 stub('lib/schema', { hasColumn: async () => world.migrated, hasTable: async () => true });
 stub('lib/policy', { get: async () => world.flags });
 stub('lib/select', { rows: async (owner, sel) => { world.selected.push(sel); return world.bills; } });
+world.byOffer = { migrated: true, rows: [] };
+stub('lib/offer-books', { salesByOffer: async () => world.byOffer }); /* MK-C: the ledger read has its own test (offer-trace.test.cjs) */
 const R = require('../lib/marketing-results.js');
 
 const send = (i, status, daysAgo, extra) => Object.assign({ party_id: P(i), status, reason: status === 'sent' ? null : 'x', send_ref: 'S' + i, created_at: ago(daysAgo), party_name: 'Cust ' + i }, extra);
@@ -121,6 +123,13 @@ const bill = (i, id, daysAgo, extra) => Object.assign({ chit_id: id, counterpart
     const entry = JSON.parse(require('fs').readFileSync(path.join(API, 'docs', 'contracts', 'web-api.json'), 'utf8')).routes['GET /api/marketing/came-back'];
     assert.ok(entry && entry.status === 200); ['customers', 'sent_n', 'came_back_n', 'days', 'money', 'why', 'total', 'page', 'limit'].forEach((key) => assert.ok(key in entry.example, key));
     assert.deepStrictEqual(entry.optional.slice().sort(), ['code', 'say']);
+  });
+  await t('MK-C: by_offer (the books tagged sales) rides the answer ONLY with ?with=offer; the default answer keeps its trips and keys', async () => {
+    world.byOffer = { migrated: true, rows: [{ offer_id: 'O1', sales_minor: 9000, entries: 1 }] };
+    const plain = await R.cameBack('E1', { now: NOW }), asked = await R.cameBack('E1', { now: NOW, query: { with: 'offer' } });
+    assert.ok(!('by_offer' in plain) && !('by_offer_migrated' in plain), 'no by_offer by default');
+    assert.deepStrictEqual(asked.by_offer, [{ offer_id: 'O1', sales_minor: 9000, entries: 1 }]); assert.strictEqual(asked.by_offer_migrated, true);
+    world.byOffer = { migrated: true, rows: [] };
   });
   srv.close();
   console.log('\n' + (failed ? 'FAILURES above - ' : '') + n + ' checks passed' + (failed ? ', ' + failed + ' failed' : ''));
