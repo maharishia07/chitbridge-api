@@ -1,3 +1,4 @@
+// @guard
 /* tests/folders-thread-first-page.test.cjs: GET /folders, /folders/:id/chits, /folders/rules, /folders/messages and GET /chits/:chit_id/messages answer ONE default page when nothing is asked (PG finish batch 2, 4 Dec 2026).
  * HAND CASES: each list reaches the client through firstPageOf (a server max, nothing asked = the first page), never pageArgs on the bare query (nothing asked = every row, register column paged_read whole_when_unasked).
  * Reads the route source, as relationships-first-page does: no DB. The web half is chitbridge-web folders-thread-lists-follow-pages. */
