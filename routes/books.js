@@ -722,11 +722,11 @@ router.get('/cashflow', auth, moneyReader, on, ...checked('GET /cashflow'), asyn
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return;
     const e = ctx(req),
-      CF = require('../lib/books-cashflow');
-    if (req.query.days !== undefined && CF.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick ' + CF.HORIZONS.join(' or ') + ' days.', 'Pick ' + CF.HORIZONS.join(' or ') + ' days.'); /* AX-F-07: a garbage horizon was read as 7 */
+      cashflowLib = require('../lib/books-cashflow');
+    if (req.query.days !== undefined && cashflowLib.HORIZONS.indexOf(Number(req.query.days)) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick ' + cashflowLib.HORIZONS.join(' or ') + ' days.', 'Pick ' + cashflowLib.HORIZONS.join(' or ') + ' days.'); /* AX-F-07: a garbage horizon was read as 7 */
     const days = req.query.days === undefined ? 7 : Number(req.query.days),
       asOf = agedAt(req); /* AX-F-07: the cash held is as at a day that has happened (E1: the one rule for every as-at read), never a future day answering zeros */
-    const cash = await withEntity(e, (h) => CF.read(h, e, req.books, { asOf, days }));
+    const cash = await withEntity(e, (h) => cashflowLib.read(h, e, req.books, { asOf, days }));
     // prettier-ignore
     res.json({ asOf: cash.asOf, days: cash.days, from: cash.from, to: cash.to, currency: cash.currency, opening_minor: cash.opening_minor, drawer_minor: cash.drawer_minor, bank_minor: cash.bank_minor, overdraft_minor: cash.overdraft_minor, overdraft_words: cash.overdraft_words, in_transit: cash.in_transit, in_transit_minor: cash.in_transit_minor, headline_includes: cash.headline_includes, headline_minor: cash.headline_minor, opening: cash.opening, in_minor: cash.in_minor, out_minor: cash.out_minor, closing_minor: cash.closing_minor, lowest: cash.lowest, shortfall: cash.shortfall, words: cash.words, uncounted: cash.uncounted, gst: cash.gst, series: cash.series });
   } catch (err) {
@@ -735,7 +735,7 @@ router.get('/cashflow', auth, moneyReader, on, ...checked('GET /cashflow'), asyn
 });
 
 /**
- * GET /overview?period=week|mtd|quarter|ytd → { currency, period { word, from, to }, compare { how, from, to } | null, sales (SOLD, tax in: minor · prior · change_bp · through), bars[12], to_collect, to_pay, income · expenses · profit · gross · profit_share_bp, profit_by_month[12], cash (30 days), cost_hidden } — the owner's "How we are doing" (REQ-MIS-SHOWCASE, lib/books-mis).
+ * GET /overview?period=week|mtd|quarter|ytd[&asOf] → { as_at (the day every figure is read at: the asOf asked, else the shop's today), currency, period { word, from, to }, compare { how, from, to } | null, sales (SOLD, tax in: minor · prior · change_bp · through), bars[12], to_collect, to_pay, income · expenses · profit · gross · profit_share_bp, profit_by_month[12], cash (30 days), cost_hidden } — the owner's "How we are doing" (REQ-MIS-SHOWCASE, lib/books-mis).
  * ONE read, one transaction; every figure is the code its own page runs (the P&L, Dues, the cash view). A period it does not know is a 400, never the year to date. A reader without can_see_costs gets no costs, profit, to-pay or cash (cost_hidden); cash is also the owner's or a grant's.
  */
 // @does A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.
@@ -744,10 +744,10 @@ router.get('/overview', auth, moneyReader, on, ...checked('GET /overview'), asyn
     const misOverview = require('../lib/books-mis'),
       period = req.query.period === undefined ? 'ytd' : String(req.query.period);
     if (!misOverview.PERIODS.includes(period)) return refuse(req, res, 400, 'PERIOD_UNKNOWN', 'Pick week, month so far, quarter or year to date.');
-    const e = ctx(req),
-      asOfDay = today(req),
-      seat = await misOverview.seatOf(req, e, isOwner);
-    res.json(await withEntity(e, (handle) => misOverview.read(handle, e, req, { period, today: asOfDay, fyMonth: Number(fyStart(req, asOfDay).slice(5, 7)), seat })));
+    const entity = ctx(req),
+      asOfDay = agedAt(req), /* INT-03: the one as-at rule (E1) every dated read takes; no asOf = the shop's today, so a screen that asks for none is unchanged */
+      seat = await misOverview.seatOf(req, entity, isOwner);
+    res.json(await withEntity(entity, (handle) => misOverview.read(handle, entity, req, { period, today: asOfDay, fyMonth: Number(fyStart(req, asOfDay).slice(5, 7)), seat })));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
