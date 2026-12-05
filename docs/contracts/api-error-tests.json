@@ -396,6 +396,13 @@
   422,
   500
  ],
+ "GET /api/books/dues/ids": [
+  400,
+  401,
+  403,
+  422,
+  500
+ ],
  "GET /api/books/events": [
   401,
   403,

@@ -38,6 +38,7 @@ const GRANT_READS = new Set([
 const FILE_READS = new Set(['/evidence/:id', '/bank/statement-files/:id/file']);
 /** GET routes held back from v1, each with its reason: the classification test needs every books GET in one list or the other */
 const GRANT_HELD_BACK = {
+  '/dues/ids': 'the party ids of everyone the dues list matches, for the select-all of a bulk action: an action of the owner seat, not an auditor read (list controls, REQ-1133 s14); held until an auditor has a bulk action',
   '/evidence/:id': 'a file download: the adviser grant only (FILE_READS)',
   '/bank/statement-files/:id/file': 'a file download: the adviser grant only (FILE_READS)',
   '/bank/rail': 'returns payment_advice and the party list (held until cb-country agrees)',

@@ -1932,6 +1932,15 @@ Athi, 4 Dec: "yes to MK-C option 2 now, option 1 later", "yes to the offer_id co
 | `GET /api/marketing/came-back?with=offer` | `by_offer[]` `{ offer_id, sales_minor, entries }` (ONLY with `?with=offer`: the default answer keeps its 2 trips) | the books' NET sales (Cr − Dr, shop currency) of the bills that used each offer, over the last 90 days (`lib/offer-books.salesByOffer`). NOT the discount, and NOT only the discounted line: a bill with one offer and a plain second line at the same rate counts its whole sales row. Only bills with exactly ONE applied offer appear (a bill with two or more offers is left out). GROSS OF RETURNS: only a full reversal nets (it copies the tag); a credit note is untagged and does not reduce it (option 1, the contra-revenue line, is the exact fix). Derived; shown beside the bills' `money`, never instead of it (cb-accounting, 4 Dec) |
 | `GET /api/marketing/came-back?with=offer` | `by_offer_migrated` | false until b928 has run (then `by_offer` is `[]`) |
 
+## GET /api/books/dues · GET /api/books/dues/ids (list controls, REQ-1133 s14, 4 Dec 2026)
+One search, one sort and one "select all matching" for the dues list, through `lib/list-controls` (the sort keys and search fields of the route live in `docs/contracts/list-sorts.json`, never in the route).
+
+| Route | Key | Meaning |
+|---|---|---|
+| `GET /api/books/dues` and `/dues/ids` (query) | `q` | search text, trimmed, at most 100 characters, matched on the route's declared search fields; none = no filter. Applied after the seat's cut, so a figure the seat may not see never filters or orders the list. |
+| `GET /api/books/dues` (query) | `sort` | a key from the route's row in `list-sorts.json`, `-key` for descending; any other word is 422 `SORT_NOT_ALLOWED`. No sort asked keeps the route's own order; a missing value goes last. |
+| `GET /api/books/dues/ids` | `ids` · `total` | the party ids of everyone the dues search matches (the same side, finance view and `q` as the list) and their count; never rows. At most 5,000: more is 422 `TOO_MANY_TO_SELECT` in a sentence and nothing is cut. Same seats and gates as the list (money reader, books on). Derived, no store. |
+
 ## MK-B · overdue customers shown and chosen per send (Athi 4 Dec 2026): `dues.overdue_days` · `include_overdue_ids` · `overdue[]` · refusal code `OVERDUE`
 Athi, 4 Dec: "can we keep it as an option or show them to select or deselect to send it rather than blanketly deny it?", "unticked is fine, go ahead". A customer with an overdue bill is not asked an offer unless the shop CHOSE them for that send; the preview lists them, and the server re-checks each chosen id (consent always wins).
 

@@ -42,6 +42,7 @@
   "GET /api/books/daybook",
   "GET /api/books/depreciation/schedule",
   "GET /api/books/dues",
+  "GET /api/books/dues/ids",
   "GET /api/books/events",
   "GET /api/books/evidence/:id",
   "GET /api/books/fx-rates",
@@ -720,6 +721,19 @@
    "exercised": false
   },
   "GET /api/books/dues": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
+  "GET /api/books/dues/ids": {
    "0": {
     "trips": 1
    },

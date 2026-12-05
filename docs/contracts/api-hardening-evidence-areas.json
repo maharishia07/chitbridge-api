@@ -319,6 +319,11 @@
    "junk_fuzz": true,
    "bfla_role_check": true
   },
+  "GET /api/books/dues/ids": {
+   "output_allowlist": true,
+   "role_matrix": true,
+   "bfla_role_check": true
+  },
   "GET /api/books/events": {
    "output_allowlist": true,
    "role_matrix": true,
