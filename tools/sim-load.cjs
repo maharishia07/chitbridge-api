@@ -81,17 +81,20 @@ function localOnly(url, env) {
   try {
     parsed = new URL(String(url || ''));
   } catch (_) {
-    return { ok: false, why: 'not a URL' };
+    return Object.assign({ ok: false }, { why: 'not a URL' });
   }
   if (!/^postgres(ql)?:$/.test(parsed.protocol)) return { ok: false, why: 'not a postgres:// URL' };
   const host = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase();
   if (!host) return { ok: false, why: 'no host in the URL' };
   if (LOCAL_HOSTS.includes(host)) return { ok: true, host };
   if (/^[a-z][a-z0-9_-]*$/.test(host)) return { ok: true, host, docker: true };
-  const spin = String((env || process.env).CB_SPIN_ID || '');
-  if (/^[a-z][a-z0-9]{5,15}$/.test(spin) && decodeURIComponent(parsed.pathname.slice(1)) === 'cbspin_' + spin && !/supabase\.(co|com)$/.test(host))
-    return { ok: true, host, spin: true };
+  if (isTestSpin(parsed, host, env)) return { ok: true, host, spin: true };
   return { ok: false, why: '"' + host + '" is not localhost, 127.0.0.1 or a docker service name — this loader never touches a remote database' };
+}
+/** isTestSpin(parsed, host, env) → true when the database name is this run's own throwaway "cbspin_<id>" on a host that is not supabase */
+function isTestSpin(parsed, host, env) {
+  const spin = String((env || process.env).CB_SPIN_ID || '');
+  return /^[a-z][a-z0-9]{5,15}$/.test(spin) && decodeURIComponent(parsed.pathname.slice(1)) === 'cbspin_' + spin && !/supabase\.(co|com)$/.test(host);
 }
 /** a migration file the schema step skips — the chain and its ledger live in tools/migrate.cjs (HX1) */
 const { CHAIN_SKIP } = require('./migrate.cjs');
@@ -128,18 +131,18 @@ if (SCALE)
   process.env.CB_TRIPS =
     process.env.CB_TRIPS ||
     '1'; /* lib/trips: X-DB-Trips on every answer — the scale table's trips column (local only) */ /* WX-O2C — checked against the pack's first month once the pack is read */
-const die = (message, code) => {
+const exitRefused = (message, code) => {
   console.error('\n  REFUSED: ' + message + '\n');
   process.exit(code || 3);
 };
 const localCheck = localOnly(DB);
-if (!DB && !DRY_RUN) die('say which local database: --db postgres://postgres:pw@127.0.0.1:5432/cb_sim');
-if (!DRY_RUN && !localCheck.ok) die(localCheck.why);
-if (!DRY_RUN && API_DB !== DB && !localOnly(API_DB).ok) die('--api-db: ' + localOnly(API_DB).why);
-if (MONTHS && FRESH) die('--months adds shops and entries; it never removes any (--fresh is refused)');
-if (!SCHEMA_ONLY && !(DRY_RUN && !SHOP) && !/^[a-z][a-z0-9]{2,19}$/.test(SHOP)) die("--shop is the shop's user id: 3–20 letters or digits, starting with a letter (e.g. simstores)");
-if (MONTHS && !(DRY_RUN && !SHOP) && SHOP.length < 8) die("--shop is 8–20 letters or digits with --months (the api refuses a shorter user id; no hyphens), e.g. harbourdemoau");
-if (!MONTHS && !(YEARS >= 1 && YEARS <= 10) || !Number.isInteger(SEED)) die('--years 1..10 and --seed a whole number');
+if (!DB && !DRY_RUN) exitRefused('say which local database: --db postgres://postgres:pw@127.0.0.1:5432/cb_sim');
+if (!DRY_RUN && !localCheck.ok) exitRefused(localCheck.why);
+if (!DRY_RUN && API_DB !== DB && !localOnly(API_DB).ok) exitRefused('--api-db: ' + localOnly(API_DB).why);
+if (MONTHS && FRESH) exitRefused('--months adds shops and entries; it never removes any (--fresh is refused)');
+if (!SCHEMA_ONLY && !(DRY_RUN && !SHOP) && !/^[a-z][a-z0-9]{2,19}$/.test(SHOP)) exitRefused("--shop is the shop's user id: 3–20 letters or digits, starting with a letter (e.g. simstores)");
+if (MONTHS && !(DRY_RUN && !SHOP) && SHOP.length < 8) exitRefused("--shop is 8–20 letters or digits with --months (the api refuses a shorter user id; no hyphens), e.g. harbourdemoau");
+if (!MONTHS && !(YEARS >= 1 && YEARS <= 10) || !Number.isInteger(SEED)) exitRefused('--years 1..10 and --seed a whole number');
 /* ── the three simulated shops, one per registered pack (CX0): ONLY what the pack does not say — a sample tax number that passes the pack's
    own check, the street, the city's clock offset and IANA zone, the phone. Currency · fiscal year · heads · rate menu come from the pack. */
 const SHOPS = {
@@ -151,7 +154,7 @@ const SHOPS = {
     phone: '9876543210'
   } /* Tamil Nadu (33) — the state the place-of-supply rule reads from the GSTIN; check digit 8 (profile-map.gstinChecksum) */,
   AU: {
-    taxNo: '51824753556',
+    taxNo: '12345679016',
     address: '12 Market Street, Parramatta NSW 2150',
     offset: '+10:00',
     zone: 'Australia/Sydney',
@@ -165,23 +168,23 @@ const SHOPS = {
     phone: '0501234567'
   } /* 15 digits — reg-ae trn.check is a format check only (AE0 §14) */
 };
-if (!SHOPS[COUNTRY]) die('--country IN, AU or AE (the registered packs: lib/regulation)');
+if (!SHOPS[COUNTRY]) exitRefused('--country IN, AU or AE (the registered packs: lib/regulation)');
 if (require(path.join(API, 'lib', 'dev-otp')).isSealed())
-  die('NODE_ENV is sealed (' + process.env.NODE_ENV + ') — the loader runs only with NODE_ENV=development (or test)');
+  exitRefused('NODE_ENV is sealed (' + process.env.NODE_ENV + ') — the loader runs only with NODE_ENV=development (or test)');
 
 const PLAN_LIB = require(path.join(__dirname, 'sim-plan.cjs'));
 require(path.join(API, 'lib', 'tax-packs')); /* loads lib/regulation with the three packs registered */
 const PACK = require(path.join(API, 'lib', 'regulation')).packFor(
   COUNTRY
 ); /* currency · fiscalYear · taxHeads · tax.scheme · tax.standard_rate · chart.paymentModes */
-if (!PACK) die('no regulation pack is registered for ' + COUNTRY);
+if (!PACK) exitRefused('no regulation pack is registered for ' + COUNTRY);
 /* ⭐ WX-R2R: the shop's CALENDAR is the pack's (IN an April year · AU a July year · AE a January year) — the plan starts on the pack's
    first month; one reader for the bill series, the month close and the proof (lib/accounts-packs fiscalYearOf · periodOf · fyRange below). */
 const HIST = MONTHS ? JSON.parse(require('fs').readFileSync(HISTORY_FILE, 'utf8')) : null;
-if (HIST && HIST.country !== COUNTRY) die('the history file is for ' + HIST.country + ', --country is ' + COUNTRY);
+if (HIST && HIST.country !== COUNTRY) exitRefused('the history file is for ' + HIST.country + ', --country is ' + COUNTRY);
 const START = MONTHS ? HIST.start : String(START_ARG || '2026-' + String(PACK.fiscalYear.startMonth).padStart(2, '0') + '-01');
 if (!/^\d{4}-\d{2}-01$/.test(START) || (!MONTHS && Number(START.slice(5, 7)) !== PACK.fiscalYear.startMonth))
-  die(
+  exitRefused(
     "--start is a financial year's first day for " +
       COUNTRY +
       ' (month ' +
@@ -190,7 +193,7 @@ if (!/^\d{4}-\d{2}-01$/.test(START) || (!MONTHS && Number(START.slice(5, 7)) !==
       String(PACK.fiscalYear.startMonth).padStart(2, '0') +
       '-01'
   );
-const PROFILE = MONTHS ? ((JSON.parse(require('fs').readFileSync(path.join(__dirname, 'seed', 'mis-profiles.json'), 'utf8')).profiles || {})[PROFILE_NAME] || die('--profile ' + PROFILE_NAME + ' is not in tools/seed/mis-profiles.json')) : null;
+const PROFILE = MONTHS ? ((JSON.parse(require('fs').readFileSync(path.join(__dirname, 'seed', 'mis-profiles.json'), 'utf8')).profiles || {})[PROFILE_NAME] || exitRefused('--profile ' + PROFILE_NAME + ' is not in tools/seed/mis-profiles.json')) : null;
 const PLAN = MONTHS ? PLAN_LIB.historyDays(HIST, MONTHS, PROFILE) : PLAN_LIB.planDays({ start: START, years: YEARS, seed: SEED });
 const HEXPECT = MONTHS ? PLAN_LIB.historyExpect(PLAN, HIST.gst_rate) : null;
 if (MONTHS && DRY_RUN) {
@@ -225,14 +228,14 @@ const CURRENCY = PACK.currency;
 const AT = (dayText, hours, minutes) => dayText + 'T' + String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':00' + SHOPROW.offset; /* the shop's own wall clock */
 /* the year and the month number THE API USES for this shop: lib/accounts-packs (the adopted engine) with the pack's start month — not a second rule here.
    ⚠️ accounts-packs v1.20 labels a January year '2026' and every other '2026-27'; the books routes read the same function, so the two always agree. */
-const AP = require(path.join(API, 'lib', 'accounts-packs'));
+const ACCOUNT_PACKS = require(path.join(API, 'lib', 'accounts-packs'));
 const FYPACK = { fy_start_month: PACK.fiscalYear.startMonth };
-const fyOf = (d) => AP.fiscalYearOf(d, FYPACK);
+const fyOf = (d) => ACCOUNT_PACKS.fiscalYearOf(d, FYPACK);
 const fyShort = (dayText) => {
   const fiscalYear = fyOf(dayText);
   return fiscalYear.length > 4 ? fiscalYear.slice(2) : fiscalYear;
 }; /* 26-27 — the counter's own year label; '2026' for a January year */
-const monthNo = (d) => AP.periodOf(d, FYPACK);
+const monthNo = (d) => ACCOUNT_PACKS.periodOf(d, FYPACK);
 /* the plan's three GST slabs (5 · 12 · 18) land on the pack's rate menu: a one-rate scheme (AU 10 % · AE 5 %) bills everything at its standard rate */
 const rateOf = (fallbackRate) => (PACK.tax && PACK.tax.standard_rate != null ? PACK.tax.standard_rate : fallbackRate);
 /* a purchase's tax row in the pack's OWN heads: India splits an in-state purchase CGST + SGST; a one-head scheme (gst · vat) carries the whole tax on that head */
@@ -297,20 +300,18 @@ pool.on('connect', (client) => {
   client.query("SET TimeZone = 'UTC'").catch((e) => console.warn('session zone not set:', e.message));
 });
 const sql = (statement, params) => pool.query(statement, params);
-
 const hasTable = (name) => require('./sim-load-wipe.cjs').hasTable(sql, name);
-
 /* ── --schema: the repo's schema through tools/migrate.cjs (HX1: the same chain, now with the schema_migrations ledger) ─────── */
 async function applySchema() {
   let result;
   try {
     result = await require('./migrate.cjs').apply(DB, { say: note });
   } catch (e) {
-    die(e.message);
+    exitRefused(e.message);
   }
   if (!result.fresh) return;
   for (const t of ['identities', 'chit_header', 'journal_entry', 'books_setting', 'customer_list', 'catalogue_items'])
-    if (!(await hasTable(t))) die('table ' + t + ' is missing after --schema');
+    if (!(await hasTable(t))) exitRefused('table ' + t + ' is missing after --schema');
 }
 
 /** --schema-only: the schema step alone (the compose stack's migrate job), then exit */
@@ -321,7 +322,7 @@ async function schemaOnly() {
   try {
     await sql('SELECT 1');
   } catch (e) {
-    die('cannot connect to ' + DB.replace(/:[^:@/]+@/, ':***@') + ' — ' + e.message);
+    exitRefused('cannot connect to ' + DB.replace(/:[^:@/]+@/, ':***@') + ' — ' + e.message);
   }
   await applySchema();
   await pool.end();
@@ -330,7 +331,6 @@ async function schemaOnly() {
 
 /* ── --fresh: the shop and everything it owns, removed (local database, as its owner) — tools/sim-load-wipe.cjs ── */
 const wipeShop = (ids) => require('./sim-load-wipe.cjs').wipeShop(pool, ids, note);
-
 /* ── the api, in this process, on a free port — tools/sim-load-api.cjs ── */
 const { startApi, callApi, must, trackHooks, drain, base: baseUrl } = require('./sim-load-api.cjs').create({ API, API_DB, LOGIN_CODE, stopWith: die });
 
@@ -391,16 +391,16 @@ async function scaleThen(shopId) {
   try {
     await sql('SELECT 1');
   } catch (e) {
-    die('cannot connect to ' + DB.replace(/:[^:@/]+@/, ':***@') + ' — ' + e.message);
+    exitRefused('cannot connect to ' + DB.replace(/:[^:@/]+@/, ':***@') + ' — ' + e.message);
   }
   if (SCHEMA) await applySchema();
-  if (!(await hasTable('identities'))) die('this database has no schema — the local stack migrates its own; an empty TEST database takes --schema');
-  if (!(await hasTable('journal_entry'))) die('the ledger tables (migrations b272–b274) are not in this database');
+  if (!(await hasTable('identities'))) exitRefused('this database has no schema — the local stack migrates its own; an empty TEST database takes --schema');
+  if (!(await hasTable('journal_entry'))) exitRefused('the ledger tables (migrations b272–b274) are not in this database');
   /* the delivery function must honour the shop clock (b300) — else three years of bills would all be dated today */
-  const fn = await sql(`SELECT pg_get_functiondef(to_regprocedure('chit_deliver(uuid,boolean,jsonb)')) AS d`).catch(() => ({ rows: [{ d: null }] }));
-  if (!fn.rows[0] || !fn.rows[0].d) die('chit_deliver (migrations/migration_b50 · b142) is not in this database');
+  const fn = await sql(`SELECT pg_get_functiondef(to_regprocedure('chit_deliver(uuid,boolean,jsonb)')) AS d`).catch((e) => (console.warn('chit_deliver lookup failed:', e.message), { rows: [{ d: null }] }));
+  if (!fn.rows[0] || !fn.rows[0].d) exitRefused('chit_deliver (migrations/migration_b50 · b142) is not in this database');
   if (fn.rows[0].d.indexOf("c->>'created_at'") < 0)
-    die('chit_deliver does not honour the shop clock yet — run migrations/b300_chit_deliver_clock.sql on this local database (as postgres), then load');
+    exitRefused('chit_deliver does not honour the shop clock yet — run migrations/b300_chit_deliver_clock.sql on this local database (as postgres), then load');
 
   /* the shop so far: exists? loaded for this seed? */
   const found = await sql(`SELECT identity_id, user_id, email FROM identities WHERE LOWER(user_id) = $1 OR LOWER(email) = $2`, [SHOP, EMAIL]);
@@ -450,8 +450,8 @@ async function scaleThen(shopId) {
         printLogin();
         process.exit(0);
       }
-      if (loaded) die(SHOP + ' already holds ' + loaded + ' — a different seed/years. Rebuild with --fresh.');
-      if (nestedBills.rows[0].n) die(SHOP + ' already has ' + nestedBills.rows[0].n + ' bills (an earlier run that did not finish?). Rebuild with --fresh.');
+      if (loaded) exitRefused(SHOP + ' already holds ' + loaded + ' — a different seed/years. Rebuild with --fresh.');
+      if (nestedBills.rows[0].n) exitRefused(SHOP + ' already has ' + nestedBills.rows[0].n + ' bills (an earlier run that did not finish?). Rebuild with --fresh.');
       note('shop ' + SHOP + ' exists and is empty — loading into it');
     } else {
       const kids = await sql(`SELECT identity_id FROM identities WHERE parent_entity_id = $1`, [shopId]);
@@ -517,7 +517,7 @@ async function scaleThen(shopId) {
   const CASH = codeOfRole('cash'),
     BANK = codeOfRole('bank'),
     CAPITAL = codeOfRole('capital') || '3000';
-  if (!CASH) die('the chart has no cash ledger (role cash) — enable answered ' + JSON.stringify(entity).slice(0, 200));
+  if (!CASH) exitRefused('the chart has no cash ledger (role cash) — enable answered ' + JSON.stringify(entity).slice(0, 200));
   const OPEN = (HIST && HIST.opening_minor) || {},
     OPEN_CASH = OPEN.cash || 50000000,
     OPEN_BANK = OPEN.bank || 20000000; /* default 500,000.00 + 200,000.00 (the MIS history shops); Seed E states its own */
@@ -557,7 +557,7 @@ async function scaleThen(shopId) {
   const SUPPS = supplierNames.map((name) => (parties.find((item) => item.display_name === name) || {}).identity_id),
     SUPP = SUPPS[0],
     CUST = (parties.find((item) => item.display_name === CUSTOMER) || {}).identity_id;
-  if (SUPPS.some((id) => !id) || !CUST) die('the parties were not minted: ' + JSON.stringify({ sup: supplier.b, cus: customer.b }).slice(0, 300));
+  if (SUPPS.some((id) => !id) || !CUST) exitRefused('the parties were not minted: ' + JSON.stringify({ sup: supplier.b, cus: customer.b }).slice(0, 300));
   let counters = must(await callApi('/api/counters', { token }), 'counters').b.counters || [];
   if (!MONTHS && !counters.some((item) => item.id === TILL))
     counters = counters.concat([must(await callApi('/api/counters', { method: 'POST', token, body: { name: 'Counter 1' } }), 'add counter').b.counter]);
@@ -874,7 +874,7 @@ async function scaleThen(shopId) {
 const proof = (shopId, quiet) =>
   require('./sim-load-proof.cjs').proof(
     {
-      sql, WANT, PLAN, TILL, majorText, ZERO, AP, FYPACK, API, SHOPROW, YEARS, MONTHS,
+      sql, WANT, PLAN, TILL, majorText, ZERO, ACCOUNT_PACKS, FYPACK, API, SHOPROW, YEARS, MONTHS,
       historyCtx: () => ({ API, path, PLAN, PROFILE, PROFILE_NAME, CUSTOMER, HEXPECT, CURRENCY, months: MONTHS, pool, sql, here: __dirname })
     },
     shopId,

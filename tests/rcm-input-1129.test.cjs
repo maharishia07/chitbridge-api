@@ -41,7 +41,7 @@ eq('a category the pack does not have', reasons(bill([legal({ rcm_category: 'law
 eq('the line says reverse charge but its HSN is on no list (tea 0902)', reasons(bill([tea].map((line) => Object.assign({}, line, { reverse_charge: true })))), ['rcm_no_category']);
 eq('the bill says reverse charge and NO line is on the list', reasons(bill([tea], true)), ['rcm_no_category']);
 eq('a category AND reverse_charge:false on one line: say one', reasons(bill([legal({ rcm_category: 'legal', reverse_charge: false })])), ['rcm_flag_conflict']);
-const AU_SHOP = { Gstin: '', LglNm: 'Sydney Law', State: '', Country: 'AU', RegType: 'regular', Abn: '51824753556' };
+const AU_SHOP = { Gstin: '', LglNm: 'Sydney Law', State: '', Country: 'AU', RegType: 'regular', Abn: '12345679016' };
 eq('a country whose pack has no reverse-charge list (AU) is told so, not ignored', reasons(TL.invoiceFor({ lines: [legal({ reverse_charge: true })], seller: AU_SHOP, buyer: Object.assign({}, BUYER, { Country: 'AU' }), currency: 'AUD', rcmFlag: undefined })), ['rcm_not_in_pack']);
 let thrown = null;
 try { RL.refusalOf(bill([legal({ reverse_charge: 'yes' })]).rcm_refusals); } catch (e) { thrown = e; }

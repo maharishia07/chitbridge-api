@@ -24,7 +24,7 @@ const { shopDayAt } = require('./lib/shop-day.cjs');
 const RUN = 'es' + (Date.now() % 1e8).toString(36).padStart(6, '0');
 const ZONE = 'Australia/Sydney';
 const DAY = shopDayAt(-1, ZONE);
-const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '51824753556', scheme: 'regular' } };
+const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' } };
 const key = (tag) => ('k' + tag + RUN.slice(-6)).slice(0, 12);
 let n = 0;
 const ref = () => RUN + '-' + ++n;
@@ -171,7 +171,7 @@ const signIn = async (person) => ok(await j('/api/actors/login', { method: 'POST
 
     await kase('S1-f', 'a file on a no-tax-invoice purchase clears the flag; the BAS unsupported total falls by that entry\'s own GST line', async () => {
       /* since f7db1a265 a tax invoice is needed only for a gross MORE THAN A$82.50, and the bank-sheet door (input_tax_minor) refuses 422 without tax_invoice 'held'; the typed BILL door (books-manual `bill`, GST by the tax engine) lets an un-evidenced claimed-tax expense through: A$300.00 + 10% = gross A$330.00, GST A$30.00 */
-      const bill = ok(await post(A.token, { class: 'sundry_expense', narration: 'Supplier purchase with GST', bill: { supplier_gstin: '53004085616', my_gstin: AU.tax.number, price_includes_tax: false, lines: [{ name: 'Supplier purchase', qty: 1, unit_price: 300, gst_rate: 10 }] } }), 'purchase (bill door, gross 330.00 > 82.50)').b;
+      const bill = ok(await post(A.token, { class: 'sundry_expense', narration: 'Supplier purchase with GST', bill: { supplier_gstin: '98765432122', my_gstin: AU.tax.number, price_includes_tax: false, lines: [{ name: 'Supplier purchase', qty: 1, unit_price: 300, gst_rate: 10 }] } }), 'purchase (bill door, gross 330.00 > 82.50)').b;
       const entry = (await daybook(A.token)).find((e) => e.entry_id === bill.entry_id);
       expect(entry.evidence.flag === 'no_tax_invoice', 'the purchase is not flagged: ' + JSON.stringify(entry.evidence));
       const gstLine = entry.lines.find((l) => String(l.code) === '2210');

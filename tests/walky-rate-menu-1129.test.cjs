@@ -9,7 +9,7 @@ const assert = new Proxy(assertLib, { get: (target, key) => (typeof target[key] 
 const path = require('path');
 const dbPath = require.resolve('../db');
 let country = 'AU';
-require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { query: async () => ({ rows: [{ country, gstn: country === 'AU' ? '51824753556' : null }] }) } };
+require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { query: async () => ({ rows: [{ country, gstn: country === 'AU' ? '12345679016' : null }] }) } };
 const write = require('../lib/catalogue-write');
 (async () => {
   const refuse = async (rate, stored) => { const r = await write.rateMenuRefusal('e1', { gst_rate: rate }, stored); return r; };

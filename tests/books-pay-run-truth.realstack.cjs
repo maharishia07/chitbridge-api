@@ -17,7 +17,7 @@ const { shopDayAt } = require('./lib/shop-day.cjs');
 const RUN = 'pr' + (Date.now() % 1e8).toString(36).padStart(6, '0');
 const ZONE = 'Australia/Sydney';
 const DAY = shopDayAt(-1, ZONE);
-const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '51824753556', scheme: 'regular' } };
+const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' } };
 let n = 0;
 const ref = () => RUN + '-' + ++n;
 const books = (token, path, o) => j('/api/books' + path, Object.assign({ token }, o || {}));

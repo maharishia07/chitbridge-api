@@ -39,7 +39,7 @@ eq('books ACCEPTED source = rail-status TAKEN source', K.ACCEPTED.source, RS.TAK
   const X = H.load();
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); return summary(); }
   const TAX = require(path.join(H.API, 'lib', 'tax'));
-  const party = () => ({ Abn: '51824753556', LglNm: 'X', Country: 'AU', RegType: 'regular' });
+  const party = () => ({ Abn: '12345679016', LglNm: 'X', Country: 'AU', RegType: 'regular' });
   const invoice = Object.assign(TAX.determine({ seller: party(), buyer: party(), country: 'AU', lines: [{ name: 'Part', qty: 1, unit_price: 100, rate: 10, kind: 'standard' }] }), { currency: 'AUD' });
   const entry = { sells: false, seller: { entity_id: SELLER, LglNm: 'G Components' }, buyer: { entity_id: BUYER }, me: { entity_id: BUYER }, invoice };
   const chit = (status) => ({ chit_id: 'n1', created_at: '2026-11-22T05:00:00Z', purpose: 'credit_note', current_status: status, business_json: { against: { chit_id: 'b1', bill_no: 'N-b1' }, refund: { parts: [] } } });

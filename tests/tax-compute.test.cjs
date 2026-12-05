@@ -39,7 +39,7 @@ function counter(shop, cart) {
 
 const SHOPS = {
   IN: { gstin: '33AAAAA0000A1Z5', name: 'Ponni Stores', country: 'IN', scheme: undefined, rates: [18, 5, 0] },
-  AU: { gstin: '51824753556', name: 'Milk Bar', country: 'AU', scheme: undefined, rates: [10, 10, 0] },
+  AU: { gstin: '12345679016', name: 'Milk Bar', country: 'AU', scheme: undefined, rates: [10, 10, 0] },
   AE: { gstin: '100123456700003', name: 'Souq', country: 'AE', scheme: 'VAT', rates: [5, 5, 0] },
 };
 
