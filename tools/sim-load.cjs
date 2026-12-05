@@ -151,7 +151,7 @@ const SHOPS = {
     phone: '9876543210'
   } /* Tamil Nadu (33) — the state the place-of-supply rule reads from the GSTIN; check digit 8 (profile-map.gstinChecksum) */,
   AU: {
-    taxNo: '51824753556',
+    taxNo: '12345679016',
     address: '12 Market Street, Parramatta NSW 2150',
     offset: '+10:00',
     zone: 'Australia/Sydney',

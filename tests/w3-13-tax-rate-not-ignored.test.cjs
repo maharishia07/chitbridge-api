@@ -13,7 +13,7 @@
 'use strict';
 const { rig, counter } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
-const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
+const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
 
 (async () => {
   console.log('\n══ W3-13: a tax_rate no kind posts is refused, never ignored ══\n');
@@ -41,7 +41,7 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', t
   const lineKey = (r) => JSON.stringify(((r.body && r.body.lines) || []).map((l) => [l.code, l.dr_minor, l.cr_minor]));
   for (const kind of kinds) {
     const base = { kind, class: 'rent', into: 'bank', paid_from: 'bank', from: 'bank', to: 'cash', amount: 1500, date: D, supplier: R.SUPP };
-    const withRate = await q('POST', '/preview', Object.assign({}, base, { tax_rate: 10, supplier_gstin: '51824753556' }));
+    const withRate = await q('POST', '/preview', Object.assign({}, base, { tax_rate: 10, supplier_gstin: '12345679016' }));
     const without = await q('POST', '/preview', base);
     const said = /tax_rate/.test(JSON.stringify(withRate.body));
     const labelled = kind === 'bank_sale'; /* its rate is a label beside output_tax_minor, stored on the row */
@@ -51,7 +51,7 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', t
       ok(kind + ': tax_rate ' + JSON.stringify(blank) + ' is no statement, not refused for it', !/does not read a .* rate \(tax_rate\)/.test(JSON.stringify(none.body)), JSON.stringify(none.body).slice(0, 160));
     }
   }
-  const exp = await q('POST', '/events', { kind: 'expense', class: 'rent', paid_from: 'bank', date: D, amount: 110, client_ref: 'w-3', tax_rate: '10', supplier_gstin: '53004085616' });
+  const exp = await q('POST', '/events', { kind: 'expense', class: 'rent', paid_from: 'bank', date: D, amount: 110, client_ref: 'w-3', tax_rate: '10', supplier_gstin: '98765432122' });
   ok('an expense with its rate still posts the input GST (AU 110.00 = 100.00 + 10.00)', exp.status === 200 && exp.body.ok, JSON.stringify(exp.body).slice(0, 300));
   R.close();
   done();

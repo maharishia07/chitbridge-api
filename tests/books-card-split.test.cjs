@@ -17,7 +17,7 @@ require('../lib/country-setup-missing').requireAnswers = async () => null; /* W-
 const { rig, counter, SHOP } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
 
-const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
+const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
 
 (async () => {
   console.log('\n══ POST /api/books/events — a card settlement net of its fee (BB-04) ══\n');

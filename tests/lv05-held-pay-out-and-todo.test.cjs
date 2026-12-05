@@ -39,7 +39,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   policy.get = async () => ({ books_owner_approves: flag });
   const action = require(path.join(H.API, 'lib', 'books-action'));
   action.waitingForOwner = async () => ({ total: 1, actions: [{ action_id: 'a1', state: 'waiting_accept', kind: 'journal', narration: 'Secret rent top-up', total_minor: 99900, prepared_by: 'Ravi' }] });
-  X.T.identities.push({ identity_id: AU, gstn: '51824753556', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+  X.T.identities.push({ identity_id: AU, gstn: '12345679016', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
   const app = express(); app.use(express.json()); app.use('/api/books', require(path.join(H.API, 'routes', 'books')));
   const srv = app.listen(0); const port = srv.address().port;
   const as = (who) => (m, p, b) => { WHO = who; return call(port, m, '/api/books' + p, b); };

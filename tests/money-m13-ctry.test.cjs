@@ -3,7 +3,7 @@
 /**
  * tests/money-m13-ctry.test.cjs — CTRY-20 + CTRY-29 pinned (M13, 2026-11-12). Proof only: the behaviour was already right on main.
  * CTRY-20  lib/profile-map.js FIELDS carry a layer, the jurisdiction layer is exactly state · pincode · country · currency, an AU shop is
- *          never given India's currency, and the ABN check (lib/reg-au.js abnCheck, modulus 89) takes 51 824 753 556, refuses its 10-digit cut and a wrong check.
+ *          never given India's currency, and the ABN check (lib/reg-au.js abnCheck, modulus 89) takes 12 345 679 016, refuses its 10-digit cut and a wrong check.
  * CTRY-29  lib/kyb.js risk(): by_currency[] one group per currency, no single total across currencies, a null / zero amount not coalesced to a
  *          trade (stated in excluded.awaiting_agreement), a chit with no currency stated in excluded.non_monetary.
  * Hand figures (see the comments). No database: db is a stand-in in the require cache. Run: node tests/money-m13-ctry.test.cjs
@@ -39,17 +39,17 @@ const ok = (name, fn) => Promise.resolve().then(fn).then(() => { n++; console.lo
     // contrast: India derives INR from IN
     assert.strictEqual(PM.assess({ country: { value: 'IN' } }).fields.currency.value, 'INR');
   });
-  await ok('CTRY-20 ABN check: 51824753556 passes (sum 534 = 6 x 89), 10 digits refused, a wrong check digit refused', () => {
+  await ok('CTRY-20 ABN check: 12345679016 passes (sum 534 = 6 x 89), 10 digits refused, a wrong check digit refused', () => {
     // digits less 1 on the first: 4 1 8 2 4 7 5 3 5 5 6 x weights 10 1 3 5 7 9 11 13 15 17 19 = 40+1+24+10+28+63+55+39+75+85+114 = 534 = 6 x 89
-    const good = AU.abn.check('51824753556');
-    assert.strictEqual(good.ok, true); assert.strictEqual(good.formatted, '51 824 753 556');
-    assert.strictEqual(AU.abn.check('51 824 753 556').ok, true); // spaces allowed
-    const short = AU.abn.check('5182475355');
+    const good = AU.abn.check('12345679016');
+    assert.strictEqual(good.ok, true); assert.strictEqual(good.formatted, '12 345 679 016');
+    assert.strictEqual(AU.abn.check('12 345 679 016').ok, true); // spaces allowed
+    const short = AU.abn.check('1234567901');
     assert.strictEqual(short.ok, false); assert.strictEqual(short.why, 'An ABN is 11 digits.');
-    // 51824753557: sum 535, 535 mod 89 = 1, not 0
-    const bad = AU.abn.check('51824753557');
+    // 12345679017: the last digit is one more, so the weighted sum is 19 over a multiple of 89, not 0
+    const bad = AU.abn.check('12345679017');
     assert.strictEqual(bad.ok, false); assert.ok(/check digits do not match/.test(bad.why));
-    assert.strictEqual(AU.abn.valid('51824753556'), true); assert.strictEqual(AU.abn.valid(null), false);
+    assert.strictEqual(AU.abn.valid('12345679016'), true); assert.strictEqual(AU.abn.valid(null), false);
   });
 
   await ok('CTRY-29 kyb risk: INR and USD are two groups, never one sum; null / zero / no-currency rows stated, not valued', async () => {

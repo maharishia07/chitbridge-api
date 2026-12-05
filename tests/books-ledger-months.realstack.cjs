@@ -42,7 +42,7 @@ const { RUN, newShop, sale, same } = require('./lib/books-realdb.cjs');
       expect(want.length === 2 && same(got, want), 'api ' + JSON.stringify(got) + ' vs owner statement ' + JSON.stringify(want));
     });
     await kase('LM-4', 'AU shop, accrual: a sale paid A$1,100.00 (GST 100.00) and a purchase unpaid A$550.00 (GST 50.00) in October -> still to pay 5000 (output 10000 less input 5000); gstStillToPay equals gstPayableAt', async () => {
-      const au = await freshShop(RUN + 'a', 'Still owed au', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' } });
+      const au = await freshShop(RUN + 'a', 'Still owed au', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' } });
       ok(await j('/api/books/enable', { method: 'POST', token: au.token }), 'books on');
       const sup = ok(await j('/api/relationships/suppliers', { method: 'POST', token: au.token, body: { name: 'Cash basis supplier ' + RUN } }), 'supplier').b.supplier || {};
       const supplier = sup.supplier_identity_id || sup.supplier_entity_id || sup.party_id || sup.id;

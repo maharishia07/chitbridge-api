@@ -48,7 +48,7 @@ ok('AE: a short TRN is said beside the box and NOT carried', () => {
   const p = page('AE', '1234'); assert(p.box.cgstinsay.hidden === false && /15 digits/.test(p.box.cgstinsay.textContent)); assert.strictEqual(p.__f.billCustomerOf(null, 1).gstin, undefined);
 });
 ok('AU: the ABN check is the pack\'s (11 digits)', () => {
-  assert.strictEqual(page('AU', '51824753556').__f.billCustomerOf(null, 1).gstin, '51824753556'); assert.strictEqual(page('AU', '5182').__f.billCustomerOf(null, 1).gstin, undefined);
+  assert.strictEqual(page('AU', '12345679016').__f.billCustomerOf(null, 1).gstin, '12345679016'); assert.strictEqual(page('AU', '5182').__f.billCustomerOf(null, 1).gstin, undefined);
 });
 ok('IN: the GSTIN checksum decides (no registry row)', () => {
   assert.strictEqual(page('IN', '29AABCU9603R1ZJ').__f.billCustomerOf(null, 1).gstin, '29AABCU9603R1ZJ'); assert.strictEqual(page('IN', '29AABCU9603R1ZK').__f.billCustomerOf(null, 1).gstin, undefined);

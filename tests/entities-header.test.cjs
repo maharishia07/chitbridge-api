@@ -103,7 +103,7 @@ const srv = app.listen(0, '127.0.0.1', async () => {
 
     /* AU-WORDS (2026-10-15): the checks are the shop's PACK's — an AU shop is never asked for a PAN or a GSTIN; AE asks for its trade licence; no country → neutral words */
     const labelsOf = (r) => r.j.trade_ready.checks.map((c) => c.key + ':' + c.label).join();
-    planted = base(); planted.me.country = 'AU'; planted.me.gstn = '51824753556'; planted.compliance = [];
+    planted = base(); planted.me.country = 'AU'; planted.me.gstn = '12345679016'; planted.compliance = [];
     const au = await get();
     t('AU shop: Address · Phone · ABN · ACN · GST registration (CMP-13) — no PAN, no GSTIN anywhere', labelsOf(au) === 'address:Address proven,phone:Phone verified,tax_id:ABN,acn:ACN on file,gst_registration:GST registration' && !/GSTIN|PAN/.test(JSON.stringify(au.j.trade_ready)), labelsOf(au));
     t('AU shop: the ABN on file -> tax_id done', ck(au, 'tax_id') === true);

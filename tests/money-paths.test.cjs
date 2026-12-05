@@ -40,7 +40,7 @@ const OTHER = '33333333-3333-4333-8333-333333333333';
 /** the shop and its buyer for each country — the SELLER's country decides the pack; the buyer is a registered business in the same country (IN: another state) */
 const WORLD = {
   IN: { shop: { country: 'IN', gstn: '33AABCK1234F1Z6' }, buyer: { country: 'IN', gstn: '29BBBBB0000B1Z5' }, rate: 5, currency: 'INR' },
-  AU: { shop: { country: 'AU', gstn: '51824753556' }, buyer: { country: 'AU', gstn: '53004085616' }, rate: 10, currency: 'AUD' },
+  AU: { shop: { country: 'AU', gstn: '12345679016' }, buyer: { country: 'AU', gstn: '98765432122' }, rate: 10, currency: 'AUD' },
   AE: { shop: { country: 'AE', gstn: '100123456700003' }, buyer: { country: 'AE', gstn: '100765432100003' }, rate: 5, currency: 'AED' }
 };
 let ACTIVE = 'IN';

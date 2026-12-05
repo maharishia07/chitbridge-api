@@ -15,7 +15,7 @@ async function captureTax() {
     X.SHOP.items = [{ item_id: 'P1', item_data: { name: 'Ponni Rice', price: 118, gst_rate: 18 } }, { item_id: 'P2', item_data: { name: 'Ink' } }];
     keep('POST', '/api/tax/compute', await X.call('POST', '/api/tax/compute', { lines: [{ item_id: 'P1', qty: 2 }, { name: 'Milk', qty: 1, price: 30, gst_rate: 0 }] }));
     keep('GET', '/api/facts/tax-lab', await X.call('GET', '/api/facts/tax-lab'));
-    X.SHOP.row = X.shopRow({ gstin: '51824753556', name: 'Milk Bar', country: 'AU', policy: { price_includes_tax: 'no' } });
+    X.SHOP.row = X.shopRow({ gstin: '12345679016', name: 'Milk Bar', country: 'AU', policy: { price_includes_tax: 'no' } });
     keep('POST', '/api/tax/compute', await X.call('POST', '/api/tax/compute', { lines: [{ name: 'Flat white', qty: 1, price: 5, gst_rate: 10 }] }));
     keep('POST', '/api/tax/compute', await X.call('POST', '/api/tax/compute', { lines: [{ name: 'A', qty: 0, price: 1 }] }));
     keep('POST', '/api/tax/compute', await X.call('POST', '/api/tax/compute', { lines: [{ item_id: 'NOPE', qty: 1 }] }));

@@ -16,8 +16,8 @@ const IDS = {
   [SHOP]: { identity_id: SHOP, gstn: '33AAAAA0000A1Z5', display_name: 'Mayur Traders', country: 'IN', policy_flags: { price_includes_tax: 'no' } },
   [KA]: { identity_id: KA, gstn: '29BBBBB0000B1Z5', display_name: 'Bengaluru Autos', country: 'IN', policy_flags: {} },
   [TN]: { identity_id: TN, gstn: '33CCCCC0000C1Z5', display_name: 'Chola Auto Care', country: 'IN', policy_flags: {} },
-  [AUS]: { identity_id: AUS, gstn: '51824753556', display_name: 'Sydney Supplies', country: 'AU', policy_flags: { price_includes_tax: 'no' } },
-  [AUB]: { identity_id: AUB, gstn: '53004085616', display_name: 'Perth Buyer', country: 'AU', policy_flags: {} },
+  [AUS]: { identity_id: AUS, gstn: '12345679016', display_name: 'Sydney Supplies', country: 'AU', policy_flags: { price_includes_tax: 'no' } },
+  [AUB]: { identity_id: AUB, gstn: '98765432122', display_name: 'Perth Buyer', country: 'AU', policy_flags: {} },
 };
 require.cache[require.resolve(path.join(API, 'db'))] = { exports: {
   query: async (sql, params) => {
