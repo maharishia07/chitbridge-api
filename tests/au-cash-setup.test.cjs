@@ -55,6 +55,15 @@ test('the real AU pack reads cash: the basis question offers it takeable, accrua
   assert.ok(cash && !cash.coming, 'cash is takeable (the pack carries returns.basis)');
   assert.ok(accrual && !accrual.coming);
 });
+test('accrual is the FIRST option: a harness that answers every ask with its first option lands on accrual, never on cash by position', async () => {
+  const ask = A.asksOf(regulation.packFor('AU')).find((a) => a.key === 'basis');
+  assert.equal(ask.options[0].value, 'accrual');
+  const firsts = {};
+  for (const a of A.asksOf(regulation.packFor('AU'))) firsts[a.key] = a.options.find((o) => !o.coming).value;
+  const out = await save('AU', { particulars: firsts });
+  assert.equal(out.asked.basis, 'accrual');
+  assert.deepEqual(TB.timelineOf(GOV.tax_registration.asked), [], 'no cash row');
+});
 test('AU setup with cash: kept, and the dated basis reads cash from the beginning', async () => {
   const out = await save('AU', { particulars: { basis: 'cash' } });
   assert.equal(out.asked.basis, 'cash');
