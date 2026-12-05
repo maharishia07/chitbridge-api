@@ -138,6 +138,7 @@ of file each thing is; this says what already does the job.
 | 36 | `reason` | `lab-kit.js` | W9: |
 | 35 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 35 | `head` | `list-ctl.js` |  |
+| 35 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 35 | `group` | `identity.js` | again in a different costume. |
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 34 | `form` | `accounts-shell-unsaved.js` |  |
@@ -149,7 +150,6 @@ of file each thing is; this says what already does the job.
 | 34 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
-| 34 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 34 | `governance` | `home-facts.js` |  |
 | 34 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 33 | `card` | `cap-shop.js` |  |
