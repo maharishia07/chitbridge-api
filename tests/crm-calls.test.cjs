@@ -36,9 +36,9 @@ D.pre = async (sql, p) => {
     const open = D.followups.filter((f) => f.owner === p[0] && !f.done_at).map((f) => ({ followup_id: f.followup_id, party_id: f.party_id, what: f.what, due_at: f.due_at, assignee_user_id: f.assignee_user_id, holder_name: f.assignee_user_id === 'E1' ? 'Ena' : null, src: 'followup' }));
     const touched = new Set(D.followups.concat(D.interactions).filter((x) => x.owner === p[0]).map((x) => x.party_id));
     const fresh = D.cust.filter((c) => c.owner === p[0] && c.added_via === 'lead' && !c.txn_count && !touched.has(c.party_id)).map((c) => ({ followup_id: null, party_id: c.party_id, what: null, due_at: null, assignee_user_id: null, src: 'new' }));
-    /* W-46: only the ids crm.leadIds hands in ($7) may be 'new' rows, and only when the statement says so (the clause is the guard) */
-    const only = /ANY($7::uuid[])/.test(sql) ? new Set(p[6]) : null;
-    if (only) fresh.splice(0, fresh.length, ...fresh.filter((x) => only.has(x.party_id)));
+    /* W-46: Postgres drops an untouched lead whose latest stage is 'customer' only when the statement says so (the clause is the guard) */
+    const left = /st\.grp IS DISTINCT FROM 'customer'/.test(sql) ? new Set(MEM.filter((m) => m.kind === 'lead_stage' && m.grp === 'customer').map((m) => m.item_id)) : new Set();
+    fresh.splice(0, fresh.length, ...fresh.filter((x) => !left.has(x.party_id)));
     const all = open.concat(fresh).map((x) => Object.assign(x, { party_name: (D.cust.find((c) => c.party_id === x.party_id) || {}).display_name, phone: '+919840011111', last_outcome: null, last_at: null, stage: 'lead' }));
     /* W2-CRM: the window counts every row carries ($4 = the start of the shop's today) and the page ($5 LIMIT, null = all · $6 OFFSET), as Postgres answers */
     const counts = { total_rows: all.length, late_rows: all.filter((x) => x.due_at && x.due_at < p[3]).length, today_rows: all.filter((x) => x.due_at && x.due_at >= p[3]).length };
@@ -54,8 +54,6 @@ D.pre = async (sql, p) => {
   if (/^SELECT EXISTS \(SELECT 1 FROM customer_list c WHERE c\.owner_entity_id = \$1 AND c\.customer_identity_id = \$2 AND .*\) AS ok/.test(sql)) return { rows: [{ ok: D.cust.some((r) => r.owner === p[0] && r.party_id === p[1]) }] };
   return null;
 };
-/* the real crm.leadIds is list(view:'leads') (isLead); here it is the stub's own answer, so the call desk's use of it is what this file pins */
-require('../lib/crm').leadIds = async () => D.cust.filter((c) => c.added_via === 'lead' && !c.txn_count && !MEM.some((m) => m.item_id === c.party_id && m.kind === 'lead_stage' && m.grp === 'customer')).map((c) => c.party_id);
 const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
 
 (async () => {
@@ -141,7 +139,6 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     MEM.push({ membership_id: 'mc', entity_id: 'E1', item_id: P(1), kind: 'lead_stage', grp: 'customer', at: new Date().toISOString() });
     const after = (await t.get('/calls')).body.calls.map((c) => c.party_id);
     assert.ok(!after.includes(P(1)), 'moved to Customer: gone from the call desk');
-    assert.ok(/crm').leadIds(owner)/.test(require('fs').readFileSync(path.join(API, 'lib/crm-calls.js'), 'utf8')) && !/st.grp IS DISTINCT FROM/.test(require('fs').readFileSync(path.join(API, 'lib/crm-calls.js'), 'utf8')), 'the call desk asks the one lead reader, no copy of the rule in SQL');
     MEM.pop();
   });
   console.log(pass + ' checks'); process.exit(process.exitCode || 0);

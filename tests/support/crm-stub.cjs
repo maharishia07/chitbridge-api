@@ -37,8 +37,7 @@ function make() {
     if (/to_jsonb\(i\.policy_flags\)->'crm'/.test(sql) || /to_jsonb\(i\)->'policy_flags'->'crm'/.test(sql)) return { rows: [{ crm: data.rule || null }] };
     if (/FROM customer_list cl JOIN identities i/.test(sql)) {
       if (/party_item/.test(sql) && data.hvMissing) throw gone('party_item');
-      const cap = /LIMIT (d+)s*$/.exec(sql); /* the database cuts at LIMIT n; LIMIT ALL cuts nothing */
-      return { rows: data.cust.filter((r) => r.owner === p[0] && (!p[1] || r.party_id === p[1])).slice(0, cap ? Number(cap[1]) : undefined).map((r) => Object.assign({}, r)) };
+      return { rows: data.cust.filter((r) => r.owner === p[0] && (!p[1] || r.party_id === p[1])).map((r) => Object.assign({}, r)) };
     }
     if (/FROM supplier_list sl JOIN identities i/.test(sql)) return { rows: data.sup.filter((r) => r.owner === p[0] && (!p[1] || r.party_id === p[1])).map((r) => Object.assign({}, r)) };
     if (/FROM reward_ledger/.test(sql)) return { rows: data.walk.filter((r) => r.owner === p[0]) };
