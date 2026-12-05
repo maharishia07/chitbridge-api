@@ -1,5 +1,6 @@
 'use strict';
 // @type: unit
+// @guard
 /**
  * country-setup-signup.test.cjs - lib/country-setup-signup.js: the sign-up side of country setup (the browser's guess, the offer, the accepted country), pure paths only, no database.
  * OWNS      one case per rule: the guess is refused when nothing usable was sent (fail closed: null, never India), the offer takes the pack's zone by the stated order,

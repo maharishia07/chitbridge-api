@@ -1,5 +1,6 @@
 'use strict';
 // @type: unit
+// @guard
 /**
  * setupfacts-one-number.test.cjs - W-04 (walk 5 Dec 2026): ONE business fact, the tax number, ONE reader (tax-facts.taxNumberOf / displayTaxNumberOf).
  * FINDING   country setup read the setup answer's copy before the column Your business writes; Trade ready read the vault row first.
