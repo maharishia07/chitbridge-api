@@ -1,10 +1,10 @@
+// @guard
 /**
  * tests/books-cash-negative.test.cjs — CASH ON HAND WENT BELOW ZERO (To do kind cash_below_zero; lib/books-cash-negative.js).
  *
  * OWNS      the proof both ways: a day that closes under zero → one row naming that day; a drawer never under zero → no row. Pure fold fixtures + the row through todo() on the in-memory books.
  * CALLED BY the test library (api T1). Needs the books engines: BOOKS_ENGINES_SRC=C:/dev/chitbridge-engines/src.
  * CARD      16-finance/cash-position
- * @guard
  */
 'use strict';
 const path = require('path');
