@@ -17,11 +17,16 @@ process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = '';
 const store = require('../lib/books-store');
 
-const text = store.soldEntriesSql('$1', { from: '$2', to: '$3' });
-assert.ok(/event_type = ANY\(ARRAY\[[^\]]*'walkin_day'[^\]]*'manual'[^\]]*\]::text\[\]\)/.test(text), 'a hand-written journal (manual) is among the entries the SOLD rule reads');
-console.log('   ok   the SOLD rule reads the journal kind beside the till kinds');
-assert.ok(/h\.event_type <> 'manual' OR k\.sales_ex <> 0/.test(text), 'a journal counts only when it touches a sales ledger');
+const all = store.soldEntriesSql('$1', { from: '$2', to: '$3', scope: 'all' });
+const till = store.soldEntriesSql('$1', { from: '$2', to: '$3', scope: 'till' });
+const fallback = store.soldEntriesSql('$1', { from: '$2', to: '$3' });
+assert.ok(/event_type = ANY\(ARRAY\[[^\]]*'walkin_day'[^\]]*'manual'[^\]]*\]::text\[\]\)/.test(all), "scope 'all': a hand-written journal (manual) is among the entries the SOLD rule reads");
+console.log("   ok   scope 'all' reads the journal kind beside the till kinds (Overview Sales, Trend, the practice)");
+assert.ok(!/'manual'\]/.test(till) && !/'manual'\]/.test(fallback) && !/'manual',/.test(till), "scope 'till' (and the default) never reads a journal: Home's Till card is takings at the till");
+console.log("   ok   scope 'till' (the default) is the till kinds only (Home's Till card)");
+assert.ok(/h\.event_type <> 'manual' OR k\.sales_ex <> 0/.test(all), 'a journal counts only when it touches a sales ledger');
 console.log('   ok   a journal with no sales line (capital, contra, depreciation) is never a sale');
-assert.ok(/h\.reverses_entry_id IS NULL/.test(text) && /NOT EXISTS \(SELECT 1 FROM journal_entry r/.test(text), 'a reversed journal sale and its reversal are left out, like any sale');
+assert.ok(/h\.reverses_entry_id IS NULL/.test(all) && /NOT EXISTS \(SELECT 1 FROM journal_entry r/.test(all), 'a reversed journal sale and its reversal are left out, like any sale');
 console.log('   ok   a reversed journal sale is left out');
-console.log('\n  ✓ 3 passed');
+console.log('
+  ✓ 4 passed');

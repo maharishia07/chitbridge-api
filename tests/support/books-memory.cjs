@@ -276,7 +276,7 @@ function create() {
     async soldByDay(db, e, bound) {
       const kinds = ['walkin_day', 'sale_bill', 'credit_given', 'return'], tenders = ['cash', 'upi', 'card', 'bank'], soldRoles = tenders.concat('debtors');
       const days = new Map(), acct = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {};
-      const touchesSales = (h) => T.lines.some((l) => l.entry_id === h.entry_id && /^sales/.test(String(acct(l).role || ''))); T.entries.filter((h) => h.entity_id === e && (kinds.indexOf(h.event_type) >= 0 || (h.event_type === 'manual' && touchesSales(h))) && !h.reverses_entry_id && !T.entries.some((r) => r.entity_id === e && r.reverses_entry_id === h.entry_id)).forEach((h) => {
+      const touchesSales = (h) => T.lines.some((l) => l.entry_id === h.entry_id && /^sales/.test(String(acct(l).role || ''))); T.entries.filter((h) => h.entity_id === e && (kinds.indexOf(h.event_type) >= 0 || (bound && bound.scope === 'all' && h.event_type === 'manual' && touchesSales(h))) && !h.reverses_entry_id && !T.entries.some((r) => r.entity_id === e && r.reverses_entry_id === h.entry_id)).forEach((h) => {
         const day = ymd(h.posting_date);
         if ((bound && bound.from && day < bound.from) || (bound && bound.to && day > bound.to)) return;
         const lines = T.lines.filter((l) => l.entry_id === h.entry_id && soldRoles.indexOf(acct(l).role) >= 0);
@@ -292,7 +292,7 @@ function create() {
     async soldTotals(db, e, ranges) {
       const out = [];
       for (const r of ranges || []) {
-        const days = await this.soldByDay(db, e, { from: r.from, to: r.to }), cur = new Set(days.map((d) => d.sold.currency).filter(Boolean)), mixed = cur.size > 1 || cur.has('*mixed*');
+        const days = await this.soldByDay(db, e, { from: r.from, to: r.to, scope: r.scope }), cur = new Set(days.map((d) => d.sold.currency).filter(Boolean)), mixed = cur.size > 1 || cur.has('*mixed*');
         const sum = (k) => (mixed ? null : days.reduce((t, d) => t + d[k].minor, 0)), currency = mixed ? '*mixed*' : [...cur][0] || null;
         out.push({ from: r.from, to: r.to, sold: { minor: sum('sold'), currency }, taken: { minor: sum('taken'), currency }, bills: days.reduce((t, d) => t + d.bills, 0), entries: days.length, through: days.length ? days[days.length - 1].day : null, first: days.length ? days[0].day : null });
       }
