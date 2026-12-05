@@ -734,24 +734,24 @@ async function verify(req, res) {
       // AUTO-MINT the governance stamp onto the CHOSEN vertical (else the default). BEST-EFFORT — can never fail verification.
       try {
         const chosen = (req.body.constitution && String(req.body.constitution).trim()) || 'base';
-        let constitutionRow = (
+        let c = (
           await query(
             `SELECT constitution_key, version FROM constitution WHERE constitution_key = $1 AND active = true ORDER BY (is_default IS TRUE) DESC, minted_at DESC LIMIT 1`,
             [chosen]
           )
         ).rows[0];
-        if (!constitutionRow) constitutionRow = (await query(`SELECT constitution_key, version FROM constitution WHERE is_default = true AND active = true LIMIT 1`)).rows[0];
-        if (constitutionRow) {
+        if (!c) c = (await query(`SELECT constitution_key, version FROM constitution WHERE is_default = true AND active = true LIMIT 1`)).rows[0];
+        if (c) {
           // place the entity on the INSTALLATION that serves its vertical (service-desk → the Mexico platform), else default
           /* GOV-SPIN: else THIS installation (INSTALLATION_KEY) — a spin's shops were stamped India's platform-0 */
           let installKey = require('../lib/country-setup').installationKey();
           /* …and THIS installation first when it serves the vertical — platform-0 also serves 'base', and created_at alone picked it on every spin */
           try {
-            const ir = await query(
+            const installationRow = await query(
               `SELECT installation_key FROM installation WHERE vertical_key = $1 AND active = true ORDER BY (installation_key = $2) DESC, created_at LIMIT 1`,
-              [constitutionRow.constitution_key, installKey]
+              [c.constitution_key, installKey]
             );
-            if (ir.rows[0]) installKey = ir.rows[0].installation_key;
+            if (installationRow.rows[0]) installKey = installationRow.rows[0].installation_key;
           } catch (e) {
             require('../lib/logger').warn('signin.verify: installation lookup failed — the shop is stamped on this installation', {
               installKey,
@@ -764,22 +764,22 @@ async function verify(req, res) {
            * The stamp moves only when THIS request named the constitution it got ($5); otherwise an existing row is refreshed
            * (version, installation) only while it is already on the same constitution — a different key is kept as chosen.
            */
-          const named = !!(req.body.constitution && String(req.body.constitution).trim() === constitutionRow.constitution_key);
+          const named = !!(req.body.constitution && String(req.body.constitution).trim() === c.constitution_key);
           const st = await withEntity(identity.identity_id, (cl) =>
             cl.query(
               `INSERT INTO entity_governance (entity_id, constitution_key, constitution_version, installation_key) VALUES ($1,$2,$3,$4)
              ON CONFLICT (entity_id) DO UPDATE SET constitution_key = EXCLUDED.constitution_key, constitution_version = EXCLUDED.constitution_version, installation_key = EXCLUDED.installation_key, minted_at = now()
              WHERE $5::boolean OR entity_governance.constitution_key = EXCLUDED.constitution_key`,
-              [identity.identity_id, constitutionRow.constitution_key, constitutionRow.version, installKey, named]
+              [identity.identity_id, c.constitution_key, c.version, installKey, named]
             )
           );
           if (st && st.rowCount === 0) {
             require('../lib/logger').info('signin.verify: the shop keeps its own constitution — a sign-in does not re-stamp it', {
               entity: identity.identity_id,
-              offered: constitutionRow.constitution_key
+              offered: c.constitution_key
             });
           } else {
-            mintedConstitution = require('../lib/versionref').format(constitutionRow.constitution_key, constitutionRow.version);
+            mintedConstitution = require('../lib/versionref').format(c.constitution_key, c.version);
             console.log(`Entity minted: ${identity.identity_id} → ${mintedConstitution} on ${installKey}`);
           }
         }
