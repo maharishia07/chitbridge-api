@@ -20028,7 +20028,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 147,
-   "hash": "3df300b386698e20",
+   "hash": "15ccf84f53cd3478",
    "does": "A party id in -> we read that party's record with its relationship totals, points and open follow-ups -> the party record, or not-your-party.",
    "errors": {
     "count": 0,
@@ -20133,7 +20133,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-04 PR#1711 RE-SIGN at 3df300b386698e20 (head c494376f7, diff read; 13 machine columns true on a fresh generation, register --check no FAIL): the party record gains dues.overdue_days (integer or null), same helper, shape node and FIELDS row present | cb-api independent review (not the builder) 2026-11-30 PR#1576 at 7bc55a91d, register regenerated at that head, route diff 4701267a4..7bc55a91d read: record carries the same additive named money keys from the one reader; seat whitelist views in the shape file; unknown:true (200) when the books read fails, never 0; a foreign id is still the one 404. 13 machine columns read true on the register row at ddb5fb9c13d9272b. The future-dated-bill cut belongs to cb-crm/cb-finance, not this sign-off. stage2",
+    "signed_off_by_date": "cb-api 2026-12-05 PR#1742 stage2 RE-SIGN #2 at 15ccf84f53cd3478: the hash moved because routes/crm.js GET /parties/:id now lists is_lead in its explicit res.json key list (the key readerFacts derives once through crm.isLead was being dropped by that list). Diff read: one key added to the answer, no status, code, chain or input change; is_lead is in the closed output schema and web-api.json, FIELDS row present, pinned by tests/crm-traded.test.cjs (source pin on the key list). Existing readers unaffected. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
