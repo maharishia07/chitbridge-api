@@ -48,4 +48,4 @@ files.filter((f) => f !== me && !/\.(png|jpe?g|gif|ico|woff2?|pdf|zip|gz)$/i.tes
   hitsIn(text).forEach((h) => found.push(f + ': ' + h));
 });
 assert.deepStrictEqual(found, [], 'a known-real registration number is in a sample/fixture/demo file: use tests/helpers/sample-identity.js and regenerate the goldens');
-console.log('sample-no-real-ids: ok (' + files.length + ' files scanned)');
+console.log('sample-no-real-ids: ok (' + files.length + ' files scanned) · ' + (files.length + KNOWN_REAL.length) + ' checks');
