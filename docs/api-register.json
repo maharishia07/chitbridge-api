@@ -7323,7 +7323,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1196,
-   "hash": "e17ed8093c12c422",
+   "hash": "e1c2f973743ae552",
    "does": "A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.",
    "errors": {
     "count": 1,
@@ -7435,7 +7435,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1652 RE-SIGN at e17ed8093c12c422 (head 35e18c9ef): read git diff origin/develop of routes/books.js + lib/bank-open.js. Handler: renames e/h to entity/handle, passes chart+shopDay to openDocuments (card_sales, additive, read-only via books-card-clearing.openCard), and moves the rail_chits mapper verbatim into lib/bank-open.railChitsOf (same fields, same acting_for_grant payment_advice withholding C6). Same chain (auth, moneyReader, on, checked), same 400 window refusal, no new error code or status, no new input; response keys unchanged except books.card_sales, closed {code,open_minor,currency,since} all required in api-output-shapes.json; 13 machine columns true on fresh generation (register hash e17ed8093c12c422); no business-behaviour change to other readers. | prior: cb-api 2026-12-03 PR#1652 RE-SIGN at f583f470b1ff3d65, conditional on CI green at the final head: commit a73a77715 moved the hash after the d148967dd sign; diff read, routes/books.js rail handler only renames e to entity and h to handle (no behaviour), plus an in-memory store line and a test line; 13 machine columns true. | prior: cb-api 2026-12-03 PR#1652 W-56 re-sign at d148967dd: read routes/books.js diff (handler passes chart + shopDay to openDocuments; same chain, auth moneyReader, 400 window, no new error), lib/bank-open.js + books-card-clearing.openCard (read-only, the one FIFO reader, unsettledCard unchanged), api-output-shapes.json card_sales closed {code,open_minor,currency,since} all required, FIELDS row; additive key, no behaviour change to other readers; 13 machine columns true; conditional on CI green at final head.",
+    "signed_off_by_date": "cb-api 2026-12-04 PR#1725 RE-SIGN at e1c2f973743ae552 (head 7d7016679, diff read; 13 machine columns true on a fresh generation, register --check no FAIL): books.parties[] gains gstin (string or null): derived read-only from the ONE party record (lib/party-fields.gstinOf: the shop's own party_tax_id GSTIN, else the identity's gstn, else null) through one entity-scoped read (taxIdsByParty, parameterised); closed output shape node lists gstin as string|null, web-api.json example and FIELDS row present, no new error code or status, unknown-key shape unchanged; bank-open split into partyRow/railChitOf/kindsOf with no behaviour change; the cost-blind rule on supplier rows is untouched | cb-api 2026-12-03 PR#1652 RE-SIGN at e17ed8093c12c422 (head 35e18c9ef): read git diff origin/develop of routes/books.js + lib/bank-open.js. Handler: renames e/h to entity/handle, passes chart+shopDay to openDocuments (card_sales, additive, read-only via books-card-clearing.openCard), and moves the rail_chits mapper verbatim into lib/bank-open.railChitsOf (same fields, same acting_for_grant payment_advice withholding C6). Same chain (auth, moneyReader, on, checked), same 400 window refusal, no new error code or status, no new input; response keys unchanged except books.card_sales, closed {code,open_minor,currency,since} all required in api-output-shapes.json; 13 machine columns true on fresh generation (register hash e17ed8093c12c422); no business-behaviour change to other readers. | prior: cb-api 2026-12-03 PR#1652 RE-SIGN at f583f470b1ff3d65, conditional on CI green at the final head: commit a73a77715 moved the hash after the d148967dd sign; diff read, routes/books.js rail handler only renames e to entity and h to handle (no behaviour), plus an in-memory store line and a test line; 13 machine columns true. | prior: cb-api 2026-12-03 PR#1652 W-56 re-sign at d148967dd: read routes/books.js diff (handler passes chart + shopDay to openDocuments; same chain, auth moneyReader, 400 window, no new error), lib/bank-open.js + books-card-clearing.openCard (read-only, the one FIFO reader, unsettledCard unchanged), api-output-shapes.json card_sales closed {code,open_minor,currency,since} all required, FIELDS row; additive key, no behaviour change to other readers; 13 machine columns true; conditional on CI green at final head.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -34150,8 +34150,7 @@
    },
    "reads": [
     "customer_list",
-    "identities",
-    "party_tax_id"
+    "identities"
    ],
    "writes": [],
    "money": true,
@@ -34795,7 +34794,6 @@
    "reads": [
     "identities",
     "installation",
-    "party_tax_id",
     "supplier_list"
    ],
    "writes": [],

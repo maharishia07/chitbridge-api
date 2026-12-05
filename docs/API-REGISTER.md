@@ -4192,7 +4192,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Optional segment filter -> we list the shop's customers with their segment, contacts and groups -> the customers.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money y (derived)
 - effect: offline online-only · round trips 2 (wire 10; share app.html 2/109, cap-definitions.js 2/17) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): customer_list, identities, party_tax_id · writes (derived): - · callers: app.html, cap-definitions.js · actions: -
+- reads (derived): customer_list, identities · writes (derived): - · callers: app.html, cap-definitions.js · actions: -
 
 **GET /api/relationships/customers/:id/rewards** · relationships · cb-crm · meets standard
 - does: A customer id in -> we read their reward points with their worth, the next reward and recent movements -> the points picture, or no programme.
@@ -4222,7 +4222,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Nothing but the signed-in shop -> we list its suppliers with what each publicly shares and whether they have a catalogue -> the suppliers.
 - errors: 0 code(s) [-] · statuses 400, 401, 500 · money y (derived)
 - effect: offline online-only · round trips 4 (wire 10; share app.html 4/109, cap-admin.js 4/119, cap-chit2.js 4/15) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): identities, installation, party_tax_id, supplier_list · writes (derived): - · callers: app.html, cap-admin.js, cap-chit2.js, cap-suppliers.js · actions: -
+- reads (derived): identities, installation, supplier_list · writes (derived): - · callers: app.html, cap-admin.js, cap-chit2.js, cap-suppliers.js · actions: -
 
 **GET /api/relationships/suppliers/:supplier_entity_id/catalogue** · relationships · cb-crm · meets standard
 - does: A supplier id from the shop's own list -> we read that supplier's catalogue columns and products for drafting an order -> the catalogue, or not-on-your-list.
