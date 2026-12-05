@@ -2704,6 +2704,7 @@
     "period.part_to",
     "period.stagger",
     "period.state",
+    "period_choices",
     "periods[].closed",
     "periods[].due_rule",
     "periods[].part_to",

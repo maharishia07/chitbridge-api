@@ -2546,7 +2546,7 @@ router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async 
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
     /* the pack's return, every key it can carry named (S34); a key this return does not carry is undefined, and JSON leaves it out */
     // prettier-ignore
-    res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, needs_code: form.needs_code, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, credit_waiting: form.credit_waiting, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers });
+    res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, needs_code: form.needs_code, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, credit_waiting: form.credit_waiting, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers, period_choices: form.period_choices });
   } catch (err) {
     if (err && err.code === 'RETURN_FROM_RAIL') return res.json(returnFromRailAnswer(err));
     problem(req, res, refusalOf(err, req));
@@ -2602,7 +2602,7 @@ async function fxSuggestionOf(entity, req, ready) {
   return withEntity(entity, (handle) => FXR.suggest(handle, entity, textOf(req.query.from).toUpperCase(), curOf(req), textOf(req.query.suggest_for)));
 }
 /** the country pack's FX rule as the screen reads it: the standard, the tax-rate rule and the official source's name (null where the pack names none) */
-const fxRuleOf = (fx) => ({ standard: fx.standard || null, tax_rate_rule: fx.tax_rate_rule || null, official_name: fx.official_name || null });
+const { fxRuleOf } = require('../lib/screen-words'); /* W-50: the one door; a research note in a pack never reaches the rule line */
 const FX_OWNER_ONLY = 'Only the owner or the shop’s own accountant may add a rate.'; /* UX-222: DECISIONS 22 Nov item 5 — the manager-hat accountant sets FX rates (POST /fx-rates is ownerOrAccountant) */
 function fxMay(req, ready) {
   if (!ready) return { may: false, why: FX_NOT_READY };
@@ -2614,7 +2614,7 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
   try {
     const e = ctx(req),
       ready = await FXR.ready(),
-      fx = B.packOf(req.books).fx || {};
+      packFx = B.packOf(req.books).fx || {};
     const paging = pageLimit.firstPageOf(req.query, FX_PAGE, FX_PAGE_MAX),
       page = await fxPageOf(e, req.query, paging, ready);
     const suggestion = await fxSuggestionOf(e, req, ready);
@@ -2625,7 +2625,7 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
       why: ready ? null : FX_NOT_READY,
       may: { add: fxMay(req, ready) },
       sources: FXR.SOURCES,
-      rule: fxRuleOf(fx),
+      rule: fxRuleOf(packFx),
       rates: page.rows,
       more: page.more,
       next: page.next,
