@@ -16806,7 +16806,7 @@
    "code": "TAX_LEDGER_UNREGISTERED",
    "status": "422",
    "title": "Tax ledger not open to this shop",
-   "shopkeeper": "This shop has not said it is registered for GST or VAT, so a journal cannot be written to a tax ledger. Nothing was posted.",
+   "shopkeeper": "This shop has not said it is registered for tax, so a journal cannot be written to a tax ledger. Nothing was posted.",
    "hint": "Register the shop in Settings, then post the entry, or use a ledger that is not a tax ledger.",
    "owner_area": "accounting",
    "since": "2026-12-05",

@@ -1,3 +1,4 @@
+// @guard
 /**
  * rail-new-1-withdrawn-copy.test.cjs - RAIL-new-1 (TS-2 of the two-sided run, Athi 5 Dec 2026, option B): after the sender withdraws a chit, the recipient's copy LEARNS of it
  * and its status stays its own (lib/chits-cancel-flag: current_status is only the recipient's answer).
@@ -49,10 +50,10 @@ const SELLER = 'a0000000-0000-4000-8000-000000000501', BUYER = 'b0000000-0000-40
   ok('it is the line both shops of a bill see (voided), written once (NOT EXISTS), detail names the sender', /'voided'/.test(log[0]) && /NOT EXISTS \(SELECT 1 FROM state_log/.test(log[0]) && issued.find((i) => /INSERT INTO state_log/.test(i.sql)).params[2] === 'Acme Supplies withdrew this');
   ok('the recipient\'s current_status is never written', !sqls.some((sql) => /SET current_status/.test(sql)));
 
-  const route = fs.readFileSync(path.join(API, 'routes', 'chits.js'), 'utf8');
+  const route = require(path.join(API, 'tools', 'chits-files.cjs')).read(API);
   ok('pin: GET /:chit_id wraps its actions in forWithdrawn with the one reader', /railActions\.forWithdrawn\(/.test(route) && /data\.header\.rows\[0\], bundle\.participants, entity_id/.test(route));
-  const chitMove = fs.readFileSync(path.join(API, 'lib', 'chit-move.js'), 'utf8');
+  const chitMove = fs.readFileSync(path.join(API, 'lib', 'chit-move.js'), 'utf8'); /* pinned on purpose: this exact function lives in the move file */
   ok('pin: the 409 is built by the same builder, with the sender\'s name', /railStatus\.withdrawnBySenderSaid\(_pre\.sender_name, _pre\.purpose\)/.test(chitMove));
   console.log('\n   ' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { console.log('   CRASH ' + (e && e.stack)); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((e) => { console.log('   CRASH ' + (e && e.stack)); process.exitCode = 1; });

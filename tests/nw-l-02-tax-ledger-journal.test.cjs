@@ -1,3 +1,4 @@
+// @guard
 /**
  * nw-l-02-tax-ledger-journal.test.cjs - NW-L-02 (Athi, 5 Dec 2026): a free journal to a GST/VAT ledger is refused in a shop that said it is NOT registered.
  * Hand figures (AUD): Dr Purchases 100.00, Dr GST paid 10.00, Cr Cash 110.00 in an unregistered shop -> refused TAX_LEDGER_UNREGISTERED, nothing posted.
@@ -33,19 +34,21 @@ const S_AU = { enabled: true, walkin_grain: 'bill', country: 'AU', functional_cu
   const journal = (taxAccount, tax) => [{ account: '5000', dr: 100, cr: 0 }, { account: taxAccount, dr: tax, cr: 0 }, { account: '1000', dr: 0, cr: 100 + tax }];
 
   const refused = await run('unregistered', journal('2310', 10));
-  ok('unregistered shop, Dr GST paid 10.00 by code: refused with the one code and a sentence', refused && refused.code === 'TAX_LEDGER_UNREGISTERED' && refused.refused === true && /not said it is registered/.test(refused.message), refused && refused.message);
+  ok('unregistered shop, Dr GST paid 10.00 by code: refused with the one code and a sentence', refused && refused.code === 'TAX_LEDGER_UNREGISTERED' && refused.refused === true && /not said it is registered for tax/.test(refused.message), refused && refused.message);
   for (const spelled of [taxRole, '  2310 ', 'GST PAID', taxRole.toUpperCase()]) ok('the same ledger spelled "' + spelled + '" is refused too', !!(await run('unregistered', journal(spelled, 10))));
   eq('registration unknown: not refused (unknown stays unknown)', await run('unknown', journal('2310', 10)), null);
   eq('registration regular: not refused', await run('regular', journal('2310', 10)), null);
   eq('registration composition: not refused here (its own rule is elsewhere)', await run('composition', journal('2310', 10)), null);
   eq('a 0.00 line on the tax ledger is not judged', await run('unregistered', journal('2310', 0)), null);
+  const thrown = await guard.checkedLines(SHOP, S_AU, journal('2310', 10)).catch((e) => e);
+  ok('checkedLines throws the refusal in an unregistered shop... and hands the lines back otherwise', (countrySetup.registrationOfShop = async () => 'unregistered') && thrown && thrown.code === 'TAX_LEDGER_UNREGISTERED' && (await (async () => { countrySetup.registrationOfShop = async () => 'regular'; return (await guard.checkedLines(SHOP, S_AU, journal('2310', 10))).length; })()) === 3);
   eq('a journal with no tax ledger passes in an unregistered shop', await run('unregistered', [{ account: '5000', dr: 100, cr: 0 }, { account: '1000', dr: 0, cr: 100 }]), null);
 
   const manual = fs.readFileSync(path.join(H.API, 'lib', 'books-manual.js'), 'utf8');
   const route = fs.readFileSync(path.join(H.API, 'routes', 'books.js'), 'utf8');
-  ok('pin: BUILD.journal (POST /events, POST /preview) asks the one check', /async journal\(x, body\)[\s\S]{0,400}refuseUnregisteredTaxLines\(x\.entity, x\.s, lines\)/.test(manual));
-  ok('pin: POST /entries asks the same check', /refuseUnregisteredTaxLines\(entity, req\.books, typedLines\)/.test(route));
+  ok('pin: BUILD.journal (POST /events, POST /preview) asks the one check', /async journal\(x, body\)[\s\S]{0,600}checkedLines\(x\.entity, x\.s, givenLines/.test(manual));
+  ok('pin: POST /entries asks the same check', /checkedLines\(entity, req\.books, givenLines\(entryBody\.lines/.test(route));
   ok('pin: the code is in the error register', /\| TAX_LEDGER_UNREGISTERED \| 422 \|/.test(fs.readFileSync(path.join(H.API, 'docs', 'ERROR-CODES.md'), 'utf8')));
   summary();
-})().catch((e) => { console.log('   CRASH ' + (e && e.stack)); process.exit(1); });
-function summary() { console.log('\n   ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0); }
+})().catch((e) => { console.log('   CRASH ' + (e && e.stack)); process.exitCode = 1; });
+function summary() { console.log('\n   ' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0; }

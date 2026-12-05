@@ -5418,7 +5418,7 @@ async function markChitPaid(db, press) {
   );
   if (!marked.rows.length) return null;
   await chitPaid.tellPaid(db, entity_id, chit_id); /* RAIL-216: the sender's own timeline learns it (its withdraw asks) */
-  await chitPaid.adviceLine(db, entity_id, chit_id, payment); /* TS-4: and a read-only thread line, the fact and the date (never the amount), for whichever side did not press */
+  await chitPaid.adviceLine(db, entity_id, chit_id, payment, press.shop); /* TS-4: and a read-only thread line, the fact and the date (never the amount), for whichever side did not press */
   return { books };
 }
 /** the payment a Mark-paid press carries (method · ref · amount · note · when · who · the press's own client_ref, H2) */
@@ -5481,7 +5481,7 @@ router.post(
       const payment = pressPayment(req, entity_id);
       const hooks = require('../lib/books-hooks');
       /* an id that is no uuid names no bill: the unknown bill's 404, never a 500 from the cast (gorilla pack 2, GP-8: not-a-bill-N) */
-      const out = trace.UUID_RE.test(chit_id) ? await withEntity(entity_id, (db) => markChitPaid(db, { entity_id, chit_id, payment, acknowledge: req.body.acknowledge, hooks })) : null;
+      const out = trace.UUID_RE.test(chit_id) ? await withEntity(entity_id, (db) => markChitPaid(db, { entity_id, chit_id, payment, acknowledge: req.body.acknowledge, hooks, shop: { name: req.identity.display_name, zone: req.identity } })) : null;
       if (!out) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
       const refusal = paidRefusal(out);
       if (refusal) return problem(req, res, refusal);

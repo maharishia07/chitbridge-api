@@ -1,3 +1,4 @@
+// @guard
 /**
  * ts-settle.test.cjs - TS-1 and TS-3 (Athi, 5 Dec 2026: the two-sided run of 4 Dec).
  * TS-1: a SUPPLIER credit note waits for the buyer's accept, through the SAME buyerGate an invoice uses. Hand figures (AUD): bill 350.00; note 100.00 + 10.00 GST = 110.00.
@@ -58,5 +59,5 @@ eq('books ACCEPTED source = rail-status TAKEN source', K.ACCEPTED.source, RS.TAK
   const invoiceVerdict = K.classify({ chit: Object.assign(chit('pending'), { purpose: 'invoice', business_json: { invoice } }), entry, setting: S_AU, status: 'pending' });
   ok('an invoice still waits on the same words (one gate, goods wording unchanged)', invoiceVerdict.kind === 'queue' && /confirm the goods were received/.test(invoiceVerdict.why), invoiceVerdict.why);
   summary();
-})().catch((e) => { console.log('   CRASH ' + (e && e.stack)); process.exit(1); });
-function summary() { console.log('\n   ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0); }
+})().catch((e) => { console.log('   CRASH ' + (e && e.stack)); process.exitCode = 1; });
+function summary() { console.log('\n   ' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0; }

@@ -60,7 +60,7 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
 
   console.log('\n== AT-F-01 (1129): an order the BUYER withdrew is not accepted by the seller ==');
   const buyerSide = (senderStatus, sender) => ({ query: async (text) => {
-    if (/SELECT sender_entity_id FROM chit_header/.test(text)) return { rows: [{ sender_entity_id: sender || BUYER }], rowCount: 1 };
+    if (/SELECT sender_entity_id, purpose FROM chit_header/.test(text)) return { rows: [{ sender_entity_id: sender || BUYER, purpose: 'task' }], rowCount: 1 };
     if (/FROM chit_participants/.test(text)) return { rows: [{ entity_id: BUYER, current_status: senderStatus }, { entity_id: SELLER, current_status: 'delivered' }], rowCount: 2 };
     return { rows: [], rowCount: 0 };
   } });
