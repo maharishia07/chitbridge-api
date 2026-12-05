@@ -35,11 +35,17 @@ function whyLint(row) {
   return '';
 }
 
+/** the label of a next step: 1 to 8 words; only a deliberate `none` may have none (nothing to do, the card shows nothing). '' when it reads */
+function labelProblem(step) {
+  const words = wordCount(String(step.label || '').trim());
+  const silentNone = step.none && !words;
+  return silentNone || (words && words <= 8) ? '' : 'label must be 1 to 8 words';
+}
+
 /** the label, the link and the id of a next step: '' when they read, else the reason */
 function partsProblem(step) {
-  const words = wordCount(String(step.label || '').trim());
-  if (step.none && !words) return ''; /* a deliberate `none` with no label: nothing to do, the card shows nothing */
-  if (!words || words > 8) return 'label must be 1 to 8 words';
+  const labelBad = labelProblem(step);
+  if (labelBad) return labelBad;
   if (step.link && !/^[/#]\S*$/.test(step.link)) return 'link must be a site path';
   if (step.action && !FIX_ACTIONS.includes(step.action)) return 'action must be one of ' + FIX_ACTIONS.join(', ');
   if (step.none && step.none !== true) return 'none must be true';
