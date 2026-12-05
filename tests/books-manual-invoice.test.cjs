@@ -18,8 +18,8 @@
 const { rig, counter, CUST, SUPP, SHOP } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
 
-const AU = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
-const NZ = { country: 'NZ', currency_code: 'NZD', gstn: '49091850', timezone: 'Pacific/Auckland', policy_flags: { gst_registration: 'regular' } };
+const AU = { country: 'AU', currency_code: 'AUD', gstn: '88100000028', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
+const NZ = { country: 'NZ', currency_code: 'NZD', gstn: null, timezone: 'Pacific/Auckland', policy_flags: { gst_registration: 'regular' } };
 
 /** the shop and the customer as the identities reads would give them (the in-memory db answers neither) */
 function standIn(row) {
@@ -42,6 +42,7 @@ async function runSale(row, figures) {
   const label = row.country + ' ';
 
   inv.onRail = async () => false;
+  T.parties.push({ owner: SHOP, party_id: CUST, party_no: 'C-00001', name: 'Harbour Walk Trading', customer: true, credit_days: 30 }); /* the rig holds a supplier only */
   const sale = { kind: 'sale_invoice', customer: CUST, doc_no: 'INV-1', date: D, due_date: '2026-11-04', price_includes_tax: true, lines: [{ name: 'Fee', qty: 1, unit_price: figures.gross, gst_rate: figures.rate }], client_ref: 'si-1' };
   const first = await q('POST', '/events', sale);
   ok(label + 'sale_invoice posts (200)', first.status === 200 && first.body.ok && first.body.kind === 'sale_invoice' && !first.body.duplicate, JSON.stringify(first.body));
@@ -81,7 +82,7 @@ async function runBill() {
   const inv = require('../lib/books-manual-invoice');
   inv.onRail = async () => true; /* a rail supplier who never sent a chit is NOT refused */
   const klass = ((await q('GET', '/events')).body.picks.expense_class[0] || {}).role;
-  const bill = { kind: 'supplier_bill', supplier: SUPP, class: klass, doc_no: 'B-77', date: '2026-11-05', due_date: '2026-12-05', price_includes_tax: true, supplier_gstin: '51824753556', lines: [{ name: 'Accounting fee', qty: 1, unit_price: 330, gst_rate: 10 }], client_ref: 'sb-1' };
+  const bill = { kind: 'supplier_bill', supplier: SUPP, class: klass, doc_no: 'B-77', date: '2026-11-05', due_date: '2026-12-05', price_includes_tax: true, supplier_gstin: '88100000109', lines: [{ name: 'Accounting fee', qty: 1, unit_price: 330, gst_rate: 10 }], client_ref: 'sb-1' };
   const r = await q('POST', '/events', bill);
   ok('supplier_bill posts (200) even for a supplier on the rail', r.status === 200 && r.body.ok, JSON.stringify(r.body));
   const e = T.entries.find((x) => x.source_ref === 'ev:expense:sb-1' || x.source_ref === 'ev:supplier_bill:sb-1');
