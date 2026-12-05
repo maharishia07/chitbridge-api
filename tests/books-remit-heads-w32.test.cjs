@@ -32,7 +32,7 @@ it('paidRemitOf reads the PAYG debit of a stored payment; none for a pack withou
   assert.deepStrictEqual(R.paidRemitOf(AU108, rows), { payg_withholding: 100000 });
   assert.deepStrictEqual(R.paidRemitOf(AU107, rows), {});
 });
-it('basDue: GST stays payable_minor, PAYG and the total come from the form; each head less what was paid naming the period; an old form owes GST only', () => {
+it('basDue (unit per rule, fail-closed on an unreadable form): GST stays payable_minor, PAYG and the total come from the form; each head less what was paid naming the period; an old form owes GST only', () => {
   assert.deepStrictEqual(R.basDue(form(110000, 100000)), { gst_minor: 110000, payg_minor: 100000, total_minor: 210000, paid_gst_minor: 0, paid_payg_minor: 0, still_gst_minor: 110000, still_payg_minor: 100000, still_total_minor: 210000 });
   const part = R.basDue(form(110000, 100000), { gst_minor: 110000, payg_minor: 40000 });
   assert.strictEqual(part.still_gst_minor, 0);
@@ -50,13 +50,13 @@ it('matchLodged: Q1 lodged (GST 110000 + W2 100000) and a Q2 pay run: the paymen
   assert.strictEqual(found.match.still_gst_minor, 110000);
   assert.strictEqual(found.match.still_payg_minor, 100000);
 });
-it('matchLodged: the amount equal to two periods still-to-pay totals is asked, with both listed', () => {
+it('matchLodged refusal path: the amount equal to two periods still-to-pay totals is asked, with both listed', () => {
   const found = R.matchLodged([due('Q1', 110000, 100000), due('Q2', 100000, 110000)], 210000, words);
   assert.match(found.why, /More than one lodged BAS comes to A\$2100\.00/);
   assert.match(found.why, /Q1/);
   assert.match(found.why, /Q2/);
 });
-it('matchLodged: the amount equal to none is asked with the candidates; a part of one period is asked too; nothing lodged says so', () => {
+it('matchLodged refusal path, fail-closed: the amount equal to none is asked with the candidates; a part of one period is asked too; nothing lodged says so', () => {
   const q1 = due('Q1', 110000, 100000);
   assert.match(R.matchLodged([q1], 150000, words).why, /No lodged BAS comes to exactly A\$1500\.00.*Q1: A\$1100\.00 GST \+ A\$1000\.00 PAYG withheld = A\$2100\.00/);
   assert.match(R.matchLodged([], 150000, words).why, /No lodged BAS has anything still to pay/);
