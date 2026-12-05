@@ -39,6 +39,22 @@ const db = { query: async (text) => { texts[text.slice(0, 60)] = text; return { 
   Object.keys(texts).forEach((k) => delete texts[k]);
   await S.entryLines(db, E, '2026-10-01', '2026-12-31', null, null, { limit: 10 });
   ok('entryLines (a page): unchanged, the lines first', !/WITH win AS/.test(Object.values(texts)[0] || ''));
+  /* SPEED (laneSpeedBooks, 5 Dec): a payment posted from a bank line is matched through ONE small set read once (bank_pay); the table joined with 'pay:' || payment_id on its other side was scanned whole once per line (sit-grund, 6,710 lines: 1.4 of 2.3 s) */
+  ok('entryLines (whole window): the bank payments are read once as bank_pay and the lines match them by hash', /WITH bank_pay AS MATERIALIZED \(SELECT payment_id, client_ref FROM books_payment WHERE entity_id = \$1 AND client_ref LIKE 'bank:%'\)/.test(whole) && /LEFT JOIN bank_pay pay ON h\.source_ref LIKE 'pay:%'/.test(whole));
+  ok('entryLines (whole window): books_payment is never joined to each line', !/LEFT JOIN books_payment pay/.test(whole));
+  Object.keys(texts).forEach((k) => delete texts[k]);
+  await S.entryLines(db, E, '2026-10-01', '2026-12-31', null, null, { limit: 10 });
+  ok('entryLines (a page): the same bank_pay set, not a per-line join', /LEFT JOIN bank_pay pay/.test(Object.values(texts)[0] || '') && !/LEFT JOIN books_payment pay/.test(Object.values(texts)[0] || ''));
+  /* the returns of one cash view read the books' lines ONCE (books-credit-waits linesUpTo): 14.4 s to 2.7 s on the AU full-year shop, same answer */
+  const CW = require(path.join(__dirname, '..', 'lib', 'books-credit-waits.js'));
+  let reads = 0;
+  const lined = { query: async () => { reads++; return { rows: [{ entry_id: 'a', posting_date: '2026-01-10', line_no: 1 }, { entry_id: 'b', posting_date: '2026-05-02', line_no: 1 }, { entry_id: 'c', posting_date: '2026-11-20', line_no: 1 }] }; } };
+  const kept = await CW.withKeptReads(lined, async () => [await CW.linesUpTo(lined, E, '2025-07-01', '2026-12-31'), await CW.linesUpTo(lined, E, '2025-07-01', '2026-06-30'), await CW.linesUpTo(lined, E, '2025-07-01', '2026-12-31')]);
+  ok('withKeptReads: three returns of one view, ONE read of the books lines', reads === 1);
+  ok('withKeptReads: a narrower return is cut from the kept read by posting day, in order', kept[0].length === 3 && kept[1].map((x) => x.entry_id).join() === 'a,b' && kept[2].length === 3);
+  reads = 0;
+  await CW.linesUpTo(lined, E, '2025-07-01', '2026-12-31'); await CW.linesUpTo(lined, E, '2025-07-01', '2026-06-30');
+  ok('linesUpTo outside withKeptReads (a read after a write must see the write): every call reads', reads === 2);
   console.log('\n   ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();
