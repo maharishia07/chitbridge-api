@@ -4,6 +4,7 @@
  * OWNS      the proof both ways: a day that closes under zero → one row naming that day; a drawer never under zero → no row. Pure fold fixtures + the row through todo() on the in-memory books.
  * CALLED BY the test library (api T1). Needs the books engines: BOOKS_ENGINES_SRC=C:/dev/chitbridge-engines/src.
  * CARD      16-finance/cash-position
+ * @guard
  */
 'use strict';
 const path = require('path');
@@ -25,7 +26,7 @@ const dr = (date, n) => ({ date, dr_minor: n, cr_minor: 0 }), cr = (date, n) => 
   ok('a deeper later day moves lowest, not the first day', (() => { const r = NZ.belowZeroOf(0, [cr('2026-11-02', 100), cr('2026-11-05', 400)], '2026-04-01'); return r.date === '2026-11-02' && r.lowest_minor === -500 && r.lowest_date === '2026-11-05'; })());
 
   console.log('\n── the row through todo() ──');
-  if (!H.enginesSrc().dir) { console.log('   SKIP: ' + H.enginesSrc().why); process.exit(1); }
+  if (!H.enginesSrc().dir) { console.log('   SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
   const BT = require(path.join(H.API, 'lib', 'books-todo'));
   ok('KINDS names cash_below_zero', BT.KINDS.indexOf('cash_below_zero') >= 0);
   const shop = async (steps) => {
@@ -49,5 +50,5 @@ const dr = (date, n) => ({ date, dr_minor: n, cr_minor: 0 }), cr = (date, n) => 
   const quiet = await shop(async () => {});
   ok('fail closed: a shop whose cash never moved this year gets no row and no error', quiet === undefined);
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { console.log('FAIL threw: ' + (e && e.stack || e)); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((e) => { console.log("FAIL threw: " + (e && e.stack || e)); process.exitCode = 1; });
