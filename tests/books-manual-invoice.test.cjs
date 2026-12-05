@@ -82,7 +82,7 @@ async function runBill() {
   const inv = require('../lib/books-manual-invoice');
   inv.onRail = async () => true; /* a rail supplier who never sent a chit is NOT refused */
   const klass = ((await q('GET', '/events')).body.picks.expense_class[0] || {}).role;
-  const bill = { kind: 'supplier_bill', supplier: SUPP, class: klass, doc_no: 'B-77', date: '2026-11-05', due_date: '2026-12-05', price_includes_tax: true, supplier_gstin: '88100000109', tax_invoice: 'held', lines: [{ name: 'Accounting fee', qty: 1, unit_price: 330, gst_rate: 10 }], client_ref: 'sb-1' };
+  const bill = { kind: 'supplier_bill', supplier: SUPP, class: klass, doc_no: 'B-77', date: '2026-10-06', due_date: '2026-11-05', price_includes_tax: true, supplier_gstin: '88100000109', tax_invoice: 'held', lines: [{ name: 'Accounting fee', qty: 1, unit_price: 330, gst_rate: 10 }], client_ref: 'sb-1' };
   const r = await q('POST', '/events', bill);
   ok('supplier_bill posts (2xx) even for a supplier on the rail', r.status >= 200 && r.status < 300 && !!r.body.entry_no, r.status + ' ' + JSON.stringify(r.body));
   const e = T.entries.find((x) => x.source_ref === 'ev:expense:sb-1' || x.source_ref === 'ev:supplier_bill:sb-1');
@@ -91,7 +91,7 @@ async function runBill() {
   const junk = await q('POST', '/events', Object.assign({}, bill, { client_ref: 'sb-junk', tax_invoice: 'maybe' }));
   ok('a tax_invoice word other than held or none is refused in words', junk.status === 422 && !T.entries.some((e) => e.source_ref === 'ev:expense:sb-junk'), JSON.stringify(junk.body));
   const item = T.items.find((i) => String(i.party_id) === SUPP);
-  ok('open on the supplier: 330.00, number B-77, due 2026-12-05', !!item && Number(item.amount_minor) === 33000 && item.ref === 'B-77' && String(item.due_date).slice(0, 10) === '2026-12-05', JSON.stringify(item));
+  ok('open on the supplier: 330.00, number B-77, due 2026-11-05', !!item && Number(item.amount_minor) === 33000 && item.ref === 'B-77' && String(item.due_date).slice(0, 10) === '2026-11-05', JSON.stringify(item));
   R.close();
 }
 
