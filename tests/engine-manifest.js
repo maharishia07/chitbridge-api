@@ -603,8 +603,8 @@ const ENGINE_OTHER = [
      month is open, the gap-free number); books-hooks.js — which chit posts which event (classify(), pure, tested);
      party-fields.js — the party master's field rules and the duplicate-tax-id refusal. CB's own decisions, not an
      outside standard's; the debit/credit rules themselves stay in CBPosting. (2026-09-29) */
-  'books.js', 'books-hooks.js', 'party-fields.js', 'finance-terms.js',
-  'books-live-bill.js',       /* R1-03 (DEC-267): which bills are live, so Reverse refuses them — CB's own books decision, same bucket as its parent */
+  'books.js', 'books-hooks.js', 'party-fields.js', 'party-tax-ids.js' /* part file of party-fields: the stored tax ids and the one GSTIN reading */, 'finance-terms.js',
+  'books-live-bill.js',      /* R1-03 (DEC-267): which bills are live, so Reverse refuses them — CB's own books decision, same bucket as its parent */
   /* ⭐ CS1 (2026-10-12): the country setup step and the books' country gate — reads the ADOPTED regulation registry (below); infra, not an engine */
   'country-setup.js', 'country-setup-merge.js', 'country-setup-clean.js', 'csv-decisions.js', 'books-hooks-use.js', 'profile-payee.js', 'work-unbilled.js', /* batch 1126 size splits: part files of country-setup · books-hooks · profile · work-rows - parts of infra files, no rule of an engine */
   'me-shop.js', 'party-phone.js', 'lead-may.js', 'books-advice-in.js', /* drift display 29/35b/21: me-shop, party-phone, lead-may are views over existing decisions, no engine rule; */ /* B-F-17: a received payment advice read as my receipt - split from books-hooks.js, the chit decides, the posting is recordChitPayment; infra, no rule of an engine */
@@ -642,7 +642,7 @@ const ENGINE_OTHER = [
      BAS1 (2026-10-12): reg-au · reg-ae at v1.39.0 (the BAS / VAT201 labels carry their ledger roles) */
   'regulation.js', 'reg-in.js', 'reg-au.js', 'reg-ae.js',
   /* engines v1.98.0: parts split out of the engines above for the file-size ceiling, ADOPTED with them (posting-voucher, reg-au-movein, reg-ae-law) */
-  'posting-voucher.js', 'reg-au-movein.js', 'reg-ae-law.js', 'tax-export.js', 'reg-in-bank.js', 'posting-bad-debt.js', 'reg-au-adjust.js', 'reg-au-v104.js', 'reg-au-v105.js', 'tax-slab-words.js', 'words.js', 'posting-rcm-base.js', 'posting-depreciation.js', 'ledger-present.js', 'reg-nz-data.js', 'reg-nz.js', /* engines v1.110.x: bad-debt posting rules and AU GST adjustment members, adopted; 1.111.x/1.112.0 (2 Dec): tax-slab-words, words, posting parts, ledger-present and the NZ pack */
+  'posting-voucher.js', 'reg-au-movein.js', 'reg-ae-law.js', 'tax-export.js', 'reg-in-bank.js', 'posting-bad-debt.js', 'reg-au-adjust.js', 'reg-au-v104.js', 'reg-au-v105.js', 'reg-au-v106.js', 'reg-au-v107.js', 'posting-pay-run.js', 'tax-slab-words.js', 'words.js', 'posting-rcm-base.js', 'posting-depreciation.js', 'ledger-present.js', 'reg-nz-data.js', 'reg-nz.js', /* engines v1.110.x: bad-debt posting rules and AU GST adjustment members, adopted; 1.111.x/1.112.0 (2 Dec): tax-slab-words, words, posting parts, ledger-present and the NZ pack */
   /* R5 (2026-10-16): the shared country helpers and the country registry, adopted at v1.53.x */
   'pack-kit.js', 'country.js',
   /* the country packs added by the runbook (SG v1.54.0 · MY v1.55.0 · US v1.56.0 · JP v1.57.0) — RUNBOOK Q8 lists this step */
