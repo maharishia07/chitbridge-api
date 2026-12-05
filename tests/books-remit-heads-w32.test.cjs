@@ -148,6 +148,6 @@ it('no lib or routes file enumerates pack.taxLedgers raw (source pin: the PAYG l
 it('GET /returns names every key returnAnswer carries (incl. payg_payable_minor, total_payable_minor)', () => {
   const answer = require('../lib/books-box-rows').returnAnswer({}, { asked: {}, periods: [], period: null, stage: 's', boxes: [], notes: [], filed: { payable_minor: 1, refund_minor: 0, net_minor: 1, cite: {}, payg_payable_minor: 2, total_payable_minor: 3 } });
   const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8'), at = src.indexOf("router.get('/returns'"), literal = src.slice(at, src.indexOf("problem(req, res", at));
-  const missing = Object.keys(answer).filter((key) => !new RegExp('\b' + key + ': form\.' + key + '\b').test(literal));
+  const missing = Object.keys(answer).filter((key) => !literal.includes(key + ': form.' + key));
   assert.deepStrictEqual(missing, []);
 });
