@@ -659,11 +659,8 @@ async function verify(req, res) {
       try {
         const ctx = req.body.context && typeof req.body.context === 'object' ? req.body.context : null;
         if (ctx) {
-          const cc = /^[A-Za-z]{2}$/.test(String(ctx.country || '')) ? String(ctx.country).toUpperCase() : null;
-          const cur = require('../lib/country-setup').activeCurrency(ctx.currency_code); /* CUR-1b: the browser's guess is only ever an active ISO 4217 money */
-          /* ⚠️ an IANA zone, not free text — anything else is somebody's typing and would break every date we print */
-          const tz = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+){1,2}$/.test(String(ctx.timezone || '')) ? String(ctx.timezone) : null;
-          const langs = Array.isArray(ctx.languages) ? ctx.languages.filter((x) => /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(x))).slice(0, 3) : [];
+          const { cc, cur, tz } = await require('../lib/country-shown').guessBasics(ctx); /* ONE gate: a refused country guess takes its money and zone with it; the zone is an IANA name, never free text */
+          const langs = Array.isArray(ctx.languages) ? ctx.languages.filter((lang) => /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(lang))).slice(0, 3) : [];
           if (cc || cur || tz) {
             await boundRead(query, identity.identity_id, 
               `UPDATE identities
@@ -750,11 +747,11 @@ async function verify(req, res) {
           let installKey = require('../lib/country-setup').installationKey();
           /* …and THIS installation first when it serves the vertical — platform-0 also serves 'base', and created_at alone picked it on every spin */
           try {
-            const ir = await query(
+            const installationRow = await query(
               `SELECT installation_key FROM installation WHERE vertical_key = $1 AND active = true ORDER BY (installation_key = $2) DESC, created_at LIMIT 1`,
               [c.constitution_key, installKey]
             );
-            if (ir.rows[0]) installKey = ir.rows[0].installation_key;
+            if (installationRow.rows[0]) installKey = installationRow.rows[0].installation_key;
           } catch (e) {
             require('../lib/logger').warn('signin.verify: installation lookup failed — the shop is stamped on this installation', {
               installKey,
