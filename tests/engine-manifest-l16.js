@@ -30,6 +30,7 @@ const INFRA = [
   'books-bill-bands.js',
   'books-manual-bill-tax.js',
   'books-period-taxed.js',
+  'books-pay-run.js', /* BAS W1 / W2: reads the lines of the period's pay runs for the pack's returns.payg; no figure, no rule */
   'books-credit-waits.js', /* a tax credit waits for the tax invoice: re-tags the return's rows, holds the set-off back and stores the claim ids; the pack holds every rule (creditWaits), no figure is worked out here */
   'books-cash-docs.js', /* cash basis: reads the period's documents and their payments (party_item allocations) for the pack's returns.basis; no figure, no rule */
   'books-return-notes.js', /* split out of books-period.js, no behaviour change: the return answer's notes, the VAT201 pickers and the no-return refusal; words and the pack's own tables, no figure */
