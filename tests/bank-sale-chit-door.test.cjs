@@ -19,10 +19,11 @@ const HOOKS = { DOCUMENTS: { invoice: { prefix: 'INV' } }, nextSequence: async (
 const send = (business, purpose) => ({ body: { purpose: purpose || 'invoice', business_json: business } });
 const state = { sender_id: 'seller-1', client_ref: 'bank:' + FP + '-4' };
 const res = { locals: {}, once() {} };
+const none = async () => null; /* no earlier bill on this bank line */
 (async () => {
   await ok('a bank-line sale with no bill_no is numbered from the series, in AU where the format rule is not verified', async () => {
     const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', customer: { party_id: 'p1' } });
-    const step = railNumberStep(async () => 'AU', async () => null, HOOKS);
+    const step = railNumberStep(async () => 'AU', async () => null, HOOKS, none);
     await step(state, req, res);
     assert.strictEqual(req.body.business_json.bill_no, 'INV-0007');
     assert.strictEqual(req.body.business_json.printed_as, 'INV-0007');
@@ -31,28 +32,28 @@ const res = { locals: {}, once() {} };
   });
   await ok('a bank-line bill with a TYPED number in an unverified country is not judged or changed', async () => {
     const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', bill_no: 'X-1' });
-    await railNumberStep(async () => 'AU', async () => null, HOOKS)(state, req, res);
+    await railNumberStep(async () => 'AU', async () => null, HOOKS, none)(state, req, res);
     assert.strictEqual(req.body.business_json.bill_no, 'X-1');
     assert.strictEqual(req.body.business_json.number_assigned, undefined);
   });
   await ok('the Bank sheet sends the sale as a counter bill (purpose order): numbered too, from the invoice series', async () => {
     const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', customer: { party_id: 'p1' } }, 'order');
-    await railNumberStep(async () => 'AU', async () => null, HOOKS)(state, req, res);
+    await railNumberStep(async () => 'AU', async () => null, HOOKS, none)(state, req, res);
     assert.strictEqual(req.body.business_json.bill_no, 'INV-0007');
   });
   await ok('an order with NO bank_line is untouched', async () => {
     const req = send({ till: { id: 'C1' } }, 'order');
-    await railNumberStep(async () => 'AU', async () => null, HOOKS)(state, req, res);
+    await railNumberStep(async () => 'AU', async () => null, HOOKS, none)(state, req, res);
     assert.strictEqual(req.body.business_json.bill_no, undefined);
   });
   await ok('a till bill with NO bank_line is still the till\'s own: nothing is assigned here', async () => {
     const req = send({ till: { id: 'C1' }, customer: { party_id: 'p1' } });
-    await railNumberStep(async () => 'AU', async () => null, HOOKS)(state, req, res);
+    await railNumberStep(async () => 'AU', async () => null, HOOKS, none)(state, req, res);
     assert.strictEqual(req.body.business_json.bill_no, undefined);
   });
   await ok('a bank_line that is not a bank ref does not turn a till bill into a bank sale (fails closed)', async () => {
     const req = send({ till: { id: 'C1' }, bank_line: 'free text' });
-    await railNumberStep(async () => 'AU', async () => null, HOOKS)(state, req, res);
+    await railNumberStep(async () => 'AU', async () => null, HOOKS, none)(state, req, res);
     assert.strictEqual(req.body.business_json.bill_no, undefined);
   });
   await ok('the chit door: source_ref chit:<id> plus the chit\'s bank_line reads as the statement line', async () => {
@@ -66,7 +67,7 @@ const res = { locals: {}, once() {} };
     assert.ok(/FROM chit_header bch/.test(sql) && /business_json ->> 'bank_line' LIKE 'bank:%'/.test(sql));
     assert.ok(/books_payment bpay/.test(sql));
   });
-  await ok('bankSaleOf: true only for the Bank sheet's bill (till BANK, a customer party, a valid bank ref)', async () => {
+  await ok('bankSaleOf: true only for the Bank sheet bill (till BANK, a customer party, a valid bank ref)', async () => {
     const good = { till: { id: 'BANK' }, customer: { party_id: 'p1' }, bank_line: 'bank:' + FP + '-4' };
     assert.strictEqual(sourceRef.bankSaleOf(good), true);
     const bad = [null, {}, 'bank:' + FP + '-4', Object.assign({}, good, { bank_line: 'free text' }), Object.assign({}, good, { bank_line: 'bank:x' }), Object.assign({}, good, { till: { id: 'C1' } }), Object.assign({}, good, { till: undefined }), Object.assign({}, good, { customer: { name: 'x' } }), Object.assign({}, good, { customer: undefined })];
@@ -74,14 +75,22 @@ const res = { locals: {}, once() {} };
   });
   await ok('SQL and JS read ONE shape: the chit door regex accepts exactly what bankLineOf accepts (a malformed bank:x counts in neither)', async () => {
     const sql = sourceRef.postedFromBankLineSql('je');
-    const re = new RegExp(sql.match(/~ '(^bank:[^']*)'/)[1]);
+    const re = new RegExp(sql.match(/~ '(\^bank:[^']*)'/)[1]);
     for (const [ref, want] of [['bank:' + FP + '-4', true], ['bank:x', false], ['bank:9f8e7d:3', true], ['manual:bank:' + FP + '-4', false]]) assert.strictEqual(re.test(ref), want, ref);
     assert.ok(/till' ->> 'id' = 'BANK'/.test(sql) && /party_id/.test(sql) && /source_ref LIKE 'chit:%'/.test(sql), 'the chit door counts only the Bank sheet bill and is guarded by the chit: prefix');
   });
   await ok('a verified country (IN) with a bank_line and a blank number takes the rail path unchanged: no assigned-unverified note', async () => {
     const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', customer: { party_id: 'p1' } }, 'order');
-    await railNumberStep(async () => 'IN', async () => null, HOOKS)(state, req, res);
+    await railNumberStep(async () => 'IN', async () => null, HOOKS, none)(state, req, res);
     assert.strictEqual(req.body.business_json.number_assigned, undefined);
+  });
+  await ok('one bank line, one sale: a second bill from the same bank line under another client_ref is refused 409 BANK_LINE_TAKEN, nothing numbered', async () => {
+    const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', customer: { party_id: 'p1' } }, 'order');
+    const answers = { locals: {}, once() {}, headersSent: false, status(code) { this.statusCode = code; return this; }, set() { return this; }, type() { return this; }, json(body) { this.body = body; return this; }, send(body) { this.body = body; return this; }, end() { return this; } };
+    const taken = await railNumberStep(async () => 'AU', async () => null, HOOKS, async () => ({ chit_id: 'earlier' }))(state, req, answers);
+    assert.ok(taken !== undefined || answers.statusCode === 409, 'the step answered the refusal');
+    assert.strictEqual(answers.locals.code, 'BANK_LINE_TAKEN');
+    assert.strictEqual(req.body.business_json.bill_no, undefined, 'nothing was numbered');
   });
   console.log(pass + ' passed');
 })().catch((e) => { console.error(e); process.exitCode = 1; });

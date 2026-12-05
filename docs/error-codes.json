@@ -1730,6 +1730,18 @@
    ]
   },
   {
+   "code": "BANK_LINE_TAKEN",
+   "status": "409",
+   "title": "Bank line already used",
+   "shopkeeper": "This bank line already has a sale of yours, so a second one was not made.",
+   "hint": "Open the first sale instead of making another.",
+   "owner_area": "chits",
+   "since": "2026-12-05",
+   "raised_by": [
+    "POST /api/chits/send"
+   ]
+  },
+  {
    "code": "BANK_MONTH_SIGNED",
    "status": "200",
    "title": "Bank month already signed off",
