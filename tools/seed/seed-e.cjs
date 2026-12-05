@@ -95,6 +95,7 @@ async function firmPhase(h, i) {
     const m = r && (await mark(r.entry_id, 'query', 'Please send the invoice for this entry (demo query).'));
     say('query mark ' + (m ? m.status : 'no entry'));
   }
+  for (const q of h.queries || []) { const m = await mark(q.entry_id, 'query', q.note); say('query mark ' + m.status); } /* full-year: the firm's own questions on chosen entries */
   say('marks: ' + done + ' checked, ' + refused + ' refused');
   return p;
 }
