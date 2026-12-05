@@ -275,6 +275,13 @@ function unregistered(rows, root) {
   return Object.keys(scanCodes(root)).filter((code) => !known.has(code)).sort();
 }
 
+/** why a next step does not read: a bad cell, a failed fixLint, or (circle only) the draft stand-in label; '' when it reads */
+function stepProblemOf(step, circle) {
+  if (!step) return '';
+  const standIn = circle && PLACEHOLDER_LABELS.includes(step.label) ? 'the label is the draft stand-in (' + step.label + '); say what the person does next' : '';
+  return step.bad || fixLint(step) || standIn;
+}
+
 /**
  * the ERROR ROUND lints. Circle rows: a `fix` that reads and passes fixLint, a sentence that passes whyLint (a PENDING row is the pending ratchet's, not this one's).
  * Other rows: a `fix`, when written, must read and pass fixLint; the count of sentences failing whyLint may not pass why_lint_max (docs/error-code-marks.json, only goes down).
@@ -285,10 +292,9 @@ function lintProblems(rows, routes, root) {
   rows.forEach((row) => {
     const step = fixOfCell(row.fix);
     const circle = inCircle(row, routes);
-    const stepProblem = step ? step.bad || fixLint(step) : '';
+    const stepProblem = stepProblemOf(step, circle);
     if (stepProblem) problems.push(row.code + ' fix: ' + stepProblem);
     else if (!step && circle) problems.push(row.code + ' is an auditor-circle code and has no fix (write `action:<id> ~ label`, `link:<path> ~ label` or `none ~ label`)');
-    if (circle && step && PLACEHOLDER_LABELS.includes(step.label)) problems.push(row.code + ' is an auditor-circle code and its fix label is the draft stand-in (' + step.label + '); say what the person does next');
     const sentenceProblem = row.shopkeeper === PENDING ? '' : whyLint(row);
     if (!sentenceProblem) return;
     if (circle) problems.push(row.code + ' is an auditor-circle code and its sentence fails the lint: ' + sentenceProblem);
