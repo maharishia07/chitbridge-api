@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/au-cash-setup.test.cjs — a new AU shop can choose the cash GST basis at setup; IN and AE cannot (REQ-CASH-BASIS-GST-AU-2026-12-04, 5.3; owning spec docs PR #326)
  * Hand: AU setup answering basis 'cash' → saved, and the dated basis reads cash from the beginning (the one reader, books-return-tax-basis.timelineOf); 'accrual' → accrual;
