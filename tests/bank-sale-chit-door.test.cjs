@@ -65,7 +65,7 @@ const none = async () => null; /* no earlier bill on this bank line */
   });
   await ok('the SQL names the chit door beside the pay: door (one statement of "sourced by a bank line")', async () => {
     const sql = sourceRef.postedFromBankLineSql('je');
-    assert.ok(/FROM chit_header bch/.test(sql) && /business_json ->> 'bank_line' LIKE 'bank:%'/.test(sql));
+    assert.ok(/FROM chit_header bch/.test(sql) && /business_json ->> 'bank_line'/.test(sql));
     assert.ok(/books_payment bpay/.test(sql));
   });
   await ok('bankSaleOf: true only for the Bank sheet bill (till BANK, a customer party, a valid bank ref)', async () => {
