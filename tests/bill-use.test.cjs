@@ -107,6 +107,12 @@ const BROOM = { line_id: 'l2', particulars: 'Shop broom', quantity: 1, unit: 'pi
     eq('FX-F10W · party must say a number or a name', [BU.validate({ party: {} }, rc()).ok, BU.validate({ party: { name: 'Sri Ganesh Provisions' } }, rc()).ok], [false, true]);
   }
 
+  /* ── W-27 (c): the optional expense class on the use choice ── */
+  ok('validate: expense_class alone is a choice', BU.validate({ expense_class: 'professional' }, {}).ok && BU.validate({ expense_class: 'professional' }, {}).use.expense_class === 'professional');
+  ok('validate: a class that is not a word is refused 400', !BU.validate({ use: 'use', expense_class: 'Bad Class!' }, {}).ok);
+  eq('chosenOf keeps a clean class and drops a bad one', [BU.chosenOf({ use: { expense_class: 'professional' } }).expense_class, BU.chosenOf({ use: { expense_class: 'X Y' } }).expense_class], ['professional', undefined]);
+  eq('effective carries the class to the books', BU.effective({ business_json: { use: { bill: 'use', expense_class: 'professional' } }, line_items: [] }, null, { rail: true }).expense_class, 'professional');
+
   /* ── the posting, on acceptance ── */
   if (!X.src.dir) { console.log('   SKIP the posting checks: ' + X.src.why); }
   else {
@@ -149,6 +155,13 @@ const BROOM = { line_id: 'l2', particulars: 'Shop broom', quantity: 1, unit: 'pi
     const lo = lines(ent('chit:o1')[0]);
     ok('a per-line OVERRIDE (the pad marked "for the shop"): both lines are one expense, 6190 150 + input GST', ent('chit:o1')[0] && ent('chit:o1')[0].event_type === 'expense'
       && has(lo, ['6190', 15000, 0]) && has(lo, ['2100', 0, 17400]) && !ent('chit:o1:use').length, JSON.stringify(lo));
+
+    /* W-27 decision (c): a bill for the shop's use may name its expense class on acceptance (a firm's fee on Professional fees 6120); no class = the shop's own, as before */
+    bill('c1', [BROOM], [{ how: 'On credit', amount: 56 }], { bill: 'use', expense_class: 'professional' });
+    await K.afterChit(CUST, 'c1', CUST);
+    const lc = lines(ent('chit:c1')[0]);
+    ok('a bill for use naming expense_class professional: Dr 6120 50 + input GST 3 + 3 · Cr Creditors 56 (never 6190)', ent('chit:c1')[0] && ent('chit:c1')[0].event_type === 'expense'
+      && has(lc, ['6120', 5000, 0]) && !has(lc, ['6190', 5000, 0]) && has(lc, ['2100', 0, 5600]), JSON.stringify(lc));
 
     bill('c1', [BROOM], [{ how: 'Cash', amount: 56 }], { bill: 'use' });
     const c1 = await K.afterChit(CUST, 'c1', CUST);
