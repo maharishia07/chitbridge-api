@@ -120,6 +120,7 @@
    "unclassified": [],
    "reuses": [
     "lib/bank-rec-signoff.js:booksMustMatch",
+    "lib/books-cash-negative.js:read",
     "lib/books-cashflow.js:read",
     "lib/books-daybook.js:linesRead",
     "lib/books-period.js:balancesAt",
