@@ -65,5 +65,9 @@ const res = { locals: {}, once() {} };
     assert.ok(/FROM chit_header bch/.test(sql) && /business_json ->> 'bank_line' LIKE 'bank:%'/.test(sql));
     assert.ok(/books_payment bpay/.test(sql));
   });
+  await ok('bankSaleOf: true only for a valid bank ref (the figure is the gross whatever the shop price setting says)', async () => {
+    assert.strictEqual(sourceRef.bankSaleOf({ bank_line: 'bank:' + FP + '-4' }), true);
+    for (const bad of [null, {}, { bank_line: 'free text' }, { bank_line: 'bank:xyz-1' }, 'bank:' + FP + '-4']) assert.strictEqual(sourceRef.bankSaleOf(bad), false, JSON.stringify(bad));
+  });
   console.log(pass + ' passed');
 })().catch((e) => { console.error(e); process.exit(1); });
