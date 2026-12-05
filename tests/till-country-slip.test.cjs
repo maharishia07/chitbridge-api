@@ -186,7 +186,7 @@ ok('India: a shop with no GSTIN still charges nothing (collect_without_tax_id is
 });
 
 ok('Australia: cash rounds to the nearest 5c — 10.03 → 10.05, 10.02 → 10.00; card pays exact; the slip says it', () => {
-  const p = page('AU', 'AUD', { gstin: '51824753556', reg_type: 'regular' });
+  const p = page('AU', 'AUD', { gstin: '12345679016', reg_type: 'regular' });
   assert.strictEqual(p.cashDue(10.03, 'cash'), 10.05);
   assert.strictEqual(p.cashDue(10.02, 'cash'), 10);
   assert.strictEqual(p.cashDue(10.03, 'card'), 10.03);
@@ -205,7 +205,7 @@ ok('India and Japan: no cashRounding in the pack → cash pays exact', () => {
   assert.strictEqual(india.changeOf(20, 10.03, paid), 9.97);
 });
 ok('Australia: the bill stores what the cash took — cash_round +0.02, change against the rounded A$10.05; a card part pays exact', () => {
-  const p = page('AU', 'AUD', { gstin: '51824753556', reg_type: 'regular', pay: [{ id: 'cash', label: 'Cash' }, { id: 'card', label: 'Card' }] });
+  const p = page('AU', 'AUD', { gstin: '12345679016', reg_type: 'regular', pay: [{ id: 'cash', label: 'Cash' }, { id: 'card', label: 'Card' }] });
   const cash = [{ how: 'Cash', amount: 10.05 }];
   assert.strictEqual(p.cashRoundOf(cash, 10.03), 0.02);
   assert.strictEqual(p.changeOf(20, 10.03, cash), 9.95);

@@ -62,14 +62,14 @@ ok('Australia: A$1,000 or more with nobody named → the line on the bill (s.29-
 ok('Australia: a typed name or a known buyer with an ABN clears it', () => {
   assert.strictEqual(page('AU', 'AUD', { name: 'Jo Smith' }).buyerWarnWords({ net: 2000, tax: 181.82 }), '');
   assert.strictEqual(page('AU', 'AUD', { name: 'Walk-in' }).buyerWarnWords({ net: 2000, tax: 181.82 }) !== '', true);
-  assert.strictEqual(page('AU', 'AUD', { cust: { gstin: '51824753556' } }).buyerWarnWords({ net: 2000, tax: 181.82 }), '');
+  assert.strictEqual(page('AU', 'AUD', { cust: { gstin: '12345679016' } }).buyerWarnWords({ net: 2000, tax: 181.82 }), '');
 });
 ok('Australia: the slip names the buyer\'s ABN, and says why a bill saved without a buyer is not a tax invoice', () => {
   const p = page('AU', 'AUD');
-  assert.strictEqual(p.slipBuyerHTML({ kind: 'tax', total: 120, customer: { name: 'Jo', gstin: '51824753556' } }, t), 'Buyer ABN=51824753556;');
+  assert.strictEqual(p.slipBuyerHTML({ kind: 'tax', total: 120, customer: { name: 'Jo', gstin: '12345679016' } }, t), 'Buyer ABN=12345679016;');
   assert.match(p.slipBuyerHTML({ kind: 'tax', total: 1200, customer: { name: 'Walk-in' }, not_invoice: 'buyer_identity' }, t),
     /Over AUD 1000\.00 a tax invoice names the buyer or their ABN — none was given\./);
-  assert.strictEqual(p.slipBuyerHTML({ kind: 'cash', total: 1200, customer: { gstin: '51824753556' } }, t), '');
+  assert.strictEqual(p.slipBuyerHTML({ kind: 'cash', total: 1200, customer: { gstin: '12345679016' } }, t), '');
 });
 ok('UAE: a registered buyer over AED 10,000 needs a FULL invoice with their TRN — the slip prints it; no buyer warning (TRN in hand)', () => {
   const p = page('AE', 'AED', { cust: { gstin: '100123456700003' } });

@@ -109,7 +109,7 @@ const profile = require(path.join(API, 'lib', 'profile'));
 
   console.log('\n── SET4 · one check, one writer ──');
   ok('India: a GSTIN by its checksum', profile.taxIdRefusal('IN', '33AAAAA0000A1Z5') && profile.taxIdRefusal('IN', '27AAPFU0939F1ZV') === null);
-  ok('Australia: an ABN by the pack (not "15 characters")', !!profile.taxIdRefusal('AU', '123') && profile.taxIdRefusal('AU', '51824753556') === null);
+  ok('Australia: an ABN by the pack (not "15 characters")', !!profile.taxIdRefusal('AU', '123') && profile.taxIdRefusal('AU', '12345679016') === null);
   ok('no pack: any number up to 40, never a GSTIN rule', profile.taxIdRefusal(null, 'ANY-NUMBER-1') === null && !!profile.taxIdRefusal(null, 'X'.repeat(41)));
   ok('shopIdentitySql writes only what is present (null clears)', profile.shopIdentitySql({ tax_id: null }, 4).sql === 'gstn = $4' && profile.shopIdentitySql({}, 1).sql === '');
   await profile.setShopIdentity(null, 'shop', { tax_id: '27AAPFU0939F1ZV', address: '1 Main Rd' }, { country: 'IN' });

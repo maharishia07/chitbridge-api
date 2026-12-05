@@ -120,7 +120,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   ok('…the EXISTS read is a read: the same two writes, in the same transaction; no products, chits or entries were touched (nothing exists to convert)', WRITES.join(',') === 'identities,entity_governance', WRITES.join(','));
   /* P1-7 CTRY-87 (b): a tax scheme SENT that we do not offer ("cash") is refused in words, never stored as "regular"; a scheme not sent behaves as before */
   WRITES = [];
-  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '51824753556', scheme: 'cash' }, timezone: 'Australia/Sydney' });
+  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '12345679016', scheme: 'cash' }, timezone: 'Australia/Sydney' });
   ok('P1-7: AU, scheme "cash" → 400 COUNTRY_SETUP_BAD in the pack words (GST basis · BAS · non-cash accrual), nothing written', r.status === 400 && r.body.code === 'COUNTRY_SETUP_BAD' && r.body.message === 'GST basis is not set here yet; the BAS is read on the non-cash (accrual) basis.' && WRITES.length === 0, JSON.stringify(r.body));
   r = await g('PUT', '/country-setup', { country: 'AE', currency: 'AED', fy_start_month: 1, tax: { registered: true, number: '100123456700003', scheme: ' Cash ' } });
   ok('P1-7: AE, scheme " Cash " → 400 in the UAE pack words (VAT basis · VAT return), nothing written', r.status === 400 && r.body.code === 'COUNTRY_SETUP_BAD' && /^VAT basis is not set here yet; the VAT return is read on the non-cash/.test(r.body.message) && WRITES.length === 0, JSON.stringify(r.body));
@@ -163,12 +163,12 @@ const call = (port, method, p, body) => new Promise((done) => {
   ok('PUT AU with a zone that is not Australian → 400 in the same words', r.status === 400 && r.body.code === 'COUNTRY_SETUP_ZONE', JSON.stringify(r.body));
   r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: false }, timezone: 'Europe/Mars' });
   ok('PUT with a zone Intl does not know → 400 in words (it must never reach identities.timezone, where it would blank every date)', r.status === 400 && /time zone/.test(r.body.message), JSON.stringify(r.body));
-  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '51 824 753 556' }, timezone: 'Australia/Perth', source: { timezone: 'picked' } });
+  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '12 345 679 016' }, timezone: 'Australia/Perth', source: { timezone: 'picked' } });
   ok('PUT AU with Australia/Perth → 200: the zone the owner picked is written to identities.timezone and said back with its source', r.status === 200 && ID.timezone === 'Australia/Perth' && r.body.timezone === 'Australia/Perth' && r.body.source.timezone === 'picked' && r.body.pack.id === 'AU', JSON.stringify(r.body));
   r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: false }, confirm_deregister: true });
   ok('a later re-save of the same country without a zone keeps the one chosen (never asks twice)', r.status === 200 && ID.timezone === 'Australia/Perth', JSON.stringify(r.body));
   /* SET-86: the contract is CLOSED, so an unknown top-level key is refused by name; a registered shop is not de-registered without the confirm; an omitted tax block changes nothing */
-  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '51 824 753 556' } });
+  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '12 345 679 016' } });
   const heldTax = JSON.stringify([ID.gstn, GOV.tax_registration]);
   r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax_rate: 0 });
   ok('SET-86: an unknown top-level key (tax_rate) is refused by name (the CLOSED contract: 422 INVALID_INPUT, field tax_rate), nothing written', r.status === 422 && r.body.field === 'tax_rate' && /tax_rate/.test(JSON.stringify(r.body)) && JSON.stringify([ID.gstn, GOV.tax_registration]) === heldTax, JSON.stringify(r.body));

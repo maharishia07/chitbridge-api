@@ -54,12 +54,12 @@ const auReady = (me, vault, taxRegistration) => header.build({ me: Object.assign
 const addrVault = (extra) => ({ sections: [{ rows: [{ tag: 'address', value: 'a', rung: 'verified' }].concat(extra || []) }] });
 const gstOf = (ready) => ready.checks.find((c) => c.key === 'gst_registration').done;
 const acnOf = (ready) => ready.checks.find((c) => c.key === 'acn');
-const asked = auReady({}, addrVault(), null), regd = auReady({ gstn: '51824753556' }, addrVault(), { registered: true }), notReg = auReady({}, addrVault(), { registered: false });
+const asked = auReady({}, addrVault(), null), regd = auReady({ gstn: '12345679016' }, addrVault(), { registered: true }), notReg = auReady({}, addrVault(), { registered: false });
 t('CMP-13 AU header: owner answered REGISTERED (governance tax_registration) -> the GST check is done', gstOf(regd) === true, JSON.stringify(regd.checks));
 t('CMP-13 AU header: owner answered NOT registered -> the GST check is done too (never assumed, but an answer)', gstOf(notReg) === true, JSON.stringify(notReg.checks));
 t('CMP-13 AU header: unanswered (nothing said, no number) -> the GST check is NOT done', gstOf(asked) === false, JSON.stringify(asked.checks));
 t('CMP-13 AU header: the ACN is shown; absent it stays not done and never blocks (ABN + phone + address + answered -> done)', acnOf(regd) && acnOf(regd).done === false && regd.done === true, JSON.stringify(regd));
-t('CMP-13 AU header: ACN held in the vault -> acn done', acnOf(auReady({ gstn: '51824753556' }, addrVault([{ tag: 'acn', value: '004 085 616', rung: 'typed' }]), { registered: true })).done === true);
+t('CMP-13 AU header: ACN held in the vault -> acn done', acnOf(auReady({ gstn: '12345679016' }, addrVault([{ tag: 'acn', value: '000 000 019', rung: 'typed' }]), { registered: true })).done === true);
 t('IN header: no ACN or GST-registration check is asked', !header.build({ me: { country: 'IN', display_name: 'X', policy_flags: {} }, profile: {}, compliance: [], docs: {}, vault: null, now: new Date() }).trade_ready.checks.some((c) => c.key === 'acn' || c.key === 'gst_registration'));
 
 /* ── retentionWordsFor ── */

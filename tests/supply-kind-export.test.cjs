@@ -19,7 +19,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); process.exitCode = 1; } };
 const eq = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringify(want), 'got ' + JSON.stringify(got) + '  want ' + JSON.stringify(want));
 
-const invoice = (country, currency, line, exportStated) => TL.invoiceFor({ lines: [line], seller: { country, reg: 'regular', tax_id: country === 'AE' ? '100000000000003' : '51824753556' }, buyer: { country: 'IN' }, currency, at: '2026-11-10', is_export: exportStated, priceIncludesTax: false }).invoice;
+const invoice = (country, currency, line, exportStated) => TL.invoiceFor({ lines: [line], seller: { country, reg: 'regular', tax_id: country === 'AE' ? '100000000000003' : '12345679016' }, buyer: { country: 'IN' }, currency, at: '2026-11-10', is_export: exportStated, priceIncludesTax: false }).invoice;
 const credits = (country, rows, currency) => {
   const post = makePost('E', 0, { pack: R.packFor(country) });
   const lines = post({ type: 'walkin_day', ref: 'D', date: '2026-11-10', modes: { cash: 0 }, by_rate: rows });

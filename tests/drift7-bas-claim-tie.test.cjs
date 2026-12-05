@@ -81,7 +81,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   eq('a return after the window is not read (the box reads the same window)', shape(await ask('2026-07-17', '2026-07-18')), [1, 6000, 0, 6000]);
   /* BIZRUN AU R6 row 102 (Banksia): the debit note is raised through the REAL door (POST /events debit_note, books-debit-check resolves the bill's own ref), against the flagged purchase itself: 60.00 flagged, 30.00 GST noted back -> at risk 30.00 */
   await post('purchase_bill', '2026-07-21', 600, 60, 'PV1', { source_ref: 'ev:expense:PV1' });
-  const dn = await q('POST', '/events', { kind: 'debit_note', supplier: SUPP, supplier_gstin: '51824753556', my_gstin: '53004085616', against_ref: 'PV1', reason: 'other', date: '2026-07-22', client_ref: 'dn-pv1', lines: [{ name: 'Goods returned', qty: 1, unit_price: 300, gst_rate: 10 }] });
+  const dn = await q('POST', '/events', { kind: 'debit_note', supplier: SUPP, supplier_gstin: '12345679016', my_gstin: '98765432122', against_ref: 'PV1', reason: 'other', date: '2026-07-22', client_ref: 'dn-pv1', lines: [{ name: 'Goods returned', qty: 1, unit_price: 300, gst_rate: 10 }] });
   ok('the real door posts the debit note', dn.status === 200 || dn.status === 201, JSON.stringify(dn.body).slice(0, 300));
   eq('the debit note against the flagged purchase itself takes its 30.00 off: 60.00 claimed, 30.00 back, 30.00 at risk', shape(await ask('2026-07-21', '2026-07-22')), [1, 6000, 3000, 3000]);
   /* AU R8 (R5 #3): the list behind See them adds up to the banner. The returns netted are LISTED (returned_items, naming the return and the bill it returns); gross - listed returns = tax_minor, the figure the banner words. */

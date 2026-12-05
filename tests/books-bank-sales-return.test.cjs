@@ -1,0 +1,146 @@
+/**
+ * books-bank-sales-return.test.cjs — a REFUND PAID TO A CUSTOMER from an outgoing bank line posts as a SALES RETURN (Athi, 4 Dec 2026; design docs/16-finance/DESIGN-BANK-REFUND-TO-CUSTOMER-2026-12-04.md),
+ * through the existing bank-line door POST /api/books/events (kind bank_sales_return) and the engine's existing `return` event with refund bank. Before this the run posted it as sundry expense 6190 with input tax claimed.
+ * HAND FIGURES (one refund per country, the circle-4-country run's own row C1; gross = what left the bank):
+ *   AU  550.00 at 10% GST  = 500.00 + 50.00   → Dr 4090 Sales returns 500.00 · Dr 2200 GST collected 50.00 · Cr 1500 Bank 550.00
+ *   AE  525.00 at 5% VAT   = 500.00 + 25.00   → Dr 4090 500.00 · Dr output VAT 25.00 · Cr 1500 525.00
+ *   NZ  575.00 at 15% GST  = 500.00 + 75.00   → Dr 4090 500.00 · Dr GST 75.00 · Cr bank 575.00
+ *   IN  590.00 at 18% GST  = 500.00 + CGST 45.00 + SGST 45.00 (a customer with no number: the shop's own state) or IGST 90.00 (a customer in another state)
+ * Proves, both directions, in all four countries: the entry is exactly those lines (sales fall AND the tax collected falls; the bank pays the gross) and is a Sales voucher · with no rate the whole figure is a sales return with no tax line ·
+ * a replay of the client_ref posts nothing more · every refusal is in words and posts nothing (no customer, a supplier, a stranger, a rate the pack lacks, a rate from a shop that collects no tax, an amount that is not whole).
+ * Run: node tests/books-bank-sales-return.test.cjs   (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
+ * CARD      16-finance/README
+ * UNIT      lib/books-bank-return.js · lib/books-manual.js bank_sales_return
+ * MIN unit-per-rule
+ * MIN refusal-path
+ * MIN fail-closed
+ */
+// @guard
+'use strict';
+require('../lib/country-setup-missing').requireAnswers = async () => null; /* W-28: these in-memory shops are not about the switch-on rule */
+const { rig, counter, SHOP, CUST, SUPP } = require('./support/books-manual-rig.cjs');
+const { ok, eq, done } = counter();
+
+const SHOPS = {
+  AU: { country: 'AU', currency_code: 'AUD', gstn: '12345679016', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } },
+  AE: { country: 'AE', currency_code: 'AED', gstn: '100234567800003', timezone: 'Asia/Dubai', policy_flags: { gst_registration: 'regular' } },
+  NZ: { country: 'NZ', currency_code: 'NZD', gstn: '49091850', timezone: 'Pacific/Auckland', policy_flags: { gst_registration: 'regular' } },
+  IN: { country: 'IN', currency_code: 'INR', gstn: '33AAAAA0000A1Z9', timezone: 'Asia/Kolkata', policy_flags: { gst_registration: 'regular' } } /* a GSTIN whose last character checks out (the harness's own does not) */
+};
+const D = '2026-10-05';
+
+async function country(code, want) {
+  console.log('\n══ ' + code + ' — a refund to a customer is a sales return ══\n');
+  const R = await rig(SHOPS[code]);
+  if (!R) return;
+  const { X, q } = R, T = X.T;
+  const setup = require('../lib/country-setup');
+  let REG = 'regular';
+  setup.registrationOfShop = async () => REG;
+  setup.shopTaxNumber = async () => (SHOPS[code] || { gstn: '33AAAAA0000A1Z5' }).gstn; /* the in-memory shop holds its number on the identities row only */
+  X.T.parties.push({ owner: SHOP, party_id: CUST, party_no: 'P-00001', name: 'Priya Retail', customer: true, credit_days: 0 });
+  const pack = require('../lib/country').packFor(code);
+  const codeOf = () => '4090'; /* the sales-returns ledger of every pack (role sales_returns) */
+  const entryOf = (ref) => T.entries.find((e) => e.source_ref === ref);
+  const linesOf = (e) => T.lines.filter((l) => l.entry_id === e.entry_id).sort((a, b) => a.line_no - b.line_no).map((l) => [l.code, l.dr_minor, l.cr_minor]);
+  const send = (ref, extra) => q('POST', '/events', Object.assign({ kind: 'bank_sales_return', date: D, amount: want.gross / 100, narration: 'REFUND TO CUSTOMER INV 2003', party_id: CUST, tax_rate: want.rate, client_ref: ref }, extra));
+  const before = () => T.entries.length;
+  const refused = async (name, body) => {
+    const n = before(), r = await send(body.client_ref, body);
+    ok(name + ' → ' + r.status + ', nothing posted', r.status >= 400 && before() === n && !r.body.ok && !entryOf('ev:bank_sales_return:' + body.client_ref), JSON.stringify(r.body));
+    return r;
+  };
+
+  if (code === 'IN') {
+    /* India (several tax heads): a taxed return is given back only against the sale it came from, whose own heads are copied (CGST + SGST or IGST). The in-memory ledger holds no posted sale here, so this run proves the refusals and the untaxed path; the split against a real sale is the SIT run's (circle4c C1). */
+    await refused('a taxed refund that names no sale is refused in India (the credit note cites the original invoice)', { client_ref: 'IN-nosale' });
+    await refused('a sale that is not in the books is refused', { client_ref: 'IN-noref', against_ref: '88888888-8888-4888-8888-888888888888' });
+    const flatIn = await send('IN-flat', { tax_rate: undefined });
+    ok('with no rate it posts as a sales return, no tax line', flatIn.status === 200 && flatIn.body.ok && linesOf(entryOf('ev:bank_sales_return:IN-flat')).length === 2, JSON.stringify(flatIn.body));
+    await refused('a supplier is refused', { client_ref: 'IN-supp', party_id: SUPP });
+    /* against a posted sale (the books' own read, answered here as the books answer it): its heads and rate are copied, its payment is checked, its gross caps the refund */
+    const SALE = '0a1b2c3d-0000-4000-8000-000000000001', Store = require('../lib/books-store'), bad = require('../lib/books-bad-debt');
+    const realRead = Store.inputTaxOfChits, realOpen = bad.openOn;
+    let held = {}, owing = 0;
+    Store.inputTaxOfChits = async () => ({ [SALE]: held });
+    bad.openOn = async () => owing;
+    const debits = (ref) => linesOf(entryOf('ev:bank_sales_return:' + ref)).filter((l) => l[1] > 0).map((l) => l[1]).sort((a, b) => a - b);
+    held = { output_igst: -9000, debtors: 59000 };
+    const inter = await send('IN-igst', { against_ref: SALE, tax_rate: undefined });
+    ok('a paid inter-state sale (IGST 90.00 on 590.00): the refund posts', inter.status === 200 && inter.body.ok, JSON.stringify(inter.body));
+    eq('…Dr sales returns 500.00 · Dr IGST 90.00 (no CGST or SGST) · Cr bank 590.00', debits('IN-igst'), [9000, 50000]);
+    held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 };
+    const intra = await send('IN-intra', { against_ref: SALE });
+    ok('a paid in-state sale: the refund posts, the same rate named agrees', intra.status === 200 && intra.body.ok, JSON.stringify(intra.body));
+    eq('…Dr sales returns 500.00 · Dr CGST 45.00 · Dr SGST 45.00', debits('IN-intra'), [4500, 4500, 50000]);
+    await refused('a rate that is not the sale\'s is refused', { client_ref: 'IN-wrongrate', against_ref: SALE, tax_rate: '12' });
+    await refused('a refund above the sale is refused', { client_ref: 'IN-over', against_ref: SALE, amount: 700 });
+    owing = 59000;
+    const unpaid = await refused('a sale the customer still owes is refused (credit the account instead, L13)', { client_ref: 'IN-unpaid', against_ref: SALE });
+    ok('…in words that name the credit note', /credit/i.test(JSON.stringify(unpaid.body)) && /not paid/i.test(JSON.stringify(unpaid.body)), JSON.stringify(unpaid.body));
+    Store.inputTaxOfChits = realRead;
+    bad.openOn = realOpen;
+    R.close();
+    return;
+  }
+  const first = await send(code + '-1');
+  ok('the refund posts (200) as kind bank_sales_return', first.status === 200 && first.body.ok && first.body.kind === 'bank_sales_return' && !first.body.duplicate, JSON.stringify(first.body));
+  const entry = entryOf('ev:bank_sales_return:' + code + '-1');
+  ok('the entry exists under the bank-line source ref', !!entry, JSON.stringify(T.entries.map((e) => e.source_ref)));
+  const lines = entry ? linesOf(entry) : [];
+  const bank = lines.filter((l) => l[2] === want.gross);
+  ok('the bank pays the gross ' + want.gross + ' (Cr)', bank.length === 1, JSON.stringify(lines));
+  eq('Dr sales returns (' + codeOf('sales_returns') + ') = the NET ' + want.net + ': sales FALL', lines.filter((l) => l[0] === codeOf('sales_returns')).map((l) => [l[1], l[2]]), [[want.net, 0]]);
+  eq('the output tax is given back (Dr) by the pack\'s rule: ' + JSON.stringify(want.tax), lines.filter((l) => l[0] !== codeOf('sales_returns') && l[1] > 0).map((l) => l[1]).sort((a, b) => a - b), want.tax.slice().sort((a, b) => a - b));
+  ok('…and no tax line is a credit (nothing claimed as input tax)', !lines.some((l) => l[0] !== bank[0][0] && l[2] > 0), JSON.stringify(lines));
+  eq('Dr = Cr', lines.reduce((t, l) => t + l[1], 0), lines.reduce((t, l) => t + l[2], 0));
+  ok('it is a sales return event on a Sales voucher, not a journal', entry && entry.event_type === 'return' && !/^MJ[/]/.test(entry.entry_no), JSON.stringify(entry));
+
+  const count = before();
+  const again = await send(code + '-1');
+  ok('the same client_ref answers duplicate:true with the first entry', again.status === 200 && again.body.duplicate === true && again.body.entry_id === first.body.entry_id, JSON.stringify(again.body));
+  eq('…and posted nothing more', before(), count);
+
+  const flat = await send(code + '-flat', { tax_rate: undefined });
+  ok('with no rate it posts (200)', flat.status === 200 && flat.body.ok, JSON.stringify(flat.body));
+  eq('…the whole figure is a sales return, no tax line', linesOf(entryOf('ev:bank_sales_return:' + code + '-flat')).map((l) => [l[1], l[2]]).sort().join('|'), [[want.gross, 0], [0, want.gross]].sort().join('|'));
+  const preview = await q('POST', '/preview', { kind: 'bank_sales_return', date: D, amount: want.gross / 100, party_id: CUST, tax_rate: want.rate, client_ref: code + '-pv' });
+  ok('preview shows the same lines and posts nothing', preview.status === 200 && preview.body.ok && preview.body.lines.length === lines.length && !entryOf('ev:bank_sales_return:' + code + '-pv'), JSON.stringify(preview.body));
+
+  const named = await send(code + '-name', { narration: undefined });
+  ok('with no words of its own the entry names the customer (the return has no party line, so the narration carries it)', named.status === 200 && /Priya Retail/.test((entryOf('ev:bank_sales_return:' + code + '-name') || {}).narration || ''), JSON.stringify(entryOf('ev:bank_sales_return:' + code + '-name')));
+  await refused('a sale id that is not an id is refused', { client_ref: code + '-badref', against_ref: 'INV 2003' });
+  await refused('a sale that is not in the books is refused (nothing to return it against)', { client_ref: code + '-noref', against_ref: '88888888-8888-4888-8888-888888888888' });
+  const shared = require('../lib/books-bank-return').ANSWER_OF_KIND;
+  ok('the Bank sheet answer id and the api kind are one list: sales_return -> bank_sales_return (the engines guard reads this, once the engine lists it)', shared.sales_return === 'bank_sales_return', JSON.stringify(shared));
+  await refused('no customer is asked for', { client_ref: code + '-nocust', party_id: undefined });
+  await refused('a supplier is refused (a supplier refund is not a sales return)', { client_ref: code + '-supp', party_id: SUPP });
+  await refused('a stranger id is refused', { client_ref: code + '-strange', party_id: '99999999-9999-4999-8999-999999999999' });
+  await refused('a rate the pack does not have is refused', { client_ref: code + '-rate', tax_rate: '7.5' });
+  await refused('an amount with a fraction of a cent is refused', { client_ref: code + '-frac', amount: 550.005 });
+  await refused('zero is refused', { client_ref: code + '-zero', amount: 0 });
+  REG = 'unregistered';
+  await refused('a shop that collects no tax gives none back: a rate is refused', { client_ref: code + '-unreg' });
+  const unregFlat = await send(code + '-unreg-flat', { tax_rate: undefined });
+  ok('…but the same refund with no rate posts as all sales return', unregFlat.status === 200 && unregFlat.body.ok, JSON.stringify(unregFlat.body));
+  REG = 'regular';
+
+  R.close();
+}
+
+const CASES = {
+  AU: { gross: 55000, net: 50000, rate: '10', tax: [5000] },
+  AE: { gross: 52500, net: 50000, rate: '5', tax: [2500] },
+  NZ: { gross: 57500, net: 50000, rate: '15', tax: [7500] },
+  IN: { gross: 59000, net: 50000, rate: '18', tax: [4500, 4500] }
+};
+/* one country per process: the in-memory store and the module cache belong to one shop (the rig is built once per run); the bare run starts the four */
+const only = process.env.BSR_COUNTRY;
+if (!only) {
+  let bad = 0;
+  for (const code of Object.keys(CASES)) bad += require('child_process').spawnSync(process.execPath, [__filename], { env: Object.assign({}, process.env, { BSR_COUNTRY: code }), stdio: 'inherit', windowsHide: true }).status ? 1 : 0;
+  console.log('\n  ' + (bad ? '✗ ' + bad + ' country run(s) failed' : '✓ all four countries'));
+  process.exitCode = bad ? 1 : 0;
+} else {
+  country(only, CASES[only]).then(done);
+}

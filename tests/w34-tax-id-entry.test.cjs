@@ -1,8 +1,8 @@
 // @guard
 /**
  * tests/w34-tax-id-entry.test.cjs — W-34 (Walk 2 Dec 2026): a pack-formatted tax number fails with a message that names what is wrong, from the pack's own data.
- * Hand: AU "53004085616ep" → "Only digits. 'e', 'p' aren't allowed." · "5300408" → "11 digits needed, 7 typed." · 53004085617 (bad modulus 89) → the pack's check-digit sentence ·
- * 53004085616 and "53 004 085 616" pass; AE TRN 15 digits: "10023456780000" → 15 needed, 14 typed; 100234567800003 passes; IN GSTIN keeps its own checksum path (27AAPFU0939F1ZV ok, 27AAPFU0939F1ZW refused).
+ * Hand: AU "98765432122ep" → "Only digits. 'e', 'p' aren't allowed." · "9876543" → "11 digits needed, 7 typed." · 98765432123 (bad modulus 89) → the pack's check-digit sentence ·
+ * 98765432122 and "98 765 432 122" pass; AE TRN 15 digits: "10023456780000" → 15 needed, 14 typed; 100234567800003 passes; IN GSTIN keeps its own checksum path (27AAPFU0939F1ZV ok, 27AAPFU0939F1ZW refused).
  * Runs on CI (no DB, no network).
  */
 'use strict';
@@ -14,12 +14,12 @@ const regulation = require('../lib/regulation');
 
 const why = (country, number) => { const r = P.taxIdRefusal(country, number); return r ? r.why : null; };
 test('AU: letters, length, then the modulus-89 check, each said in words', () => {
-  assert.match(why('AU', '53004085616ep'), /^Only digits\. 'E', 'P' aren't allowed\.$/);
-  assert.match(why('AU', '5300408'), /^11 digits needed.*7 typed\.$/);
-  assert.match(why('AU', '530040856167'), /11 digits needed.*12 typed/);
-  assert.match(why('AU', '53004085617'), /check digits do not match/);
-  assert.equal(why('AU', '53004085616'), null);
-  assert.equal(why('AU', '53 004 085 616'), null);
+  assert.match(why('AU', '98765432122ep'), /^Only digits\. 'E', 'P' aren't allowed\.$/);
+  assert.match(why('AU', '9876543'), /^11 digits needed.*7 typed\.$/);
+  assert.match(why('AU', '987654321227'), /11 digits needed.*12 typed/);
+  assert.match(why('AU', '98765432123'), /check digits do not match/);
+  assert.equal(why('AU', '98765432122'), null);
+  assert.equal(why('AU', '98 765 432 122'), null);
 });
 test('AE: a TRN is 15 digits', () => {
   assert.match(why('AE', '10023456780000'), /15 digits needed.*14 typed/);
@@ -40,7 +40,7 @@ test('the shape is read from the pack and served to the web (countries[].tax.id_
 });
 test('the save refuses it in words (400 COUNTRY_SETUP_BAD) through the one validator', () => {
   const { cleanTax } = require('../lib/country-setup-clean').boundTo({ refuse_: (code, message, status) => Object.assign(new Error(message), { code, status }), registeredOf: (v) => v === true, zoneOk: () => true });
-  assert.throws(() => cleanTax('AU', { registered: true, number: '53004085616ep' }), (e) => e.status === 400 && /Only digits/.test(e.message));
+  assert.throws(() => cleanTax('AU', { registered: true, number: '98765432122ep' }), (e) => e.status === 400 && /Only digits/.test(e.message));
 });
 test('NZ: an IRD number is 8 or 9 digits (found on sit-au 3 Dec: 49091850 was refused "9 digits needed, 8 typed")', () => {
   assert.deepEqual(S.shapeOf(regulation.packFor('NZ')), { length: 9, min: 8, numeric: true });
