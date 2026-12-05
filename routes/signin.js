@@ -660,7 +660,7 @@ async function verify(req, res) {
         const ctx = req.body.context && typeof req.body.context === 'object' ? req.body.context : null;
         if (ctx) {
           const { cc, cur, tz } = await require('../lib/country-shown').guessBasics(ctx); /* ONE gate: a refused country guess takes its money and zone with it; the zone is an IANA name, never free text */
-          const langs = Array.isArray(ctx.languages) ? ctx.languages.filter((x) => /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(x))).slice(0, 3) : [];
+          const langs = Array.isArray(ctx.languages) ? ctx.languages.filter((lang) => /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(lang))).slice(0, 3) : [];
           if (cc || cur || tz) {
             await boundRead(query, identity.identity_id, 
               `UPDATE identities
@@ -734,14 +734,14 @@ async function verify(req, res) {
       // AUTO-MINT the governance stamp onto the CHOSEN vertical (else the default). BEST-EFFORT — can never fail verification.
       try {
         const chosen = (req.body.constitution && String(req.body.constitution).trim()) || 'base';
-        let c = (
+        let constitutionRow = (
           await query(
             `SELECT constitution_key, version FROM constitution WHERE constitution_key = $1 AND active = true ORDER BY (is_default IS TRUE) DESC, minted_at DESC LIMIT 1`,
             [chosen]
           )
         ).rows[0];
-        if (!c) c = (await query(`SELECT constitution_key, version FROM constitution WHERE is_default = true AND active = true LIMIT 1`)).rows[0];
-        if (c) {
+        if (!constitutionRow) constitutionRow = (await query(`SELECT constitution_key, version FROM constitution WHERE is_default = true AND active = true LIMIT 1`)).rows[0];
+        if (constitutionRow) {
           // place the entity on the INSTALLATION that serves its vertical (service-desk → the Mexico platform), else default
           /* GOV-SPIN: else THIS installation (INSTALLATION_KEY) — a spin's shops were stamped India's platform-0 */
           let installKey = require('../lib/country-setup').installationKey();
@@ -749,7 +749,7 @@ async function verify(req, res) {
           try {
             const ir = await query(
               `SELECT installation_key FROM installation WHERE vertical_key = $1 AND active = true ORDER BY (installation_key = $2) DESC, created_at LIMIT 1`,
-              [c.constitution_key, installKey]
+              [constitutionRow.constitution_key, installKey]
             );
             if (ir.rows[0]) installKey = ir.rows[0].installation_key;
           } catch (e) {
@@ -764,22 +764,22 @@ async function verify(req, res) {
            * The stamp moves only when THIS request named the constitution it got ($5); otherwise an existing row is refreshed
            * (version, installation) only while it is already on the same constitution — a different key is kept as chosen.
            */
-          const named = !!(req.body.constitution && String(req.body.constitution).trim() === c.constitution_key);
+          const named = !!(req.body.constitution && String(req.body.constitution).trim() === constitutionRow.constitution_key);
           const st = await withEntity(identity.identity_id, (cl) =>
             cl.query(
               `INSERT INTO entity_governance (entity_id, constitution_key, constitution_version, installation_key) VALUES ($1,$2,$3,$4)
              ON CONFLICT (entity_id) DO UPDATE SET constitution_key = EXCLUDED.constitution_key, constitution_version = EXCLUDED.constitution_version, installation_key = EXCLUDED.installation_key, minted_at = now()
              WHERE $5::boolean OR entity_governance.constitution_key = EXCLUDED.constitution_key`,
-              [identity.identity_id, c.constitution_key, c.version, installKey, named]
+              [identity.identity_id, constitutionRow.constitution_key, constitutionRow.version, installKey, named]
             )
           );
           if (st && st.rowCount === 0) {
             require('../lib/logger').info('signin.verify: the shop keeps its own constitution — a sign-in does not re-stamp it', {
               entity: identity.identity_id,
-              offered: c.constitution_key
+              offered: constitutionRow.constitution_key
             });
           } else {
-            mintedConstitution = require('../lib/versionref').format(c.constitution_key, c.version);
+            mintedConstitution = require('../lib/versionref').format(constitutionRow.constitution_key, constitutionRow.version);
             console.log(`Entity minted: ${identity.identity_id} → ${mintedConstitution} on ${installKey}`);
           }
         }
