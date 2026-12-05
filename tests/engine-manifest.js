@@ -214,8 +214,7 @@ const ADOPTION_LIBS = [   // could be someone else's — see ENGINE-CORE.md "Wha
   'starter-fields.js',
 ];
 const INFRA_LIBS = [
-  'screen-words.js', /* W-50: the one door a pack's words pass on their way to a screen (drops a research note); words only, no money, tax or rule */
-  'bank-line-once.js', /* B2: one bank line, one sale: the seller's earlier bill from the same bank line, and the 409 (no money worked here) */ 'bank-source-ref.js', /* R7-07/SRC-1: which bank line an entry was posted from (ref text, JS + SQL form); no money, tax or rule */ 'profilemap.js', /* red1128: the one-line door engines v1.107.0 country.js requires for the adopted profile-map.js (lib/profilemap.js) */
+  'screen-words.js', /* W-50: pack words on their way to a screen (research notes dropped); no money, tax or rule */ 'bank-line-once.js', /* B2: one bank line, one sale: the seller's earlier bill from the same bank line, and the 409 (no money worked here) */ 'bank-source-ref.js', /* R7-07/SRC-1: which bank line an entry was posted from (ref text, JS + SQL form); no money, tax or rule */ 'profilemap.js', /* red1128: the one-line door engines v1.107.0 country.js requires for the adopted profile-map.js (lib/profilemap.js) */
   /* C11 10b/10d (2026-11-12): input-shape and wording helpers of the chit routes (RAIL-79 dispute sentence, RAIL-177/81 send lines, RAIL-135 list filters) and the one team-membership reader (ORD-80). Each decides no money, tax or rule. */
   'business-status.js', // R2-03: whether a business is erased or closed — the one read the auth judge and the sign-in door share
   'dispute-alert.js',
