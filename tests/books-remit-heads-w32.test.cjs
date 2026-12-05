@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/books-remit-heads-w32.test.cjs — W-32: one ATO payment clears GST and PAYG withholding by ONE lodged BAS; one reader of what a BAS owes (lib/books-remit-heads.js).
  * Hand figures (A$, minor units): lodged Q1 owes GST 110000 + W2 100000 = 210000; Q2 (a pay run, W2 50000) is not lodged. One payment of 210000 clears Q1 exactly and leaves Q2 untouched.
@@ -13,6 +14,7 @@ const it = (what, fn) => { try { fn(); pass++; console.log('  ok  ' + what); } c
 const AU108 = { payHeads: ['gst'], remitHeads: ['payg_withholding'], taxLedgers: { gst: { output: 'gst_collected' }, payg_withholding: { output: 'payg_withholding_payable', input: null, rcm: null } } };
 const AU107 = { payHeads: ['gst'], taxLedgers: { gst: { output: 'gst_collected' } } };
 const words = (v) => 'A$' + (v / 100).toFixed(2);
+const NAMES = { form: 'BAS', tax: 'GST' };
 const form = (gst, payg) => ({ payable_minor: gst, payg_payable_minor: payg, total_payable_minor: gst + payg });
 const due = (label, gst, payg, paid) => Object.assign({ label, key: 'BAS:' + label }, R.basDue(form(gst, payg), paid));
 
@@ -45,27 +47,27 @@ it('basDue (unit per rule, fail-closed on an unreadable form): GST stays payable
 });
 it('matchLodged: Q1 lodged (GST 110000 + W2 100000) and a Q2 pay run: the payment 210000 matches Q1 only, by Q1 own figures', () => {
   const q1 = due('Q1', 110000, 100000);
-  const found = R.matchLodged([q1], 210000, words);
+  const found = R.matchLodged([q1], 210000, words, NAMES);
   assert.strictEqual(found.match, q1);
   assert.strictEqual(found.match.still_gst_minor, 110000);
   assert.strictEqual(found.match.still_payg_minor, 100000);
 });
 it('matchLodged refusal path: the amount equal to two periods still-to-pay totals is asked, with both listed', () => {
-  const found = R.matchLodged([due('Q1', 110000, 100000), due('Q2', 100000, 110000)], 210000, words);
+  const found = R.matchLodged([due('Q1', 110000, 100000), due('Q2', 100000, 110000)], 210000, words, NAMES);
   assert.match(found.why, /More than one lodged BAS comes to A\$2100\.00/);
   assert.match(found.why, /Q1/);
   assert.match(found.why, /Q2/);
 });
 it('matchLodged refusal path, fail-closed: the amount equal to none is asked with the candidates; a part of one period is asked too; nothing lodged says so', () => {
   const q1 = due('Q1', 110000, 100000);
-  assert.match(R.matchLodged([q1], 150000, words).why, /No lodged BAS comes to exactly A\$1500\.00.*Q1: A\$1100\.00 GST \+ A\$1000\.00 PAYG withheld = A\$2100\.00/);
-  assert.match(R.matchLodged([], 150000, words).why, /No lodged BAS has anything still to pay/);
-  assert.match(R.matchLodged([q1], 110000, words).why, /Pay one period in full/);
+  assert.match(R.matchLodged([q1], 150000, words, NAMES).why, /No lodged BAS comes to exactly A\$1500\.00.*Q1: A\$1100\.00 GST \+ A\$1000\.00 PAYG withheld = A\$2100\.00/);
+  assert.match(R.matchLodged([], 150000, words, NAMES).why, /No lodged BAS has anything still to pay/);
+  assert.match(R.matchLodged([q1], 110000, words, NAMES).why, /Pay one period in full/);
 });
 it('matchLodged: an earlier named payment is taken off first (Q1 GST paid already: only W2 is still to pay)', () => {
   const q1 = due('Q1', 110000, 100000, { gst_minor: 110000, payg_minor: 0 });
-  assert.strictEqual(R.matchLodged([q1], 100000, words).match, q1);
-  assert.strictEqual(R.matchLodged([q1], 210000, words).match, undefined);
+  assert.strictEqual(R.matchLodged([q1], 100000, words, NAMES).match, q1);
+  assert.strictEqual(R.matchLodged([q1], 210000, words, NAMES).match, undefined);
 });
 it('one definition: the BAS line of the cash position reads basDue; the box rows copy the engine fields; no api file spells W2 or the PAYG head', () => {
   const lib = path.join(__dirname, '..', 'lib');
@@ -78,3 +80,18 @@ it('one definition: the BAS line of the cash position reads basDue; the box rows
   });
 });
 console.log(pass + ' passed');
+
+it('taxLedgersOf: AU 1.0.8 leaves PAYG out of the tax ledgers, a pack without remitHeads answers its own object', () => {
+  const au = { taxLedgers: { gst: { output: 'gst_collected', input: 'gst_paid' }, payg_withholding: { output: 'payg_withholding_payable' } }, remitHeads: ['payg_withholding'] };
+  assert.deepStrictEqual(Object.keys(R.taxLedgersOf(au)), ['gst']);
+  const nz = { taxLedgers: { gst: { output: 'a' } } };
+  assert.strictEqual(R.taxLedgersOf(nz), nz.taxLedgers);
+});
+it('no lib or routes file enumerates pack.taxLedgers raw (source pin: the PAYG ledger must not become a tax role)', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  const hits = [];
+  ['lib', 'routes'].forEach((dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.js') && !/^(reg-|tax-engine\.browser|posting\.js|regulation\.js|gst-returns\.js|country\.js|books-remit-heads\.js)/.test(f)).forEach((f) => {
+    if (/Object\.(values|keys|entries)\([^)]*taxLedgers/.test(fs.readFileSync(path.join(root, dir, f), 'utf8'))) hits.push(dir + '/' + f);
+  }));
+  assert.deepStrictEqual(hits, []);
+});

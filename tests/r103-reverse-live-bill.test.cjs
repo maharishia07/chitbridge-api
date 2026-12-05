@@ -46,7 +46,7 @@ const ok = (name, cond, why) => { if (cond) console.log('   ok   ' + name); else
   const wr = books.slice(books.indexOf('async function refuseLoanWithInstalments'), books.indexOf('async function writeReversal'));
   ok('the reversal asks again INSIDE the write: lock first, then the one read, owner reversals of loan: entries only; writeReversal calls it before posting', wr.indexOf('S.lockLoan') > 0 && wr.indexOf('S.lockLoan') < wr.indexOf('S.loanEntriesWithRepayments') && /entryEvent\.owner !== true/.test(wr) && /await refuseLoanWithInstalments\(handle, entity, orig, entryEvent\);/.test(books));
   const period = read('lib/books-period.js'), emiAt = period.slice(period.indexOf('async function loanEmi'));
-  ok('loanEmi locks the loan for every instalment (interest-only too) and refuses a reversed loan in words', emiAt.indexOf('S.lockLoan') > 0 && emiAt.indexOf('S.lockLoan') < emiAt.indexOf("'loan:' + ref") && /That loan was reversed/.test(emiAt));
+  ok('loanEmi locks the loan for every instalment (interest-only too) and refuses a reversed loan in words', emiAt.indexOf('store.lockLoan') > 0 && emiAt.indexOf('store.lockLoan') < emiAt.indexOf("'loan:' + ref") && /That loan was reversed/.test(emiAt));
   /* the third caller, lib/books-hooks.js reverseOne (takeBackCancelled): chit:<id> bill entries only, never owner: true, so writeReversal's loan guard never applies */
   ok('books-hooks.reverseOne passes owner-less reversals of chit entries: it can never name a loan entry', !/owner:\s*true/.test(read('lib/books-hooks.js')));
   console.log(fail ? '\n' + fail + ' FAILED' : '\nall ok');

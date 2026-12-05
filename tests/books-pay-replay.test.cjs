@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/books-pay-replay.test.cjs — lib/books-pay-replay.js (extracted from books-period.js, W-32): each rule on its own.
  * Hand figures (minor units, A$): a challan stored as GST 11000 + PAYG 10000 and replayed with 11000 + 5000 is a 409 naming both; the same figures replay the STORED row.

@@ -718,7 +718,6 @@
     "lib/books-todo-return-owed.js:stillOwed"
    ],
    "excluded": [
-    "lib/books-period.js:ledgerValue"
    ],
    "elsewhere": [
     "computes: engines:src/reg-au.js bas",
@@ -803,7 +802,6 @@
     "lib/books-todo-return-owed.js:stillOwed"
    ],
    "excluded": [
-    "lib/books-period.js:ledgerValue"
    ],
    "elsewhere": [
     "computes: engines:src/reg-au.js bas",
@@ -899,7 +897,6 @@
     "lib/books-todo-return-owed.js:stillOwed"
    ],
    "excluded": [
-    "lib/books-period.js:ledgerValue"
    ],
    "elsewhere": [
     "computes: engines:src/reg-au.js bas",

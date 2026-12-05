@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/books-stock-value.test.cjs — lib/books-stock-value.js (extracted from books-period.js, W-32 readability): the refusal path of the stock valuation, each rule on its own.
  * Hand figures: a shelf with one record that does not replay, one below zero, one uncosted: each is refused with its own code, naming the items; a clean shelf passes (nothing thrown).
