@@ -1,12 +1,12 @@
 'use strict';
 const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, never the UTC day */
 /**
- * tests/bank-rail-party-gstin-truth.realstack.cjs — lanePartyGstin (4 Dec 2026): GET /api/books/bank/rail `books.parties[].gstin` on a REAL Postgres as cb_app (RLS on), through the real route.
+ * tests/bank-rail-party-gstin.realstack.cjs — lanePartyGstin (4 Dec 2026): GET /api/books/bank/rail `books.parties[].gstin` on a REAL Postgres as cb_app (RLS on), through the real route.
  * The Bank sheet of an India shop asks for the supplier GSTIN and defaults it from the supplier's stored party record (party_tax_id, written by party-fields.patch, the one writer).
  * HAND-COMPUTED  IN shop (INR), two suppliers on its list: S1 holds GSTIN 27AAPFU0939F1ZV (checksum V, profile-map.gstinChecksum), S2 holds none.
  *   1 the rail answers books.parties[S1].gstin = '27AAPFU0939F1ZV'.   2 books.parties[S2].gstin = null (never absent, never a made-up value).
- * A *-truth file: the integration job's glob runs it in CI (tests/realstack-enrolled.test.cjs).
- * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-rail-party-gstin-truth.realstack.cjs   (throwaway database only; the guard below refuses anything else)
+ * Named in the RECON-QA-1 step of ci.yml (it needs DATABASE_URL as cb_app, which the *-truth glob step does not set); tests/realstack-enrolled.test.cjs holds that list to the files.
+ * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-rail-party-gstin.realstack.cjs   (throwaway database only; the guard below refuses anything else)
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
 const url = process.env.DATABASE_URL || '';
