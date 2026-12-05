@@ -9,8 +9,8 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
+| 242 | `rows` | `crm.js` | still in them: |
 | 241 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 241 | `rows` | `crm.js` | still in them: |
 | 218 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 206 | `words` | `variant.browser.js` |  |
 | 171 | `withEntity` | `books-hooks.js` |  |
@@ -193,6 +193,7 @@ of file each thing is; this says what already does the job.
 | 27 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 27 | `match` | `itemmatch.js` | actually state. |
 | 27 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
+| 27 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |
 | 26 | `done` | `attach-ui.js` |  |
 | 26 | `said` | `cap-shop.js` |  |
 | 26 | `check` | `network-app.js` |  |
@@ -202,7 +203,6 @@ of file each thing is; this says what already does the job.
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
 | 26 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
 | 26 | `reply` | `private-flag.js` | Refused in words: |
-| 26 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |
 | 26 | `heads` | `tax-lines.js` | The heads, summed. |
 | 25 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 25 | `account` | `cap-settings.js` |  |
