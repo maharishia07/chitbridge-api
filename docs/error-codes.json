@@ -2641,7 +2641,6 @@
    "owner_area": "books",
    "since": "2026-11-17",
    "raised_by": [
-    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -2788,7 +2787,6 @@
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
-    "POST /api/signin/verify",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
     "PUT /api/actors/:id/tasks/route",
@@ -3424,7 +3422,6 @@
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
-    "POST /api/signin/verify",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void",
@@ -3825,7 +3822,6 @@
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
-    "POST /api/signin/verify",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void",
@@ -5344,7 +5340,6 @@
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
-    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -5358,7 +5353,6 @@
    "since": "2026-12-01",
    "raised_by": [
     "POST /api/entities/register",
-    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -5371,7 +5365,6 @@
    "owner_area": "country-setup",
    "since": "2026-11-06",
    "raised_by": [
-    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -5387,7 +5380,6 @@
     "GET /api/governance/country-setup",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
-    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -5536,7 +5528,6 @@
     "POST /api/governance/supplier-acceptance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
-    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -5549,7 +5540,6 @@
    "owner_area": "country-setup",
    "since": "2026-11-17",
    "raised_by": [
-    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -8479,7 +8469,6 @@
    "owner_area": "country-setup",
    "since": "2026-11-21",
    "raised_by": [
-    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -13319,7 +13308,6 @@
     "POST /api/governance/supplier-acceptance",
     "POST /api/governance/verify",
     "POST /api/network-design/build",
-    "POST /api/signin/verify",
     "POST /api/till/shop",
     "PUT /api/assist/catalogue-source",
     "PUT /api/governance/country-setup"
@@ -13476,7 +13464,6 @@
     "POST /api/governance/verify",
     "POST /api/invoice/build",
     "POST /api/network-design/build",
-    "POST /api/signin/verify",
     "POST /api/tax/compute",
     "PUT /api/governance/country-setup"
    ]
@@ -13670,7 +13657,6 @@
     "POST /api/catalogue/network-store/:networkId/order",
     "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
-    "POST /api/signin/verify",
     "POST /api/till/price",
     "PUT /api/governance/country-setup"
    ]
@@ -17750,7 +17736,6 @@
     "GET /api/governance/country-setup",
     "POST /api/governance/conformance",
     "POST /api/governance/verify",
-    "POST /api/signin/verify",
     "PUT /api/governance/country-setup"
    ]
   },
@@ -17817,7 +17802,6 @@
     "POST /api/crm/segments/:key/send",
     "POST /api/integrations/profile",
     "POST /api/relationships/customers",
-    "POST /api/signin/verify",
     "POST /api/till/shop",
     "PUT /api/governance/country-setup",
     "PUT /api/governance/profile/vault"
