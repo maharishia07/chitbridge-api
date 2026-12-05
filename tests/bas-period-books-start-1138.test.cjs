@@ -53,6 +53,12 @@ const first = async (table, h, booksStart) => { const o = await Reg.owedPeriods(
   assert.strictEqual(n5.list[0], '2026-Q2', 'N5 registered 10 Nov although entries start 1 Aug: nothing before registration is shown');
   assert.strictEqual(Reg.firstOwedDay('2026-11-01', '2026-07-01'), '2026-11-01'); assert.strictEqual(Reg.firstOwedDay(null, null), null);
   assert.deepStrictEqual((await Reg.owedPeriods(handle('2027-12-01', null), 'E1', Q, null)).table, Q, 'a registration day after every period keeps the table whole');
+  /* W-51: the books' own start drops what ended before it, for any period table (not only the registration day) — and both directions */
+  const m1 = await Reg.owedPeriods(handle(null, null), 'E1', Q, '2026-11-15');
+  assert.ok(m1.table.every((p) => String(p.end) >= '2026-11-15') && m1.table.length < Q.length, 'W-51 a start of 15 Nov drops every period that ended before it: ' + m1.table.map((p) => p.period));
+  assert.ok(m1.table.some((p) => p.start <= '2026-11-15' && p.end >= '2026-11-15'), 'W-51 the period holding the start stays');
+  assert.deepStrictEqual((await Reg.owedPeriods(handle(null, null), 'E1', Q, null)).table, Q, 'W-51 no start known: untouched');
+  assert.deepStrictEqual((await Reg.owedPeriods(handle(null, null), 'E1', Q, '2099-01-01')).table, Q, 'W-51 a start after every period keeps the table whole');
   assert.strictEqual(await Reg.registrationDayOf(handle('not a date', null), 'E1', false), null);
   console.log('bas-period-books-start-1138: 15 + 12 passed');
 })().catch((e) => { console.log(e.stack); process.exitCode = 1; });

@@ -5128,13 +5128,22 @@
             ],
             "properties": {
               "standard": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "tax_rate_rule": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "official_name": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "additionalProperties": false
@@ -6069,6 +6078,9 @@
           "emirates": {},
           "staggers": {
             "type": "object"
+          },
+          "period_choices": {
+            "type": "array"
           },
           "credit_waiting": {
             "type": "object"
@@ -9133,6 +9145,9 @@
               }
             },
             "additionalProperties": false
+          },
+          "is_lead": {
+            "type": "boolean"
           },
           "gstin": {
             "type": "object"

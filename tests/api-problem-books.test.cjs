@@ -39,7 +39,7 @@ const ROUTE_FILES = { '/api/books': 'routes/books.js', '/api/tax': 'routes/tax.j
 const MINE = (route) => MOUNTS.some((mount) => route.includes(' ' + mount + '/')) && route !== 'GET /api/books/may'; /* GET /api/books/may has its own proof test (tests/api-problem-books-may.test.cjs) */
 const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
-const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors'];
+const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
 const REQUIRED_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id'];
 
 let passed = 0;

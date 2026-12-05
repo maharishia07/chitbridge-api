@@ -45,4 +45,16 @@ it('the stage stays DERIVED: assemble() says customer once txn_count > 0; isLead
   assert.strictEqual(crm.isLead({ lead: { stage: 'customer' }, customer: { txn_count: 1 }, roles: { supplier: false } }), false);
   assert.strictEqual(crm.isLead({ lead: { stage: 'trial' }, customer: { txn_count: 0 }, roles: { supplier: false } }), true);
 });
+it("W-47: the record route sends is_lead (the explicit key list in GET /parties/:id once dropped it: seen on sit-x3)", () => {
+  assert.ok(/gstn: rec\.gstn, is_lead: rec\.is_lead, city: rec\.city,/.test(fs.readFileSync(path.join(API, 'routes', 'crm.js'), 'utf8')), 'the record answer lists is_lead');
+});
+it("W-47: the answer carries is_lead = THE isLead rule: sale due → no; a bill we owe (a supplier) → no, role untouched; nothing open → yes", () => {
+  assert.ok(/is_lead: isLead\(party\)/.test(fs.readFileSync(path.join(API, 'lib', 'crm.js'), 'utf8')), 'readerFacts carries is_lead');
+  const base = () => ({ lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { customer: true }, dues: { open_side: false } });
+  const sale = Object.assign(base(), { dues: { open_side: true, owes_us_minor: 900, we_owe_minor: 0 } });
+  const bill = Object.assign(base(), { roles: { customer: true, supplier: true }, dues: { open_side: true, owes_us_minor: 0, we_owe_minor: 500 } });
+  assert.strictEqual(crm.readerFacts(sale, [], null).is_lead, false);
+  assert.strictEqual(crm.readerFacts(bill, [], null).is_lead, false); assert.strictEqual(bill.roles.supplier, true); assert.strictEqual(bill.lead.stage, 'demo');
+  assert.strictEqual(crm.readerFacts(base(), [], null).is_lead, true);
+});
 (async () => { let ok = 0; for (const [w, f] of checks) { try { await f(); ok++; console.log('  ok  ' + w); } catch (e) { process.exitCode = 1; console.log('  FAIL ' + w + '\n      ' + e.message); } } console.log('  ' + ok + ' checks'); })();
