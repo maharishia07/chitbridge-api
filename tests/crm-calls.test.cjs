@@ -141,5 +141,14 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     assert.ok(!after.includes(P(1)), 'moved to Customer: gone from the call desk');
     MEM.pop();
   });
+  await ita('the call desk SQL copies isLead's stage, supplier and trade parts and says so: change one side and this fails', async () => {
+    const fs = require('fs'), crmSrc = fs.readFileSync(path.join(API, 'lib/crm.js'), 'utf8'), sql = fs.readFileSync(path.join(API, 'lib/crm-calls.js'), 'utf8');
+    const rule = crmSrc.slice(crmSrc.indexOf('const isLead ='), crmSrc.indexOf('const isLead =') + 400);
+    assert.ok(/!party\.roles\.supplier/.test(rule) && /txn_count === 0/.test(rule) && /stage !== 'customer'/.test(rule), 'isLead still has its supplier, trade and stage parts');
+    assert.ok(/NOT EXISTS \(SELECT 1 FROM supplier_list su WHERE su\.owner_entity_id = \$1 AND su\.supplier_entity_id = cl\.customer_identity_id\)/.test(sql), 'the SQL: not a supplier');
+    assert.ok(/cl\.txn_count = 0/.test(sql), 'the SQL: no trade');
+    assert.ok(/st\.grp IS DISTINCT FROM 'customer'/.test(sql), 'the SQL: stage not customer');
+    assert.ok(/lib\/crm-calls\.js/.test(crmSrc.slice(crmSrc.indexOf('const isLead =') - 300, crmSrc.indexOf('const isLead ='))), 'isLead names its SQL copy');
+  });
   console.log(pass + ' checks'); process.exit(process.exitCode || 0);
 })();
