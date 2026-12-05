@@ -1,5 +1,7 @@
 'use strict';
 /*
+ * error-register-lint.cjs — the sentence lint and the next-step lint of the error register
+ * OWNER     cb-api
  * OWNS      the two register lints of the ERROR ROUND (Athi 5 Dec 2026, docs SPEC-ERROR-ROUND.md): whyLint (the shopkeeper sentence) and fixLint (the `fix` field), and the one reading of a `fix` cell of docs/ERROR-CODES.md.
  * CALLED BY tools/error-codes.cjs --check (circle codes are forced, other codes are ratcheted) · tests/error-register-lint.test.cjs.
  * FLOW      a table cell ──▶ fixOfCell ──▶ {action|link|none, label, who} ──▶ fixLint says '' or why not; a row ──▶ whyLint says '' or why not.
