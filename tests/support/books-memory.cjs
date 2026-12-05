@@ -276,7 +276,7 @@ function create() {
     async soldByDay(db, e, bound) {
       const kinds = ['walkin_day', 'sale_bill', 'credit_given', 'return'], tenders = ['cash', 'upi', 'card', 'bank'], soldRoles = tenders.concat('debtors');
       const days = new Map(), acct = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {};
-      T.entries.filter((h) => h.entity_id === e && kinds.indexOf(h.event_type) >= 0 && !h.reverses_entry_id && !T.entries.some((r) => r.entity_id === e && r.reverses_entry_id === h.entry_id)).forEach((h) => {
+      const touchesSales = (h) => T.lines.some((l) => l.entry_id === h.entry_id && /^sales/.test(String(acct(l).role || ''))); T.entries.filter((h) => h.entity_id === e && (kinds.indexOf(h.event_type) >= 0 || (h.event_type === 'manual' && touchesSales(h))) && !h.reverses_entry_id && !T.entries.some((r) => r.entity_id === e && r.reverses_entry_id === h.entry_id)).forEach((h) => {
         const day = ymd(h.posting_date);
         if ((bound && bound.from && day < bound.from) || (bound && bound.to && day > bound.to)) return;
         const lines = T.lines.filter((l) => l.entry_id === h.entry_id && soldRoles.indexOf(acct(l).role) >= 0);
