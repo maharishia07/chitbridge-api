@@ -11338,7 +11338,7 @@
    "hint": "Check the figure and send it again.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Check the figure"
    },
    "owner_area": "accounting",
    "since": "2026-11-21",
@@ -11462,7 +11462,7 @@
    "hint": "Use one money for them, or total each money on its own; an amount is never converted.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Use one money for them"
    },
    "owner_area": "money",
    "since": "2026-11-13",
@@ -11552,7 +11552,7 @@
    "hint": "If the currency was replaced, use the new one named in the message; old records stay readable.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Use the new currency named"
    },
    "owner_area": "money",
    "since": "2026-11-13",
@@ -11652,7 +11652,7 @@
    "hint": "Type the amount as digits, for example 1250.50, and try again.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Type the amount as digits"
    },
    "owner_area": "books",
    "since": "2026-11-21",
@@ -11733,7 +11733,7 @@
    "hint": "Send a whole number in that range.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Send a whole number from 1 to 24"
    },
    "owner_area": "books",
    "since": "2026-11-17",
@@ -11749,7 +11749,7 @@
    "hint": "Write it like 2026-11 and send it again.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Write the month as YYYY-MM"
    },
    "owner_area": "books",
    "since": "2026-11-17",
@@ -11852,7 +11852,7 @@
    "hint": "Say what the payment was for, or pick the bill it settles, then send it again.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Say what the payment was for"
    },
    "owner_area": "accounting",
    "since": "2026-11-28",
@@ -11879,7 +11879,7 @@
    "hint": "Use that bill, mark it a new expense, or pick an account, then send again.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Say which bill it settles"
    },
    "owner_area": "accounting",
    "since": "2026-11-28",
@@ -12315,7 +12315,7 @@
    "hint": "The message names what to use instead.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Use what the message names"
    },
    "owner_area": "integrations",
    "since": "2026-10-22",
@@ -13693,7 +13693,7 @@
    "hint": "Add a phone number to their card.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Add a phone number"
    },
    "owner_area": "crm-groups",
    "since": "2026-10-22",
@@ -13757,7 +13757,7 @@
    "hint": "Choose a file with at least one lead.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Choose a file with a lead"
    },
    "owner_area": "crm",
    "since": "2026-10-23",
@@ -13979,7 +13979,7 @@
    "hint": "Add the owner equity or fix a line, then try again.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Add owner equity or fix a line"
    },
    "owner_area": "books",
    "since": "2026-11-17",
@@ -13998,7 +13998,7 @@
    "hint": "Change the earlier year, or enter them in the first year.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Change the earlier year"
    },
    "owner_area": "books",
    "since": "2026-11-17",
@@ -14172,7 +14172,7 @@
    "hint": "Check the date, or go on if it is right.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Check the date"
    },
    "owner_area": "network",
    "since": "2026-11-15",
@@ -14192,7 +14192,7 @@
    "hint": "Tick them in the list to include them.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Tick them to include them"
    },
    "owner_area": "crm-groups",
    "since": "2026-12-04",
@@ -14466,7 +14466,7 @@
    "hint": "Send the invoice to them, so they get it as a bill and both books agree.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Send the invoice to them"
    },
    "owner_area": "books",
    "since": "2026-12-05",
@@ -14658,7 +14658,7 @@
    "hint": "Fill both dates, the end not before the start.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Fill both dates"
    },
    "owner_area": "books",
    "since": "2026-11-17",
@@ -14998,7 +14998,7 @@
    "hint": "Enter the price with the decimals the money uses (two for rupees); a price already stored is not asked again unless it changes.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Use the decimals the money uses"
    },
    "owner_area": "money",
    "since": "2026-11-14",
@@ -15502,7 +15502,7 @@
    "hint": "Send only to people who agreed to offers.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Send only to those who agreed"
    },
    "owner_area": "crm",
    "since": "2026-10-23",
@@ -16591,7 +16591,7 @@
    "hint": "Open the product's Media to add or remove them.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Open the product's Media"
    },
    "owner_area": "products",
    "since": "2026-10-23",
@@ -17449,7 +17449,7 @@
    "hint": "Pick one of the kinds the message lists, and send the bill again.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Pick a kind from the list"
    },
    "owner_area": "chits",
    "since": "2026-11-16",
@@ -17697,7 +17697,7 @@
    "hint": "Pick someone who can edit and is on shift.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Pick someone on shift who can edit"
    },
    "owner_area": "chits",
    "since": "2026-11-18",
@@ -18235,7 +18235,7 @@
    "hint": "Send fewer, or make a smaller group.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Send fewer at a time"
    },
    "owner_area": "crm",
    "since": "2026-10-23",
@@ -18693,7 +18693,7 @@
    "hint": "Use the kind of value the field asks for.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Use the kind of value asked for"
    },
    "owner_area": "validate",
    "since": "2026-10-22",
@@ -18776,7 +18776,7 @@
    "hint": "Use a date in the open year.",
    "fix": {
     "action": "fix-field",
-    "label": "Fix what the message names"
+    "label": "Use a date in the open year"
    },
    "owner_area": "books",
    "since": "2026-10-22",

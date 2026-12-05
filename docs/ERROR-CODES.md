@@ -530,23 +530,23 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | MINT_REFUSED | varies | Could not add | They could not be added. | Check the name and phone and try again. | action:fix-field ~ Check the name and phone | crm | 2026-10-23 |
 | MISSING_FIELD | 422 | Field missing | A needed field was left out. | Fill in the field named and send it again. | action:fix-field ~ Fill in the field named | validate | 2026-10-22 |
 | MKT_NOT_MIGRATED | varies | Who came back update pending | Who came back arrives after the next update. | Try again after the next update. | - | channels | 2026-10-22 |
-| MONEY_AMOUNT_INVALID | 422 | Not a whole amount | An amount is not a valid number, so it was not read as zero and nothing was added. | Check the figure and send it again. | action:fix-field ~ Fix what the message names | accounting | 2026-11-21 |
-| MONEY_CURRENCY_MISMATCH | 409 | Two different moneys | These amounts are in different moneys, so nothing was added together or saved. | Use one money for them, or total each money on its own; an amount is never converted. | action:fix-field ~ Fix what the message names | money | 2026-11-13 |
-| MONEY_CURRENCY_UNKNOWN | 422 | That money cannot be used | That currency cannot be used for a new bill, price or order. | If the currency was replaced, use the new one named in the message; old records stay readable. | action:fix-field ~ Fix what the message names | money | 2026-11-13 |
+| MONEY_AMOUNT_INVALID | 422 | Not a whole amount | An amount is not a valid number, so it was not read as zero and nothing was added. | Check the figure and send it again. | action:fix-field ~ Check the figure | accounting | 2026-11-21 |
+| MONEY_CURRENCY_MISMATCH | 409 | Two different moneys | These amounts are in different moneys, so nothing was added together or saved. | Use one money for them, or total each money on its own; an amount is never converted. | action:fix-field ~ Use one money for them | money | 2026-11-13 |
+| MONEY_CURRENCY_UNKNOWN | 422 | That money cannot be used | That currency cannot be used for a new bill, price or order. | If the currency was replaced, use the new one named in the message; old records stay readable. | action:fix-field ~ Use the new currency named | money | 2026-11-13 |
 | MONEY_INPUT_UNREADABLE | 422 | Retired: a line could not be read | Retired 2026-11-07 (ACC-271): a chit line with a figure that is not a number is now answered BAD_QTY, BAD_PRICE or BAD_RATE (400). | Fix that line and send again. | - | chits | 2026-10-30 |
-| MONEY_NOT_A_NUMBER | 422 | Not an amount | An amount in the books is not a number, so nothing was posted. | Type the amount as digits, for example 1250.50, and try again. | action:fix-field ~ Fix what the message names | books | 2026-11-21 |
+| MONEY_NOT_A_NUMBER | 422 | Not an amount | An amount in the books is not a number, so nothing was posted. | Type the amount as digits, for example 1250.50, and try again. | action:fix-field ~ Type the amount as digits | books | 2026-11-21 |
 | MONEY_NOT_COMPUTED | 503 | The money could not be worked out | The money could not be worked out. | Try again; if it repeats, tell us. | - | chits | 2026-10-30 |
 | MONEY_UNBALANCED | 409 | The money does not add up | The bill does not add up, so it was not sent. | If the bill total, taxable amount or round-off does not agree with the invoice, the bill was refused and cannot be let through; we have been told, so make the bill again and tell us if it repeats. If a step of the bill does not add up, check the bill, or the owner can let it through and say why. | - | chits | 2026-10-30 |
-| MONTHS_INVALID | 400 | Months not valid | Months must be a whole number from 1 to 24. | Send a whole number in that range. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
-| MONTH_INVALID | 400 | Month not valid | The last month must be written as YYYY-MM. | Write it like 2026-11 and send it again. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
+| MONTHS_INVALID | 400 | Months not valid | Months must be a whole number from 1 to 24. | Send a whole number in that range. | action:fix-field ~ Send a whole number from 1 to 24 | books | 2026-11-17 |
+| MONTH_INVALID | 400 | Month not valid | The last month must be written as YYYY-MM. | Write it like 2026-11 and send it again. | action:fix-field ~ Write the month as YYYY-MM | books | 2026-11-17 |
 | MOVE_IN_MINT_BUSY | 409 | Move in numbers busy | Nothing was imported. New contacts could not get their numbers. | Try the same file again. | action:retry ~ Try the file again | connect | 2026-11-27 |
 | MOVE_IN_OWNER_ONLY | 403 | Move in is the owner's | Your seat can check a client's move-in file, but only the owner can import it. Nothing was imported. | Send the owner the file, or ask them to import it. | - | connect | 2026-12-04 |
 | MSG_ABOVE_CEILING | 409 | Messaging level too high | That folder can be kept internal or switched off, but not shared further than its default. | Pick a lower level. | - | folders | 2026-10-22 |
 | MSG_FIXED | 409 | Messaging level fixed | This folder's messaging level cannot be changed. | Leave it as it is. | - | folders | 2026-10-22 |
 | NAME_REQUIRED | 400 | Name needed | A business needs a name. | Send a name. | - | network | 2026-10-23 |
 | NAME_THE_PERSON | 400 | Name the person | Say who is away. | Pick the person. | - | actors | 2026-10-22 |
-| NEEDS_WHICH_ACCOUNT | 422 | Say which account | This bank payment names a supplier but no bill and no account, so nothing was posted. | Say what the payment was for, or pick the bill it settles, then send it again. | action:fix-field ~ Fix what the message names | accounting | 2026-11-28 |
-| NEEDS_WHICH_BILL | 422 | Confirm which bill | This payment is the same amount as an open bill of theirs, so nothing was posted until you say which it is. | Use that bill, mark it a new expense, or pick an account, then send again. | action:fix-field ~ Fix what the message names | accounting | 2026-11-28 |
+| NEEDS_WHICH_ACCOUNT | 422 | Say which account | This bank payment names a supplier but no bill and no account, so nothing was posted. | Say what the payment was for, or pick the bill it settles, then send it again. | action:fix-field ~ Say what the payment was for | accounting | 2026-11-28 |
+| NEEDS_WHICH_BILL | 422 | Confirm which bill | This payment is the same amount as an open bill of theirs, so nothing was posted until you say which it is. | Use that bill, mark it a new expense, or pick an account, then send again. | action:fix-field ~ Say which bill it settles | accounting | 2026-11-28 |
 | NEED_DAY | 400 | Day needed | Say when to follow up. | Pick a day. | action:fix-field ~ Pick a day | crm | 2026-10-23 |
 | NETWORK_BAD_REQUEST | 400 | Network request not usable | What was sent to the network is missing something or cannot be used. | Read the sentence, fix it and try again. | - | network | 2026-10-23 |
 | NETWORK_NAME_TAKEN | 409 | Network name taken | One of these names was taken while the network was being built. Nothing was created. | Try again. | - | network | 2026-10-23 |
@@ -576,7 +576,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NOT_A_BANK_ACCOUNT | 409 | Not a bank account | A bank reconciliation can only be kept on a bank account, not on cash or another ledger, so nothing was saved. | Pick one of the bank accounts. | action:fix-field ~ Pick one of the bank accounts | finance | 2026-11-22 |
 | NOT_BOARD_READER | 403 | Not board reader | The test board is for builders. | Use your own incidents and requirements, or ask a builder. | - | testing | 2026-10-31 |
 | NOT_BOARD_WRITER | 403 | Not board writer | Only the board’s own account can change the shared cases and records. | Ask the board’s owner, or record your result instead. | - | testing | 2026-10-22 |
-| NOT_FOR_COUNTRY | varies | Not for your country | This is not offered for a shop in your country. | The message names what to use instead. | action:fix-field ~ Fix what the message names | integrations | 2026-10-22 |
+| NOT_FOR_COUNTRY | varies | Not for your country | This is not offered for a shop in your country. | The message names what to use instead. | action:fix-field ~ Use what the message names | integrations | 2026-10-22 |
 | NOT_FOUND | 404 | Not found | We could not find that. | Check the address or the name and try again. | action:refresh ~ Reload the list | api | 2026-10-22 |
 | NOT_HOLDER_DONE | 403 | Not the holder | Only the owner or the person it is assigned to can mark this done. | Ask the owner or the person it is assigned to. | action:ask-owner:owner ~ Ask the owner for access | crm | 2026-11-18 |
 | NOT_PAIRED | varies | Not paired | This counter is not linked to a shop yet, so the shop turns everything away. | Sign in on the counter to link it. | - | verdict | 2026-10-22 |
@@ -600,11 +600,11 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | NO_MONEY | 422 | No money set | This shop has not said which money its books are kept in. | Set the money in Country setup. | link:/settings.html#/country ~ Finish the setup | catalogue-view | 2026-10-22 |
 | NO_NETWORK_KEY | 500 | No network key here | This installation holds no network root key, so it cannot sign for the network. | Set CB_NETWORK_ROOT_KEY on the master installation. | - | platform | 2026-10-25 |
 | NO_OPERATOR | 409 | Network has no operator | This network has nobody to take the order just now. | Tell the store; try again later. | - | catalogue | 2026-10-23 |
-| NO_PHONE | varies | No phone | This person has no phone number, so no offer was sent. | Add a phone number to their card. | action:fix-field ~ Fix what the message names | crm-groups | 2026-10-22 |
+| NO_PHONE | varies | No phone | This person has no phone number, so no offer was sent. | Add a phone number to their card. | action:fix-field ~ Add a phone number | crm-groups | 2026-10-22 |
 | NO_PIN_SET | 400 | No PIN set | No PIN is set yet. | Set your PIN when you sign in. | - | actors | 2026-10-23 |
 | NO_PLATFORM_ROOT | 404 | No platform operator | This installation has no platform operator set up. | Only the platform operator can use this. | - | platformroot | 2026-10-22 |
 | NO_PRICE | 422 | No price for a line | A line has no price on the shelf and none was sent. | Set its price on the shelf, or send one. | - | tax | 2026-10-23 |
-| NO_ROWS | 400 | No rows | There are no rows to import. | Choose a file with at least one lead. | action:fix-field ~ Fix what the message names | crm | 2026-10-23 |
+| NO_ROWS | 400 | No rows | There are no rows to import. | Choose a file with at least one lead. | action:fix-field ~ Choose a file with a lead | crm | 2026-10-23 |
 | NO_SENDS | varies | No sends | No offer has been sent yet. | Send one from Groups. | - | marketing-results | 2026-10-22 |
 | NO_SHOP | 403 | Not tied to a shop | This sign-in is not tied to a shop, so there is nothing to show or change. | Sign in again at the shop's page. | - | privacy | 2026-10-24 |
 | NO_SHOP_COPY | varies | No shop copy | This counter has no copy of your products and prices yet. | Tap Read the shop. | - | verdict | 2026-10-22 |
@@ -621,8 +621,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | OFFER_UNKNOWN | 400 | Offer not known | That is not an offer. | Pick an offer from the list. | - | network-offers | 2026-10-23 |
 | OFFLINE | varies | Offline | The shop cannot be reached. Bills are saved here and go when the line is back. | Check the internet. | - | verdict | 2026-10-22 |
 | OK | varies | Ok | Not an error. It means this is allowed. | Nothing to do. | none ~ Nothing to do | crm-groups | 2026-10-22 |
-| OPENING_NOT_BALANCED | 422 | Opening balances out | The opening balances do not add up. Nothing was changed. | Add the owner equity or fix a line, then try again. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
-| OPENING_YEAR_CARRIED | 422 | Opening carried forward | This year opens from the earlier year close, so its balances cannot be typed. | Change the earlier year, or enter them in the first year. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
+| OPENING_NOT_BALANCED | 422 | Opening balances out | The opening balances do not add up. Nothing was changed. | Add the owner equity or fix a line, then try again. | action:fix-field ~ Add owner equity or fix a line | books | 2026-11-17 |
+| OPENING_YEAR_CARRIED | 422 | Opening carried forward | This year opens from the earlier year close, so its balances cannot be typed. | Change the earlier year, or enter them in the first year. | action:fix-field ~ Change the earlier year | books | 2026-11-17 |
 | OPTED_OUT | 403 | Opted out | They asked not to be messaged on this channel. | Use another way, or leave them. | none ~ Nothing to do yet | crm | 2026-10-23 |
 | ORDER_EMPTY | 400 | Order is empty | The order has nothing in it. | Add something to the cart and send it again. | - | catalogue | 2026-10-23 |
 | ORDER_REJECTED | 409/422 | Order not accepted | The shop could not take this order as it is — the reason says which item. | Change that item and send the order again. | - | catalogue | 2026-10-23 |
@@ -631,8 +631,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | OTP_LOCKED | 400/429 | Otp locked | Too many wrong codes were typed. | Ask for a new code. | - | iddoc-verify | 2026-10-22 |
 | OTP_REQUIRED | 400 | Code needed | Enter the code your admin shared with you. | Type the code and sign in again. | - | signin | 2026-11-07 |
 | OTP_WRONG | 400 | Wrong code | That code is not right. | Check the code and type it again; the message says how many tries are left. | - | otp | 2026-10-23 |
-| OUTSIDE_MONTH_BEING_WORKED | varies | Different month | This entry is dated outside the month you are working in. | Check the date, or go on if it is right. | action:fix-field ~ Fix what the message names | network | 2026-11-15 |
-| OVERDUE | varies | Overdue bill | They have an overdue bill and were not chosen for this send. | Tick them in the list to include them. | action:fix-field ~ Fix what the message names | crm-groups | 2026-12-04 |
+| OUTSIDE_MONTH_BEING_WORKED | varies | Different month | This entry is dated outside the month you are working in. | Check the date, or go on if it is right. | action:fix-field ~ Check the date | network | 2026-11-15 |
+| OVERDUE | varies | Overdue bill | They have an overdue bill and were not chosen for this send. | Tick them in the list to include them. | action:fix-field ~ Tick them to include them | crm-groups | 2026-12-04 |
 | OVER_LIMIT | 409 | Over the credit limit | This sale would take the customer past their credit limit. | Ask the owner to allow it, or take a payment first. | - | chits | 2026-10-23 |
 | OWNER_ONLY | 403 | Owner only | Only the owner can do this. | Ask the owner of the shop to do it. | action:ask-owner:owner ~ Ask the owner for access | people | 2026-10-22 |
 | PACK_NO_FILE | 409 | Pack has no file | This pack has no file to download. | Build it again, download it, then confirm. | action:open-blocker ~ Open the pack | books | 2026-10-22 |
@@ -641,12 +641,12 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PAIR_TOO_MANY_TRIES | 429 | Too many wrong codes | Too many wrong codes were tried. | Wait a minute, then ask for a new code. | - | till | 2026-10-23 |
 | PARENT_NOT_FOUND | 404 | Network not found | We could not find that network. | Check its handle and try again. | - | network | 2026-10-23 |
 | PARTY_CONTACT_NOT_YOURS | 403 | Their contact, not yours | That is their own ChitBridge business, so their phone and e-mail are theirs to change. | Ask them to change it on their side. | none ~ Nothing to do here | relationships | 2026-10-25 |
-| PARTY_ON_RAIL | 422 | Send it instead | This customer is connected to you on ChitBridge, so the invoice is sent to them, not typed in. | Send the invoice to them, so they get it as a bill and both books agree. | action:fix-field ~ Fix what the message names | books | 2026-12-05 |
+| PARTY_ON_RAIL | 422 | Send it instead | This customer is connected to you on ChitBridge, so the invoice is sent to them, not typed in. | Send the invoice to them, so they get it as a bill and both books agree. | action:fix-field ~ Send the invoice to them | books | 2026-12-05 |
 | PAYMENT_ABOVE_QUOTE | 422 | DEPRECATED 2026-10-29 (FIN-53): Above the quoted amount | No longer answered: money above what a bill owes is the books' one question (409 ALREADY_PAID, "More than is owed"), confirmed once as an advance. | Nothing to do; an old client reading this code should ask the 409's warnings instead. | - | chits | 2026-10-23 |
 | PAYMENT_TENDER_ON_BILL | 422 | The tender is on the bill | This bill carries its own payment, so it cannot be marked paid here. | Record money received later at the counter, against the bill. | - | chits | 2026-10-23 |
 | PENETRATION_STORE_MISSING | 503 | Reach figures not ready | Penetration figures arrive after the next update. No penetration figures are shown meanwhile. | Try again after the next update. | - | assist | 2026-11-07 |
 | PERIOD_LOCKED | 409 | Month locked | That month is locked. | Use a date in an open month, or ask the owner to unlock it. | action:ask-owner:owner ~ Ask the owner for access | books | 2026-10-22 |
-| PERIOD_NEEDED | 400 | Statement dates needed | Say which days the statement starts and ends, as YYYY-MM-DD. | Fill both dates, the end not before the start. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
+| PERIOD_NEEDED | 400 | Statement dates needed | Say which days the statement starts and ends, as YYYY-MM-DD. | Fill both dates, the end not before the start. | action:fix-field ~ Fill both dates | books | 2026-11-17 |
 | PERIOD_NOT_ENDED | 422 | Period not ended | That period has not ended yet, so it cannot be closed. | Close it once its last day has passed. | none ~ Nothing to do yet | books | 2026-11-17 |
 | PERIOD_RETURN_OPEN | 422 | Tax period not closed | A tax period of that year has not been closed yet. | Close each period named under Tax close, then close the year. | link:/accounts.html#gstclose ~ Open the tax close | books | 2026-10-30 |
 | PERIOD_UNKNOWN | 400 | Period not known | Pick week, month so far, quarter or year to date. | Choose one of those four. | action:fix-field ~ Choose one of those four | books | 2026-11-17 |
@@ -662,7 +662,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | POPULATION_BOUNDARY | 409 | Test and live cannot mix | A test business cannot trade with a real one. | Use a test counterparty. | action:fix-field ~ Use a test business | rail | 2026-10-22 |
 | POSTED_NOT_ACCEPTED | varies | Posted but not accepted | This bank line is in the books but nobody has accepted it against the statement yet. | Accept it on the bank reconciliation page, or leave it to carry over. | link:/accounts.html#bank ~ Open the Bank page | books | 2026-11-14 |
 | PREVIEW_TOTAL_DIFFERS | 409 | The total changed | The total changed since it was prepared. Nothing was posted. | Open the action again. | action:refresh ~ Open the action again | network | 2026-11-14 |
-| PRICE_DECIMALS | 400 | Price has too many decimals | That price has more decimal places than its money allows, so nothing was saved. | Enter the price with the decimals the money uses (two for rupees); a price already stored is not asked again unless it changes. | action:fix-field ~ Fix what the message names | money | 2026-11-14 |
+| PRICE_DECIMALS | 400 | Price has too many decimals | That price has more decimal places than its money allows, so nothing was saved. | Enter the price with the decimals the money uses (two for rupees); a price already stored is not asked again unless it changes. | action:fix-field ~ Use the decimals the money uses | money | 2026-11-14 |
 | PRICE_MOVED | 409 | Prices have moved | Some items in this draft changed in the catalogue after the draft was made. Nothing was sent. | Use the new prices, or send it as drafted when only a price moved. | - | chits | 2026-11-14 |
 | PRICING_KIND_UNKNOWN | 400 | Pricing structure not known | A line names a pricing structure we do not know. The kinds are fixed, tiered and range. | Use fixed, tiered or range, or send the line without a structure to use the list price. | - | pricing | 2026-11-13 |
 | PRIVACY_NOT_MIGRATED | 503 | Privacy not set up | Privacy requests cannot be recorded yet, so do not message that customer; write the request down and record it after the update. | Try again after the next update. | none ~ Tell support the code | crm | 2026-11-07 |
@@ -685,7 +685,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PROPOSAL_STALE | 409 | Proposal out of date | A newer round has replaced this one, or the lines or the invoice changed since it was proposed, so it cannot be accepted as it stands. | Look at the newest round, or ask for a new one. | - | rail | 2026-10-25 |
 | PROVIDER_OFF | 404 | Provider sign-in is off | Signing in with an outside account is not switched on here. | Use your code or PIN. | - | auth | 2026-11-17 |
 | PROVIDER_UNKNOWN | 404 | Unknown provider | That sign-in provider does not exist. | Use your code or PIN. | - | auth | 2026-11-17 |
-| PURPOSE_FIXED | 400 | Offers only | A message to a group is an offer, so it needs their consent for offers. | Send only to people who agreed to offers. | action:fix-field ~ Fix what the message names | crm | 2026-10-23 |
+| PURPOSE_FIXED | 400 | Offers only | A message to a group is an offer, so it needs their consent for offers. | Send only to people who agreed to offers. | action:fix-field ~ Send only to those who agreed | crm | 2026-10-23 |
 | QTY_OK | varies | Qty ok | Not an error. Every quantity looked right. | Nothing to do. | - | line-guard | 2026-10-22 |
 | QUICK_KEY_CHANGED | 409 | Group changed | Someone changed this group since you opened it. | Open the group again and make your change again. | - | quick-keys | 2026-10-23 |
 | QUICK_KEY_INVALID | 400 | Quick key not valid | A group needs a name, and a key needs a product. | Fill in what is missing and try again. | - | quick-keys | 2026-10-23 |
@@ -751,7 +751,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | SELF | 400 | Cannot connect to itself | A business cannot connect to itself. | Choose another business. | - | network | 2026-10-23 |
 | SENDING | varies | Sending | Not an error. Bills are on their way to the shop. | Wait a few seconds. | - | verdict | 2026-10-22 |
 | SERVER_BUSY | 503 | Server busy | ChitBridge is very busy right now. Nothing was saved. | Wait a couple of seconds, then send it again. | none ~ Tell support the code | limits | 2026-11-08 |
-| SERVER_OWNED | 400 | Pictures come from Media | Pictures and video are added from the product's Media, not by editing the product. | Open the product's Media to add or remove them. | action:fix-field ~ Fix what the message names | products | 2026-10-23 |
+| SERVER_OWNED | 400 | Pictures come from Media | Pictures and video are added from the product's Media, not by editing the product. | Open the product's Media to add or remove them. | action:fix-field ~ Open the product's Media | products | 2026-10-23 |
 | SERVICE_ALREADY_PAUSED | 409 | Already paused | This request is already paused by you. End that pause before starting another. | End the open pause first. | - | service | 2026-11-08 |
 | SERVICE_NOT_MIGRATED | 503 | Service clock not migrated | The service clock arrives after the next update. Nothing was started. | Try again after the next update. | - | service | 2026-11-08 |
 | SERVICE_NOT_TRACKED | 404 | Not tracked yet | This request has no service clock yet. Start the clock first. | Start the service clock, then try again. | - | service | 2026-11-08 |
@@ -804,14 +804,14 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | SUPPLIES_NOT_MIGRATED | 503 | Supplies not switched on | Supplies arrive after the next update. Supplies cannot be recorded or listed yet. | Ask the operator to run the update, then try again. | - | supplies | 2026-11-07 |
 | SUPPLY_BILL_DIFFERS | 409 | Bill already recorded | This bill number is already recorded for that supplier with different lines. | Record a correction, or use a new bill number. | - | supplies | 2026-10-31 |
 | SUPPLY_INVALID | 400 | Supply not accepted | This supply, purchase or use could not be recorded as sent. | Read the sentence shown, fix it and send it again. | - | supplies | 2026-10-24 |
-| SUPPLY_KIND_UNKNOWN | 422 | Supply kind not known | A line on this bill names a kind of sale your tax rules do not have. | Pick one of the kinds the message lists, and send the bill again. | action:fix-field ~ Fix what the message names | chits | 2026-11-16 |
+| SUPPLY_KIND_UNKNOWN | 422 | Supply kind not known | A line on this bill names a kind of sale your tax rules do not have. | Pick one of the kinds the message lists, and send the bill again. | action:fix-field ~ Pick a kind from the list | chits | 2026-11-16 |
 | SUPPORT_NOT_TAKEN | 502 | Report not delivered | Your report did not reach the shop. | Contact the shop another way for now. | - | catalogue | 2026-10-23 |
 | SUSPENSE_HAS_CLEARS | 409 | Part already cleared | Part of this has been cleared out of Suspense. Clear or reverse the clearing first, then reverse this. | Reverse the clearing journal, then reverse the parked entry. | action:open-blocker ~ Open the clearing journal | books | 2026-11-29 |
 | SUSPENSE_NOT_NIL | 409 | Suspense not nil | The suspense account must be nil before the year can close. | Clear the difference in the opening balances. | link:/accounts.html#opening ~ Open the opening balances | books | 2026-10-22 |
 | SWITCHED_OFF | 400/404 | Switched off | This person is switched off. | Switch them on first. | - | actors | 2026-10-22 |
 | TARGET_ACTOR_NOT_ACTIVE | 400 | Colleague cannot take tasks | That colleague cannot take tasks right now. | Pick someone who is active. | - | actors | 2026-10-23 |
 | TARGET_ACTOR_REQUIRED | 400 | Colleague needed | Say which colleague gets the tasks. | Pick a colleague. | - | actors | 2026-10-23 |
-| TARGET_CANNOT_HOLD | 400 | Cannot hold this work | That person cannot take this work, so it stayed where it was. | Pick someone who can edit and is on shift. | action:fix-field ~ Fix what the message names | chits | 2026-11-18 |
+| TARGET_CANNOT_HOLD | 400 | Cannot hold this work | That person cannot take this work, so it stayed where it was. | Pick someone who can edit and is on shift. | action:fix-field ~ Pick someone on shift who can edit | chits | 2026-11-18 |
 | TASKS_TO_ROUTE | 400 | Tasks to route | This person still has open tasks. | Send them to the pool or to a colleague first. | - | actors | 2026-10-22 |
 | TAX_DEREGISTER_UNCONFIRMED | 409 | Taking the shop off its tax needs a confirm | This takes the shop off its tax: from now on every invoice carries no tax, and an open till keeps the old answer until it next refreshes. | Confirm it in Settings → Country setup, or leave the tax answer as it is. | - | country-setup | 2026-11-09 |
 | TAX_FAILED | 500 | Tax could not be worked out | We could not work out the tax just now. | Try again in a moment. If it keeps happening, tell us the request id. | - | tax | 2026-10-22 |
@@ -845,7 +845,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | TOKEN_INVALID | 401 | Token invalid | Your sign-in is no longer valid. | Sign in again. | - | auth | 2026-10-22 |
 | TOKEN_MISSING | 401 | Token missing | You are not signed in. | Sign in, then try again. | - | auth | 2026-10-31 |
 | TOO_LONG | 400 | Message too long | The message is too long. | Shorten it and send again. | action:fix-field ~ Shorten it and send again | crm | 2026-10-23 |
-| TOO_MANY | 400 | Too many | That is too many at a time. | Send fewer, or make a smaller group. | action:fix-field ~ Fix what the message names | crm | 2026-10-23 |
+| TOO_MANY | 400 | Too many | That is too many at a time. | Send fewer, or make a smaller group. | action:fix-field ~ Send fewer at a time | crm | 2026-10-23 |
 | TOO_MANY_GROUPS | 400 | Too many groups | A customer can be in at most 20 groups. | Take them out of one group first. | action:fix-field ~ Take them out of a group | crm | 2026-10-23 |
 | TOO_MANY_TO_SELECT | 422 | Too many to select | Too many to select at once. Narrow the search. | Narrow the search, then select all again. | action:fix-field ~ Narrow the search | books | 2026-12-04 |
 | UNCLAIMED | 409 | Not claimed yet | That business has not claimed its place yet, so it cannot say yes. | Ask it to claim its place first. | - | network | 2026-10-23 |
@@ -870,8 +870,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | WORK_STAFF_ONLY | 403 | Staff only | Sign in as staff to see Tasks and Orders. | Sign in with a staff login. | - | work | 2026-10-23 |
 | WRITER_THREW | varies | Writer threw | A sign-in note could not be saved. Your sign-in is not affected. | Nothing to do. Tell support if it keeps happening. | - | signin-events | 2026-10-22 |
 | WRONG_SCOPE | varies | Wrong scope | The key on this counter is not for selling. | Sign in to link it again. | - | verdict | 2026-10-22 |
-| WRONG_VALUE | 422 | Field not valid | A field has a value of the wrong kind. | Use the kind of value the field asks for. | action:fix-field ~ Fix what the message names | validate | 2026-10-22 |
-| YEAR_CLOSED | 409 | Year closed | That financial year is closed. | Use a date in the open year. | action:fix-field ~ Fix what the message names | books | 2026-10-22 |
+| WRONG_VALUE | 422 | Field not valid | A field has a value of the wrong kind. | Use the kind of value the field asks for. | action:fix-field ~ Use the kind of value asked for | validate | 2026-10-22 |
+| YEAR_CLOSED | 409 | Year closed | That financial year is closed. | Use a date in the open year. | action:fix-field ~ Use a date in the open year | books | 2026-10-22 |
 | YEAR_CLOSE_REFUSED | 422 | Year cannot close yet | The year cannot be closed yet. | Read the reasons shown and fix each one. | action:fix-field ~ Fix each reason shown | books | 2026-10-23 |
 | co_held_record | 409 | A record both parties hold | This chit is a record both parties hold, so it cannot be deleted. | Archive it instead. | - | chits | 2026-10-23 |
 | code_already_used | 409 | Code already used | That code was already used. | Use the order that was made the first time. | - | chits | 2026-10-23 |
