@@ -39,8 +39,8 @@ const ok = (name, fn) => Promise.resolve().then(fn).then(() => { n++; console.lo
     // contrast: India derives INR from IN
     assert.strictEqual(PM.assess({ country: { value: 'IN' } }).fields.currency.value, 'INR');
   });
-  await ok('CTRY-20 ABN check: 12345679016 passes (sum 534 = 6 x 89), 10 digits refused, a wrong check digit refused', () => {
-    // digits less 1 on the first: 4 1 8 2 4 7 5 3 5 5 6 x weights 10 1 3 5 7 9 11 13 15 17 19 = 40+1+24+10+28+63+55+39+75+85+114 = 534 = 6 x 89
+  await ok('CTRY-20 ABN check: 12345679016 passes (sum 445 = 5 x 89), 10 digits refused, a wrong check digit refused', () => {
+    // digits less 1 on the first: 0 2 3 4 5 6 7 9 0 1 6 x weights 10 1 3 5 7 9 11 13 15 17 19 = 0+2+9+20+35+54+77+117+0+17+114 = 445 = 5 x 89
     const good = AU.abn.check('12345679016');
     assert.strictEqual(good.ok, true); assert.strictEqual(good.formatted, '12 345 679 016');
     assert.strictEqual(AU.abn.check('12 345 679 016').ok, true); // spaces allowed
