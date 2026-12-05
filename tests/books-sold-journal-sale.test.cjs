@@ -30,5 +30,10 @@ console.log("   ok   a keyed invoice is a sale in 'all' and not at the till");
 console.log('   ok   a journal with no sales line (capital, contra, depreciation) is never a sale');
 assert.ok(/h\.reverses_entry_id IS NULL/.test(all) && /NOT EXISTS \(SELECT 1 FROM journal_entry r/.test(all), 'a reversed journal sale and its reversal are left out, like any sale');
 console.log('   ok   a reversed journal sale is left out');
+const fs = require('fs'), path = require('path');
+const sold = fs.readFileSync(path.join(__dirname, '..', 'lib', 'home-facts-sold.js'), 'utf8'), trend = fs.readFileSync(path.join(__dirname, '..', 'lib', 'till-summary.js'), 'utf8');
+assert.ok(/scope: 'till'/.test(sold) && /async function tillNewest/.test(sold) && /await tillNewest\(ctx, newestAnyScope/.test(sold), "Home's Till card reads its day at scope 'till' (tillNewest, booksDay)");
+assert.ok(/Object\.assign\(\{ scope: 'all' \}, booksWindow\(shows\)\)/.test(trend), "Trend reads scope 'all'");
+console.log("   ok   the Till card reads scope 'till', Trend reads 'all'");
 console.log('
-  ✓ 5 passed');
+  ✓ 6 passed');
