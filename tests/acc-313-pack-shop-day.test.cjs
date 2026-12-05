@@ -33,6 +33,6 @@ eq('a given day wins (a caller that names the day)', dayAt('2026-11-08T13:31:00Z
 CLOCK.reset();
 
 const src = fs.readFileSync(path.join(API, 'lib', 'books-pack.js'), 'utf8');
-eq('build reads the day from the shop setting inside the ledger read, not a zone-less CLOCK.today()', /shopToday\(o, c\.s\)/.test(src) && !/CLOCK\.today\(\)/.test(src), true);
+eq('build reads the day from the shop setting inside the ledger read, not a zone-less CLOCK.today()', /shopToday\(options, ledgerCtx\.s\)/.test(src) && !/CLOCK\.today\(\)/.test(src), true);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
