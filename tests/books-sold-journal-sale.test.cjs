@@ -25,8 +25,10 @@ console.log("   ok   scope 'all' reads the journal kind beside the till kinds (O
 assert.ok(!/'manual'\]/.test(till) && !/'manual'\]/.test(fallback) && !/'manual',/.test(till), "scope 'till' (and the default) never reads a journal: Home's Till card is takings at the till");
 console.log("   ok   scope 'till' (the default) is the till kinds only (Home's Till card)");
 assert.ok(/h\.event_type <> 'manual' OR k\.sales_ex <> 0/.test(all), 'a journal counts only when it touches a sales ledger');
+assert.ok(/NOT LIKE 'ev:sale_invoice:%'/.test(till) && /NOT LIKE 'ev:sale_invoice:%'/.test(fallback) && !/NOT LIKE 'ev:sale_invoice:%'/.test(all), "scope 'till' leaves out an invoice keyed by hand; scope 'all' counts it");
+console.log("   ok   a keyed invoice is a sale in 'all' and not at the till");
 console.log('   ok   a journal with no sales line (capital, contra, depreciation) is never a sale');
 assert.ok(/h\.reverses_entry_id IS NULL/.test(all) && /NOT EXISTS \(SELECT 1 FROM journal_entry r/.test(all), 'a reversed journal sale and its reversal are left out, like any sale');
 console.log('   ok   a reversed journal sale is left out');
 console.log('
-  ✓ 4 passed');
+  ✓ 5 passed');
