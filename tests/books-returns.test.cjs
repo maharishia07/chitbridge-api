@@ -169,7 +169,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   r = await q('GET', '/returns?stagger=1&emirate=Doha');
   ok('a bad Emirate is refused in the pack\'s words (422)', r.status === 422 && /one of Abu Dhabi, Dubai/.test(r.body.message), JSON.stringify(r.body));
   r = await q('GET', '/returns?stagger=monthly');
-  ok('a monthly stagger: twenty-four months, May 2026 the latest ended (3.00 of output VAT)', r.status === 200 && r.body.periods.length === 24 && r.body.period.period === '2026-05' && box(r, 1).tax_minor === 300, JSON.stringify(r.body.period));
+  ok('a monthly stagger: the ten months from the books start (March 2026), May 2026 the latest ended (3.00 of output VAT)', r.status === 200 && r.body.periods.length === 10 && r.body.period.period === '2026-05' && box(r, 1).tax_minor === 300, JSON.stringify(r.body.period));
 
   /* ⭐ ACC-410 (walk AE 27 Nov): the VAT period and the Emirate are the SHOP's setup answers (entity_governance.tax_registration.asked), read by the return for ANY seat. A shop that holds none answers
      `needs: stagger` to every seat (nothing is guessed); a shop that holds Dubai + stagger 1 answers the same boxes to the owner and to the shop's auditor, with no stagger or Emirate sent. Hand figures: Box 1 10000/500 · Box 9 40000/2000 · Box 14 −1500 (refund 1500). */
@@ -216,7 +216,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   r = await q('GET', '/returns?frequency=6-monthly');
   ok('NZ 6-monthly → 200 with needs balance_month and the code RETURN_PERIOD_NEEDS_BALANCE_MONTH on the wire', r.status === 200 && r.body.needs === 'balance_month' && r.body.needs_code === 'RETURN_PERIOD_NEEDS_BALANCE_MONTH', JSON.stringify(r.body).slice(0, 300));
   r = await q('GET', '/returns?frequency=2-monthly&stagger=A');
-  ok('NZ 2-monthly A → 200, periods ending Jan, Mar, May, Jul, Sep, Nov, no needs_code', r.status === 200 && !r.body.needs && r.body.needs_code === undefined && (r.body.periods || []).some((p) => String(p.end).slice(5, 7) === '03'), JSON.stringify(r.body).slice(0, 300));
+  ok('NZ 2-monthly A → 200, periods ending Jan, Mar, May, Jul, Sep, Nov, no needs_code', r.status === 200 && !r.body.needs && r.body.needs_code === undefined && (r.body.periods || []).length > 0 && (r.body.periods || []).every((p) => ['01', '03', '05', '07', '09', '11'].includes(String(p.end).slice(5, 7))), JSON.stringify(r.body).slice(0, 300));
   WHO = owner(AU, 'Bondi Grocer');
   srv.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed\n');

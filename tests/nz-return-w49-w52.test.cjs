@@ -84,3 +84,24 @@ test('W-50: for EVERY pack, the Rates line carries no research note', () => {
 test('W-50: the route reads the rule through the one door (source pin)', () => {
   assert.ok(/require\('\.\.\/lib\/screen-words'\)/.test(fs.readFileSync(path.join(__dirname, '../routes/books.js'), 'utf8')));
 });
+
+test('W-93: the Year close lists only periods that end on or after the day something is owed from; a year wholly before it lists none', async () => {
+  const stub = { query: async (sql) => (/entity_governance/.test(sql) ? { rows: [{ registered_on: null, created: null }] } : { rows: [] }) };
+  const setting = { country: 'AE', enabled_at: '2026-10-20T02:00:00Z', timezone: 'UTC' };
+  const months = (rows) => rows;
+  const periods = [{ period: 'a', end: '2025-12-31' }, { period: 'b', end: '2026-03-31' }, { period: 'c', end: '2026-06-30' }];
+  const rows = [{ fiscal_year: '2026', period: 3, start_date: '2026-03-01', end_date: '2026-03-31' }];
+  const Registration = require('../lib/books-return-registration');
+  const startStore = require('../lib/books-start');
+  const was = startStore.startOf;
+  startStore.startOf = async () => '2026-03-01';
+  try {
+    assert.deepEqual((await Registration.owedIn(stub, 'E', setting, months(rows), periods)).map((p) => p.period), ['b', 'c']);
+    startStore.startOf = async () => '2027-01-01';
+    assert.deepEqual(await Registration.owedIn(stub, 'E', setting, months(rows), periods), [], 'a year wholly before the start has nothing to close');
+    startStore.startOf = async () => null;
+    assert.equal((await Registration.owedIn(stub, 'E', setting, months(rows), periods)).length, 3, 'no known day: unchanged');
+  } finally {
+    startStore.startOf = was;
+  }
+});
