@@ -603,8 +603,8 @@ const ENGINE_OTHER = [
      month is open, the gap-free number); books-hooks.js — which chit posts which event (classify(), pure, tested);
      party-fields.js — the party master's field rules and the duplicate-tax-id refusal. CB's own decisions, not an
      outside standard's; the debit/credit rules themselves stay in CBPosting. (2026-09-29) */
-  'books.js', 'books-hooks.js', 'party-fields.js', 'finance-terms.js',
-  'books-live-bill.js',       /* R1-03 (DEC-267): which bills are live, so Reverse refuses them — CB's own books decision, same bucket as its parent */
+  'books.js', 'books-hooks.js', 'party-fields.js', 'party-tax-ids.js' /* part file of party-fields: the stored tax ids and the one GSTIN reading */, 'finance-terms.js',
+  'books-live-bill.js',      /* R1-03 (DEC-267): which bills are live, so Reverse refuses them — CB's own books decision, same bucket as its parent */
   /* ⭐ CS1 (2026-10-12): the country setup step and the books' country gate — reads the ADOPTED regulation registry (below); infra, not an engine */
   'country-setup.js', 'country-setup-merge.js', 'country-setup-clean.js', 'csv-decisions.js', 'books-hooks-use.js', 'profile-payee.js', 'work-unbilled.js', /* batch 1126 size splits: part files of country-setup · books-hooks · profile · work-rows - parts of infra files, no rule of an engine */
   'me-shop.js', 'party-phone.js', 'lead-may.js', 'books-advice-in.js', /* drift display 29/35b/21: me-shop, party-phone, lead-may are views over existing decisions, no engine rule; */ /* B-F-17: a received payment advice read as my receipt - split from books-hooks.js, the chit decides, the posting is recordChitPayment; infra, no rule of an engine */
