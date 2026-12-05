@@ -45,4 +45,13 @@ it('the stage stays DERIVED: assemble() says customer once txn_count > 0; isLead
   assert.strictEqual(crm.isLead({ lead: { stage: 'customer' }, customer: { txn_count: 1 }, roles: { supplier: false } }), false);
   assert.strictEqual(crm.isLead({ lead: { stage: 'trial' }, customer: { txn_count: 0 }, roles: { supplier: false } }), true);
 });
+it("W-47: money open on either side settles a lead's stage to 'customer' in the ONE answer (the web reads lead.stage, never dues); assemble calls it", () => {
+  const src = fs.readFileSync(path.join(API, 'lib', 'crm.js'), 'utf8');
+  assert.ok(/withDues(item, PartyMoney.crmDues/.test(src) && /party.dues = dues;s*settleLeadStage(party)/.test(src), 'assemble sets the dues through the helper that settles the stage');
+  const owing = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { supplier: false }, dues: { open_side: 'customer' } };
+  crm.settleLeadStage(owing);
+  assert.strictEqual(owing.lead.stage, 'customer'); assert.strictEqual(crm.isLead(owing), false);
+  const clear = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { supplier: false }, dues: { open_side: null } };
+  crm.settleLeadStage(clear); assert.strictEqual(clear.lead.stage, 'demo'); assert.strictEqual(crm.isLead(clear), true);
+});
 (async () => { let ok = 0; for (const [w, f] of checks) { try { await f(); ok++; console.log('  ok  ' + w); } catch (e) { process.exitCode = 1; console.log('  FAIL ' + w + '\n      ' + e.message); } } console.log('  ' + ok + ' checks'); })();
