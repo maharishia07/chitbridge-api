@@ -17,7 +17,6 @@ const dbModule = require(path.join(API, 'db'));
 const issued = [];
 dbModule.withEntity = async (entity, work) => work({ query: async (sql, params) => { issued.push({ entity, sql, params }); return { rows: [], rowCount: 1 }; } });
 const RS = require(path.join(API, 'lib', 'rail-status'));
-const RA = require(path.join(API, 'lib', 'rail-actions'));
 const move = require(path.join(API, 'lib', 'chit-move'));
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
@@ -37,11 +36,11 @@ const SELLER = 'a0000000-0000-4000-8000-000000000501', BUYER = 'b0000000-0000-40
 
   const open = { accept: { ok: true }, reject: { ok: true }, complete: { ok: true } };
   const header = { sender_entity_id: SELLER, purpose: 'invoice' };
-  const greyed = RA.forWithdrawn(open, header, parties, BUYER);
+  const greyed = RS.forWithdrawn(open, header, parties, BUYER);
   ok('the chit read greys accept and complete with why withdrawn_by_sender and the 409\'s own words', [greyed.accept, greyed.complete].every((a) => a.ok === false && a.why === 'withdrawn_by_sender' && a.say === bill.message), JSON.stringify(greyed));
   ok('reject stays open (it confirms the withdrawal)', greyed.reject.ok === true);
   ok('the input answer is not mutated', open.accept.ok === true);
-  ok('not withdrawn: the answer is returned as it came', RA.forWithdrawn(open, header, [{ entity_id: SELLER, current_status: 'delivered' }], BUYER) === open);
+  ok('not withdrawn: the answer is returned as it came', RS.forWithdrawn(open, header, [{ entity_id: SELLER, current_status: 'delivered' }], BUYER) === open);
 
   await move.stampCancelRequested(BUYER, 'c0000000-0000-4000-8000-000000000501', 'Acme Supplies', 'ordered by mistake');
   const sqls = issued.map((item) => item.sql.replace(/\s+/g, ' '));
@@ -51,7 +50,7 @@ const SELLER = 'a0000000-0000-4000-8000-000000000501', BUYER = 'b0000000-0000-40
   ok('the recipient\'s current_status is never written', !sqls.some((sql) => /SET current_status/.test(sql)));
 
   const route = require(path.join(API, 'tools', 'chits-files.cjs')).read(API);
-  ok('pin: GET /:chit_id wraps its actions in forWithdrawn with the one reader', /railActions\.forWithdrawn\(/.test(route) && /data\.header\.rows\[0\], bundle\.participants, entity_id/.test(route));
+  ok('pin: GET /:chit_id wraps its actions in forWithdrawn with the one reader', /rail-status'\)\.forWithdrawn\(/.test(route) && /data\.header\.rows\[0\], bundle\.participants, entity_id/.test(route));
   const chitMove = fs.readFileSync(path.join(API, 'lib', 'chit-move.js'), 'utf8'); /* pinned on purpose: this exact function lives in the move file */
   ok('pin: the 409 is built by the same builder, with the sender\'s name', /railStatus\.withdrawnBySenderSaid\(_pre\.sender_name, _pre\.purpose\)/.test(chitMove));
   console.log('\n   ' + pass + ' passed, ' + fail + ' failed');

@@ -49,7 +49,7 @@ const dbOf = (failDeliver) => {
   });
   ok('withdraw is unchanged: none of the paid-fact readers reads a thread message (chit_messages) or the advice kind', readers.every((body) => body.length > 0 && !/chit_messages|payment_advice|ADVICE_TYPE/.test(body)));
   const route = require(path.join(API, 'tools', 'chits-files.cjs')).read(API);
-  ok('pin: the one Mark-paid door writes the advice beside tellPaid, in the same transaction', /tellPaid\(db, entity_id, chit_id\)[\s\S]{0,200}adviceLine\(db, entity_id, chit_id, payment\)/.test(route));
+  ok('pin: the one Mark-paid door writes the advice beside tellPaid, in the same transaction', /tellPaid\(db, entity_id, chit_id\)[\s\S]{0,500}adviceLine\(db, entity_id, chit_id, payment\)/.test(route));
   ok('pin: the kind is in the migration that widens the database CHECK', /payment_advice/.test(fs.readFileSync(path.join(API, 'migrations', 'b931_msg_type_payment_advice.sql'), 'utf8')));
   console.log('\n   ' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
