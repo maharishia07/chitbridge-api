@@ -1489,7 +1489,7 @@ async function orderCurrencyOf(sendState, sellerId, senderId) {
   const sellerCurrency = await sellerMoney(sellerId);
   return orderMoneyOf({ stated: sendState.business_json && sendState.business_json.currency, seller: sellerCurrency, sender: await sellerMoney(senderId), fallback: sendState.currency_code });
 }
-/** the seller-side send of a chit: the self-copy rule, the line items and the money the sender states, then the one write of the sender's copy and its recipients' copies */
+/** the seller-side send of a chit: the self-copy rule, the line items and the money the sender states, then the one write of the sender copy and the recipient copies */
 async function sendSeller(sendState, req, res) {
   const { sender_id, purpose, business_json, receiverDetails } = sendState;
   let { line_items } = sendState;
