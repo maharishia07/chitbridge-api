@@ -4788,7 +4788,8 @@ router.get('/:chit_id/use', auth, ...checked('GET /:chit_id/use'), async (req, r
       lines: eff.lines,
       uses: eff.uses,
       asset_class: eff.asset_class,
-      put_to_use: eff.put_to_use
+      put_to_use: eff.put_to_use,
+      expense_class: eff.expense_class
     });
   } catch (err) {
     problem(req, res, failed(err, req, 'Failed'));
