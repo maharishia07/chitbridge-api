@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 249 | `rows` | `crm.js` | still in them: |
-| 243 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 244 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 220 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 210 | `words` | `variant.browser.js` |  |
 | 172 | `withEntity` | `books-hooks.js` |  |
@@ -18,8 +18,8 @@ of file each thing is; this says what already does the job.
 | 157 | `item` | `bank-band.js` |  |
 | 153 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 151 | `money` | `bill-privacy.js` | the api's line money: |
+| 137 | `entry` | `books-store.js` |  |
 | 136 | `list` | `cap-flag.js` |  |
-| 136 | `entry` | `books-store.js` |  |
 | 131 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 120 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 117 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
@@ -92,11 +92,11 @@ of file each thing is; this says what already does the job.
 | 53 | `mine` | `crm.js` | `opt.removedOk`: |
 | 52 | `sentence` | `one-person.js` |  |
 | 52 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
+| 52 | `hold` | `orders.js` |  |
 | 51 | `shell` | `pick.js` |  |
 | 51 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 51 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `rules` | `docnumber.js` | the rule set for a country — |
-| 51 | `hold` | `orders.js` |  |
 | 50 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 50 | `entries` | `books-store.js` |  |
 | 49 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
