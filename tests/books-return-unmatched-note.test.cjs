@@ -47,4 +47,4 @@ const basis = require('../lib/books-return-tax-basis');
   assert.ok(accrual.indexOf('engine') === 0 && accrual.includes('m') && accrual.includes('b'), 'the engine, marked and basis notes still come first');
   console.log('   ok   notesWith: the cash basis adds the sentence, the accrual basis adds nothing');
   console.log('\n  ✓ 4 passed');
-})().catch((failure) => { console.log('FAIL ' + (failure && failure.stack ? failure.stack : failure)); process.exit(1); });
+})().catch((failure) => { console.log('FAIL ' + (failure && failure.stack ? failure.stack : failure)); process.exitCode = 1; });
