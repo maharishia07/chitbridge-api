@@ -34,6 +34,15 @@ const handleWith = (heldIds) => ({ query: async (sql, params) => {
   ok('the entry the owner said "I hold it" on leaves the flag; the other stays', one.length === 1 && one[0] === 'e2');
   Schema.hasTable = async () => false;
   ok('marks not switched on: nobody is exempt', (await Evidence.flaggedAmong(handleWith(['e1']), 'ent', ctx, ['e1', 'e2'])).length === 2);
+  /* the batch door: the word is matched to its posted line by index; only a posted, non-duplicate line carries it (a seat that is not the owner is told it stays flagged) */
+  const Held = require(path.join(API, 'lib', 'books-tax-invoice-mark'));
+  const seat = { identity: { identity_id: 'i1', parent_entity_id: 'p1' }, body: { events: [{ tax_invoice: 'held' }, { tax_invoice: 'held' }, { tax_invoice: 'held' }, {}] } };
+  const posted = (index, extra) => Object.assign({ index, ok: true, duplicate: false, entry_id: 'e' + index }, extra);
+  const said = await Held.recordHeldBatch(seat, { results: [posted(0), posted(1, { ok: false }), posted(2, { duplicate: true }), posted(3)] });
+  ok('batch door: a posted line with the word is seen (a seat that is not the owner is told it stays flagged)', said.recorded === false && /still shows as having no tax invoice/.test(said.said));
+  const quiet = await Held.recordHeldBatch(seat, { results: [posted(1, { ok: false }), posted(2, { duplicate: true }), posted(3)] });
+  ok('batch door: a refused line, a replay and a line with no word write nothing and say nothing', quiet.recorded === false && quiet.said === null);
+  ok('batch door: a batch that was not taken records nothing', (await Held.recordHeldBatch(seat, { refusal: { status: 400 } })).said === null);
   console.log(fail ? 'W-18 attention: FAILED ' + fail : 'W-18 attention: all ok');
   process.exit(fail ? 1 : 0);
 })().catch((err) => { console.log('FAIL ' + err.stack); process.exit(1); });
