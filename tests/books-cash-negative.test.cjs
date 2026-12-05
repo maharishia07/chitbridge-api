@@ -27,10 +27,10 @@ const dr = (date, n) => ({ date, dr_minor: n, cr_minor: 0 }), cr = (date, n) => 
 
   console.log('\n── the row through todo() ──');
   if (!H.enginesSrc().dir) { console.log('   SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
-  const BT = require(path.join(H.API, 'lib', 'books-todo'));
-  ok('KINDS names cash_below_zero', BT.KINDS.indexOf('cash_below_zero') >= 0);
+  let BT = null; /* the todo module is required AFTER H.load swaps the store in (as books-todo-unposted does), never before */
   const shop = async (steps) => {
     const X = H.load({});
+    BT = require(path.join(H.API, 'lib', 'books-todo'));
     await X.B.enable(X.db, SHOP, { by: SHOP, today: '2026-04-01' });
     X.T.setting.get(SHOP).enabled_at = '2026-04-01T04:00:00.000Z';
     X.T.parties.push({ owner: SHOP, party_id: SUPP, party_no: 'P-00009', name: 'Velan Steels', supplier: true }, { owner: SHOP, party_id: CUST, party_no: 'P-00001', name: 'Ravi Stores', customer: true });
@@ -47,6 +47,7 @@ const dr = (date, n) => ({ date, dr_minor: n, cr_minor: 0 }), cr = (date, n) => 
   ok('the missing cash-in posted later but dated before → the row is gone', fixed === undefined, JSON.stringify(fixed));
   const bankOnly = await shop(async (s) => { await s.buy('2026-10-10', 'chit:b04', 500, 'bank'); });
   ok('a bank-only overdraft is refused as a trigger: the row reads cash on hand only, never the bank (an overdraft can be legit)', bankOnly === undefined, JSON.stringify(bankOnly));
+  ok('KINDS names cash_below_zero', BT.KINDS.indexOf('cash_below_zero') >= 0);
   const quiet = await shop(async () => {});
   ok('fail closed: a shop whose cash never moved this year gets no row and no error', quiet === undefined);
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
