@@ -130,6 +130,15 @@ D.extra = async (sql, p) => {
     assert.deepStrictEqual(require(path.join(API, 'lib/memberships')).KINDS.lead_stage.groups, ['lead', 'demo', 'trial', 'parked', 'lost', 'customer']);
     assert.ok(/'lead', 'demo', 'trial', 'parked', 'lost'/.test(sql), 'code and dictionary list the same stages');
   });
+  await ita('W-46: crm.leadIds reads EVERY live lead through isLead, past LIST_CAP (the Leads screen is cut at the cap, the call desk is not)', async () => {
+    const crm = require('../lib/crm'), saved = D.cust.slice(), extra = crm.CAP + 10;
+    for (let n = 0; n < extra; n++) D.cust.push(cs(row({ party_id: P(1000 + n), display_name: 'Bulk Lead ' + n, user_id: '~acme.cus-b' + n }), 'lead', 0));
+    const screen = await crm.list('E1', { view: 'leads' }), ids = await crm.leadIds('E1');
+    assert.strictEqual(screen.truncated, true, 'the screen read is cut at the cap');
+    assert.ok(ids.length >= extra, 'the id read is not: ' + ids.length + ' ids for ' + extra + ' bulk leads');
+    assert.ok(ids.includes(P(1000 + extra - 1)) && !ids.includes(P(3)), 'the last lead is in, a traded one (P3, 4 trades) is not: isLead decides');
+    D.cust.length = 0; saved.forEach((r) => D.cust.push(r));
+  });
   /* guards.cjs counts the LAST "<n> checks" line; a guard that counts nothing reads as 0 and FAILS */
   console.log('\n' + pass + ' checks'); t.close();
 })();
