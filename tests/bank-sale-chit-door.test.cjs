@@ -15,7 +15,7 @@ let pass = 0;
 const ok = async (name, fn) => { await fn(); pass++; console.log('  ok   ' + name); };
 const FP = 'a1b2c3d4e5f60718293a4b5c';
 const HOOKS = { DOCUMENTS: { invoice: { prefix: 'INV' } }, nextSequence: async () => 7, numberOf: ({ prefix, sequence }) => prefix + '-' + String(sequence).padStart(4, '0'), giveBackNumber: async () => {} };
-const send = (business) => ({ body: { purpose: 'invoice', business_json: business } });
+const send = (business, purpose) => ({ body: { purpose: purpose || 'invoice', business_json: business } });
 const state = { sender_id: 'seller-1', client_ref: 'bank:' + FP + '-4' };
 const res = { locals: {}, once() {} };
 (async () => {
@@ -25,14 +25,24 @@ const res = { locals: {}, once() {} };
     await step(state, req, res);
     assert.strictEqual(req.body.business_json.bill_no, 'INV-0007');
     assert.strictEqual(req.body.business_json.printed_as, 'INV-0007');
-    assert.strictEqual(req.body.business_json.number_check.verified, false, 'recorded as assigned and unverified');
-    assert.strictEqual(req.body.business_json.number_check.assigned, 'series');
+    assert.strictEqual(req.body.business_json.number_assigned.verified, false, 'recorded as assigned and unverified');
+    assert.strictEqual(req.body.business_json.number_assigned.assigned, 'series');
   });
   await ok('a bank-line bill with a TYPED number in an unverified country is not judged or changed', async () => {
     const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', bill_no: 'X-1' });
     await railNumberStep(async () => 'AU', async () => null, HOOKS)(state, req, res);
     assert.strictEqual(req.body.business_json.bill_no, 'X-1');
-    assert.strictEqual(req.body.business_json.number_check, undefined);
+    assert.strictEqual(req.body.business_json.number_assigned, undefined);
+  });
+  await ok('the Bank sheet sends the sale as a counter bill (purpose order): numbered too, from the invoice series', async () => {
+    const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', customer: { party_id: 'p1' } }, 'order');
+    await railNumberStep(async () => 'AU', async () => null, HOOKS)(state, req, res);
+    assert.strictEqual(req.body.business_json.bill_no, 'INV-0007');
+  });
+  await ok('an order with NO bank_line is untouched', async () => {
+    const req = send({ till: { id: 'C1' } }, 'order');
+    await railNumberStep(async () => 'AU', async () => null, HOOKS)(state, req, res);
+    assert.strictEqual(req.body.business_json.bill_no, undefined);
   });
   await ok('a till bill with NO bank_line is still the till\'s own: nothing is assigned here', async () => {
     const req = send({ till: { id: 'C1' }, customer: { party_id: 'p1' } });
