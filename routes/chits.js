@@ -4328,20 +4328,8 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
          action, { ok:true } or { ok:false, why } with why from the vocabulary of the engine. The writing routes ask the same
          engine before they write, so a ✓ here is never refused there. A host paints this; it never computes it. */
       actions: railActions.forWithdrawn(
-        railActions.forBill(
-          _doc,
-          bundle.books_wait,
-          railActions.actions(
-            {
-              held: true,
-              received: bundle.my_received || null,
-              sender: !!(data.header.rows[0] && String(data.header.rows[0].sender_entity_id) === String(entity_id))
-            },
-            railActions.meOf(req)
-          )
-        ),
-        require('../lib/rail-status').withdrawnBy(bundle.participants, data.header.rows[0] && data.header.rows[0].sender_entity_id, entity_id), /* RAIL-new-1: the sender withdrew it, said by the one builder */
-        data.header.rows[0] && data.header.rows[0].purpose
+        railActions.forBill(_doc, bundle.books_wait, railActions.actions({ held: true, received: bundle.my_received || null, sender: !!(data.header.rows[0] && String(data.header.rows[0].sender_entity_id) === String(entity_id)) }, railActions.meOf(req))),
+        data.header.rows[0], bundle.participants, entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder */
       ),
       /* ⭐ STD1: WHAT DOCUMENT THIS COPY IS, said by the server (lib/folder-inventory docOf — the Bills folders' own classification), so the popup
          never guesses whether it holds a bill; and what the books wait on for it (books_wait: todo · name · why · candidates, or null) */
