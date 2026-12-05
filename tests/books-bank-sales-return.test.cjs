@@ -22,7 +22,7 @@ const { rig, counter, SHOP, CUST, SUPP } = require('./support/books-manual-rig.c
 const { ok, eq, done } = counter();
 
 const SHOPS = {
-  AU: { country: 'AU', currency_code: 'AUD', gstn: '51824753556', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } },
+  AU: { country: 'AU', currency_code: 'AUD', gstn: '12345679016', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } },
   AE: { country: 'AE', currency_code: 'AED', gstn: '100234567800003', timezone: 'Asia/Dubai', policy_flags: { gst_registration: 'regular' } },
   NZ: { country: 'NZ', currency_code: 'NZD', gstn: '49091850', timezone: 'Pacific/Auckland', policy_flags: { gst_registration: 'regular' } },
   IN: { country: 'IN', currency_code: 'INR', gstn: '33AAAAA0000A1Z9', timezone: 'Asia/Kolkata', policy_flags: { gst_registration: 'regular' } } /* a GSTIN whose last character checks out (the harness's own does not) */
