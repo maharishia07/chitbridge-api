@@ -88,6 +88,11 @@ const refusedWith = (fn, code) => { try { fn(); } catch (e) { assert.strictEqual
     assert.ok(/will see your costs/.test(words.costs) && /will not see your costs/.test(contract.consentWords(false).costs));
     assert.ok([...booksGrant.GRANT_READS].every((route) => contract.READS_IN_WORDS[route]), 'every listed route has its plain words');
   });
+  await t('W-21: the auditor role is headed in plain words, never "network parent" (a builder word)', () => {
+    assert.ok(!/network parent/i.test(contract.consentWords(true, 'auditor').headline), 'the auditor consent headline says auditor, not network parent');
+    assert.ok(/auditor/i.test(contract.consentWords(true, 'auditor').headline));
+    assert.ok(!/network parent/i.test(contract.consentWords(true, 'adviser').headline));
+  });
 
   console.log('\n' + pass + ' ok, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
