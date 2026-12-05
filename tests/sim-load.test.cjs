@@ -57,7 +57,7 @@ ok('the default load keeps its old idempotency mark (a shop loaded before --star
 { const bk = read('lib/books.js'), st = read('lib/books-store.js');
   ok('the ledger\'s first moment is read off the SAME clock as its year (books.enable at: CLOCK when simulated; saveSetting COALESCE($9, now()))',
     /at: CLOCK\.isSimulated && CLOCK\.isSimulated\(\) \? CLOCK\.now\(\)\.toISOString\(\) : null/.test(bk) && /COALESCE\(\$9::timestamptz, now\(\)\)/.test(st)); }
-ok('a sealed NODE_ENV is refused', /isSealed\(\)\)\s*die\(/.test(src));
+ok('a sealed NODE_ENV is refused', /isSealed\(\)\)\s*exitRefused\(/.test(src));
 /* HX1: the schema step is tools/migrate.cjs — a database with tables runs only what its ledger lacks, and one with an EMPTY ledger is left alone */
 ok('the schema step is tools/migrate.cjs (one chain, with the ledger)', /require\('\.\/migrate\.cjs'\)\.apply\(DB/.test(src));
 ok('migrate leaves a database with tables and an empty ledger alone', /has tables and ' \+\s*\(hadLedger \? 'its ledger is empty'/.test(fs.readFileSync(path.join(__dirname, '..', 'tools', 'migrate.cjs'), 'utf8')));
@@ -69,7 +69,7 @@ ok('the shop walks the Country setup door (CS1) before the books open — never 
 ok('CX0: the loader carries an IN, an AU and an AE shop, and reads currency · year · heads from the PACK (never a second table)',
    /const SHOPS = \{[\s\S]*?\bIN:[\s\S]*?\bAU:[\s\S]*?\bAE:/.test(src) && /packFor\(\s*COUNTRY\s*\)/.test(src) && /PACK\.currency/.test(src) && /PACK\.fiscalYear\.startMonth/.test(src)
    && /PACK\.taxHeads/.test(src) && !/COUNTRY === 'AU' \? 'AUD'/.test(src) && !/'\+05:30'\)/.test(src));
-ok('…and the year and month number come from lib/accounts-packs (the function the books routes use), not a rule of its own', /AP\.fiscalYearOf\(/.test(src) && /AP\.periodOf\(/.test(src) && !/m >= 4 \? y : y - 1/.test(src));
+ok('…and the year and month number come from lib/accounts-packs (the function the books routes use), not a rule of its own', /ACCOUNT_PACKS\.fiscalYearOf\(/.test(src) && /ACCOUNT_PACKS\.periodOf\(/.test(src) && !/m >= 4 \? y : y - 1/.test(src));
 
 /* 3 · one plan */
 const P = require(path.join(ROOT, 'tools', 'sim-plan.cjs'));
@@ -87,7 +87,7 @@ ok('…and sim-load.cjs reads the same plan', /require\(path\.join\(__dirname, '
 const au = P.planDays({ start: '2026-07-01', years: 1, seed: 7 });
 ok('a July year is 365 days from 2026-07-01 to 2027-06-30', au.days.length === 365 && au.days[0].day === '2026-07-01' && au.last === '2027-06-30' && au.days[364].day === '2027-06-30');
 ok('the loader takes the year and the month from lib/accounts-packs (fiscalYearOf · periodOf · fyRange), not an April of its own',
-  /AP\.fiscalYearOf\(d, FYPACK\)/.test(src) && /AP\.periodOf\(d, FYPACK\)/.test(src) && /(AP|accountPacks)\.fyRange\((fy|fiscalYear), FYPACK\)/.test(srcAll) && !/m >= 4 \? y : y - 1/.test(src) && !/\+ 8\) % 12\) \+ 1/.test(src));
+  /ACCOUNT_PACKS\.fiscalYearOf\(d, FYPACK\)/.test(src) && /ACCOUNT_PACKS\.periodOf\(d, FYPACK\)/.test(src) && /(ACCOUNT_PACKS|accountPacks)\.fyRange\((fy|fiscalYear), FYPACK\)/.test(srcAll) && !/m >= 4 \? y : y - 1/.test(src) && !/\+ 8\) % 12\) \+ 1/.test(src));
 ok('the plan starts on the pack\'s first month (April IN · July AU · January AE)', /START_ARG \|\| '2026-' \+ String\(PACK\.fiscalYear\.startMonth\)/.test(src));
 ok('a one-rate pack\'s basket draws at its standard rate (AU 10 % · AE 5 %), an IN basket from its slab', /item\.rate === rateOf\(rate\)/.test(src));
 

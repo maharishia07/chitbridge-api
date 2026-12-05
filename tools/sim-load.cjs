@@ -94,8 +94,7 @@ function localOnly(url, env) {
 /** isTestSpin(parsed, host, env) → true when the database name is this run's own throwaway "cbspin_<id>" on a host that is not supabase */
 function isTestSpin(parsed, host, env) {
   const spin = String((env || process.env).CB_SPIN_ID || '');
-  const named = decodeURIComponent(parsed.pathname.slice(1)) === 'cbspin_' + spin;
-  return /^[a-z][a-z0-9]{5,15}$/.test(spin) && named && !/supabase\.(co|com)$/.test(host);
+  return /^[a-z][a-z0-9]{5,15}$/.test(spin) && decodeURIComponent(parsed.pathname.slice(1)) === 'cbspin_' + spin && !/supabase\.(co|com)$/.test(host);
 }
 /** a migration file the schema step skips — the chain and its ledger live in tools/migrate.cjs (HX1) */
 const { CHAIN_SKIP } = require('./migrate.cjs');
@@ -301,9 +300,7 @@ pool.on('connect', (client) => {
   client.query("SET TimeZone = 'UTC'").catch((e) => console.warn('session zone not set:', e.message));
 });
 const sql = (statement, params) => pool.query(statement, params);
-
 const hasTable = (name) => require('./sim-load-wipe.cjs').hasTable(sql, name);
-
 /* ── --schema: the repo's schema through tools/migrate.cjs (HX1: the same chain, now with the schema_migrations ledger) ─────── */
 async function applySchema() {
   let result;
@@ -334,7 +331,6 @@ async function schemaOnly() {
 
 /* ── --fresh: the shop and everything it owns, removed (local database, as its owner) — tools/sim-load-wipe.cjs ── */
 const wipeShop = (ids) => require('./sim-load-wipe.cjs').wipeShop(pool, ids, note);
-
 /* ── the api, in this process, on a free port — tools/sim-load-api.cjs ── */
 const { startApi, callApi, must, trackHooks, drain, base: baseUrl } = require('./sim-load-api.cjs').create({ API, API_DB, LOGIN_CODE, stopWith: die });
 
@@ -401,10 +397,7 @@ async function scaleThen(shopId) {
   if (!(await hasTable('identities'))) exitRefused('this database has no schema — the local stack migrates its own; an empty TEST database takes --schema');
   if (!(await hasTable('journal_entry'))) exitRefused('the ledger tables (migrations b272–b274) are not in this database');
   /* the delivery function must honour the shop clock (b300) — else three years of bills would all be dated today */
-  const fn = await sql(`SELECT pg_get_functiondef(to_regprocedure('chit_deliver(uuid,boolean,jsonb)')) AS d`).catch((e) => {
-    console.warn('chit_deliver lookup failed:', e.message);
-    return { rows: [{ d: null }] };
-  });
+  const fn = await sql(`SELECT pg_get_functiondef(to_regprocedure('chit_deliver(uuid,boolean,jsonb)')) AS d`).catch((e) => (console.warn('chit_deliver lookup failed:', e.message), { rows: [{ d: null }] }));
   if (!fn.rows[0] || !fn.rows[0].d) exitRefused('chit_deliver (migrations/migration_b50 · b142) is not in this database');
   if (fn.rows[0].d.indexOf("c->>'created_at'") < 0)
     exitRefused('chit_deliver does not honour the shop clock yet — run migrations/b300_chit_deliver_clock.sql on this local database (as postgres), then load');
