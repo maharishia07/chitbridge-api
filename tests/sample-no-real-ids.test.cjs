@@ -1,5 +1,7 @@
+// @type: unit
+// @guard
 /**
- * tests/sample-no-real-ids.test.js — NO REAL IDENTITY IN SAMPLE, FIXTURE OR DEMO DATA (Athi rule "no real brands/identities in samples"; 5 Dec 2026).
+ * tests/sample-no-real-ids.test.cjs — NO REAL IDENTITY IN SAMPLE, FIXTURE OR DEMO DATA (Athi rule "no real brands/identities in samples"; 5 Dec 2026).
  * OWNS      the list of KNOWN-REAL registration numbers (the ATO's own ABN, and the buyer number the gallery once carried) and the scan that
  *           fails when any appears — spaced, dashed or bare — in ANY tracked file of this repo (samples, goldens, gallery pages, tests, tools).
  *           The one sample identity lives in tests/helpers/sample-identity.js; a test that needs "a valid ABN" reads it from there.
