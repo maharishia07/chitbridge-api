@@ -45,6 +45,115 @@
   "CURSOR_STALE": {
    "mark": "api-only",
    "why": "Raised by lib/practice-rollup decode (a list cursor that no longer fits the sort, filter, search or seat) and answered by routes/books-grants.js through its words path; the screen resets to page 1 by itself, so no screen shows it."
+  },
+  "ACTION_ALERT_NOT_RECORDED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "AI_NOT_CONNECTED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "ATTACHMENT_ENTRY_NOT_READY": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "BOOKS_ACTION_NOT_SWITCHED_ON": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "BOOKS_BASELINE_NOT_MIGRATED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "BOOKS_ENGINE": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "BOOKS_GRANT_LOG_UNAVAILABLE": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "BOOKS_GRANT_NOT_RECORDED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "BOOKS_GRANT_NOT_SWITCHED_ON": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "BOOKS_NOT_MIGRATED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "BOOKS_PACK_NOT_MIGRATED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "CAPABILITY_UNAVAILABLE": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "CONNECTOR_NOT_SET_UP": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "CRM_NOT_MIGRATED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "CTP_UNREACHABLE": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "CTP_UNRESOLVABLE": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "DB_CONNECTION_LOST": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "FILE_NOT_KEPT": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "FILE_NOT_OPENED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "GROUPS_NOT_MIGRATED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "INTERNAL": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "LEADS_NOT_MIGRATED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "MARK_NOT_SWITCHED_ON": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "PRIVACY_NOT_MIGRATED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "SERVER_BUSY": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "STATEMENT_TIMEOUT": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "TERMS_NOT_MIGRATED": {
+   "mark": "api-only",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
   }
- }
+ },
+ "why_lint_max": 13
 }
