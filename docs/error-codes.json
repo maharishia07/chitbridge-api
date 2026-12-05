@@ -10441,6 +10441,7 @@
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/:chit_id/disputes",
     "POST /api/chits/:chit_id/messages",
+    "POST /api/chits/:chit_id/payment",
     "POST /api/chits/send",
     "POST /api/ctp/deliver",
     "POST /api/flags/:id/messages",
@@ -16766,6 +16767,28 @@
     "POST /api/till/shop",
     "PUT /api/governance/country-setup",
     "PUT /api/governance/profile/vault"
+   ]
+  },
+  {
+   "code": "TAX_LEDGER_UNREGISTERED",
+   "status": "422",
+   "title": "Tax ledger not open to this shop",
+   "shopkeeper": "This shop has not said it is registered for tax, so a journal cannot be written to a tax ledger. Nothing was posted.",
+   "hint": "Register the shop in Settings, then post the entry, or use a ledger that is not a tax ledger.",
+   "owner_area": "accounting",
+   "since": "2026-12-05",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
    ]
   },
   {

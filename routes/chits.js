@@ -1489,9 +1489,9 @@ async function orderCurrencyOf(sendState, sellerId, senderId) {
   const sellerCurrency = await sellerMoney(sellerId);
   return orderMoneyOf({ stated: sendState.business_json && sendState.business_json.currency, seller: sellerCurrency, sender: await sellerMoney(senderId), fallback: sendState.currency_code });
 }
+/** the seller-side send of a chit: the self-copy rule, the line items and the money the sender states, then the one write of the sender copy and the recipient copies */
 async function sendSeller(sendState, req, res) {
-  const { sender_id, purpose, business_json, receiverDetails } = sendState;
-  let { line_items } = sendState;
+  const { sender_id, purpose, business_json, receiverDetails } = sendState; let { line_items } = sendState;
   // ── self_copy_pref (policy-flag #1) — copy suppression is a SELF-CHIT-ONLY affordance. On any inter-entity chit
   //    BOTH copies are mandatory (sender's Order + receiver's Task = the co-held transfer, cb-core-principle), so we
   //    only ever suppress on a PURE self-chit (self is the sole recipient). Every suppression is DECLARED on the chit
@@ -4327,17 +4327,17 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
       /* ⭐⭐ R01 — MAY I DO X ON THIS COPY, answered by the rail engine (lib/rail.js) over the facts of MY copy: one verdict per
          action, { ok:true } or { ok:false, why } with why from the vocabulary of the engine. The writing routes ask the same
          engine before they write, so a ✓ here is never refused there. A host paints this; it never computes it. */
-      actions: railActions.forBill(
-        _doc,
-        bundle.books_wait,
-        railActions.actions(
-          {
-            held: true,
-            received: bundle.my_received || null,
-            sender: !!(data.header.rows[0] && String(data.header.rows[0].sender_entity_id) === String(entity_id))
-          },
-          railActions.meOf(req)
-        )
+      actions: railStatus.forWithdrawn(
+        railActions.forBill(
+          _doc,
+          bundle.books_wait,
+          railActions.actions(
+            { held: true, received: bundle.my_received || null, sender: !!(data.header.rows[0] && String(data.header.rows[0].sender_entity_id) === String(entity_id)) },
+            railActions.meOf(req)
+          )
+        ),
+        data.header.rows[0], bundle.participants,
+        entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder */
       ),
       /* ⭐ STD1: WHAT DOCUMENT THIS COPY IS, said by the server (lib/folder-inventory docOf — the Bills folders' own classification), so the popup
          never guesses whether it holds a bill; and what the books wait on for it (books_wait: todo · name · why · candidates, or null) */
@@ -5424,7 +5424,7 @@ async function markChitPaid(db, press) {
     [JSON.stringify(payment), chit_id, entity_id]
   );
   if (!marked.rows.length) return null;
-  await chitPaid.tellPaid(db, entity_id, chit_id); /* RAIL-216: the sender's own timeline learns it (its withdraw asks) */
+  await chitPaid.tellPaid(db, entity_id, chit_id); await chitPaid.adviceLine(db, entity_id, chit_id, payment, press.shop); /* RAIL-216: the sender's own timeline learns it (its withdraw asks); TS-4: and a read-only thread line, the fact and the date, never the amount */
   return { books };
 }
 /** the payment a Mark-paid press carries (method · ref · amount · note · when · who · the press's own client_ref, H2) */
@@ -5487,7 +5487,7 @@ router.post(
       const payment = pressPayment(req, entity_id);
       const hooks = require('../lib/books-hooks');
       /* an id that is no uuid names no bill: the unknown bill's 404, never a 500 from the cast (gorilla pack 2, GP-8: not-a-bill-N) */
-      const out = trace.UUID_RE.test(chit_id) ? await withEntity(entity_id, (db) => markChitPaid(db, { entity_id, chit_id, payment, acknowledge: req.body.acknowledge, hooks })) : null;
+      const out = trace.UUID_RE.test(chit_id) ? await withEntity(entity_id, (db) => markChitPaid(db, { entity_id, chit_id, payment, acknowledge: req.body.acknowledge, hooks, shop: { name: req.identity.display_name, zone: req.identity } })) : null;
       if (!out) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
       const refusal = paidRefusal(out);
       if (refusal) return problem(req, res, refusal);

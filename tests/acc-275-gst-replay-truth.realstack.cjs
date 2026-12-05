@@ -21,14 +21,14 @@ const { LOCK_SQL } = require('../lib/xact-lock');
 const { DB, j, ok, kase, pause, expect, freshShop, finish } = H;
 
 const RUN = 'g75' + (Date.now() % 1e10).toString(36).padStart(6, '0');
-const NOT_REGISTERED = { tax: { registered: false } };
+const REGISTERED = { tax: { registered: true, number: '33AAAPK9001M1ZW', scheme: 'regular' } }; /* NW-L-02: a journal to a tax ledger is refused in a shop that said it is not registered, so the GST shop is a registered one */
 const OCT = '2026-10-10';
 const FY = '2026-27';
 const OCTOBER = 7; /* April is 1 */
 
 /** a fresh shop with 10000 of output CGST owed (and, when asked, 4000 of input CGST to set off) */
 async function world(pg, tag, withInput) {
-  const shop = await freshShop(RUN + tag, 'GST Replay', NOT_REGISTERED);
+  const shop = await freshShop(RUN + tag, 'GST Replay', REGISTERED);
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   const code = {};
   (await pg.query("SELECT role, code FROM ledger_account WHERE entity_id = $1 AND role IN ('cash','output_cgst','input_cgst')", [shop.entity])).rows.forEach((row) => (code[row.role] = row.code));
