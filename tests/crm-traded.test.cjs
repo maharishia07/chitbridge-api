@@ -51,6 +51,11 @@ it("W-47: money open on either side settles a lead's stage to 'customer' in the 
   const owing = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { supplier: false }, dues: { open_side: 'customer' } };
   crm.settleLeadStage(owing);
   assert.strictEqual(owing.lead.stage, 'customer'); assert.strictEqual(crm.isLead(owing), false);
+  const weOwe = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { customer: true, supplier: true }, dues: { open_side: true, owes_us_minor: 0, we_owe_minor: 500 } };
+  crm.settleLeadStage(weOwe); assert.strictEqual(weOwe.lead, null, 'a bill we owe: no lead flag'); assert.strictEqual(weOwe.roles.supplier, true, 'its role is untouched, never relabelled customer'); assert.strictEqual(crm.isLead(weOwe), false);
+  const saleDue = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { customer: true }, dues: { open_side: true, owes_us_minor: 900, we_owe_minor: 0 } };
+  crm.settleLeadStage(saleDue); assert.strictEqual(saleDue.lead.stage, 'customer'); assert.strictEqual(crm.isLead(saleDue), false);
+  assert.ok(!/INSERT INTO memberships|M.add/.test(src.slice(src.indexOf('function settleLeadStage'), src.indexOf('const isLead'))), 'the stage is derived in the answer, never written');
   const clear = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { supplier: false }, dues: { open_side: null } };
   crm.settleLeadStage(clear); assert.strictEqual(clear.lead.stage, 'demo'); assert.strictEqual(crm.isLead(clear), true);
 });
