@@ -144,7 +144,7 @@ function apiFiles() {
   const sourceOf = (f) => fs.readFileSync(path.join(API, f), 'utf8');
   const ent = sourceOf('routes/entities.js'), sig = sourceOf('routes/signin.js');
   ok('guard: POST /register runs countryGate before registerNew, and registerNew stores through offerAtRegister', /router\.post\('\/register',[^\n]*countryGate[^\n]*registerNew\);/.test(ent) && /country-shown'\)\.offerAtRegister\(/.test(ent));
-  ok('guard: verify fills a blank country only through guessCountryFor', /country-shown'\)\.guessCountryFor\(/.test(sig));
+  ok('guard: verify fills a blank country only through guessBasics (guessCountryFor)', /country-shown'\)\.guessCountryFor\(/.test(sig));
   const writers = apiFiles().filter((f) => !/\.browser\.js$/.test(f.rel) && /country\s*=\s*COALESCE\(country,/.test(f.text) && !/country-shown/.test(f.text)).map((f) => f.rel);
   ok('guard: every file that fills identities.country from a request (COALESCE(country, ...)) reads the one gate (lib/country-shown)', writers.length === 0, JSON.stringify(writers));
 
