@@ -79,7 +79,6 @@ it('one definition: the BAS line of the cash position reads basDue; the box rows
     assert.ok(!/payg_withholding|\bW2\b/.test(code), name + ' names no country head: it reads pack.remitHeads');
   });
 });
-console.log(pass + ' passed');
 
 it('taxLedgersOf: AU 1.0.8 leaves PAYG out of the tax ledgers, a pack without remitHeads answers its own object', () => {
   const au = { taxLedgers: { gst: { output: 'gst_collected', input: 'gst_paid' }, payg_withholding: { output: 'payg_withholding_payable' } }, remitHeads: ['payg_withholding'] };
@@ -95,3 +94,30 @@ it('no lib or routes file enumerates pack.taxLedgers raw (source pin: the PAYG l
   }));
   assert.deepStrictEqual(hits, []);
 });
+
+/* F1 (SIT run 2026-12-06): a MONTHLY-BAS shop's due is read under its HELD frequency, never the quarterly table. MUTATION: drop the held query from periodDue and `asked.frequency` is undefined, this fails. */
+(async () => {
+  const periods = require('../lib/books-period'), cashflow = require('../lib/books-cashflow-return'), books = require('../lib/books');
+  const saved = { c: periods.closeSpan, t: periods.taxReturn, n: periods.namedPayments, h: cashflow.heldQuery, p: books.packOf };
+  const seen = [];
+  try {
+    books.packOf = () => AU108;
+    periods.closeSpan = (shop, asked) => { seen.push(['span', asked]); return { key: 'BAS:' + asked.period, label: asked.period }; };
+    periods.taxReturn = async (entity, shop, asked) => { seen.push(['return', asked]); return form(10000, 100000); };
+    periods.namedPayments = async () => ({ ok: true, output: {} });
+    for (const held of [{ frequency: 'monthly' }, {}]) {
+      cashflow.heldQuery = async () => held; seen.length = 0;
+      const owing = await R.periodDue({}, 'e', 's', '2026-03');
+      assert.strictEqual(owing.still_total_minor, 110000);
+      assert.ok(seen.length === 2 && seen.every(([, asked]) => asked.frequency === held.frequency && asked.period === '2026-03'));
+    }
+    pass++; console.log('  ok  periodDue reads the held frequency for the span and the return (monthly shop; a shop with none unchanged)');
+  } catch (e) { console.log('  FAIL periodDue held frequency\n      ' + e.message); process.exitCode = 1; } finally {
+    periods.closeSpan = saved.c; periods.taxReturn = saved.t; periods.namedPayments = saved.n; cashflow.heldQuery = saved.h; books.packOf = saved.p;
+  }
+  it('the BAS answer carries payg_payable_minor and total_payable_minor through the shape allow-list (GET /returns)', () => {
+    const shape = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'contracts', 'api-output-shapes.json'), 'utf8')).routes['GET /api/books/returns'].schema.properties;
+    assert.ok(shape.payg_payable_minor && shape.total_payable_minor);
+  });
+  console.log(pass + ' passed');
+})();
