@@ -25,6 +25,14 @@ const res = { locals: {}, once() {} };
     await step(state, req, res);
     assert.strictEqual(req.body.business_json.bill_no, 'INV-0007');
     assert.strictEqual(req.body.business_json.printed_as, 'INV-0007');
+    assert.strictEqual(req.body.business_json.number_check.verified, false, 'recorded as assigned and unverified');
+    assert.strictEqual(req.body.business_json.number_check.assigned, 'series');
+  });
+  await ok('a bank-line bill with a TYPED number in an unverified country is not judged or changed', async () => {
+    const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', bill_no: 'X-1' });
+    await railNumberStep(async () => 'AU', async () => null, HOOKS)(state, req, res);
+    assert.strictEqual(req.body.business_json.bill_no, 'X-1');
+    assert.strictEqual(req.body.business_json.number_check, undefined);
   });
   await ok('a till bill with NO bank_line is still the till\'s own: nothing is assigned here', async () => {
     const req = send({ till: { id: 'C1' }, customer: { party_id: 'p1' } });
