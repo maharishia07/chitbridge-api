@@ -31,7 +31,7 @@ of file each thing is; this says what already does the job.
 | 106 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 103 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 102 | `again` | `signin-ui.js` |  |
-| 94 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 95 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 93 | `count` | `money-check.js` | the count /health reads |
 | 91 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
