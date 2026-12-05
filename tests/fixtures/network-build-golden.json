@@ -25,7 +25,11 @@
    "code": "NOT_FOUND",
    "detail": "Your account could not be read.",
    "hint": "Check the address or the name and try again.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   }
   },
   "calls": [
    {
@@ -1886,7 +1890,11 @@
    "code": "INTERNAL",
    "detail": "Something went wrong on our side.",
    "hint": "If it keeps happening, tell us the request id.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   }
   },
   "calls": [
    {

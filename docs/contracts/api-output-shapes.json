@@ -9146,6 +9146,9 @@
             },
             "additionalProperties": false
           },
+          "is_lead": {
+            "type": "boolean"
+          },
           "gstin": {
             "type": "object"
           },
