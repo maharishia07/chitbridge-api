@@ -35,5 +35,4 @@ const sold = fs.readFileSync(path.join(__dirname, '..', 'lib', 'home-facts-sold.
 assert.ok(/scope: 'till'/.test(sold) && /async function tillNewest/.test(sold) && /await tillNewest\(ctx, newestAnyScope/.test(sold), "Home's Till card reads its day at scope 'till' (tillNewest, booksDay)");
 assert.ok(/Object\.assign\(\{ scope: 'all' \}, booksWindow\(shows\)\)/.test(trend), "Trend reads scope 'all'");
 console.log("   ok   the Till card reads scope 'till', Trend reads 'all'");
-console.log('
-  ✓ 6 passed');
+console.log('\n  ✓ 6 passed');
