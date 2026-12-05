@@ -769,6 +769,7 @@ A lead IS a party: a local identity on `customer_list` with `added_via = 'lead'`
 | Key | Shape | Source / derived · who writes it · who reads it |
 |---|---|---|
 | `parties[].lead` | `{ stage, since }` or null | Derived: null unless `added_via = 'lead'`. `stage` = the latest `memberships` row (`lead` · `demo` · `trial` · `parked` · `lost`), `lead` before any move, `customer` once the party has traded (`txn_count > 0` — the first trade flips it, nothing is stored). `since` = when that row was written. |
+| `parties[].is_lead` (`GET /api/crm/parties` and the record; W-47, 2026-12-05) | boolean | Derived, written nowhere: THE lead rule (`lib/crm.js isLead`: added as a lead, no trade, not a supplier, stage not `customer`, no money open on either side), carried once so a screen reads it and never decides it. `lead.stage` stays the stored stage. |
 | `leads_migrated` | boolean (only with `view=leads`) | false until b297 runs; the Leads tab then says "Lead stages arrive after the next update". |
 | `lead.moves` · `lead.may` (the record) | stages ≠ current · `{ ok }` or `{ ok: false, why }` | Server answer for "Move to…": greyed with `why` while b297 is not run. |
 | `memberships` row | entity_id · item_type · item_id · kind · grp · at · by_user_id | Append-only; RLS on entity_id; `membership_kind` is the dictionary of kinds and their groups. |

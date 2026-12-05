@@ -45,18 +45,13 @@ it('the stage stays DERIVED: assemble() says customer once txn_count > 0; isLead
   assert.strictEqual(crm.isLead({ lead: { stage: 'customer' }, customer: { txn_count: 1 }, roles: { supplier: false } }), false);
   assert.strictEqual(crm.isLead({ lead: { stage: 'trial' }, customer: { txn_count: 0 }, roles: { supplier: false } }), true);
 });
-it("W-47: money open on either side settles a lead's stage to 'customer' in the ONE answer (the web reads lead.stage, never dues); assemble calls it", () => {
-  const src = fs.readFileSync(path.join(API, 'lib', 'crm.js'), 'utf8');
-  assert.ok(/withDues(item, PartyMoney.crmDues/.test(src) && /party.dues = dues;s*settleLeadStage(party)/.test(src), 'assemble sets the dues through the helper that settles the stage');
-  const owing = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { supplier: false }, dues: { open_side: 'customer' } };
-  crm.settleLeadStage(owing);
-  assert.strictEqual(owing.lead.stage, 'customer'); assert.strictEqual(crm.isLead(owing), false);
-  const weOwe = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { customer: true, supplier: true }, dues: { open_side: true, owes_us_minor: 0, we_owe_minor: 500 } };
-  crm.settleLeadStage(weOwe); assert.strictEqual(weOwe.lead, null, 'a bill we owe: no lead flag'); assert.strictEqual(weOwe.roles.supplier, true, 'its role is untouched, never relabelled customer'); assert.strictEqual(crm.isLead(weOwe), false);
-  const saleDue = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { customer: true }, dues: { open_side: true, owes_us_minor: 900, we_owe_minor: 0 } };
-  crm.settleLeadStage(saleDue); assert.strictEqual(saleDue.lead.stage, 'customer'); assert.strictEqual(crm.isLead(saleDue), false);
-  assert.ok(!/INSERT INTO memberships|M.add/.test(src.slice(src.indexOf('function settleLeadStage'), src.indexOf('const isLead'))), 'the stage is derived in the answer, never written');
-  const clear = { lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { supplier: false }, dues: { open_side: null } };
-  crm.settleLeadStage(clear); assert.strictEqual(clear.lead.stage, 'demo'); assert.strictEqual(crm.isLead(clear), true);
+it("W-47: the answer carries is_lead = THE isLead rule: sale due → no; a bill we owe (a supplier) → no, role untouched; nothing open → yes", () => {
+  assert.ok(/is_lead: isLead(party)/.test(fs.readFileSync(path.join(API, 'lib', 'crm.js'), 'utf8')), 'readerFacts carries is_lead');
+  const base = () => ({ lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { customer: true }, dues: { open_side: false } });
+  const sale = Object.assign(base(), { dues: { open_side: true, owes_us_minor: 900, we_owe_minor: 0 } });
+  const bill = Object.assign(base(), { roles: { customer: true, supplier: true }, dues: { open_side: true, owes_us_minor: 0, we_owe_minor: 500 } });
+  assert.strictEqual(crm.readerFacts(sale, [], null).is_lead, false);
+  assert.strictEqual(crm.readerFacts(bill, [], null).is_lead, false); assert.strictEqual(bill.roles.supplier, true); assert.strictEqual(bill.lead.stage, 'demo');
+  assert.strictEqual(crm.readerFacts(base(), [], null).is_lead, true);
 });
 (async () => { let ok = 0; for (const [w, f] of checks) { try { await f(); ok++; console.log('  ok  ' + w); } catch (e) { process.exitCode = 1; console.log('  FAIL ' + w + '\n      ' + e.message); } } console.log('  ' + ok + ' checks'); })();

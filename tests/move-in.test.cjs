@@ -251,12 +251,13 @@ t('dates and money: the readers refuse rather than guess', () => {
     const again = await MI.apply(X.db, SHOP, planAU('trial_balance', { source: 'xero', currency: 'AUD', as_at: '2026-07-01', rows: rowsOf('trial_balance', 'xero-tb.csv'), world: await MI.world(X.db, SHOP, 'trial_balance', setting) }), { world: w, setting, by: 'u1', as_at: '2026-07-01', currency: 'AUD' });
     assert.strictEqual(again.entry.duplicate, true); assert.strictEqual(again.added, 0);
   });
-  await ta('W-44: a second trial balance (30 Sep) previews AGAINST the opening already held (1 Jul): the held bank A$15,230.50 + the file's 15,230.50 = Debit A$30,461.00, and one note names the entry', async () => {
+  await ta('W-44: a second trial balance (30 Sep) previews with ONE note naming the opening already held (1 Jul 2026), and no per-row sentence or sum', async () => {
     const w = await MI.world(X.db, SHOP, 'trial_balance', setting);
     const pl = planAU('trial_balance', { source: 'xero', currency: 'AUD', as_at: '2026-09-30', rows: rowsOf('trial_balance', 'xero-tb.csv'), world: w });
     const notes = await MI.previewSuspense(X.db, SHOP, pl, { world: w, as_at: '2026-09-30', currency: 'AUD', by: 'u1' });
-    assert.ok(notes[0].startsWith('The books already hold opening balances:') && notes[0].includes('(2026-07-01)'), String(notes[0]));
-    assert.ok(pl.rows.some((r) => /already hold Debit A$15,230.50 here; this would make it Debit A$30,461.00/.test(r.why)), JSON.stringify(pl.rows.map((r) => r.why)));
+    const held = notes.find((n) => n.startsWith('The books already hold opening balances: '));
+    assert.ok(held && held.includes('(1 Jul 2026)') && !held.includes(' - '), JSON.stringify(notes));
+    assert.ok(!pl.rows.some((r) => /already hold|would make/.test(r.why)), 'no sentence per row');
   });
   await ta('an unbalanced trial balance writes nothing: apply refuses with the sentence', async () => {
     const w = await MI.world(X.db, SHOP, 'trial_balance', setting);
