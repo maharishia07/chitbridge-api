@@ -221,8 +221,8 @@ const jsonOf = (rows, root, known) => {
 
 /** the json `fix` of a row: the cell read as an object; no key at all when none is written (JSON drops undefined). A cell that does not read is named by --check. */
 const fixKey = (row) => {
-  const fix = fixOfCell(row.fix);
-  return { fix: fix && !fix.bad ? fix : undefined };
+  const step = fixOfCell(row.fix);
+  return { fix: step && !step.bad ? step : undefined };
 };
 
 /** a row is in the auditor circle by its code or by a route that raises it */
@@ -283,14 +283,14 @@ function lintProblems(rows, routes, root) {
   const problems = [];
   const failing = [];
   rows.forEach((row) => {
-    const fix = fixOfCell(row.fix);
+    const step = fixOfCell(row.fix);
     const circle = inCircle(row, routes);
-    if (fix && fix.bad) problems.push(row.code + ' fix: ' + fix.bad);
-    else if (fix) { const bad = fixLint(fix); if (bad) problems.push(row.code + ' fix: ' + bad); }
-    else if (circle) problems.push(row.code + ' is an auditor-circle code and has no fix (write `action:<id> ~ label`, `link:<path> ~ label` or `none ~ label`)');
-    const why = row.shopkeeper === PENDING ? '' : whyLint(row);
-    if (!why) return;
-    if (circle) problems.push(row.code + ' is an auditor-circle code and its sentence fails the lint: ' + why);
+    const stepProblem = step ? step.bad || fixLint(step) : '';
+    if (stepProblem) problems.push(row.code + ' fix: ' + stepProblem);
+    else if (!step && circle) problems.push(row.code + ' is an auditor-circle code and has no fix (write `action:<id> ~ label`, `link:<path> ~ label` or `none ~ label`)');
+    const sentenceProblem = row.shopkeeper === PENDING ? '' : whyLint(row);
+    if (!sentenceProblem) return;
+    if (circle) problems.push(row.code + ' is an auditor-circle code and its sentence fails the lint: ' + sentenceProblem);
     else failing.push(row.code);
   });
   const ceiling = marksOf(root).why_lint_max;
