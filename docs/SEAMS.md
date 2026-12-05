@@ -18,8 +18,8 @@ of file each thing is; this says what already does the job.
 | 157 | `item` | `bank-band.js` |  |
 | 153 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 152 | `money` | `bill-privacy.js` | the api's line money: |
+| 137 | `list` | `cap-flag.js` |  |
 | 137 | `entry` | `books-store.js` |  |
-| 136 | `list` | `cap-flag.js` |  |
 | 131 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 120 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 118 | `pack` | `books-store-packs.js` |  |
@@ -29,7 +29,7 @@ of file each thing is; this says what already does the job.
 | 113 | `next` | `dayopen.js` | the next thing to do — |
 | 109 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 109 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
-| 104 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
+| 105 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 103 | `again` | `signin-ui.js` |  |
 | 96 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 94 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
@@ -80,7 +80,7 @@ of file each thing is; this says what already does the job.
 | 59 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 59 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 58 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
-| 56 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
+| 57 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 56 | `status` | `books-backfill.js` | read: |
 | 56 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 55 | `closeModal` | `app.html` |  |
@@ -114,21 +114,21 @@ of file each thing is; this says what already does the job.
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 43 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 43 | `money` | `cart.js` |  |
+| 43 | `names` | `shortcuts.js` |  |
 | 43 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 42 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
-| 42 | `names` | `shortcuts.js` |  |
 | 41 | `says` | `adopt.js` |  |
 | 41 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `modal` | `app.html` |  |
 | 40 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 40 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 39 | `ensureCap` | `app.html` |  |
+| 39 | `shown` | `country-compare.js` | one side's value for the line: |
 | 39 | `note` | `device-id.js` | note(where, problem) — |
 | 39 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 38 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
-| 38 | `shown` | `country-compare.js` | one side's value for the line: |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
@@ -182,6 +182,8 @@ of file each thing is; this says what already does the job.
 | 29 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 29 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
 | 28 | `held` | `books-grant-api.js` |  |
+| 28 | `account` | `cap-settings.js` |  |
+| 28 | `said` | `cap-shop.js` |  |
 | 28 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 28 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 28 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
@@ -193,8 +195,6 @@ of file each thing is; this says what already does the job.
 | 27 | `figures` | `bank-demo.js` |  |
 | 27 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 27 | `side` | `books-grant-reports.js` |  |
-| 27 | `account` | `cap-settings.js` |  |
-| 27 | `said` | `cap-shop.js` |  |
 | 27 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 27 | `label` | `screen-id.js` |  |
 | 27 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
