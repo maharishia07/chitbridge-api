@@ -86,14 +86,15 @@
     "lib/bookpack.js:(top)",
     "lib/books-closing.js:closingOf",
     "lib/books-dues.js:controlOf",
+    "lib/books-store-sql.js:monthSums",
     "lib/books-store.js:pageSums",
     "lib/books.js:balanceSheet",
-    "lib/ledger-months.js:monthSums",
     "lib/ledger.js:(top)"
    ],
    "classes": {
     "ENGINE": [
      "lib/books-closing.js:closingOf",
+     "lib/books-store-sql.js:monthSums",
      "lib/books-store.js:pageSums",
      "lib/books.js:balanceSheet",
      "lib/ledger.js:(top)"
@@ -102,9 +103,7 @@
      "lib/bank-rec-log.js:onTrialBalance",
      "lib/bank-rec-signoff.js:booksBalanceAt"
     ],
-    "COPY": [
-     "lib/ledger-months.js:monthSums"
-    ],
+    "COPY": [],
     "CHECK": [
      {
       "ref": "lib/bookpack.js:(top)",
@@ -120,7 +119,6 @@
    },
    "unclassified": [],
    "reuses": [
-    "lib/move-in-ledger.js:applyProof",
     "lib/bank-rec-signoff.js:booksMustMatch",
     "lib/books-cashflow.js:read",
     "lib/books-daybook.js:linesRead",
@@ -129,7 +127,8 @@
     "lib/books.js:trialBalance",
     "lib/period.js:(top)",
     "routes/books.js:compareFetch",
-    "routes/books.js:curOf"
+    "routes/books.js:curOf",
+    "lib/move-in-ledger.js:applyProof"
    ],
    "excluded": [],
    "elsewhere": [
@@ -217,7 +216,6 @@
     "lib/books-dues.js:agedTotals",
     "lib/books-dues.js:onePerParty",
     "lib/books-dues.js:readSide",
-    "lib/books-party-bills.js:read",
     "lib/books-practice.js:lateReceivablesOf",
     "lib/home-facts-finance.js:financeRead",
     "lib/party-fields.js:decorate"
@@ -229,15 +227,19 @@
      "lib/books-dues.js:onePerParty"
     ],
     "CALLER": [
+     "lib/books-practice.js:lateReceivablesOf",
      "lib/party-fields.js:decorate"
     ],
     "COPY": [
-     "lib/books-dues.js:readSide",
-     "lib/books-party-bills.js:read",
-     "lib/books-practice.js:lateReceivablesOf",
      "lib/home-facts-finance.js:financeRead"
     ],
-    "CHECK": []
+    "CHECK": [
+     {
+      "ref": "lib/books-dues.js:readSide",
+      "checks": "the party-list side of the control check: ctx.listTotal is compared with the trial balance control account (controlOf, differs_minor); a deliberate second reader, never folded",
+      "test": "tests/dues-tb-control.test.cjs"
+     }
+    ]
    },
    "unclassified": [],
    "reuses": [
@@ -245,7 +247,9 @@
     "lib/books-mis.js:duesBlock",
     "lib/home-facts-finance.js:financeCard"
    ],
-   "excluded": [],
+   "excluded": [
+    "lib/books-party-bills.js:read"
+   ],
    "elsewhere": [
     "computes: lib/books-store.js party_item SUM by party"
    ],
@@ -307,7 +311,6 @@
     "lib/books-dues.js:agedTotals",
     "lib/books-dues.js:controlOf",
     "lib/books-dues.js:readSide",
-    "lib/books-party-bills.js:read",
     "lib/books-practice.js:lateReceivablesOf",
     "lib/books-store.js:accountNet",
     "lib/home-facts-finance.js:financeRead",
@@ -318,11 +321,10 @@
      "lib/books-cashflow.js:datedSide",
      "lib/books-dues.js:agedTotals"
     ],
-    "CALLER": [],
+    "CALLER": [
+     "lib/books-practice.js:lateReceivablesOf"
+    ],
     "COPY": [
-     "lib/books-dues.js:readSide",
-     "lib/books-party-bills.js:read",
-     "lib/books-practice.js:lateReceivablesOf",
      "lib/home-facts-finance.js:financeRead",
      "routes/till.js:readDues"
     ],
@@ -331,6 +333,11 @@
       "ref": "lib/books-dues.js:controlOf",
       "checks": "the party list against the trial balance control account (differs_minor)",
       "test": "tests/dues-one-reader.test.cjs"
+     },
+     {
+      "ref": "lib/books-dues.js:readSide",
+      "checks": "the party-list side of the control check: ctx.listTotal is compared with the trial balance control account (controlOf, differs_minor); a deliberate second reader, never folded",
+      "test": "tests/dues-tb-control.test.cjs"
      },
      {
       "ref": "lib/books-store.js:accountNet",
@@ -345,7 +352,9 @@
     "lib/books-mis.js:duesBlock",
     "lib/home-facts-finance.js:financeCard"
    ],
-   "excluded": [],
+   "excluded": [
+    "lib/books-party-bills.js:read"
+   ],
    "elsewhere": [],
    "baseline": [],
    "facts": [
@@ -407,7 +416,6 @@
    "open_paths": [],
    "computes": [
     "lib/books-bill-bands.js:billBands",
-    "lib/books-cashflow.js:dateBill",
     "lib/books-cashflow.js:datedSide",
     "lib/books-cashflow.js:read",
     "lib/books-dues.js:agedTotals",
@@ -419,7 +427,8 @@
     "lib/books-needs.js:partyNeeds",
     "lib/books-needs.js:sumNeeds",
     "lib/books-party-bills.js:read",
-    "lib/books-practice.js:lateReceivablesOf"
+    "lib/books-practice.js:lateReceivablesOf",
+    "lib/books-cashflow.js:dateBill"
    ],
    "classes": {
     "ENGINE": [
@@ -428,20 +437,25 @@
      "lib/books-dues.js:agedTotals",
      "lib/books-engines.js:dues",
      "lib/books-engines.js:followTotal",
-     "lib/books-engines.js:followUp"
+     "lib/books-engines.js:followUp",
+     "lib/books-follow-rows.js:(top)",
+     "lib/books-needs.js:partyNeeds"
     ],
     "CALLER": [
-     "lib/books-cashflow.js:read"
-    ],
-    "COPY": [
-     "lib/books-dues.js:readSide",
-     "lib/books-follow-rows.js:(top)",
-     "lib/books-needs.js:partyNeeds",
+     "lib/books-cashflow.js:read",
      "lib/books-needs.js:sumNeeds",
-     "lib/books-party-bills.js:read",
      "lib/books-practice.js:lateReceivablesOf"
     ],
-    "CHECK": []
+    "COPY": [
+     "lib/books-party-bills.js:read"
+    ],
+    "CHECK": [
+     {
+      "ref": "lib/books-dues.js:readSide",
+      "checks": "the party-list side of the control check: ctx.listTotal is compared with the trial balance control account (controlOf, differs_minor); a deliberate second reader, never folded",
+      "test": "tests/dues-tb-control.test.cjs"
+     }
+    ]
    },
    "unclassified": [],
    "reuses": [
@@ -484,7 +498,6 @@
    "open_paths": [],
    "computes": [
     "lib/books-bill-bands.js:billBands",
-    "lib/books-cashflow.js:dateBill",
     "lib/books-cashflow.js:datedSide",
     "lib/books-dues.js:agedTotals",
     "lib/books-dues.js:readSide",
@@ -495,7 +508,8 @@
     "lib/books-needs.js:partyNeeds",
     "lib/books-needs.js:sumNeeds",
     "lib/books-party-bills.js:read",
-    "lib/books-practice.js:lateReceivablesOf"
+    "lib/books-practice.js:lateReceivablesOf",
+    "lib/books-cashflow.js:dateBill"
    ],
    "classes": {
     "ENGINE": [
@@ -504,18 +518,24 @@
      "lib/books-dues.js:agedTotals",
      "lib/books-engines.js:dues",
      "lib/books-engines.js:followTotal",
-     "lib/books-engines.js:followUp"
-    ],
-    "CALLER": [],
-    "COPY": [
-     "lib/books-dues.js:readSide",
+     "lib/books-engines.js:followUp",
      "lib/books-follow-rows.js:(top)",
-     "lib/books-needs.js:partyNeeds",
+     "lib/books-needs.js:partyNeeds"
+    ],
+    "CALLER": [
      "lib/books-needs.js:sumNeeds",
-     "lib/books-party-bills.js:read",
      "lib/books-practice.js:lateReceivablesOf"
     ],
-    "CHECK": []
+    "COPY": [
+     "lib/books-party-bills.js:read"
+    ],
+    "CHECK": [
+     {
+      "ref": "lib/books-dues.js:readSide",
+      "checks": "the party-list side of the control check: ctx.listTotal is compared with the trial balance control account (controlOf, differs_minor); a deliberate second reader, never folded",
+      "test": "tests/dues-tb-control.test.cjs"
+     }
+    ]
    },
    "unclassified": [],
    "reuses": [
@@ -550,7 +570,6 @@
     "lib/books-cashflow.js:project",
     "lib/books-dues.js:agedTotals",
     "lib/books-dues.js:readSide",
-    "lib/books-party-bills.js:read",
     "lib/books-payables.js:view",
     "lib/books-practice.js:lateReceivablesOf",
     "lib/home-facts-finance.js:financeRead"
@@ -561,14 +580,19 @@
      "lib/books-dues.js:agedTotals",
      "lib/books-payables.js:view"
     ],
-    "CALLER": [],
+    "CALLER": [
+     "lib/books-practice.js:lateReceivablesOf"
+    ],
     "COPY": [
-     "lib/books-dues.js:readSide",
-     "lib/books-party-bills.js:read",
-     "lib/books-practice.js:lateReceivablesOf",
      "lib/home-facts-finance.js:financeRead"
     ],
-    "CHECK": []
+    "CHECK": [
+     {
+      "ref": "lib/books-dues.js:readSide",
+      "checks": "the party-list side of the control check: ctx.listTotal is compared with the trial balance control account (controlOf, differs_minor); a deliberate second reader, never folded",
+      "test": "tests/dues-tb-control.test.cjs"
+     }
+    ]
    },
    "unclassified": [],
    "reuses": [
@@ -576,7 +600,9 @@
     "lib/books-mis.js:duesBlock",
     "lib/home-facts-finance.js:financeCard"
    ],
-   "excluded": [],
+   "excluded": [
+    "lib/books-party-bills.js:read"
+   ],
    "elsewhere": [],
    "baseline": [],
    "facts": [
@@ -649,7 +675,7 @@
     "lib/books-period.js:taxReturn",
     "lib/books-return-gst-gap.js:gapOf",
     "lib/books-return-split.js:splitBoxes",
-    "lib/books-todo-return-owed.js:stillOwed"
+    "lib/books-still-owed.js:gstStillToPay"
    ],
    "classes": {
     "ENGINE": [
@@ -659,14 +685,13 @@
      "lib/books-period.js:gstBalances",
      "lib/books-period.js:gstPayableAt",
      "lib/books-period.js:movementsBetween",
-     "lib/books-period.js:taxReturn"
+     "lib/books-period.js:taxReturn",
+     "lib/books-still-owed.js:gstStillToPay"
     ],
     "CALLER": [
      "lib/books-cashflow.js:read"
     ],
-    "COPY": [
-     "lib/books-todo-return-owed.js:stillOwed"
-    ],
+    "COPY": [],
     "CHECK": [
      {
       "ref": "lib/books-period-taxed.js:returnReading",
@@ -689,7 +714,8 @@
    "reuses": [
     "lib/books-period.js:closeFigures",
     "lib/books-period.js:itcCarriedInto",
-    "lib/books-period.js:refuseOverpay"
+    "lib/books-period.js:refuseOverpay",
+    "lib/books-todo-return-owed.js:stillOwed"
    ],
    "excluded": [
     "lib/books-period.js:ledgerValue"
@@ -740,7 +766,7 @@
     "lib/books-period.js:movementsBetween",
     "lib/books-period.js:taxReturn",
     "lib/books-return-split.js:splitBoxes",
-    "lib/books-todo-return-owed.js:stillOwed"
+    "lib/books-still-owed.js:gstStillToPay"
    ],
    "classes": {
     "ENGINE": [
@@ -750,12 +776,11 @@
      "lib/books-period.js:gstBalances",
      "lib/books-period.js:gstPayableAt",
      "lib/books-period.js:movementsBetween",
-     "lib/books-period.js:taxReturn"
+     "lib/books-period.js:taxReturn",
+     "lib/books-still-owed.js:gstStillToPay"
     ],
     "CALLER": [],
-    "COPY": [
-     "lib/books-todo-return-owed.js:stillOwed"
-    ],
+    "COPY": [],
     "CHECK": [
      {
       "ref": "lib/books-period-taxed.js:returnReading",
@@ -774,7 +799,8 @@
     "lib/books-cashflow.js:read",
     "lib/books-period.js:closeFigures",
     "lib/books-period.js:itcCarriedInto",
-    "lib/books-period.js:refuseOverpay"
+    "lib/books-period.js:refuseOverpay",
+    "lib/books-todo-return-owed.js:stillOwed"
    ],
    "excluded": [
     "lib/books-period.js:ledgerValue"
@@ -834,7 +860,7 @@
     "lib/books-period.js:movementsBetween",
     "lib/books-period.js:taxReturn",
     "lib/books-return-split.js:splitBoxes",
-    "lib/books-todo-return-owed.js:stillOwed"
+    "lib/books-still-owed.js:gstStillToPay"
    ],
    "classes": {
     "ENGINE": [
@@ -845,14 +871,13 @@
      "lib/books-period.js:gstPayableAt",
      "lib/books-period.js:lodgedPeriods",
      "lib/books-period.js:movementsBetween",
-     "lib/books-period.js:taxReturn"
+     "lib/books-period.js:taxReturn",
+     "lib/books-still-owed.js:gstStillToPay"
     ],
     "CALLER": [
      "lib/books-cashflow.js:read"
     ],
-    "COPY": [
-     "lib/books-todo-return-owed.js:stillOwed"
-    ],
+    "COPY": [],
     "CHECK": [
      {
       "ref": "lib/books-period-taxed.js:returnReading",
@@ -870,7 +895,8 @@
    "reuses": [
     "lib/books-period.js:closeFigures",
     "lib/books-period.js:itcCarriedInto",
-    "lib/books-period.js:refuseOverpay"
+    "lib/books-period.js:refuseOverpay",
+    "lib/books-todo-return-owed.js:stillOwed"
    ],
    "excluded": [
     "lib/books-period.js:ledgerValue"
@@ -921,11 +947,11 @@
    },
    "unclassified": [],
    "reuses": [
-    "lib/move-in-ledger.js:applyProof",
     "lib/books.js:trialBalance",
     "lib/period.js:(top)",
     "routes/books.js:compareFetch",
-    "routes/books.js:curOf"
+    "routes/books.js:curOf",
+    "lib/move-in-ledger.js:applyProof"
    ],
    "excluded": [
     "lib/books-dues.js:controlOf"
@@ -1043,6 +1069,45 @@
      "sign_note": "profit_to_date_minor positive = profit",
      "compare_keys": [
       "pl.profit|<from>..<to>"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "party.bills.gross",
+   "name": "Party bills: gross open bills of one party (before paid-on-account)",
+   "census": "dues.party.bills.gross",
+   "reader_sig": "bandTotalsOf\\(",
+   "trace_verdict": null,
+   "enumerated": false,
+   "declared": [],
+   "open_paths": [],
+   "computes": [
+    "lib/books-party-bills.js:bandTotalsOf",
+    "lib/books-party-bills.js:read"
+   ],
+   "classes": {
+    "ENGINE": [
+     "lib/books-party-bills.js:bandTotalsOf",
+     "lib/books-party-bills.js:read"
+    ],
+    "CALLER": [],
+    "COPY": [],
+    "CHECK": []
+   },
+   "unclassified": [],
+   "reuses": [],
+   "excluded": [],
+   "elsewhere": [],
+   "baseline": [],
+   "facts": [
+    {
+     "route": "GET /api/books/party/:id/bills",
+     "sign": "owed_positive",
+     "asat": "param:asOf",
+     "sign_note": "owed_minor is the size of the open bills, positive on both sides; paid-on-account is on_account_minor, apart (GROSS, not the net balance of the party list)",
+     "compare_keys": [
+      "party.bills.gross"
      ]
     }
    ]

@@ -176,7 +176,7 @@ function create() {
       const sum = (rows, k) => rows.reduce((t, l) => t + Number(l[k] || 0), 0), b = all.filter(before);
       return { entries: new Set(all.map((l) => l.entry_id)).size, dr: sum(all, 'dr_minor'), cr: sum(all, 'cr_minor'), before_dr: sum(b, 'dr_minor'), before_cr: sum(b, 'cr_minor'), by_line: !!(account_id || party_id), ...(arguments[8] ? { sales_by_day: all.filter((l) => String(l.account_role || '').startsWith('sales')).reduce((m, l) => { const day = String(l.posting_date).slice(0, 10); const v = (m[day] || 0) + Number(l.cr_minor || 0) - Number(l.dr_minor || 0); if (v) m[day] = v; else delete m[day]; return m; }, {}), drcr_by_day: all.reduce((m, l) => { const day = String(l.posting_date).slice(0, 10), x = m[day] || (m[day] = { dr_minor: 0, cr_minor: 0 }); x.dr_minor += Number(l.dr_minor || 0); x.cr_minor += Number(l.cr_minor || 0); return m; }, {}), entries_by_day: Object.fromEntries(Object.entries(all.reduce((m, l) => { const day = String(l.posting_date).slice(0, 10); (m[day] || (m[day] = new Set())).add(l.entry_id); return m; }, {})).map(([day, ids]) => [day, ids.size])) } : {}) };
     },
-    async entries(db, e, from, to) { return clone(T.entries.filter((h) => h.entity_id === e && h.posting_date >= from && h.posting_date <= to)); },
+    monthSums: require('../../lib/books-store-sql').monthSums, /* the real month-band SQL; fakeDb answers its ledger-months tag */ async entries(db, e, from, to) { return clone(T.entries.filter((h) => h.entity_id === e && h.posting_date >= from && h.posting_date <= to)); },
     async yearRows(db, e, fy) {
       const want = Array.isArray(fy) ? fy : [fy];   /* PERF1: one read for many years */
       return Array.from(T.balances.values()).filter((b) => b.entity_id === e && want.indexOf(b.fiscal_year) >= 0)
@@ -220,7 +220,7 @@ function create() {
     async fxRatesReady() { return !!T.fxReady; },
     async fxRates(db, e, q) {
       const o = q || {};
-      return clone(T.fxRates.filter((r) => r.entity_id === e && (!o.from || r.from_ccy === o.from)).sort((a, b) => b.rate_date.localeCompare(a.rate_date) || b.rate_id - a.rate_id).slice(0, o.limit || 500));
+      return clone(T.fxRates.filter((r) => r.entity_id === e && (!o.from || r.from_ccy === o.from)).sort((a, b) => b.rate_date.localeCompare(a.rate_date) || b.rate_id - a.rate_id).slice(o.offset || 0, (o.offset || 0) + (o.limit || 500)));
     },
     async insertFxRates(db, e, rows, by) {
       return rows.map((x) => { const r = Object.assign({ rate_id: T.fxRates.length + 1, entity_id: e, entered_by: by || null, created_at: now() }, clone(x)); T.fxRates.push(r); return clone(r); });
@@ -417,7 +417,7 @@ function create() {
       T.outbox.push(Object.assign({ id: T.outbox.length + 1, entity_id: e, tries: 0, created_at: now(), done_at: null }, clone(o)));
     },
     /* STD1: `todo` · `name` as the real store reads them — the row's data, else TODO_SQL's reading of a row parked before they existed; one row per bill (OPEN_ROWS_SQL: the newest) */
-    async waiting(db, e, limit) { return clone(openRowsOf(T, e).sort((a, b) => a.tries - b.tries || a.id - b.id).slice(0, limit || 100))
+    async waiting(db, e, limit, offset) { return clone(openRowsOf(T, e).sort((a, b) => a.tries - b.tries || a.id - b.id).slice(offset || 0, (offset || 0) + (limit || 100)))
       .map((o) => Object.assign(o, { todo: todoOf(o), name: nameOf(o) })); },
     async waitingCount(db, e) { const out = { total: 0, accept: 0, add_supplier: 0, record: 0 };
       openRowsOf(T, e).forEach((o) => { out[todoOf(o)]++; out.total++; }); return out; },
@@ -574,7 +574,7 @@ const fakeDb = {
     if (/FROM fixed_asset WHERE entity_id = \$1 LIMIT 1/.test(t)) throw Object.assign(new Error('relation "fixed_asset" does not exist'), { code: '42P01' });
     { const off = require('./books-offrail-memory.cjs').answer(fakeDb.T, t, v); if (off) return off; } /* V-F-07: lib/offrail-itc's read */ { const sup = require('./books-supplier-memory.cjs').answer(T, t, v); if (sup) return sup; } /* ACC-412: the supplier terms read */
     { const chit = require('./books-chit-memory.cjs').answer(t); if (chit) return chit; } /* 1129: no chit is held in memory, so a chit_header read finds no row */
-    if (t.includes('SUM(l.dr_minor - l.cr_minor)::bigint AS net_minor') && t.includes('l.account_id = ANY(')) return { rows: [] }; /* W-56 (books-card-clearing.openCard): no card takings are posted in memory, so none are open */
+    if ((t.includes('SUM(l.dr_minor - l.cr_minor)::bigint AS net_minor') && t.includes('l.account_id = ANY(')) || (/FROM journal_entry h/.test(t) && /h\.reverses_entry_id/.test(t) && /event_type = \$5/.test(t))) return { rows: [] }; /* W-56 (books-card-clearing.openCard): no card takings are posted in memory, so none are open · BAS W1 / W2 (lib/books-pay-run.payRunLines): no pay run is posted in memory; the real read is proved on Postgres */
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };

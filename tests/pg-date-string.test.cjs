@@ -35,6 +35,7 @@ t('a naive timestamp (1114) is still a moment, read as UTC (M210 is untouched)',
 /* ── the static guard ── */
 const ALLOW = [
   /* [file, the expression inside String( ), why it is already text] */
+  ['lib/reg-au-v106.js', "value == null ? '' : value", 'adopted engine v1.127.0 (never hand-edited): day_ reads a day the host passes as a YYYY-MM-DD string (the cash documents and payments reader) and answers null for anything else; no row Date reaches it'],
   ['lib/reg-au-v105.js', "value == null ? '' : value", 'adopted engine v1.122.0 (never hand-edited): day_ reads a day the host passes as a YYYY-MM-DD string (claimIn) and answers null for anything else; no row Date reaches it'],
   ['lib/books-card-clearing.js', 'to', 'daysBetween(from, to): both are the shop-day strings the caller built (shop-clock / ymd), never a row Date'],
   ['lib/books-card-clearing.js', 'from', 'daysBetween(from, to): both are the shop-day strings the caller built (shop-clock / ymd), never a row Date'],

@@ -1770,7 +1770,11 @@
      "date": "2027-04-05",
      "source_ref": null,
      "days_earlier": 3
-    }
+    },
+    "more": false,
+    "next": null,
+    "page": 1,
+    "limit": 500
    },
    "optional": [
     "suggestion"
@@ -2547,7 +2551,11 @@
       "created_by": "11111111-1111-4111-8111-111111111111",
       "due": true
      }
-    ]
+    ],
+    "more": false,
+    "next": null,
+    "page": 1,
+    "limit": 200
    },
    "optional": [],
    "free": [
@@ -3120,7 +3128,8 @@
        "customer_no_terms": false,
        "side": "both",
        "open_side": true,
-       "overdue": true
+       "overdue": true,
+       "overdue_days": 12
       },
       "gstin": {
        "value": "33ABCDE1234F1Z5",
@@ -3351,7 +3360,8 @@
      "customer_no_terms": false,
      "side": "both",
      "open_side": true,
-     "overdue": true
+     "overdue": true,
+     "overdue_days": 12
     },
     "gstin": {
      "value": "33ABCDE1234F1Z5",
@@ -6546,6 +6556,7 @@
     "sent_n": 0,
     "failed_n": 0,
     "refused_n": 2,
+    "overdue": [],
     "refusals_logged": 0,
     "refusals_unlogged": true
    },
