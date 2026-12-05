@@ -18,8 +18,8 @@ of file each thing is; this says what already does the job.
 | 156 | `item` | `bank-band.js` |  |
 | 152 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 151 | `money` | `bill-privacy.js` | the api's line money: |
+| 135 | `list` | `cap-flag.js` |  |
 | 135 | `entry` | `books-store.js` |  |
-| 134 | `list` | `cap-flag.js` |  |
 | 131 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 120 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 116 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
@@ -31,9 +31,9 @@ of file each thing is; this says what already does the job.
 | 107 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 103 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 102 | `again` | `signin-ui.js` |  |
-| 95 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 96 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 93 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 93 | `count` | `money-check.js` | the count /health reads |
-| 92 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 90 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 89 | `read` | `books-grant-asks.js` |  |
@@ -51,19 +51,19 @@ of file each thing is; this says what already does the job.
 | 79 | `failed` | `service.js` | what every catch answers: |
 | 78 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 77 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
+| 75 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 75 | `named` | `bank-rec-log.js` | W15-71: |
 | 75 | `account` | `home-facts.js` | OMITTED: |
 | 75 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
-| 74 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
+| 74 | `host` | `chit-sheet.js` |  |
 | 74 | `shape` | `books-practice.js` | a client's practice row: |
-| 73 | `host` | `chit-sheet.js` |  |
 | 73 | `facts` | `bill-steps.js` | MY state_log — |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 71 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 71 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
+| 70 | `body` | `books-acting.js` | a write's body: |
 | 70 | `view` | `books-payables.js` | group: |
-| 69 | `body` | `books-acting.js` | a write's body: |
 | 68 | `note` | `dbwatch.js` |  |
 | 68 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 68 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
@@ -143,6 +143,7 @@ of file each thing is; this says what already does the job.
 | 35 | `group` | `identity.js` | again in a different costume. |
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 34 | `form` | `accounts-shell-unsaved.js` |  |
+| 34 | `step` | `cart.js` |  |
 | 34 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 34 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 34 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
@@ -154,7 +155,6 @@ of file each thing is; this says what already does the job.
 | 34 | `governance` | `home-facts.js` |  |
 | 33 | `card` | `cap-shop.js` |  |
 | 33 | `next` | `cap-stock.js` | the next level: |
-| 33 | `step` | `cart.js` |  |
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `post` | `books-manual.js` | POST /events — |
 | 33 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
@@ -197,6 +197,7 @@ of file each thing is; this says what already does the job.
 | 27 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 27 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |
 | 26 | `done` | `attach-ui.js` |  |
+| 26 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 26 | `said` | `cap-shop.js` |  |
 | 26 | `check` | `network-app.js` |  |
 | 26 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
@@ -204,7 +205,6 @@ of file each thing is; this says what already does the job.
 | 26 | `assist` | `home-facts.js` | The library is the platform's, not the shop's, so it is read without a shop context. |
 | 26 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
 | 26 | `reply` | `private-flag.js` | Refused in words: |
-| 25 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 25 | `account` | `cap-settings.js` |  |
 | 25 | `shows` | `edition.js` |  |
 | 25 | `label` | `bill-privacy.js` | label(step, mine) — |
