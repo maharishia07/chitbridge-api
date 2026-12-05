@@ -9373,7 +9373,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2613,
-   "hash": "f755ecd587c2d007",
+   "hash": "8becac43b1fd1791",
    "does": "Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.",
    "errors": {
     "count": 2,
@@ -9479,7 +9479,7 @@
     "backward_compatible": true,
     "signed_off_by_date": null,
     "lifecycle": "stable",
-    "stale_since": "f755ecd587c2d007"
+    "stale_since": "8becac43b1fd1791"
    },
    "status": "partial",
    "callers": [

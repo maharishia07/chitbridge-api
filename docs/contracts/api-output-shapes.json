@@ -5128,13 +5128,22 @@
             ],
             "properties": {
               "standard": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "tax_rate_rule": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "official_name": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "additionalProperties": false
