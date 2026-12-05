@@ -261,14 +261,14 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       pid = req.query.party_id ? String(req.query.party_id) : null,
       side = req.query.side === 'supplier' ? 'supplier' : 'customer';
     if (pid && !UUID.test(pid)) return notAnId(req, res); /* FIN-86: an id that is not an id names no party: the shared 404, never the database */
-    const mig = await T.migrated(),
-      may = isOwner(req);
+    const migrated = await T.migrated(),
+      mayEdit = isOwner(req);
     const out = await withEntity(e, async (h) => {
-      const dflt = mig ? await T.shopTerms(h, e) : {};
-      const events = mig ? await (pid ? T.partyEvents(h, e, pid) : T.shopEvents(h, e)) : [];
+      const dflt = migrated ? await T.shopTerms(h, e) : {};
+      const events = migrated ? await (pid ? T.partyEvents(h, e, pid) : T.shopEvents(h, e)) : [];
       let party = null;
       if (pid) {
-        const row = await T.partyRow(h, e, pid, side, mig);
+        const row = await T.partyRow(h, e, pid, side, migrated);
         if (row)
           party = {
             party_id: pid,
@@ -285,9 +285,9 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       return { dflt, party, events };
     });
     res.json({
-      terms_migrated: mig,
-      may_set: may,
-      why_not: may ? null : 'Only the owner may set terms.',
+      terms_migrated: migrated,
+      may_set: mayEdit,
+      why_not: mayEdit ? null : 'Only the owner may set terms.',
       default: out.dflt,
       party: out.party,
       events: out.events
