@@ -7196,6 +7196,7 @@
    "reads": [
     "bank_rec_log",
     "books_payment",
+    "chit_header",
     "identities",
     "journal_entry",
     "journal_line",
@@ -63746,7 +63747,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler hash moved by two extractions of the send catch (answerLostRace: the client_ref race answer verbatim; billNumberRaceProblem: AB-F-06 b907 unique bill-number index answers the same 409 BILL_NUMBER_TAKEN as the check, naming the holder, 327f26a9f); the chain/operation moved with the 1129 send refusals the walk lanes decided and registered (AB-F-06 BILL_NUMBER_TAKEN, AP-F-08 TAX_RATE_NOT_IN_PACK 6681e4774, AJ-F-02/AP-F-07 MONEY_CURRENCY_MISMATCH, AW-F-03 malformed day summary 88e7cadf4, AR-F-02 credit reason, P-F-01 TENDER_SUM_MISMATCH abae76959, AT-F-11 the subject is capped at 500 characters in the body schema like manual_subject); codes are in docs/error-codes.json with their sentences, statuses declared and tested; the replay (duplicate:true) and the idempotent door are unchanged.",
+    "signed_off_by_date": "cb-api 2026-12-05 PR#1736 re-sign (laneBankAnswers B2, re-review of head bcd2357cc: route hash c1cf2e929ae52f05 unmoved, behaviour read in lib/rail-invoice-number.js railNumberStep + lib/bank-line-once.js + lib/send-money.js priceIncludesTaxOf; a Bank-sheet bill (till BANK + customer party + bank ref) is numbered from the invoice series, number_assigned {source:series,verified:false} where the country format is unverified; a second bill on a bank line already used is refused 409 BANK_LINE_TAKEN in the one error shape, code registered with its sentence, status 409 already declared on the route, refusal tested; 13 machine columns re-read yes; request and response shapes unchanged) stage2; earlier: cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler hash moved by two extractions of the send catch (answerLostRace: the client_ref race answer verbatim; billNumberRaceProblem: AB-F-06 b907 unique bill-number index answers the same 409 BILL_NUMBER_TAKEN as the check, naming the holder, 327f26a9f); the chain/operation moved with the 1129 send refusals the walk lanes decided and registered (AB-F-06 BILL_NUMBER_TAKEN, AP-F-08 TAX_RATE_NOT_IN_PACK 6681e4774, AJ-F-02/AP-F-07 MONEY_CURRENCY_MISMATCH, AW-F-03 malformed day summary 88e7cadf4, AR-F-02 credit reason, P-F-01 TENDER_SUM_MISMATCH abae76959, AT-F-11 the subject is capped at 500 characters in the body schema like manual_subject); codes are in docs/error-codes.json with their sentences, statuses declared and tested; the replay (duplicate:true) and the idempotent door are unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

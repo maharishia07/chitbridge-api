@@ -13,10 +13,10 @@ of file each thing is; this says what already does the job.
 | 243 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 220 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 210 | `words` | `variant.browser.js` |  |
-| 171 | `withEntity` | `books-hooks.js` |  |
+| 172 | `withEntity` | `books-hooks.js` |  |
 | 168 | `answer` | `availability.js` | from March; then nearest. |
 | 156 | `item` | `bank-band.js` |  |
-| 152 | `problem` | `problem.js` | problem(req, res, spec) — |
+| 153 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 151 | `money` | `bill-privacy.js` | the api's line money: |
 | 135 | `list` | `cap-flag.js` |  |
 | 135 | `entry` | `books-store.js` |  |
@@ -34,8 +34,8 @@ of file each thing is; this says what already does the job.
 | 96 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 93 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 93 | `count` | `money-check.js` | the count /health reads |
+| 91 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 90 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 89 | `read` | `books-grant-asks.js` |  |
 | 89 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 89 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
@@ -52,10 +52,10 @@ of file each thing is; this says what already does the job.
 | 78 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 77 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 75 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
+| 75 | `host` | `chit-sheet.js` |  |
 | 75 | `named` | `bank-rec-log.js` | W15-71: |
 | 75 | `account` | `home-facts.js` | OMITTED: |
 | 75 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
-| 74 | `host` | `chit-sheet.js` |  |
 | 74 | `shape` | `books-practice.js` | a client's practice row: |
 | 73 | `facts` | `bill-steps.js` | MY state_log — |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
@@ -116,11 +116,11 @@ of file each thing is; this says what already does the job.
 | 43 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 42 | `names` | `shortcuts.js` |  |
 | 42 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
+| 41 | `says` | `adopt.js` |  |
 | 41 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `modal` | `app.html` |  |
 | 40 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 40 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
-| 40 | `says` | `adopt.js` |  |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `note` | `device-id.js` | note(where, problem) — |
 | 39 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
@@ -139,6 +139,7 @@ of file each thing is; this says what already does the job.
 | 36 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 35 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 35 | `head` | `list-ctl.js` |  |
+| 35 | `panel` | `sides.js` |  |
 | 35 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 35 | `group` | `identity.js` | again in a different costume. |
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
@@ -148,7 +149,6 @@ of file each thing is; this says what already does the job.
 | 34 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 34 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 34 | `control` | `period-pick.js` | the control: |
-| 34 | `panel` | `sides.js` |  |
 | 34 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
