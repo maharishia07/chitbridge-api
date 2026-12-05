@@ -1,8 +1,8 @@
 'use strict';
 /**
- * tests/books-remit-heads-w32.test.cjs — W-32: one ATO payment clears GST and PAYG withholding; one reader of what a BAS owes (lib/books-remit-heads.js).
- * Hand figures (A$, minor units): GST owed 10000, PAYG withheld owed 100000, together 110000.
- * MUTATION: delete the remit branch of splitBankPayment, or point a reader back at form.payable_minor, and these FAIL.
+ * tests/books-remit-heads-w32.test.cjs — W-32: one ATO payment clears GST and PAYG withholding by ONE lodged BAS; one reader of what a BAS owes (lib/books-remit-heads.js).
+ * Hand figures (A$, minor units): lodged Q1 owes GST 110000 + W2 100000 = 210000; Q2 (a pay run, W2 50000) is not lodged. One payment of 210000 clears Q1 exactly and leaves Q2 untouched.
+ * MUTATION: split by a ledger balance, or match a period by anything but its still-to-pay total, and these FAIL.
  */
 const assert = require('assert');
 const fs = require('fs');
@@ -13,38 +13,68 @@ const it = (what, fn) => { try { fn(); pass++; console.log('  ok  ' + what); } c
 const AU108 = { payHeads: ['gst'], remitHeads: ['payg_withholding'], taxLedgers: { gst: { output: 'gst_collected' }, payg_withholding: { output: 'payg_withholding_payable', input: null, rcm: null } } };
 const AU107 = { payHeads: ['gst'], taxLedgers: { gst: { output: 'gst_collected' } } };
 const words = (v) => 'A$' + (v / 100).toFixed(2);
-const balances = (net) => ({ byRole: { payg_withholding_payable: { net_minor: net } } });
+const form = (gst, payg) => ({ payable_minor: gst, payg_payable_minor: payg, total_payable_minor: gst + payg });
+const due = (label, gst, payg, paid) => Object.assign({ label, key: 'BAS:' + label }, R.basDue(form(gst, payg), paid));
 
 it('remitHeadsOf: AU 1.0.8 names PAYG with its ledger; a pack without remitHeads (1.0.7, NZ, IN, AE) answers none', () => {
   assert.deepStrictEqual(R.remitHeadsOf(AU108), [{ head: 'payg_withholding', output: 'payg_withholding_payable' }]);
   assert.deepStrictEqual(R.remitHeadsOf(AU107), []);
   assert.deepStrictEqual(R.remitHeadsOf(null), []);
 });
-it('remitOwedMinor: a credit balance is owed, a debit one is nothing', () => {
-  assert.deepStrictEqual(R.remitOwedMinor(AU108, balances(-100000)), { payg_withholding: 100000 });
-  assert.deepStrictEqual(R.remitOwedMinor(AU108, balances(5000)), { payg_withholding: 0 });
-  assert.deepStrictEqual(R.remitOwedMinor(AU107, balances(-100000)), {});
+it('withRemitOwed: the ledger credit on the remit head joins the cash position figure; no remit head, or nothing owed, leaves the answer as it was', () => {
+  const owed = (net) => ({ byRole: { payg_withholding_payable: { net_minor: net } } });
+  assert.deepStrictEqual(R.withRemitOwed({ payable_minor: 10000 }, AU108, owed(-100000)), { payable_minor: 110000, remit_minor: { payg_withholding: 100000 } });
+  assert.deepStrictEqual(R.withRemitOwed({ payable_minor: 10000 }, AU108, owed(5000)), { payable_minor: 10000 });
+  assert.deepStrictEqual(R.withRemitOwed({ payable_minor: 10000 }, AU107, owed(-100000)), { payable_minor: 10000 });
 });
-it('basDue: the total comes from the form, GST stays payable_minor; an old form owes GST only', () => {
-  assert.deepStrictEqual(R.basDue({ payable_minor: 10000, payg_payable_minor: 100000, total_payable_minor: 110000 }), { gst_minor: 10000, payg_minor: 100000, total_minor: 110000 });
-  assert.deepStrictEqual(R.basDue({ payable_minor: 10000 }), { gst_minor: 10000, payg_minor: 0, total_minor: 10000 });
-  assert.deepStrictEqual(R.basDue(null), { gst_minor: 0, payg_minor: 0, total_minor: 0 });
+it('paidRemitOf reads the PAYG debit of a stored payment; none for a pack without the head', () => {
+  const rows = [{ role: 'gst_collected', dr_minor: 110000 }, { role: 'payg_withholding_payable', dr_minor: 100000 }];
+  assert.deepStrictEqual(R.paidRemitOf(AU108, rows), { payg_withholding: 100000 });
+  assert.deepStrictEqual(R.paidRemitOf(AU107, rows), {});
 });
-it('splitBankPayment: the whole owed (110000) splits GST 10000 + PAYG 100000 in one answer', () => {
-  assert.deepStrictEqual(R.splitBankPayment(AU108, 10000, { payg_withholding: 100000 }, 110000, words), { heads: { gst: 10000, payg_withholding: 100000 } });
+it('basDue: GST stays payable_minor, PAYG and the total come from the form; each head less what was paid naming the period; an old form owes GST only', () => {
+  assert.deepStrictEqual(R.basDue(form(110000, 100000)), { gst_minor: 110000, payg_minor: 100000, total_minor: 210000, paid_gst_minor: 0, paid_payg_minor: 0, still_gst_minor: 110000, still_payg_minor: 100000, still_total_minor: 210000 });
+  const part = R.basDue(form(110000, 100000), { gst_minor: 110000, payg_minor: 40000 });
+  assert.strictEqual(part.still_gst_minor, 0);
+  assert.strictEqual(part.still_payg_minor, 60000);
+  assert.strictEqual(part.still_total_minor, 60000);
+  assert.strictEqual(R.basDue({ payable_minor: 10000 }).total_minor, 10000);
+  assert.strictEqual(R.basDue({ payable_minor: 10000 }).still_payg_minor, 0);
+  assert.strictEqual(R.basDue(null).still_total_minor, 0);
+  assert.strictEqual(R.basDue(form(100, 100), { gst_minor: 500, payg_minor: 500 }).still_total_minor, 0, 'overpaid is never a negative still-to-pay');
 });
-it('splitBankPayment: a partial or an over payment is asked, never split silently', () => {
-  [100000, 10000, 110001, 1].forEach((minor) => assert.match(R.splitBankPayment(AU108, 10000, { payg_withholding: 100000 }, minor, words).why, /not the whole of what the ATO is owed/));
+it('matchLodged: Q1 lodged (GST 110000 + W2 100000) and a Q2 pay run: the payment 210000 matches Q1 only, by Q1 own figures', () => {
+  const q1 = due('Q1', 110000, 100000);
+  const found = R.matchLodged([q1], 210000, words);
+  assert.strictEqual(found.match, q1);
+  assert.strictEqual(found.match.still_gst_minor, 110000);
+  assert.strictEqual(found.match.still_payg_minor, 100000);
 });
-it('splitBankPayment: nothing withheld stands, or no remit head (NZ, IN, AE, 1.0.7): the one-head path, as before', () => {
-  assert.deepStrictEqual(R.splitBankPayment(AU108, 10000, { payg_withholding: 0 }, 4321, words), { heads: null });
-  assert.deepStrictEqual(R.splitBankPayment(AU107, 10000, {}, 4321, words), { heads: null });
+it('matchLodged: the amount equal to two periods still-to-pay totals is asked, with both listed', () => {
+  const found = R.matchLodged([due('Q1', 110000, 100000), due('Q2', 100000, 110000)], 210000, words);
+  assert.match(found.why, /More than one lodged BAS comes to A\$2100\.00/);
+  assert.match(found.why, /Q1/);
+  assert.match(found.why, /Q2/);
 });
-it('one definition: the BAS line of the cash position and the box rows read the form through basDue / the form fields, never add W2 themselves', () => {
-  const cash = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-cashflow-return.js'), 'utf8');
+it('matchLodged: the amount equal to none is asked with the candidates; a part of one period is asked too; nothing lodged says so', () => {
+  const q1 = due('Q1', 110000, 100000);
+  assert.match(R.matchLodged([q1], 150000, words).why, /No lodged BAS comes to exactly A\$1500\.00.*Q1: A\$1100\.00 GST \+ A\$1000\.00 PAYG withheld = A\$2100\.00/);
+  assert.match(R.matchLodged([], 150000, words).why, /No lodged BAS has anything still to pay/);
+  assert.match(R.matchLodged([q1], 110000, words).why, /Pay one period in full/);
+});
+it('matchLodged: an earlier named payment is taken off first (Q1 GST paid already: only W2 is still to pay)', () => {
+  const q1 = due('Q1', 110000, 100000, { gst_minor: 110000, payg_minor: 0 });
+  assert.strictEqual(R.matchLodged([q1], 100000, words).match, q1);
+  assert.strictEqual(R.matchLodged([q1], 210000, words).match, undefined);
+});
+it('one definition: the BAS line of the cash position reads basDue; the box rows copy the engine fields; no api file spells W2 or the PAYG head', () => {
+  const lib = path.join(__dirname, '..', 'lib');
+  const cash = fs.readFileSync(path.join(lib, 'books-cashflow-return.js'), 'utf8');
   assert.match(cash, /basDue\(form\)\.total_minor/);
-  const rows = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-box-rows.js'), 'utf8');
-  assert.match(rows, /total_payable_minor: filed\.total_payable_minor/);
-  assert.ok(!/W2/.test(cash), 'the cash position never reads W2 itself');
+  assert.match(fs.readFileSync(path.join(lib, 'books-box-rows.js'), 'utf8'), /total_payable_minor: filed\.total_payable_minor/);
+  ['books-remit-heads.js', 'books-period.js', 'books-manual.js', 'books-cashflow-return.js'].forEach((name) => {
+    const code = fs.readFileSync(path.join(lib, name), 'utf8').split('\n').filter((line) => !/^\s*(\*|\/\*|\/\/)/.test(line)).join('\n').replace(/\/\*.*?\*\//g, '');
+    assert.ok(!/payg_withholding|\bW2\b/.test(code), name + ' names no country head: it reads pack.remitHeads');
+  });
 });
 console.log(pass + ' passed');
