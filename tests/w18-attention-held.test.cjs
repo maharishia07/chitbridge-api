@@ -44,5 +44,5 @@ const handleWith = (heldIds) => ({ query: async (sql, params) => {
   ok('batch door: a refused line, a replay and a line with no word write nothing and say nothing', quiet.recorded === false && quiet.said === null);
   ok('batch door: a batch that was not taken records nothing', (await Held.recordHeldBatch(seat, { refusal: { status: 400 } })).said === null);
   console.log(fail ? 'W-18 attention: FAILED ' + fail : 'W-18 attention: all ok');
-  process.exit(fail ? 1 : 0);
-})().catch((err) => { console.log('FAIL ' + err.stack); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((err) => { console.log('FAIL ' + err.stack); process.exitCode = 1; });
