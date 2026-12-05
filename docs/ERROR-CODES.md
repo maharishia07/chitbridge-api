@@ -263,7 +263,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CREDIT_NOTE_NOT_JUDGED | 200 | Credit note not checked against a bill | This credit note was not checked against a bill. | Check that the credit is not more than the bill. | - | chits | 2026-11-08 |
 | CREDIT_NOTE_OVER_BILL | 409 | Credit note too large | This credit note would credit more than the bill was for. | Credit no more than is left on the bill (the message says how much), or check the bill number. | - | chits | 2026-11-08 |
 | CREDIT_NOTE_REASON_MISSING | 422 | Credit note needs a reason | A credit note here must say why it is issued, so it was not sent. Nothing was saved. | Add a short reason, such as goods returned or price corrected, and send it again. | - | accounting | 2026-11-22 |
-| CRM_BAD_REQUEST | 422 | Bad request | Some details were sent in the wrong form. | Send the fields as one JSON object, each once. | action:fix-field ~ Fix what the message names | crm | 2026-10-23 |
+| CRM_BAD_REQUEST | 422 | Bad request | Some details were sent in the wrong form. | Send the fields as one JSON object, each once. | action:fix-field ~ Check the details and send again | crm | 2026-10-23 |
 | CRM_NOT_MIGRATED | 503 | Crm not migrated | Follow-ups and call notes arrive after the next update. Nothing was saved. Write it down for now. | Try again after the next update. | none ~ Tell support the code | crm | 2026-11-07 |
 | CTP_ADDRESS_CLASH | 409 | Id already used here | A different business here already uses that id, so the one you typed cannot be added under it. | Ask them to share their link, and tell us. | - | ctp | 2026-10-25 |
 | CTP_ADDRESS_INVALID | 400 | Address not readable | That is not an address we can read. | Type it as id@domain, or paste the business's link. | - | ctp | 2026-10-25 |
@@ -272,7 +272,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CTP_CROSSING_REFUSED | 409 | Crossing refused | This business does not take chits from that installation. | The two installations must name each other as peers first. | - | ctp | 2026-10-23 |
 | CTP_CROSSING_UNCHECKABLE | 503 | Crossing cannot be checked | We could not check whether this chit may cross, so we refused it. | Try again later; nothing was written. | - | ctp | 2026-10-23 |
 | CTP_CROSS_DISPUTE | 409 | Retired: not raised | RETIRED 25 Oct 2026 — disputes now cross installations (RAIL-106), so this refusal is no longer given. | Nothing to do: open the dispute as usual. | - | ctp | 2026-10-25 |
-| CTP_DRAFT | 409 | Draft stays here | A draft is not sent, and some of its copies belong to another system. | Send it for real, or keep only this system's copies. | action:fix-field ~ Fix what the message names | rail | 2026-10-28 |
+| CTP_DRAFT | 409 | Draft stays here | A draft is not sent, and some of its copies belong to another system. | Send it for real, or keep only this system's copies. | action:fix-field ~ Send it for real | rail | 2026-10-28 |
 | CTP_ENVELOPE_REFUSED | 409 | Envelope refused | The chit did not open here: its signature or its contents were refused. | Check the sending installation signs with the key it publishes. | - | ctp | 2026-10-23 |
 | CTP_EVENT_ATTACHMENT_UNREADABLE | 502 | File not taken | The file announced for this chit could not be fetched or did not arrive as announced, so it was not stored. | The sending installation tries again; check it is reachable. | - | ctp | 2026-10-25 |
 | CTP_EVENT_BAD | 400 | Change not readable | The change sent for this chit could not be read. | The sending installation must send a status or a message with its sequence. | - | ctp | 2026-10-25 |
@@ -297,7 +297,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CTP_QUERY_FAILED | 500 | Question failed | This installation could not answer just now. | Try again later. | - | ctp | 2026-10-23 |
 | CTP_QUERY_REFUSED | 403 | Question refused | The question was not signed by the installation that sent it. | Check the asking installation signs with the key it publishes. | - | ctp | 2026-10-23 |
 | CTP_RECIPIENT_NOT_HERE | 404 | Recipient not here | There is no active business here with that bridge id. | Check the address of the business. | - | ctp | 2026-10-23 |
-| CTP_REFUSED | 409 | Not delivered | The other business's system did not take its copy of this chit. Nothing was written. | Check the business and its address, then send again. If it keeps happening, check the two systems name each other as peers. | action:fix-field ~ Fix what the message names | rail | 2026-10-28 |
+| CTP_REFUSED | 409 | Not delivered | The other business's system did not take its copy of this chit. Nothing was written. | Check the business and its address, then send again. If it keeps happening, check the two systems name each other as peers. | action:fix-field ~ Check the business and its address | rail | 2026-10-28 |
 | CTP_SEARCH_TOO_SHORT | 400 | Search too short | Enter at least 2 characters to search. | Type a little more of the name. | - | ctp | 2026-10-25 |
 | CTP_SENDER_NOT_AN_ID | 400 | Sender not named by an id | The chit names the business that sent it by something that is not an id. | The sending installation must name its sender by id. | - | ctp | 2026-10-28 |
 | CTP_SENDER_NOT_THEIRS | 403 | Sender not theirs to name | The chit names a sender that does not belong to the installation that signed it. | The sending installation may only send for its own businesses. | - | ctp | 2026-10-28 |
@@ -309,19 +309,19 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CTP_VERSION_UNSUPPORTED | 400 | Version not read | This installation reads CTP/1, any minor version; the message is of another major version. | The sending installation must send a CTP/1 message (minor versions and extra fields are fine). | - | ctp | 2026-11-06 |
 | CURRENCY_ENTITY_ONLY | 403 | Currency is the business’s | The currency your prices are written in belongs to the business. | Ask whoever runs the account to change it in Settings. | - | entities | 2026-10-22 |
 | CURRENCY_MALFORMED | varies | Not a currency code | That is not a currency code. | Use the three-letter code, like SGD. | - | govresolve | 2026-10-22 |
-| CURRENCY_MISMATCH | 409 | Wrong currency | One amount on this bill or entry is in a different money from the shop’s, so nothing was saved. | Use the shop’s own money, or leave the currency out; an amount is never converted. | action:fix-field ~ Fix what the message names | chits | 2026-11-09 |
-| CURRENCY_NEEDED | 400 | Statement currency needed | Say which currency this statement is in. Nothing is assumed. | Pick the currency and send it again. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
+| CURRENCY_MISMATCH | 409 | Wrong currency | One amount on this bill or entry is in a different money from the shop’s, so nothing was saved. | Use the shop’s own money, or leave the currency out; an amount is never converted. | action:fix-field ~ Use the shop's own money | chits | 2026-11-09 |
+| CURRENCY_NEEDED | 400 | Statement currency needed | Say which currency this statement is in. Nothing is assumed. | Pick the currency and send it again. | action:fix-field ~ Pick the currency | books | 2026-11-17 |
 | CURRENCY_NOT_ALLOWED | varies | Currency not available | That currency is not available for this business. | Choose one of the currencies listed. | - | govresolve | 2026-10-22 |
 | CURRENCY_NOT_THE_LEDGERS | 422 | Wrong money for this ledger | This payment is in a different money from the ledger's. | Use the ledger's own money. | action:fix-field ~ Use the ledger's own money | books | 2026-10-23 |
 | CURRENCY_REQUIRED | 400 | Currency required | Say which money their price list is in, then send again. | Choose their money on the order, then send it again. | - | chits | 2026-10-25 |
 | CURSOR_INVALID | 400 | Page marker not valid | That page marker did not come from this list. | Start again from the newest statements. | action:refresh ~ Start from the newest | books | 2026-11-17 |
 | CURSOR_STALE | 400 | The list changed | The list changed, so it starts again from the top. | Reload the page of clients. | - | books-grants | 2026-12-03 |
 | CYCLE | 409 | Would loop | A network cannot sit under one of its own members. | Choose a different network to join. | - | network | 2026-10-23 |
-| DATE_INVALID | 400 | Date not valid | That date is not a real day. | Use the day as YYYY-MM-DD, for example 2026-10-03. | action:fix-field ~ Fix what the message names | books | 2026-11-08 |
+| DATE_INVALID | 400 | Date not valid | That date is not a real day. | Use the day as YYYY-MM-DD, for example 2026-10-03. | action:fix-field ~ Write the date as YYYY-MM-DD | books | 2026-11-08 |
 | DB_CONNECTION_LOST | 503 | Database unavailable | The connection was lost. Nothing was saved. | Try again in a moment. | none ~ Tell support the code | platform | 2026-11-07 |
 | DEBIT_NOTE_NEEDS_ACCEPT | 409 | A debit note is issued on acceptance | A debit note cannot be sent by hand. Propose the new price on the bill; the one who pays accepts it, and the note is issued then. | Propose the new price on the bill. | - | accounting | 2026-11-08 |
-| DEBIT_NOTE_NO_BILL | 422 | No such bill | There is no booked bill with that reference from this supplier, so a debit note cannot be raised against it. | Check the bill reference on the supplier's bills and try again. | action:fix-field ~ Fix what the message names | accounting | 2026-11-20 |
-| DEBIT_NOTE_NO_TOTAL | 422 | Debit note has no total | The debit note has no total to check against the bill. Nothing was posted. | Give the debit note its total and try again. | action:fix-field ~ Fix what the message names | accounting | 2026-11-21 |
+| DEBIT_NOTE_NO_BILL | 422 | No such bill | There is no booked bill with that reference from this supplier, so a debit note cannot be raised against it. | Check the bill reference on the supplier's bills and try again. | action:fix-field ~ Check the bill reference | accounting | 2026-11-20 |
+| DEBIT_NOTE_NO_TOTAL | 422 | Debit note has no total | The debit note has no total to check against the bill. Nothing was posted. | Give the debit note its total and try again. | action:fix-field ~ Give the debit note its total | accounting | 2026-11-21 |
 | DEBIT_NOTE_TOO_BIG | 422 | Debit note above the bill | The debit note is more than the bill still owes. | Lower the note to what is still open on that bill. | action:fix-field ~ Lower the note | accounting | 2026-11-20 |
 | DEFINITIONS_NOT_MIGRATED | 503 | Definitions not set up | Definitions arrive after the next update. Nothing was saved. | Try again after the next update. | - | definitions | 2026-11-07 |
 | DEFINITION_CITED | 409 | Slab still in use | Products or categories still use this slab. | Choose the slab that takes over, then retire this one. | - | definitions | 2026-10-23 |
@@ -331,7 +331,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | DEFINITION_STALE | 409 | Changed by someone else | Someone saved this definition after you opened it, so your save was not written over theirs. | Open it again, check the new version and redo your change. | - | definitions | 2026-11-12 |
 | DEFINITION_TAKEOVER_NOT_LIVE | 400 | Slab cannot take over | The slab chosen to take over is not a live slab here. | Choose one of your live slabs. | - | definitions | 2026-10-23 |
 | DEFINITION_TAKEOVER_SAME | 400 | Same slab chosen | The slab chosen to take over is the one being retired. | Choose a different slab. | - | definitions | 2026-10-23 |
-| DEP_METHOD_POSTED | 422 | Depreciation method already used | This asset has depreciation posted, so its method cannot be changed. | Reverse its depreciation first if the method was wrong, then choose again. | action:fix-field ~ Fix what the message names | books | 2026-12-03 |
+| DEP_METHOD_POSTED | 422 | Depreciation method already used | This asset has depreciation posted, so its method cannot be changed. | Reverse its depreciation first if the method was wrong, then choose again. | action:fix-field ~ Reverse its depreciation first | books | 2026-12-03 |
 | DEVICE_MISMATCH | 401 | Device mismatch | This sign-in belongs to another device. | Sign in again on this device. | - | auth | 2026-10-22 |
 | DEVICE_REVOKED | 401/403 | Device revoked | The owner removed this device. | Ask the owner to add it again. | - | person-session | 2026-10-22 |
 | DEVICE_TO_REFUSED | 403 | Device may not send there | A device can send only to its own shop and the shop’s own customers or suppliers. | Send to one of those, or leave the recipient out. | - | connectors | 2026-10-22 |
@@ -342,7 +342,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | DISPUTE_TARGET_NOT_PARTY | 400 | Not a party to the dispute | That business is not a party to this dispute. | Pick one of the parties listed on the dispute. | - | chits | 2026-10-23 |
 | DSP | varies | Dsp | Not an error. DSP stands for the Disputes folder. | Nothing to do. | none ~ Nothing to do | folder-inventory | 2026-10-22 |
 | DUES_UNKNOWN | 409 | Dues not read | We could not read what this party owes just now, so it was not removed. | Try again in a moment. | action:retry ~ Try again in a moment | crm | 2026-11-30 |
-| DUPLICATE_PARTY | 409 | Duplicate party | Another party on your list already has this tax number. | Check the number, or open the party that holds it. | action:fix-field ~ Fix what the message names | relationships | 2026-10-22 |
+| DUPLICATE_PARTY | 409 | Duplicate party | Another party on your list already has this tax number. | Check the number, or open the party that holds it. | action:fix-field ~ Open the party that holds it | relationships | 2026-10-22 |
 | EDGE_NOT_FOUND | 404 | Connection not found | We could not find that connection. | Refresh the list; it may have been removed. | - | network | 2026-10-23 |
 | EMAIL_DELIVERY_NOT_CONFIGURED | 503 | Email delivery not configured | This shop cannot e-mail a first code yet, so nothing was changed. | Set up e-mail sending first. | - | employee-code | 2026-10-22 |
 | EMAIL_TAKEN | 409 | Email taken | That e-mail already signs in to another account. | Use the person's own e-mail, or leave it empty. | - | actors | 2026-10-22 |
@@ -359,14 +359,14 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ERR | 500 | Something went wrong | Something went wrong on our side. Try again in a moment. | If it keeps happening, tell us the request id. | - | network | 2026-10-23 |
 | EVENTS_NOT_SIGNED_IN | 401 | Not signed in to live updates | Sign in to get live updates. | Sign in, then try again. | - | events | 2026-10-23 |
 | EVENTS_TICKET_REFUSED | 401 | Live updates link expired | The live-updates link has run out. Reload the page to connect again. | Reload the page. | - | events | 2026-10-23 |
-| EVENT_REF_REUSED | 409 | Reference already used | That reference was already used for a different entry, so nothing was posted. | Send a new reference for a new entry. | action:fix-field ~ Fix what the message names | accounting | 2026-11-20 |
+| EVENT_REF_REUSED | 409 | Reference already used | That reference was already used for a different entry, so nothing was posted. | Send a new reference for a new entry. | action:fix-field ~ Send a new reference | accounting | 2026-11-20 |
 | EXISTS | 409 | Already asked or connected | You have already asked, or are already connected. | Open the connection to see where it stands. | - | network | 2026-10-23 |
 | FILE_EMPTY | 400 | File is empty | The file is empty. | Pick the statement file again. | action:fix-field ~ Pick the statement file again | books | 2026-11-17 |
-| FILE_NAME_NEEDED | 400 | File name needed | Give the file a name of 1 to 200 characters. | Name the file and send it again. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
+| FILE_NAME_NEEDED | 400 | File name needed | Give the file a name of 1 to 200 characters. | Name the file and send it again. | action:fix-field ~ Name the file | books | 2026-11-17 |
 | FILE_NOT_KEPT | 503 | File not kept | The file could not be kept. Nothing was added. | Try again in a minute. | none ~ Tell support the code | books | 2026-11-17 |
 | FILE_NOT_OPENED | 503 | File not opened | The kept file could not be opened. Nothing was lost. | Try again in a minute. | none ~ Tell support the code | books | 2026-11-17 |
-| FILE_TOO_LARGE | 413 | File too large | That file is over 6 MB, which is more than a statement should be. | Send a shorter period, or split the file. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
-| FILE_TYPE_NOT_KEPT | 415 | File type not kept | Only statement files saved as CSV, OFX, QFX, QIF or plain text can be kept here. | Export the statement as CSV and send that. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
+| FILE_TOO_LARGE | 413 | File too large | That file is over 6 MB, which is more than a statement should be. | Send a shorter period, or split the file. | action:fix-field ~ Send a shorter period | books | 2026-11-17 |
+| FILE_TYPE_NOT_KEPT | 415 | File type not kept | Only statement files saved as CSV, OFX, QFX, QIF or plain text can be kept here. | Export the statement as CSV and send that. | action:fix-field ~ Export the statement as CSV | books | 2026-11-17 |
 | FILTER_INVALID | 400 | Invalid filter | A date or a person in the list's filter is not a value it can use. | Use a real day (2026-11-12) for a date and a person's id for assigned_to. | - | chits | 2026-11-12 |
 | FILTER_VALUE_NOT_ALLOWED | 422 | Not a filter of the list | That is not a filter this list offers; pick one from the list. | Pick one of the filters shown. | - | books-grants | 2026-12-04 |
 | FIRM_DIRECTION | 409 | Connected the other way round | These two businesses are already connected the other way round: the firm is always the one that looks after the books. | Open your requests to see where it stands. | - | network | 2026-11-28 |
@@ -406,7 +406,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | FORMS_REFUSED | varies | Form refused | The form could not be done. | Try again, or ask the person who set it up. | - | forms | 2026-10-23 |
 | FORMS_STORE_MISSING | 503 | Forms not set up | Forms arrive after the next update. No form can be issued or read yet. | Ask the platform operator to set them up. | - | forms | 2026-11-07 |
 | FORM_NOT_READY | 400 | Form not ready | The form is missing some details it needs. | Fill in the fields listed, then try again. | - | forms | 2026-10-23 |
-| FX_RATE_MISSING | 422 | Exchange rate missing | There is no exchange rate for that day. | Add the rate for that day, then try again. | action:fix-field ~ Fix what the message names | forms | 2026-10-22 |
+| FX_RATE_MISSING | 422 | Exchange rate missing | There is no exchange rate for that day. | Add the rate for that day, then try again. | action:fix-field ~ Add the rate for that day | forms | 2026-10-22 |
 | FX_RATE_OF_DAY | varies | Fx rate of day | Not an error. This note shows the exchange rate used for that day. | Nothing to do. | - | forms | 2026-10-22 |
 | FY_FIXED_AFTER_BOOKS | 409 | Financial year is fixed | The financial year does not change once the shop has bills or books entries. | Register a new business if the year was set wrongly. | - | country-setup | 2026-11-21 |
 | GOV_BAD_REQUEST | 400 | Needs one more answer | Something needed is missing. | Read the question shown and answer it. | - | governance | 2026-10-23 |
@@ -437,14 +437,14 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | IDOC_UNKNOWN_DOCUMENT | 400 | Document not recognised | That document is not offered for your country. | Pick one from the list. | - | identity-docs | 2026-10-24 |
 | IDOC_VALUE_UNAVAILABLE | varies | Idoc value unavailable | The saved number or e-mail cannot be read. | Enter it again, then ask for a code. | - | iddoc-verify | 2026-10-22 |
 | INR | varies | Inr | Not an error. INR stands for the rupee. | Nothing to do. | - | locale.browser | 2026-10-22 |
-| INTEGRATION_BAD_REQUEST | 400 | Request not usable | Something this needs is missing or not valid. | Check the order or the fields named, then send it again. | action:fix-field ~ Fix what the message names | integrations | 2026-10-23 |
+| INTEGRATION_BAD_REQUEST | 400 | Request not usable | Something this needs is missing or not valid. | Check the order or the fields named, then send it again. | action:fix-field ~ Check the fields named | integrations | 2026-10-23 |
 | INTERNAL | 500 | Something went wrong | This did not work, and the fault is on our side. Try again in a moment. | If it keeps happening, tell us the request id. | none ~ Tell support the code | api | 2026-10-22 |
 | INVALID_ACTION | 400 | Action not understood | That is not something this can do. | Send pool, or push with a colleague. | - | actors | 2026-10-23 |
 | INVALID_ASSIGNEE | 400 | Default person not allowed | The default person must be able to take tasks. | Pick a person with Act or Manager access. | - | actors | 2026-10-23 |
 | INVALID_CHARACTER | 400 | Odd character | What was sent holds a character that cannot be saved. It often comes from pasting out of a PDF or from a scanner. | Remove the odd character, or type that part again. | - | server | 2026-10-31 |
 | INVALID_DELEGATE | 400 | Cover not allowed | That person cannot cover. | Pick someone else who can take tasks. | - | actors | 2026-10-23 |
-| INVALID_INPUT | 422 | Input not valid | Some of what was sent is missing or not valid. | Fix the fields listed and send it again. | action:fix-field ~ Fix what the message names | validate | 2026-10-22 |
-| INVALID_JSON | 400 | Request not readable | What was sent could not be read. It may be cut off. | Check it is complete, then send it again. | action:fix-field ~ Fix what the message names | server | 2026-10-31 |
+| INVALID_INPUT | 422 | Input not valid | Some of what was sent is missing or not valid. | Fix the fields listed and send it again. | action:fix-field ~ Fix the fields listed | validate | 2026-10-22 |
+| INVALID_JSON | 400 | Request not readable | What was sent could not be read. It may be cut off. | Check it is complete, then send it again. | action:fix-field ~ Check it is complete and send again | server | 2026-10-31 |
 | INVALID_KEY_REQUEST | 400 | Key request not valid | That key cannot be made as asked. | Pick a listed kind, and revoke a key if you have twenty. | - | keys | 2026-10-22 |
 | INVITE_LIMIT | 429 | Too many invitations | You have sent a lot of invitations, or that address was invited a short while ago. | Try again tomorrow, or wait a few days for that address. | - | network | 2026-11-28 |
 | INVOICE_BAD_REQUEST | 400 | Invoice needs lines | The invoice needs at least one line. | Send the lines to invoice. | - | invoice | 2026-10-23 |
@@ -475,8 +475,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | KEY_UNKNOWN | 401 | Key not recognised | This key is not recognised, or its connector is inactive. | Check the key, or issue a new one from the connector. | - | connectors | 2026-10-22 |
 | KYB_BAD_REQUEST | 400 | Nothing to add | Say what the paper is called, or give its standard, and try again. | Type the name of the paper (for example Village NOC) and add it. | - | kyb | 2026-10-24 |
 | KYB_REFUSED | varies | Refused | The Know your business page could not do that as asked. | Read the line shown, change what you sent and try again. | - | kyb | 2026-10-24 |
-| LABEL_IS_PERIOD | 400 | Account label reads as a period | The account label names the account, such as ..1234. It is not the period. | Put the months in the period, and keep the label for the account. | action:fix-field ~ Fix what the message names | books | 2026-11-28 |
-| LABEL_TOO_LONG | 400 | Account label too long | The account label can be at most 40 characters, such as ..1234. | Shorten the label and send it again. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
+| LABEL_IS_PERIOD | 400 | Account label reads as a period | The account label names the account, such as ..1234. It is not the period. | Put the months in the period, and keep the label for the account. | action:fix-field ~ Put the months in the period | books | 2026-11-28 |
+| LABEL_TOO_LONG | 400 | Account label too long | The account label can be at most 40 characters, such as ..1234. | Shorten the label and send it again. | action:fix-field ~ Shorten the label | books | 2026-11-17 |
 | LAB_CHIT_LIVE_SHOP | 409 | Lab chit on a live shop | A practice chit cannot be sent from a live shop. | Send it from a practice shop, or make a real chit. | - | chits | 2026-10-23 |
 | LAST_WAY_IN | 409 | Only way to sign in | This is your only way to sign in. Set a PIN first, then disconnect it. | Set a PIN first. | - | auth | 2026-11-22 |
 | LEADS_NOT_MIGRATED | 503 | Leads not migrated | Lead stages are not set up here yet. | Try again after the next update. | none ~ Tell support the code | crm | 2026-10-22 |
@@ -491,7 +491,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | LEASE_TILL_UNKNOWN | 404 | Counter not found | That counter is not one of this shop's counters, so no block was given. | Ask from a counter this shop has connected. | - | till | 2026-11-13 |
 | LEASE_WANT_INVALID | 400 | Block size not accepted | Ask for a whole number of invoice numbers from 1 to 200, or leave it out for 50. | Change the number and ask again. | - | till | 2026-11-13 |
 | LEDGER_OFF | 404 | Ledger switched off | This shop has not switched the ledger on. | The owner can switch it on. | action:ask-owner:owner ~ Ask the owner to switch it on | books | 2026-10-23 |
-| LIMIT_INVALID | 400 | List size not valid | Limit must be a whole number from 1 to 100. | Send a whole number in that range. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
+| LIMIT_INVALID | 400 | List size not valid | Limit must be a whole number from 1 to 100. | Send a whole number in that range. | action:fix-field ~ Send a whole number from 1 to 100 | books | 2026-11-17 |
 | LINES_REQUIRED | 400 | Lines needed | Send at least one line with a quantity and a unit price. | Add the lines to evaluate and send again. | - | offers | 2026-10-23 |
 | LINE_BELOW_DELIVERED | 409 | Below what was delivered | That would take the line below what has been delivered. | Record a negative delivery first. | - | chits | 2026-10-23 |
 | LINE_DELIVERED | 409 | Line already delivered | That line has been delivered, so it cannot be changed this way. | Record a negative delivery to take it back. | - | chits | 2026-10-23 |
@@ -504,8 +504,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | LOGIN_FAILED | 400 | Sign-in failed | That sign-in code could not be used. | Ask your admin for a new code and try again. | - | signin | 2026-11-07 |
 | LOGIN_FORMAT_INVALID | 400 | Sign-in name not in the right form | Type your sign-in as yourname@business. | Type your key, an @ sign and your business, then try again. | - | signin | 2026-11-07 |
 | LOOKS_LIKE_EARLIER | 200 | Looks like an earlier entry | This looks like an earlier entry: the same day, accounts, amounts and party. It was posted; reverse it if it was a repeat. | Reverse the new entry if it was a repeat. | action:open-blocker ~ Open the earlier entry | accounting | 2026-11-20 |
-| MARKS_CURSOR_INVALID | 400 | Marks cursor not valid | That page marker is not from the last list. | Go to the next page from the last list, or start again. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
-| MARKS_LIMIT_INVALID | 400 | Marks limit not valid | Marks limit must be a whole number from 0 to 5000. | Send a whole number in that range. | action:fix-field ~ Fix what the message names | books | 2026-11-17 |
+| MARKS_CURSOR_INVALID | 400 | Marks cursor not valid | That page marker is not from the last list. | Go to the next page from the last list, or start again. | action:fix-field ~ Start the list again | books | 2026-11-17 |
+| MARKS_LIMIT_INVALID | 400 | Marks limit not valid | Marks limit must be a whole number from 0 to 5000. | Send a whole number in that range. | action:fix-field ~ Send a whole number from 0 to 5000 | books | 2026-11-17 |
 | MARK_ADOPTER_UNKNOWN | 422 | Unknown review | We do not know that kind of review. | Open the screen again. | action:refresh ~ Open the screen again | accounting | 2026-11-15 |
 | MARK_BULK_NOT_ALLOWED | 422 | One at a time | Mark one record at a time. | Mark the records one by one. | action:fix-field ~ Mark one at a time | accounting | 2026-11-15 |
 | MARK_IDS_TOO_MANY | 422 | Too many records | Ask for 200 records at a time or fewer. | Ask for fewer records. | - | accounting | 2026-11-15 |
@@ -527,8 +527,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | MESSAGE_TOO_LONG | 413 | Message too long | That message is longer than one message can hold, so nothing was sent. | Shorten it, or attach it as a file. | action:fix-field ~ Shorten the message | rail | 2026-10-25 |
 | MIGRATION | 409 | Not switched on yet | Unit and source arrive after the next update. Type, label and required still work. | Type, label and required still work; try again after the next update. | - | schemas | 2026-11-07 |
 | MINT_FAILED | 500 | Could not make an id | We could not make an id for this business just now. | Try again in a moment. | - | network | 2026-10-23 |
-| MINT_REFUSED | varies | Could not add | They could not be added. | Check the name and phone and try again. | action:fix-field ~ Fix what the message names | crm | 2026-10-23 |
-| MISSING_FIELD | 422 | Field missing | A needed field was left out. | Fill in the field named and send it again. | action:fix-field ~ Fix what the message names | validate | 2026-10-22 |
+| MINT_REFUSED | varies | Could not add | They could not be added. | Check the name and phone and try again. | action:fix-field ~ Check the name and phone | crm | 2026-10-23 |
+| MISSING_FIELD | 422 | Field missing | A needed field was left out. | Fill in the field named and send it again. | action:fix-field ~ Fill in the field named | validate | 2026-10-22 |
 | MKT_NOT_MIGRATED | varies | Who came back update pending | Who came back arrives after the next update. | Try again after the next update. | - | channels | 2026-10-22 |
 | MONEY_AMOUNT_INVALID | 422 | Not a whole amount | An amount is not a valid number, so it was not read as zero and nothing was added. | Check the figure and send it again. | action:fix-field ~ Fix what the message names | accounting | 2026-11-21 |
 | MONEY_CURRENCY_MISMATCH | 409 | Two different moneys | These amounts are in different moneys, so nothing was added together or saved. | Use one money for them, or total each money on its own; an amount is never converted. | action:fix-field ~ Fix what the message names | money | 2026-11-13 |
