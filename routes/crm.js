@@ -371,8 +371,8 @@ router.post('/parties/:id/interactions', auth, noKey, ...checked('POST /parties/
       if (!on.customer && !on.supplier) throw bad(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
       const reach = contactOf(req.body); /* G2: a call or message the shop MAKES asks the one gate first; in-bound, visits and notes are facts */
       if (reach) {
-        const v = await PV.gate(h, owner, { party_id: id }, reach.channel, reach.purpose);
-        if (!v.may) throw PV.refusal(v);
+        const verdict = await PV.gate(h, owner, { party_id: id }, reach.channel, reach.purpose);
+        if (!verdict.may) throw PV.refusal(verdict);
       }
       return F.addInteraction(h, owner, id, req.body, byOf(req));
     });
