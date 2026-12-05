@@ -12,6 +12,7 @@ process.env.NODE_ENV = 'test';
 const assert = require('assert');
 const sourceRef = require('../lib/bank-source-ref');
 const { railNumberStep } = require('../lib/rail-invoice-number');
+const bankOnce = require('../lib/bank-line-once'); /* a static require, so the trace graph sees which test reaches the module */
 let pass = 0;
 const ok = async (name, fn) => { await fn(); pass++; console.log('  ok   ' + name); };
 const FP = 'a1b2c3d4e5f60718293a4b5c';
@@ -85,7 +86,8 @@ const none = async () => null; /* no earlier bill on this bank line */
     assert.strictEqual(req.body.business_json.number_assigned, undefined);
   });
   await ok('one bank line, one sale: a second bill from the same bank line under another client_ref is refused 409 BANK_LINE_TAKEN, nothing numbered', async () => {
-    const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', customer: { party_id: 'p1' } }, 'order');
+    const req = Object.assign(send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', customer: { party_id: 'p1' } }, 'order'), { headers: {}, id: 'req-1', method: 'POST', originalUrl: '/api/chits/send', get() { return undefined; } });
+    assert.strictEqual(typeof bankOnce.bankLineTaken, 'function');
     const answers = { locals: {}, once() {}, headersSent: false, status(code) { this.statusCode = code; return this; }, set() { return this; }, type() { return this; }, json(body) { this.body = body; return this; }, send(body) { this.body = body; return this; }, end() { return this; } };
     const taken = await railNumberStep(async () => 'AU', async () => null, HOOKS, async () => ({ chit_id: 'earlier' }))(state, req, answers);
     assert.ok(taken !== undefined || answers.statusCode === 409, 'the step answered the refusal');
