@@ -6070,6 +6070,9 @@
           "staggers": {
             "type": "object"
           },
+          "period_choices": {
+            "type": "array"
+          },
           "credit_waiting": {
             "type": "object"
           },
