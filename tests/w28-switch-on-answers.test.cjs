@@ -74,18 +74,16 @@ test('a read that throws keeps the switch open for the call (the gate pattern); 
   const broken = { query: async () => { throw new Error('boom'); } };
   assert.equal(await M.requireAnswers(broken, 'E2'), null);
 });
-test('W-06 · AU offers the BAS period and the GST basis from its pack; cash is takeable where the pack reads it (AU 1.0.6) and refused in words where it does not, never the default', () => {
+test('W-06 · AU offers the BAS period and the GST basis from its pack; cash is takeable since AU pack 1.0.6 (returns.basis), never the default; an unknown basis is refused in words', () => {
   const pack = regulation.packFor('AU');
-  const noCash = Object.assign({}, pack, { returns: Object.assign({}, pack.returns, { basis: undefined }) }); /* a pack that cannot read the cash basis (before 1.0.6) */
   const asks = A.asksOf(pack);
   const period = asks.find((q) => q.key === 'period'), basis = asks.find((q) => q.key === 'basis');
   assert.deepEqual(period.options.map((o) => o.value), ['quarterly', 'monthly']);
   assert.match(period.label, /BAS/);
-  assert.deepEqual(basis.options.map((o) => [o.value, !!o.coming]), [['cash', false], ['accrual', false]]);
-  assert.deepEqual(A.asksOf(noCash).find((q) => q.key === 'basis').options.map((o) => [o.value, !!o.coming]), [['cash', true], ['accrual', false]]);
+  assert.deepEqual(basis.options.map((o) => [o.value, !!o.coming]), [['accrual', false], ['cash', false]]); /* accrual FIRST: no reader defaults to cash by position */
   assert.ok(basis.cite && /s\.29/.test(basis.cite));
   assert.deepEqual(A.mergeAsked({}, { basis: 'cash' }, pack).asked, { basis: 'cash' });
-  assert.throws(() => A.mergeAsked({}, { basis: 'cash' }, noCash), (e) => e.status === 400 && /not supported yet/.test(e.message));
+  assert.throws(() => A.mergeAsked({}, { basis: 'weekly' }, pack), (e) => e.status === 400 && /one of/.test(e.message));
   assert.deepEqual(A.mergeAsked({}, { period: 'monthly', basis: 'accrual' }, pack).asked, { period: 'monthly', basis: 'accrual' });
   assert.deepEqual(A.asksOf(regulation.packFor('IN')), [], 'India offers one basis and no period choice: it asks nothing');
 });
@@ -102,8 +100,8 @@ test('the route asks the rule: POST /enable calls requireAnswers after the gate'
 test('W-41 · a refused setup answer names its field and carries its words (the one renderer), never the generic 400', () => {
   const pack = regulation.packFor('IN');
   assert.throws(() => A.mergeAsked({}, { period: 'monthly' }, pack), (e) => e.status === 400 && e.say === e.message && e.field === 'particulars.period');
-  const au = Object.assign({}, regulation.packFor('AU'), { returns: Object.assign({}, regulation.packFor('AU').returns, { basis: undefined }) }); /* AU before 1.0.6: no cash reader */
-  assert.throws(() => A.mergeAsked({}, { basis: 'cash' }, au), (e) => e.field === 'particulars.basis' && /not supported yet/.test(e.say));
+  const au = regulation.packFor('AU');
+  assert.throws(() => A.mergeAsked({}, { basis: 'weekly' }, au), (e) => e.field === 'particulars.basis' && /one of/.test(e.say));
   const { countrySetupFault } = require('../lib/governance-contract');
   const spec = countrySetupFault(Object.assign(new Error('x'), { say: 'This country does not ask for the period.', status: 400, code: 'COUNTRY_SETUP_BAD', field: 'particulars.period' }), {}, 'generic', 422);
   assert.equal(spec.field, 'particulars.period');
