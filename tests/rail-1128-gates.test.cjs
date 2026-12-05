@@ -69,7 +69,7 @@ const gate = (db, to, from, copy, extra) => railStatus.statusGate(db, BUYER, CHI
     const g = await sellerGate(buyerSide('cancelled'), to, from);
     t('buyer withdrew: seller ' + from + ' -> ' + to + ' refused withdrawn_by_sender', g.ok === false && g.why === 'withdrawn_by_sender', JSON.stringify({ ok: g.ok, why: g.why }));
   }
-  t('the words say the buyer withdrew it and name the way out', /buyer withdrew/.test(railStatus.withdrawnBySenderSaid().message) && /Reject/.test(railStatus.withdrawnBySenderSaid().message));
+  t('the words name the sender (RAIL-new-1: the seller withdrew a bill, the buyer an order) and the way out', /Acme Supplies withdrew this bill/.test(railStatus.withdrawnBySenderSaid('Acme Supplies', 'invoice').message) && /Hill Cafe withdrew this order/.test(railStatus.withdrawnBySenderSaid('Hill Cafe', 'task').message) && /Reject/.test(railStatus.withdrawnBySenderSaid('Hill Cafe', 'task').message));
   t('buyer did NOT withdraw (sent copy pending): seller accepts as before', (await sellerGate(buyerSide('pending'), 'accepted', 'delivered')).ok === true);
   t('buyer withdrew: the seller may still reject it (confirming the withdrawal)', (await sellerGate(buyerSide('cancelled'), 'rejected', 'delivered')).ok === true);
   t('a seller who cancelled ITS OWN copy may reopen it (M8 unchanged: the buyer has not cancelled)', (await sellerGate(buyerSide('pending'), 'accepted', 'cancelled')).ok === true);

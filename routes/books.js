@@ -1744,6 +1744,9 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
        CB Finance · Payables sends the early-pay discount this way: Dr the supplier against the bill · Cr Discount received (books-payables.view `record`). */
     const entity = ctx(req);
     const ref = clientRef(entryBody.client_ref);
+    const typedLines = givenLines(entryBody.lines, curOf(req));
+    const unregistered = await require('../lib/books-manual-tax-ledger').refuseUnregisteredTaxLines(entity, req.books, typedLines); /* NW-L-02: a free journal never writes to a tax ledger of a shop that said it is not registered */
+    if (unregistered) throw unregistered;
     const event = {
       type: 'manual',
       owner: true,
@@ -1751,7 +1754,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
       date: dateQ(entryBody.date, today(req)),
       currency: curOf(req),
       strict_date: true,
-      lines: givenLines(entryBody.lines, curOf(req)),
+      lines: typedLines,
       ref: entryBody.ref || null,
       source_ref: require('../lib/bank-source-ref').sourceRefOf('manual', ref),
       by: byOf(req),

@@ -16803,6 +16803,24 @@
    ]
   },
   {
+   "code": "TAX_LEDGER_UNREGISTERED",
+   "status": "422",
+   "title": "Tax ledger not open to this shop",
+   "shopkeeper": "This shop has not said it is registered for GST or VAT, so a journal cannot be written to a tax ledger. Nothing was posted.",
+   "hint": "Register the shop in Settings, then post the entry, or use a ledger that is not a tax ledger.",
+   "owner_area": "accounting",
+   "since": "2026-12-05",
+   "raised_by": [
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview"
+   ]
+  },
+  {
    "code": "TAX_REGISTRATION_UNKNOWN",
    "status": "409",
    "title": "Registration not said yet",
