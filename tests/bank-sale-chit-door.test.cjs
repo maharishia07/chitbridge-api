@@ -26,7 +26,7 @@ const res = { locals: {}, once() {} };
     assert.strictEqual(req.body.business_json.bill_no, 'INV-0007');
     assert.strictEqual(req.body.business_json.printed_as, 'INV-0007');
     assert.strictEqual(req.body.business_json.number_assigned.verified, false, 'recorded as assigned and unverified');
-    assert.strictEqual(req.body.business_json.number_assigned.assigned, 'series');
+    assert.strictEqual(req.body.business_json.number_assigned.source, 'series');
   });
   await ok('a bank-line bill with a TYPED number in an unverified country is not judged or changed', async () => {
     const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', bill_no: 'X-1' });
@@ -65,9 +65,22 @@ const res = { locals: {}, once() {} };
     assert.ok(/FROM chit_header bch/.test(sql) && /business_json ->> 'bank_line' LIKE 'bank:%'/.test(sql));
     assert.ok(/books_payment bpay/.test(sql));
   });
-  await ok('bankSaleOf: true only for a valid bank ref (the figure is the gross whatever the shop price setting says)', async () => {
-    assert.strictEqual(sourceRef.bankSaleOf({ bank_line: 'bank:' + FP + '-4' }), true);
-    for (const bad of [null, {}, { bank_line: 'free text' }, { bank_line: 'bank:xyz-1' }, 'bank:' + FP + '-4']) assert.strictEqual(sourceRef.bankSaleOf(bad), false, JSON.stringify(bad));
+  await ok('bankSaleOf: true only for the Bank sheet's bill (till BANK, a customer party, a valid bank ref)', async () => {
+    const good = { till: { id: 'BANK' }, customer: { party_id: 'p1' }, bank_line: 'bank:' + FP + '-4' };
+    assert.strictEqual(sourceRef.bankSaleOf(good), true);
+    const bad = [null, {}, 'bank:' + FP + '-4', Object.assign({}, good, { bank_line: 'free text' }), Object.assign({}, good, { bank_line: 'bank:x' }), Object.assign({}, good, { till: { id: 'C1' } }), Object.assign({}, good, { till: undefined }), Object.assign({}, good, { customer: { name: 'x' } }), Object.assign({}, good, { customer: undefined })];
+    for (const one of bad) assert.strictEqual(sourceRef.bankSaleOf(one), false, JSON.stringify(one));
+  });
+  await ok('SQL and JS read ONE shape: the chit door regex accepts exactly what bankLineOf accepts (a malformed bank:x counts in neither)', async () => {
+    const sql = sourceRef.postedFromBankLineSql('je');
+    const re = new RegExp(sql.match(/~ '(^bank:[^']*)'/)[1]);
+    for (const [ref, want] of [['bank:' + FP + '-4', true], ['bank:x', false], ['bank:9f8e7d:3', true], ['manual:bank:' + FP + '-4', false]]) assert.strictEqual(re.test(ref), want, ref);
+    assert.ok(/till' ->> 'id' = 'BANK'/.test(sql) && /party_id/.test(sql) && /source_ref LIKE 'chit:%'/.test(sql), 'the chit door counts only the Bank sheet bill and is guarded by the chit: prefix');
+  });
+  await ok('a verified country (IN) with a bank_line and a blank number takes the rail path unchanged: no assigned-unverified note', async () => {
+    const req = send({ till: { id: 'BANK' }, bank_line: 'bank:' + FP + '-4', customer: { party_id: 'p1' } }, 'order');
+    await railNumberStep(async () => 'IN', async () => null, HOOKS)(state, req, res);
+    assert.strictEqual(req.body.business_json.number_assigned, undefined);
   });
   console.log(pass + ' passed');
 })().catch((e) => { console.error(e); process.exit(1); });
