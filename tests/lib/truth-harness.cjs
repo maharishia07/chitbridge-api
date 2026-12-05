@@ -30,11 +30,13 @@ async function jOnce(path, { method = 'GET', token, body } = {}) {
 }
 /** W-28: the books switch on only when the pack's own answers are given. The ONE place a test answers them: a switch-on refused COUNTRY_SETUP_PENDING gets its missing
  *  answers from the shop's own profile (zone: the first the pack names; tax registration: not registered; each required ask: the pack's first takeable option) and is sent once more. */
+/** the answer a harness shop gives to a setup question: the first takeable option, except the tax basis, which is ACCRUAL (the books' default and what the older tests were written on; cash is chosen explicitly via o.particulars) */
+const takeable = (ask) => (ask.key === 'basis' ? 'accrual' : (ask.options.find((option) => !option.coming) || ask.options[0]).value);
 async function answerSetup(token, missing) {
   const profile = ok(await jOnce('/api/governance/country-setup', { token }), 'country profile').b;
   const owed = new Set((missing || []).map((item) => item.field));
   const particulars = Object.assign({}, profile.asked || {});
-  for (const ask of profile.asks || []) if (owed.has(ask.key)) particulars[ask.key] = (ask.options.find((option) => !option.coming) || ask.options[0]).value;
+  for (const ask of profile.asks || []) if (owed.has(ask.key)) particulars[ask.key] = takeable(ask);
   const tax = owed.has('tax_registration') ? Object.assign({}, profile.tax, { registered: false }) : profile.tax;
   const timezone = owed.has('timezone') ? (profile.zones || [])[0] : profile.timezone;
   const save = { country: profile.country.code, currency: profile.currency, fy_start_month: profile.fy_start_month, timezone, tax, particulars };
@@ -145,7 +147,7 @@ async function freshShop(tag, label, opts) {
   /* W-28: the books switch on only when the pack's required asks are answered (AU: BAS period, GST basis): answer each with the pack's first takeable option unless the test says otherwise */
   const owed = (first.asks || []).filter((ask) => ask.required && !(first.asked || {})[ask.key]);
   if (owed.length) {
-    const particulars = Object.assign({}, ...owed.map((ask) => ({ [ask.key]: (ask.options.find((option) => !option.coming) || ask.options[0]).value })), o.particulars || {});
+    const particulars = Object.assign({}, ...owed.map((ask) => ({ [ask.key]: takeable(ask) })), o.particulars || {});
     ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body: Object.assign({}, body, { particulars }) }), 'country answers');
   }
   return shop;

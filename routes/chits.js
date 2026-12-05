@@ -5833,9 +5833,9 @@ router.post(
           const aud = await withEntity(entity_id, (db) =>
             db.query(`SELECT sender_entity_id, all_recipients FROM chit_header WHERE chit_id = $1 AND entity_id = $2 LIMIT 1`, [chit_id, entity_id])
           );
-          const h = aud.rows[0] || {};
+          const header = aud.rows[0] || {};
           const others = (
-            disputeRoster || [h.sender_entity_id].concat((Array.isArray(h.all_recipients) ? h.all_recipients : []).map((x) => x && x.entity_id))
+            disputeRoster || [header.sender_entity_id].concat((Array.isArray(header.all_recipients) ? header.all_recipients : []).map((x) => x && x.entity_id))
           ).filter((x) => x && String(x) !== String(entity_id));
           if (others.length) require('../lib/events').notifyAfter(res, others, { kind: 'message', id: chit_id, who: display_name || null });
         } catch (e) {
@@ -5902,7 +5902,7 @@ router.get('/:chit_id/messages', require('../middleware/books-grant'), auth, ...
       m.attachments = byMsg[m.message_id] || [];
     }
     ctpReturn.markMessages(result.rows, await ctpReturn.unconfirmed(entity_id, chit_id).catch(cbLog.orElse('chits GET /:chit_id/messages: the read failed — answered with none', null))); // RAIL-106: a message of mine the other installation has not confirmed carries ctp_unconfirmed (the sentence to show)
-    const thread = PAGE_LIMIT.pageOut('messages', result.rows, PAGE_LIMIT.pageArgs(req.query, LIST_PAGE, LIST_MAX));
+    const thread = PAGE_LIMIT.pageOut('messages', result.rows, PAGE_LIMIT.firstPageOf(req.query, LIST_PAGE, LIST_MAX));
     /* S34: count, then the page envelope (lib/page-limit pageOut); capped and cap_note only when the pager cut the thread */
     res.json({ count: result.rows.length, messages: thread.messages, total: thread.total, page: thread.page, limit: thread.limit, capped: thread.capped, cap_note: thread.cap_note });
   } catch (err) {
