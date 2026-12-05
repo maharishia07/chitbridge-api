@@ -3131,6 +3131,7 @@
        "overdue": true,
        "overdue_days": 12
       },
+      "is_lead": false,
       "gstin": {
        "value": "33ABCDE1234F1Z5",
        "source": "shop",
@@ -3363,6 +3364,7 @@
      "overdue": true,
      "overdue_days": 12
     },
+    "is_lead": false,
     "gstin": {
      "value": "33ABCDE1234F1Z5",
      "source": "shop",
