@@ -23,7 +23,7 @@ t('a cleared column stays cleared: no stale copy brings the number (or the regis
   assert.strictEqual(taxFactsOf(null, taxNumberOf(null), {}, true).registered, null);
 });
 t('display: column first, vault only as the fallback; the vault never reaches the registered decision', () => {
-  assert.strictEqual(displayTaxNumberOf('51824753556', 'OLD'), '51824753556');
+  assert.strictEqual(displayTaxNumberOf('98765432122', 'OLD'), '98765432122');
   assert.strictEqual(displayTaxNumberOf(null, 'BADABN'), 'BADABN');
   assert.strictEqual(taxNumberOf(null), null);
 });
