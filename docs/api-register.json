@@ -5,8 +5,8 @@
   "routes": 710,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 709,
+  "partial": 0,
+  "meets": 710,
   "columns": {
    "strict_input": {
     "applies": 364,
@@ -12064,7 +12064,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2542,
-   "hash": "571ed7f1328f58fc",
+   "hash": "8e6a5103ff911f22",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -12170,11 +12170,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "571ed7f1328f58fc"
+    "signed_off_by_date": "cb-api 2026-12-05 PR#1743 stage2 RE-SIGN at 8e6a5103ff911f22: diff read (routes/books.js res.json adds period_choices; lib/books-return-notes withPickers + choicesOf; lib/books-return-registration owedPeriods; lib/books-start). period_choices is an array of {value,label,frequency,stagger}, OMITTED unless the pack names choices for a form that is not BAS or VAT201, so AU and AE answers are unchanged; listed in api-output-shapes.json and web-api.json, FIELDS row present, pinned both directions in tests/nz-return-w49-w52.test.cjs. Statuses, codes and request keys unchanged, no raw error text. 13 machine columns true. Business rules (W-51 owed periods, W-52 books start) belong to cb-accounting; not changed here.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
