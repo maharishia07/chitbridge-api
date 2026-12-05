@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * error-register-lint.test.cjs — the ERROR ROUND register lints (Athi 5 Dec 2026, docs SPEC-ERROR-ROUND.md).
  *
