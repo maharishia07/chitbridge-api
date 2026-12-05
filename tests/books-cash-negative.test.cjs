@@ -40,7 +40,7 @@ const dr = (date, n) => ({ date, dr_minor: n, cr_minor: 0 }), cr = (date, n) => 
     return (await BT.todo(SHOP, await X.B.settingOf(X.db, SHOP), '2026-11-05')).find((x) => x.kind === 'cash_below_zero');
   };
   const bad = await shop(async (s) => { await s.sell('2026-10-01', 'chit:s01', 200); await s.buy('2026-10-10', 'chit:b02', 500); });
-  ok('petty cash paid with too little cash-in → one row naming 10 Oct, button to the Day book on that day, lowest -300', bad && bad.count === 1 && /10 Oct 2026/.test(bad.words) && /may be missing/.test(bad.words) && bad.action.screen === 'daybook' && /from=2026-10-10&to=2026-10-10/.test(bad.action.call) && bad.items[0].lowest_minor === -300 && bad.items[0].closing_minor === -300, JSON.stringify(bad));
+  ok('petty cash paid with too little cash-in → one row naming 10 Oct, button to the Day book on that day, lowest -30000 minor (₹300)', bad && bad.count === 1 && /10 Oct 2026/.test(bad.words) && /may be missing/.test(bad.words) && bad.action.screen === 'daybook' && /from=2026-10-10&to=2026-10-10/.test(bad.action.call) && bad.items[0].lowest_minor === -30000 && bad.items[0].closing_minor === -30000, JSON.stringify(bad));
   const good = await shop(async (s) => { await s.sell('2026-10-01', 'chit:s01', 800); await s.buy('2026-10-10', 'chit:b02', 500); });
   ok('cash-in covers the payment → no row', good === undefined, JSON.stringify(good));
   const fixed = await shop(async (s) => { await s.sell('2026-10-01', 'chit:s01', 200); await s.buy('2026-10-10', 'chit:b02', 500); await s.sell('2026-10-05', 'chit:s03', 400); });
