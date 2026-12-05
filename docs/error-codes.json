@@ -15929,7 +15929,7 @@
    "status": "422",
    "title": "Say why you are re-opening",
    "shopkeeper": "The sign-off was not re-opened, because the reason is too short or too long.",
-   "hint": "Write the reason in 3 to 500 characters, then press Re-open again.",
+   "hint": "Type the reason and press Re-open again.",
    "fix": {
     "action": "fix-field",
     "label": "Type the reason"

@@ -715,7 +715,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | REL_PARTY_CONFLICT | 409 | Party details not set up | The party details are not set up here yet. | Try again after the next update. | - | relationships | 2026-10-23 |
 | REL_PARTY_INVALID | 400 | Party detail not accepted | One of the party details was not accepted. | Read the line shown, correct it and try again. | - | relationships | 2026-10-23 |
 | REL_SELF | 400 | Cannot add yourself | You cannot add your own business to your list. | Choose another business. | - | relationships | 2026-10-23 |
-| REOPEN_REASON_REQUIRED | 422 | Say why you are re-opening | The sign-off was not re-opened, because the reason is too short or too long. | Write the reason in 3 to 500 characters, then press Re-open again. | action:fix-field ~ Type the reason | finance | 2026-11-29 |
+| REOPEN_REASON_REQUIRED | 422 | Say why you are re-opening | The sign-off was not re-opened, because the reason is too short or too long. | Type the reason and press Re-open again. | action:fix-field ~ Type the reason | finance | 2026-11-29 |
 | REPEAT_BAD_REQUEST | 400 | Repeat needs an answer | Repeat supply needs one more answer before it can do that. | Read the question shown and answer it. | - | repeat-supply | 2026-10-23 |
 | REPEAT_ENDED | 422 | Agreement ended | This agreement has ended. | Start a new agreement from a bill. | - | repeat-supply | 2026-10-23 |
 | REPEAT_NOT_CUSTOMER | 422 | Customer only | Only the customer this agreement is with may do that. | Ask the customer to do it. | - | repeat-supply | 2026-10-23 |
