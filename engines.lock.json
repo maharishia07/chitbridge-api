@@ -1,5 +1,5 @@
 {
-  "$comment": "The engines this platform ADOPTS from chitbridge-engines — ONE PIN PER ENGINE, so a rollout moves one engine at a time. Change a pin, then run: node ../chitbridge-engines/tools/adopt.cjs . — never edit an adopted file.",
+  "$comment": "The engines this platform ADOPTS from chitbridge-engines â€” ONE PIN PER ENGINE, so a rollout moves one engine at a time. Change a pin, then run: node ../chitbridge-engines/tools/adopt.cjs . â€” never edit an adopted file.",
   "pins": {
     "money": "1.110.0",
     "tax-packs": "1.111.4",
@@ -37,13 +37,13 @@
     "ledger": "1.113.0",
     "bookpack": "1.110.0",
     "period": "1.82.0",
-    "gst-returns": "1.111.6",
+    "gst-returns": "1.127.0",
     "rail": "1.106.0",
     "workflow": "1.33.0",
     "pack-kit": "1.112.1",
     "reg-in": "1.112.1",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.122.0",
+    "reg-au": "1.127.0",
     "reg-au-v104": "1.122.0",
     "reg-ae-law": "1.116.0",
     "reg-ae": "1.116.0",
@@ -66,7 +66,8 @@
     "ledger-present": "1.113.0",
     "reg-nz-data": "1.116.0",
     "reg-nz": "1.116.0",
-    "reg-au-v105": "1.122.0"
+    "reg-au-v105": "1.122.0",
+    "reg-au-v106": "1.127.0"
   },
   "adopt": {
     "money": [
@@ -271,6 +272,9 @@
     ],
     "reg-au-v105": [
       "lib/reg-au-v105.js"
+    ],
+    "reg-au-v106": [
+      "lib/reg-au-v106.js"
     ]
   },
   "bundles": {
@@ -283,6 +287,7 @@
       "reg-au-adjust",
       "reg-au-v104",
       "reg-au-v105",
+      "reg-au-v106",
       "reg-au",
       "reg-ae-law",
       "reg-ae",
@@ -336,13 +341,13 @@
     "ledger": "6a08edafa22678d88687df57272445902ac3c5289d65facc621d034399d087e3",
     "bookpack": "8517804b461ec9e331531124e7884bc34a863696a0926113aa6044b1a636c0b2",
     "period": "ba398d52483d06484f10aa06c8451a26a2653e0822403103d5e66007d8772e0f",
-    "gst-returns": "c2bdc10c352b8032cef52959c51768290953a3eace140776807275f3aaa32232",
+    "gst-returns": "98d34e4001b2cb05d1279388fc4b59ab509aaf57e73d5ab054bcf33a1cd7a78b",
     "rail": "ca9c8686b54971f0709e28b3d62dc6d36b7e9aa0c429518e02f34140d3d63aa4",
     "workflow": "f8c7a43048bc1b8453a1c2ec43b6eed7f619feee4c67eaba046c6cea370f0a5b",
     "pack-kit": "3359c0c40947e79ad4b13ff28c1a6b4aaad5e0623c764ed2fd45e9a76d7cd2d6",
     "reg-in": "f17a738ddc7ca1b0c5a2fffeff8399a1b91b1a36a30ec826c05b6ce073c26ac4",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
-    "reg-au": "251d463fd43b13d1ad8b36ff328312462b01c374a832cec61cf38c987386f30e",
+    "reg-au": "309e69c2eb1f96facca5e371bece288c20a0aadeb31fe7c773c622ca28e8f579",
     "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
     "reg-ae": "6e36894711f5a44d448530d68fd3e6ea79d2fc6e6fcf3ca039e6ede3a1f3e63d",
     "reg-sg": "fb23b745ef13258f54bf9c72f38c397e28e3c4f7d461094587f39bbded8883bd",
@@ -365,6 +370,7 @@
     "ledger-present": "ab222ae8dfe37e12cb7279b25503ead424533ec9fab91f0fc7037d493930f891",
     "reg-nz-data": "b06aa6446c6054740eb6df373636e4172e3a9171948f43e637ceae0c04324ae7",
     "reg-nz": "af52373f93b1d4fbbdabd05bee87bc6530b8f8d711eb27f76550d877c0ceb508",
-    "reg-au-v105": "c2e279cec41b0623843d61ba0ed3dfdf5ddc9ee99e146a76c346508ab4da01f8"
+    "reg-au-v105": "c2e279cec41b0623843d61ba0ed3dfdf5ddc9ee99e146a76c346508ab4da01f8",
+    "reg-au-v106": "c03bbb87edb404fe0e6951760a83cf03ffb8afa40619d73ffdac919e98e790b8"
   }
 }
