@@ -10,7 +10,7 @@ const pack = require(path.join(API, 'lib', 'country')).packFor('AU');
 let fail = 0;
 const ok = (name, cond) => { if (!cond) fail++; console.log((cond ? '   ok   ' : '   FAIL ') + name); };
 
-const invoice = { SellerDtls: { Gstin: '53004085616', LglNm: 'B Pty' }, DocDtls: { Typ: 'INV', Dt: '2026-11-05' }, ItemList: [{ PrdDesc: 'x', Qty: 10 }], ValDtls: { TotInvVal: 110, TaxVal: 10 } };
+const invoice = { SellerDtls: { Gstin: '98765432122', LglNm: 'B Pty' }, DocDtls: { Typ: 'INV', Dt: '2026-11-05' }, ItemList: [{ PrdDesc: 'x', Qty: 10 }], ValDtls: { TotInvVal: 110, TaxVal: 10 } };
 const packOf = (c) => require(path.join(API, 'lib', 'country')).packFor(c);
 const sent = '2026-11-05T01:00:00Z';
 const ctx = { pack, cur: 'AUD' };
@@ -23,7 +23,7 @@ const lines = [{ account_role: 'gst_paid', dr_minor: 1000 }, { account_role: 'pu
   ok('an unsealed draft is not', Evidence.railTaxInvoice({ sent_at: null, invoice }, pack) === false);
   ok('no tax on it (unregistered seller) is not', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { ValDtls: { TaxVal: 0 } }) }, pack) === false);
   ok('no ABN is not', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { SellerDtls: { LglNm: 'B' } }) }, pack) === false);
-  ok('an ABN that fails the check is not', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { SellerDtls: { Gstin: '53004085617', LglNm: 'B' } }) }, pack) === false);
+  ok('an ABN that fails the check is not', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { SellerDtls: { Gstin: '98765432123', LglNm: 'B' } }) }, pack) === false);
   ok('no date is not', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { DocDtls: {} }) }, pack) === false);
   ok('no items is not', Evidence.railTaxInvoice({ sent_at: sent, invoice: Object.assign({}, invoice, { ItemList: [] }) }, pack) === false);
   /* IN-F1 (29 Nov): the India invoice (IRP ValDtls) carries CgstVal/SgstVal/IgstVal/CesVal and no TaxVal; the tax is the sum of the heads carried (tax-lines.heads) */

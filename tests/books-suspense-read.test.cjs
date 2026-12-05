@@ -25,7 +25,7 @@ const SHOP = 'aaaaaaaa-2222-4111-8111-111111111111';
   const X = H.load();
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); return; }
   const { B, T, db } = X;
-  T.identities.push({ identity_id: SHOP, gstn: '51824753556', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+  T.identities.push({ identity_id: SHOP, gstn: '12345679016', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
   await X.store.saveSetting(db, SHOP, { enabled: true, walkin_grain: 'bill', country: 'AU', functional_currency: 'AUD', fy_start_month: 7 });
   await B.enable(db, SHOP, { by: SHOP, today: '2025-12-01' });
   T.setting.get(SHOP).enabled_at = '2025-12-01T00:00:00.000Z'; /* the ledger began in year 1 */

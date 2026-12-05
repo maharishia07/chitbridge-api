@@ -65,7 +65,7 @@ async function main() {
   const S0 = await business('s');
   SHOP = S0.id;
   const owner = ownerOf(S0);
-  await withEntity(SHOP, (c) => require(path.join(API, 'lib', 'country-setup.js')).save(c, SHOP, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' }, source: { tax: 'typed' } }, SHOP));
+  await withEntity(SHOP, (c) => require(path.join(API, 'lib', 'country-setup.js')).save(c, SHOP, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, SHOP));
   const P = await business('p'), Q = await business('q');
   const harbourNode = S0.node;
   const asked = await net.requestConnect({ parentId: P.node.id, childId: harbourNode.id }, P.node);

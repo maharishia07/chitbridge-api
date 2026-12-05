@@ -18,7 +18,7 @@ const regulation = require('../lib/regulation');
 const db = require('../db');
 const schema = require('../lib/schema');
 
-const ABN = '51824753556', TRN = '100234567800003';
+const ABN = '12345679016', TRN = '100234567800003';
 let ID, GOV;
 const h = {
   query: async (sql, params) => {

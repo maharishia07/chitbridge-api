@@ -21,7 +21,7 @@ it('⭐ a new country: its own taxId check refuses a bad number, in its own word
 });
 it('⭐ a new country: the tax-ID word is its own', () => { assert.equal(P.taxIdWordOf('XX'), 'UEN'); });
 it('Australia and the UAE: the same verdicts and words as before R5', () => {
-  assert.equal(P.taxIdRefusal('AU', '51 824 753 556'), null); assert.ok(P.taxIdRefusal('AU', '51824753557'));
+  assert.equal(P.taxIdRefusal('AU', '12 345 679 016'), null); assert.ok(P.taxIdRefusal('AU', '12345679017'));
   assert.equal(P.taxIdRefusal('AE', '100123456700003'), null); assert.ok(P.taxIdRefusal('AE', '1001234'));
   assert.equal(P.taxIdWordOf('AU'), 'ABN'); assert.equal(P.taxIdWordOf('AE'), 'TRN');
 });

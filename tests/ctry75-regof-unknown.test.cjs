@@ -32,7 +32,7 @@ const LINES = [{ key: 'a', name: 'Tea', qty: 2, price: 100, gst_rate: 18 }];
 const DOORS = [['/api/tax/compute'], ['/api/invoice/build']];
 const body = (extra) => Object.assign({ lines: LINES, priceIncludesTax: false }, extra);
 const shop = (country, gstin, stamp) => { SHOP.row = shopRow({ gstin, name: 'Ponni', country }); SHOP.items = []; GOV.stamp = stamp; };
-const GSTIN = { IN: '33AAAAA0000A1Z5', AU: '51824753556', AE: '100123456700003' };
+const GSTIN = { IN: '33AAAAA0000A1Z5', AU: '12345679016', AE: '100123456700003' };
 
 for (const [url] of DOORS) {
   for (const cc of ['IN', 'AU', 'AE']) {
