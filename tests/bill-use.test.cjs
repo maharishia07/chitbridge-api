@@ -107,8 +107,16 @@ const BROOM = { line_id: 'l2', particulars: 'Shop broom', quantity: 1, unit: 'pi
     eq('FX-F10W · party must say a number or a name', [BU.validate({ party: {} }, rc()).ok, BU.validate({ party: { name: 'Sri Ganesh Provisions' } }, rc()).ok], [false, true]);
   }
 
+  wrote = [];
+  const e1 = await BU.set(CUST, 'x', { use: 'resale', expense_class: 'professional' }, null, deps('pending'));
+  ok('W-27 (c): a class beside a bill said to be all resale is refused 400, nothing written', !e1.ok && e1.status === 400 && wrote.length === 0, JSON.stringify(e1));
+  const e2 = await BU.set(CUST, 'x', { use: 'resale' }, null, deps('pending', { bill: 'use', expense_class: 'professional' }));
+  ok('W-27 (c): switching the bill to resale drops the stored class (not sticky)', e2.ok && stored.expense_class === undefined && stored.bill === 'resale', JSON.stringify(stored));
+  const e3 = await BU.set(CUST, 'x', { expense_class: null }, null, deps('pending', { bill: 'use', expense_class: 'professional' }));
+  ok('W-27 (c): null clears the class', e3.ok && stored.expense_class === undefined && stored.bill === 'use', JSON.stringify(stored));
   /* ── W-27 (c): the optional expense class on the use choice ── */
   ok('validate: expense_class alone is a choice', BU.validate({ expense_class: 'professional' }, {}).ok && BU.validate({ expense_class: 'professional' }, {}).use.expense_class === 'professional');
+  eq('validate: expense_class null clears', BU.validate({ expense_class: null }, {}).use.expense_class, null);
   ok('validate: a class that is not a word is refused 400', !BU.validate({ use: 'use', expense_class: 'Bad Class!' }, {}).ok);
   eq('chosenOf keeps a clean class and drops a bad one', [BU.chosenOf({ use: { expense_class: 'professional' } }).expense_class, BU.chosenOf({ use: { expense_class: 'X Y' } }).expense_class], ['professional', undefined]);
   eq('effective carries the class to the books', BU.effective({ business_json: { use: { bill: 'use', expense_class: 'professional' } }, line_items: [] }, null, { rail: true }).expense_class, 'professional');
