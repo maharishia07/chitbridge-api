@@ -74,4 +74,4 @@ refused.fix.label = 'changed by a caller';
 assert.strictEqual(build({ id: 'r2' }, { status: 409, code: 'ALREADY_REVERSED', detail: 'Reversed already.' }).fix.label, 'Open the reversal to see it');
 assert.strictEqual('fix' in build({ id: 'r3' }, { status: 401, code: 'ACCESS_REVOKED', detail: 'Removed.' }), false);
 
-console.log('error-register-lint: ok');
+console.log('error-register-lint: ok (37 checks)');

@@ -79,7 +79,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ATTACHMENT_EMPTY | 400 | File is empty | That file has nothing in it. | Choose a file that is not empty. | action:fix-field ~ Fix what the message names | attachments | 2026-10-23 |
 | ATTACHMENT_ENTRY_FIELDS_MISSING | 400 | Receipt details missing | The entry, the file's name or the file itself was left out. | Open the entry from the Day book, choose the file again, then send. | action:fix-field ~ Choose the file again | attachments | 2026-11-27 |
 | ATTACHMENT_ENTRY_NOT_FOUND | 404 | No such entry | There is no such entry in these books. | Open the entry from the Day book and try again. | action:refresh ~ Open the Day book again | attachments | 2026-11-20 |
-| ATTACHMENT_ENTRY_NOT_READY | 503 | Receipts not switched on | Receipts on entries are not switched on yet. Nothing was attached. | Try again after the update. | none ~ Tell support the code | attachments | 2026-11-20 |
+| ATTACHMENT_ENTRY_NOT_READY | 503 | Receipts not switched on | Receipts on entries are not switched on yet. Nothing was attached. | Try again after the update has been applied. | none ~ Tell support the code | attachments | 2026-11-20 |
 | ATTACHMENT_FIELDS_MISSING | 400 | File details missing | The chit, the file's name or the file itself was left out. | Choose the chit and the file again, then send. | action:fix-field ~ Fix what the message names | attachments | 2026-10-23 |
 | ATTACHMENT_NOT_A_PARTICIPANT | 403 | Not on this chit | You are not on this chit, so you cannot put a file on it. | Open a chit you are part of and try again. | none ~ Nothing to do here | attachments | 2026-10-23 |
 | ATTACHMENT_NOT_ENTRY_SEAT | 403 | Cannot attach a receipt | Only the owner or someone who can edit may attach a receipt to an entry. | Ask the owner, or leave a Query on the entry. | action:ask-owner:owner ~ Ask the owner for access | attachments | 2026-11-20 |
@@ -263,7 +263,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | CREDIT_NOTE_NOT_JUDGED | 200 | Credit note not checked against a bill | This credit note was not checked against a bill. | Check that the credit is not more than the bill. | - | chits | 2026-11-08 |
 | CREDIT_NOTE_OVER_BILL | 409 | Credit note too large | This credit note would credit more than the bill was for. | Credit no more than is left on the bill (the message says how much), or check the bill number. | - | chits | 2026-11-08 |
 | CREDIT_NOTE_REASON_MISSING | 422 | Credit note needs a reason | A credit note here must say why it is issued, so it was not sent. Nothing was saved. | Add a short reason, such as goods returned or price corrected, and send it again. | - | accounting | 2026-11-22 |
-| CRM_BAD_REQUEST | 422 | Bad request | Some details were sent in the wrong form. | Fill each field once and send again. | action:fix-field ~ Fix what the message names | crm | 2026-10-23 |
+| CRM_BAD_REQUEST | 422 | Bad request | Some details were sent in the wrong form. | Send the fields as one JSON object, each once. | action:fix-field ~ Fix what the message names | crm | 2026-10-23 |
 | CRM_NOT_MIGRATED | 503 | Crm not migrated | Follow-ups and call notes arrive after the next update. Nothing was saved. Write it down for now. | Try again after the next update. | none ~ Tell support the code | crm | 2026-11-07 |
 | CTP_ADDRESS_CLASH | 409 | Id already used here | A different business here already uses that id, so the one you typed cannot be added under it. | Ask them to share their link, and tell us. | - | ctp | 2026-10-25 |
 | CTP_ADDRESS_INVALID | 400 | Address not readable | That is not an address we can read. | Type it as id@domain, or paste the business's link. | - | ctp | 2026-10-25 |
@@ -423,7 +423,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | HAS_PARENT | 409 | Already in a network | That business is already in a network, and a business can be in one at a time. | Remove it from that network first. | - | network | 2026-10-23 |
 | HELD_NOT_ALLOWED | 422 | Not a view of the list | Show Mine, Unassigned, Everyone, or one colleague. | Pick one of the tabs. | - | books-grants | 2026-12-03 |
 | IDEMPOTENCY_CONFLICT | 422 | Idempotency conflict | This was already sent once, with different details. | Start it again; the new try goes as its own. | action:retry ~ Start it again | idempotency | 2026-10-22 |
-| IDEMPOTENCY_IN_PROGRESS | 409 | Idempotency in progress | This is still being done. | Wait, then check before sending again. | action:refresh ~ Check the list | idempotency | 2026-10-22 |
+| IDEMPOTENCY_IN_PROGRESS | 409 | Idempotency in progress | This is still being done. | Wait a moment and look before sending it again. | action:refresh ~ Check the list | idempotency | 2026-10-22 |
 | IDEMPOTENCY_KEY_REQUIRED | 422 | Idempotency key required | The order came without its one-time mark, so nothing was sent. | Reload the shop page and try again. | action:refresh ~ Reload the list | idempotency | 2026-10-23 |
 | IDOC_CONSENT_REQUIRED | 400 | Idoc consent required | Someone else's Aadhaar can be recorded only with their agreement. | Confirm they agreed, or ask them to enter it from their own profile. | - | identity-docs | 2026-10-22 |
 | IDOC_EMPLOYER_ONLY | 403 | Idoc employer only | Your employer records this document after checking it against the original. | Add your mobile and e-mail here; a code confirms them. | - | identity-docs | 2026-10-22 |
@@ -438,7 +438,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | IDOC_VALUE_UNAVAILABLE | varies | Idoc value unavailable | The saved number or e-mail cannot be read. | Enter it again, then ask for a code. | - | iddoc-verify | 2026-10-22 |
 | INR | varies | Inr | Not an error. INR stands for the rupee. | Nothing to do. | - | locale.browser | 2026-10-22 |
 | INTEGRATION_BAD_REQUEST | 400 | Request not usable | Something this needs is missing or not valid. | Check the order or the fields named, then send it again. | action:fix-field ~ Fix what the message names | integrations | 2026-10-23 |
-| INTERNAL | 500 | Something went wrong | This did not work, and the fault is on our side. Try again in a moment. | If it keeps happening, tell support the code. | none ~ Tell support the code | api | 2026-10-22 |
+| INTERNAL | 500 | Something went wrong | This did not work, and the fault is on our side. Try again in a moment. | If it keeps happening, tell us the request id. | none ~ Tell support the code | api | 2026-10-22 |
 | INVALID_ACTION | 400 | Action not understood | That is not something this can do. | Send pool, or push with a colleague. | - | actors | 2026-10-23 |
 | INVALID_ASSIGNEE | 400 | Default person not allowed | The default person must be able to take tasks. | Pick a person with Act or Manager access. | - | actors | 2026-10-23 |
 | INVALID_CHARACTER | 400 | Odd character | What was sent holds a character that cannot be saved. It often comes from pasting out of a PDF or from a scanner. | Remove the odd character, or type that part again. | - | server | 2026-10-31 |
@@ -659,13 +659,13 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PIN_REQUIRED | 400 | PIN needed | Enter your 4 digit PIN to sign in. | Type your PIN and sign in again. | - | signin | 2026-11-07 |
 | PLATFORM_BOUND | varies | Set by the platform | The platform sets this for every shop. | It cannot be changed here. | - | entities | 2026-10-22 |
 | POLICY_NOT_VALID | 400 | Policy not known | The policy must be opt_in or opt_out. | Pick one of the two. | - | network-offers | 2026-10-23 |
-| POPULATION_BOUNDARY | 409 | Test and live cannot mix | A test business cannot trade with a real one. | Use a test business. | action:fix-field ~ Use a test business | rail | 2026-10-22 |
+| POPULATION_BOUNDARY | 409 | Test and live cannot mix | A test business cannot trade with a real one. | Use a test counterparty. | action:fix-field ~ Use a test business | rail | 2026-10-22 |
 | POSTED_NOT_ACCEPTED | varies | Posted but not accepted | This bank line is in the books but nobody has accepted it against the statement yet. | Accept it on the bank reconciliation page, or leave it to carry over. | link:/accounts.html#bank ~ Open the Bank page | books | 2026-11-14 |
 | PREVIEW_TOTAL_DIFFERS | 409 | The total changed | The total changed since it was prepared. Nothing was posted. | Open the action again. | action:refresh ~ Open the action again | network | 2026-11-14 |
 | PRICE_DECIMALS | 400 | Price has too many decimals | That price has more decimal places than its money allows, so nothing was saved. | Enter the price with the decimals the money uses (two for rupees); a price already stored is not asked again unless it changes. | action:fix-field ~ Fix what the message names | money | 2026-11-14 |
 | PRICE_MOVED | 409 | Prices have moved | Some items in this draft changed in the catalogue after the draft was made. Nothing was sent. | Use the new prices, or send it as drafted when only a price moved. | - | chits | 2026-11-14 |
 | PRICING_KIND_UNKNOWN | 400 | Pricing structure not known | A line names a pricing structure we do not know. The kinds are fixed, tiered and range. | Use fixed, tiered or range, or send the line without a structure to use the list price. | - | pricing | 2026-11-13 |
-| PRIVACY_NOT_MIGRATED | 503 | Privacy not set up | Privacy requests cannot be recorded yet; they arrive with the next update. | Do not message that customer; write the request down and record it after the update. | none ~ Tell support the code | crm | 2026-11-07 |
+| PRIVACY_NOT_MIGRATED | 503 | Privacy not set up | Privacy requests cannot be recorded yet, so do not message that customer; write the request down and record it after the update. | Try again after the next update. | none ~ Tell support the code | crm | 2026-11-07 |
 | PRODUCT_BAD_REQUEST | 400 | The catalogue needs something else | The catalogue could not take that request, and the sentence says why. | Read the sentence shown, fix it and try again. | - | products | 2026-10-23 |
 | PRODUCT_CLASH | 409 | Clashes with the catalogue | That clashes with how this catalogue is set up. | Read the sentence shown, fix it and try again. | - | products | 2026-10-23 |
 | PRODUCT_FILE_UNREADABLE | 400 | File could not be read | That file could not be read. | Save it again as a spreadsheet or a CSV and upload it again. | - | products | 2026-10-23 |
@@ -727,7 +727,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | REPEAT_WRONG_STATE | 422 | Not at that step | This agreement is not at a step where that can be done. | Open the agreement to see what can be done now. | - | repeat-supply | 2026-10-23 |
 | REQUEST_TIMEOUT | 503 | Request timeout | That took too long, so it was stopped. | Try again in a moment. | - | limits | 2026-10-22 |
 | REQUIRED | 409 | Required | Your catalogue requires this column. | Make it optional first, then remove it. | - | schemas | 2026-10-22 |
-| RESERVED_KEY | 422 | That key is reserved | That name is kept for re-opening a sign-off, so the mark was not saved. | Use the statement line's own name. | action:fix-field ~ Use the statement line's own name | finance | 2026-11-29 |
+| RESERVED_KEY | 422 | That key is reserved | That name is kept for re-opening a sign-off, so the mark was not saved. | Use the statement line's own key. | action:fix-field ~ Use the statement line's own name | finance | 2026-11-29 |
 | RETENTION_TOO_LONG | 400 | Kept too long | A chit cannot be kept for more than a hundred years. | Choose an earlier expiry date. | - | chits | 2026-11-12 |
 | RETURN_FROM_RAIL | 422 | Return comes from bills | Your return is made from your bills, not from these books. | Use the GST page. | action:fix-field ~ Use the GST page | books | 2026-10-23 |
 | RETURN_PERIOD_NEEDS_BALANCE_MONTH | 422 | Balance month needed | A six-monthly return ends in your balance-date month, and that month is not stored yet. Nothing was closed. | Choose monthly or two-monthly under Country setup, or wait for the balance month to be asked. | link:/settings.html#/country ~ Finish the setup | books | 2026-12-03 |
@@ -770,7 +770,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | SIGN_IN_FIRST | 401/409 | Sign in first | Sign in at the store to order. | Sign in with your phone or email, then order again. | - | catalogue | 2026-10-22 |
 | SIGN_IN_FOR_BOOKS_GRANT | 403 | Sign in as the owner | Sign in as the owner to change who can read your books. | A counter or device key cannot give or end access. | - | network | 2026-11-14 |
 | SIGN_IN_FOR_FLAGS | 403 | Sign in as a person | Sign in to work on your notes and bookmarks. | A counter or device key has none. | - | accounting | 2026-11-17 |
-| SIGN_IN_FOR_LEDGER | 403 | Sign in as a person | Sign in as a person to use the ledger. | A counter or device cannot use the ledger. | action:signin ~ Sign in as a person | books | 2026-10-23 |
+| SIGN_IN_FOR_LEDGER | 403 | Sign in as a person | Sign in as a person to use the ledger. | A counter or device key cannot use the ledger. | action:signin ~ Sign in as a person | books | 2026-10-23 |
 | SIGN_IN_FOR_MARKS | 403 | Sign in as a person | Sign in as a person to work on marks. | A counter or device key cannot mark. | - | accounting | 2026-11-15 |
 | SIM_FEEDBACK_MESSAGE_MISSING | 400 | Feedback message missing | The feedback has no message in it. | Write what you thought, then send. | - | simulator | 2026-10-24 |
 | SIM_FEEDBACK_RATING_NOT_WHOLE | 400 | Rating not whole | The rating is not a whole number of stars. | Pick the stars again, then send. | - | simulator | 2026-11-05 |

@@ -1326,7 +1326,7 @@
    "status": "503",
    "title": "Receipts not switched on",
    "shopkeeper": "Receipts on entries are not switched on yet. Nothing was attached.",
-   "hint": "Try again after the update.",
+   "hint": "Try again after the update has been applied.",
    "fix": {
     "none": true,
     "label": "Tell support the code"
@@ -5691,7 +5691,7 @@
    "status": "422",
    "title": "Bad request",
    "shopkeeper": "Some details were sent in the wrong form.",
-   "hint": "Fill each field once and send again.",
+   "hint": "Send the fields as one JSON object, each once.",
    "fix": {
     "action": "fix-field",
     "label": "Fix what the message names"
@@ -8735,7 +8735,7 @@
    "status": "409",
    "title": "Idempotency in progress",
    "shopkeeper": "This is still being done.",
-   "hint": "Wait, then check before sending again.",
+   "hint": "Wait a moment and look before sending it again.",
    "fix": {
     "action": "refresh",
     "label": "Check the list"
@@ -8987,7 +8987,7 @@
    "status": "500",
    "title": "Something went wrong",
    "shopkeeper": "This did not work, and the fault is on our side. Try again in a moment.",
-   "hint": "If it keeps happening, tell support the code.",
+   "hint": "If it keeps happening, tell us the request id.",
    "fix": {
     "none": true,
     "label": "Tell support the code"
@@ -14882,7 +14882,7 @@
    "status": "409",
    "title": "Test and live cannot mix",
    "shopkeeper": "A test business cannot trade with a real one.",
-   "hint": "Use a test business.",
+   "hint": "Use a test counterparty.",
    "fix": {
     "action": "fix-field",
     "label": "Use a test business"
@@ -15122,8 +15122,8 @@
    "code": "PRIVACY_NOT_MIGRATED",
    "status": "503",
    "title": "Privacy not set up",
-   "shopkeeper": "Privacy requests cannot be recorded yet; they arrive with the next update.",
-   "hint": "Do not message that customer; write the request down and record it after the update.",
+   "shopkeeper": "Privacy requests cannot be recorded yet, so do not message that customer; write the request down and record it after the update.",
+   "hint": "Try again after the next update.",
    "fix": {
     "none": true,
     "label": "Tell support the code"
@@ -16139,7 +16139,7 @@
    "status": "422",
    "title": "That key is reserved",
    "shopkeeper": "That name is kept for re-opening a sign-off, so the mark was not saved.",
-   "hint": "Use the statement line's own name.",
+   "hint": "Use the statement line's own key.",
    "fix": {
     "action": "fix-field",
     "label": "Use the statement line's own name"
@@ -16916,7 +16916,7 @@
    "status": "403",
    "title": "Sign in as a person",
    "shopkeeper": "Sign in as a person to use the ledger.",
-   "hint": "A counter or device cannot use the ledger.",
+   "hint": "A counter or device key cannot use the ledger.",
    "fix": {
     "action": "signin",
     "label": "Sign in as a person"
