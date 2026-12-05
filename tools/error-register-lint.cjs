@@ -8,7 +8,7 @@
  * CARD      28-platform-and-operations/api-standard
  * ONE DEFINITION: the rules are the ones toolset/coverage/error-capture.cjs (docs repo) names whyLint / fixLint; that file should require THIS module (CB_ERR_API_DIR/tools/error-register-lint.cjs) instead of its copy.
  *   fixLint is stricter than the docs copy in two places only: an action id must be one of the seven, and `who` must be one of owner | partner | firm | admin.
- * CELL      the `fix` column of docs/ERROR-CODES.md: `-` (none written) | `action:<id>[:<who>] ~ <label>` | `link:<site path> ~ <label>` | `none ~ <label>`.
+ * CELL      the `fix` column of docs/ERROR-CODES.md: `-` (none written) | `action:<id>[:<who>] ~ <label>` | `link:<site path> ~ <label>` | `none ~ <label>` | `none` (nothing to do, the card shows nothing).
  */
 const FIX_ACTIONS = ['ask-owner', 'open-blocker', 'fix-field', 'refresh', 'retry', 'retry-after', 'signin'];
 const FIX_WHO = ['owner', 'partner', 'firm', 'admin'];
@@ -38,6 +38,7 @@ function whyLint(row) {
 /** the label, the link and the id of a next step: '' when they read, else the reason */
 function partsProblem(step) {
   const words = wordCount(String(step.label || '').trim());
+  if (step.none && !words) return ''; /* a deliberate `none` with no label: nothing to do, the card shows nothing */
   if (!words || words > 8) return 'label must be 1 to 8 words';
   if (step.link && !/^[/#]\S*$/.test(step.link)) return 'link must be a site path';
   if (step.action && !FIX_ACTIONS.includes(step.action)) return 'action must be one of ' + FIX_ACTIONS.join(', ');
@@ -63,6 +64,7 @@ function fixLint(step) {
 function fixOfCell(text) {
   const cell = String(text === undefined ? NO_FIX : text).trim();
   if (cell === NO_FIX || cell === '') return null;
+  if (cell === 'none') return { none: true, label: '' };
   const at = cell.indexOf(' ~ ');
   if (at < 0) return { bad: 'a fix cell reads `kind ~ label`' };
   const head = cell.slice(0, at);

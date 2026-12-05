@@ -1362,7 +1362,7 @@
    "hint": "Open a chit you are part of and try again.",
    "fix": {
     "none": true,
-    "label": "Nothing to do here"
+    "label": ""
    },
    "owner_area": "attachments",
    "since": "2026-10-23",
@@ -2104,7 +2104,7 @@
    "hint": "It is tried again once the bill arrives.",
    "fix": {
     "none": true,
-    "label": "Nothing to do yet"
+    "label": ""
    },
    "owner_area": "till",
    "since": "2026-10-22",
@@ -3521,7 +3521,7 @@
    "hint": "Try again after the next update.",
    "fix": {
     "none": true,
-    "label": "Nothing to do yet"
+    "label": ""
    },
    "owner_area": "books",
    "since": "2026-11-28",
@@ -3538,7 +3538,7 @@
    "hint": "No action needed; the closed figures are not recalculated.",
    "fix": {
     "none": true,
-    "label": "Nothing to do"
+    "label": ""
    },
    "owner_area": "books",
    "since": "2026-11-28",
@@ -4703,7 +4703,7 @@
    "hint": "Nothing more to do: the points were moved.",
    "fix": {
     "none": true,
-    "label": "Nothing to do"
+    "label": ""
    },
    "owner_area": "reward-store",
    "since": "2026-10-22",
@@ -5160,7 +5160,7 @@
    "hint": "Do not message them on this channel.",
    "fix": {
     "none": true,
-    "label": "Nothing to do yet"
+    "label": ""
    },
    "owner_area": "crm",
    "since": "2026-10-23",
@@ -6105,7 +6105,7 @@
    "hint": "Ask the operator if it is coming back.",
    "fix": {
     "none": true,
-    "label": "Nothing to do yet"
+    "label": ""
    },
    "owner_area": "ctp",
    "since": "2026-10-25",
@@ -7235,7 +7235,7 @@
    "hint": "Nothing to do.",
    "fix": {
     "none": true,
-    "label": "Nothing to do"
+    "label": ""
    },
    "owner_area": "folder-inventory",
    "since": "2026-10-22",
@@ -8588,7 +8588,7 @@
    "hint": "Try again after the next update.",
    "fix": {
     "none": true,
-    "label": "Nothing to do yet"
+    "label": ""
    },
    "owner_area": "crm",
    "since": "2026-11-07",
@@ -10006,7 +10006,7 @@
    "hint": "Nothing to do.",
    "fix": {
     "none": true,
-    "label": "Nothing to do"
+    "label": ""
    },
    "owner_area": "crm",
    "since": "2026-10-23",
@@ -13123,7 +13123,7 @@
    "hint": "Ask for their consent first.",
    "fix": {
     "none": true,
-    "label": "Nothing to do yet"
+    "label": ""
    },
    "owner_area": "marketing-results",
    "since": "2026-10-22",
@@ -13962,7 +13962,7 @@
    "hint": "Nothing to do.",
    "fix": {
     "none": true,
-    "label": "Nothing to do"
+    "label": ""
    },
    "owner_area": "crm-groups",
    "since": "2026-10-22",
@@ -14018,7 +14018,7 @@
    "hint": "Use another way, or leave them.",
    "fix": {
     "none": true,
-    "label": "Nothing to do yet"
+    "label": ""
    },
    "owner_area": "crm",
    "since": "2026-10-23",
@@ -14433,7 +14433,7 @@
    "hint": "Ask them to change it on their side.",
    "fix": {
     "none": true,
-    "label": "Nothing to do here"
+    "label": ""
    },
    "owner_area": "relationships",
    "since": "2026-10-25",
@@ -14674,7 +14674,7 @@
    "hint": "Close it once its last day has passed.",
    "fix": {
     "none": true,
-    "label": "Nothing to do yet"
+    "label": ""
    },
    "owner_area": "books",
    "since": "2026-11-17",
@@ -16344,7 +16344,7 @@
    "hint": "Leave them be, unless they say yes later.",
    "fix": {
     "none": true,
-    "label": "Nothing to do yet"
+    "label": ""
    },
    "owner_area": "crm",
    "since": "2026-10-23",

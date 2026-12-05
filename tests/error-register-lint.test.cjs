@@ -76,6 +76,13 @@ assert.ok(withRow({ shopkeeper: '' }).some((line) => /sentence fails/.test(line)
 assert.ok(withRow({ fix: 'action:fix-field ~ Fix what the message names' }).some((line) => /stand-in/.test(line)), 'the draft stand-in label on a circle code is a problem');
 assert.deepStrictEqual(lintProblems([Object.assign({}, good, { code: 'ZZ_OTHER', fix: 'action:fix-field ~ Fix what the message names' })], {}).problems, [], 'a code outside the circle may keep it');
 
+/* (5c) a deliberate `none` with no label is accepted (the card shows nothing); a missing fix still fails */
+assert.deepStrictEqual(fixOfCell('none'), { none: true, label: '' });
+assert.strictEqual(fixLint({ none: true, label: '' }), '');
+assert.notStrictEqual(fixLint({ action: 'retry', label: '' }), '', 'only none may have no label');
+assert.deepStrictEqual(withRow({ fix: 'none' }), []);
+assert.ok(withRow({ fix: '-' }).length === 1, 'a missing fix still fails');
+
 /* (6) the one body: a register row with a fix answers it (a copy), a code without one has no fix key */
 const refused = build({ id: 'r1' }, { status: 409, code: 'ALREADY_REVERSED', detail: 'Reversed already.' });
 assert.deepStrictEqual(refused.fix, { action: 'open-blocker', label: 'Open the reversal to see it' });
@@ -83,4 +90,4 @@ refused.fix.label = 'changed by a caller';
 assert.strictEqual(build({ id: 'r2' }, { status: 409, code: 'ALREADY_REVERSED', detail: 'Reversed already.' }).fix.label, 'Open the reversal to see it');
 assert.strictEqual('fix' in build({ id: 'r3' }, { status: 401, code: 'ACCESS_REVOKED', detail: 'Removed.' }), false);
 
-console.log('error-register-lint: ok (42 checks)');
+console.log('error-register-lint: ok (47 checks)');
