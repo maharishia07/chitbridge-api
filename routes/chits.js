@@ -1489,7 +1489,7 @@ async function orderCurrencyOf(sendState, sellerId, senderId) {
   const sellerCurrency = await sellerMoney(sellerId);
   return orderMoneyOf({ stated: sendState.business_json && sendState.business_json.currency, seller: sellerCurrency, sender: await sellerMoney(senderId), fallback: sendState.currency_code });
 }
-/** the seller-side send of a chit: the self-copy rule, the line items and the money the sender states, then the one write of the sender copy and the recipient copies */
+/** the seller-side send of a chit: the self-copy rule, the line items and the money the sender states, then the one write of the sender's copy and its recipients' copies */
 async function sendSeller(sendState, req, res) {
   const { sender_id, purpose, business_json, receiverDetails } = sendState;
   let { line_items } = sendState;
@@ -4328,7 +4328,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
       /* ⭐⭐ R01 — MAY I DO X ON THIS COPY, answered by the rail engine (lib/rail.js) over the facts of MY copy: one verdict per
          action, { ok:true } or { ok:false, why } with why from the vocabulary of the engine. The writing routes ask the same
          engine before they write, so a ✓ here is never refused there. A host paints this; it never computes it. */
-      actions: railStatus.forWithdrawn(
+      actions: require('../lib/rail-status').forWithdrawn(
         railActions.forBill(_doc, bundle.books_wait, railActions.actions({ held: true, received: bundle.my_received || null, sender: !!(data.header.rows[0] && String(data.header.rows[0].sender_entity_id) === String(entity_id)) }, railActions.meOf(req))),
         data.header.rows[0], bundle.participants, entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder */
       ),
