@@ -487,6 +487,8 @@
     ],
     "payable_minor": 7000,
     "refund_minor": 0,
+     "payg_payable_minor": 0,
+     "total_payable_minor": 7000,
     "net_minor": 7000,
     "notes": [
      "Basis: non-cash (accrual): GST in the period of the invoice or the payment, whichever comes first",
