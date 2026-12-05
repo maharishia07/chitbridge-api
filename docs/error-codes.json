@@ -13595,6 +13595,28 @@
    ]
   },
   {
+   "code": "PARTY_ON_RAIL",
+   "status": "422",
+   "title": "Send it instead",
+   "shopkeeper": "This customer is connected to you on ChitBridge, so the invoice is sent to them, not typed in.",
+   "hint": "Send the invoice to them, so they get it as a bill and both books agree.",
+   "owner_area": "books",
+   "since": "2026-12-05",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
    "code": "PAYMENT_ABOVE_QUOTE",
    "status": "422",
    "title": "DEPRECATED 2026-10-29 (FIN-53): Above the quoted amount",

@@ -359,6 +359,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | TOKEN_MISSING | 401 | Token missing | You are not signed in. | Sign in, then try again. | auth | 2026-10-31 |
 | UNKNOWN_FIELD | 400 | Field not known here | Not saved: that detail cannot be changed here. Check the name and try again. | Leave that detail out and save again. | relationships | 2026-10-24 |
 | PARTY_CONTACT_NOT_YOURS | 403 | Their contact, not yours | That is their own ChitBridge business, so their phone and e-mail are theirs to change. | Ask them to change it on their side. | relationships | 2026-10-25 |
+| PARTY_ON_RAIL | 422 | Send it instead | This customer is connected to you on ChitBridge, so the invoice is sent to them, not typed in. | Send the invoice to them, so they get it as a bill and both books agree. | books | 2026-12-05 |
 | SUPPLIER_NOT_YOURS | 403 | Their name, not yours | That is their own business name, so it cannot be changed from here. | Use "your name for them" (nickname) instead. | relationships | 2026-10-25 |
 | EDGE_NOT_FOUND | 404 | Connection not found | We could not find that connection. | Refresh the list; it may have been removed. | network | 2026-10-23 |
 | EMAIL_DELIVERY_NOT_CONFIGURED | 503 | Email delivery not configured | This shop cannot e-mail a first code yet, so nothing was changed. | Set up e-mail sending first. | employee-code | 2026-10-22 |
