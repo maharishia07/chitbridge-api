@@ -35,6 +35,8 @@ const express = require('express');
 const router = express.Router(); router.use(require('../middleware/books-grant')); /* ACC-176: a request that names a member's books (X-Books-For) is read-only for a live grant; no header, no effect */
 const auth = require('../middleware/auth');
 const pageLimit = require('../lib/page-limit');
+const ListControls = require('../lib/list-controls');
+const DUES_ROUTE = 'GET /api/books/dues'; /* the register row of its sort and search: docs/contracts/list-sorts.json */
 const DUES_PAGE_DEFAULT = 100,
   DUES_PAGE_MAX = 200; /* PG-1: one page of GET /dues parties (the contract's limit bound is 200) */
 const Daybook = require('../lib/books-daybook');
@@ -261,14 +263,14 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       pid = req.query.party_id ? String(req.query.party_id) : null,
       side = req.query.side === 'supplier' ? 'supplier' : 'customer';
     if (pid && !UUID.test(pid)) return notAnId(req, res); /* FIN-86: an id that is not an id names no party: the shared 404, never the database */
-    const mig = await T.migrated(),
-      may = isOwner(req);
+    const migrated = await T.migrated(),
+      mayEdit = isOwner(req);
     const out = await withEntity(e, async (h) => {
-      const dflt = mig ? await T.shopTerms(h, e) : {};
-      const events = mig ? await (pid ? T.partyEvents(h, e, pid) : T.shopEvents(h, e)) : [];
+      const dflt = migrated ? await T.shopTerms(h, e) : {};
+      const events = migrated ? await (pid ? T.partyEvents(h, e, pid) : T.shopEvents(h, e)) : [];
       let party = null;
       if (pid) {
-        const row = await T.partyRow(h, e, pid, side, mig);
+        const row = await T.partyRow(h, e, pid, side, migrated);
         if (row)
           party = {
             party_id: pid,
@@ -285,9 +287,9 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
       return { dflt, party, events };
     });
     res.json({
-      terms_migrated: mig,
-      may_set: may,
-      why_not: may ? null : 'Only the owner may set terms.',
+      terms_migrated: migrated,
+      may_set: mayEdit,
+      why_not: mayEdit ? null : 'Only the owner may set terms.',
       default: out.dflt,
       party: out.party,
       events: out.events
@@ -630,36 +632,6 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
  *   beside the parties — the bills are F3's own (books-cashflow.datedSide 'out'), so the total IS the cash view's outgoing dues. Owner only, as Collections.
  *   Trips added: cheques 1 · Udyam ids 1 · supplier terms 1 (+ the terms-column check, cached). Nothing per party.
  */
-/*
- * ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (E.dues → books-engines.netOpen — net of its receipts on
- * account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party.
- */
-// @does Customer or supplier side, optionally the finance view in -> we read who owes what by age (limits and interest for the owner only) -> the dues list.
-router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), async (req, res) => {
-  try {
-    /* ?finance=1 (CB Finance · Collections): + credit_limit_minor · credit_limit_from · over_limit · interest_minor · interest_state · last_remind.
-       Owner only — the server decides. The limit and the interest rate are the customer's TERMS (FIN-R1): own, else the shop default, else
-       not set — credit_limit_from null / interest_state 'not_set' (interest_minor null) is the code the screen paints "Not set" from. */
-    const fin = req.query.finance === '1';
-    if (fin && !require('../lib/seat-abilities').mayDo('collections', req)) {
-      const no = req.query.side === 'supplier' ? "Only the owner or the shop's accountant may see what you owe." : "Only the owner or the shop's accountant may see collections.";
-      return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: no, legacy: { error: no, message: no } });
-    }
-    if (req.query.side && ['customer', 'supplier'].indexOf(req.query.side) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
-    const entity = ctx(req),
-      asOf = agedAt(req);
-    const sides = req.query.side === 'customer' ? ['debtors'] : req.query.side === 'supplier' ? ['creditors'] : ['debtors', 'creditors'];
-    const pay = fin && req.query.side === 'supplier'; /* F4 Payables: the supplier side of CB Finance */
-    const { rows: out, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin, pay, sides, asOf, partyNames, control: req.query.control === '1' }));
-    /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
-    const whole = await forReader(req, entity, {
-        currency: curOf(req), asOf, parties: out, total_minor: moneyOps.sumMinor(out, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(out.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(out.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(fin && sides.includes('debtors'), payables, out, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
-      });
-    res.json(Object.assign({}, whole, Dues.pageOfParties(whole.parties, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
-  } catch (err) {
-    problem(req, res, refusalOf(err, req));
-  }
-});
 
 /**
  * GET /party/:id/bills?side=customer|supplier&state=open|paid|all|part|unpaid&band&sort&dir&page&limit&asOf → { currency, party_id, side, asOf, bills: [{ ref, bill_no, date, due_date, days_overdue (null = not due), band, status, amount_minor, owed_minor,
@@ -818,6 +790,39 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
     problem(req, res, refusalOf(err, req));
   }
 });
+/* ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (E.dues → books-engines.netOpen — net of its receipts on account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party. */
+/** the dues read: the page of parties (searched, sorted: lib/list-controls), or with idsOnly the ids of every party matching (the select-all of the list, at most 5,000) */
+const duesRoute = (idsOnly) => async (req, res) => {
+  try {
+    /* ?finance=1 (CB Finance · Collections): + credit_limit_minor · credit_limit_from · over_limit · interest_minor · interest_state · last_remind.
+       Owner only — the server decides. The limit and the interest rate are the customer's TERMS (FIN-R1): own, else the shop default, else
+       not set — credit_limit_from null / interest_state 'not_set' (interest_minor null) is the code the screen paints "Not set" from. */
+    const withFinance = req.query.finance === '1';
+    if (withFinance && !require('../lib/seat-abilities').mayDo('collections', req)) {
+      const no = req.query.side === 'supplier' ? "Only the owner or the shop's accountant may see what you owe." : "Only the owner or the shop's accountant may see collections.";
+      return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: no, legacy: { error: no, message: no } });
+    }
+    if (req.query.side && ['customer', 'supplier'].indexOf(req.query.side) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
+    const entity = ctx(req),
+      asOf = agedAt(req);
+    const sides = req.query.side === 'customer' ? ['debtors'] : req.query.side === 'supplier' ? ['creditors'] : ['debtors', 'creditors'];
+    const asPayables = withFinance && req.query.side === 'supplier'; /* F4 Payables: the supplier side of CB Finance */
+    const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1' }));
+    /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
+    const whole = await forReader(req, entity, {
+        currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(dueRows.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(dueRows.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
+      });
+    const matched = ListControls.apply(DUES_ROUTE, whole.parties, req.query); /* the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
+    if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
+    res.json(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
+  } catch (err) {
+    problem(req, res, refusalOf(err, req));
+  }
+};
+// @does Customer or supplier side, optionally the finance view, a search and a sort in -> we read who owes what by age (limits and interest for the owner only) -> one page of the dues list.
+router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), duesRoute(false));
+// @does The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.
+router.get('/dues/ids', auth, moneyReader, onDues, ...checked('GET /dues/ids'), (req, res) => duesRoute(true)(req, res).catch((err) => problem(req, res, refusalOf(err, req)))); /* duesRoute answers its own refusals; this net keeps the one error shape visible on the route */
 /** the profit-and-loss answer's body: the period's figures, each line's change against the comparison range, and the page's presets (the figures are the books' own, never added here) */
 function plAnswerOf({ currency, from, to, shopDay, out, picked, prior, compareKind }) {
   const reportPeriod = require('../lib/books-report-period');
@@ -1751,7 +1756,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
       date: dateQ(entryBody.date, today(req)),
       currency: curOf(req),
       strict_date: true,
-      lines: givenLines(entryBody.lines, curOf(req)),
+      lines: await require('../lib/books-manual-tax-ledger').checkedLines(entity, req.books, givenLines(entryBody.lines, curOf(req))), /* NW-L-02: a free journal never writes to a tax ledger of a shop that said it is not registered */
       ref: entryBody.ref || null,
       source_ref: require('../lib/bank-source-ref').sourceRefOf('manual', ref),
       by: byOf(req),

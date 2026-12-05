@@ -501,6 +501,14 @@
       "status": 422,
       "basis": "live from sit-in 2026-11-06"
     },
+    "GET /api/books/dues/ids": {
+      "file": "books.js",
+      "trips": 3,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "the same reads as GET /api/books/dues (one handler, duesRoute): the dues line, live from sit-in 2026-11-06; the ids route is not fired on its own yet"
+    },
     "GET /api/books/events": {
       "file": "books.js",
       "trips": 1,

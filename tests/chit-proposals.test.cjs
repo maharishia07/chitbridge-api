@@ -910,7 +910,7 @@ const call = (method, url, id, body) =>
     const verdict = require(root('lib/books-hooks')).classify({
       chit: { chit_id: noteAtB[0].chit_id, created_at: '2026-11-08T05:00:00Z', purpose: 'credit_note', business_json: JSON.parse(wire).business_json },
       entry: { sells: false, seller: { entity_id: SELL_STUB }, invoice: JSON.parse(wire).business_json.invoice },
-      setting: { enabled: true, country: 'IN', functional_currency: 'INR' }
+      setting: { enabled: true, country: 'IN', functional_currency: 'INR' }, status: 'accepted' /* TS-1 */
     });
     assert.deepStrictEqual([verdict.kind, verdict.event && verdict.event.type, verdict.event && verdict.event.party], ['post', 'purchase_return', SELL_STUB]);
     assert.strictEqual(A.taxCalls.length, taxA, 'posting it ran no tax engine either');

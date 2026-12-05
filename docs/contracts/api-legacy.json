@@ -3654,6 +3654,262 @@
       "hint": "Ask the owner of the shop to do it.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "dues-sort-not-allowed",
+     "status": 422,
+     "body_keys": {
+      "code": "SORT_NOT_ALLOWED",
+      "error": "You cannot sort by that.",
+      "message": "You cannot sort by that.",
+      "type": "https://chitbridge.com/problems/sort_not_allowed",
+      "title": "Not an order of the list",
+      "status": 422,
+      "detail": "You cannot sort by that.",
+      "hint": "Pick one of those orders.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "code": "SORT_NOT_ALLOWED",
+      "error": "You cannot sort by that.",
+      "message": "You cannot sort by that.",
+      "type": "https://chitbridge.com/problems/sort_not_allowed",
+      "title": "Not an order of the list",
+      "status": 422,
+      "detail": "You cannot sort by that.",
+      "hint": "Pick one of those orders.",
+      "request_id": "req-test"
+     }
+    }
+   ]
+  },
+  "GET /api/books/dues/ids": {
+   "answers": [
+    {
+     "scenario": "key-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "viewer-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "ledger-off",
+     "status": 422,
+     "body_keys": {
+      "code": "NO_COUNTRY",
+      "error": "Set the shop country first. The books never open on a guess.",
+      "message": "Set the shop country first. The books never open on a guess.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Set the shop country first. The books never open on a guess.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "code": "NO_COUNTRY",
+      "error": "Set the shop country first. The books never open on a guess.",
+      "message": "Set the shop country first. The books never open on a guess.",
+      "type": "https://chitbridge.com/problems/no_country",
+      "title": "No country set",
+      "status": 422,
+      "detail": "Set the shop country first. The books never open on a guess.",
+      "hint": "Set the country in Country setup.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "db-fails",
+     "status": 500,
+     "body_keys": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Failed",
+      "message": "Something went wrong — please try again.",
+      "type": "https://chitbridge.com/problems/internal",
+      "title": "Something went wrong",
+      "status": 500,
+      "code": "INTERNAL",
+      "detail": "Something went wrong on our side.",
+      "hint": "If it keeps happening, tell us the request id.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "dues-ids-date",
+     "status": 400,
+     "body_keys": {
+      "error": "Which date? Use YYYY-MM-DD.",
+      "message": "Which date? Use YYYY-MM-DD.",
+      "type": "https://chitbridge.com/problems/date_invalid",
+      "title": "Date not valid",
+      "status": 400,
+      "code": "DATE_INVALID",
+      "detail": "Which date? Use YYYY-MM-DD.",
+      "hint": "Use the day as YYYY-MM-DD, for example 2026-10-03.",
+      "request_id": "req-test",
+      "field": "asOf"
+     },
+     "fixture": {
+      "error": "Which date? Use YYYY-MM-DD.",
+      "message": "Which date? Use YYYY-MM-DD.",
+      "type": "https://chitbridge.com/problems/date_invalid",
+      "title": "Date not valid",
+      "status": 400,
+      "code": "DATE_INVALID",
+      "detail": "Which date? Use YYYY-MM-DD.",
+      "hint": "Use the day as YYYY-MM-DD, for example 2026-10-03.",
+      "request_id": "req-test",
+      "field": "asOf"
+     }
+    },
+    {
+     "scenario": "dues-ids-staff-collections",
+     "status": 403,
+     "body_keys": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "message": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "may": false,
+      "why": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "type": "https://chitbridge.com/problems/owner_only",
+      "title": "Owner only",
+      "status": 403,
+      "code": "OWNER_ONLY",
+      "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
+      "hint": "Ask the owner of the shop to do it.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "dues-ids-sort-not-allowed",
+     "status": 422,
+     "body_keys": {
+      "code": "SORT_NOT_ALLOWED",
+      "error": "You cannot sort by that.",
+      "message": "You cannot sort by that.",
+      "type": "https://chitbridge.com/problems/sort_not_allowed",
+      "title": "Not an order of the list",
+      "status": 422,
+      "detail": "You cannot sort by that.",
+      "hint": "Pick one of those orders.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "code": "SORT_NOT_ALLOWED",
+      "error": "You cannot sort by that.",
+      "message": "You cannot sort by that.",
+      "type": "https://chitbridge.com/problems/sort_not_allowed",
+      "title": "Not an order of the list",
+      "status": 422,
+      "detail": "You cannot sort by that.",
+      "hint": "Pick one of those orders.",
+      "request_id": "req-test"
+     }
     }
    ]
   },
