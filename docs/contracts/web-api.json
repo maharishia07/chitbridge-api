@@ -3496,6 +3496,7 @@
    },
    "optional": [
     "customer",
+    "is_lead",
     "lead",
     "may_trade.why",
     "supplier",

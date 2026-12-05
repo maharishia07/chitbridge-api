@@ -46,7 +46,7 @@ it('the stage stays DERIVED: assemble() says customer once txn_count > 0; isLead
   assert.strictEqual(crm.isLead({ lead: { stage: 'trial' }, customer: { txn_count: 0 }, roles: { supplier: false } }), true);
 });
 it("W-47: the answer carries is_lead = THE isLead rule: sale due → no; a bill we owe (a supplier) → no, role untouched; nothing open → yes", () => {
-  assert.ok(/is_lead: isLead(party)/.test(fs.readFileSync(path.join(API, 'lib', 'crm.js'), 'utf8')), 'readerFacts carries is_lead');
+  assert.ok(/is_lead: isLead\(party\)/.test(fs.readFileSync(path.join(API, 'lib', 'crm.js'), 'utf8')), 'readerFacts carries is_lead');
   const base = () => ({ lead: { stage: 'demo' }, customer: { txn_count: 0 }, roles: { customer: true }, dues: { open_side: false } });
   const sale = Object.assign(base(), { dues: { open_side: true, owes_us_minor: 900, we_owe_minor: 0 } });
   const bill = Object.assign(base(), { roles: { customer: true, supplier: true }, dues: { open_side: true, owes_us_minor: 0, we_owe_minor: 500 } });
