@@ -354,6 +354,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | KEY_REVOKED | 401 | Key revoked | This key was removed or is not known. | Make a new key and use that. | auth | 2026-10-31 |
 | TAX_NOT_CHARGEABLE | 422 | Tax not chargeable | This shop is not allowed to charge tax, so a bill carrying tax was not taken. | Issue a bill of supply with no tax and send it again. | chits | 2026-11-21 |
 | TAX_RATE_NOT_IN_PACK | 422 | Tax rate not allowed | A line is at a tax rate that is not one of this country's, so nothing was sent. | Correct the rate on that line, to one the answer lists, then send again. | chits | 2026-11-22 |
+| TAX_LEDGER_UNREGISTERED | 422 | Tax ledger not open to this shop | This shop has not said it is registered for tax, so a journal cannot be written to a tax ledger. Nothing was posted. | Register the shop in Settings, then post the entry, or use a ledger that is not a tax ledger. | accounting | 2026-12-05 |
 | TOKEN_EXPIRED | 401 | Token expired | Your sign-in has run out. | Sign in again. | auth | 2026-10-31 |
 | TOKEN_MISSING | 401 | Token missing | You are not signed in. | Sign in, then try again. | auth | 2026-10-31 |
 | UNKNOWN_FIELD | 400 | Field not known here | Not saved: that detail cannot be changed here. Check the name and try again. | Leave that detail out and save again. | relationships | 2026-10-24 |
@@ -781,6 +782,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | TOO_LONG | 400 | Message too long | The message is too long. | Shorten it and send again. | crm | 2026-10-23 |
 | TOO_MANY | 400 | Too many | That is too many at a time. | Send fewer, or make a smaller group. | crm | 2026-10-23 |
 | TOO_MANY_GROUPS | 400 | Too many groups | A customer can be in at most 20 groups. | Take them out of one group first. | crm | 2026-10-23 |
+| TOO_MANY_TO_SELECT | 422 | Too many to select | Too many to select at once. Narrow the search. | Narrow the search, then select all again. | books | 2026-12-04 |
 | ATTACHMENT_EMPTY | 400 | File is empty | That file has nothing in it. | Choose a file that is not empty. | attachments | 2026-10-23 |
 | ATTACHMENT_FIELDS_MISSING | 400 | File details missing | The chit, the file's name or the file itself was left out. | Choose the chit and the file again, then send. | attachments | 2026-10-23 |
 | ATTACHMENT_NOT_A_PARTICIPANT | 403 | Not on this chit | You are not on this chit, so you cannot put a file on it. | Open a chit you are part of and try again. | attachments | 2026-10-23 |

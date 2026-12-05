@@ -49,11 +49,11 @@ const party = () => ({ Abn: '51824753556', LglNm: 'X', Country: 'AU', RegType: '
 
   /* the classifier reads ONE note for both sides: the seller's return names the bill, so must the buyer's purchase_return */
   const noteBj = (against) => ({ against, refund: { parts: [] } });
-  const asBuyer = K.classify({ chit: { chit_id: 'n1', created_at: '2026-11-22T05:00:00Z', purpose: 'credit_note', business_json: noteBj({ chit_id: T9, bill_no: 'N-b9' }) }, entry: entryOf(inv(72, 10)), setting: S_AU });
+  const asBuyer = K.classify({ chit: { chit_id: 'n1', created_at: '2026-11-22T05:00:00Z', purpose: 'credit_note', business_json: noteBj({ chit_id: T9, bill_no: 'N-b9' }) }, entry: entryOf(inv(72, 10)), setting: S_AU, status: 'accepted' });
   const asSeller = K.classify({ chit: { chit_id: 'n1', created_at: '2026-11-22T05:00:00Z', purpose: 'credit_note', business_json: Object.assign(noteBj({ chit_id: T9, bill_no: 'N-b9' }), { refund: { parts: [{ how: 'Cash', amount: 79.2 }] } }) }, entry: Object.assign(entryOf(inv(72, 10)), { sells: true, buyer: { entity_id: BUYER } }), setting: S_AU });
   eq('seller: the return names the bill (as before)', [asSeller.event.type, asSeller.event.against_chit], ['return', T9]);
   eq('buyer: the purchase_return names the same bill (ACC-413)', [asBuyer.event.type, asBuyer.event.against_ref], ['purchase_return', T9]);
-  const unnamed = K.classify({ chit: { chit_id: 'n0', created_at: '2026-11-22T05:00:00Z', purpose: 'credit_note', business_json: noteBj(null) }, entry: entryOf(inv(72, 10)), setting: S_AU });
+  const unnamed = K.classify({ chit: { chit_id: 'n0', created_at: '2026-11-22T05:00:00Z', purpose: 'credit_note', business_json: noteBj(null) }, entry: entryOf(inv(72, 10)), setting: S_AU, status: 'accepted' });
   ok('a note that names no bill carries no against_ref (on account, oldest first)', unnamed.event && !('against_ref' in unnamed.event), JSON.stringify(unnamed.event));
 
   /* posted through the one writer: the buyer's per-bill figures */

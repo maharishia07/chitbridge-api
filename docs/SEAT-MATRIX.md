@@ -23,7 +23,8 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /evidence/:id` | One document file behind an entry of the books (the owner, or a firm under a live read-only grant); not cached | yes | yes | - | - | reads | - | auth > moneyReader > on |
 | `GET /ledger/:account` | One ledger over a range (the account is its code, its role or its id) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `GET /party/:id/statement` | One party's statement over a range | yes | yes | - | - | reads | reads | auth > moneyReader > on |
-| `GET /dues` | Who owes the shop and whom the shop owes, as at a day (minor units (integers) with the currency beside them) | yes | yes | - | - | reads | reads | auth > moneyReader > onDues |
+| `GET /dues/ids` | The party ids of everyone the dues search matches (select all matching), at most 5,000; more is refused in a sentence and nothing is cut | yes | needs the Sees costs flag | - | - | - | - | auth > moneyReader > onDues > costBlindStops |
+| `GET /dues` | Who owes the shop and whom the shop owes, as at a day (minor units (integers) with the currency beside them) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > onDues > costBlindStops |
 | `GET /party/:id/bills` | One party's bills, open first, newest first, a page at a time, each with its age, mark and evidence flag (minor units (integers) with the currency beside them) | yes | yes | - | - | - | - | auth > moneyReader > on |
 | `GET /attention` | The Day book's evidence counts over a range — no tax invoice, no file, no source, open queries — or the entries behind one | yes | yes | yes | yes | reads | - | auth > noKey > on |
 | `GET /overview` | How the business is doing: sales, profit, owed, owing and cash ahead in one read (minor units (integers) with the currency beside them) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
@@ -114,4 +115,4 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |
 | `POST /fx-revalue` | Post the revaluation and its reversal (owner); idempotent | yes | - | - | - | - | - | auth > noKey > on > owner |
 
-107 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
+108 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.

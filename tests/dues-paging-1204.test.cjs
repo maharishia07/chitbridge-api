@@ -26,7 +26,7 @@ const call = (port, p, method) => new Promise((done) => {
   console.log('\n══ PG-1 · /dues paging ══');
   /* the guard half: the route cuts a page and never answers the whole list (fails when the cut is undone) */
   const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  const duesBody = route.slice(route.indexOf("router.get('/dues'"), route.indexOf("router.get('/party/:id/bills'"));
+  const duesBody = route.slice(route.indexOf('const duesRoute ='), route.indexOf("router.get('/dues'")); /* the handler runs from its const to the first route that mounts it (the route moved below the P&L readers, 4 Dec: the old end anchor, /party/:id/bills, now lies ABOVE it and sliced nothing) */
   ok('GUARD: the /dues handler cuts ONE page through Dues.pageOfParties', /Dues\.pageOfParties\(/.test(duesBody));
   ok('GUARD: the /dues handler never answers `parties: out` whole', !/res\.json\(\s*await forReader\(/.test(duesBody));
   if (!H.enginesSrc().dir) { console.log('\n   SKIP: ' + H.enginesSrc().why + '\n'); process.exitCode = 1; return; }

@@ -155,7 +155,7 @@ const edit = (line_index, replacement) => ({ line_index, line: replacement });
       assert.strictEqual(JSON.stringify([T.entries.slice(0, 1).map((e) => e), T.lines.filter((l) => l.entry_id === sale.entry_id)]), JSON.stringify([JSON.parse(frozen)[0].slice(0, 1), JSON.parse(frozen)[1]]), 'the original entry and its lines are as they were');
       const tb = await B.trialBalance(bdb, SHOP, '2026-11-30');
       assert.ok(tb.balanced, JSON.stringify([tb.total_dr_minor, tb.total_cr_minor]));
-      const buyer = K.classify({ chit, entry: { sells: false, seller: { entity_id: 's1' }, invoice: note.invoice }, setting: { enabled: true, country: 'IN', functional_currency: 'INR' } });
+      const buyer = K.classify({ chit, entry: { sells: false, seller: { entity_id: 's1' }, invoice: note.invoice }, setting: { enabled: true, country: 'IN', functional_currency: 'INR' }, status: 'accepted' });
       assert.deepStrictEqual([buyer.kind, buyer.event.type, buyer.event.party], ['post', 'purchase_return', 's1']);
       assert.deepStrictEqual(buyer.event.by_rate, verdict.event.by_rate, 'both sides post from the same carried invoice');
     });

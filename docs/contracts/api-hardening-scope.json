@@ -263,6 +263,11 @@
    "route": "GET /api/books/dues",
    "status": 404,
    "reason": "red1128 (WALK S S-F-07): with the ledger off the gate answers the same list empty with 200 (onDues), never the quiet 404 LEDGER_OFF; the 404 stays in the gate text only, no request can provoke it, tests/dues-ledger-off-empty.test.cjs holds the 200"
+  },
+  {
+   "route": "GET /api/books/dues/ids",
+   "status": 404,
+   "reason": "the same onDues gate and the same handler as GET /api/books/dues (REQ-1133 s14; Athi 4 Dec, option (a) yes): with the ledger off the gate answers the ids empty with 200, never the quiet 404 LEDGER_OFF; the 404 stays in the gate text only, no request can provoke it (red1128), tests/dues-ledger-off-empty.test.cjs holds the dues side"
   }
  ],
  "tolerant_outward_about": "S33-T (Athi 11 Nov 2026, 'tolerant by design'): a door that outside systems or queued clients call may ignore an unknown body key. An entry is { reason (20+ characters), caller_class (queued_till | queued_web_outbox | provider_webhook | ctp_delivery | record_as_body | desktop_connector | keyed_outward), test (a file that names the route, sends zz_unknown and expects the problem shape) }. Every known key of its body schema must be typed (tools/api-register.cjs knownKeysTyped). The register reads strict_input as exempt (never yes). Athi 12 Nov 2026: the class may GROW for outward doors another system or a queued client calls (never for a door our own web calls); an unknown key is accepted and logged by name once (event unknown_key_accepted, middleware/validate.js noteUnknownKeys), never used. The list changes only with these proofs and never passes tolerant_outward_ceiling.",
