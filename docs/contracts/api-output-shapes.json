@@ -3365,25 +3365,12 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": [
-                    "code",
-                    "open_minor",
-                    "currency",
-                    "since"
-                  ],
+                  "required": ["code", "open_minor", "currency", "since"],
                   "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "open_minor": {
-                      "type": "number"
-                    },
-                    "currency": {
-                      "type": "string"
-                    },
-                    "since": {
-                      "type": "string"
-                    }
+                    "code": { "type": "string" },
+                    "open_minor": { "type": "number" },
+                    "currency": { "type": "string" },
+                    "since": { "type": "string" }
                   },
                   "additionalProperties": false
                 }
@@ -4808,8 +4795,7 @@
           },
           "since": {},
           "sales_by_day": {},
-          "drcr_by_day": {},
-          "entries_by_day": {}
+          "drcr_by_day": {}, "entries_by_day": {}
         },
         "additionalProperties": false
       },
@@ -6077,6 +6063,12 @@
           "refund_minor": {
             "type": "number"
           },
+          "payg_payable_minor": {
+            "type": "number"
+          },
+          "total_payable_minor": {
+            "type": "number"
+          },
           "net_minor": {
             "type": "number"
           },
@@ -6134,12 +6126,6 @@
               }
             },
             "additionalProperties": false
-          },
-          "payg_payable_minor": {
-            "type": "number"
-          },
-          "total_payable_minor": {
-            "type": "number"
           }
         },
         "additionalProperties": false

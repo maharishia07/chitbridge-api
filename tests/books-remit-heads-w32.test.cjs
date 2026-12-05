@@ -121,3 +121,25 @@ it('no lib or routes file enumerates pack.taxLedgers raw (source pin: the PAYG l
   });
   console.log(pass + ' passed');
 })();
+
+/* cb-api review 2026-12-06 (3, 4): POST /gst/pay `amounts` takes the pack's PAYG head key (optional, AU 1.0.8 only); an unknown head key is not a head, so nothing is asked for and the one refusal answers. */
+(() => {
+  const periods = require('../lib/books-period'), books = require('../lib/books');
+  const saved = books.packOf, pack = Object.assign({ taxHeads: ['gst'], chart: { paymentModes: { bank: {} } } }, AU108);
+  const ask = (amounts) => { try { return periods.payRequestOf({}, pack, {}, { challan_no: 'REF1', bank: 'bank', date: '2026-12-01', amounts }); } catch (e) { return e; } };
+  try {
+    books.packOf = () => pack;
+    it('payRequestOf ACCEPTS the PAYG head key beside GST (amounts: { gst_minor, payg_withholding_minor })', () => {
+      const got = ask({ gst_minor: 10000, payg_withholding_minor: 100000 });
+      assert.ok(!(got instanceof Error), got && got.message);
+      assert.deepStrictEqual(got.paid.minor, { gst: 10000, payg_withholding: 100000 });
+    });
+    it('payRequestOf REJECTS an unknown head key: nothing is paid, the plain question answers; a pack without remitHeads refuses the PAYG key the same way', () => {
+      const unknown = ask({ nothing_minor: 5 });
+      assert.ok(unknown instanceof Error && /How much was paid/.test(unknown.message));
+      pack.remitHeads = undefined;
+      const plain = ask({ payg_withholding_minor: 100000 });
+      assert.ok(plain instanceof Error && /How much was paid/.test(plain.message));
+    });
+  } finally { setImmediate(() => { books.packOf = saved; }); }
+})();
