@@ -12,7 +12,7 @@ let pass = 0, fail = 0;
 const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); ok ? pass++ : fail++; console.log((ok ? '   ok   ' : '   FAIL ') + name + (ok ? '' : '  got ' + JSON.stringify(got) + ' want ' + JSON.stringify(want))); };
 const TF = require(path.join(API, 'lib', 'tax-facts'));
 const CS = require(path.join(API, 'lib', 'country-setup'));
-const ABN = '51824753556', GSTIN = '27AAPFU0939F1ZV';
+const ABN = '12345679016', GSTIN = '27AAPFU0939F1ZV';
 
 console.log('\n══ A-F-14 · ABN is not GST registration ══\n');
 eq('AU number registers? no', TF.numberRegisters('AU'), false);

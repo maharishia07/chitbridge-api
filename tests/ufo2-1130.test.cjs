@@ -32,7 +32,7 @@ const inv = (taxable, gst, total) => ({ currency: 'AUD', _cb: { scheme: 'GST' },
     TC.entryFor = async (c) => ({ sells: true, invoice: c.chit_id === 'n1' ? inv(10, 1, 11) : inv(50, 5, 55) });
     X.store.countersBilling = async () => ['C1'];
     X.store.counterBills = async () => [sale];
-    X.T.identities.push({ identity_id: SHOP, gstn: '51824753556', display_name: 'AU shop', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+    X.T.identities.push({ identity_id: SHOP, gstn: '12345679016', display_name: 'AU shop', country: 'AU', policy_flags: { gst_registration: 'regular' } });
     const setting = { enabled: true, walkin_grain: grain, country: 'AU', functional_currency: 'AUD', fy_start_month: 7 };
     await X.store.saveSetting(X.db, SHOP, setting);
     await X.B.enable(X.db, SHOP, { by: SHOP, today: DAY }); K.forget(SHOP);

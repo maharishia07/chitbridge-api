@@ -17,7 +17,7 @@ const BUYER = '11111111-1111-4111-8111-aaaaaaaa0413', SELLER = '55555555-5555-45
 const T2 = 'b2222222-2222-4222-8222-aaaaaaaa0413', T9 = 'b9999999-9999-4999-8999-aaaaaaaa0413';
 const S_AU = { enabled: true, walkin_grain: 'bill', country: 'AU', functional_currency: 'AUD', timezone: 'Australia/Sydney' };
 const TAX = require(path.join(H.API, 'lib', 'tax'));
-const party = () => ({ Abn: '51824753556', LglNm: 'X', Country: 'AU', RegType: 'regular' });
+const party = () => ({ Abn: '12345679016', LglNm: 'X', Country: 'AU', RegType: 'regular' });
 (async () => {
   const X = H.load();
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); return; }

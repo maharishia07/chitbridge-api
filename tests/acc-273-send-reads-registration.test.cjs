@@ -19,7 +19,7 @@ const { invoiceOfLines } = require('../lib/send-money');
 const S = '11111111-1111-4111-8111-111111111111';
 const original = CS.registrationOfShop;
 test.afterEach(() => { CS.registrationOfShop = original; });
-const SHOP = { IN: { gstn: '33AAAAA0000A1Z5', rate: 18, cur: 'INR' }, AU: { gstn: '51824753556', rate: 10, cur: 'AUD' }, AE: { gstn: '100123456700003', rate: 5, cur: 'AED' } };
+const SHOP = { IN: { gstn: '33AAAAA0000A1Z5', rate: 18, cur: 'INR' }, AU: { gstn: '12345679016', rate: 10, cur: 'AUD' }, AE: { gstn: '100123456700003', rate: 5, cur: 'AED' } };
 const NONE = { IN: { gstn: null }, AU: { gstn: null }, AE: { gstn: null } };
 async function send(cc, withNumber, answer) {
   rows[S] = { identity_id: S, gstn: withNumber ? SHOP[cc].gstn : null, display_name: 'Shop', policy_flags: { price_includes_tax: 'no' }, country: cc };

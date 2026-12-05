@@ -13860,7 +13860,11 @@
    "code": "NOT_FOUND",
    "detail": "\"~mayur.sup-0001\" cannot receive chits — that is a local record, not a ChitBridge business.",
    "hint": "Check the address or the name and try again.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   }
   },
   "calls": [
    {
@@ -13890,7 +13894,11 @@
    "code": "NOT_FOUND",
    "detail": "Recipient \"Nobody Known\" not found in the platform",
    "hint": "Check the address or the name and try again.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   }
   },
   "calls": [
    {
@@ -15496,7 +15504,11 @@
    "code": "NOT_FOUND",
    "detail": "Draft not found",
    "hint": "Check the address or the name and try again.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   }
   },
   "calls": [
    {
@@ -18903,7 +18915,11 @@
    "code": "INTERNAL",
    "detail": "Something went wrong on our side.",
    "hint": "If it keeps happening, tell us the request id.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   }
   },
   "calls": [
    {

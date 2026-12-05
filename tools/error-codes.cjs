@@ -11,11 +11,14 @@
  *   node tools/error-codes.cjs --unknown   the codes no route reaches, grouped by reason (raised_by stays [])
  *   node tools/error-codes.cjs --seed      add a PENDING row for every code literal not yet in the table, then rewrite the json
  * raised_by (json only, generated): the routes that raise the code, read by routesOf(); [] = unknown. The ERR-14 "error capture" metric reads it (toolset/coverage/error-capture.cjs).
- * API-STANDARD S14: header `| code | status | title | shopkeeper | hint | owner_area | since |`, no pipe inside a cell.
+ * API-STANDARD S14: header `| code | status | title | shopkeeper | hint | fix | owner_area | since |`, no pipe inside a cell. The 7-column header (no fix) still reads: every fix is `-`.
+ * fix (ERROR ROUND, 5 Dec 2026): `-` | `action:<id>[:<who>] ~ <label>` | `link:<site path> ~ <label>` | `none ~ <label>` (tools/error-register-lint.cjs); the json holds it as {action|link|none, label, who}.
+ * --check forces the auditor-circle codes (CIRCLE_CODE, or raised by a CIRCLE_ROUTE): a fix that passes fixLint and a sentence that passes whyLint. Other codes: a fix, when written, must pass fixLint; sentences failing whyLint may not grow past why_lint_max (docs/error-code-marks.json).
  */
 const fs = require('fs');
 const path = require('path');
 const { buildGraph } = require('./error-trace.cjs');
+const { whyLint, fixLint, fixOfCell, NO_FIX } = require('./error-register-lint.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const MD_FILE = path.join(ROOT, 'docs', 'ERROR-CODES.md');
@@ -23,7 +26,9 @@ const JSON_FILE = path.join(ROOT, 'docs', 'error-codes.json');
 const MARKS_FILE = path.join(ROOT, 'docs', 'error-code-marks.json');
 const MARK_KINDS = ['api-only', 'middleware', 'dead'];
 const CIRCLE_CODE = /^(BANK|BOOKS?|BAS|LEDGER|RECON|PARTY|PARTIES|CRM|COLLECTION|PAYABLE|FINANCE|GST|PERIOD|VOUCHER|JOURNAL)/; /* the auditor circle, as toolset/coverage/error-capture.cjs names it */
-const COLUMNS = ['code', 'status', 'title', 'shopkeeper', 'hint', 'owner_area', 'since'];
+const COLUMNS = ['code', 'status', 'title', 'shopkeeper', 'hint', 'fix', 'owner_area', 'since'];
+const LEGACY_COLUMNS = COLUMNS.filter((name) => name !== 'fix'); /* the header before the error round */
+const CIRCLE_ROUTE = /\/(books|bank|bas|finance|collections|payables|parties|crm)(\/|:|$)/i; /* toolset/coverage/circle.json route_regex, the one definition, restated: a code raised from such a route is in the circle */
 const START_MARK = '<!-- codes:start -->';
 const END_MARK = '<!-- codes:end -->';
 const CODE_LITERAL = /code:\s*'([A-Z][A-Z0-9_]+)'/g;
@@ -85,10 +90,12 @@ function parseTable(markdown) {
   const end = markdown.indexOf(END_MARK);
   if (start < 0 || end < start) return { rows: [], problems: ['the table markers ' + START_MARK + ' / ' + END_MARK + ' are missing'] };
   const lines = markdown.slice(start + START_MARK.length, end).split('\n').map((line) => line.trim()).filter(Boolean);
-  if (lines[0] !== '| ' + COLUMNS.join(' | ') + ' |') problems.push('the header must be | ' + COLUMNS.join(' | ') + ' |');
+  const legacy = lines[0] === '| ' + LEGACY_COLUMNS.join(' | ') + ' |';
+  const named = legacy ? LEGACY_COLUMNS : COLUMNS;
+  if (!legacy && lines[0] !== '| ' + COLUMNS.join(' | ') + ' |') problems.push('the header must be | ' + COLUMNS.join(' | ') + ' |');
   const rows = lines.slice(2).map((line) => {
     const cells = line.replace(/^\|\s*/, '').replace(/\s*\|$/, '').split(' | ').map((cell) => cell.trim());
-    return Object.fromEntries(COLUMNS.map((name, position) => [name, cells[position] === undefined ? '' : cells[position]]));
+    return Object.fromEntries(COLUMNS.map((name) => [name, named.includes(name) ? (cells[named.indexOf(name)] === undefined ? '' : cells[named.indexOf(name)]) : NO_FIX]));
   });
   const seen = new Set();
   rows.forEach((row) => {
@@ -116,7 +123,7 @@ const humanise = (code) => {
 
 /** the seed row for a scanned code: status and owner area from the code, the rest PENDING for the owning area to write */
 function seedRow(code, found, today) {
-  return { code, status: found.statuses.slice().sort().join('/') || 'varies', title: humanise(code), shopkeeper: PENDING, hint: NO_HINT, owner_area: found.files.sort()[0], since: today };
+  return { code, status: found.statuses.slice().sort().join('/') || 'varies', title: humanise(code), shopkeeper: PENDING, hint: NO_HINT, fix: NO_FIX, owner_area: found.files.sort()[0], since: today };
 }
 
 const readRows = () => (fs.existsSync(MD_FILE) ? parseTable(fs.readFileSync(MD_FILE, 'utf8')) : { rows: [], problems: ['docs/ERROR-CODES.md is missing'] });
@@ -205,12 +212,21 @@ function unknownsOf(root) {
 }
 
 /** the json that the table implies (stable text so the check is byte equality); raised_by is GENERATED from the code, never in the table */
-const jsonOf = (rows, root) => {
-  const routes = routesOf(root);
+const jsonOf = (rows, root, known) => {
+  const routes = known || routesOf(root);
   const marks = marksOf(root).marks;
-  const codes = rows.slice().sort((left, right) => (left.code < right.code ? -1 : 1)).map((row) => Object.assign({}, row, { raised_by: routes[row.code] || [] }, marks[row.code] ? { mark: marks[row.code].mark } : {}));
+  const codes = rows.slice().sort((left, right) => (left.code < right.code ? -1 : 1)).map((row) => Object.assign({}, row, fixKey(row), { raised_by: routes[row.code] || [] }, marks[row.code] ? { mark: marks[row.code].mark } : {}));
   return JSON.stringify({ generated_from: 'docs/ERROR-CODES.md', columns: COLUMNS, generated_columns: ['raised_by', 'mark'], codes }, null, 1) + '\n';
 };
+
+/** the json `fix` of a row: the cell read as an object; no key at all when none is written (JSON drops undefined). A cell that does not read is named by --check. */
+const fixKey = (row) => {
+  const step = fixOfCell(row.fix);
+  return { fix: step && !step.bad ? step : undefined };
+};
+
+/** a row is in the auditor circle by its code or by a route that raises it */
+const inCircle = (row, routes) => CIRCLE_CODE.test(row.code) || (routes[row.code] || []).some((key) => CIRCLE_ROUTE.test(key));
 
 /** docs/error-code-marks.json: { marks: { CODE: { mark, why } }, unraised_unmarked_max } - why a code has no route or no screen (api-only | middleware | dead) */
 function marksOf(root) {
@@ -259,6 +275,29 @@ function unregistered(rows, root) {
   return Object.keys(scanCodes(root)).filter((code) => !known.has(code)).sort();
 }
 
+/**
+ * the ERROR ROUND lints. Circle rows: a `fix` that reads and passes fixLint, a sentence that passes whyLint (a PENDING row is the pending ratchet's, not this one's).
+ * Other rows: a `fix`, when written, must read and pass fixLint; the count of sentences failing whyLint may not pass why_lint_max (docs/error-code-marks.json, only goes down).
+ */
+function lintProblems(rows, routes, root) {
+  const problems = [];
+  const failing = [];
+  rows.forEach((row) => {
+    const step = fixOfCell(row.fix);
+    const circle = inCircle(row, routes);
+    const stepProblem = step ? step.bad || fixLint(step) : '';
+    if (stepProblem) problems.push(row.code + ' fix: ' + stepProblem);
+    else if (!step && circle) problems.push(row.code + ' is an auditor-circle code and has no fix (write `action:<id> ~ label`, `link:<path> ~ label` or `none ~ label`)');
+    const sentenceProblem = row.shopkeeper === PENDING ? '' : whyLint(row);
+    if (!sentenceProblem) return;
+    if (circle) problems.push(row.code + ' is an auditor-circle code and its sentence fails the lint: ' + sentenceProblem);
+    else failing.push(row.code);
+  });
+  const ceiling = marksOf(root).why_lint_max;
+  if (typeof ceiling === 'number' && failing.length > ceiling) problems.push(failing.length + ' non-circle sentences fail whyLint; the ceiling why_lint_max in docs/error-code-marks.json is ' + ceiling + ' and only goes down');
+  return { problems, failing };
+}
+
 /** how many rows still wait for their shopkeeper sentence (the ratchet counts this down) */
 const pendingCount = (rows) => rows.filter((row) => row.shopkeeper === PENDING).length;
 
@@ -268,8 +307,10 @@ function check() {
   const missing = unregistered(rows);
   if (missing.length) problems.push('code literals not in docs/ERROR-CODES.md: ' + missing.join(', '));
   problems.push(...marksProblems(rows));
+  const routes = routesOf();
+  problems.push(...lintProblems(rows, routes).problems);
   const jsonOnDisk = fs.existsSync(JSON_FILE) ? fs.readFileSync(JSON_FILE, 'utf8') : '';
-  if (!jsonEquals(jsonOnDisk, jsonOf(rows), process.env.CB_GENERATED === 'regen')) problems.push('docs/error-codes.json is not what the table says: run node tools/error-codes.cjs --write');
+  if (!jsonEquals(jsonOnDisk, jsonOf(rows, undefined, routes), process.env.CB_GENERATED === 'regen')) problems.push('docs/error-codes.json is not what the table says: run node tools/error-codes.cjs --write');
   return { rows, problems };
 }
 
@@ -305,4 +346,4 @@ function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { marksOf, marksProblems, unraisedUnmarked, MARK_KINDS, CIRCLE_CODE, routesOf, unknownsOf, scanCodes, parseTable, renderTable, readRows, jsonOf, unregistered, pendingCount, check, jsonEquals, COLUMNS, PENDING };
+module.exports = { lintProblems, inCircle, CIRCLE_ROUTE, marksOf, marksProblems, unraisedUnmarked, MARK_KINDS, CIRCLE_CODE, routesOf, unknownsOf, scanCodes, parseTable, renderTable, readRows, jsonOf, unregistered, pendingCount, check, jsonEquals, COLUMNS, PENDING };

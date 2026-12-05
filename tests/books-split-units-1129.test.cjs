@@ -38,7 +38,7 @@ same(row.waitingRow({ id: 8, event: { candidates: [{ name: 'x' }] } }).candidate
 /* catalogue-rate-menu: a rate outside the country's list is refused in words (db read stubbed: no database) */
 let country = 'AU';
 const dbPath = require.resolve('../db');
-require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { query: async () => ({ rows: [{ country, gstn: country === 'AU' ? '51824753556' : null }] }), withEntity: async () => null } };
+require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { query: async () => ({ rows: [{ country, gstn: country === 'AU' ? '12345679016' : null }] }), withEntity: async () => null } };
 const menu = require('../lib/catalogue-rate-menu');
 (async () => {
   const refusal = (rate, stored) => menu.rateMenuRefusal('e1', { gst_rate: rate }, stored);

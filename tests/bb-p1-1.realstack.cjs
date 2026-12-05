@@ -16,7 +16,7 @@ const path = require('path');
 const H = require('./lib/truth-harness.cjs');
 const { j, ok, kase, expect, freshShop, finish } = H;
 const RUN = 'bb' + (Date.now() % 1e9).toString(36).padStart(6, '0');
-const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' } };
+const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' } };
 const ENG = path.join(path.resolve(process.env.CB_ENGINES_DIR || process.env.CB_ENG_DIR || path.join(__dirname, '..', '..', 'chitbridge-engines')), 'src');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const say = (r) => r.status + ' ' + JSON.stringify(r.b).slice(0, 300);

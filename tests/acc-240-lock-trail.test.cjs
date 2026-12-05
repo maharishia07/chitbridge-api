@@ -38,7 +38,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   const X = H.load({ auth: authStub });
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why + '\n\n0 checks'); return; }
   X.T.identities.push({ identity_id: SHOPS.IN, gstn: '29ABCDE1234F1Z5', display_name: NAMES.IN, country: 'IN', policy_flags: { gst_registration: 'regular' } },
-    { identity_id: SHOPS.AU, gstn: '51824753556', display_name: NAMES.AU, country: 'AU', policy_flags: { gst_registration: 'regular' } });
+    { identity_id: SHOPS.AU, gstn: '12345679016', display_name: NAMES.AU, country: 'AU', policy_flags: { gst_registration: 'regular' } });
   const K = require(path.join(H.API, 'lib', 'books-hooks'));
   const app = express(); app.use(express.json()); app.use('/api/books', require(path.join(H.API, 'routes', 'books')));
   const srv = app.listen(0); const port = srv.address().port;
