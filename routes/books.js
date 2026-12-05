@@ -2614,7 +2614,7 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
   try {
     const e = ctx(req),
       ready = await FXR.ready(),
-      fx = B.packOf(req.books).fx || {};
+      packFx = B.packOf(req.books).fx || {};
     const paging = pageLimit.firstPageOf(req.query, FX_PAGE, FX_PAGE_MAX),
       page = await fxPageOf(e, req.query, paging, ready);
     const suggestion = await fxSuggestionOf(e, req, ready);
@@ -2625,7 +2625,7 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
       why: ready ? null : FX_NOT_READY,
       may: { add: fxMay(req, ready) },
       sources: FXR.SOURCES,
-      rule: fxRuleOf(fx),
+      rule: fxRuleOf(packFx),
       rates: page.rows,
       more: page.more,
       next: page.next,

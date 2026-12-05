@@ -69,7 +69,7 @@ test('W-52: the opening\'s default day reads books-start.startOf (source pin)', 
   assert.ok(/openingDefaultDay/.test(src) && /require\('\.\/books-start'\)\.startOf/.test(src));
 });
 
-test('W-50: a research note is not a screen word; a plain name is', () => {
+test('W-50: a research note is refused, never passed to a screen (it fails closed to null); a plain name is kept', () => {
   assert.equal(Words.screenWord('none named: an older ruling … found by search, NOT opened'), null);
   assert.equal(Words.screenWord('RBA or another ATO-accepted rate'), 'RBA or another ATO-accepted rate');
   assert.equal(Words.screenWord(null), null);

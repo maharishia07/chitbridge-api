@@ -48,6 +48,11 @@ async function run(country) {
   const entriesLive = () => X.T.entries.filter((e) => e.is_opening && !e.reverses_entry_id && !X.T.entries.some((r) => r.reverses_entry_id === e.entry_id));
   const suspenseNet = () => X.T.lines.filter((l) => X.T.accounts.find((a) => a.account_id === l.account_id).role === 'suspense').reduce((t, l) => t + (l.cr_minor || 0) - (l.dr_minor || 0), 0);
 
+  /* W-52 · a NEW page with nothing posted is told the day the books were switched on (the books start), never the first day of the financial year it is in */
+  const switchedOn = require(path.join(H.API, 'lib', 'books-hooks')).dayOf(X.T.setting.get(SHOP).enabled_at, X.T.setting.get(SHOP));
+  const fresh = await call('GET', '/opening');
+  wrap.eq('W-52  nothing posted: the start date offered is the switch-on day, which is never before the ledger's first day', [fresh.body.default_date, fresh.body.default_date >= D], [switchedOn, true]);
+
   /* 1 · the grid and its live Difference */
   const p1 = await call('POST', '/opening/preview', { rows: grid(), date: D });
   wrap.eq('1  Difference = the engine\'s: debits 1,694,050 · credits 260,000 · out by 1,434,050 on the credit side', [p1.status, p1.body.debit_minor, p1.body.credit_minor, p1.body.difference_minor, p1.body.side, p1.body.can_save], [200, 1694050, 260000, 1434050, 'cr', false]);
@@ -71,7 +76,7 @@ async function run(country) {
   wrap.ok('   Save with the Difference at 0 → 200, an entry, nothing in Suspense', save.status === 200 && /^JV\//.test(save.body.entry_no) && save.body.suspense_minor === 0, JSON.stringify(save.body));
   const saved = await call('GET', '/opening?date=' + D);
   wrap.ok('   GET /opening shows every line with ledger, bill, due, who and when', saved.status === 200 && saved.body.lines.length === 7 && saved.body.lines.some((l) => l.bill_ref === 'INV-1' && l.bill_date === '2026-06-20' && l.bill_ref !== 'x' || l.bill_ref === 'INV-2' && l.due_date === '2026-08-15' && l.dr_minor === 110000) && saved.body.entries.length === 1 && saved.body.entries[0].source.kind === 'typed' && saved.body.entries[0].at, JSON.stringify(saved.body.lines.length) + JSON.stringify(saved.body.entries));
-  wrap.eq('   a new page is told the ledger first day as its start date', saved.body.default_date, D);
+  wrap.eq('   with the opening saved on the first day of the year, a new page is told that day (the books start: the earlier month holds an entry)', saved.body.default_date, D);
   wrap.ok('   the grid is told which ledgers to pin, from the pack: bank, debtors, creditors, equity and the pack tax ledgers', [C.bank, C.debtors, C.creditors, C.capital, C.taxPaid, C.taxCollected].every((code) => saved.body.pinned.some((p) => p.code === code)), JSON.stringify(saved.body.pinned));
   const asSaved = await call('POST', '/opening/preview', { rows: grid({ equity: 1434050 }), date: D });
   wrap.ok('   the same rows previewed as a NEW opening name the entry that already holds them', asSaved.body.can_save === false && asSaved.body.refusals.some((r) => /already posted/.test(r.why)), JSON.stringify(asSaved.body.refusals));
