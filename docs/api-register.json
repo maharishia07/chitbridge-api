@@ -9374,7 +9374,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2613,
-   "hash": "8554052d8bbad92c",
+   "hash": "8becac43b1fd1791",
    "does": "Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.",
    "errors": {
     "count": 2,
@@ -9478,7 +9478,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | RE-SIGN 2026-12-04 PR#1692 PG-2/PG-3 at 8554052d8bbad92c: read the route diff and lib diffs (origin/develop...HEAD); one page (default 500 = the old cap, max 500, clamped, newest day first) with more + next + page + limit; suggestion and rule helpers extracted with the same output; seat gate unchanged; S47 clamp checked; 13 machine columns true on the sit-grund regeneration (the books routes not in the partial list); S47 says no key is added and names hasMoreOf (not in lib/page-limit): the more/next peek shape is the till REQ-1133 form, accepted here for these settings-sized lists, S47 wording to be amended in API-STANDARD.md (docs master, coordinator); new keys in FIELDS.md, api-output-shapes.json and web-api.json (CI regenerated)",
+    "signed_off_by_date": "cb-api 2026-12-05 PR#1743 stage2 RE-SIGN at 8becac43b1fd1791: diff read (routes/books.js reads the pack fx rule through lib/screen-words fxRuleOf; a research note now answers null). rule.standard, rule.tax_rate_rule and rule.official_name are now [string,null] in api-output-shapes.json (hand-widened type only, no key added or removed, matches the code and the FIELDS row). Statuses, codes and request keys unchanged, no raw error text. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12064,7 +12064,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2542,
-   "hash": "b1fa24d3d0efd670",
+   "hash": "8e6a5103ff911f22",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -12170,7 +12170,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-04 PR#1697 at b1fa24d3d0efd670 (head 1baeba257): diff origin/develop...HEAD read (routes/books.js, lib/books-credit-waits.js, contracts, FIELDS.md, error-codes). Route change = one key: credit_waiting added to the named res.json key list; value comes from the pack (returns.creditWaits), undefined and so OMITTED for a pack without it: additive, no status or existing key changed. Contract: optional object in api-output-shapes/web-api/books-answers. Lib refusal CREDIT_CLAIMS_TOO_MANY carries refused:true and is registered with a sentence. Wire test tests/books-credit-waits-wire.test.cjs (real Express, AU 1.0.5 and 1.0.4, both directions) runs and passes in CI run 47283496592; all 13 machine columns true on the head register row. Business rule (credit waits) belongs to accounting, not re-judged here.",
+    "signed_off_by_date": "cb-api 2026-12-05 PR#1743 stage2 RE-SIGN at 8e6a5103ff911f22: diff read (routes/books.js res.json adds period_choices; lib/books-return-notes withPickers + choicesOf; lib/books-return-registration owedPeriods; lib/books-start). period_choices is an array of {value,label,frequency,stagger}, OMITTED unless the pack names choices for a form that is not BAS or VAT201, so AU and AE answers are unchanged; listed in api-output-shapes.json and web-api.json, FIELDS row present, pinned both directions in tests/nz-return-w49-w52.test.cjs. Statuses, codes and request keys unchanged, no raw error text. 13 machine columns true. Business rules (W-51 owed periods, W-52 books start) belong to cb-accounting; not changed here.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
