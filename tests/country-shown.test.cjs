@@ -128,6 +128,26 @@ function apiFiles() {
   r = await run({ user_id: 'shopper-nochoice', display_name: 'shop', email: 'nc@example.com', context: { country: 'SG', currency_code: 'SGD', timezone: 'Asia/Singapore' } });
   ok('no country chosen (the web step 2 will require one): the guess alone is not refused, so an old client keeps registering', r.status === 200 && !!insertOf());
 
+  console.log('\n== no door stores a country the gate refuses: the guess is judged too (Athi 5 Dec, F5: an NZ guess registered an NZ shop while NZ was closed) ==\n');
+  const atNone = { installation: { country: null }, allowed: null, countries: CS.offered(await CS.atSignup()).filter((c) => c.code !== 'AU') };
+  const guessNZ = { country: 'NZ', currency_code: 'NZD', timezone: 'Pacific/Auckland' };
+  ok('offerAtRegister: a hidden country that arrives only as the browser guess (no installation country) is NOT stored: null, Country setup asks', SHOWN.offerAtRegister(guessNZ, undefined, atNone) === null);
+  ok('offerAtRegister: a shown guess (AE) still fills the blank', (SHOWN.offerAtRegister({ country: 'AE', timezone: 'Asia/Dubai' }, undefined, { installation: { country: null }, countries: [{ code: 'AE' }] }) || {}).country === 'AE');
+  ok('offerAtRegister: an installation country that is itself hidden or outside the envelope is not stored either', SHOWN.offerAtRegister(null, undefined, { installation: { country: 'NZ' }, countries: [{ code: 'AU' }] }) === null);
+  ok('guessCountryFor (verify): refuses a hidden / pack-less guess, lets a shown one fill a blank', SHOWN.guessCountryFor('NZ', atNone) === null && SHOWN.guessCountryFor('zz', atNone) === null && SHOWN.guessCountryFor('ae', { countries: [{ code: 'AE' }] }) === 'AE');
+  process.env.INSTALLATION_KEY = 'no-such-installation';
+  SQL = [];
+  r = await run({ user_id: 'shopper-guess-nz', display_name: 'shop', email: 'gnz@example.com', context: guessNZ });
+  const gi = insertOf();
+  ok('register carrying only an NZ guess (hidden) -> no NZ shop: country, money and zone are not stored', r.status === 200 && !!gi && !gi.params.includes('NZ') && !gi.params.includes('NZD'), gi && JSON.stringify(gi.params));
+  process.env.INSTALLATION_KEY = 'au-test';
+  const sourceOf = (f) => fs.readFileSync(path.join(API, f), 'utf8');
+  const ent = sourceOf('routes/entities.js'), sig = sourceOf('routes/signin.js');
+  ok('guard: POST /register runs countryGate before registerNew, and registerNew stores through offerAtRegister', /router\.post\('\/register',[^\n]*countryGate[^\n]*registerNew\);/.test(ent) && /country-shown'\)\.offerAtRegister\(/.test(ent));
+  ok('guard: verify fills a blank country only through guessCountryFor', /country-shown'\)\.guessCountryFor\(/.test(sig));
+  const writers = apiFiles().filter((f) => !/\.browser\.js$/.test(f.rel) && /country\s*=\s*COALESCE\(country,/.test(f.text) && !/country-shown/.test(f.text)).map((f) => f.rel);
+  ok('guard: every file that fills identities.country from a request (COALESCE(country, ...)) reads the one gate (lib/country-shown)', writers.length === 0, JSON.stringify(writers));
+
   console.log('\n══ a shop already registered in a now-hidden country keeps working ══\n');
   ok('the SHOWN register is read by the sign-up list only: resolveEntityGovernance and country-setup status / profile / save never call countryShown (only lib/country-shown.js does, once)',
     (() => {

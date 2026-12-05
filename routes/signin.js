@@ -659,10 +659,13 @@ async function verify(req, res) {
       try {
         const ctx = req.body.context && typeof req.body.context === 'object' ? req.body.context : null;
         if (ctx) {
-          const cc = /^[A-Za-z]{2}$/.test(String(ctx.country || '')) ? String(ctx.country).toUpperCase() : null;
-          const cur = require('../lib/country-setup').activeCurrency(ctx.currency_code); /* CUR-1b: the browser's guess is only ever an active ISO 4217 money */
+          const guessed = /^[A-Za-z]{2}$/.test(String(ctx.country || '')) ? String(ctx.country).toUpperCase() : null;
+          /* ⚠️ THE ONE GATE (lib/country-shown): a guessed country fills a BLANK only when a registrant may take it here; a refused guess takes its money and zone with it (never NZD on a shop with no country) */
+          const cc = guessed ? require('../lib/country-shown').guessCountryFor(guessed, await require('../lib/country-setup').atSignup()) : null;
+          const refusedGuess = !!guessed && !cc;
+          const cur = refusedGuess ? null : require('../lib/country-setup').activeCurrency(ctx.currency_code); /* CUR-1b: the browser's guess is only ever an active ISO 4217 money */
           /* ⚠️ an IANA zone, not free text — anything else is somebody's typing and would break every date we print */
-          const tz = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+){1,2}$/.test(String(ctx.timezone || '')) ? String(ctx.timezone) : null;
+          const tz = !refusedGuess && /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+){1,2}$/.test(String(ctx.timezone || '')) ? String(ctx.timezone) : null;
           const langs = Array.isArray(ctx.languages) ? ctx.languages.filter((x) => /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(x))).slice(0, 3) : [];
           if (cc || cur || tz) {
             await boundRead(query, identity.identity_id, 
