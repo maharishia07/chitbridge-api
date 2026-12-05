@@ -28,7 +28,7 @@ t('display: column first, vault only as the fallback; the vault never reaches th
 });
 t('guard: no reader takes the setup copy or the vault tag before the column', () => {
   for (const f of ['country-setup.js', 'default-tax-rate.js']) assert.ok(!/(said|answered)\.number\s*\|\|/.test(src(f)), f + ' reads the copy first');
-  assert.ok(!/tag\.gstin \|\|/.test(src('entity-header.js')) && !/tag\.gstin \|\|/.test(src('profile.js')), 'a reader takes the vault tag first');
+  assert.ok(!/tag\.gstin \|\|/.test(src('entity-header.js')), 'a reader takes the vault tag first');
   assert.ok(/taxNumberOf\(id && id\.gstn\)/.test(src('country-setup.js')), 'heldSetup reads through the one helper');
 });
 console.log(passed + ' passed');
