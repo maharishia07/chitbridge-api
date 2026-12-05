@@ -147,9 +147,9 @@ function apiFiles() {
   console.log('\n══ step 2 · Country setup reads the same list; a stored country is never re-judged ══\n');
   process.env.INSTALLATION_KEY = 'platform-0';
   const listed = (await SHOWN.setupCountries(null, {})).map((c) => c.code).sort();
-  ok('the setup step offers exactly AE AU IN for a shop with no country yet', JSON.stringify(listed) === '["AE","AU","IN"]', JSON.stringify(listed));
+  ok('the setup step offers exactly AE AU IN NZ for a shop with no country yet', JSON.stringify(listed) === '["AE","AU","IN","NZ"]', JSON.stringify(listed));
   const withOwn = (await SHOWN.setupCountries('SG', {})).map((c) => c.code).sort();
-  ok('a shop whose own stored country is hidden (SG) still sees it, besides the shown ones', JSON.stringify(withOwn) === '["AE","AU","IN","SG"]', JSON.stringify(withOwn));
+  ok('a shop whose own stored country is hidden (SG) still sees it, besides the shown ones', JSON.stringify(withOwn) === '["AE","AU","IN","NZ","SG"]', JSON.stringify(withOwn));
   ok("the gate's own read (constitution:false) keeps the plain pack list", (await SHOWN.setupCountries(null, { constitution: false })).length === regulation.list().length);
   const atNow = await CS.atSignup();
   const none = { country: { code: null } };
