@@ -1,0 +1,6 @@
+# Critique · FULLYEAR (full-year AU and NZ cafe shops through the doors) · 5 Dec 2026
+(a) Assumes: a back-dated year can be posted through HTTP doors: TRUE (sim-load-api in-process api + shop clock, tools/sim-load.cjs; auditshop-seed did a month). Kept sale_invoice/supplier_bill/events batch exist: TRUE (lib/books-manual-invoice.js). NZ pack loads: TRUE (lib/reg-nz.js, accounts-packs.PACKS.NZ). sim-load takes IN/AU/AE only: TRUE, so this is a new loader, not a flag.
+(b) Conflicts: none with DECISIONS; one seed idea (widen sim-load-api + seed-e firmPhase, no second api starter). Not copied: the day loop is new because sim-history posts ONE walk-in entry per day through postEntry; the walk needs bills (chits) so Trading, drill-down and the card/cash split are real.
+(c) Simpler: raise sim-history's plan to 365 days and call it done. Rejected: it has no invoices, wages, loan, bank statements or auditor questions.
+(d) Risks: data only on a SIT box (add-only, ' - demo' names, @test.chitbridge); no migration; engines untouched; the shop clock is the in-process one (SHOP_CLOCK_ALLOW), never set on a serving api.
+(e) VERDICT: BUILD WITH CHANGES: reuse sim-load-api, sim-plan.rng, seed-e firmPhase (widened with `queries`); new files tools/seed/full-year{,-plan}.cjs + full-year.sh.
