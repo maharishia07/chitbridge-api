@@ -14,7 +14,7 @@ let fail = 0;
 const ok = (name, cond) => { if (!cond) fail++; console.log((cond ? '   ok   ' : '   FAIL ') + name); };
 const now = Reg.packFor('AU'), old = Reg.packFor('AU', '1.0.3');
 const need = (pack, minor, day) => Rule.taxInvoiceOn(pack, minor, day).required;
-ok('the shipped AU pack is 1.0.6 (1.0.4 added the row, 1.0.5 and 1.0.6 keep it) and its row is exclusive', now.version === '1.0.6' && now.tax.taxInvoice.rows[0].exclusive === true);
+ok('the shipped AU pack is 1.0.7 (1.0.4 added the row, later versions keep it) and its row is exclusive', now.version === '1.0.7' && now.tax.taxInvoice.rows[0].exclusive === true);
 ok('1.0.4: A$82.50 needs no tax invoice, A$82.51 does (undated)', need(now, 8250) === false && need(now, 8251) === true);
 ok('1.0.4: the same on the bill\'s own day (dated)', need(now, 8250, '2026-11-12') === false && need(now, 8251, '2026-11-12') === true);
 ok('1.0.3 (a shop stamped before): the override keeps A$82.50 at no invoice, A$82.51 at yes (the pack reads >=)', need(old, 8250) === false && need(old, 8251) === true && need(old, 8250, '2026-11-12') === false);

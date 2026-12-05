@@ -31,20 +31,20 @@
     "convert": "1.96.0",
     "accounts-packs": "1.79.0",
     "receivables": "1.111.6",
-    "posting-voucher": "1.110.12",
-    "posting": "1.126.0",
+    "posting-voucher": "1.128.0",
+    "posting": "1.128.0",
     "ledger-read": "1.107.0",
     "ledger": "1.113.0",
     "bookpack": "1.110.0",
     "period": "1.82.0",
-    "gst-returns": "1.127.0",
+    "gst-returns": "1.128.0",
     "rail": "1.106.0",
     "workflow": "1.33.0",
     "pack-kit": "1.112.1",
     "reg-in": "1.112.1",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.127.0",
-    "reg-au-v104": "1.122.0",
+    "reg-au": "1.128.0",
+    "reg-au-v104": "1.128.0",
     "reg-ae-law": "1.116.0",
     "reg-ae": "1.116.0",
     "reg-sg": "1.110.0",
@@ -66,8 +66,10 @@
     "ledger-present": "1.113.0",
     "reg-nz-data": "1.116.0",
     "reg-nz": "1.116.0",
-    "reg-au-v105": "1.122.0",
-    "reg-au-v106": "1.127.0"
+    "reg-au-v105": "1.128.0",
+    "reg-au-v106": "1.128.0",
+    "reg-au-v107": "1.128.0",
+    "posting-pay-run": "1.128.0"
   },
   "adopt": {
     "money": [
@@ -275,6 +277,12 @@
     ],
     "reg-au-v106": [
       "lib/reg-au-v106.js"
+    ],
+    "reg-au-v107": [
+      "lib/reg-au-v107.js"
+    ],
+    "posting-pay-run": [
+      "lib/posting-pay-run.js"
     ]
   },
   "bundles": {
@@ -288,6 +296,7 @@
       "reg-au-v104",
       "reg-au-v105",
       "reg-au-v106",
+      "reg-au-v107",
       "reg-au",
       "reg-ae-law",
       "reg-ae",
@@ -335,19 +344,19 @@
     "convert": "55ecf63631a76502f85b36bb33f14432176ff014a64654b8548d2fd1503947eb",
     "accounts-packs": "08ee7a753735b46bd480582cf2035e88f4f676f0442ddf585c279616a9c3775a",
     "receivables": "c8f8c9a9fb651d875cc22bc2c92bff0f2db4edf0122db927701d54d6d0f29a61",
-    "posting-voucher": "a969f7e66c3a6ca4b88a6c3a3dbd51f93cb96ec2d08b3c7a3e48104f392eca99",
-    "posting": "efe8d07385baaf6c2465143d5d6957a4ed5b11fd30fd4e514201983a26ec9950",
+    "posting-voucher": "2694a499ae38e14407075e54867bd4bccf3298f1e94413542be343c607f5008d",
+    "posting": "3a5268784bb878a39e4abfd356298d518bdb853a2e18f596eb0f61da4457a666",
     "ledger-read": "174730caf1016487c37d7194f7266ef5274c22281988ca6cb4f1d0ca3583099e",
     "ledger": "6a08edafa22678d88687df57272445902ac3c5289d65facc621d034399d087e3",
     "bookpack": "8517804b461ec9e331531124e7884bc34a863696a0926113aa6044b1a636c0b2",
     "period": "ba398d52483d06484f10aa06c8451a26a2653e0822403103d5e66007d8772e0f",
-    "gst-returns": "98d34e4001b2cb05d1279388fc4b59ab509aaf57e73d5ab054bcf33a1cd7a78b",
+    "gst-returns": "b1fe7947847f82c1747b80803cecfc27444d6dde512416287127d397b9cbdbae",
     "rail": "ca9c8686b54971f0709e28b3d62dc6d36b7e9aa0c429518e02f34140d3d63aa4",
     "workflow": "f8c7a43048bc1b8453a1c2ec43b6eed7f619feee4c67eaba046c6cea370f0a5b",
     "pack-kit": "3359c0c40947e79ad4b13ff28c1a6b4aaad5e0623c764ed2fd45e9a76d7cd2d6",
     "reg-in": "f17a738ddc7ca1b0c5a2fffeff8399a1b91b1a36a30ec826c05b6ce073c26ac4",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
-    "reg-au": "309e69c2eb1f96facca5e371bece288c20a0aadeb31fe7c773c622ca28e8f579",
+    "reg-au": "c5a364644c57ef613f7c4514a172cd9a27e9aeb2e0c398872e89b1e2166316e7",
     "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
     "reg-ae": "6e36894711f5a44d448530d68fd3e6ea79d2fc6e6fcf3ca039e6ede3a1f3e63d",
     "reg-sg": "fb23b745ef13258f54bf9c72f38c397e28e3c4f7d461094587f39bbded8883bd",
@@ -371,6 +380,8 @@
     "reg-nz-data": "b06aa6446c6054740eb6df373636e4172e3a9171948f43e637ceae0c04324ae7",
     "reg-nz": "af52373f93b1d4fbbdabd05bee87bc6530b8f8d711eb27f76550d877c0ceb508",
     "reg-au-v105": "c2e279cec41b0623843d61ba0ed3dfdf5ddc9ee99e146a76c346508ab4da01f8",
-    "reg-au-v106": "c03bbb87edb404fe0e6951760a83cf03ffb8afa40619d73ffdac919e98e790b8"
+    "reg-au-v106": "c03bbb87edb404fe0e6951760a83cf03ffb8afa40619d73ffdac919e98e790b8",
+    "reg-au-v107": "a282ef70230f9671eca352f9c7765d366280d8ab8a77373d70c8d8f0ea755491",
+    "posting-pay-run": "5a62c9980d9ddb8326326da9ceb5ad4097bef10cf11b4b87c42327a384200a8f"
   }
 }
