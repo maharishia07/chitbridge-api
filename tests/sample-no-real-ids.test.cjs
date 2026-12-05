@@ -27,7 +27,7 @@ const hitsIn = (text) => KNOWN_REAL.filter((k) => patternOf(k.digits).test(text)
 /* the matcher itself: it finds each known-real number in every written form (a guard that cannot fail is no guard) */
 KNOWN_REAL.forEach((k) => {
   const d = k.digits;
-  [d, d.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4'), d.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, '$1-$2-$3-$4'), 'ABN ' + d + ',', '"' + d + '"'].forEach((form) => assert.ok(hitsIn('x ' + form + ' y').length === 1, 'the scan must see ' + form));
+  [d, d.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4'), d.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, '$1-$2-$3-$4'), 'ABN ' + d + ',', '"' + d + '"'].forEach((form) => assert.ok(hitsIn('x ' + form + ' y').some((h) => h.includes(' ' + d + ' ')), 'the scan must see ' + form));
 });
 assert.deepStrictEqual(hitsIn('a longer number ' + KNOWN_REAL[0].digits + '7 and 9' + KNOWN_REAL[0].digits), [], 'a longer digit run is not the number');
 /* the sample identity is made up: not on the list, and it passes the ABR modulus-89 check */
