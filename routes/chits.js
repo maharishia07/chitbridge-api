@@ -4328,7 +4328,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
       /* ⭐⭐ R01 — MAY I DO X ON THIS COPY, answered by the rail engine (lib/rail.js) over the facts of MY copy: one verdict per
          action, { ok:true } or { ok:false, why } with why from the vocabulary of the engine. The writing routes ask the same
          engine before they write, so a ✓ here is never refused there. A host paints this; it never computes it. */
-      actions: require('../lib/rail-status').forWithdrawn(
+      actions: railStatus.forWithdrawn(
         railActions.forBill(_doc, bundle.books_wait, railActions.actions({ held: true, received: bundle.my_received || null, sender: !!(data.header.rows[0] && String(data.header.rows[0].sender_entity_id) === String(entity_id)) }, railActions.meOf(req))),
         data.header.rows[0], bundle.participants, entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder */
       ),
