@@ -134,12 +134,13 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     assert.strictEqual(CALLS.addDays('2026-10-15', 3), '2026-10-18');
   });
   await ita('W-46: a lead moved to Customer leaves the untouched-leads list', async () => {
-    const before = (await t.get('/calls')).body.calls.filter((c) => c.src === 'new').map((c) => c.party_id);
-    assert.ok(before.includes(P(1)), 'Lead Lata is an untouched lead');
-    MEM.push({ membership_id: 'mc', entity_id: 'E1', item_id: P(1), kind: 'lead_stage', grp: 'customer', at: new Date().toISOString() });
+    D.cust.push(cs(row({ party_id: P(20), display_name: 'Fresh Fatima' }), 'lead', 0));   /* nobody has called her: an untouched lead */
+    const before = (await t.get('/calls')).body.calls.map((c) => c.party_id);
+    assert.ok(before.includes(P(20)), 'Fresh Fatima is an untouched lead');
+    MEM.push({ membership_id: 'mc', entity_id: 'E1', item_id: P(20), kind: 'lead_stage', grp: 'customer', at: new Date().toISOString() });
     const after = (await t.get('/calls')).body.calls.map((c) => c.party_id);
-    assert.ok(!after.includes(P(1)), 'moved to Customer: gone from the call desk');
-    MEM.pop();
+    assert.ok(!after.includes(P(20)), 'moved to Customer: gone from the call desk');
+    MEM.pop(); D.cust.pop();
   });
   await ita('the call desk SQL copies the stage, supplier and trade parts of isLead and says so: change one side and this fails', async () => {
     const fs = require('fs'), crmSrc = fs.readFileSync(path.join(API, 'lib/crm.js'), 'utf8'), sql = fs.readFileSync(path.join(API, 'lib/crm-calls.js'), 'utf8');
