@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * tests/bank-sale-chit-door.test.cjs — B2 (laneBankAnswers, 5 Dec 2026): a customer sale raised from a bank line is a counter-style bill through POST /chits/send with business_json.bank_line 'bank:<fp>-<n>'.
  * Contract: (1) the rail number step numbers such a bill (blank bill_no) from the seller's series, exactly like a rail invoice, while a plain till bill with no bank_line stays the till's own (never numbered here);
@@ -83,4 +84,4 @@ const res = { locals: {}, once() {} };
     assert.strictEqual(req.body.business_json.number_assigned, undefined);
   });
   console.log(pass + ' passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
