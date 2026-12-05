@@ -41,20 +41,20 @@ const { RUN, newShop, sale, same } = require('./lib/books-realdb.cjs');
       const got = (await ledger()).b.months.map((band) => [band.month, band.debit_minor, band.credit_minor]);
       expect(want.length === 2 && same(got, want), 'api ' + JSON.stringify(got) + ' vs owner statement ' + JSON.stringify(want));
     });
-    await kase('LM-4', 'AU shop, accrual: a sale paid A$1,100.00 (GST 100.00) and a purchase unpaid A$550.00 (GST 50.00) in October -> still to pay 5000 (output 10000 less input 5000); gstStillToPay equals gstPayableAt', async () => {
+    await kase('LM-4', 'AU shop, accrual: a sale paid A$1,100.00 (GST 100.00) and a purchase unpaid A$55.00 (GST 5.00, under the A$82.50 tax-invoice threshold, so no credit wait) in October -> still to pay 9500 (output 10000 less input 500); gstStillToPay equals gstPayableAt', async () => {
       const au = await freshShop(RUN + 'a', 'Still owed au', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' } });
       ok(await j('/api/books/enable', { method: 'POST', token: au.token }), 'books on');
       const sup = ok(await j('/api/relationships/suppliers', { method: 'POST', token: au.token, body: { name: 'Cash basis supplier ' + RUN } }), 'supplier').b.supplier || {};
       const supplier = sup.supplier_identity_id || sup.supplier_entity_id || sup.party_id || sup.id;
       expect(supplier, 'no supplier id');
       const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + tag;
-      const sold = await Books.postEntry(null, au.entity, { type: 'sale_bill', date: '2026-09-10', currency: 'AUD', party: null, source_chit_id: chit('0041'), by_rate: [{ rate: 10, taxable: 1000, gst: 100 }], paid: { cash: 1100 }, round_off: 0, source_ref: 'bill:' + RUN + ':a1' });
-      const bought = await Books.postEntry(null, au.entity, { type: 'purchase_bill', ref: 'P' + RUN, date: '2026-09-10', currency: 'AUD', party: supplier, source_chit_id: chit('0042'), by_rate: [{ rate: 10, taxable: 500, gst: 50 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + 'a2' });
+      const sold = await Books.postEntry(null, au.entity, { type: 'sale_bill', date: '2026-10-10', currency: 'AUD', party: null, source_chit_id: chit('0041'), by_rate: [{ rate: 10, taxable: 1000, gst: 100 }], paid: { cash: 1100 }, round_off: 0, source_ref: 'bill:' + RUN + ':a1' });
+      const bought = await Books.postEntry(null, au.entity, { type: 'purchase_bill', ref: 'P' + RUN, date: '2026-10-10', currency: 'AUD', party: supplier, source_chit_id: chit('0042'), by_rate: [{ rate: 10, taxable: 50, gst: 5 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + 'a2' });
       expect(sold && !sold.refused && !sold.error && bought && !bought.refused && !bought.error, 'not posted: ' + JSON.stringify([sold, bought]).slice(0, 300));
       const { withEntity } = require('../db'), Period = require('../lib/books-period'), StillOwed = require('../lib/books-still-owed');
-      const shop = { country: 'AU', currency: 'AUD' }, pack = Books.packOf(shop), month = { fy: '2026-27', period: 3, end: '2026-09-30' }; /* September: before the AU pack 1.0.6 date (1 Oct 2026), so the 1.0.5 credit wait on a purchase with no tax invoice is not in play; this case is the still-to-pay fold */
-      const got = await withEntity(au.entity, async (handle) => ({ still: await StillOwed.gstStillToPay(handle, au.entity, shop, pack, month, '2026-12-05'), payable: (await Period.gstPayableAt(handle, au.entity, shop, '2026-09-30', null)).payable_minor }));
-      expect(got.payable === 5000, 'gstPayableAt is ' + got.payable + ', hand-computed 5000 (output 10000 less input credit 5000)');
+      const shop = { country: 'AU', currency: 'AUD' }, pack = Books.packOf(shop), month = { fy: '2026-27', period: 4, end: '2026-10-31' }; /* AU pack 1.0.6 is in force from 1 Oct 2026 and carries 1.0.5's credit wait: a purchase over A$82.50 with no tax invoice would wait, so this case buys under the threshold */
+      const got = await withEntity(au.entity, async (handle) => ({ still: await StillOwed.gstStillToPay(handle, au.entity, shop, pack, month, '2026-12-05'), payable: (await Period.gstPayableAt(handle, au.entity, shop, '2026-10-31', null)).payable_minor }));
+      expect(got.payable === 9500, 'gstPayableAt is ' + got.payable + ', hand-computed 9500 (output 10000 less input credit 500)');
       expect(got.still === got.payable, 'gstStillToPay ' + got.still + ' vs gstPayableAt ' + got.payable);
     });
   } finally { await pg.end(); }
