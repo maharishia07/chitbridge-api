@@ -80,16 +80,16 @@ function apiFiles() {
   console.log('\n══ REQ-COUNTRY-FIRST 5.1 · the SHOWN register ══\n');
   ok('COUNTRY_SHOWN is frozen', Object.isFrozen(G.COUNTRY_SHOWN));
   ok('AU, IN, AE are shown (Athi 30 Nov: "show AU, IN and AE at launch")', G.countryShown('AU') && G.countryShown('IN') && G.countryShown('AE') && G.countryShown('au'));
-  ok('NZ is NOT shown ("NZ once proven")', G.countryShown('NZ') === false && G.COUNTRY_SHOWN.NZ === false);
+  ok('NZ is shown (Athi 5 Dec 2026: open NZ on develop for the AU+NZ walk)', G.countryShown('NZ') === true && G.COUNTRY_SHOWN.NZ === true);
   ok('every other pack and every odd value is hidden: SG MY US JP FR ZZ "" null undefined constructor __proto__ toString',
     ['SG', 'MY', 'US', 'JP', 'FR', 'ZZ', '', null, undefined, 'constructor', '__proto__', 'toString'].every((c) => G.countryShown(c) === false));
-  ok('the shown set is exactly AE AU IN', JSON.stringify(Object.keys(G.COUNTRY_SHOWN).filter((c) => G.COUNTRY_SHOWN[c]).sort()) === '["AE","AU","IN"]');
+  ok('the shown set is exactly AE AU IN NZ', JSON.stringify(Object.keys(G.COUNTRY_SHOWN).filter((c) => G.COUNTRY_SHOWN[c]).sort()) === '["AE","AU","IN","NZ"]');
 
   console.log('\n══ the one list: registered ∩ shown ∩ envelope ══\n');
   process.env.INSTALLATION_KEY = 'platform-0';
   const at = await CS.atSignup();
   const codes = at.countries.map((c) => c.code).sort();
-  ok('atSignup offers exactly AE AU IN', JSON.stringify(codes) === '["AE","AU","IN"]', JSON.stringify(codes));
+  ok('atSignup offers exactly AE AU IN NZ', JSON.stringify(codes) === '["AE","AU","IN","NZ"]', JSON.stringify(codes));
   const hiddenPacks = regulation.list().map((p) => p.id).filter((c) => !G.countryShown(c));
   ok('the other registered packs exist and are hidden, not missing (' + hiddenPacks.join(' ') + ')', hiddenPacks.length > 0 && hiddenPacks.every((c) => codes.indexOf(c) < 0));
   ok('GET /constitutions reads the same list: offered(at) rows are atSignup\'s rows', CS.offered(at).map((c) => c.code).sort().join() === codes.join());
@@ -112,8 +112,8 @@ function apiFiles() {
   await refused('Narnia', 'NO_COUNTRY_PACK');
   SQL = [];
   const nz = await run({ user_id: 'shopper-nz', display_name: 'shop', email: 'nz@example.com', country: 'NZ' });
-  ok('register with NZ → 422 refused (NO_COUNTRY_PACK until engines #186 lands, COUNTRY_NOT_OFFERED after; never stored)',
-    nz.status === 422 && ['NO_COUNTRY_PACK', 'COUNTRY_NOT_OFFERED'].indexOf((nz.body || {}).code) >= 0 && !insertOf(), JSON.stringify(nz.body));
+  ok('register with NZ → accepted now that NZ is shown (Athi 5 Dec 2026), never the 422 refusal',
+    nz.status === 200 && !!insertOf(), JSON.stringify(nz.body));
 
   console.log('\n══ a shown country registers; the guess is only a suggestion ══\n');
   process.env.INSTALLATION_KEY = 'au-test';
