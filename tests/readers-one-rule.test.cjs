@@ -122,7 +122,11 @@ for (const figure of REGISTER.figures) {
 const booksText = read('routes/books.js');
 const handlerOf = (route) => {
   const tail = route.replace(/^GET \/api\/books/, ''), at = booksText.indexOf("router.get('" + tail + "'");
-  return at < 0 ? null : booksText.slice(at, booksText.indexOf('\nrouter.', at + 10));
+  if (at < 0) return null;
+  const body = booksText.slice(at, booksText.indexOf('\nrouter.', at + 10));
+  /* a route mounted with a named handler (duesRoute(false)) is what that handler does: follow it to its const, so moving a handler out of the route line does not hide its reads */
+  const named = /\b(\w+Route)\(/.exec(body), from = named ? booksText.indexOf('const ' + named[1] + ' =') : -1;
+  return from < 0 ? body : body + booksText.slice(from, booksText.indexOf('\nrouter.', from));
 };
 t('figures: an as-at word the register states for a /api/books route is what its handler does', () => {
   const wrong = [];
