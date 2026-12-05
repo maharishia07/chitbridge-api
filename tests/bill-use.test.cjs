@@ -157,10 +157,10 @@ const BROOM = { line_id: 'l2', particulars: 'Shop broom', quantity: 1, unit: 'pi
       && has(lo, ['6190', 15000, 0]) && has(lo, ['2100', 0, 17400]) && !ent('chit:o1:use').length, JSON.stringify(lo));
 
     /* W-27 decision (c): a bill for the shop's use may name its expense class on acceptance (a firm's fee on Professional fees 6120); no class = the shop's own, as before */
-    bill('f1', [BROOM], [{ how: 'On credit', amount: 56 }], { bill: 'use', expense_class: 'professional' });
-    await K.afterChit(CUST, 'f1', CUST);
-    const lf = lines(ent('chit:f1')[0]);
-    ok('a bill for use naming expense_class professional: Dr 6120 50 + input GST 3 + 3 · Cr Creditors 56 (never 6190)', ent('chit:f1')[0] && ent('chit:f1')[0].event_type === 'expense'
+    bill('fee27', [BROOM], [{ how: 'On credit', amount: 56 }], { bill: 'use', expense_class: 'professional' });
+    await K.afterChit(CUST, 'fee27', CUST);
+    const lf = lines(ent('chit:fee27')[0]);
+    ok('a bill for use naming expense_class professional: Dr 6120 50 + input GST 3 + 3 · Cr Creditors 56 (never 6190)', ent('chit:fee27')[0] && ent('chit:fee27')[0].event_type === 'expense'
       && has(lf, ['6120', 5000, 0]) && !has(lf, ['6190', 5000, 0]) && has(lf, ['2100', 0, 5600]), JSON.stringify(lf));
 
     bill('c1', [BROOM], [{ how: 'Cash', amount: 56 }], { bill: 'use' });
