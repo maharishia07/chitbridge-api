@@ -111,11 +111,11 @@ function payOn(day, cfg, index) {
   return out;
 }
 
-/** the plan: { cfg, days, suppliers, customers, loan, expect } */
-function plan(country, seed) {
+/** the plan: { cfg, days, last, suppliers, customers, loan, expect }; endDay (optional) runs the plan on past the financial year's end (the same seed: the first year is the same days) */
+function plan(country, seed, endDay) {
   const cfg = CAFES[country];
   if (!cfg) throw new Error('full-year plan: country ' + country + ' is not AU or NZ');
-  const rnd = rng(Number(seed) || 11), loan = loanPlan(cfg), all = daysOf(cfg.fyStart, cfg.fyEnd);
+  const rnd = rng(Number(seed) || 11), loan = loanPlan(cfg), last = endDay || cfg.fyEnd, all = daysOf(cfg.fyStart, last);
   const days = all.map((day, index) => {
     const open = !HOLIDAYS.includes(day.slice(5)) && !(country === 'AU' && day === '2026-04-03') && !(country === 'NZ' && day === '2026-04-03');
     const row = { day, index, open, cash: 0, card: 0, cashLines: null, cardLines: null, bills: [], invoices: [], petty: [], events: [] };
@@ -129,14 +129,14 @@ function plan(country, seed) {
       row.invoices = invoicesOn(day, rnd);
       if (rnd() < 0.45) row.petty.push({ amount: 1200 + Math.floor(rnd() * 5000), class: ['sundry_expense', 'transport', 'repairs', 'sundry_expense'][Math.floor(rnd() * 4)] });
     }
-    row.events = fixedOn(day, cfg, loan, cfg.fyEnd).concat(payOn(day, cfg, index));
+    row.events = fixedOn(day, cfg, loan, last).concat(payOn(day, cfg, index));
     if (day === loan.taken) row.events.push({ kind: 'loan', amount: loan.amount, ref: 'LOAN-001', lender: country === 'AU' ? 'Metro Business Bank' : 'Kauri Business Bank', name: 'loan taken' });
     if (day === dayAdd(cfg.fyStart, 150)) row.events.push({ kind: 'capital', amount: 20000, name: 'owner capital' });
     if (day === dayAdd(cfg.fyStart, 270)) row.events.push({ kind: 'drawings', amount: 8000, from: 'bank', name: 'owner drawings (holiday)' });
     return row;
   });
   settle(days, cfg);
-  return { cfg, days, suppliers: SUPPLIERS, customers: CUSTOMERS, loan, menu: MENU, expect: expectOf(days) };
+  return { cfg, days, last, suppliers: SUPPLIERS, customers: CUSTOMERS, loan, menu: MENU, expect: expectOf(days) };
 }
 /** a supplier bill's gross (cents): the taxable plus its tax at the rate */
 const grossOf = (bill, rate) => bill.taxable + cents((bill.taxable * rate) / 100);

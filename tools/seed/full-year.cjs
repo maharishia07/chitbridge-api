@@ -22,6 +22,7 @@ const arg = (name, fallback) => {
 };
 const COUNTRY = String(arg('country', 'AU')).toUpperCase(), SHOP = String(arg('shop', '')).toLowerCase(), SEED = Number(arg('seed', 11));
 const NAME = String(arg('name', 'Demo Cafe')).replace(/( - demo)?$/, ' - demo');
+const TO = arg('to', ''), CONTINUE = process.argv.includes('--continue'); /* --to <day>: run the plan on to that day · --continue: the shop exists, post only what comes after its financial year */
 const DB = arg('db', ''), API_DB = arg('api-db', DB), FIRM = arg('firm', ''), DRY = process.argv.includes('--dry');
 const MAIL = process.env.SEED_MAIL_DOMAIN || 'test.chitbridge', CODE_RAW = process.env.TESTER_CODE || process.env.DEV_OTP || '123456';
 /** the sign-in code: a tester code may carry a {yymmdd}/{yyyymmdd} slot the api fills with the SHOP CLOCK's day (lib/dev-otp), and the loader's clock is back-dated, so it is filled the same way */
@@ -48,7 +49,7 @@ async function main() {
   if (!DRY && !DB) refuse('say the database: --db postgres://…');
   if (!DRY && !sim.localOnly(DB).ok) refuse(sim.localOnly(DB).why);
   if (!/^[a-z][a-z0-9]{7,19}$/.test(SHOP) && !DRY) refuse('--shop is 8–20 lowercase letters or digits');
-  const P = Plan.plan(COUNTRY, SEED), cfg = P.cfg;
+  const P = Plan.plan(COUNTRY, SEED, TO || undefined), cfg = P.cfg;
   if (DRY) return console.log(JSON.stringify({ country: COUNTRY, fy: cfg.fyStart + '..' + cfg.fyEnd, expect: P.expect }, null, 1));
   const h = await start();
   await h.run(P);
@@ -76,6 +77,7 @@ async function run(x) {
   const email = SHOP + '@' + MAIL;
   CLOCK.set(at(cfg.fyStart, 8, 0));
   const found = (await sql(`SELECT identity_id FROM identities WHERE LOWER(user_id) = $1`, [SHOP])).rows[0];
+  if (CONTINUE) return resume(x, { at, email, sql, CLOCK });
   if (found && (await sql(`SELECT 1 FROM journal_entry WHERE entity_id = $1 AND source_ref LIKE 'opening:fullyear/%' LIMIT 1`, [found.identity_id])).rows.length) {
     say(SHOP + ' already holds its full year: nothing written');
     return process.exit(0);
@@ -86,6 +88,46 @@ async function run(x) {
   await pool.end();
   say('DONE · sign in as ' + email + ' (tester code)');
   process.exit(0);
+}
+
+/** the shop already holds its year (a first run): post the days after the year, from the plan's own state, and read back */
+async function resume(x, k) {
+  const shop = await resumeShop(x, k);
+  const from = x.P.cfg.fyEnd;
+  await postYear(x, shop, k, { after: from });
+  await door_drain(x);
+  await readBack(x, shop, k);
+  await x.pool.end();
+  say('DONE (continued to ' + x.P.last + ') · ' + k.email);
+  process.exit(0);
+}
+
+const door_drain = (x) => x.door.drain();
+
+/** sign in as the shop (login mode, the tester code) and read back its handles: parties, items, the chart, the seller */
+async function resumeShop(x, k) {
+  const { door, pack, P } = x, cfg = P.cfg, { must, callApi } = door;
+  k.CLOCK.set(k.at(dayAdd(cfg.fyEnd, 1), 8, 0));
+  await callApi('/api/signin/ask', { method: 'POST', body: { user_id: SHOP, mode: 'login' } });
+  const verified = must(await callApi('/api/signin/verify', { method: 'POST', body: { user_id: SHOP, mode: 'login', otp: codeNow() } }), 'sign in').b;
+  const token = verified.token, shopId = String((verified.entity && verified.entity.identity_id) || (verified.identity && verified.identity.identity_id));
+  const accounts = must(await callApi('/api/books/accounts', { token }), 'chart').b.accounts;
+  const parties = await mintParties(x, token, shopId, k);
+  const listed = must(await callApi('/api/products?limit=200', { token }), 'products').b, rows = listed.items || listed.products || listed.rows || [];
+  const items = rows.map((r) => ({ id: r.item_id || r.id, name: String((r.item_data || r).name || '') }));
+  return shopHandles(x, { token, shopId, accounts, parties, items, k });
+}
+
+/** the handles every posting needs, whether the shop was just opened or already there */
+async function shopHandles(x, h) {
+  const { door, pack, P } = x, cfg = P.cfg, { must, callApi } = door, token = h.token, shopId = h.shopId;
+  const code = (role) => (h.accounts.find((a) => a.role === role) || {}).code;
+  const me = must(await callApi('/api/entities/me', { token }), 'me').b, meRow = me.entity || me.identity || me;
+  const taxNo = meRow.gstn || h.taxNo;
+  const taxLines = require(path.join(API, 'lib', 'tax-lines'));
+  const seller = taxLines.partyOf({ gstn: taxNo, display_name: meRow.display_name, country: meRow.country || COUNTRY, policy_flags: meRow.policy_flags }, { entity_id: shopId });
+  const supNos = [1, 2, 3, 4].map((skip) => taxNumberFor(pack, COUNTRY === 'AU' ? '6412345' : '9200000', COUNTRY === 'AU' ? 11 : 9, skip)); /* the landlord, power, phone and insurer: their own tax numbers, as a claimed credit needs */
+  return { supNos, token, shopId, books: require(path.join(API, 'lib', 'books')), bankCode: code('bank'), cashCode: code('cash'), parties: h.parties, items: h.items, taxNo, seller, rate: cfg.rate, currency: pack.currency };
 }
 
 /** register, country setup, books on, opening, parties, shelf → the shop's handles */
@@ -107,20 +149,16 @@ async function openShop(x, k) {
   must(await callApi('/api/books/opening', { method: 'POST', token, body: { date: cfg.fyStart, client_ref: 'opening:fullyear/' + COUNTRY + '/seed-' + SEED, rows: [{ code: code('cash'), dr_minor: open.cash }, { code: code('bank'), dr_minor: open.bank }, { code: code('capital'), cr_minor: open.capital }] } }), 'opening');
   const parties = await mintParties(x, token, shopId, k);
   const items = await shelf(x, token);
-  say('shop ' + SHOP + ' · ' + COUNTRY + ' ' + pack.currency + ' · ' + cfg.fyStart + ' to ' + cfg.fyEnd + ' · tax no ' + taxNo);
-  const me = must(await callApi('/api/entities/me', { token }), 'me').b, meRow = me.entity || me.identity || me;
-  const taxLines = require(path.join(API, 'lib', 'tax-lines'));
-  const seller = taxLines.partyOf({ gstn: meRow.gstn || taxNo, display_name: meRow.display_name, country: meRow.country || COUNTRY, policy_flags: meRow.policy_flags }, { entity_id: shopId });
-  const supNos = [1, 2, 3, 4].map((skip) => taxNumberFor(pack, COUNTRY === 'AU' ? '6412345' : '9200000', COUNTRY === 'AU' ? 11 : 9, skip)); /* the landlord, power, phone and insurer: their own tax numbers, as a claimed credit needs */
-  return { supNos, token, shopId, books, bankCode: code('bank'), cashCode: code('cash'), parties, items, taxNo, seller, rate: cfg.rate, currency: pack.currency };
+  say('shop ' + SHOP + ' · ' + COUNTRY + ' ' + pack.currency + ' · ' + cfg.fyStart + ' to ' + P.last + ' · tax no ' + taxNo);
+  return shopHandles(x, { token, shopId, accounts, parties, items, taxNo, k });
 }
 
 /** the suppliers and customers: through the one party list, then their ids */
 async function mintParties(x, token, shopId, k) {
   const { callApi } = x.door;
   const said = (reply, what) => { if (reply.status >= 300) console.log('   RED  ' + what + ' ' + reply.status + ' ' + JSON.stringify(reply.b).slice(0, 220)); };
-  for (const s of x.P.suppliers) said(await callApi('/api/relationships/suppliers', { method: 'POST', token, body: { name: s.name } }), 'supplier ' + s.name);
-  for (const [n, c] of x.P.customers.entries()) said(await callApi('/api/relationships/customers', { method: 'POST', token, body: { name: c.name, phone: x.P.cfg.phone.slice(0, -2) + String(10 + n + Number(SEED % 7) * 8) } }), 'customer ' + c.name); /* one phone per customer: the party list refuses a number it already holds */
+  if (!CONTINUE) for (const s of x.P.suppliers) said(await callApi('/api/relationships/suppliers', { method: 'POST', token, body: { name: s.name } }), 'supplier ' + s.name);
+  if (!CONTINUE) for (const [n, c] of x.P.customers.entries()) said(await callApi('/api/relationships/customers', { method: 'POST', token, body: { name: c.name, phone: x.P.cfg.phone.slice(0, -2) + String(10 + n + Number(SEED % 7) * 8) } }), 'customer ' + c.name); /* one phone per customer: the party list refuses a number it already holds */
   const rows = (await k.sql(`SELECT identity_id, display_name FROM identities WHERE parent_entity_id = $1`, [shopId])).rows;
   const idOf = (name) => (rows.find((r) => r.display_name === name) || {}).identity_id;
   const sup = x.P.suppliers.map((s) => idOf(s.name)), cus = x.P.customers.map((c) => idOf(c.name));
@@ -140,10 +178,10 @@ async function shelf(x, token) {
 }
 
 /** the year, day by day, in the order a shop lives it */
-async function postYear(x, shop, k) {
-  const state = { cashSince: 0, cardSince: 0, bills: 0, entries: 0, refused: 0, closedReturn: false, statements: 0 };
-  const log = [];
-  for (const row of x.P.days) {
+async function postYear(x, shop, k, opt) {
+  const after = opt && opt.after;
+  const state = Object.assign({ cashSince: 0, cardSince: 0, bills: 0, entries: 0, refused: 0, closedReturn: !!after, statements: 0 }, after ? bankingStateAt(x.P.days, after) : {});
+  for (const row of x.P.days.filter((r) => !after || r.day > after)) {
     k.CLOCK.set(k.at(row.day, 9, 0));
     if (row.open) await tillDay(x, shop, row, state, k);
     await bookDay(x, shop, row, state, k);
@@ -153,6 +191,19 @@ async function postYear(x, shop, k) {
   }
   say('year posted: ' + state.entries + ' door posts, ' + state.bills + ' bills, ' + state.refused + ' refused, ' + state.statements + ' statements');
   shop.state = state;
+}
+/** the weekly banking's running sums as they stood at the end of a day (the same rule the loop applies), so a continuation banks what the first run left in the till */
+function bankingStateAt(days, lastDay) {
+  let cashSince = 0, cardSince = 0;
+  for (const r of days.filter((d) => d.day <= lastDay)) {
+    cashSince += r.cash - r.petty.reduce((n, p) => n + p.amount, 0);
+    cardSince += r.card;
+    if (weekdayOf(r.day) === 1) {
+      if (cardSince > 0) cardSince = 0;
+      if (cashSince > 50000) cashSince = 30000;
+    }
+  }
+  return { cashSince, cardSince };
 }
 const weekdayOf = (day) => Plan.weekday(day);
 const nextDay = (day) => dayAdd(day, 1);
@@ -169,7 +220,8 @@ function invoiceFor(shop, lines, atText, buyerName) {
 async function tillDay(x, shop, row, state, k) {
   const { callApi, drain } = x.door, rollup = require(path.join(API, 'lib', 'rollup')), todays = [];
   for (const [how, lines, seq] of [['cash', row.cashLines, 1], ['card', row.cardLines, 2]]) {
-    const atText = k.at(row.day, 10 + seq * 3, row.index % 60), no = 'C1/' + row.day.slice(2, 4) + '/' + String(++state.bills).padStart(5, '0');
+    const atText = k.at(row.day, 10 + seq * 3, row.index % 60), no = 'C1/' + row.day.slice(2, 4) + '/' + String(row.index * 2 + seq).padStart(5, '0'); /* one number per bill from its day's place in the plan: a continuation never repeats one */
+    state.bills++;
     const made = invoiceFor(shop, lines, atText, 'Walk-in');
     const body = { recipients: [{ self: true, name: 'self' }], purpose: 'order', subject: 'Counter sale ' + no, manual_subject: 'Counter sale ' + no, client_ref: no,
       business_json: { customer: { name: 'Walk-in' }, till: { id: 'C1', name: 'Counter 1', host: 'full-year', by: null }, bill_no: no, billed_at: atText, catalogue_version: null,
@@ -194,7 +246,7 @@ async function bookDay(x, shop, row, state, k) {
   for (const bill of row.bills) await supplierBill(x, shop, row, bill, state);
   const events = [];
   row.invoices.forEach((inv) => events.push(invoiceEvent(x, shop, row, inv)));
-  row.petty.forEach((p, n) => events.push({ event: 'expense', class: p.class, amount: major(p.amount), paid_from: 'cash', date: row.day, client_ref: 'fy:petty:' + row.day + ':' + n, narration: 'Cash purchase (' + p.class.replace('_', ' ') + ')' }));
+  row.petty.forEach((p, n) => { state.cashSince -= p.amount; events.push({ event: 'expense', class: p.class, amount: major(p.amount), paid_from: 'cash', date: row.day, client_ref: 'fy:petty:' + row.day + ':' + n, narration: 'Cash purchase (' + p.class.replace('_', ' ') + ')' }); }); /* the till's cash paid out is not there to bank */
   row.events.forEach((e, n) => { const ev = fixedEvent(x, shop, row, e, n); if (ev) events.push(ev); });
   if (events.length) await batch(x, shop, events, state);
   for (const pay of row.pays) await payment(x, shop, row, 'out', shop.parties.sup[pay.s], pay.cents, 'supplier ' + pay.s, state);
@@ -279,7 +331,7 @@ async function bankStatement(x, shop, lastDay, state, k) {
   const call = x.door.callApi, token = shop.token, from = lastDay.slice(0, 8) + '01', crypto = require('crypto');
   const ledger = (await call('/api/books/ledger/' + shop.bankCode + '?from=' + from + '&to=' + lastDay, { token })).b;
   const lines = (ledger.lines || []).map((l) => [l.date, String(l.what || '').replace(/[,\n]/g, ' '), l.cr_minor || 0, l.dr_minor || 0]);
-  const open = lastDay >= dayAdd(x.P.cfg.fyEnd, -45); /* the last two months of the year */
+  const open = lastDay >= dayAdd(x.P.last, -45); /* the last two months of the run */
   const extra = open ? [[lastDay, 'Account keeping fee', 1200, 0], [lastDay, 'Direct credit ref 4471 unknown', 0, 24550], [lastDay, 'Interest', 0, 317]] : [];
   const rows = lines.concat(extra);
   const closing = Number(ledger.closing_minor) + extra.reduce((n, r) => n + r[3] - r[2], 0);
@@ -305,7 +357,7 @@ async function closeFirstReturn(x, shop, lastDay, state) {
 
 /** the auditor firm, its grants, and two or three questions on real entries; then the read-back */
 async function closing(x, shop, k) {
-  k.CLOCK.set(k.at(dayAdd(x.P.cfg.fyEnd, 3), 9, 0));
+  k.CLOCK.set(k.at(dayAdd(x.P.cfg.fyEnd, 3), 9, 0)); /* the firm's questions are on the financial year's entries, asked just after it */
   await x.door.drain();
   if (FIRM) {
     const seedE = require('./seed-e.cjs');
@@ -319,7 +371,7 @@ async function closing(x, shop, k) {
 /** reads only: the books must balance and the counts must be the plan's */
 async function readBack(x, shop, k) {
   const call = x.door.callApi, token = shop.token, cfg = x.P.cfg;
-  const tb = (await call('/api/books/trial-balance?asOf=' + cfg.fyEnd, { token })).b;
+  const tb = (await call('/api/books/trial-balance?asOf=' + x.P.last, { token })).b;
   const n = (await k.sql(`SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1`, [shop.shopId])).rows[0].n;
   const walk = (await k.sql(`SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1 AND event_type = 'walkin_day'`, [shop.shopId])).rows[0].n;
   say('read-back · entries ' + n + ' · walk-in days ' + walk + ' (plan ' + x.P.expect.openDays + ') · trial balance ' + JSON.stringify({ balanced: tb.balanced, dr: tb.total_dr_minor || tb.dr_minor, cr: tb.total_cr_minor || tb.cr_minor }));

@@ -17,10 +17,10 @@ trialdb)
   docker exec $DBC pg_dump -U postgres -s chitbridge | docker exec -i $DBC psql -U postgres -d bm_fullyear -q >/dev/null 2>$W/out/trialdb.err || true
   docker exec $DBC psql -U postgres -d bm_fullyear -Atc "select count(*) from information_schema.tables where table_schema='public'" ;;
 run)
-  DBN=$2; COUNTRY=$3; SHOP=$4; NAME=$5; SEED=${6:-11}; FIRM=${7:-}
+  DBN=$2; COUNTRY=$3; SHOP=$4; NAME=$5; SEED=${6:-11}; FIRM=${7:-}; EXTRA=${8:-}
   docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' $APIC | grep -vE '^(DATABASE_URL|NODE_ENV|PORT|HOST|SOURCE_COMMIT|RATE_LIMIT_MAX|DEV_OTP|JWT_SECRET)=' > $W/env.txt; chmod 600 $W/env.txt
   ADMIN=$(urlfor "$DBN" admin); APIU=$(urlfor "$DBN")
   docker run --rm --network $NET --env-file $W/env.txt -e NODE_ENV=development -e SHOP_CLOCK_ALLOW=1 -e SEED_MAIL_DOMAIN=test.chitbridge \
-    -v $W/tools/seed:/app/tools/seed -w /app $IMG sh -c "node tools/seed/full-year.cjs --db '$ADMIN' --api-db '$APIU' --country $COUNTRY --shop $SHOP --name '$NAME' --seed $SEED ${FIRM:+--firm $FIRM}" > out/$SHOP.log 2>&1 || echo "exit $?"
+    -v $W/tools/seed:/app/tools/seed -w /app $IMG sh -c "node tools/seed/full-year.cjs --db '$ADMIN' --api-db '$APIU' --country $COUNTRY --shop $SHOP --name '$NAME' --seed $SEED ${FIRM:+--firm $FIRM} $EXTRA" > out/$SHOP.log 2>&1 || echo "exit $?"
   tail -25 out/$SHOP.log ;;
 esac
