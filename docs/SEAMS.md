@@ -9,8 +9,8 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 247 | `rows` | `crm.js` | still in them: |
-| 241 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 248 | `rows` | `crm.js` | still in them: |
+| 242 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 219 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 209 | `words` | `variant.browser.js` |  |
 | 171 | `withEntity` | `books-hooks.js` |  |
@@ -28,7 +28,7 @@ of file each thing is; this says what already does the job.
 | 113 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 113 | `next` | `dayopen.js` | the next thing to do — |
 | 107 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 106 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 107 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 103 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 102 | `again` | `signin-ui.js` |  |
 | 95 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
@@ -38,10 +38,10 @@ of file each thing is; this says what already does the job.
 | 90 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 89 | `read` | `books-grant-asks.js` |  |
 | 89 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
+| 89 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 88 | `items` | `books-store.js` | PERF1: |
 | 88 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 88 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
-| 88 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 88 | `register` | `regulation.js` | register(pack) → the pack — |
 | 87 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
@@ -115,8 +115,8 @@ of file each thing is; this says what already does the job.
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 43 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 42 | `names` | `shortcuts.js` |  |
+| 42 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 41 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
-| 41 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 40 | `modal` | `app.html` |  |
 | 40 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 40 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
@@ -141,6 +141,7 @@ of file each thing is; this says what already does the job.
 | 35 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 35 | `group` | `identity.js` | again in a different costume. |
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
+| 35 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 34 | `form` | `accounts-shell-unsaved.js` |  |
 | 34 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 34 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
@@ -151,7 +152,6 @@ of file each thing is; this says what already does the job.
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 34 | `governance` | `home-facts.js` |  |
-| 34 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 33 | `card` | `cap-shop.js` |  |
 | 33 | `next` | `cap-stock.js` | the next level: |
 | 33 | `step` | `cart.js` |  |
@@ -179,6 +179,7 @@ of file each thing is; this says what already does the job.
 | 29 | `later` | `home2.js` | adopt once on the next frame, however many changes ask for it |
 | 29 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 29 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
+| 28 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 28 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 28 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 28 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
@@ -190,7 +191,6 @@ of file each thing is; this says what already does the job.
 | 27 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 27 | `label` | `screen-id.js` |  |
 | 27 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
-| 27 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 27 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 27 | `match` | `itemmatch.js` | actually state. |
 | 27 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
