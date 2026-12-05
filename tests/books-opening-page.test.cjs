@@ -51,7 +51,7 @@ async function run(country) {
   /* W-52 · a NEW page with nothing posted is told the day the books were switched on (the books start), never the first day of the financial year it is in */
   const switchedOn = require(path.join(H.API, 'lib', 'books-hooks')).dayOf(X.T.setting.get(SHOP).enabled_at, X.T.setting.get(SHOP));
   const fresh = await call('GET', '/opening');
-  wrap.eq('W-52  nothing posted: the start date offered is the switch-on day, which is never before the ledger's first day', [fresh.body.default_date, fresh.body.default_date >= D], [switchedOn, true]);
+  wrap.eq('W-52  nothing posted: the start date offered is the switch-on day, which is never before the ledger first day', [fresh.body.default_date, fresh.body.default_date >= D], [switchedOn, true]);
 
   /* 1 · the grid and its live Difference */
   const p1 = await call('POST', '/opening/preview', { rows: grid(), date: D });
