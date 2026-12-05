@@ -55,7 +55,7 @@ const ROUTE_FILES = { '/api/folders': 'routes/folders.js', '/api/facts': 'routes
 const MINE = (route) => MOUNTS.some((mount) => route.includes(' ' + mount + '/') || route.endsWith(' ' + mount));
 const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
-const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors'];
+const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
 const REQUIRED_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id'];
 
 let passed = 0;

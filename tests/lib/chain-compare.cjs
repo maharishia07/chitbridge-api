@@ -15,7 +15,7 @@ const ABSENT = Symbol('absent');
 const BIG = (count) => Array.from({ length: count }, () => ({}));
 const VALUES = [ABSENT, null, '', ' ', 'x', 'abc', '0', '1', '5', '+5', '0005', '1000', '1001', '-1', '5.5', 0, 1, 5, 1000, 1001, -1, 5.5, true, false, [], ['x'], [5], [{}], [[]], {}, { a: 1 }, BIG(2000), BIG(2001), 'external', 'internal', ' hi ', ['external']];
 const WHOLE_BODIES = [undefined, [], [1], 'text', 5, null];
-const PROBLEM_KEYS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors'];
+const PROBLEM_KEYS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
 
 const labelOf = (value) => (value === ABSENT ? '(absent)' : JSON.stringify(value, (key, item) => (Array.isArray(item) && item.length > 20 ? 'array of ' + item.length : item)));
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
