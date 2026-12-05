@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildGraph } = require('./error-trace.cjs');
-const { whyLint, fixLint, fixOfCell, NO_FIX } = require('./error-register-lint.cjs');
+const { whyLint, fixLint, fixOfCell, NO_FIX, PLACEHOLDER_LABELS } = require('./error-register-lint.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const MD_FILE = path.join(ROOT, 'docs', 'ERROR-CODES.md');
@@ -288,6 +288,7 @@ function lintProblems(rows, routes, root) {
     const stepProblem = step ? step.bad || fixLint(step) : '';
     if (stepProblem) problems.push(row.code + ' fix: ' + stepProblem);
     else if (!step && circle) problems.push(row.code + ' is an auditor-circle code and has no fix (write `action:<id> ~ label`, `link:<path> ~ label` or `none ~ label`)');
+    if (circle && step && PLACEHOLDER_LABELS.includes(step.label)) problems.push(row.code + ' is an auditor-circle code and its fix label is the draft stand-in (' + step.label + '); say what the person does next');
     const sentenceProblem = row.shopkeeper === PENDING ? '' : whyLint(row);
     if (!sentenceProblem) return;
     if (circle) problems.push(row.code + ' is an auditor-circle code and its sentence fails the lint: ' + sentenceProblem);

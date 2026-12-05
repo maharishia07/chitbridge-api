@@ -14,6 +14,8 @@ const FIX_ACTIONS = ['ask-owner', 'open-blocker', 'fix-field', 'refresh', 'retry
 const FIX_WHO = ['owner', 'partner', 'firm', 'admin'];
 const FIX_KINDS = ['action', 'link', 'none'];
 const NO_FIX = '-';
+/** the stand-in labels the first draft used when it knew no better; a circle code names its own next step instead */
+const PLACEHOLDER_LABELS = ['Fix what the message names', 'Open the item that blocks'];
 const GENERIC_START = /^(something went wrong|please try again|request failed|not allowed|error|forbidden|bad request)/i;
 const JARGON = /(^|[^A-Za-z])(HTTP|JSON|payload|endpoint|null|undefined|uuid|stack|exception|SQL|header|token)([^A-Za-z]|$)|(^|[^0-9])[45][0-9][0-9]([^0-9]|$)|[A-Z]{3,}_[A-Z_]{2,}/;
 
@@ -72,4 +74,4 @@ function fixOfCell(text) {
   return seat ? { action, who: seat, label } : { action, label };
 }
 
-module.exports = { whyLint, fixLint, fixOfCell, FIX_ACTIONS, FIX_WHO, FIX_KINDS, NO_FIX };
+module.exports = { PLACEHOLDER_LABELS, whyLint, fixLint, fixOfCell, FIX_ACTIONS, FIX_WHO, FIX_KINDS, NO_FIX };
