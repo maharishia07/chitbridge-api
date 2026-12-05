@@ -575,6 +575,7 @@ const fakeDb = {
     { const off = require('./books-offrail-memory.cjs').answer(fakeDb.T, t, v); if (off) return off; } /* V-F-07: lib/offrail-itc's read */ { const sup = require('./books-supplier-memory.cjs').answer(T, t, v); if (sup) return sup; } /* ACC-412: the supplier terms read */
     { const chit = require('./books-chit-memory.cjs').answer(t); if (chit) return chit; } /* 1129: no chit is held in memory, so a chit_header read finds no row */
     if (t.includes('SUM(l.dr_minor - l.cr_minor)::bigint AS net_minor') && t.includes('l.account_id = ANY(')) return { rows: [] }; /* W-56 (books-card-clearing.openCard): no card takings are posted in memory, so none are open */
+    if (/FROM journal_entry h/.test(t) && /h\.reverses_entry_id/.test(t) && /event_type = \$5/.test(t)) return { rows: [] }; /* BAS W1 / W2 (lib/books-pay-run.payRunLines): no pay run is posted in memory, so none is read; the real read is proved on Postgres (the pay-run truth test) */
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };
