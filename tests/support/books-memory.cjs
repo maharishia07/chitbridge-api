@@ -40,7 +40,7 @@ function create() {
     ZERO, BILL_EVENTS: ['sale_bill', 'credit_given'], T, PAGE_MAX: 500, PAGE_DEFAULT: 100,
     async setting(db, e) { const s = T.setting.get(String(e)); return s ? clone(s) : null; },
     async saveSetting(db, e, s) { const cur = T.setting.get(String(e)) || {}; T.setting.set(String(e), Object.assign({}, cur, { entity_id: e, enabled: !!s.enabled, walkin_grain: s.walkin_grain || 'day',
-      fy_start_month: s.fy_start_month || 4, functional_currency: s.functional_currency || 'INR', country: s.country || 'IN', pack_version: s.pack_version || (cur.country && s.country && cur.country !== s.country ? null : cur.pack_version) || null /* a version belongs to its country: a shop moved to another country does not keep the old one's */,
+      fy_start_month: s.fy_start_month || cur.fy_start_month || null /* ACC-468: like the real table, no month unless one was saved (never defaulted to April) */, functional_currency: s.functional_currency || 'INR', country: s.country || 'IN', pack_version: s.pack_version || (cur.country && s.country && cur.country !== s.country ? null : cur.pack_version) || null /* a version belongs to its country: a shop moved to another country does not keep the old one's */,
       enabled_at: cur.enabled_at || (s.enabled ? now() : null) /* the FIRST time it was switched on, kept (the real upsert's COALESCE) */ })); },
     async lowerStart(db, e, ts) { const s = T.setting.get(String(e)); if (!s || !s.enabled_at || new Date(s.enabled_at) <= new Date(ts)) return false; s.enabled_at = new Date(ts).toISOString(); return true; },
     async saveCheck(db, e, r) { const s = T.setting.get(String(e)); if (s) s.last_check = clone(r); },
