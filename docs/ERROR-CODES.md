@@ -725,6 +725,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | REPEAT_REASON_NEEDED | 422 | A reason is needed | Say why, so the other side can read it. | Write the reason and try again. | - | repeat-supply | 2026-10-23 |
 | REPEAT_REFUSED | 422 | Repeat refused | Repeat supply refused that, and the sentence says why. | Fix what the sentence says and try again. | - | repeat-supply | 2026-10-23 |
 | REPEAT_WRONG_STATE | 422 | Not at that step | This agreement is not at a step where that can be done. | Open the agreement to see what can be done now. | - | repeat-supply | 2026-10-23 |
+| REQUEST_NOT_READABLE | 400/415 | Request not readable | What was sent could not be read. It is cut off or is in a form this address does not accept. | Send it again as plain JSON. | action:fix-field ~ Send it again | server | 2026-12-06 |
 | REQUEST_TIMEOUT | 503 | Request timeout | That took too long, so it was stopped. | Try again in a moment. | - | limits | 2026-10-22 |
 | REQUIRED | 409 | Required | Your catalogue requires this column. | Make it optional first, then remove it. | - | schemas | 2026-10-22 |
 | RESERVED_KEY | 422 | That key is reserved | That name is kept for re-opening a sign-off, so the mark was not saved. | Use the statement line's own key. | action:fix-field ~ Use the statement line's own name | finance | 2026-11-29 |
@@ -757,6 +758,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | SERVICE_NOT_TRACKED | 404 | Not tracked yet | This request has no service clock yet. Start the clock first. | Start the service clock, then try again. | - | service | 2026-11-08 |
 | SERVICE_OWN_CLAIM | 409 | Your own claim | You raised this pause. The other party is the one who accepts or rejects it. | Wait for the other party to answer. | - | service | 2026-11-08 |
 | SERVICE_PAUSE_ENDED | 409 | Pause already ended | That pause is already ended and its end time cannot be moved. | Start a new pause if the clock must stop again. | - | service | 2026-11-08 |
+| SESSION_CHECK_FAILED | 500 | Sign-in not checked | We could not check your sign-in just now. This is our fault, not your login. | Try again in a moment. If it keeps happening, tell us the request id. | none ~ Tell support the code | auth | 2026-12-06 |
 | SESSION_EXPIRED | 401 | Session expired | Your sign-in has ended. | Sign in again. | - | person-session | 2026-10-22 |
 | SESSION_NOT_LISTED | 503 | Session not listed | We could not sign you in just now. | Try again in a minute. | - | identity-auth | 2026-10-22 |
 | SESSION_ONLY | 403 | Sign in as a person | Network offers are managed by a signed-in person. | Sign in as a person, not with a key. | - | network-offers | 2026-10-23 |
