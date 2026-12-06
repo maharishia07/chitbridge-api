@@ -6063,6 +6063,12 @@
           "refund_minor": {
             "type": "number"
           },
+          "payg_payable_minor": {
+            "type": "number"
+          },
+          "total_payable_minor": {
+            "type": "number"
+          },
           "net_minor": {
             "type": "number"
           },

@@ -71,7 +71,7 @@ const box = (r, c) => (r.boxes.find((x) => x.code === c) || {}).amount_minor;
   await ok('a never-stamped shop is already on the latest: nowhere forward (the b914 backfill stamps AU shops first)', () => refused(() => Pin.restamp({}, 'e1', Object.assign({}, base), { to: '1.0.1', from: '2026-10-01', by: 'o', startsOfPeriods: starts }), 'BOOKS_PACK_BACKWARD'));
   await ok('wiring: the return read and the close take the pack on the period first day; packOf takes a day; enable stamps', () => {
     const fs = require('fs'), per = fs.readFileSync(__dirname + '/../lib/books-period.js', 'utf8'), bk = fs.readFileSync(__dirname + '/../lib/books.js', 'utf8');
-    assert.ok(/B\.packOf\(shop, period\.start\)/.test(per) && /B\.packOf\(shop, span\.start\)/.test(per));
+    assert.ok(/books.packOf\(shop, period\.start\)/.test(per) && /books.packOf\(shop, span\.start\)/.test(per));
     assert.ok(/function packOf\(setting, day\)/.test(bk) && /stampOnEnable\(country\)/.test(bk));
   });
   console.log(n + ' checks');

@@ -45,7 +45,7 @@ const { withEntity } = require('../db');
 const { clientRef } = require('../lib/books-input'); /* the one client_ref reader: over 80 characters is 422, never cut */
 const B = require('../lib/books'), statementNotes = require('../lib/books-statement-notes'), statementLine = require('../lib/books-statement-line');
 const { flat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
-const E = require('../lib/books-engines'); const moneyOps = require('../lib/books-money-ops');
+const booksEngines = require('../lib/books-engines'); const moneyOps = require('../lib/books-money-ops');
 const S = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
 const Evidence = require('../lib/books-evidence'); /* the source document and the files held on it, per row (one read per page) */
 const Needs = require('../lib/books-needs');
@@ -201,7 +201,7 @@ router.get('/status', auth, owner, ...checked('GET /status'), async (req, res) =
     /* ⭐ CS1: `country` says whether the books MAY open here — { books, code, why, required, country } — so the switch is greyed WITH its sentence */
     const opened = await withEntity(e, async (h) => ({ s: await B.settingOf(h, e), country: await countrySetup.status(h, e) }));
     const setting = opened.s;
-    res.json({ migrated: setting !== null, enabled: !!(setting && setting.enabled), walkin_grain: setting ? setting.walkin_grain : null, engines: E.status(), country: opened.country });
+    res.json({ migrated: setting !== null, enabled: !!(setting && setting.enabled), walkin_grain: setting ? setting.walkin_grain : null, engines: booksEngines.status(), country: opened.country });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 // @does Optional walk-in grain in -> we check the country allows books, switch the shop's books on and lay the chart of accounts -> the opened setting (owner only).
@@ -331,7 +331,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
        it (fyStart — the pack's year on the setting's fy_start_month; the screens paint it instead of assuming April), and `country` = the CS1 status
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
     const pack = B.packOf(req.books),
-      packs = E.packs(),
+      packs = booksEngines.packs(),
       fy = packs.fiscalYearOf(today(req), pack);
     res.json({
       enabled: true,
@@ -339,7 +339,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       country: req.booksCountry || null,
       walkin_grain: req.books.walkin_grain,
       last_check: req.books.last_check || null,
-      engines: E.status(),
+      engines: booksEngines.status(),
       year: { fiscal_year: fy, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
@@ -495,8 +495,8 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
       const lines = rows.map((item) => {
         run += Number(item.dr_minor) - Number(item.cr_minor);
         return {
-          date: E.ymd(item.posting_date),
-          doc_date: E.ymd(item.doc_date),
+          date: booksEngines.ymd(item.posting_date),
+          doc_date: booksEngines.ymd(item.doc_date),
           what: item.narration || WORD[item.event_type] || item.event_type,
           ref: item.entry_no,
           entry_id: item.entry_id,
@@ -591,7 +591,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
       });
       const payIdOf = (m) => (/^pay:/.test(String(m.source_ref || '')) ? String(m.source_ref).slice(4) : null);
       const said = await require('../lib/books-narration').namesOf(h, e, st.rows.map((item) => item.narration)); /* R8 #18: words, never an id */ const anyPay = st.rows.some((item) => payIdOf(meta.get(String(item.entry_id)) || {}));
-      const byRef = anyPay ? E.receivables().outstanding(await B.partyItems(h, e, id, null)).by_ref : null;
+      const byRef = anyPay ? booksEngines.receivables().outstanding(await B.partyItems(h, e, id, null)).by_ref : null;
       /* M30: the advice columns of the payments on this statement (one read) and where their chits stand on my copy (one read) — only once b285 is in */
       const payIds = st.rows.map((item) => payIdOf(meta.get(String(item.entry_id)) || {})).filter(Boolean);
       const advReady = payIds.length ? await S.adviceReady(h, e) : false;
@@ -790,7 +790,7 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
     problem(req, res, refusalOf(err, req));
   }
 });
-/* ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (E.dues → books-engines.netOpen — net of its receipts on account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party. */
+/* ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (booksEngines.dues → books-engines.netOpen — net of its receipts on account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party. */
 /** the dues read: the page of parties (searched, sorted: lib/list-controls), or with idsOnly the ids of every party matching (the select-all of the list, at most 5,000) */
 const duesRoute = (idsOnly) => async (req, res) => {
   try {
@@ -1564,7 +1564,7 @@ router.get('/cheques', auth, moneyReader, on, ...checked('GET /cheques'), async 
       const pids = Array.from(new Set(rows.map((item) => String(item.party_id))));
       const names = await partyNames(h, e, pids),
         chart = await S.accounts(h, e),
-        R = E.receivables(),
+        R = booksEngines.receivables(),
         kept = new Map(),
         day = today(req);
       /* PERF1: every listed party's items on each control account in ONE read per account (≤ 2) — it was one read per party inside the loop (N+1) */
@@ -1575,7 +1575,7 @@ router.get('/cheques', auth, moneyReader, on, ...checked('GET /cheques'), async 
         ids.forEach((pid) => kept.set(pid + '|' + a.account_id, []));
         (await S.items(h, e, ids, a.account_id)).forEach((item) => {
           const k = String(item.party_id) + '|' + a.account_id;
-          if (kept.has(k)) kept.get(k).push(E.itemOf(item));
+          if (kept.has(k)) kept.get(k).push(booksEngines.itemOf(item));
         });
       }
       const list = [];
@@ -1588,7 +1588,7 @@ router.get('/cheques', auth, moneyReader, on, ...checked('GET /cheques'), async 
             .map((item) => ({
               id: String(item.payment_id),
               amount: Number(item.amount_minor),
-              cheque: { no: item.cheque_no || null, date: E.ymd(item.cheque_date), status: item.status || 'received' }
+              cheque: { no: item.cheque_no || null, date: booksEngines.ymd(item.cheque_date), status: item.status || 'received' }
             })),
           day,
           { on: remind.on, lead_days: remind.lead_days }
@@ -1622,8 +1622,8 @@ router.get('/cheques', auth, moneyReader, on, ...checked('GET /cheques'), async 
           reference: c.reference || null,
           cheque_no: c.cheque_no || null,
           cheque_bank: c.cheque_bank || null,
-          cheque_date: E.ymd(c.cheque_date),
-          received_at: E.ymd(c.received_at),
+          cheque_date: booksEngines.ymd(c.cheque_date),
+          received_at: booksEngines.ymd(c.received_at),
           status: c.status || 'received',
           next
         });
@@ -2223,13 +2223,13 @@ router.get('/periods', auth, periodsReader, on, ...checked('GET /periods'), asyn
       /* REP-69 A: the months are chosen by entries, not by an SV sum: a bank-fed client has income and no SV entry. ONE-FIGURE: a month's "sales" is the profit and loss's income for that month (its total_income_minor: the sales ledgers, before tax) — the entry totals the store sums carry the tax in them, so they only count the entries */
       const byMonth = new Map(all.map((item) => [item.fiscal_year + '|' + Number(item.period), item]));
       const withSales = !req.reads_money ? [] : figures.filter((x) => x.entries > 0 && byMonth.get(x.fiscal_year + '|' + x.period) && Number(x.period) >= 1);
-      const monthlyPl = await B.profitAndLossMonths(h, e, withSales.map((x) => { const month = byMonth.get(x.fiscal_year + '|' + x.period); return { from: E.ymd(month.start_date), to: E.ymd(month.end_date) }; })); /* ONE read of the lines for every month, the P&L engine once per month */
+      const monthlyPl = await B.profitAndLossMonths(h, e, withSales.map((x) => { const month = byMonth.get(x.fiscal_year + '|' + x.period); return { from: booksEngines.ymd(month.start_date), to: booksEngines.ymd(month.end_date) }; })); /* ONE read of the lines for every month, the P&L engine once per month */
       withSales.forEach((item, n) => { item.sales_minor = Number(monthlyPl[n].total_income_minor || 0); item.profit_minor = Number(monthlyPl[n].profit_minor || 0); /* C-F-01: income less expenses, before tax, from the same P&L read: a month of rent and fees is a loss, not "no income" */ });
       const marks = req.query.marks ? await require('../db').trySavepoint(h, () => require('../lib/books-period-choices').checkedByMonth(h, e, all, figures), null) : null; /* a read that fails inside the transaction is rolled back to its savepoint: the picker then names no count. ?marks=1: each month's checked n of m (review-mark's rule, one read) */
       return { rows: all, figures, setting: books, taxStates: await P().returnStatesFor(h, e, books, all), trail: await S.lockTrail(h, e, fy), marks };
     });
     /* the dates as dates ('YYYY-MM-DD'), never a Date through JSON — that is the day before, east of UTC */
-    const dated = rows.map((item) => Object.assign({}, item, { start_date: E.ymd(item.start_date), end_date: E.ymd(item.end_date) }));
+    const dated = rows.map((item) => Object.assign({}, item, { start_date: booksEngines.ymd(item.start_date), end_date: booksEngines.ymd(item.end_date) }));
     /* ACC-204: the tax periods of every year the rows hold, each with its form, so a month's lock advice names the period it ends in */
     const taxPeriods = [].concat(...Array.from(taxStates.values()).map((state) => state.periods.map((item) => Object.assign({ form: state.form }, item))));
     /* M157: entries + sales per month, and what each month may do (the server's one rule — B.periodAdvice) */
@@ -2276,7 +2276,7 @@ router.get('/packs', auth, ownerOrAccountant, on, ...checked('GET /packs'), asyn
         stored: !!item.storage_path,
         has_file: !!item.storage_path,
         acknowledged_at: item.acknowledged_at || null,
-        delete_after: E.ymd(item.delete_after)
+        delete_after: booksEngines.ymd(item.delete_after)
       }))
     });
   } catch (err) {
@@ -2319,7 +2319,7 @@ router.get('/packs/:id', auth, ownerOrAccountant, on, ...checked('GET /packs/:id
         prev_sha256: p.prev_sha256,
         stored: !!p.storage_path,
         acknowledged_at: p.acknowledged_at,
-        delete_after: E.ymd(p.delete_after)
+        delete_after: booksEngines.ymd(p.delete_after)
       },
       manifest: manifestView(p.manifest),
       has_file: !!p.storage_path,
@@ -2544,9 +2544,7 @@ router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async 
     const form = await P().taxReturn(ctx(req), req.books, req.query || {});
     const movedNotes = await movedByLockNotes(ctx(req), form); /* AC-F-02 */
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
-    /* the pack's return, every key it can carry named (S34); a key this return does not carry is undefined, and JSON leaves it out */
-    // prettier-ignore
-    res.json({ currency: form.currency, pack: form.pack, form: form.form, name: form.name, short: form.short, authority: form.authority, portal: form.portal, prepared: form.prepared, asked: form.asked, needs: form.needs, needs_code: form.needs_code, why: form.why, periods: form.periods, period: form.period, boxes: form.boxes, payable_minor: form.payable_minor, refund_minor: form.refund_minor, net_minor: form.net_minor, notes: form.notes, cite: form.cite, unsupported_input: form.unsupported_input, credit_waiting: form.credit_waiting, needs_answer: form.needs_answer, emirates: form.emirates, staggers: form.staggers, period_choices: form.period_choices });
+    res.json(require('../lib/books-box-rows').returnReply(form)); /* the pack's return, every key it can carry named (S34) */
   } catch (err) {
     if (err && err.code === 'RETURN_FROM_RAIL') return res.json(returnFromRailAnswer(err));
     problem(req, res, refusalOf(err, req));
