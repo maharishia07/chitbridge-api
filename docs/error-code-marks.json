@@ -146,6 +146,14 @@
    "mark": "api-only",
    "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
   },
+  "REQUEST_NOT_READABLE": {
+   "mark": "middleware",
+   "why": "raised for every route by the body parser error (lib/knownerr.js requestNotReadable, answered by the server.js final handler); no one route owns it and no screen sends a bad charset"
+  },
+  "SESSION_CHECK_FAILED": {
+   "mark": "middleware",
+   "why": "raised by middleware/auth.js when the session check itself fails (a database fault, not a bad token); a 5xx no screen can provoke safely"
+  },
   "STATEMENT_TIMEOUT": {
    "mark": "api-only",
    "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"

@@ -576,6 +576,7 @@ const SWEEPS = [
 ];
 /** open the port, warm the identity view, say where the api answers, then start each background sweep (one that will not start is said, never fatal) */
 function startServing() {
+  require('./lib/process-faults').install(log); /* an unhandled rejection or uncaught exception is logged with a code, then the process exits as Node does */
   app.listen(PORT, HOST, () => {
     require('./lib/identity-secret').viewReady().catch((err) => log.warn('identity view not warmed', { reason: err.message })); /* warm the b874 answer so no request pays the probe */
     console.log(`Chit and Bridge API running on port ${PORT}${HOST ? ' (' + HOST + ' only)' : ''}`);
