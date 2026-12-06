@@ -2099,7 +2099,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Status, side, search words and paging in -> we list the disputes on your own copies across all chits, open ones by default -> a page of disputes.
 - errors: 1 code(s) [DISPUTES_NOT_SET_UP] · statuses 401, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 6; share cap-admin.js 2/119, cap-dispute.js 2/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): chit_disputes, chit_header, chit_status, identities, state_log · writes (derived): - · callers: cap-admin.js, cap-dispute.js · actions: -
+- reads (derived): chit_disputes, chit_header, identities · writes (derived): - · callers: cap-admin.js, cap-dispute.js · actions: -
 
 **GET /api/chits/folder** · chits · cb-rail · meets standard
 - does: A view of drafts, trash or archive with search and paging in -> we list that mailbox folder of yours, drafts only your own -> a page of chits.
