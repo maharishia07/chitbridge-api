@@ -3,6 +3,7 @@
 // FLOW  preflight (sealed-environment errors → exit 1) → middleware (helmet · cors · limiters · auth-first) → routes → checkDbRole → startServing (listen · nightly jobs)
 require('dotenv').config();
 
+require('./lib/async-routes').install(); /* a rejected async handler reaches the final error handler instead of hanging the request */
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');

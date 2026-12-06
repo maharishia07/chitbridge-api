@@ -91,7 +91,9 @@ function structure(root) {
   const unknownRoute = /app\.use\(\(req, res\)\s*=>\s*\{[\s\S]{0,300}code: 'NOT_FOUND'/.test(server);
   const processFaults = /process-faults/.test(server) && fs.existsSync(path.join(base, 'lib', 'process-faults.js'));
   const refusalClass = 'the server: unknown route, final handler';
+  const asyncRoutes = /lib\/async-routes'\)\.install\(\)/.test(server) && fs.existsSync(path.join(base, 'lib', 'async-routes.js'));
   return [
+    { refusalClass, name: 'a rejected async handler reaches the final handler (lib/async-routes.js, installed by server.js), never a hung request', ok: asyncRoutes },
     { refusalClass, name: 'the final error handler answers an uncaught throw through fromError (500 INTERNAL, request id, the real error only in the log)', ok: finalHandler },
     { refusalClass, name: 'an unknown route answers 404 NOT_FOUND through problem()', ok: unknownRoute },
     { refusalClass, name: 'unhandledRejection and uncaughtException are logged with a code (lib/process-faults.js, installed by server.js)', ok: processFaults }

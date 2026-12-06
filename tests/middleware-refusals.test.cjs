@@ -27,7 +27,8 @@ const registered = new Set(require(path.join(HERE, 'docs', 'error-codes.json')).
 const stack = app._router.stack;
 app.get('/__boom_sync', () => { throw new Error('SELECT secret FROM vault -- boom'); });
 app.get('/__boom_next', (req, res, next) => next(Object.assign(new Error('relation "vault" does not exist'), { code: '42P01' })));
-const mine = stack.splice(stack.length - 2, 2);
+app.get('/__boom_async', async () => { await null; throw new Error('SELECT secret FROM vault -- async'); });
+const mine = stack.splice(stack.length - 3, 3);
 stack.splice(stack.findIndex((layer) => layer.name === 'router'), 0, ...mine);
 
 let checks = 0;
@@ -80,6 +81,11 @@ function problemShape(label, response, status, code) {
   problemShape('undecodable address', await send(port, 'GET', '/api/%'), 400, 'ADDRESS_NOT_READABLE');
   problemShape('handler throws', await send(port, 'GET', '/__boom_sync'), 500, 'INTERNAL');
   problemShape('handler hands on an error', await send(port, 'GET', '/__boom_next'), 500, 'INTERNAL');
+
+  const hung = new Promise((resolve) => setTimeout(() => resolve('HUNG'), 5000));
+  const asyncAnswer = await Promise.race([send(port, 'GET', '/__boom_async'), hung]);
+  ok(asyncAnswer !== 'HUNG', 'an async handler that rejects does not hang the request');
+  problemShape('async handler rejects', asyncAnswer, 500, 'INTERNAL');
 
   /* a limiter over its budget: the one handler every limiter uses */
   const express = require('express');
