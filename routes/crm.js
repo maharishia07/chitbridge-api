@@ -306,7 +306,7 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
         }
       }
       /* the stage trail (F7, FX-L2C): memberships IS the append-only history of every move (lib/memberships — the one writer), so the trail is a
-         READ of interactionRows, never a second log: who · when · to, and "from" = the older row (one statement, LIMIT + 1 so the oldest row shown has its from).
+         READ of it, never a second log: who · when · to, and "from" = the older row (one statement, LIMIT + 1 so the oldest row shown has its from).
          Before b297 the table is absent — its savepoint answers no rows (soft), exactly as the other optional sources. */
       const stageRows = await soft(() =>
         h.query(

@@ -4,7 +4,8 @@
  * tools/circle-error-capture.cjs — error capture of the auditor circle's routes, as a number (Athi, 6 Dec 2026: "100 percent error capture for the circle").
  * OWNER     cb-api
  * OWNS      the one measure: of the circle routes, how many answer every refusal through problem() (error_shape), under a registered code
- *           (codes_registered), with a known code set (errors.codes not [], read by tools/error-trace.cjs) — and how many empty catches sit in their files.
+ *           (codes_registered), with a known code set (the register's own codes, or the codes the static trace tools/error-trace.cjs reaches through the mapper
+ *           the catch hands off to: crmFault, refusalOf — a code is known only if it is literal in a function or table the route reaches, never guessed) — and how many empty catches sit in their files.
  * CALLED BY tests/circle-error-capture.test.cjs (pins it) · `node tools/circle-error-capture.cjs [--list]` by hand
  * FLOW      docs/api-register.json (derived, one row per route) ──▶ the rows whose path CIRCLE_ROUTE names (tools/error-codes.cjs, the one definition)
  *           ──▶ per column: routes met / routes ──▶ the unknown-code routes listed ──▶ empty catches counted in the files those routes live in
@@ -12,7 +13,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { CIRCLE_ROUTE } = require('./error-codes.cjs');
+const { CIRCLE_ROUTE, routesOf } = require('./error-codes.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 /** the circle routes CIRCLE_ROUTE does not name: the tax ledger and GSTR, the firm practice list (Athi list of 6 Dec) */
@@ -28,7 +29,9 @@ function circleRoutes(root) {
 /** the measure: { routes, shape, registered, known, unknown[], files, emptyCatches } — each count out of `routes` */
 function measure(root) {
   const routes = circleRoutes(root);
-  const unknown = routes.filter((route) => !route.errors.codes.length).map((route) => route.key);
+  const traced = new Set();
+  Object.values(routesOf(root)).forEach((keys) => keys.forEach((key) => traced.add(key)));
+  const unknown = routes.filter((route) => !route.errors.codes.length && !traced.has(route.key)).map((route) => route.key);
   const files = [...new Set(routes.map((route) => route.file))];
   let emptyCatches = 0;
   for (const file of files) emptyCatches += (fs.readFileSync(path.join(root || ROOT, file), 'utf8').match(EMPTY_CATCH) || []).length;

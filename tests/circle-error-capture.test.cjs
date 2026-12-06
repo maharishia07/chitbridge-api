@@ -14,8 +14,8 @@
 const assert = require('assert');
 const { measure } = require('../tools/circle-error-capture.cjs');
 
-/** routes whose refusals reach the error mapper dynamically, so the static trace says [] (CRM party reads, books opening reads): the ratchet of 6 Dec 2026 */
-const UNKNOWN_CEILING = 29;
+/** routes whose code set neither the register nor the trace can read (the CRM and books mappers are read by the trace since 6 Dec 2026): 100%, never raised */
+const UNKNOWN_CEILING = 0;
 
 const capture = measure();
 assert.ok(capture.routes >= 130, 'the circle is read from the register: ' + capture.routes + ' routes');
