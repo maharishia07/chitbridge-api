@@ -3,9 +3,10 @@
 /*
  * tools/middleware-error-capture.cjs — error capture of everything that refuses BEFORE or AROUND a route, as a number (Athi, 6 Dec 2026: "now middleware").
  * OWNER     cb-api
+ * RISK      security
  * OWNS      the one measure of the middleware layer: of every exit that sends a non-2xx (or hands a failure on) in the middleware files, how many go through the one
- *           writer lib/problem.js (problem · build · fromError · internalSpec) or to the one final handler (next(err)) — and whether the final handler and the
- *           process-level handlers exist. A raw res.status(4xx|5xx).json / sendStatus / writeHead / res.end is NOT captured unless the ALLOWED table names it and says why.
+ *           writer lib/problem.js (problem · build · fromError · internalSpec) or to the one final handler (next(err)) — and whether the final handler, the unknown-route
+ *           answer and the process-level handlers exist. A raw res.status(4xx|5xx).json / sendStatus / writeHead / res.end is NOT captured unless the ALLOWED table names it and says why.
  * CALLED BY tests/middleware-error-capture.test.cjs (pins 100%) · `node tools/middleware-error-capture.cjs [--list]` by hand
  * FLOW      CLASSES (a class of refusal → the files that make it) ──▶ each file read line by line (comments skipped) ──▶ every exit classed captured / raw
  *           ──▶ the structural checks (final handler, 404, process handlers) ──▶ N/M per class and in all
@@ -31,56 +32,69 @@ const CLASSES = {
 /** a raw exit that is allowed, with the reason: replaying an answer that was already stored (it was a problem or a success when it was made) */
 const ALLOWED = [{ file: 'middleware/idempotency.js', includes: 'held.response', why: 'replays the answer stored under the key; that answer was written by problem() or by the route' }];
 
+const CARRIAGE_RETURN = String.fromCharCode(13);
+const LINE_FEED = String.fromCharCode(10);
+const PROBLEM_CALL = /\b(problem|fromError|build)\(\s*(req|res)/;
+const REFUSED_CALL = /\b(refusedWith|refused|refuse|answerBusy|answerTimedOut|limitedHandler)\(/;
+const DECLARATION = /^\s*(const|function|let)\b/;
+const NEXT_ERR = /\bnext\(\s*(err|e|error|bodyError|failure)\s*\)|\.then\([^)]*,\s*next\s*\)|\(err\)\s*=>\s*\(err\s*\?\s*next\(err\)/;
+const RAW_STATUS = /\bres\.status\(([^)]*)\)\s*\.(json|send|end)\(|\bres\.sendStatus\(|\bres\.writeHead\(\s*(\d+)|\bres\.end\(\s*JSON\.stringify/;
+const EMPTY_CATCH = /catch\s*(?:\(\s*\w*\s*\))?\s*\{\s*\}/g;
+
 /** the status written in a res.status(...) call: a number, or null when it is computed */
 const statusOf = (text) => (/^\s*(\d{3})\s*$/.test(text) ? Number(text) : null);
 
-/** a line without its comment tail and string-only comment lines (a line that starts a comment is skipped whole) */
+/** a line without its comment tail; a line that starts a comment is skipped whole */
 function codeOf(line) {
   const trimmed = line.trim();
   if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return '';
   return line.replace(/\/\*.*?\*\//g, '').replace(/\s\/\/ .*$/, '');
 }
 
-const PROBLEM_CALL = /\b(problem|fromError|build)\(\s*(req|res)/;
-const REFUSED_CALL = /\b(refusedWith|refused|refuse|answerBusy|answerTimedOut|limitedHandler)\(/;
-const NEXT_ERR = /\bnext\(\s*(err|e|error|bodyError|failure)\s*\)|\.then\([^)]*,\s*next\s*\)|\(err\)\s*=>\s*\(err\s*\?\s*next\(err\)/;
-const RAW_STATUS = /\bres\.status\(([^)]*)\)\s*\.(json|send|end)\(|\bres\.sendStatus\(|\bres\.writeHead\(\s*(\d+)|\bres\.end\(\s*JSON\.stringify/;
+/** the raw exit on a line, as { kind, captured, why, text } — or null when the line is a success, a redirect or no raw exit; `fileText` says whether the file builds its body with lib/problem.build */
+function rawExitOf(file, line, fileText) {
+  const found = RAW_STATUS.exec(line);
+  if (!found) return null;
+  const status = found[1] !== undefined ? statusOf(found[1]) : found[3] ? Number(found[3]) : null;
+  if (status !== null && status < 400) return null; /* a success or a redirect is not a refusal */
+  if (/res\.end\(\s*JSON\.stringify\(body\)/.test(line) && /build\(req/.test(fileText)) return { kind: 'build', captured: true }; /* limits.js: the 503 body is lib/problem.build */
+  const allowed = ALLOWED.find((item) => item.file === file && line.includes(item.includes));
+  return { kind: 'raw', captured: Boolean(allowed), why: allowed ? allowed.why : undefined, text: line.trim().slice(0, 100) };
+}
 
-/** every exit in one file: [{ file, line, kind: problem|refused|next-err|raw, captured, why? }] */
+/** the exit on a line that is not raw: through the one writer, a refusal helper, or handed to the final handler; else null */
+function writerExitOf(line) {
+  if (PROBLEM_CALL.test(line)) return { kind: 'problem', captured: true };
+  const helper = REFUSED_CALL.test(line) && !DECLARATION.test(line) && !/=>\s*problem\(/.test(line) && /\breturn\b|\(req,\s*res/.test(line);
+  if (helper) return { kind: 'refused', captured: true };
+  return NEXT_ERR.test(line) ? { kind: 'next-err', captured: true } : null;
+}
+
+/** every exit in one file: [{ file, line, kind: problem|refused|next-err|build|raw, captured, why? }] */
 function exitsOf(file, root) {
-  const text = fs.readFileSync(path.join(root || ROOT, file), 'utf8');
+  const fileText = fs.readFileSync(path.join(root || ROOT, file), 'utf8');
   const exits = [];
-  text.split(/\r?\n/).forEach((raw, index) => {
-    const line = codeOf(raw);
+  fileText.split(LINE_FEED).forEach((sourceLine, index) => {
+    const line = codeOf(sourceLine.split(CARRIAGE_RETURN).join(''));
     if (!line) return;
-    const place = { file, line: index + 1 };
-    const rawMatch = RAW_STATUS.exec(line);
-    if (rawMatch) {
-      const status = rawMatch[1] !== undefined ? statusOf(rawMatch[1]) : rawMatch[3] ? Number(rawMatch[3]) : null;
-      if (status !== null && status < 400) return; /* a success or a redirect is not a refusal */
-      if (/res\.end\(\s*JSON\.stringify\(body\)/.test(line) && /build\(req/.test(text)) { exits.push({ ...place, kind: 'build', captured: true }); return; } /* limits.js: the 503 body is lib/problem.build */
-      const allowed = ALLOWED.find((item) => item.file === file && line.includes(item.includes));
-      exits.push({ ...place, kind: 'raw', captured: Boolean(allowed), why: allowed ? allowed.why : undefined, text: line.trim().slice(0, 100) });
-      return;
-    }
-    if (PROBLEM_CALL.test(line)) exits.push({ ...place, kind: 'problem', captured: true });
-    else if (REFUSED_CALL.test(line) && !/^\s*(const|function|let)\b/.test(line) && !/=>\s*problem\(/.test(line) && /\breturn\b|\(req,\s*res/.test(line)) exits.push({ ...place, kind: 'refused', captured: true });
-    else if (NEXT_ERR.test(line)) exits.push({ ...place, kind: 'next-err', captured: true });
+    const exit = rawExitOf(file, line, fileText) || (RAW_STATUS.test(line) ? null : writerExitOf(line));
+    if (exit) exits.push({ file, line: index + 1, ...exit });
   });
   return exits;
 }
 
-/** the structural facts the exits rest on: a check is { name, ok } and counts as one exit of its class */
+/** the structural facts the exits rest on: a check is { refusalClass, name, ok } and counts as one exit of its class */
 function structure(root) {
-  const read = (file) => fs.readFileSync(path.join(root || ROOT, file), 'utf8');
-  const server = read('server.js');
+  const base = root || ROOT;
+  const server = fs.readFileSync(path.join(base, 'server.js'), 'utf8');
   const finalHandler = /app\.use\(\(err, req, res, next\)\s*=>\s*\{[\s\S]*fromError\(req, res, err/.test(server);
   const unknownRoute = /app\.use\(\(req, res\)\s*=>\s*\{[\s\S]{0,300}code: 'NOT_FOUND'/.test(server);
-  const processFaults = /process-faults/.test(server) && fs.existsSync(path.join(root || ROOT, 'lib', 'process-faults.js'));
+  const processFaults = /process-faults/.test(server) && fs.existsSync(path.join(base, 'lib', 'process-faults.js'));
+  const refusalClass = 'the server: unknown route, final handler';
   return [
-    { cls: 'the server: unknown route, final handler', name: 'the final error handler answers an uncaught throw through fromError (500 INTERNAL, request id, the real error only in the log)', ok: finalHandler },
-    { cls: 'the server: unknown route, final handler', name: 'an unknown route answers 404 NOT_FOUND through problem()', ok: unknownRoute },
-    { cls: 'the server: unknown route, final handler', name: 'unhandledRejection and uncaughtException are logged with a code (lib/process-faults.js, installed by server.js)', ok: processFaults }
+    { refusalClass, name: 'the final error handler answers an uncaught throw through fromError (500 INTERNAL, request id, the real error only in the log)', ok: finalHandler },
+    { refusalClass, name: 'an unknown route answers 404 NOT_FOUND through problem()', ok: unknownRoute },
+    { refusalClass, name: 'unhandledRejection and uncaughtException are logged with a code (lib/process-faults.js, installed by server.js)', ok: processFaults }
   ];
 }
 
@@ -101,32 +115,35 @@ function staleAllowed(root) {
   return ALLOWED.filter((item) => !exitsOf(item.file, root).some((exit) => exit.kind === 'raw' && exit.captured && exit.why === item.why)).map((item) => item.file + ' · ' + item.includes);
 }
 
-const EMPTY_CATCH = /catch\s*(?:\(\s*\w*\s*\))?\s*\{\s*\}/g;
+/** add a file's exits to its class's count; an exit that is not captured is kept for the list */
+function tally(counts, exits, notCaptured) {
+  exits.forEach((exit) => {
+    counts.total++;
+    if (exit.captured) counts.captured++;
+    else notCaptured.push(exit);
+  });
+}
 
-/** the measure: { byClass: { name: { captured, total } }, captured, total, raw[], unregistered[], emptyCatches } */
+/** the measure: { byClass: { name: { captured, total } }, captured, total, raw[], unregistered[], stale[], emptyCatches } */
 function measure(root) {
   const byClass = {};
-  const raw = [];
+  const notCaptured = [];
   let emptyCatches = 0;
   for (const [name, files] of Object.entries(CLASSES)) {
     byClass[name] = { captured: 0, total: 0 };
     for (const file of files) {
       emptyCatches += (fs.readFileSync(path.join(root || ROOT, file), 'utf8').match(EMPTY_CATCH) || []).length;
-      for (const exit of exitsOf(file, root)) {
-        byClass[name].total++;
-        if (exit.captured) byClass[name].captured++;
-        else raw.push(exit);
-      }
+      tally(byClass[name], exitsOf(file, root), notCaptured);
     }
   }
   for (const check of structure(root)) {
-    byClass[check.cls].total++;
-    if (check.ok) byClass[check.cls].captured++;
-    else raw.push({ file: 'server.js', line: 0, kind: 'missing', text: check.name });
+    byClass[check.refusalClass].total++;
+    if (check.ok) byClass[check.refusalClass].captured++;
+    else notCaptured.push({ file: 'server.js', line: 0, kind: 'missing', text: check.name });
   }
   const captured = Object.values(byClass).reduce((sum, item) => sum + item.captured, 0);
   const total = Object.values(byClass).reduce((sum, item) => sum + item.total, 0);
-  return { byClass, captured, total, raw, unregistered: unregisteredCodes(root), stale: staleAllowed(root), emptyCatches };
+  return { byClass, captured, total, raw: notCaptured, unregistered: unregisteredCodes(root), stale: staleAllowed(root), emptyCatches };
 }
 
 const percent = (part, whole) => (whole ? Math.round((1000 * part) / whole) / 10 : 100);
@@ -141,4 +158,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { staleAllowed, CLASSES, ALLOWED, exitsOf, structure, measure, percent };
+module.exports = { CLASSES, ALLOWED, exitsOf, structure, staleAllowed, measure, percent };
