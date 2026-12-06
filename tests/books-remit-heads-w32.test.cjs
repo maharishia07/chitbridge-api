@@ -126,7 +126,7 @@ it('no lib or routes file enumerates pack.taxLedgers raw (source pin: the PAYG l
 (() => {
   const periods = require('../lib/books-period'), books = require('../lib/books');
   const saved = books.packOf, pack = Object.assign({ taxHeads: ['gst'], chart: { paymentModes: { bank: {} } } }, AU108);
-  const ask = (amounts) => { try { return periods.payRequestOf({}, pack, {}, { challan_no: 'REF1', bank: 'bank', date: '2026-12-01', amounts }); } catch (e) { return e; } };
+  const ask = (amounts) => { try { return periods.payRequestOf({ country: 'AU', functional_currency: 'AUD' }, pack, {}, { challan_no: 'REF1', bank: 'bank', date: '2026-12-01', amounts }); } catch (e) { return e; } };
   try {
     books.packOf = () => pack;
     it('payRequestOf ACCEPTS the PAYG head key beside GST (amounts: { gst_minor, payg_withholding_minor })', () => {
