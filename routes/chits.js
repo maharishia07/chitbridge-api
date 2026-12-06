@@ -1348,7 +1348,7 @@ async function sendSuspended(state, req, res) {
   try {
     suspended = await membership.suspendedWith(sender_id, ids);
   } catch (e) {
-    if (answerStandingReadFailed(res, e, sender_id, ids.length)) return true;
+    if (answerStandingReadFailed(req, res, e, sender_id, ids.length)) return true;
     throw e;
   }
   if (!suspended) return false;
@@ -1360,10 +1360,10 @@ async function sendSuspended(state, req, res) {
 }
 
 /** the standing read failed: logged with its code and ids only, answered 503 NETWORK_READ_FAILED in the row's words, nothing written; false for any other error */
-function answerStandingReadFailed(res, e, entity_id, receivers) {
+function answerStandingReadFailed(req, res, e, entity_id, receivers) {
   const membership = require('../lib/network-membership');
   if (e && e.code === membership.READ_FAILED) log.warn('send.standing-read-failed', { code: e.code, entity_id, receivers });
-  return membership.answerReadFailed(res, e);
+  return membership.answerReadFailed(req, res, e);
 }
 
 /** one recipient → its identity row, by id, bridge id, user id, then typed name — never a minted party (sendRecipients) */
@@ -3879,18 +3879,18 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
 // @does Nothing in -> we read when your chits, their statuses and logs last changed -> a short marker the screen polls to know whether to refresh.
 router.get('/pulse', auth, async (req, res) => {
   try {
-    const me = auth.entityOf(req);
-    const r = await withEntity(me, (db) =>
+    const viewerId = auth.entityOf(req);
+    const pulseRow = await withEntity(viewerId, (db) =>
       db.query(
         `SELECT
          (SELECT MAX(created_at) FROM chit_header WHERE entity_id = $1) AS h,
          (SELECT MAX(created_at) FROM state_log   WHERE entity_id = $1) AS s,
          (SELECT MAX(updated_at) FROM chit_status WHERE entity_id = $1) AS c,
          (SELECT COUNT(*)        FROM chit_header WHERE entity_id = $1) AS n`,
-        [me]
+        [viewerId]
       )
     );
-    const x = r.rows[0] || {};
+    const x = pulseRow.rows[0] || {};
     const list = ['h', 's', 'c'].map((item) => (x[item] ? new Date(x[item]).getTime() : 0)).join('.') + '.' + (x.n || 0);
     res.json({ w: list });
   } catch (e) {
