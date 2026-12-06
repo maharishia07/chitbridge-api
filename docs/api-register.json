@@ -8021,7 +8021,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1554,
-   "hash": "9e6783f995e8baa9",
+   "hash": "de2f296354f491ce",
    "does": "Optionally all in -> we read the cheques received and issued with their status and reminders for post-dated ones -> the cheque list.",
    "errors": {
     "count": 1,
@@ -8128,7 +8128,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff origin/develop...HEAD read for routes/books.js; handler change is the rename of the module alias E to booksEngines (same require('../lib/books-engines'), every E. call now booksEngines., no E. left in the file), no statuses, codes, request keys, response keys, validation chain or OpenAPI operation changed. Behaviour unchanged. Not a hash refresh: tool api-resign-moves could not prove it only because its token compare sees the new name.",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9373,7 +9373,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2611,
+   "line": 2613,
    "hash": "8becac43b1fd1791",
    "does": "Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.",
    "errors": {
@@ -9507,7 +9507,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2668,
+   "line": 2670,
    "hash": "64f42fd843aa0bae",
    "does": "A year and month in -> we work out the gain or loss on foreign balances without posting -> the revaluation preview (owner only).",
    "errors": {
@@ -9644,7 +9644,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2564,
+   "line": 2566,
    "hash": "2ab43ed250857b5b",
    "does": "Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.",
    "errors": {
@@ -9773,7 +9773,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 323,
-   "hash": "c7576f2a29dde7cc",
+   "hash": "c4be7116dac5f0d5",
    "does": "Nothing in -> we read the health of the books: postings still waiting to reach the ledger, the to-do counts and the year's checks -> one health summary.",
    "errors": {
     "count": 1,
@@ -9874,7 +9874,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (self-sign: same specialist built it, independent look welcome) 2026-12-04 PR#1690 RE-SIGN at 84fd3a92982f7e1e: read the route diff - one local variable renamed A to packs (readability touch rule), 2 uses, no other line; no behaviour, status, code or shape change; 13 machine columns true | prior: cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | RE-SIGN 2026-12-04 PR#1692 PG-2/PG-3 at c4be7116dac5f0d5: read the route diff and lib diffs (origin/develop...HEAD); ?page= and ?limit= follow the waiting list (default 50, max 200, clamped never refused: lib/page-limit firstPageOf); the answer keeps its keys (total, page, limit) and gains only the existing capped/cap_note words past the max; same 422 problem shape for a bad value, no new status or code; S47 clamp checked; 13 machine columns true on the sit-grund regeneration (the books routes not in the partial list); S47 says no key is added and names hasMoreOf (not in lib/page-limit): the more/next peek shape is the till REQ-1133 form, accepted here for these settings-sized lists, S47 wording to be amended in API-STANDARD.md (docs master, coordinator); new keys in FIELDS.md, api-output-shapes.json and web-api.json (CI regenerated) | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff origin/develop...HEAD read for routes/books.js; handler change is the rename of the module alias E to booksEngines (same require('../lib/books-engines'), every E. call now booksEngines., no E. left in the file), no statuses, codes, request keys, response keys, validation chain or OpenAPI operation changed. Behaviour unchanged. Not a hash refresh: tool api-resign-moves could not prove it only because its token compare sees the new name.",
+    "signed_off_by_date": "cb-api (self-sign: same specialist built it, independent look welcome) 2026-12-04 PR#1690 RE-SIGN at 84fd3a92982f7e1e: read the route diff - one local variable renamed A to packs (readability touch rule), 2 uses, no other line; no behaviour, status, code or shape change; 13 machine columns true | prior: cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | RE-SIGN 2026-12-04 PR#1692 PG-2/PG-3 at c4be7116dac5f0d5: read the route diff and lib diffs (origin/develop...HEAD); ?page= and ?limit= follow the waiting list (default 50, max 200, clamped never refused: lib/page-limit firstPageOf); the answer keeps its keys (total, page, limit) and gains only the existing capped/cap_note words past the max; same 422 problem shape for a bad value, no new status or code; S47 clamp checked; 13 machine columns true on the sit-grund regeneration (the books routes not in the partial list); S47 says no key is added and names hasMoreOf (not in lib/page-limit): the more/next peek shape is the till REQ-1133 form, accepted here for these settings-sized lists, S47 wording to be amended in API-STANDARD.md (docs master, coordinator); new keys in FIELDS.md, api-output-shapes.json and web-api.json (CI regenerated)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9914,7 +9914,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 470,
-   "hash": "8409e11d9e273c52",
+   "hash": "8ea42e4d04b7cd7c",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -10027,7 +10027,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-04 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person. | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff origin/develop...HEAD read for routes/books.js; handler change is the rename of the module alias E to booksEngines (same require('../lib/books-engines'), every E. call now booksEngines., no E. left in the file), no statuses, codes, request keys, response keys, validation chain or OpenAPI operation changed. Behaviour unchanged. Not a hash refresh: tool api-resign-moves could not prove it only because its token compare sees the new name.",
+    "signed_off_by_date": "cb-api 2026-12-04 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10062,7 +10062,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2555,
+   "line": 2557,
    "hash": "cc08fdedaa61866c",
    "does": "Optionally a page and a limit in -> we read each loan's opening and what is still owed from the posted journal -> the loans, a page at a time.",
    "errors": {
@@ -10841,7 +10841,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2264,
-   "hash": "7d488a24497c0a5d",
+   "hash": "9a401cac26483a22",
    "does": "Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).",
    "errors": {
     "count": 2,
@@ -10943,7 +10943,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 9a401cac26483a22: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff origin/develop...HEAD read for routes/books.js; handler change is the rename of the module alias E to booksEngines (same require('../lib/books-engines'), every E. call now booksEngines., no E. left in the file), no statuses, codes, request keys, response keys, validation chain or OpenAPI operation changed. Behaviour unchanged. Not a hash refresh: tool api-resign-moves could not prove it only because its token compare sees the new name.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at 9a401cac26483a22: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10973,7 +10973,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2304,
-   "hash": "58c03ec91f5d9780",
+   "hash": "b8ac3e34ecaed1c1",
    "does": "A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).",
    "errors": {
     "count": 2,
@@ -11077,7 +11077,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at b8ac3e34ecaed1c1: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff origin/develop...HEAD read for routes/books.js; handler change is the rename of the module alias E to booksEngines (same require('../lib/books-engines'), every E. call now booksEngines., no E. left in the file), no statuses, codes, request keys, response keys, validation chain or OpenAPI operation changed. Behaviour unchanged. Not a hash refresh: tool api-resign-moves could not prove it only because its token compare sees the new name.",
+    "signed_off_by_date": "cb-api 2026-11-30 PR#laneA bank-api-1130 RE-SIGN at b8ac3e34ecaed1c1: ported #1447/#1442/#1440/#1509 onto develop; register diff vs develop shows only this sign-off stale, schema_out/errors/columns unmoved",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11370,7 +11370,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 576,
-   "hash": "7a6233225964f060",
+   "hash": "8a458cc68ae585da",
    "does": "A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.",
    "errors": {
     "count": 1,
@@ -11483,7 +11483,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1632 RE-SIGN at 8a458cc68ae585da (GET /api/books/party/:id/statement: the line builder moved out of the handler into lib/books-statement-line.lineOf, said to be no behaviour change): read the old inline block and lineOf side by side. Same 17 keys per line (date, what, ref, source_chit_id, source, the trace keys, dr_minor, cr_minor, running_minor, entry_id, entry_no, event_type, reverses_entry_id, reversed_by, reversed_why, payment_id, unapplied_minor, advice), same sources of each (narration words, else the event word, else the type; payment id, outstanding of the pay: open item negated, 0 when none, null when the line is no payment), the one edge difference being lookup.has/get replaced by one get (identical for a missing key); a stored test (books-statement-line) covers the line. No input, status or error change; 13 machine columns true on fresh generation. Conditional on CI green at the final head. | prior: cb-api 2026-12-03 PR#1647 RE-SIGN at f500eea630fdcc05: diff f9ba04a23 read (git show HEAD -- routes/books.js), pure rename of local m to entryMeta inside the lines map (lines 614-636), every use renamed, node --check ok, no key, status, code or input change; 13 machine columns true, register 706 rows. earlier sign-off kept: cb-api 2026-11-30 PR#1449 ONE-FIGURE RC12 RE-SIGN at b602e297a1dec60e (laneCF, on develop b35eece57): handler now calls B.partyStatement(h,e,id,null,from,to) instead of the local statementInput + E.ledger().partyStatement; same input as lib/books.lineRows, no role so the engine reads the party own account; validation chain, seats, statuses, answer keys unchanged, golden closing 11800 in tests/one-figure-party-statement.test.cjs; earlier sign-off kept: cb-api 2026-11-29 PR#1511 stage2 RE-SIGN (apisign2) at 8172854f1178f004: diff 2b2294d27..HEAD read. Moved by develop's traceOf (made_by, recorded_at on each statement row, #1526) and #1511's rows[].what through books-narration.inWords (one namesOf read per statement, falls back to the event word). Additive keys, same key and type for what; no new status, code or request key. 13 machine columns true, register --check ok. | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff origin/develop...HEAD read for routes/books.js; handler change is the rename of the module alias E to booksEngines (same require('../lib/books-engines'), every E. call now booksEngines., no E. left in the file), no statuses, codes, request keys, response keys, validation chain or OpenAPI operation changed. Behaviour unchanged. Not a hash refresh: tool api-resign-moves could not prove it only because its token compare sees the new name.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1632 RE-SIGN at 8a458cc68ae585da (GET /api/books/party/:id/statement: the line builder moved out of the handler into lib/books-statement-line.lineOf, said to be no behaviour change): read the old inline block and lineOf side by side. Same 17 keys per line (date, what, ref, source_chit_id, source, the trace keys, dr_minor, cr_minor, running_minor, entry_id, entry_no, event_type, reverses_entry_id, reversed_by, reversed_why, payment_id, unapplied_minor, advice), same sources of each (narration words, else the event word, else the type; payment id, outstanding of the pay: open item negated, 0 when none, null when the line is no payment), the one edge difference being lookup.has/get replaced by one get (identical for a missing key); a stored test (books-statement-line) covers the line. No input, status or error change; 13 machine columns true on fresh generation. Conditional on CI green at the final head. | prior: cb-api 2026-12-03 PR#1647 RE-SIGN at f500eea630fdcc05: diff f9ba04a23 read (git show HEAD -- routes/books.js), pure rename of local m to entryMeta inside the lines map (lines 614-636), every use renamed, node --check ok, no key, status, code or input change; 13 machine columns true, register 706 rows. earlier sign-off kept: cb-api 2026-11-30 PR#1449 ONE-FIGURE RC12 RE-SIGN at b602e297a1dec60e (laneCF, on develop b35eece57): handler now calls B.partyStatement(h,e,id,null,from,to) instead of the local statementInput + E.ledger().partyStatement; same input as lib/books.lineRows, no role so the engine reads the party own account; validation chain, seats, statuses, answer keys unchanged, golden closing 11800 in tests/one-figure-party-statement.test.cjs; earlier sign-off kept: cb-api 2026-11-29 PR#1511 stage2 RE-SIGN (apisign2) at 8172854f1178f004: diff 2b2294d27..HEAD read. Moved by develop's traceOf (made_by, recorded_at on each statement row, #1526) and #1511's rows[].what through books-narration.inWords (one namesOf read per statement, falls back to the event word). Additive keys, same key and type for what; no new status, code or request key. 13 machine columns true, register --check ok.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11652,7 +11652,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2215,
-   "hash": "80c47bee99f84e99",
+   "hash": "abf1c0c779651e8e",
    "does": "Optionally a year in -> we read each month's lock state, figures (sales_minor is ex-tax, the P&L's income, since 15 Nov 2026), tax return state and change trail -> the periods.",
    "errors": {
     "count": 1,
@@ -11760,7 +11760,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at abf1c0c779651e8e: diff origin/develop...HEAD read for this route: beginDay from lib/books-start feeds periodAdvice and markBeforeBooks; rows may carry before_books:true; FIELDS rows 102-103, contract optional; read-only keys, no status or code change, 13 machine columns true | prior: cb-api 2026-11-26 batch 1130 re-sign (resign), diff bdb975f0e..HEAD read for this route: handler text unchanged since th | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff origin/develop...HEAD read for routes/books.js; handler change is the rename of the module alias E to booksEngines (same require('../lib/books-engines'), every E. call now booksEngines., no E. left in the file), no statuses, codes, request keys, response keys, validation chain or OpenAPI operation changed. Behaviour unchanged. Not a hash refresh: tool api-resign-moves could not prove it only because its token compare sees the new name.",
+    "signed_off_by_date": "cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at abf1c0c779651e8e: diff origin/develop...HEAD read for this route: beginDay from lib/books-start feeds periodAdvice and markBeforeBooks; rows may carry before_books:true; FIELDS rows 102-103, contract optional; read-only keys, no status or code change, 13 machine columns true | prior: cb-api 2026-11-26 batch 1130 re-sign (resign), diff bdb975f0e..HEAD read for this route: handler text unchanged since th",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12064,7 +12064,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2542,
-   "hash": "7df64675bd15ca41",
+   "hash": "8e6a5103ff911f22",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -12170,7 +12170,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-05 PR#1743 stage2 RE-SIGN at 8e6a5103ff911f22: diff read (routes/books.js res.json adds period_choices; lib/books-return-notes withPickers + choicesOf; lib/books-return-registration owedPeriods; lib/books-start). period_choices is an array of {value,label,frequency,stagger}, OMITTED unless the pack names choices for a form that is not BAS or VAT201, so AU and AE answers are unchanged; listed in api-output-shapes.json and web-api.json, FIELDS row present, pinned both directions in tests/nz-return-w49-w52.test.cjs. Statuses, codes and request keys unchanged, no raw error text. 13 machine columns true. Business rules (W-51 owed periods, W-52 books start) belong to cb-accounting; not changed here. | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff read. GET /returns now answers payg_payable_minor and total_payable_minor beside payable_minor, only when the pack return carries them (AU pack 1.0.8); both are listed in api-output-shapes.json and web-api.json (example + allowlist), the reply is built by lib/books-box-rows returnReply with the same 26 keys as before plus the two, so the output allowlist stays closed. Request keys, statuses, codes unchanged, no raw error text. Business rule (W-32 PAYG split, payable_minor stays GST only) belongs to cb-accounting; not changed here.",
+    "signed_off_by_date": "cb-api 2026-12-05 PR#1743 stage2 RE-SIGN at 8e6a5103ff911f22: diff read (routes/books.js res.json adds period_choices; lib/books-return-notes withPickers + choicesOf; lib/books-return-registration owedPeriods; lib/books-start). period_choices is an array of {value,label,frequency,stagger}, OMITTED unless the pack names choices for a form that is not BAS or VAT201, so AU and AE answers are unchanged; listed in api-output-shapes.json and web-api.json, FIELDS row present, pinned both directions in tests/nz-return-w49-w52.test.cjs. Statuses, codes and request keys unchanged, no raw error text. 13 machine columns true. Business rules (W-51 owed periods, W-52 books start) belong to cb-accounting; not changed here.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12200,7 +12200,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 198,
-   "hash": "43832ad66edce0b3",
+   "hash": "4c3bd267a7037610",
    "does": "Nothing in -> we read whether the shop's books are switched on and whether its country allows them -> the switch state, walk-in grain and country verdict (owner only).",
    "errors": {
     "count": 1,
@@ -12299,7 +12299,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-04 RE-SIGN PR#1689 (independent, not the builder): hash moved c6229ee1cba5c053 to 4c3bd267a7037610 by a local rename only (r, s to opened, setting); diff read, same answer keys and statuses, no behaviour change. 13 machine columns true on a fresh register at the new hash. Prior: cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at c6229ee1cba5c053: diff origin/develop...HEAD read for this route: rename CS to countrySetup only, same call, no behaviour change; read-only keys, no status or code change, 13 machine columns true | prior: cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...6 | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff origin/develop...HEAD read for routes/books.js; handler change is the rename of the module alias E to booksEngines (same require('../lib/books-engines'), every E. call now booksEngines., no E. left in the file), no statuses, codes, request keys, response keys, validation chain or OpenAPI operation changed. Behaviour unchanged. Not a hash refresh: tool api-resign-moves could not prove it only because its token compare sees the new name.",
+    "signed_off_by_date": "cb-api 2026-12-04 RE-SIGN PR#1689 (independent, not the builder): hash moved c6229ee1cba5c053 to 4c3bd267a7037610 by a local rename only (r, s to opened, setting); diff read, same answer keys and statuses, no behaviour change. 13 machine columns true on a fresh register at the new hash. Prior: cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at c6229ee1cba5c053: diff origin/develop...HEAD read for this route: rename CS to countrySetup only, same call, no behaviour change; read-only keys, no status or code change, 13 machine columns true | prior: cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...6",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48799,7 +48799,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2578,
+   "line": 2580,
    "hash": "883aadc80e16edab",
    "does": "A reference, kind, class, amount and date in -> we post an accrual and schedule its reversal -> the entry (owner only).",
    "errors": {
@@ -48934,7 +48934,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2580,
+   "line": 2582,
    "hash": "a55d1e5c5f0f3d18",
    "does": "An accrual reference in -> we post the reversal of that accrual -> the entry (owner only).",
    "errors": {
@@ -50987,7 +50987,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2583,
+   "line": 2585,
    "hash": "1cf2e045c0688334",
    "does": "A from account, a to account, an amount and a date in -> we post the transfer between cash, bank and UPI -> the entry (owner only).",
    "errors": {
@@ -52072,7 +52072,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2639,
+   "line": 2641,
    "hash": "606beb0384aeac40",
    "does": "A date, a currency and a rate in -> we add the rate, insert-only, so a correction is a newer row -> the rate (owner only).",
    "errors": {
@@ -52207,7 +52207,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2649,
+   "line": 2651,
    "hash": "1f338a5abdd52927",
    "does": "A CSV of rates in -> we add the good rows and list the refused ones with why -> the count added, the refused lines and the rates (owner only).",
    "errors": {
@@ -52342,7 +52342,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2696,
+   "line": 2698,
    "hash": "4b7487faffa78551",
    "does": "A year and month in -> we post the revaluation of foreign balances and its reversal once -> the entry numbers and the gain (owner only).",
    "errors": {
@@ -52722,7 +52722,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true | cb-api 2026-12-06 PR#1741 W-32 review: diff read (lib/books-period.js payRequestOf). amounts now also takes the pack's PAYG head key (AU 1.0.8 only, optional); headAmounts reads only the pack's own head names plus its remit heads, so a key that is not a head is never paid, and when it is the only one given the one plain question (How much was paid?) answers; a pack without remitHeads refuses the PAYG key the same way. Response keys, statuses (401,403,404,409,422,500), codes, Idempotency-Key requirement (idem attempt) and replay 409 unchanged; replay compares the PAYG share too (books-pay-replay). Pinned in tests/books-remit-heads-w32.test.cjs. 13 machine columns true. Business rule belongs to cb-accounting; not changed here.",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -52751,7 +52751,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2573,
+   "line": 2575,
    "hash": "07bd49fb783e91dc",
    "does": "A lender, an amount and the account it landed in -> we post the loan taken -> the entry (owner only).",
    "errors": {
@@ -52882,7 +52882,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2575,
+   "line": 2577,
    "hash": "eda61d92402c3606",
    "does": "A loan reference with principal, interest and a date in -> we post the instalment split between them -> the entry (owner only).",
    "errors": {
