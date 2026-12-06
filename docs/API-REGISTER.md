@@ -2661,7 +2661,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Nothing but the signed-in shop -> we read the customer segments, groups and what each action may do -> the segments, groups and counts.
 - errors: 0 code(s) [-] · statuses 401, 403, 500 · money n (derived)
 - effect: offline online-only · round trips 6 (wire 28; share cap-crm-groups.js 6/6) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): definition, definition_version, identities · writes (derived): - · callers: cap-crm-groups.js · actions: -
+- reads (derived): definition, definition_version · writes (derived): - · callers: cap-crm-groups.js · actions: -
 
 **PATCH /api/crm/followups** · crm · cb-crm · meets standard
 - does: A previous[] list from a hand-over in -> we put each follow-up back with who held it, through the one follow-up mover, naming any we could not -> how many moved and the named skips.

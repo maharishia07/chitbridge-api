@@ -266,25 +266,25 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
     await withEntity(owner, async (h) => {
       const soft = (fn) => require('../db').trySavepoint(h, fn, { rows: [] });
       /* R8-03: the ledger rows are the party's JOURNAL entries, the very lines its Ledger section (GET /books/party/:id/statement) reads; party_item holds one receipt as three rows (advance + allocation pair) */
-      const led = await soft(async () => ({ rows: await require('../lib/crm-timeline-ledger').read(h, owner, party, { before, limit }) }));
-      for (const x of led.rows) entries.push(ledgerEntry(x, blind, found.party.roles, noMoneyReader));
+      const ledgerRows = await soft(async () => ({ rows: await require('../lib/crm-timeline-ledger').read(h, owner, party, { before, limit }) }));
+      for (const x of ledgerRows.rows) entries.push(ledgerEntry(x, blind, found.party.roles, noMoneyReader));
       if (isOwner(req)) {
-        const ch = await soft(() =>
+        const changeRows = await soft(() =>
           h.query(
             `SELECT at, "by", table_name, field, old, new FROM books_change_log
                                               WHERE entity_id = $1 AND table_name IN ('customer_list','supplier_list') AND row_id = $2 AND at < $3 ORDER BY at DESC LIMIT $4`,
             [owner, party, beforeIso, limit]
           )
         );
-        for (const x of ch.rows) entries.push({ kind: 'change', at: crm.iso(x.at), field: x.field, old: x.old, new: x.new, by: x.by });
+        for (const x of changeRows.rows) entries.push({ kind: 'change', at: crm.iso(x.at), field: x.field, old: x.old, new: x.new, by: x.by });
       }
       migrated = await F.migrated(h);
       if (migrated) {
-        const it = await h.query(
+        const interactionRows = await h.query(
           `SELECT interaction_id, kind, direction, body, at, by_user_id FROM party_interaction WHERE owner_entity_id = $1 AND party_id = $2 AND at < $3 ORDER BY at DESC LIMIT $4`,
           [owner, party, beforeIso, limit]
         );
-        for (const x of it.rows)
+        for (const x of interactionRows.rows)
           entries.push({
             kind: 'interaction',
             at: crm.iso(x.at),
@@ -294,11 +294,11 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
             body: x.body,
             by: x.by_user_id
           });
-        const fu = await h.query(
+        const followupRows = await h.query(
           `SELECT followup_id, what, due_at, created_at, done_at, assignee_user_id FROM party_followup WHERE owner_entity_id = $1 AND party_id = $2 ORDER BY created_at DESC LIMIT $3`,
           [owner, party, limit * 2]
         );
-        for (const x of fu.rows) {
+        for (const x of followupRows.rows) {
           if (new Date(x.created_at).getTime() < before)
             entries.push({ kind: 'followup', at: crm.iso(x.created_at), followup_id: x.followup_id, what: x.what, due_at: crm.iso(x.due_at) });
           if (x.done_at && new Date(x.done_at).getTime() < before)
@@ -306,22 +306,22 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
         }
       }
       /* the stage trail (F7, FX-L2C): memberships IS the append-only history of every move (lib/memberships — the one writer), so the trail is a
-         READ of it, never a second log: who · when · to, and "from" = the older row (one statement, LIMIT + 1 so the oldest row shown has its from).
+         READ of interactionRows, never a second log: who · when · to, and "from" = the older row (one statement, LIMIT + 1 so the oldest row shown has its from).
          Before b297 the table is absent — its savepoint answers no rows (soft), exactly as the other optional sources. */
-      const st = await soft(() =>
+      const stageRows = await soft(() =>
         h.query(
           `SELECT membership_id, grp, at, by_user_id FROM memberships WHERE entity_id = $1 AND item_type = 'party' AND item_id = $2 AND kind = 'lead_stage' AND at < $3
                                             ORDER BY at DESC, membership_id DESC LIMIT $4`,
           [owner, party, beforeIso, limit + 1]
         )
       );
-      st.rows.slice(0, limit).forEach((x, index) =>
+      stageRows.rows.slice(0, limit).forEach((x, index) =>
         entries.push({
           kind: 'stage',
           at: crm.iso(x.at),
           membership_id: x.membership_id,
           stage: x.grp,
-          from: st.rows[index + 1] ? st.rows[index + 1].grp : null,
+          from: stageRows.rows[index + 1] ? stageRows.rows[index + 1].grp : null,
           by: x.by_user_id || null
         })
       );

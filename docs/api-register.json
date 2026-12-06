@@ -20300,7 +20300,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 211,
-   "hash": "d1f1cafa14ffc00a",
+   "hash": "3cf9e2183fe269d4",
    "does": "A party id and an optional page cursor in -> we gather their chits, messages, disputes, notes and follow-ups into one history -> a newest-first timeline page.",
    "errors": {
     "count": 0,
@@ -20412,7 +20412,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1684 RE-SIGN at d1f1cafa14ffc00a: diff origin/develop...3407a30ed read per route (routes/crm.js, lib/resource-cap.js firstPageOf recognised); CI run 47156414803 shows resource_cap 0/709, raw error text 0, only these 3 sign-offs stale; 13 machine columns true on the regenerated register; hash moved by a local rename only (t -> askedBefore) in the before parse: same 400 BAD_BEFORE, same message, same handler logic, contract and output unchanged.",
+    "signed_off_by_date": "cb-api 2026-12-06 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -20588,8 +20588,7 @@
    },
    "reads": [
     "definition",
-    "definition_version",
-    "identities"
+    "definition_version"
    ],
    "writes": [],
    "money": false,
