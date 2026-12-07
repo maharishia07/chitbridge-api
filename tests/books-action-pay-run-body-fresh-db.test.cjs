@@ -78,10 +78,12 @@ async function asApp(db, sql) { await db.query('SAVEPOINT as_app'); await db.que
     ok('9b MUTANT without the flag test: a bare UPDATE to the stub goes through, so check 4 would fail', !(await refused(db, "UPDATE books_action_step SET body = public.books_action_stub(body) WHERE action_id = $1 AND step = 'prepared'", [a4])));
     await db.query('ROLLBACK TO mutant');
     await db.query('SAVEPOINT mutant2');
+    const a5 = crypto.randomUUID(); /* a fresh past-retention open action: a3 was already redacted by the real purge in check 6 */
+    await db.query(PREPARE, [a5, shop, bodyOf(old, old), 'r7', person, oldRetain]);
     await db.query("CREATE OR REPLACE FUNCTION public.books_action_stub(b jsonb) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$ SELECT b || '{\"redacted\":true}'::jsonb $$");
     await db.query('SELECT public.books_action_redact(NULL, true)');
     await db.query("SELECT set_config('cb.books_action_redact', 'off', true)");
-    ok('9c MUTANT with a widened stub keeps a name once redacted, so check 2b would fail', JSON.stringify(await body(a3)).includes('Ava Quill'));
+    ok('9c MUTANT with a widened stub keeps a name once redacted, so check 2b would fail', JSON.stringify(await body(a5)).includes('Ava Quill'));
     await db.query('ROLLBACK TO mutant2');
   } catch (err) {
     fail++; console.log('  FAIL ' + err.message);

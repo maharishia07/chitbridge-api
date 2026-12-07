@@ -19,6 +19,16 @@ const HERE = path.join(__dirname, '..');
 const schemaPath = require.resolve(path.join(HERE, 'lib', 'schema'));
 let hasColumn = true;
 require.cache[schemaPath] = { id: schemaPath, filename: schemaPath, loaded: true, exports: { hasColumn: async () => hasColumn, hasTable: async () => true } };
+/** the database door: every read runs on a fake handle that answers the queue's and the action's SQL from ROWS */
+let ROWS = [];
+const fakeHandle = { query: async (sql) => {
+  if (/count\(\*\)/.test(sql)) return { rows: [{ n: ROWS.length ? 1 : 0 }], rowCount: 1 };
+  if (/SELECT p\.action_id/.test(sql)) return { rows: ROWS.length ? [{ action_id: ROWS[0].action_id }] : [], rowCount: 1 };
+  if (/FROM books_action_step WHERE/.test(sql)) return { rows: ROWS, rowCount: ROWS.length };
+  return { rows: [], rowCount: 0 };
+} };
+const dbPath = require.resolve(path.join(HERE, 'db'));
+require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { withEntity: async (store, fn) => fn(fakeHandle), queryAs: async () => ({ rows: [] }) } };
 const personal = require(path.join(HERE, 'lib', 'books-action-personal'));
 const action = require(path.join(HERE, 'lib', 'books-action'));
 let pass = 0, fail = 0;
@@ -68,6 +78,17 @@ const step = (extra) => Object.assign({ step_id: 1, action_id: 'a', store: 's', 
     assert.deepStrictEqual(action.viewOf(run, true, true).body, RUN);
     const journal = [step({ kind: 'journal', body: { lines: [] } })];
     assert.deepStrictEqual(action.viewOf(journal, true).body, { lines: [] });
+  });
+  await t('GET /:id and the list: a firm seat, an auditor and the preparer get body null; the owner seat gets the body (the gate is viewOf: remove it and this fails)', async () => {
+    ROWS = [step({ grant_id: 'g1', role: 'maker' })];
+    const seats = { firm: { identity_id: 'f', grant_id: 'g1' }, auditor: { identity_id: 'u', owner: false }, preparer: { identity_id: 'i' } };
+    for (const name of Object.keys(seats)) {
+      assert.strictEqual((await action.getAction('s', 'a', seats[name])).body, null, name + ' one action');
+      assert.strictEqual((await action.listActions('s', {}, seats[name])).actions[0].body, null, name + ' list');
+    }
+    const owner = { identity_id: 'o', owner: true };
+    assert.deepStrictEqual((await action.getAction('s', 'a', owner)).body, RUN);
+    assert.deepStrictEqual((await action.listActions('s', {}, owner)).actions[0].body, RUN);
   });
   await t('the wiring is in the source: close → redact, owner flag passed, retain_until set for every pay run', () => {
     const src = (file) => fs.readFileSync(path.join(HERE, file), 'utf8');
