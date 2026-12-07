@@ -49,4 +49,9 @@ for (let m = 1; m <= 12; m++) {
     checked++;
   }
 }
-console.log('acc468-fy-start: ok · ' + (checked + 14) + ' checks');
+/* the stamp is the resolver's, never an API word: the answer's `source` keeps the field words only (response shape unchanged) */
+const { setupSourceOf_ } = require('../lib/country-setup');
+assert.deepStrictEqual(setupSourceOf_({ setup_source: { fy_start_month: 'typed', fy_country: 'AE' } }), { fy_start_month: 'typed' }, 'fy_country is stripped from source');
+assert.deepStrictEqual(setupSourceOf_({ setup_source: { fy_country: 'AE' } }), {}, 'a row with only the stamp answers {} as a row with no words did');
+assert.deepStrictEqual(setupSourceOf_(null), {}, 'no governance row answers {}');
+console.log('acc468-fy-start: ok · ' + (checked + 17) + ' checks');
