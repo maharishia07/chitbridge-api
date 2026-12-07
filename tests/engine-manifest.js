@@ -156,8 +156,7 @@ const ADOPTION_LIBS = [   // could be someone else's — see ENGINE-CORE.md "Wha
   'counter-bill.js',
   /* ADOPTION (ACC-206): send-money.js scopes WHICH chits the adopted tax engine bills at send, makes the one call, and reads the engine's bridge verdict as data; money-check.js compares
      stored copies for equality and raises a support ticket when they differ. Neither computes money (tests/money-check.test.cjs scans both for arithmetic). */
-  'send-money.js',
-  'money-check.js',
+  'send-money.js', 'money-check.js',
   /* ADOPTION, same split again: inventory.js decides what a movement DOES to a balance; stock-store.js knows where
      the balance is kept and holds the one transaction that moves the log and the cache together. The interesting
      rule it owns is not a business rule at all — it is the row lock, and a lock is infrastructure. */
@@ -355,7 +354,7 @@ const INFRA_LIBS = [
   /* [BOOKS v2] the ledger's SQL (books-store), its nightly runner (books-nightly: retries, names mismatches, never fixes)
      and its pack assembler (books-pack: rows → CBBookPack → zip → storage). The rules are in the engines. (2026-09-29) */
   /* ACC-266: the 30-second reconciler is the nightly's frequent sibling — it finds unposted bills and hands each to postChit; no rule of its own (2026-11-07) */
-  'books-reconcile.js',
+  'books-reconcile.js', 'books-fy-month.js' /* ACC-468: names the year's first month; infra */,
   'books-manual-invoice.js' /* W-17: a keyed sales invoice and supplier bill through the one events door; the tax is the engine's, infra */,
   'books-manual-tax-ledger.js' /* NW-L-02: the one check of a typed journal against the shop's registration, reads the chart and the shop, infra */, 'books-store.js', 'books-person.js' /* V2-03: who made an entry, stamped on the one insert, infra */, 'books-store-sql.js', 'books-pl-class.js', 'books-day-sales.js' /* DRIFT: the Day book's per-day SQL columns, store-side, infra */, 'books-store-late.js', /* ONE-FIGURE RC2: the one read of tax entries posted after a close: store-side, infra */ 'books-nightly.js', 'books-pack.js', 'books-assets.js', 'books-period.js', 'books-manual.js', 'books-bank-tax.js', 'books-bank-return.js' /* a refund to a customer from a bank line: store-side door over the engine return event, infra */, 'bank-pay-needs.js', /* BB-P1-3: a bank line to a party with no account or bill is asked: store-side door, no engine logic */ 'books-year-past.js', 'books-year-reopen.js', 'ledger-months.js', /* ACC-381: the ledger's month bands, one SQL read, no rule of its own */ 'books-evidence-attach.js', /* 2026-11-20: store-side books doors (lock-date reopen, receipt on an entry): infra, no engine logic */
   /* [BOOKS v2] the repeating entries (b281 store + the daily sweep) and the To-do feed — SQL, the clock and counting; every figure is an engine's or the books' (2026-10-03) */
