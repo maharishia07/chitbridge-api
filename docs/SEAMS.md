@@ -13,11 +13,11 @@ of file each thing is; this says what already does the job.
 | 245 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 222 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 214 | `words` | `variant.browser.js` |  |
+| 172 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
-| 171 | `answer` | `availability.js` | from March; then nearest. |
 | 158 | `item` | `bank-band.js` |  |
+| 154 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 153 | `money` | `bill-privacy.js` | the api's line money: |
-| 153 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 140 | `list` | `cap-flag.js` |  |
 | 139 | `entry` | `books-store.js` |  |
 | 133 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
