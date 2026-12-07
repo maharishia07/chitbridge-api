@@ -52,8 +52,7 @@ put('lib/mapper.js', [
   "function faultOf(e) { return RULES.find((rule) => rule.when === e.kind) || { status: 500 }; }",
   'module.exports = { faultOf, UNREAD };',
   '',
-].join('
-'));
+].join('\n'));
 put('lib/helper2.js', [
   "function runIt() { return { status: 422, code: 'VIA_EXPORT_ALIAS' }; }",
   "function previewIt() { return { status: 422, code: 'VIA_THUNK' }; }",
