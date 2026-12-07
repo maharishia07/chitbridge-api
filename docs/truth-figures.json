@@ -129,7 +129,10 @@
     "lib/period.js:(top)",
     "routes/books.js:compareFetch",
     "routes/books.js:curOf",
-    "lib/move-in-ledger.js:applyProof"
+    "lib/move-in-ledger.js:applyProof",
+    "lib/books-tb-series.js:earlierRead",
+    "lib/books-tb-series.js:readAll",
+    "lib/books-tb-series.js:trialBalanceSeries"
    ],
    "excluded": [],
    "elsewhere": [
@@ -949,7 +952,10 @@
     "lib/period.js:(top)",
     "routes/books.js:compareFetch",
     "routes/books.js:curOf",
-    "lib/move-in-ledger.js:applyProof"
+    "lib/move-in-ledger.js:applyProof",
+    "lib/books-tb-series.js:earlierRead",
+    "lib/books-tb-series.js:readAll",
+    "lib/books-tb-series.js:trialBalanceSeries"
    ],
    "excluded": [
     "lib/books-dues.js:controlOf"
