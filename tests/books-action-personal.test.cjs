@@ -36,7 +36,8 @@ let pass = 0, fail = 0;
 const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok   ' + name); } catch (e) { fail++; console.log('  FAIL ' + name + '\n       ' + e.message); } };
 const refusedWith = async (fn) => { try { await fn(); } catch (e) { return e; } return null; };
 const RUN = { kind: 'pay_run', period_to: '2026-12-06', paste: 'Name\tGross\nAva Quill\t700' };
-const step = (extra) => Object.assign({ step_id: 1, action_id: 'a', store: 's', step: 'prepared', kind: 'event', body: RUN, body_hash: 'h', total_minor: 70000, currency: 'AUD', action_ref: 'r', actor_identity_id: 'i', role: 'staff', grant_id: null, at: 'now' }, extra);
+const ID = '00000000-0000-4000-8000-000000000001';
+const step = (extra) => Object.assign({ step_id: 1, action_id: ID, store: 's', step: 'prepared', kind: 'event', body: RUN, body_hash: 'h', total_minor: 70000, currency: 'AUD', action_ref: 'r', actor_identity_id: 'i', role: 'staff', grant_id: null, at: 'now' }, extra);
 
 (async () => {
   await t('retain_until is period_to + 7 years', async () => assert.strictEqual(await personal.retainUntilOf(RUN), '2033-12-06'));
@@ -84,18 +85,18 @@ const step = (extra) => Object.assign({ step_id: 1, action_id: 'a', store: 's', 
     ROWS = [step({ grant_id: 'g1', role: 'maker' })];
     const seats = { firm: { identity_id: 'f', grant_id: 'g1' }, auditor: { identity_id: 'u', owner: false }, preparer: { identity_id: 'i' } };
     for (const name of Object.keys(seats)) {
-      assert.strictEqual((await action.getAction('s', 'a', seats[name])).body, null, name + ' one action');
+      assert.strictEqual((await action.getAction('s', ID, seats[name])).body, null, name + ' one action');
       assert.strictEqual((await action.listActions('s', {}, seats[name])).actions[0].body, null, name + ' list');
     }
     const owner = { identity_id: 'o', owner: true };
-    assert.deepStrictEqual((await action.getAction('s', 'a', owner)).body, RUN);
+    assert.deepStrictEqual((await action.getAction('s', ID, owner)).body, RUN);
     assert.deepStrictEqual((await action.listActions('s', {}, owner)).actions[0].body, RUN);
   });
   await t('the wiring is in the source: close → redact, owner flag passed, retain_until set for every pay run', () => {
     const src = (file) => fs.readFileSync(path.join(HERE, file), 'utf8');
     assert.ok(/TERMINAL\.includes\(row\.step\)\) await personal\.redactClosed\(handle\)/.test(src('lib/books-action.js')), 'addStep redacts after a closing step');
     assert.ok(/closed\.rowCount\) await personal\.redactClosed\(handle\)/.test(src('lib/books-action.js')), 'withdrawEnded redacts');
-    assert.ok(/retain_until: await personal\.retainUntilOf\(body\)/.test(src('lib/books-action.js')), 'prepare sets retain_until for a personal body');
+    assert.ok(/personal\.retainOf\(input\.kind, body\)/.test(src('lib/books-action.js')), 'prepare sets retain_until for a personal body');
     assert.ok(/viewsOfPage\(handle, store, heads, rows, asked\.owner\)/.test(src('lib/books-action-queue.js')), 'the queue passes the owner flag');
     assert.ok(/owner: !actingAuditor\(req\)/.test(src('routes/books-actions.js')), 'only the owner seat, not an auditor, reads the body');
   });

@@ -859,7 +859,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | USER_ID_TAKEN | 409 | User ID taken | That User ID is already taken. | Choose another; it cannot be changed later. | - | entities | 2026-10-22 |
 | VALIDATION_FAILED | 400 | Fields not valid | Some of what was sent is missing or not valid. | Fix the fields listed and send again. | - | validate | 2026-10-23 |
 | VAULT_CHANGED | 409 | Vault changed | Changed since you opened it — reload? | Reload the vault, then save again. | - | governance | 2026-10-23 |
-| VAULT_ENC_UNCONFIGURED | 503 | Vault enc unconfigured | Secure storage is not switched on yet, so nothing was stored. | Try again when it is switched on. | - | identity-docs | 2026-10-22 |
+| VAULT_ENC_UNCONFIGURED | 503 | Vault enc unconfigured | Secure storage is not switched on yet, so nothing was stored. | Try again when it is switched on. | none ~ Tell support the code | identity-docs | 2026-10-22 |
 | VAULT_VERSION_REQUIRED | 409 | Vault version required | This screen is older than the vault — reload it, then save. | Reload the screen, then save. | - | governance | 2026-10-22 |
 | VERIFICATION_FAILED | 422 | Registry check failed | That registry number could not be confirmed. | Check the number and try again. | - | governance | 2026-10-23 |
 | VIEW_ONLY | varies | View only | Your login can only view. | Ask the owner for edit access. | action:ask-owner:owner ~ Ask the owner for access | crm-groups | 2026-10-22 |

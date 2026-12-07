@@ -27,7 +27,7 @@ const registered = new Set(require(path.join(HERE, 'docs', 'error-codes.json')).
 /* two handlers that throw, placed before every router so the real middleware and the real final handler sit around them */
 const stack = app._router.stack;
 app.get('/__boom_sync', () => { throw new Error('SELECT secret FROM vault -- boom'); });
-app.get('/__boom_next', (req, res, next) => next(Object.assign(new Error('relation "vault" does not exist'), { code: '42P01' })));
+app.get('/__boom_next', (req, res, next) => next(Object.assign(new Error('relation "vault" does not exist'))));
 app.get('/__boom_async', async () => { await null; throw new Error('SELECT secret FROM vault -- async'); });
 const mine = stack.splice(stack.length - 3, 3);
 stack.splice(stack.findIndex((layer) => layer.name === 'router'), 0, ...mine);
