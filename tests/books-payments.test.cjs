@@ -190,8 +190,8 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
       /B\.recordPayment\(h, e,[\s\S]*?warn: \{ acknowledge: ack/.test(tx) && /(B\.paymentOutcome|outcomeFor)\(\s*h,\s*e,/.test(tx) && !/withEntity/.test(tx.slice(10))
       && recP.indexOf('S.partyOn(h, entity') < recP.indexOf('askDuplicateRule(h, entity, p)') && recP.indexOf('askDuplicateRule(h, entity, p)') < recP.indexOf('S.insertPayment(h, entity') && /duplicateWarnings\(\s*handle,\s*entity/.test(duplicateRule) && duplicateRule.indexOf('S.lockParty') < duplicateRule.indexOf('proposeFor(handle'));
     ok('proposeFor is ONE function: preview, record (oldest_first) and /propose all call it; the old proposal body is gone from the route',
-      (rsrc.match(/B\.proposeFor\(h, e,/g) || []).length === 2 && !/R\.proposeItems|R\.propose\(/.test(rsrc) && (bsrc.match(/async function proposeFor\(/g) || []).length === 1
-      && /proposeFor\(handle, entity,/.test(duplicateRule) && /proposeFor\(h, entity,/.test(bsrc.slice(bsrc.indexOf('async function settleBills('), bsrc.indexOf('async function firstPayment('))) && (bsrc.match(/R\.propose(Items)?\(/g) || []).length === 2);
+      (rsrc.match(/B\.proposeFor\(h, e,/g) || []).length === 2 && !/\b(R|receivables)\.proposeItems|\b(R|receivables)\.propose\(/.test(rsrc) && (bsrc.match(/async function proposeFor\(/g) || []).length === 1
+      && /proposeFor\(handle, entity,/.test(duplicateRule) && /proposeFor\(h, entity,/.test(bsrc.slice(bsrc.indexOf('async function settleBills('), bsrc.indexOf('async function firstPayment('))) && (bsrc.match(/\b(R|receivables)\.propose(Items)?\(/g) || []).length === 2);
   });
 
   /* ═══ 4 · client_ref ═══ */
