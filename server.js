@@ -1,7 +1,7 @@
 // server.js — Chit and Bridge MVP — Main Server (Version 1.0 — June 2026).   CARD 28-platform-and-operations/api-server
 // OWNS the process: the boot preflight, the middleware order, the route mounts, the DB-role check and the listener · CALLED BY node (npm start), tests/server-boot.test.cjs.
 // FLOW  preflight (sealed-environment errors → exit 1) → middleware (helmet · cors · limiters · auth-first) → routes → checkDbRole → startServing (listen · nightly jobs)
-require('dotenv').config();
+require('dotenv').config(); require('./lib/async-routes').install(); /* a rejected async handler reaches the final error handler instead of hanging the request */
 
 const express = require('express');
 const cors = require('cors');
@@ -118,6 +118,13 @@ const corsOptions = {
   credentials: true
 };
 /* ⭐ MEASURE BEFORE CHANGING (Athi, 2026-09-07: "look at each of the API for round trips and enhance"). Off unless CB_TRIPS=1. */
+// Request id for traceability — propagate an incoming id or mint one; echo it back; expose as req.id. FIRST of all the middleware, so a refusal made by cors, the preflight or an address that cannot be decoded carries it too.
+app.use((req, res, next) => {
+  /* E07: a uuid when we mint it; a caller's id is kept only if it is a plain token (≤ 64 of [A-Za-z0-9._:-]) — it goes into every log line */
+  const given = String(req.headers['x-request-id'] || '');
+  req.id = /^[A-Za-z0-9._:-]{1,64}$/.test(given) ? given : require('crypto').randomUUID();
+  res.setHeader('X-Request-Id', req.id); next();
+});
 /**
  * ── ⭐⭐⭐ LET THE BROWSER SHOW WHERE THE TIME WENT ──────────────────────────────────────────────────────────
  *
@@ -203,13 +210,6 @@ app.use('/', require('./routes/preflight').withOptions(corsOptions)); // OPTIONS
  * Found by the precondition in scripts/prove-channels.js — a wrong signature must be REJECTED, and it was not.
  * (Mounted a few lines below, after the request id and the logger — E01.)
  */
-// Request id for traceability — propagate an incoming id or mint one; echo it back; expose as req.id.
-app.use((req, res, next) => {
-  /* E07: a uuid when we mint it; a caller's id is kept only if it is a plain token (≤ 64 of [A-Za-z0-9._:-]) — it goes into every log line */
-  const given = String(req.headers['x-request-id'] || '');
-  req.id = /^[A-Za-z0-9._:-]{1,64}$/.test(given) ? given : require('crypto').randomUUID();
-  res.setHeader('X-Request-Id', req.id); next();
-});
 app.use(require('./lib/problem').wwwAuthenticate); // SEC-82 · every 401 carries the challenge
 
 app.use('/api', require('./middleware/no-store-signed-in')); // GOR-09: a signed-in answer is never cached (OWASP ASVS V8.3), set before the routes
@@ -575,7 +575,7 @@ const SWEEPS = [
   ['crm sweep', () => require('./lib/crm-followups')] /* the follow-up sweep → the bell, every 6 h, once a day per follow-up (CRM_SWEEP=0 turns it off) */
 ];
 /** open the port, warm the identity view, say where the api answers, then start each background sweep (one that will not start is said, never fatal) */
-function startServing() {
+function startServing() { require('./lib/process-faults').install(log); /* an unhandled rejection or uncaught exception is logged with a code, then the process exits as Node does */
   app.listen(PORT, HOST, () => {
     require('./lib/identity-secret').viewReady().catch((err) => log.warn('identity view not warmed', { reason: err.message })); /* warm the b874 answer so no request pays the probe */
     console.log(`Chit and Bridge API running on port ${PORT}${HOST ? ' (' + HOST + ' only)' : ''}`);
