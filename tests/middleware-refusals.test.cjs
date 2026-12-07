@@ -55,7 +55,7 @@ function problemShape(label, response, status, code) {
   ok(response.json && response.json.code === code, label + ' code ' + code, response.json);
   ok(registered.has(response.json.code), label + ' code is a register row');
   ok(response.json.request_id === 'req-mw-test', label + ' request_id echoed', response.json.request_id);
-  ok(!/\bat \S+ \(|node_modules|SELECT secret|42P01|does not exist|Unexpected token|JSON\.parse/.test(response.text.replace(/POST \S+ does not exist|GET \S+ does not exist/, '')), label + ' leaks no stack, SQL or parser words', response.text.slice(0, 200));
+  ok(!/\bat \S+ \(|node_modules|SELECT secret|42P01|relation "|Unexpected token|JSON\.parse/.test(response.text), label + ' leaks no stack, SQL or parser words', response.text.slice(0, 200));
 }
 
 (async () => {
@@ -125,6 +125,6 @@ function problemShape(label, response, status, code) {
   handlers.uncaughtException(new Error('thrown'));
   ok(lines[1] && lines[1].code === 'UNCAUGHT_EXCEPTION', 'the exception is logged with its code', lines);
 
-  console.log('middleware-refusals: ok · ' + checks + ' checks');
+  console.log('middleware-refusals: ' + checks + ' checks, 0 failed');
   process.exitCode = 0;
 })().catch((failure) => { console.error('middleware-refusals: FAIL', failure && failure.message); process.exitCode = 1; });
