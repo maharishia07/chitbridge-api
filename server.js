@@ -205,10 +205,8 @@ app.use('/', require('./routes/preflight').withOptions(corsOptions)); // OPTIONS
  */
 // Request id for traceability — propagate an incoming id or mint one; echo it back; expose as req.id.
 app.use((req, res, next) => {
-  /* E07: a uuid when we mint it; a caller's id is kept only if it is a plain token (≤ 64 of [A-Za-z0-9._:-]) — it goes into every log line */
-  const given = String(req.headers['x-request-id'] || '');
-  req.id = /^[A-Za-z0-9._:-]{1,64}$/.test(given) ? given : require('crypto').randomUUID();
-  res.setHeader('X-Request-Id', req.id); next();
+  require('./lib/problem').requestIdOf(req, res); /* E07: the one place the id is made (lib/problem.js): a plain-token caller id is kept, else a uuid */
+  next();
 });
 app.use(require('./lib/problem').wwwAuthenticate); // SEC-82 · every 401 carries the challenge
 
