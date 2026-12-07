@@ -58,7 +58,7 @@ const issuedShape = (g) => JSON.stringify((g.doc_issue && g.doc_issue.doc_det) |
   ok('a TAXED expense month: invoices 3, ITC 900 + 900 still claimed, nothing named', gTaxed._cb.summary.invoices === 3 && TL.gstr3b(taxed.ledger, taxed.me, taxed.bounds.period).itc_elg.itc_net.camt === 900 && (taxed.expense_no_tax || []).length === 0, JSON.stringify([gTaxed._cb.summary, taxed.expense_no_tax]));
 
   /* the other direction: nil-rated / exempt / zero-rated SALES stay issued invoices */
-  const sez = sale(4, 18);
+  const sez = sale(2, 18);
   sez.business_json.invoice.TranDtls = Object.assign({}, sez.business_json.invoice.TranDtls, { SupTyp: 'SEZWOP' });
   const zl = await loadWith([sale(1, 0), sez], {}).ledgerFor(SHOP, month);
   const gZero = TL.gstr1(zl.ledger, zl.me, zl.bounds.period);
