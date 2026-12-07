@@ -1563,6 +1563,9 @@
   "POST /api/books/terms": {
    "strict_input": true
   },
+  "GET /api/books/health": {
+   "output_allowlist": true
+  },
   "POST /api/books/check": {
    "strict_input": true
   },
