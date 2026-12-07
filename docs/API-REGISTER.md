@@ -2099,7 +2099,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Status, side, search words and paging in -> we list the disputes on your own copies across all chits, open ones by default -> a page of disputes.
 - errors: 1 code(s) [DISPUTES_NOT_SET_UP] · statuses 401, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 6; share cap-admin.js 2/119, cap-dispute.js 2/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): chit_disputes, chit_header, chit_status, identities, state_log · writes (derived): - · callers: cap-admin.js, cap-dispute.js · actions: -
+- reads (derived): chit_disputes, chit_header, identities · writes (derived): - · callers: cap-admin.js, cap-dispute.js · actions: -
 
 **GET /api/chits/folder** · chits · cb-rail · meets standard
 - does: A view of drafts, trash or archive with search and paging in -> we list that mailbox folder of yours, drafts only your own -> a page of chits.
@@ -2661,7 +2661,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Nothing but the signed-in shop -> we read the customer segments, groups and what each action may do -> the segments, groups and counts.
 - errors: 0 code(s) [-] · statuses 401, 403, 500 · money n (derived)
 - effect: offline online-only · round trips 6 (wire 28; share cap-crm-groups.js 6/6) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): definition, definition_version, identities · writes (derived): - · callers: cap-crm-groups.js · actions: -
+- reads (derived): definition, definition_version · writes (derived): - · callers: cap-crm-groups.js · actions: -
 
 **PATCH /api/crm/followups** · crm · cb-crm · meets standard
 - does: A previous[] list from a hand-over in -> we put each follow-up back with who held it, through the one follow-up mover, naming any we could not -> how many moved and the named skips.
