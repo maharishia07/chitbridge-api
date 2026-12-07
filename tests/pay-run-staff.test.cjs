@@ -144,12 +144,15 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
   });
   await it('wiring: the writer calls store, the preview never does; no other lib or route file touches pay_run_line (no reader until the payslip PR: owner/accountant gate + access log)', async () => {
     const root = path.join(__dirname, '..');
+    /* lib/capabilities.js only LISTS the table's name in MANIFEST.tables (it neither reads nor writes it), so that one quoted name is excused; every other mention, in any file, fails */
+    const touches = (text, name) => /pay_run_line/.test(name === 'lib/capabilities.js' ? text.replace("'pay_run_line'", '') : text);
     const books = fs.readFileSync(path.join(root, 'lib', 'books.js'), 'utf8');
     const preview = books.slice(books.indexOf('async function previewEntry'), books.indexOf('async function writeJournal'));
     assert.ok(/pay-run-staff'\)\.store\(/.test(books) && !/pay-run-staff/.test(preview));
     ['lib', 'routes'].forEach((dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.js') && f !== 'pay-run-staff.js').forEach((f) => {
-      assert.ok(!/pay_run_line/.test(fs.readFileSync(path.join(root, dir, f), 'utf8')), dir + '/' + f + ' touches pay_run_line');
+      assert.ok(!touches(fs.readFileSync(path.join(root, dir, f), 'utf8'), dir + '/' + f), dir + '/' + f + ' touches pay_run_line');
     }));
+    assert.ok(touches("db.query('SELECT 1 FROM pay_run_line')", 'lib/capabilities.js') && touches("'pay_run_line'", 'lib/other.js'), 'only the quoted name in the capabilities manifest is excused');
   });
   console.log(pass + ' passed');
 })();

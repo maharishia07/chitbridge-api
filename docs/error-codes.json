@@ -18628,6 +18628,10 @@
    "title": "Vault enc unconfigured",
    "shopkeeper": "Secure storage is not switched on yet, so nothing was stored.",
    "hint": "Try again when it is switched on.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
    "owner_area": "identity-docs",
    "since": "2026-10-22",
    "raised_by": [

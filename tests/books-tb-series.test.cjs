@@ -87,10 +87,11 @@ eq('compare kinds: absent = last_year; a word not listed = null', [Tb.compareKin
   ok('an unknown compare is refused in words with its code', bad.status === 400 && bad.body.code === 'COMPARE_UNKNOWN', JSON.stringify([bad.status, bad.body.code]));
 
   /* round trips: the series adds ONE read over compare=none, never 12 */
-  const count = async (query) => { let n = 0; const real = X.db.query; X.db.query = function () { n++; return real.apply(this, arguments); }; try { await call(port, '/api/books/trial-balance?asOf=' + asOf + query); } finally { X.db.query = real; } return n; };
+  /* the in-memory ledger answers lines from the store, never through db.query (that fake counts only the few direct statements, 7 whatever the compare): so a trip here is one ledgerLines read of the store, the read a real Postgres pays for */
+  const count = async (query) => { let n = 0; const real = X.store.ledgerLines; X.store.ledgerLines = function () { n++; return real.apply(this, arguments); }; try { await call(port, '/api/books/trial-balance?asOf=' + asOf + query); } finally { X.store.ledgerLines = real; } return n; };
   const tripsNone = await count('&compare=none'), tripsYear = await count('&compare=last_year'), tripsTrend = await count('&compare=trend12');
   console.log('   trips: none ' + tripsNone + ' · last_year ' + tripsYear + ' · trend12 ' + tripsTrend);
-  ok('trips: the series costs one lines read more than none (like one earlier day does), never 12', tripsTrend === tripsNone + 1 && tripsYear === tripsNone + 1, JSON.stringify([tripsNone, tripsYear, tripsTrend]));
+  ok('trips: the series costs one lines read more than none (like one earlier day does), never 12', tripsNone >= 1 && tripsTrend === tripsNone + 1 && tripsYear === tripsNone + 1, JSON.stringify([tripsNone, tripsYear, tripsTrend]));
   srv.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
