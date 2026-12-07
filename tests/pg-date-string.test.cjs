@@ -55,7 +55,6 @@ const ALLOW = [
   ['lib/crm-followups.js', 'dayText', 'a date column is text now (db/index.js, pg type 1082), so this cut reads a day correctly; kept because the file is not touched by this PR (readability touch rule)'],
   ['lib/tax-copy.js', 'row.books_posting_date', 'a date column is text now (db/index.js, pg type 1082), so this cut reads a day correctly; kept because the file is not touched by this PR (readability touch rule)'],
   ['routes/chits.js', 'item.due_date', 'a date column is text now (db/index.js, pg type 1082), so this cut reads a day correctly; kept because the file is not touched by this PR (readability touch rule)'],
-  ['lib/crm-calls.js', 'b.due_at', 'the request body: JSON gives text, then the regex on the next line refuses anything that is not YYYY-MM-DD'],
   ['lib/crm-followups.js', 'today', 'today is the shop\'s day text (shop-clock / dayOf), never a row'],
   ['lib/forms.js', 'order.invoice_date', 'order.invoice_date is read from the order\'s summary_json (JSON text), and the regex test on the same line guards it'],
   ['lib/forms.js', 'inst.signed_at', 'signed_at is JSON text stamped by the form signer (ISO string); not a pg column read'],
