@@ -17,8 +17,12 @@ const Regulation = require('../lib/regulation');
 /* 1 · the order (fail-closed: no month stated anywhere → null, the caller refuses) */
 const NZ = Regulation.packFor('NZ'), AE = Regulation.packFor('AE');
 assert.strictEqual(fyMonthOf({ pack: NZ }), 4, 'NZ pack alone: 1 April');
-assert.strictEqual(fyMonthOf({ governance: { fy_start_month: 4 }, pack: AE }), 4, 'registration beats the pack');
-assert.strictEqual(fyMonthOf({ setting: { fy_start_month: 7 }, governance: { fy_start_month: 4 }, pack: NZ }), 7, 'setting 7, governance 4 → the books follow 7');
+assert.strictEqual(fyMonthOf({ country: 'AE', governance: { fy_start_month: 4, setup_source: { fy_country: 'AE' } }, pack: AE }), 4, 'a registration answer stamped for this country beats the pack');
+assert.strictEqual(fyMonthOf({ country: 'AU', governance: { fy_start_month: 4, setup_source: { fy_country: 'IN' } }, pack: Regulation.packFor('AU') }), 7, 'an answer stamped for another country falls to the pack');
+assert.strictEqual(fyMonthOf({ country: 'AU', governance: { fy_start_month: 4, setup_source: {} }, pack: Regulation.packFor('AU') }), 7, 'an unstamped answer falls to the pack, as before');
+assert.strictEqual(fyMonthOf({ country: 'AU', governance: { fy_start_month: 1, setup_source: { fy_country: 'AU' } }, pack: Regulation.packFor('AU') }), 1, 'stamped AU on an AU shop: the registration month counts');
+assert.strictEqual(fyMonthOf({ governance: { fy_start_month: 4, fy_country: 'AE' }, pack: AE }), 1, 'no country given: the answer is not trusted, the pack speaks');
+assert.strictEqual(fyMonthOf({ country: 'NZ', setting: { fy_start_month: 7 }, governance: { fy_start_month: 4, fy_country: 'NZ' }, pack: NZ }), 7, 'setting 7, governance 4 → the books follow 7');
 assert.strictEqual(fyMonthOf({ setting: { fy_start_month: null }, governance: {}, pack: null }), null, 'nobody says → null, never a default');
 assert.strictEqual(fyMonthOf({ setting: { fy_start_month: 13 } }), null, 'out of range is not a month');
 assert.strictEqual(Books.packOf({ country: 'NZ', fy_start_month: 7 }).fy_start_month, 7, 'books.packOf follows the books setting');
