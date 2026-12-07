@@ -4140,8 +4140,7 @@
   },
   "GET /api/books/health": {
    "output_allowlist": {
-    "pass": false,
-    "why": "not reached: answered 500"
+    "pass": true
    }
   },
   "POST /api/books/check": {
