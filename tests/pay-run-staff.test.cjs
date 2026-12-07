@@ -105,25 +105,18 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
   await it('no echo: no refusal names an imported person or carries a pay figure (names Zed Zebra and Quinn Quill, gross 61234.56)', async () => {
     const base = Object.assign({ client_ref: 'r' }, { period_from: '2026-11-30', period_to: '2026-12-06' });
     const attempts = [
-      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,withheld
-Zed Zebra,61234.56,9
-zed zebra,100,0' }, base)),
-      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,withheld
-Zed Zebra,61234.56,99999.99' }, base)),
-      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross
-Quinn Quill,x1' }, base)),
-      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,withheld
-Zed Zebra,61234.56,9', gross: '1' }, base)),
-      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,employee id
-Quinn Quill,5,not-a-uuid' }, base))
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,withheld\nZed Zebra,61234.56,9\nzed zebra,100,0' }, base)),
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,withheld\nZed Zebra,61234.56,99999.99' }, base)),
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross\nQuinn Quill,x1' }, base)),
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,withheld\nZed Zebra,61234.56,9', gross: '1' }, base)),
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,employee id\nQuinn Quill,5,not-a-uuid' }, base))
     ];
     for (const attempt of attempts) {
       const said = await refusal(attempt);
       assert.ok(said && !/Zed|Zebra|Quinn|Quill|61234|9999|zed/i.test(said), said);
     }
     const handle = { query: async (sql) => ({ rows: /SELECT l.person_key/.test(sql) ? [{ person_key: 'zed zebra' }] : [] }) };
-    const run = await staff.staffRun(shop, Object.assign({ paste: 'name,gross
-Zed Zebra,61234.56' }, base));
+    const run = await staff.staffRun(shop, Object.assign({ paste: 'name,gross\nZed Zebra,61234.56' }, base));
     let failure = null;
     try { await staff.store(handle, 'e1', 'en9', asEvent({ employees: run.employees, period_from: run.period_from, period_to: run.period_to }), 'AUD'); } catch (e) { failure = e; }
     assert.ok(failure && !/Zed|Zebra|61234/i.test(failure.message), failure && failure.message);
@@ -132,8 +125,7 @@ Zed Zebra,61234.56' }, base));
   });
   await it('the employee id of an import is kept beside the name key', async () => {
     const id = '0a1b2c3d-1111-4222-8333-444455556666';
-    const run = await staff.staffRun(shop, Object.assign({ paste: 'name,gross,employee id
-Ava,700,' + id }, WEEK));
+    const run = await staff.staffRun(shop, Object.assign({ paste: 'name,gross,employee id\nAva,700,' + id }, WEEK));
     assert.strictEqual(run.employees[0].employee_id, id);
     assert.strictEqual(run.employees[0].id, 'ava');
   });

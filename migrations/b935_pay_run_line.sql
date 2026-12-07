@@ -15,7 +15,7 @@
 --    UNION ALL SELECT 'insert-only for cb_app', has_table_privilege('cb_app', 'pay_run_line', 'INSERT') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'UPDATE') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'DELETE')
 --    UNION ALL SELECT 'purge function is definer, no PUBLIC execute', EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'ops' AND p.proname = 'f_pay_run_line_purge' AND p.prosecdef) AND NOT has_function_privilege('public', 'ops.f_pay_run_line_purge()', 'EXECUTE')
 --    UNION ALL SELECT 'insert-only trigger', EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pay_run_line_insert_only' AND NOT tgisinternal)
---    UNION ALL SELECT 'three indexes', (SELECT count(*) FROM pg_indexes WHERE tablename = 'pay_run_line' AND indexname IN ('pay_run_line_person_idx', 'pay_run_line_entry_idx', 'pay_run_line_period_idx')) = 3;
+--    UNION ALL SELECT 'two indexes and the unique key', (SELECT count(*) FROM pg_indexes WHERE tablename = 'pay_run_line' AND indexname IN ('pay_run_line_person_idx', 'pay_run_line_period_idx', 'pay_run_line_person_once')) = 3;
 -- RLS: ENABLE + FORCE; policy on entity_id = the binding's app.current_entity, USING and WITH CHECK. cb_app SELECT, INSERT. cb_backup SELECT. cb_ops EXECUTE on the purge function only.
 
 BEGIN;
@@ -47,8 +47,7 @@ CREATE TABLE IF NOT EXISTS pay_run_line (
 CREATE INDEX IF NOT EXISTS pay_run_line_period_idx ON pay_run_line (entity_id, period_from, period_to);
 -- WHY: the overlap check and a person's year to date read by person and period
 CREATE INDEX IF NOT EXISTS pay_run_line_person_idx ON pay_run_line (entity_id, person_key, period_from);
--- WHY: a run's lines are read by its entry (payslips, the reversal test)
-CREATE INDEX IF NOT EXISTS pay_run_line_entry_idx ON pay_run_line (entity_id, entry_id);
+-- a run's lines are read by (entity_id, entry_id): pay_run_line_person_once (entity_id, entry_id, person_key) already leads with those two columns (rule R8: no second index on a prefix)
 
 ALTER TABLE pay_run_line ENABLE ROW LEVEL SECURITY;  ALTER TABLE pay_run_line FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS own_rows ON pay_run_line;
@@ -57,6 +56,7 @@ CREATE POLICY own_rows ON pay_run_line FOR ALL
   WITH CHECK (entity_id = NULLIF(current_setting('app.current_entity', true), '')::uuid);
 REVOKE ALL ON pay_run_line FROM PUBLIC;
 GRANT SELECT, INSERT ON pay_run_line TO cb_app;
+REVOKE UPDATE, DELETE ON pay_run_line FROM cb_app;
 GRANT SELECT ON pay_run_line TO cb_backup;
 -- Insert-only for every role, postgres included, EXCEPT the one legal exit: a row past retain_until, deleted by ops.f_pay_run_line_purge() (below), which sets a transaction-local flag.
 -- An UPDATE is never allowed (a wrong run is reversed). No test-data or other purge may delete here (purge_test_entities skips this table).
@@ -67,10 +67,8 @@ BEGIN
 END $$;
 DROP TRIGGER IF EXISTS pay_run_line_insert_only ON pay_run_line;
 CREATE TRIGGER pay_run_line_insert_only BEFORE DELETE OR UPDATE ON pay_run_line FOR EACH ROW EXECUTE FUNCTION public.pay_run_line_guard();
--- the delete policy opens only inside the purge function's flag, and only for rows past retain_until
+-- no DELETE policy: the purge function below runs as its owner (definer), and the trigger above lets only past-retention rows go inside its flag. cb_app has no DELETE grant at all.
 DROP POLICY IF EXISTS retention_purge ON pay_run_line;
-CREATE POLICY retention_purge ON pay_run_line FOR DELETE
-  USING (current_setting('cb.pay_run_line_purge', true) = 'on' AND retain_until < current_date);
 CREATE OR REPLACE FUNCTION ops.f_pay_run_line_purge() RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
 DECLARE removed integer;
 BEGIN

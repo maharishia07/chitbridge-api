@@ -814,7 +814,7 @@
   "pay_run_line": {
    "rls": true,
    "forced": true,
-   "policies": 2,
+   "policies": 1,
    "app_reads": true
   },
   "platform_constitution": {

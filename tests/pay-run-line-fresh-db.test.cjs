@@ -10,7 +10,7 @@
 'use strict';
 const path = require('path'), crypto = require('crypto');
 const URL = process.env.CB_FRESH_DB_URL || process.env.DATABASE_URL_FRESH;
-if (!URL) { console.log('  - pay-run-line-fresh-db: CB_FRESH_DB_URL not set — skipped\n\n  0 checks'); process.exit(0); }
+if (!URL) { console.log('  - pay-run-line-fresh-db: CB_FRESH_DB_URL not set — skipped\n\n  0 checks'); process.exitCode = 0; return; }
 const { Pool } = require(path.join(__dirname, '..', 'node_modules', 'pg'));
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('  ok   ' + name); } else { fail++; console.log('  FAIL ' + name + (why ? ' — ' + why : '')); } };
@@ -60,5 +60,5 @@ async function refused(db, sql, args) {
     db.release(); await pool.end();
   }
   console.log('\n  ' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
