@@ -45,10 +45,10 @@ const payments = [
 /** the one handle the reader asks: each statement answered by the table it reads (the SQL itself is proved on a SIT box, not here) */
 const handleOf = (paymentRows) => ({
   query: async (sql) => {
+    if (/p\.ref_kind = 'on_account'/.test(sql)) return { rows: paymentRows };
     if (/FROM party_item b JOIN journal_entry/.test(sql)) return { rows: bills };
     if (/a\.ref_kind = 'allocation'/.test(sql)) return { rows: [] };
     if (/FROM journal_line l JOIN ledger_account/.test(sql)) return { rows: lines };
-    if (/p\.ref_kind = 'on_account'/.test(sql)) return { rows: paymentRows };
     throw new Error('unexpected statement: ' + sql.slice(0, 60));
   }
 });
