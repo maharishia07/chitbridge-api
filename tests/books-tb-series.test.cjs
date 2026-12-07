@@ -22,8 +22,10 @@ const authStub = Object.assign((req, res, next) => { req.identity = { identity_i
 const call = (port, p) => new Promise((done) => { http.get({ host: '127.0.0.1', port, path: p }, (res) => { let raw = ''; res.on('data', (c) => (raw += c)); res.on('end', () => { let j = {}; try { j = JSON.parse(raw || '{}'); } catch (_) { j = { raw }; } done({ status: res.statusCode, body: j }); }); }); });
 
 /* the rise_good table: a pure guard — every nature the chart can hold has an answer, and the sign is pinned (income up = good, a cost up = bad) */
-eq('rise_good by nature: asset +1, income +1, expense -1, liability -1, equity 0', ['asset', 'income', 'expense', 'liability', 'equity'].map(Tb.riseGoodOf), [1, 1, -1, -1, 0]);
-eq('a nature the table does not hold is neutral, never guessed', [Tb.riseGoodOf('mystery'), Tb.riseGoodOf(undefined), Tb.riseGoodOf('constructor')], [0, 0, 0]);
+eq('rise_good by nature on its normal side: asset +1, income +1, expense -1, liability -1, equity 0', [['asset', 5000], ['income', -5000], ['expense', 5000], ['liability', -5000], ['equity', -5000]].map(([nature, net]) => Tb.riseGoodOf(nature, net)), [1, 1, -1, -1, 0]);
+eq('a contra is neutral: sales returns (a debit balance in income) 0, accumulated depreciation (a credit balance in assets) 0, a debit balance in a liability 0', [Tb.riseGoodOf('income', 232273), Tb.riseGoodOf('asset', -90000), Tb.riseGoodOf('liability', 100)], [0, 0, 0]);
+eq('a cost with a credit balance (a refund) is neutral too; a nil balance takes its nature', [Tb.riseGoodOf('expense', -100), Tb.riseGoodOf('income', 0), Tb.riseGoodOf('expense', 0)], [0, 1, -1]);
+eq('a nature the table does not hold is neutral, never guessed', [Tb.riseGoodOf('mystery', 5), Tb.riseGoodOf(undefined, 5), Tb.riseGoodOf('constructor', 5)], [0, 0, 0]);
 eq('compare kinds: absent = last_year; a word not listed = null', [Tb.compareKindOf(undefined), Tb.compareKindOf('none'), Tb.compareKindOf('trend12'), Tb.compareKindOf('weekly')], ['last_year', 'none', 'trend12', null]);
 
 (async () => {
