@@ -21,7 +21,7 @@ const CASES = [
 ];
 
 for (const [label, trigger, code] of CASES) {
-  const script = "require(" + JSON.stringify(path.join(API, 'lib', 'process-faults.js')) + ").install(require(" + JSON.stringify(path.join(API, 'lib', 'logger.js')) + ")); " + trigger + "; setTimeout(() => process.exit(0), 5000);";
+  const script = "require(" + JSON.stringify(path.join(API, 'lib', 'process-faults.js')) + ").install(require(" + JSON.stringify(path.join(API, 'lib', 'logger.js')) + ")); " + trigger + "; setTimeout(() => { process.exitCode = 0; }, 5000);";
   const run = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8', timeout: 15000, windowsHide: true });
   assert.strictEqual(run.status, 1, label + ' exits 1, got ' + run.status + ' ' + String(run.stderr).slice(0, 200));
   assert.ok((run.stdout + run.stderr).includes(code), label + ' logs ' + code);

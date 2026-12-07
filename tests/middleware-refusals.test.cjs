@@ -65,7 +65,7 @@ function problemShape(label, response, status, code) {
 
   problemShape('cut-off JSON', await send(port, 'POST', '/api/entities/register', '{"a":'), 400, 'INVALID_JSON');
   problemShape('oversized body', await send(port, 'POST', '/api/entities/register', JSON.stringify({ pad: 'x'.repeat(300 * 1024) })), 413, 'BODY_TOO_LARGE');
-  problemShape('unreadable charset', await send(port, 'POST', '/api/entities/register', '{}', { 'content-type': 'application/json; charset=utf-7' }), 415, 'REQUEST_NOT_READABLE');
+  problemShape('unreadable charset', await send(port, 'POST', '/api/entities/register', '{}', { 'content-type': 'application/json; charset=iso-8859-1' }), 415, 'REQUEST_NOT_READABLE');
 
   const none = await send(port, 'GET', '/api/crm/parties');
   problemShape('no token', none, 401, 'TOKEN_MISSING');
@@ -119,4 +119,4 @@ function problemShape(label, response, status, code) {
 
   console.log('middleware-refusals: ok · ' + checks + ' checks');
   process.exitCode = 0;
-})().catch((failure) => { console.error('middleware-refusals: FAIL', failure && failure.message); process.exit(1); });
+})().catch((failure) => { console.error('middleware-refusals: FAIL', failure && failure.message); process.exitCode = 1; });
