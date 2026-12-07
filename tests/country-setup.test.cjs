@@ -240,7 +240,7 @@ const call = (port, method, p, body) => new Promise((done) => {
 
   console.log('— CS2 · an AUSTRALIAN shop: the switch seeds the AU chart from the pack (never India\'s with a fallback flag); a country corrected before any posting re-seeds —');
   const AUS = '55555555-5555-4555-8555-555555555555';
-  M.fakeDb.countryRow = { country: 'AU', currency_code: 'AUD', gstn: null, timezone: 'Australia/Sydney', policy_flags: {} }; CS._reset(); CS.forget(AUS);
+  M.fakeDb.countryRow = { country: 'AU', currency_code: 'AUD', gstn: null, timezone: 'Australia/Sydney', policy_flags: {} }; M.fakeDb.govRow = null; /* ACC-468: the Indian shop's registration answer is not this shop's */ CS._reset(); CS.forget(AUS);
   await X.B.enable(X.db, AUS, { by: AUS, today: '2026-08-01' });
   let acc = await X.store.accounts(X.db, AUS), st2 = await X.store.setting(X.db, AUS);
   ok('enable for Australia seeds GST collected · GST paid · Trade Debtors and NO CGST; the setting says AU · AUD · July; the year is 2026-27 (July)', acc.some((a) => a.role === 'gst_collected') && acc.some((a) => a.name === 'Trade Debtors' && a.is_group) && !acc.some((a) => a.role === 'output_cgst') && st2.country === 'AU' && st2.functional_currency === 'AUD' && st2.fy_start_month === 7 && (await X.store.periods(X.db, AUS))[0].fiscal_year === '2026-27', JSON.stringify({ n: acc.length, st2 }));

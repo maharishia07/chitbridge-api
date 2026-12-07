@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/acc468-fy-start-guard.test.cjs — ACC-468 guard: no lib/ or routes/ file reads or computes a financial-year start outside lib/books-fy-month.js
  * (code only; allow-list in tools/fy-start-scan.cjs; a ratchet baseline holds the readers that still exist — a count may only go DOWN, a new file may not appear).

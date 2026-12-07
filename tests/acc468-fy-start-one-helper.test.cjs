@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/acc468-fy-start-one-helper.test.cjs — ACC-468: ONE financial-year start per shop (DECISIONS 2026-12-06).
  * Proves: the resolver order (books setting, else registration, else pack, never a default); setting 7 + governance 4 → the books follow 7;
