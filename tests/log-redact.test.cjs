@@ -33,6 +33,8 @@ ok(text.includes('2026-12-07 17:11:02') && text.includes('3f2a1b2c-1111-2222-333
 
 const err = redact(Object.assign(new Error('bad for a@example.com ' + JWT), { code: '23505', detail: 'Key (email)=(a@example.com)' }));
 ok(!JSON.stringify(err).includes('a@example.com') && err.code === '23505', 'an Error is flattened, redacted, keeps its code');
+const hostile = { get boom() { throw new Error('getter'); }, code: 'KEPT' };
+ok(redact(hostile) === '[unreadable Error]', 'refusal-path, fail-closed: a getter that throws never stops the line and never leaks');
 const loop = { a: 1 }; loop.self = loop;
 ok(redact(loop).self === '[circular]', 'a cycle ends');
 
