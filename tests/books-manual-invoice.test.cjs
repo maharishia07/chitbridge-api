@@ -95,10 +95,26 @@ async function runBill() {
   R.close();
 }
 
+/** ACC-488 path test: the same bill then debit note on a shop with NO tax number on file; the note takes its place of supply from the shop's country (as the supplier bill does) and posts */
+async function runNoteUnregistered() {
+  const R = await rig(Object.assign({}, AU, { gstn: null }));
+  if (!R) return;
+  const { X, q } = R, T = X.T;
+  standIn(Object.assign({}, AU, { gstn: null }));
+  const inv = require('../lib/books-manual-invoice');
+  inv.onRail = async () => false;
+  const klass = ((await q('GET', '/events')).body.picks.expense_class[0] || {}).role;
+  const bill = await q('POST', '/events', { kind: 'supplier_bill', supplier: SUPP, class: klass, doc_no: 'B-78', date: '2026-10-06', price_includes_tax: true, supplier_gstin: '88100000109', tax_invoice: 'held', lines: [{ name: 'Accounting fee', qty: 1, unit_price: 330, gst_rate: 10 }], client_ref: 'sb-2' });
+  const note = await q('POST', '/events', { kind: 'debit_note', supplier: SUPP, against_ref: 'B-78', reason: 'rate', date: '2026-10-07', client_ref: 'dn-488u', supplier_gstin: '88100000109', lines: [{ name: 'Price difference', qty: 1, unit_price: 110, gst_rate: 10 }] });
+  ok('ACC-488: on a shop with no number on file the bill posts and so does its debit note (same place-of-supply rule)', bill.status === 200 && note.status === 200 && T.entries.some((e) => /dn-488u/.test(e.source_ref || '')), bill.status + ' ' + note.status + ' ' + JSON.stringify(note.body));
+  R.close();
+}
+
 (async () => {
   console.log('\n== POST /api/books/events: a keyed sales invoice and supplier bill (W-17) ==\n');
   await runSale(AU, { gross: 1100, net: 1000, tax: 100, rate: 10 });
   await runSale(NZ, { gross: 1150, net: 1000, tax: 150, rate: 15 });
   await runBill();
+  await runNoteUnregistered();
   done();
 })();
