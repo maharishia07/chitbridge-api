@@ -9,6 +9,7 @@
 --    PRIVACY: per-person pay is personal. Nothing reads this table yet; the reader that comes (payslip) must sit behind the owner-or-accountant gate and log access with code + request_id.
 -- OWNER: lib/pay-run-staff.js · tests/pay-run-staff.test.cjs · cb-db for the gate (DB-79), cb-compliance for the privacy points.
 -- RETENTION: payroll records are kept 7 years (Fair Work Regulations 2009, note before reg 3.31; docs AU-PAYROLL-ROWS-VERIFIED.md): retain_until = period_to + 7 years; the ONLY delete is ops.f_pay_run_line_purge() (cb_ops), rows past retain_until; purge_test_entities skips the table.
+-- FOR ATHI: run this file AS postgres (it must own the purge function). The function refuses to run without bypass: if its owner has neither BYPASSRLS nor superuser it raises, it never silently deletes 0 rows.
 -- ROLL BACK (nothing else reads it): DROP FUNCTION IF EXISTS ops.f_pay_run_line_purge(); DROP TABLE IF EXISTS pay_run_line; DROP FUNCTION IF EXISTS public.pay_run_line_guard();
 -- CHECK (read-only, every row must read ok = true):
 --    SELECT 'RLS enabled and forced' AS what, (SELECT count(*) FROM pg_class WHERE relname = 'pay_run_line' AND relrowsecurity AND relforcerowsecurity) = 1 AS ok
@@ -72,6 +73,10 @@ DROP POLICY IF EXISTS retention_purge ON pay_run_line;
 CREATE OR REPLACE FUNCTION ops.f_pay_run_line_purge() RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
 DECLARE removed integer;
 BEGIN
+  -- own_rows grants no DELETE: the purge deletes only because its owner bypasses RLS. Without that it would delete 0 rows silently, so refuse loudly.
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolbypassrls OR rolsuper)) THEN
+    RAISE EXCEPTION 'ops.f_pay_run_line_purge needs an owner with BYPASSRLS or superuser (% has neither); it refuses to run rather than delete nothing.', current_user;
+  END IF;
   PERFORM set_config('cb.pay_run_line_purge', 'on', true);
   DELETE FROM pay_run_line WHERE retain_until < current_date;
   GET DIAGNOSTICS removed = ROW_COUNT;

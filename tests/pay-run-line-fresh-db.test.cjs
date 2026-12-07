@@ -49,6 +49,17 @@ async function refused(db, sql, args) {
     ok('7b MUTANT: without the retain_until test the in-retention row goes, so check 4 would fail', !(await refused(db, 'DELETE FROM pay_run_line WHERE entity_id = $1 AND entry_id = $2', [entity, newEntry])));
     await db.query("SELECT set_config('cb.pay_run_line_purge', 'off', true)");
     await db.query('ROLLBACK TO mutant');
+    // 8 an owner WITHOUT bypassrls would delete 0 rows silently (own_rows grants no DELETE): the function must refuse loudly
+    await db.query('SAVEPOINT nobypass');
+    await db.query('CREATE ROLE pay_run_nobypass_test NOLOGIN NOSUPERUSER NOBYPASSRLS');
+    await db.query('GRANT CREATE, USAGE ON SCHEMA ops TO pay_run_nobypass_test');
+    await db.query('ALTER FUNCTION ops.f_pay_run_line_purge() OWNER TO pay_run_nobypass_test');
+    let said = '';
+    await db.query('SAVEPOINT call8');
+    try { await db.query('SELECT ops.f_pay_run_line_purge()'); } catch (err) { said = err.message; }
+    await db.query('ROLLBACK TO call8');
+    ok('8 the purge refuses to run under an owner without bypassrls', /bypass/i.test(said), said);
+    await db.query('ROLLBACK TO nobypass');
     const removed = Number((await db.query('SELECT ops.f_pay_run_line_purge() AS n')).rows[0].n);
     ok('1a the purge removed at least the past-retention row', removed >= 1, 'removed ' + removed);
     const left = (await db.query('SELECT entry_id FROM pay_run_line WHERE entity_id = $1', [entity])).rows.map((r) => r.entry_id);
