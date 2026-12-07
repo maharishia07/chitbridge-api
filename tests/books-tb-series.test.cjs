@@ -1,3 +1,4 @@
+// @guard
 /**
  * books-tb-series.test.cjs — ACC-471: GET /trial-balance ?compare= none · month_before · last_year · trend12 · side12, and rise_good per line.
  * Through real Express over the in-memory ledger (an AU shop, books begin 2 Jul 2025, year from 1 Jul). The sale helper takes whole dollars, so A$10,000 + GST 1,000 = cash 1,100,000 minor:
@@ -90,5 +91,5 @@ eq('compare kinds: absent = last_year; a word not listed = null', [Tb.compareKin
   ok('trips: the series costs one lines read more than none (like one earlier day does), never 12', tripsTrend === tripsNone + 1 && tripsYear === tripsNone + 1, JSON.stringify([tripsNone, tripsYear, tripsTrend]));
   srv.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((err) => { console.log('   FAIL (threw) ' + (err && err.stack || err)); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((err) => { console.log('   FAIL (threw) ' + (err && err.stack || err)); process.exitCode = 1; });
