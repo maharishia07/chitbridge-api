@@ -69,7 +69,7 @@
     "reg-au-v105": "1.128.0",
     "reg-au-v106": "1.128.0",
     "reg-au-v107": "1.128.0",
-    "posting-pay-run": "1.128.0",
+    "posting-pay-run": "1.139.0",
     "reg-au-v108": "1.136.0",
     "reg-nz-movein": "1.136.0"
   },
@@ -391,7 +391,7 @@
     "reg-au-v105": "c2e279cec41b0623843d61ba0ed3dfdf5ddc9ee99e146a76c346508ab4da01f8",
     "reg-au-v106": "c03bbb87edb404fe0e6951760a83cf03ffb8afa40619d73ffdac919e98e790b8",
     "reg-au-v107": "a282ef70230f9671eca352f9c7765d366280d8ab8a77373d70c8d8f0ea755491",
-    "posting-pay-run": "5a62c9980d9ddb8326326da9ceb5ad4097bef10cf11b4b87c42327a384200a8f",
+    "posting-pay-run": "d291a59bf0ced52ead862bf8e92850aa51e5a4dfdc10eb1514f7510ae52b648f",
     "reg-au-v108": "811c909a58486c47f4bb2d58c07740d368a4b9cb089b1892c87387a01d9ff8cc",
     "reg-nz-movein": "1e41fc8b3a6934edf79bfb79ac647ba09fac7a9da05a939e7ba9b05298c79600"
   }
