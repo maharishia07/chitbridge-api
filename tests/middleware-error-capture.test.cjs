@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: contract
+// @guard
 /**
  * tests/middleware-error-capture.test.cjs — the middleware layer answers every refusal through the one writer: 100% of exits captured (Athi, 6 Dec 2026).
  *

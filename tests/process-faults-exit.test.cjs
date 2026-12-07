@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: contract
+// @guard
 /**
  * tests/process-faults-exit.test.cjs — after an uncaught fault the process really exits non-zero, with its coded log line (no fake process).
  *

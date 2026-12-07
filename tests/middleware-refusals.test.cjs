@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: contract
+// @guard
 /**
  * tests/middleware-refusals.test.cjs — every refusal BEFORE or AROUND a route is the problem shape: code, request_id, no stack, no raw message (Athi, 6 Dec 2026).
  *
@@ -117,5 +118,5 @@ function problemShape(label, response, status, code) {
   ok(lines[1] && lines[1].code === 'UNCAUGHT_EXCEPTION', 'the exception is logged with its code', lines);
 
   console.log('middleware-refusals: ok · ' + checks + ' checks');
-  process.exit(0);
+  process.exitCode = 0;
 })().catch((failure) => { console.error('middleware-refusals: FAIL', failure && failure.message); process.exit(1); });
