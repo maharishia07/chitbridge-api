@@ -42,4 +42,4 @@ const exits = tool.exitsOf('middleware/x.js', dir);
 assert.strictEqual(exits.filter((exit) => exit.kind === 'raw' && !exit.captured).length, 5, 'five raw exits are seen: ' + JSON.stringify(exits));
 assert.strictEqual(exits.filter((exit) => exit.kind === 'problem').length, 1, 'the problem() call is captured');
 fs.rmSync(dir, { recursive: true, force: true });
-console.log('middleware-error-capture: ok · ' + result.captured + '/' + result.total);
+console.log('middleware-error-capture: ok · 8 checks (' + result.captured + '/' + result.total + ' exits captured)');

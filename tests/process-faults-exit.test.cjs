@@ -26,4 +26,4 @@ for (const [label, trigger, code] of CASES) {
   assert.strictEqual(run.status, 1, label + ' exits 1, got ' + run.status + ' ' + String(run.stderr).slice(0, 200));
   assert.ok((run.stdout + run.stderr).includes(code), label + ' logs ' + code);
 }
-console.log('process-faults-exit: ok · ' + CASES.length + ' child processes exited 1 with their code');
+console.log('process-faults-exit: ok · ' + CASES.length * 2 + ' checks (' + CASES.length + ' child processes exited 1 with their code)');

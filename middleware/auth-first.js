@@ -41,6 +41,7 @@ const form = (req, res, next) => (limits.isLarge(req) ? LARGE : SMALL).form(req,
 
 /** the global parsers — every request except an auth-first one, unchanged */
 const parsers = [
+  require('../lib/knownerr').requireUtf8, /* a charset but utf-8 is 415 REQUEST_NOT_READABLE before any parser (here or after auth) reads the body */
   (req, res, next) => (isAuthFirst(req) ? next() : json(req, res, next)),
   (req, res, next) => (isAuthFirst(req) ? next() : form(req, res, next))
 ];
