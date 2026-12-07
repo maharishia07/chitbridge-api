@@ -96,5 +96,26 @@ t('"Credit Memo" in a PURCHASES file is held (it is a sales word), "Vendor Credi
   assert.deepStrictEqual([pl.rows[1].action, pl.rows[1].data.dr_minor, pl.rows[1].data.cr_minor], ['add', 6000, 0]);
 });
 
+console.log('\nCON-203 · a payment journal names the invoice or bill it settles');
+const glPlan = () => {
+  const chart = chartFromPack(AU).concat([{ account_id: '00000000-0000-4000-8000-0000000fff01', code: '1500', name: 'Business Bank Account', parent_id: null, is_group: false, nature: 'asset', role: 'cash', active: true, source_code: null },
+    { account_id: '00000000-0000-4000-8000-0000000fff02', code: '5100', name: 'Their cost of goods', parent_id: null, is_group: false, nature: 'expense', role: null, active: true, source_code: '300' },
+    { account_id: '00000000-0000-4000-8000-0000000fff03', code: '4021', name: 'Their GST free sales', parent_id: null, is_group: false, nature: 'income', role: null, active: true, source_code: '201' }]);
+  return MI.plan('general_ledger', Object.assign(base({ parties: PARTIES, chart }), { rows: cellsOf('general_ledger', fixture('xero-synth-gl.csv')), as_at: '2026-11-30' }));
+};
+const docOf = (pl, no) => pl.rows.find((r) => r.what === 'Journal ' + no).data.document;
+t('INV-2001 (journal 1) is a receivable BILL, its receipt (journal 2) a PAYMENT of 1,100.00 naming INV-2001', () => {
+  const pl = glPlan();
+  assert.strictEqual(pl.counts.hold, 0, JSON.stringify(pl.rows.filter((r) => r.action === 'hold').map((r) => r.why)));
+  assert.deepStrictEqual([docOf(pl, 1).kind, docOf(pl, 1).side, docOf(pl, 1).reference], ['bill', 'receivable', 'INV-2001']);
+  assert.deepStrictEqual([docOf(pl, 2).kind, docOf(pl, 2).reference, docOf(pl, 2).amount_minor], ['payment', 'INV-2001', 110000]);
+});
+t('the purchase side: S-77 (journal 4) is a payable BILL, its payment (journal 5) names S-77 for 660.00; the cash sale (journal 7, no contact) names nothing', () => {
+  const pl = glPlan();
+  assert.deepStrictEqual([docOf(pl, 4).kind, docOf(pl, 4).side], ['bill', 'payable']);
+  assert.deepStrictEqual([docOf(pl, 5).kind, docOf(pl, 5).reference, docOf(pl, 5).amount_minor], ['payment', 'S-77', 66000]);
+  assert.strictEqual(docOf(pl, 7), null);
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
