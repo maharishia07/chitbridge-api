@@ -14,4 +14,4 @@ for (const [file, n] of Object.entries(now)) assert.ok(baseline[file] !== undefi
 for (const [file, n] of Object.entries(baseline)) assert.ok((now[file] || 0) <= n, file + ' baseline too high — lower it with tools/fy-start-scan.cjs --write');
 /* the money readers stand on the ONE resolver */
 for (const file of ['lib/books.js', 'lib/till-summary.js', 'lib/country-setup.js', 'lib/books-practice.js']) assert.ok(/books-fy-month/.test(fs.readFileSync(path.join(__dirname, '..', file), 'utf8')), file + ' must read the year start through books-fy-month');
-console.log('acc468-fy-start-guard: ok · ' + Object.keys(now).length + ' files on the baseline');
+console.log('acc468-fy-start-guard: ok · ' + (Object.keys(now).length + Object.keys(baseline).length + 4) + ' checks over ' + Object.keys(now).length + ' files on the baseline');
