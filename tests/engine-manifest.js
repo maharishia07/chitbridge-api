@@ -213,7 +213,6 @@ const ADOPTION_LIBS = [   // could be someone else's — see ENGINE-CORE.md "Wha
   'starter-fields.js',
 ];
 const INFRA_LIBS = [
-  'books-action-personal.js', /* PPL-68: the personal body of a held pay run (retain_until, keyed hash, the owner-seat read gate, redaction call); no money rule, no tax */
   'async-routes.js', 'process-faults.js', 'screen-words.js', /* W-50: pack words on their way to a screen (research notes dropped); no money, tax or rule */ 'bank-line-once.js', /* B2: one bank line, one sale: the seller's earlier bill from the same bank line, and the 409 (no money worked here) */ 'bank-source-ref.js', /* R7-07/SRC-1: which bank line an entry was posted from (ref text, JS + SQL form); no money, tax or rule */ 'profilemap.js', /* red1128: the one-line door engines v1.107.0 country.js requires for the adopted profile-map.js (lib/profilemap.js) */
   /* C11 10b/10d (2026-11-12): input-shape and wording helpers of the chit routes (RAIL-79 dispute sentence, RAIL-177/81 send lines, RAIL-135 list filters) and the one team-membership reader (ORD-80). Each decides no money, tax or rule. */
   'business-status.js', // R2-03: whether a business is erased or closed — the one read the auth judge and the sign-in door share
@@ -355,7 +354,7 @@ const INFRA_LIBS = [
   /* [BOOKS v2] the ledger's SQL (books-store), its nightly runner (books-nightly: retries, names mismatches, never fixes)
      and its pack assembler (books-pack: rows → CBBookPack → zip → storage). The rules are in the engines. (2026-09-29) */
   /* ACC-266: the 30-second reconciler is the nightly's frequent sibling — it finds unposted bills and hands each to postChit; no rule of its own (2026-11-07) */
-  'books-reconcile.js', 'books-fy-month.js' /* ACC-468: names the year's first month; infra */, 'pay-run-staff.js' /* PPL-52: the people of an imported pay run, read, checked and stored as given; no tax maths (the engine's payrun helpers add them up), infra */,
+  'books-reconcile.js', 'books-fy-month.js' /* ACC-468: names the year's first month; infra */, 'pay-run-staff.js' /* PPL-52: the people of an imported pay run, read, checked and stored as given; no tax maths (the engine's payrun helpers add them up), infra */, 'books-action-personal.js' /* PPL-68: the personal body of a held pay run (retain_until, keyed hash, owner-seat read gate, redaction call); no money rule, no tax */,
   'books-tb-series.js' /* ACC-471: the trial balance's Compare — which days to read and how to lay the answer out; every figure is Books.trialBalance's own, infra */,
   'books-manual-invoice.js' /* W-17: a keyed sales invoice and supplier bill through the one events door; the tax is the engine's, infra */,
   'books-manual-tax-ledger.js' /* NW-L-02: the one check of a typed journal against the shop's registration, reads the chart and the shop, infra */, 'books-store.js', 'books-person.js' /* V2-03: who made an entry, stamped on the one insert, infra */, 'books-store-sql.js', 'books-pl-class.js', 'books-day-sales.js' /* DRIFT: the Day book's per-day SQL columns, store-side, infra */, 'books-store-late.js', /* ONE-FIGURE RC2: the one read of tax entries posted after a close: store-side, infra */ 'books-nightly.js', 'books-pack.js', 'books-assets.js', 'books-period.js', 'books-manual.js', 'books-bank-tax.js', 'books-bank-return.js' /* a refund to a customer from a bank line: store-side door over the engine return event, infra */, 'bank-pay-needs.js', /* BB-P1-3: a bank line to a party with no account or bill is asked: store-side door, no engine logic */ 'books-year-past.js', 'books-year-reopen.js', 'ledger-months.js', /* ACC-381: the ledger's month bands, one SQL read, no rule of its own */ 'books-evidence-attach.js', /* 2026-11-20: store-side books doors (lock-date reopen, receipt on an entry): infra, no engine logic */
@@ -1073,7 +1072,6 @@ const TILL_CANDIDATES = [
   'quick-keys.js',       // hide-scope and offline-replay rules the counter half-reimplements today
   'measure.js', 'match.js', 'inventory.js',
 ];
-
 const L16 = require('./engine-manifest-l16'); INFRA_LIBS.push(...L16.INFRA); PENDING_LIBS.push(...L16.PENDING); ENGINE_OTHER.push(...L16.ENGINE); /* the l16 build's lib files */
 module.exports = { TIER_A, TIER_B, ALLOWED_FOR_ENGINE, ADOPTION_LIBS, INFRA_LIBS, ENGINE_OTHER, PENDING_LIBS,
   TILL_SHIPPABLE, TILL_CANDIDATES };
