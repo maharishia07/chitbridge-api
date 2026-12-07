@@ -125,10 +125,10 @@ of file each thing is; this says what already does the job.
 | 40 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 40 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 39 | `ensureCap` | `app.html` |  |
+| 39 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 39 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
-| 38 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 38 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 38 | `shown` | `country-compare.js` | one side's value for the line: |
 | 38 | `reason` | `lab-kit.js` | W9: |
