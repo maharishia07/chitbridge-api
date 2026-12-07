@@ -18,7 +18,7 @@ of file each thing is; this says what already does the job.
 | 158 | `item` | `bank-band.js` |  |
 | 154 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 153 | `money` | `bill-privacy.js` | the api's line money: |
-| 140 | `list` | `cap-flag.js` |  |
+| 141 | `list` | `cap-flag.js` |  |
 | 139 | `entry` | `books-store.js` |  |
 | 135 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 121 | `pack` | `books-store-packs.js` |  |
