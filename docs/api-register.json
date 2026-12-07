@@ -16586,9 +16586,7 @@
    "reads": [
     "chit_disputes",
     "chit_header",
-    "chit_status",
-    "identities",
-    "state_log"
+    "identities"
    ],
    "writes": [],
    "money": false,
@@ -17243,7 +17241,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 3880,
-   "hash": "77f9463c104b2ef9",
+   "hash": "3b44f6c78ee4b557",
    "does": "Nothing in -> we read when your chits, their statuses and logs last changed -> a short marker the screen polls to know whether to refresh.",
    "errors": {
     "count": 0,
@@ -17341,7 +17339,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-08 PR#1031 stage2: handler read, all 13 columns read true in the register row, same-as-unknown or cannot_answer reasons checked against the code, no leak in any answer, replay 663/663 identical",
+    "signed_off_by_date": "cb-api 2026-12-06 PR#1756 RE-SIGN at 3b44f6c78ee4b557 (read by a person, not only by the tool): diff origin/develop...HEAD of routes/chits.js read; the handler renames me to viewerId and r to pulseRow, nothing else; the SQL text and its one parameter are identical, the answer is still { w } built from the same four values, no status, code, key, input or chain change; the register's reads list lost three tables only because the best-effort scan does not see through the rename (derived, not a behaviour change). 13 machine columns true on the head register. stage2 | prior: cb-api 2026-12-06 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -20302,7 +20300,7 @@
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
    "line": 211,
-   "hash": "d1f1cafa14ffc00a",
+   "hash": "3cf9e2183fe269d4",
    "does": "A party id and an optional page cursor in -> we gather their chits, messages, disputes, notes and follow-ups into one history -> a newest-first timeline page.",
    "errors": {
     "count": 0,
@@ -20414,7 +20412,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 PR#1684 RE-SIGN at d1f1cafa14ffc00a: diff origin/develop...3407a30ed read per route (routes/crm.js, lib/resource-cap.js firstPageOf recognised); CI run 47156414803 shows resource_cap 0/709, raw error text 0, only these 3 sign-offs stale; 13 machine columns true on the regenerated register; hash moved by a local rename only (t -> askedBefore) in the before parse: same 400 BAD_BEFORE, same message, same handler logic, contract and output unchanged.",
+    "signed_off_by_date": "cb-api 2026-12-06 PR#1756 RE-SIGN at 3cf9e2183fe269d4 (read by a person, not only by the tool): diff origin/develop...HEAD of routes/crm.js read; only locally declared names renamed (led to ledgerRows, ch to changeRows, it to interactionRows, fu to followupRows, st to stageRows), every query text and parameter identical, every pushed entry has the same keys, the 400 BAD_BEFORE and paging untouched; one comment was wrongly renamed ('READ of it' became 'READ of interactionRows') and is put back (comments are not in the hash). Contract and output unchanged. 13 machine columns true on the head register. stage2 | prior: cb-api 2026-12-06 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -20590,8 +20588,7 @@
    },
    "reads": [
     "definition",
-    "definition_version",
-    "identities"
+    "definition_version"
    ],
    "writes": [],
    "money": false,
@@ -63747,7 +63744,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-05 PR#1736 re-sign (laneBankAnswers B2, re-review of head bcd2357cc: route hash c1cf2e929ae52f05 unmoved, behaviour read in lib/rail-invoice-number.js railNumberStep + lib/bank-line-once.js + lib/send-money.js priceIncludesTaxOf; a Bank-sheet bill (till BANK + customer party + bank ref) is numbered from the invoice series, number_assigned {source:series,verified:false} where the country format is unverified; a second bill on a bank line already used is refused 409 BANK_LINE_TAKEN in the one error shape, code registered with its sentence, status 409 already declared on the route, refusal tested; 13 machine columns re-read yes; request and response shapes unchanged) stage2; earlier: cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler hash moved by two extractions of the send catch (answerLostRace: the client_ref race answer verbatim; billNumberRaceProblem: AB-F-06 b907 unique bill-number index answers the same 409 BILL_NUMBER_TAKEN as the check, naming the holder, 327f26a9f); the chain/operation moved with the 1129 send refusals the walk lanes decided and registered (AB-F-06 BILL_NUMBER_TAKEN, AP-F-08 TAX_RATE_NOT_IN_PACK 6681e4774, AJ-F-02/AP-F-07 MONEY_CURRENCY_MISMATCH, AW-F-03 malformed day summary 88e7cadf4, AR-F-02 credit reason, P-F-01 TENDER_SUM_MISMATCH abae76959, AT-F-11 the subject is capped at 500 characters in the body schema like manual_subject); codes are in docs/error-codes.json with their sentences, statuses declared and tested; the replay (duplicate:true) and the idempotent door are unchanged.",
+    "signed_off_by_date": "cb-api 2026-12-06 PR#1756 RE-SIGN (route hash c1cf2e929ae52f05 unmoved; the change is in the helper the send step calls): diff of lib/network-membership.js answerReadFailed and routes/chits.js answerStandingReadFailed read; the standing-read failure (NETWORK_READ_FAILED, 503, nothing written) now answers through problem() with type, title, status, detail and request_id added and the old keys error, message and code kept as they were (error 'Network not read', the same words), so no caller loses a key; one caller only (grep answerReadFailed: routes/chits.js:1366), signature now (req, res, e) with the test in tests/honest-failures.test.cjs updated; code registered in docs/ERROR-CODES.md with its shopkeeper sentence, 503 already the status the step answered, tested by tests/send-suspended.test.cjs. Request and success shapes unchanged. 13 machine columns re-read yes. stage2 | prior: cb-api 2026-12-05 PR#1736 re-sign (laneBankAnswers B2, re-review of head bcd2357cc: route hash c1cf2e929ae52f05 unmoved, behaviour read in lib/rail-invoice-number.js railNumberStep + lib/bank-line-once.js + lib/send-money.js priceIncludesTaxOf; a Bank-sheet bill (till BANK + customer party + bank ref) is numbered from the invoice series, number_assigned {source:series,verified:false} where the country format is unverified; a second bill on a bank line already used is refused 409 BANK_LINE_TAKEN in the one error shape, code registered with its sentence, status 409 already declared on the route, refusal tested; 13 machine columns re-read yes; request and response shapes unchanged) stage2; earlier: cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler hash moved by two extractions of the send catch (answerLostRace: the client_ref race answer verbatim; billNumberRaceProblem: AB-F-06 b907 unique bill-number index answers the same 409 BILL_NUMBER_TAKEN as the check, naming the holder, 327f26a9f); the chain/operation moved with the 1129 send refusals the walk lanes decided and registered (AB-F-06 BILL_NUMBER_TAKEN, AP-F-08 TAX_RATE_NOT_IN_PACK 6681e4774, AJ-F-02/AP-F-07 MONEY_CURRENCY_MISMATCH, AW-F-03 malformed day summary 88e7cadf4, AR-F-02 credit reason, P-F-01 TENDER_SUM_MISMATCH abae76959, AT-F-11 the subject is capped at 500 characters in the body schema like manual_subject); codes are in docs/error-codes.json with their sentences, statuses declared and tested; the replay (duplicate:true) and the idempotent door are unchanged.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

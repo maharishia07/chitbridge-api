@@ -13,11 +13,11 @@ of file each thing is; this says what already does the job.
 | 245 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 222 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 214 | `words` | `variant.browser.js` |  |
+| 172 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
-| 171 | `answer` | `availability.js` | from March; then nearest. |
 | 158 | `item` | `bank-band.js` |  |
+| 154 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 153 | `money` | `bill-privacy.js` | the api's line money: |
-| 153 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 140 | `list` | `cap-flag.js` |  |
 | 139 | `entry` | `books-store.js` |  |
 | 133 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
@@ -125,10 +125,10 @@ of file each thing is; this says what already does the job.
 | 40 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 40 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 39 | `ensureCap` | `app.html` |  |
+| 39 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 39 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
-| 38 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 38 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 38 | `shown` | `country-compare.js` | one side's value for the line: |
 | 38 | `reason` | `lab-kit.js` | W9: |
