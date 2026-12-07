@@ -39,7 +39,7 @@ function countsOf() {
 }
 
 const logger = fs.readFileSync(path.join(ROOT, 'lib', 'logger.js'), 'utf8');
-ok(/require\('\.\/log-redact'\)/.test(logger) && /redactor\.redact\(/.test(logger) && /redactor\.installConsole\(\)/.test(logger), 'lib/logger.js writes through lib/log-redact.js (redact + installConsole)');
+ok(/require\('\.\/log-redact'\)/.test(logger) && /redactor\.redact\(/.test(logger) && /redactor\.installConsole\(\)/.test(logger), 'lib/logger.js writes through lib/log-redact.js (redact + writeClean)');
 ok(!/console\.(log|error)\(line\)/.test(logger), 'lib/logger.js does not write a line with a bare console call');
 const server = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
 const wrapAt = server.indexOf("require('./lib/log-redact').installConsole()");

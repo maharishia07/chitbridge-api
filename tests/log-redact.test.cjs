@@ -39,7 +39,7 @@ const loop = { a: 1 }; loop.self = loop;
 ok(redact(loop).self === '[circular]', 'a cycle ends');
 
 /* the real logger and a raw console write, in a child, with a request that carries a token and an e-mail */
-const script = "const log=require(" + JSON.stringify(path.join(__dirname, '..', 'lib', 'logger.js')) + ");" +
+const script = "require(" + JSON.stringify(path.join(__dirname, '..', 'lib', 'log-redact.js')) + ").installConsole();const log=require(" + JSON.stringify(path.join(__dirname, '..', 'lib', 'logger.js')) + ");" +
   "log.error('API error',{id:'req-77',code:'INTERNAL',err:'boom for victim@example.com',stack:'Bearer SECRETTOKEN99 at x',email:'victim@example.com'});" +
   "console.error('raw write',{authorization:'Bearer SECRETTOKEN99'},'victim@example.com');";
 const run = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8', timeout: 15000, windowsHide: true });
