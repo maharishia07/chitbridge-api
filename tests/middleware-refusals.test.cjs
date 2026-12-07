@@ -67,6 +67,14 @@ function problemShape(label, response, status, code) {
   problemShape('oversized body', await send(port, 'POST', '/api/entities/register', JSON.stringify({ pad: 'x'.repeat(300 * 1024) })), 413, 'BODY_TOO_LARGE');
   problemShape('unreadable charset', await send(port, 'POST', '/api/entities/register', '{}', { 'content-type': 'application/json; charset=iso-8859-1' }), 415, 'REQUEST_NOT_READABLE');
 
+  problemShape('utf-7 json', await send(port, 'POST', '/api/entities/register', '{}', { 'content-type': 'application/json; charset=utf-7' }), 415, 'REQUEST_NOT_READABLE');
+  const form = await send(port, 'POST', '/api/entities/register', 'a=1', { 'content-type': 'application/x-www-form-urlencoded; charset=utf-7', 'content-length': '3' });
+  problemShape('utf-7 urlencoded', form, 415, 'REQUEST_NOT_READABLE');
+  for (const accepted of ['application/json; charset=utf-8', 'application/json; charset="UTF-8"', 'application/json; charset=UTF8', 'application/json']) {
+    const passed = await send(port, 'POST', '/api/entities/register', '{}', { 'content-type': accepted });
+    ok(passed.status !== 415, accepted + ' is not refused as unreadable', passed.status);
+  }
+
   const none = await send(port, 'GET', '/api/crm/parties');
   problemShape('no token', none, 401, 'TOKEN_MISSING');
   ok(/^Bearer/.test(String(none.headers['www-authenticate'])), 'no token carries WWW-Authenticate: Bearer');

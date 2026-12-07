@@ -230,7 +230,7 @@ app.use(require('./middleware/books-grant').refuseElsewhere); // ACC-176b · X-B
 app.use('/api/capture/webhook', express.raw({ type: () => true, limit: '2mb' }));
 // Parse JSON — same parsers and limits (middleware/auth-first.js); an AUTH-FIRST route is parsed only after auth, below
 const authFirst = require('./middleware/auth-first');
-app.use(authFirst.parsers);
+app.use(require('./lib/knownerr').requireUtf8, authFirst.parsers); /* a charset but utf-8 is 415 before any parser reads the body */
 
 // PLT-85 / SPD-45 · over API_MAX_INFLIGHT requests inside the api the answer is 503 SERVER_BUSY + Retry-After at the door, before any claim or write (lib/limits.js admit)
 app.use(require('./lib/limits').admit);
