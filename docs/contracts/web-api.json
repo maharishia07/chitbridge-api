@@ -2836,7 +2836,8 @@
       "prior_net_minor": 100000,
       "change_minor": 18000,
       "change_bp": 1800,
-      "change_over": false
+      "change_over": false,
+      "rise_good": 1
      }
     ],
     "over_rule": {
