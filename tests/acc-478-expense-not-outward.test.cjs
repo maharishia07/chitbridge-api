@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/acc-478-expense-not-outward.test.cjs - ACC-478: A GST-FREE TILL EXPENSE IS NEVER AN OUTWARD INVOICE (India GSTR-1).
  *
@@ -71,5 +72,5 @@ const issuedShape = (g) => JSON.stringify((g.doc_issue && g.doc_issue.doc_det) |
   const kept = await loadWith([sale(5, 18, { expense: { what: 'x', amount: 5 } })], {}).ledgerFor(SHOP, month);
   ok('a sale carrying an expense key stays a counted sale', kept.ledger.count === 1, String(kept.ledger.count));
   console.log('\n' + pass + ' passed, ' + fail + ' failed\n\n' + (pass + fail) + ' checks');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.error(e); process.exit(1); });
