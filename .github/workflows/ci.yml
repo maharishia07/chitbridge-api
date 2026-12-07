@@ -905,6 +905,8 @@ jobs:
         run: node tests/rls-fresh-db.test.cjs
       - name: b916 · the bank sign-off evidence columns (nullable, insert-only log intact) on the fresh database
         run: node tests/bank-evidence-fresh-db.test.cjs
+      - name: b935 · pay_run_line on the fresh database - the purge deletes past retention and keeps the rest; update, direct delete, a hand-set flag and cb_app are refused; a mutant guard is caught (PPL-52)
+        run: node tests/pay-run-line-fresh-db.test.cjs
       - name: the runner refuses a role that cannot see the ledger (K-DB)
         run: node tests/migrate-ledger-visible.test.cjs
       - name: the monthly test_result routine (summarise, purge) inside one rolled-back transaction (K-DB, DB-8)

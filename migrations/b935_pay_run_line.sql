@@ -15,7 +15,7 @@
 --    UNION ALL SELECT 'insert-only for cb_app', has_table_privilege('cb_app', 'pay_run_line', 'INSERT') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'UPDATE') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'DELETE')
 --    UNION ALL SELECT 'purge function is definer, no PUBLIC execute', EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'ops' AND p.proname = 'f_pay_run_line_purge' AND p.prosecdef) AND NOT has_function_privilege('public', 'ops.f_pay_run_line_purge()', 'EXECUTE')
 --    UNION ALL SELECT 'insert-only trigger', EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pay_run_line_insert_only' AND NOT tgisinternal)
---    UNION ALL SELECT 'two indexes', (SELECT count(*) FROM pg_indexes WHERE tablename = 'pay_run_line' AND indexname IN ('pay_run_line_person_idx', 'pay_run_line_entry_idx')) = 2;
+--    UNION ALL SELECT 'three indexes', (SELECT count(*) FROM pg_indexes WHERE tablename = 'pay_run_line' AND indexname IN ('pay_run_line_person_idx', 'pay_run_line_entry_idx', 'pay_run_line_period_idx')) = 3;
 -- RLS: ENABLE + FORCE; policy on entity_id = the binding's app.current_entity, USING and WITH CHECK. cb_app SELECT, INSERT. cb_backup SELECT. cb_ops EXECUTE on the purge function only.
 
 BEGIN;
@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS pay_run_line (
   created_at    timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT pay_run_line_amounts CHECK (gross_minor > 0 AND withheld_minor >= 0 AND withheld_minor <= gross_minor AND super_minor >= 0 AND net_minor = gross_minor - withheld_minor),
   CONSTRAINT pay_run_line_period CHECK (period_from <= period_to),
+  CONSTRAINT pay_run_line_retention CHECK (retain_until >= period_to + interval '7 years'),
   CONSTRAINT pay_run_line_key CHECK (length(btrim(person_key)) > 0),
   CONSTRAINT pay_run_line_person_once UNIQUE (entity_id, entry_id, person_key),
   CONSTRAINT pay_run_line_class CHECK (class IN ('wages', 'salary')));
