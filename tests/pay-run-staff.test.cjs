@@ -54,11 +54,11 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
     assert.deepStrictEqual(payRun.rules(host).pay_run(asEvent({ employees: run.employees }), 'AUD', CTX), one);
   });
   await it('keyed totals that do not add up to the lines are refused, with no amount in the words', async () => {
-    const said = await refusal(() => staff.staffRun(shop, Object.assign({ paste: PASTE, gross: '3600' }, WEEK)));
+    const said = await refusal(() => staff.staffRun(shop, Object.assign({ paste: PASTE, gross: 3600 }, WEEK)));
     assert.ok(/gross total you keyed is not the total of the lines/.test(said) && !/3600|3700/.test(said), said);
   });
   await it('keyed totals that add up are accepted', async () => {
-    const run = await staff.staffRun(shop, Object.assign({ paste: PASTE, gross: '3700', withheld: '410', super: '444' }, WEEK));
+    const run = await staff.staffRun(shop, Object.assign({ paste: PASTE, gross: 3700, withheld: 410, super: 444 }, WEEK));
     assert.strictEqual(run.employees.length, 5);
   });
   await it('refused in words: no people, a name twice (case ignored), no client_ref, no period, an inverted period, a header without gross, list and paste together', async () => {
@@ -90,7 +90,7 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
   });
   await it('store: a person already on an overlapping, not reversed run refuses the whole run (409) and writes nothing', async () => {
     const seen = [];
-    const handle = { query: async (sql) => { seen.push(sql); return { rows: /SELECT l.person_name/.test(sql) ? [{ person_name: 'Ava' }] : [] }; } };
+    const handle = { query: async (sql) => { seen.push(sql); return { rows: /SELECT l.person_key/.test(sql) ? [{ person_key: 'ava' }] : [] }; } };
     const run = await staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK, { client_ref: 'wk2', period_from: '2026-12-01', period_to: '2026-12-07' }));
     let failure = null;
     try { await staff.store(handle, 'e1', 'en2', asEvent({ employees: run.employees, period_from: run.period_from, period_to: run.period_to }), 'AUD'); } catch (e) { failure = e; }

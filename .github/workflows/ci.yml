@@ -907,6 +907,8 @@ jobs:
         run: node tests/bank-evidence-fresh-db.test.cjs
       - name: b935 · pay_run_line on the fresh database - the purge deletes past retention and keeps the rest; update, direct delete, a hand-set flag and cb_app are refused; a mutant guard is caught (PPL-52)
         run: node tests/pay-run-line-fresh-db.test.cjs
+      - name: b936 · the held pay run's body on the fresh database - redacted when the action closes, purged past retention, update and delete refused, a no-flag and a widened-stub mutant caught (PPL-68)
+        run: node tests/books-action-pay-run-body-fresh-db.test.cjs
       - name: the runner refuses a role that cannot see the ledger (K-DB)
         run: node tests/migrate-ledger-visible.test.cjs
       - name: the monthly test_result routine (summarise, purge) inside one rolled-back transaction (K-DB, DB-8)
