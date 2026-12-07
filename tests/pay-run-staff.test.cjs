@@ -53,9 +53,9 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
     const one = payRun.rules(host).pay_run(asEvent({ gross: 3700, withheld: 410, super: 444 }), 'AUD', CTX);
     assert.deepStrictEqual(payRun.rules(host).pay_run(asEvent({ employees: run.employees }), 'AUD', CTX), one);
   });
-  await it('keyed totals that do not add up to the lines are refused, naming both', async () => {
+  await it('keyed totals that do not add up to the lines are refused, with no amount in the words', async () => {
     const said = await refusal(() => staff.staffRun(shop, Object.assign({ paste: PASTE, gross: '3600' }, WEEK)));
-    assert.ok(/3600/.test(said) && /3700/.test(said) && /Nothing was posted/.test(said), said);
+    assert.ok(/gross total you keyed is not the total of the lines/.test(said) && !/3600|3700/.test(said), said);
   });
   await it('keyed totals that add up are accepted', async () => {
     const run = await staff.staffRun(shop, Object.assign({ paste: PASTE, gross: '3700', withheld: '410', super: '444' }, WEEK));
@@ -85,7 +85,8 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
     const seen = [];
     await staff.store(fake([], seen), 'e1', 'en1', asEvent({ employees: run.employees, period_from: run.period_from, period_to: run.period_to }), 'AUD');
     assert.ok(seen.length === 3 && /pg_advisory_xact_lock/.test(seen[0].sql) && /reverses_entry_id/.test(seen[1].sql) && /INSERT INTO pay_run_line/.test(seen[2].sql));
-    assert.deepStrictEqual(seen[2].args.slice(5), [['ava', 'ben', 'cara', 'dev', 'eli'], ['Ava', 'Ben', 'Cara', 'Dev', 'Eli'], [70000, 95000, 120000, 50000, 35000], [6500, 12200, 20200, 2100, 0], [8400, 11400, 14400, 6000, 4200], [63500, 82800, 99800, 47900, 35000]]);
+    assert.deepStrictEqual(seen[2].args.slice(5), [['ava', 'ben', 'cara', 'dev', 'eli'], ['Ava', 'Ben', 'Cara', 'Dev', 'Eli'], [70000, 95000, 120000, 50000, 35000], [6500, 12200, 20200, 2100, 0], [8400, 11400, 14400, 6000, 4200], [63500, 82800, 99800, 47900, 35000], [null, null, null, null, null]]);
+    assert.ok(/retain_until/.test(seen[2].sql) && /interval '7 years'/.test(seen[2].sql));
   });
   await it('store: a person already on an overlapping, not reversed run refuses the whole run (409) and writes nothing', async () => {
     const seen = [];
@@ -93,13 +94,61 @@ const weekRun = () => staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK)
     const run = await staff.staffRun(shop, Object.assign({ paste: PASTE }, WEEK, { client_ref: 'wk2', period_from: '2026-12-01', period_to: '2026-12-07' }));
     let failure = null;
     try { await staff.store(handle, 'e1', 'en2', asEvent({ employees: run.employees, period_from: run.period_from, period_to: run.period_to }), 'AUD'); } catch (e) { failure = e; }
-    assert.ok(failure && failure.status === 409 && failure.code === 'BOOKS_CONFLICT' && /Ava/.test(failure.message));
+    assert.ok(failure && failure.status === 409 && failure.code === 'BOOKS_CONFLICT' && /^Row 1 /.test(failure.message) && !/Ava/.test(failure.message));
     assert.ok(!seen.some((sql) => /INSERT INTO pay_run_line/.test(sql)));
   });
   await it('store: a totals entry (no people) writes nothing', async () => {
     const seen = [];
     await staff.store(fake([], seen), 'e1', 'en3', asEvent({ gross: 3700, withheld: 410 }), 'AUD');
     assert.strictEqual(seen.length, 0);
+  });
+  await it('no echo: no refusal names an imported person or carries a pay figure (names Zed Zebra and Quinn Quill, gross 61234.56)', async () => {
+    const base = Object.assign({ client_ref: 'r' }, { period_from: '2026-11-30', period_to: '2026-12-06' });
+    const attempts = [
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,withheld
+Zed Zebra,61234.56,9
+zed zebra,100,0' }, base)),
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,withheld
+Zed Zebra,61234.56,99999.99' }, base)),
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross
+Quinn Quill,x1' }, base)),
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,withheld
+Zed Zebra,61234.56,9', gross: '1' }, base)),
+      () => staff.staffRun(shop, Object.assign({ paste: 'name,gross,employee id
+Quinn Quill,5,not-a-uuid' }, base))
+    ];
+    for (const attempt of attempts) {
+      const said = await refusal(attempt);
+      assert.ok(said && !/Zed|Zebra|Quinn|Quill|61234|9999|zed/i.test(said), said);
+    }
+    const handle = { query: async (sql) => ({ rows: /SELECT l.person_key/.test(sql) ? [{ person_key: 'zed zebra' }] : [] }) };
+    const run = await staff.staffRun(shop, Object.assign({ paste: 'name,gross
+Zed Zebra,61234.56' }, base));
+    let failure = null;
+    try { await staff.store(handle, 'e1', 'en9', asEvent({ employees: run.employees, period_from: run.period_from, period_to: run.period_to }), 'AUD'); } catch (e) { failure = e; }
+    assert.ok(failure && !/Zed|Zebra|61234/i.test(failure.message), failure && failure.message);
+    const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'pay-run-staff.js'), 'utf8');
+    assert.ok(!/log\.|console\./.test(source), 'pay-run-staff.js writes no log line');
+  });
+  await it('the employee id of an import is kept beside the name key', async () => {
+    const id = '0a1b2c3d-1111-4222-8333-444455556666';
+    const run = await staff.staffRun(shop, Object.assign({ paste: 'name,gross,employee id
+Ava,700,' + id }, WEEK));
+    assert.strictEqual(run.employees[0].employee_id, id);
+    assert.strictEqual(run.employees[0].id, 'ava');
+  });
+  await it('migration: unique per entry+person, a non-blank key, the period index, ONE purge exit past retain_until; an ordinary update or delete stays refused; the test-data purge skips the table', async () => {
+    const root = path.join(__dirname, '..');
+    const sql = fs.readFileSync(path.join(root, 'migrations', 'b935_pay_run_line.sql'), 'utf8');
+    assert.ok(/UNIQUE \(entity_id, entry_id, person_key\)/.test(sql) && /length\(btrim\(person_key\)\) > 0/.test(sql) && /pay_run_line_period_idx ON pay_run_line \(entity_id, period_from, period_to\)/.test(sql));
+    assert.ok(/retain_until\s+date\s+NOT NULL/.test(sql) && /employee_id\s+uuid,/.test(sql));
+    const guard = sql.slice(sql.indexOf('FUNCTION public.pay_run_line_guard'), sql.indexOf('CREATE TRIGGER pay_run_line_insert_only'));
+    assert.ok(/TG_OP = 'DELETE' AND current_setting\('cb.pay_run_line_purge', true\) = 'on' AND OLD.retain_until < current_date/.test(guard) && /RAISE EXCEPTION/.test(guard), 'only a flagged DELETE past retain_until passes, every other UPDATE or DELETE raises');
+    assert.ok(/BEFORE DELETE OR UPDATE ON pay_run_line/.test(sql));
+    assert.ok(/f_pay_run_line_purge\(\)[\s\S]*SECURITY DEFINER/.test(sql) && /REVOKE ALL ON FUNCTION ops.f_pay_run_line_purge\(\) FROM PUBLIC/.test(sql) && /GRANT EXECUTE ON FUNCTION ops.f_pay_run_line_purge\(\) TO cb_ops/.test(sql));
+    assert.ok(!/GRANT[^;]*(UPDATE|DELETE)[^;]*pay_run_line TO cb_app/.test(sql));
+    const purge = fs.readFileSync(path.join(root, 'migrations', 'purge_test_entities_ROUTINE.sql'), 'utf8');
+    assert.ok(/c\.table_name <> 'pay_run_line'/.test(purge));
   });
   await it('wiring: the writer calls store, the preview never does; no other lib or route file touches pay_run_line (no reader until the payslip PR: owner/accountant gate + access log)', async () => {
     const root = path.join(__dirname, '..');

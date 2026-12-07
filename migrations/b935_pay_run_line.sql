@@ -8,14 +8,15 @@
 --    a wrong run is reversed (the reversal entry), never edited. The journal stays ONE summary entry; these rows are what a payslip, a year to date and the overlap check read.
 --    PRIVACY: per-person pay is personal. Nothing reads this table yet; the reader that comes (payslip) must sit behind the owner-or-accountant gate and log access with code + request_id.
 -- OWNER: lib/pay-run-staff.js · tests/pay-run-staff.test.cjs · cb-db for the gate (DB-79), cb-compliance for the privacy points.
--- RETENTION: payroll records are kept 7 years (Fair Work Regulations 2009, note before reg 3.31; docs AU-PAYROLL-ROWS-VERIFIED.md): this table is never purged earlier, and the test-data purge routines leave it alone.
--- ROLL BACK (nothing else reads it): DROP TABLE IF EXISTS pay_run_line;
+-- RETENTION: payroll records are kept 7 years (Fair Work Regulations 2009, note before reg 3.31; docs AU-PAYROLL-ROWS-VERIFIED.md): retain_until = period_to + 7 years; the ONLY delete is ops.f_pay_run_line_purge() (cb_ops), rows past retain_until; purge_test_entities skips the table.
+-- ROLL BACK (nothing else reads it): DROP FUNCTION IF EXISTS ops.f_pay_run_line_purge(); DROP TABLE IF EXISTS pay_run_line; DROP FUNCTION IF EXISTS public.pay_run_line_guard();
 -- CHECK (read-only, every row must read ok = true):
 --    SELECT 'RLS enabled and forced' AS what, (SELECT count(*) FROM pg_class WHERE relname = 'pay_run_line' AND relrowsecurity AND relforcerowsecurity) = 1 AS ok
 --    UNION ALL SELECT 'insert-only for cb_app', has_table_privilege('cb_app', 'pay_run_line', 'INSERT') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'UPDATE') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'DELETE')
+--    UNION ALL SELECT 'purge function is definer, no PUBLIC execute', EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'ops' AND p.proname = 'f_pay_run_line_purge' AND p.prosecdef) AND NOT has_function_privilege('public', 'ops.f_pay_run_line_purge()', 'EXECUTE')
 --    UNION ALL SELECT 'insert-only trigger', EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pay_run_line_insert_only' AND NOT tgisinternal)
 --    UNION ALL SELECT 'two indexes', (SELECT count(*) FROM pg_indexes WHERE tablename = 'pay_run_line' AND indexname IN ('pay_run_line_person_idx', 'pay_run_line_entry_idx')) = 2;
--- RLS: ENABLE + FORCE; policy on entity_id = the binding's app.current_entity, USING and WITH CHECK. cb_app SELECT, INSERT. cb_backup SELECT.
+-- RLS: ENABLE + FORCE; policy on entity_id = the binding's app.current_entity, USING and WITH CHECK. cb_app SELECT, INSERT. cb_backup SELECT. cb_ops EXECUTE on the purge function only.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -24,6 +25,7 @@ CREATE TABLE IF NOT EXISTS pay_run_line (
   line_id       uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
   entity_id     uuid        NOT NULL,
   entry_id      uuid        NOT NULL,                 -- the journal entry of the run (by value; the books are insert-only, so no FK is needed to keep it)
+  employee_id   uuid,                             -- the person's own id when the import carried one (cannot be backfilled later); person_key stays the duplicate/overlap key
   person_key    text        NOT NULL,                 -- the trimmed, lower-cased person id, else name: the ONE key the duplicate and overlap checks use
   person_name   text        NOT NULL,
   class         text        NOT NULL DEFAULT 'wages', -- wages | salary, as the entry's debit class
@@ -33,10 +35,15 @@ CREATE TABLE IF NOT EXISTS pay_run_line (
   withheld_minor bigint     NOT NULL,                 -- the payroll tool's figure: nothing here is calculated
   super_minor   bigint      NOT NULL DEFAULT 0,
   net_minor     bigint      NOT NULL,
+  retain_until  date        NOT NULL,                 -- period_to + 7 years: the day this row may go, by ops.f_pay_run_line_purge() ONLY
   created_at    timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT pay_run_line_amounts CHECK (gross_minor > 0 AND withheld_minor >= 0 AND withheld_minor <= gross_minor AND super_minor >= 0 AND net_minor = gross_minor - withheld_minor),
   CONSTRAINT pay_run_line_period CHECK (period_from <= period_to),
+  CONSTRAINT pay_run_line_key CHECK (length(btrim(person_key)) > 0),
+  CONSTRAINT pay_run_line_person_once UNIQUE (entity_id, entry_id, person_key),
   CONSTRAINT pay_run_line_class CHECK (class IN ('wages', 'salary')));
+-- WHY: a shop's pay runs for a period (the payslip reader, PPL-56)
+CREATE INDEX IF NOT EXISTS pay_run_line_period_idx ON pay_run_line (entity_id, period_from, period_to);
 -- WHY: the overlap check and a person's year to date read by person and period
 CREATE INDEX IF NOT EXISTS pay_run_line_person_idx ON pay_run_line (entity_id, person_key, period_from);
 -- WHY: a run's lines are read by its entry (payslips, the reversal test)
@@ -50,8 +57,29 @@ CREATE POLICY own_rows ON pay_run_line FOR ALL
 REVOKE ALL ON pay_run_line FROM PUBLIC;
 GRANT SELECT, INSERT ON pay_run_line TO cb_app;
 GRANT SELECT ON pay_run_line TO cb_backup;
--- insert-only for EVERY role, postgres included (the books' own trigger, baseline books_insert_only()): a wrong run is reversed, never edited
+-- Insert-only for every role, postgres included, EXCEPT the one legal exit: a row past retain_until, deleted by ops.f_pay_run_line_purge() (below), which sets a transaction-local flag.
+-- An UPDATE is never allowed (a wrong run is reversed). No test-data or other purge may delete here (purge_test_entities skips this table).
+CREATE OR REPLACE FUNCTION public.pay_run_line_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'DELETE' AND current_setting('cb.pay_run_line_purge', true) = 'on' AND OLD.retain_until < current_date THEN RETURN OLD; END IF;
+  RAISE EXCEPTION 'Pay run lines are insert-only for 7 years: % on % is refused — correct with a reversing entry.', TG_OP, TG_TABLE_NAME;
+END $$;
 DROP TRIGGER IF EXISTS pay_run_line_insert_only ON pay_run_line;
-CREATE TRIGGER pay_run_line_insert_only BEFORE DELETE OR UPDATE ON pay_run_line FOR EACH ROW EXECUTE FUNCTION public.books_insert_only();
+CREATE TRIGGER pay_run_line_insert_only BEFORE DELETE OR UPDATE ON pay_run_line FOR EACH ROW EXECUTE FUNCTION public.pay_run_line_guard();
+-- the delete policy opens only inside the purge function's flag, and only for rows past retain_until
+DROP POLICY IF EXISTS retention_purge ON pay_run_line;
+CREATE POLICY retention_purge ON pay_run_line FOR DELETE
+  USING (current_setting('cb.pay_run_line_purge', true) = 'on' AND retain_until < current_date);
+CREATE OR REPLACE FUNCTION ops.f_pay_run_line_purge() RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp AS $$
+DECLARE removed integer;
+BEGIN
+  PERFORM set_config('cb.pay_run_line_purge', 'on', true);
+  DELETE FROM pay_run_line WHERE retain_until < current_date;
+  GET DIAGNOSTICS removed = ROW_COUNT;
+  PERFORM set_config('cb.pay_run_line_purge', 'off', true);
+  RETURN removed;
+END $$;
+REVOKE ALL ON FUNCTION ops.f_pay_run_line_purge() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION ops.f_pay_run_line_purge() TO cb_ops;
 
 COMMIT;
