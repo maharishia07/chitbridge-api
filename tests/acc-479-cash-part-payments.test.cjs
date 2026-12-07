@@ -8,7 +8,7 @@
  * Hand figures (A$, in cents). Invoice INV-479: sales 100000 + GST 10000 = 110000. Paid 33333 + 33333 + 43334 = 110000.
  *   cumulative GST: 10000 x 33333 / 110000 = 3030.27 -> 3030 · 10000 x 66666 / 110000 = 6060.55 -> 6061 · 10000 -> 10000.   GST per payment 3030 + 3031 + 3939 = 10000.
  *   (the rule NOT taken, per payment half up: 3030 + 3030 + 3939 = 9999, one cent short.)   ex-GST per payment: 30303 + 30302 + 39395 = 100000.
- *   Payments 1 and 2 fall in the quarter Jul-Sep, payment 3 in Oct-Dec: BAS 1A 6061 then 3939, G1 66666 then 43334, box 9 = 1A.
+ *   Payments 1 and 2 fall in the BAS quarter Jul-Sep (FY Q1), payment 3 in Oct-Dec (FY Q2): BAS 1A 6061 then 3939, G1 66666 then 43334, box 9 = 1A.
  * OWNS      the stored test of the part-payment rule.   CALLED BY scripts/guards.cjs.   CARD 14-accounting
  */
 'use strict';
@@ -56,14 +56,21 @@ ok('ex-GST per payment is what is left of each payment, and adds to the invoice 
   assert.strictEqual(net[0] + net[1] + net[2], 100000);
 });
 
-ok('BAS 1A, G1 and box 9 per quarter equal the hand figures (6061 + 3939 = 10000)', () => {
-  const q3 = basLabels('2026-07-01', '2026-09-30', '2026-Q3'), q4 = basLabels('2026-10-01', '2026-12-31', '2026-Q4');
+ok('BAS 1A, G1 and box 9 per quarter (FY: Jul-Sep = Q1, Oct-Dec = Q2) equal the hand figures (6061 + 3939 = 10000)', () => {
+  const q3 = basLabels('2026-07-01', '2026-09-30', '2026-Q1'), q4 = basLabels('2026-10-01', '2026-12-31', '2026-Q2');
   assert.strictEqual(boxOf(q3, '1A'), 6061);
   assert.strictEqual(boxOf(q4, '1A'), 3939);
   assert.strictEqual(boxOf(q3, 'G1'), 66666);
   assert.strictEqual(boxOf(q4, 'G1'), 43334);
   assert.strictEqual(boxOf(q3, '9'), 6061);
   assert.strictEqual(boxOf(q3, '1A') + boxOf(q4, '1A'), 10000);
+});
+
+ok('scope: a part-paid document that carries a credit note is HELD and named, never read (R9 not confirmed); a payment-per-payment rule is not the answer for it', () => {
+  const held = au.returns.basis.attribute({ period: { start: '2026-07-01', end: '2026-09-30' }, timeline, documents: [Object.assign({}, doc, { held: 'credit_note' })], allocations: payments });
+  assert.deepStrictEqual(held.rows, []);
+  assert.strictEqual(held.waiting.length, 1);
+  assert.strictEqual(held.waiting[0].code, 'credit_note');
 });
 
 console.log(pass + ' passed');
