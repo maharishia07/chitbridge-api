@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * tests/books-action-personal.test.cjs — PPL-68: the personal body of a held pay run. No database, no network.
  * OWNS      retainUntilOf (period_to + 7 years; a missing, malformed or impossible period_to is refused; a database without b936 is a typed 503) · isPersonal is the POSITIVE test body.kind === 'pay_run' ·
