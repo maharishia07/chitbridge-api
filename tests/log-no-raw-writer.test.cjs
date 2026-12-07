@@ -17,7 +17,8 @@ const ROOT = path.join(__dirname, '..');
 const BASE = path.join(__dirname, 'log-no-raw-writer.baseline.json');
 const RAW = /\bconsole\.(log|info|warn|error)\s*\(|\bprocess\.std(?:out|err)\.write\s*\(/g;
 let fail = 0;
-const ok = (cond, label) => { if (!cond) { fail += 1; console.error('FAIL ' + label); } };
+let checks = 0;
+const ok = (cond, label) => { checks += 1; if (!cond) { fail += 1; console.error('FAIL ' + label); } };
 
 /** raw writers per file under routes, lib, middleware, db (the redactor and the logger themselves are the one allowed place) */
 function countsOf() {
@@ -48,5 +49,5 @@ const now = countsOf();
 const base = JSON.parse(fs.readFileSync(BASE, 'utf8'));
 for (const file of Object.keys(now)) ok(now[file] <= (base[file] || 0), file + ' has ' + now[file] + ' raw console/stdio writes, baseline ' + (base[file] || 0) + ': use log.warn/error from lib/logger.js (the one redactor)');
 for (const file of Object.keys(base)) ok((now[file] || 0) >= base[file], file + ' is on the baseline with ' + base[file] + ' but now has ' + (now[file] || 0) + ': lower the baseline row (ratchet)');
-console.log(fail ? fail + ' FAILED' : 'log-no-raw-writer: pass · ' + Object.keys(now).length + ' files on the ratchet');
+console.log(fail ? fail + ' FAILED' : 'log-no-raw-writer: ' + checks + ' checks pass · ' + Object.keys(now).length + ' files on the ratchet');
 process.exitCode = fail ? 1 : 0;

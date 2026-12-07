@@ -20,15 +20,15 @@ let checks = 0;
 const ok = (cond, label) => { checks += 1; assert.ok(cond, label); };
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhYmMifQ.c2lnbmF0dXJl';
 
-const byKey = redact({ authorization: 'Bearer zzzzzzzz', cookie: 'sid=1', token: 't', password: 'p', secret: 's', otp: '123456', tfn: '123 456 782', abn: '51824753556', bank_account_number: '12345678', email: 'a@example.com', phone: '0412345678', customer_name: 'Ann Lee', firstName: 'Ann', pay_amount: 4200, detail: 'Key (email)=(a@example.com)' });
+const byKey = redact({ authorization: 'Bearer zzzzzzzz', cookie: 'sid=1', token: 't', password: 'p', secret: 's', otp: '123456', tfn: '111 222 333', abn: '99999999999', bank_account_number: '12345678', email: 'a@example.com', phone: '0412345678', customer_name: 'Ann Lee', firstName: 'Ann', pay_amount: 4200, detail: 'Key (email)=(a@example.com)' });
 for (const key of Object.keys(byKey)) ok(byKey[key] === REDACTED, 'key ' + key + ' redacted');
 
 const kept = redact({ code: 'PAY_FAILED', request_id: 'req-1', route: '/api/chits/:id', status: 500, filename: 'a.pdf', company: 'x', route_name: 'inv', constraint_name: 'c1', expand: 1, id: '3f2a1b2c-1111-2222-3333-444444444444' });
 ok(kept.code === 'PAY_FAILED' && kept.request_id === 'req-1' && kept.route === '/api/chits/:id' && kept.status === 500, 'code, request_id, route, status survive');
 ok(kept.filename === 'a.pdf' && kept.company === 'x' && kept.route_name === 'inv' && kept.constraint_name === 'c1' && kept.expand === 1, 'hostile keys (filename, company, route_name, constraint_name, expand) stay');
 
-const text = redactString('x ' + JWT + ' Bearer abcdefgh12345 a.b@example.com tfn 123 456 782 acct 12345678901 token=sekret99 {"name":"Ravi"} at 2026-12-07 17:11:02 id 3f2a1b2c-1111-2222-3333-444444444444 /api/i/' + 'a'.repeat(40) + '/z');
-for (const leak of [JWT, 'abcdefgh12345', 'a.b@example.com', '123 456 782', '12345678901', 'sekret99', 'Ravi', 'a'.repeat(40)]) ok(!text.includes(leak), 'pattern layer hides ' + leak.slice(0, 12));
+const text = redactString('x ' + JWT + ' Bearer abcdefgh12345 a.b@example.com tfn 111 222 333 acct 12345678901 token=sekret99 {"name":"Ravi"} at 2026-12-07 17:11:02 id 3f2a1b2c-1111-2222-3333-444444444444 /api/i/' + 'a'.repeat(40) + '/z');
+for (const leak of [JWT, 'abcdefgh12345', 'a.b@example.com', '111 222 333', '12345678901', 'sekret99', 'Ravi', 'a'.repeat(40)]) ok(!text.includes(leak), 'pattern layer hides ' + leak.slice(0, 12));
 ok(text.includes('2026-12-07 17:11:02') && text.includes('3f2a1b2c-1111-2222-3333-444444444444'), 'a date and a uuid stay');
 
 const err = redact(Object.assign(new Error('bad for a@example.com ' + JWT), { code: '23505', detail: 'Key (email)=(a@example.com)' }));
