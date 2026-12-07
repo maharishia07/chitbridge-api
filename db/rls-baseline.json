@@ -805,6 +805,12 @@
    "policies": 1,
    "app_reads": true
   },
+  "pay_run_line": {
+   "rls": true,
+   "forced": true,
+   "policies": 1,
+   "app_reads": true
+  },
   "party_tax_id": {
    "rls": true,
    "forced": true,

@@ -1,0 +1,57 @@
+-- b935_pay_run_line.sql — the per-person lines of an imported pay run (PPL-52, people; REQUIREMENT-PAYROLL-MIN M3 door A; coordinator decision 7 Dec 2026).
+--
+-- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat (IF NOT EXISTS / DROP POLICY IF EXISTS). It touches no row of any existing table.
+--    The api is correct BEFORE and AFTER this file runs: until it runs, a pay run with staff lines is refused in words (schema.hasTable decides, never a 500); the totals-only pay run is unchanged.
+-- NUMBER. api develop ends at b931 (checked 7 Dec 2026); b932-b934 are reserved (employee_pay, pay_item, leave: PM/PLAN-LEAVE-PAYROLL-BUILD-2026-12-05.md) → b935. Rename before landing if another round took it.
+-- LOOKED AT (DISCIPLINES 4a): journal_entry (no payload column: baseline 4006-4026), the books' insert-only tables, b925 (the RLS pattern), b854 (a column added by file for the books).
+-- WHAT IT IS. pay_run_line: one row per person per posted pay run, written in the SAME transaction as the journal entry by lib/pay-run-staff.js (the only writer). Insert-only, like the books:
+--    a wrong run is reversed (the reversal entry), never edited. The journal stays ONE summary entry; these rows are what a payslip, a year to date and the overlap check read.
+--    PRIVACY: per-person pay is personal. Nothing reads this table yet; the reader that comes (payslip) must sit behind the owner-or-accountant gate and log access with code + request_id.
+-- OWNER: lib/pay-run-staff.js · tests/pay-run-staff.test.cjs · cb-db for the gate (DB-79), cb-compliance for the privacy points.
+-- RETENTION: payroll records are kept 7 years (Fair Work Regulations 2009, note before reg 3.31; docs AU-PAYROLL-ROWS-VERIFIED.md): this table is never purged earlier, and the test-data purge routines leave it alone.
+-- ROLL BACK (nothing else reads it): DROP TABLE IF EXISTS pay_run_line;
+-- CHECK (read-only, every row must read ok = true):
+--    SELECT 'RLS enabled and forced' AS what, (SELECT count(*) FROM pg_class WHERE relname = 'pay_run_line' AND relrowsecurity AND relforcerowsecurity) = 1 AS ok
+--    UNION ALL SELECT 'insert-only for cb_app', has_table_privilege('cb_app', 'pay_run_line', 'INSERT') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'UPDATE') AND NOT has_table_privilege('cb_app', 'pay_run_line', 'DELETE')
+--    UNION ALL SELECT 'insert-only trigger', EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'pay_run_line_insert_only' AND NOT tgisinternal)
+--    UNION ALL SELECT 'two indexes', (SELECT count(*) FROM pg_indexes WHERE tablename = 'pay_run_line' AND indexname IN ('pay_run_line_person_idx', 'pay_run_line_entry_idx')) = 2;
+-- RLS: ENABLE + FORCE; policy on entity_id = the binding's app.current_entity, USING and WITH CHECK. cb_app SELECT, INSERT. cb_backup SELECT.
+
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+
+CREATE TABLE IF NOT EXISTS pay_run_line (
+  line_id       uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+  entity_id     uuid        NOT NULL,
+  entry_id      uuid        NOT NULL,                 -- the journal entry of the run (by value; the books are insert-only, so no FK is needed to keep it)
+  person_key    text        NOT NULL,                 -- the trimmed, lower-cased person id, else name: the ONE key the duplicate and overlap checks use
+  person_name   text        NOT NULL,
+  class         text        NOT NULL DEFAULT 'wages', -- wages | salary, as the entry's debit class
+  period_from   date        NOT NULL,
+  period_to     date        NOT NULL,
+  gross_minor   bigint      NOT NULL,
+  withheld_minor bigint     NOT NULL,                 -- the payroll tool's figure: nothing here is calculated
+  super_minor   bigint      NOT NULL DEFAULT 0,
+  net_minor     bigint      NOT NULL,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT pay_run_line_amounts CHECK (gross_minor > 0 AND withheld_minor >= 0 AND withheld_minor <= gross_minor AND super_minor >= 0 AND net_minor = gross_minor - withheld_minor),
+  CONSTRAINT pay_run_line_period CHECK (period_from <= period_to),
+  CONSTRAINT pay_run_line_class CHECK (class IN ('wages', 'salary')));
+-- WHY: the overlap check and a person's year to date read by person and period
+CREATE INDEX IF NOT EXISTS pay_run_line_person_idx ON pay_run_line (entity_id, person_key, period_from);
+-- WHY: a run's lines are read by its entry (payslips, the reversal test)
+CREATE INDEX IF NOT EXISTS pay_run_line_entry_idx ON pay_run_line (entity_id, entry_id);
+
+ALTER TABLE pay_run_line ENABLE ROW LEVEL SECURITY;  ALTER TABLE pay_run_line FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS own_rows ON pay_run_line;
+CREATE POLICY own_rows ON pay_run_line FOR ALL
+  USING (entity_id = NULLIF(current_setting('app.current_entity', true), '')::uuid)
+  WITH CHECK (entity_id = NULLIF(current_setting('app.current_entity', true), '')::uuid);
+REVOKE ALL ON pay_run_line FROM PUBLIC;
+GRANT SELECT, INSERT ON pay_run_line TO cb_app;
+GRANT SELECT ON pay_run_line TO cb_backup;
+-- insert-only for EVERY role, postgres included (the books' own trigger, baseline books_insert_only()): a wrong run is reversed, never edited
+DROP TRIGGER IF EXISTS pay_run_line_insert_only ON pay_run_line;
+CREATE TRIGGER pay_run_line_insert_only BEFORE DELETE OR UPDATE ON pay_run_line FOR EACH ROW EXECUTE FUNCTION public.books_insert_only();
+
+COMMIT;
