@@ -4877,6 +4877,22 @@
    "raised_by": []
   },
   {
+   "code": "COMPARE_UNKNOWN",
+   "status": "400",
+   "title": "Comparison not known",
+   "shopkeeper": "Pick nothing, month before, same time last year, 12-month trend or 12 months side by side.",
+   "hint": "Choose one of those five.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose one of those five"
+   },
+   "owner_area": "books",
+   "since": "2026-12-07",
+   "raised_by": [
+    "GET /api/books/trial-balance"
+   ]
+  },
+  {
    "code": "CONFIRM_REMOVE",
    "status": "400",
    "title": "Confirm remove",

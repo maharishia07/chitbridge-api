@@ -35,7 +35,7 @@ const handleOf = (nets) => ({ query: async () => ({ rows: Object.keys(nets).map(
   ok('nothing in credit: no row', none.length === 0);
   const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-card-clearing.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*(\/\/|\*).*$/gm, '');
   ok('GUARD: books-card-clearing.js holds no role literal (the list is cash-roles)', !/role\s*===?\s*'(card|upi)'/.test(source) && /TRANSIT_ROLES/.test(source));
-  const routes = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
+  const routes = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-tb-series.js'), 'utf8'); /* ACC-471: the route hands the trial balance's one read to books-tb-series.readAll / lineOf */
   ok('the trial balance row copies the one read (clearing_unmatched), it does not re-derive it', /unmatchedOf\(handle, e/.test(routes) && /clearing_unmatched: true/.test(routes));
   console.log('\n' + (pass + fail) + ' checks, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;

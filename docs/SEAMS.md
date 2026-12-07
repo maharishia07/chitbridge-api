@@ -9,25 +9,25 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 251 | `rows` | `crm.js` | still in them: |
-| 245 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 222 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 252 | `rows` | `crm.js` | still in them: |
+| 246 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 223 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 214 | `words` | `variant.browser.js` |  |
-| 172 | `answer` | `availability.js` | from March; then nearest. |
+| 173 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
 | 158 | `item` | `bank-band.js` |  |
 | 154 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 153 | `money` | `bill-privacy.js` | the api's line money: |
 | 140 | `list` | `cap-flag.js` |  |
 | 139 | `entry` | `books-store.js` |  |
-| 133 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 134 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 121 | `pack` | `books-store-packs.js` |  |
 | 121 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 118 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 118 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 113 | `next` | `dayopen.js` | the next thing to do — |
-| 110 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 111 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 109 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 109 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 104 | `again` | `signin-ui.js` |  |
@@ -47,24 +47,24 @@ of file each thing is; this says what already does the job.
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 85 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 84 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
-| 82 | `host` | `chit-sheet.js` |  |
+| 83 | `host` | `chit-sheet.js` |  |
 | 80 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 80 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 80 | `record` | `access-events.js` |  |
 | 80 | `failed` | `service.js` | what every catch answers: |
 | 78 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 77 | `named` | `bank-rec-log.js` | W15-71: |
+| 76 | `account` | `home-facts.js` | OMITTED: |
 | 75 | `shape` | `books-practice.js` | a client's practice row: |
-| 75 | `account` | `home-facts.js` | OMITTED: |
 | 75 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 73 | `body` | `books-acting.js` | a write's body: |
 | 73 | `facts` | `bill-steps.js` | MY state_log — |
 | 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 72 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
+| 71 | `view` | `country-ready.js` |  |
 | 71 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 71 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 71 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
-| 70 | `view` | `country-ready.js` |  |
 | 70 | `view` | `books-payables.js` | group: |
 | 69 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 68 | `note` | `dbwatch.js` |  |
@@ -126,10 +126,10 @@ of file each thing is; this says what already does the job.
 | 40 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
+| 39 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 39 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
-| 38 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 38 | `shown` | `country-compare.js` | one side's value for the line: |
 | 38 | `reason` | `lab-kit.js` | W9: |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
@@ -182,6 +182,7 @@ of file each thing is; this says what already does the job.
 | 30 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 30 | `heads` | `tax-lines.js` | The heads, summed. |
 | 30 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
+| 29 | `start` | `app.html` |  |
 | 29 | `account` | `cap-settings.js` |  |
 | 29 | `cblog` | `core.js` | const __cblog = []; |
 | 29 | `later` | `focus-pop.js` | var observer = null, queued = false; |
@@ -189,7 +190,6 @@ of file each thing is; this says what already does the job.
 | 29 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
 | 29 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 29 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
-| 28 | `start` | `app.html` |  |
 | 28 | `done` | `attach-ui.js` |  |
 | 28 | `figures` | `bank-demo.js` |  |
 | 28 | `held` | `books-grant-api.js` |  |
