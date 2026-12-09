@@ -5,6 +5,7 @@
  *   E1 Query (open) · E2 On hold (hold) · E3 Query then Mark removed (removed) · E4 Checked (clear) · E5 Query then Checked (clear, closes the open) · E6 never marked · E7 Query, then the owner reverses it (still open, altered)
  *   E8 Query by the OTHER firm V (open: a mark counts whoever set it) · a deleted entry id (a uuid no row holds) · M3's entry with an open Query (a stranger shop: its id read under M1 must give nothing)
  *   Expected open+hold set over [E1..E8, ghost, M3's entry] = { E1 open, E2 hold, E7 open, E8 open } (4 rows); over [E3, E4, E5, E6] = 0 rows; and the ids answer equals the openList answer restricted to the same ids.
+ * FIN-126 (steps 9-20): the owner OVERRIDES E2 (hold of firm P) with a reason, is refused on a Query / released / unmarked entry, the checked count stays 2, the auditor raises again (history held, overridden, held) or accepts (checked 3), the auditor cannot write overridden.
  * Run: DATABASE_URL=postgres://cb_app:cbapp@localhost:5432/cb_s41 node tests/books-needs-marks.realstack.cjs   (a SIT box: a scratch database built by tools/fresh-db-check.cjs)
  * CARD      capability/MARK-AND-QUERY-CAPABILITY
  */
@@ -121,6 +122,31 @@ async function main() {
     ok('7 the entry of a stranger shop is untouched: its own list still holds its Query', (await withEntity(M3.id, (h) => Needs.openMarks(h, M3.id, { identity: stranger }, null, null, [S1]))).length === 1);
     const big = Array.from({ length: 450 }, () => crypto.randomUUID()).concat([E[1], E[2]]);
     ok('8 450 unknown ids + 2 real ones read in chunks and still find exactly the 2', (await idsOf(big)).length === 2);
+
+    /* FIN-126 HOLD OVERRIDE on the real door (b868/b869, RLS on): E2 is On hold by firm P's auditor; E1 a Query; E4 Checked. Checked so far: E4, E5 = 2 of 8 posted today. */
+    const owns = (id, kind, note) => call(owner, 'POST', '/api/marks', { body: { adopter: 'acc.audit', subject_id: id, kind, note } });
+    const checkedNow = async () => (await call(owner, 'GET', '/api/marks?adopter=acc.audit&open=1&from=' + day + '&to=' + day)).body.checked;
+    const o1 = await owns(E[2], 'overridden', 'the supplier paper is in the folder');
+    ok('9 the owner overrides the auditor firm\'s hold with a reason: 201, class clear, kind overridden', o1.status === 201 && o1.body.mark.kind === 'overridden' && o1.body.mark.class === 'clear', JSON.stringify(o1));
+    const refused = [await owns(E[2], 'overridden', 'again'), await owns(E[1], 'overridden', 'a query'), await owns(E[4], 'overridden', 'released'), await owns(E[6], 'overridden', 'never marked'), await owns(E[2], 'checked'), await owns(E[1], 'on_hold', 'x')];
+    ok('10 refused 403: a second override, a Query, a released entry, an unmarked entry; and the owner still cannot Check or Hold', refused.every((r) => r.status === 403), JSON.stringify(refused.map((r) => r.status)));
+    ok('11 an override with no reason is 422', (await owns(E[2], 'overridden', ' ')).status !== 201);
+    const asking = await withEntity(M1.id, (h) => Needs.openMarks(h, M1.id, req, null, null, [E[2]]));
+    ok('12 the Needs-you read lists the override for the page entry (kind overridden), the same helper as every other reason', asking.length === 1 && asking[0].kind === 'overridden' && Needs.reasonsOf({ owed_minor: 100, mark: asking[0] })[0] === 'overridden', JSON.stringify(asking));
+    ok('13 Overridden is NOT Checked: the checked count stays 2', (await checkedNow()) === 2, String(await checkedNow()));
+    const gone = await call(owner, 'GET', '/api/marks?adopter=acc.audit&ids=' + E[2]);
+    ok('14 the owner\'s per-word verdict on the overridden entry is closed (set_kinds.overridden.ok false)', gone.body.marks[E[2]].actions.set_kinds.overridden.ok === false);
+    const again = await asU(E[2], 'on_hold', 'the paper does not match');
+    ok('15 RAISE AGAIN: the auditor holds it again (201); the override stays in the history', again.status === 201 && again.body.mark.class === 'hold');
+    const thread = await call(owner, 'GET', '/api/marks/' + again.body.mark.thread_id + '/messages');
+    ok('16 the history keeps held, overridden, held (three rows, in order)', thread.status === 200 && JSON.stringify(thread.body.history.map((h) => h.kind)) === JSON.stringify(['on_hold', 'overridden', 'on_hold']), JSON.stringify(thread.body.history));
+    ok('17 a second override on the re-raised hold needs a reason and is accepted with one', (await owns(E[2], 'overridden', 'the second paper')).status === 201);
+    const accept = await asU(E[2], 'checked');
+    ok('18 ACCEPT: the auditor checks it (201); now the checked count is 3', accept.status === 201 && (await checkedNow()) === 3, String(await checkedNow()));
+    const own = await withEntity(M1.id, (h) => Needs.openMarks(h, M1.id, req, null, null, [E[2]]));
+    ok('19 after Accept the entry raises nothing', own.length === 0);
+    const byAuditor = await call(U, 'POST', '/api/marks', { member: M1.id, role: 'auditor', body: { adopter: 'acc.audit', subject_id: E[1], kind: 'overridden', note: 'x' } });
+    ok('20 the auditor cannot write overridden (403), whatever the entry', byAuditor.status === 403, JSON.stringify(byAuditor));
   } finally { server.close(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
