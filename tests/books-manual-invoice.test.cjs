@@ -110,11 +110,30 @@ async function runNoteUnregistered() {
   R.close();
 }
 
+/** ACC-488 body-wins: a debit note sent WITHOUT my_gstin reads the shop's number from the one reader; one sent WITH it never asks (the person's own value stands, so the place of supply is not overridden) */
+async function runNoteBodyWins() {
+  const R = await rig(AU);
+  if (!R) return;
+  const { q } = R;
+  standIn(AU);
+  const setup = require('../lib/country-setup'), real = setup.shopTaxNumber;
+  let asked = 0;
+  setup.shopTaxNumber = async (...a) => { asked += 1; return real(...a); };
+  const note = (ref, extra) => q('POST', '/events', Object.assign({ kind: 'debit_note', supplier: SUPP, against_ref: 'B-79', reason: 'rate', date: '2026-10-07', client_ref: ref, supplier_gstin: '88100000109', lines: [{ name: 'Price difference', qty: 1, unit_price: 110, gst_rate: 10 }] }, extra));
+  await note('dn-488a');
+  const without = asked;
+  await note('dn-488b', { my_gstin: '88100000028' });
+  setup.shopTaxNumber = real;
+  ok('ACC-488: a debit note with no my_gstin reads the shop number once; one that sends my_gstin never asks (body wins)', without >= 1 && asked === without, 'asked ' + without + ' then ' + asked);
+  R.close();
+}
+
 (async () => {
   console.log('\n== POST /api/books/events: a keyed sales invoice and supplier bill (W-17) ==\n');
   await runSale(AU, { gross: 1100, net: 1000, tax: 100, rate: 10 });
   await runSale(NZ, { gross: 1150, net: 1000, tax: 150, rate: 15 });
   await runBill();
   await runNoteUnregistered();
+  await runNoteBodyWins();
   done();
 })();
