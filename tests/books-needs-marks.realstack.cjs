@@ -143,8 +143,8 @@ async function main() {
     ok('17 a second override on the re-raised hold needs a reason and is accepted with one', (await owns(E[2], 'overridden', 'the second paper')).status === 201);
     const accept = await asU(E[2], 'checked');
     ok('18 ACCEPT: the auditor checks it (201); now the checked count is 3', accept.status === 201 && (await checkedNow()) === 3, String(await checkedNow()));
-    const own = await withEntity(M1.id, (h) => Needs.openMarks(h, M1.id, req, null, null, [E[2]]));
-    ok('19 after Accept the entry raises nothing', own.length === 0);
+    const rest = await withEntity(M1.id, (h) => Needs.openMarks(h, M1.id, req, null, null, [E[2]]));
+    ok('19 after Accept the entry raises nothing', rest.length === 0);
     const byAuditor = await call(U, 'POST', '/api/marks', { member: M1.id, role: 'auditor', body: { adopter: 'acc.audit', subject_id: E[1], kind: 'overridden', note: 'x' } });
     ok('20 the auditor cannot write overridden (403), whatever the entry', byAuditor.status === 403, JSON.stringify(byAuditor));
   } finally { server.close(); }

@@ -167,7 +167,9 @@ const t = async (name, fn) => {
 
   /* 7 FIN-126: the owner's OVERRIDE of a hold another business raised (per-word policy + the precondition), on the recording stub */
   const row = (kind, cls, by) => ({ latest: { mark_id: 11, entity_id: 'e1', adopter: 'acc.audit', subject_id: 's1', thread_id: 'th', kind, class: cls, note: 'n', seal: sealNow, at: new Date(), by_name: 'A', by_entity_id: by, by_entity_name: 'Firm', open_since: new Date(), message_count: 0 } });
-  const override = (state, who, note) => core.set(stubDb(state), ctxOf(who), { adopter: 'acc.audit', subject_id: 's1', kind: 'overridden', note });
+  /* the owner is the record's own business (e1); the auditor and the adviser write from the firm (f1) */
+  const seat = (who) => (who === 'owner' ? Object.assign(ctxOf('owner'), { real: { identity_id: 'o1', name: 'Owner', entity_id: 'e1' } }) : ctxOf(who));
+  const override = (state, who, note) => core.set(stubDb(state), seat(who), { adopter: 'acc.audit', subject_id: 's1', kind: 'overridden', note });
   await t('7a the owner overrides a hold the auditor firm raised, with a reason: one row written', async () => {
     const state = row('on_hold', 'hold', 'f1');
     const out = await override(state, 'owner', 'paper found');
@@ -202,14 +204,14 @@ const t = async (name, fn) => {
   });
   await t('7f the server answers may/why per word: set_kinds.overridden is ok only for the owner on a hold from another business', async () => {
     const A2 = adopters.ADOPTERS['acc.audit'];
-    const ask = (who, state) => core.actionsOf(A2, ctxOf(who), state.latest || null).set_kinds.overridden;
+    const ask = (who, state) => core.actionsOf(A2, seat(who), state.latest || null).set_kinds.overridden;
     assert.strictEqual(ask('owner', row('on_hold', 'hold', 'f1')).ok, true);
     assert.strictEqual(ask('owner', row('on_hold', 'hold', 'e1')).ok, false);
     assert.strictEqual(ask('owner', row('query', 'open', 'f1')).ok, false);
     assert.strictEqual(ask('owner', {}).ok, false);
     assert.strictEqual(ask('auditor', row('on_hold', 'hold', 'f1')).ok, false);
     assert.ok(ask('auditor', row('on_hold', 'hold', 'f1')).why, 'a refusal carries its sentence');
-    assert.strictEqual(core.actionsOf(adopters.ADOPTERS['acc.tax_invoice'], ctxOf('owner'), null).set_kinds, undefined, 'an adopter with no per-word policy answers as before');
+    assert.strictEqual(core.actionsOf(adopters.ADOPTERS['acc.tax_invoice'], seat('owner'), null).set_kinds, undefined, 'an adopter with no per-word policy answers as before');
   });
   await t('7g the picker never offers overridden; the word still labels history and chips', () => {
     assert.ok(!adopters.vocabularyOf(adopters.ADOPTERS['acc.audit']).some((word) => word.kind === 'overridden'));
