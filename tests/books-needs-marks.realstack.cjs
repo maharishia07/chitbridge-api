@@ -74,7 +74,7 @@ const key = (row) => row.subject_id + ':' + row.class + ':' + row.kind;
 
 async function main() {
   const P = await business('p'), Q = await business('q'), M1 = await business('1'), M3 = await business('3');
-  await join(P, M1); await join(Q, M1); await join(P, M3);
+  await join(P, M1); await join(P, M3); await join(Q, P);
   const U = await person(P, 'u', 'commenter'), V = await person(Q, 'v', 'commenter');
   const app = express();
   app.use(express.json());
