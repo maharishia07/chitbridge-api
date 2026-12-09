@@ -27,15 +27,15 @@ of file each thing is; this says what already does the job.
 | 119 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 114 | `next` | `dayopen.js` | the next thing to do — |
-| 111 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 110 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
+| 112 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 111 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 110 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 104 | `again` | `signin-ui.js` |  |
-| 98 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 99 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 95 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
-| 93 | `count` | `money-check.js` | the count /health reads |
-| 93 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
-| 91 | `read` | `books-grant-asks.js` |  |
+| 94 | `count` | `money-check.js` | the count /health reads |
+| 92 | `read` | `books-grant-asks.js` |  |
+| 92 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 91 | `items` | `books-store.js` | PERF1: |
 | 91 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 91 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
@@ -44,8 +44,8 @@ of file each thing is; this says what already does the job.
 | 89 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 89 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 89 | `register` | `regulation.js` | register(pack) → the pack — |
+| 86 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
-| 85 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 84 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 83 | `host` | `chit-sheet.js` |  |
 | 82 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
@@ -141,6 +141,7 @@ of file each thing is; this says what already does the job.
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 37 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 36 | `form` | `accounts-shell-unsaved.js` |  |
+| 36 | `card` | `cap-shop.js` |  |
 | 36 | `step` | `cart.js` |  |
 | 36 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 36 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
@@ -148,7 +149,6 @@ of file each thing is; this says what already does the job.
 | 36 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 36 | `control` | `period-pick.js` | the control: |
 | 36 | `customer` | `mintuserid.js` | silently becomes a second identity. |
-| 35 | `card` | `cap-shop.js` |  |
 | 35 | `next` | `cap-stock.js` | the next level: |
 | 35 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 35 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
@@ -188,13 +188,13 @@ of file each thing is; this says what already does the job.
 | 30 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
 | 29 | `done` | `attach-ui.js` |  |
 | 29 | `held` | `books-grant-api.js` |  |
+| 29 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 29 | `account` | `cap-settings.js` |  |
 | 29 | `cblog` | `core.js` | const __cblog = []; |
 | 29 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 29 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
 | 29 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 28 | `figures` | `bank-demo.js` |  |
-| 28 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 28 | `side` | `books-grant-reports.js` |  |
 | 28 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 28 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
