@@ -80,17 +80,17 @@ const bill = (X, party, day, no, amount) => X.B.postEntry(X.db, SHOP, { type: 's
   Mark.openList = async () => { calls.list++; return { open: [] }; };
   const latest = { e1: { class: 'open', kind: 'query' }, e2: { class: 'hold', kind: 'on_hold' }, e3: { class: 'clear', kind: 'on_hold' }, e4: null };
   Mark.marksFor = async (h, adopter, e, ids) => { calls.forIds.push(ids.slice()); return { marks: Object.fromEntries(ids.map((id) => [id, latest[id] ? Object.assign({ subject_id: id }, latest[id]) : null])), not_found: [] }; };
-  const quiet = { query: async () => ({ rows: [] }) };
+  const quiet = { query: async () => ({ rows: [] }) }, asShop = { identity: { identity_id: 'shop', display_name: 'Shop' } };
   const asBills = ['e1', 'e2', 'e3', 'e4'].map((entry, at) => ({ ref: 'M' + at, party: 'P1', entry_id: entry, owed_minor: 1000, days_overdue: 0 }));
-  const paged = await Needs.partyNeeds(quiet, 'shop', {}, { pack: {}, cur: 'AUD', supplier: false }, asBills);
+  const paged = await Needs.partyNeeds(quiet, 'shop', asShop, { pack: {}, cur: 'AUD', supplier: false }, asBills);
   ok('partyNeeds marks: only the page entries are read (marksFor), the whole-shop list is never read', calls.list === 0 && same(calls.forIds, [['e1', 'e2', 'e3', 'e4']]), JSON.stringify(calls));
   ok('partyNeeds marks: open = query, hold = held; a cleared hold and an unmarked bill raise nothing (same as the open list)', same(paged.reasons.get('M0'), ['query']) && same(paged.reasons.get('M1'), ['held']) && same(paged.reasons.get('M2'), []) && same(paged.reasons.get('M3'), []), JSON.stringify([...paged.reasons]));
   calls.forIds.length = 0;
   const many = Array.from({ length: 450 }, (_, at) => ({ ref: 'R' + at, party: 'P1', entry_id: 'x' + at, owed_minor: 1, days_overdue: 0 }));
-  await Needs.partyNeeds(quiet, 'shop', {}, { pack: {}, cur: 'AUD', supplier: false }, many);
+  await Needs.partyNeeds(quiet, 'shop', asShop, { pack: {}, cur: 'AUD', supplier: false }, many);
   ok('partyNeeds marks: 450 entries are read in 3 bounded reads of at most 200', calls.forIds.length === 3 && calls.forIds.every((chunk) => chunk.length <= Mark.MAX_IDS) && calls.list === 0, JSON.stringify(calls.forIds.map((c) => c.length)));
   Mark.marksFor = async () => { throw new Error('marks down'); };
-  const marksDown = await Needs.partyNeeds(quiet, 'shop', {}, { pack: {}, cur: 'AUD', supplier: false }, asBills);
+  const marksDown = await Needs.partyNeeds(quiet, 'shop', asShop, { pack: {}, cur: 'AUD', supplier: false }, asBills);
   ok('partyNeeds marks: a marks read that fails leaves the list counted without them', same(marksDown.reasons.get('M0'), []));
   Mark.openList = realList; Mark.marksFor = realFor; Schema.hasTable = realHas;
 
