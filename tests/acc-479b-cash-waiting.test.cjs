@@ -113,4 +113,4 @@ const postedMoney = () => lines.filter((l) => !['1300', '2100'].includes(l.code)
   });
 
   console.log(pass + ' passed');
-})().catch((error) => { console.log('  FAIL ' + error.message); process.exit(1); });
+})().catch((error) => { console.log('  FAIL ' + error.message); process.exitCode = 1; });
