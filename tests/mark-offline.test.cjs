@@ -232,7 +232,7 @@ const t = async (name, fn) => {
     const state = row('on_hold', 'hold', 'f1'), seen = [];
     const db = stubDb(state), inner = db.query;
     db.query = async (sql, params) => { seen.push(String(sql)); return inner(sql, params); };
-    await core.set(db, ctxOf('owner'), { adopter: 'acc.audit', subject_id: 's1', kind: 'overridden', note: 'why' });
+    await core.set(db, seat('owner'), { adopter: 'acc.audit', subject_id: 's1', kind: 'overridden', note: 'why' });
     const lock = seen.findIndex((sql) => /pg_advisory_xact_lock/.test(sql)), write = seen.findIndex((sql) => /review_mark_set/.test(sql));
     assert.ok(lock >= 0 && lock < write, 'lock ' + lock + ' write ' + write);
   });
