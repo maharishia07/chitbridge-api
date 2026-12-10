@@ -450,6 +450,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-needs-marks.realstack.cjs
+      - name: Day book Needs-you count = the list · an open query on an OPENING entry counts (entry is the unit) · Home accounts nothing_waiting = the Day book's boolean, on real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-daybook-needs-count.realstack.cjs
       - name: HC-08 (docs #281) · ONE journal of 5,000 lines (75,000 bind values if sent as one INSERT) on real Postgres as cb_app - 200, every line stored once in line_no order, Dr = Cr, the replay keeps the entry id, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000
