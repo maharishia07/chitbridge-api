@@ -42,6 +42,10 @@ const bill = (X, party, day, no, amount) => X.B.postEntry(X.db, SHOP, { type: 's
   ok('reasons: a query + the flag keeps both', same(Needs.reasonsOf(Object.assign({}, base, { evidence_flag: 'no_tax_invoice', mark: { class: 'open' } })), ['query', 'no_tax_invoice']));
   ok('reasons: a hold with no flag is "held" (Release)', same(Needs.reasonsOf(Object.assign({}, base, { mark: { class: 'hold' } })), ['held']) && Needs.ACTION.held === 'release');
   ok('reasons: due today is not late', same(Needs.reasonsOf(Object.assign({}, base, { days_overdue: 0 })), []));
+  /* FIN-126: an override waits for the auditor: its reason is kept beside the others, counted for every seat, and offers Accept */
+  ok('reasons: an overridden hold is "overridden" (Accept), after held and before the tax-invoice flag', same(Needs.reasonsOf(Object.assign({}, base, { evidence_flag: 'no_tax_invoice', mark: { class: 'clear', kind: 'overridden' } })), ['overridden', 'no_tax_invoice']) && Needs.ACTION.overridden === 'accept' && Needs.KINDS.indexOf('overridden') === Needs.KINDS.indexOf('held') + 1);
+  ok('reasons: a plain Checked (clear) raises nothing; a paid bill with an override raises nothing here (the auditor sees it elsewhere: FIN-126 row)', same(Needs.reasonsOf(Object.assign({}, base, { mark: { class: 'clear', kind: 'checked' } })), []) && same(Needs.reasonsOf(Object.assign({}, base, { owed_minor: 0, mark: { class: 'clear', kind: 'overridden' } })), []));
+  ok('empty and sumNeeds carry overridden: 0 (one list of kinds)', Needs.empty().overridden === 0 && Needs.sumNeeds([{ needs: Object.assign(Needs.empty(), { bills: 1, overridden: 1 }) }, { needs: Object.assign(Needs.empty(), { bills: 2, overridden: 2 }) }]).overridden === 3);
   ok('actions: attach, release, answer, terms, pay', Needs.ACTION.no_tax_invoice === 'attach' && Needs.ACTION.query === 'answer' && Needs.ACTION.disputed === 'answer' && Needs.ACTION.no_terms === 'terms' && Needs.ACTION.overdue === 'pay');
 
   const queries = [], fakeH = { query: async (sql) => { queries.push(sql); return { rows: [] }; } };
@@ -89,6 +93,11 @@ const bill = (X, party, day, no, amount) => X.B.postEntry(X.db, SHOP, { type: 's
   const many = Array.from({ length: 450 }, (_, at) => ({ ref: 'R' + at, party: 'P1', entry_id: 'x' + at, owed_minor: 1, days_overdue: 0 }));
   await Needs.partyNeeds(quiet, 'shop', asShop, { pack: {}, cur: 'AUD', supplier: false }, many);
   ok('partyNeeds marks: 450 entries are read in 3 bounded reads of at most 200', calls.forIds.length === 3 && calls.forIds.every((chunk) => chunk.length <= Mark.MAX_IDS) && calls.list === 0, JSON.stringify(calls.forIds.map((c) => c.length)));
+  /* FIN-126: ONE figure for every seat: the owner who overrode and the auditor who must accept read the same reason (only the page's Accept button differs, by the mark's own actions) */
+  Mark.marksFor = async (h, adopter, e, ids) => ({ marks: Object.fromEntries(ids.map((id) => [id, id === 'e1' ? { subject_id: id, class: 'clear', kind: 'overridden', actions: { set: { ok: false } } } : id === 'e2' ? { subject_id: id, class: 'clear', kind: 'overridden', actions: { set: { ok: true } } } : null])), not_found: [] });
+  const seatOwner = await Needs.partyNeeds(quiet, 'shop', asShop, { pack: {}, cur: 'AUD', supplier: false }, asBills);
+  const seatAuditor = await Needs.partyNeeds(quiet, 'shop', { identity: { identity_id: 'shop', acting_preset: 'auditor' }, acting_for_grant: 'g1', realIdentity: { identity_id: 'firm', display_name: 'Firm', parent_entity_id: 'firm' } }, { pack: {}, cur: 'AUD', supplier: false }, asBills);
+  ok('partyNeeds marks: an override counts the same for the owner and the auditor seat (M0, M1 = overridden), the party row says 2', same(seatOwner.reasons.get('M0'), ['overridden']) && same(seatOwner.reasons.get('M1'), ['overridden']) && same([...seatOwner.reasons], [...seatAuditor.reasons]) && seatOwner.by_party.get('P1').overridden === 2, JSON.stringify([...seatOwner.reasons]));
   Mark.marksFor = async () => { throw new Error('marks down'); };
   const marksDown = await Needs.partyNeeds(quiet, 'shop', asShop, { pack: {}, cur: 'AUD', supplier: false }, asBills);
   ok('partyNeeds marks: a marks read that fails leaves the list counted without them', same(marksDown.reasons.get('M0'), []));
