@@ -14,11 +14,12 @@ let next = 0;
 const base = { party_id: PARTY, side: 'receivable', currency: 'NZD' };
 const bill = (ref, amount, doc, due) => E.itemOf(Object.assign({ item_id: ++next, ref_kind: 'bill', ref, against_ref: ref, amount_minor: amount, doc_date: doc, due_date: due, created_at: doc }, base));
 const pay = (ref, amount, day) => E.itemOf(Object.assign({ item_id: ++next, ref_kind: 'advance', ref, against_ref: ref, amount_minor: -amount, doc_date: day, due_date: day, created_at: day }, base));
-const alloc = (payRef, billRef, amount, day) => E.itemOf(Object.assign({ item_id: ++next, ref_kind: 'allocation', ref: payRef, against_ref: billRef, amount_minor: -amount, doc_date: day, due_date: day, created_at: day }, base));
+const half = (payRef, againstRef, minor, day) => E.itemOf(Object.assign({ item_id: ++next, ref_kind: 'allocation', ref: payRef, against_ref: againstRef, amount_minor: minor, doc_date: day, due_date: day, created_at: day }, base));
+const alloc = (payRef, billRef, amount, day) => [half(payRef, billRef, -amount, day), half(payRef, payRef, amount, day)]; /* an allocation is two halves that pair off: the bill's and the payment's own */
 const items = [bill('B1', 10000, '2026-09-10', '2026-10-10'), bill('B2', 20000, '2026-10-01', '2026-11-01'), bill('B3', 30000, '2026-11-01', '2026-12-01'),
-  pay('P1', 10000, '2026-10-20'), alloc('P1', 'B1', 10000, '2026-10-20'), pay('P2', 20000, '2026-10-30'), alloc('P2', 'B2', 20000, '2026-10-30')];
+  pay('P1', 10000, '2026-10-20'), ...alloc('P1', 'B1', 10000, '2026-10-20'), pay('P2', 20000, '2026-10-30'), ...alloc('P2', 'B2', 20000, '2026-10-30')];
 const dues = E.dues(items, '2026-12-11', 'receivable', { pack, creditDaysOf: () => null });
-const mine = PP.patternsOf(dues, { asOf: '2026-12-11', creditDaysOf: () => null, side: 'receivable' }).get(PARTY);
+const mine = PP.patternsOf(dues, { asOf: '2026-12-11', creditDaysOf: () => null, side: 'receivable', openByRef: dues.open.by_ref }).get(PARTY);
 t('paid bills carry the days after due: B1 +10, B2 -2 (oldest paid first)', () => assert.deepStrictEqual(mine.paid.map((bill) => [bill.ref, bill.days_late]), [['B1', 10], ['B2', -2]]));
 t('the open bill carries billBands own days late: B3 due 1 Dec, read 11 Dec = 10', () => assert.deepStrictEqual(mine.open.map((bill) => [bill.ref, bill.days_late]), [['B3', 10]]));
 t('usual days = mean of +10 and -2 = 4, and the tone is on_time (worst open 10 is not above 4 + 14)', () => assert.deepStrictEqual([mine.usual_days, mine.tone], [4, 'on_time']));
@@ -30,7 +31,7 @@ t('tone: no paid bill = no_history; worst open 30 over a usual 4 = well_beyond; 
 });
 t('a bill covered only by a receipt on account (no dated allocation) has no payment day: it is in no pattern row', () => {
   const only = E.dues([bill('B9', 5000, '2026-10-01', '2026-10-10'), pay('P9', 5000, '2026-10-12')], '2026-12-11', 'receivable', { pack, creditDaysOf: () => null });
-  const got = PP.patternsOf(only, { asOf: '2026-12-11', creditDaysOf: () => null, side: 'receivable' }).get(PARTY);
+  const got = PP.patternsOf(only, { asOf: '2026-12-11', creditDaysOf: () => null, side: 'receivable', openByRef: only.open.by_ref }).get(PARTY);
   assert.deepStrictEqual([got ? got.paid.length : 0], [0]);
 });
 t('refusal path: the supplier side is never answered a pattern (a cost figure): books-party-bills and books-dues answer one only on the receivable side', () => {
@@ -42,7 +43,7 @@ t('fail closed: a bill with no dated allocation (the engine view holds none) is 
   const closed = PP.patternOf([], []);
   assert.deepStrictEqual([closed.tone, closed.usual_days, closed.paid_count], ['no_history', null, 0]);
   const noView = { outstanding: dues.outstanding, open: { by_ref: dues.open.by_ref, view: { allocations: [] } } };
-  const none = PP.patternsOf(noView, { asOf: '2026-12-11', creditDaysOf: () => null, side: 'receivable' }).get(PARTY);
+  const none = PP.patternsOf(noView, { asOf: '2026-12-11', creditDaysOf: () => null, side: 'receivable', openByRef: noView.open.by_ref }).get(PARTY);
   assert.strictEqual(none.paid.length, 0);
 });
 t('GUARD: /dues and the party bills page read the pattern through lib/books-pay-pattern only (no second days-late sum)', () => {
