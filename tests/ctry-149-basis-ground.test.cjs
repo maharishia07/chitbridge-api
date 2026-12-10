@@ -26,7 +26,9 @@ const GROUNDS = [
 ];
 /** the fake 1.0.9 pack: the REAL adopted AU pack plus the contract's two members (the pack's own warn rule is faked here: both limits over warn; one under does not; null is unknown) */
 function fakePack() {
-  const real = regulation.packFor('AU');
+  const adopted = regulation.packFor('AU');
+/** the AU pack as it was before 1.0.9: the adopted pack without the eligibility member (every pack before 1.0.9 has none) */
+const real = Object.assign({}, adopted, { tax: Object.assign({}, adopted.tax, { timing: Object.assign({}, adopted.tax.timing, { eligibility: undefined }) }), returns: Object.assign({}, adopted.returns, { basis: Object.assign({}, adopted.returns.basis, { eligibility: undefined }) }) });
   const eligibility = ({ ground, turnover }) => {
     if (!ground) return { ok: true, warn: true, code: 'cash_basis_ground_missing', words: 'Unconfirmed: say why the cash basis may be used.' };
     const found = GROUNDS.find((g) => g.id === ground);
@@ -63,14 +65,25 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     for (const q of asks.asksForShop(fake, true, 'cash')) assert.ok(q.key && q.label && q.kind === 'choice' && Array.isArray(q.options) && q.options.every((o) => o.value && o.label), 'the shape the setup screen (cap-country csuAskRows) reads: ' + q.key);
   });
   await t('an OLD pack (no member) and every other country: no ask, no warning, exactly as today', () => {
-    for (const pack of regulation.list()) {
+    for (const pack of regulation.list().filter((p) => p.id !== 'AU').concat([real])) {
       assert.ok(!keysOf(pack, 'cash').includes('basis_ground'), pack.id);
       assert.deepStrictEqual(asks.asksOf(pack, 'cash'), asks.asksOf(pack), pack.id + ': the basis argument changes nothing for a pack without the member');
     }
     assert.deepStrictEqual(CG.warningsOf(real, { basis: 'cash' }, { previous_year_minor: 9e15, likely_year_minor: 9e15 }), []);
     assert.throws(() => asks.mergeAsked({}, { basis: 'cash', basis_ground: 'small_business_entity' }, real), (e) => e.code === 'COUNTRY_SETUP_BAD');
   });
-  await t('cash with NO ground is ALLOWED (warn only) and the answer carries the pack's warning', () => {
+  await t('the REAL adopted AU pack (engines v1.143.0, 1.0.9) carries the member: the ask, the limit boundary and the missing-ground warning come from the pack itself', () => {
+    assert.strictEqual(adopted.version, '1.0.9');
+    assert.deepStrictEqual(asks.asksOf(adopted, 'cash').find((q) => q.key === 'basis_ground').options.map((o) => o.value), ['small_business_entity', 'no_business_under_2m', 'receipts_method', 'commissioner_kind']);
+    assert.ok(!keysOf(adopted, 'accrual').includes('basis_ground'));
+    const limit = 1000000000;
+    const at = (previous, likely) => CG.warningsOf(adopted, { basis: 'cash', basis_ground: 'small_business_entity' }, { previous_year_minor: previous, likely_year_minor: likely });
+    assert.strictEqual(at(limit, limit).length, 1, 'at the limit warns (the Act says less than A$10m)');
+    assert.strictEqual(at(limit - 1, limit).length, 0, 'one under in one year does not');
+    assert.strictEqual(CG.warningsOf(adopted, { basis: 'cash' }, null)[0].code, 'cash_basis_ground_missing');
+    assert.strictEqual(CG.warningsOf(adopted, { basis: 'cash', basis_ground: 'no_business_under_2m' }, { previous_year_minor: 200000000, likely_year_minor: 200000000 }).length, 0, 'at A$2m does not warn (the Act says does not exceed)');
+  });
+  await t('cash with NO ground is ALLOWED (warn only) and the answer carries the pack warning', () => {
     const kept = asks.mergeAsked({}, { basis: 'cash' }, fake);
     assert.deepStrictEqual(kept.asked, { basis: 'cash' });
     const warnings = CG.warningsOf(fake, kept.asked, null);
