@@ -34,8 +34,8 @@ const ok = async (name, fn) => { await fn(); pass++; console.log('  ok   ' + nam
   await ok('a typed number wins over the stored one', async () => {
     assert.strictEqual(await tax.supplierNumberOf(AU, { supplier: PARTY, supplier_gstin: ' 98765432122 ' }), '98765432122');
   });
-  await ok('ACC-517 walk 18: a typed ABN is the same number spaced or not (both sample ABNs, both forms) and the bill takes each', async () => {
-    for (const [spaced, plain] of [['51 824 753 556', '51824753556'], ['53 004 085 616', '53004085616']]) {
+  await ok('ACC-517 walk 18: a typed ABN is the same number spaced or not (both sample ABNs, no real identity) and the bill takes each', async () => {
+    for (const [spaced, plain] of [['12 345 679 016', '12345679016'], ['98 765 432 122', '98765432122']]) {
       for (const typed of [spaced, plain, ' ' + spaced + ' ', spaced.replace(/ /g, '-')]) {
         assert.strictEqual(await tax.supplierNumberOf(AU, { supplier: PARTY, supplier_gstin: typed }), plain, 'the one form for ' + JSON.stringify(typed));
         assert.strictEqual(asks(() => tax.taxedInvoice(AU, bill({ supplier_gstin: typed }), 'AUD', claim)), null, 'saves ' + JSON.stringify(typed));
