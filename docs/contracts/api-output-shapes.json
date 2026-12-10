@@ -3062,6 +3062,9 @@
           },
           "quiet_by_day": {},
           "day_close": {},
+          "cost_hidden": {
+            "type": "boolean"
+          },
           "kind": {
             "type": "string"
           },

@@ -191,6 +191,33 @@ const onceOnly = require('../middleware/idempotency').requireKey();
 const { textOf } = require('../lib/input-hygiene');
 /** the ISO code of the country of the shop being read (the AUDITED shop's own, never the viewer's); null when the request carries none */
 const countryOf = (req) => (req.booksCountry && req.booksCountry.country && req.booksCountry.country.code) || null;
+/** one Day book entry as the evidence reader wants it: the entry, its source chit and its raw lines */
+const vouchItem = (entry, rawOf) => ({ item: entry, chit_id: entry.source && entry.source.chit_id, ref: entry.source && entry.source.ref, source: entry.source, entry, lines: rawOf.get(entry.entry_id), bank_line: entry.bank_line });
+/** what a page of entries is vouched with, in this one transaction: accepted bank links, evidence (ASA 500: each entry vouches to its source, ONE read of the page's files), narration, reverse answers and the marks → { answered, markSide } */
+async function daybookVouch(handle, e, req, entries, rawOf) {
+  await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries);
+  await Evidence.attach(handle, entries.map((entry) => vouchItem(entry, rawOf)), { pack: B.packOf(req.books), cur: curOf(req), flag: true });
+  await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */
+  const answered = await LiveBill.markReverseAnswers(handle, e, entries);
+  const markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id)); /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
+  if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
+  return { answered, markSide };
+}
+/** the one transaction of GET /daybook: the page's lines, parties, vouching, the ONE needs read (paged reads) and who posted → { read, markSide, attention, answered } */
+async function daybookRead(handle, e, req, asked) {
+  const { since, sincePage, pg, from, to } = asked;
+  const read = await Daybook.linesRead(handle, e, { since, sincePage, pg, from, to });
+  const { lines, changed } = read;
+  const names = await partyNames(handle, e, lines.map((item) => item.party_id).filter(Boolean));
+  const entries = Daybook.entriesOf(lines, names, since);
+  if (since) entries.sort((first, second) => changed.ids.indexOf(first.entry_id) - changed.ids.indexOf(second.entry_id)); /* newest posted first, as the page was cut */
+  const rawOf = new Map();
+  for (const line of lines) (rawOf.get(line.entry_id) || rawOf.set(line.entry_id, []).get(line.entry_id)).push(line);
+  const { answered, markSide } = await daybookVouch(handle, e, req, entries, rawOf);
+  const attention = read.paged ? await Needs.rangeNeedsSafely(handle, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to) : null; /* P-04: the ONE needs read, the same call GET /attention makes; a read that fails leaves the keys out, never the page */
+  await postedByIn(handle, e, entries); /* b871: an entry an adviser firm's person posted says by whom and for whom */
+  return { read, markSide, attention, answered };
+}
 const curOf = (req) => B.curOf(req.books); /* CX2 (A3): the setting's money, else its pack's — never 'INR' typed */
 
 /* ── the switch ─────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -425,33 +452,6 @@ router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (r
   }
 });
 
-/** one Day book entry as the evidence reader wants it: the entry, its source chit and its raw lines */
-const vouchItem = (entry, rawOf) => ({ item: entry, chit_id: entry.source && entry.source.chit_id, ref: entry.source && entry.source.ref, source: entry.source, entry, lines: rawOf.get(entry.entry_id), bank_line: entry.bank_line });
-/** what a page of entries is vouched with, in this one transaction: accepted bank links, evidence (ASA 500: each entry vouches to its source, ONE read of the page's files), narration, reverse answers and the marks → { answered, markSide } */
-async function daybookVouch(handle, e, req, entries, rawOf) {
-  await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries);
-  await Evidence.attach(handle, entries.map((entry) => vouchItem(entry, rawOf)), { pack: B.packOf(req.books), cur: curOf(req), flag: true });
-  await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */
-  const answered = await LiveBill.markReverseAnswers(handle, e, entries);
-  const markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id)); /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
-  if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
-  return { answered, markSide };
-}
-/** the one transaction of GET /daybook: the page's lines, parties, vouching, the ONE needs read (paged reads) and who posted → { read, markSide, attention, answered } */
-async function daybookRead(handle, e, req, asked) {
-  const { since, sincePage, pg, from, to } = asked;
-  const read = await Daybook.linesRead(handle, e, { since, sincePage, pg, from, to });
-  const { lines, changed } = read;
-  const names = await partyNames(handle, e, lines.map((item) => item.party_id).filter(Boolean));
-  const entries = Daybook.entriesOf(lines, names, since);
-  if (since) entries.sort((first, second) => changed.ids.indexOf(first.entry_id) - changed.ids.indexOf(second.entry_id)); /* newest posted first, as the page was cut */
-  const rawOf = new Map();
-  for (const line of lines) (rawOf.get(line.entry_id) || rawOf.set(line.entry_id, []).get(line.entry_id)).push(line);
-  const { answered, markSide } = await daybookVouch(handle, e, req, entries, rawOf);
-  const attention = read.paged ? await Needs.rangeNeedsSafely(handle, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to) : null; /* P-04: the ONE needs read, the same call GET /attention makes; a read that fails leaves the keys out, never the page */
-  await postedByIn(handle, e, entries); /* b871: an entry an adviser firm's person posted says by whom and for whom */
-  return { read, markSide, attention, answered };
-}
 /** GET /daybook?from&to → { currency, country (the shop's ISO code), entries: [{ entry_no, posting_date, source_chit_id, source: { chit_id, ref, kind, counter, by, count, how, how_ref, split, doc_at, recorded_at } | null, narration, no_narration, recorded_at, made_by, bank_line,
  *  lines: [{ code, name, party_id, party_name, dr_minor, cr_minor, counter, rate }] }] } — `source` is sourceOf(), read in the same query as the lines */
 // @does A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.
@@ -469,7 +469,7 @@ router.get('/daybook', auth, moneyReader, on, ...checked('GET /daybook'), async 
     const { read, markSide, attention } = done, out = done.answered;
     /* PERF1: a page says its place — total entries in [from, to] · page · limit · `next` (the ?after= of the next page, null on the last) · the range's Σ Dr / Σ Cr, from the server */
     const page = Daybook.pagePlace(since, read, sincePage, pg);
-    const needsKeys = attention ? await Needs.daybookKeys(e, req, attention, from, to, !!req.query.waiting) : {}; /* P-04: the ONE needs read's keys (+ the counter day not closed, + nothing_waiting when ?waiting=1) */
+    const needsKeys = attention ? await Needs.daybookKeys(e, req, attention, from, to, !!req.query.waiting) : {}; /* P-04: the ONE needs read's keys (+ the counter day not closed, + the one boolean when ?waiting=1) */
     /* S34: every key a page can add is named (an unpaged answer leaves them undefined, which JSON leaves out) */
     res.json(await forBooksDoor(req, e, 'daybook', { currency: curOf(req), country: countryOf(req) /* the AUDITED shop's own country: the Day book's weekend test uses its calendar, never the viewer's */, timezone: require('../lib/books-hooks').zoneOf(req.books) /* RW3-11: and its own zone: an adviser reading a client's books sees the CLIENT's clock, never the firm's or the device's */, from, to, entries: out, count: out.length, ...Daybook.pageKeys(page), ...needsKeys, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined, seen_to: since ? read.changed.seen_to : undefined, since: since ? { at: since.at, never: since.never } : undefined }));
   } catch (err) {
