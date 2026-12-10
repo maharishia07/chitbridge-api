@@ -89,7 +89,7 @@ eq('compare kinds: absent = last_year; a word not listed = null', [Tb.compareKin
   /* W6-26 compare=quarters: the 4 quarter ends of the financial year holding asOf (this AU shop's year runs 1 Jul), same keys as side12.
      Three more sales (posted after every check above, so none of them moves): T5 2025-11-12 3,000 + 300 · T6 2026-02-10 2,000 + 200 · T7 2026-05-20 4,000 + 400.
      Hand (FY 2025-26, cash = sales + GST, sales net is a credit): cash at 2025-09-30 +1,100,000 · 2025-12-31 +1,430,000 · 2026-03-31 +1,650,000 · 2026-06-30 +2,090,000; sales -1,000,000 · -1,300,000 · -1,500,000 · -1,900,000.
-     Mid-year (asOf 2026-02-20): quarters 3 and 4 have not ended, so both read at asOf: cash +1,100,000 · +1,430,000 · +1,650,000 · +1,650,000. */
+     Mid-year (asOf 2026-02-20): quarter 3 holds asOf (read at asOf, to_date), quarter 4 has not begun (future: no figures): cash +1,100,000 · +1,430,000 · +1,650,000 · null. */
   await sale('2025-11-12', 3000, 300, 'T5');
   await sale('2026-02-10', 2000, 200, 'T6');
   await sale('2026-05-20', 4000, 400, 'T7');
@@ -103,7 +103,11 @@ eq('compare kinds: absent = last_year; a word not listed = null', [Tb.compareKin
   for (let at = 0; at < 4; at++) { const alone = await X.B.trialBalance(X.db, AU, quarters.body.series[at].as_at); if (quarters.body.series[at].total_dr_minor !== alone.total_dr_minor) quartersSame = false; }
   ok('every quarter entry equals the trial balance of that day read alone', quartersSame);
   const midYear = await call(port, '/api/books/trial-balance?compare=quarters&asOf=2026-02-20');
-  eq('mid-year: a quarter not yet ended is read at asOf', [midYear.body.series.map((s) => s.as_at), by(midYear.body, 'cash').months_minor], [['2025-09-30', '2025-12-31', '2026-02-20', '2026-02-20'], [1100000, 1430000, 1650000, 1650000]]);
+  eq('mid-year: the quarter holding asOf is read at asOf and flagged to_date; a quarter not begun is future with no figures (never a repeated asOf)', midYear.body.series.map((s) => [s.as_at, !!s.to_date, !!s.future, 'total_dr_minor' in s]), [['2025-09-30', false, false, true], ['2025-12-31', false, false, true], ['2026-02-20', true, false, true], ['2026-06-30', false, true, false]]);
+  eq('hand: mid-year cash +1,100,000 · +1,430,000 · +1,650,000 · null (the future quarter), sales -1,000,000 · -1,300,000 · -1,500,000 · null', [by(midYear.body, 'cash').months_minor, by(midYear.body, 'sales').months_minor], [[1100000, 1430000, 1650000, null], [-1000000, -1300000, -1500000, null]]);
+  ok('a full year (asOf = the year end) has no to_date and no future entry', quarters.body.series.every((s) => !s.to_date && !s.future));
+  const firstQuarter = await call(port, '/api/books/trial-balance?compare=quarters&asOf=2025-08-15');
+  eq('asOf in quarter 1: it is to_date, the other three are future (no repeated asOf)', firstQuarter.body.series.map((s) => [s.as_at, !!s.to_date, !!s.future]), [['2025-08-15', true, false], ['2025-12-31', false, true], ['2026-03-31', false, true], ['2026-06-30', false, true]]);
   eq('quarters is a listed kind, and the refusal sentence names it', [Tb.compareKindOf('quarters'), bad.body.message || bad.body.detail || bad.body.shopkeeper || JSON.stringify(bad.body)].map((v, i) => (i ? /quarters/.test(String(v)) : v)), ['quarters', true]);
 
   /* round trips: the series adds ONE read over compare=none, never 12 */
