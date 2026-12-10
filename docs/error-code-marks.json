@@ -161,6 +161,14 @@
   "TERMS_NOT_MIGRATED": {
    "mark": "api-only",
    "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+  },
+  "cash_basis_ground_missing": {
+   "mark": "api-only",
+   "why": "A warning (200) the AU pack 1.0.9 eligibility() returns; lib/books-cash-ground.js carries it on the basis_ground ask of the PUT /api/governance/country-setup answer. The code literal lives in the engines pack, so no route scan finds it."
+  },
+  "cash_basis_limit": {
+   "mark": "api-only",
+   "why": "A warning (200) the AU pack 1.0.9 eligibility() returns; lib/books-cash-ground.js carries it on the basis_ground ask of the PUT /api/governance/country-setup answer. The code literal lives in the engines pack, so no route scan finds it."
   }
  },
  "why_lint_max": 13

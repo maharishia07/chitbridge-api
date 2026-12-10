@@ -888,4 +888,6 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | status_use_unneeded | 400 | Use is said with the acceptance | What the goods are for is only said when you accept the bill. | Accept the bill, or leave it out. | - | chits | 2026-11-11 |
 | taken_back | 409 | Bill was taken back | This bill was cancelled or rejected after it was booked, so it cannot be reopened. | Ask the sender to send it again as a new bill. | - | chits | 2026-11-07 |
 | use_refused | 409 | What the goods are for was not saved | What the goods are for could not be saved, so the bill was not accepted. | Look at the bill, then try again. | - | chits | 2026-11-11 |
+| cash_basis_ground_missing | 200 | Cash basis: no ground on file | No cash-basis ground is on file. Pick the ground you rely on and ask your accountant. This is a note, never a block. | Pick a ground on the setup question, or ask your accountant. | - | accounting | 2026-12-10 |
+| cash_basis_limit | 200 | Cash basis: sales look over the limit | Your recorded sales look over the limit for the ground you chose. This is a warning, not a refusal, and the limit is unconfirmed. | Ask your accountant which ground fits. | - | accounting | 2026-12-10 |
 <!-- codes:end -->
