@@ -770,14 +770,27 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
       from = picked ? picked.from : dateQ(req.query.from, fyStart(req, to)),
       compareKind = ['year', 'period', 'none'].includes(req.query.compare) ? req.query.compare : 'year';
     const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind);
+    const plColumns = require('../lib/books-pl-columns'),
+      by = plColumns.byKindOf(req.query.by); /* P-14: absent = no columns (today's answer, unchanged); month | quarter = the range cut at the pack's own month / quarter ends */
+    if (by === false) return refuse(req, res, 400, 'BY_UNKNOWN', 'Pick month or quarter.');
+    const packs = require('../lib/books-engines').packs();
+    if (by && packs.fiscalYearOf(from, B.packOf(req.books)) !== packs.fiscalYearOf(to, B.packOf(req.books))) return refuse(req, res, 400, 'BY_ONE_YEAR', 'Month and quarter columns show one financial year at a time. Pick dates inside one year.');
     const out = await withEntity(e, async (h) => {
       const now = await B.profitAndLoss(h, e, from, to);
       const beforeBooks = !!prior && startLib.isBefore(prior.to, await startLib.startOf(h, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
       let priorPl = null;
       if (prior && !beforeBooks) priorPl = await B.profitAndLoss(h, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
-      return { now, was: priorPl, beforeBooks };
+      const columns = by ? await plColumns.readColumns(B, packs, h, e, { pack: B.packOf(req.books), from, to, by }) : null;
+      return { now, was: priorPl, beforeBooks, columns };
     });
-    res.json(await forBooksDoor(req, e, 'pl', plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind })));
+    const answer = plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind });
+    if (out.columns) {
+      plColumns.annotateLines(answer.by_line.income, out.columns, 'income', flat, curOf(req));
+      plColumns.annotateLines(answer.by_line.expense, out.columns, 'expense', flat, curOf(req));
+      answer.by = by;
+      answer.columns = plColumns.columnsAnswerOf(out.columns);
+    }
+    res.json(await forBooksDoor(req, e, 'pl', answer));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -799,7 +812,7 @@ const duesRoute = (idsOnly) => async (req, res) => {
       asOf = agedAt(req);
     const sides = req.query.side === 'customer' ? ['debtors'] : req.query.side === 'supplier' ? ['creditors'] : ['debtors', 'creditors'];
     const asPayables = withFinance && req.query.side === 'supplier'; /* F4 Payables: the supplier side of CB Finance */
-    const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1' }));
+    const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
     const whole = await forReader(req, entity, {
         currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(dueRows.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(dueRows.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
