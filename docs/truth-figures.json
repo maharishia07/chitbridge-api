@@ -30,7 +30,8 @@
     "lib/books-practice.js:statementWith",
     "lib/home-facts-bank.js:bankEntriesPosted"
    ],
-   "excluded": [],
+   "excluded": [
+   ],
    "elsewhere": [
     "reuses: web:public/app/cap-bank-home.js newest difference"
    ],
@@ -134,7 +135,8 @@
     "lib/books-tb-series.js:readAll",
     "lib/books-tb-series.js:trialBalanceSeries"
    ],
-   "excluded": [],
+   "excluded": [
+   ],
    "elsewhere": [
     "computes: engines:src/ledger.js trialBalance/balanceAsAt",
     "computes: api:routes/books.js GET /ledger/:account handler",
@@ -191,7 +193,8 @@
     "lib/books-practice.js:statementWith",
     "lib/home-facts-bank.js:bankEntriesPosted"
    ],
-   "excluded": [],
+   "excluded": [
+   ],
    "elsewhere": [
     "reuses: web:public/app/cap-bank-home.js newest difference"
    ],
@@ -466,9 +469,11 @@
     "lib/books-dues.js:lateOfSide",
     "lib/books-dues.js:needsOfSide",
     "lib/books-dues.js:pageExtras",
-    "lib/books-engines.js:limitView"
+    "lib/books-engines.js:limitView",
+    "lib/books-pay-pattern.js:patternsOf"
    ],
-   "excluded": [],
+   "excluded": [
+   ],
    "elsewhere": [],
    "baseline": [],
    "facts": [
@@ -546,9 +551,11 @@
     "lib/books-dues.js:lateOfSide",
     "lib/books-dues.js:needsOfSide",
     "lib/books-dues.js:pageExtras",
-    "lib/books-engines.js:limitView"
+    "lib/books-engines.js:limitView",
+    "lib/books-pay-pattern.js:patternsOf"
    ],
-   "excluded": [],
+   "excluded": [
+   ],
    "elsewhere": [],
    "baseline": [],
    "facts": [
@@ -1034,12 +1041,15 @@
    "unclassified": [],
    "reuses": [
     "lib/books-mis.js:read",
+    "lib/books-pl-columns.js:readColumns",
     "lib/books-practice.js:statementWith",
     "routes/books.js:compareFetch",
     "routes/books.js:compareRead",
-    "routes/books.js:curOf"
+    "routes/books.js:curOf",
+    "routes/books.js:plReads"
    ],
-   "excluded": [],
+   "excluded": [
+   ],
    "elsewhere": [
     "computes: engines:src/ledger.js profitAndLoss",
     "computes: engines:src/ledger.js balanceSheet -> profitToDateOf_",
@@ -1101,7 +1111,8 @@
    },
    "unclassified": [],
    "reuses": [],
-   "excluded": [],
+   "excluded": [
+   ],
    "elsewhere": [],
    "baseline": [],
    "facts": [
