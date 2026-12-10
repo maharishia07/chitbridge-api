@@ -85,8 +85,7 @@ async function decideCode(req, res, device) {
   try {
     return await door.decide(String((req.body && req.body.code) || ''), device);
   } catch (failure) {
-    log.error('signin_provider', { why: 'handoff failed: ' + String((failure && failure.code) || 'ERR') });
-    return { refusal: 'SIGNIN_UNAVAILABLE', status: door.STATUS.SIGNIN_UNAVAILABLE, detail: door.WORDS.SIGNIN_UNAVAILABLE, ourFault: true };
+    return ourFault('handoff', failure);
   }
 }
 /** a refused code that names exactly one connected account leaves one failure row for that account */
@@ -145,11 +144,13 @@ async function handoff(req, res) {
   if (refusal) return problem(req, res, refusal);
   const decided = await decideCode(req, res, device);
   if (decided.step) return stepAnswer(req, res, decided);
-  if (decided.refusal) {
-    if (!decided.ourFault) noteSingleLinkRefusal(req, decided);
-    return refused(req, res, decided);
-  }
+  if (decided.refusal) return refusedAndNoted(req, res, decided);
   return signInDecided(req, res, decided, sessionDevice);
+}
+/** a refused code: one failure row when it names exactly one account (never for a fault of ours), then the problem answer */
+function refusedAndNoted(req, res, decided) {
+  if (!decided.ourFault) noteSingleLinkRefusal(req, decided);
+  return refused(req, res, decided);
 }
 
 // @does A ticket from the chooser step and the id of one of its accounts, with this device's id -> we spend the ticket, check that provider identity is linked to that account and start its session -> the same answer as the code sign-in, or a refusal in words.
@@ -161,18 +162,26 @@ async function choose(req, res) {
   if (decided.refusal) return refused(req, res, decided);
   return signInDecided(req, res, decided, sessionDevice);
 }
+/** the refusal for a fault of ours: a 503 in true words (M3), the cause only as a code word in the log */
+function ourFault(why, failure) {
+  log.error('signin_provider', { why: why + ' failed: ' + String((failure && failure.code) || 'ERR') });
+  return { refusal: 'SIGNIN_UNAVAILABLE', status: door.STATUS.SIGNIN_UNAVAILABLE, detail: door.WORDS.SIGNIN_UNAVAILABLE, ourFault: true };
+}
+/** the ticket's link the person chose, or null (a made-up, spent or other-device ticket, a ticket of another kind, an id that is not one of its links) */
+async function chosenLink(body, device) {
+  const held = await tickets.take(body.ticket, device);
+  if (!held || held.step !== 'choose') return {};
+  return { held, link: await tickets.linkChosen(held.links || [], body.id) };
+}
 /** the ticket and the chosen id → the door's answer for that one link (the same checks as a one-link hand-off), or a refusal */
 async function decideChosen(req, res, device) {
-  const body = req.body || {};
   try {
-    const held = await tickets.take(body.ticket, device);
-    const link = held && held.step === 'choose' ? await tickets.linkChosen(held.links || [], body.id) : null;
+    const { held, link } = await chosenLink(req.body || {}, device);
     if (!link) return { refusal: 'SSO_HANDOFF', status: door.STATUS.SSO_HANDOFF, detail: door.WORDS.SSO_HANDOFF };
     const early = door.entryRefusal(Object.assign({}, held, { links: [link] }), device);
     return early && early.refusal ? early : await door.signInOn(held, link);
   } catch (failure) {
-    log.error('signin_provider', { why: 'choose failed: ' + String((failure && failure.code) || 'ERR') });
-    return { refusal: 'SIGNIN_UNAVAILABLE', status: door.STATUS.SIGNIN_UNAVAILABLE, detail: door.WORDS.SIGNIN_UNAVAILABLE, ourFault: true };
+    return ourFault('choose', failure);
   }
 }
 
