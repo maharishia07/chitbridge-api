@@ -519,7 +519,7 @@ router.put('/country-setup', auth, ownerGate, ...checked('PUT /country-setup'), 
     }
     /* S34: the profile's keys, all named as GET answers them, and `rederived` when the country was corrected (lib/country-setup.js save) */
     // prettier-ignore
-    res.json({ migrated: out.migrated, done: out.done, set_at: out.set_at, required: out.required, country: out.country, currency: out.currency, fy_start_month: out.fy_start_month, tax: out.tax, asks: out.asks, asked: out.asked, timezone: out.timezone, zones: out.zones, constituted: out.constituted, constituted_by: out.constituted_by, countries: out.countries, source: out.source, pack: out.pack, tax_checked: out.tax_checked, notice: out.notice, rederived: out.rederived });
+    res.json({ migrated: out.migrated, done: out.done, set_at: out.set_at, required: out.required, country: out.country, currency: out.currency, fy_start_month: out.fy_start_month, tax: out.tax, asks: out.asks, asked: out.asked, timezone: out.timezone, zones: out.zones, constituted: out.constituted, constituted_by: out.constituted_by, countries: out.countries, source: out.source, pack: out.pack, tax_checked: out.tax_checked, notice: out.notice, rederived: out.rederived, warnings: out.warnings });
   } catch (err) {
     problem(req, res, countrySetupFault(err, req, 'Country setup could not be saved', 422));
   }
