@@ -39,7 +39,7 @@ const sumOf = (by) => Object.values(by || {}).reduce((t, n) => t + n, 0);
     });
     await kase('OR-3', 'needs_by_day adds up to needs, quiet_by_day to quiet, needs = the /attention needs list count', async () => {
       const r = await rangeOfA();
-      const body = (await daybook(A, r.a, r.b, '&limit=1')).b;
+      const body = (await daybook(A, r.a, r.b, '&limit=1&waiting=1')).b; /* the strip's ask: day_close is read only then */
       expect(typeof body.needs === 'number' && typeof body.quiet === 'number', 'needs/quiet missing: ' + JSON.stringify([body.needs, body.quiet]));
       expect(sumOf(body.needs_by_day) === body.needs, 'needs days ' + sumOf(body.needs_by_day) + ' vs ' + body.needs);
       expect(sumOf(body.quiet_by_day) === body.quiet, 'quiet days ' + sumOf(body.quiet_by_day) + ' vs ' + body.quiet);
