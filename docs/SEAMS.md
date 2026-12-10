@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 253 | `rows` | `crm.js` | still in them: |
-| 246 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 247 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 225 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 218 | `words` | `variant.browser.js` |  |
 | 175 | `answer` | `availability.js` | from March; then nearest. |
@@ -76,7 +76,7 @@ of file each thing is; this says what already does the job.
 | 65 | `live` | `receivables.js` | the allocations that still count: |
 | 63 | `sheet` | `cap-employees.js` |  |
 | 62 | `name` | `role-names.js` | the one word for the role |
-| 60 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 61 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 59 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 59 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 58 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
