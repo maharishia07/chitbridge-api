@@ -1,6 +1,6 @@
 // @guard
 /**
- * books-tb-series.test.cjs — ACC-471: GET /trial-balance ?compare= none · month_before · last_year · trend12 · side12, and rise_good per line.
+ * books-tb-series.test.cjs — ACC-471: GET /trial-balance ?compare= none · month_before · last_year · trend12 · side12 · quarters, and rise_good per line.
  * Through real Express over the in-memory ledger (an AU shop, books begin 2 Jul 2025, year from 1 Jul). The sale helper takes whole dollars, so A$10,000 + GST 1,000 = cash 1,100,000 minor:
  *   T1 2025-08-10 sale 10,000 + GST 1,000   T4 2026-07-01 sale 2,000 + GST 200 (the first day of the new year)   T2 2026-08-10 sale 15,000 + GST 1,500, REVERSED 2026-09-10   T3 2026-09-05 sale 500 + GST 50
  * Hand (net = debit less credit; the year's sales close to equity at 1 July, so a P&L line starts the new year at nil):
@@ -85,6 +85,26 @@ eq('compare kinds: absent = last_year; a word not listed = null', [Tb.compareKin
   ok('none: no earlier read, compare null, no prior keys', none.body.compare === null && none.body.rows.every((r) => !('prior_net_minor' in r)), JSON.stringify(none.body.compare));
   const bad = await call(port, '/api/books/trial-balance?compare=weekly&asOf=' + asOf);
   ok('an unknown compare is refused in words with its code', bad.status === 400 && bad.body.code === 'COMPARE_UNKNOWN', JSON.stringify([bad.status, bad.body.code]));
+
+  /* W6-26 compare=quarters: the 4 quarter ends of the financial year holding asOf (this AU shop's year runs 1 Jul), same keys as side12.
+     Three more sales (posted after every check above, so none of them moves): T5 2025-11-12 3,000 + 300 · T6 2026-02-10 2,000 + 200 · T7 2026-05-20 4,000 + 400.
+     Hand (FY 2025-26, cash = sales + GST, sales net is a credit): cash at 2025-09-30 +1,100,000 · 2025-12-31 +1,430,000 · 2026-03-31 +1,650,000 · 2026-06-30 +2,090,000; sales -1,000,000 · -1,300,000 · -1,500,000 · -1,900,000.
+     Mid-year (asOf 2026-02-20): quarters 3 and 4 have not ended, so both read at asOf: cash +1,100,000 · +1,430,000 · +1,650,000 · +1,650,000. */
+  await sale('2025-11-12', 3000, 300, 'T5');
+  await sale('2026-02-10', 2000, 200, 'T6');
+  await sale('2026-05-20', 4000, 400, 'T7');
+  const quarters = await call(port, '/api/books/trial-balance?compare=quarters&asOf=2026-06-30');
+  eq('quarters: 4 series days, the quarter ends of the pack, oldest first', quarters.status === 200 && quarters.body.series.map((s) => s.as_at), ['2025-09-30', '2025-12-31', '2026-03-31', '2026-06-30']);
+  const qCash = by(quarters.body, 'cash'), qSales = by(quarters.body, 'sales');
+  eq('hand: cash at the 4 quarter ends', qCash.months_minor, [1100000, 1430000, 1650000, 2090000]);
+  eq('hand: sales at the 4 quarter ends', qSales.months_minor, [-1000000, -1300000, -1500000, -1900000]);
+  eq('quarters: compare block names the first quarter end; rise_good as side12', [quarters.body.compare, qCash.rise_good], [{ how: 'quarters', as_at: '2025-09-30' }, 1]);
+  let quartersSame = true;
+  for (let at = 0; at < 4; at++) { const alone = await X.B.trialBalance(X.db, AU, quarters.body.series[at].as_at); if (quarters.body.series[at].total_dr_minor !== alone.total_dr_minor) quartersSame = false; }
+  ok('every quarter entry equals the trial balance of that day read alone', quartersSame);
+  const midYear = await call(port, '/api/books/trial-balance?compare=quarters&asOf=2026-02-20');
+  eq('mid-year: a quarter not yet ended is read at asOf', [midYear.body.series.map((s) => s.as_at), by(midYear.body, 'cash').months_minor], [['2025-09-30', '2025-12-31', '2026-02-20', '2026-02-20'], [1100000, 1430000, 1650000, 1650000]]);
+  eq('quarters is a listed kind, and the refusal sentence names it', [Tb.compareKindOf('quarters'), bad.body.message || bad.body.detail || bad.body.shopkeeper || JSON.stringify(bad.body)].map((v, i) => (i ? /quarters/.test(String(v)) : v)), ['quarters', true]);
 
   /* round trips: the series adds ONE read over compare=none, never 12 */
   /* the in-memory ledger answers lines from the store, never through db.query (that fake counts only the few direct statements, 7 whatever the compare): so a trip here is one ledgerLines read of the store, the read a real Postgres pays for */

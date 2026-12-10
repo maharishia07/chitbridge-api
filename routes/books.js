@@ -255,6 +255,17 @@ router.post('/setting', auth, owner, on, ...checked('POST /setting'), async (req
  * Before b298 runs: terms_migrated false, the party's own days/limit still answered. POST /terms (owner) sets — { party_id?, side?, credit_days,
  * credit_limit_minor, interest: { on, rate_pct, grace_days }|null, early: { pct, within_days }|null } — one change event per changed key; 503 TERMS_NOT_MIGRATED before b298.
  */
+/** one party's own terms beside the effective ones (the shop default under them), or null when the party has no row */
+function termsPartyOf(T, dflt, pid, side, row) {
+  if (!row) return null;
+  const terms = row.terms || {};
+  return {
+    party_id: pid,
+    side,
+    own: { credit_days: row.credit_days, credit_limit_minor: row.credit_limit_minor == null ? null : Number(row.credit_limit_minor), interest: terms.interest || null, early: terms.early || null },
+    effective: T.resolve(dflt, row)
+  };
+}
 // @does Optional party and side in -> we read the credit limit, interest and early-pay terms of one customer or supplier, else the shop default -> those terms.
 router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res) => {
   try {
@@ -268,22 +279,7 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
     const out = await withEntity(e, async (h) => {
       const dflt = migrated ? await T.shopTerms(h, e) : {};
       const events = migrated ? await (pid ? T.partyEvents(h, e, pid) : T.shopEvents(h, e)) : [];
-      let party = null;
-      if (pid) {
-        const row = await T.partyRow(h, e, pid, side, migrated);
-        if (row)
-          party = {
-            party_id: pid,
-            side,
-            own: {
-              credit_days: row.credit_days,
-              credit_limit_minor: row.credit_limit_minor == null ? null : Number(row.credit_limit_minor),
-              interest: (row.terms || {}).interest || null,
-              early: (row.terms || {}).early || null
-            },
-            effective: T.resolve(dflt, row)
-          };
-      }
+      const party = pid ? termsPartyOf(T, dflt, pid, side, await T.partyRow(h, e, pid, side, migrated)) : null;
       return { dflt, party, events };
     });
     res.json({
@@ -729,15 +725,15 @@ router.get('/overview', auth, moneyReader, on, ...checked('GET /overview'), asyn
 router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balance'), async (req, res) => {
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return;
-    const e = ctx(req),
+    const entityCtx = ctx(req),
       asOf = dateQ(req.query.asOf, today(req));
     const reportPeriod = require('../lib/books-report-period'),
       tbSeries = require('../lib/books-tb-series'),
-      kind = tbSeries.compareKindOf(req.query.compare); /* ACC-471: none · month_before · last_year (the default, unchanged) · trend12 · side12 */
-    if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', 'Pick nothing, month before, same time last year, 12-month trend or 12 months side by side.');
+      kind = tbSeries.compareKindOf(req.query.compare); /* ACC-471: none · month_before · last_year (the default, unchanged) · trend12 · side12 · quarters (the list and its refusal sentence: lib/books-tb-series) */
+    if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', tbSeries.COMPARE_UNKNOWN_SAY);
     const earlier = tbSeries.earlierDayOf(kind, asOf);
-    const trialBalance = await withEntity(e, (handle) => tbSeries.readAll(B, S, handle, e, { kind, asOf, currency: curOf(req) }));
-    res.json(await forBooksDoor(req, e, 'trial_balance', {
+    const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(B, S, handle, entityCtx, { kind, asOf, currency: curOf(req) }));
+    res.json(await forBooksDoor(req, entityCtx, 'trial_balance', {
       currency: curOf(req),
       asOf,
       shown_as_at: asOf /* AUDBS (28 Nov): the heading says the day the figures were READ at: a report for any day you pick, future included, is headed with that day (Xero, QuickBooks, MYOB); never a capped day over figures of another */,
@@ -748,7 +744,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       total_dr_minor: trialBalance.total_dr_minor,
       total_cr_minor: trialBalance.total_cr_minor,
       balanced: trialBalance.balanced,
-      ...(trialBalance.bank ? { bank: trialBalance.bank } : {})
+      ...tbSeries.bankKeysOf(trialBalance)
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
