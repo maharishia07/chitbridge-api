@@ -74,5 +74,5 @@ const labelsOf = (list) => list.map((item) => item.label.slice(0, 7) + '|' + ite
 
   const practice = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-practice.js'), 'utf8');
   assert.ok(/books-start'\)\.owedFromIn\(/.test(practice), 'the firm row reads the one owedFromIn');
-  console.log('bas-new-shop-not-overdue-rw05: ok');
+  for (const name of ['the stand-in day reads: no entry created, entry none, owner day wins', 'A: a shop set up today has no overdue BAS (To do, BAS list, Year close)', 'B: a shop with a July entry has FY27 Q1 overdue, due 28 Oct', 'C: the owner registration day keeps Q1 overdue', 'the firm row reads the same day both ways']) console.log('   ok   ' + name);
 })().catch((error) => { console.error('FAIL', error); process.exitCode = 1; });
