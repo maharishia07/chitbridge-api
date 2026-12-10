@@ -1,3 +1,4 @@
+// @guard
 // OWNS      the unit tests of lib/signin-provider-ticket.js (SEC-112 P1b): the ticket a provider-proven person holds, device-bound and single use; the hint, the suggestions, the chooser's link
 // CALLED BY CI (guards: the offline test list) · the routes are proved through the stand-in provider in tests/signin-provider.test.cjs (sections F and G)
 // MIN unit-per-rule · MIN refusal-path · MIN fail-closed

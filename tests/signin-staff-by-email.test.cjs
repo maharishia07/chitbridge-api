@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/signin-staff-by-email.test.cjs — SEC-112 P1b row 6 (commit aabcde329): an employee the owner added WITH an e-mail (POST /api/actors stores it in
  * identities.email) is found by that e-mail at /api/signin ask + verify; the code goes to the stored address, so possession is the proof.
@@ -155,5 +156,5 @@ const same = (a, b) => a.status === b.status && JSON.stringify(a.body) === JSON.
     t('verify signs the employee in (200), not a 409 chooser listing the customer', v6.status === 200 && isCook(v6.body.token) && !v6.body.choices, v6.status + ' ' + JSON.stringify(v6.body).slice(0, 160));
   } finally { server.close(); }
   say('\n' + (pass + fail) + ' checks · ' + pass + ' passed · ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { say('ERROR ' + (e && e.stack || e)); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((e) => { say('ERROR ' + (e && e.stack || e)); process.exitCode = 1; });
