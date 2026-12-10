@@ -28,8 +28,9 @@ BooksStore.setting = async () => setting;
   BooksStore.setting = async () => ({ enabled: true, country: 'ZZ', pack_version: 'nope' });
   const unreadable = await PM.moneyIn(null, 'owner', []);
   ok('a pack the build cannot read is unknown (null head), never a throw', unreadable.unknown === true && PM.headsOf([], {}, unreadable, false) === null);
-  const crmSource = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'crm.js'), 'utf8');
-  ok('crm.dues has no own empty-list return of a money without currency (the real empty-shop 422 source): moneyIn answers it', !/money: \{ rows: new Map\(\) \}/.test(crmSource));
+  let bare = null, bareHead;
+  try { bareHead = PM.headsOf([], { heads: true }, { rows: new Map() }, false); } catch (e) { bare = e.code || String(e); } /* the shape lib/crm.js dues() hands back for a shop with no party listed: no currency */
+  ok('crm.dues empty-shop shape (money with no currency): no head, never MONEY_CURRENCY_MISSING', bare === null && bareHead === null);
   console.log('  ' + pass + ' passed, ' + bad + ' failed');
   process.exitCode = bad ? 1 : 0;
 })();
