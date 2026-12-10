@@ -208,7 +208,7 @@ const TICKET_SESSION_MAX_S = 5 * 60;
 function issuedAtOf(req) {
   if (req.session && Number(req.session.iat)) return Number(req.session.iat);
   try {
-    const token = String((req.headers && req.headers.authorization) || '').replace(/^Bearers+/i, '');
+    const token = String((req.headers && req.headers.authorization) || '').replace(/^Bearer\s+/i, '');
     return Number((require('jsonwebtoken').decode(token) || {}).iat) || 0;
   } catch (failure) {
     log.warn('signin_provider', { why: 'session age not read: ' + String((failure && failure.code) || 'ERR') });
