@@ -402,15 +402,15 @@ router.get('/accounts', auth, on, ...checked('GET /accounts'), async (req, res) 
 router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (req, res) => {
   try {
     const e = ctx(req),
-      b = req.body || {};
-    let parent = b.parent_id;
-    if (!parent && b.parent_code)
-      parent = ((await withEntity(e, (h) => S.accounts(h, e))).find((item) => String(item.code) === String(b.parent_code) && item.is_group) || {}).account_id;
+      body = req.body || {};
+    let parent = body.parent_id;
+    if (!parent && body.parent_code)
+      parent = ((await withEntity(e, (h) => S.accounts(h, e))).find((item) => String(item.code) === String(body.parent_code) && item.is_group) || {}).account_id;
     const added = await B.addAccount(null, e, {
-      name: b.name,
+      name: body.name,
       parent_id: parent,
-      code: b.code != null ? b.code : b.account_code,
-      source_code: b.source_code,
+      code: body.code != null ? body.code : body.account_code,
+      source_code: body.source_code,
       by: byOf(req)
     });
     res.json({
@@ -425,23 +425,30 @@ router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (r
   }
 });
 
-/** the one transaction of GET /daybook: the page's lines, parties, evidence, narration, marks, the ONE needs read (paged reads) and who posted → { read, markSide, attention, answered } */
+/** one Day book entry as the evidence reader wants it: the entry, its source chit and its raw lines */
+const vouchItem = (entry, rawOf) => ({ item: entry, chit_id: entry.source && entry.source.chit_id, ref: entry.source && entry.source.ref, source: entry.source, entry, lines: rawOf.get(entry.entry_id), bank_line: entry.bank_line });
+/** what a page of entries is vouched with, in this one transaction: accepted bank links, evidence (ASA 500: each entry vouches to its source, ONE read of the page's files), narration, reverse answers and the marks → { answered, markSide } */
+async function daybookVouch(handle, e, req, entries, rawOf) {
+  await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries);
+  await Evidence.attach(handle, entries.map((entry) => vouchItem(entry, rawOf)), { pack: B.packOf(req.books), cur: curOf(req), flag: true });
+  await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */
+  const answered = await LiveBill.markReverseAnswers(handle, e, entries);
+  const markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id)); /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
+  if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
+  return { answered, markSide };
+}
+/** the one transaction of GET /daybook: the page's lines, parties, vouching, the ONE needs read (paged reads) and who posted → { read, markSide, attention, answered } */
 async function daybookRead(handle, e, req, asked) {
   const { since, sincePage, pg, from, to } = asked;
-  let markSide = null; /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
-  let attention = null;
   const read = await Daybook.linesRead(handle, e, { since, sincePage, pg, from, to });
   const { lines, changed } = read;
   const names = await partyNames(handle, e, lines.map((item) => item.party_id).filter(Boolean));
   const entries = Daybook.entriesOf(lines, names, since);
-  if (since) entries.sort((x, y) => changed.ids.indexOf(x.entry_id) - changed.ids.indexOf(y.entry_id)); /* newest posted first, as the page was cut */
+  if (since) entries.sort((first, second) => changed.ids.indexOf(first.entry_id) - changed.ids.indexOf(second.entry_id)); /* newest posted first, as the page was cut */
   const rawOf = new Map();
-  for (const l of lines) (rawOf.get(l.entry_id) || rawOf.set(l.entry_id, []).get(l.entry_id)).push(l);
-  await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries); await Evidence.attach(handle, entries.map((x) => ({ item: x, chit_id: x.source && x.source.chit_id, ref: x.source && x.source.ref, source: x.source, entry: x, lines: rawOf.get(x.entry_id), bank_line: x.bank_line })), { pack: B.packOf(req.books), cur: curOf(req), flag: true }); /* ASA 500: each entry vouches to its source; ONE read of the page's files */
-  await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */ const answered = await LiveBill.markReverseAnswers(handle, e, entries);
-  markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id));
-  if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
-  if (read.paged) attention = await Needs.rangeNeeds(handle, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to); /* P-04: the ONE needs read, the same call GET /attention makes */
+  for (const line of lines) (rawOf.get(line.entry_id) || rawOf.set(line.entry_id, []).get(line.entry_id)).push(line);
+  const { answered, markSide } = await daybookVouch(handle, e, req, entries, rawOf);
+  const attention = read.paged ? await Needs.rangeNeedsSafely(handle, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to) : null; /* P-04: the ONE needs read, the same call GET /attention makes; a read that fails leaves the keys out, never the page */
   await postedByIn(handle, e, entries); /* b871: an entry an adviser firm's person posted says by whom and for whom */
   return { read, markSide, attention, answered };
 }
