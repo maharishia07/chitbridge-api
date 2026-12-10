@@ -480,20 +480,20 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
       const chart = await S.accounts(h, e);
       const account = require('../lib/bank-rec-log').accountIn(chart, key); /* the one reader of an account key: its code, its role or its id */
       if (!account) return null;
-      const ledgerRead = await B.ledgerOf(h, e, account, party, from, to),
-        open = ledgerRead.opening_minor,
+      const lo = await B.ledgerOf(h, e, account, party, from, to),
+        open = lo.opening_minor,
         taxRoles = OtherSide.taxRolesOf(B.packOf(req.books)); /* W15-89b: the pack's own tax ledgers stay out of "the other side" */
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
-      const page = pg && !pg.entries ? await S.entryPage(h, e, from, to, account.account_id, party, Object.assign({ noOpening: !!ledgerRead.period0 }, pg), { others: true }) : null;
-      const totals = page ? await S.pageSums(h, e, from, to, account.account_id, party, pg.after, !!ledgerRead.period0) : null;
+      const page = pg && !pg.entries ? await S.entryPage(h, e, from, to, account.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
+      const totals = page ? await S.pageSums(h, e, from, to, account.account_id, party, pg.after, !!lo.period0) : null;
       const rows = (page ? page.rows : await S.entryLines(h, e, from, to, account.account_id, party, null, { others: true })).filter(
-        (item) => !(ledgerRead.period0 && Number(item.period) === 0)
+        (item) => !(lo.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = totals ? open + totals.before_dr - totals.before_cr : open;
-      let running = first;
+      let run = first;
       const lines = rows.map((item) => {
-        running += Number(item.dr_minor) - Number(item.cr_minor);
+        run += Number(item.dr_minor) - Number(item.cr_minor);
         return {
           date: booksEngines.ymd(item.posting_date),
           doc_date: booksEngines.ymd(item.doc_date),
@@ -511,7 +511,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
           other: OtherSide.otherOf(item.entry_lines, item, taxRoles) /* W15-89b: the entry's other side: { code, name } · { code: null, name: 'Split', count } · null */,
           dr_minor: Number(item.dr_minor),
           cr_minor: Number(item.cr_minor),
-          running_minor: pg && pg.desc ? null : running /* l16-scale: a newest-first page carries no running balance (it runs oldest first from the opening); the range closing_minor stays */
+          running_minor: pg && pg.desc ? null : run /* l16-scale: a newest-first page carries no running balance (it runs oldest first from the opening); the range closing_minor stays */
         };
       });
       const base = {
@@ -520,13 +520,13 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         from,
         to,
         opening_minor: open,
-        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, account.account_id, party, !!ledgerRead.period0)),
-        closing_minor: await require('../lib/books-closing').closingOf(h, e, account, party, from, to, { currency: curOf(req), lo: ledgerRead, sums: totals || undefined }) /* RC5: the ONE closing */
+        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, account.account_id, party, !!lo.period0)),
+        closing_minor: await require('../lib/books-closing').closingOf(h, e, account, party, from, to, { currency: curOf(req), lo: lo, sums: totals || undefined }) /* RC5: the ONE closing */
       };
       await require('../lib/books-narration').saidAll(h, e, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, e, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
       markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
       if (markSide) for (const item of lines) item.mark = markSide.byId[String(item.entry_id)] || null;
-      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, account, { from, to, t: totals, run: running, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
+      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, account, { from, to, t: totals, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
       base.chart_account = account; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
       return totals
         ? Object.assign(base, {
