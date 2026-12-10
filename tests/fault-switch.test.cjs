@@ -61,18 +61,18 @@ t('the key is required: none, short, or the request without it', () => {
   assert.strictEqual(may({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: 'short', DATABASE_URL: BOX_DB }), false, 'short key');
 });
 t('any RAILWAY_* variable shuts it, whatever else says', () => {
-  for (const k of ['RAILWAY_ENVIRONMENT', 'RAILWAY_REGION', 'RAILWAY_GIT_COMMIT_SHA']) assert.strictEqual(may({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, DATABASE_URL: BOX_DB, [k]: 'x' }), false, k);
+  for (const k of ['RAILWAY_ENVIRONMENT', 'RAILWAY_REGION', 'RAILWAY_GIT_COMMIT_SHA']) assert.strictEqual(may({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, CB_FAULT_HOST: 'db', DATABASE_URL: BOX_DB, [k]: 'x' }), false, k);
 });
 t('the flag set where it cannot be right refuses the boot (bootPreflightErrors, sealed or not); a good place and the unset flag boot clean', () => {
   const boot = (env) => ask(env, (m, d) => d.bootPreflightErrors().filter((e) => /CB_FAULT_SWITCH/.test(e)));
   assert.strictEqual(boot({ NODE_ENV: 'production', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, DATABASE_URL: BOX_DB, JWT_SECRET: 'x'.repeat(40) }).length, 1);
   assert.strictEqual(boot({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, DATABASE_URL: MANAGED[0] }).length, 1);
   assert.strictEqual(boot({ NODE_ENV: 'development', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, DATABASE_URL: MANAGED[1] }).length, 1);
-  assert.strictEqual(boot({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, DATABASE_URL: BOX_DB }).length, 0);
+  assert.strictEqual(boot({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, CB_FAULT_HOST: 'db', DATABASE_URL: BOX_DB }).length, 0);
   assert.strictEqual(boot({ NODE_ENV: 'production', DATABASE_URL: MANAGED[0] }).length, 0);
 });
 t('on: the boot says so (a warn); off: it says nothing', () => {
-  assert.strictEqual(ask({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, DATABASE_URL: BOX_DB }, (m) => m.faultNotices()).length, 1);
+  assert.strictEqual(ask({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, CB_FAULT_HOST: 'db', DATABASE_URL: BOX_DB }, (m) => m.faultNotices()).length, 1);
   assert.strictEqual(ask({ NODE_ENV: 'staging', DATABASE_URL: BOX_DB }, (m) => m.faultNotices()).length, 0);
 });
 /** a bare request and response: what problem() and the middleware read */
