@@ -116,8 +116,8 @@ of file each thing is; this says what already does the job.
 | 45 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 45 | `guard` | `amend.js` | would disturb what has gone out. |
 | 44 | `names` | `shortcuts.js` |  |
+| 44 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
-| 43 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 42 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 42 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 42 | `says` | `adopt.js` |  |
