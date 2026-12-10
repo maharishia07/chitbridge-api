@@ -7,10 +7,12 @@
  * Limit (said in the PR): once entries exist the year stays as it is; a change after entries is a separate row for Athi. The SQL itself runs on SIT (this stand-in judges its text and parameters).
  */
 'use strict';
-const assert = require('assert');
+const real = require('assert');
+let checks = 0;
+const assert = new Proxy(real, { get: (target, key) => (typeof target[key] === 'function' ? (...args) => { checks++; return target[key](...args); } : target[key]) });
 const schema = require('../lib/schema');
 schema.hasTable = async () => true;
-const CS = require('../lib/country-setup');
+const CS = require('../lib/books-fy-month');
 const { fyMonthOf } = require('../lib/books-fy-month');
 const Books = require('../lib/books');
 const Daybook = require('../lib/books-daybook');
@@ -20,8 +22,8 @@ const Regulation = require('../lib/regulation');
   const calls = [];
   const handle = { query: async (sql, params) => { calls.push({ sql, params }); return { rowCount: 1, rows: [] }; } };
 
-  await CS.writeBooksYear_(handle, 'E1', { country: 'NZ', fy_start_month: 4 });
-  await CS.writeBooksYear_(handle, 'E2', { country: 'AU', fy_start_month: 10 });
+  await CS.settingFollowsRegistration(handle, 'E1', { country: 'NZ', fy_start_month: 4 });
+  await CS.settingFollowsRegistration(handle, 'E2', { country: 'AU', fy_start_month: 10 });
   assert.strictEqual(calls.length, 2, 'one UPDATE per save');
   assert.deepStrictEqual(calls[0].params, ['E1', 4, 'NZ']);
   assert.deepStrictEqual(calls[1].params, ['E2', 10, 'AU']);
@@ -33,8 +35,8 @@ const Regulation = require('../lib/regulation');
   });
 
   calls.length = 0;
-  await CS.writeBooksYear_(handle, 'E3', { country: 'NZ', fy_start_month: null });
-  await CS.writeBooksYear_(handle, 'E4', { country: null, fy_start_month: 4 });
+  await CS.settingFollowsRegistration(handle, 'E3', { country: 'NZ', fy_start_month: null });
+  await CS.settingFollowsRegistration(handle, 'E4', { country: null, fy_start_month: 4 });
   assert.strictEqual(calls.length, 0, 'no month or no country: nothing is written');
 
   /* the readers, given the written setting: NZ 1 Apr, AU 1 Oct (the pack says July) */
@@ -46,5 +48,5 @@ const Regulation = require('../lib/regulation');
   assert.strictEqual(Daybook.fyStart({ books: au }, '2026-12-05'), '2026-10-01', 'the ledger year starts 1 Oct 2026');
   assert.strictEqual(Daybook.fyStart({ books: au }, '2026-08-05'), '2025-10-01');
   assert.strictEqual(Daybook.fyStart({ books: { country: 'NZ', fy_start_month: 4 } }, '2026-12-05'), '2026-04-01');
-  console.log('w625-year-follows-registration ok');
-})().catch((failure) => { console.error(failure); process.exit(1); });
+  console.log('w625-year-follows-registration: ok · ' + checks + ' checks');
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });
