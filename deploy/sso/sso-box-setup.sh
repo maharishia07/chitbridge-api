@@ -23,10 +23,10 @@ LINE=$(node -e '
   const fs=require("fs");const L=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const boxes=L.servers||L.boxes||L;
   const b=(Array.isArray(boxes)?boxes:Object.values(boxes)).find(x=>x.name===process.argv[2]);
   if(!b||!b.ip||!b.api_base||!b.web_base){console.error("no such box, or no ip/api_base/web_base");process.exit(2)}
-  console.log([b.ip,b.api_base,b.web_base].join(" "))' "$DEV/PM/SIT-SERVERS.json" "$NAME") || die "cannot resolve $NAME"
-set -- $LINE; HOST=$1; API_BASE=$2; WEB_BASE=$3
+  console.log([b.ip,b.api_base,b.web_base,b.project||"chitbridge"].join(" "))' "$DEV/PM/SIT-SERVERS.json" "$NAME") || die "cannot resolve $NAME"
+set -- $LINE; HOST=$1; API_BASE=$2; WEB_BASE=$3; PROJ=$4
 SSH="ssh -o ConnectTimeout=15 -i $KEY ubuntu@$HOST"
-echo "   box $NAME · api $API_BASE · web $WEB_BASE"
+echo "   box $NAME · api $API_BASE · web $WEB_BASE · compose project $PROJ (from the registry: a wrong -p starts a second stack)"
 case "$MODE" in front) ISSUER_BASE="$API_BASE/kc/realms" ;; port) ISSUER_BASE="http://localhost:$KC_PORT/realms" ;; *) die "SSO_MODE is front or port" ;; esac
 [ "$MODE" = port ] && PUBLIC_API="http://localhost:$API_PORT" || PUBLIC_API=$API_BASE
 
@@ -35,7 +35,7 @@ say "2 gates (free disk, free memory >= 1.5 GB before Keycloak, no gate lock, in
 FREE=$($SSH "df -BG --output=avail / | tail -1 | tr -dc 0-9"); echo "   free disk ${FREE} GB"; [ "$FREE" -ge 6 ] || die "only ${FREE} GB free disk on $NAME (clean first: docker image prune -f, builder prune -f, own run dirs)"
 MEM=$($SSH "free -m | awk '/^Mem:/{print \$7}'"); echo "   available memory ${MEM} MB"
 KC_OK=1; [ "$MEM" -ge 1536 ] || { KC_OK=0; echo "   MEMORY BELOW 1.5 GB: everything starts EXCEPT Keycloak (a starting figure from the design, cb-platform measures it)"; }
-$SSH "test -d ~/net/gate.lock" && die "a gate holds $NAME"
+[ -n "${GATE_LOCK_HELD:-}" ] || ! $SSH "test -d ~/net/gate.lock" || $SSH "grep -qx \"from=box-book ${BOX_LANE:-none}\" ~/net/gate.lock/holder" || die "a gate holds $NAME (not this lane's own booking: set BOX_LANE to the booking lane, or GATE_LOCK_HELD=1 as sit-level.sh does)"
 if [ "$MODE" = front ]; then
   curl -s -m 8 -o /dev/null -w '   443 from this PC: %{http_code}\n' "$API_BASE/health" || die "443 is not reachable from this PC: open ingress (step 0), or use SSO_MODE=port"
   [ "$REAL" = 1 ] || $SSH "grep -q 'import sso/' ~/net/chitbridge-api/deploy/sit/Caddyfile" || die "the box's Caddyfile does not import deploy/sso/kc.caddy yet: add the line 'import sso/*.caddy' inside the site block ONCE (step 0, an operator action; this script never edits the shared Caddyfile), or use SSO_MODE=port"
@@ -91,16 +91,23 @@ echo "   NODE_ENV on the box must be a named non-sealed word for the stand-in to
 
 # 5. migrate: the reviewed files, SIT only (the box deploy's own migrate job applies migrations/ in order)
 say "5 migrate b878 b879 b880 on the SIT database the way a box deploy does (SIT only; production SQL is Athi's hands)"
-run $SSH "cd ~/net/chitbridge-api/deploy && docker compose -p chitbridge -f compose.yml -f sit/docker-compose.yml --env-file sit/.env run --rm migrate"
+run $SSH "cd ~/net/chitbridge-api/deploy && docker compose -p $PROJ -f compose.yml -f sit/docker-compose.yml --env-file sit/.env run --rm migrate"
 
 # 6. start and check
 say "6 start (api widened with deploy/sso overlay; Keycloak only under profile test and only if memory allowed)"
 PROFILE=""; [ "$KC_OK" = 1 ] && [ "$REAL" != 1 ] && PROFILE="--profile test" # a real-provider run never starts Keycloak
-run $SSH "cd ~/net/chitbridge-api/deploy && docker compose -p chitbridge -f compose.yml -f sit/docker-compose.yml -f ~/$REMOTE_DIR/sso/docker-compose.sso.yml --env-file sit/.env --env-file ~/$REMOTE_DIR/sso/.sso.env $PROFILE up -d"
+run $SSH "cd ~/net/chitbridge-api/deploy && docker compose -p $PROJ -f compose.yml -f sit/docker-compose.yml -f ~/$REMOTE_DIR/sso/docker-compose.sso.yml --env-file sit/.env --env-file ~/$REMOTE_DIR/sso/.sso.env $PROFILE up -d"
 say "6 health: /health over https with a valid certificate; GET /api/signin/providers lists what was configured; each start URL answers a 302 whose redirect_uri is the registered callback; the discovery documents answer from the box"
 DISCO=$ISSUER_BASE/google/.well-known/openid-configuration; [ "$REAL" = 1 ] && DISCO=https://accounts.google.com/.well-known/openid-configuration
-for CHECK in "curl -fsS $API_BASE/health" "curl -fsS $API_BASE/api/signin/providers" "curl -s -o /dev/null -D - '$API_BASE/api/signin/provider/google/start?device_id=sso-check-0001' | grep -i '^location:.*redirect_uri=.*callback'" "curl -fsS $DISCO"; do
-  if [ "$DRY" = 1 ]; then echo "DRY> $CHECK"; else sh -c "$CHECK" >/dev/null || { echo "FAILED CHECK: $CHECK : rolling back to the tagged images"; $SSH "cd ~/net/chitbridge-api/deploy && for s in api web; do docker tag chitbridge-\$s:pre-$TAG chitbridge-\$s 2>/dev/null; done; docker compose -p chitbridge -f compose.yml -f sit/docker-compose.yml --env-file sit/.env up -d"; exit 1; }; fi
+# the api needs time to come up after `up -d`: each check is retried every 5 s for up to WAIT_S (default 90 s) before it is judged; a failure says the HTTP codes, not nothing
+WAIT_S=${WAIT_S:-90}
+http_code() { curl -s -o /dev/null -m 10 -w '%{http_code}' "$1" 2>/dev/null || echo 000; }
+wait_check() { T=0; while :; do OUT=$(sh -c "$1" 2>&1) && return 0; [ "$T" -ge "$WAIT_S" ] && return 1; T=$((T+5)); sleep 5; done; }
+for CHECK in "curl -fsS $API_BASE/health" "curl -fsS $API_BASE/api/signin/providers | grep -q '\"google\"'" "curl -s -o /dev/null -D - '$API_BASE/api/signin/provider/google/start?device_id=sso-check-0001' | grep -i '^location:.*redirect_uri=.*callback'" "curl -fsS $DISCO"; do
+  if [ "$DRY" = 1 ]; then echo "DRY> (retry up to ${WAIT_S}s) $CHECK"; elif wait_check "$CHECK"; then echo "   ok: $CHECK"; else
+    echo "FAILED CHECK after ${WAIT_S}s: $CHECK"; echo "   HTTP now: /health $(http_code "$API_BASE/health") · /api/signin/providers $(http_code "$API_BASE/api/signin/providers") · google start $(http_code "$API_BASE/api/signin/provider/google/start?device_id=sso-check-0001")"; echo "   last output: $(printf '%s' "$OUT" | tail -c 300)"
+    echo "   rolling back to the tagged images"
+    $SSH "cd ~/net/chitbridge-api/deploy && for s in api web; do docker tag chitbridge-\$s:pre-$TAG chitbridge-\$s 2>/dev/null; done; docker compose -p $PROJ -f compose.yml -f sit/docker-compose.yml --env-file sit/.env up -d"; exit 1; fi
 done
 
 # 7. print the callback URLs to register, and nothing secret
