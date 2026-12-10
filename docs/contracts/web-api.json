@@ -1308,6 +1308,11 @@
     "day_close": []
    },
    "optional": [
+    "needs",
+    "needs_by_day",
+    "quiet",
+    "quiet_by_day",
+    "day_close",
     "entries[].evidence.cite",
     "entries[].evidence.cite_status",
     "entries[].evidence.flag_why",
