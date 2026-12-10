@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/books-pay-pattern.test.cjs — Journey 11/12: how a customer pays (lib/books-pay-pattern). Pure node on the engine, no database.
  * Hand-computed: invoice B1 due 10 Oct paid 20 Oct = 10 days late; B2 due 1 Nov paid 30 Oct = 2 days early (-2); B3 due 1 Dec, still open on 11 Dec = 10 days late (billBands).

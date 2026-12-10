@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/gst-owed-overview.test.cjs — W6-31 (Athi 10 Dec 2026): the Dashboard's GST owed is the RETURN's own figure, read through the one return line (books-cashflow gstLine over books-cashflow-return.nextReturnFigure).
  * lib/books-mis.js (the overview) and lib/home-facts.js (Home) hold NO tax reader of their own; the overview carries the Cash view's gst line as it is (cash.gst); a planted second reader is caught.
@@ -23,10 +24,10 @@ t('the overview carries the Cash view\'s own gst line (cash.gst), and only for a
 });
 t('AU (Athi 10 Dec): the BAS total is the headline and the GST 1A - 1B rides beside it, both from basDue (the one reader); a pack with no total (NZ, AE) carries the single figure only', () => {
   process.env.DATABASE_URL = '';
-  const ret = require('../lib/books-cashflow-return');
-  const bas = ret.periodFigureOf({ payable_minor: 5000, total_payable_minor: 7000, payg_payable_minor: 2000, period: { start: '2026-07-01' } });
+  const ret = require('../lib/books-cashflow-return'), heads = require('../lib/books-remit-heads');
+  const bas = heads.periodFigureOf({ payable_minor: 5000, total_payable_minor: 7000, payg_payable_minor: 2000, period: { start: '2026-07-01' } });
   assert.deepStrictEqual([bas.payable_minor, bas.gst_minor, bas.start], [7000, 5000, '2026-07-01'], 'total = GST + PAYG, gst_minor = 1A - 1B');
-  const nz = ret.periodFigureOf({ payable_minor: 3000, period: { start: '2026-10-01' } });
+  const nz = heads.periodFigureOf({ payable_minor: 3000, period: { start: '2026-10-01' } });
   assert.deepStrictEqual([nz.payable_minor, 'gst_minor' in nz], [3000, false], 'one figure, no second line');
   const line = ret.gstReturnLine({ form: 'BAS', short: 'BAS', period_gst_minor: 5000 }, { payable: 7000, dueOn: '2026-10-28', counted: true, split: true, owed: 7000 });
   assert.strictEqual(line.gst_minor, 5000, 'the cash line carries the return\'s own GST figure');

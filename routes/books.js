@@ -754,6 +754,14 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
     problem(req, res, refusalOf(err, req));
   }
 });
+/** the P&L reads of GET /pl in one handle: the range, its comparison (none when that range ends before the books start: "before your books") and the columns when asked */
+async function plReads(h, e, req, { from, to, prior, colAsk }) {
+  const now = await B.profitAndLoss(h, e, from, to);
+  const beforeBooks = !!prior && require('../lib/books-start').isBefore(prior.to, await require('../lib/books-start').startOf(h, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
+  let priorPl = null;
+  if (prior && !beforeBooks) priorPl = await B.profitAndLoss(h, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
+  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(h, e) };
+}
 /** GET /pl?from&to | ?preset&step&compare → { currency, income, expense, profit_minor, profit_share_bp, by_line (each head and ledger: prior_minor, change_bp, share_bp), period, presets, compare } (inside one financial year; ACC-357: the same range last year beside it) */
 // @does A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.
 router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res) => {
@@ -769,28 +777,10 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
     const to = picked ? picked.to : dateQ(req.query.to, shopDay),
       from = picked ? picked.from : dateQ(req.query.from, fyStart(req, to)),
       compareKind = ['year', 'period', 'none'].includes(req.query.compare) ? req.query.compare : 'year';
-    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind);
-    const plColumns = require('../lib/books-pl-columns'),
-      by = plColumns.byKindOf(req.query.by); /* P-14: absent = no columns (today's answer, unchanged); month | quarter = the range cut at the pack's own month / quarter ends */
-    if (by === false) return refuse(req, res, 400, 'BY_UNKNOWN', 'Pick month or quarter.');
-    const packs = require('../lib/books-engines').packs();
-    if (by && packs.fiscalYearOf(from, B.packOf(req.books)) !== packs.fiscalYearOf(to, B.packOf(req.books))) return refuse(req, res, 400, 'BY_ONE_YEAR', 'Month and quarter columns show one financial year at a time. Pick dates inside one year.');
-    const out = await withEntity(e, async (h) => {
-      const now = await B.profitAndLoss(h, e, from, to);
-      const beforeBooks = !!prior && startLib.isBefore(prior.to, await startLib.startOf(h, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
-      let priorPl = null;
-      if (prior && !beforeBooks) priorPl = await B.profitAndLoss(h, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
-      const columns = by ? await plColumns.readColumns(B, packs, h, e, { pack: B.packOf(req.books), from, to, by }) : null;
-      return { now, was: priorPl, beforeBooks, columns };
-    });
-    const answer = plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind });
-    if (out.columns) {
-      plColumns.annotateLines(answer.by_line.income, out.columns, 'income', flat, curOf(req));
-      plColumns.annotateLines(answer.by_line.expense, out.columns, 'expense', flat, curOf(req));
-      answer.by = by;
-      answer.columns = plColumns.columnsAnswerOf(out.columns);
-    }
-    res.json(await forBooksDoor(req, e, 'pl', answer));
+    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind), colAsk = require('../lib/books-pl-columns').askOf(B, req, { from, to }); /* P-14: absent = no columns (today's answer unchanged); month | quarter = the range cut at the pack's own ends */
+    if (colAsk.refuse) return refuse(req, res, 400, colAsk.refuse.code, colAsk.refuse.message);
+    const out = await withEntity(e, (h) => plReads(h, e, req, { from, to, prior, colAsk }));
+    res.json(await forBooksDoor(req, e, 'pl', colAsk.finish(plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind }), out.columns, flat, curOf(req))));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

@@ -3,6 +3,7 @@
  * Holds: the spans tile the range with no gap and no overlap (AU 1 Jul, NZ 1 Apr, a mid-month start), a quarter is three of the pack's own months, the columns of a line add up to its head, and a bad word is refused.
  */
 'use strict';
+// @guard
 process.env.DATABASE_URL = ''; process.env.NODE_ENV = 'test';
 const assert = require('assert');
 const PC = require('../lib/books-pl-columns');

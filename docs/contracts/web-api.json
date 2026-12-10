@@ -2117,6 +2117,20 @@
      "in_transit_minor": 0,
      "headline_includes": [],
      "headline_minor": 0,
+     "gst": {
+      "payable_minor": 9000,
+      "due_date": "2027-05-20",
+      "counted": false,
+      "estimated": true,
+      "why": "This is the total the books owe for tax; the return for the period itself could not be read, so the amount and its date are an estimate.",
+      "form": "GSTR-3B",
+      "short": "GST",
+      "earlier": {
+       "payable_minor": 0,
+       "before": "2027-04-01",
+       "counted": false
+      }
+     },
      "closing_minor": -3559000,
      "series": [
       {
