@@ -21,6 +21,17 @@ t('the overview carries the Cash view\'s own gst line (cash.gst), and only for a
   assert.ok(/gst: cash\.gst \|\| null/.test(mis), 'cashBlock carries cash.gst as it is');
   assert.ok(mis.indexOf('if (seat.blind) return out;') < mis.indexOf('out.cash = seat.cash ? await cashBlock'), 'a cost-blind reader is answered before the cash block');
 });
+t('AU (Athi 10 Dec): the BAS total is the headline and the GST 1A - 1B rides beside it, both from basDue (the one reader); a pack with no total (NZ, AE) carries the single figure only', () => {
+  process.env.DATABASE_URL = '';
+  const ret = require('../lib/books-cashflow-return');
+  const bas = ret.periodFigureOf({ payable_minor: 5000, total_payable_minor: 7000, payg_payable_minor: 2000, period: { start: '2026-07-01' } });
+  assert.deepStrictEqual([bas.payable_minor, bas.gst_minor, bas.start], [7000, 5000, '2026-07-01'], 'total = GST + PAYG, gst_minor = 1A - 1B');
+  const nz = ret.periodFigureOf({ payable_minor: 3000, period: { start: '2026-10-01' } });
+  assert.deepStrictEqual([nz.payable_minor, 'gst_minor' in nz], [3000, false], 'one figure, no second line');
+  const line = ret.gstReturnLine({ form: 'BAS', short: 'BAS', period_gst_minor: 5000 }, { payable: 7000, dueOn: '2026-10-28', counted: true, split: true, owed: 7000 });
+  assert.strictEqual(line.gst_minor, 5000, 'the cash line carries the return\'s own GST figure');
+  assert.strictEqual('gst_minor' in ret.gstReturnLine({ form: 'GST', short: 'GST' }, { payable: 3000, dueOn: '2026-11-28', counted: true, split: true, owed: 3000 }), false);
+});
 t('a planted second reader is caught (the guard fails without the rule)', () => {
   assert.deepStrictEqual(readersIn('const owed = await periods.gstPayableAt(db, e, shop, day);'), ['gstPayableAt']);
   assert.deepStrictEqual(readersIn('const form = await periods.taxReturn(e, s, { on: day }, db); // comment'), ['taxReturn']);
