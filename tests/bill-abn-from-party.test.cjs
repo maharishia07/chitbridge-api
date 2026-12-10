@@ -43,6 +43,11 @@ const ok = async (name, fn) => { await fn(); pass++; console.log('  ok   ' + nam
     stored = [{ scheme: 'ABN', value: '12345678901' }];
     assert.strictEqual(await tax.supplierNumberOf(AU, { supplier: PARTY }), undefined);
   });
+  await ok('the narration says the number came from the supplier record, only when it did', async () => {
+    assert.strictEqual(tax.recordNote({ supplier: PARTY }, '51 824 753 556'), ' (ABN from the supplier record)');
+    assert.strictEqual(tax.recordNote({ supplier: PARTY, supplier_gstin: '51 824 753 556' }, '51 824 753 556'), '');
+    assert.strictEqual(tax.recordNote({ supplier: PARTY }, undefined), '');
+  });
   await ok('no party picked: nothing is read, nothing is filled', async () => {
     assert.strictEqual(await tax.supplierNumberOf(AU, {}), undefined);
   });
