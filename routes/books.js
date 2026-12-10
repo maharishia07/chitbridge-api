@@ -425,6 +425,26 @@ router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (r
   }
 });
 
+/** the one transaction of GET /daybook: the page's lines, parties, evidence, narration, marks, the ONE needs read (paged reads) and who posted → { read, markSide, attention, answered } */
+async function daybookRead(handle, e, req, asked) {
+  const { since, sincePage, pg, from, to } = asked;
+  let markSide = null; /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
+  let attention = null;
+  const read = await Daybook.linesRead(handle, e, { since, sincePage, pg, from, to });
+  const { lines, changed } = read;
+  const names = await partyNames(handle, e, lines.map((item) => item.party_id).filter(Boolean));
+  const entries = Daybook.entriesOf(lines, names, since);
+  if (since) entries.sort((x, y) => changed.ids.indexOf(x.entry_id) - changed.ids.indexOf(y.entry_id)); /* newest posted first, as the page was cut */
+  const rawOf = new Map();
+  for (const l of lines) (rawOf.get(l.entry_id) || rawOf.set(l.entry_id, []).get(l.entry_id)).push(l);
+  await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries); await Evidence.attach(handle, entries.map((x) => ({ item: x, chit_id: x.source && x.source.chit_id, ref: x.source && x.source.ref, source: x.source, entry: x, lines: rawOf.get(x.entry_id), bank_line: x.bank_line })), { pack: B.packOf(req.books), cur: curOf(req), flag: true }); /* ASA 500: each entry vouches to its source; ONE read of the page's files */
+  await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */ const answered = await LiveBill.markReverseAnswers(handle, e, entries);
+  markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id));
+  if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
+  if (read.paged) attention = await Needs.rangeNeeds(handle, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to); /* P-04: the ONE needs read, the same call GET /attention makes */
+  await postedByIn(handle, e, entries); /* b871: an entry an adviser firm's person posted says by whom and for whom */
+  return { read, markSide, attention, answered };
+}
 /** GET /daybook?from&to → { currency, country (the shop's ISO code), entries: [{ entry_no, posting_date, source_chit_id, source: { chit_id, ref, kind, counter, by, count, how, how_ref, split, doc_at, recorded_at } | null, narration, no_narration, recorded_at, made_by, bank_line,
  *  lines: [{ code, name, party_id, party_name, dr_minor, cr_minor, counter, rate }] }] } — `source` is sourceOf(), read in the same query as the lines */
 // @does A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.
@@ -438,31 +458,13 @@ router.get('/daybook', auth, moneyReader, on, ...checked('GET /daybook'), async 
     if (asked.refusal) return problem(req, res, asked.refusal);
     const since = asked.since;
     const sincePage = { limit: pageLimit.limitOf(req.query.limit, S.PAGE_DEFAULT, S.PAGE_MAX), page: pageLimit.pageOf(req.query.page) }; /* the changed list always pages (the default page, the server maximum) */
-    let read = null;
-    let markSide = null; /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
-    let attention = null;
-    const out = await withEntity(e, async (handle) => {
-      read = await Daybook.linesRead(handle, e, { since, sincePage, pg, from, to });
-      const { lines, changed } = read;
-      const names = await partyNames(handle, e, lines.map((item) => item.party_id).filter(Boolean));
-      const entries = Daybook.entriesOf(lines, names, since);
-      if (since) entries.sort((x, y) => changed.ids.indexOf(x.entry_id) - changed.ids.indexOf(y.entry_id)); /* newest posted first, as the page was cut */
-      const rawOf = new Map();
-      for (const l of lines) (rawOf.get(l.entry_id) || rawOf.set(l.entry_id, []).get(l.entry_id)).push(l);
-      await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries); await Evidence.attach(handle, entries.map((x) => ({ item: x, chit_id: x.source && x.source.chit_id, ref: x.source && x.source.ref, source: x.source, entry: x, lines: rawOf.get(x.entry_id), bank_line: x.bank_line })), { pack: B.packOf(req.books), cur: curOf(req), flag: true }); /* ASA 500: each entry vouches to its source; ONE read of the page's files */
-      await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */ const answered = await LiveBill.markReverseAnswers(handle, e, entries);
-      markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id));
-      if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
-      if (read.paged) attention = await Needs.rangeNeeds(handle, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to); /* P-04: the ONE needs read, the same call GET /attention makes */
-      await postedByIn(handle, e, entries); /* b871: an entry an adviser firm's person posted says by whom and for whom */
-      return answered;
-    });
+    const done = await withEntity(e, (handle) => daybookRead(handle, e, req, { since, sincePage, pg, from, to }));
+    const { read, markSide, attention } = done, out = done.answered;
     /* PERF1: a page says its place — total entries in [from, to] · page · limit · `next` (the ?after= of the next page, null on the last) · the range's Σ Dr / Σ Cr, from the server */
     const page = Daybook.pagePlace(since, read, sincePage, pg);
-    if (attention) attention = await Needs.withDayClose(e, req.books, attention, from, to); /* W-21: the counter day not closed yet joins the one needs count */
-    const waitingAsked = req.query.waiting && attention ? { rows: await require('../lib/books-todo').todo(e, req.books, undefined, require('../lib/books-approval').isBookkeeperSeat(req) ? byOf(req) : null, isOwner(req)) } : null; /* P-04: `?waiting=1` = the strip asks once for the one boolean (the to-do rows are read only then, never on every page) */
+    const needsKeys = attention ? await Needs.daybookKeys(e, req, attention, from, to, !!req.query.waiting) : {}; /* P-04: the ONE needs read's keys (+ the counter day not closed, + nothing_waiting when ?waiting=1) */
     /* S34: every key a page can add is named (an unpaged answer leaves them undefined, which JSON leaves out) */
-    res.json(await forBooksDoor(req, e, 'daybook', { currency: curOf(req), country: countryOf(req) /* the AUDITED shop's own country: the Day book's weekend test uses its calendar, never the viewer's */, timezone: require('../lib/books-hooks').zoneOf(req.books) /* RW3-11: and its own zone: an adviser reading a client's books sees the CLIENT's clock, never the firm's or the device's */, from, to, entries: out, count: out.length, total: page.total, page: page.page, limit: page.limit, next: page.next, totals: page.totals, sales_by_day: page.sales_by_day, drcr_by_day: page.drcr_by_day, entries_by_day: page.entries_by_day, needs: attention ? attention.needs : undefined, needs_by_day: attention ? attention.needs_by_day : undefined, quiet: attention ? attention.quiet : undefined, quiet_by_day: attention ? attention.quiet_by_day : undefined, day_close: attention ? attention.day_close : undefined, nothing_waiting: waitingAsked ? Needs.nothingWaiting(waitingAsked.rows, attention) : undefined, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined, seen_to: since ? read.changed.seen_to : undefined, since: since ? { at: since.at, never: since.never } : undefined }));
+    res.json(await forBooksDoor(req, e, 'daybook', { currency: curOf(req), country: countryOf(req) /* the AUDITED shop's own country: the Day book's weekend test uses its calendar, never the viewer's */, timezone: require('../lib/books-hooks').zoneOf(req.books) /* RW3-11: and its own zone: an adviser reading a client's books sees the CLIENT's clock, never the firm's or the device's */, from, to, entries: out, count: out.length, ...Daybook.pageKeys(page), ...needsKeys, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined, seen_to: since ? read.changed.seen_to : undefined, since: since ? { at: since.at, never: since.never } : undefined }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
