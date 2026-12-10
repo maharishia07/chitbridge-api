@@ -42200,7 +42200,7 @@
    "owner_agent": "cb-platform",
    "file": "routes/health.js",
    "line": 31,
-   "hash": "2fc9d464c7ba596f",
+   "hash": "e6759d90016c86e4",
    "does": "Nothing in -> we check that the database answers in time -> status with db ok, slow or down, always 200 (public).",
    "errors": {
     "count": 0,
@@ -42290,7 +42290,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 apisign lane: read routes/health.js diff: probe moved to probeDb unchanged; additive keys capabilities, connectors, degraded (counts only, no names). NOTE for cb-platform/cb-health: status reads DEGRADED (was OK) when the database is down; HTTP stays 200 so a Railway probe is unaffected, but a monitor testing status==='OK' now sees the difference; signed as a widening of the value set, not a removal. 13 machine columns true on the register row.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1775 laneErrcap2-1210/api over e18cad63f + cb-api widening: diff origin/develop...e18cad63f read (lib/fault-switch.js, routes/health.js, server.js, lib/dev-otp.js, lib/test-taxid-switch.js). GET /health adds fault_switch:true ONLY while mayFault() holds (flag + CB_FAULT_KEY 16+ + a SIT or local env word + a test database host + no RAILWAY_ variable); kept, because a forgotten or active switch must be visible to a tester, it never carries the key, and it cannot be true in production (boot refuses). The answer schema is closed, so fault_switch is declared (optional boolean) in lib/plumbing-contract.js HEALTH_BODY and has its FIELDS row, which is why the hash moved again. The headers x-cb-fault and x-cb-fault-key (every route) are read only by faultMiddleware behind mayFault(): off by default, untouched requests elsewhere, key compared in constant time and never echoed, only 31 listed infrastructure codes, never /health, the answer is the register problem() body with registered codes; the two headers are documented in FIELDS.md and are CORS-allowed only while the switch is on. No business behaviour change; 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",

@@ -13,11 +13,11 @@ of file each thing is; this says what already does the job.
 | 246 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 223 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 218 | `words` | `variant.browser.js` |  |
-| 173 | `answer` | `availability.js` | from March; then nearest. |
+| 174 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
 | 158 | `item` | `bank-band.js` |  |
+| 155 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 154 | `money` | `bill-privacy.js` | the api's line money: |
-| 154 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 142 | `list` | `cap-flag.js` |  |
 | 140 | `entry` | `books-store.js` |  |
 | 135 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
@@ -25,8 +25,8 @@ of file each thing is; this says what already does the job.
 | 121 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 119 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 119 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
+| 115 | `next` | `dayopen.js` | the next thing to do — |
 | 114 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
-| 114 | `next` | `dayopen.js` | the next thing to do — |
 | 112 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 111 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 110 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
@@ -40,10 +40,10 @@ of file each thing is; this says what already does the job.
 | 91 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 91 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
+| 90 | `register` | `regulation.js` | register(pack) → the pack — |
 | 89 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 89 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 89 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
-| 89 | `register` | `regulation.js` | register(pack) → the pack — |
 | 86 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 86 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 84 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
@@ -102,7 +102,7 @@ of file each thing is; this says what already does the job.
 | 51 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `rules` | `docnumber.js` | the rule set for a country — |
 | 49 | `order` | `cap-iddocs.js` | var LIST = null; |
-| 48 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
+| 49 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 47 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 47 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 46 | `changes` | `books-store.js` |  |
@@ -183,6 +183,7 @@ of file each thing is; this says what already does the job.
 | 31 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 30 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 30 | `later` | `focus-pop.js` | var observer = null, queued = false; |
+| 30 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 30 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 30 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 30 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
@@ -194,7 +195,6 @@ of file each thing is; this says what already does the job.
 | 29 | `cblog` | `core.js` | const __cblog = []; |
 | 29 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 29 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
-| 29 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 28 | `figures` | `bank-demo.js` |  |
 | 28 | `side` | `books-grant-reports.js` |  |
 | 28 | `textOf` | `bank-statement-file.js` | the file's text: |
