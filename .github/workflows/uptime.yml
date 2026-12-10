@@ -15,7 +15,7 @@ name: uptime
 
 on:
   schedule:
-    - cron: '7 * * * *'         # hourly, and here is the arithmetic: GitHub bills a private repo per RUN rounded up to a minute,
+    - cron: '7 20 * * *'         # CIMIN 4 Dec: DAILY now (was hourly; no scheduled job runs more often than nightly). The old arithmetic, kept: GitHub bills a private repo per RUN rounded up to a minute,
     #                             so every 10 minutes would be ~4,300 minutes a month against a free allowance of 2,000. Hourly costs
     #                             ~720 and leaves room for the nightly backup. A 5-minute check is worth having — buy it from a real
     #                             monitor (UptimeRobot free tier) rather than paying GitHub for it.
