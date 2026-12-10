@@ -255,17 +255,6 @@ router.post('/setting', auth, owner, on, ...checked('POST /setting'), async (req
  * Before b298 runs: terms_migrated false, the party's own days/limit still answered. POST /terms (owner) sets — { party_id?, side?, credit_days,
  * credit_limit_minor, interest: { on, rate_pct, grace_days }|null, early: { pct, within_days }|null } — one change event per changed key; 503 TERMS_NOT_MIGRATED before b298.
  */
-/** one party's own terms beside the effective ones (the shop default under them), or null when the party has no row */
-function termsPartyOf(T, dflt, pid, side, row) {
-  if (!row) return null;
-  const terms = row.terms || {};
-  return {
-    party_id: pid,
-    side,
-    own: { credit_days: row.credit_days, credit_limit_minor: row.credit_limit_minor == null ? null : Number(row.credit_limit_minor), interest: terms.interest || null, early: terms.early || null },
-    effective: T.resolve(dflt, row)
-  };
-}
 // @does Optional party and side in -> we read the credit limit, interest and early-pay terms of one customer or supplier, else the shop default -> those terms.
 router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res) => {
   try {
@@ -279,7 +268,22 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
     const out = await withEntity(e, async (h) => {
       const dflt = migrated ? await T.shopTerms(h, e) : {};
       const events = migrated ? await (pid ? T.partyEvents(h, e, pid) : T.shopEvents(h, e)) : [];
-      const party = pid ? termsPartyOf(T, dflt, pid, side, await T.partyRow(h, e, pid, side, migrated)) : null;
+      let party = null;
+      if (pid) {
+        const row = await T.partyRow(h, e, pid, side, migrated);
+        if (row)
+          party = {
+            party_id: pid,
+            side,
+            own: {
+              credit_days: row.credit_days,
+              credit_limit_minor: row.credit_limit_minor == null ? null : Number(row.credit_limit_minor),
+              interest: (row.terms || {}).interest || null,
+              early: (row.terms || {}).early || null
+            },
+            effective: T.resolve(dflt, row)
+          };
+      }
       return { dflt, party, events };
     });
     res.json({
