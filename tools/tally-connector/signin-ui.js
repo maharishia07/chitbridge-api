@@ -136,8 +136,8 @@
     return providerApi.soonParts(intent, skip, live, addCss);
   }
   /** a sentence of the connect-or-register screen with {label} filled in */
-  function stepSaid(W, name, label) {
-    return String((W.step && W.step[name]) || '').replace('{label}', label || 'that account');
+  function stepSaid(words, name, label) {
+    return String((words.step && words.step[name]) || '').replace('{label}', label || 'that account');
   }
   function providerStart(c, key) {
     return providerApi.start(c, key, deviceOf(c));
@@ -255,13 +255,13 @@
       env.set({ busy: true, why: '' });
       return env.post('/api/signin/provider/handoff', { code: String(code) }).then(function (reply) {
         var answer = reply.body || {};
-        var W = env.W;
+        var words = env.W;
         if (reply.status === 200 && answer.step === 'connect' && answer.ticket) return connectStep(answer);
         if (reply.status === 409 && answer.code === 'CHOOSE_IDENTITY' && answer.ticket && Array.isArray(answer.choices) && answer.choices.length) return env.set({ busy: false, at: 'choose', choices: answer.choices, provTicket: String(answer.ticket), said: '' });
-        if (verifyRefused(reply, answer, env.c)) return env.set({ busy: false, why: W.sso[answer.code] || answer.detail || answer.message || W.sso.fallback });
+        if (verifyRefused(reply, answer, env.c)) return env.set({ busy: false, why: words.sso[answer.code] || answer.detail || answer.message || words.sso.fallback });
         var session = sessionOf(answer);
         env.S.answer = answer;
-        if (answer.requires_pin_setup === true) return env.set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: session, said: W.setWhy });
+        if (answer.requires_pin_setup === true) return env.set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: session, said: words.setWhy });
         return env.signedIn(session, answer);
       });
     }
@@ -311,6 +311,13 @@
     }
     return { setLive: setLive, providerHandoff: providerHandoff, providerChoose: providerChoose, spendTicket: spendTicket, registerWithTicket: registerWithTicket };
   }
+  /* SEC1 · a TESTER code (the api's TESTER_CODE: 8+ characters, any kind) is sent as typed — the engine's code() knows only a
+     4-digit PIN and a 6-digit code (chitbridge-engines signin.code; widening it is queued for the engines round). Only on the
+     code step, never for a PIN or the host's local credential; the SERVER decides whether it is good. */
+  function longCode(S, cred) {
+    var text = String(cred == null ? '' : cred).trim();
+    return S.need === 'either' && !S.local && text.length >= 8 && text.length <= 64 ? { ok: true, value: text, isPin: false } : null;
+  }
   /* ── the state machine ──────────────────────────────────────────────────────────────────────────────────────────── */
   function machine(c, io) {
     c = c || {};
@@ -338,8 +345,7 @@
       viaLine: false,
       localPin: false,
       live: [], /* providers the api says are ready (GET /api/signin/providers, live:true) */
-      connect: null, /* P1b: the provider ticket + hint of a person who is not linked yet (spent by the account they prove) */
-      provTicket: null /* P1b: the ticket of a chooser that came from a provider (several linked accounts) */
+      connect: null, provTicket: null /* P1b: the provider ticket of a person not linked yet (spent by the account they prove) · the ticket of a provider chooser */
     };
     var list = c.local && typeof c.local.find === 'function' && typeof c.local.check === 'function' ? c.local : null;
     function onLine() {
@@ -426,15 +432,8 @@
       if (S.busy || !ch || !held) return Promise.resolve(S); /* a second tap while the first verify is out must not repost the one-time code */
       return sendVerify(String(ch.id), held);
     }
-    /* SEC1 · a TESTER code (the api's TESTER_CODE: 8+ characters, any kind) is sent as typed — the engine's code() knows only a
-     4-digit PIN and a 6-digit code (chitbridge-engines signin.code; widening it is queued for the engines round). Only on the
-     code step, never for a PIN or the host's local credential; the SERVER decides whether it is good. */
-    function longCode(cred) {
-      var text = String(cred == null ? '' : cred).trim();
-      return S.need === 'either' && !S.local && text.length >= 8 && text.length <= 64 ? { ok: true, value: text, isPin: false } : null;
-    }
     function verify(cred) {
-      var code = longCode(cred) || E.code(cred);
+      var code = longCode(S, cred) || E.code(cred);
       if (!code.ok) {
         set({ why: code.why });
         return Promise.resolve(S);
@@ -520,13 +519,13 @@
         return signedIn(S.session, S.answer || null);
       });
     }
-    function signedIn(s, answer) {
-      keep(c, s, io.store);
-      set({ busy: false, at: 'in', session: s, token: s.token, local: null, viaLine: false, said: W.signedIn(s.name || s.person.id || '') });
-      if (S.connect) providerDoors.spendTicket(s).then(function (said) { if (said) set({ said: said }); });
+    function signedIn(session, answer) {
+      keep(c, session, io.store);
+      set({ busy: false, at: 'in', session: session, token: session.token, local: null, viaLine: false, said: W.signedIn(session.name || session.person.id || '') });
+      if (S.connect) providerDoors.spendTicket(session).then(function (said) { if (said) set({ said: said }); });
       if (typeof c.onIn === 'function') {
         try {
-          c.onIn(s, answer || null);
+          c.onIn(session, answer || null);
         } catch (_) { /* best effort: failing here changes nothing the user sees */ }
       }
       return S;
@@ -670,15 +669,50 @@
     var address = providerStart(context, node.getAttribute('data-provider'));
     if (address && root.location) root.location.assign(address);
   }
+  /** the accounts a correct secret (or a provider ticket) opens, one button each, and the way back */
+  function chooseHtml(state, words, refusal) {
+    return (
+          '<h2>' +
+          esc(words.which) +
+          '</h2>' +
+          refusal +
+          state.choices
+            .map(function (item, index) {
+              return (
+                '<button data-cbsid="SCR054-B03" type="button" class="cbsi-ch" data-cbsi="choose" data-i="' +
+                index +
+                '" data-testid="signin-choice"><b>' +
+                esc(item.name || item.id) +
+                '</b><span>' +
+                esc((words.kinds[item.kind] || item.kind || '') + (item.shop ? ' ' + words.at + ' ' + item.shop : '')) +
+                '</span></button>'
+              );
+            })
+            .join('') +
+          '<button data-cbsid="SCR054-B04" type="button" class="cbsi-ln" data-cbsi="back" data-testid="signin-back">' +
+          esc(words.back) +
+          '</button>'
+    );
+  }
   /** P1b: the one connect-or-register sentence (the same for everyone), and, once a proof failed, the sentence that says an unknown account is given no shop */
   function connectBanner(m, S) {
     if (!S.connect) return '';
-    var W = m.words;
-    return '<p class="cbsi-said" data-testid="signin-connect">' + esc(stepSaid(W, 'connect', S.connect.label)) + '</p>' + (S.why ? '<p class="cbsi-said" data-testid="signin-noshop">' + esc(W.step.noShop) + '</p>' : '');
+    var words = m.words;
+    return '<p class="cbsi-said" data-testid="signin-connect">' + esc(stepSaid(words, 'connect', S.connect.label)) + '</p>' + (S.why ? '<p class="cbsi-said" data-testid="signin-noshop">' + esc(words.step.noShop) + '</p>' : '');
   }
   /** P1b: "Register a new business" (the ticket goes to the registration form) — a link when the host knows where registration is */
-  function connectRegister(W, S) {
-    return '<button data-cbsid="SCR054-B13" type="button" class="cbsi-ln" data-cbsi="register-provider" data-testid="signin-register-provider">' + esc(W.step.registerNew) + '</button>';
+  function connectRegister(words) {
+    return '<button data-cbsid="SCR054-B13" type="button" class="cbsi-ln" data-cbsi="register-provider" data-testid="signin-register-provider">' + esc(words.step.registerNew) + '</button>';
+  }
+  /** the provider door of the sign-in window: { top: live provider buttons then "or", more: the greyed doors } — none for the till, a shop's customer, or a person who already holds a provider ticket */
+  function signinDoor(m, c, state) {
+    var plain = state.connect || c.need === 'customer' || c.surface === 'till' || c.surface === 'shop';
+    return plain ? { top: '', more: '' } : soonParts('signin', m.methods(), state.live);
+  }
+  /** the way to registration: "Register a new business" (carries the provider ticket) or "New here? Start your business" (a link to the registration page) */
+  function registerLink(c, words, state) {
+    if (state.connect) return connectRegister(words);
+    return c.registerHref ? '<a class="cbsi-ln" data-cbsi="register" data-testid="signin-register" href="' + esc(c.registerHref) + '">' + esc(words.step.newHere || words.register) + '</a>' : '';
   }
   function paint(host, m, c) {
     var S = m.state(),
@@ -688,7 +722,7 @@
     var busy = S.busy ? ' disabled' : '';
     if (S.at === 'out') {
       var slots = methodSlotsHtml(m, c, S);
-      var door = !S.connect && c.need !== 'customer' && c.surface !== 'till' && c.surface !== 'shop' ? soonParts('signin', m.methods(), S.live) : { top: '', more: '' };
+      var door = signinDoor(m, c, S);
       h =
         '<h2>' +
         esc(W.title) +
@@ -708,29 +742,9 @@
         '</button>' +
         slots +
         door.more +
-        (S.connect ? connectRegister(W, S) : c.registerHref ? '<a class="cbsi-ln" data-cbsi="register" data-testid="signin-register" href="' + esc(c.registerHref) + '">' + esc(W.step.newHere || W.register) + '</a>' : '');
+        registerLink(c, W, S);
     } else if (S.at === 'choose') {
-      h =
-        '<h2>' +
-        esc(W.which) +
-        '</h2>' +
-        why +
-        S.choices
-          .map(function (item, index) {
-            return (
-              '<button data-cbsid="SCR054-B03" type="button" class="cbsi-ch" data-cbsi="choose" data-i="' +
-              index +
-              '" data-testid="signin-choice"><b>' +
-              esc(item.name || item.id) +
-              '</b><span>' +
-              esc((W.kinds[item.kind] || item.kind || '') + (item.shop ? ' ' + W.at + ' ' + item.shop : '')) +
-              '</span></button>'
-            );
-          })
-          .join('') +
-        '<button data-cbsid="SCR054-B04" type="button" class="cbsi-ln" data-cbsi="back" data-testid="signin-back">' +
-        esc(W.back) +
-        '</button>';
+      h = chooseHtml(S, W, why);
     } else if (S.at === 'credential') {
       var local = !!S.local,
         pin = local;
@@ -761,7 +775,7 @@
         '<button data-cbsid="SCR054-B08" type="button" class="cbsi-ln" data-cbsi="back" data-testid="signin-back">' +
         esc(W.back) +
         '</button></div>' +
-        (S.connect ? connectRegister(W, S) : '');
+        (S.connect ? connectRegister(W) : '');
     } else if (S.at === 'setpin') {
       var lp = !!S.localPin;
       h =
