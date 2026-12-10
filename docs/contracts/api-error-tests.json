@@ -3888,6 +3888,21 @@
   409,
   500
  ],
+ "POST /api/signin/provider/choose": [
+  400,
+  401,
+  403,
+  404,
+  500,
+  503
+ ],
+ "POST /api/signin/provider/connect": [
+  400,
+  401,
+  403,
+  409,
+  503
+ ],
  "POST /api/signin/provider/handoff": [
   400,
   401,

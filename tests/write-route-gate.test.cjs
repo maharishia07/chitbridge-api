@@ -30,6 +30,8 @@ const WRITE_ALLOW = {
   'POST /api/entities/verify': 'sign-in code check (signin.door + verifyChecks)',
   'POST /api/signin/ask': 'sign-in code request (signin.door)',
   'POST /api/signin/verify': 'sign-in code check (signin.door + verifyChecks)',
+  'POST /api/signin/provider/choose': 'sign-in by the one-time ticket the hand-off left (device-bound, the chosen account must be one the provider identity is already linked to; the session door like verify)',
+  'POST /api/signin/provider/connect': 'the signed-in person own account only: the device-bound ticket the provider left must be spent by a session issued in the last minutes (the proof of the account), once (SEC-112 P1b)',
   'POST /api/signin/provider/handoff': 'sign-in by the provider hand-off code (one-time, device-bound, per-account budget; the session door like verify)',
   'POST /api/csp-report': 'a browser posts its CSP report with no credential; own limiter, 8 KB cap, logs shaped fields only (K-SEC PR A)',
   'POST /api/capture/webhook/whatsapp': 'provider webhook, verified by its signature inside the handler',

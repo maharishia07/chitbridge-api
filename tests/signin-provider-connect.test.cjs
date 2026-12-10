@@ -55,7 +55,7 @@ const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); check
 (async () => {
   let r = res();
   await route.list(req(), r);
-  ok('contract: the list answers exactly reproof, links and providers, with no-store', [Object.keys(r.body).sort(), r.headers['Cache-Control']], [['links', 'providers', 'reproof'], 'no-store']);
+  ok('contract: the list answers exactly reproof, links, providers and contact, with no-store', [Object.keys(r.body).sort(), r.headers['Cache-Control']], [['contact', 'links', 'providers', 'reproof'], 'no-store']);
   ok('contract: each link carries exactly its six named fields, and no issuer, subject or hash', [Object.keys(r.body.links[0]).sort(), /sub-123|accounts\.test|"subject/.test(JSON.stringify(r.body))], [['email', 'email_verified', 'last_used_at', 'link_id', 'linked_at', 'provider'], false]);
   ok('contract: a provider offers key, label, live and accepted; the person with a PIN re-proves with the pin', [Object.keys(r.body.providers[0]).sort(), r.body.reproof], [['accepted', 'key', 'label', 'live'], 'pin']);
 
