@@ -1,3 +1,6 @@
+#!/usr/bin/env node
+// @type: unit
+// @guard
 // tests/sso-box-setup-real.test.cjs - SEC-112: a SSO_REAL=1 run on a sealed/UAT box must not start Keycloak, write SIGNIN_STANDIN*, append secrets, or pass a secret in argv.
 const fs = require('fs'); const assert = require('assert');
 const s = fs.readFileSync(__dirname + '/../deploy/sso/sso-box-setup.sh', 'utf8');
