@@ -71,7 +71,7 @@ const labelsOf = (list) => list.map((item) => item.label.slice(0, 7) + '|' + ite
   const marked = (gov, booksStart) => B.markBeforeBooks(MONTHS, BS.owedFromIn(SETTING, booksStart, gov).day);
 
   /* the To do sentence names the ground the ONE helper picked, never a second calculation */
-  const sentence = (ground, start) => { const rows = []; BS.addOutsideRow((kind, count, words) => rows.push(words), [{ period: '2026-Q1', label: 'FY27 Q1', start: '2026-07-01', end: '2026-09-30' }], start, 'BAS', ground); return rows[0]; };
+  const sentence = (ground, start) => { const rows = []; BS.addOutsideRow((kind, count, words) => rows.push(words), [{ period: '2026-Q1', label: 'FY27 Q1', start: '2026-07-01', end: '2026-09-30' }], start, 'BAS', ground, require('../lib/tax-shelf').taxWordOf('AU')); return rows[0]; };
   const gst = BS.owedFromIn(SETTING, null, { registered_on: '2026-12-10', created: '2026-12-10' });
   assert.deepStrictEqual(gst, { day: '2026-12-10', ground: 'registered_on' }, 'GST registered 10 Dec is later than the 1 Jul books start: it won');
   assert.ok(/^You registered for GST on 10 Dec 2026, so BAS FY27 Q1 is before that./.test(sentence(gst.ground, gst.day)), 'GST ground wording: ' + sentence(gst.ground, gst.day));

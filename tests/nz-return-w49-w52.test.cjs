@@ -99,7 +99,7 @@ test('W-93: the Year close lists only periods that end on or after the day somet
     assert.deepEqual((await Registration.owedIn(stub, 'E', setting, months(rows), periods)).map((p) => p.period), ['b', 'c']);
     startStore.owedFromOf = async () => ({ day: '2027-01-01', ground: 'books' });
     assert.deepEqual(await Registration.owedIn(stub, 'E', setting, months(rows), periods), [], 'a year wholly before the start has nothing to close');
-    startStore.owedFromOf = async () => null;
+    startStore.owedFromOf = async () => ({ day: null, ground: null });
     assert.equal((await Registration.owedIn(stub, 'E', setting, months(rows), periods)).length, 3, 'no known day: unchanged');
   } finally {
     startStore.owedFromOf = was;
