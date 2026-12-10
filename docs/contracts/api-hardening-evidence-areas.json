@@ -1,62 +1,5 @@
 {
- "POST /api/signin/provider/choose": {
-  "output_allowlist": true
- },
- "POST /api/signin/provider/connect": {
-  "output_allowlist": true
- },
  "about": "Evidence for the hardening columns proved by the area tests worlds (tests/api-problem-<area>.test.cjs --write, each writes only its own routes). The generator writes api-hardening-evidence.json; tools/api-register.cjs reads the union. Never by hand.",
- "junk_fuzz": {
-  "about": "written by node tools/junk-fuzz.cjs --write (register column 17): the fixed seeded junk set of lib/junk-fuzz.js as owner, staff and anon on a throwaway database; a route passes when no case got a 5xx, a timeout, stack text, an unregistered or non-Problem refusal, or a write on a refusal",
-  "seed": 17,
-  "routes": 682,
-  "passing": 635,
-  "failing": 8,
-  "void_429": 39,
-  "requests": 70701,
-  "by_kind": {
-   "5xx": 4,
-   "raw_text": 10
-  },
-  "by_case": {
-   "query 5xx": 1,
-   "depth 5xx": 1,
-   "depth raw_text": 5,
-   "type raw_text": 1
-  },
-  "failing_routes": {
-   "GET /api/products": [
-    "owner query:offset:3 5xx 500 500 INTERNAL",
-    "staff query:offset:3 5xx 500 500 INTERNAL"
-   ],
-   "POST /api/catalogue/photo-extract": [
-    "owner depth:200 5xx 503 503 INTERNAL",
-    "staff depth:200 5xx 503 503 INTERNAL"
-   ],
-   "POST /api/counters": [
-    "owner depth:200 raw_text 201 [object Object]"
-   ],
-   "POST /api/governance/ai-draft": [
-    "owner depth:200 raw_text 400 [object Object]",
-    "staff depth:200 raw_text 400 [object Object]"
-   ],
-   "POST /api/network-design/reissue": [
-    "owner depth:200 raw_text 404 [object Object]"
-   ],
-   "POST /api/testing/cases/close": [
-    "owner depth:200 raw_text 404 [object Object]",
-    "staff depth:200 raw_text 404 [object Object]"
-   ],
-   "POST /api/testing/incidents": [
-    "owner depth:200 raw_text 200 [object Object]",
-    "staff depth:200 raw_text 200 [object Object]"
-   ],
-   "POST /api/till/catalogue": [
-    "owner type:blueprint raw_text 400 [object Object]",
-    "staff type:blueprint raw_text 400 [object Object]"
-   ]
-  }
- },
  "routes": {
   "DELETE /api/actors/:id/pin": {
    "junk_fuzz": true,
@@ -2791,6 +2734,12 @@
    "output_allowlist": true,
    "junk_fuzz": true
   },
+  "POST /api/signin/provider/choose": {
+   "output_allowlist": true
+  },
+  "POST /api/signin/provider/connect": {
+   "output_allowlist": true
+  },
   "POST /api/signin/provider/handoff": {
    "output_allowlist": true
   },
@@ -3128,6 +3077,57 @@
   },
   "PUT /api/testing/cmdb/:ci": {
    "junk_fuzz": true
+  }
+ },
+ "junk_fuzz": {
+  "about": "written by node tools/junk-fuzz.cjs --write (register column 17): the fixed seeded junk set of lib/junk-fuzz.js as owner, staff and anon on a throwaway database; a route passes when no case got a 5xx, a timeout, stack text, an unregistered or non-Problem refusal, or a write on a refusal",
+  "seed": 17,
+  "routes": 682,
+  "passing": 635,
+  "failing": 8,
+  "void_429": 39,
+  "requests": 70701,
+  "by_kind": {
+   "5xx": 4,
+   "raw_text": 10
+  },
+  "by_case": {
+   "query 5xx": 1,
+   "depth 5xx": 1,
+   "depth raw_text": 5,
+   "type raw_text": 1
+  },
+  "failing_routes": {
+   "GET /api/products": [
+    "owner query:offset:3 5xx 500 500 INTERNAL",
+    "staff query:offset:3 5xx 500 500 INTERNAL"
+   ],
+   "POST /api/catalogue/photo-extract": [
+    "owner depth:200 5xx 503 503 INTERNAL",
+    "staff depth:200 5xx 503 503 INTERNAL"
+   ],
+   "POST /api/counters": [
+    "owner depth:200 raw_text 201 [object Object]"
+   ],
+   "POST /api/governance/ai-draft": [
+    "owner depth:200 raw_text 400 [object Object]",
+    "staff depth:200 raw_text 400 [object Object]"
+   ],
+   "POST /api/network-design/reissue": [
+    "owner depth:200 raw_text 404 [object Object]"
+   ],
+   "POST /api/testing/cases/close": [
+    "owner depth:200 raw_text 404 [object Object]",
+    "staff depth:200 raw_text 404 [object Object]"
+   ],
+   "POST /api/testing/incidents": [
+    "owner depth:200 raw_text 200 [object Object]",
+    "staff depth:200 raw_text 200 [object Object]"
+   ],
+   "POST /api/till/catalogue": [
+    "owner type:blueprint raw_text 400 [object Object]",
+    "staff type:blueprint raw_text 400 [object Object]"
+   ]
   }
  }
 }
