@@ -651,6 +651,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PERIOD_RETURN_OPEN | 422 | Tax period not closed | A tax period of that year has not been closed yet. | Close each period named under Tax close, then close the year. | link:/accounts.html#gstclose ~ Open the tax close | books | 2026-10-30 |
 | PERIOD_UNKNOWN | 400 | Period not known | Pick week, month so far, quarter or year to date. | Choose one of those four. | action:fix-field ~ Choose one of those four | books | 2026-11-17 |
 | COMPARE_UNKNOWN | 400 | Comparison not known | Pick nothing, month before, same time last year, 12-month trend, 12 months side by side or 4 quarters side by side. | Choose one of those six. | action:fix-field ~ Choose one of those six | books | 2026-12-07 |
+| BY_UNKNOWN | 400 | Column split not known | Pick month or quarter. | Choose month by month or quarter by quarter. | action:fix-field ~ Choose month or quarter | books | 2026-12-10 |
+| BY_ONE_YEAR | 400 | Columns need one financial year | Month and quarter columns show one financial year at a time. Pick dates inside one year. | Pick dates inside one financial year. | action:fix-field ~ Pick dates inside one year | books | 2026-12-10 |
 | PHONE_DELIVERY_NOT_CONFIGURED | varies | Phone delivery not configured | Codes cannot be sent to a mobile number yet, so nothing was changed. | Try again when text messages are set up. | - | iddoc-verify | 2026-10-22 |
 | PIN | varies | Pin | Not an error. PIN is the postcode label used in India. | Nothing to do. | - | country | 2026-10-22 |
 | PIN_ACTORS_ONLY | 400 | Only a person can change a PIN | Only a person with their own login can change a PIN. | Sign in as that person. | - | actors | 2026-10-23 |
