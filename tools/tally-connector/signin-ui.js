@@ -251,6 +251,13 @@
     return S.need === 'either' && !S.local && text.length >= 8 && text.length <= 64 ? { ok: true, value: text, isPin: false } : null;
   }
   /* ── the state machine ──────────────────────────────────────────────────────────────────────────────────────────── */
+  /** the host's onIn, after the sign-in is complete (best effort: the host failing changes nothing the user sees) */
+  function handOn(c, session, answer) {
+    if (typeof c.onIn !== 'function') return;
+    try {
+      c.onIn(session, answer || null);
+    } catch (_) { /* best effort */ }
+  }
   function machine(c, io) {
     c = c || {};
     io = io || {};
@@ -417,10 +424,8 @@
         var s = sessionOf(answer);
         S.sent = null; /* ⚠️ the code is spent: nothing here asks for it again */
         S.answer = answer; /* the verify body as it came — handed to onIn beside the session */
-        if (answer.requires_pin_setup === true) {
-          if (S.connect) providerDoors.spendTicket(s); /* the proof is done: the ticket is spent now, not after the PIN */
-          return set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: s, said: W.setWhy });
-        }
+        if (S.connect && answer.requires_pin_setup === true) providerDoors.spendTicket(s); /* the proof is done: the ticket is spent now, not after the PIN */
+        if (answer.requires_pin_setup === true) return set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: s, said: W.setWhy });
         return signedIn(s, answer);
       });
     }
@@ -457,16 +462,10 @@
     function signedIn(session, answer) {
       keep(c, session, io.store);
       set({ busy: false, at: 'in', session: session, token: session.token, local: null, viaLine: false, said: W.signedIn(session.name || session.person.id || '') });
-      /* P1b: the ticket is spent BEFORE the host moves on; a refusal is said on this screen first (the host then leaves after a moment) */
-      if (S.connect) providerDoors.spendTicket(session).then(function (said) { if (said) set({ said: said }); if (S.why) setTimeout(function () { handOn(session, answer); }, 3500); else handOn(session, answer); });
-      else handOn(session, answer);
+      /* P1b: the ticket is spent BEFORE the host moves on; a refusal is said on this screen first (the host leaves after a moment) */
+      if (S.connect) providerDoors.spendTicket(session, function () { handOn(c, session, answer); });
+      else handOn(c, session, answer);
       return S;
-    }
-    function handOn(session, answer) {
-      if (typeof c.onIn !== 'function') return;
-      try {
-        c.onIn(session, answer || null);
-      } catch (_) { /* best effort: failing here changes nothing the user sees */ }
     }
     /** the host asks for a LOCAL PIN to be chosen (the till, after an online sign-in, when the person has none here) — once in, only */
     function offerPin(given) {

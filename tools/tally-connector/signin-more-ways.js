@@ -237,9 +237,10 @@
     });
   }
   /** the proof is done and the session is open: the ticket (if the person came through a provider) is spent for THIS account; the screen says what happened */
-  function stepSpend(env, session) {
+  function stepSpend(env, session, done) {
     var held = env.S.connect;
     if (!held) return Promise.resolve('');
+    if (typeof done === 'function') return stepSpend(env, session).then(function (said) { if (said) env.set({ said: said }); if (env.S.why) setTimeout(done, 3500); else done(); });
     env.S.connect = null;
     var said = function (name) { return stepSaid(env.W, name, held.label); };
     return env.post('/api/signin/provider/connect', { ticket: held.ticket }, session.token).then(
@@ -271,7 +272,7 @@
       setLive: function (list) { return stepLive(env, list); },
       providerHandoff: function (code) { return stepHandoff(env, code); },
       providerChoose: function (id) { return stepChoose(env, id); },
-      spendTicket: function (session) { return stepSpend(env, session); },
+      spendTicket: function (session, done) { return stepSpend(env, session, done); },
       registerWithTicket: function () { return stepRegister(env); }
     };
   }
