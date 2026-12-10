@@ -18,7 +18,7 @@ of file each thing is; this says what already does the job.
 | 158 | `item` | `bank-band.js` |  |
 | 154 | `money` | `bill-privacy.js` | the api's line money: |
 | 154 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 141 | `list` | `cap-flag.js` |  |
+| 142 | `list` | `cap-flag.js` |  |
 | 139 | `entry` | `books-store.js` |  |
 | 135 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 121 | `pack` | `books-store-packs.js` |  |
@@ -90,10 +90,10 @@ of file each thing is; this says what already does the job.
 | 54 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 54 | `rate` | `convert.js` | A rate, with its evidence. |
 | 54 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
+| 53 | `sentence` | `one-person.js` |  |
 | 53 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 53 | `hold` | `orders.js` |  |
 | 53 | `mine` | `crm.js` | `opt.removedOk`: |
-| 52 | `sentence` | `one-person.js` |  |
 | 52 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 51 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 51 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
@@ -137,6 +137,7 @@ of file each thing is; this says what already does the job.
 | 38 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 37 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 37 | `bkDate` | `cap-books.js` |  |
+| 37 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 37 | `head` | `list-ctl.js` |  |
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 37 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
@@ -144,7 +145,6 @@ of file each thing is; this says what already does the job.
 | 36 | `card` | `cap-shop.js` |  |
 | 36 | `step` | `cart.js` |  |
 | 36 | `group` | `cart.js` | A heading's control adds ONE of each — |
-| 36 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 36 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 36 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 36 | `control` | `period-pick.js` | the control: |
@@ -194,10 +194,10 @@ of file each thing is; this says what already does the job.
 | 29 | `cblog` | `core.js` | const __cblog = []; |
 | 29 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 29 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
+| 29 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 28 | `figures` | `bank-demo.js` |  |
 | 28 | `side` | `books-grant-reports.js` |  |
 | 28 | `textOf` | `bank-statement-file.js` | the file's text: |
-| 28 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 28 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 28 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
 | 27 | `today` | `kural.js` |  |
