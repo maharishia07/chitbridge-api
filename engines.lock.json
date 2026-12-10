@@ -43,7 +43,7 @@
     "pack-kit": "1.136.0",
     "reg-in": "1.112.1",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.136.0",
+    "reg-au": "1.143.0",
     "reg-au-v104": "1.128.0",
     "reg-ae-law": "1.116.0",
     "reg-ae": "1.116.0",
@@ -71,6 +71,7 @@
     "reg-au-v107": "1.128.0",
     "posting-pay-run": "1.139.0",
     "reg-au-v108": "1.136.0",
+    "reg-au-v109": "1.143.0",
     "reg-nz-movein": "1.136.0"
   },
   "adopt": {
@@ -289,6 +290,9 @@
     "reg-au-v108": [
       "lib/reg-au-v108.js"
     ],
+    "reg-au-v109": [
+      "lib/reg-au-v109.js"
+    ],
     "reg-nz-movein": [
       "lib/reg-nz-movein.js"
     ]
@@ -306,6 +310,7 @@
       "reg-au-v106",
       "reg-au-v107",
       "reg-au-v108",
+      "reg-au-v109",
       "reg-au",
       "reg-ae-law",
       "reg-ae",
@@ -365,7 +370,7 @@
     "pack-kit": "d1fe18781e2f31894c1c7cb9d0a959c0c7f968a899870399ba9ccbd0e03756a8",
     "reg-in": "f17a738ddc7ca1b0c5a2fffeff8399a1b91b1a36a30ec826c05b6ce073c26ac4",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
-    "reg-au": "a6710aa8e63290741dd8e7546f3ae610a5c120c8474c26bf7bbb923098c750f5",
+    "reg-au": "5654596943291144df20b9b603638955417a590cf3360807217fe21cbf4c710b",
     "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
     "reg-ae": "6e36894711f5a44d448530d68fd3e6ea79d2fc6e6fcf3ca039e6ede3a1f3e63d",
     "reg-sg": "fb23b745ef13258f54bf9c72f38c397e28e3c4f7d461094587f39bbded8883bd",
@@ -393,6 +398,7 @@
     "reg-au-v107": "a282ef70230f9671eca352f9c7765d366280d8ab8a77373d70c8d8f0ea755491",
     "posting-pay-run": "d291a59bf0ced52ead862bf8e92850aa51e5a4dfdc10eb1514f7510ae52b648f",
     "reg-au-v108": "811c909a58486c47f4bb2d58c07740d368a4b9cb089b1892c87387a01d9ff8cc",
+    "reg-au-v109": "a0836955306c65452ecff9e9cb15cbc53527026068da2cdbb7a50a24db11097e",
     "reg-nz-movein": "1e41fc8b3a6934edf79bfb79ac647ba09fac7a9da05a939e7ba9b05298c79600"
   }
 }
