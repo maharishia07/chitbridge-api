@@ -50,6 +50,7 @@ const GOV_H = { query: async (sql, params) => {
   if (/country-setup constituted/.test(t)) return { rows: [CONST], rowCount: 1 };
   /* FX-AU1: the re-seed is no longer swallowed by a savepoint — this governance half has no ledger, so books_setting is "not there" (42P01 → null) */
   if (/^(SAVEPOINT|RELEASE SAVEPOINT|ROLLBACK TO SAVEPOINT) /.test(t.trim())) return { rows: [], rowCount: 0 };
+  if (/^UPDATE books_setting/.test(t.trim())) return { rows: [], rowCount: 0 }; /* W6-25: the year follows the registration; a shop with no books setting row changes nothing */
   if (/FROM books_setting/.test(t)) throw Object.assign(new Error('relation "books_setting" does not exist'), { code: '42P01' });
   if (/FROM identities/.test(t)) return { rows: ID ? [ID] : [], rowCount: ID ? 1 : 0 };
   if (/FROM entity_governance/.test(t)) return { rows: GOV ? [GOV] : [], rowCount: GOV ? 1 : 0 };
