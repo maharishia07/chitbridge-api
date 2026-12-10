@@ -4588,11 +4588,11 @@
    "code": "COMPARE_UNKNOWN",
    "status": "400",
    "title": "Comparison not known",
-   "shopkeeper": "Pick nothing, month before, same time last year, 12-month trend or 12 months side by side.",
-   "hint": "Choose one of those five.",
+   "shopkeeper": "Pick nothing, month before, same time last year, 12-month trend, 12 months side by side or 4 quarters side by side.",
+   "hint": "Choose one of those six.",
    "fix": {
     "action": "fix-field",
-    "label": "Choose one of those five"
+    "label": "Choose one of those six"
    },
    "owner_area": "books",
    "since": "2026-12-07",
