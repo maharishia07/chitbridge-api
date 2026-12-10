@@ -26,9 +26,7 @@ const GROUNDS = [
 ];
 /** the fake 1.0.9 pack: the REAL adopted AU pack plus the contract's two members (the pack's own warn rule is faked here: both limits over warn; one under does not; null is unknown) */
 function fakePack() {
-  const adopted = regulation.packFor('AU');
-/** the AU pack as it was before 1.0.9: the adopted pack without the eligibility member (every pack before 1.0.9 has none) */
-const real = Object.assign({}, adopted, { tax: Object.assign({}, adopted.tax, { timing: Object.assign({}, adopted.tax.timing, { eligibility: undefined }) }), returns: Object.assign({}, adopted.returns, { basis: Object.assign({}, adopted.returns.basis, { eligibility: undefined }) }) });
+  const real = regulation.packFor('AU');
   const eligibility = ({ ground, turnover }) => {
     if (!ground) return { ok: true, warn: true, code: 'cash_basis_ground_missing', words: 'Unconfirmed: say why the cash basis may be used.' };
     const found = GROUNDS.find((g) => g.id === ground);
@@ -43,7 +41,9 @@ const real = Object.assign({}, adopted, { tax: Object.assign({}, adopted.tax, { 
   pack.returns = Object.assign({}, real.returns, { basis: Object.assign({}, real.returns.basis, { eligibility }) });
   return pack;
 }
-const real = regulation.packFor('AU');
+const adopted = regulation.packFor('AU');
+/** the AU pack as it was before 1.0.9: the adopted pack without the eligibility member (every pack before 1.0.9 has none) */
+const real = Object.assign({}, adopted, { tax: Object.assign({}, adopted.tax, { timing: Object.assign({}, adopted.tax.timing, { eligibility: undefined }) }), returns: Object.assign({}, adopted.returns, { basis: Object.assign({}, adopted.returns.basis, { eligibility: undefined }) }) });
 const fake = fakePack();
 const handleOf = (asked) => ({ query: async () => ({ rows: [{ tax_registration: asked === undefined ? null : { asked } }] }) });
 const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
