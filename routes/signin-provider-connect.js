@@ -31,6 +31,7 @@ const auth = require('../middleware/auth');
 const { endedStatus } = require('../lib/business-status');
 const { query } = require('../db');
 const iddoc = require('../lib/iddoc-verify');
+const tickets = require('../lib/signin-provider-ticket');
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const WORDS = Object.freeze({
@@ -91,6 +92,7 @@ async function list(req, res) {
   const self = (await identityAuth.rowsOfCandidates(query, [identityIdOf(req)]))[0];
   const available = provider.registry().filter((row) => provider.configured(row)).map((row) => ({ key: row.key, label: row.label, live: provider.connectBuilt(), accepted: !provider.signinMethodRefusal(flags, row.key) }));
   return res.json({
+    contact: (self && self.email) || '', // the person's OWN address (their session is the bearer): the Settings page asks the blind code door with it, as the sign-in page does
     reproof: self && self.pin_hash ? 'pin' : 'code', // the re-proof this person can give: the PIN they set, else a code sent to their own address
     links: rows.map((row) => ({ link_id: row.link_id, provider: row.provider, email: row.email, email_verified: row.email_verified === true, linked_at: row.linked_at, last_used_at: row.last_used_at })),
     providers: available
@@ -201,6 +203,34 @@ async function writeConfirmed(req, res, held, person) {
   return res.json({ ok: true, linked: true });
 }
 
+/** how old the session may be when it spends a ticket: the proof that opened it was the one proof of the account (P1b) */
+const TICKET_SESSION_MAX_S = 5 * 60;
+/** when this request's session was issued, seconds: the listed session's iat when auth hands it on, else the token's own iat (already verified by auth); 0 when it cannot be read */
+function issuedAtOf(req) {
+  if (req.session && Number(req.session.iat)) return Number(req.session.iat);
+  try {
+    const token = String((req.headers && req.headers.authorization) || '').replace(/^Bearer\s+/i, '');
+    return Number((require('jsonwebtoken').decode(token) || {}).iat) || 0;
+  } catch (failure) {
+    log.warn('signin_provider', { why: 'session age not read: ' + String((failure && failure.code) || 'ERR') });
+    return 0;
+  }
+}
+
+/* POST /provider/connect { ticket } — P1b: the person proved an account the ordinary way (code or PIN sign-in, or just registered) and this session spends the ticket the provider round trip left: same device,
+   a session of the last minutes, the shop's switch, one link per account. The ticket alone links nothing; the session alone links nothing (the provider's subject comes only from the ticket). One blind answer for a bad ticket. */
+async function confirmTicket(req, res) {
+  res.set({ 'Cache-Control': 'no-store', Pragma: 'no-cache' });
+  const device = sessions.deviceOfSignin(req);
+  const held = await tickets.take((req.body && req.body.ticket) || '', device.device_id);
+  const fresh = Date.now() / 1000 - issuedAtOf(req) <= TICKET_SESSION_MAX_S;
+  if (!held || !fresh || !sessionOf(req)) return refuse(req, res, 403, 'LINK_CONFIRM_FAILED');
+  const started = { provider: held.provider, identity_id: identityIdOf(req), entity_id: shopOf(req) };
+  const ok = await linkable(started, held.claims || {}, req);
+  if (ok.word) return refuse(req, res, 403, ok.word === 'SIGNIN_REFUSED' ? 'LINK_CONFIRM_FAILED' : ok.word);
+  return writeConfirmed(req, res, Object.assign({ claims: held.claims || {} }, started), ok.person);
+}
+
 /** this person's own link with that id (a foreign, made-up or gone id is null) */
 async function ownLinkOf(req, shop, id) {
   if (!UUID.test(id)) return null;
@@ -240,4 +270,4 @@ const guarded = (handler) => async (req, res) => {
   }
 };
 
-module.exports = { list: guarded(list), startLink: guarded(startLink), confirmLink: guarded(confirmLink), unlink: guarded(unlink), takeLinkStart, finishLink, WORDS };
+module.exports = { list: guarded(list), startLink: guarded(startLink), confirmLink: guarded(confirmLink), confirmTicket: guarded(confirmTicket), unlink: guarded(unlink), takeLinkStart, finishLink, WORDS };

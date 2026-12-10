@@ -427,16 +427,16 @@ async function ask(req, res, next) {
     const found = await identityAuth.findLoginIdentity(query, input, { shop: shopNamed(req) });
     if (found.ambiguous) return answer('AMBIGUOUS_NAME');
     if (found.identity && found.identity.identity_type === 'actor') {
-      const a = found.identity;
-      if (identityAuth.needsPin(a)) {
-        note(req, a, 'ask', 'pin');
+      const staff = found.identity;
+      if (identityAuth.needsPin(staff)) {
+        note(req, staff, 'ask', 'pin');
         return answer();
       }
       /* M14: an employee who signed in by a VERIFIED e-mail gets the code there — the one contact the shop proved is theirs */
       const toMail = found.via === 'contact' && input.includes('@') && !identityAuth.mobileOf(input);
-      const { otp, fresh } = await firstCodeFor(a, toMail);
-      note(req, a, 'ask', 'otp');
-      if (toMail && fresh) askMail(sendOtpEmail(input.toLowerCase(), a.display_name, otp));
+      const { otp, fresh } = await firstCodeFor(staff, toMail);
+      note(req, staff, 'ask', 'otp');
+      if (toMail && fresh) askMail(sendOtpEmail(input.toLowerCase(), staff.display_name, otp));
       return answer(null, otp);
     }
 
@@ -467,7 +467,7 @@ async function ask(req, res, next) {
     if (isEmail) {
       email = input.toLowerCase();
       display_name = sanitise(req.body.display_name || input);
-      const existing = (await signinLookup.candidates(query, 'email', email)).filter(identityAuth.isAccount); // SEC-130
+      const existing = (await signinLookup.candidates(query, 'email', email)).filter(identityAuth.isAccount).filter((person) => person.identity_type === 'entity'); // SEC-130; an employee or a customer on this e-mail was answered above by the contact lookup (a removed one is not found, so no code goes to its address)
       if (existing.length > 0) {
         identity_id = await accountIdAfterRestart(req, existing[0]);
         console.log(`Existing entity login: ${identity_id}`); /* N2: ids in the host log, never addresses */

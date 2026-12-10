@@ -1628,6 +1628,24 @@
     "why": "not reached: answered 400"
    }
   },
+  "POST /api/signin/provider/choose": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "POST /api/signin/provider/connect": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 403"
+   }
+  },
   "GET /api/signin/provider/links": {
    "output_allowlist": {
     "pass": true
