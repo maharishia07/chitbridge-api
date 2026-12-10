@@ -23,16 +23,16 @@ let pass = 0;
 const ok = async (name, fn) => { await fn(); pass++; console.log('  ok   ' + name); };
 (async () => {
   await ok('the supplier holds an ABN, none typed: the number is the stored one and an A$220 bill is not asked for it', async () => {
-    stored = [{ scheme: 'ABN', value: '51 824 753 556' }];
+    stored = [{ scheme: 'ABN', value: '12 345 679 016' }];
     const number = await tax.supplierNumberOf(AU, { supplier: PARTY });
-    assert.strictEqual(number, '51 824 753 556');
+    assert.strictEqual(number, '12 345 679 016');
     assert.strictEqual(asks(() => tax.taxedInvoice(AU, bill({ supplier_gstin: number }), 'AUD', claim)), null);
   });
   await ok('the same helper serves the plain expense door: body.party_id too', async () => {
-    assert.strictEqual(await tax.supplierNumberOf(AU, { party_id: PARTY }), '51 824 753 556');
+    assert.strictEqual(await tax.supplierNumberOf(AU, { party_id: PARTY }), '12 345 679 016');
   });
   await ok('a typed number wins over the stored one', async () => {
-    assert.strictEqual(await tax.supplierNumberOf(AU, { supplier: PARTY, supplier_gstin: ' 53004085616 ' }), '53004085616');
+    assert.strictEqual(await tax.supplierNumberOf(AU, { supplier: PARTY, supplier_gstin: ' 98765432122 ' }), '98765432122');
   });
   await ok('a supplier with no stored number is still asked, with the field named', async () => {
     stored = [];
@@ -45,8 +45,8 @@ const ok = async (name, fn) => { await fn(); pass++; console.log('  ok   ' + nam
     assert.strictEqual(await tax.supplierNumberOf(AU, { supplier: PARTY }), undefined);
   });
   await ok('the narration says the number came from the supplier record, only when it did', async () => {
-    assert.strictEqual(tax.recordNote(AU, { supplier: PARTY }, '51 824 753 556'), ' (ABN from the supplier record)');
-    assert.strictEqual(tax.recordNote(AU, { supplier: PARTY, supplier_gstin: '51 824 753 556' }, '51 824 753 556'), '');
+    assert.strictEqual(tax.recordNote(AU, { supplier: PARTY }, '12 345 679 016'), ' (ABN from the supplier record)');
+    assert.strictEqual(tax.recordNote(AU, { supplier: PARTY, supplier_gstin: '12 345 679 016' }, '12 345 679 016'), '');
     assert.strictEqual(tax.recordNote(AU, { supplier: PARTY }, undefined), '');
   });
   await ok('no party picked: nothing is read, nothing is filled', async () => {
