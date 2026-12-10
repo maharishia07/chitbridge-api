@@ -73,6 +73,6 @@ const labelsOf = (list) => list.map((item) => item.label.slice(0, 7) + '|' + ite
   assert.ok(P.basOf(SETTING, TODAY, marked(CREATED_TODAY, { start_date: '2026-07-01' })).overdue, 'firm B: a client with Q1 entries is overdue');
 
   const practice = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-practice.js'), 'utf8');
-  assert.ok(/registrationDayIn\(row\.gov, !!row\.books_start\)/.test(practice), 'the firm row reads the same registration day');
+  assert.ok(/books-start'\)\.owedFromIn\(/.test(practice), 'the firm row reads the one owedFromIn');
   console.log('bas-new-shop-not-overdue-rw05: ok');
-})().catch((error) => { console.error('FAIL', error); process.exit(1); });
+})().catch((error) => { console.error('FAIL', error); process.exitCode = 1; });
