@@ -417,7 +417,10 @@
         var s = sessionOf(answer);
         S.sent = null; /* ⚠️ the code is spent: nothing here asks for it again */
         S.answer = answer; /* the verify body as it came — handed to onIn beside the session */
-        if (answer.requires_pin_setup === true) return set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: s, said: W.setWhy });
+        if (answer.requires_pin_setup === true) {
+          if (S.connect) providerDoors.spendTicket(s); /* the proof is done: the ticket is spent now, not after the PIN */
+          return set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: s, said: W.setWhy });
+        }
         return signedIn(s, answer);
       });
     }
@@ -454,13 +457,16 @@
     function signedIn(session, answer) {
       keep(c, session, io.store);
       set({ busy: false, at: 'in', session: session, token: session.token, local: null, viaLine: false, said: W.signedIn(session.name || session.person.id || '') });
-      if (S.connect) providerDoors.spendTicket(session).then(function (said) { if (said) set({ said: said }); });
-      if (typeof c.onIn === 'function') {
-        try {
-          c.onIn(session, answer || null);
-        } catch (_) { /* best effort: failing here changes nothing the user sees */ }
-      }
+      /* P1b: the ticket is spent BEFORE the host moves on; a refusal is said on this screen first (the host then leaves after a moment) */
+      if (S.connect) providerDoors.spendTicket(session).then(function (said) { if (said) set({ said: said }); if (S.why) setTimeout(function () { handOn(session, answer); }, 3500); else handOn(session, answer); });
+      else handOn(session, answer);
       return S;
+    }
+    function handOn(session, answer) {
+      if (typeof c.onIn !== 'function') return;
+      try {
+        c.onIn(session, answer || null);
+      } catch (_) { /* best effort: failing here changes nothing the user sees */ }
     }
     /** the host asks for a LOCAL PIN to be chosen (the till, after an online sign-in, when the person has none here) — once in, only */
     function offerPin(given) {

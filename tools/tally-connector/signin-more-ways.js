@@ -207,6 +207,7 @@
     var session = env.sessionOf(answer);
     env.S.answer = answer;
     if (again) env.S.provTicket = null;
+    if (answer.requires_pin_setup === true && env.S.connect) stepSpend(env, session);
     if (answer.requires_pin_setup === true) return env.set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: session, said: words.setWhy });
     return env.signedIn(session, answer);
   }
