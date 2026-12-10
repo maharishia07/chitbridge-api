@@ -697,7 +697,7 @@
         '</button>' +
         (lp ? '<button data-cbsid="SCR054-B10" type="button" class="cbsi-ln" data-cbsi="later" data-testid="signin-later">' + esc(W.later) + '</button>' : '');
     } else if (S.at === 'in') {
-      h = '<p class="cbsi-in" data-testid="signin-in">' + esc(S.said) + '</p>';
+      h = why + '<p class="cbsi-in" data-testid="signin-in">' + esc(S.said) + '</p>'; /* why: a refused connect (the shop does not accept that provider) says so here, through the same element */
     }
     var nestedKeep = null;
     try {

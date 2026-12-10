@@ -92,6 +92,7 @@ async function list(req, res) {
   const self = (await identityAuth.rowsOfCandidates(query, [identityIdOf(req)]))[0];
   const available = provider.registry().filter((row) => provider.configured(row)).map((row) => ({ key: row.key, label: row.label, live: provider.connectBuilt(), accepted: !provider.signinMethodRefusal(flags, row.key) }));
   return res.json({
+    contact: (self && self.email) || '', // the person's OWN address (their session is the bearer): the Settings page asks the blind code door with it, as the sign-in page does
     reproof: self && self.pin_hash ? 'pin' : 'code', // the re-proof this person can give: the PIN they set, else a code sent to their own address
     links: rows.map((row) => ({ link_id: row.link_id, provider: row.provider, email: row.email, email_verified: row.email_verified === true, linked_at: row.linked_at, last_used_at: row.last_used_at })),
     providers: available

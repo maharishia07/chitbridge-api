@@ -242,7 +242,13 @@
     env.S.connect = null;
     var said = function (name) { return stepSaid(env.W, name, held.label); };
     return env.post('/api/signin/provider/connect', { ticket: held.ticket }, session.token).then(
-      function (reply) { return reply.status >= 200 && reply.status < 300 ? said('connected') : said('notConnected'); },
+      function (reply) {
+        if (reply.status >= 200 && reply.status < 300) return said('connected');
+        /* a named refusal (the shop does not accept this provider) is said through the ONE refusal element (signin-why), the sentence the api sent first */
+        var body = reply.body || {};
+        if (body.code === 'SIGNIN_PROVIDER_NOT_ACCEPTED') env.set({ why: body.detail || body.message || env.W.sso.SIGNIN_PROVIDER_NOT_ACCEPTED });
+        return said('notConnected');
+      },
       function () { return said('notConnected'); }
     );
   }
