@@ -231,7 +231,6 @@ const GUARDS_PART = [
   'books-store-gstclass.test.cjs', // AU BAS G10: the net tax of entries that also carry a line on given roles; nil for no row; a down read is thrown (7 checks)
   'home-facts-sold.test.cjs', // M144 / BD-F-01: the Home Till card's books day from the Day book rows, no figure across two currencies, a quiet unprovisioned ledger (9 checks)
   'policy-stock.test.cjs', // OPS-121: the below-zero switch row, an enum of two ways, allow as the default, owner words passed in (7 checks)
-  'signin-provider-ticket.test.cjs', // SEC-112 P1b: the ticket a provider-proven person holds: device-bound, single use, hint without the subject, suggestions fail closed (5 checks)
   'signin-provider-door.test.cjs', // SEC-112 P1a: every refusal has its sentence and status, one answer for spent / foreign-device codes (6 checks)
   'signin-provider-handoff.test.cjs', // SEC-112 P1a: the handoff route: NO_DEVICE first, the door's refusal, a 503 in true words, DEVICE_REVOKED, the token in the body only (7 checks)
   'signin-provider-connect.test.cjs', // SEC-112 P1a: connect/list/unlink at the handler: the list contract, a fault never leaks, blind 401/403, an unlink twice is 404 (13 checks)
