@@ -41,6 +41,7 @@ const INFRA = [
   'books-period-state.js',
   'books-period-lock.js',
   'books-needs.js',
+  'books-missed-close.js', /* W-21: the missed day close; asks books-hooks.waitingWalkIns day by day, decides no figure and no tax rule */
   'books-dues.js', /* MIS A2: the dues read moved out of routes/books.js GET /dues, unchanged: the route's class (infra) */
   'books-open-items.js',
   'books-other-side.js',
