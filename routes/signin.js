@@ -412,6 +412,7 @@ async function accountIdAfterRestart(req, row) {
   return row.identity_id;
 }
 
+/** ask — the code door: find who was typed and send them a first code, answering every caller alike (SEC-81) */
 async function ask(req, res, next) {
   try {
     const input = typedByAsk(req); // never empty here: askDoor refused that
@@ -601,6 +602,7 @@ async function accountsOfTypedId(req, res, secret) {
 const contactShaped = (typed) => typed.includes('@') || !!identityAuth.mobileOf(typed);
 const methodOf = (identity) => (identityAuth.needsPin(identity) ? 'pin' : 'otp');
 
+/** verify — the sign-in door: the typed code or PIN with the account, then a session token or the one refusal */
 async function verify(req, res) {
   if (actorLoginDoor(req)) return actorLogin(req, res);
   let identity = null;

@@ -45,7 +45,7 @@ put('lib/bound-read', { boundRead: async (q, id, sql, params) => db(sql, params)
 put('lib/identity-secret', { tolerate: async (sql) => sql });
 const closed = [];
 const recorded = [];
-put('lib/person-session', { close: async (w, shop, device, jti) => { closed.push(jti); return { removed: true }; }, deviceIdOf: () => null, noteLegacyMint: () => {} });
+put('lib/person-session', { open: async () => ({ jti: 'jti-new', device_id: 'dev-1', surface: 'web', iat: 1, exp: 4102444800 }), shopOf: () => ID, close: async (w, shop, device, jti) => { closed.push(jti); return { removed: true }; }, deviceIdOf: (x) => x || null, noteLegacyMint: () => {} });
 put('lib/signin-events', { record: (e) => recorded.push(e), fromRequest: () => ({}), ACTIONS: [] });
 put('lib/policy', { get: async () => ({ screen_lock_idle: '5' }) });
 let live = true;
@@ -91,12 +91,13 @@ const express = require('express');
   await A.setPin(db, ID, '482917', { lockOnly: true });
   t('setPin lockOnly writes the hash and touches no account budget', row.pin_hash && !seen.some((s) => /account_budget|auth_fail_count/i.test(s)) && seen.length === 1, seen.join(' | '));
   /* Q2 · session mint */
+  /* Q2 · session mint */
   seen.length = 0;
-  let threw = null;
-  await A.issueToken(db, { identity_id: ID, identity_type: 'entity', display_name: 'x', bridge_id: 'b' }, {}).catch((e) => { threw = e; });
-  t('Q2: a new OWNER session clears pin_attempts and pin_locked_at (before the device check)', seen.some((s) => /^UPDATE identities SET pin_attempts = 0, pin_locked_at = NULL WHERE identity_id = \$1$/.test(s)) && threw && threw.code === 'NO_DEVICE', String(threw && threw.code));
+  row.pin_attempts = 3; row.pin_locked_at = new Date();
+  await A.issueToken(db, { identity_id: ID, identity_type: 'entity', display_name: 'x', bridge_id: 'b' }, { device_id: 'dev-1' });
+  t('Q2: a new OWNER session clears pin_attempts and pin_locked_at', seen.some((s) => /^UPDATE identities SET pin_attempts = 0, pin_locked_at = NULL WHERE identity_id = $1$/.test(s)) && row.pin_attempts === 0 && row.pin_locked_at === null);
   seen.length = 0;
-  await A.issueToken(db, { identity_id: ID, identity_type: 'actor', display_name: 'x', bridge_id: 'b', parent_entity_id: null }, {}).catch(() => {});
+  await A.issueToken(db, { identity_id: ID, identity_type: 'actor', display_name: 'x', bridge_id: 'b', parent_entity_id: null, actor_key: 'k' }, { device_id: 'dev-1' }).catch(() => {});
   t('Q2: an actor sign-in clears nothing of the lock counter', !seen.some((s) => /SET pin_attempts = 0, pin_locked_at = NULL WHERE identity_id = \$1$/.test(s)));
   t('Q2: the clear is not in verifyCredential', !/clearLockCounter/.test(src('lib/identity-auth.js').split('async function verifyCredential')[1].split('async function credentialCheck')[0]));
 
@@ -127,7 +128,7 @@ const express = require('express');
   t('L1/L2: the first PIN is set (a first PIN inside an open session)', r.status === 200 && r.body.ok === true && !!row.pin_hash, JSON.stringify(r));
   t('the set is audited', recorded.some((e) => e.code === 'LOCK_PIN_SET'));
   r = await call('POST', '/pin', { pin: '358024', confirm_pin: '358024' });
-  t('a second first-PIN is refused 409 (change needs the current PIN)', r.status === 409);
+  t('replay: setting the first PIN twice is refused 409 (change needs the current PIN)', r.status === 409);
   r = await call('GET', '/lock');
   t('GET /lock now says has_pin', r.body.has_pin === true);
   r = await call('POST', '/unlock', { pin: '482917' });

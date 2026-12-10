@@ -80,6 +80,7 @@ async function proveOwner(req, res, row, body) {
   return judgePin(req, res, row, body.current_pin);
 }
 const fault = (req, res, err) => problem(req, res, internalSpec(req, err, { error: 'Server error', message: 'Could not do that. This is our fault.' }));
+/** the first thing wrong with a new PIN and its repeat, answered in words, or null when it is fine */
 const pinChecks = (req, res, pin, confirm) => {
   const rule = identityAuth.pinRule('entity');
   if (!new RegExp('^[0-9]{' + rule.length + '}$').test(String(pin || ''))) return refuse(req, res, 400, 'VALIDATION_FAILED', 'The PIN is ' + rule.length + ' digits.');
@@ -106,8 +107,8 @@ router.get('/lock', ...gates, ...contract.checked('GET /lock'), async (req, res)
 router.post('/pin', ...gates, ...contract.checked('POST /pin'), async (req, res) => {
   try {
     const body = req.body || {};
-    const bad = pinChecks(req, res, body.pin, body.confirm_pin);
-    if (bad !== null) return bad;
+    const refusal = pinChecks(req, res, body.pin, body.confirm_pin);
+    if (refusal !== null) return refusal;
     const row = await rowOf(req);
     if (row && row.pin_hash) return refuse(req, res, 409, 'PIN_HELD', SAID.PIN_HELD);
     await identityAuth.setPin(query, idOf(req), body.pin, { lockOnly: true });
@@ -124,8 +125,8 @@ router.put('/pin', ...gates, lockLimiter, ...contract.checked('PUT /pin'), async
     const body = req.body || {};
     const row = await rowOf(req);
     if (!row || !row.pin_hash) return refuse(req, res, 409, 'NO_PIN', SAID.NO_PIN);
-    const bad = pinChecks(req, res, body.new_pin, body.confirm_pin);
-    if (bad !== null) return bad;
+    const refusal = pinChecks(req, res, body.new_pin, body.confirm_pin);
+    if (refusal !== null) return refusal;
     const stopped = await proveOwner(req, res, row, body);
     if (stopped !== null) return stopped;
     await identityAuth.setPin(query, idOf(req), body.new_pin, { lockOnly: true });
