@@ -32,6 +32,18 @@ t('a bill covered only by a receipt on account (no dated allocation) has no paym
   const got = PP.patternsOf(only, { asOf: '2026-12-11', creditDaysOf: () => null, side: 'receivable' }).get(PARTY);
   assert.deepStrictEqual([got ? got.paid.length : 0], [0]);
 });
+t('refusal path: the supplier side is never answered a pattern (a cost figure): books-party-bills and books-dues answer one only on the receivable side', () => {
+  const fs = require('fs'), path = require('path');
+  assert.ok(/sideWord !== 'receivable'\) return \{\}/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-party-bills.js'), 'utf8')), 'the bills page refuses a payable side');
+  assert.ok(/role === 'debtors' \? PayPattern/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-dues.js'), 'utf8')), 'the dues list reads debtors only');
+});
+t('fail closed: a bill with no dated allocation (the engine view holds none) is never counted as paid, and an empty party is no_history, never on_time', () => {
+  const closed = PP.patternOf([], []);
+  assert.deepStrictEqual([closed.tone, closed.usual_days, closed.paid_count], ['no_history', null, 0]);
+  const noView = { outstanding: dues.outstanding, open: { by_ref: dues.open.by_ref, view: { allocations: [] } } };
+  const none = PP.patternsOf(noView, { asOf: '2026-12-11', creditDaysOf: () => null, side: 'receivable' }).get(PARTY);
+  assert.strictEqual(none.paid.length, 0);
+});
 t('GUARD: /dues and the party bills page read the pattern through lib/books-pay-pattern only (no second days-late sum)', () => {
   const fs = require('fs'), path = require('path');
   ['books-dues.js', 'books-party-bills.js'].forEach((file) => assert.ok(/books-pay-pattern/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', file), 'utf8')), file));
