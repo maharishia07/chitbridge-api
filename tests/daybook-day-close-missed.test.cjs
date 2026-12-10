@@ -34,8 +34,8 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + n
   ok('unclosedDaysBefore on grain "bill" answers [] with no database', JSON.stringify(await real('e', { walkin_grain: 'bill' }, '2026-12-10')) === '[]');
   ok('days before the ledger was switched on are nobody\'s missed close (enabled_at in the future: no day is asked, no database)', JSON.stringify(await real('e', { walkin_grain: 'day', enabled_at: '2026-12-11T00:00:00Z' }, '2026-12-10')) === '[]');
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-missed-close.js'), 'utf8');
-  const body = src.slice(src.indexOf('async function unclosedDaysBefore'), src.indexOf('async function unclosedDaysBefore') + 400);
-  ok('unclosedDaysBefore starts at yesterday: it never asks about today itself', /back = 1/.test(body) && /addDays\(today, -back\)/.test(body) && !/waitingWalkIns\(entity, setting, today\)/.test(body));
+  const body = src.slice(src.indexOf('async function unclosedDaysBefore'), src.indexOf('async function unclosedDaysBefore') + 900);
+  ok('unclosedDaysBefore starts at yesterday: it never asks about today itself', /daysBack = 1/.test(body) && /addDays\(today, -daysBack\)/.test(body) && !/waitingWalkIns\(entity, setting, today\)/.test(body));
   ok('nothingWaiting: a counter trading today (cash_bills_waiting) is not a thing that needs you', Needs.nothingWaiting([{ kind: 'cash_bills_waiting' }], { needs: 0 }) === true);
   ok('nothingWaiting: another to-do row, or a need, breaks it', Needs.nothingWaiting([{ kind: 'bills_to_accept' }], { needs: 0 }) === false && Needs.nothingWaiting([], { needs: 1 }) === false);
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
