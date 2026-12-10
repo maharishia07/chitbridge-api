@@ -278,8 +278,8 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
             own: {
               credit_days: row.credit_days,
               credit_limit_minor: row.credit_limit_minor == null ? null : Number(row.credit_limit_minor),
-              interest: (row.terms || {}).interest || null,
-              early: (row.terms || {}).early || null
+              interest: row.terms?.interest || null,
+              early: row.terms?.early || null
             },
             effective: T.resolve(dflt, row)
           };
@@ -729,15 +729,15 @@ router.get('/overview', auth, moneyReader, on, ...checked('GET /overview'), asyn
 router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balance'), async (req, res) => {
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return;
-    const e = ctx(req),
+    const entityCtx = ctx(req),
       asOf = dateQ(req.query.asOf, today(req));
     const reportPeriod = require('../lib/books-report-period'),
       tbSeries = require('../lib/books-tb-series'),
-      kind = tbSeries.compareKindOf(req.query.compare); /* ACC-471: none · month_before · last_year (the default, unchanged) · trend12 · side12 */
-    if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', 'Pick nothing, month before, same time last year, 12-month trend or 12 months side by side.');
+      kind = tbSeries.compareKindOf(req.query.compare); /* ACC-471: none · month_before · last_year (the default, unchanged) · trend12 · side12 · quarters (the list and its refusal sentence: lib/books-tb-series) */
+    if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', tbSeries.COMPARE_UNKNOWN_SAY);
     const earlier = tbSeries.earlierDayOf(kind, asOf);
-    const trialBalance = await withEntity(e, (handle) => tbSeries.readAll(B, S, handle, e, { kind, asOf, currency: curOf(req) }));
-    res.json(await forBooksDoor(req, e, 'trial_balance', {
+    const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(B, S, handle, entityCtx, { kind, asOf, currency: curOf(req) }));
+    res.json(await forBooksDoor(req, entityCtx, 'trial_balance', {
       currency: curOf(req),
       asOf,
       shown_as_at: asOf /* AUDBS (28 Nov): the heading says the day the figures were READ at: a report for any day you pick, future included, is headed with that day (Xero, QuickBooks, MYOB); never a capped day over figures of another */,
@@ -748,7 +748,7 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       total_dr_minor: trialBalance.total_dr_minor,
       total_cr_minor: trialBalance.total_cr_minor,
       balanced: trialBalance.balanced,
-      ...(trialBalance.bank ? { bank: trialBalance.bank } : {})
+      ...tbSeries.bankKeysOf(trialBalance)
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
