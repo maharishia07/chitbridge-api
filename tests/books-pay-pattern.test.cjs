@@ -49,4 +49,13 @@ t('GUARD: /dues and the party bills page read the pattern through lib/books-pay-
   const fs = require('fs'), path = require('path');
   ['books-dues.js', 'books-party-bills.js'].forEach((file) => assert.ok(/books-pay-pattern/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', file), 'utf8')), file));
 });
+t('SIT 10 Dec (hand check): /dues?pattern=1 reads the settled bills too (every row, debtors only), so the Receivables box and the customer page say the same', () => {
+  const fs = require('fs'), path = require('path'), lib = (file) => fs.readFileSync(path.join(__dirname, '..', 'lib', file), 'utf8');
+  assert.ok(/ctx\.pattern && account\.role === 'debtors'\)/.test(lib('books-dues.js')), 'the dues side items ask for every row when a pattern is asked');
+  assert.ok(/!everyRow/.test(lib('books-side-items.js')) && /everyRow\)/.test(lib('books-side-items.js')), 'the one chooser (books-side-items) takes everyRow');
+});
+t('SIT 10 Dec (hand check): the earlier returns skip a period that ended before the books began (no phantom overdue return)', () => {
+  const text = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-cashflow-return.js'), 'utf8');
+  assert.ok(/!startLib\.isBefore\(item\.end, begin\)/.test(text), 'earlierReturns filters by the books start');
+});
 console.log('  ' + pass + ' checks');
