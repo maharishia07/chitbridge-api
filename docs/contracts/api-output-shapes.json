@@ -45090,12 +45090,6 @@
           "rederived": {
             "type": "object"
           },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
           "asks": {
             "type": "array",
             "items": {
@@ -45138,10 +45132,6 @@
         },
         {
           "path": "rederived",
-          "reason": "a value passed through (an expression: its keys are not written in the handler)"
-        },
-        {
-          "path": "warnings[]",
           "reason": "a value passed through (an expression: its keys are not written in the handler)"
         }
       ],

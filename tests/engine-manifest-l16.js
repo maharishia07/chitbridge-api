@@ -35,6 +35,7 @@ const INFRA = [
   'books-pay-replay.js', /* split out of books-period.js 2026-12-05, no behaviour change: the words a pay-run replay reads; no figure, no rule */
   'books-stock-value.js', /* split out of books-period.js 2026-12-05, no behaviour change: the stock valuation the year close carries (the same class as books-period, infra) */
   'books-credit-waits.js', /* a tax credit waits for the tax invoice: re-tags the return's rows, holds the set-off back and stores the claim ids; the pack holds every rule (creditWaits), no figure is worked out here */
+  'books-cash-ground.js', /* cash basis ground (CTRY-149): the declared ground, the own-turnover reading and the warnings; the pack's returns.basis.eligibility works the rule, nothing is decided here */
   'books-cash-docs.js', /* cash basis: reads the period's documents and their payments (party_item allocations) for the pack's returns.basis; no figure, no rule */
   'books-return-notes.js', /* split out of books-period.js, no behaviour change: the return answer's notes, the VAT201 pickers and the no-return refusal; words and the pack's own tables, no figure */
   'books-return-tax-basis.js', /* cash basis: the shop's dated tax basis and the options handed to the return; the pack's returns.basis works every figure */

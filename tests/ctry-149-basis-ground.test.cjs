@@ -7,7 +7,7 @@
  *   pack.tax.timing.eligibility = { status, cite, grounds: [{ id, words, cite, limit_minor|null, status }] }
  *   pack.returns.basis.eligibility({ ground, turnover: { previous_year_minor, likely_year_minor } }) -> { ok:true, warn:false } | { ok:true, warn:true, code, words }
  * OWNS      basis_ground in asksOf / mergeAsked (shown only on cash, options from the pack, cash with no ground ALLOWED) · books-cash-ground (turnover from rows on the ACCRUAL reading,
- *           warnings, the To do row) · optionsFor's explicit accrual option · the PUT answer's `warnings`
+ *           warnings, the To do row) · optionsFor's explicit accrual option · the saved profile's ground question `warnings` (no route change)
  * Offline: stand-in handles; the SQL of the window read is proved on sit-grund after Athi's yes and the engines release (not run here).
  */
 const assert = require('assert');
@@ -105,6 +105,16 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     assert.ok(/unconfirmed/i.test(w[0].words));
   });
 
+  await t('the saved profile carries the warnings ON the basis_ground question (no new answer key, no route change), words in its why; an accrual profile is untouched', () => {
+    const warnings = CG.warningsOf(fake, { basis: 'cash' }, null);
+    const painted = CG.paintWarnings({ asks: asks.asksForShop(fake, true, 'cash'), asked: { basis: 'cash' } }, warnings);
+    const ask = painted.asks.find((q) => q.key === 'basis_ground');
+    assert.deepStrictEqual(ask.warnings, warnings);
+    assert.ok(ask.why.includes(warnings[0].words) && /unconfirmed/i.test(ask.why));
+    const accrual = { asks: asks.asksForShop(fake, true, 'accrual') };
+    assert.deepStrictEqual(CG.paintWarnings(accrual, []).asks, asks.asksForShop(fake, true, 'accrual'));
+  });
+
   /* ── the own-turnover reader: ONE reader (the BAS return door on the ACCRUAL reading), a lower bound of aggregated turnover, ex-GST ── */
   const row = (role, cr, dr) => ({ role, cr_minor: cr || 0, dr_minor: dr || 0 });
   const turnover = (rows, shopCurrency) => CG.turnoverOf(real, rows, shopCurrency || 'AUD');
@@ -129,12 +139,10 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     assert.strictEqual(turnover([row('sales', 2500), row('gst_collected', 250)]), 2500);
     assert.strictEqual(turnover([]), 0);
   });
-  await t('turnover reader: a cash shop whose cash G1 differs from its accrual turnover reads the ACCRUAL figure (an unpaid invoice is turnover; the cash BAS shows less)', () => {
+  await t('turnover reader: a cash shop reads the ACCRUAL figure: the pack cash reader is never called, an unpaid invoice is turnover', () => {
     const rows = [row('sales', 100000), row('gst_collected', 10000)];
-    const cashed = require('../lib/gst-returns').returnFor(real, '2026-Q2', rows, { basis: 'cash', cash: { start: '2026-10-01', end: '2026-12-31', timeline: [{ from: TB.FAR_PAST, basis: 'cash' }], documents: [], allocations: [] } });
-    const cashG1 = cashed.ok ? (cashed.boxes.find((b) => b.code === 'G1') || {}).amount_minor : null;
-    assert.notStrictEqual(cashG1, 110000, 'the cash reading does not count the unpaid invoice');
-    assert.strictEqual(turnover(rows), 100000);
+    const spied = Object.assign({}, real, { returns: Object.assign({}, real.returns, { basis: Object.assign({}, real.returns.basis, { read: () => { throw new Error('the cash reader was called'); } }) }) });
+    assert.strictEqual(CG.turnoverOf(spied, rows, 'AUD'), 100000);
   });
   await t('optionsFor: the explicit accrual option reads accrual even for a shop held on cash; without it the same shop on a pack that cannot read cash is refused (so the flag is what decides)', async () => {
     const held = handleOf({ basis: 'cash' });
@@ -168,5 +176,5 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     assert.deepStrictEqual(CG.historyWith({ basis_ground_history: second }, 'small_business_entity', '2027-02-01'), second, 'the same ground again adds no row');
   });
   console.log(pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
