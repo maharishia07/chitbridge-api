@@ -53,8 +53,8 @@ t('the key: different case, padded with a space, or sent twice is not the key', 
 t('off: /health has no fault_switch key, the CORS list has no fault header; the middleware sits before the first limiter-free route (server.js text)', () => {
   const root = path.join(__dirname, '..');
   const health = fs.readFileSync(path.join(root, 'routes/health.js'), 'utf8'), server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.match(health, /mayFault() ? { fault_switch: true } : {}/, 'fault_switch only while on');
-  assert.match(server, /concat(require('./lib/fault-switch').mayFault() ? ['X-Cb-Fault', 'X-Cb-Fault-Key'] : [])/, 'CORS names only while on');
+  assert.ok(health.includes('mayFault() ? { fault_switch: true } : {}'), 'fault_switch only while on');
+  assert.ok(server.includes("concat(require('./lib/fault-switch').mayFault() ? ['X-Cb-Fault', 'X-Cb-Fault-Key'] : [])"), 'CORS names only while on');
 });
 t('the key is required: none, short, or the request without it', () => {
   assert.strictEqual(may({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', DATABASE_URL: BOX_DB }), false, 'no key');
@@ -141,4 +141,4 @@ t('the guard: server.js mounts the middleware once, AFTER the request logger and
   assert.deepStrictEqual(readers, ['lib/fault-switch.js']);
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
