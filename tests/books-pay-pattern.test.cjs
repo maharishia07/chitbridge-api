@@ -57,6 +57,6 @@ t('SIT 10 Dec (hand check): /dues?pattern=1 reads the settled bills too (every r
 });
 t('SIT 10 Dec (hand check): the earlier returns skip a period that ended before the books began (no phantom overdue return)', () => {
   const text = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-cashflow-return.js'), 'utf8');
-  assert.ok(/!startLib\.isBefore\(item\.end, begin\)/.test(text), 'earlierReturns filters by the books start');
+  assert.ok(/!require\('\.\/books-start'\)\.isBefore\(item\.end, booksStart\)/.test(text), 'earlierReturns filters by the books start');
 });
 console.log('  ' + pass + ' checks');
