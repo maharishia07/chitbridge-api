@@ -93,7 +93,7 @@ async function list(req, res) {
   const available = provider.registry().filter((row) => provider.configured(row)).map((row) => ({ key: row.key, label: row.label, live: provider.connectBuilt(), accepted: !provider.signinMethodRefusal(flags, row.key) }));
   return res.json({
     contact: (self && self.email) || '', // the person's OWN address (their session is the bearer): the Settings page asks the blind code door with it, as the sign-in page does
-    reproof: self && self.pin_hash ? 'pin' : 'code', // the re-proof this person can give: the PIN they set, else a code sent to their own address
+    reproof: self && identityAuth.needsPin(self) ? 'pin' : 'code', // the re-proof this person can give: the PIN they set, else a code sent to their own address
     links: rows.map((row) => ({ link_id: row.link_id, provider: row.provider, email: row.email, email_verified: row.email_verified === true, linked_at: row.linked_at, last_used_at: row.last_used_at })),
     providers: available
   });
@@ -238,7 +238,7 @@ async function ownLinkOf(req, shop, id) {
 }
 
 /** a PIN, a verified address a code can reach, or a phone document proved by a code (N6; ASVS V2.5, NIST 800-63B 6.1.2): the person still has a way in after the unlink */
-const hasOtherWayIn = async (person, identityId) => !!person.pin_hash || (!!person.email && person.status === 'active') || iddoc.hasVerifiedPhone(query, identityId);
+const hasOtherWayIn = async (person, identityId) => identityAuth.needsPin(person) || (!!person.email && person.status === 'active') || iddoc.hasVerifiedPhone(query, identityId);
 
 /* DELETE /provider/links/:link_id — own link only; re-proof; not the last way in; not an enforced provider for staff */
 async function unlink(req, res) {

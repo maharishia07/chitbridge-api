@@ -40,6 +40,7 @@ const { query, withTransaction, withEntity } = require('../db');
 const { tolerate: tolerateSecret } = require('../lib/identity-secret'); /* b874-tolerant credential view (as routes/actors.js) */
 const sessions = require('../lib/person-session');
 const identityAuth = require('../lib/identity-auth');
+const ACTOR_PIN = identityAuth.pinRule('actor'); // OWNER-LOCK L20: the one PIN length rule (an actor signs in with 4 digits), never a bare 4 in a route
 const signinLookup = require('../lib/signin-lookup'); // SEC-184: the one pre-binding reader of identities (ops.signin_candidates)
 const { boundRead } = require('../lib/bound-read'); // SEC-185: an identities row is read and written under its own binding
 const empCode = require('../lib/employee-code'); // SEC-106: the one issuer of a staff first code (a keyed hash is kept, never the code)
@@ -518,12 +519,12 @@ const entityVerifyChecks = [
   body('user_id').optional().trim(),
   body('id').optional().trim(),
   body('otp').optional().trim().isLength({ min: 6, max: 64 }).withMessage('OTP must be 6 digits'), // SEC1: up to 64 — a tester code is 8+ (words kept: signin-parity golden)
-  body('pin').optional().trim().isLength({ min: 4, max: 4 }).isNumeric().withMessage('PIN must be 4 digits')
+  body('pin').optional().trim().isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric().withMessage('PIN must be 4 digits')
 ];
 const actorLoginChecks = [
   body('username').trim().notEmpty().withMessage('Username required'),
   body('otp').optional().trim(),
-  body('pin').optional().trim().isLength({ min: 4, max: 4 }).isNumeric()
+  body('pin').optional().trim().isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric()
 ];
 async function verifyChecks(req, res, next) {
   try {
@@ -959,7 +960,7 @@ function checkLogin(req, res, next) {
 
 /* ── pin ─────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 const pinChecks = [
-  body('pin').isLength({ min: 4, max: 4 }).isNumeric().withMessage('PIN must be exactly 4 digits').bail().custom(identityAuth.notWeakPin),
+  body('pin').isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric().withMessage('PIN must be exactly 4 digits').bail().custom(identityAuth.notWeakPin),
   body('confirm_pin').custom((val, { req }) => {
     if (val !== req.body.pin) throw new Error('PINs do not match');
     return true;
