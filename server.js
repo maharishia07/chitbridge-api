@@ -50,8 +50,7 @@ const PORT = process.env.PORT || 3000;
     });
   }
   devOtp.testerNotices().forEach((item) => log[item.level](item.msg, { reason: item.reason })); // SEC1b: TEMPORARY tester code — never its value
-  [require('./lib/safe-url').allowPrivateNotice()].filter(Boolean).forEach((item) => log[item.level](item.msg, { reason: item.reason })); // S13
-  require('./lib/fault-switch').faultNotices().forEach((item) => log[item.level](item.msg, { reason: item.reason })); // QA-199: the fault switch is said at boot, every boot
+  [require('./lib/safe-url').allowPrivateNotice()].filter(Boolean).concat(require('./lib/fault-switch').faultNotices()) /* QA-199: the fault switch is said at boot, every boot */.forEach((item) => log[item.level](item.msg, { reason: item.reason })); // S13
   require('./lib/signin-provider').logBootNotice(log); /* SEC-112: a stand-in provider (test issuer) is said at boot, every boot, never silent */
 }
 
@@ -224,8 +223,7 @@ app.use((req, res, next) => {
     log.info('request', require('./lib/request-log').requestLine(req, res, t0));
   });
   next();
-});
-app.use(require('./lib/fault-switch').faultMiddleware); // QA-199: SIT only, off by default: x-cb-fault: <registered code> answers that code through problem(); below the logger so the line carries it
+}); app.use(require('./lib/fault-switch').faultMiddleware); /* QA-199: SIT only, off by default; below the logger so the line carries the code */
 app.use(require('./middleware/books-grant').refuseElsewhere); // ACC-176b · X-Books-For is read only by the books screens: anywhere else it is refused, nothing done. ERR-14 (3 Dec): this door sits BELOW the logger, so its refusals (BOOKS_FOR_NOT_HERE, BOOKS_FOR_READ_ONLY) get a request line with code and id, like every other refusal
 
 /* E01: the parsers sit BELOW the request id and the logger, so a body refused by the parser (413) still gets an id and a log line */
