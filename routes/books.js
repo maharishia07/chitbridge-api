@@ -332,7 +332,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
     const pack = B.packOf(req.books),
       packs = booksEngines.packs(),
-      fiscalYear = packs.fiscalYearOf(today(req), pack);
+      fy = packs.fiscalYearOf(today(req), pack);
     res.json({
       enabled: true,
       currency: curOf(req),
@@ -340,7 +340,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       walkin_grain: req.books.walkin_grain,
       last_check: req.books.last_check || null,
       engines: booksEngines.status(),
-      year: { fiscal_year: fiscalYear, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
+      year: { fiscal_year: fy, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
     });
@@ -582,7 +582,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
       from = dateQ(req.query.from, fyStart(req, to));
     const out = await withEntity(e, async (h) => {
       if (!(await B.knownParty(h, e, id))) return null;
-      const statement = await B.partyStatement(h, e, id, null, from, to); /* RC12: the one assembler */
+      const st = await B.partyStatement(h, e, id, null, from, to); /* RC12: the one assembler */
       const meta = new Map((await S.ledgerLines(h, e, from, to, id)).map((item) => [String(item.entry_id), item]));
       /* where each entry came from (its bill, how it was paid, the counter, who rang it) - the same `source` the day book and a ledger carry, so a party's own ledger reads like theirs */
       const lookup = new Map();
@@ -590,10 +590,10 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
         if (!lookup.has(String(item.entry_id))) lookup.set(String(item.entry_id), item);
       });
       const payIdOf = (m) => (/^pay:/.test(String(m.source_ref || '')) ? String(m.source_ref).slice(4) : null);
-      const said = await require('../lib/books-narration').namesOf(h, e, statement.rows.map((item) => item.narration)); /* R8 #18: words, never an id */ const anyPay = statement.rows.some((item) => payIdOf(meta.get(String(item.entry_id)) || {}));
+      const said = await require('../lib/books-narration').namesOf(h, e, st.rows.map((item) => item.narration)); /* R8 #18: words, never an id */ const anyPay = st.rows.some((item) => payIdOf(meta.get(String(item.entry_id)) || {}));
       const byRef = anyPay ? booksEngines.receivables().outstanding(await B.partyItems(h, e, id, null)).by_ref : null;
       /* M30: the advice columns of the payments on this statement (one read) and where their chits stand on my copy (one read) — only once b285 is in */
-      const payIds = statement.rows.map((item) => payIdOf(meta.get(String(item.entry_id)) || {})).filter(Boolean);
+      const payIds = st.rows.map((item) => payIdOf(meta.get(String(item.entry_id)) || {})).filter(Boolean);
       const advReady = payIds.length ? await S.adviceReady(h, e) : false;
       const adviceById = new Map(advReady ? (await S.paymentsAdvice(h, e, payIds)).map((x) => [String(x.payment_id), x]) : []);
       const advChits = Array.from(adviceById.values())
@@ -610,10 +610,10 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
       };
       return {
         roles: await S.partyOn(h, e, id),
-        code: statement.code,
-        opening_minor: statement.opening_minor,
-        closing_minor: statement.closing_minor,
-        lines: statement.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf }))
+        code: st.code,
+        opening_minor: st.opening_minor,
+        closing_minor: st.closing_minor,
+        lines: st.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf }))
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');

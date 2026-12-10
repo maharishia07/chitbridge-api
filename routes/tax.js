@@ -36,11 +36,11 @@ function checked(route) {
 // @does A chit id in the address (signed-in) -> we read the tax invoice block of the caller's own copy, hiding purchases from a cost-blind assistant -> the invoice, or not found.
 router.get('/invoice/:chit_id', auth, ...checked('GET /invoice/:chit_id'), async (req, res) => {
   try {
-    const caller = ctx(req);
-    const header = await C.copyOf(req.params.chit_id, caller);
-    if (!header) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
+    const me = ctx(req);
+    const hdr = await C.copyOf(req.params.chit_id, me);
+    if (!hdr) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
     /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is C.invoiceOf, the same as /api/invoice/:id */
-    res.json(await costView.invoiceAnswer(await C.invoiceOf(header, caller), await cost.isCostBlind(req, caller), header, caller));
+    res.json(await costView.invoiceAnswer(await C.invoiceOf(hdr, me), await cost.isCostBlind(req, me), hdr, me));
   } catch (err) {
     problem(req, res, readFault(err, req));
   }

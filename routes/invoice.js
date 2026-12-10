@@ -154,13 +154,13 @@ router.get(
   ...checked('GET /:chit_id'),
   async (req, res) => {
     try {
-      const entity = auth.entityOf(req);
+      const me = auth.entityOf(req);
       const notHeld = () => problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
       if (!UUID.test(String(req.params.chit_id))) return notHeld(); /* K-1: a junk id answers as an unknown one, not a 500 with the driver's words */
-      const header = await C.copyOf(req.params.chit_id, entity);
-      if (!header) return notHeld();
+      const hdr = await C.copyOf(req.params.chit_id, me);
+      if (!hdr) return notHeld();
       /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is C.invoiceOf, the same as /api/tax/invoice/:id */
-      res.json(await costView.invoiceAnswer(await C.invoiceOf(header, entity), await cost.isCostBlind(req, entity), header, entity));
+      res.json(await costView.invoiceAnswer(await C.invoiceOf(hdr, me), await cost.isCostBlind(req, me), hdr, me));
     } catch (e) {
       problem(req, res, readFault(e, req));
     }

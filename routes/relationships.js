@@ -793,13 +793,13 @@ router.get('/customers/:id/rewards', auth, ...checked('GET /customers/:id/reward
     const store = require('../lib/reward-store');
     const holder = { scheme: 'identity', value: String(req.params.id || '') };
     if (!holder.value) return problem(req, res, { status: 400, ...words.needCustomerId() });
-    const balance = await store.balance(owner, holder, withEntity);
-    if (!balance.programme)
+    const b = await store.balance(owner, holder, withEntity);
+    if (!b.programme)
       return res.json({
         programme: null,
-        points: balance.points /* a given point is a promise: still held with no programme (Athi 28 Nov 2026) */,
+        points: b.points /* a given point is a promise: still held with no programme (Athi 28 Nov 2026) */,
         /* ⚠️ NOT AN ERROR AND NOT AN EMPTY BOX. Most shops run no programme; the pane says so plainly. */
-        says: balance.points ? 'Held, not redeemable until a programme runs. The points already given stay valid.' : 'This shop does not run a points programme.'
+        says: b.points ? 'Held, not redeemable until a programme runs. The points already given stay valid.' : 'This shop does not run a points programme.'
       });
     /**
      * ⭐⭐ worthOf IS THE INTERPRETATION, and it already existed — it says what the balance is worth in money, what
@@ -809,21 +809,21 @@ router.get('/customers/:id/rewards', auth, ...checked('GET /customers/:id/reward
      * ⚠️ NO ctx.money HERE — a pure module has no currency, so the caller formats. The pane does it in the browser
      * where the shop's own locale is, and this returns the bare figure beside the sentence.
      */
-    const worth = rewards.worthOf(balance.programme, balance.points, {});
+    const worth = rewards.worthOf(b.programme, b.points, {});
     res.json({
-      programme: balance.programme.name,
-      points: balance.points,
-      worth: balance.worth,
-      negative: balance.negative,
-      earns: rewards.describeEarn(balance.programme, {}),
+      programme: b.programme.name,
+      points: b.points,
+      worth: b.worth,
+      negative: b.negative,
+      earns: rewards.describeEarn(b.programme, {}),
       says: worth.says,
       reach: worth.reach,
       next: worth.next,
       money_known: worth.moneyKnown,
-      expires_months: balance.programme.expires_months || null,
+      expires_months: b.programme.expires_months || null,
       /* the last movements, so "where did those come from" has an answer on the same screen */
-      recent: balance.entries.slice(0, 12),
-      expired_now: balance.expired.reduce((total, e) => total + Math.abs(e.points), 0)
+      recent: b.entries.slice(0, 12),
+      expired_now: b.expired.reduce((total, e) => total + Math.abs(e.points), 0)
     });
   } catch (err) {
     /* ⚠️ BEFORE THE MIGRATION IS RUN the table does not exist, and a CRM pane must not break because of it */
