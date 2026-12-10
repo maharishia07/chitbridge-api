@@ -2,18 +2,18 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 710,
+  "routes": 712,
   "no_does": 1,
   "not_started": 0,
   "partial": 0,
-  "meets": 710,
+  "meets": 712,
   "columns": {
    "strict_input": {
-    "applies": 364,
+    "applies": 366,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 710,
+    "applies": 712,
     "failing": 0
    },
    "foreign_id_404": {
@@ -29,7 +29,7 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 710,
+    "applies": 712,
     "failing": 0
    }
   },
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 710,
-    "failing": 521
+    "applies": 712,
+    "failing": 522
    },
    "role_matrix": {
-    "applies": 710,
-    "failing": 645
+    "applies": 712,
+    "failing": 647
    },
    "junk_fuzz": {
-    "applies": 710,
-    "failing": 69
+    "applies": 712,
+    "failing": 71
    },
    "resource_cap": {
-    "applies": 710,
+    "applies": 712,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 412,
-    "failing": 358
+    "applies": 414,
+    "failing": 360
    },
    "stale_write_refused": {
     "applies": 64,
     "failing": 62
    },
    "documented_example": {
-    "applies": 710,
-    "failing": 708
+    "applies": 712,
+    "failing": 710
    },
    "paged_read": {
     "applies": 80,
@@ -3254,7 +3254,7 @@
    "owner_area": "signin-provider",
    "owner_agent": "cb-security",
    "file": "routes/signin-provider.js",
-   "line": 223,
+   "line": 228,
    "hash": "15900ae8e4b2bb16",
    "does": "A link id and the person's PIN or a fresh code (signed-in person) -> we disconnect that provider account unless it is the only way in or the business requires it -> a done answer, or a refusal in words.",
    "errors": {
@@ -35969,7 +35969,7 @@
    "owner_agent": "cb-security",
    "file": "routes/signin-provider.js",
    "line": 190,
-   "hash": "d776c008e6d01246",
+   "hash": "af370e904ed14a9f",
    "does": "The provider's answer and the start cookie -> we check the answer end to end, spend the start row, find any links and keep a 60-second handoff -> a redirect to the sign-in page with a one-time code (or a reason).",
    "errors": {
     "count": 2,
@@ -36066,7 +36066,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: hash moved by the SSO connect step (fix/sso-1129 0c34c443f): a start row with intent link ends in finishLinkVisit (nothing written, a one-time #k= confirm code or a #c= word) instead of the sign-in hand-off; the sign-in path (#h=) is unchanged; still a 302 only and the same 404s.",
+    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: hash moved by the SSO connect step (fix/sso-1129 0c34c443f): a start row with intent link ends in finishLinkVisit (nothing written, a one-time #k= confirm code or a #c= word) instead of the sign-in hand-off; the sign-in path (#h=) is unchanged; still a 302 only and the same 404s. | re-signed 2026-12-10 PR#1782 (SEC-112 P1b, cb-api, head 8d759175a): handler diff origin/develop...HEAD read in routes/signin-provider.js; the only changes are where the 302 lands: a sign-in visit (and its #h= code) now goes to the front door (provider.webDoorUrl, from PUBLIC_WEB_BASE config, never from the request) and a refusal of a link visit (intent link) stays on the Settings page via refuseVisit(..., onSettings); no user input reaches the redirect target, still a 302 only with #e=<CODE>, same 404/422 problems, same codes; 13 machine columns true on the regenerated register; not a pure move, read by hand. Business owner: cb-security (signin-provider).",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -36214,8 +36214,8 @@
    "owner_area": "signin-provider",
    "owner_agent": "cb-security",
    "file": "routes/signin-provider.js",
-   "line": 217,
-   "hash": "131065bebe6c5300",
+   "line": 222,
+   "hash": "a91cd2929220ff02",
    "does": "Nothing in (signed-in person) -> we read the provider accounts this person has connected and which providers can be connected here -> the links (never a subject or issuer), the providers and the re-proof the person can give.",
    "errors": {
     "count": 2,
@@ -36316,7 +36316,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: NEW route, SEC-112 P1a/P1b (fix/sso-1129 0c34c443f, signin split, Athi 17 Nov: SEC-112 P0-P2 un-parked); handlers in routes/signin-provider-handoff.js and routes/signin-provider-connect.js read in full: a signed-in PERSON (a key is refused 403 KEY_CANNOT_SIGN_IN) reads their own connected provider accounts and the providers that can be connected here; never a subject or issuer; 401, 403, 503 declared and tested (a fault is the one 503 SIGNIN_UNAVAILABLE, so a 500 cannot be answered: cannot_answer entry), answer shape closed, trips line hand-counted (live measure pending, cb-speed).",
+    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: NEW route, SEC-112 P1a/P1b (fix/sso-1129 0c34c443f, signin split, Athi 17 Nov: SEC-112 P0-P2 un-parked); handlers in routes/signin-provider-handoff.js and routes/signin-provider-connect.js read in full: a signed-in PERSON (a key is refused 403 KEY_CANNOT_SIGN_IN) reads their own connected provider accounts and the providers that can be connected here; never a subject or issuer; 401, 403, 503 declared and tested (a fault is the one 503 SIGNIN_UNAVAILABLE, so a 500 cannot be answered: cannot_answer entry), answer shape closed, trips line hand-counted (live measure pending, cb-speed). | re-signed 2026-12-10 PR#1782 (SEC-112 P1b, cb-api, head 8d759175a): answer now also carries top-level contact (contract lib/signin-provider-contract.js, maybeText, in the closed out schema); routes/signin-provider-connect.js list() sets it from the caller own identity row (identityIdOf(req) via rowsOfCandidates), the signed-in person own address only, never another person or a provider value, empty string when none; auth + personOnly unchanged (401/403), Cache-Control no-store and Pragma no-cache already set before any read, so the address is not cached; links still carry no subject or issuer; tests/signin-provider-connect.test.cjs line 58 asserts the exact key set including contact and the no-store header; 13 machine columns true on the regenerated register. Business owner: cb-security (signin-provider).",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -82741,6 +82741,263 @@
    }
   },
   {
+   "key": "POST /api/signin/provider/choose",
+   "method": "POST",
+   "path": "/api/signin/provider/choose",
+   "owner_area": "signin-provider",
+   "owner_agent": "cb-security",
+   "file": "routes/signin-provider.js",
+   "line": 216,
+   "hash": "5f95ea576e6c649e",
+   "does": "A ticket from the chooser step and the id of one of its accounts (public, this device) -> we spend the ticket and start that account's session -> the same answer as the code sign-in, or a refusal in words.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     400,
+     401,
+     403,
+     404,
+     500,
+     503
+    ],
+    "codes": []
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    404,
+    500,
+    503
+   ],
+   "notes": [],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": true,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-10 PR#1782 (SEC-112 P1b, head 88615c2ff): NEW route; register regenerated in a temp copy of the head with the box-generated contract/hardening rows of e70ac00fb applied (derived files stay out of the PR), 13 machine columns true. Handler choose in routes/signin-provider-handoff.js read in full: the chooser ticket from the 409 CHOOSE_IDENTITY answer plus the id of one of its accounts, device-bound and single use (tickets.take); a made-up, spent, other-device or wrong-kind ticket or an id not among its links is the one blind refusal SSO_HANDOFF; then the same checks as a one-link hand-off and the ONE session writer, answered as POST /verify answers; a fault of ours is 503 SIGNIN_UNAVAILABLE. Refusals 401/403/404/503 come from the door table (declaresStatuses), 400 from the closed body schema, 500 is the unnamed session-writer fault; every declared status has a named scene in tests/api-problem-signin-provider.test.cjs (choose 403/404/500 added), strict_input proved by the generator. No token or subject in any refusal. Business owner: cb-security (signin-provider).",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 22,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/signin/provider/connect",
+   "method": "POST",
+   "path": "/api/signin/provider/connect",
+   "owner_area": "signin-provider",
+   "owner_agent": "cb-security",
+   "file": "routes/signin-provider.js",
+   "line": 218,
+   "hash": "f0f5936e6e616b37",
+   "does": "The ticket the provider left on this device (signed-in person who has just proved an account or registered) -> we spend it and connect that provider identity to this account -> a done answer, or a refusal in words.",
+   "errors": {
+    "count": 2,
+    "statuses": [
+     400,
+     401,
+     403,
+     409,
+     500,
+     503
+    ],
+    "codes": [
+     "KEY_CANNOT_SIGN_IN",
+     "SIGNIN_UNAVAILABLE"
+    ]
+   },
+   "reads": [],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    409,
+    500,
+    503
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-10 PR#1782 (SEC-112 P1b, head 88615c2ff): NEW route; register regenerated in a temp copy of the head with the box-generated contract/hardening rows of e70ac00fb applied (derived files stay out of the PR), 13 machine columns true. Handler confirmTicket in routes/signin-provider-connect.js read in full: a signed-in PERSON (auth, personOnly; a key is 403 KEY_CANNOT_SIGN_IN) spends the connect ticket the provider round trip left; same device, session issued within 5 minutes, the shop switch, one link per account; the provider subject comes only from the ticket, never from the body; a bad, spent or other-device ticket or a stale session is the one blind 403 LINK_CONFIRM_FAILED (SIGNIN_REFUSED is mapped to it); a clash is 409; a fault is the guarded 503 SIGNIN_UNAVAILABLE so 500 cannot be answered (cannot_answer in api-hardening-scope.json); every other declared status has a named scene (connect 409/503 added). Business owner: cb-security (signin-provider).",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 8,
+    "wire": null,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "POST /api/signin/provider/handoff",
    "method": "POST",
    "path": "/api/signin/provider/handoff",
@@ -82748,7 +83005,7 @@
    "owner_agent": "cb-security",
    "file": "routes/signin-provider.js",
    "line": 213,
-   "hash": "6d61ccc693e5c6fc",
+   "hash": "97b9d4bb6b1d46d8",
    "does": "A one-time code from the provider hand-off and this device's id -> we spend the code, find the one account connected to that provider identity and start its session -> the same answer as the code sign-in, or a refusal in words.",
    "errors": {
     "count": 0,
@@ -82850,14 +83107,14 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: NEW route, SEC-112 P1a/P1b (fix/sso-1129 0c34c443f, signin split, Athi 17 Nov: SEC-112 P0-P2 un-parked); handlers in routes/signin-provider-handoff.js and routes/signin-provider-connect.js read in full: the 60-second single-use #h= code is spent in the first read, the device must be the one that started, one connected account is signed in through the ONE session writer (identity-auth issueToken) and answered as POST /verify answers, nobody is created and no e-mail finds an account; refusals 400/401/403/404/409/503 come from the door table and are declared by declaresStatuses, 429 is the limiter's and published only, 500 is the session writer's unnamed fault; every refusal is tested by a named scene (api-problem-signin-provider 355 checks 0 failed on sit-grund 2026-11-25), codes registered, body schema closed, trips line hand-counted (live measure pending, cb-speed).",
+    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: NEW route, SEC-112 P1a/P1b (fix/sso-1129 0c34c443f, signin split, Athi 17 Nov: SEC-112 P0-P2 un-parked); handlers in routes/signin-provider-handoff.js and routes/signin-provider-connect.js read in full: the 60-second single-use #h= code is spent in the first read, the device must be the one that started, one connected account is signed in through the ONE session writer (identity-auth issueToken) and answered as POST /verify answers, nobody is created and no e-mail finds an account; refusals 400/401/403/404/409/503 come from the door table and are declared by declaresStatuses, 429 is the limiter's and published only, 500 is the session writer's unnamed fault; every refusal is tested by a named scene (api-problem-signin-provider 355 checks 0 failed on sit-grund 2026-11-25), codes registered, body schema closed, trips line hand-counted (live measure pending, cb-speed). | re-signed 2026-12-10 PR#1782 (SEC-112 P1b, cb-api, head 58ce7312e): diff origin/develop...HEAD read for routes/signin-provider-handoff.js, lib/signin-provider-door.js, lib/signin-provider-contract.js; register regenerated at head, hash 97b9d4bb6b1d46d8, 13 machine columns true. Changed answer: no link, an e-mail the provider did not confirm, or several links is no longer 403 SSO_NOT_LINKED/SSO_EMAIL_UNVERIFIED/SSO_MANY but 200 {step:connect,ticket,provider,label,hint,suggestions} or 409 CHOOSE_IDENTITY (M14 body with choices+ticket, status already declared); the 200 step is blind (same keys with or without an account behind the e-mail, tested F3), carries no token and no subject, and the ticket is device-bound and single use (tickets.take). The last commit only split helpers (ourFault, refusedAndNoted, chosenLink), read as same behaviour. Output schema widened with the optional step keys; docs/contracts/web-api.json has no row for this route. Business owner: cb-security (signin-provider). | re-signed 2026-12-10 PR#1782 head 88615c2ff (cb-api): hash unchanged 97b9d4bb6b1d46d8 against the register regenerated at the head; routes/signin-provider-handoff.js not edited since 58ce7312e; the later changes to routes/signin.js (ask: e-mail lookup narrowed to entities), lib/identity-auth.js (byContact finds an employee by e-mail) and routes/signin-provider-connect.js (links answer carries contact, a regex fix) are not read by the hand-off handler, so its answer, statuses and codes are as signed; 13 machine columns true with the new scenes for 403.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
-    "trips": 20,
+    "trips": 24,
     "wire": null,
     "screens": []
    },
@@ -82875,7 +83132,7 @@
    "owner_area": "signin-provider",
    "owner_agent": "cb-security",
    "file": "routes/signin-provider.js",
-   "line": 221,
+   "line": 226,
    "hash": "54755884cf9648a6",
    "does": "The one-time code from the connect step (signed-in person) -> we check it is this person's own session and device and write the link -> a done answer, or a refusal in words.",
    "errors": {
@@ -83006,7 +83263,7 @@
    "owner_area": "signin-provider",
    "owner_agent": "cb-security",
    "file": "routes/signin-provider.js",
-   "line": 219,
+   "line": 224,
    "hash": "cb72b45a3fb0e743",
    "does": "A provider and the person's PIN or a fresh code (signed-in person) -> we re-check the person and make a one-use address that starts connecting that provider to this account -> the address, or a refusal in words.",
    "errors": {
