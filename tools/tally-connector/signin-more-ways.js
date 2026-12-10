@@ -26,6 +26,17 @@
       SSO_HANDOFF: 'That took too long. Start again.',
       fallback: 'That did not finish. Nothing was connected.'
     },
+    /* P1b: the connect-or-register screen (the SAME sentences for everyone: nothing here says whether an account holds the e-mail) */
+    step: {
+      connect: 'Enter your ChitBridge code or PIN to connect {label}, or register a new business.',
+      noShop: 'No shop is linked to this account yet. Register your business, or ask your shop owner to add you.',
+      registerNew: 'Register a new business',
+      registering: 'Signing up with {label}. Choose your User ID, confirm your e-mail with the code we send, then set a PIN.',
+      connected: '{label} is connected. You can sign in with it next time.',
+      notConnected: 'You are signed in, but {label} could not be connected. You can add it later under Settings.',
+      or: 'or',
+      newHere: 'New here? Start your business'
+    },
     /* SSO-1129 P1a: what a provider sign-in that did not finish says (the api's #e= codes and the hand-off's refusals); the fall-back is always the code */
     sso: {
       SSO_STATE: 'That sign-in took too long or was already used. Start again.',
@@ -92,7 +103,12 @@
     register: { google: ['Sign up with Google', 'Google sign-up is being switched on.'], microsoft: ['Sign up with Microsoft', 'Microsoft sign-up is being switched on.'] }
   };
   var SOON_ID = { signin: { google: 'SCR054-B11', microsoft: 'SCR054-B12' }, register: { google: 'SCR053-B03', microsoft: 'SCR053-B04' } };
-  function soonRow(intent, skip, live, addCss) {
+  /** the divider between the provider door(s) and the e-mail / mobile form (the leaders: the provider first, then "or") */
+  function orRow(kind) {
+    return '<p class="cbsi-or" role="separator" data-testid="' + kind + '-or"><span>' + WORDS.step.or + '</span></p>';
+  }
+  /** soonParts(intent, skip, live, addCss) → { top, more }: top = the LIVE provider buttons then the "or" divider (draw above the form); more = the greyed doors folded into one line (draw below). One component for sign-in and registration. */
+  function soonParts(intent, skip, live, addCss) {
     var kind = SOON[intent] ? intent : 'signin';
     addCss(); /* the registration page draws this without ever mounting the window */
     var skipped = skip || [];
@@ -103,8 +119,8 @@
       })
       .forEach(function (key) {
         var words = SOON[kind][key];
-        if (kind === 'signin' && (live || []).indexOf(key) >= 0)
-          real.push('<button data-cbsid="' + SOON_ID[kind][key] + '" type="button" class="cbsi-m" data-cbsi="provider" data-provider="' + key + '" data-testid="signin-' + key + '">' + words[0] + '</button>');
+        if ((live || []).indexOf(key) >= 0)
+          real.push('<button data-cbsid="' + SOON_ID[kind][key] + '" type="button" class="cbsi-m cbsi-pv" data-cbsi="provider" data-provider="' + key + '" data-testid="' + (kind === 'register' ? 'register-' : 'signin-') + key + '">' + words[0] + '</button>');
         else
           grey.push(
             '<button data-cbsid="' + SOON_ID[kind][key] + '" type="button" class="cbsi-m cbsi-soon" disabled aria-disabled="true" data-testid="' + kind + '-' + key + '-soon" title="' + words[1] + '">' +
@@ -113,7 +129,15 @@
       });
     /* 1129 (390x844 scrolled 36 px): the greyed doors fold into ONE line, as the leaders do (More ways to sign in); a live provider stays a visible button */
     var more = grey.length ? '<details class="cbsi-more" data-testid="' + kind + '-more"><summary>More ways to ' + (kind === 'register' ? 'sign up' : 'sign in') + '</summary>' + grey.join('') + '</details>' : '';
-    return real.length + grey.length ? '<div class="cbsi-soonrow" data-testid="' + kind + '-sso-soon">' + real.join('') + more + '</div>' : '';
+    return {
+      top: real.length ? '<div class="cbsi-soonrow" data-testid="' + kind + '-sso-live">' + real.join('') + '</div>' + orRow(kind) : '',
+      more: more ? '<div class="cbsi-soonrow" data-testid="' + kind + '-sso-soon">' + more + '</div>' : ''
+    };
+  }
+  /** the whole row in one string (a host that keeps the old single slot); the page layout uses soonParts */
+  function soonRow(intent, skip, live, addCss) {
+    var parts = soonParts(intent, skip, live, addCss);
+    return parts.top + parts.more;
   }
   /** is this a provider the sign-in window offers (google, microsoft)? */
   function isKey(key) {
@@ -148,6 +172,17 @@
     else LANDED = landed; /* a connect result belongs to Settings, not to a sign-in window */
   }
 
-  engine.provider = { words: WORDS, take: take, soonRow: soonRow, isKey: isKey, start: start, ask: askProviders, arrive: arrive };
+  /** the api's list of ready provider keys, for a page that has no sign-in window (the registration form): cb(keys) once; an answer that is not well formed is no key */
+  function liveKeys(apiBase, cb) {
+    if (typeof root.fetch !== 'function') return;
+    root.fetch((apiBase || '') + '/api/signin/providers', { cache: 'no-store' })
+      .then(function (reply) { return reply.json(); })
+      .then(function (j) {
+        var body = j && j.body ? j.body : j;
+        cb(((body && body.providers) || []).filter(function (item) { return item && item.live === true && isKey(item.key); }).map(function (item) { return item.key; }));
+      })
+      .catch(function (err) { if (root.cbQuiet) root.cbQuiet('signin:providers', err); });
+  }
+  engine.provider = { words: WORDS, take: take, soonRow: soonRow, soonParts: soonParts, liveKeys: liveKeys, isKey: isKey, start: start, ask: askProviders, arrive: arrive };
   if (typeof module !== 'undefined' && module.exports) module.exports = engine.provider;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);

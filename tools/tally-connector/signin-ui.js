@@ -111,10 +111,11 @@
   var providerApi = E.provider;
   if (!providerApi) {
     root.console.warn('SIGNIN_PROVIDER_MODULE_MISSING: /app/signin-more-ways.js was not loaded before /app/signin-ui.js; no provider sign-in is offered');
-    providerApi = { words: { connect: {}, sso: {} }, take: function () { return null; }, soonRow: function () { return ''; }, isKey: function () { return false; }, start: function () { return ''; }, ask: function () {}, arrive: function () {} };
+    providerApi = { words: { connect: {}, sso: {}, step: {} }, take: function () { return null; }, soonRow: function () { return ''; }, soonParts: function () { return { top: '', more: '' }; }, isKey: function () { return false; }, start: function () { return ''; }, ask: function () {}, arrive: function () {} };
   }
   WORDS.connect = providerApi.words.connect;
   WORDS.sso = providerApi.words.sso;
+  WORDS.step = providerApi.words.step;
   /**
    * ⭐ THE METHOD SLOTS (DECISIONS 2026-10-08: every sign-in method lives only in CBSignin). A slot is CONFIG, hidden by default:
    * a button is drawn only when the host switches the slot on (contract.methods[name] === true) AND gives onMethod — so nothing on
@@ -130,6 +131,13 @@
   /* the provider doors (the "More ways to sign in" row, the address to the provider) are /app/signin-ui.js's other half: app/signin-more-ways.js */
   function soonRow(intent, skip, live) {
     return providerApi.soonRow(intent, skip, live, addCss);
+  }
+  function soonParts(intent, skip, live) {
+    return providerApi.soonParts(intent, skip, live, addCss);
+  }
+  /** a sentence of the connect-or-register screen with {label} filled in */
+  function stepSaid(W, name, label) {
+    return String((W.step && W.step[name]) || '').replace('{label}', label || 'that account');
   }
   function providerStart(c, key) {
     return providerApi.start(c, key, deviceOf(c));
@@ -248,6 +256,8 @@
       return env.post('/api/signin/provider/handoff', { code: String(code) }).then(function (reply) {
         var answer = reply.body || {};
         var W = env.W;
+        if (reply.status === 200 && answer.step === 'connect' && answer.ticket) return connectStep(answer);
+        if (reply.status === 409 && answer.code === 'CHOOSE_IDENTITY' && answer.ticket && Array.isArray(answer.choices) && answer.choices.length) return env.set({ busy: false, at: 'choose', choices: answer.choices, provTicket: String(answer.ticket), said: '' });
         if (verifyRefused(reply, answer, env.c)) return env.set({ busy: false, why: W.sso[answer.code] || answer.detail || answer.message || W.sso.fallback });
         var session = sessionOf(answer);
         env.S.answer = answer;
@@ -255,7 +265,51 @@
         return env.signedIn(session, answer);
       });
     }
-    return { setLive: setLive, providerHandoff: providerHandoff };
+    /** P1b: the person is NOT linked (or the provider did not confirm the e-mail): nothing is matched on the provider's word. The ordinary sign-in follows (a code is mailed to the hint, blind, as the box always does)
+     *  and the account it proves spends the ticket (spendTicket, in signedIn). The one screen says the same words whether or not an account holds that e-mail. */
+    function connectStep(answer) {
+      var hint = answer.hint || {};
+      env.set({ busy: false, at: 'out', why: '', typed: String(hint.email || ''), connect: { ticket: String(answer.ticket), provider: String(answer.provider || ''), label: String(answer.label || answer.provider || ''), hint: hint, suggestions: answer.suggestions || [] } });
+      return hint.email && env.ask ? env.ask(String(hint.email)) : env.S;
+    }
+    /** the chooser's pick when the choices came from a provider ticket: POST /provider/choose, answered as a code sign-in is */
+    function providerChoose(id) {
+      var ticket = env.S.provTicket;
+      env.set({ busy: true, why: '' });
+      return env.post('/api/signin/provider/choose', { ticket: ticket, id: String(id) }).then(function (reply) {
+        var answer = reply.body || {};
+        if (verifyRefused(reply, answer, env.c)) return env.set({ busy: false, at: 'out', provTicket: null, why: env.W.sso[answer.code] || answer.detail || answer.message || env.W.sso.fallback });
+        var session = sessionOf(answer);
+        env.S.answer = answer;
+        env.S.provTicket = null;
+        if (answer.requires_pin_setup === true) return env.set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: session, said: env.W.setWhy });
+        return env.signedIn(session, answer);
+      });
+    }
+    /** the proof is done and the session is open: the ticket (if the person came through a provider) is spent for THIS account; the screen says what happened */
+    function spendTicket(session) {
+      var held = env.S.connect;
+      if (!held) return Promise.resolve('');
+      env.S.connect = null;
+      var label = held.label;
+      return env.post('/api/signin/provider/connect', { ticket: held.ticket }, session.token).then(
+        function (reply) { return reply.status >= 200 && reply.status < 300 ? stepSaid(env.W, 'connected', label) : stepSaid(env.W, 'notConnected', label); },
+        function () { return stepSaid(env.W, 'notConnected', label); }
+      );
+    }
+    /** "Register a new business": the ticket and the hint go to the registration form (this tab only), which prefills from them */
+    function registerWithTicket() {
+      var held = env.S.connect;
+      if (!held) return false;
+      try {
+        root.sessionStorage.setItem('cb_sso_reg', JSON.stringify(held));
+      } catch (failure) {
+        if (typeof root.cbQuiet === 'function') root.cbQuiet('signin: the provider ticket could not be kept for registration', failure);
+        return false;
+      }
+      return true;
+    }
+    return { setLive: setLive, providerHandoff: providerHandoff, providerChoose: providerChoose, spendTicket: spendTicket, registerWithTicket: registerWithTicket };
   }
   /* ── the state machine ──────────────────────────────────────────────────────────────────────────────────────────── */
   function machine(c, io) {
@@ -283,7 +337,9 @@
       local: null,
       viaLine: false,
       localPin: false,
-      live: [] /* providers the api says are ready (GET /api/signin/providers, live:true) */
+      live: [], /* providers the api says are ready (GET /api/signin/providers, live:true) */
+      connect: null, /* P1b: the provider ticket + hint of a person who is not linked yet (spent by the account they prove) */
+      provTicket: null /* P1b: the ticket of a chooser that came from a provider (several linked accounts) */
     };
     var list = c.local && typeof c.local.find === 'function' && typeof c.local.check === 'function' ? c.local : null;
     function onLine() {
@@ -366,6 +422,7 @@
     /** the person picked an account from the list the server gave AFTER a correct secret: verify again with the STORED id and the same secret */
     function choose(i) {
       var ch = S.choices[i];
+      if (S.provTicket && ch && !S.busy) return providerDoors.providerChoose(ch.id); /* the choices came from a provider ticket (several accounts linked to it) */
       if (S.busy || !ch || !held) return Promise.resolve(S); /* a second tap while the first verify is out must not repost the one-time code */
       return sendVerify(String(ch.id), held);
     }
@@ -466,6 +523,7 @@
     function signedIn(s, answer) {
       keep(c, s, io.store);
       set({ busy: false, at: 'in', session: s, token: s.token, local: null, viaLine: false, said: W.signedIn(s.name || s.person.id || '') });
+      if (S.connect) providerDoors.spendTicket(s).then(function (said) { if (said) set({ said: said }); });
       if (typeof c.onIn === 'function') {
         try {
           c.onIn(s, answer || null);
@@ -516,7 +574,7 @@
       held = null;
       return set({ at: 'out', typed: '', kind: '', need: '', resolved: '', choices: [], why: '', said: '', token: null, local: null });
     }
-    var providerDoors = providerSteps({ S: S, set: set, post: post, c: c, W: W, signedIn: signedIn });
+    var providerDoors = providerSteps({ S: S, set: set, post: post, c: c, W: W, signedIn: signedIn, ask: function (id) { return askFor(id); } });
     return {
       state: function () {
         return S;
@@ -546,6 +604,7 @@
       refuse: refuse,
       setLive: providerDoors.setLive,
       providerHandoff: providerDoors.providerHandoff,
+      registerWithTicket: providerDoors.registerWithTicket,
       online: onLine,
       methods: function () {
         return methodsOn(c);
@@ -574,6 +633,8 @@
     '.cbsi .cbsi-in{margin:0;padding:12px 14px;border-radius:10px;background:var(--green-t,#E8F4ED);border:1px solid var(--green-b,#A9D3BC);color:var(--green-d,#0D4A2B);font-weight:600}' +
     '.cbsi .cbsi-ch{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 13px;border:1px solid var(--line,#DDD6C6);border-radius:10px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;text-align:start;width:100%}' +
     '.cbsi .cbsi-ch b{font-weight:700}.cbsi .cbsi-ch span{color:var(--muted,var(--grey,#5E594D));font-size:13px}' +
+    '.cbsi-or{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;color:var(--muted,var(--grey,#5E594D))}.cbsi-or:before,.cbsi-or:after{content:"";flex:1;border-top:1px solid var(--line,#DDD6C6)}' +
+    '.cbsi-soonrow .cbsi-pv{background:var(--card,#fff);color:var(--ink,#1D1B16);border-color:var(--line,#DDD6C6)}' +
     '.cbsi .cbsi-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}';
   var cssDone = false;
   function addCss() {
@@ -609,6 +670,16 @@
     var address = providerStart(context, node.getAttribute('data-provider'));
     if (address && root.location) root.location.assign(address);
   }
+  /** P1b: the one connect-or-register sentence (the same for everyone), and, once a proof failed, the sentence that says an unknown account is given no shop */
+  function connectBanner(m, S) {
+    if (!S.connect) return '';
+    var W = m.words;
+    return '<p class="cbsi-said" data-testid="signin-connect">' + esc(stepSaid(W, 'connect', S.connect.label)) + '</p>' + (S.why ? '<p class="cbsi-said" data-testid="signin-noshop">' + esc(W.step.noShop) + '</p>' : '');
+  }
+  /** P1b: "Register a new business" (the ticket goes to the registration form) — a link when the host knows where registration is */
+  function connectRegister(W, S) {
+    return '<button data-cbsid="SCR054-B13" type="button" class="cbsi-ln" data-cbsi="register-provider" data-testid="signin-register-provider">' + esc(W.step.registerNew) + '</button>';
+  }
   function paint(host, m, c) {
     var S = m.state(),
       W = m.words,
@@ -617,11 +688,14 @@
     var busy = S.busy ? ' disabled' : '';
     if (S.at === 'out') {
       var slots = methodSlotsHtml(m, c, S);
+      var door = !S.connect && c.need !== 'customer' && c.surface !== 'till' && c.surface !== 'shop' ? soonParts('signin', m.methods(), S.live) : { top: '', more: '' };
       h =
         '<h2>' +
         esc(W.title) +
         '</h2>' +
         why +
+        connectBanner(m, S) +
+        door.top +
         '<label>' +
         esc(W.id) +
         '<input data-cbsid="SCR054-I01" name="id" data-testid="signin-id" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" value="' +
@@ -633,9 +707,8 @@
         esc(S.busy ? W.working : W.go) +
         '</button>' +
         slots +
-        (c.registerHref
-          ? '<a class="cbsi-ln" data-cbsi="register" data-testid="signin-register" href="' + esc(c.registerHref) + '">' + esc(W.register) + '</a>'
-          : '');
+        door.more +
+        (S.connect ? connectRegister(W, S) : c.registerHref ? '<a class="cbsi-ln" data-cbsi="register" data-testid="signin-register" href="' + esc(c.registerHref) + '">' + esc(W.step.newHere || W.register) + '</a>' : '');
     } else if (S.at === 'choose') {
       h =
         '<h2>' +
@@ -667,6 +740,7 @@
         esc(W.title) +
         '</h2>' +
         (S.said ? '<p class="cbsi-said" data-testid="signin-said">' + esc(S.said) + '</p>' : '') +
+        connectBanner(m, S) +
         why +
         '<label>' +
         esc(local ? W.localPin : W.secret) +
@@ -686,7 +760,8 @@
         (local && m.online() ? '<button data-cbsid="SCR054-B07" type="button" class="cbsi-ln" data-cbsi="line" data-testid="signin-line">' + esc(W.line) + '</button>' : '') +
         '<button data-cbsid="SCR054-B08" type="button" class="cbsi-ln" data-cbsi="back" data-testid="signin-back">' +
         esc(W.back) +
-        '</button></div>';
+        '</button></div>' +
+        (S.connect ? connectRegister(W, S) : '');
     } else if (S.at === 'setpin') {
       var lp = !!S.localPin;
       h =
@@ -735,6 +810,17 @@
 
   /* R45 (WALK-REG 2026-10-16): a register door on THIS page (settings.html#/new from settings.html) only moved the hash — the page had
    already chosen sign-in, so the form never came until a reload. Same page, other hash → load it afresh; another page → the plain link. */
+  /** P1b: the provider ticket goes to the registration form (this tab), then the browser follows to registration */
+  function goRegisterWithTicket(m, c) {
+    if (!m.registerWithTicket()) return;
+    try {
+      var to = new URL(c.registerHref || '/settings.html#/new', root.location.href);
+      root.location.href = to.href;
+      if (to.pathname === root.location.pathname) root.location.reload();
+    } catch (err) {
+      if (root.cbQuiet) root.cbQuiet('signin:register', err);
+    }
+  }
   function goRegister(e, link) {
     try {
       var to = new URL(link.href, root.location.href),
@@ -782,6 +868,7 @@
       else if (k === 'method' && typeof c.onMethod === 'function') c.onMethod(node.getAttribute('data-method'));
       else if (k === 'provider') openProvider(c, node);
       else if (k === 'register') goRegister(e, node);
+      else if (k === 'register-provider') goRegisterWithTicket(m, c);
     }
     function onInput(e) {
       if (host.contains(e.target) && e.target.name === 'id') m.typed(e.target.value);
@@ -821,6 +908,7 @@
   E.transport = httpPost; /* the default transport, for a host that wraps it (the till: "offline" said in words first) */
   E.METHODS = METHODS;
   E.soonRow = soonRow;
+  E.soonParts = soonParts;
   E.providerStart = providerStart;
   E.WORDS = WORDS;
   if (typeof module !== 'undefined' && module.exports) module.exports = E;
