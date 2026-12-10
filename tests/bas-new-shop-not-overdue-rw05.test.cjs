@@ -45,8 +45,8 @@ const labelsOf = (list) => list.map((item) => item.label.slice(0, 7) + '|' + ite
   assert.strictEqual(Reg.registrationDayIn({ registered_on: '2026-07-01', created: TODAY }, false), '2026-07-01', 'the owner\'s own day wins');
 
   await withStore(NO_ENTRY, async () => {
-    const owedFrom = await BS.owedFromOf(handleOf(CREATED_TODAY), 'E', SETTING);
-    assert.strictEqual(owedFrom, TODAY, 'A: owed from the day the shop was created');
+    const picked = await BS.owedFromOf(handleOf(CREATED_TODAY), 'E', SETTING), owedFrom = picked.day;
+    assert.deepStrictEqual(picked, { day: TODAY, ground: 'created' }, 'A: owed from the day the shop was created, and the helper says that was the ground');
     assert.deepStrictEqual(R.overdueReturns(pack, TODAY, ['2026-27'], () => false, owedFrom, 'quarterly'), [], 'A: no overdue BAS (RED before the fix: FY27 Q1 due 28 Oct)');
     const table = GST.periodsFor(pack, { fy: '2026-27', frequency: 'quarterly' }).periods;
     const owed = await Reg.owedPeriods(handleOf(CREATED_TODAY), 'E', table, owedFrom);
@@ -57,22 +57,32 @@ const labelsOf = (list) => list.map((item) => item.label.slice(0, 7) + '|' + ite
   });
 
   await withStore(JULY_ENTRY, async () => {
-    const owedFrom = await BS.owedFromOf(handleOf(CREATED_TODAY), 'E', SETTING);
-    assert.strictEqual(owedFrom, '2026-07-01', 'B: owed from the first entry month');
+    const picked = await BS.owedFromOf(handleOf(CREATED_TODAY), 'E', SETTING), owedFrom = picked.day;
+    assert.deepStrictEqual(picked, { day: '2026-07-01', ground: 'books' }, 'B: owed from the first entry month (the books start won)');
     assert.deepStrictEqual(labelsOf(R.overdueReturns(pack, TODAY, ['2026-27'], () => false, owedFrom, 'quarterly')), ['FY27 Q1|2026-10-28'], 'B: FY27 Q1 due 28 Oct 2026 is overdue');
   });
 
   await withStore(NO_ENTRY, async () => {
-    const owedFrom = await BS.owedFromOf(handleOf({ registered_on: '2026-07-01', created: TODAY }), 'E', SETTING);
+    const owedFrom = (await BS.owedFromOf(handleOf({ registered_on: '2026-07-01', created: TODAY }), 'E', SETTING)).day;
     assert.strictEqual(owedFrom, '2026-07-01', 'C: the owner\'s registration day');
     assert.strictEqual(R.overdueReturns(pack, TODAY, ['2026-27'], () => false, owedFrom, 'quarterly').length, 1, 'C: registered since 1 Jul, so Q1 is owed and overdue');
   });
 
-  const marked = (gov, booksStart) => B.markBeforeBooks(MONTHS, BS.owedFromIn(SETTING, booksStart, gov));
+  const marked = (gov, booksStart) => B.markBeforeBooks(MONTHS, BS.owedFromIn(SETTING, booksStart, gov).day);
+
+  /* the To do sentence names the ground the ONE helper picked, never a second calculation */
+  const sentence = (ground, start) => { const rows = []; BS.addOutsideRow((kind, count, words) => rows.push(words), [{ period: '2026-Q1', label: 'FY27 Q1', start: '2026-07-01', end: '2026-09-30' }], start, 'BAS', ground); return rows[0]; };
+  const gst = BS.owedFromIn(SETTING, null, { registered_on: '2026-12-10', created: '2026-12-10' });
+  assert.deepStrictEqual(gst, { day: '2026-12-10', ground: 'registered_on' }, 'GST registered 10 Dec is later than the 1 Jul books start: it won');
+  assert.ok(/^You registered for GST on 10 Dec 2026, so BAS FY27 Q1 is before that./.test(sentence(gst.ground, gst.day)), 'GST ground wording: ' + sentence(gst.ground, gst.day));
+  const later = BS.owedFromIn(Object.assign({}, SETTING, { enabled_at: '2026-11-01T00:00:00.000Z' }), null, { registered_on: '2026-07-01', created: TODAY });
+  assert.deepStrictEqual(later, { day: '2026-11-01', ground: 'books' }, 'books switched on 1 Nov after a 1 Jul registration: the books start won');
+  assert.ok(/^Your books start on 1 Nov 2026, so BAS FY27 Q1 is before your books./.test(sentence(later.ground, later.day)), 'books ground wording: ' + sentence(later.ground, later.day));
+  assert.ok(/^You set this shop up here on 10 Dec 2026, so BAS FY27 Q1 is before that./.test(sentence('created', TODAY)), 'created ground wording');
   assert.strictEqual(P.basOf(SETTING, TODAY, marked(CREATED_TODAY, null)).overdue, null, 'firm A: no overdue BAS for a client set up today');
   assert.ok(P.basOf(SETTING, TODAY, marked(CREATED_TODAY, { start_date: '2026-07-01' })).overdue, 'firm B: a client with Q1 entries is overdue');
 
   const practice = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-practice.js'), 'utf8');
   assert.ok(/books-start'\)\.owedFromIn\(/.test(practice), 'the firm row reads the one owedFromIn');
-  for (const name of ['the stand-in day reads: no entry created, entry none, owner day wins', 'A: a shop set up today has no overdue BAS (To do, BAS list, Year close)', 'B: a shop with a July entry has FY27 Q1 overdue, due 28 Oct', 'C: the owner registration day keeps Q1 overdue', 'the firm row reads the same day both ways']) console.log('   ok   ' + name);
+  for (const name of ['the To do sentence names the registration day or the books start, whichever won', 'the stand-in day reads: no entry created, entry none, owner day wins', 'A: a shop set up today has no overdue BAS (To do, BAS list, Year close)', 'B: a shop with a July entry has FY27 Q1 overdue, due 28 Oct', 'C: the owner registration day keeps Q1 overdue', 'the firm row reads the same day both ways']) console.log('   ok   ' + name);
 })().catch((error) => { console.error('FAIL', error); process.exitCode = 1; });
