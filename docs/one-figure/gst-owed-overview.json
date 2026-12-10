@@ -1,0 +1,13 @@
+{
+  "figure": "gst-owed-overview (the tax owed shown on the Dashboard, the Cash view and the To do: ONE reader, the Cash view's return line)",
+  "owner": "lib/books-cashflow.js",
+  "owner_fn": "gstLine",
+  "forbidden": ["gstPayableAt", "gstStillToPay", "nextReturnFigure", "returnPeriodFigure"],
+  "allowed_elsewhere": ["lib/books-period.js", "lib/books-still-owed.js", "lib/books-todo-return-owed.js", "lib/books-cashflow-return.js"],
+  "covers": [
+    "The Dashboard's GST owed (GET /overview cash.gst) is the Cash view's own return line (books-cashflow gstLine over books-cashflow-return.nextReturnFigure): the return page's payable figure for the period, capped by what the ledger owes. lib/books-mis.js and lib/home-facts.js hold no tax reader of their own (tests/gst-owed-overview.test.cjs reads both).",
+    "The ledger's tax owed in all (books-period.gstPayableAt) and the closed month's still-owed (books-still-owed gstStillToPay, read by books-todo-return-owed) are the only other readers; a new screen asks the Cash view's line, never these.",
+    "AU: the figure is the BAS total (GST 1A less 1B plus PAYG withholding, basDue): the tile is labelled with the pack's own word (BAS · GST · VAT), never 'GST' for a BAS. India's return is on the rail: no figure, nothing shown."
+  ],
+  "decided": "2026-12-10 Athi (docs master PM/ATHI-DECISIONS.md 393a2ef66, W6-31): GST owed anywhere reads the return's own figure through the one return helper; the Dashboard stops computing it; a guard fails if a second reader computes it. Plan critiqued by cb-critic (BUILD WITH CHANGES: the guard must run against every existing caller, plant a second reader, and the AU label must say what the figure holds)."
+}
