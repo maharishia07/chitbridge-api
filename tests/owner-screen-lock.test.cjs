@@ -91,11 +91,10 @@ const express = require('express');
   await A.setPin(db, ID, '482917', { lockOnly: true });
   t('setPin lockOnly writes the hash and touches no account budget', row.pin_hash && !seen.some((s) => /account_budget|auth_fail_count/i.test(s)) && seen.length === 1, seen.join(' | '));
   /* Q2 · session mint */
-  /* Q2 · session mint */
   seen.length = 0;
   row.pin_attempts = 3; row.pin_locked_at = new Date();
   await A.issueToken(db, { identity_id: ID, identity_type: 'entity', display_name: 'x', bridge_id: 'b' }, { device_id: 'dev-1' });
-  t('Q2: a new OWNER session clears pin_attempts and pin_locked_at', seen.some((s) => /^UPDATE identities SET pin_attempts = 0, pin_locked_at = NULL WHERE identity_id = $1$/.test(s)) && row.pin_attempts === 0 && row.pin_locked_at === null);
+  t('Q2: a new OWNER session clears pin_attempts and pin_locked_at', seen.some((s) => /^UPDATE identities SET pin_attempts = 0, pin_locked_at = NULL WHERE identity_id = \$1$/.test(s)) && row.pin_attempts === 0 && row.pin_locked_at === null);
   seen.length = 0;
   await A.issueToken(db, { identity_id: ID, identity_type: 'actor', display_name: 'x', bridge_id: 'b', parent_entity_id: null, actor_key: 'k' }, { device_id: 'dev-1' }).catch(() => {});
   t('Q2: an actor sign-in clears nothing of the lock counter', !seen.some((s) => /SET pin_attempts = 0, pin_locked_at = NULL WHERE identity_id = \$1$/.test(s)));
