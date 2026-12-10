@@ -68,7 +68,7 @@ const labelsOf = (list) => list.map((item) => item.label.slice(0, 7) + '|' + ite
     assert.strictEqual(R.overdueReturns(pack, TODAY, ['2026-27'], () => false, owedFrom, 'quarterly').length, 1, 'C: registered since 1 Jul, so Q1 is owed and overdue');
   });
 
-  const marked = (gov, booksStart) => B.markBeforeBooks(MONTHS, Reg.firstOwedDay(BS.startDay(SETTING, booksStart), Reg.registrationDayIn(gov, !!booksStart)));
+  const marked = (gov, booksStart) => B.markBeforeBooks(MONTHS, BS.owedFromIn(SETTING, booksStart, gov));
   assert.strictEqual(P.basOf(SETTING, TODAY, marked(CREATED_TODAY, null)).overdue, null, 'firm A: no overdue BAS for a client set up today');
   assert.ok(P.basOf(SETTING, TODAY, marked(CREATED_TODAY, { start_date: '2026-07-01' })).overdue, 'firm B: a client with Q1 entries is overdue');
 
