@@ -105,7 +105,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/books/party/:id/statement | books | routes/books.js:576 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/payments/:id/advice | books | routes/books.js:1165 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/periods | books | routes/books.js:2207 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
-| GET | /api/books/pl | books | routes/books.js:759 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
+| GET | /api/books/pl | books | routes/books.js:767 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/recurring | books | routes/books.js:2383 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/returns | books | routes/books.js:2534 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
 | GET | /api/books/status | books | routes/books.js:198 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | yes | yes | yes | yes | yes | no | yes |
@@ -1105,13 +1105,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **GET /api/books/dues** · books · cb-accounting · meets standard
 - does: Customer or supplier side, optionally the finance view, a search and a sort in -> we read who owes what by age (limits and interest for the owner only) -> one page of the dues list.
-- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
+- errors: 1 code(s) [LEDGER_OFF] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 3 (wire 3; share books-grant-api.js 3/15, cap-books.js 3/43, cap-finance-pay.js 3/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: books-grant-api.js, cap-books.js, cap-finance-pay.js, cap-finance.js · actions: -
 
 **GET /api/books/dues/ids** · books · cb-accounting · meets standard
 - does: The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.
-- errors: 2 code(s) [LEDGER_OFF, OWNER_ONLY] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
+- errors: 1 code(s) [LEDGER_OFF] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 3 (wire 3) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: - · actions: -
 
@@ -1219,7 +1219,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **GET /api/books/pl** · books · cb-accounting · meets standard
 - does: A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.
-- errors: 2 code(s) [COST_BLIND, LEDGER_OFF] · statuses 401, 403, 404, 422, 500 · money n (derived)
+- errors: 2 code(s) [COST_BLIND, LEDGER_OFF] · statuses 400, 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 3; share books-grant-api.js 2/15, cap-books.js 2/43) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: books-grant-api.js, cap-books.js · actions: -
 

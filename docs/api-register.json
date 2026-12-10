@@ -8828,10 +8828,10 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 815,
-   "hash": "8bf107aa280ee6d1",
+   "hash": "0008d164aab4d8fa",
    "does": "Customer or supplier side, optionally the finance view, a search and a sort in -> we read who owes what by age (limits and interest for the owner only) -> one page of the dues list.",
    "errors": {
-    "count": 2,
+    "count": 1,
     "statuses": [
      400,
      401,
@@ -8841,8 +8841,7 @@
      500
     ],
     "codes": [
-     "LEDGER_OFF",
-     "OWNER_ONLY"
+     "LEDGER_OFF"
     ]
    },
    "reads": [],
@@ -8936,7 +8935,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api independent re-sign (fresh reviewer, not the builder) 2026-12-04 fix/list-dues-1204 (hash 180e0a13b0ce9bfa -> 8bf107aa280ee6d1, from a laptop api-register run read once, docs regenerated files not committed): read git diff origin/develop...HEAD for routes/books.js (handler now a factory duesRoute(idsOnly); q and sort go through lib/list-controls.apply on whole.parties AFTER forReader has taken the seat cut and BEFORE Dues.pageOfParties; the totals and needs stay the whole set's; no sort asked keeps the route order; the finance OWNER_ONLY check, moneyReader and onDues gates are unchanged and ahead of it), lib/books-contract.js (q and sort bounded text, SORT_NOT_ALLOWED and TOO_MANY_TO_SELECT kept as 422 by one rule). A cost-blind seat: forReader strips hidden figures first, so a hidden balance sorts as missing and the id tiebreak decides, no order leaks it. 13/13 machine columns true on the register run. Not business-changing. PRIOR: cb-api independent re-sign (not the builder) 2026-12-04 PR#1689 PG-1 head a02938177 (hash 0179cf0142255bf6 -> 180e0a13b0ce9bfa, per CI): read git diff origin/develop...HEAD for routes/books.js (GET /dues handler: the whole set is built, totalled and cut to the seat first, then ONE page of parties cut by Dues.pageOfParties; ?limit 1-200 default 100, ?after a whole-number offset), lib/books-dues.js (pageOfParties, groupTotals, pageExtras groups, stable tie-break in the sort), lib/dues-view.js (blind seat: groups null with total_minor), lib/books-contract.js GET /dues row (query adds limit, after, page; queryBounds limit 1-200 and after ^d{1,9}$ so a bad cursor or limit past 200 is the schema 422, same one error shape, no new code, 400 stays for a bad side; out declares total, limit, more, groups), docs/contracts/api-output-shapes.json (adds total, limit, more:boolean, next:number|null, groups) and web-api.json (example and optional groups). Only the contract docs moved since the last sign-off, route behaviour unchanged. 13 columns: schema_in/strict_input (query list + bounds), schema_out/output_allowlist (new keys declared), error_shape/codes_registered/status_codes/error_tests (no new code, 400/403/422 unchanged, tests/dues-paging-1204.test.cjs), foreign_id_404/idempotent_money_write n/a (read, no id), missing_input_answer (limit defaults, after absent = first page), inbound_validated, trips_budgeted (still one withEntity read). CI regenerates the register; I did not regenerate it on the laptop (Athi 4 Dec). Behaviour note: an answer is now one page (default 100 parties) with total/more/next beside it, every total/aged_totals/needs/groups is the WHOLE set; the paging rule belongs to books (PG-1, docs PR #295), screens proven on sit-in. PRIOR: cb-api independent re-sign (not the builder) 2026-12-04 PR#1689 PG-1 (route hash 0271cf740c0b4c2d -> 0179cf0142255bf6 moved): read git diff 5e04f6fc4..1132fa4f9 (routes/books.js, lib/books-contract.js, lib/books-dues.js). The hand 400 on ?after (BOOKS_BAD_REQUEST) and Dues.isCursor are removed; ?after is now a queryBounds pattern ^d{1,9}$ in the books-contract GET /dues row, so a bad after and limit>200 both answer the schema 422 (one status for both paging words, same one error shape, no new code; 400 stays for a bad side). Valid cursors read the same rows. 13 machine columns true on the register regenerated at this head. Paging rule belongs to books; no business change. PRIOR: cb-api 2026-11-30 PR#1556 ACC-412 ADDITIVE KEYS at unmoved hash 0271cf740c0b4c2d (independent review, not the builder; lib diff read): Payables bill (parties[].payable.bills[]) and supplier row gain no_terms (boolean; true when no terms known, bill due on its bill date); oldest_due now via dueOf. FIELDS.md rows present, open shape in api-output-shapes.json needs no key, errors and statuses unchanged, ratchet 0 of 704, raw error text 0. Prior: cb-api 2026-11-29 (independent re-sign, not the builder) PR#1534 develop-green: routes/books.js diff read since the last sign-off (f1d8190b, #1417): the moved handler line is the 403 OWNER_ONLY refusal on ?finance=1, now decided by seat-abilities collections = owner or in-house accountant (R8-08, 8781bb8f6, Athi 29 Nov: accountant roles read receivables and payables); the refusal keeps status 403, code OWNER_ONLY and its problem shape, only the words widen to name the accountant; no new request key, status or code, answer shape unchanged, read only. 13 machine columns re-read on the register row at 0271cf740c0b4c2d and true. The widened seat is cb-people/cb-finance's decision, not this sign-off's; note the code name OWNER_ONLY is now broader than its sentence (follow-up for the code register wording).",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1773 rep/journey-1210 over c134f85c8: diff c8e5a5b28...c134f85c8 read. The route handlers only moved helpers: /pl asks via books-pl-columns.askOf (same BY_UNKNOWN / BY_ONE_YEAR 400s through refuse(), same order, plReads is the old inline read), /dues via Dues.sidesOf / isPayables / financeRefusal (same 403 OWNER_ONLY in the same words, same 400 for a side that is neither, an empty side still means both; the seat check stays in the handler); the contract keeps strict query words (by and pattern are enums, 422 otherwise); /party/:id/bills unchanged in the route and still entity-scoped (foreign id 404). The pattern read (?pattern=1 only) now reads every row of the customer side and nets through the caller (openByRef): same entity scope, same trips, the supplier side is never answered; answers still go through the reader door, no write, no money behaviour change; 13 columns pass on the register row",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -8975,7 +8974,7 @@
    "hash": "0cd75d7c732f0136",
    "does": "The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.",
    "errors": {
-    "count": 2,
+    "count": 1,
     "statuses": [
      400,
      401,
@@ -8985,8 +8984,7 @@
      500
     ],
     "codes": [
-     "LEDGER_OFF",
-     "OWNER_ONLY"
+     "LEDGER_OFF"
     ]
    },
    "reads": [],
@@ -11240,7 +11238,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 643,
-   "hash": "7c7ac3285b6ec69f",
+   "hash": "7f2d51b6bc93f739",
    "does": "A party, a side and a filter in -> we read that party's bills with what is still owed, their age, mark and evidence flag -> one page of bills and the counts.",
    "errors": {
     "count": 1,
@@ -11344,7 +11342,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the hash moved with the books gate only: routes/books.js on() became gateOn(whenOff=null): same 404 LEDGER_OFF, handler text, validation chain and operation unchanged.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1773 rep/journey-1210 over 8d35df167: diff origin/develop...8d35df167 read (routes/books.js, lib/books-contract.js, lib/books-dues.js, lib/books-party-bills.js, lib/books-pl-columns.js, lib/books-pay-pattern.js). New query words are strict: by is an enum month|quarter on /pl, pattern an enum 1 on /dues and /party/:id/bills (a wrong value is the contract 422, an unknown key stays refused); the two hand 400s on /pl (BY_UNKNOWN, BY_ONE_YEAR) go through refuse()/problem() and are registered in docs/ERROR-CODES.md with a shopkeeper sentence; answers stay in the books reader door (forBooksDoor/forReader, so the seat cut applies to the new columns_minor and pattern figures), the pattern is a customer-side read only (never the supplier side) and reads the same netted documents as the rows; /party/:id/bills stays entity-scoped so a foreign id is still 404; no write, no money behaviour change; 13 columns pass on the register row",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11793,12 +11791,13 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 759,
-   "hash": "3c686ea9c4a11c44",
+   "line": 767,
+   "hash": "071aa9f5a66a3911",
    "does": "A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.",
    "errors": {
     "count": 2,
     "statuses": [
+     400,
      401,
      403,
      404,
@@ -11843,6 +11842,7 @@
     "trips_budgeted": true
    },
    "declared": [
+    400,
     401,
     403,
     404,
@@ -11898,7 +11898,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-04 RE-SIGN PR#1689 (independent, not the builder): hash moved 79087149360b03c1 to 3c686ea9c4a11c44 by a pure extraction, the answer body lifted from the handler into plAnswerOf (touch rule); diff read, every key, value expression and the forBooksDoor call identical (curOf(req) passed in as currency), no input, status, code or answer key changed, read only. 13 machine columns true on a fresh register at the new hash. Prior: cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at 79087149360b03c1: diff origin/develop...HEAD read for this route: new key compare_before_books (boolean, compare is null then); FIELDS row, contract example and closed schema carry it; read-only keys, no status or code change, 13 machine columns true | prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, ",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1773 rep/journey-1210 over c134f85c8: diff c8e5a5b28...c134f85c8 read. The route handlers only moved helpers: /pl asks via books-pl-columns.askOf (same BY_UNKNOWN / BY_ONE_YEAR 400s through refuse(), same order, plReads is the old inline read), /dues via Dues.sidesOf / isPayables / financeRefusal (same 403 OWNER_ONLY in the same words, same 400 for a side that is neither, an empty side still means both; the seat check stays in the handler); the contract keeps strict query words (by and pattern are enums, 422 otherwise); /party/:id/bills unchanged in the route and still entity-scoped (foreign id 404). The pattern read (?pattern=1 only) now reads every row of the customer side and nets through the caller (openByRef): same entity scope, same trips, the supplier side is never answered; answers still go through the reader door, no write, no money behaviour change; 13 columns pass on the register row",
     "lifecycle": "stable"
    },
    "status": "meets standard",
