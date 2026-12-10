@@ -427,16 +427,16 @@ async function ask(req, res, next) {
     const found = await identityAuth.findLoginIdentity(query, input, { shop: shopNamed(req) });
     if (found.ambiguous) return answer('AMBIGUOUS_NAME');
     if (found.identity && found.identity.identity_type === 'actor') {
-      const a = found.identity;
-      if (identityAuth.needsPin(a)) {
-        note(req, a, 'ask', 'pin');
+      const staff = found.identity;
+      if (identityAuth.needsPin(staff)) {
+        note(req, staff, 'ask', 'pin');
         return answer();
       }
       /* M14: an employee who signed in by a VERIFIED e-mail gets the code there — the one contact the shop proved is theirs */
       const toMail = found.via === 'contact' && input.includes('@') && !identityAuth.mobileOf(input);
-      const { otp, fresh } = await firstCodeFor(a, toMail);
-      note(req, a, 'ask', 'otp');
-      if (toMail && fresh) askMail(sendOtpEmail(input.toLowerCase(), a.display_name, otp));
+      const { otp, fresh } = await firstCodeFor(staff, toMail);
+      note(req, staff, 'ask', 'otp');
+      if (toMail && fresh) askMail(sendOtpEmail(input.toLowerCase(), staff.display_name, otp));
       return answer(null, otp);
     }
 
