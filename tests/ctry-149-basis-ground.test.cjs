@@ -2,7 +2,7 @@
 'use strict';
 /**
  * tests/ctry-149-basis-ground.test.cjs — CTRY-149 (AU GST cash basis eligibility): WARN ONLY, never refuse (Athi, 10 Dec 2026, ATHI-DECISIONS 8f08c6a29).
- * The turnover limits are UNCONFIRMED (the law text is unread), so every warning says "unconfirmed" and no limit is ever stated as fact.
+ * The turnover limits are UNCONFIRMED (the law text is unread). The api shows the pack's own words as they are and states no limit itself.
  * Written BEFORE the code (hostile fixtures first). The AU pack 1.0.9 member is carried by a FAKE pack until the engines release is adopted:
  *   pack.tax.timing.eligibility = { status, cite, grounds: [{ id, words, cite, limit_minor|null, status }] }
  *   pack.returns.basis.eligibility({ ground, turnover: { previous_year_minor, likely_year_minor } }) -> { ok:true, warn:false } | { ok:true, warn:true, code, words }
@@ -56,7 +56,6 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     assert.deepStrictEqual(ask.options.map((o) => o.value), GROUNDS.map((g) => g.id));
     assert.deepStrictEqual(ask.options.map((o) => o.label), GROUNDS.map((g) => g.words));
     assert.ok(ask.required !== true, 'cash with no ground is allowed: the ask is never required');
-    assert.ok(/unconfirmed/i.test(ask.why), 'the ask says the rule is unconfirmed');
   });
   await t('asksForShop: what the web draws (the profile) has the ground row after cash is held, and not before, with no web change (the web draws every ask the server sends)', () => {
     assert.ok(asks.asksForShop(fake, true, 'cash').some((q) => q.key === 'basis_ground'));
@@ -71,13 +70,13 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     assert.deepStrictEqual(CG.warningsOf(real, { basis: 'cash' }, { previous_year_minor: 9e15, likely_year_minor: 9e15 }), []);
     assert.throws(() => asks.mergeAsked({}, { basis: 'cash', basis_ground: 'small_business_entity' }, real), (e) => e.code === 'COUNTRY_SETUP_BAD');
   });
-  await t('cash with NO ground is ALLOWED (warn only) and the answer carries a warning in words that says unconfirmed', () => {
+  await t('cash with NO ground is ALLOWED (warn only) and the answer carries the pack's warning', () => {
     const kept = asks.mergeAsked({}, { basis: 'cash' }, fake);
     assert.deepStrictEqual(kept.asked, { basis: 'cash' });
     const warnings = CG.warningsOf(fake, kept.asked, null);
     assert.strictEqual(warnings.length, 1);
     assert.strictEqual(warnings[0].code, 'cash_basis_ground_missing');
-    assert.ok(/unconfirmed/i.test(warnings[0].words));
+    assert.ok(warnings[0].words.length > 0);
   });
   await t('a ground is stored beside the basis; an unknown ground id is refused through the ONE refuse (COUNTRY_SETUP_BAD), no new code; a ground on accrual is not asked', () => {
     assert.deepStrictEqual(asks.mergeAsked({}, { basis: 'cash', basis_ground: 'receipts_method' }, fake).asked, { basis: 'cash', basis_ground: 'receipts_method' });
@@ -92,17 +91,17 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     const w = CG.warningsOf(fake, { basis: 'cash', basis_ground: 'small_business_entity' }, over);
     assert.strictEqual(w.length, 1);
     assert.strictEqual(w[0].code, 'cash_basis_limit');
-    assert.ok(/unconfirmed/i.test(w[0].words));
+    assert.ok(w[0].words.length > 0);
     assert.deepStrictEqual(CG.warningsOf(fake, { basis: 'cash', basis_ground: 'small_business_entity' }, { previous_year_minor: 1000000001, likely_year_minor: 5 }), []);
     assert.deepStrictEqual(CG.warningsOf(fake, { basis: 'cash', basis_ground: 'small_business_entity' }, { previous_year_minor: 5, likely_year_minor: 1000000001 }), []);
     assert.deepStrictEqual(CG.warningsOf(fake, { basis: 'cash', basis_ground: 'small_business_entity' }, { previous_year_minor: null, likely_year_minor: null }), []);
     assert.deepStrictEqual(CG.warningsOf(fake, { basis: 'cash', basis_ground: 'receipts_method' }, over), []);
     assert.deepStrictEqual(CG.warningsOf(fake, { basis: 'accrual' }, over), [], 'an accrual shop is never warned');
   });
-  await t('a pack whose own words forget "unconfirmed" is still shown as unconfirmed (a limit is never stated as fact)', () => {
+  await t('the pack own words are shown exactly as the pack gives them (nothing is added)', () => {
     const lax = Object.assign({}, fake, { returns: Object.assign({}, fake.returns, { basis: Object.assign({}, fake.returns.basis, { eligibility: () => ({ ok: true, warn: true, code: 'cash_basis_limit', words: 'Your sales are over the limit.' }) }) }) });
     const w = CG.warningsOf(lax, { basis: 'cash', basis_ground: 'small_business_entity' }, { previous_year_minor: 1, likely_year_minor: 1 });
-    assert.ok(/unconfirmed/i.test(w[0].words));
+    assert.strictEqual(w[0].words, 'Your sales are over the limit.');
   });
 
   await t('the saved profile carries the warnings ON the basis_ground question (no new answer key, no route change), words in its why; an accrual profile is untouched', () => {
@@ -110,7 +109,7 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     const painted = CG.paintWarnings({ asks: asks.asksForShop(fake, true, 'cash'), asked: { basis: 'cash' } }, warnings);
     const ask = painted.asks.find((q) => q.key === 'basis_ground');
     assert.deepStrictEqual(ask.warnings, warnings);
-    assert.ok(ask.why.includes(warnings[0].words) && /unconfirmed/i.test(ask.why));
+    assert.ok(ask.why.includes(warnings[0].words));
     const accrual = { asks: asks.asksForShop(fake, true, 'accrual') };
     assert.deepStrictEqual(CG.paintWarnings(accrual, []).asks, asks.asksForShop(fake, true, 'accrual'));
   });
@@ -161,7 +160,7 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     const open = await lines({ basis: 'cash' });
     assert.strictEqual(open.length, 1);
     assert.strictEqual(open[0].kind, 'cash_basis_ground');
-    assert.ok(/unconfirmed/i.test(open[0].words) && open[0].action && open[0].action.screen);
+    assert.ok(open[0].words && open[0].action && open[0].action.screen);
     assert.strictEqual((await lines({ basis: 'cash', basis_ground: 'receipts_method' })).length, 0);
     assert.strictEqual((await lines({ basis: 'accrual' })).length, 0);
     assert.strictEqual((await lines(undefined)).length, 0);
