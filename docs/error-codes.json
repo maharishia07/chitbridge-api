@@ -19178,6 +19178,28 @@
    ]
   },
   {
+   "code": "cash_basis_ground_missing",
+   "status": "200",
+   "title": "Cash basis: no ground on file",
+   "shopkeeper": "No cash-basis ground is on file. Pick the ground you rely on and ask your accountant. This is a note, never a block.",
+   "hint": "Pick a ground on the setup question, or ask your accountant.",
+   "owner_area": "accounting",
+   "since": "2026-12-10",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
+   "code": "cash_basis_limit",
+   "status": "200",
+   "title": "Cash basis: sales look over the limit",
+   "shopkeeper": "Your recorded sales look over the limit for the ground you chose. This is a warning, not a refusal, and the limit is unconfirmed.",
+   "hint": "Ask your accountant which ground fits.",
+   "owner_area": "accounting",
+   "since": "2026-12-10",
+   "raised_by": [],
+   "mark": "api-only"
+  },
+  {
    "code": "co_held_record",
    "status": "409",
    "title": "A record both parties hold",
