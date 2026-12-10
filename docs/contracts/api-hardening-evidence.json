@@ -603,6 +603,12 @@
   "POST /api/signin/provider/handoff": {
    "strict_input": true
   },
+  "POST /api/signin/provider/choose": {
+   "strict_input": true
+  },
+  "POST /api/signin/provider/connect": {
+   "strict_input": true
+  },
   "GET /api/signin/provider/links": {
    "output_allowlist": true
   },

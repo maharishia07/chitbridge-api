@@ -43,4 +43,16 @@ t('the one-figure record names its owner function and the callers it allows', ()
   assert.ok(spec.forbidden.includes('gstPayableAt') && spec.forbidden.includes('nextReturnFigure'));
   assert.ok(spec.allowed_elsewhere.includes('lib/books-todo-return-owed.js'), 'the To do reader (gstStillToPay) is a named, allowed caller');
 });
+t('the GST line carries the label the PACK names (returns.lineLabel), never one written here; a pack with none sends no label', () => {
+  process.env.DATABASE_URL = '';
+  const ret = require('../lib/books-cashflow-return'), label = 'GST 1A − 1B';
+  const au = ret.returnWords({ id: 'AU', returns: { id: 'BAS', short: 'BAS', lineLabel: label } }), nz = ret.returnWords({ id: 'NZ', returns: { id: 'GST101A', short: 'GST' } });
+  assert.strictEqual(au.line_label, label, 'the pack words carry the pack label');
+  assert.ok(!('line_label' in nz), 'a pack with no label: none');
+  const row = (words) => Object.assign({ payable_minor: 9400, period_gst_minor: 8900, form: 'BAS', short: 'BAS', why: null }, words.line_label ? { line_label: words.line_label } : {});
+  const figure = { payable: 9400, dueOn: '2026-12-28', counted: true, split: true, owed: 9400 };
+  const line = ret.gstReturnLine(row(au), figure);
+  assert.deepStrictEqual([line.gst_minor, line.gst_label], [8900, label], 'gst_minor and its label ride together');
+  assert.ok(!('gst_label' in ret.gstReturnLine(row(nz), figure)), 'no label from a pack that names none');
+});
 console.log('  ' + pass + ' checks');
