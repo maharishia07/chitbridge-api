@@ -56,5 +56,14 @@ const ids = (list) => list.map((item) => item.period);
   const chains = fs.readdirSync(libDir).filter((f) => f.endsWith('.js') && f !== 'books-return-registration.js')
     .filter((f) => /firstOwedDay\(/.test(fs.readFileSync(path.join(libDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
   same(chains, [], 'firstOwedDay is chained only inside books-return-registration (owedFromDay)');
+  /* the readers take the ONE day (source pins: a reader that goes back to the books start alone fails here) */
+  const src = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const cash = src('lib/books-cashflow-return.js'), start = src('lib/books-start.js'), todo = src('lib/books-todo.js'), registration = src('lib/books-return-registration.js');
+  same(/owedFromDay\(db, entity, await[^)]*startOf/.test(cash) && /endedOwed\(table\.periods, before, closed, owedFrom\)/.test(cash), true, 'Cash: earlierReturns cuts at owedFromDay');
+  same(/closedOf, owedFrom, held\.frequency\)/.test(start) && /owedFromDay\(handle, entity, start\)/.test(start), true, 'To do: overdueAndStart hands owedFromDay to overdueReturns');
+  same(/returnDueNext\(handle, entity, pack, shopDay, closedOf, owedFrom\)/.test(todo), true, 'To do: the due-next row reads owedFrom');
+  same(/owedFromDay\(handle, entity, booksStartDay\)/.test(registration) && /owedFromDay\(handle, entity, await/.test(registration), true, 'Tax page and Year close read owedFromDay');
+  const routeCallers = fs.readdirSync(path.join(__dirname, '..', 'routes')).filter((f) => f.endsWith('.js') && /periodsFor\(/.test(src('routes/' + f)));
+  same(routeCallers, [], 'no route builds a period table either');
   console.log('fin174-one-period-generator: ok · ' + checks + ' checks');
 })().catch((error) => { console.error(error); process.exit(1); });
