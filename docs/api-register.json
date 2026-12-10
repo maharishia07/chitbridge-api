@@ -30387,7 +30387,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/marks.js",
    "line": 64,
-   "hash": "a576d5d80271202b",
+   "hash": "370483463c62ac9c",
    "does": "An adopter and a list of record ids, or open=1 for the open items -> we read the latest mark of each record (or the open queries with their age and \"checked n of m\") in one read -> the marks, the words and what you may do.",
    "errors": {
     "count": 1,
@@ -30491,7 +30491,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1770 FIN-126 (b)(c) over b76ddd7b7: diff origin/develop...b76ddd7b7 read (lib/review-mark.js, lib/mark-adopters.js, lib/marks-contract.js; routes/marks.js unchanged). Strict input as before (kind checked against the adopter vocabulary, the note required for overridden); the per-word owner rule (setKind) is checked before the subject read and its precondition after the subject is found (a foreign or unknown id stays 404) under a per-subject advisory lock, fails closed without ctx.real; refusal is the registered MARK_NOT_ALLOWED 403 in the adopter sentence via refusal(); answer schema closed: actions.set_kinds is an object of the closed {ok,why} verdict, only for an adopter with setKind, mirrored in docs/contracts/api-output-shapes.json; a hold stays advisory so no money or posting behaviour changes; 13 columns pass on the register row",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). NEW route (MARK & QUERY): strict query/body, only two write doors under a grant, refusals through problem(); a reply never changes the class and nothing leaves the installation. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -30521,7 +30521,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/marks.js",
    "line": 101,
-   "hash": "15a7679b9e2e672d",
+   "hash": "258063aa3778ba09",
    "does": "A thread id in -> we read the marked record's mark, its history and the replies with what you may do -> the conversation, or 404 for a thread that is not these books'.",
    "errors": {
     "count": 1,
@@ -30627,7 +30627,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1770 FIN-126 (b)(c) over b76ddd7b7: diff origin/develop...b76ddd7b7 read (lib/review-mark.js, lib/mark-adopters.js, lib/marks-contract.js; routes/marks.js unchanged). Strict input as before (kind checked against the adopter vocabulary, the note required for overridden); the per-word owner rule (setKind) is checked before the subject read and its precondition after the subject is found (a foreign or unknown id stays 404) under a per-subject advisory lock, fails closed without ctx.real; refusal is the registered MARK_NOT_ALLOWED 403 in the adopter sentence via refusal(); answer schema closed: actions.set_kinds is an object of the closed {ok,why} verdict, only for an adopter with setKind, mirrored in docs/contracts/api-output-shapes.json; a hold stays advisory so no money or posting behaviour changes; 13 columns pass on the register row",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). NEW route (MARK & QUERY): strict query/body, only two write doors under a grant, refusals through problem(); a reply never changes the class and nothing leaves the installation. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -73902,7 +73902,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/marks.js",
    "line": 93,
-   "hash": "204d2be09da3774d",
+   "hash": "6d2cbbe0e4689c55",
    "does": "An adopter, a record, a mark word and (for a Query) the question in -> the auditor sets the mark in one transaction with the grant look and its log row -> the mark; the owner and the adviser are refused.",
    "errors": {
     "count": 1,
@@ -74008,7 +74008,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1770 FIN-126 (b)(c) over b76ddd7b7: diff origin/develop...b76ddd7b7 read (lib/review-mark.js, lib/mark-adopters.js, lib/marks-contract.js; routes/marks.js unchanged). Strict input as before (kind checked against the adopter vocabulary, the note required for overridden); the per-word owner rule (setKind) is checked before the subject read and its precondition after the subject is found (a foreign or unknown id stays 404) under a per-subject advisory lock, fails closed without ctx.real; refusal is the registered MARK_NOT_ALLOWED 403 in the adopter sentence via refusal(); answer schema closed: actions.set_kinds is an object of the closed {ok,why} verdict, only for an adopter with setKind, mirrored in docs/contracts/api-output-shapes.json; a hold stays advisory so no money or posting behaviour changes; 13 columns pass on the register row",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). NEW route (MARK & QUERY): strict query/body, only two write doors under a grant, refusals through problem(); a reply never changes the class and nothing leaves the installation. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -74038,7 +74038,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/marks.js",
    "line": 104,
-   "hash": "b1b0b16e4db53c2a",
+   "hash": "0ccefb4d59aee1f9",
    "does": "A thread id and the words in -> the owner or the adviser answers a Query or On hold; the class does not change and nothing leaves the installation -> the message and the mark.",
    "errors": {
     "count": 1,
@@ -74146,7 +74146,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1770 FIN-126 (b)(c) over b76ddd7b7: diff origin/develop...b76ddd7b7 read (lib/review-mark.js, lib/mark-adopters.js, lib/marks-contract.js; routes/marks.js unchanged). Strict input as before (kind checked against the adopter vocabulary, the note required for overridden); the per-word owner rule (setKind) is checked before the subject read and its precondition after the subject is found (a foreign or unknown id stays 404) under a per-subject advisory lock, fails closed without ctx.real; refusal is the registered MARK_NOT_ALLOWED 403 in the adopter sentence via refusal(); answer schema closed: actions.set_kinds is an object of the closed {ok,why} verdict, only for an adopter with setKind, mirrored in docs/contracts/api-output-shapes.json; a hold stays advisory so no money or posting behaviour changes; 13 columns pass on the register row",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). NEW route (MARK & QUERY): strict query/body, only two write doors under a grant, refusals through problem(); a reply never changes the class and nothing leaves the installation. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -74176,7 +74176,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/marks.js",
    "line": 79,
-   "hash": "5d580090502f140d",
+   "hash": "a2292bb3687db0ac",
    "does": "An adopter and more record ids than a query string carries in a body -> we read the latest mark of each (a read, not a write) -> the marks, the words and what you may do.",
    "errors": {
     "count": 1,
@@ -74280,7 +74280,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1770 FIN-126 (b)(c) over b76ddd7b7: diff origin/develop...b76ddd7b7 read (lib/review-mark.js, lib/mark-adopters.js, lib/marks-contract.js; routes/marks.js unchanged). Strict input as before (kind checked against the adopter vocabulary, the note required for overridden); the per-word owner rule (setKind) is checked before the subject read and its precondition after the subject is found (a foreign or unknown id stays 404) under a per-subject advisory lock, fails closed without ctx.real; refusal is the registered MARK_NOT_ALLOWED 403 in the adopter sentence via refusal(); answer schema closed: actions.set_kinds is an object of the closed {ok,why} verdict, only for an adopter with setKind, mirrored in docs/contracts/api-output-shapes.json; a hold stays advisory so no money or posting behaviour changes; 13 columns pass on the register row",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). NEW route (MARK & QUERY): strict query/body, only two write doors under a grant, refusals through problem(); a reply never changes the class and nothing leaves the installation. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
