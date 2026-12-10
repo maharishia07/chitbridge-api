@@ -99,8 +99,15 @@ PROFILE=""; [ "$KC_OK" = 1 ] && [ "$REAL" != 1 ] && PROFILE="--profile test" # a
 run $SSH "cd ~/net/chitbridge-api/deploy && docker compose -p $PROJ -f compose.yml -f sit/docker-compose.yml -f ~/$REMOTE_DIR/sso/docker-compose.sso.yml --env-file sit/.env --env-file ~/$REMOTE_DIR/sso/.sso.env $PROFILE up -d"
 say "6 health: /health over https with a valid certificate; GET /api/signin/providers lists what was configured; each start URL answers a 302 whose redirect_uri is the registered callback; the discovery documents answer from the box"
 DISCO=$ISSUER_BASE/google/.well-known/openid-configuration; [ "$REAL" = 1 ] && DISCO=https://accounts.google.com/.well-known/openid-configuration
+# the api needs time to come up after `up -d`: each check is retried every 5 s for up to WAIT_S (default 90 s) before it is judged; a failure says the HTTP codes, not nothing
+WAIT_S=${WAIT_S:-90}
+http_code() { curl -s -o /dev/null -m 10 -w '%{http_code}' "$1" 2>/dev/null || echo 000; }
+wait_check() { T=0; while :; do OUT=$(sh -c "$1" 2>&1) && return 0; [ "$T" -ge "$WAIT_S" ] && return 1; T=$((T+5)); sleep 5; done; }
 for CHECK in "curl -fsS $API_BASE/health" "curl -fsS $API_BASE/api/signin/providers | grep -q '\"google\"'" "curl -s -o /dev/null -D - '$API_BASE/api/signin/provider/google/start?device_id=sso-check-0001' | grep -i '^location:.*redirect_uri=.*callback'" "curl -fsS $DISCO"; do
-  if [ "$DRY" = 1 ]; then echo "DRY> $CHECK"; else sh -c "$CHECK" >/dev/null || { echo "FAILED CHECK: $CHECK : rolling back to the tagged images"; $SSH "cd ~/net/chitbridge-api/deploy && for s in api web; do docker tag chitbridge-\$s:pre-$TAG chitbridge-\$s 2>/dev/null; done; docker compose -p $PROJ -f compose.yml -f sit/docker-compose.yml --env-file sit/.env up -d"; exit 1; }; fi
+  if [ "$DRY" = 1 ]; then echo "DRY> (retry up to ${WAIT_S}s) $CHECK"; elif wait_check "$CHECK"; then echo "   ok: $CHECK"; else
+    echo "FAILED CHECK after ${WAIT_S}s: $CHECK"; echo "   HTTP now: /health $(http_code "$API_BASE/health") · /api/signin/providers $(http_code "$API_BASE/api/signin/providers") · google start $(http_code "$API_BASE/api/signin/provider/google/start?device_id=sso-check-0001")"; echo "   last output: $(printf '%s' "$OUT" | tail -c 300)"
+    echo "   rolling back to the tagged images"
+    $SSH "cd ~/net/chitbridge-api/deploy && for s in api web; do docker tag chitbridge-\$s:pre-$TAG chitbridge-\$s 2>/dev/null; done; docker compose -p $PROJ -f compose.yml -f sit/docker-compose.yml --env-file sit/.env up -d"; exit 1; fi
 done
 
 # 7. print the callback URLs to register, and nothing secret
