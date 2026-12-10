@@ -35,7 +35,7 @@ say "2 gates (free disk, free memory >= 1.5 GB before Keycloak, no gate lock, in
 FREE=$($SSH "df -BG --output=avail / | tail -1 | tr -dc 0-9"); echo "   free disk ${FREE} GB"; [ "$FREE" -ge 6 ] || die "only ${FREE} GB free disk on $NAME (clean first: docker image prune -f, builder prune -f, own run dirs)"
 MEM=$($SSH "free -m | awk '/^Mem:/{print \$7}'"); echo "   available memory ${MEM} MB"
 KC_OK=1; [ "$MEM" -ge 1536 ] || { KC_OK=0; echo "   MEMORY BELOW 1.5 GB: everything starts EXCEPT Keycloak (a starting figure from the design, cb-platform measures it)"; }
-$SSH "test -d ~/net/gate.lock" && die "a gate holds $NAME"
+[ -n "${GATE_LOCK_HELD:-}" ] || ! $SSH "test -d ~/net/gate.lock" || $SSH "grep -qx \"from=box-book ${BOX_LANE:-none}\" ~/net/gate.lock/holder" || die "a gate holds $NAME (not this lane's own booking: set BOX_LANE to the booking lane, or GATE_LOCK_HELD=1 as sit-level.sh does)"
 if [ "$MODE" = front ]; then
   curl -s -m 8 -o /dev/null -w '   443 from this PC: %{http_code}\n' "$API_BASE/health" || die "443 is not reachable from this PC: open ingress (step 0), or use SSO_MODE=port"
   [ "$REAL" = 1 ] || $SSH "grep -q 'import sso/' ~/net/chitbridge-api/deploy/sit/Caddyfile" || die "the box's Caddyfile does not import deploy/sso/kc.caddy yet: add the line 'import sso/*.caddy' inside the site block ONCE (step 0, an operator action; this script never edits the shared Caddyfile), or use SSO_MODE=port"
