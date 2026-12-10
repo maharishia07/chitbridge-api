@@ -110,6 +110,11 @@
  "cannot_answer_about": "error_tests exemption (API-STANDARD S33-S38, critic 6 Nov 2026 section 5): a status a route declares (the register implies 404 on every route with a : in its path, and 500 on every route) but can never answer, so no test can ever show it. Each entry names a route, the status and the reason; reviewed by cb-api. Read only by the error_tests column; status_codes is judged as before.",
  "cannot_answer": [
   {
+   "route": "POST /api/signin/provider/connect",
+   "status": 500,
+   "reason": "the handler (confirmTicket) is wrapped by guarded() in routes/signin-provider-connect.js, which turns every fault into the one 503 SIGNIN_UNAVAILABLE in true words (never a crash, never a 500), so no request can provoke a 500; the 503 is tested"
+  },
+  {
    "route": "GET /api/signin/provider/links",
    "status": 500,
    "reason": "the handler is wrapped by guarded() in routes/signin-provider-connect.js, which turns every fault into the one 503 SIGNIN_UNAVAILABLE in true words (never a crash, never a 500), so no request can provoke a 500; the 503 is tested"
