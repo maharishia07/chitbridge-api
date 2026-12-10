@@ -278,8 +278,8 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
             own: {
               credit_days: row.credit_days,
               credit_limit_minor: row.credit_limit_minor == null ? null : Number(row.credit_limit_minor),
-              interest: (row.terms || {}).interest || null,
-              early: (row.terms || {}).early || null
+              interest: row.terms?.interest || null,
+              early: row.terms?.early || null
             },
             effective: T.resolve(dflt, row)
           };
