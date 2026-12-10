@@ -151,31 +151,31 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
     const blind = await require('../lib/cost').isCostBlind(req, owner); // RAIL-146i: ONE can_see_costs read; a blind reader sees no supplier-side balance or limit
     const found = await crm.one(owner, id, { stages: true, consent: true, blind, no_money: await noMoney(req) });
     if (!found) return problem(req, res, { status: 404, ...notYourParty() });
-    const p = found.party;
-    if (req.acting_for_grant) return res.json(firm.cutRecord(p, found.merged_from)); /* CON-165: the cut row only: no points, follow-ups, consent or contact */
-    const rec = Object.assign({}, p, { merged_from: found.merged_from });
+    const party = found.party;
+    if (req.acting_for_grant) return res.json(firm.cutRecord(party, found.merged_from)); /* CON-165: the cut row only: no points, follow-ups, consent or contact */
+    const rec = Object.assign({}, party, { merged_from: found.merged_from });
     let chitBills = { n: 0, last: null }; /* LV-17: the party's bills counted by the server, never from a page of the timeline */
     /* the relationship: select.rows + measure.scorecard, exactly what /relationships/scorecard/:id answers — a local party has no chits */
-    if (p.kind !== 'local') {
+    if (party.kind !== 'local') {
       const select = require('../lib/select'),
         measure = require('../lib/measure'),
         policy = require('../lib/policy');
       const flags = await policy.get(owner);
-      const rows = await select.rows(owner, { counterparty_id: p.party_id, limit: 5000 });
+      const rows = await select.rows(owner, { counterparty_id: party.party_id, limit: 5000 });
       const card = measure.scorecard(rows, { overdue_days: flags.overdue_days });
       rec.relationship = { relationship: card.relationship, completion: card.completion };
       chitBills = billsInChits(rows);
     } else rec.relationship = null;
     /* points: a customer programme (reward-store, the same reader the customer's own pane uses) */
-    rec.points = await pointsOf(owner, p);
+    rec.points = await pointsOf(owner, party);
     /* the follow-ups: soft — before b276 the record is complete without them and says so */
     rec.migrated = true;
     rec.followups = [];
     let ledgerBills = { n: 0, last: null };
     try {
       rec.followups = await withEntity(owner, async (h) => {
-        ledgerBills = await billsInLedger(h, owner, p.party_id); /* in the SAME transaction (one trip) */
-        return F.list(h, owner, { party_id: p.party_id });
+        ledgerBills = await billsInLedger(h, owner, party.party_id); /* in the SAME transaction (one trip) */
+        return F.list(h, owner, { party_id: party.party_id });
       });
     } catch (e) {
       if (e && (e.code === 'CRM_NOT_MIGRATED' || F.isTableGone(e))) rec.migrated = false;
@@ -404,13 +404,13 @@ router.post('/followups', auth, noKey, ...checked('POST /followups'), async (req
     const owner = ctx(req),
       posted = req.body || {};
     if (!UUID.test(String(posted.party_id || ''))) throw bad('Which party is it about?', 400, 'BAD_ID');
-    const f = await withEntity(owner, async (h) => {
+    const followUp = await withEntity(owner, async (h) => {
       await F.need(h);
       const on = await require('../lib/books-store').partyOn(h, owner, posted.party_id);
       if (!on.customer && !on.supplier) throw bad(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
       return F.create(h, owner, posted, byOf(req));
     });
-    res.status(201).json({ followup: f });
+    res.status(201).json({ followup: followUp });
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
@@ -484,17 +484,17 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
       .replace(/\s+/g, ' ')
       .trim(); /* \s — the letter s was being replaced ("Esai" → "E ai"), found by the FX-L2C real walk */
     if (!name) throw bad('Give the lead a name.', 400, 'BAD_NAME');
-    const L = require('../lib/local-identity');
-    const parsedPhone = L.phoneOf(posted.phone); /* the one phone check (CRM-MINT1) */
+    const localIdentity = require('../lib/local-identity');
+    const parsedPhone = localIdentity.phoneOf(posted.phone); /* the one phone check (CRM-MINT1) */
     if (parsedPhone.bad) throw bad('That phone number does not look right.', 400, 'BAD_PHONE');
     const phone = parsedPhone.phone;
     const stage = posted.stage == null || posted.stage === '' ? 'lead' : String(posted.stage);
     if (M.LEAD_GROUPS.indexOf(stage) < 0) throw bad('That is not one of the stages.', 400, 'BAD_GROUP');
     await M.need();
     const out = await withEntity(owner, async (h) => {
-      const a = await L.addCustomer(h, owner, { name, phone, via: 'lead' }); /* ⭐ CRM-MINT1: the one add-customer */
+      const a = await localIdentity.addCustomer(h, owner, { name, phone, via: 'lead' }); /* ⭐ CRM-MINT1: the one add-customer */
       if (a.refused) throw bad((a.refused.error && a.refused.error.message) || 'Could not add them.', a.refused.status || 400, 'MINT_REFUSED');
-      if (a.exists) throw bad(L.existsWords(a, 'That name is already on your list.'), 409, 'EXISTS');
+      if (a.exists) throw bad(localIdentity.existsWords(a, 'That name is already on your list.'), 409, 'EXISTS');
       const local = a.local,
         party_no = a.party_no;
       const m = await M.add(h, owner, { kind: 'lead_stage', item_id: local.identity_id, group: stage, by: byOf(req) });
@@ -592,36 +592,36 @@ router.post('/parties/:id/stage', auth, noKey, ...checked('POST /parties/:id/sta
 router.post('/walk-ins/add', auth, noKey, ...checked('POST /walk-ins/add'), async (req, res) => {
   try {
     const owner = ctx(req),
-      b = req.body || {};
+      body = req.body || {};
     const rewards = require('../lib/rewards'),
-      RS = require('../lib/reward-store'),
-      L = require('../lib/local-identity');
-    const ph = L.phoneOf(b.phone); /* the one phone check (CRM-MINT1) */
-    if (!ph.phone) throw bad('Give the phone number they used.', 400, 'BAD_PHONE');
-    const from = rewards.holderOf({ phone: ph.phone });
+      rewardStore = require('../lib/reward-store'),
+      localIdentity = require('../lib/local-identity');
+    const phone = localIdentity.phoneOf(body.phone); /* the one phone check (CRM-MINT1) */
+    if (!phone.phone) throw bad('Give the phone number they used.', 400, 'BAD_PHONE');
+    const from = rewards.holderOf({ phone: phone.phone });
     const digits = from.value.replace(/[^0-9]/g, '');
     const name =
-      String(b.name || '')
+      String(body.name || '')
         .replace(/\s+/g, ' ')
         .trim() || 'Customer ' + digits.slice(-4);
     /* ⭐⭐ CRM-MINT1: the five writes (mint · contact · list row · number · the points) are ONE transaction — a points claim that
        fails no longer leaves a customer added without their points */
     const inTx = (h) => (_entity, fn) => fn(h); /* the reward store's withEntity, answered by the transaction already open */
     const { local, party_no, claimed, restored } = await withEntity(owner, async (h) => {
-      const a = await L.addCustomer(h, owner, { name, phone: from.value, via: 'manual' });
-      if (a.refused) throw bad((a.refused.error && a.refused.error.message) || 'Could not add them.', a.refused.status || 400, 'MINT_REFUSED');
-      if (a.exists) throw bad(L.existsWords(a, 'That customer is already on your list.'), 409, 'EXISTS');
+      const added = await localIdentity.addCustomer(h, owner, { name, phone: from.value, via: 'manual' });
+      if (added.refused) throw bad((added.refused.error && added.refused.error.message) || 'Could not add them.', added.refused.status || 400, 'MINT_REFUSED');
+      if (added.exists) throw bad(localIdentity.existsWords(added, 'That customer is already on your list.'), 409, 'EXISTS');
       /* the points: the ONE claim path (lib/reward-store.claim — the engine's claim, both halves locked and written together), here
          inside this same transaction. The ref names the new customer too: a phone claimed again later onto another customer is a
          NEW claim, never a half-replay (main's rule, kept through INT6a). */
-      let got = 0;
-      const prog = await RS.programme(owner, inTx(h));
+      let gotCount = 0;
+      const prog = await rewardStore.programme(owner, inTx(h));
       if (prog) {
-        const to = { scheme: 'identity', value: String(a.local.identity_id) };
-        const c = await RS.claim(owner, from, to, 'claim:' + digits + ':' + a.local.identity_id, prog, inTx(h));
-        if (c.ok) got = c.points;
+        const to = { scheme: 'identity', value: String(added.local.identity_id) };
+        const claim = await rewardStore.claim(owner, from, to, 'claim:' + digits + ':' + added.local.identity_id, prog, inTx(h));
+        if (claim.ok) gotCount = claim.points;
       }
-      return { local: a.local, party_no: a.party_no, claimed: got, restored: !!a.restored };
+      return { local: added.local, party_no: added.party_no, claimed: gotCount, restored: !!added.restored };
     });
     res.status(201).json({
       party: { party_id: local.identity_id, user_id: local.user_id, display_name: local.display_name, party_no, kind: 'local', on_chitbridge: false },

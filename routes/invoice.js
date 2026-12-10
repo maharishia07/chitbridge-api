@@ -33,14 +33,18 @@ function checked(route) {
   return operation.parameters || operation.requestBody ? [schemaValidate(operation)] : [];
 }
 
+/** the line's own list when it has entries, else the product's list as text */
+function ownOrProductList(own, productList) {
+  return own.length ? own : Array.isArray(productList) ? productList.map(String) : [];
+}
 /** a line named by CODE is the product: its id (offers aim at ids), its categories (category offers reach it), its opt-outs */
 function withShelfFacts(item, shelf) {
   const prod = shelf.productOf(item);
   return Object.assign({}, item, {
     item_id: item.item_id || shelf.idOf(item),
     name: item.name || (prod && prod.name) || '',
-    categories: item.categories.length ? item.categories : prod && Array.isArray(prod.categories) ? prod.categories.map(String) : [],
-    excluded: item.excluded.length ? item.excluded : prod && Array.isArray(prod.offers_excluded) ? prod.offers_excluded.map(String) : []
+    categories: ownOrProductList(item.categories, prod && prod.categories),
+    excluded: ownOrProductList(item.excluded, prod && prod.offers_excluded)
   });
 }
 /** ⭐ CAT-258: a line nobody priced is asked about by name (422 NO_PRICE, the words tax/compute uses), never billed at 0; null when every line has a price */
@@ -81,31 +85,31 @@ router.post('/build', auth, auth.requireScope('invoice'), ...checked('POST /buil
     const refused = S.lineRefusal(lines0, S.lineName); /* CTRY-134: the one line guard, before any shelf read (a quantity of 0 or a price below 0 was priced) */
     if (refused) return problem(req, res, taxSaid(400, refused[0], refused[1]));
     const body = req.body || {};
-    const sh = await S.shelfOf(entity_id);
-    const lines = lines0.map((item) => withShelfFacts(item, sh));
+    const shelf = await S.shelfOf(entity_id);
+    const lines = lines0.map((item) => withShelfFacts(item, shelf));
     /* 1 · pricing structure */
-    const priced = lines.map((item) => Object.assign({}, item, S.priceLine(item, sh.productOf(item))));
-    const noPrice = unpricedRefusal(priced, sh);
+    const priced = lines.map((item) => Object.assign({}, item, S.priceLine(item, shelf.productOf(item))));
+    const noPrice = unpricedRefusal(priced, shelf);
     if (noPrice) return problem(req, res, noPrice);
     const shop = await S.askedShopOf(entity_id, body); /* ACC-272: a shop that never said its registration is asked (409), not priced at no tax */
     const seller = S.party(body.seller, shop.party);
     /* ⭐ CX1 (T5): no currency asked for → the SELLER's pack's money (tax-lines.currencyOf), never INR by name */
     const currency = body.currency || T.currencyOf(seller);
     /* 2 · offers on the priced lines */
-    const off = await S.offerLines(entity_id, priced, body.offers, { currency });
+    const offers = await S.offerLines(entity_id, priced, body.offers, { currency });
     /* ⭐ CAT-249: a basket offer's share of each line is the ENGINE's (ev.cart_shares, split by running net after the line offers) — the rule
        lib/offers-live.js applies to the chit; never a second split (by gross) here, so the bill matches the till and the offers screen */
-    const cartShare = (key) => ((off.ev.cart_shares && off.ev.cart_shares[key]) || []).reduce((total, part) => total + Math.abs(Number(part.amount) || 0), 0);
+    const cartShare = (key) => ((offers.ev.cart_shares && offers.ev.cart_shares[key]) || []).reduce((total, part) => total + Math.abs(Number(part.amount) || 0), 0);
     const withOffers = priced.map((item) => {
-      const p = off.per[item.key] || {};
+      const p = offers.per[item.key] || {};
       const lineOff = Number(p.off) || 0;
       return Object.assign({}, item, { discount: roundMoney((item.discount || 0) + lineOff + cartShare(item.key), currency) /* reviews1 GF4: the currency own decimals (JPY 0, KWD 3), the one rounder */, offer_label: p.label || null });
     });
     /* 3 · tax rates, then the block */
-    const rated = S.rateLines(withOffers, sh);
+    const rated = S.rateLines(withOffers, shelf);
     /* ⭐ BUY1: a walk-in buyer (no country, no place of supply) is taxed inside the shop — tax-lines.walkIn, the ONE rule (computeTax applies it too; the echo below shows what was taxed) */
     const buyer = T.walkIn(seller, S.party(body.buyer, { RegType: 'regular' })).buyer;
-    const det = S.computeTax({
+    const taxDetail = S.computeTax({
       seller,
       buyer,
       lines: rated,
@@ -123,14 +127,14 @@ router.post('/build', auth, auth.requireScope('invoice'), ...checked('POST /buil
         } /* the seller's day (dayOf), not the server's UTC */,
         currency
       },
-      det
+      taxDetail
     );
     res.json({
       engine: 'chitbridge-invoice',
       version: 1,
       order: ['pricing structure', 'offers', 'tax'],
       pricing: priced.map((item) => ({ key: item.key, unit_price: item.unit_price, list_price: item.list_price, structure: item.structure, why: item.why })),
-      offers: offersEcho(off),
+      offers: offersEcho(offers),
       rates: ratesEcho(rated),
       seller: { LglNm: seller.LglNm, Gstin: seller.Gstin, State: seller.State, Country: seller.Country, RegType: seller.RegType },
       buyer: { LglNm: buyer.LglNm, Gstin: buyer.Gstin, State: buyer.State, Pos: buyer.Pos, Country: buyer.Country },
@@ -150,13 +154,13 @@ router.get(
   ...checked('GET /:chit_id'),
   async (req, res) => {
     try {
-      const me = auth.entityOf(req);
+      const entity = auth.entityOf(req);
       const notHeld = () => problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
       if (!UUID.test(String(req.params.chit_id))) return notHeld(); /* K-1: a junk id answers as an unknown one, not a 500 with the driver's words */
-      const hdr = await C.copyOf(req.params.chit_id, me);
-      if (!hdr) return notHeld();
+      const header = await C.copyOf(req.params.chit_id, entity);
+      if (!header) return notHeld();
       /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is C.invoiceOf, the same as /api/tax/invoice/:id */
-      res.json(await costView.invoiceAnswer(await C.invoiceOf(hdr, me), await cost.isCostBlind(req, me), hdr, me));
+      res.json(await costView.invoiceAnswer(await C.invoiceOf(header, entity), await cost.isCostBlind(req, entity), header, entity));
     } catch (e) {
       problem(req, res, readFault(e, req));
     }

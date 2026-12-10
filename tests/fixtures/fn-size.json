@@ -1,6 +1,6 @@
 {
   "limit": 80,
-  "long_functions": 95,
+  "long_functions": 93,
   "worst_complexity": 101,
   "worst_at": "lib/tax-engine.browser.js determine_",
   "long": {
@@ -27,10 +27,6 @@
     ],
     "lib/consolidate.js": [
       "consolidate"
-    ],
-    "lib/crm-leads.js": [
-      "(anonymous)",
-      "importLeads"
     ],
     "lib/csv-preflight.js": [
       "matchHeader",

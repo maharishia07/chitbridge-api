@@ -16,7 +16,7 @@
 'use strict';
 const XML_HEADERS = { 'Content-Type': 'text/xml' };
 
-function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function xmlEscape(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function tag(name, xml) { const re = new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + name + '>', 'i'); const m = re.exec(xml); return m ? m[1].trim() : ''; }
 function tags(name, xml) { const re = new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + name + '>', 'gi'); const out = []; let m; while ((m = re.exec(xml))) out.push(m[1]); return out; }
 /** ⚠️ FIRST LIVE TALLY (2026-09-05): every reply opens with a CMPINFO block whose element names COLLIDE with the object
@@ -35,19 +35,19 @@ function num(s) { const m = /-?[\d,]*\.?\d+/.exec(String(s || '').replace(/,/g, 
  * 2nd of its month (or stays on the 1st/2nd/31st) and the narration keeps the real date. Off for a licensed Tally.
  */
 function eduDate(d, on) { const x = d ? new Date(d) : new Date(); if (!on) return x; const day = x.getDate(); if (day === 1 || day === 2 || day === 31) return x; return new Date(x.getFullYear(), x.getMonth(), 2, 12); }
-function ymd(d) { const x = d ? new Date(d) : new Date(); return x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0'); }
+function tallyDate(d) { const x = d ? new Date(d) : new Date(); return x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0'); }
 
 /** the Export Data request: a TDL collection of stock items with the fields we need */
 function exportRequest(company) {
   return `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBStockItems</ID></HEADER>
-<BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${company ? '<SVCURRENTCOMPANY>' + esc(company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES>
+<BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${company ? '<SVCURRENTCOMPANY>' + xmlEscape(company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES>
 <TDL><TDLMESSAGE><COLLECTION NAME="CBStockItems" ISMODIFY="No"><TYPE>StockItem</TYPE>
 <FETCH>NAME, PARENT, BASEUNITS, PARTNO, GSTAPPLICABLE, STANDARDPRICE, CLOSINGRATE, HSNCODE, CLOSINGBALANCE, GSTDETAILS.LIST, HSNDETAILS.LIST</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
 }
 /** the company master: name · formal name · address lines · state · PIN · country · phone · email · GSTIN · PAN */
 function companyRequest(company) {
   return `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBCompany</ID></HEADER>
-<BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${company ? '<SVCURRENTCOMPANY>' + esc(company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES>
+<BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${company ? '<SVCURRENTCOMPANY>' + xmlEscape(company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES>
 <TDL><TDLMESSAGE><COLLECTION NAME="CBCompany" ISMODIFY="No"><TYPE>Company</TYPE>
 <FETCH>NAME, BASICCOMPANYFORMALNAME, ADDRESS, STATENAME, PINCODE, COUNTRYNAME, PHONENUMBER, MOBILENUMBERS, EMAIL, GSTREGISTRATIONNUMBER, GSTREGISTRATIONTYPE, INCOMETAXNUMBER, BASECURRENCYSYMBOL</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
 }
@@ -65,15 +65,15 @@ function partyLedgerName(buyer) { return String(buyer.name || buyer.gstin || 'Cu
  */
 /** a plain ledger master under its Tally group (a GST duty head when it is one) — ensure() and the ledger pack build theirs here */
 function ledgerMasterXML(n, g, duty) {
-  return `<LEDGER NAME="${esc(n)}" ACTION="Create"><NAME.LIST><NAME>${esc(n)}</NAME></NAME.LIST><PARENT>${esc(g)}</PARENT>${g === 'Bank Accounts' || g === 'Sundry Debtors' ? '<ISBILLWISEON>Yes</ISBILLWISEON>' : ''}${duty ? '<TAXTYPE>GST</TAXTYPE><GSTDUTYHEAD>' + esc(duty) + '</GSTDUTYHEAD>' : ''}</LEDGER>`;
+  return `<LEDGER NAME="${xmlEscape(n)}" ACTION="Create"><NAME.LIST><NAME>${xmlEscape(n)}</NAME></NAME.LIST><PARENT>${xmlEscape(g)}</PARENT>${g === 'Bank Accounts' || g === 'Sundry Debtors' ? '<ISBILLWISEON>Yes</ISBILLWISEON>' : ''}${duty ? '<TAXTYPE>GST</TAXTYPE><GSTDUTYHEAD>' + xmlEscape(duty) + '</GSTDUTYHEAD>' : ''}</LEDGER>`;
 }
 function partyLedgerXML(p, parent) {
   const name = partyLedgerName(p), st = stateName(p.state_code);
-  const addr = [p.addr, p.loc].filter(Boolean).map((a) => '<ADDRESS>' + esc(a) + '</ADDRESS>').join('');
-  const gst = p.gstin ? '<PARTYGSTIN>' + esc(p.gstin) + '</PARTYGSTIN><GSTREGISTRATIONTYPE>' + esc(p.reg_type || 'Regular') + '</GSTREGISTRATIONTYPE>' : '<GSTREGISTRATIONTYPE>Unregistered</GSTREGISTRATIONTYPE>';
-  return `<LEDGER NAME="${esc(name)}" ACTION="Create"><NAME.LIST><NAME>${esc(name)}</NAME></NAME.LIST><PARENT>${esc(parent)}</PARENT><ISBILLWISEON>Yes</ISBILLWISEON>
-${gst}<LEDSTATENAME>${esc(st)}</LEDSTATENAME><COUNTRYNAME>India</COUNTRYNAME>
-<LEDGERMAILINGDETAILS.LIST><APPLICABLEFROM>${ymd(new Date(new Date().getFullYear() - (new Date().getMonth() < 3 ? 1 : 0), 3, 1))}</APPLICABLEFROM><MAILINGNAME>${esc(name)}</MAILINGNAME>${addr ? '<ADDRESS.LIST>' + addr + '</ADDRESS.LIST>' : ''}<STATE>${esc(st)}</STATE><COUNTRY>India</COUNTRY>${p.pin ? '<PINCODE>' + esc(p.pin) + '</PINCODE>' : ''}</LEDGERMAILINGDETAILS.LIST>
+  const addr = [p.addr, p.loc].filter(Boolean).map((a) => '<ADDRESS>' + xmlEscape(a) + '</ADDRESS>').join('');
+  const gst = p.gstin ? '<PARTYGSTIN>' + xmlEscape(p.gstin) + '</PARTYGSTIN><GSTREGISTRATIONTYPE>' + xmlEscape(p.reg_type || 'Regular') + '</GSTREGISTRATIONTYPE>' : '<GSTREGISTRATIONTYPE>Unregistered</GSTREGISTRATIONTYPE>';
+  return `<LEDGER NAME="${xmlEscape(name)}" ACTION="Create"><NAME.LIST><NAME>${xmlEscape(name)}</NAME></NAME.LIST><PARENT>${xmlEscape(parent)}</PARENT><ISBILLWISEON>Yes</ISBILLWISEON>
+${gst}<LEDSTATENAME>${xmlEscape(st)}</LEDSTATENAME><COUNTRYNAME>India</COUNTRYNAME>
+<LEDGERMAILINGDETAILS.LIST><APPLICABLEFROM>${tallyDate(new Date(new Date().getFullYear() - (new Date().getMonth() < 3 ? 1 : 0), 3, 1))}</APPLICABLEFROM><MAILINGNAME>${xmlEscape(name)}</MAILINGNAME>${addr ? '<ADDRESS.LIST>' + addr + '</ADDRESS.LIST>' : ''}<STATE>${xmlEscape(st)}</STATE><COUNTRY>India</COUNTRY>${p.pin ? '<PINCODE>' + xmlEscape(p.pin) + '</PINCODE>' : ''}</LEDGERMAILINGDETAILS.LIST>
 </LEDGER>`;
 }
 
@@ -84,41 +84,42 @@ function offerNote(order) {
   if (!seen.size) return '';
   return ' · offers: ' + [...seen.entries()].map(([k, v]) => k + (v ? ' −' + Math.round(v * 100) / 100 : '')).join(', ');
 }
+/** one sales voucher as Tally import XML, the amounts being the chit's own */
 function voucherXML(order, opt) {
-  const b2b = order.b2b || null;
-  const party = b2b ? partyLedgerName(b2b.buyer) : (opt.partyLedger || 'Cash'), sales = opt.salesLedger || 'Sales', vtype = opt.voucherType || 'Sales';
-  const taxes = b2b ? b2b.taxes : { cgst: 0, sgst: 0, igst: 0, cess: 0 };
+  const b2bInfo = order.b2b || null;
+  const party = b2bInfo ? partyLedgerName(b2bInfo.buyer) : (opt.partyLedger || 'Cash'), sales = opt.salesLedger || 'Sales', vtype = opt.voucherType || 'Sales';
+  const taxes = b2bInfo ? b2bInfo.taxes : { cgst: 0, sgst: 0, igst: 0, cess: 0 };
   const taxTotal = Math.round(((taxes.cgst || 0) + (taxes.sgst || 0) + (taxes.igst || 0) + (taxes.cess || 0)) * 100) / 100;
   const goods = Math.round(order.total * 100) / 100;
   /* the party owes goods + tax; a walk-in order has no tax lines and the two figures coincide */
-  const total = b2b && b2b.total ? Math.round(b2b.total * 100) / 100 : Math.round((goods + taxTotal) * 100) / 100;
-  const inv = order.lines.map((l) => {
+  const total = b2bInfo && b2bInfo.total ? Math.round(b2bInfo.total * 100) / 100 : Math.round((goods + taxTotal) * 100) / 100;
+  const invLines = order.lines.map((line) => {
     /* ⚠️ THE AMOUNT IS THE CHIT'S LINE TOTAL, NEVER RATE × QTY (Athi, 2026-09-05: "how will our offer module behave to
        Tally?"). Tally has no offers; it has a listed RATE, a DISCOUNT %, and the AMOUNT. An offer (percent off, a bundle, a
        threshold) lowered l.total and left l.price listed — sending rate × qty booked MORE than the chit says. Now: rate =
        the listed price, amount = the chit's total, discount = the difference as a percentage; a free item (buy 1 get 1,
        a reward) is a zero-rate line that still leaves stock. */
-    const listed = l.list_price != null ? l.list_price : l.price, qty = l.qty, unit = l.unit || 'nos';
-    const gross = Math.round(listed * qty * 100) / 100;
-    const amount = l.total != null && Number.isFinite(Number(l.total)) ? Math.round(Number(l.total) * 100) / 100 : gross;
+    const listed = line.list_price != null ? line.list_price : line.price, quantity = line.qty, unit = line.unit || 'nos';
+    const gross = Math.round(listed * quantity * 100) / 100;
+    const amount = line.total != null && Number.isFinite(Number(line.total)) ? Math.round(Number(line.total) * 100) / 100 : gross;
     const rate = listed;
     const disc = gross > 0 && amount < gross ? Math.round((1 - amount / gross) * 10000) / 100 : 0;
-    const gstRate = l.gst_rate != null ? l.gst_rate : (b2b && (b2b.items.find((x) => x.name === l.name) || {}).rate);
-    return `<ALLINVENTORYENTRIES.LIST><STOCKITEMNAME>${esc(l.name)}</STOCKITEMNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
-<RATE>${rate}/${esc(unit)}</RATE>${disc ? '<DISCOUNT>' + disc + '</DISCOUNT>' : ''}<AMOUNT>${amount}</AMOUNT><ACTUALQTY>${qty} ${esc(unit)}</ACTUALQTY><BILLEDQTY>${qty} ${esc(unit)}</BILLEDQTY>${b2b && gstRate != null ? '<GSTOVRDNTAXABILITY>Taxable</GSTOVRDNTAXABILITY><GSTOVRDNIGSTRATE>' + gstRate + '</GSTOVRDNIGSTRATE>' : ''}
-<ACCOUNTINGALLOCATIONS.LIST><LEDGERNAME>${esc(sales)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${amount}</AMOUNT></ACCOUNTINGALLOCATIONS.LIST></ALLINVENTORYENTRIES.LIST>`;
+    const gstRate = line.gst_rate != null ? line.gst_rate : (b2bInfo && (b2bInfo.items.find((x) => x.name === line.name) || {}).rate);
+    return `<ALLINVENTORYENTRIES.LIST><STOCKITEMNAME>${xmlEscape(line.name)}</STOCKITEMNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE>
+<RATE>${rate}/${xmlEscape(unit)}</RATE>${disc ? '<DISCOUNT>' + disc + '</DISCOUNT>' : ''}<AMOUNT>${amount}</AMOUNT><ACTUALQTY>${quantity} ${xmlEscape(unit)}</ACTUALQTY><BILLEDQTY>${quantity} ${xmlEscape(unit)}</BILLEDQTY>${b2bInfo && gstRate != null ? '<GSTOVRDNTAXABILITY>Taxable</GSTOVRDNTAXABILITY><GSTOVRDNIGSTRATE>' + gstRate + '</GSTOVRDNIGSTRATE>' : ''}
+<ACCOUNTINGALLOCATIONS.LIST><LEDGERNAME>${xmlEscape(sales)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${amount}</AMOUNT></ACCOUNTINGALLOCATIONS.LIST></ALLINVENTORYENTRIES.LIST>`;
   }).join('\n');
   /* the tax heads as ledger lines — CGST+SGST within the state, IGST across; the frozen invoice decided which */
-  const taxLines = !b2b ? '' : [['CGST', taxes.cgst], ['SGST', taxes.sgst], ['IGST', taxes.igst], ['Cess', taxes.cess]].filter(([, v]) => v > 0)
-    .map(([n, v]) => `<LEDGERENTRIES.LIST><LEDGERNAME>${esc((opt.taxLedgers || {})[n.toLowerCase()] || n)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${Math.round(v * 100) / 100}</AMOUNT></LEDGERENTRIES.LIST>`).join('\n');
-  const b2bHead = !b2b ? '' : `<PARTYGSTIN>${esc(b2b.buyer.gstin)}</PARTYGSTIN><PLACEOFSUPPLY>${esc(stateName(b2b.place_of_supply))}</PLACEOFSUPPLY><STATENAME>${esc(stateName(b2b.buyer.state_code))}</STATENAME><GSTREGISTRATIONTYPE>${esc(b2b.buyer.reg_type || 'Regular')}</GSTREGISTRATIONTYPE>`;
+  const taxLines = !b2bInfo ? '' : [['CGST', taxes.cgst], ['SGST', taxes.sgst], ['IGST', taxes.igst], ['Cess', taxes.cess]].filter(([, v]) => v > 0)
+    .map(([n, v]) => `<LEDGERENTRIES.LIST><LEDGERNAME>${xmlEscape((opt.taxLedgers || {})[n.toLowerCase()] || n)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${Math.round(v * 100) / 100}</AMOUNT></LEDGERENTRIES.LIST>`).join('\n');
+  const b2bHead = !b2bInfo ? '' : `<PARTYGSTIN>${xmlEscape(b2bInfo.buyer.gstin)}</PARTYGSTIN><PLACEOFSUPPLY>${xmlEscape(stateName(b2bInfo.place_of_supply))}</PLACEOFSUPPLY><STATENAME>${xmlEscape(stateName(b2bInfo.buyer.state_code))}</STATENAME><GSTREGISTRATIONTYPE>${xmlEscape(b2bInfo.buyer.reg_type || 'Regular')}</GSTREGISTRATIONTYPE>`;
   return `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME>
-<STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
-<VOUCHER VCHTYPE="${esc(vtype)}" ACTION="Create" OBJVIEW="Invoice Voucher View"><DATE>${ymd(eduDate(order.at, opt.eduDates))}</DATE><VOUCHERTYPENAME>${esc(vtype)}</VOUCHERTYPENAME>
-<REFERENCE>CB-${esc(String(order.chit_id).slice(0, 8))}</REFERENCE><NARRATION>${esc('ChitBridge order ' + order.chit_id + ' from ' + order.buyer + offerNote(order) + (opt.eduDates ? ' (ordered ' + String(order.at || '').slice(0, 10) + '; EDU date)' : ''))}</NARRATION>
-<PARTYLEDGERNAME>${esc(party)}</PARTYLEDGERNAME><PARTYNAME>${esc(b2b ? b2b.buyer.name : order.buyer)}</PARTYNAME><ISINVOICE>Yes</ISINVOICE>${b2bHead}
-${inv}
-<LEDGERENTRIES.LIST><LEDGERNAME>${esc(party)}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><ISPARTYLEDGER>Yes</ISPARTYLEDGER><AMOUNT>-${total}</AMOUNT>${b2b ? '<BILLALLOCATIONS.LIST><NAME>CB-' + esc(String(order.chit_id).slice(0, 8)) + '</NAME><BILLTYPE>New Ref</BILLTYPE><AMOUNT>-' + total + '</AMOUNT></BILLALLOCATIONS.LIST>' : ''}</LEDGERENTRIES.LIST>
+<STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
+<VOUCHER VCHTYPE="${xmlEscape(vtype)}" ACTION="Create" OBJVIEW="Invoice Voucher View"><DATE>${tallyDate(eduDate(order.at, opt.eduDates))}</DATE><VOUCHERTYPENAME>${xmlEscape(vtype)}</VOUCHERTYPENAME>
+<REFERENCE>CB-${xmlEscape(String(order.chit_id).slice(0, 8))}</REFERENCE><NARRATION>${xmlEscape('ChitBridge order ' + order.chit_id + ' from ' + order.buyer + offerNote(order) + (opt.eduDates ? ' (ordered ' + String(order.at || '').slice(0, 10) + '; EDU date)' : ''))}</NARRATION>
+<PARTYLEDGERNAME>${xmlEscape(party)}</PARTYLEDGERNAME><PARTYNAME>${xmlEscape(b2bInfo ? b2bInfo.buyer.name : order.buyer)}</PARTYNAME><ISINVOICE>Yes</ISINVOICE>${b2bHead}
+${invLines}
+<LEDGERENTRIES.LIST><LEDGERNAME>${xmlEscape(party)}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><ISPARTYLEDGER>Yes</ISPARTYLEDGER><AMOUNT>-${total}</AMOUNT>${b2bInfo ? '<BILLALLOCATIONS.LIST><NAME>CB-' + xmlEscape(String(order.chit_id).slice(0, 8)) + '</NAME><BILLTYPE>New Ref</BILLTYPE><AMOUNT>-' + total + '</AMOUNT></BILLALLOCATIONS.LIST>' : ''}</LEDGERENTRIES.LIST>
 ${taxLines}
 </VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
 }
@@ -133,7 +134,7 @@ function receiptXML(p, opt) {
   const party = opt.partyLedger || 'Cash';
   const into = p.method === 'cash' ? (opt.cashLedger || 'Cash') : (opt.bankLedger || 'Bank');
   const amount = Math.round(Number(p.amount) * 100) / 100, ref = 'CB-' + String(p.chit_id).slice(0, 8);
-  return vouchersEnvelope([accountingVoucherBody({ vtype: 'Receipt', date: ymd(eduDate(p.at, opt.eduDates)), ref,
+  return vouchersEnvelope([accountingVoucherBody({ vtype: 'Receipt', date: tallyDate(eduDate(p.at, opt.eduDates)), ref,
     narration: 'ChitBridge payment ' + (p.method || '').toUpperCase() + (p.ref ? ' ' + p.ref : '') + ' for order ' + p.chit_id + ' from ' + (p.buyer || 'customer'),
     party, entries: [{ ledger: party, cr: amount, is_party: true, bills: [{ name: ref, type: 'Agst Ref', amount }] }, { ledger: into, dr: amount }] })], opt);
 }
@@ -147,36 +148,54 @@ function receiptXML(p, opt) {
  * positive; a bill allocation carries its line's sign. type: 'New Ref' · 'Agst Ref' · 'Advance' · 'On Account'.
  * ⚠️ Only Receipt has been imported into a real TallyPrime. The other types share its structure and are NOT yet proven there.
  */
-function accountingVoucherBody(v) {
-  const lines = (v.entries || []).map((e) => {
+function accountingVoucherBody(voucher) {
+  const lines = (voucher.entries || []).map((e) => {
     const dr = e.dr != null && e.dr !== '';
-    const bills = (e.bills || []).map((b) => `<BILLALLOCATIONS.LIST><NAME>${esc(b.name)}</NAME><BILLTYPE>${esc(b.type)}</BILLTYPE><AMOUNT>${dr ? '-' : ''}${b.amount}</AMOUNT></BILLALLOCATIONS.LIST>`).join('');
-    return `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${esc(e.ledger)}</LEDGERNAME><ISDEEMEDPOSITIVE>${dr ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE>${e.is_party ? '<ISPARTYLEDGER>Yes</ISPARTYLEDGER>' : ''}<AMOUNT>${dr ? '-' + e.dr : e.cr}</AMOUNT>${bills ? '\n' + bills : ''}</ALLLEDGERENTRIES.LIST>`;
+    const bills = (e.bills || []).map((b) => `<BILLALLOCATIONS.LIST><NAME>${xmlEscape(b.name)}</NAME><BILLTYPE>${xmlEscape(b.type)}</BILLTYPE><AMOUNT>${dr ? '-' : ''}${b.amount}</AMOUNT></BILLALLOCATIONS.LIST>`).join('');
+    return `<ALLLEDGERENTRIES.LIST><LEDGERNAME>${xmlEscape(e.ledger)}</LEDGERNAME><ISDEEMEDPOSITIVE>${dr ? 'Yes' : 'No'}</ISDEEMEDPOSITIVE>${e.is_party ? '<ISPARTYLEDGER>Yes</ISPARTYLEDGER>' : ''}<AMOUNT>${dr ? '-' + e.dr : e.cr}</AMOUNT>${bills ? '\n' + bills : ''}</ALLLEDGERENTRIES.LIST>`;
   }).join('\n');
   /* PRICE-FIX F4: a stable REMOTEID (the journal entry's id) so importing the same file again alters the voucher, never doubles it */
-  const remote = v.remote_id ? ` REMOTEID="${esc(v.remote_id)}"` : '';
-  return `<VOUCHER${remote} VCHTYPE="${esc(v.vtype)}" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>${v.date}</DATE><VOUCHERTYPENAME>${esc(v.vtype)}</VOUCHERTYPENAME>
-<REFERENCE>${esc(v.ref)}</REFERENCE><NARRATION>${esc(v.narration)}</NARRATION>
-${v.party ? '<PARTYLEDGERNAME>' + esc(v.party) + '</PARTYLEDGERNAME>\n' : ''}${lines}
+  const remote = voucher.remote_id ? ` REMOTEID="${xmlEscape(voucher.remote_id)}"` : '';
+  return `<VOUCHER${remote} VCHTYPE="${xmlEscape(voucher.vtype)}" ACTION="Create" OBJVIEW="Accounting Voucher View"><DATE>${voucher.date}</DATE><VOUCHERTYPENAME>${xmlEscape(voucher.vtype)}</VOUCHERTYPENAME>
+<REFERENCE>${xmlEscape(voucher.ref)}</REFERENCE><NARRATION>${xmlEscape(voucher.narration)}</NARRATION>
+${voucher.party ? '<PARTYLEDGERNAME>' + xmlEscape(voucher.party) + '</PARTYLEDGERNAME>\n' : ''}${lines}
 </VOUCHER>`;
 }
 /** the import envelope around one or more vouchers */
 function vouchersEnvelope(bodies, opt) {
   return `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME>
-<STATICVARIABLES>${opt && opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
+<STATICVARIABLES>${opt && opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
 ${bodies.join('\n')}</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
 }
 /** the import envelope around ledger masters (what ensure / ensureParty / ensureSupplier send, for many at once) */
 function mastersEnvelope(masters, opt) {
-  return `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt && opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">\n${masters.join('\n')}\n</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+  return `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt && opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">\n${masters.join('\n')}\n</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
 }
 /* ⭐ the pure builders, without an adapter instance (no Tally, no network) — lib/books-tally.js and the tests */
 const BUILDERS = { voucherXML, receiptXML, partyLedgerXML, ledgerMasterXML, accountingVoucherBody, vouchersEnvelope, mastersEnvelope, partyLedgerName, stateName };
-
+/** fill the GSTIN (and the registration type / state when empty) from the latest voucher; Tally keeps them there, not on the company */
+async function gstinFromVouchers(post, opt, out, log) {
+  try {
+    const voucherQuery = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBVchG</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}<SVFROMDATE>${tallyDate(new Date(Date.now() - 400 * 86400000))}</SVFROMDATE><SVTODATE>${tallyDate(new Date(Date.now() + 400 * 86400000))}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="CBVchG" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>CMPGSTIN, CMPGSTSTATE, CMPGSTREGISTRATIONTYPE</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+    const voucherReply = dataOf(await post(voucherQuery));
+    /* ⚠️ THE LAST VOUCHER, NOT THE FIRST (2026-09-07). The GSTIN read here is the one the company was registered under WHEN THAT
+       VOUCHER WAS WRITTEN, so the oldest voucher answers with the oldest registration — a placeholder typed in on day one would
+       keep winning after the real GSTIN was set, and the handshake would go on calling it a mismatch. */
+    const withG = tags('VOUCHER', voucherReply).filter((x) => unesc(tag('CMPGSTIN', x)).trim());
+    const lastVoucher = withG.length ? withG[withG.length - 1] : null;
+    if (lastVoucher) {
+      out.gstin = unesc(tag('CMPGSTIN', lastVoucher)).trim();
+      const registrationType = unesc(tag('CMPGSTREGISTRATIONTYPE', lastVoucher)); if (registrationType && !out.reg_type) out.reg_type = /composition/i.test(registrationType) ? 'composition' : 'regular';
+      const registeredState = unesc(tag('CMPGSTSTATE', lastVoucher)).trim(); if (registeredState && !out.state) out.state = registeredState;
+      out.gstin_source = 'voucher';
+    }
+  } catch (skipped) { log('profile: no GSTIN from vouchers yet (' + (skipped && skipped.message) + ')'); /* no vouchers yet, or Tally busy — the profile simply has no GSTIN until the first voucher */ }
+}
+/** the live Tally adapter for one connection: read the company, ensure masters, push vouchers */
 module.exports = function tallyAdapter(cfg) {
   const url = (cfg.tally && cfg.tally.url) || 'http://localhost:9000';
   const opt = Object.assign({ company: null, partyLedger: 'Cash', salesLedger: 'Sales', voucherType: 'Sales' }, cfg.tally || {});
-  const dry = !!cfg.dry, log = cfg.log || (() => {});
+  const dryRun = !!cfg.dry, log = cfg.log || (() => {});
   async function post(xml) {
     const r = await fetch(url, { method: 'POST', headers: XML_HEADERS, body: xml });
     const text = await r.text(); if (!r.ok) throw new Error('Tally ' + r.status + ': ' + text.slice(0, 120)); return text;
@@ -198,32 +217,16 @@ module.exports = function tallyAdapter(cfg) {
     },
     /** the store's profile from the company master — every value 'copied' with source tally; the API checks and ranks */
     async readProfile() {
-      const xml = dataOf(await post(companyRequest(opt.company))); const c = tags('COMPANY', xml)[0] || xml;
-      const lines = tags('ADDRESS', c).map(unesc).map((s) => s.trim()).filter(Boolean);
-      const out = { trade_name: unesc(tag('NAME', c)), legal_name: unesc(tag('BASICCOMPANYFORMALNAME', c)) || unesc(tag('NAME', c)), address: lines.join(', '), city: lines.length > 1 ? lines[lines.length - 1].replace(/[\d-]+$/, '').trim() : '',
-        state: unesc(tag('STATENAME', c)), pincode: unesc(tag('PINCODE', c)), country: /india/i.test(unesc(tag('COUNTRYNAME', c))) ? 'IN' : unesc(tag('COUNTRYNAME', c)), phone: unesc(tag('PHONENUMBER', c)) || unesc(tag('MOBILENUMBERS', c)), email: unesc(tag('EMAIL', c)),
-        gstin: unesc(tag('GSTREGISTRATIONNUMBER', c)), reg_type: /composition/i.test(unesc(tag('GSTREGISTRATIONTYPE', c))) ? 'composition' : (unesc(tag('GSTREGISTRATIONTYPE', c)) ? 'regular' : ''), pan: unesc(tag('INCOMETAXNUMBER', c)), currency: /₹|Rs|INR/i.test(unesc(tag('BASECURRENCYSYMBOL', c))) ? 'INR' : '' };
+      const companyXml = dataOf(await post(companyRequest(opt.company))); const company = tags('COMPANY', companyXml)[0] || companyXml;
+      const lines = tags('ADDRESS', company).map(unesc).map((s) => s.trim()).filter(Boolean);
+      const out = { trade_name: unesc(tag('NAME', company)), legal_name: unesc(tag('BASICCOMPANYFORMALNAME', company)) || unesc(tag('NAME', company)), address: lines.join(', '), city: lines.length > 1 ? lines[lines.length - 1].replace(/[\d-]+$/, '').trim() : '',
+        state: unesc(tag('STATENAME', company)), pincode: unesc(tag('PINCODE', company)), country: /india/i.test(unesc(tag('COUNTRYNAME', company))) ? 'IN' : unesc(tag('COUNTRYNAME', company)), phone: unesc(tag('PHONENUMBER', company)) || unesc(tag('MOBILENUMBERS', company)), email: unesc(tag('EMAIL', company)),
+        gstin: unesc(tag('GSTREGISTRATIONNUMBER', company)), reg_type: /composition/i.test(unesc(tag('GSTREGISTRATIONTYPE', company))) ? 'composition' : (unesc(tag('GSTREGISTRATIONTYPE', company)) ? 'regular' : ''), pan: unesc(tag('INCOMETAXNUMBER', company)), currency: /₹|Rs|INR/i.test(unesc(tag('BASECURRENCYSYMBOL', company))) ? 'INR' : '' };
       /* ⭐ THE GSTIN LIVES ON THE VOUCHERS (found live 2026-09-05 with Athi at the keyboard). TallyPrime Release 3+ keeps the
          registration in a "GST Registration" master the Company object does not expose and whose TDL type FREEZES Tally when
          asked for; every voucher, though, carries CMPGSTIN · CMPGSTSTATE · CMPGSTREGISTRATIONTYPE — the Voucher object is one
          Tally answers all day. So: no GSTIN on the company → read it off the most recent voucher, if any exists yet. */
-      if (!out.gstin) {
-        try {
-          const vq = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBVchG</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}<SVFROMDATE>${ymd(new Date(Date.now() - 400 * 86400000))}</SVFROMDATE><SVTODATE>${ymd(new Date(Date.now() + 400 * 86400000))}</SVTODATE></STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="CBVchG" ISMODIFY="No"><TYPE>Voucher</TYPE><FETCH>CMPGSTIN, CMPGSTSTATE, CMPGSTREGISTRATIONTYPE</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
-          const vx = dataOf(await post(vq));
-          /* ⚠️ THE LAST VOUCHER, NOT THE FIRST (2026-09-07). The GSTIN read here is the one the company was registered under WHEN THAT
-             VOUCHER WAS WRITTEN, so the oldest voucher answers with the oldest registration — a placeholder typed in on day one would
-             keep winning after the real GSTIN was set, and the handshake would go on calling it a mismatch. */
-          const withG = tags('VOUCHER', vx).filter((x) => unesc(tag('CMPGSTIN', x)).trim());
-          const v = withG.length ? withG[withG.length - 1] : null;
-          if (v) {
-            out.gstin = unesc(tag('CMPGSTIN', v)).trim();
-            const rt = unesc(tag('CMPGSTREGISTRATIONTYPE', v)); if (rt && !out.reg_type) out.reg_type = /composition/i.test(rt) ? 'composition' : 'regular';
-            const st = unesc(tag('CMPGSTSTATE', v)).trim(); if (st && !out.state) out.state = st;
-            out.gstin_source = 'voucher';
-          }
-        } catch (_) { /* no vouchers yet, or Tally busy — the profile simply has no GSTIN until the first voucher */ }
-      }
+      if (!out.gstin) await gstinFromVouchers(post, opt, out, log);
       for (const k of Object.keys(out)) if (!out[k]) delete out[k];
       return out;
     },
@@ -234,7 +237,7 @@ module.exports = function tallyAdapter(cfg) {
      * under Cash-in-Hand. Never alters an existing ledger; a group that does not exist makes Tally refuse, and we say so.
      */
     async ensure() {
-      const req = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBLed</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="CBLed" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>NAME, PARENT</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+      const req = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBLed</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="CBLed" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>NAME, PARENT</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
       const have = new Set(tags('LEDGER', dataOf(await post(req))).map((l) => unesc(tag('NAME', l)).trim().toLowerCase()));
       const want = [];
       const cashName = opt.cashLedger || 'Cash';
@@ -243,15 +246,15 @@ module.exports = function tallyAdapter(cfg) {
       want.push([opt.bankLedger || 'Bank', 'Bank Accounts']);
       want.push([cashName, 'Cash-in-Hand']);
       /* the GST tax ledgers a B2B voucher books its heads to (Duties & Taxes, duty head set) — unless told not to */
-      if (opt.gstLedgers !== false) { const T = opt.taxLedgers || {}; want.push([T.cgst || 'CGST', 'Duties & Taxes', 'CGST'], [T.sgst || 'SGST', 'Duties & Taxes', 'SGST/UTGST'], [T.igst || 'IGST', 'Duties & Taxes', 'IGST']); }
+      if (opt.gstLedgers !== false) { const taxLedgers = opt.taxLedgers || {}; want.push([taxLedgers.cgst || 'CGST', 'Duties & Taxes', 'CGST'], [taxLedgers.sgst || 'SGST', 'Duties & Taxes', 'SGST/UTGST'], [taxLedgers.igst || 'IGST', 'Duties & Taxes', 'IGST']); }
       /* the buyer's side: the purchase ledger and the input-tax ledgers (my ITC claim) */
-      if (/buyer|both/.test(String(opt.role || cfg.role || 'seller'))) { const I = opt.inputTaxLedgers || {}; want.push([opt.purchaseLedger || 'Purchase', 'Purchase Accounts'], [I.cgst || 'Input CGST', 'Duties & Taxes', 'CGST'], [I.sgst || 'Input SGST', 'Duties & Taxes', 'SGST/UTGST'], [I.igst || 'Input IGST', 'Duties & Taxes', 'IGST']); }
+      if (/buyer|both/.test(String(opt.role || cfg.role || 'seller'))) { const inputLedgers = opt.inputTaxLedgers || {}; want.push([opt.purchaseLedger || 'Purchase', 'Purchase Accounts'], [inputLedgers.cgst || 'Input CGST', 'Duties & Taxes', 'CGST'], [inputLedgers.sgst || 'Input SGST', 'Duties & Taxes', 'SGST/UTGST'], [inputLedgers.igst || 'Input IGST', 'Duties & Taxes', 'IGST']); }
       const missing = want.filter(([n]) => !have.has(String(n).toLowerCase()));
       if (!missing.length) return { existing: want.map((w) => w[0]), created: [] };
       const masters = missing.map(([n, g, duty]) => ledgerMasterXML(n, g, duty)).join('\n');
-      const xml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">\n${masters}\n</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-      if (dry) { log('[dry] ledger masters:\n' + xml); return { existing: want.map((w) => w[0]).filter((n) => have.has(n.toLowerCase())), created: [], would_create: missing.map((m) => m[0] + ' (' + m[1] + ')') }; }
-      const res = await post(xml);
+      const requestXml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">\n${masters}\n</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+      if (dryRun) { log('[dry] ledger masters:\n' + requestXml); return { existing: want.map((w) => w[0]).filter((n) => have.has(n.toLowerCase())), created: [], would_create: missing.map((m) => m[0] + ' (' + m[1] + ')') }; }
+      const res = await post(requestXml);
       const created = num(tag('CREATED', res)) || 0, errors = num(tag('ERRORS', res)) || 0;
       if (errors || created < missing.length) throw new Error('Tally refused a ledger: ' + (tag('LINEERROR', res) || res.slice(0, 200)));
       log('ledgers created in Tally: ' + missing.map((m) => m[0] + ' (' + m[1] + ')').join(' · '));
@@ -264,13 +267,13 @@ module.exports = function tallyAdapter(cfg) {
      */
     async ensureParty(buyer) {
       const name = partyLedgerName(buyer);
-      const req = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBLed1</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="CBLed1" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>NAME, PARENT, PARTYGSTIN</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+      const req = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBLed1</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="CBLed1" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>NAME, PARENT, PARTYGSTIN</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
       const have = tags('LEDGER', dataOf(await post(req))).map((l) => unesc(tag('NAME', l)).trim().toLowerCase());
       if (have.includes(name.toLowerCase())) return { name, created: null };
-      const xml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
+      const requestXml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
 ${partyLedgerXML(buyer, 'Sundry Debtors')}</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-      if (dry) { log('[dry] party ledger:\n' + xml); return { name, created: null, would_create: name }; }
-      const res = await post(xml);
+      if (dryRun) { log('[dry] party ledger:\n' + requestXml); return { name, created: null, would_create: name }; }
+      const res = await post(requestXml);
       const created = num(tag('CREATED', res)) || 0, errors = num(tag('ERRORS', res)) || 0;
       if (errors || !created) throw new Error('Tally refused the party ledger: ' + (tag('LINEERROR', res) || res.slice(0, 200)));
       return { name, created: name };
@@ -279,13 +282,13 @@ ${partyLedgerXML(buyer, 'Sundry Debtors')}</TALLYMESSAGE></REQUESTDATA></IMPORTD
     /** the seller → a ledger under Sundry Creditors with their GSTIN · registration type · state · mailing address, once */
     async ensureSupplier(seller) {
       const name = partyLedgerName(seller);
-      const req = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBLed2</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="CBLed2" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>NAME, PARENT</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+      const req = `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>CBLed2</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="CBLed2" ISMODIFY="No"><TYPE>Ledger</TYPE><FETCH>NAME, PARENT</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
       const have = tags('LEDGER', dataOf(await post(req))).map((l) => unesc(tag('NAME', l)).trim().toLowerCase());
       if (have.includes(name.toLowerCase())) return { name, created: null };
-      const xml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
+      const requestXml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
 ${partyLedgerXML(seller, 'Sundry Creditors')}</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-      if (dry) { log('[dry] supplier ledger:\n' + xml); return { name, created: null, would_create: name }; }
-      const res = await post(xml);
+      if (dryRun) { log('[dry] supplier ledger:\n' + requestXml); return { name, created: null, would_create: name }; }
+      const res = await post(requestXml);
       const created = num(tag('CREATED', res)) || 0, errors = num(tag('ERRORS', res)) || 0;
       if (errors || !created) throw new Error('Tally refused the supplier ledger: ' + (tag('LINEERROR', res) || res.slice(0, 200)));
       return { name, created: name };
@@ -297,9 +300,9 @@ ${partyLedgerXML(seller, 'Sundry Creditors')}</TALLYMESSAGE></REQUESTDATA></IMPO
      * fake-tally, to be watched on the first live purchase.
      */
     async ensureItems(items) {
-      const q = (type, id) => `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>${id}</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="${id}" ISMODIFY="No"><TYPE>${type}</TYPE><FETCH>NAME</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
-      const haveItems = new Set(tags('STOCKITEM', dataOf(await post(q('StockItem', 'CBItems')))).map((x) => unesc(tag('NAME', x)).trim().toLowerCase()));
-      const haveUnits = new Set(tags('UNIT', dataOf(await post(q('Unit', 'CBUnits')))).map((x) => unesc(tag('NAME', x)).trim().toLowerCase()));
+      const existsQuery = (type, id) => `<ENVELOPE><HEADER><VERSION>1</VERSION><TALLYREQUEST>Export</TALLYREQUEST><TYPE>Collection</TYPE><ID>${id}</ID></HEADER><BODY><DESC><STATICVARIABLES><SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES><TDL><TDLMESSAGE><COLLECTION NAME="${id}" ISMODIFY="No"><TYPE>${type}</TYPE><FETCH>NAME</FETCH></COLLECTION></TDLMESSAGE></TDL></DESC></BODY></ENVELOPE>`;
+      const haveItems = new Set(tags('STOCKITEM', dataOf(await post(existsQuery('StockItem', 'CBItems')))).map((x) => unesc(tag('NAME', x)).trim().toLowerCase()));
+      const haveUnits = new Set(tags('UNIT', dataOf(await post(existsQuery('Unit', 'CBUnits')))).map((x) => unesc(tag('NAME', x)).trim().toLowerCase()));
       const seen = new Set(); const newItems = [], newUnits = [];
       for (const it of items) {
         const name = String(it.name || '').trim(); if (!name || seen.has(name.toLowerCase())) continue; seen.add(name.toLowerCase());
@@ -308,20 +311,20 @@ ${partyLedgerXML(seller, 'Sundry Creditors')}</TALLYMESSAGE></REQUESTDATA></IMPO
         if (!haveItems.has(name.toLowerCase())) newItems.push({ name, unit, hsn: it.hsn || null, gst_rate: it.gst_rate });
       }
       if (!newItems.length && !newUnits.length) return { created: [], units: [] };
-      const from = ymd(new Date(new Date().getFullYear() - (new Date().getMonth() < 3 ? 1 : 0), 3, 1));
-      const unitXml = newUnits.map((u) => `<UNIT NAME="${esc(u)}" ACTION="Create"><NAME>${esc(u)}</NAME><ISSIMPLEUNIT>Yes</ISSIMPLEUNIT><DECIMALPLACES>3</DECIMALPLACES></UNIT>`).join('\n');
+      const from = tallyDate(new Date(new Date().getFullYear() - (new Date().getMonth() < 3 ? 1 : 0), 3, 1));
+      const unitXml = newUnits.map((u) => `<UNIT NAME="${xmlEscape(u)}" ACTION="Create"><NAME>${xmlEscape(u)}</NAME><ISSIMPLEUNIT>Yes</ISSIMPLEUNIT><DECIMALPLACES>3</DECIMALPLACES></UNIT>`).join('\n');
       const itemXml = newItems.map((it) => {
         const gst = it.gst_rate != null && it.gst_rate >= 0 ? `<GSTAPPLICABLE>&#4; Applicable</GSTAPPLICABLE><GSTTYPEOFSUPPLY>Goods</GSTTYPEOFSUPPLY>
 <GSTDETAILS.LIST><APPLICABLEFROM>${from}</APPLICABLEFROM><SRCOFGSTDETAILS>Specify Details Here</SRCOFGSTDETAILS><TAXABILITY>Taxable</TAXABILITY><STATEWISEDETAILS.LIST><STATENAME>&#4; Any</STATENAME>
 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>CGST</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${it.gst_rate / 2}</GSTRATE></RATEDETAILS.LIST>
 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>SGST/UTGST</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${it.gst_rate / 2}</GSTRATE></RATEDETAILS.LIST>
 <RATEDETAILS.LIST><GSTRATEDUTYHEAD>IGST</GSTRATEDUTYHEAD><GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE><GSTRATE>${it.gst_rate}</GSTRATE></RATEDETAILS.LIST></STATEWISEDETAILS.LIST></GSTDETAILS.LIST>` : '';
-        const hsn = it.hsn ? `<HSNDETAILS.LIST><APPLICABLEFROM>${from}</APPLICABLEFROM><SRCOFHSNDETAILS>Specify Details Here</SRCOFHSNDETAILS><HSNCODE>${esc(it.hsn)}</HSNCODE></HSNDETAILS.LIST>` : '';
-        return `<STOCKITEM NAME="${esc(it.name)}" ACTION="Create"><NAME.LIST><NAME>${esc(it.name)}</NAME></NAME.LIST><PARENT>&#4; Primary</PARENT><BASEUNITS>${esc(it.unit)}</BASEUNITS>${gst}${hsn}</STOCKITEM>`;
+        const hsn = it.hsn ? `<HSNDETAILS.LIST><APPLICABLEFROM>${from}</APPLICABLEFROM><SRCOFHSNDETAILS>Specify Details Here</SRCOFHSNDETAILS><HSNCODE>${xmlEscape(it.hsn)}</HSNCODE></HSNDETAILS.LIST>` : '';
+        return `<STOCKITEM NAME="${xmlEscape(it.name)}" ACTION="Create"><NAME.LIST><NAME>${xmlEscape(it.name)}</NAME></NAME.LIST><PARENT>&#4; Primary</PARENT><BASEUNITS>${xmlEscape(it.unit)}</BASEUNITS>${gst}${hsn}</STOCKITEM>`;
       }).join('\n');
-      const xml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">\n${unitXml}\n${itemXml}\n</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-      if (dry) { log('[dry] stock masters:\n' + xml); return { created: [], units: [], would_create: newItems.map((i) => i.name), would_create_units: newUnits }; }
-      const res = await post(xml);
+      const requestXml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>All Masters</REPORTNAME><STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">\n${unitXml}\n${itemXml}\n</TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
+      if (dryRun) { log('[dry] stock masters:\n' + requestXml); return { created: [], units: [], would_create: newItems.map((i) => i.name), would_create_units: newUnits }; }
+      const res = await post(requestXml);
       const created = num(tag('CREATED', res)) || 0, errors = num(tag('ERRORS', res)) || 0;
       if (errors || created < newItems.length + newUnits.length) throw new Error('Tally refused a stock master: ' + (tag('LINEERROR', res) || res.slice(0, 200)));
       return { created: newItems.map((i) => i.name), units: newUnits };
@@ -330,50 +333,50 @@ ${partyLedgerXML(seller, 'Sundry Creditors')}</TALLYMESSAGE></REQUESTDATA></IMPO
      * the Purchase voucher (invoice view): the goods in (ISDEEMEDPOSITIVE Yes), the purchase ledger, the input tax lines — my
      * ITC claim — and the supplier credited for goods + tax against a New Ref bill that carries the seller's reference.
      */
-    async pushPurchase(p) {
-      const party = partyLedgerName(p.seller), purch = opt.purchaseLedger || 'Purchase';
-      const T = opt.inputTaxLedgers || {}; const names = { cgst: T.cgst || 'Input CGST', sgst: T.sgst || 'Input SGST', igst: T.igst || 'Input IGST', cess: T.cess || 'Input Cess' };
-      const total = Math.round(Number(p.total) * 100) / 100;
-      const inv = p.items.map((it) => {
+    async pushPurchase(purchase) {
+      const party = partyLedgerName(purchase.seller), purch = opt.purchaseLedger || 'Purchase';
+      const inputLedgers = opt.inputTaxLedgers || {}; const names = { cgst: inputLedgers.cgst || 'Input CGST', sgst: inputLedgers.sgst || 'Input SGST', igst: inputLedgers.igst || 'Input IGST', cess: inputLedgers.cess || 'Input Cess' };
+      const total = Math.round(Number(purchase.total) * 100) / 100;
+      const invItems = purchase.items.map((it) => {
         const qty = it.qty, unit = it.unit || 'nos', gross = Math.round(it.rate * qty * 100) / 100, amount = Math.round((it.ass || gross) * 100) / 100;
         const disc = gross > 0 && amount < gross ? Math.round((1 - amount / gross) * 10000) / 100 : 0;
-        return `<ALLINVENTORYENTRIES.LIST><STOCKITEMNAME>${esc(it.name)}</STOCKITEMNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
-<RATE>${it.rate}/${esc(unit)}</RATE>${disc ? '<DISCOUNT>' + disc + '</DISCOUNT>' : ''}<AMOUNT>-${amount}</AMOUNT><ACTUALQTY>${qty} ${esc(unit)}</ACTUALQTY><BILLEDQTY>${qty} ${esc(unit)}</BILLEDQTY>
-<ACCOUNTINGALLOCATIONS.LIST><LEDGERNAME>${esc(purch)}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-${amount}</AMOUNT></ACCOUNTINGALLOCATIONS.LIST></ALLINVENTORYENTRIES.LIST>`;
+        return `<ALLINVENTORYENTRIES.LIST><STOCKITEMNAME>${xmlEscape(it.name)}</STOCKITEMNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
+<RATE>${it.rate}/${xmlEscape(unit)}</RATE>${disc ? '<DISCOUNT>' + disc + '</DISCOUNT>' : ''}<AMOUNT>-${amount}</AMOUNT><ACTUALQTY>${qty} ${xmlEscape(unit)}</ACTUALQTY><BILLEDQTY>${qty} ${xmlEscape(unit)}</BILLEDQTY>
+<ACCOUNTINGALLOCATIONS.LIST><LEDGERNAME>${xmlEscape(purch)}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-${amount}</AMOUNT></ACCOUNTINGALLOCATIONS.LIST></ALLINVENTORYENTRIES.LIST>`;
       }).join('\n');
-      const taxLines = [['cgst', p.taxes.cgst], ['sgst', p.taxes.sgst], ['igst', p.taxes.igst], ['cess', p.taxes.cess]].filter(([, v]) => v > 0)
-        .map(([k, v]) => `<LEDGERENTRIES.LIST><LEDGERNAME>${esc(names[k])}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-${Math.round(v * 100) / 100}</AMOUNT></LEDGERENTRIES.LIST>`).join('\n');
-      const inputTax = Math.round(((p.taxes.cgst || 0) + (p.taxes.sgst || 0) + (p.taxes.igst || 0) + (p.taxes.cess || 0)) * 100) / 100;
-      const xml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME>
-<STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + esc(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
-<VOUCHER VCHTYPE="Purchase" ACTION="Create" OBJVIEW="Invoice Voucher View"><DATE>${ymd(eduDate(p.at, opt.eduDates))}</DATE><VOUCHERTYPENAME>Purchase</VOUCHERTYPENAME>
-<REFERENCE>${esc(p.ref)}</REFERENCE><REFERENCEDATE>${ymd(eduDate(p.at, opt.eduDates))}</REFERENCEDATE><NARRATION>${esc('ChitBridge purchase ' + p.chit_id + ' from ' + p.seller.name + ' · seller invoice ' + p.ref + ' · ITC ' + inputTax + (opt.eduDates ? ' (EDU date)' : ''))}</NARRATION>
-<PARTYLEDGERNAME>${esc(party)}</PARTYLEDGERNAME><PARTYNAME>${esc(p.seller.name)}</PARTYNAME><ISINVOICE>Yes</ISINVOICE>${p.seller.gstin ? '<PARTYGSTIN>' + esc(p.seller.gstin) + '</PARTYGSTIN>' : ''}${p.buyer_state ? '<PLACEOFSUPPLY>' + esc(stateName(p.buyer_state)) + '</PLACEOFSUPPLY>' : ''}${p.seller.state_code ? '<STATENAME>' + esc(stateName(p.seller.state_code)) + '</STATENAME>' : ''}
-${inv}
-<LEDGERENTRIES.LIST><LEDGERNAME>${esc(party)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><ISPARTYLEDGER>Yes</ISPARTYLEDGER><AMOUNT>${total}</AMOUNT><BILLALLOCATIONS.LIST><NAME>${esc(p.ref)}</NAME><BILLTYPE>New Ref</BILLTYPE><AMOUNT>${total}</AMOUNT></BILLALLOCATIONS.LIST></LEDGERENTRIES.LIST>
+      const taxLines = [['cgst', purchase.taxes.cgst], ['sgst', purchase.taxes.sgst], ['igst', purchase.taxes.igst], ['cess', purchase.taxes.cess]].filter(([, v]) => v > 0)
+        .map(([k, v]) => `<LEDGERENTRIES.LIST><LEDGERNAME>${xmlEscape(names[k])}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>-${Math.round(v * 100) / 100}</AMOUNT></LEDGERENTRIES.LIST>`).join('\n');
+      const inputTax = Math.round(((purchase.taxes.cgst || 0) + (purchase.taxes.sgst || 0) + (purchase.taxes.igst || 0) + (purchase.taxes.cess || 0)) * 100) / 100;
+      const requestXml = `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME>
+<STATICVARIABLES>${opt.company ? '<SVCURRENTCOMPANY>' + xmlEscape(opt.company) + '</SVCURRENTCOMPANY>' : ''}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF">
+<VOUCHER VCHTYPE="Purchase" ACTION="Create" OBJVIEW="Invoice Voucher View"><DATE>${tallyDate(eduDate(purchase.at, opt.eduDates))}</DATE><VOUCHERTYPENAME>Purchase</VOUCHERTYPENAME>
+<REFERENCE>${xmlEscape(purchase.ref)}</REFERENCE><REFERENCEDATE>${tallyDate(eduDate(purchase.at, opt.eduDates))}</REFERENCEDATE><NARRATION>${xmlEscape('ChitBridge purchase ' + purchase.chit_id + ' from ' + purchase.seller.name + ' · seller invoice ' + purchase.ref + ' · ITC ' + inputTax + (opt.eduDates ? ' (EDU date)' : ''))}</NARRATION>
+<PARTYLEDGERNAME>${xmlEscape(party)}</PARTYLEDGERNAME><PARTYNAME>${xmlEscape(purchase.seller.name)}</PARTYNAME><ISINVOICE>Yes</ISINVOICE>${purchase.seller.gstin ? '<PARTYGSTIN>' + xmlEscape(purchase.seller.gstin) + '</PARTYGSTIN>' : ''}${purchase.buyer_state ? '<PLACEOFSUPPLY>' + xmlEscape(stateName(purchase.buyer_state)) + '</PLACEOFSUPPLY>' : ''}${purchase.seller.state_code ? '<STATENAME>' + xmlEscape(stateName(purchase.seller.state_code)) + '</STATENAME>' : ''}
+${invItems}
+<LEDGERENTRIES.LIST><LEDGERNAME>${xmlEscape(party)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><ISPARTYLEDGER>Yes</ISPARTYLEDGER><AMOUNT>${total}</AMOUNT><BILLALLOCATIONS.LIST><NAME>${xmlEscape(purchase.ref)}</NAME><BILLTYPE>New Ref</BILLTYPE><AMOUNT>${total}</AMOUNT></BILLALLOCATIONS.LIST></LEDGERENTRIES.LIST>
 ${taxLines}
 </VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
-      if (dry) { log('[dry] purchase XML for ' + p.chit_id + ':\n' + xml); return { ref: 'dry-run', input_tax: inputTax }; }
-      const res = await post(xml);
+      if (dryRun) { log('[dry] purchase XML for ' + purchase.chit_id + ':\n' + requestXml); return { ref: 'dry-run', input_tax: inputTax }; }
+      const res = await post(requestXml);
       const created = num(tag('CREATED', res)) || 0, errors = num(tag('ERRORS', res)) || 0;
       if (errors || !created) throw new Error('Tally refused the purchase: ' + (tag('LINEERROR', res) || res.slice(0, 200)));
       return { ref: tag('VCHID', res) || tag('LASTVCHID', res) || ('created:' + created), input_tax: inputTax };
     },
     /** a payment recorded in ChitBridge → a Receipt voucher (skipped for a cash sale — the Sales voucher settled it) */
-    async pushReceipt(p) {
+    async pushReceipt(receipt) {
       const cashy = /^cash$/i.test(String(opt.partyLedger || 'Cash')) || /^cash$/i.test(String(opt.cashLedger || 'Cash')) && opt.partyLedger === (opt.cashLedger || 'Cash');
       if (cashy) return { ref: null, skipped: 'cash sale (partyLedger ' + (opt.partyLedger || 'Cash') + ') is settled by the Sales voucher' };
-      if (!(Number(p.amount) > 0)) return { ref: null, skipped: 'no amount on the payment' };
-      const xml = receiptXML(p, opt);
-      if (dry) { log('[dry] receipt XML for ' + p.chit_id + ':\n' + xml); return { ref: 'dry-run' }; }
-      const res = await post(xml);
+      if (!(Number(receipt.amount) > 0)) return { ref: null, skipped: 'no amount on the payment' };
+      const requestXml = receiptXML(receipt, opt);
+      if (dryRun) { log('[dry] receipt XML for ' + receipt.chit_id + ':\n' + requestXml); return { ref: 'dry-run' }; }
+      const res = await post(requestXml);
       const created = num(tag('CREATED', res)) || 0, errors = num(tag('ERRORS', res)) || 0;
       if (errors || !created) throw new Error('Tally refused the receipt: ' + (tag('LINEERROR', res) || res.slice(0, 200)));
       return { ref: tag('VCHID', res) || tag('LASTVCHID', res) || ('created:' + created) };
     },
     async pushOrder(order) {
       const xml = voucherXML(order, opt);
-      if (dry) { log('[dry] voucher XML for ' + order.chit_id + ':\n' + xml); return { ref: 'dry-run' }; }
+      if (dryRun) { log('[dry] voucher XML for ' + order.chit_id + ':\n' + xml); return { ref: 'dry-run' }; }
       const res = await post(xml);
       const created = num(tag('CREATED', res)) || 0, errors = num(tag('ERRORS', res)) || 0;
       if (errors || !created) throw new Error('Tally refused the voucher: ' + (tag('LINEERROR', res) || res.slice(0, 160)));
