@@ -31,6 +31,7 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + n
     ok('today trading (the reader names no day before today) -> 0 items, needs unchanged', trading.needs === 3 && trading.day_close.length === 0, JSON.stringify(trading));
   } finally { hooks.unclosedDaysBefore = real; }
   ok('unclosedDaysBefore on grain "bill" answers [] with no database', JSON.stringify(await real('e', { walkin_grain: 'bill' }, '2026-12-10')) === '[]');
+  ok('days before the ledger was switched on are nobody\'s missed close (enabled_at in the future: no day is asked, no database)', JSON.stringify(await real('e', { walkin_grain: 'day', enabled_at: '2026-12-11T00:00:00Z' }, '2026-12-10')) === '[]');
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-hooks.js'), 'utf8');
   const body = src.slice(src.indexOf('async function unclosedDaysBefore'), src.indexOf('async function unclosedDaysBefore') + 400);
   ok('unclosedDaysBefore starts at yesterday: it never asks about today itself', /back = 1/.test(body) && /addDays\(today, -back\)/.test(body) && !/waitingWalkIns\(entity, setting, today\)/.test(body));
