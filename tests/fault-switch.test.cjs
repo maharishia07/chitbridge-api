@@ -46,6 +46,14 @@ t('a host that is not on the POSITIVE list is refused even in the incident word 
   assert.strictEqual(may({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, CB_FAULT_HOST: 'db.example.com', DATABASE_URL: 'postgres://u:p@db.example.com/db' }), true);
   assert.strictEqual(may({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, CB_FAULT_HOST: 'db.example.com', DATABASE_URL: 'postgres://u:p@db2.example.com/db' }), false);
 });
+/** a bare request and response: what problem() and the middleware read */
+const run = (env, header, key, path) => ask(env, (m) => {
+  const res = { locals: {}, headers: {}, set(k, v) { this.headers[k] = v; return this; }, getHeader(k) { return this.headers[k]; }, status(s) { this.code = s; return this; }, json(b) { this.body = b; return this; } };
+  let nexted = false;
+  m.faultMiddleware({ id: 'req-1', path: path || '/api/books/overview', headers: Object.assign(header === undefined ? {} : { 'x-cb-fault': header }, key === undefined ? { 'x-cb-fault-key': KEY } : key === null ? {} : { 'x-cb-fault-key': key }) }, res, () => { nexted = true; });
+  return { nexted, res };
+});
+const ON = { NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, CB_FAULT_HOST: 'db', DATABASE_URL: BOX_DB };
 t('the key: different case, padded with a space, or sent twice is not the key', () => {
   const code = 'DB_CONNECTION_LOST';
   for (const k of [KEY.toUpperCase(), ' ' + KEY, KEY + ' ', KEY + ', ' + KEY]) assert.strictEqual(run(ON, code, k).nexted, true, JSON.stringify(k));
@@ -75,14 +83,6 @@ t('on: the boot says so (a warn); off: it says nothing', () => {
   assert.strictEqual(ask({ NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, CB_FAULT_HOST: 'db', DATABASE_URL: BOX_DB }, (m) => m.faultNotices()).length, 1);
   assert.strictEqual(ask({ NODE_ENV: 'staging', DATABASE_URL: BOX_DB }, (m) => m.faultNotices()).length, 0);
 });
-/** a bare request and response: what problem() and the middleware read */
-const run = (env, header, key, path) => ask(env, (m) => {
-  const res = { locals: {}, headers: {}, set(k, v) { this.headers[k] = v; return this; }, getHeader(k) { return this.headers[k]; }, status(s) { this.code = s; return this; }, json(b) { this.body = b; return this; } };
-  let nexted = false;
-  m.faultMiddleware({ id: 'req-1', path: path || '/api/books/overview', headers: Object.assign(header === undefined ? {} : { 'x-cb-fault': header }, key === undefined ? { 'x-cb-fault-key': KEY } : key === null ? {} : { 'x-cb-fault-key': key }) }, res, () => { nexted = true; });
-  return { nexted, res };
-});
-const ON = { NODE_ENV: 'staging', CB_FAULT_SWITCH: '1', CB_FAULT_KEY: KEY, CB_FAULT_HOST: 'db', DATABASE_URL: BOX_DB };
 t('on: the request without the key, or with a wrong key, is not forced; /health is never forced; a registered code that is not one of the 31 is not forced', () => {
   const code = require('../lib/fault-switch.js').FAULT_CODES.find((c) => c === 'DB_CONNECTION_LOST');
   for (const k of [null, 'wrong', KEY + 'x', '']) { const r = run(ON, code, k); assert.strictEqual(r.nexted, true, 'key ' + k); assert.strictEqual(r.res.body, undefined); }
