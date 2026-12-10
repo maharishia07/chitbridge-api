@@ -56,7 +56,6 @@ const PORT = process.env.PORT || 3000;
 
 // Trust Railway's proxy
 app.set('trust proxy', 1);
-
 // ── CORS — locked to known origins ───────────────────────────
 // Extend/override the allowlist via ALLOWED_ORIGINS (comma-separated) on the host.
 // Requests with no Origin header (server-to-server, curl, PowerShell smoke tests) are allowed.
