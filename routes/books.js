@@ -786,13 +786,6 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
   }
 });
 /* ⭐ THE ONE DUE FIGURE (R73/R76): a party's open documents below are the NETTED bills (booksEngines.dues → books-engines.netOpen — net of its receipts on account), so oldest_due, the age buckets, the interest and the early-pay offer all read what is really owed; balance_minor is the engine's by_party. */
-/** GET /dues?finance=1 is the owner's or the accountant's: the words of the refusal when this seat may not see it, else null */
-function duesFinanceNo(req) {
-  if (req.query.finance !== '1' || require('../lib/seat-abilities').mayDo('collections', req)) return null;
-  return req.query.side === 'supplier' ? "Only the owner or the shop's accountant may see what you owe." : "Only the owner or the shop's accountant may see collections.";
-}
-/** the sides a GET /dues asks for: the one named, else both; null for a word that is neither */
-const duesSidesOf = (side) => (side === 'customer' ? ['debtors'] : side === 'supplier' ? ['creditors'] : side ? null : ['debtors', 'creditors']); /* null = a word that is no side */
 /** the dues read: the page of parties (searched, sorted: lib/list-controls), or with idsOnly the ids of every party matching (the select-all of the list, at most 5,000) */
 const duesRoute = (idsOnly) => async (req, res) => {
   try {
@@ -800,13 +793,12 @@ const duesRoute = (idsOnly) => async (req, res) => {
        Owner only — the server decides. The limit and the interest rate are the customer's TERMS (FIN-R1): own, else the shop default, else
        not set — credit_limit_from null / interest_state 'not_set' (interest_minor null) is the code the screen paints "Not set" from. */
     const withFinance = req.query.finance === '1';
-    const no = duesFinanceNo(req);
-    if (no) return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: no, legacy: { error: no, message: no } });
-    const sides = duesSidesOf(req.query.side);
+    if (withFinance && !require('../lib/seat-abilities').mayDo('collections', req)) return problem(req, res, Dues.financeRefusal(req.query.side));
+    const sides = Dues.sidesOf(req.query.side);
     if (!sides) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
     const entity = ctx(req),
       asOf = agedAt(req);
-    const asPayables = withFinance && req.query.side === 'supplier'; /* F4 Payables: the supplier side of CB Finance */
+    const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
     const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
     const whole = await forReader(req, entity, {
