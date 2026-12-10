@@ -67,10 +67,10 @@ of file each thing is; this says what already does the job.
 | 71 | `view` | `books-payables.js` | group: |
 | 71 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 70 | `write` | `junitresults.js` | control characters are not legal XML at all — |
+| 68 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 68 | `note` | `dbwatch.js` |  |
 | 67 | `lines` | `cart.js` |  |
 | 67 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
-| 67 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 66 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 65 | `live` | `receivables.js` | the allocations that still count: |
@@ -160,6 +160,7 @@ of file each thing is; this says what already does the job.
 | 34 | `value` | `books-doc.js` |  |
 | 34 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 34 | `more` | `lab-kit.js` | idKey: |
+| 34 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `chart` | `fx-rates.js` |  |
 | 34 | `governance` | `home-facts.js` |  |
@@ -169,17 +170,17 @@ of file each thing is; this says what already does the job.
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 33 | `post` | `books-manual.js` | POST /events — |
-| 33 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 32 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 32 | `plan` | `books-missed-years.js` |  |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
+| 32 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 32 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 32 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
+| 32 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 31 | `held` | `books-grant-api.js` |  |
 | 31 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 31 | `payment` | `books-store.js` |  |
-| 31 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 31 | `heads` | `tax-lines.js` | The heads, summed. |
 | 31 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 30 | `done` | `attach-ui.js` |  |
@@ -190,7 +191,6 @@ of file each thing is; this says what already does the job.
 | 30 | `label` | `screen-id.js` |  |
 | 30 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 30 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
-| 30 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 30 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 30 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
 | 29 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
@@ -203,9 +203,9 @@ of file each thing is; this says what already does the job.
 | 28 | `check` | `network-app.js` |  |
 | 28 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 28 | `textOf` | `bank-statement-file.js` | the file's text: |
-| 28 | `mark` | `auth.js` | res.locals.<k> = v for the request log (server.js) — |
 | 27 | `today` | `kural.js` |  |
 | 27 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 27 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 27 | `people` | `home-facts.js` | the same three words (lib/people.stateOf) — |
 | 27 | `match` | `itemmatch.js` | actually state. |
+| 27 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |

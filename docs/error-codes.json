@@ -603,6 +603,7 @@
    "raised_by": [
     "DELETE /api/actors/:id/pin",
     "DELETE /api/signin/provider/links/:link_id",
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/integrations/status",
@@ -789,6 +790,7 @@
     "GET /api/books/cashflow",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
     "GET /api/books/party/:id/statement",
     "GET /api/books/pl",
     "GET /api/books/todo",
@@ -1874,6 +1876,7 @@
    "owner_area": "finance",
    "since": "2026-11-22",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -1905,6 +1908,7 @@
    "owner_area": "finance",
    "since": "2026-11-28",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -1984,6 +1988,7 @@
    "owner_area": "finance",
    "since": "2026-12-02",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -2015,6 +2020,7 @@
    "owner_area": "finance",
    "since": "2026-11-29",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -2062,6 +2068,7 @@
    "owner_area": "finance",
    "since": "2026-11-28",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -2811,6 +2818,7 @@
    "owner_area": "finance",
    "since": "2026-11-21",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -3212,6 +3220,7 @@
     "GET /api/books/bank/log",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
@@ -3543,6 +3552,7 @@
    "owner_area": "books",
    "since": "2026-11-28",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/gst/lodged",
     "GET /api/books/todo",
     "POST /api/books/gst/close"
@@ -4296,6 +4306,7 @@
    "owner_area": "chits",
    "since": "2026-11-09",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
@@ -4741,6 +4752,7 @@
    "owner_area": "reward-store",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -5108,6 +5120,7 @@
    "raised_by": [
     "DELETE /api/actors/:id/pin",
     "DELETE /api/signin/provider/links/:link_id",
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/integrations/status",
@@ -5903,6 +5916,7 @@
    "owner_area": "rail",
    "since": "2026-10-28",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
@@ -6159,6 +6173,7 @@
    "owner_area": "ctp",
    "since": "2026-10-25",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
@@ -6259,6 +6274,7 @@
    "owner_area": "rail",
    "since": "2026-10-28",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
@@ -6369,6 +6385,7 @@
    "owner_area": "ctp",
    "since": "2026-10-25",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
@@ -6408,6 +6425,7 @@
    "owner_area": "ctp",
    "since": "2026-11-12",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
@@ -6490,6 +6508,7 @@
    "owner_area": "chits",
    "since": "2026-11-09",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -6989,6 +7008,7 @@
    "since": "2026-11-20",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
@@ -7289,6 +7309,7 @@
    "owner_area": "folder-inventory",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/crm/parties",
@@ -7354,6 +7375,7 @@
    "owner_area": "relationships",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -7547,6 +7569,7 @@
    "since": "2026-11-18",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
@@ -7666,6 +7689,7 @@
    "since": "2026-11-20",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
@@ -8439,6 +8463,7 @@
    "since": "2026-10-22",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
     "GET /api/chits/:chit_id",
@@ -10856,7 +10881,6 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
-    "GET /api/books/attention",
     "GET /api/books/daybook",
     "GET /api/books/ledger/:account",
     "GET /api/books/party/:id/bills",
@@ -10939,7 +10963,6 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
-    "GET /api/books/attention",
     "GET /api/books/daybook",
     "GET /api/books/ledger/:account",
     "GET /api/books/party/:id/bills",
@@ -10974,7 +10997,6 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
-    "GET /api/books/attention",
     "GET /api/books/daybook",
     "GET /api/books/ledger/:account",
     "GET /api/books/party/:id/bills",
@@ -11008,7 +11030,6 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
-    "GET /api/books/attention",
     "GET /api/books/daybook",
     "GET /api/books/ledger/:account",
     "GET /api/books/party/:id/bills",
@@ -11086,7 +11107,6 @@
    "owner_area": "accounting",
    "since": "2026-11-15",
    "raised_by": [
-    "GET /api/books/attention",
     "GET /api/books/daybook",
     "GET /api/books/ledger/:account",
     "GET /api/books/party/:id/bills",
@@ -11219,6 +11239,7 @@
    "owner_area": "rail",
    "since": "2026-10-25",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -11706,6 +11727,8 @@
    "owner_area": "books",
    "since": "2026-11-21",
    "raised_by": [
+    "GET /api/books/attention",
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/entities/routing/preview",
@@ -12369,6 +12392,7 @@
    "owner_area": "integrations",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/integrations/catalogue",
     "GET /api/integrations/download/:id",
@@ -14498,6 +14522,7 @@
    "owner_area": "relationships",
    "since": "2026-10-25",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -14762,6 +14787,7 @@
    "owner_area": "books",
    "since": "2026-10-30",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
     "POST /api/books-actions",
@@ -16346,6 +16372,7 @@
     "GET /api/books-grants/practice",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
     "GET /api/books/gst/lodged",
     "GET /api/books/overview",
     "GET /api/books/periods",
@@ -16389,6 +16416,7 @@
     "GET /api/books-grants/practice",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
     "GET /api/books/gst/lodged",
     "GET /api/books/overview",
     "GET /api/books/periods",
@@ -17365,6 +17393,7 @@
    "owner_area": "finance",
    "since": "2026-11-22",
    "raised_by": [
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /health",
@@ -18069,8 +18098,10 @@
    "owner_area": "till",
    "since": "2026-11-05",
    "raised_by": [
+    "GET /api/books/attention",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
+    "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/invoice/:chit_id",
