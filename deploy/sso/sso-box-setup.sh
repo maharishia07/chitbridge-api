@@ -38,7 +38,7 @@ KC_OK=1; [ "$MEM" -ge 1536 ] || { KC_OK=0; echo "   MEMORY BELOW 1.5 GB: everyth
 $SSH "test -d ~/net/gate.lock" && die "a gate holds $NAME"
 if [ "$MODE" = front ]; then
   curl -s -m 8 -o /dev/null -w '   443 from this PC: %{http_code}\n' "$API_BASE/health" || die "443 is not reachable from this PC: open ingress (step 0), or use SSO_MODE=port"
-  $SSH "grep -q 'import sso/' ~/net/chitbridge-api/deploy/sit/Caddyfile" || die "the box's Caddyfile does not import deploy/sso/kc.caddy yet: add the line 'import sso/*.caddy' inside the site block ONCE (step 0, an operator action; this script never edits the shared Caddyfile), or use SSO_MODE=port"
+  [ "$REAL" = 1 ] || $SSH "grep -q 'import sso/' ~/net/chitbridge-api/deploy/sit/Caddyfile" || die "the box's Caddyfile does not import deploy/sso/kc.caddy yet: add the line 'import sso/*.caddy' inside the site block ONCE (step 0, an operator action; this script never edits the shared Caddyfile), or use SSO_MODE=port"
 fi
 $SSH "grep -Eq '^(TESTER_ALL_UNTIL|DEV_OTP)=.' ~/net/chitbridge-api/deploy/sit/.env 2>/dev/null" && echo "   NOTE: the box carries a tester or fixed code mode; the stand-in gives no way around it and no lane here depends on it (C7 is judged by cb-health: provider sign-in must not be on a box where a fixed code opens every account)"
 echo "   batch level: the box's /health commit must equal the api head this script ships ($(git -C "$API_DIR" rev-parse --short HEAD)); a mismatch is said, not fatal, for a box that runs an older batch"
@@ -53,12 +53,22 @@ if [ "$DRY" = 1 ]; then echo "DRY> tar -C $API_DIR/deploy sso | $SSH 'tar -x -C 
 say "4 environment (names only are printed)"
 ENVFILE="~/$REMOTE_DIR/sso/.sso.env"
 if [ "$REAL" = 1 ]; then
-  for NAMEV in GOOGLE_OIDC_CLIENT_ID GOOGLE_OIDC_CLIENT_SECRET MICROSOFT_OIDC_CLIENT_ID MICROSOFT_OIDC_CLIENT_SECRET; do
-    if [ "$DRY" = 1 ]; then echo "DRY> read -rs $NAMEV  (typed here, piped over ssh stdin into $ENVFILE, mode 600, never echoed)"; else
-      printf '   %s: ' "$NAMEV" >&2; stty -echo 2>/dev/null || true; IFS= read -r VAL; stty echo 2>/dev/null || true; printf '\n' >&2
-      printf '%s=%s\n' "$NAMEV" "$VAL" | $SSH "umask 077; cat >> $ENVFILE"; VAL=; fi
+  # a real-provider run (sealed/UAT box): no Keycloak, no SIGNIN_STANDIN*. Values live only in shell variables on this PC,
+  # then go over ssh stdin in ONE write that REPLACES the file (never appended: a re-run leaves no stale secret).
+  trap 'stty echo 2>/dev/null || true' EXIT INT TERM
+  PROV=""; SECRETS=""
+  for P in GOOGLE MICROSOFT; do
+    if [ "$DRY" = 1 ]; then echo "DRY> read ${P}_OIDC_CLIENT_ID, then ${P}_OIDC_CLIENT_SECRET hidden (blank id = provider skipped; piped over ssh stdin into $ENVFILE, mode 600, never echoed)"; continue; fi
+    printf '   %s client id (blank = skip %s): ' "$P" "$P" >&2; IFS= read -r CID
+    [ -n "$CID" ] || { printf '   %s skipped\n' "$P" >&2; continue; }
+    printf '   %s client secret (hidden): ' "$P" >&2; stty -echo 2>/dev/null || true; IFS= read -r CSEC; stty echo 2>/dev/null || true; printf '\n' >&2
+    [ -n "$CSEC" ] || die "$P client secret is empty (nothing written)"
+    PROV="${PROV:+$PROV,}$(echo "$P" | tr A-Z a-z)"
+    SECRETS="$SECRETS${P}_OIDC_CLIENT_ID=$CID
+${P}_OIDC_CLIENT_SECRET=$CSEC
+"; CID=; CSEC=
   done
-  PROV="google,microsoft"
+  if [ "$DRY" = 1 ]; then PROV="google[,microsoft]"; else [ -n "$PROV" ] || die "no provider given: nothing written"; fi
 else
   echo "   stand-in only: no secret is asked for. SIGNIN_STANDIN=1 and the two stand-in issuers are written; the client ids and secrets are the realm files' test fixtures."
   PROV="google,microsoft"
@@ -75,7 +85,7 @@ PUBLIC_API_BASE=$PUBLIC_API
 PUBLIC_WEB_BASE=$WEB_BASE
 SSO_KC_PORT=$KC_PORT
 SSO_API_PORT=$API_PORT"
-if [ "$DRY" = 1 ]; then echo "DRY> write $ENVFILE (mode 600): $(printf '%s\n%s\n' "$BASE_ENV" "${STAND:-}" | sed 's/=.*//' | tr '\n' ' ')"; else printf '%s\n%s\n' "$BASE_ENV" "${STAND:-}" | $SSH "umask 077; cat >> $ENVFILE"; fi
+if [ "$DRY" = 1 ]; then echo "DRY> write $ENVFILE (mode 600): $(printf '%s\n%s\n' "$BASE_ENV" "${STAND:-}" | sed 's/=.*//' | tr '\n' ' ')"; else printf '%s\n%s\n%s' "$BASE_ENV" "${STAND:-}" "${SECRETS:-}" | $SSH "umask 077; chmod 700 ~/$REMOTE_DIR/sso; cat > $ENVFILE; chmod 600 $ENVFILE"; SECRETS=; fi
 echo "   variable NAMES the box env file will hold: SIGNIN_PROVIDERS PUBLIC_API_BASE PUBLIC_WEB_BASE GOOGLE_OIDC_CLIENT_ID GOOGLE_OIDC_CLIENT_SECRET MICROSOFT_OIDC_CLIENT_ID MICROSOFT_OIDC_CLIENT_SECRET$( [ "$REAL" = 1 ] || echo ' SIGNIN_STANDIN SIGNIN_STANDIN_GOOGLE_ISSUER SIGNIN_STANDIN_MICROSOFT_ISSUER')"
 echo "   NODE_ENV on the box must be a named non-sealed word for the stand-in to switch on (an absent or sealed NODE_ENV switches it OFF: lib/signin-provider standinActive)"
 
@@ -85,10 +95,11 @@ run $SSH "cd ~/net/chitbridge-api/deploy && docker compose -p chitbridge -f comp
 
 # 6. start and check
 say "6 start (api widened with deploy/sso overlay; Keycloak only under profile test and only if memory allowed)"
-PROFILE=""; [ "$KC_OK" = 1 ] && PROFILE="--profile test"
+PROFILE=""; [ "$KC_OK" = 1 ] && [ "$REAL" != 1 ] && PROFILE="--profile test" # a real-provider run never starts Keycloak
 run $SSH "cd ~/net/chitbridge-api/deploy && docker compose -p chitbridge -f compose.yml -f sit/docker-compose.yml -f ~/$REMOTE_DIR/sso/docker-compose.sso.yml --env-file sit/.env --env-file ~/$REMOTE_DIR/sso/.sso.env $PROFILE up -d"
 say "6 health: /health over https with a valid certificate; GET /api/signin/providers lists what was configured; each start URL answers a 302 whose redirect_uri is the registered callback; the discovery documents answer from the box"
-for CHECK in "curl -fsS $API_BASE/health" "curl -fsS $API_BASE/api/signin/providers" "curl -s -o /dev/null -D - '$API_BASE/api/signin/provider/google/start?device_id=sso-check-0001' | grep -i '^location:.*redirect_uri=.*callback'" "curl -fsS $ISSUER_BASE/google/.well-known/openid-configuration"; do
+DISCO=$ISSUER_BASE/google/.well-known/openid-configuration; [ "$REAL" = 1 ] && DISCO=https://accounts.google.com/.well-known/openid-configuration
+for CHECK in "curl -fsS $API_BASE/health" "curl -fsS $API_BASE/api/signin/providers" "curl -s -o /dev/null -D - '$API_BASE/api/signin/provider/google/start?device_id=sso-check-0001' | grep -i '^location:.*redirect_uri=.*callback'" "curl -fsS $DISCO"; do
   if [ "$DRY" = 1 ]; then echo "DRY> $CHECK"; else sh -c "$CHECK" >/dev/null || { echo "FAILED CHECK: $CHECK : rolling back to the tagged images"; $SSH "cd ~/net/chitbridge-api/deploy && for s in api web; do docker tag chitbridge-\$s:pre-$TAG chitbridge-\$s 2>/dev/null; done; docker compose -p chitbridge -f compose.yml -f sit/docker-compose.yml --env-file sit/.env up -d"; exit 1; }; fi
 done
 
