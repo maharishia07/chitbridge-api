@@ -19,7 +19,7 @@ of file each thing is; this says what already does the job.
 | 154 | `money` | `bill-privacy.js` | the api's line money: |
 | 154 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 142 | `list` | `cap-flag.js` |  |
-| 139 | `entry` | `books-store.js` |  |
+| 140 | `entry` | `books-store.js` |  |
 | 135 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 121 | `pack` | `books-store-packs.js` |  |
 | 121 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
@@ -81,13 +81,13 @@ of file each thing is; this says what already does the job.
 | 59 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 58 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 58 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
+| 56 | `shell` | `pick.js` |  |
 | 56 | `status` | `books-backfill.js` | read: |
 | 56 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 56 | `gate` | `country-setup.js` | gate(h, entity): |
 | 55 | `closeModal` | `app.html` |  |
-| 55 | `shell` | `pick.js` |  |
+| 55 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
-| 54 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 54 | `rate` | `convert.js` | A rate, with its evidence. |
 | 54 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 53 | `sentence` | `one-person.js` |  |
@@ -163,20 +163,20 @@ of file each thing is; this says what already does the job.
 | 34 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 34 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 33 | `start` | `app.html` |  |
+| 33 | `value` | `books-doc.js` |  |
 | 33 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 33 | `post` | `books-manual.js` | POST /events — |
 | 33 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
-| 32 | `value` | `books-doc.js` |  |
 | 32 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
+| 32 | `plan` | `books-missed-years.js` |  |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 32 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 31 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 31 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
-| 31 | `plan` | `books-missed-years.js` |  |
 | 31 | `payment` | `books-store.js` |  |
 | 31 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 31 | `heads` | `tax-lines.js` | The heads, summed. |
