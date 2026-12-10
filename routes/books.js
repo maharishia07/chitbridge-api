@@ -440,6 +440,7 @@ router.get('/daybook', auth, moneyReader, on, ...checked('GET /daybook'), async 
     const sincePage = { limit: pageLimit.limitOf(req.query.limit, S.PAGE_DEFAULT, S.PAGE_MAX), page: pageLimit.pageOf(req.query.page) }; /* the changed list always pages (the default page, the server maximum) */
     let read = null;
     let markSide = null; /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
+    let attention = null;
     const out = await withEntity(e, async (handle) => {
       read = await Daybook.linesRead(handle, e, { since, sincePage, pg, from, to });
       const { lines, changed } = read;
@@ -452,13 +453,16 @@ router.get('/daybook', auth, moneyReader, on, ...checked('GET /daybook'), async 
       await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */ const answered = await LiveBill.markReverseAnswers(handle, e, entries);
       markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id));
       if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
+      if (read.paged) attention = await Needs.rangeNeeds(handle, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to); /* P-04: the ONE needs read, the same call GET /attention makes */
       await postedByIn(handle, e, entries); /* b871: an entry an adviser firm's person posted says by whom and for whom */
       return answered;
     });
     /* PERF1: a page says its place — total entries in [from, to] · page · limit · `next` (the ?after= of the next page, null on the last) · the range's Σ Dr / Σ Cr, from the server */
     const page = Daybook.pagePlace(since, read, sincePage, pg);
+    if (attention) attention = await Needs.withDayClose(e, req.books, attention, from, to); /* W-21: the counter day not closed yet joins the one needs count */
+    const waitingAsked = req.query.waiting && attention ? { rows: await require('../lib/books-todo').todo(e, req.books, undefined, require('../lib/books-approval').isBookkeeperSeat(req) ? byOf(req) : null, isOwner(req)) } : null; /* P-04: `?waiting=1` = the strip asks once for the one boolean (the to-do rows are read only then, never on every page) */
     /* S34: every key a page can add is named (an unpaged answer leaves them undefined, which JSON leaves out) */
-    res.json(await forBooksDoor(req, e, 'daybook', { currency: curOf(req), country: countryOf(req) /* the AUDITED shop's own country: the Day book's weekend test uses its calendar, never the viewer's */, timezone: require('../lib/books-hooks').zoneOf(req.books) /* RW3-11: and its own zone: an adviser reading a client's books sees the CLIENT's clock, never the firm's or the device's */, from, to, entries: out, count: out.length, total: page.total, page: page.page, limit: page.limit, next: page.next, totals: page.totals, sales_by_day: page.sales_by_day, drcr_by_day: page.drcr_by_day, entries_by_day: page.entries_by_day, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined, seen_to: since ? read.changed.seen_to : undefined, since: since ? { at: since.at, never: since.never } : undefined }));
+    res.json(await forBooksDoor(req, e, 'daybook', { currency: curOf(req), country: countryOf(req) /* the AUDITED shop's own country: the Day book's weekend test uses its calendar, never the viewer's */, timezone: require('../lib/books-hooks').zoneOf(req.books) /* RW3-11: and its own zone: an adviser reading a client's books sees the CLIENT's clock, never the firm's or the device's */, from, to, entries: out, count: out.length, total: page.total, page: page.page, limit: page.limit, next: page.next, totals: page.totals, sales_by_day: page.sales_by_day, drcr_by_day: page.drcr_by_day, entries_by_day: page.entries_by_day, needs: attention ? attention.needs : undefined, needs_by_day: attention ? attention.needs_by_day : undefined, quiet: attention ? attention.quiet : undefined, quiet_by_day: attention ? attention.quiet_by_day : undefined, day_close: attention ? attention.day_close : undefined, nothing_waiting: waitingAsked ? Needs.nothingWaiting(waitingAsked.rows, attention) : undefined, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined, seen_to: since ? read.changed.seen_to : undefined, since: since ? { at: since.at, never: since.never } : undefined }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -667,12 +671,9 @@ router.get('/attention', auth, noKey, on, ...checked('GET /attention'), async (r
       from = dateQ(req.query.from, today(req)),
       to = dateQ(req.query.to, from),
       pg = require('../lib/page-limit').pageArgs({ page: req.query.page, limit: req.query.limit || 25 }, 25, 100);
-    const queryIds = async (h, first, last) => {
-      const open = await Needs.openMarks(h, e, req, first, last); /* the marks module's own read, one place (W15-116): null = marking is off or unreadable, the queries stay uncounted */
-      return open && open.filter((mark) => mark.class === 'open' && mark.posting_date >= first && mark.posting_date <= last).map((mark) => mark.subject_id);
-    };
     const reads = await mayReadMoney(req); /* the counts feed every seat's To do; the entries behind a count carry amounts, so only a money reader gets them (same gate as the day book) */
-    res.json(await forBooksDoor(req, e, 'attention', await withEntity(e, (h) => Evidence.attentionIn(h, e, { pack: B.packOf(req.books), cur: curOf(req), queryIds }, from, to, reads ? req.query.kind : undefined, pg))));
+    const counted = await withEntity(e, (h) => Needs.rangeNeeds(h, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to, reads ? req.query.kind : undefined, pg));
+    res.json(await forBooksDoor(req, e, 'attention', await Needs.withDayClose(e, req.books, counted, from, to)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

@@ -3056,6 +3056,12 @@
           "needs": {
             "type": "number"
           },
+          "needs_by_day": {},
+          "quiet": {
+            "type": "number"
+          },
+          "quiet_by_day": {},
+          "day_close": {},
           "kind": {
             "type": "string"
           },
@@ -4795,7 +4801,13 @@
           },
           "since": {},
           "sales_by_day": {},
-          "drcr_by_day": {}, "entries_by_day": {}
+          "drcr_by_day": {}, "entries_by_day": {},
+          "needs": { "type": "number" },
+          "needs_by_day": {},
+          "quiet": { "type": "number" },
+          "quiet_by_day": {},
+          "day_close": {},
+          "nothing_waiting": { "type": "boolean" }
         },
         "additionalProperties": false
       },
