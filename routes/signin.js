@@ -467,7 +467,7 @@ async function ask(req, res, next) {
     if (isEmail) {
       email = input.toLowerCase();
       display_name = sanitise(req.body.display_name || input);
-      const existing = (await signinLookup.candidates(query, 'email', email)).filter(identityAuth.isAccount); // SEC-130
+      const existing = (await signinLookup.candidates(query, 'email', email)).filter(identityAuth.isAccount).filter((person) => person.identity_type === 'entity'); // SEC-130; an employee or a customer on this e-mail was answered above by the contact lookup (a removed one is not found, so no code goes to its address)
       if (existing.length > 0) {
         identity_id = await accountIdAfterRestart(req, existing[0]);
         console.log(`Existing entity login: ${identity_id}`); /* N2: ids in the host log, never addresses */
