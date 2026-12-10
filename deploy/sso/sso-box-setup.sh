@@ -53,7 +53,7 @@ if [ "$DRY" = 1 ]; then echo "DRY> tar -C $API_DIR/deploy sso | $SSH 'tar -x -C 
 say "4 environment (names only are printed)"
 ENVFILE="~/$REMOTE_DIR/sso/.sso.env"
 if [ "$REAL" = 1 ]; then
-  # a real-provider run (sealed/UAT box): no Keycloak, no SIGNIN_STANDIN*. Values live only in shell variables on this PC,
+  # a real-provider run (sealed/UAT box): no Keycloak, no stand-in variables. Values live only in shell variables on this PC,
   # then go over ssh stdin in ONE write that REPLACES the file (never appended: a re-run leaves no stale secret).
   trap 'stty echo 2>/dev/null || true' EXIT INT TERM
   PROV=""; SECRETS=""
