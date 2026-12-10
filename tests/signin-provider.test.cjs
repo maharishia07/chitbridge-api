@@ -53,7 +53,7 @@ const dbStub = {
     world.queries.push(String(sql));
     if (world.missing) throw Object.assign(new Error('relation does not exist'), { code: '42883' });
     if (/pg_proc/.test(sql)) return { rows: [{ x: 1 }] };
-    if (/ops.signin_candidates/.test(sql)) return { rows: [] }; /* P1b: the user-id suggestions ask whether a handle is free: every handle is */
+    if (/ops.signin_candidates/.test(sql)) return { rows: [] }; /* P1b: the user-id suggestions ask whether a handle is free */
     if (/ops\.signin_pending_put/.test(sql)) {
       const [kind, hash, payload, ttl] = params;
       for (const [k, v] of world.pending) if (v.expires < world.now) world.pending.delete(k);
@@ -753,7 +753,6 @@ async function sectionD({ OAuth2Server, Events }) {
 
   await require('./lib/signin-provider-handoff-scenes.cjs')({ assert, crypto, http, apiBase, issuer, roundTrip, claimsOf, world, resetWorld, logLines, fragment, rawGet, expectRefused, DEVICE, checkAsync });
   await require('./lib/signin-provider-connect-scenes.cjs')({ assert, crypto, http, apiBase, issuer, roundTrip, claimsOf, world, resetWorld, logLines, fragment, rawGet, expectRefused, DEVICE, checkAsync });
-
   await new Promise((resolve) => api.close(resolve));
   await server.stop();
 }
