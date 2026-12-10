@@ -25,14 +25,25 @@ const ok = async (name, fn) => { await fn(); pass++; console.log('  ok   ' + nam
   await ok('the supplier holds an ABN, none typed: the number is the stored one and an A$220 bill is not asked for it', async () => {
     stored = [{ scheme: 'ABN', value: '12 345 679 016' }];
     const number = await tax.supplierNumberOf(AU, { supplier: PARTY });
-    assert.strictEqual(number, '12 345 679 016');
+    assert.strictEqual(number, '12345679016'); /* the stored number comes back as the pack writes it: spaces out */
     assert.strictEqual(asks(() => tax.taxedInvoice(AU, bill({ supplier_gstin: number }), 'AUD', claim)), null);
   });
   await ok('the same helper serves the plain expense door: body.party_id too', async () => {
-    assert.strictEqual(await tax.supplierNumberOf(AU, { party_id: PARTY }), '12 345 679 016');
+    assert.strictEqual(await tax.supplierNumberOf(AU, { party_id: PARTY }), '12345679016');
   });
   await ok('a typed number wins over the stored one', async () => {
     assert.strictEqual(await tax.supplierNumberOf(AU, { supplier: PARTY, supplier_gstin: ' 98765432122 ' }), '98765432122');
+  });
+  await ok('ACC-517 walk 18: a typed ABN is the same number spaced or not (both sample ABNs, no real identity) and the bill takes each', async () => {
+    for (const [spaced, plain] of [['12 345 679 016', '12345679016'], ['98 765 432 122', '98765432122']]) {
+      for (const typed of [spaced, plain, ' ' + spaced + ' ', spaced.replace(/ /g, '-')]) {
+        assert.strictEqual(await tax.supplierNumberOf(AU, { supplier: PARTY, supplier_gstin: typed }), plain, 'the one form for ' + JSON.stringify(typed));
+        assert.strictEqual(asks(() => tax.taxedInvoice(AU, bill({ supplier_gstin: typed }), 'AUD', claim)), null, 'saves ' + JSON.stringify(typed));
+        assert.strictEqual(asks(() => tax.billHeads(AU, bill({ supplier_gstin: typed }), 'AUD')), null, 'the expense door saves ' + JSON.stringify(typed));
+      }
+    }
+    const bad = asks(() => tax.taxedInvoice(AU, bill({ supplier_gstin: '12 345 678 901' }), 'AUD', claim));
+    assert.ok(bad && /not right/.test(bad.message), 'a spaced number that fails the check is still refused');
   });
   await ok('a supplier with no stored number is still asked, with the field named', async () => {
     stored = [];
