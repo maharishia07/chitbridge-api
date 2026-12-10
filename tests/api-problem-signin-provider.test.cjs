@@ -64,7 +64,7 @@ const fails = () => { throw new Error(SECRET_SQL); };
 const claims = { issuer: 'https://idp.example.test', tenant: 't', subject: 's', subject_alt: null, email: 'a@example.test', email_verified: true, org: null, name: 'A' };
 /** the provider library, the pending store and the link store as a scene wants them; each key of `over` replaces one function for that scene */
 const scene = (over) => ({
-  provider: Object.assign({ rowOf: () => ({ key: 'stand' }), configured: () => true, webSigninUrl: () => PAGE, nextOf: (next) => (next === undefined || next === '' || next === '/' ? '/' : null), providers: async () => ({ providers: [{ key: 'stand', label: 'Stand-in', live: true }], standin: true }), authRequest: async () => ({ state: 'S1', nonce: 'N1', verifier: 'V1', url: 'https://idp.example.test/authorize?x=1' }), finish: async () => claims, connectBuilt: () => true, registry: () => [{ key: 'stand', label: 'Stand-in' }], startUrl: () => 'https://idp.example.test/start?lt=L1' }, over.provider),
+  provider: Object.assign({ rowOf: () => ({ key: 'stand' }), configured: () => true, webSigninUrl: () => PAGE, webDoorUrl: () => PAGE, nextOf: (next) => (next === undefined || next === '' || next === '/' ? '/' : null), providers: async () => ({ providers: [{ key: 'stand', label: 'Stand-in', live: true }], standin: true }), authRequest: async () => ({ state: 'S1', nonce: 'N1', verifier: 'V1', url: 'https://idp.example.test/authorize?x=1' }), finish: async () => claims, connectBuilt: () => true, registry: () => [{ key: 'stand', label: 'Stand-in' }], startUrl: () => 'https://idp.example.test/start?lt=L1' }, over.provider),
   pending: Object.assign({ available: async () => true, put: async () => undefined, take: async () => ({ provider: 'stand', state: 'S1', nonce: 'N1', verifier: 'V1', device_id: DEVICE, next: '/' }) }, over.pending),
   store: Object.assign({ linksFor: async () => [] }, over.store),
   identityAuth: Object.assign({}, over.identityAuth),
@@ -81,14 +81,14 @@ const EXTRAS = [
   X('list-store-not-there', LIST, 200, '/api/signin/providers', { pending: { available: async () => false } }),
   X('list-fails-the-page-still-loads', LIST, 200, '/api/signin/providers', { provider: { providers: fails } }),
   X('start-unknown-provider', START, 404, '/api/signin/provider/nope/start?device_id=' + DEVICE, { provider: { rowOf: () => null } }),
-  X('start-page-not-configured', START, 404, startUrl(), { provider: { configured: () => false, webSigninUrl: () => '' } }),
+  X('start-page-not-configured', START, 404, startUrl(), { provider: { configured: () => false, webSigninUrl: () => '', webDoorUrl: () => '' } }),
   X('start-provider-not-configured', START, 302, startUrl(), { provider: { configured: () => false } }),
   X('start-no-device', START, 302, startUrl('')),
   X('start-bad-next', START, 302, startUrl('?device_id=' + DEVICE + '&next=https%3A%2F%2Fevil.example')),
   X('start-goes-to-the-provider', START, 302, startUrl()),
   X('start-fails-the-page-says-off', START, 302, startUrl(), { provider: { authRequest: fails } }),
   X('callback-unknown-provider', CALLBACK, 404, '/api/signin/provider/nope/callback', { provider: { rowOf: () => null } }),
-  X('callback-page-not-configured', CALLBACK, 404, backUrl(), { provider: { configured: () => false, webSigninUrl: () => '' } }),
+  X('callback-page-not-configured', CALLBACK, 404, backUrl(), { provider: { configured: () => false, webSigninUrl: () => '', webDoorUrl: () => '' } }),
   X('callback-no-cookie', CALLBACK, 302, backUrl(), { pending: { take: async () => null } }),
   X('callback-start-row-gone', CALLBACK, 302, backUrl(), { pending: { take: async () => null } }, cookie),
   X('callback-store-fails', CALLBACK, 302, backUrl(), { pending: { take: fails } }, cookie),

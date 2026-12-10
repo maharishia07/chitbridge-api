@@ -5849,13 +5849,29 @@
       "status": 503,
       "basis": "SEC-112 connect step, hand ceiling by reading the code path (no run): the route's own reads are the shop's sign-in flags (policy.get), the person's links (one withEntity read) and the person's own row (identity-auth rowsOfCandidates), each a trip or two; the sign-in middleware is counted apart. The offline stub answers 503 (no store) = a floor; live measure on sit-in pending (cb-speed)"
     },
-    "POST /api/signin/provider/handoff": {
+    "POST /api/signin/provider/choose": {
       "file": "signin-provider.js",
-      "trips": 20,
+      "trips": 22,
       "wire": null,
       "fired": true,
       "status": 400,
-      "basis": "SEC-112 P1a, hand ceiling by reading the code path (no run): the one-time code is spent (signin-pending take), the linked account's row, the shop's sign-in flags, the link read again, then the ONE session writer (identity-auth issueToken: the device and session rows) and one sign-in event row; the per-account budget is in memory. The offline stub answers 400 (no device) = a floor; live measure on sit-in pending (cb-speed)"
+      "basis": "SEC-112 P1b, hand ceiling by reading the code path (no run): the ticket is spent (signin-pending take), the chosen link is found by reading each linked account row and its chooser words (identity-auth rowsOfCandidates, choicesOf), then the same tail as the hand-off (shop flags, link read again, the ONE session writer, one sign-in event). The offline stub answers 400 (no device) = a floor; live measure on sit pending (cb-speed)"
+    },
+    "POST /api/signin/provider/connect": {
+      "file": "signin-provider.js",
+      "trips": 8,
+      "wire": null,
+      "fired": true,
+      "status": 400,
+      "basis": "SEC-112 P1b, hand ceiling by reading the code path (no run): the ticket is spent (one take), the person row, the shop flags, the existing-link read, one link insert (withEntity) and one sign-in event row; the notice mail is not awaited. The offline stub answers 400/401 = a floor; live measure on sit pending (cb-speed)"
+    },
+    "POST /api/signin/provider/handoff": {
+      "file": "signin-provider.js",
+      "trips": 24,
+      "wire": null,
+      "fired": true,
+      "status": 400,
+      "basis": "SEC-112 P1a, hand ceiling by reading the code path (no run): the one-time code is spent (signin-pending take), P1b: a step (not linked, unconfirmed e-mail, several links) opens a ticket (one put) and asks the user-id suggestions (up to 3 availability reads) instead of a session; otherwise the linked account's row, the shop's sign-in flags, the link read again, then the ONE session writer (identity-auth issueToken: the device and session rows) and one sign-in event row; the per-account budget is in memory. The offline stub answers 400 (no device) = a floor; live measure on sit-in pending (cb-speed)"
     },
     "POST /api/signin/provider/link/finish": {
       "file": "signin-provider.js",

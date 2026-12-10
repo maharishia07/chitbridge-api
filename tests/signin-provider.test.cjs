@@ -53,6 +53,7 @@ const dbStub = {
     world.queries.push(String(sql));
     if (world.missing) throw Object.assign(new Error('relation does not exist'), { code: '42883' });
     if (/pg_proc/.test(sql)) return { rows: [{ x: 1 }] };
+    if (/ops.signin_candidates/.test(sql)) return { rows: [] }; /* P1b: the user-id suggestions ask whether a handle is free: every handle is */
     if (/ops\.signin_pending_put/.test(sql)) {
       const [kind, hash, payload, ttl] = params;
       for (const [k, v] of world.pending) if (v.expires < world.now) world.pending.delete(k);
@@ -98,7 +99,7 @@ world.people = {};
 const authStub = (req, res, next) => {
   const person = world.people[req.headers['x-test-as']];
   if (!person) return res.status(401).json({ error: 'Unauthorised' });
-  req.identity = person; req.session = { jti: String(req.headers['x-test-jti'] || 'jti-' + req.headers['x-test-as']), device_id: req.headers['x-device-id'] }; // the listed session the real auth hands on
+  req.identity = person; req.session = { jti: String(req.headers['x-test-jti'] || 'jti-' + req.headers['x-test-as']), device_id: req.headers['x-device-id'], iat: Number(req.headers['x-test-iat']) || Math.floor(Date.now() / 1000) }; // the listed session the real auth hands on
   return next();
 };
 authStub.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
@@ -385,7 +386,7 @@ async function sectionD({ OAuth2Server, Events }) {
     VAULT_ENC_KEY: crypto.randomBytes(32).toString('hex')
   });
   const DEVICE = 'device-test-0001';
-  const web = webBase + provider.WEB_SIGNIN_PATH;
+  const web = webBase + '/'; /* P1b: a sign-in visit's answer (#h= #e=) lands on the front door; the connect step's own (#k= #c=) stays on webBase + provider.WEB_SIGNIN_PATH */
   const rawGet = (url, headers) =>
     new Promise((resolve, reject) => {
       http.get(url, { headers: headers || {} }, (res) => {

@@ -18,6 +18,7 @@ const identityAuth = require('../lib/identity-auth');
 const sessions = require('../lib/person-session');
 const events = require('../lib/signin-events');
 const door = require('../lib/signin-provider-door');
+const tickets = require('../lib/signin-provider-ticket');
 const { rateLimit } = require('../lib/rate-limit');
 const { query } = require('../db');
 
@@ -117,19 +118,62 @@ async function openSession(req, res, decided, sessionDevice) {
   }
 }
 
-// @does A one-time code from the provider hand-off and this device's id -> we check it, find the one account connected to that provider identity and start its session -> the same answer as the code sign-in, or a refusal in words.
-async function handoff(req, res) {
-  res.set({ 'Cache-Control': 'no-store', Pragma: 'no-cache' });
-  const { sessionDevice, device, refusal } = deviceOrRefusal(req);
-  if (refusal) return problem(req, res, refusal);
-  const decided = await decideCode(req, res, device);
-  if (decided.refusal) {
-    if (!decided.ourFault) noteSingleLinkRefusal(req, decided);
-    return refused(req, res, decided);
-  }
+/** the accounts a chooser step offers: 409 CHOOSE_IDENTITY in the M14 shape, with the ticket the page sends back to POST /provider/choose */
+async function chooseStep(req, res, decided) {
+  const ticket = await tickets.open(decided.held, 'choose');
+  const choices = await tickets.choicesOfLinks(decided.held.links);
+  const message = 'That sign-in is connected to more than one account. Choose one.';
+  res.locals.code = 'CHOOSE_IDENTITY';
+  return problem(req, res, { status: 409, code: 'CHOOSE_IDENTITY', detail: message, legacy: { error: 'Which account?', code: 'CHOOSE_IDENTITY', message, choices, ticket } });
+}
+/** a step instead of a session (P1b): not linked, or an e-mail the provider did not confirm → the connect-or-register screen's body; several links → the chooser */
+async function stepAnswer(req, res, decided) {
+  if (decided.step === 'choose') return chooseStep(req, res, decided);
+  return res.json(await tickets.connectBody(await tickets.open(decided.held, 'connect'), decided.held));
+}
+/** the tail both doors share: the per-account budget, then the one session writer */
+async function signInDecided(req, res, decided, sessionDevice) {
   req.signinAccount = decided.identity.identity_id;
   if (await overBudget(req, res)) return; // 429 RATE_LIMITED is already sent
   return openSession(req, res, decided, sessionDevice);
 }
 
-module.exports = { handoff, accountBudget };
+// @does A one-time code from the provider hand-off and this device's id -> we check it, find the one account connected to that provider identity and start its session -> the same answer as the code sign-in, a step (connect or choose) when none or several are connected, or a refusal in words.
+async function handoff(req, res) {
+  res.set({ 'Cache-Control': 'no-store', Pragma: 'no-cache' });
+  const { sessionDevice, device, refusal } = deviceOrRefusal(req);
+  if (refusal) return problem(req, res, refusal);
+  const decided = await decideCode(req, res, device);
+  if (decided.step) return stepAnswer(req, res, decided);
+  if (decided.refusal) {
+    if (!decided.ourFault) noteSingleLinkRefusal(req, decided);
+    return refused(req, res, decided);
+  }
+  return signInDecided(req, res, decided, sessionDevice);
+}
+
+// @does A ticket from the chooser step and the id of one of its accounts, with this device's id -> we spend the ticket, check that provider identity is linked to that account and start its session -> the same answer as the code sign-in, or a refusal in words.
+async function choose(req, res) {
+  res.set({ 'Cache-Control': 'no-store', Pragma: 'no-cache' });
+  const { sessionDevice, device, refusal } = deviceOrRefusal(req);
+  if (refusal) return problem(req, res, refusal);
+  const decided = await decideChosen(req, res, device);
+  if (decided.refusal) return refused(req, res, decided);
+  return signInDecided(req, res, decided, sessionDevice);
+}
+/** the ticket and the chosen id → the door's answer for that one link (the same checks as a one-link hand-off), or a refusal */
+async function decideChosen(req, res, device) {
+  const body = req.body || {};
+  try {
+    const held = await tickets.take(body.ticket, device);
+    const link = held && held.step === 'choose' ? await tickets.linkChosen(held.links || [], body.id) : null;
+    if (!link) return { refusal: 'SSO_HANDOFF', status: door.STATUS.SSO_HANDOFF, detail: door.WORDS.SSO_HANDOFF };
+    const early = door.entryRefusal(Object.assign({}, held, { links: [link] }), device);
+    return early && early.refusal ? early : await door.signInOn(held, link);
+  } catch (failure) {
+    log.error('signin_provider', { why: 'choose failed: ' + String((failure && failure.code) || 'ERR') });
+    return { refusal: 'SIGNIN_UNAVAILABLE', status: door.STATUS.SIGNIN_UNAVAILABLE, detail: door.WORDS.SIGNIN_UNAVAILABLE, ourFault: true };
+  }
+}
+
+module.exports = { handoff, choose, accountBudget };
