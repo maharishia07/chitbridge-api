@@ -46,4 +46,4 @@ const ids = (list) => list.map((item) => item.period);
   const routeCallers = fs.readdirSync(path.join(__dirname, '..', 'routes')).filter((f) => f.endsWith('.js') && /periodsFor\(/.test(src('routes/' + f)));
   same(routeCallers, [], 'no route builds a period table either');
   console.log('fin174-one-period-generator: ok · ' + checks + ' checks');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
