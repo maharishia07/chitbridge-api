@@ -1,0 +1,19 @@
+Date,Journal Number,Source,Reference,Account,Debit,Credit,Contact
+2026-10-10,1,ACCREC,INV-2001,Accounts Receivable (610),1100.00,,Bondi Pet Supplies
+2026-10-10,1,ACCREC,INV-2001,Sales (200),,1000.00,
+2026-10-10,1,ACCREC,INV-2001,GST (820),,100.00,
+2026-10-24,2,ACCRECPAYMENT,INV-2001,Business Bank Account (090),1100.00,,
+2026-10-24,2,ACCRECPAYMENT,INV-2001,Accounts Receivable (610),,1100.00,Bondi Pet Supplies
+2026-11-03,3,ACCREC,INV-2002,Accounts Receivable (610),2200.00,,Northside Vet
+2026-11-03,3,ACCREC,INV-2002,Sales (200),,2000.00,
+2026-11-03,3,ACCREC,INV-2002,GST (820),,200.00,
+2026-11-12,4,ACCPAY,S-77,Cost of Goods Sold (300),600.00,,
+2026-11-12,4,ACCPAY,S-77,GST (820),60.00,,
+2026-11-12,4,ACCPAY,S-77,Accounts Payable (800),,660.00,Southern Pet Wholesale
+2026-11-20,5,ACCPAYPAYMENT,S-77,Accounts Payable (800),660.00,,Southern Pet Wholesale
+2026-11-20,5,ACCPAYPAYMENT,S-77,Business Bank Account (090),,660.00,
+2026-11-25,6,ACCPAY,S-81,Rent (469),500.00,,
+2026-11-25,6,ACCPAY,S-81,GST (820),50.00,,
+2026-11-25,6,ACCPAY,S-81,Accounts Payable (800),,550.00,Southern Pet Wholesale
+2026-11-28,7,CASHREC,RCPT-7,Business Bank Account (090),300.00,,
+2026-11-28,7,CASHREC,RCPT-7,Sales GST Free (201),,300.00,

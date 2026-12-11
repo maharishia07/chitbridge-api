@@ -1,0 +1,6 @@
+*ContactName,AccountNumber,EmailAddress,PhoneNumber,TaxNumber,LegalName,ContactID
+Bondi Pet Supplies,C001,accounts@bondipets.example,0412 345 678,18 123 456 789,Bondi Pet Supplies Pty Ltd,c-0001
+Northside Vet,C002,,02 9999 1111,,Northside Veterinary Pty Ltd,c-0002
+Southern Pet Wholesale,S001,ap@southernpet.example,03 8888 2222,58 246 810 121,Southern Pet Wholesale Pty Ltd,c-0003
+Coastal Freight,S002,,03 7777 3333,53 135 791 357,Coastal Freight Pty Ltd,c-0004
+Harbour Hardware,S003,,03 6666 4444,,Harbour Hardware Pty Ltd,c-0005
