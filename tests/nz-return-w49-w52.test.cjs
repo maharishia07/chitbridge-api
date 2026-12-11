@@ -93,15 +93,15 @@ test('W-93: the Year close lists only periods that end on or after the day somet
   const rows = [{ fiscal_year: '2026', period: 3, start_date: '2026-03-01', end_date: '2026-03-31' }];
   const Registration = require('../lib/books-return-registration');
   const startStore = require('../lib/books-start');
-  const was = startStore.startOf;
-  startStore.startOf = async () => '2026-03-01';
+  const was = startStore.owedFromOf;
+  startStore.owedFromOf = async () => ({ day: '2026-03-01', ground: 'books' });
   try {
     assert.deepEqual((await Registration.owedIn(stub, 'E', setting, months(rows), periods)).map((p) => p.period), ['b', 'c']);
-    startStore.startOf = async () => '2027-01-01';
+    startStore.owedFromOf = async () => ({ day: '2027-01-01', ground: 'books' });
     assert.deepEqual(await Registration.owedIn(stub, 'E', setting, months(rows), periods), [], 'a year wholly before the start has nothing to close');
-    startStore.startOf = async () => null;
+    startStore.owedFromOf = async () => ({ day: null, ground: null });
     assert.equal((await Registration.owedIn(stub, 'E', setting, months(rows), periods)).length, 3, 'no known day: unchanged');
   } finally {
-    startStore.startOf = was;
+    startStore.owedFromOf = was;
   }
 });

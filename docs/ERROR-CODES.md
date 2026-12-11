@@ -651,6 +651,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PERIOD_RETURN_OPEN | 422 | Tax period not closed | A tax period of that year has not been closed yet. | Close each period named under Tax close, then close the year. | link:/accounts.html#gstclose ~ Open the tax close | books | 2026-10-30 |
 | PERIOD_UNKNOWN | 400 | Period not known | Pick week, month so far, quarter or year to date. | Choose one of those four. | action:fix-field ~ Choose one of those four | books | 2026-11-17 |
 | COMPARE_UNKNOWN | 400 | Comparison not known | Pick nothing, month before, same time last year, 12-month trend, 12 months side by side or 4 quarters side by side. | Choose one of those six. | action:fix-field ~ Choose one of those six | books | 2026-12-07 |
+| BY_UNKNOWN | 400 | Column split not known | Pick month or quarter. | Choose month by month or quarter by quarter. | action:fix-field ~ Choose month or quarter | books | 2026-12-10 |
+| BY_ONE_YEAR | 400 | Columns need one financial year | Month and quarter columns show one financial year at a time. Pick dates inside one year. | Pick dates inside one financial year. | action:fix-field ~ Pick dates inside one year | books | 2026-12-10 |
 | PHONE_DELIVERY_NOT_CONFIGURED | varies | Phone delivery not configured | Codes cannot be sent to a mobile number yet, so nothing was changed. | Try again when text messages are set up. | - | iddoc-verify | 2026-10-22 |
 | PIN | varies | Pin | Not an error. PIN is the postcode label used in India. | Nothing to do. | - | country | 2026-10-22 |
 | PIN_ACTORS_ONLY | 400 | Only a person can change a PIN | Only a person with their own login can change a PIN. | Sign in as that person. | - | actors | 2026-10-23 |
@@ -886,4 +888,6 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | status_use_unneeded | 400 | Use is said with the acceptance | What the goods are for is only said when you accept the bill. | Accept the bill, or leave it out. | - | chits | 2026-11-11 |
 | taken_back | 409 | Bill was taken back | This bill was cancelled or rejected after it was booked, so it cannot be reopened. | Ask the sender to send it again as a new bill. | - | chits | 2026-11-07 |
 | use_refused | 409 | What the goods are for was not saved | What the goods are for could not be saved, so the bill was not accepted. | Look at the bill, then try again. | - | chits | 2026-11-11 |
+| cash_basis_ground_missing | 200 | Cash basis: no ground on file | No cash-basis ground is on file. Pick the ground you rely on and ask your accountant. This is a note, never a block. | Pick a ground on the setup question, or ask your accountant. | - | accounting | 2026-12-10 |
+| cash_basis_limit | 200 | Cash basis: sales look over the limit | Your recorded sales look over the limit for the ground you chose. This is a warning, not a refusal, and the limit is unconfirmed. | Ask your accountant which ground fits. | - | accounting | 2026-12-10 |
 <!-- codes:end -->

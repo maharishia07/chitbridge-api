@@ -1276,6 +1276,7 @@
       },
       "why": null,
       "may_reverse": true,
+      "total_minor": 0,
       "posted_by": null
      }
     ],
@@ -1299,9 +1300,19 @@
     },
     "entries_by_day": {
      "2026-10-31": 0
-    }
+    },
+    "needs": 0,
+    "needs_by_day": {},
+    "quiet": 0,
+    "quiet_by_day": {},
+    "day_close": []
    },
    "optional": [
+    "needs",
+    "needs_by_day",
+    "quiet",
+    "quiet_by_day",
+    "day_close",
     "entries[].evidence.cite",
     "entries[].evidence.cite_status",
     "entries[].evidence.flag_why",
@@ -1310,7 +1321,9 @@
    "free": [
     "sales_by_day",
     "drcr_by_day",
-    "entries_by_day"
+    "entries_by_day",
+    "needs_by_day",
+    "quiet_by_day"
    ]
   },
   "GET /api/books/dues": {
@@ -2120,6 +2133,15 @@
      "in_transit_minor": 0,
      "headline_includes": [],
      "headline_minor": 0,
+     "gst": {
+      "payable_minor": 9000,
+      "due_date": "2027-05-20",
+      "counted": false,
+      "estimated": true,
+      "why": "This is the total the books owe for tax; the return for the period itself could not be read, so the amount and its date are an estimate.",
+      "form": "GSTR-3B",
+      "short": "GST"
+     },
      "closing_minor": -3559000,
      "series": [
       {

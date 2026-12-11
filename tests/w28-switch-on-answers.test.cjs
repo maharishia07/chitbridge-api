@@ -81,7 +81,7 @@ test('W-06 · AU offers the BAS period and the GST basis from its pack; cash is 
   assert.deepEqual(period.options.map((o) => o.value), ['quarterly', 'monthly']);
   assert.match(period.label, /BAS/);
   assert.deepEqual(basis.options.map((o) => [o.value, !!o.coming]), [['accrual', false], ['cash', false]]); /* accrual FIRST: no reader defaults to cash by position */
-  assert.ok(basis.cite && /s\.29/.test(basis.cite));
+  assert.ok(basis.cite && /s\.? ?29/.test(basis.cite)); /* 1.0.9 words its cite 's 29-5(1)' with no dot */
   assert.deepEqual(A.mergeAsked({}, { basis: 'cash' }, pack).asked, { basis: 'cash' });
   assert.throws(() => A.mergeAsked({}, { basis: 'weekly' }, pack), (e) => e.status === 400 && /one of/.test(e.message));
   assert.deepEqual(A.mergeAsked({}, { period: 'monthly', basis: 'accrual' }, pack).asked, { period: 'monthly', basis: 'accrual' });
