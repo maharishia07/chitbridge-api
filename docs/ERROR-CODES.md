@@ -659,6 +659,9 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PIN_ALREADY_SET | 409 | PIN already set | This person already has a PIN, so it cannot be set again this way. | Change it with the current PIN, or ask the owner to reset it. | - | signin | 2026-11-21 |
 | PIN_INCORRECT | 400 | Current PIN is wrong | The current PIN is not right. | Try again with your current PIN. | - | actors | 2026-10-23 |
 | PIN_LOCKED | 400 | PIN is locked | Your PIN is locked after too many wrong tries. | Ask your owner to reset it. | - | actors | 2026-11-06 |
+| NO_PIN | 409 | No lock PIN yet | There is no lock PIN yet. Set one in Settings, Security. | Set a lock PIN in Settings, Security. | - | screen-lock | 2026-12-11 |
+| PIN_HELD | 409 | Lock PIN already set | A lock PIN is already set. Change it with your current PIN. | Use Change PIN with your current PIN. | - | screen-lock | 2026-12-11 |
+| PIN_WRONG | 400 | Lock PIN is wrong | That PIN is not right. | Type the lock PIN again; the tries left are said. | - | screen-lock | 2026-12-11 |
 | PIN_REQUIRED | 400 | PIN needed | Enter your 4 digit PIN to sign in. | Type your PIN and sign in again. | - | signin | 2026-11-07 |
 | PLATFORM_BOUND | varies | Set by the platform | The platform sets this for every shop. | It cannot be changed here. | - | entities | 2026-10-22 |
 | POLICY_NOT_VALID | 400 | Policy not known | The policy must be opt_in or opt_out. | Pick one of the two. | - | network-offers | 2026-10-23 |
