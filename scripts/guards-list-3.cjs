@@ -311,7 +311,7 @@ const GUARDS_PART = [
   'change-pin-lock-mutation.test.cjs', // U1 (8 Nov, in no GUARDS array): PPL-30: with the count-and-lock removed the test above goes red (was named only in NEEDS_ENGINES)
   'signin-otp-budget-m1.test.cjs', // M1 (batch 1128): asking for a code again keeps the wrong-guess count while the old code is live
   'pin-timed-lock-m3.test.cjs', // M3 (batch 1128): the PIN lock is timed with a doubling back-off, never permanent
-  'owner-screen-lock.test.cjs', 'api-problem-screen-lock.test.cjs', // REQ-OWNER-SCREEN-LOCK (11 Dec): the owner's 6-digit PIN is a screen lock, never a sign-in; one counter, session ends at the limit, one length rule
+  'owner-screen-lock.test.cjs', 'api-problem-screen-lock.test.cjs', 'pin-rules.test.cjs', // REQ-OWNER-SCREEN-LOCK (11 Dec): the owner's 6-digit PIN is a screen lock, never a sign-in; one counter, session ends at the limit, one length rule
   'pin-lock-lift-micro.test.cjs', // GF-SECURITY#L73 (secreopen 1130): the lift is decided in SQL, a microsecond lock time lifts after its window
   'sec3-s1-tester-secret.test.cjs', // S1 (batch 1128): the tester code needs 8 secret characters outside the public date; misses counted per caller address too
   'sec3-s2-no-live-otp-in-log.test.cjs', // S2 (batch 1128): notify.js never prints a live OTP to a log off a developer's own stack (+ S14 name escaped)

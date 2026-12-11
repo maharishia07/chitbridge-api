@@ -3294,6 +3294,19 @@
    "grows": false,
    "exercised": false
   },
+  "GET /api/session/lock": {
+   "0": {
+    "trips": 2
+   },
+   "10": {
+    "trips": 2
+   },
+   "100": {
+    "trips": 2
+   },
+   "grows": false,
+   "exercised": true
+  },
   "GET /api/signin/devices": {
    "0": {
     "trips": 1

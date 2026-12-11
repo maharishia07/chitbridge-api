@@ -715,6 +715,8 @@
      "otp_code": null,
      "otp_expires_at": null,
      "otp_attempts": 0,
+     "pin_attempts": 0,
+     "pin_locked_at": null,
      "status": "active",
      "email_verified": true,
      "last_active_at": "NOW"
@@ -794,6 +796,8 @@
      "otp_code": null,
      "otp_expires_at": null,
      "otp_attempts": 0,
+     "pin_attempts": 0,
+     "pin_locked_at": null,
      "status": "active",
      "email_verified": true,
      "last_active_at": "NOW"
