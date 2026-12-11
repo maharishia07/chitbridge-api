@@ -2,7 +2,7 @@
  * books-manual-invoice-igst.test.cjs — a keyed sales invoice to a customer the shop keeps LOCALLY takes its place of supply from the party list (ACC-514 proof, 11 Dec 2026, sit-x3).
  * An Indian shop (GSTIN state 27) invoices Rs 1,180.00 inclusive at 18% to a customer whose state sits on the shop's own list (customer_list.state_code), not on an identity row.
  * HAND FIGURES: 1,180.00 = taxable 1,000.00 + tax 180.00. Same state (27): CGST 90.00 + SGST 90.00. Another state (29): IGST 180.00, no CGST, no SGST.
- * Proves, both directions: state 29 -> IGST 180 · state 27 -> CGST 90 + SGST 90 · GSTIN only (stored in party_tax_id) -> IGST 180 · list 27 vs GSTIN 29 -> the number wins (as the counter) · a saved '99' or 'XX' is no state · the counter's buyer and the keyed invoice's read ONE helper (tax-lines.buyerStateOf) · the state's NAME ('Karnataka') -> IGST 180 ·
+ * Proves, both directions: state 29 -> IGST 180 · state 27 -> CGST 90 + SGST 90 · GSTIN only (stored in party_tax_id) -> IGST 180 · list 27 vs GSTIN 29 -> the number wins (as the counter) · a saved '99' or 'XX' is no state · the counter's buyer and the keyed invoice's read ONE helper (buyer-state.buyerStateOf) · the state's NAME ('Karnataka') -> IGST 180 ·
  * no state and no GSTIN -> refused PARTY_STATE_MISSING on post and preview (Athi 11 Dec 2026, ask for the state), then IGST once the state is saved · an Australian shop with a customer that has a state -> one GST head, no state split.
  * Without the fix (buyerOf reading the party list) the 29 cases post CGST + SGST and fail.
  * Run: the api test runner on a SIT box or CI (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
@@ -98,7 +98,7 @@ async function runAu() {
 function guardOneOrder() {
   const fs = require('fs'), path = require('path');
   const source = (f) => fs.readFileSync(path.join(__dirname, '..', 'lib', f), 'utf8');
-  ok('the counter buyer (tax-copy) and the keyed invoice buyer both ask tax-lines.buyerStateOf', /buyerStateOf/.test(source('tax-copy.js')) && /buyerStateOf/.test(source('books-manual-invoice.js')));
+  ok('the counter buyer (tax-copy) and the keyed invoice buyer both ask buyer-state.buyerStateOf', /buyerStateOf/.test(source('tax-copy.js')) && /buyerStateOf/.test(source('books-manual-invoice.js')));
   ok('neither re-derives the state from the first two digits of the number', !/gstin\.slice\(0, 2\)/.test(source('tax-copy.js')) && !/\.slice\(0, 2\)/.test(source('books-manual-invoice.js')));
 }
 
