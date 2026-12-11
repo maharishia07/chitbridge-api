@@ -4,6 +4,7 @@
  * Fixtures are the audit's SYNTHETIC exports (tests/fixtures/move-in/*-synth-*.csv, example.com, no real data). Pure over the planner.
  * Hand figures: Bondi + Northside are on the open invoices -> customers; Southern + Coastal ("Coastal Freight Pty Ltd" on the bills file) on the open bills -> suppliers;
  * Harbour Hardware is paid up (on neither) -> HELD, never put on a list by guess. A QuickBooks "Credit Memo" of 220.00 is Cr debtors 22000.
+ * MIN unit-per-rule · MIN refusal-path · MIN fail-closed (an unreadable open file REFUSES, naming the file; it never sorts on a guess)
  * Each case FAILS on develop (side 'auto' did not exist: every row was a customer; "Credit Memo" was held).
  */
 const assert = require('assert');
@@ -69,6 +70,10 @@ t('that rerun as suppliers merges onto the SAME party (no second party)', () => 
   const world = { parties: [{ party_id: 'p-b', party_no: 'P-1', name: 'Bondi Pet Supplies', customer: true, supplier: false }] };
   const pl = MI.plan('contacts', Object.assign(base(world), { side: 'supplier', rows: cellsOf('contacts', fixture('xero-synth-contacts.csv')).filter((x) => /Bondi/.test(x.name)) }));
   assert.deepStrictEqual([pl.rows[0].action, pl.rows[0].data.party_id], ['merge', 'p-b']);
+});
+t('an open file that cannot be read is REFUSED, naming which file (fail-closed: no list is guessed)', () => {
+  assert.throws(() => Sides.read({ aged_receivable: 'not,a,real
+report' }), (e) => e.refused === true && /open invoices/.test(e.message));
 });
 t('a Total line on an open file is no contact name', () => {
   assert.ok(!sides().receivable.has('n:total'));
