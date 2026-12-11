@@ -14,8 +14,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const ROUTE_LINE = "identityAuth.verifyCredential(db, { ...a, identity_id, identity_type: 'actor' }, { pin: req.body.current_pin })";
-const ROUTE_BARE = "{ ok: await identityAuth.pinMatches(req.body.current_pin, a.pin_hash), reason: 'PIN_WRONG' }";
+const ROUTE_LINE = "identityAuth.verifyCredential(db, { ...seat, identity_id, identity_type: 'actor' }, { pin: req.body.current_pin })";
+const ROUTE_BARE = "{ ok: await identityAuth.pinMatches(req.body.current_pin, seat.pin_hash), reason: 'PIN_WRONG' }";
 const READ_THEN_WRITE = [
   'async function countWrongPin(query, identityId) {',
   "  const seen = await query('SELECT pin_attempts, pin_locked_at FROM identities WHERE identity_id = $1', [identityId]);",
@@ -44,7 +44,7 @@ function wentRed(file, edit, envName) {
 
 const engineEdit = (src) => {
   const from = src.indexOf('async function countWrongPin(');
-  const to = src.indexOf('async function verifyCredential(');
+  const to = src.indexOf('async function verifyPin(');
   return from < 0 || to < from ? src : src.slice(0, from) + READ_THEN_WRITE + '\n' + src.slice(to);
 };
 const cases = [
