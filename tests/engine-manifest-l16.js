@@ -10,6 +10,7 @@
  * or stays here needs cb-capability's call; the money-no-arithmetic guard lists the same lines for cb-finance and cb-accounting. Keep this list small and shrinking.
  */
 const INFRA = [
+  'screen-lock-contract.js', 'pin-rules.js', /* OWNER-LOCK: the lock routes' contract and the PIN rules (weak PINs, one length per identity type): sign-in plumbing, no rule of the engines */
   'signin-provider-ticket.js', /* SEC-112 P1b: the one-time connect or register ticket, a pending-store kind: no rule of the engines */
   'deprecation.js', 'sql-frag.js', 'emvco-qr.js', 'incoterms.js', /* batch 1119 (std10 + paramq): pure helpers that decide no money, tax or rule */
   'attachment-send.js',
