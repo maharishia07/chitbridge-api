@@ -5,8 +5,8 @@
   "routes": 712,
   "no_does": 1,
   "not_started": 0,
-  "partial": 2,
-  "meets": 710,
+  "partial": 0,
+  "meets": 712,
   "columns": {
    "strict_input": {
     "applies": 366,
@@ -377,7 +377,7 @@
     "trips": 2,
     "wire": 6,
     "screens": [
-     "cap-period.js 2/68"
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -6629,7 +6629,7 @@
      "cap-bank-sheet.js 4/7",
      "cap-bank.js 4/8",
      "cap-books.js 4/43",
-     "cap-entry.js 4/9",
+     "cap-entry.js 4/10",
      "cap-opening.js 4/13"
     ]
    },
@@ -6765,7 +6765,7 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "cap-period.js 2/68"
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -9204,22 +9204,21 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "f07c62bffe032e49"
+    "signed_off_by_date": "cb-api (independent re-sign) 2026-12-11 PR#1795 ACC-514: diff origin/develop...HEAD read; handler now async, adds shopDefaultOf then withShopDefault which sets default and default_needs_supplier_number on the tax_rate field; one error shape kept (problem(refusalOf)); shopDefaultOf fails open (null rate, logged, never 500); events[] is an open object in api-output-shapes so no schema key moves; web-api.json optional names the new key; FIELDS rows present; no new status or code; 13 columns pass; trips budget 1 to 2 (shop row) set by the builder from reading the code, to be measured on sit-au (cb-speed).",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-entry.js",
     "cap-period.js"
    ],
    "offline": "online-only",
    "round_trips": {
-    "trips": 1,
+    "trips": 2,
     "wire": 3,
     "screens": [
-     "cap-entry.js 1/9",
-     "cap-period.js 1/68"
+     "cap-entry.js 2/10",
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -10044,7 +10043,7 @@
      "books-grant-api.js 1/15",
      "cap-bank.js 1/8",
      "cap-books.js 1/43",
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -11775,7 +11774,7 @@
     "screens": [
      "books-grant-api.js 2/15",
      "cap-books.js 2/43",
-     "cap-period.js 2/68"
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -12047,7 +12046,7 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "cap-period.js 2/68"
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -12183,7 +12182,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -12715,7 +12714,7 @@
     "wire": 3,
     "screens": [
      "accounts.html 9/16",
-     "cap-period.js 9/68"
+     "cap-period.js 9/69"
     ]
    },
    "measured": {
@@ -12993,7 +12992,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -42975,7 +42974,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -44144,11 +44143,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "603e762f729b8a8b"
+    "signed_off_by_date": "cb-api (independent re-sign) 2026-12-11 PR#1795 ACC-514: route code unchanged, hash moved by lib/policy.js and lib/policy-books.js adding the flag default_tax_rate_bp (number 0-10000, packRate, owner-only via MONEY_TAX_OWNER so policy.refusalFor answers 403 OWNER_ONLY to a non-owner; out-of-range value refused by the shared number validation through contract.policyFault); error shape and codes unchanged; no new status; FIELDS row present; 13 columns pass.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-admin.js",
     "cap-catsetup.js",
@@ -48782,7 +48780,7 @@
     "screens": [
      "cap-bank-sheet.js 1/7",
      "cap-books.js 1/43",
-     "cap-entry.js 1/9"
+     "cap-entry.js 1/10"
     ]
    },
    "measured": {
@@ -48917,7 +48915,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -49052,7 +49050,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -49187,7 +49185,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -49322,7 +49320,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -50694,7 +50692,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -51236,7 +51234,7 @@
     "trips": 5,
     "wire": null,
     "screens": [
-     "cap-period.js 5/68"
+     "cap-period.js 5/69"
     ]
    },
    "measured": {
@@ -51650,7 +51648,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-entry.js 1/9"
+     "cap-entry.js 1/10"
     ]
    },
    "measured": {
@@ -51787,7 +51785,7 @@
     "wire": 3,
     "screens": [
      "cap-bank-post.js 1/2",
-     "cap-entry.js 1/9"
+     "cap-entry.js 1/10"
     ]
    },
    "measured": {
@@ -52597,7 +52595,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -52734,7 +52732,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -55456,7 +55454,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-entry.js 1/9"
+     "cap-entry.js 1/10"
     ]
    },
    "measured": {
@@ -55590,7 +55588,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -55724,7 +55722,7 @@
     "trips": 6,
     "wire": null,
     "screens": [
-     "cap-period.js 6/68"
+     "cap-period.js 6/69"
     ]
    },
    "measured": {
@@ -55858,7 +55856,7 @@
     "trips": 5,
     "wire": null,
     "screens": [
-     "cap-period.js 5/68"
+     "cap-period.js 5/69"
     ]
    },
    "measured": {
@@ -56414,7 +56412,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -92407,7 +92405,7 @@
      "cap-mark.js 0/3",
      "cap-marketing.js 0/5",
      "cap-opening.js 0/13",
-     "cap-period.js 0/68",
+     "cap-period.js 0/69",
      "cap-quotes.js 0/7",
      "cap-register.js 0/23",
      "cap-settings.js 0/21",
