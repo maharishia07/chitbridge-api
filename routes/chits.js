@@ -4167,17 +4167,17 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
     let bundle = null;
     try {
       bundle = await withEntity(entity_id, async (db) => {
-        const r = await db.query(ONE_SHOT, [entity_id, chit_id]);
-        const g = r.rows[0] || {};
+        const oneShot = await db.query(ONE_SHOT, [entity_id, chit_id]);
+        const oneShotRow = oneShot.rows[0] || {};
         return {
-          participants: g.participants || [],
-          amd: await amend.list(entity_id, chit_id, db, g.amendments || []),
-          rows: _lines0 ? await amend.readLines(entity_id, chit_id, db, g.lines || []) : null,
-          assigned: _lines0 ? await assign.current(entity_id, chit_id, db, g.assignments || []) : null,
-          prog: _lines0 ? await deliverline.progress(entity_id, chit_id, db, g.deliveries || []) : null,
-          my_received: g.my_received || null,
-          books_wait: g.books_wait || null,
-          order_billed: g.order_billed /* W36: orderBilledSql */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], g.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
+          participants: oneShotRow.participants || [],
+          amd: await amend.list(entity_id, chit_id, db, oneShotRow.amendments || []),
+          rows: _lines0 ? await amend.readLines(entity_id, chit_id, db, oneShotRow.lines || []) : null,
+          assigned: _lines0 ? await assign.current(entity_id, chit_id, db, oneShotRow.assignments || []) : null,
+          prog: _lines0 ? await deliverline.progress(entity_id, chit_id, db, oneShotRow.deliveries || []) : null,
+          my_received: oneShotRow.my_received || null,
+          books_wait: oneShotRow.books_wait || null,
+          order_billed: oneShotRow.order_billed /* W36: orderBilledSql */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], oneShotRow.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
           /**
            * ⭐ THE ATTACHMENT LIST RIDES ALONG — it cost a whole transaction of its own, measured at 1074ms,
            * for a four-column SELECT. See lib/storage.listForChit: it takes a `db` now precisely so a caller
