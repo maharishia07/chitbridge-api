@@ -5,8 +5,8 @@
   "routes": 717,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 717,
+  "partial": 1,
+  "meets": 716,
   "columns": {
    "strict_input": {
     "applies": 370,
@@ -260,7 +260,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2427,
+   "line": 2428,
    "hash": "56dcc688b1e76707",
    "does": "A template id in -> we stop it, deleting nothing that it posted -> the stopped template (owner only).",
    "errors": {
@@ -377,7 +377,7 @@
     "trips": 2,
     "wire": 6,
     "screens": [
-     "cap-period.js 2/68"
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -6629,7 +6629,7 @@
      "cap-bank-sheet.js 4/7",
      "cap-bank.js 4/8",
      "cap-books.js 4/43",
-     "cap-entry.js 4/9",
+     "cap-entry.js 4/10",
      "cap-opening.js 4/13"
     ]
    },
@@ -6647,7 +6647,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2482,
+   "line": 2483,
    "hash": "43b3c02df5d49241",
    "does": "An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).",
    "errors": {
@@ -6765,7 +6765,7 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "cap-period.js 2/68"
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -6782,7 +6782,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2495,
+   "line": 2496,
    "hash": "1e3d0f4b79827f76",
    "does": "An asset id in -> we work out each missed year from the method the person chose, oldest first -> the years and what each would charge (nothing posted).",
    "errors": {
@@ -8157,7 +8157,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1941,
+   "line": 1942,
    "hash": "70b8bec6adb0d24f",
    "does": "Nothing in -> we list the parallel-run snapshots loaded from the old package -> the snapshots and whether the caller may load more.",
    "errors": {
@@ -8291,7 +8291,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2122,
+   "line": 2123,
    "hash": "c9a01226c862dcdb",
    "does": "A snapshot id in -> we compare each line of the old package's report with our books and name the cause of each difference -> the comparison.",
    "errors": {
@@ -8427,7 +8427,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2132,
+   "line": 2133,
    "hash": "a7e04f9d75448e97",
    "does": "A snapshot id in -> we make the same comparison as above -> a CSV file for the auditor.",
    "errors": {
@@ -8696,7 +8696,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2505,
+   "line": 2506,
    "hash": "b2168126ae59ab80",
    "does": "A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).",
    "errors": {
@@ -9102,7 +9102,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1712,
-   "hash": "40f5c8ce19b8f3bf",
+   "hash": "f07c62bffe032e49",
    "does": "Nothing in -> we list the kinds of manual entry the shop can post and their fields -> the grid of events.",
    "errors": {
     "count": 2,
@@ -9204,7 +9204,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: event field list gains label; picks nullable in the shape; no new status.",
+    "signed_off_by_date": "cb-api (independent re-sign) 2026-12-11 PR#1795 ACC-514: diff origin/develop...HEAD read; handler now async, adds shopDefaultOf then withShopDefault which sets default and default_needs_supplier_number on the tax_rate field; one error shape kept (problem(refusalOf)); shopDefaultOf fails open (null rate, logged, never 500); events[] is an open object in api-output-shapes so no schema key moves; web-api.json optional names the new key; FIELDS rows present; no new status or code; 13 columns pass; trips budget 1 to 2 (shop row) set by the builder from reading the code, to be measured on sit-au (cb-speed).",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9214,11 +9214,11 @@
    ],
    "offline": "online-only",
    "round_trips": {
-    "trips": 1,
+    "trips": 2,
     "wire": 3,
     "screens": [
-     "cap-entry.js 1/9",
-     "cap-period.js 1/68"
+     "cap-entry.js 2/10",
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -9371,7 +9371,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2613,
+   "line": 2614,
    "hash": "8becac43b1fd1791",
    "does": "Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.",
    "errors": {
@@ -9505,7 +9505,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2670,
+   "line": 2671,
    "hash": "64f42fd843aa0bae",
    "does": "A year and month in -> we work out the gain or loss on foreign balances without posting -> the revaluation preview (owner only).",
    "errors": {
@@ -9642,7 +9642,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2566,
+   "line": 2567,
    "hash": "2ab43ed250857b5b",
    "does": "Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.",
    "errors": {
@@ -10043,7 +10043,7 @@
      "books-grant-api.js 1/15",
      "cap-bank.js 1/8",
      "cap-books.js 1/43",
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -10060,7 +10060,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2557,
+   "line": 2558,
    "hash": "cc08fdedaa61866c",
    "does": "Optionally a page and a limit in -> we read each loan's opening and what is still owed from the posted journal -> the loans, a page at a time.",
    "errors": {
@@ -10317,7 +10317,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1916,
+   "line": 1917,
    "hash": "c47c9807c957a1ad",
    "does": "Nothing in -> we read the latest 20 move-in imports with their match proof -> the list of imports (owner only).",
    "errors": {
@@ -10838,7 +10838,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2266,
+   "line": 2267,
    "hash": "7d488a24497c0a5d",
    "does": "Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).",
    "errors": {
@@ -10970,7 +10970,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2306,
+   "line": 2307,
    "hash": "58c03ec91f5d9780",
    "does": "A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).",
    "errors": {
@@ -11104,7 +11104,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2336,
+   "line": 2337,
    "hash": "5502fa0a151f23e1",
    "does": "A pack id in -> we fetch the stored zip of that pack -> the zip file to download (owner only).",
    "errors": {
@@ -11649,7 +11649,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2217,
+   "line": 2218,
    "hash": "80c47bee99f84e99",
    "does": "Optionally a year in -> we read each month's lock state, figures (sales_minor is ex-tax, the P&L's income, since 15 Nov 2026), tax return state and change trail -> the periods.",
    "errors": {
@@ -11774,7 +11774,7 @@
     "screens": [
      "books-grant-api.js 2/15",
      "cap-books.js 2/43",
-     "cap-period.js 2/68"
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -11929,7 +11929,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2393,
+   "line": 2394,
    "hash": "430f5c8656541f3c",
    "does": "Nothing in -> we list the recurring entries with their next date and whether one is due -> the list (owner only).",
    "errors": {
@@ -12046,7 +12046,7 @@
     "trips": 2,
     "wire": 3,
     "screens": [
-     "cap-period.js 2/68"
+     "cap-period.js 2/69"
     ]
    },
    "measured": {
@@ -12063,7 +12063,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2544,
+   "line": 2545,
    "hash": "7df64675bd15ca41",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
@@ -12182,7 +12182,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -12597,7 +12597,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2459,
+   "line": 2460,
    "hash": "0e61a15919187cd1",
    "does": "Nothing in -> we read what needs doing in the books and the action for each -> a list of to-do kinds with counts.",
    "errors": {
@@ -12714,7 +12714,7 @@
     "wire": 3,
     "screens": [
      "accounts.html 9/16",
-     "cap-period.js 9/68"
+     "cap-period.js 9/69"
     ]
    },
    "measured": {
@@ -12872,7 +12872,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2194,
+   "line": 2195,
    "hash": "a2acf5b6e7c00268",
    "does": "A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.",
    "errors": {
@@ -12992,7 +12992,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -42983,7 +42983,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2416,
+   "line": 2417,
    "hash": "1a7e40a5e7c050bb",
    "does": "A template id and the fields to change in -> we change only those fields -> the template (owner only).",
    "errors": {
@@ -43098,7 +43098,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -44168,7 +44168,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 341,
-   "hash": "f8e23e5fbdbaedb0",
+   "hash": "950940f4eadc8528",
    "does": "Policy switches to change (signed-in, owner only for the owner-held ones) -> we merge them into the business policy -> the flags now in force, or a refusal.",
    "errors": {
     "count": 0,
@@ -44267,10 +44267,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: route unchanged, hash moved by the new owner-only set flag cash_headline_includes (options card/upi, max 8, default [], shared set validation); error shape and codes unchanged; 13 columns pass | re-signed 2026-12-11 PR#1793 (REQ-OWNER-SCREEN-LOCK) cb-api stage2: diff HEAD~3..HEAD read: the hash moved only because lib/policy-signin.js FLAGS gained screen_lock_idle (enum off|1|5|15|30, default 5, owner-only SIGNIN_OWNER, stored in policy_flags); handler, chain, error shape and codes unchanged, an old key set and an old value behave as before; 13 machine columns true on the LF register run",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "950940f4eadc8528"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-admin.js",
     "cap-catsetup.js",
@@ -48904,7 +48905,7 @@
     "screens": [
      "cap-bank-sheet.js 1/7",
      "cap-books.js 1/43",
-     "cap-entry.js 1/9"
+     "cap-entry.js 1/10"
     ]
    },
    "measured": {
@@ -48921,7 +48922,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2580,
+   "line": 2581,
    "hash": "883aadc80e16edab",
    "does": "A reference, kind, class, amount and date in -> we post an accrual and schedule its reversal -> the entry (owner only).",
    "errors": {
@@ -49039,7 +49040,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -49056,7 +49057,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2582,
+   "line": 2583,
    "hash": "a55d1e5c5f0f3d18",
    "does": "An accrual reference in -> we post the reversal of that accrual -> the entry (owner only).",
    "errors": {
@@ -49174,7 +49175,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -49191,7 +49192,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2492,
+   "line": 2493,
    "hash": "11e44817823c21de",
    "does": "An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).",
    "errors": {
@@ -49309,7 +49310,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -49326,7 +49327,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2502,
+   "line": 2503,
    "hash": "612f08e3666ed2dd",
    "does": "An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).",
    "errors": {
@@ -49444,7 +49445,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -49461,7 +49462,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2499,
+   "line": 2500,
    "hash": "75d1a4a2182d5685",
    "does": "An asset id and a method in -> we keep the person's choice on that asset while nothing is posted for it -> the asset and its method (owner or accountant seat only).",
    "errors": {
@@ -49592,7 +49593,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2497,
+   "line": 2498,
    "hash": "4a513786be300be1",
    "does": "An asset id and the years the preview showed in -> we post each missed year as its own entry and add it to the register -> the entries (owner or accountant seat only).",
    "errors": {
@@ -50698,7 +50699,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2517,
+   "line": 2518,
    "hash": "33a6f34c83d2e319",
    "does": "A date and a stock value, typed or valued from the stock ledger, in -> we post the closing stock entry -> the entry (owner only).",
    "errors": {
@@ -50816,7 +50817,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -50833,7 +50834,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1963,
+   "line": 1964,
    "hash": "43dd7669e23cd32b",
    "does": "A report file (CSV, Excel or Tally XML) from the old package in -> we read its columns and guess the fields -> the headers and guesses.",
    "errors": {
@@ -50968,7 +50969,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1981,
+   "line": 1982,
    "hash": "bddc32d2a9b7e4e4",
    "does": "A report file with its label, part and period in -> we store it as a snapshot part for the parallel run, insert-only -> the snapshot id and its lines.",
    "errors": {
@@ -51109,7 +51110,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2585,
+   "line": 2586,
    "hash": "1cf2e045c0688334",
    "does": "A from account, a to account, an amount and a date in -> we post the transfer between cash, bank and UPI -> the entry (owner only).",
    "errors": {
@@ -51240,7 +51241,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2514,
+   "line": 2515,
    "hash": "138fc6ec5afe3771",
    "does": "A financial year and an optional day in -> we post the depreciation to that day from the register in one entry, once per day -> the entry (owner only).",
    "errors": {
@@ -51358,7 +51359,7 @@
     "trips": 5,
     "wire": null,
     "screens": [
-     "cap-period.js 5/68"
+     "cap-period.js 5/69"
     ]
    },
    "measured": {
@@ -51512,7 +51513,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1747,
+   "line": 1748,
    "hash": "3a445ddc62406283",
    "does": "Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).",
    "errors": {
@@ -51652,7 +51653,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1779,
+   "line": 1780,
    "hash": "9ffb79d12c602932",
    "does": "An entry id and a reason in -> we post its reversal and reopen the bills it settled, refusing a second reversal -> the reversal entry (the owner and the shop's Bookkeeper; held for the owner's OK when the shop asked).",
    "errors": {
@@ -51772,7 +51773,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-entry.js 1/9"
+     "cap-entry.js 1/10"
     ]
    },
    "measured": {
@@ -51789,7 +51790,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1735,
+   "line": 1736,
    "hash": "f40abd8e8ee2c997",
    "does": "A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).",
    "errors": {
@@ -51909,7 +51910,7 @@
     "wire": 3,
     "screens": [
      "cap-bank-post.js 1/2",
-     "cap-entry.js 1/9"
+     "cap-entry.js 1/10"
     ]
    },
    "measured": {
@@ -52194,7 +52195,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2641,
+   "line": 2642,
    "hash": "606beb0384aeac40",
    "does": "A date, a currency and a rate in -> we add the rate, insert-only, so a correction is a newer row -> the rate (owner only).",
    "errors": {
@@ -52329,7 +52330,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2651,
+   "line": 2652,
    "hash": "1f338a5abdd52927",
    "does": "A CSV of rates in -> we add the good rows and list the refused ones with why -> the count added, the refused lines and the rates (owner only).",
    "errors": {
@@ -52464,7 +52465,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2698,
+   "line": 2699,
    "hash": "4b7487faffa78551",
    "does": "A year and month in -> we post the revaluation of foreign balances and its reversal once -> the entry numbers and the gain (owner only).",
    "errors": {
@@ -52601,7 +52602,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2520,
+   "line": 2521,
    "hash": "364aaaf8b236c7c3",
    "does": "A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).",
    "errors": {
@@ -52719,7 +52720,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -52736,7 +52737,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2522,
+   "line": 2523,
    "hash": "60e3d6b0bee9a080",
    "does": "A period, the amounts, the bank and a challan number in -> we post the tax payment once per attempt -> the entry (owner only).",
    "errors": {
@@ -52856,7 +52857,7 @@
     "trips": 4,
     "wire": null,
     "screens": [
-     "cap-period.js 4/68"
+     "cap-period.js 4/69"
     ]
    },
    "measured": {
@@ -52873,7 +52874,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2575,
+   "line": 2576,
    "hash": "07bd49fb783e91dc",
    "does": "A lender, an amount and the account it landed in -> we post the loan taken -> the entry (owner only).",
    "errors": {
@@ -53004,7 +53005,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2577,
+   "line": 2578,
    "hash": "eda61d92402c3606",
    "does": "A loan reference with principal, interest and a date in -> we post the instalment split between them -> the entry (owner only).",
    "errors": {
@@ -53266,7 +53267,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1897,
+   "line": 1898,
    "hash": "2508438bc0fd71d7",
    "does": "The same file with confirm true in -> we add and merge the parties or items in one transaction and keep a match proof -> the counts and the proof (owner only).",
    "errors": {
@@ -53406,7 +53407,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1854,
+   "line": 1855,
    "hash": "fc34e35b5d4c8383",
    "does": "A customer, supplier or item file from another package in -> we read its columns and guess which field each is -> the headers, guesses and sample rows (owner only).",
    "errors": {
@@ -53540,7 +53541,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1879,
+   "line": 1880,
    "hash": "680acd483c4646e7",
    "does": "The file and the owner's column choices in -> we plan the move-in without writing anything -> what would be added, merged, skipped or held (owner only).",
    "errors": {
@@ -53675,7 +53676,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1830,
+   "line": 1831,
    "hash": "47e20fef7f36a950",
    "does": "Opening balance rows in -> we post the opening entry, with any difference going to Suspense -> the entry (owner only).",
    "errors": {
@@ -54223,7 +54224,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2289,
+   "line": 2290,
    "hash": "e8ab8c81221fef6a",
    "does": "A pack kind, year and period in -> we build the accountant's pack and store its file -> the pack id, checksum and manifest (owner only).",
    "errors": {
@@ -54357,7 +54358,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2367,
+   "line": 2368,
    "hash": "3dfa6a55bb99683e",
    "does": "A pack id in -> we record that the owner downloaded and confirmed the pack, and log it -> the pack (owner only).",
    "errors": {
@@ -55192,7 +55193,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2155,
+   "line": 2156,
    "hash": "d2339f9318c7f13d",
    "does": "A year, a month and lock or unlock in -> we lock (soft or hard) or reopen that month with a reason -> the month's status (owner only).",
    "errors": {
@@ -55325,7 +55326,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2146,
+   "line": 2147,
    "hash": "516389d85ac6095c",
    "does": "A hard-locked month and a reason in -> we open it again if it is the last locked month, and log it -> the month (owner only).",
    "errors": {
@@ -55461,7 +55462,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1725,
+   "line": 1726,
    "hash": "30d09540284d7566",
    "does": "A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.",
    "errors": {
@@ -55578,7 +55579,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-entry.js 1/9"
+     "cap-entry.js 1/10"
     ]
    },
    "measured": {
@@ -55595,7 +55596,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2405,
+   "line": 2406,
    "hash": "c62280340547dca3",
    "does": "A name, an event, a frequency and a next date in -> we save a recurring entry template -> the template (owner only).",
    "errors": {
@@ -55712,7 +55713,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -55729,7 +55730,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2438,
+   "line": 2439,
    "hash": "c7e98f2331b94e07",
    "does": "A template id in -> we post the due day as a journal entry once and move the template on -> what was posted (owner only).",
    "errors": {
@@ -55846,7 +55847,7 @@
     "trips": 6,
     "wire": null,
     "screens": [
-     "cap-period.js 6/68"
+     "cap-period.js 6/69"
     ]
    },
    "measured": {
@@ -55863,7 +55864,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2448,
+   "line": 2449,
    "hash": "b2dc53df2b556d0c",
    "does": "A template id in -> we skip the due day without posting and move the template on -> the skipped day (owner only).",
    "errors": {
@@ -55980,7 +55981,7 @@
     "trips": 5,
     "wire": null,
     "screens": [
-     "cap-period.js 5/68"
+     "cap-period.js 5/69"
     ]
    },
    "measured": {
@@ -56274,7 +56275,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 1793,
+   "line": 1794,
    "hash": "a05698838067e334",
    "does": "A customer and an amount in -> we post a bad-debt write-off once per client_ref -> the entry (owner only).",
    "errors": {
@@ -56411,7 +56412,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2169,
+   "line": 2170,
    "hash": "bc88ea59eb49abe4",
    "does": "A financial year in -> we close the year, carry the opening balances forward and lock it, or refuse with plain reasons -> the result (owner only).",
    "errors": {
@@ -56536,7 +56537,7 @@
     "trips": 1,
     "wire": 3,
     "screens": [
-     "cap-period.js 1/68"
+     "cap-period.js 1/69"
     ]
    },
    "measured": {
@@ -56553,7 +56554,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2185,
+   "line": 2186,
    "hash": "44da8d2b1074c35e",
    "does": "A closed year and a reason in -> we open that year again if it is the newest closed one, and log it -> the year (owner only).",
    "errors": {
@@ -78768,7 +78769,6 @@
    "reads": [
     "catalogue_face",
     "catalogue_items",
-    "entity_governance",
     "identities",
     "schema_fields"
    ],
@@ -92918,7 +92918,7 @@
      "cap-mark.js 0/3",
      "cap-marketing.js 0/5",
      "cap-opening.js 0/13",
-     "cap-period.js 0/68",
+     "cap-period.js 0/69",
      "cap-quotes.js 0/7",
      "cap-register.js 0/23",
      "cap-settings.js 0/21",
