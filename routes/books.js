@@ -191,6 +191,33 @@ const onceOnly = require('../middleware/idempotency').requireKey();
 const { textOf } = require('../lib/input-hygiene');
 /** the ISO code of the country of the shop being read (the AUDITED shop's own, never the viewer's); null when the request carries none */
 const countryOf = (req) => (req.booksCountry && req.booksCountry.country && req.booksCountry.country.code) || null;
+/** one Day book entry as the evidence reader wants it: the entry, its source chit and its raw lines */
+const vouchItem = (entry, rawOf) => ({ item: entry, chit_id: entry.source && entry.source.chit_id, ref: entry.source && entry.source.ref, source: entry.source, entry, lines: rawOf.get(entry.entry_id), bank_line: entry.bank_line });
+/** what a page of entries is vouched with, in this one transaction: accepted bank links, evidence (ASA 500: each entry vouches to its source, ONE read of the page's files), narration, reverse answers and the marks → { answered, markSide } */
+async function daybookVouch(handle, e, req, entries, rawOf) {
+  await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries);
+  await Evidence.attach(handle, entries.map((entry) => vouchItem(entry, rawOf)), { pack: B.packOf(req.books), cur: curOf(req), flag: true });
+  await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */
+  const answered = await LiveBill.markReverseAnswers(handle, e, entries);
+  const markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id)); /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
+  if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
+  return { answered, markSide };
+}
+/** the one transaction of GET /daybook: the page's lines, parties, vouching, the ONE needs read (paged reads) and who posted → { read, markSide, attention, answered } */
+async function daybookRead(handle, e, req, asked) {
+  const { since, sincePage, pg, from, to } = asked;
+  const read = await Daybook.linesRead(handle, e, { since, sincePage, pg, from, to });
+  const { lines, changed } = read;
+  const names = await partyNames(handle, e, lines.map((item) => item.party_id).filter(Boolean));
+  const entries = Daybook.entriesOf(lines, names, since);
+  if (since) entries.sort((first, second) => changed.ids.indexOf(first.entry_id) - changed.ids.indexOf(second.entry_id)); /* newest posted first, as the page was cut */
+  const rawOf = new Map();
+  for (const line of lines) (rawOf.get(line.entry_id) || rawOf.set(line.entry_id, []).get(line.entry_id)).push(line);
+  const { answered, markSide } = await daybookVouch(handle, e, req, entries, rawOf);
+  const attention = read.paged ? await Needs.rangeNeedsSafely(handle, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to) : null; /* P-04: the ONE needs read, the same call GET /attention makes; a read that fails leaves the keys out, never the page */
+  await postedByIn(handle, e, entries); /* b871: an entry an adviser firm's person posted says by whom and for whom */
+  return { read, markSide, attention, answered };
+}
 const curOf = (req) => B.curOf(req.books); /* CX2 (A3): the setting's money, else its pack's — never 'INR' typed */
 
 /* ── the switch ─────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -278,8 +305,8 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
             own: {
               credit_days: row.credit_days,
               credit_limit_minor: row.credit_limit_minor == null ? null : Number(row.credit_limit_minor),
-              interest: (row.terms || {}).interest || null,
-              early: (row.terms || {}).early || null
+              interest: row.terms?.interest || null,
+              early: row.terms?.early || null
             },
             effective: T.resolve(dflt, row)
           };
@@ -402,15 +429,15 @@ router.get('/accounts', auth, on, ...checked('GET /accounts'), async (req, res) 
 router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (req, res) => {
   try {
     const e = ctx(req),
-      b = req.body || {};
-    let parent = b.parent_id;
-    if (!parent && b.parent_code)
-      parent = ((await withEntity(e, (h) => S.accounts(h, e))).find((item) => String(item.code) === String(b.parent_code) && item.is_group) || {}).account_id;
+      body = req.body || {};
+    let parent = body.parent_id;
+    if (!parent && body.parent_code)
+      parent = ((await withEntity(e, (h) => S.accounts(h, e))).find((item) => String(item.code) === String(body.parent_code) && item.is_group) || {}).account_id;
     const added = await B.addAccount(null, e, {
-      name: b.name,
+      name: body.name,
       parent_id: parent,
-      code: b.code != null ? b.code : b.account_code,
-      source_code: b.source_code,
+      code: body.code != null ? body.code : body.account_code,
+      source_code: body.source_code,
       by: byOf(req)
     });
     res.json({
@@ -438,27 +465,13 @@ router.get('/daybook', auth, moneyReader, on, ...checked('GET /daybook'), async 
     if (asked.refusal) return problem(req, res, asked.refusal);
     const since = asked.since;
     const sincePage = { limit: pageLimit.limitOf(req.query.limit, S.PAGE_DEFAULT, S.PAGE_MAX), page: pageLimit.pageOf(req.query.page) }; /* the changed list always pages (the default page, the server maximum) */
-    let read = null;
-    let markSide = null; /* MARK & QUERY: the marks of these entries, read in this same transaction (null while b868 is not run) */
-    const out = await withEntity(e, async (handle) => {
-      read = await Daybook.linesRead(handle, e, { since, sincePage, pg, from, to });
-      const { lines, changed } = read;
-      const names = await partyNames(handle, e, lines.map((item) => item.party_id).filter(Boolean));
-      const entries = Daybook.entriesOf(lines, names, since);
-      if (since) entries.sort((x, y) => changed.ids.indexOf(x.entry_id) - changed.ids.indexOf(y.entry_id)); /* newest posted first, as the page was cut */
-      const rawOf = new Map();
-      for (const l of lines) (rawOf.get(l.entry_id) || rawOf.set(l.entry_id, []).get(l.entry_id)).push(l);
-      await require('../lib/bank-rec-log').acceptedLinksIn(handle, e, entries); await Evidence.attach(handle, entries.map((x) => ({ item: x, chit_id: x.source && x.source.chit_id, ref: x.source && x.source.ref, source: x.source, entry: x, lines: rawOf.get(x.entry_id), bank_line: x.bank_line })), { pack: B.packOf(req.books), cur: curOf(req), flag: true }); /* ASA 500: each entry vouches to its source; ONE read of the page's files */
-      await require('../lib/books-narration').saidAll(handle, e, entries, 'narration'); /* R8 #18 */ const answered = await LiveBill.markReverseAnswers(handle, e, entries);
-      markSide = await marksIn(handle, req, 'acc.audit', entries.map((item) => item.entry_id));
-      if (markSide) for (const item of entries) item.mark = markSide.byId[String(item.entry_id)] || null;
-      await postedByIn(handle, e, entries); /* b871: an entry an adviser firm's person posted says by whom and for whom */
-      return answered;
-    });
+    const done = await withEntity(e, (handle) => daybookRead(handle, e, req, { since, sincePage, pg, from, to }));
+    const { read, markSide, attention } = done, out = done.answered;
     /* PERF1: a page says its place — total entries in [from, to] · page · limit · `next` (the ?after= of the next page, null on the last) · the range's Σ Dr / Σ Cr, from the server */
     const page = Daybook.pagePlace(since, read, sincePage, pg);
+    const needsKeys = attention ? await Needs.daybookKeys(e, req, attention, from, to, !!req.query.waiting) : {}; /* P-04: the ONE needs read's keys (+ the counter day not closed, + the one boolean when ?waiting=1) */
     /* S34: every key a page can add is named (an unpaged answer leaves them undefined, which JSON leaves out) */
-    res.json(await forBooksDoor(req, e, 'daybook', { currency: curOf(req), country: countryOf(req) /* the AUDITED shop's own country: the Day book's weekend test uses its calendar, never the viewer's */, timezone: require('../lib/books-hooks').zoneOf(req.books) /* RW3-11: and its own zone: an adviser reading a client's books sees the CLIENT's clock, never the firm's or the device's */, from, to, entries: out, count: out.length, total: page.total, page: page.page, limit: page.limit, next: page.next, totals: page.totals, sales_by_day: page.sales_by_day, drcr_by_day: page.drcr_by_day, entries_by_day: page.entries_by_day, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined, seen_to: since ? read.changed.seen_to : undefined, since: since ? { at: since.at, never: since.never } : undefined }));
+    res.json(await forBooksDoor(req, e, 'daybook', { currency: curOf(req), country: countryOf(req) /* the AUDITED shop's own country: the Day book's weekend test uses its calendar, never the viewer's */, timezone: require('../lib/books-hooks').zoneOf(req.books) /* RW3-11: and its own zone: an adviser reading a client's books sees the CLIENT's clock, never the firm's or the device's */, from, to, entries: out, count: out.length, ...Daybook.pageKeys(page), ...needsKeys, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined, seen_to: since ? read.changed.seen_to : undefined, since: since ? { at: since.at, never: since.never } : undefined }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -667,12 +680,9 @@ router.get('/attention', auth, noKey, on, ...checked('GET /attention'), async (r
       from = dateQ(req.query.from, today(req)),
       to = dateQ(req.query.to, from),
       pg = require('../lib/page-limit').pageArgs({ page: req.query.page, limit: req.query.limit || 25 }, 25, 100);
-    const queryIds = async (h, first, last) => {
-      const open = await Needs.openMarks(h, e, req, first, last); /* the marks module's own read, one place (W15-116): null = marking is off or unreadable, the queries stay uncounted */
-      return open && open.filter((mark) => mark.class === 'open' && mark.posting_date >= first && mark.posting_date <= last).map((mark) => mark.subject_id);
-    };
     const reads = await mayReadMoney(req); /* the counts feed every seat's To do; the entries behind a count carry amounts, so only a money reader gets them (same gate as the day book) */
-    res.json(await forBooksDoor(req, e, 'attention', await withEntity(e, (h) => Evidence.attentionIn(h, e, { pack: B.packOf(req.books), cur: curOf(req), queryIds }, from, to, reads ? req.query.kind : undefined, pg))));
+    const counted = await withEntity(e, (h) => Needs.rangeNeeds(h, e, req, { pack: B.packOf(req.books), cur: curOf(req) }, from, to, reads ? req.query.kind : undefined, pg));
+    res.json(await forBooksDoor(req, e, 'attention', await Needs.withDayClose(e, req.books, counted, from, to)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -729,15 +739,15 @@ router.get('/overview', auth, moneyReader, on, ...checked('GET /overview'), asyn
 router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balance'), async (req, res) => {
   try {
     if (await costBlindStops(req, res, ctx(req), REPORT_COST_BLIND_SAY)) return;
-    const e = ctx(req),
+    const entityCtx = ctx(req),
       asOf = dateQ(req.query.asOf, today(req));
     const reportPeriod = require('../lib/books-report-period'),
       tbSeries = require('../lib/books-tb-series'),
-      kind = tbSeries.compareKindOf(req.query.compare); /* ACC-471: none · month_before · last_year (the default, unchanged) · trend12 · side12 */
-    if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', 'Pick nothing, month before, same time last year, 12-month trend or 12 months side by side.');
+      kind = tbSeries.compareKindOf(req.query.compare); /* ACC-471: none · month_before · last_year (the default, unchanged) · trend12 · side12 · quarters (the list and its refusal sentence: lib/books-tb-series) */
+    if (!kind) return refuse(req, res, 400, 'COMPARE_UNKNOWN', tbSeries.COMPARE_UNKNOWN_SAY);
     const earlier = tbSeries.earlierDayOf(kind, asOf);
-    const trialBalance = await withEntity(e, (handle) => tbSeries.readAll(B, S, handle, e, { kind, asOf, currency: curOf(req) }));
-    res.json(await forBooksDoor(req, e, 'trial_balance', {
+    const trialBalance = await withEntity(entityCtx, (handle) => tbSeries.readAll(B, S, handle, entityCtx, { kind, asOf, currency: curOf(req) }));
+    res.json(await forBooksDoor(req, entityCtx, 'trial_balance', {
       currency: curOf(req),
       asOf,
       shown_as_at: asOf /* AUDBS (28 Nov): the heading says the day the figures were READ at: a report for any day you pick, future included, is headed with that day (Xero, QuickBooks, MYOB); never a capped day over figures of another */,
@@ -748,12 +758,20 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
       total_dr_minor: trialBalance.total_dr_minor,
       total_cr_minor: trialBalance.total_cr_minor,
       balanced: trialBalance.balanced,
-      ...(trialBalance.bank ? { bank: trialBalance.bank } : {})
+      ...tbSeries.bankKeysOf(trialBalance)
     }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
 });
+/** the P&L reads of GET /pl in one handle: the range, its comparison (none when that range ends before the books start: "before your books") and the columns when asked */
+async function plReads(h, e, req, { from, to, prior, colAsk }) {
+  const now = await B.profitAndLoss(h, e, from, to);
+  const beforeBooks = !!prior && require('../lib/books-start').isBefore(prior.to, await require('../lib/books-start').startOf(h, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
+  let priorPl = null;
+  if (prior && !beforeBooks) priorPl = await B.profitAndLoss(h, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
+  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(h, e) };
+}
 /** GET /pl?from&to | ?preset&step&compare → { currency, income, expense, profit_minor, profit_share_bp, by_line (each head and ledger: prior_minor, change_bp, share_bp), period, presets, compare } (inside one financial year; ACC-357: the same range last year beside it) */
 // @does A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.
 router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res) => {
@@ -769,15 +787,10 @@ router.get('/pl', auth, moneyReader, on, ...checked('GET /pl'), async (req, res)
     const to = picked ? picked.to : dateQ(req.query.to, shopDay),
       from = picked ? picked.from : dateQ(req.query.from, fyStart(req, to)),
       compareKind = ['year', 'period', 'none'].includes(req.query.compare) ? req.query.compare : 'year';
-    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind);
-    const out = await withEntity(e, async (h) => {
-      const now = await B.profitAndLoss(h, e, from, to);
-      const beforeBooks = !!prior && startLib.isBefore(prior.to, await startLib.startOf(h, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
-      let priorPl = null;
-      if (prior && !beforeBooks) priorPl = await B.profitAndLoss(h, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
-      return { now, was: priorPl, beforeBooks };
-    });
-    res.json(await forBooksDoor(req, e, 'pl', plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind })));
+    const prior = compareKind === 'none' ? null : reportPeriod.priorOf({ from, to }, compareKind), colAsk = require('../lib/books-pl-columns').askOf(B, req, { from, to }); /* P-14: absent = no columns (today's answer unchanged); month | quarter = the range cut at the pack's own ends */
+    if (colAsk.refuse) return refuse(req, res, 400, colAsk.refuse.code, colAsk.refuse.message);
+    const out = await withEntity(e, (h) => plReads(h, e, req, { from, to, prior, colAsk }));
+    res.json(await forBooksDoor(req, e, 'pl', colAsk.finish(plAnswerOf({ currency: curOf(req), from, to, shopDay, out, picked, prior, compareKind }), out.columns, flat, curOf(req))));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -790,16 +803,13 @@ const duesRoute = (idsOnly) => async (req, res) => {
        Owner only — the server decides. The limit and the interest rate are the customer's TERMS (FIN-R1): own, else the shop default, else
        not set — credit_limit_from null / interest_state 'not_set' (interest_minor null) is the code the screen paints "Not set" from. */
     const withFinance = req.query.finance === '1';
-    if (withFinance && !require('../lib/seat-abilities').mayDo('collections', req)) {
-      const no = req.query.side === 'supplier' ? "Only the owner or the shop's accountant may see what you owe." : "Only the owner or the shop's accountant may see collections.";
-      return problem(req, res, { status: 403, code: 'OWNER_ONLY', detail: no, legacy: { error: no, message: no } });
-    }
-    if (req.query.side && ['customer', 'supplier'].indexOf(req.query.side) < 0) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
+    if (withFinance && !require('../lib/seat-abilities').mayDo('collections', req)) return problem(req, res, Dues.financeRefusal(req.query.side));
+    const sides = Dues.sidesOf(req.query.side);
+    if (!sides) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Pick customer or supplier.', 'Pick customer or supplier.'); /* AX-F-07: a side that is neither was read as both */
     const entity = ctx(req),
       asOf = agedAt(req);
-    const sides = req.query.side === 'customer' ? ['debtors'] : req.query.side === 'supplier' ? ['creditors'] : ['debtors', 'creditors'];
-    const asPayables = withFinance && req.query.side === 'supplier'; /* F4 Payables: the supplier side of CB Finance */
-    const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1' }));
+    const asPayables = Dues.isPayables(withFinance, req.query.side); /* F4 Payables: the supplier side of CB Finance */
+    const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
     const whole = await forReader(req, entity, {
         currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(dueRows.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(dueRows.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})

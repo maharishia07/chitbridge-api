@@ -1,7 +1,7 @@
 // server.js — Chit and Bridge MVP — Main Server (Version 1.0 — June 2026).   CARD 28-platform-and-operations/api-server
 // OWNS the process: the boot preflight, the middleware order, the route mounts, the DB-role check and the listener · CALLED BY node (npm start), tests/server-boot.test.cjs.
 // FLOW  preflight (sealed-environment errors → exit 1) → middleware (helmet · cors · limiters · auth-first) → routes → checkDbRole → startServing (listen · nightly jobs)
-require('dotenv').config(); require('./lib/async-routes').install(); /* a rejected async handler reaches the final error handler instead of hanging the request */
+require('dotenv').config(); require('./lib/log-redact').installConsole() /* SEC-206: first, so no later module logs unredacted */; require('./lib/async-routes').install(); /* a rejected async handler reaches the final error handler instead of hanging the request */
 
 const express = require('express');
 const cors = require('cors');
@@ -50,7 +50,7 @@ const PORT = process.env.PORT || 3000;
     });
   }
   devOtp.testerNotices().forEach((item) => log[item.level](item.msg, { reason: item.reason })); // SEC1b: TEMPORARY tester code — never its value
-  [require('./lib/safe-url').allowPrivateNotice()].filter(Boolean).forEach((item) => log[item.level](item.msg, { reason: item.reason })); // S13
+  [require('./lib/safe-url').allowPrivateNotice()].filter(Boolean).concat(require('./lib/fault-switch').faultNotices()) /* QA-199: the fault switch is said at boot, every boot */.forEach((item) => log[item.level](item.msg, { reason: item.reason })); // S13
   require('./lib/signin-provider').logBootNotice(log); /* SEC-112: a stand-in provider (test issuer) is said at boot, every boot, never silent */
 }
 
@@ -114,7 +114,7 @@ const corsOptions = {
    */
   /* ⭐ X-Api-Key (2026-09-07): the counter page runs in a browser on the web origin and signs its calls with a till key, not a
      session. The very failure this comment block describes happened again on [TILL-01]'s first run — a bare 'Failed to fetch'. */
-  allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Request-Id', 'X-Api-Key', 'X-Device-Id', 'X-Books-For', 'X-Books-Role'], // Idempotency-Key: offline-outbox mutations (edit/delete/status/dispute/…) send it → CORS must allow it or the browser blocks the whole request
+  allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Request-Id', 'X-Api-Key', 'X-Device-Id', 'X-Books-For', 'X-Books-Role'].concat(require('./lib/fault-switch').mayFault() ? ['X-Cb-Fault', 'X-Cb-Fault-Key'] : []), // QA-199: the two fault headers only while the SIT switch is on; Idempotency-Key: offline-outbox mutations (edit/delete/status/dispute/…) send it → CORS must allow it or the browser blocks the whole request
   credentials: true
 };
 /* ⭐ MEASURE BEFORE CHANGING (Athi, 2026-09-07: "look at each of the API for round trips and enhance"). Off unless CB_TRIPS=1. */
@@ -223,7 +223,7 @@ app.use((req, res, next) => {
     log.info('request', require('./lib/request-log').requestLine(req, res, t0));
   });
   next();
-});
+}); app.use(require('./lib/fault-switch').faultMiddleware); /* QA-199: SIT only, off by default; below the logger so the line carries the code */
 app.use(require('./middleware/books-grant').refuseElsewhere); // ACC-176b · X-Books-For is read only by the books screens: anywhere else it is refused, nothing done. ERR-14 (3 Dec): this door sits BELOW the logger, so its refusals (BOOKS_FOR_NOT_HERE, BOOKS_FOR_READ_ONLY) get a request line with code and id, like every other refusal
 
 /* E01: the parsers sit BELOW the request id and the logger, so a body refused by the parser (413) still gets an id and a log line */
@@ -287,7 +287,7 @@ app.use(
     '/api/actors/set-pin',
     '/api/signin/ask',
     '/api/signin/verify',
-    '/api/signin/pin', '/api/signin/provider/:key/start', '/api/signin/provider/:key/callback', '/api/signin/provider/handoff', '/api/signin/provider/link/start', '/api/signin/provider/links/:link_id' /* SEC-112: the provider doors share the sign-in budget (a visit that cannot show JSON still guesses nothing, but starts a row each time) */,
+    '/api/signin/pin', '/api/signin/provider/:key/start', '/api/signin/provider/:key/callback', '/api/signin/provider/handoff', '/api/signin/provider/choose', '/api/signin/provider/link/start', '/api/signin/provider/links/:link_id' /* SEC-112: the provider doors share the sign-in budget (a visit that cannot show JSON still guesses nothing, but starts a row each time) */,
     /* M07: the three doors the note above promised — each takes a code or a name from a caller who holds no credential yet,
             so each guesses against the same strict budget: a counter claiming its pairing code, the key@Name lookup that precedes a
             sign-in, and a storefront customer proving a phone number (the catalogue's 60 per 15 min still applies on top). */

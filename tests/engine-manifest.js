@@ -365,6 +365,7 @@ const INFRA_LIBS = [
   'repeat-supply.js',   /* RI1: the repeat-supply agreement beside the chit — bound to the table (b303), the chit's own send path and the status writer */
   /* RW2-04 / FW-32 (zeroreds 26 Nov): the return's basis note reads the pack's own words and rows, no figure of their own; called by books-period.taxReturn like it. Owner cb-accounting. */
   'books-return-basis.js',
+  'books-pl-columns.js', 'books-pay-pattern.js', /* Journey 08/11/12 (10 Dec, Athi yes): the P&L columns and the pay pattern lay out the engines' own answers; no rule of their own */
   'books-payables.js',   // F4: CB Finance · Payables — F3's datedSide('out') per bill + msmeFlags + earlyDiscount (reads only)
   'books-replay.js',   // FIN-63 step 2: is this confirm the payment's latest live batch pressed again (fingerprint = lib/canon.hash, window 2 min)? rows in, answer out; no figure of its own, the engine's confirmItems still judges a further one
   /* [N18] what each Home card says (SQL over the libs the old reads used; no rule of its own) and the summary-chit read it shares with GET /api/till/summary (2026-10-08) */
@@ -402,7 +403,7 @@ const INFRA_LIBS = [
      a feature flag and ChitBridge is unchanged, which is what makes it plumbing. (2026-09-14) */
   'istest.js',
   'trips.js',          // INFRA: counts the database round trips one request makes, when CB_TRIPS=1 asks it to (2026-09-07)      // plumbing: neither identity nor adoption. Replaceable without changing what CB is.
-  'logger.js', 'safe-url.js', 'notify.js', 'connector-state.js', 'capabilities.js', 'respond.js', 'storage.js', 'schema-bootstrap.js', 'otp.js', 'dev-otp.js', 'test-taxid-switch.js', 'employee-code.js', 'iddoc-verify.js',
+  'logger.js', 'log-redact.js', /* SEC-206: the one log redactor; no money, tax or rule */ 'safe-url.js', 'notify.js', 'connector-state.js', 'capabilities.js', 'respond.js', 'storage.js', 'schema-bootstrap.js', 'otp.js', 'dev-otp.js', 'test-taxid-switch.js', 'fault-switch.js', 'employee-code.js', 'iddoc-verify.js',
   'confcache.js',   // a TTL memo over migration-only config tables — holds no rule, decides nothing
   /* INFRA by this file's own test: it holds no rule and decides nothing. It says "the shop moved" down the pipe
      lib/events already owned, so a counter and a television stop waiting out a timer. Swap the transport and

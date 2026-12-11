@@ -28,8 +28,18 @@ The header is honoured on `/api/marks` exactly as on `/api/books`; anywhere else
 | `query` | Query | `open` | note required: the question (the owner sees it) |
 | `on_hold` | On hold | `hold` | note optional: the reason (the owner sees it) |
 | `removed` | (mark taken off) | `removed` | note optional; history keeps it |
+| `overridden` | Overridden | `clear` | note REQUIRED: why the owner overrides. Written by the OWNER only (see 1a); never offered in the picker (`vocabulary` leaves it out), never counted as Checked |
 
 The answers carry `vocabulary: [{ kind, label, class, note: 'none'|'optional'|'required' }]` so the buttons come from the server.
+
+## 1a · Hold override (FIN-126, DECISIONS 2026-11-16)
+
+- **A hold is advisory.** No route blocks a posting, a payment or a release on class `hold` (grepped in lib, routes, middleware at 31236be25). The override changes the flag and the record, never money.
+- **Who and when.** `overridden` is written by the owner on his own sign-in (policy form `level:owner`, the adopter's `setKind`), only while the entry's latest mark has class `hold` AND was made by a different business than the writer (the raiser releases his own hold with Checked). The auditor and the adviser cannot write it; the owner still cannot write Checked, On hold or Query. Anything else is `MARK_NOT_ALLOWED` 403 with the adopter's own sentence (no new code). A reason is required (`MARK_WORDS_REQUIRED` 422, checked first). The check and the write run under one per-entry lock (`pg_advisory_xact_lock`), so a Query raised in between cannot be closed by the override. No migration: the b869 door already vouches the owner's `self` write.
+- **What it does.** Class `clear` ends the hold in the open list. It does NOT count in `checked n of m` (the word carries `counts_as_checked: false`; the one coverage SQL, shared by the open list, the period choices and the practice read, leaves it out). It waits for the auditor: Accept = the auditor marks Checked, Raise again = On hold or Query. Every row stays in the history.
+- **Repeats.** A reason may repeat on a second override; each one needs a reason. A hold raised again after an override restarts its age (the open run ends at any clear row).
+- **`actions.set_kinds`** (only on an adopter with a per-word policy): `{ overridden: { ok, why } }`, the server's verdict for THIS mark and THIS person; the web reads it, never decides. `actions.set` is unchanged.
+- **Not here yet (FIN-126 row):** the auditor sees an override as a Needs-you reason on a bill with an amount owed (books-needs `overridden`, action `accept`, counted for every seat); an override on a paid bill or a non-bill entry does not appear in `openList` and needs a notice kind (mark-notices, b870 SQL: Athi runs it).
 
 ## 2 · The Mark object
 

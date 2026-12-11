@@ -249,9 +249,65 @@ module.exports = async function sectionG({ assert, crypto, http, apiBase, issuer
     provider._connectBuilt(true);
     reset();
   });
+  /* ── P1b: connect-or-register. The ticket a provider-proven stranger holds is spent by the session that has JUST proved an account (code or PIN, or a new registration) ── */
+  const ticketFor = async (tamper) => {
+    const trip = await roundTrip({ tamper: tamper || claimsOf({ sub: 'g-ticket-1' }) });
+    const hand = await call('POST', '/api/signin/provider/handoff', null, { code: new URLSearchParams(fragment(trip.callback)).get('h') });
+    assert.strictEqual(hand.status, 200, hand.body);
+    assert.strictEqual(hand.json.step, 'connect');
+    return hand.json.ticket;
+  };
+  await checkAsync('G13 one proof, then the link: the ticket plus a fresh session of an account writes exactly one link for THAT account, audits link, and is single use', async () => {
+    reset();
+    const ticket = await ticketFor();
+    assert.strictEqual(mine(SHOP).length, 0, 'the ticket alone links nothing');
+    const done = await call('POST', '/api/signin/provider/connect', 'p', { ticket });
+    assert.deepStrictEqual([done.status, done.json.linked], [200, true], done.body);
+    assert.deepStrictEqual([mine(SHOP).length, mine(SHOP)[0].subject], [1, 'g-ticket-1']);
+    assert.strictEqual(written.filter((ev) => ev.action === 'link').length, 1);
+    const replay = await call('POST', '/api/signin/provider/connect', 'p', { ticket });
+    assert.deepStrictEqual([replay.status, replay.json.code], [403, 'LINK_CONFIRM_FAILED']);
+    assert.strictEqual(mine(SHOP).length, 1);
+    reset();
+  });
+  await checkAsync('G14 no proof, no link: no session is a 401; a made-up ticket, another device and an OLD session each write nothing, in one blind answer', async () => {
+    reset();
+    const ticket = await ticketFor();
+    assert.strictEqual((await call('POST', '/api/signin/provider/connect', null, { ticket })).status, 401);
+    const made = await call('POST', '/api/signin/provider/connect', 'p', { ticket: crypto.randomBytes(32).toString('base64url') });
+    assert.deepStrictEqual([made.status, made.json.code], [403, 'LINK_CONFIRM_FAILED']);
+    const other = await call('POST', '/api/signin/provider/connect', 'p', { ticket }, { 'x-device-id': 'device-someone-else' });
+    assert.deepStrictEqual([other.status, other.json.code], [403, 'LINK_CONFIRM_FAILED']);
+    const second = await ticketFor(claimsOf({ sub: 'g-ticket-2' }));
+    const old = await call('POST', '/api/signin/provider/connect', 'p', { ticket: second }, { 'x-test-iat': String(Math.floor(Date.now() / 1000) - 3600) });
+    assert.deepStrictEqual([old.status, old.json.code], [403, 'LINK_CONFIRM_FAILED']);
+    assert.strictEqual(world.links.length, 0, 'nothing was linked');
+    reset();
+  });
+  await checkAsync('G15 a shop that does not accept Google refuses the link in words; one link per account; staff link into their own shop only', async () => {
+    reset();
+    flags = { signin_providers: ['microsoft'], signin_required: 'none' };
+    let res = await call('POST', '/api/signin/provider/connect', 'p', { ticket: await ticketFor() });
+    assert.deepStrictEqual([res.status, res.json.code], [403, 'SIGNIN_PROVIDER_NOT_ACCEPTED']);
+    flags = { signin_providers: ['google', 'microsoft'], signin_required: 'none' };
+    assert.strictEqual((await call('POST', '/api/signin/provider/connect', 'p', { ticket: await ticketFor() })).status, 200);
+    res = await call('POST', '/api/signin/provider/connect', 'p', { ticket: await ticketFor(claimsOf({ sub: 'g-ticket-3' })) });
+    assert.deepStrictEqual([res.status, res.json.code], [409, 'LINK_EXISTS']);
+    res = await call('POST', '/api/signin/provider/connect', 's', { ticket: await ticketFor(claimsOf({ sub: 'g-staff-1' })) });
+    assert.strictEqual(res.status, 200, res.body);
+    assert.deepStrictEqual([mine(STAFF.identity_id).length, mine(STAFF.identity_id)[0].entity_id], [1, SHOP], 'the staff link is under the owner shop');
+    reset();
+  });
+  await checkAsync('G16 a made-up id at the chooser and a ticket of the connect kind open nothing', async () => {
+    reset();
+    const ticket = await ticketFor();
+    const res = await call('POST', '/api/signin/provider/choose', null, { ticket, id: 'meena' });
+    assert.deepStrictEqual([res.status, res.json.code], [401, 'SSO_HANDOFF']);
+    reset();
+  });
   await checkAsync('G12 no subject or PIN in any log line or audit row of this section', async () => {
     const everything = logLines.join('\n') + JSON.stringify(written);
-    assert.ok(!/g-link-\d|g-staff|g-noway/.test(everything), 'no subject');
+    assert.ok(!/g-link-\d|g-staff|g-noway|g-ticket/.test(everything), 'no subject');
     assert.ok(!/"pin"|4827/.test(everything), 'no PIN');
   });
 

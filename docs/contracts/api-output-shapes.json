@@ -3056,6 +3056,15 @@
           "needs": {
             "type": "number"
           },
+          "needs_by_day": {},
+          "quiet": {
+            "type": "number"
+          },
+          "quiet_by_day": {},
+          "day_close": {},
+          "cost_hidden": {
+            "type": "boolean"
+          },
           "kind": {
             "type": "string"
           },
@@ -4795,7 +4804,13 @@
           },
           "since": {},
           "sales_by_day": {},
-          "drcr_by_day": {}, "entries_by_day": {}
+          "drcr_by_day": {}, "entries_by_day": {},
+          "needs": { "type": "number" },
+          "needs_by_day": {},
+          "quiet": { "type": "number" },
+          "quiet_by_day": {},
+          "day_close": {},
+          "nothing_waiting": { "type": "boolean" }
         },
         "additionalProperties": false
       },
@@ -9964,6 +9979,29 @@
               "reply"
             ],
             "properties": {
+              "set_kinds": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "why"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              },
               "set": {
                 "type": "object",
                 "required": [
@@ -10141,6 +10179,29 @@
                     "reply"
                   ],
                   "properties": {
+                    "set_kinds": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "ok",
+                          "why"
+                        ],
+                        "properties": {
+                          "ok": {
+                            "type": "boolean"
+                          },
+                          "why": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false,
+                        "x-closed-by": "recordings"
+                      }
+                    },
                     "set": {
                       "type": "object",
                       "required": [
@@ -10365,6 +10426,29 @@
                   "reply"
                 ],
                 "properties": {
+                  "set_kinds": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "required": [
+                        "ok",
+                        "why"
+                      ],
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "why": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false,
+                      "x-closed-by": "recordings"
+                    }
+                  },
                   "set": {
                     "type": "object",
                     "required": [
@@ -10508,6 +10592,29 @@
               "reply"
             ],
             "properties": {
+              "set_kinds": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "why"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              },
               "set": {
                 "type": "object",
                 "required": [
@@ -28447,6 +28554,29 @@
                   "reply"
                 ],
                 "properties": {
+                  "set_kinds": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "required": [
+                        "ok",
+                        "why"
+                      ],
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "why": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false,
+                      "x-closed-by": "recordings"
+                    }
+                  },
                   "set": {
                     "type": "object",
                     "required": [
@@ -28684,6 +28814,29 @@
                   "reply"
                 ],
                 "properties": {
+                  "set_kinds": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "required": [
+                        "ok",
+                        "why"
+                      ],
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "why": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false,
+                      "x-closed-by": "recordings"
+                    }
+                  },
                   "set": {
                     "type": "object",
                     "required": [
@@ -28798,6 +28951,29 @@
               "reply"
             ],
             "properties": {
+              "set_kinds": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "why"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              },
               "set": {
                 "type": "object",
                 "required": [

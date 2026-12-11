@@ -95,10 +95,45 @@ async function runBill() {
   R.close();
 }
 
+/** ACC-488 path test: the same bill then debit note on a shop with NO tax number on file; the note takes its place of supply from the shop's country (as the supplier bill does) and posts */
+async function runNoteUnregistered() {
+  const R = await rig(Object.assign({}, AU, { gstn: null }));
+  if (!R) return;
+  const { X, q } = R, T = X.T;
+  standIn(Object.assign({}, AU, { gstn: null }));
+  const inv = require('../lib/books-manual-invoice');
+  inv.onRail = async () => false;
+  const klass = ((await q('GET', '/events')).body.picks.expense_class[0] || {}).role;
+  const bill = await q('POST', '/events', { kind: 'supplier_bill', supplier: SUPP, class: klass, doc_no: 'B-78', date: '2026-10-06', price_includes_tax: true, supplier_gstin: '88100000109', tax_invoice: 'held', lines: [{ name: 'Accounting fee', qty: 1, unit_price: 330, gst_rate: 10 }], client_ref: 'sb-2' });
+  const note = await q('POST', '/events', { kind: 'debit_note', supplier: SUPP, against_ref: 'B-78', reason: 'rate', date: '2026-10-07', client_ref: 'dn-488u', supplier_gstin: '88100000109', lines: [{ name: 'Price difference', qty: 1, unit_price: 110, gst_rate: 10 }] });
+  ok('ACC-488: on a shop with no number on file the bill posts and so does its debit note (same place-of-supply rule)', bill.status === 200 && note.status === 200 && T.entries.some((e) => /dn-488u/.test(e.source_ref || '')), bill.status + ' ' + note.status + ' ' + JSON.stringify(note.body));
+  R.close();
+}
+
+/** ACC-488 body-wins: a debit note sent WITHOUT my_gstin reads the shop's number from the one reader; one sent WITH it never asks (the person's own value stands, so the place of supply is not overridden) */
+async function runNoteBodyWins() {
+  const R = await rig(AU);
+  if (!R) return;
+  const { q } = R;
+  standIn(AU);
+  const setup = require('../lib/country-setup'), real = setup.shopTaxNumber;
+  let asked = 0;
+  setup.shopTaxNumber = async (...a) => { asked += 1; return real(...a); };
+  const note = (ref, extra) => q('POST', '/events', Object.assign({ kind: 'debit_note', supplier: SUPP, against_ref: 'B-79', reason: 'rate', date: '2026-10-07', client_ref: ref, supplier_gstin: '88100000109', lines: [{ name: 'Price difference', qty: 1, unit_price: 110, gst_rate: 10 }] }, extra));
+  await note('dn-488a');
+  const without = asked;
+  await note('dn-488b', { my_gstin: '88100000028' });
+  setup.shopTaxNumber = real;
+  ok('ACC-488: a debit note with no my_gstin reads the shop number once; one that sends my_gstin never asks (body wins)', without >= 1 && asked === without, 'asked ' + without + ' then ' + asked);
+  R.close();
+}
+
 (async () => {
   console.log('\n== POST /api/books/events: a keyed sales invoice and supplier bill (W-17) ==\n');
   await runSale(AU, { gross: 1100, net: 1000, tax: 100, rate: 10 });
   await runSale(NZ, { gross: 1150, net: 1000, tax: 150, rate: 15 });
   await runBill();
+  await runNoteUnregistered();
+  await runNoteBodyWins();
   done();
 })();
