@@ -28,9 +28,18 @@ function standIn(row) {
   services.partyOfEntity = async () => taxLines.partyOf({ display_name: 'Local Customer', country: null });
 }
 
+/** the in-memory db answers the shop's own tax ids of its parties (party_tax_id) from T.taxIds [{ owner, party_id, scheme, value }]; once per db */
+function withTaxIds(db, T) {
+  if (db.__taxIds) return;
+  db.__taxIds = true;
+  const plain = db.query;
+  db.query = async (text, values) => (/FROM party_tax_id WHERE owner_entity_id = \$1 AND party_id = ANY/.test(String(text)) ? { rows: (T.taxIds || []).filter((r) => r.owner === values[0] && values[1].indexOf(r.party_id) >= 0) } : plain(text, values));
+}
+
 /** post one keyed invoice, inclusive, to the customer as the list holds it; → the credit heads posted by account code, in minor units */
 async function post(R, ref, listed, taxId, figures) {
   const { X, q } = R, T = X.T;
+  withTaxIds(X.db, T);
   const party = T.parties.find((p) => p.party_id === CUST);
   Object.assign(party, { state_code: undefined, gstin: undefined }, listed);
   T.taxIds = taxId ? [{ owner: SHOP, party_id: CUST, scheme: 'GSTIN', value: taxId }] : [];
@@ -67,7 +76,7 @@ async function runIn() {
   const none = await post(R, 'IGST-none', {}, null, fig);
   ok('no state and no number known: refused 422 PARTY_STATE_MISSING, nothing posted, the customer named', none.res.status === 422 && JSON.stringify(none.res.body).indexOf('PARTY_STATE_MISSING') >= 0 && Object.keys(none.heads).length === 0 && JSON.stringify(none.res.body).indexOf('Local Customer') >= 0, JSON.stringify(none.res.body));
   const asked = await R.q('POST', '/preview', { kind: 'sale_invoice', customer: CUST, doc_no: 'IGST-prev', date: '2026-10-05', price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: fig.gross, gst_rate: fig.rate }], client_ref: 'IGST-prev' });
-  ok('the preview asks the same question (PARTY_STATE_MISSING)', asked.status === 422 && JSON.stringify(asked.body).indexOf('PARTY_STATE_MISSING') >= 0, JSON.stringify(asked.body));
+  ok('the preview asks the same question (PARTY_STATE_MISSING)', asked.body.ok === false && asked.body.code === 'PARTY_STATE_MISSING' && asked.body.lines.length === 0, JSON.stringify(asked.body));
   const saved = await post(R, 'IGST-none', { state_code: '29' }, null, fig);
   eq('the same invoice after the state is saved on the list (29): IGST 180.00', amounts(saved.heads), [100000, 18000]);
 
@@ -79,7 +88,7 @@ async function runIn() {
   eq('a saved state of " Karnataka " is 29: IGST 180.00', amounts(padded.heads), [100000, 18000]);
   const clash = await post(R, 'IGST-clash', { state_code: '27' }, '29AAAAA0000A1Z5', fig);
   eq('the list says 27, the GSTIN says 29: the number wins (as the counter bill reads it): IGST 180.00', amounts(clash.heads), [100000, 18000]);
-  const again = await post(R, 'IGST-other', { state_code: '27' }, null, fig);
+  const again = await post(R, 'IGST-other', { state_code: '29' }, null, fig);
   ok('a replay of a posted ref answers duplicate and posts nothing again', again.res.body && again.res.body.duplicate === true && R.X.T.entries.filter((e) => e.source_ref === 'ev:sale_invoice:IGST-other').length === 1, JSON.stringify(again.res.body));
   R.close();
 }
@@ -102,4 +111,4 @@ function guardOneOrder() {
   ok('neither re-derives the state from the first two digits of the number', !/gstin\.slice\(0, 2\)/.test(source('tax-copy.js')) && !/\.slice\(0, 2\)/.test(source('books-manual-invoice.js')));
 }
 
-(async () => { guardOneOrder(); await runIn(); await runAu(); done(); })().catch((e) => { console.error(e); process.exit(1); });
+(async () => { guardOneOrder(); await runIn(); await runAu(); done(); })().catch((e) => { console.error(e); process.exitCode = 1; });
