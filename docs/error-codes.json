@@ -14625,6 +14625,32 @@
    ]
   },
   {
+   "code": "PARTY_STATE_MISSING",
+   "status": "422",
+   "title": "Choose the state",
+   "shopkeeper": "We do not know this customer's state, so we cannot tell whether the tax is CGST and SGST or IGST.",
+   "hint": "Choose the customer's state and save the invoice again; it is kept on the customer, so you are asked once.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the customer's state"
+   },
+   "owner_area": "books",
+   "since": "2026-12-11",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
    "code": "PAYMENT_ABOVE_QUOTE",
    "status": "422",
    "title": "DEPRECATED 2026-10-29 (FIN-53): Above the quoted amount",
