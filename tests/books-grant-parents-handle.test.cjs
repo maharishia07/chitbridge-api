@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * books-grant-parents-handle.test.cjs — NET-105: the owner's Give access "Who" list carries each firm's HANDLE (its bridge id) with its name, so two firms with alike names are told apart.
  * HAND: the one statement answers a grant row and three parent rows (two named "Acme Accounting", bridge ids ACME.AU and ACME.NZ; one with no node):
@@ -36,5 +37,5 @@ db.query = async (sql) => {
   }
 })().catch((e) => {
   console.error(e);
-  process.exit(1);
+  process.exitCode = 1;
 });
