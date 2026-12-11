@@ -67,7 +67,7 @@
   /* ── the words, one place (copy budget: a label, a verb, a sentence) ────────────────────────────────────────────── */
   var WORDS = {
     title: 'Sign in',
-    id: 'Mobile, e-mail or user ID',
+    id: 'E-mail or user ID', /* no SMS is wired (api lib/notify.js): a mobile cannot be sent a code, so it is not offered as a way in */
     go: 'Continue',
     code: 'The code we sent',
     pin: 'Your PIN',
@@ -87,7 +87,7 @@
       return name + ' is signed in.';
     },
     sent: 'Code sent.',
-    noAccount: 'No account found. Check the number or e-mail.',
+    noAccount: 'No account found. Check the e-mail or user ID.',
     tooMany: 'Too many tries. Wait 15 minutes.',
     pinSet: 'You already have a PIN. Sign in with it, and change it in Settings with your current PIN.',
     expired: 'Your sign-in timed out. Sign in again.',
@@ -108,13 +108,21 @@
   var sessionApi = E.session;
   if (!sessionApi) throw new Error('CBSignin.mount needs /app/signin-session.js loaded before /app/signin-ui.js');
   var jwtClaims = sessionApi.claims, sessionOf = sessionApi.of, verifyRefused = sessionApi.refused, isCustomerOnApps = sessionApi.customerOnApps, keep = sessionApi.keep;
+  /** the connect-or-register step of a page whose provider module did not load: it does nothing and draws nothing */
+  function inertConnect() {
+    var none = function () { return ''; };
+    var steps = function (env) { var idle = function () { return Promise.resolve(env.S); }; return { setLive: function () { return env.S; }, providerHandoff: idle, providerChoose: idle, spendTicket: function () { return Promise.resolve(''); }, registerWithTicket: function () { return false; } }; };
+    return { said: none, steps: steps, banner: none, registerButton: none, registerLink: none, goRegister: none };
+  }
   var providerApi = E.provider;
   if (!providerApi) {
     root.console.warn('SIGNIN_PROVIDER_MODULE_MISSING: /app/signin-more-ways.js was not loaded before /app/signin-ui.js; no provider sign-in is offered');
-    providerApi = { words: { connect: {}, sso: {} }, take: function () { return null; }, soonRow: function () { return ''; }, isKey: function () { return false; }, start: function () { return ''; }, ask: function () {}, arrive: function () {} };
+    providerApi = { connect: inertConnect(), words: { connect: {}, sso: {}, step: {} }, take: function () { return null; }, soonRow: function () { return ''; }, soonParts: function () { return { top: '', more: '' }; }, isKey: function () { return false; }, start: function () { return ''; }, ask: function () {}, arrive: function () {} };
   }
+  var connect = providerApi.connect; /* the connect-or-register step: its provider-ticket steps and buttons are signin-more-ways.js's (P1b) */
   WORDS.connect = providerApi.words.connect;
   WORDS.sso = providerApi.words.sso;
+  WORDS.step = providerApi.words.step;
   /**
    * ⭐ THE METHOD SLOTS (DECISIONS 2026-10-08: every sign-in method lives only in CBSignin). A slot is CONFIG, hidden by default:
    * a button is drawn only when the host switches the slot on (contract.methods[name] === true) AND gives onMethod — so nothing on
@@ -130,6 +138,9 @@
   /* the provider doors (the "More ways to sign in" row, the address to the provider) are /app/signin-ui.js's other half: app/signin-more-ways.js */
   function soonRow(intent, skip, live) {
     return providerApi.soonRow(intent, skip, live, addCss);
+  }
+  function soonParts(intent, skip, live) {
+    return providerApi.soonParts(intent, skip, live, addCss);
   }
   function providerStart(c, key) {
     return providerApi.start(c, key, deviceOf(c));
@@ -151,11 +162,12 @@
   }
   /** the {ok,data,error} envelope, when a host wraps it (core.js unwrap) — the sign-in routes answer bare JSON */
   function unwrap(j) {
-    return j && typeof j === 'object' && 'ok' in j && ('data' in j || 'error' in j)
-      ? j.ok
-        ? j.data || {}
-        : Object.assign({}, j, j.error && typeof j.error === 'object' ? j.error : {})
-      : j || {};
+    if (!isEnvelope(j)) return j || {};
+    return j.ok ? j.data || {} : Object.assign({}, j, j.error && typeof j.error === 'object' ? j.error : {});
+  }
+  /** does this answer carry the {ok, data|error} wrapper? */
+  function isEnvelope(j) {
+    return !!j && typeof j === 'object' && 'ok' in j && ('data' in j || 'error' in j);
   }
   function deviceOf(c) {
     var d = c && c.deviceId;
@@ -173,23 +185,23 @@
   /** the default transport: fetch. A host (the lab, a test) may hand its own io.post(path, body, token) → { status, body }. */
   function httpPost(c) {
     return function (path, body, token) {
-      var h = { 'Content-Type': 'application/json' };
-      if (token) h.Authorization = 'Bearer ' + token;
+      var headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
       var dev = deviceOf(c);
       if (dev) {
-        h['X-Device-Id'] = dev;
+        headers['X-Device-Id'] = dev;
         body = Object.assign({}, body, { device_id: dev, surface: c.surface || 'web' });
       }
       return root
-        .fetch((c.apiBase || '') + path, { method: 'POST', headers: h, body: JSON.stringify(body), cache: 'no-store' })
+        .fetch((c.apiBase || '') + path, { method: 'POST', headers: headers, body: JSON.stringify(body), cache: 'no-store' })
         .then(function (reply) {
           return reply
             .json()
             .catch(function () {
               return {};
             })
-            .then(function (j) {
-              return { status: reply.status, body: unwrap(j) };
+            .then(function (payload) {
+              return { status: reply.status, body: unwrap(payload) };
             });
         })
         .catch(function () {
@@ -232,32 +244,21 @@
       local: true
     };
   }
-  /** the two provider steps of the machine, built over its own state and helpers (env = { S, set, post, c, W, signedIn }) */
-  function providerSteps(env) {
-    /** the api's list of ready providers → the keys whose button is live (a list that is not well formed switches nothing on) */
-    function setLive(list) {
-      var keys = (Array.isArray(list) ? list : [])
-        .filter(function (item) { return item && item.live === true && typeof item.key === 'string' && providerApi.isKey(item.key); })
-        .map(function (item) { return item.key; });
-      return env.set({ live: keys });
-    }
-    /** the page came back from the provider with a one-time code: swap it for the session (the SAME answer as a code sign-in), or say in words why not */
-    function providerHandoff(code) {
-      if (env.S.at !== 'out' || !code) return Promise.resolve(env.S);
-      env.set({ busy: true, why: '' });
-      return env.post('/api/signin/provider/handoff', { code: String(code) }).then(function (reply) {
-        var answer = reply.body || {};
-        var W = env.W;
-        if (verifyRefused(reply, answer, env.c)) return env.set({ busy: false, why: W.sso[answer.code] || answer.detail || answer.message || W.sso.fallback });
-        var session = sessionOf(answer);
-        env.S.answer = answer;
-        if (answer.requires_pin_setup === true) return env.set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: session, said: W.setWhy });
-        return env.signedIn(session, answer);
-      });
-    }
-    return { setLive: setLive, providerHandoff: providerHandoff };
+  /* SEC1 · a TESTER code (the api's TESTER_CODE: 8+ characters, any kind) is sent as typed — the engine's code() knows only a
+     4-digit PIN and a 6-digit code (chitbridge-engines signin.code; widening it is queued for the engines round). Only on the
+     code step, never for a PIN or the host's local credential; the SERVER decides whether it is good. */
+  function longCode(S, cred) {
+    var text = String(cred == null ? '' : cred).trim();
+    return S.need === 'either' && !S.local && text.length >= 8 && text.length <= 64 ? { ok: true, value: text, isPin: false } : null;
   }
   /* ── the state machine ──────────────────────────────────────────────────────────────────────────────────────────── */
+  /** the host's onIn, after the sign-in is complete (best effort: the host failing changes nothing the user sees) */
+  function handOn(c, session, answer) {
+    if (typeof c.onIn !== 'function') return;
+    try {
+      c.onIn(session, answer || null);
+    } catch (_) { /* best effort */ }
+  }
   function machine(c, io) {
     c = c || {};
     io = io || {};
@@ -283,7 +284,8 @@
       local: null,
       viaLine: false,
       localPin: false,
-      live: [] /* providers the api says are ready (GET /api/signin/providers, live:true) */
+      live: [], /* providers the api says are ready (GET /api/signin/providers, live:true) */
+      connect: null, provTicket: null /* P1b: the provider ticket of a person not linked yet (spent by the account they prove) · the ticket of a provider chooser */
     };
     var list = c.local && typeof c.local.find === 'function' && typeof c.local.check === 'function' ? c.local : null;
     function onLine() {
@@ -366,18 +368,12 @@
     /** the person picked an account from the list the server gave AFTER a correct secret: verify again with the STORED id and the same secret */
     function choose(i) {
       var ch = S.choices[i];
+      if (S.provTicket && ch && !S.busy) return providerDoors.providerChoose(ch.id); /* the choices came from a provider ticket (several accounts linked to it) */
       if (S.busy || !ch || !held) return Promise.resolve(S); /* a second tap while the first verify is out must not repost the one-time code */
       return sendVerify(String(ch.id), held);
     }
-    /* SEC1 · a TESTER code (the api's TESTER_CODE: 8+ characters, any kind) is sent as typed — the engine's code() knows only a
-     4-digit PIN and a 6-digit code (chitbridge-engines signin.code; widening it is queued for the engines round). Only on the
-     code step, never for a PIN or the host's local credential; the SERVER decides whether it is good. */
-    function longCode(cred) {
-      var text = String(cred == null ? '' : cred).trim();
-      return S.need === 'either' && !S.local && text.length >= 8 && text.length <= 64 ? { ok: true, value: text, isPin: false } : null;
-    }
     function verify(cred) {
-      var code = longCode(cred) || E.code(cred);
+      var code = longCode(S, cred) || E.code(cred);
       if (!code.ok) {
         set({ why: code.why });
         return Promise.resolve(S);
@@ -429,6 +425,7 @@
         var s = sessionOf(answer);
         S.sent = null; /* ⚠️ the code is spent: nothing here asks for it again */
         S.answer = answer; /* the verify body as it came — handed to onIn beside the session */
+        if (S.connect && answer.requires_pin_setup === true) providerDoors.spendTicket(s); /* the proof is done: the ticket is spent now, not after the PIN */
         if (answer.requires_pin_setup === true) return set({ busy: false, at: 'setpin', localPin: false, token: answer.token, session: s, said: W.setWhy });
         return signedIn(s, answer);
       });
@@ -463,14 +460,12 @@
         return signedIn(S.session, S.answer || null);
       });
     }
-    function signedIn(s, answer) {
-      keep(c, s, io.store);
-      set({ busy: false, at: 'in', session: s, token: s.token, local: null, viaLine: false, said: W.signedIn(s.name || s.person.id || '') });
-      if (typeof c.onIn === 'function') {
-        try {
-          c.onIn(s, answer || null);
-        } catch (_) { /* best effort: failing here changes nothing the user sees */ }
-      }
+    function signedIn(session, answer) {
+      keep(c, session, io.store);
+      set({ busy: false, at: 'in', session: session, token: session.token, local: null, viaLine: false, said: W.signedIn(session.name || session.person.id || '') });
+      /* P1b: the ticket is spent BEFORE the host moves on; a refusal is said on this screen first (the host leaves after a moment) */
+      if (S.connect) providerDoors.spendTicket(session, function () { handOn(c, session, answer); });
+      else handOn(c, session, answer);
       return S;
     }
     /** the host asks for a LOCAL PIN to be chosen (the till, after an online sign-in, when the person has none here) — once in, only */
@@ -516,7 +511,7 @@
       held = null;
       return set({ at: 'out', typed: '', kind: '', need: '', resolved: '', choices: [], why: '', said: '', token: null, local: null });
     }
-    var providerDoors = providerSteps({ S: S, set: set, post: post, c: c, W: W, signedIn: signedIn });
+    var providerDoors = connect.steps({ S: S, set: set, post: post, c: c, W: W, signedIn: signedIn, ask: function (id) { return askFor(id); }, sessionOf: sessionOf, verifyRefused: verifyRefused });
     return {
       state: function () {
         return S;
@@ -546,6 +541,7 @@
       refuse: refuse,
       setLive: providerDoors.setLive,
       providerHandoff: providerDoors.providerHandoff,
+      registerWithTicket: providerDoors.registerWithTicket,
       online: onLine,
       methods: function () {
         return methodsOn(c);
@@ -574,6 +570,8 @@
     '.cbsi .cbsi-in{margin:0;padding:12px 14px;border-radius:10px;background:var(--green-t,#E8F4ED);border:1px solid var(--green-b,#A9D3BC);color:var(--green-d,#0D4A2B);font-weight:600}' +
     '.cbsi .cbsi-ch{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 13px;border:1px solid var(--line,#DDD6C6);border-radius:10px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;text-align:start;width:100%}' +
     '.cbsi .cbsi-ch b{font-weight:700}.cbsi .cbsi-ch span{color:var(--muted,var(--grey,#5E594D));font-size:13px}' +
+    '.cbsi-or{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;color:var(--muted,var(--grey,#5E594D))}.cbsi-or:before,.cbsi-or:after{content:"";flex:1;border-top:1px solid var(--line,#DDD6C6)}' +
+    '.cbsi-soonrow .cbsi-pv{background:var(--card,#fff);color:var(--ink,#1D1B16);border-color:var(--line,#DDD6C6)}' +
     '.cbsi .cbsi-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}';
   var cssDone = false;
   function addCss() {
@@ -601,13 +599,25 @@
         );
       })
       .join('');
-    if (context.need !== 'customer' && context.surface !== 'till' && context.surface !== 'shop') slots += soonRow('signin', machine.methods(), state.live);
+    /* the "More ways to sign in" row is drawn ONCE, by paint() through signinDoor (10 Dec: it was drawn here too, twice on the card) */
     return slots;
   }
   /** a click on a provider door: the browser goes to the provider's own sign-in address (nothing is sent from here) */
   function openProvider(context, node) {
     var address = providerStart(context, node.getAttribute('data-provider'));
     if (address && root.location) root.location.assign(address);
+  }
+  /** the accounts a correct secret (or a provider ticket) opens, one button each, and the way back */
+  function chooseHtml(state, words, refusal) {
+    var btn = function (item, index) {
+      return '<button data-cbsid="SCR054-B03" type="button" class="cbsi-ch" data-cbsi="choose" data-i="' + index + '" data-testid="signin-choice"><b>' + esc(item.name || item.id) + '</b><span>' + esc((words.kinds[item.kind] || item.kind || '') + (item.shop ? ' ' + words.at + ' ' + item.shop : '')) + '</span></button>';
+    };
+    return '<h2>' + esc(words.which) + '</h2>' + refusal + state.choices.map(btn).join('') + '<button data-cbsid="SCR054-B04" type="button" class="cbsi-ln" data-cbsi="back" data-testid="signin-back">' + esc(words.back) + '</button>';
+  }
+  /** the provider door of the sign-in window: { top: live provider buttons then "or", more: the greyed doors } — none for the till, a shop's customer, or a person who already holds a provider ticket */
+  function signinDoor(m, c, state) {
+    var plain = state.connect || c.need === 'customer' || c.surface === 'till' || c.surface === 'shop';
+    return plain ? { top: '', more: '' } : soonParts('signin', m.methods(), state.live);
   }
   function paint(host, m, c) {
     var S = m.state(),
@@ -617,11 +627,14 @@
     var busy = S.busy ? ' disabled' : '';
     if (S.at === 'out') {
       var slots = methodSlotsHtml(m, c, S);
+      var door = signinDoor(m, c, S);
       h =
         '<h2>' +
         esc(W.title) +
         '</h2>' +
         why +
+        connect.banner(m, S) +
+        door.top +
         '<label>' +
         esc(W.id) +
         '<input data-cbsid="SCR054-I01" name="id" data-testid="signin-id" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" value="' +
@@ -633,31 +646,10 @@
         esc(S.busy ? W.working : W.go) +
         '</button>' +
         slots +
-        (c.registerHref
-          ? '<a class="cbsi-ln" data-cbsi="register" data-testid="signin-register" href="' + esc(c.registerHref) + '">' + esc(W.register) + '</a>'
-          : '');
+        door.more +
+        connect.registerLink(c, W, S);
     } else if (S.at === 'choose') {
-      h =
-        '<h2>' +
-        esc(W.which) +
-        '</h2>' +
-        why +
-        S.choices
-          .map(function (item, index) {
-            return (
-              '<button data-cbsid="SCR054-B03" type="button" class="cbsi-ch" data-cbsi="choose" data-i="' +
-              index +
-              '" data-testid="signin-choice"><b>' +
-              esc(item.name || item.id) +
-              '</b><span>' +
-              esc((W.kinds[item.kind] || item.kind || '') + (item.shop ? ' ' + W.at + ' ' + item.shop : '')) +
-              '</span></button>'
-            );
-          })
-          .join('') +
-        '<button data-cbsid="SCR054-B04" type="button" class="cbsi-ln" data-cbsi="back" data-testid="signin-back">' +
-        esc(W.back) +
-        '</button>';
+      h = chooseHtml(S, W, why);
     } else if (S.at === 'credential') {
       var local = !!S.local,
         pin = local;
@@ -667,6 +659,7 @@
         esc(W.title) +
         '</h2>' +
         (S.said ? '<p class="cbsi-said" data-testid="signin-said">' + esc(S.said) + '</p>' : '') +
+        connect.banner(m, S) +
         why +
         '<label>' +
         esc(local ? W.localPin : W.secret) +
@@ -686,7 +679,8 @@
         (local && m.online() ? '<button data-cbsid="SCR054-B07" type="button" class="cbsi-ln" data-cbsi="line" data-testid="signin-line">' + esc(W.line) + '</button>' : '') +
         '<button data-cbsid="SCR054-B08" type="button" class="cbsi-ln" data-cbsi="back" data-testid="signin-back">' +
         esc(W.back) +
-        '</button></div>';
+        '</button></div>' +
+        (S.connect ? connect.registerButton(W) : '');
     } else if (S.at === 'setpin') {
       var lp = !!S.localPin;
       h =
@@ -709,7 +703,7 @@
         '</button>' +
         (lp ? '<button data-cbsid="SCR054-B10" type="button" class="cbsi-ln" data-cbsi="later" data-testid="signin-later">' + esc(W.later) + '</button>' : '');
     } else if (S.at === 'in') {
-      h = '<p class="cbsi-in" data-testid="signin-in">' + esc(S.said) + '</p>';
+      h = why + '<p class="cbsi-in" data-testid="signin-in">' + esc(S.said) + '</p>'; /* why: a refused connect (the shop does not accept that provider) says so here, through the same element */
     }
     var nestedKeep = null;
     try {
@@ -782,6 +776,7 @@
       else if (k === 'method' && typeof c.onMethod === 'function') c.onMethod(node.getAttribute('data-method'));
       else if (k === 'provider') openProvider(c, node);
       else if (k === 'register') goRegister(e, node);
+      else if (k === 'register-provider') connect.goRegister(m, c);
     }
     function onInput(e) {
       if (host.contains(e.target) && e.target.name === 'id') m.typed(e.target.value);
@@ -821,6 +816,7 @@
   E.transport = httpPost; /* the default transport, for a host that wraps it (the till: "offline" said in words first) */
   E.METHODS = METHODS;
   E.soonRow = soonRow;
+  E.soonParts = soonParts;
   E.providerStart = providerStart;
   E.WORDS = WORDS;
   if (typeof module !== 'undefined' && module.exports) module.exports = E;

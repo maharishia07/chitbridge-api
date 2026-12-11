@@ -10,6 +10,7 @@
  * or stays here needs cb-capability's call; the money-no-arithmetic guard lists the same lines for cb-finance and cb-accounting. Keep this list small and shrinking.
  */
 const INFRA = [
+  'signin-provider-ticket.js', /* SEC-112 P1b: the one-time connect or register ticket, a pending-store kind: no rule of the engines */
   'deprecation.js', 'sql-frag.js', 'emvco-qr.js', 'incoterms.js', /* batch 1119 (std10 + paramq): pure helpers that decide no money, tax or rule */
   'attachment-send.js',
   'bank-open.js',
@@ -35,12 +36,14 @@ const INFRA = [
   'books-pay-replay.js', /* split out of books-period.js 2026-12-05, no behaviour change: the words a pay-run replay reads; no figure, no rule */
   'books-stock-value.js', /* split out of books-period.js 2026-12-05, no behaviour change: the stock valuation the year close carries (the same class as books-period, infra) */
   'books-credit-waits.js', /* a tax credit waits for the tax invoice: re-tags the return's rows, holds the set-off back and stores the claim ids; the pack holds every rule (creditWaits), no figure is worked out here */
+  'books-cash-ground.js', /* cash basis ground (CTRY-149): the declared ground, the own-turnover reading and the warnings; the pack's returns.basis.eligibility works the rule, nothing is decided here */
   'books-cash-docs.js', /* cash basis: reads the period's documents and their payments (party_item allocations) for the pack's returns.basis; no figure, no rule */
   'books-return-notes.js', /* split out of books-period.js, no behaviour change: the return answer's notes, the VAT201 pickers and the no-return refusal; words and the pack's own tables, no figure */
   'books-return-tax-basis.js', /* cash basis: the shop's dated tax basis and the options handed to the return; the pack's returns.basis works every figure */
   'books-period-state.js',
   'books-period-lock.js',
   'books-needs.js',
+  'books-missed-close.js', /* W-21: the missed day close; asks books-hooks.waitingWalkIns day by day, decides no figure and no tax rule */
   'books-dues.js', /* MIS A2: the dues read moved out of routes/books.js GET /dues, unchanged: the route's class (infra) */
   'books-open-items.js',
   'books-other-side.js',
@@ -152,6 +155,7 @@ const PENDING = [
 /* ENGINE: adopted from chitbridge-engines, written only by tools/adopt.cjs; reg-timing (the filing dates of a country's returns) arrives with the engines release that carries engines #150, as a need of tax-packs */
 INFRA.push('books-card-clearing.js'); /* batch auditor-1129b (cb-capability): the FIFO age of card takings not yet settled, a reading aid on the Bank home, no rule */
 const ENGINE = ['reg-timing.js', 'books-carry-help.js', 'books-month-advice.js', 'books-payment-advice.js'];   /* the three books parts: split out of books.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
+ENGINE.push('reg-au-v109.js'); /* engines v1.143.0: AU pack 1.0.9 (cash-basis eligibility, warn only), adopted */
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */
 ENGINE.push('tax-credit-rule.js'); /* batch auditor-1129b (cb-capability): the one tax-credit decision, GST Act s 29-70(1)(c), s 29-80(1), reg 29-80.01 */
