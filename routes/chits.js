@@ -12,6 +12,7 @@
 const { frag, pick } = require('../lib/sql-frag'); /* a built SQL fragment is marked; a value is a $n parameter */
 const express = require('express');
 const cbLog = require('../lib/logger');
+const lineTotal = require('../lib/line-total');
 const { waiting } = require('../lib/not-migrated');
 const router = express.Router();
 const { safeErr } = require('../lib/respond');
@@ -448,6 +449,7 @@ const SEND_STEPS = [
   sendSeller,
   sendCreditReason /* AR-F-02: after sendBody, sendFanOut and sendSeller have set purpose, is_draft, business_json and counterBill (it sat before them and judged an empty state) */,
   sendLineRates,
+  sendLineTotals /* CT-1211: every line's total is the server's, before the offers read it */,
   sendOffers,
   sendReceiptLines,
   sendOversell,
@@ -1525,6 +1527,18 @@ async function sendSeller(sendState, req, res) {
   }
   const unratedBlank = blankRated.at.filter((at) => line_items[at] && line_items[at].gst_rate == null && line_items[at].rate == null);
   Object.assign(sendState, { line_items, orderLike, toIds, counterBill, sellerId, unratedBlank });
+}
+
+/**
+ * CT-1211 (rail, 11 Dec 2026): THE LINE TOTAL KEPT ON A CHIT IS THE SERVER'S. The screen's per-line `total` is a hint: lib/line-total re-stamps it (quantity x price - the line's discount, the engine's own reading)
+ * before sendOffers reads it as its base and before the rewards read it as the net. A client total that disagreed is replaced and its line id named in the answer (`corrected`), logged once as a count;
+ * a missing one is filled. A counter bill is only filled, never overwritten (the till's own discount may sit in its total). Nothing is refused in this stage.
+ */
+async function sendLineTotals(sendState) {
+  const stamped = lineTotal.restamp(sendState.line_items, { counterBill: sendState.counterBill, currency: sendState.currency_code });
+  sendState.line_items = stamped.lines;
+  sendState.corrected = stamped.corrected;
+  if (stamped.corrected.length || stamped.filled.length) cbLog.info('chits send: line totals set by the server', { corrected: stamped.corrected.length, filled: stamped.filled.length, counter: !!sendState.counterBill, purpose: sendState.purpose });
 }
 
 /**
@@ -3206,7 +3220,7 @@ async function sendAnswer(sendState, req, res) {
     /* ⭐ ACC-286: present only when a counter credit note was NOT judged against its bill (bill not found, no total, or two bills with that number): { code, why } */
     credit_cap: sendState.creditCap,
     /* ⭐ RAIL-81: present only when a line carried a price or quantity under a name the engine does not read - those keys, and the sentence · ⭐ OPS-6: stock_not_posted, only when a receipt line moved no stock */
-    ...lineShape.answerOf(sendState.ignored), ...stockNotPostedOf(sendState), ...noPackAnswerOf(sendState) /* ⭐ XC2-1119: tax_checked:false + notice, only for a seller with no pack */
+    ...lineShape.answerOf(sendState.ignored), ...lineTotal.answerOf(sendState.corrected), ...stockNotPostedOf(sendState), ...noPackAnswerOf(sendState) /* ⭐ XC2-1119: tax_checked:false + notice, only for a seller with no pack */
   }));
   /**
    * ⭐⭐ THE COUNTER'S PLACE IN ITS SERIES, KEPT IN THE CLOUD (2026-09-17). Athi: *"the system should be updated
@@ -4153,17 +4167,17 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
     let bundle = null;
     try {
       bundle = await withEntity(entity_id, async (db) => {
-        const r = await db.query(ONE_SHOT, [entity_id, chit_id]);
-        const g = r.rows[0] || {};
+        const oneShot = await db.query(ONE_SHOT, [entity_id, chit_id]);
+        const oneShotRow = oneShot.rows[0] || {};
         return {
-          participants: g.participants || [],
-          amd: await amend.list(entity_id, chit_id, db, g.amendments || []),
-          rows: _lines0 ? await amend.readLines(entity_id, chit_id, db, g.lines || []) : null,
-          assigned: _lines0 ? await assign.current(entity_id, chit_id, db, g.assignments || []) : null,
-          prog: _lines0 ? await deliverline.progress(entity_id, chit_id, db, g.deliveries || []) : null,
-          my_received: g.my_received || null,
-          books_wait: g.books_wait || null,
-          order_billed: g.order_billed /* W36: orderBilledSql */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], g.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
+          participants: oneShotRow.participants || [],
+          amd: await amend.list(entity_id, chit_id, db, oneShotRow.amendments || []),
+          rows: _lines0 ? await amend.readLines(entity_id, chit_id, db, oneShotRow.lines || []) : null,
+          assigned: _lines0 ? await assign.current(entity_id, chit_id, db, oneShotRow.assignments || []) : null,
+          prog: _lines0 ? await deliverline.progress(entity_id, chit_id, db, oneShotRow.deliveries || []) : null,
+          my_received: oneShotRow.my_received || null,
+          books_wait: oneShotRow.books_wait || null,
+          order_billed: oneShotRow.order_billed /* W36: orderBilledSql */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], oneShotRow.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
           /**
            * ⭐ THE ATTACHMENT LIST RIDES ALONG — it cost a whole transaction of its own, measured at 1074ms,
            * for a four-column SELECT. See lib/storage.listForChit: it takes a `db` now precisely so a caller
