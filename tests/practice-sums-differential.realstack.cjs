@@ -16,7 +16,7 @@ const uuid = () => crypto.randomUUID();
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + String(why).slice(0, 900) : '')); } };
 /** the OLD reads, verbatim as they were in books-practice (no party_key term) */
-const OLD_ROWS = (e) => `SELECT ab.entity_id, ab.fiscal_year, ab.period, la.role, la.nature, ab.currency, ab.dr_minor, ab.cr_minor FROM account_balance ab JOIN ledger_account la ON la.account_id = ab.account_id AND la.entity_id = ab.entity_id WHERE ab.entity_id = ${e}`;
+const OLD_ROWS = (e) => `SELECT ab.entity_id, ab.fiscal_year, ab.period, la.role, la.nature, la.sch3_line, ab.currency, ab.dr_minor, ab.cr_minor FROM account_balance ab JOIN ledger_account la ON la.account_id = ab.account_id AND la.entity_id = ab.entity_id WHERE ab.entity_id = ${e}`;
 const OLD_CUR = (e) => `SELECT count(DISTINCT currency)::int FROM account_balance WHERE entity_id = ${e}`;
 const OLD_CASH = (e, roles) => `SELECT COALESCE(sum(ab.dr_minor - ab.cr_minor), 0)::bigint FROM account_balance ab JOIN ledger_account la ON la.account_id = ab.account_id AND la.entity_id = ab.entity_id WHERE ab.entity_id = ${e} AND la.role IN (${roles.map((r) => "'" + r + "'").join(',')})`;
 const NEW_TEXT = practice.statement(CASH_ROLES, false);
