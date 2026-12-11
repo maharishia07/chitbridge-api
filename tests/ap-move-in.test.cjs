@@ -73,11 +73,12 @@ const confirmed = (kind, parsed) => MI.guess(kind, parsed.headers).guess.filter(
     const said = { csv: fix('qbo-tb-title-rows.csv'), header_row: 5 };
     assert.strictEqual(MI.headerHint('trial_balance', said, MI.readFile(said)), null);
   });
-  await t('AP-F-06: MYOB is greyed for an Australian shop with a sentence; "QuickBooks" is read as qbo', () => {
+  await t('MYOB is built for an Australian shop (ready, no sentence) and not offered to others; "QuickBooks" is read as qbo', () => {
     const au = MI.sourcesFor('AU');
-    assert.deepStrictEqual(au.map((i) => [i.source, i.ready]), [['myob', false], ['xero', true], ['qbo', true]]);
-    assert.ok(/MYOB file is not built yet/.test(au[0].why));
-    assert.throws(() => MI.sourceOf('myob'), /MYOB file is not built yet/);
+    assert.deepStrictEqual(au.map((i) => [i.source, i.ready]), [['xero', true], ['qbo', true], ['myob', true]]);
+    assert.ok(au.every((i) => i.why === null));
+    assert.strictEqual(MI.sourceOf('myob'), 'myob');
+    assert.ok(!MI.sourcesFor('NZ').some((i) => i.source === 'myob'));
     assert.strictEqual(MI.sourceOf('QuickBooks'), 'qbo');
   });
   await t('AP-F-05: an opening dated in a hard-locked month is refused PERIOD_LOCKED; an open month and an unknown year pass', async () => {
