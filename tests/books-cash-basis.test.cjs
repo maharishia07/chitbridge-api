@@ -61,6 +61,19 @@ const period = { start: '2026-10-01', end: '2026-12-31' };
     const r = await TB.pendingFor(handleOf({ basis: 'cash' }), 'e', packWithout, heads, '2026-12-31');
     assert.ok(r && /cash basis/.test(r.refusal));
   });
+  await t('ACC-515 pendingFor: a CASH shop whose engine cannot answer (pending ok:false) is refused in the engine words, never null (null = the plain ledger balance, GST on unpaid sales); an accrual shop with the same engine still reads null', async () => {
+    const Books = require('../lib/books'), realCtx = Books.ledgerCtx, realInputs = CD.cashInputs;
+    Books.ledgerCtx = async () => ({}); CD.cashInputs = async () => ({ documents: [], allocations: [] });
+    const heads = [{ head: 'gst', output: 'gst_collected', input: 'gst_paid' }];
+    const failing = { returns: { basis: Object.assign({}, basisRule, { pending: () => ({ ok: false, why: 'The cash basis reads pending GST as at a day.' }) }) } };
+    try {
+      const refused = await TB.pendingFor(handleOf({ basis: 'cash' }), 'e', failing, heads, '2026-09-30');
+      assert.ok(refused && refused.refusal === 'The cash basis reads pending GST as at a day.', JSON.stringify(refused));
+      assert.strictEqual(await TB.pendingFor(handleOf({ basis: 'accrual' }), 'e', failing, heads, '2026-09-30'), null);
+      const noWords = await TB.pendingFor(handleOf({ basis: 'cash' }), 'e', { returns: { basis: Object.assign({}, basisRule, { pending: () => ({ ok: false }) }) } }, heads, '2026-09-30');
+      assert.ok(noWords && noWords.refusal === TB.CASH_CLOSE_WORDS, 'no engine words: the shared cash words, still a refusal');
+    } finally { Books.ledgerCtx = realCtx; CD.cashInputs = realInputs; }
+  });
   await t('books-cash-docs helpers: the label of a line, and the held flag of a bill (opening, a credit note as payer, an unknown payer)', () => {
     assert.strictEqual(CD.labelOf('sales', '10'), 'taxable'); assert.strictEqual(CD.labelOf('sales_gst_free', '0'), 'gst_free'); assert.strictEqual(CD.labelOf('sales_input_taxed', '0'), 'input_taxed');
     assert.strictEqual(CD.labelOf('purchases', '10'), 'taxable'); assert.strictEqual(CD.labelOf('purchases', '0'), 'free');
