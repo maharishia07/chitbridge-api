@@ -1032,6 +1032,16 @@
       "test": "tests/practice-sums-differential.realstack.cjs"
      },
      {
+      "ref": "lib/books-practice.js:profit_quarter_minor",
+      "checks": "the practice PROFIT tile counts an account in the profit by the P&L's own rule (pack statement line pl, then nature): hand figures on planted accounts, and the line labels against every pack's statement",
+      "test": "tests/practice-profit-tile.realstack.cjs"
+     },
+     {
+      "ref": "lib/books-pl-class.js:plLineSql",
+      "checks": "no P&L line label is a balance-sheet label in any pack or version, and each chart account's stored label names the engine's statement",
+      "test": "tests/pl-line-labels.test.cjs"
+     },
+     {
       "ref": "lib/books-practice.js:statement",
       "checks": "the firm-wide bulk read against the per-shop engine",
       "test": "tests/practice-sums-differential.realstack.cjs"
