@@ -264,31 +264,31 @@ router.post(
       }
       // Resolve by bridge_id OR external user_id OR email — the panel prompts "User ID or email",
       // so bridge-id-only lookup would 404 those. (Matches the ATH-114 user_id resolution.)
-      const sup = await query(
+      const supplierRows = await query(
         `SELECT identity_id, display_name FROM identities
          WHERE (bridge_id = $1 OR LOWER(user_id) = LOWER($1) OR LOWER(email) = LOWER($1)) AND ${A_BUSINESS}
          LIMIT 1`,
         [bridge]
       );
-      if (sup.rows.length === 0) return problem(req, res, { status: 404, ...words.noBusiness() });
-      if (sup.rows[0].identity_id === owner) return problem(req, res, { status: 400, ...words.addSelf() });
+      if (supplierRows.rows.length === 0) return problem(req, res, { status: 404, ...words.noBusiness() });
+      if (supplierRows.rows[0].identity_id === owner) return problem(req, res, { status: 400, ...words.addSelf() });
 
-      const listed = await withEntity(owner, (db) => listSupplier(db, owner, sup.rows[0].identity_id, { kind, category, nickname, notes, preferred })); /* CRM-247: a deleted supplier comes back */
+      const listed = await withEntity(owner, (db) => listSupplier(db, owner, supplierRows.rows[0].identity_id, { kind, category, nickname, notes, preferred })); /* CRM-247: a deleted supplier comes back */
       if (listed.dup) return problem(req, res, { status: 409, ...words.listed('Already in your supplier list') });
       await require('../lib/supplier-list').postWaiting(owner); /* AE-F-19: a bill parked for this seller posts now, not at the nightly sweep */
 
       /* ⭐ ON THE RAIL WAS ASSERTED, NOW ASKED (2026-10-02): an inactive business, or one in another sandbox, is found by
          the lookup above but cannot trade with this shop — lib/istest mayTrade, b249's rule. Added anyway (the list is the
          shop's), but it says so now rather than at the first order. */
-      const trade = await require('../lib/istest').mayTrade(owner, sup.rows[0].identity_id);
-      const supNo = await numberParty(owner, sup.rows[0].identity_id);
+      const trade = await require('../lib/istest').mayTrade(owner, supplierRows.rows[0].identity_id);
+      const supNo = await numberParty(owner, supplierRows.rows[0].identity_id);
       require('../lib/books-hooks').afterSupplierAdded(owner); /* J-F-07: their waiting bill posts now, after the commit */
       res.json({
         message: trade.ok ? 'Supplier added' : 'Supplier added — orders to them stay here only: ' + trade.why,
-        ...restoredAnswer(listed.restored, sup.rows[0].display_name),
+        ...restoredAnswer(listed.restored, supplierRows.rows[0].display_name),
         supplier: {
-          supplier_entity_id: sup.rows[0].identity_id, bridge_id: bridge, ...req.remoteShown, /* API-6 (25 Oct): the id the list and the catalogue read are addressed by, on every add · RAIL-101: the address, when the supplier was adopted from one */
-          display_name: sup.rows[0].display_name,
+          supplier_entity_id: supplierRows.rows[0].identity_id, bridge_id: bridge, ...req.remoteShown, /* API-6 (25 Oct): the id the list and the catalogue read are addressed by, on every add · RAIL-101: the address, when the supplier was adopted from one */
+          display_name: supplierRows.rows[0].display_name,
           on_rail: !!trade.ok,
           party_no: supNo,
           ...(trade.ok ? {} : { one_sided: { why: trade.why } }),
@@ -346,11 +346,11 @@ function hideOwed(row) {
 router.get('/suppliers', grantFront, auth, ...checked('GET /suppliers'), async (req, res) => {
   try {
     const owner = ctx(req);
-    const r = await withEntity(owner, (db) => listSuppliers(db, owner));
+    const supplierList = await withEntity(owner, (db) => listSuppliers(db, owner));
     /* ⭐ the public facts with their rung (lib/public-facts.js) — the row's raw flags never leave the server */
     const { factsOf } = require('../lib/public-facts');
     const zoneOfSupplier = {}; /* CAT-247: each supplier's own calendar zone for its offer windows, from the row already read (no extra trip); never sent */
-    const rows = r.rows.map((x) => {
+    const rows = supplierList.rows.map((x) => {
       const facts = factsOf(x);
       const o = Object.assign({}, x);
       zoneOfSupplier[x.supplier_entity_id] = require('../lib/books-hooks').zoneOf({ timezone: x.supplier_timezone, country: x.country });
@@ -364,9 +364,9 @@ router.get('/suppliers', grantFront, auth, ...checked('GET /suppliers'), async (
        Per supplier: their live offers scoped to a group I am in or to me by name (lib/customer-groups), by the supplier's own names and the
        engine's promise. Read in parallel; a supplier whose read fails simply shows no tag. A stranger gets [] everywhere. */
     try { if (req.acting_for_grant) throw new Error('grant'); /* CON-165: the offers a supplier gives are cut from a firm's answer: skip the reads */
-      const cg = require('../lib/customer-groups');
-      const cv = require('../lib/catalogue-view');
-      const eng = require('../lib/offers-engine').CBOffers;
+      const groupsLib = require('../lib/customer-groups');
+      const viewLib = require('../lib/catalogue-view');
+      const offersEngine = require('../lib/offers-engine').CBOffers;
       await Promise.all(
         rows.map(async (item) => {
           /* ⚠️ A LOCAL SUPPLIER HAS NO OFFERS AND NEVER WILL — they are not on the platform. Asking anyway costs two
@@ -378,17 +378,17 @@ router.get('/suppliers', grantFront, auth, ...checked('GET /suppliers'), async (
           }
           try {
             const [groups, all] = await Promise.all([
-              cg.groupsOf({ seller_id: item.supplier_entity_id, viewer_id: owner, withEntity }),
-              cv.liveOffers({ entity_id: item.supplier_entity_id, withEntity, all: true })
+              groupsLib.groupsOf({ seller_id: item.supplier_entity_id, viewer_id: owner, withEntity }),
+              viewLib.liveOffers({ entity_id: item.supplier_entity_id, withEntity, all: true })
             ]);
-            item.for_you = cg
+            item.for_you = groupsLib
               .offersFor(all, groups)
               .filter((x) => x.customer_group)
               .map((x) => {
                 let p = null;
                 try {
                   p =
-                    eng && eng.promise ? eng.promise(x, { now: new Date(), timezone: zoneOfSupplier[item.supplier_entity_id], money: (n) => offerMoney(n, item.supplier_money), customer_groups: groups }) : null;
+                    offersEngine && offersEngine.promise ? offersEngine.promise(x, { now: new Date(), timezone: zoneOfSupplier[item.supplier_entity_id], money: (n) => offerMoney(n, item.supplier_money), customer_groups: groups }) : null;
                 } catch (e) {
                   log.fellBack('relationships GET /suppliers: did not parse — carried on without it', e, 'debug');
                 }
@@ -531,7 +531,7 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
     /* Two characters, same floor as the panel. A one-letter query matches most catalogues and answers nothing. */
     if (text.length < 2) return res.json({ q: text, results: [], count: 0, searched: 0 });
 
-    const sup = await withEntity(owner, (db) =>
+    const supplierRows = await withEntity(owner, (db) =>
       db.query(
         /* ⚠️ The SAME columns the single-catalogue route selects. buildPublicView reads `business_status` for the
          shop block; selecting a narrower row here would build a subtly different view from the same resolver. */
@@ -567,28 +567,28 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
 
     /* NET-39: ONE product matcher, shared with the cross-installation search (lib/business-search) */
     const matches = (p) => require('../lib/business-search').productMatches(p, text);
-
-    const one = async (s) => {
+    /** one supplier row of the search, with its catalogue matches */
+    const supplierRowOf = async (supplier) => {
       const base = {
-        supplier_list_id: s.supplier_list_id,
-        supplier_entity_id: s.supplier_entity_id,
-        bridge_id: s.bridge_id,
-        display_name: s.display_name,
-        nickname: s.nickname,
-        preferred: s.preferred,
-        currency: s.currency_code || null
+        supplier_list_id: supplier.supplier_list_id,
+        supplier_entity_id: supplier.supplier_entity_id,
+        bridge_id: supplier.bridge_id,
+        display_name: supplier.display_name,
+        nickname: supplier.nickname,
+        preferred: supplier.preferred,
+        currency: supplier.currency_code || null
       };
-      if (!s.has_catalogue) return Object.assign(base, { state: 'nocat', hits: [] });
+      if (!supplier.has_catalogue) return Object.assign(base, { state: 'nocat', hits: [] });
       try {
         const view = await catalogueView.buildPublicView(
           Object.assign(
             {
               entity: {
-                identity_id: s.supplier_entity_id,
-                display_name: s.display_name,
-                bridge_id: s.bridge_id,
-                currency_code: s.currency_code,
-                business_status: s.business_status
+                identity_id: supplier.supplier_entity_id,
+                display_name: supplier.display_name,
+                bridge_id: supplier.bridge_id,
+                currency_code: supplier.currency_code,
+                business_status: supplier.business_status
               }
             },
             deps
@@ -603,7 +603,7 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
           /* ⚠️ `currency_code`, not `currency` — that is the key buildPublicView emits (catalogue-view.js:288).
              Reading `.currency` would have silently fallen through to the identities column, which is usually
              the same value, so the mistake would have been invisible until a shop overrode it. */
-          currency: (view.shop && view.shop.currency_code) || s.currency_code || null,
+          currency: (view.shop && view.shop.currency_code) || supplier.currency_code || null,
           total_items: (view.items || []).length,
           hits: hits.slice(0, AVAIL_HITS_PER_SUPPLIER).map((item) => {
             const d = (item && item.item_data) || item || {};
@@ -624,7 +624,7 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
     };
 
     /* Bounded concurrency: the client's version was strictly sequential, which is what made 50 suppliers slow. */
-    const rows = sup.rows,
+    const rows = supplierRows.rows,
       results = new Array(rows.length);
     let next = 0;
     await Promise.all(
@@ -632,7 +632,7 @@ router.get('/suppliers/availability', auth, ...checked('GET /suppliers/availabil
         for (;;) {
           const i = next++;
           if (i >= rows.length) return;
-          results[i] = await one(rows[i]);
+          results[i] = await supplierRowOf(rows[i]);
         }
       })
     );
@@ -657,12 +657,12 @@ router.get('/suppliers/:supplier_entity_id/catalogue', auth, ...checked('GET /su
     /* SEC-91: a shop reads a supplier's catalogue only from ITS OWN supplier list (or its own); a stranger and an unknown id get the same refusal, so no name or id of anyone else comes back */
     const linked = String(supplierEntityId) === String(ctx(req)) || (await withEntity(ctx(req), (db) => db.query(`SELECT 1 FROM supplier_list WHERE owner_entity_id = $1 AND supplier_entity_id = $2`, [ctx(req), supplierEntityId]))).rows.length > 0;
     if (!linked) return problem(req, res, { status: 404, ...words.notOnYourList() });
-    const sup = await query(
+    const supplierRows = await query(
       `SELECT identity_id, display_name, bridge_id, currency_code, business_status
        FROM identities WHERE identity_id = $1 AND identity_type = 'entity' AND COALESCE(sealed, false) = false`,
       [supplierEntityId]
     );
-    const supplier = sup.rows[0] || null;
+    const supplier = supplierRows.rows[0] || null;
     if (!supplier) return problem(req, res, { status: 404, ...words.notOnYourList() });
     /* NET-39: a supplier on ANOTHER installation is a stub row here; its catalogue is the seller's own public view, asked for over the signed door */
     const remote = await require('../lib/remote-catalogue').forSupplier(supplier);
@@ -726,7 +726,7 @@ router.get('/customers', grantFront, auth, ...checked('GET /customers'), require
     const segment = (req.query.segment || '').trim();
     // B1 RLS: customer_list is owner-scoped (owner_entity_id) -> withEntity(me).
     /* the groups column may not be migrated yet: ask with it, and once more without on 42703 */
-    let _g = true,
+    let groupsMigrated = true,
       _seg = customerGroups.SEGMENT_SQL;
     const _email = require('../lib/party-contact').emailSql('i', '$1', await require('../lib/party-contact').ready());
     /** the customer list read, run again by the loop below when a column or table is not migrated yet */
@@ -734,7 +734,7 @@ router.get('/customers', grantFront, auth, ...checked('GET /customers'), require
       withEntity(owner, (db) =>
         db.query(
           `SELECT cl.customer_list_id, cl.customer_type, cl.added_via,
-              cl.txn_count, cl.last_txn_at, ${frag(_g ? 'cl.groups,' : '')}
+              cl.txn_count, cl.last_txn_at, ${frag(groupsMigrated ? 'cl.groups,' : '')}
               i.identity_id AS customer_identity_id, i.bridge_id, i.user_id, i.display_name,
               ${frag(_email)} AS email, i.phone, i.otp_contact, i.created_at AS customer_since, i.identity_type, i.owner_scope,
               ${frag(_seg)} AS segment,
@@ -755,7 +755,7 @@ router.get('/customers', grantFront, auth, ...checked('GET /customers'), require
       try {
         read = await _run();
       } catch (e) {
-        if (e && e.code === '42703' && _g) _g = false;
+        if (e && e.code === '42703' && groupsMigrated) groupsMigrated = false;
         else if (e && e.code === '42P01' && _seg !== customerGroups.SEGMENT_SQL_BASE) _seg = customerGroups.SEGMENT_SQL_BASE;
         else throw e;
       }
@@ -765,7 +765,7 @@ router.get('/customers', grantFront, auth, ...checked('GET /customers'), require
     );
     await partyFields.decorate(withEntity, owner, rows, 'customer_identity_id', 'customer');
     rows.forEach((item) => { item.phone = require('../lib/party-phone').phoneOf(item); delete item.otp_contact; }); /* drift 35a: customer dues are books money, null + cost_hidden for the seat GET /dues refuses, as GET /crm/parties; lens-sec 1129: the login phone is not a contact */ /* lens-sec 1129 (23b4c8830): the login phone is never a party's contact; decorate has used it for a minted party's phone above, the column itself is not sent */
-    res.json(firm.relationsFor(req, Object.assign({ count: rows.length, groups_migrated: _g }, PL.pageOut('customers', rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))), 'customers')); /* CON-165: a firm seat under a grant reads the cut picker rows */
+    res.json(firm.relationsFor(req, Object.assign({ count: rows.length, groups_migrated: groupsMigrated }, PL.pageOut('customers', rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))), 'customers')); /* CON-165: a firm seat under a grant reads the cut picker rows */
   } catch (err) {
     problem(req, res, failed(err, req, 'Get customers failed'));
   }
@@ -809,17 +809,17 @@ router.get('/customers/:id/rewards', auth, ...checked('GET /customers/:id/reward
      * ⚠️ NO ctx.money HERE — a pure module has no currency, so the caller formats. The pane does it in the browser
      * where the shop's own locale is, and this returns the bare figure beside the sentence.
      */
-    const w = rewards.worthOf(b.programme, b.points, {});
+    const worth = rewards.worthOf(b.programme, b.points, {});
     res.json({
       programme: b.programme.name,
       points: b.points,
       worth: b.worth,
       negative: b.negative,
       earns: rewards.describeEarn(b.programme, {}),
-      says: w.says,
-      reach: w.reach,
-      next: w.next,
-      money_known: w.moneyKnown,
+      says: worth.says,
+      reach: worth.reach,
+      next: worth.next,
+      money_known: worth.moneyKnown,
       expires_months: b.programme.expires_months || null,
       /* the last movements, so "where did those come from" has an answer on the same screen */
       recent: b.entries.slice(0, 12),
@@ -851,10 +851,10 @@ async function addLocalCustomer(owner, body) {
   if (added.refused) return { refusal: mintRefusal(added.refused) };
   if (added.exists) return { refusal: { status: 409, ...words.listed(ident.existsWords(added, localName + ' is already in your customer list')) } };
   const local = added.local;
-  const why = 'not on ChitBridge — bills stay with you';
+  const reason = 'not on ChitBridge — bills stay with you';
   return {
     answer: {
-      message: 'Customer added — ' + why,
+      message: 'Customer added — ' + reason,
       ...restoredAnswer(added.restored, local.display_name),
       customer: {
         customer_list_id: added.customer_list_id,
@@ -868,7 +868,7 @@ async function addLocalCustomer(owner, body) {
         phone: phone || null,
         gstin: gstin || null,
         on_rail: false,
-        one_sided: { why }
+        one_sided: { why: reason }
       }
     }
   };
@@ -910,38 +910,38 @@ router.post(
       /* ⚠️ Same fence as the supplier add: a `~` handle is a party some OTHER business minted, and it resolves by
          user_id like any entity. Answer as if it does not exist rather than confirming the guess. */
       if (require('../lib/handle').isMinted(handle)) return problem(req, res, { status: 404, ...words.noBusiness() });
-      const who = await query(
+      const person = await query(
         `SELECT identity_id, display_name, user_id, bridge_id FROM identities
           WHERE (bridge_id = $1 OR LOWER(user_id) = LOWER($1) OR LOWER(email) = LOWER($1)) AND ${A_BUSINESS}
           LIMIT 1`,
         [handle]
       );
-      if (who.rows.length === 0) return problem(req, res, { status: 404, ...words.noBusiness() });
-      const c = who.rows[0];
-      if (c.identity_id === owner) return problem(req, res, { status: 400, ...words.addSelf() });
-      const r = await withEntity(owner, (db) =>
+      if (person.rows.length === 0) return problem(req, res, { status: 404, ...words.noBusiness() });
+      const contact = person.rows[0];
+      if (contact.identity_id === owner) return problem(req, res, { status: 400, ...words.addSelf() });
+      const rows = await withEntity(owner, (db) =>
         db.query(
           `INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, added_via, txn_count, last_txn_at)
          VALUES ($1, $2, 'entity', 'manual', 0, NULL)
          ON CONFLICT (owner_entity_id, customer_identity_id) DO NOTHING
          RETURNING customer_list_id`,
-          [owner, c.identity_id]
+          [owner, contact.identity_id]
         )
       );
-      if (r.rows.length === 0) return problem(req, res, { status: 409, ...words.listed('Already in your customer list') });
+      if (rows.rows.length === 0) return problem(req, res, { status: 409, ...words.listed('Already in your customer list') });
       /* ⭐ ADDED, AND TOLD WHETHER BILLS CAN REACH THEM (Athi, 2026-10-02 — two bills sat pending for customers this door let
          in without a word). lib/istest mayTrade, b249's rule: inactive or another sandbox → the sale is still recorded and
          booked, only their copy is not sent. Said here, before the first bill, not discovered at the counter. */
-      const trade = await require('../lib/istest').mayTrade(owner, c.identity_id);
-      const custNo = await numberParty(owner, c.identity_id);
+      const trade = await require('../lib/istest').mayTrade(owner, contact.identity_id);
+      const custNo = await numberParty(owner, contact.identity_id);
       res.json({
         message: trade.ok ? 'Customer added' : 'Customer added — bills to them stay here only: ' + trade.why,
         customer: {
-          customer_list_id: r.rows[0].customer_list_id,
-          customer_identity_id: c.identity_id,
-          display_name: c.display_name,
-          user_id: c.user_id,
-          bridge_id: c.bridge_id,
+          customer_list_id: rows.rows[0].customer_list_id,
+          customer_identity_id: contact.identity_id,
+          display_name: contact.display_name,
+          user_id: contact.user_id,
+          bridge_id: contact.bridge_id,
           segment: 'new',
           added_via: 'manual',
           party_no: custNo,
