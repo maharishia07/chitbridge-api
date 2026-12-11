@@ -98,6 +98,7 @@ const CHANGE = { current_pin: '482917', new_pin: '358024', confirm_pin: '358024'
 const EXTRAS = [
   X('lock-answers', 'GET /api/session/lock', 200, { setup: HELD }),
   X('db-fails-lock', 'GET /api/session/lock', 500, { setup: { db: 'fail' } }),
+  X('set-db-fails', 'POST /api/session/pin', 500, { body: GOOD, setup: { db: 'fail' } }),
   X('set-answers', 'POST /api/session/pin', 200, { body: GOOD, setup: NONE }),
   X('set-weak-pin-refused', 'POST /api/session/pin', 400, { body: { pin: '123456', confirm_pin: '123456' }, setup: NONE }),
   X('set-not-matching-refused', 'POST /api/session/pin', 400, { body: { pin: '482917', confirm_pin: '482910' }, setup: NONE }),
