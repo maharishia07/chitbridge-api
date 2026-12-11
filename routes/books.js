@@ -1709,9 +1709,10 @@ router.post('/parties/:id/dispute', auth, editor, on, ...checked('POST /parties/
 const M = () => require('../lib/books-manual');
 /** GET /events → { events: [{ kind, words, icon, band, voucher, fields, ledger_group, preview, post | route }], picks, pending, golden } — the grid; the screen holds no rules */
 // @does Nothing in -> we list the kinds of manual entry the shop can post and their fields -> the grid of events.
-router.get('/events', auth, noKey, on, ...checked('GET /events'), (req, res) => {
+router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, res) => {
   try {
-    const grid = M().catalogue(req.books);
+    const shopDefault = await require('../lib/default-tax-rate').shopDefaultOf(ctx(req), require('../db').queryFor(ctx(req))); /* ACC-514: the tax a new form starts on (one reader, fails open) */
+    const grid = require('../lib/books-manual-bill-tax').withShopDefault(M().catalogue(req.books), shopDefault);
     res.json({ events: grid.events, picks: grid.picks, pending: grid.pending, golden: grid.golden, may: { post: postVerdict(req) } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
