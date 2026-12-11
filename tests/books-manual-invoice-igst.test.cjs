@@ -2,7 +2,7 @@
  * books-manual-invoice-igst.test.cjs — a keyed sales invoice to a customer the shop keeps LOCALLY takes its place of supply from the party list (ACC-514 proof, 11 Dec 2026, sit-x3).
  * An Indian shop (GSTIN state 27) invoices Rs 1,180.00 inclusive at 18% to a customer whose state sits on the shop's own list (customer_list.state_code), not on an identity row.
  * HAND FIGURES: 1,180.00 = taxable 1,000.00 + tax 180.00. Same state (27): CGST 90.00 + SGST 90.00. Another state (29): IGST 180.00, no CGST, no SGST.
- * Proves, both directions: state 29 -> IGST 180 · state 27 -> CGST 90 + SGST 90 · GSTIN only (stored in party_tax_id) -> IGST 180 · the state's NAME ('Karnataka') -> IGST 180 ·
+ * Proves, both directions: state 29 -> IGST 180 · state 27 -> CGST 90 + SGST 90 · GSTIN only (stored in party_tax_id) -> IGST 180 · list 27 vs GSTIN 29 -> the number wins (as the counter) · a saved '99' or 'XX' is no state · the state's NAME ('Karnataka') -> IGST 180 ·
  * no state known -> CGST 90 + SGST 90 as before (taxed inside the shop's state; the walk-in note says so) · an Australian shop with a customer that has a state -> one GST head, no state split.
  * Without the fix (buyerOf reading the party list) the 29 cases post CGST + SGST and fail.
  * Run: the api test runner on a SIT box or CI (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
@@ -66,6 +66,16 @@ async function runIn() {
 
   const none = await post(R, 'IGST-none', {}, null, fig);
   eq("no state and no number known: as before, CGST 90.00 + SGST 90.00 (taxed inside the shop's state)", amounts(none.heads), [100000, 9000, 9000]);
+
+  const bad = ['99', 'XX', '', ' Karnataka '];
+  for (const [i, saved] of bad.entries()) {
+    const r = await post(R, 'IGST-bad' + i, { state_code: saved }, null, fig);
+    eq('a saved state of ' + JSON.stringify(saved) + ' is read as ' + (saved.trim() === 'Karnataka' ? 'Karnataka: IGST 180.00' : 'no state: CGST 90.00 + SGST 90.00'), amounts(r.heads), saved.trim() === 'Karnataka' ? [100000, 18000] : [100000, 9000, 9000]);
+  }
+  const clash = await post(R, 'IGST-clash', { state_code: '27' }, '29AAAAA0000A1Z5', fig);
+  eq('the list says 27, the GSTIN says 29: the number wins (as the counter bill reads it): IGST 180.00', amounts(clash.heads), [100000, 18000]);
+  const again = await post(R, 'IGST-other', { state_code: '27' }, null, fig);
+  ok('a replay of a posted ref answers duplicate and posts nothing again', again.res.body && again.res.body.duplicate === true && R.X.T.entries.filter((e) => e.source_ref === 'ev:sale_invoice:IGST-other').length === 1, JSON.stringify(again.res.body));
   R.close();
 }
 
