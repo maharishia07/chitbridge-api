@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 /**
  * api-problem-screen-lock.test.cjs — API-4 sweep, the owner's screen lock: every refusal of routes/screen-lock.js (5 routes under /api/session) is a Problem body.
  *
@@ -168,7 +169,8 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   if (flagValue('--capture')) {
     fs.writeFileSync(flagValue('--capture'), JSON.stringify(recording, null, 1));
     console.log('captured ' + Object.keys(recording).length + ' answers over ' + Object.keys(routes).length + ' routes');
-    process.exit(0);
+    process.exitCode = 0;
+    return;
   }
   const operations = require(path.join(HERE, 'lib', 'screen-lock-contract')).contract.OPERATIONS;
   const allowHeld = ALLOW.checkAllowList(recording, operations, check);
@@ -185,5 +187,5 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
     check('docs/contracts/api-error-tests.json lists exactly the statuses these scenarios cover for the lock routes', kit.sameValue(mine, coverage), { onDisk: Object.keys(mine).length, covered: Object.keys(coverage).length });
   }
   console.log('\n  ' + tally.passed + ' checks, ' + tally.failed + ' failed');
-  process.exit(tally.failed ? 1 : 0);
+  process.exitCode = tally.failed ? 1 : 0;
 })();

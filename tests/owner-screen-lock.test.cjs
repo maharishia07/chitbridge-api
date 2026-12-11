@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * owner-screen-lock.test.cjs — REQ-OWNER-SCREEN-LOCK (L9-L13, L15-L20, L22): the owner's 6-digit screen-lock PIN is a LOCK, never a way in.
  * ATTACK    a passer-by at an open screen guesses the lock PIN; a token thief sets the first PIN to lock the owner out; a lock PIN is read as a sign-in credential.
@@ -177,5 +178,5 @@ const express = require('express');
   t('GOV: the flag has its FIELDS.md row', /policy_flags\.screen_lock_idle/.test(src('docs/FIELDS.md')));
   t('employee: the actor sign-in PIN door is untouched in length (4) and still actor-only', A.pinRule('actor').length === 4 && /PIN_ACTORS_ONLY/.test(src('routes/signin.js')));
   say(bad ? bad + ' failed' : 'all passed');
-  process.exit(bad ? 1 : 0);
-})().catch((e) => { say('FAIL crashed ' + (e && e.stack)); process.exit(1); });
+  process.exitCode = bad ? 1 : 0;
+})().catch((e) => { say('FAIL crashed ' + (e && e.stack)); process.exitCode = 1; });

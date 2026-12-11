@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/pin-rules.test.cjs — lib/pin-rules.js: the weak-PIN rule per length, the one PIN length per identity type, and the owner's lock-counter clear
  * OWNS      the hand cases: 4-digit actor PINs (0000, 1234, 1212, 2580 refused; 7391 kept), 6-digit owner lock PINs (000000, 123456, 654321, 121212, 112233, 123123 refused; 482917 kept),
@@ -40,7 +41,7 @@ const refused = (typed, length) => typeof rules.weakPinReason(typed, length) ===
   ['000000', '111111', '123456', '654321', '121212', '112233', '123123', '445566'].forEach((pin) => ok('a 6-digit PIN of ' + pin + ' is refused', refused(pin, 6), true));
   ok('482917 is a fine 6-digit PIN', rules.weakPinReason('482917', 6), null);
   ok('the refusal sentence names the length it is for (4)', /0000, 1234/.test(rules.weakPinReason('0000', 4)), true);
-  ok('the refusal sentence names the length it is for (6)', /000000, 123456/.test(rules.weakPinReason('000000', 6)), true);
+  ok('the refusal sentence names the length it is for (6)', /000000, a repeated block/.test(rules.weakPinReason('000000', 6)), true);
   ok('a text of the wrong length is not this rule (the route checks the shape)', rules.weakPinReason('12345', 6), null);
   ok('a missing PIN is not this rule either', rules.weakPinReason(undefined, 4), null);
 
@@ -68,5 +69,5 @@ const refused = (typed, length) => typeof rules.weakPinReason(typed, length) ===
   console.log('\n  ' + checks + ' checks, 0 failed');
 })().catch((failure) => {
   console.log('FAIL ' + (failure && failure.message));
-  process.exit(1);
+  process.exitCode = 1;
 });

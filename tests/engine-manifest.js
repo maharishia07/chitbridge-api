@@ -305,7 +305,7 @@ const INFRA_LIBS = [
   /* API-4 sweep, the network: the contract of src/routes/network.js, routes/network-design.js and routes/connections.js (their OpenAPI operations and the words of their refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
   'network-contract.js',
   /* API-4 sweep, the people: the contract of routes/actors.js (its OpenAPI operations and the words of its refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
-  'actors-contract.js', 'screen-lock-contract.js', // OWNER-LOCK: the lock routes' contract
+  'actors-contract.js',
   /* API-4 sweep, the entities: the contract of routes/entities.js (its OpenAPI operations and the words of its refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
   'entities-contract.js',
   /* API-4 sweep, the assistant: the contract of routes/assist.js (its OpenAPI operations and the words of its refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
@@ -663,7 +663,7 @@ const ENGINE_OTHER = [
    * identity gets, which is exactly the business decision that was drifting. Athi: "always implemented in one
    * go everywhere... a single library for all user id definition and login process."
    */
-  'identity-auth.js', 'pin-rules.js', // OWNER-LOCK: pin-rules.js is the weak-PIN rule and the PIN length per identity type, one decision beside identity-auth
+  'identity-auth.js',
   /* ⭐⭐ [TILL-107] — the two trade blueprints and their product-code sequence, and the ONE path that writes a
      product into a catalogue. catalogue-write is CB's own sequence of decisions (declare → validate → stamp
      → insert → meter), extracted from routes/products.js when the counter became a second caller. */

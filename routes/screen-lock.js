@@ -39,7 +39,6 @@ function ownerSession(req, res, next) {
 }
 /** the unlock limiter is keyed on the verified token (lib/limiter-key), so a made-up header cannot buy a new bucket */
 const lockLimiter = rateLimit({ name: 'screen-lock-per-token', windowMs: 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false, keyGenerator: callerKey });
-const gates = [auth, ownerSession];
 
 /** the owner's own row with its lock PIN, read the way set-pin reads it (b874-tolerant view) */
 async function rowOf(req) {
@@ -91,7 +90,7 @@ const pinChecks = (req, res, pin, confirm) => {
 };
 
 // @does Nothing in, an owner token -> we say whether a lock PIN is held, its length and the shop's idle minutes -> the lock facts.
-router.get('/lock', ...gates, ...contract.checked('GET /lock'), async (req, res) => {
+router.get('/lock', auth, ownerSession, ...contract.checked('GET /lock'), async (req, res) => {
   try {
     res.set({ 'Cache-Control': 'no-store' });
     const row = await rowOf(req);
@@ -104,7 +103,7 @@ router.get('/lock', ...gates, ...contract.checked('GET /lock'), async (req, res)
 });
 
 // @does A 6-digit PIN and its repeat in -> we keep it as the owner's lock PIN (a first one only) -> a confirmation.
-router.post('/pin', ...gates, ...contract.checked('POST /pin'), async (req, res) => {
+router.post('/pin', auth, ownerSession, ...contract.checked('POST /pin'), async (req, res) => {
   try {
     const body = req.body || {};
     const refusal = pinChecks(req, res, body.pin, body.confirm_pin);
@@ -120,7 +119,7 @@ router.post('/pin', ...gates, ...contract.checked('POST /pin'), async (req, res)
 });
 
 // @does The current PIN (or a fresh code) and a new 6-digit PIN twice in -> we change the lock PIN -> a confirmation.
-router.put('/pin', ...gates, lockLimiter, ...contract.checked('PUT /pin'), async (req, res) => {
+router.put('/pin', auth, ownerSession, lockLimiter, ...contract.checked('PUT /pin'), async (req, res) => {
   try {
     const body = req.body || {};
     const row = await rowOf(req);
@@ -138,7 +137,7 @@ router.put('/pin', ...gates, lockLimiter, ...contract.checked('PUT /pin'), async
 });
 
 // @does The current PIN (or a fresh code) in -> we remove the lock PIN -> a confirmation.
-router.post('/pin/remove', ...gates, lockLimiter, ...contract.checked('POST /pin/remove'), async (req, res) => {
+router.post('/pin/remove', auth, ownerSession, lockLimiter, ...contract.checked('POST /pin/remove'), async (req, res) => {
   try {
     const row = await rowOf(req);
     if (!row || !row.pin_hash) return refuse(req, res, 409, 'NO_PIN', SAID.NO_PIN);
@@ -153,7 +152,7 @@ router.post('/pin/remove', ...gates, lockLimiter, ...contract.checked('POST /pin
 });
 
 // @does The lock PIN in -> we check it against the owner of THIS token only -> a confirmation (no token), a wrong-PIN count, or the session ended at the limit.
-router.post('/unlock', ...gates, lockLimiter, ...contract.checked('POST /unlock'), async (req, res) => {
+router.post('/unlock', auth, ownerSession, lockLimiter, ...contract.checked('POST /unlock'), async (req, res) => {
   try {
     const row = await rowOf(req);
     const stopped = await judgePin(req, res, row, (req.body || {}).pin);
