@@ -3,7 +3,7 @@
  * ID        SCR045
  * RISK      plain
  * OWNER     cb-ux-locale
- * OWNS      cbQuiet · cbQuietLog (the ONE STD-CATCH logger, moved from till.html 30 Nov 2026: every page that loads this has it) · cbStampRefusal (the one stamp of data-cb-error-code, ERR-14) · cbRefusalSaid (a screen's friendlier sentence keeps the code) · cbRefusalFresh · cbLang · CBSTR · tx · txf · txn · bidiWrap · cbIsRawId · rewordPlain · friendlyErr · failWords · bodyWords · cbApiParam · toast · toastHost · toastLevel · CBConfirm
+ * OWNS      cbDialogValues · cbQuiet · cbQuietLog (the ONE STD-CATCH logger, moved from till.html 30 Nov 2026: every page that loads this has it) · cbStampRefusal (the one stamp of data-cb-error-code, ERR-14) · cbRefusalSaid (a screen's friendlier sentence keeps the code) · cbRefusalFresh · cbLang · CBSTR · tx · txf · txn · bidiWrap · cbIsRawId · rewordPlain · friendlyErr · failWords · bodyWords · cbApiParam · toast · toastHost · toastLevel · CBConfirm
  * CALLED BY every page that speaks through tx() or toast(): the back-office pages (before app/accounts-shell.js) and the customer pages
  *           (shop · store · network-shop · embed), which load THIS and never accounts-shell.js (CUSTOMER-DELINK, 21 Nov 2026: a customer page loads no back-office code)
  * FLOW      loaded after helpers.js (esc) → the page's own script calls tx / toast / CBConfirm
@@ -336,6 +336,34 @@ function toastLevel(m) {
   return 'info';
 }
 
+/**
+ * ⭐ THE ONE ENFORCER FOR "A CONFIRM'S ANSWER IS READ BEFORE THE DIALOG GOES" (ACC-512, 11 Dec 2026).
+ * Both confirms (CBConfirm here, confirmAsk in app.html) take the dialog off the page BEFORE they call onOk, so an onOk that read a
+ * field inside the dialog read a missing box and got '' (Switch on sent {}, the books start became today). This reads every named
+ * field of the dialog while it is still there; the confirm passes the result to onOk(values) and onOk never touches the dialog.
+ * Keys are the field's id, else its name. A checkbox gives true/false, a radio group gives the checked radio's value (or ''),
+ * every other field gives its value as typed (not trimmed: the caller decides). A dialog with no fields gives {}.
+ * A caller that ignores the argument keeps working.
+ */
+function cbDialogValues(host) {
+  var values = {};
+  if (!host || !host.querySelectorAll) return values;
+  var fields = host.querySelectorAll('input, select, textarea');
+  for (var i = 0; i < fields.length; i++) cbDialogField(values, fields[i]);
+  return values;
+}
+/** one field into the values: radios keep the checked one's value, a checkbox is true/false, a button is not an answer */
+function cbDialogField(values, field) {
+  var key = field.id || field.name;
+  if (!key || field.type === 'button' || field.type === 'submit') return;
+  if (field.type === 'radio') {
+    if (field.checked) values[key] = field.value;
+    else if (!(key in values)) values[key] = '';
+    return;
+  }
+  values[key] = field.type === 'checkbox' ? !!field.checked : field.value;
+}
+
 /** how long a tap on the backdrop is ignored after the question opens (milliseconds) */
 var CONFIRM_BACKDROP_GRACE_MS = 600;
 /**
@@ -376,14 +404,18 @@ function CBConfirm(title, bodyHtml, okLabel, onOk, danger, onCancel) {
     '</div></form>';
   document.body.appendChild(node);
   var done = false;
+  /** answer once: read the fields, take the dialog away, then call onOk(values) or onCancel */
   var close = function (yes) {
     if (done) return;
     done = true;
+    var values = yes ? cbDialogValues(node) : null; /* read BEFORE node.remove(): the answer lives in the dialog */
     try {
       node.close();
-    } catch (_) { /* best effort: failing here changes nothing the user sees */ }
+    } catch (failure) {
+      cbQuiet('confirm:close', failure); /* best effort: failing here changes nothing the user sees */
+    }
     node.remove();
-    if (yes) onOk();
+    if (yes) onOk(values);
     else if (onCancel) onCancel();
   };
   node.querySelector('[data-testid="confirm-ok"]').onclick = function () {
