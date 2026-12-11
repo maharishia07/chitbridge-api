@@ -55,8 +55,7 @@
    "owner_area": "people",
    "since": "2026-11-19",
    "raised_by": [
-    "POST /api/signin/ask",
-    "POST /api/signin/pin"
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -441,7 +440,15 @@
    "hint": "Pick a different key.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "ACTOR_NOT_FOUND",
@@ -594,12 +601,15 @@
    "owner_area": "governance",
    "since": "2026-11-20",
    "raised_by": [
+    "DELETE /api/actors/:id/pin",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/integrations/status",
     "GET /health",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform",
@@ -625,9 +635,10 @@
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
+    "POST /api/signin/ask",
     "POST /api/signin/provider/connect",
     "POST /api/signin/provider/link/finish",
-    "POST /api/signin/verify",
+    "PUT /api/actors/:id/status",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
@@ -716,7 +727,15 @@
    "hint": "Pick another one, or ask them to hand it back.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "ALREADY_CLAIMED",
@@ -951,7 +970,7 @@
    "owner_area": "signin",
    "since": "2026-10-22",
    "raised_by": [
-    "POST /api/signin/verify"
+    "POST /api/signin/ask"
    ]
   },
   {
@@ -1131,7 +1150,8 @@
    "since": "2026-11-19",
    "raised_by": [
     "POST /api/chits/assign-bulk",
-    "POST /api/chits/hand-over-all"
+    "POST /api/chits/hand-over-all",
+    "PUT /api/actors/assign/:chit_id"
    ]
   },
   {
@@ -2777,6 +2797,8 @@
     "POST /api/repeat/:id/decline",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
+    "PUT /api/actors/:id/tasks/route",
+    "PUT /api/actors/assign/:chit_id",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void",
@@ -4327,7 +4349,15 @@
    "hint": "Send the task and the action.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "CHIT_BAD_REQUEST",
@@ -4528,6 +4558,7 @@
    "raised_by": [
     "DELETE /api/chits/:chit_id",
     "DELETE /api/chits/:chit_id/purge",
+    "GET /api/actors",
     "GET /api/books-grants/practice",
     "GET /api/chits/:chit_id/proposals",
     "GET /api/chits/:chit_id/raida",
@@ -4567,6 +4598,7 @@
     "POST /api/chits/register/subjects/:subject_id/entries",
     "POST /api/chits/register/templates",
     "POST /api/chits/send",
+    "PUT /api/actors/assign/:chit_id",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/use",
@@ -4705,9 +4737,8 @@
    "owner_area": "signin",
    "since": "2026-10-22",
    "raised_by": [
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
-    "POST /api/signin/provider/handoff"
+    "POST /api/signin/provider/handoff",
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -4782,7 +4813,9 @@
    "raised_by": [
     "DELETE /api/actors/:id/pin",
     "GET /api/actors",
-    "POST /api/actors/:id/otp"
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status"
    ]
   },
   {
@@ -4806,7 +4839,9 @@
    "raised_by": [
     "DELETE /api/actors/:id/pin",
     "GET /api/actors",
-    "POST /api/actors/:id/otp"
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status"
    ]
   },
   {
@@ -4911,7 +4946,15 @@
    "hint": "Confirm the removal to go on.",
    "owner_area": "actors",
    "since": "2026-10-22",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "CONFORMANCE",
@@ -4970,7 +5013,7 @@
    "raised_by": [
     "GET /api/integrations/status",
     "GET /health",
-    "POST /api/signin/verify"
+    "POST /api/signin/ask"
    ]
   },
   {
@@ -5077,12 +5120,15 @@
    "owner_area": "connectors",
    "since": "2026-11-20",
    "raised_by": [
+    "DELETE /api/actors/:id/pin",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/chits/:chit_id",
     "GET /api/integrations/status",
     "GET /health",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform",
@@ -5106,9 +5152,10 @@
     "POST /api/relationships/suppliers",
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
+    "POST /api/signin/ask",
     "POST /api/signin/provider/connect",
     "POST /api/signin/provider/link/finish",
-    "POST /api/signin/verify",
+    "PUT /api/actors/:id/status",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
@@ -5581,7 +5628,15 @@
    "hint": "Wait until the other person is back, or change who covers.",
    "owner_area": "actors",
    "since": "2026-10-22",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "CREDIT_CLAIMS_TOO_MANY",
@@ -7167,10 +7222,10 @@
     "POST /api/assist/conform",
     "POST /api/catalogue/:bridge_id/login/verify",
     "POST /api/catalogue/:bridge_id/order/confirm",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
-    "POST /api/signin/provider/handoff"
+    "POST /api/signin/provider/handoff",
+    "POST /api/signin/renew",
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -7377,9 +7432,11 @@
     "GET /api/actors",
     "GET /api/identity/documents",
     "GET /api/people",
+    "POST /api/actors",
     "POST /api/actors/:id/otp",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/identity/documents/:scheme/verify",
+    "PUT /api/actors/:id/status",
     "PUT /api/identity/documents/:scheme"
    ]
   },
@@ -7391,7 +7448,15 @@
    "hint": "Use the person's own e-mail, or leave it empty.",
    "owner_area": "actors",
    "since": "2026-10-22",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "EMAIL_UNAVAILABLE",
@@ -7401,7 +7466,15 @@
    "hint": "Use the person's own e-mail, or leave it empty.",
    "owner_area": "actors",
    "since": "2026-11-12",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "EMPLOYEE_EMAIL_REQUIRED",
@@ -9071,7 +9144,15 @@
    "hint": "Send pool, or push with a colleague.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "INVALID_ASSIGNEE",
@@ -9081,7 +9162,15 @@
    "hint": "Pick a person with Act or Manager access.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "INVALID_CHARACTER",
@@ -9101,7 +9190,15 @@
    "hint": "Pick someone else who can take tasks.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "INVALID_INPUT",
@@ -9137,6 +9234,7 @@
     "DELETE /api/relationships/suppliers/:id",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
+    "GET /api/actors/:id/tasks",
     "GET /api/adopt/:chit_id",
     "GET /api/assist/catalogue-mine",
     "GET /api/assist/catalogue-source/:key",
@@ -9330,6 +9428,7 @@
     "GET /api/relationships/suppliers/availability",
     "GET /api/repeat",
     "GET /api/repeat/:id",
+    "GET /api/session/lock",
     "GET /api/signin/devices",
     "GET /api/signin/provider/links",
     "GET /api/signin/sessions",
@@ -9609,6 +9708,9 @@
     "POST /api/repeat/:id/skip",
     "POST /api/repeat/sweep",
     "POST /api/schemas/create-default",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/ask",
     "POST /api/signin/logout",
     "POST /api/signin/pin",
@@ -9667,6 +9769,7 @@
     "POST /api/till/state",
     "POST /api/till/stock",
     "POST /api/till/stock/bulk",
+    "PUT /api/actors/:id/tasks/route",
     "PUT /api/assist/catalogue-source",
     "PUT /api/assist/container",
     "PUT /api/assist/region-override",
@@ -9691,6 +9794,7 @@
     "PUT /api/products/:id/availability",
     "PUT /api/products/:id/status",
     "PUT /api/quick-keys/screen-config/default",
+    "PUT /api/session/pin",
     "PUT /api/testing/cmdb/:ci"
    ]
   },
@@ -10714,8 +10818,7 @@
    "owner_area": "signin",
    "since": "2026-11-07",
    "raised_by": [
-    "POST /api/signin/ask",
-    "POST /api/signin/pin"
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -10727,8 +10830,7 @@
    "owner_area": "signin",
    "since": "2026-11-07",
    "raised_by": [
-    "POST /api/signin/ask",
-    "POST /api/signin/pin"
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -11090,7 +11192,15 @@
    "hint": "Raise the limit in Settings first, or give fewer.",
    "owner_area": "actors",
    "since": "2026-10-22",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "MEMBERSHIP_SUSPENDED",
@@ -11286,6 +11396,7 @@
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
+    "POST /api/signin/pin",
     "PUT /api/catalogue-face",
     "PUT /api/connections/:id/respond",
     "PUT /api/integrations/streams",
@@ -11668,6 +11779,8 @@
     "POST /api/repeat/:id/decline",
     "POST /api/testing/incidents",
     "POST /api/testing/requirements",
+    "PUT /api/actors/:id/tasks/route",
+    "PUT /api/actors/assign/:chit_id",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
@@ -11809,7 +11922,15 @@
    "hint": "Pick the person.",
    "owner_area": "actors",
    "since": "2026-10-22",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "NEEDS_WHICH_ACCOUNT",
@@ -12138,7 +12259,15 @@
    "hint": "Fill in at least one field.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "NOTIF_DISMISS_NOT_MIGRATED",
@@ -12311,6 +12440,7 @@
    "owner_area": "api",
    "since": "2026-10-22",
    "raised_by": [
+    "DELETE /api/actors/:id/pin",
     "DELETE /api/books/recurring/:id",
     "DELETE /api/channels/:id",
     "DELETE /api/chits/:chit_id",
@@ -12331,6 +12461,7 @@
     "DELETE /api/quick-keys/groups/:id/items/:productId",
     "DELETE /api/relationships/suppliers/:id",
     "GET /api/actors",
+    "GET /api/actors/:id/tasks",
     "GET /api/adopt/:chit_id",
     "GET /api/assist/catalogue-mine",
     "GET /api/assist/catalogue-source/:key",
@@ -12530,6 +12661,9 @@
     "GET /api/repeat",
     "GET /api/repeat/:id",
     "GET /api/service/:chit_id",
+    "GET /api/session/lock",
+    "GET /api/signin/devices",
+    "GET /api/signin/sessions",
     "GET /api/simulator/content",
     "GET /api/supplies",
     "GET /api/tax/gstr",
@@ -12573,6 +12707,7 @@
     "GET /api/work/:chit_id",
     "GET /api/work/facts",
     "GET /api/work/list",
+    "PATCH /api/actors/:id",
     "PATCH /api/books-grants/:id",
     "PATCH /api/books/payments/:id",
     "PATCH /api/books/recurring/:id",
@@ -12593,6 +12728,8 @@
     "PATCH /api/supplies/:id",
     "PATCH /api/testing/incidents/:id",
     "PATCH /api/testing/requirements/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
     "POST /api/adopt/:chit_id",
     "POST /api/assist",
     "POST /api/assist/catalogue-adopt",
@@ -12824,8 +12961,14 @@
     "POST /api/service/:chit_id/pause/:pause_id/end",
     "POST /api/service/:chit_id/resolve",
     "POST /api/service/:chit_id/respond",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/ask",
+    "POST /api/signin/logout",
     "POST /api/signin/pin",
+    "POST /api/signin/renew",
+    "POST /api/signin/sessions/revoke",
     "POST /api/signin/verify",
     "POST /api/simulator/feedback",
     "POST /api/simulator/lead",
@@ -12874,6 +13017,10 @@
     "POST /api/till/state",
     "POST /api/till/stock",
     "POST /api/till/stock/bulk",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/:id/tasks/route",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin",
     "PUT /api/assist/catalogue-source",
     "PUT /api/assist/container",
     "PUT /api/assist/region-override",
@@ -12898,6 +13045,7 @@
     "PUT /api/products/:id/status",
     "PUT /api/quick-keys/screen-config/default",
     "PUT /api/service/:chit_id",
+    "PUT /api/session/pin",
     "PUT /api/testing/cmdb/:ci"
    ]
   },
@@ -12993,6 +13141,9 @@
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/signin/provider/:key/callback",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/ask",
     "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
@@ -13000,7 +13151,8 @@
     "POST /api/signin/provider/handoff",
     "POST /api/signin/provider/link/finish",
     "POST /api/signin/provider/link/start",
-    "POST /api/signin/verify"
+    "POST /api/signin/verify",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -13039,7 +13191,6 @@
    "since": "2026-10-22",
    "raised_by": [
     "POST /api/signin/ask",
-    "POST /api/signin/pin",
     "POST /api/signin/verify"
    ]
   },
@@ -13440,11 +13591,11 @@
     "GET /api/signin/provider/:key/start",
     "POST /api/catalogue/:bridge_id/login/verify",
     "POST /api/catalogue/:bridge_id/order/confirm",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/handoff",
-    "POST /api/signin/provider/link/start"
+    "POST /api/signin/provider/link/start",
+    "POST /api/signin/renew",
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -13671,7 +13822,11 @@
    "hint": "Set a lock PIN in Settings, Security.",
    "owner_area": "screen-lock",
    "since": "2026-12-11",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
+    "PUT /api/session/pin"
+   ]
   },
   {
    "code": "NO_PIN_SET",
@@ -13681,7 +13836,15 @@
    "hint": "Set your PIN when you sign in.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "NO_PLATFORM_ROOT",
@@ -14058,10 +14221,12 @@
     "POST /api/connectors/ingest",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/identity/documents/:scheme/verify",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
+    "POST /api/session/pin/remove",
     "POST /api/signin/provider/link/start",
-    "PUT /api/identity/documents/:scheme"
+    "POST /api/signin/verify",
+    "PUT /api/actors/change-pin",
+    "PUT /api/identity/documents/:scheme",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14081,10 +14246,12 @@
     "POST /api/connectors/:actorId/regenerate-key",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/identity/documents/:scheme/verify",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
+    "POST /api/session/pin/remove",
     "POST /api/signin/provider/link/start",
-    "PUT /api/identity/documents/:scheme"
+    "POST /api/signin/verify",
+    "PUT /api/actors/change-pin",
+    "PUT /api/identity/documents/:scheme",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14097,9 +14264,11 @@
    "since": "2026-11-07",
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
-    "POST /api/signin/provider/link/start"
+    "POST /api/session/pin/remove",
+    "POST /api/signin/provider/link/start",
+    "POST /api/signin/verify",
+    "PUT /api/actors/change-pin",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14121,10 +14290,12 @@
     "POST /api/connectors/ingest",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/identity/documents/:scheme/verify",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
+    "POST /api/session/pin/remove",
     "POST /api/signin/provider/link/start",
-    "PUT /api/identity/documents/:scheme"
+    "POST /api/signin/verify",
+    "PUT /api/actors/change-pin",
+    "PUT /api/identity/documents/:scheme",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14221,10 +14392,14 @@
     "GET /api/entities/policy",
     "GET /api/keys",
     "GET /api/network-design/availability",
+    "GET /api/session/lock",
+    "GET /api/signin/sessions",
+    "PATCH /api/actors/:id",
     "PATCH /api/books-grants/:id",
     "PATCH /api/books/recurring/:id",
     "PATCH /api/entities/me/prefs/:kind",
     "PATCH /api/entities/profile",
+    "POST /api/actors",
     "POST /api/actors/:id/otp",
     "POST /api/books-actions/:id/accept",
     "POST /api/books-grants",
@@ -14293,11 +14468,19 @@
     "POST /api/network-offers/catalogue/price",
     "POST /api/network-offers/catalogue/publish",
     "POST /api/relationships/suppliers",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
+    "POST /api/signin/sessions/revoke",
     "POST /api/till/enrol",
     "POST /api/till/pair",
     "POST /api/till/shop",
     "PUT /api/actors/:id/delegate",
+    "PUT /api/actors/:id/status",
     "PUT /api/actors/:id/tasks/route",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin",
+    "PUT /api/actors/settings",
     "PUT /api/assist/catalogue-source",
     "PUT /api/assist/container",
     "PUT /api/assist/region-override",
@@ -14306,7 +14489,8 @@
     "PUT /api/governance/country-setup",
     "PUT /api/governance/profile/vault",
     "PUT /api/network-design",
-    "PUT /api/network-offers/policy"
+    "PUT /api/network-offers/policy",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14719,7 +14903,16 @@
    "hint": "Sign in as that person.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "POST /api/signin/pin",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "PIN_ALREADY_SET",
@@ -14729,7 +14922,9 @@
    "hint": "Change it with the current PIN, or ask the owner to reset it.",
    "owner_area": "signin",
    "since": "2026-11-21",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/signin/pin"
+   ]
   },
   {
    "code": "PIN_HELD",
@@ -14739,7 +14934,9 @@
    "hint": "Use Change PIN with your current PIN.",
    "owner_area": "screen-lock",
    "since": "2026-12-11",
-   "raised_by": []
+   "raised_by": [
+    "POST /api/session/pin"
+   ]
   },
   {
    "code": "PIN_INCORRECT",
@@ -14749,7 +14946,15 @@
    "hint": "Try again with your current PIN.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "PIN_LOCKED",
@@ -14760,10 +14965,19 @@
    "owner_area": "actors",
    "since": "2026-11-06",
    "raised_by": [
+    "DELETE /api/actors/:id/pin",
     "DELETE /api/signin/provider/links/:link_id",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
-    "POST /api/signin/provider/link/start"
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
+    "POST /api/signin/provider/link/start",
+    "POST /api/signin/verify",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14776,9 +14990,12 @@
    "since": "2026-11-07",
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
-    "POST /api/signin/provider/link/start"
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
+    "POST /api/signin/provider/link/start",
+    "POST /api/signin/verify",
+    "PUT /api/actors/change-pin",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14791,9 +15008,12 @@
    "since": "2026-12-11",
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
-    "POST /api/signin/provider/link/start"
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
+    "POST /api/signin/provider/link/start",
+    "POST /api/signin/verify",
+    "PUT /api/actors/change-pin",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -15551,7 +15771,9 @@
    "raised_by": [
     "GET /api/chits/holds",
     "GET /api/chits/my-work",
+    "PATCH /api/actors/:id",
     "PATCH /api/crm/followups",
+    "POST /api/actors",
     "POST /api/books/periods/:fy/:p/reopen",
     "POST /api/books/year/:fy/reopen",
     "POST /api/catalogue/:bridge_id/order/start",
@@ -15566,9 +15788,12 @@
     "POST /api/products/import",
     "POST /api/products/import/preflight",
     "POST /api/products/lists/adopt",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/handoff",
-    "POST /api/till/catalogue"
+    "POST /api/till/catalogue",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -16780,11 +17005,11 @@
     "POST /api/assist/conform",
     "POST /api/catalogue/:bridge_id/login/verify",
     "POST /api/catalogue/:bridge_id/order/confirm",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/handoff",
-    "POST /api/signin/provider/link/start"
+    "POST /api/signin/provider/link/start",
+    "POST /api/signin/renew",
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -16798,10 +17023,9 @@
    "raised_by": [
     "POST /api/catalogue/:bridge_id/login/verify",
     "POST /api/catalogue/:bridge_id/order/confirm",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
-    "POST /api/signin/provider/handoff"
+    "POST /api/signin/provider/handoff",
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -16892,12 +17116,11 @@
     "POST /api/catalogue/:bridge_id/login/verify",
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/catalogue/:bridge_id/support",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/connect",
     "POST /api/signin/provider/handoff",
-    "POST /api/signin/provider/link/finish"
+    "POST /api/signin/provider/link/finish",
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -17741,7 +17964,15 @@
    "hint": "Switch them on first.",
    "owner_area": "actors",
    "since": "2026-10-22",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "TARGET_ACTOR_NOT_ACTIVE",
@@ -17751,7 +17982,15 @@
    "hint": "Pick someone who is active.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "TARGET_ACTOR_REQUIRED",
@@ -17761,7 +18000,15 @@
    "hint": "Pick a colleague.",
    "owner_area": "actors",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "TARGET_CANNOT_HOLD",
@@ -17788,7 +18035,15 @@
    "hint": "Send them to the pool or to a colleague first.",
    "owner_area": "actors",
    "since": "2026-10-22",
-   "raised_by": []
+   "raised_by": [
+    "DELETE /api/actors/:id/pin",
+    "PATCH /api/actors/:id",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/break",
+    "PUT /api/actors/change-pin"
+   ]
   },
   {
    "code": "TAX_DEREGISTER_UNCONFIRMED",
@@ -18430,6 +18685,7 @@
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
+    "POST /api/signin/pin",
     "PUT /api/catalogue-face",
     "PUT /api/connections/:id/respond",
     "PUT /api/integrations/streams",
@@ -18501,6 +18757,8 @@
     "GET /api/relationships/scorecard",
     "GET /api/relationships/scorecard/:entity_id",
     "GET /api/service/:chit_id",
+    "GET /api/signin/devices",
+    "GET /api/signin/sessions",
     "POST /api/capture/:id/convert",
     "POST /api/capture/stores",
     "POST /api/kyb/credential",
@@ -18509,10 +18767,14 @@
     "POST /api/service/:chit_id/pause/:pause_id/end",
     "POST /api/service/:chit_id/resolve",
     "POST /api/service/:chit_id/respond",
+    "POST /api/session/pin",
     "POST /api/signin/ask",
-    "POST /api/signin/pin",
+    "POST /api/signin/logout",
+    "POST /api/signin/renew",
+    "POST /api/signin/sessions/revoke",
     "POST /api/signin/verify",
-    "PUT /api/service/:chit_id"
+    "PUT /api/service/:chit_id",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -18542,10 +18804,13 @@
    "owner_area": "identity-docs",
    "since": "2026-10-22",
    "raised_by": [
+    "DELETE /api/actors/:id/pin",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/identity/documents",
     "GET /api/signin/provider/:key/callback",
     "GET /api/till/snapshot",
+    "POST /api/actors",
+    "POST /api/actors/:id/otp",
     "POST /api/books-actions",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
@@ -18561,8 +18826,8 @@
     "POST /api/identity/documents/:scheme/verify",
     "POST /api/integrations/profile",
     "POST /api/network-design/reissue",
+    "POST /api/session/pin/remove",
     "POST /api/signin/ask",
-    "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/connect",
     "POST /api/signin/provider/handoff",
@@ -18570,8 +18835,11 @@
     "POST /api/signin/provider/link/start",
     "POST /api/signin/verify",
     "POST /api/till/shop",
+    "PUT /api/actors/:id/status",
+    "PUT /api/actors/change-pin",
     "PUT /api/governance/profile/vault",
-    "PUT /api/identity/documents/:scheme"
+    "PUT /api/identity/documents/:scheme",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -18596,8 +18864,7 @@
    "since": "2026-10-23",
    "raised_by": [
     "POST /api/governance/verify",
-    "POST /api/signin/ask",
-    "POST /api/signin/pin"
+    "POST /api/signin/verify"
    ]
   },
   {
@@ -18739,6 +19006,9 @@
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/signin/provider/:key/callback",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/ask",
     "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
@@ -18746,7 +19016,8 @@
     "POST /api/signin/provider/handoff",
     "POST /api/signin/provider/link/finish",
     "POST /api/signin/provider/link/start",
-    "POST /api/signin/verify"
+    "POST /api/signin/verify",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -18835,6 +19106,7 @@
     "POST /api/network-design/build",
     "POST /api/network-design/reissue",
     "POST /api/network-design/validate",
+    "POST /api/signin/pin",
     "PUT /api/catalogue-face",
     "PUT /api/connections/:id/respond",
     "PUT /api/integrations/streams",
