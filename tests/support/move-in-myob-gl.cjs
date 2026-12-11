@@ -11,7 +11,8 @@ const ACCOUNTS = [
   ['2-1310', 'GST Collected', 0],
   ['2-1330', 'GST Paid', 0],
   ['4-1100', 'Sales', -100000],
-  ['6-1100', 'Advertising', 0]
+  ['6-1100', 'Advertising', 0],
+  ['5-1700', 'Advertising', 0] /* MYOB numbers are unique, names are not: the same name as an expense, in cost of sales */
 ];
 /* [date, reference, type, description, [[account, dr, cr, tax]]] — every journal balances; GST is its own line */
 const JOURNALS = [
@@ -24,6 +25,7 @@ const JOURNALS = [
   ['20/08/2026', 'RM001', 'Receive money', 'Refund; Example Media Co', [['1-1110', 5500, 0, 0], ['6-1100', 0, 5000, -500], ['2-1310', 0, 500, 0]]],
   ['05/09/2026', '502', 'Spend money', 'Example Media Co', [['6-1100', 10000, 0, 1000], ['2-1330', 1000, 0, 0], ['1-1110', 0, 11000, 0]]],
   /* a line with no amount (MYOB writes these for a voided document): the importer skips it */
+  ['10/09/2026', '504', 'Spend money', 'Example Print Co', [['5-1700', 3000, 0, 0], ['1-1110', 0, 3000, 0]]],
   ['06/09/2026', '503', 'Invoice', 'Void', [['4-1100', 0, 0, 0]]]
 ];
 const dollars = (cents) => (cents ? (cents / 100).toFixed(2) : '0.00');

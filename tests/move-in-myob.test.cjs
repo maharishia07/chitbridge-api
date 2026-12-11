@@ -67,14 +67,15 @@ const upload = (extra) => Object.assign({ csv: G.csv() }, extra);
     assert.strictEqual(field('Reference number'), 'reference'); assert.strictEqual(field('Transaction type'), 'source'); assert.strictEqual(field('Transaction description'), 'description');
     assert.strictEqual(field('Debit ($)'), 'debit'); assert.strictEqual(field('Credit ($)'), 'credit'); assert.strictEqual(field('Date'), 'date');
   });
-  await ta('the chart: six accounts; GST Collected and GST Paid merge into the pack\'s GST ledgers by MYOB\'s default name; Trade Debtors is an ordinary ledger (a MYOB ledger names no customer); their number kept', async () => {
+  await ta('the chart: seven accounts (two named Advertising keep their numbers apart); GST Collected and GST Paid merge into the pack\'s GST ledgers by MYOB\'s default name; Trade Debtors is an ordinary ledger (a MYOB ledger names no customer); their number kept', async () => {
     const { pl, out } = await run('accounts');
     const by = (what) => pl.rows.find((r) => String(r.what).includes(what));
-    assert.strictEqual(pl.rows.length, 6, JSON.stringify(pl.rows.map((r) => [r.what, r.action])));
+    assert.strictEqual(pl.rows.length, 7, JSON.stringify(pl.rows.map((r) => [r.what, r.action])));
     assert.strictEqual(by('GST Collected').action, 'merge'); assert.strictEqual(by('GST Paid').action, 'merge');
     assert.strictEqual(by('Trade Debtors').action, 'add', by('Trade Debtors').why);
     assert.strictEqual(by('Cheque Account').action, 'add'); assert.strictEqual(pl.counts.hold, 0, JSON.stringify(pl.rows.filter((r) => r.action === 'hold')));
-    assert.ok(out.added + out.merged >= 6, JSON.stringify(out));
+    assert.ok(out.added + out.merged >= 7, JSON.stringify(out));
+    assert.ok(pl.rows.some((r) => String(r.what).includes('Advertising (5-1700)')) && pl.rows.some((r) => String(r.what).includes('Advertising') && !String(r.what).includes('(5-1700)')), JSON.stringify(pl.rows.map((r) => r.what)));
   });
   await ta('the opening: the Cheque Account on its own row, the profit-and-loss opening on Retained earnings, the gap on Suspense; the file balances', async () => {
     const parsed = MI.readInput('trial_balance', 'myob', upload());
@@ -82,20 +83,20 @@ const upload = (extra) => Object.assign({ csv: G.csv() }, extra);
     const { pl, out } = await run('trial_balance', upload(), { as_at: START });
     assert.strictEqual(pl.refusal, null); assert.strictEqual(out.added, 3, JSON.stringify(out.rows));
   });
-  await ta('⭐ the journals: 6 added, the nil line skipped, none held; OUR trial balance equals the hand figures, to the cent', async () => {
+  await ta('⭐ the journals: 7 added, the nil line skipped, none held; OUR trial balance equals the hand figures, to the cent', async () => {
     const { pl, out } = await run('general_ledger');
-    assert.deepStrictEqual(pl.counts, { add: 6, merge: 0, skip: 1, hold: 0 }, JSON.stringify(pl.rows.filter((r) => r.action !== 'add')));
-    assert.strictEqual(out.added, 6, JSON.stringify(out.rows)); assert.strictEqual(out.held, 0);
+    assert.deepStrictEqual(pl.counts, { add: 7, merge: 0, skip: 1, hold: 0 }, JSON.stringify(pl.rows.filter((r) => r.action !== 'add')));
+    assert.strictEqual(out.added, 7, JSON.stringify(out.rows)); assert.strictEqual(out.held, 0);
     const ours = await ourNet();
-    const want = { 'Cheque Account': E.open['1-1110'] + E.lines['1-1110'], 'Trade Debtors': E.lines['1-1200'], 'GST collected': E.lines['2-1310'], 'GST paid': E.lines['2-1330'], Sales: E.lines['4-1100'], Advertising: E.lines['6-1100'], 'Retained earnings': E.carried, Suspense: -E.gap };
+    const want = { 'Cheque Account': E.open['1-1110'] + E.lines['1-1110'], 'Trade Debtors': E.lines['1-1200'], 'GST collected': E.lines['2-1310'], 'GST paid': E.lines['2-1330'], Sales: E.lines['4-1100'], Advertising: E.lines['6-1100'], 'Advertising (5-1700)': E.lines['5-1700'], 'Retained earnings': E.carried, Suspense: -E.gap };
     Object.keys(want).forEach((name) => assert.strictEqual(ours.get(name), want[name], name + ' ' + JSON.stringify([...ours])));
     assert.strictEqual([...ours.values()].reduce((a, b) => a + b, 0), 0, 'debits equal credits');
     assert.strictEqual(-ours.get('GST collected') - ours.get('GST paid'), 15000 - 3000, 'BAS 1A less 1B: 150.00 collected, 30.00 paid, 120.00 owed');
-    assert.strictEqual(-(ours.get('Sales') + ours.get('Advertising')), 145000 - 25000, 'the year\'s profit 1,200.00');
+    assert.strictEqual(-(ours.get('Sales') + ours.get('Advertising') + ours.get('Advertising (5-1700)')), 145000 - 25000 - 3000, 'the year profit 1,170.00');
   });
   await ta('the same file again writes nothing; the workbook of the same file writes nothing either', async () => {
-    const again = await run('general_ledger'); assert.strictEqual(again.out.added, 0); assert.strictEqual(again.out.skipped, 6);
-    const xl = await run('general_ledger', { xlsx: book(G.rows()).toString('base64') }); assert.strictEqual(xl.out.added, 0); assert.strictEqual(xl.out.skipped, 6);
+    const again = await run('general_ledger'); assert.strictEqual(again.out.added, 0); assert.strictEqual(again.out.skipped, 7);
+    const xl = await run('general_ledger', { xlsx: book(G.rows()).toString('base64') }); assert.strictEqual(xl.out.added, 0); assert.strictEqual(xl.out.skipped, 7);
   });
   await ta('negative: a file with no Date and Debit/Credit row is refused in words; a line with no account above it is refused; a file with no Open column has no opening', () => {
     assert.throws(() => MI.readInput('general_ledger', 'myob', { csv: 'Name,Amount\nA,1\n' }), /does not look like a MYOB General Ledger/);
