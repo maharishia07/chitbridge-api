@@ -51,6 +51,16 @@ function grid() {
   });
   return out;
 }
+/** MYOB's Aged Receivables [Summary] at the cut-over date: Customer B owes 540.00, Customer C is in credit 45.00 → 495.00, the closing Trade Debtors above (49500 cents) */
+const AGED = [['Example Customer B', 54000], ['Example Customer C', -4500]];
+function agedGrid() {
+  const out = [['Example Trading Pty Ltd'], ['Aged Receivables [Summary]'], ['As at 30 September 2026'], [], ['Name', 'Current', '1 - 30', '31 - 60', '61 - 90', '91 and over', 'Balance Due ($)']];
+  AGED.forEach(([name, cents]) => out.push([name, dollars(cents), '0.00', '0.00', '0.00', '0.00', dollars(cents)]));
+  out.push(['Total', dollars(AGED.reduce((sum, item) => sum + item[1], 0)), '', '', '', '', dollars(AGED.reduce((sum, item) => sum + item[1], 0))]);
+  return out;
+}
+const agedCsv = () => agedGrid().map((row) => row.join(',')).join('\n') + '\n';
+
 /** the MYOB file as a CSV (cells with a comma are quoted) */
 function csv() {
   const quote = (cell) => (/[",\n]/.test(cell) ? '"' + cell.replace(/"/g, '""') + '"' : cell);
@@ -69,4 +79,4 @@ function expected() {
   const gap = sheetOpen + carried; /* debits less credits of the opening file before Suspense */
   return { lines, open, carried, gap, ledgers: ACCOUNTS.length };
 }
-module.exports = { ACCOUNTS, JOURNALS, COLUMNS, grid, csv, rows, expected };
+module.exports = { AGED, agedGrid, agedCsv, ACCOUNTS, JOURNALS, COLUMNS, grid, csv, rows, expected };

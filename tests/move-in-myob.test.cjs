@@ -67,12 +67,12 @@ const upload = (extra) => Object.assign({ csv: G.csv() }, extra);
     assert.strictEqual(field('Reference number'), 'reference'); assert.strictEqual(field('Transaction type'), 'source'); assert.strictEqual(field('Transaction description'), 'description');
     assert.strictEqual(field('Debit ($)'), 'debit'); assert.strictEqual(field('Credit ($)'), 'credit'); assert.strictEqual(field('Date'), 'date');
   });
-  await ta('the chart: seven accounts (two named Advertising keep their numbers apart); GST Collected and GST Paid merge into the pack\'s GST ledgers by MYOB\'s default name; Trade Debtors is an ordinary ledger (a MYOB ledger names no customer); their number kept', async () => {
+  await ta('the chart: seven accounts (two named Advertising keep their numbers apart); GST Collected and GST Paid merge into the pack\'s GST ledgers by MYOB\'s default name; Trade Debtors merges into the pack's debtors control; their number kept', async () => {
     const { pl, out } = await run('accounts');
     const by = (what) => pl.rows.find((r) => String(r.what).includes(what));
     assert.strictEqual(pl.rows.length, 7, JSON.stringify(pl.rows.map((r) => [r.what, r.action])));
     assert.strictEqual(by('GST Collected').action, 'merge'); assert.strictEqual(by('GST Paid').action, 'merge');
-    assert.strictEqual(by('Trade Debtors').action, 'add', by('Trade Debtors').why);
+    assert.strictEqual(by('Trade Debtors').action, 'merge', by('Trade Debtors').why);
     assert.strictEqual(by('Cheque Account').action, 'add'); assert.strictEqual(pl.counts.hold, 0, JSON.stringify(pl.rows.filter((r) => r.action === 'hold')));
     assert.ok(out.added + out.merged >= 7, JSON.stringify(out));
     assert.ok(pl.rows.some((r) => String(r.what).includes('Advertising (5-1700)')) && pl.rows.some((r) => String(r.what).includes('Advertising') && !String(r.what).includes('(5-1700)')), JSON.stringify(pl.rows.map((r) => r.what)));
@@ -88,11 +88,31 @@ const upload = (extra) => Object.assign({ csv: G.csv() }, extra);
     assert.deepStrictEqual(pl.counts, { add: 7, merge: 0, skip: 1, hold: 0 }, JSON.stringify(pl.rows.filter((r) => r.action !== 'add')));
     assert.strictEqual(out.added, 7, JSON.stringify(out.rows)); assert.strictEqual(out.held, 0);
     const ours = await ourNet();
-    const want = { 'Cheque Account': E.open['1-1110'] + E.lines['1-1110'], 'Trade Debtors': E.lines['1-1200'], 'GST collected': E.lines['2-1310'], 'GST paid': E.lines['2-1330'], Sales: E.lines['4-1100'], Advertising: E.lines['6-1100'], 'Advertising (5-1700)': E.lines['5-1700'], 'Retained earnings': E.carried, Suspense: -E.gap };
+    const debtorsName = (await X.store.accounts(X.db, SHOP)).find((a) => a.role === 'debtors').name;
+    const want = { 'Cheque Account': E.open['1-1110'] + E.lines['1-1110'], [debtorsName]: E.lines['1-1200'], 'GST collected': E.lines['2-1310'], 'GST paid': E.lines['2-1330'], Sales: E.lines['4-1100'], Advertising: E.lines['6-1100'], 'Advertising (5-1700)': E.lines['5-1700'], 'Retained earnings': E.carried, Suspense: -E.gap };
     Object.keys(want).forEach((name) => assert.strictEqual(ours.get(name), want[name], name + ' ' + JSON.stringify([...ours])));
     assert.strictEqual([...ours.values()].reduce((a, b) => a + b, 0), 0, 'debits equal credits');
     assert.strictEqual(-ours.get('GST collected') - ours.get('GST paid'), 15000 - 3000, 'BAS 1A less 1B: 150.00 collected, 30.00 paid, 120.00 owed');
     assert.strictEqual(-(ours.get('Sales') + ours.get('Advertising') + ours.get('Advertising (5-1700)')), 145000 - 25000 - 3000, 'the year profit 1,170.00');
+  });
+  await ta('⭐ the debtors control: the history sits under ONE placeholder party; the aged file moves each customer off it; the control is unchanged and the parties add up to it', async () => {
+    const control = async () => (await X.B.trialBalance(X.db, SHOP, END)).rows.find((r) => r.code === debtorsCode);
+    const debtorsCode = String((await X.store.accounts(X.db, SHOP)).find((a) => a.role === 'debtors').code);
+    const before = await control();
+    assert.strictEqual((before.debit_minor || 0) - (before.credit_minor || 0), E.lines['1-1200'], 'the control holds 495.00 after the journals');
+    const aged = { csv: G.agedCsv() };
+    assert.deepStrictEqual(MI.readInput('contacts', 'myob', aged).rows.map((r) => r.Name), G.AGED.map((a) => a[0]));
+    assert.deepStrictEqual(MI.readInput('open_bills', 'myob', aged).rows.map((r) => r['Amount still owed']), ['540.00', '-45.00']);
+    const contacts = await run('contacts', aged, { side: 'customer' }); assert.strictEqual(contacts.out.added, 2, JSON.stringify(contacts.out.rows));
+    const bills = await run('open_bills', aged, { side: 'receivable' });
+    assert.strictEqual(bills.out.added, 2, JSON.stringify(bills.out.rows)); assert.ok(bills.out.notes.some((n) => /does not change/.test(n)), JSON.stringify(bills.out.notes));
+    const after = await control();
+    assert.strictEqual((after.debit_minor || 0) - (after.credit_minor || 0), E.lines['1-1200'], 'the control did not move');
+    const world = await MI.world(X.db, SHOP, 'open_bills', setting);
+    const net = async (name) => { const party = world.parties.find((x) => x.name === name); const items = await X.store.items(X.db, SHOP, party.party_id, (await X.store.accounts(X.db, SHOP)).find((a) => String(a.code) === debtorsCode).account_id); return items.reduce((sum, i) => sum + Number(i.amount_minor), 0); };
+    assert.strictEqual(await net('Example Customer B'), 54000); assert.strictEqual(await net('Example Customer C'), -4500);
+    const checked = await X.B.controls(X.db, SHOP, END); assert.strictEqual(checked.ok, true, JSON.stringify(checked.mismatches));
+    const again = await run('open_bills', aged, { side: 'receivable' }); assert.strictEqual(again.out.added, 0, 'a re-run on the same date writes nothing twice');
   });
   await ta('the same file again writes nothing; the workbook of the same file writes nothing either', async () => {
     const again = await run('general_ledger'); assert.strictEqual(again.out.added, 0); assert.strictEqual(again.out.skipped, 7);
