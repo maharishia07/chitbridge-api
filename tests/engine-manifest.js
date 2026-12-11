@@ -538,8 +538,7 @@ const INFRA_LIBS = [
   /**
    * INFRA, THE SAME TEST, THREE MORE TIMES (2026-09-04 night, STUDY §6 G1/G3/G4). `tax-lines.js` rates a line from
    * what the seller's catalogue answers and builds the INV-01 block from tax.js; `tax-shelf.js` is the one reader
-   * of the shelves both order paths use; `tax-copy.js` is the DB-facing half — MY copy of a chit as a tax record,
-   * the freeze at completed, the month's ledger. None asserts a rate of CB's own; all carry what a party declared.
+   * of the shelves both order paths use; `tax-copy.js` is the DB-facing half — MY copy of a chit as a tax record, the freeze at completed, the month's ledger. None asserts a rate of CB's own; all carry what a party declared.
    * ⚠️ The freeze writes business_json.invoice on a chit copy — a record OF the chit, not a change to what a chit
    * means: the lines, parties and status it reads are untouched. That is the line between INFRA and ENGINE here.
    */
