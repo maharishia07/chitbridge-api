@@ -158,6 +158,7 @@ const ENGINE = ['reg-timing.js', 'books-carry-help.js', 'books-month-advice.js',
 ENGINE.push('reg-au-v109.js'); /* engines v1.143.0: AU pack 1.0.9 (cash-basis eligibility, warn only), adopted */
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */
+ENGINE.push('move-in-sides.js'); /* CON-206: which list a moved-in contact is on, read from the open files; decides a list, posts nothing (kept here: engine-manifest.js may not grow) */
 ENGINE.push('tax-credit-rule.js'); /* batch auditor-1129b (cb-capability): the one tax-credit decision, GST Act s 29-70(1)(c), s 29-80(1), reg 29-80.01 */
 INFRA.push('books-closing.js'); /* ONE-FIGURE RC5: an account's closing read ONE way (opening + the range's sums through MoneyOps) for the Ledger page and the bank sign-off: a read, no rule of the engines */
 INFRA.push('books-cheque-return.js'); /* BB-P1-1: the day a person gives a reversal and the 'bounced' status row of a returned cheque, made by the receivables engine; split out of books.js (the parent's class), no rule of its own */

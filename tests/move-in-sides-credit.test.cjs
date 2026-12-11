@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/move-in-sides-credit.test.cjs — CON-206 (a contact's list comes from the open files) and CON-207 (the credit-note wordings), laneMoveIn1207, 7 Dec 2026.
@@ -72,8 +73,7 @@ t('that rerun as suppliers merges onto the SAME party (no second party)', () => 
   assert.deepStrictEqual([pl.rows[0].action, pl.rows[0].data.party_id], ['merge', 'p-b']);
 });
 t('an open file that cannot be read is REFUSED, naming which file (fail-closed: no list is guessed)', () => {
-  assert.throws(() => Sides.read({ aged_receivable: 'not,a,real
-report' }), (e) => e.refused === true && /open invoices/.test(e.message));
+  assert.throws(() => Sides.read({ aged_receivable: 'not,a,real\nreport' }), (e) => e.refused === true && /open invoices/.test(e.message));
 });
 t('a Total line on an open file is no contact name', () => {
   assert.ok(!sides().receivable.has('n:total'));
