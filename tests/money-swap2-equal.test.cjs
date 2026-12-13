@@ -102,18 +102,18 @@ function answers() {
   return JSON.parse(JSON.stringify(out));
 }
 
-const REFUSES_NOW = []; /* filled from the recorded fixture, then proved by the equal run */
-const BLANK_ZERO_NOW = [];
+const REFUSES_NOW = ['paidFractionRow', 'paidNaNRow', 'paidTextRow', 'subtractFraction', 'subtractTextStill', 'adjustFractionLine', 'noteControlFraction', 'excessNaNAmount', 'excessTextOpen', 'overlayFractionDay', 'overlayTextDay', 'adviceFractionAmount'];
+const BLANK_ZERO_NOW = ['paidMissingRow', 'adjustMissingRowFigure', 'adjustMissingCr', 'noteControlMissing', 'excessMissingOpen', 'adviceNoAmount'];
 const PINS = [
   ['lib/books-period-carried.js', /moneyOps\.addMinor\(bucket\[x\.head\] \|\| 0, payRow\.dr_minor, pack\.currency\)/, /\(bucket\[x\.head\] \|\| 0\) \+ payRow/],
   ['lib/books-period-carried.js', /Math\.max\(0, moneyOps\.diffMinor\(answer\.still_to_pay_minor\[head \+ '_minor'\] \|\| 0, since\[head\] \|\| 0, pack\.currency\)\)/, /\|\| 0\) - \(since\[head\] \|\| 0\)/],
   ['lib/books-period-carried.js', /total = moneyOps\.addMinor\(total, answer\.still_to_pay_minor\[head \+ '_minor'\], pack\.currency\)/, /total \+= answer\.still_to_pay_minor/],
   ['lib/books-period-carried.js', /total = moneyOps\.addMinor\(total, Math\.max\(0, moneyOps\.diffMinor\(/, /total \+= Math\.max\(0, \(\(answer\.rcm_minor/],
-  ['lib/books-credit-waits.js', /row\.dr_minor = moneyOps\.addMinor\(Number\(row\.dr_minor\), sign \* minor, ctx\.pack\.currency\)/, /row\.dr_minor = Number\(row\.dr_minor\) \+ sign/],
-  ['lib/books-credit-waits.js', /row\.cr_minor = moneyOps\.diffMinor\(Number\(row\.cr_minor\), minor, ctx\.pack\.currency\)/, /row\.cr_minor = Number\(row\.cr_minor\) - minor/],
-  ['lib/move-in.js', /moneyOps\.addMinor\(control\.debtors_minor, control\.creditors_minor, currency\)/, /control\.debtors_minor \+ control\.creditors_minor/],
+  ['lib/books-credit-waits.js', /row\.dr_minor = MoneyOps\.addMinor\(Number\(row\.dr_minor\), sign \* minor, ctx\.pack\.currency\)/, /row\.dr_minor = Number\(row\.dr_minor\) \+ sign/],
+  ['lib/books-credit-waits.js', /row\.cr_minor = MoneyOps\.diffMinor\(Number\(row\.cr_minor\), minor, ctx\.pack\.currency\)/, /row\.cr_minor = Number\(row\.cr_minor\) - minor/],
+  ['lib/move-in.js', /require\('\.\/books-money-ops'\)\.addMinor\(control\.debtors_minor, control\.creditors_minor, currency\)/, /control\.debtors_minor \+ control\.creditors_minor/],
   ['lib/books.js', /moneyOps\.diffMinor\(amount_minor, open_minor, currency\)/, /const over = amount_minor - open_minor/],
-  ['lib/till-summary.js', /moneyOps\.sumMinor\(days, shop\.currency, \(item\) => item\.sold\.minor\)/, /days\.reduce\(\(sum, item\) => sum \+ item\.sold\.minor/],
+  ['lib/till-summary.js', /require\('\.\/books-money-ops'\)\.sumMinor\(days, shop\.currency, \(item\) => item\.sold\.minor\)/, /days\.reduce\(\(sum, item\) => sum \+ item\.sold\.minor/],
   ['lib/books-payment-advice.js', /moneyOps\.diffMinor\(payment\.amount_minor, applied, currency\)/, /payment\.amount_minor - applied/]
 ];
 

@@ -12,7 +12,7 @@ let checks = 0;
 const ok = (cond, what) => { assert.ok(cond, what); checks += 1; };
 
 const heads = [{ head: 'gst', output: 'gst_out', rcm: 'gst_rcm' }, { head: 'cess', output: 'cess_out' }];
-const pack = { id: 'x' };
+const pack = { id: 'x', currency: 'AUD' }; /* the module reads pack.currency for its sums; real packs carry it */
 const headsOf = () => heads;
 const rcmHeadsOf = () => ['gst'];
 const minorMap = (map, names, suffix) => names.reduce((out, name) => Object.assign(out, { [name + suffix]: map[name] || 0 }), {});
