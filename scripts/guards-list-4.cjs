@@ -33,6 +33,7 @@ const GUARDS_PART = [
   'base-branch-guard.test.cjs', // 29 Nov: no CI step fetches or diffs a literal main; the base branch is CB_BASE_BRANCH (develop PRs vs develop)
   'drift7-bas-claim-tie.test.cjs', // DRIFT 7: BAS 1B sentence = its entries = the box, hand 15.00 + 60.00 - 30.00 = 45.00 (claimed 75.00, returned 30.00), mutation red
   'books-bill-shown-ref.test.cjs', // batch auditor-1129b: P2-12 a debit note narrates the bill's own number, never its raw id (lib/books-bill-ref.shownRef)
+  'dues-bill-no.test.cjs', // FIN-173: every payable bill of /dues carries bill_no from the ONE reader (books-bill-ref.shownRefs), never an ev: id; two reads for any number of bills
   'books-card-clearing.test.cjs', // batch auditor-1129b: P2-11 card takings unsettled: FIFO age, one reader (lib/books-card-clearing)
   'r6-quarter-signoff.test.cjs', // batch auditor-1129b: R6 P2-8/13 practice row names its quarter, Day book line party_no
   'tax-credit-one-rule.test.cjs', // R7-05: ONE tax-credit decision for every door that claims a purchase credit (29 Nov)
