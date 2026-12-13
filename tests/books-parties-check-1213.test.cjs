@@ -66,11 +66,12 @@ const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.
     const mergedRows = (merged.body.parties || []).filter((row) => String(row.party_id) === RAVI);
     console.log('   note: the merged /dues rows for Ravi (what the web summed): ' + JSON.stringify(mergedRows.map((row) => [row.side, row.balance_minor])));
     ok('the merged dues read nets the both-sides party into ONE row, so the old web sum could not agree with either control account', mergedRows.length === 1 && mergedRows[0].balance_minor !== 560000 && mergedRows[0].balance_minor !== -280000, JSON.stringify(mergedRows));
-    /* an advance on account is already netted inside the side's list total (negative in by_party): a stubbed list of 450000 (550000 less a 100000 advance) against a closing of 450000 agrees */
+    /* a REAL advance (cb-critic, STD 4 and 11): an unallocated 1000.00 receipt from Ravi (no bill named). Hand: debtors 560000 - 100000 = 460000; the list nets the advance inside the party (negative in by_party), so ledger 460000 = list 460000.
+       The opposite direction is the check just above: without the receipt the same books read 560000 on both; the receipt moves BOTH by exactly 100000, so a list that ignored advances (560000) would be 100000 off and agree false. */
+    await X.B.postEntry(X.db, SHOP, { type: 'payment_received', source_ref: 'adv:1', party: RAVI, amount: 1000, mode: 'cash', against_ref: 'adv-no-bill', date: '2026-11-14', currency: 'INR' });
+    const afterAdvance = await call(port, '/api/books/ledger/debtors' + q + '&parties_check=1');
+    ok('hand: a real unallocated advance of 1000.00: ledger 460000 = list 460000 (the list is not 560000)', afterAdvance.body.parties_check && afterAdvance.body.parties_check.agree === true && afterAdvance.body.parties_check.ledger_minor === 460000 && afterAdvance.body.parties_check.list_minor === 460000 && dDebt.body.parties_check.list_minor - afterAdvance.body.parties_check.list_minor === 100000, JSON.stringify(afterAdvance.body.parties_check));
     const Dues = require(path.join(H.API, 'lib', 'books-dues')), realPartyDues = Dues.partyDues;
-    Dues.partyDues = async () => ({ ctx: { listTotal: { debtors: 450000 } } });
-    const adv = await Check.partiesCheckOf(X.db, SHOP, withReq(debtors, 450000));
-    ok('an advance already netted in the list: 450000 agrees', adv.agree === true && adv.amount_minor === 0, JSON.stringify(adv));
     /* a dues read that is refused (503, unavailable) is never read as "agree": the check throws and the route answers its refusal */
     Dues.partyDues = async () => { throw Object.assign(new Error('refused: books unavailable'), { status: 503 }); };
     const refusedRead = await Check.partiesCheckOf(X.db, SHOP, withReq(debtors, 560000)).then(() => 'answered', (err) => 'refused ' + err.status);
