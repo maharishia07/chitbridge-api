@@ -78,6 +78,25 @@ async function country(code, want) {
     owing = 59000;
     const unpaid = await refused('a sale the customer still owes is refused (credit the account instead, L13)', { client_ref: 'IN-unpaid', against_ref: SALE });
     ok('…in words that name the credit note', /credit/i.test(JSON.stringify(unpaid.body)) && /not paid/i.test(JSON.stringify(unpaid.body)), JSON.stringify(unpaid.body));
+    /* FIN-new-3 (13 Dec): a KEYED sale invoice has no chit; its ENTRY id names it (the Bank sheet sends chit_id || entry_id). The books' own read is answered here by entry id; the SQL itself is the SIT run's. */
+    const ENTRY = '0a1b2c3d-0000-4000-8000-0000000000e1', chitOnly = {};
+    Store.inputTaxOfChits = async (db, e, ids, roles, from, to, by) => (by === 'entry' && String(ids[0]).toLowerCase() === ENTRY ? { [ENTRY]: held } : chitOnly);
+    owing = 0;
+    held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 };
+    const keyedIntra = await send('IN-keyed-intra', { against_ref: ENTRY });
+    ok('a keyed in-state sale invoice named by its entry id: the refund posts', keyedIntra.status === 200 && keyedIntra.body.ok, JSON.stringify(keyedIntra.body));
+    eq('…Dr sales returns 500.00 · Dr CGST 45.00 · Dr SGST 45.00 · Cr bank 590.00 (the sale\'s own heads)', debits('IN-keyed-intra'), [4500, 4500, 50000]);
+    held = { output_igst: -9000, debtors: 59000 };
+    const keyedInter = await send('IN-keyed-igst', { against_ref: ENTRY });
+    ok('a keyed inter-state sale invoice: posts', keyedInter.status === 200 && keyedInter.body.ok, JSON.stringify(keyedInter.body));
+    eq('…Dr sales returns 500.00 · Dr IGST 90.00 only', debits('IN-keyed-igst'), [9000, 50000]);
+    await refused('an unknown entry id is refused', { client_ref: 'IN-keyed-unknown', against_ref: '0a1b2c3d-0000-4000-8000-0000000000e2' });
+    await refused('a bill number (INV-C1) is refused in words: the web sends the id', { client_ref: 'IN-keyed-number', against_ref: 'INV-C1' });
+    held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 };
+    bad.openOn = async () => null;
+    await refused('a keyed sale of ANOTHER customer (the named customer holds no such invoice) is refused', { client_ref: 'IN-keyed-other', against_ref: ENTRY });
+    bad.openOn = async () => 59000;
+    await refused('a keyed sale the customer still owes is refused (L13)', { client_ref: 'IN-keyed-owing', against_ref: ENTRY });
     Store.inputTaxOfChits = realRead;
     bad.openOn = realOpen;
     R.close();
