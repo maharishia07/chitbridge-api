@@ -5518,10 +5518,10 @@ router.post(
 router.delete('/:chit_id/payment', auth, payOnce, ...checked('DELETE /:chit_id/payment'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const r = await withEntity(entity_id, (db) => clearPaymentMark(db, req, entity_id));
-    if (r.voided) return problem(req, res, { status: 409, ...said({ error: 'This bill was withdrawn', message: 'This bill is ' + (r.voided === 'rejected' ? 'rejected' : 'withdrawn') + ', so its payment mark is not changed here.' }, 'CHIT_VOIDED') });
-    if (r.parts) return problem(req, res, { status: 422, ...said({ error: 'The tender is on the bill', message: 'This bill carries its own tender — it is not cleared here; a refund is a credit note.' }, 'PAYMENT_TENDER_ON_BILL') });
-    if (!r.rows.length) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
+    const clearResult = await withEntity(entity_id, (db) => clearPaymentMark(db, req, entity_id));
+    if (clearResult.voided) return problem(req, res, { status: 409, ...said({ error: 'This bill was withdrawn', message: 'This bill is ' + (clearResult.voided === 'rejected' ? 'rejected' : 'withdrawn') + ', so its payment mark is not changed here.' }, 'CHIT_VOIDED') });
+    if (clearResult.parts) return problem(req, res, { status: 422, ...said({ error: 'The tender is on the bill', message: 'This bill carries its own tender — it is not cleared here; a refund is a credit note.' }, 'PAYMENT_TENDER_ON_BILL') });
+    if (!clearResult.rows.length) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
     /* the books' record is not undone by clearing the mark (drift D1): name the entry, so the owner reverses it there — never silently */
     let books = null;
     try {
@@ -5569,13 +5569,13 @@ router.post('/:chit_id/books-request', auth, ...checked('POST /:chit_id/books-re
     if (req.api_key) return problem(req, res, { status: 403, ...said({ error: 'Forbidden', message: 'Sign in to send a chit to the books.' }, 'CHIT_NOT_PERMITTED') });
     const entity_id = entityId(req);
     const reqRec = { at: new Date().toISOString(), by: req.identity.identity_id };
-    const r = await withEntity(entity_id, (db) =>
+    const requestResult = await withEntity(entity_id, (db) =>
       db.query(
         `UPDATE chit_header SET business_json = COALESCE(business_json, '{}'::jsonb) || jsonb_build_object('books_request', $1::jsonb) WHERE chit_id = $2 AND entity_id = $3 RETURNING chit_id`,
         [JSON.stringify(reqRec), req.params.chit_id, entity_id]
       )
     );
-    if (!r.rows.length) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
+    if (!requestResult.rows.length) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
     try {
       require('../lib/events').emit([entity_id], { kind: 'books', id: req.params.chit_id });
     } catch (e) {
@@ -6306,7 +6306,7 @@ router.get('/:chit_id/disputes', auth, ...checked('GET /:chit_id/disputes'), asy
 
   try {
     // B1 RLS: participant access check on own copy -> withEntity(me). T3: the chit's recipients ride the same transaction (who a dispute may name).
-    const own = await withEntity(entity_id, async (db) => {
+    const ownCopy = await withEntity(entity_id, async (db) => {
       const access = await db.query(`SELECT entity_id FROM chit_status WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
       if (access.rows.length === 0) return null;
       // B3.10 + D4 — scoped: per-copy (b68): RLS returns MY OWN dispute copies for this chit
@@ -6314,13 +6314,13 @@ router.get('/:chit_id/disputes', auth, ...checked('GET /:chit_id/disputes'), asy
       const hdr = await db.query(`SELECT all_recipients FROM chit_header WHERE chit_id = $1 AND entity_id = $2 LIMIT 1`, [chit_id, entity_id]);
       return { rows: result.rows, recipients: (hdr.rows[0] && hdr.rows[0].all_recipients) || [] };
     });
-    if (!own) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') }); /* S35 */
+    if (!ownCopy) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') }); /* S35 */
     const me = railActions.meOf(req);
     // evidence_snapshot is PII — expose presence only; roster surfaced as participants
-    const disputes = await finishDisputes(own.rows, entity_id, me);
+    const disputes = await finishDisputes(ownCopy.rows, entity_id, me);
     /* T3: who a new dispute may name — everyone on the chit but me, once each (the raise route ticks these as participant_entity_ids) */
     const seen = {},
-      raise_parties = (Array.isArray(own.recipients) ? own.recipients : [])
+      raise_parties = (Array.isArray(ownCopy.recipients) ? ownCopy.recipients : [])
         .filter((item) => item && item.entity_id && item.entity_id !== entity_id && !seen[item.entity_id] && (seen[item.entity_id] = 1))
         .map((item) => ({ entity_id: item.entity_id, display_name: item.display_name || null, role: item.role || null }));
     res.json({
@@ -6774,13 +6774,13 @@ router.post('/:chit_id/archive', auth, ...checked('POST /:chit_id/archive'), asy
     await withEntity(entity_id, async (db) => {
       const verdict = railActions.canHousekeep('archive', { open_disputes: await disputeMay.openOn(db, chit_id, entity_id) });
       if (!verdict.ok) return problem(req, res, railSaid(railActions.housekeepRefusalOf(verdict)));
-      const r = await db.query(
+      const archiveResult = await db.query(
         `UPDATE chit_status SET archived_at = NOW(), updated_at = NOW()
           WHERE chit_id = $1 AND entity_id = $2 AND deleted_at IS NULL AND archived_at IS NULL
           RETURNING chit_id`,
         [chit_id, entity_id]
       );
-      if (r.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or already archived' }, 'NOT_FOUND') });
+      if (archiveResult.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or already archived' }, 'NOT_FOUND') });
       res.json({ message: 'Chit archived', chit_id });
     });
   } catch (err) {
@@ -6812,13 +6812,13 @@ router.post('/:chit_id/unread', auth, ...checked('POST /:chit_id/unread'), async
   try {
     const entity_id = entityId(req);
     // B1 RLS: caller acts only on its own copy -> withEntity(me).
-    const r = await withEntity(entity_id, (db) =>
+    const unreadResult = await withEntity(entity_id, (db) =>
       db.query(`UPDATE chit_status SET read_at = NULL, updated_at = NOW() WHERE chit_id = $1 AND entity_id = $2 RETURNING chit_id`, [
         req.params.chit_id,
         entity_id
       ])
     );
-    if (r.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found' }, 'NOT_FOUND') });
+    if (unreadResult.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found' }, 'NOT_FOUND') });
     res.json({ message: 'Marked unread', chit_id: req.params.chit_id });
   } catch (err) {
     problem(req, res, failed(err, req, 'Mark-unread failed'));
@@ -6831,7 +6831,7 @@ router.post('/:chit_id/unarchive', auth, ...checked('POST /:chit_id/unarchive'),
   try {
     const entity_id = entityId(req);
     // B1 RLS: caller acts only on its own copy -> withEntity(me).
-    const r = await withEntity(entity_id, (db) =>
+    const unarchiveResult = await withEntity(entity_id, (db) =>
       db.query(
         `UPDATE chit_status SET archived_at = NULL, updated_at = NOW()
         WHERE chit_id = $1 AND entity_id = $2 AND archived_at IS NOT NULL
@@ -6839,7 +6839,7 @@ router.post('/:chit_id/unarchive', auth, ...checked('POST /:chit_id/unarchive'),
         [req.params.chit_id, entity_id]
       )
     );
-    if (r.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or not archived' }, 'NOT_FOUND') });
+    if (unarchiveResult.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or not archived' }, 'NOT_FOUND') });
     res.json({ message: 'Chit restored', chit_id: req.params.chit_id });
   } catch (err) {
     problem(req, res, failed(err, req, 'Unarchive failed'));
@@ -6857,13 +6857,13 @@ router.post('/:chit_id/restore', auth, ...checked('POST /:chit_id/restore'), asy
     const action_by_name = req.identity.display_name;
     // B1 RLS: caller restores only its own copy -> withEntity(me).
     await withEntity(entity_id, async (db) => {
-      const r = await db.query(
+      const restoreResult = await db.query(
         `UPDATE chit_status SET deleted_at = NULL, updated_at = NOW()
         WHERE chit_id = $1 AND entity_id = $2 AND deleted_at IS NOT NULL
         RETURNING chit_id`,
         [chit_id, entity_id]
       );
-      if (r.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found in Trash' }, 'NOT_FOUND') });
+      if (restoreResult.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found in Trash' }, 'NOT_FOUND') });
       await db.query(
         `INSERT INTO state_log (chit_id, entity_id, action, action_by_identity_id, action_by_display_name, detail)
        VALUES ($1, $2, 'restored', $3, $4, $5)`,
@@ -7004,17 +7004,17 @@ router.put('/:chit_id/void', auth, ...checked('PUT /:chit_id/void'), trimmedBody
     const entity_id = entityId(req);
     const reason = sanitise(req.body.reason);
 
-    // B1 RLS: sender check on own copy -> withEntity(me).
-    const own = await withEntity(entity_id, (db) =>
+    // B1 RLS: sender check on own copy -> withEntity(viewer).
+    const ownCopy = await withEntity(entity_id, (db) =>
       db.query(`SELECT sender_entity_id FROM chit_header WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id])
     );
-    const notYours = voidRefusal(own.rows[0], entity_id);
+    const notYours = voidRefusal(ownCopy.rows[0], entity_id);
     if (notYours) return problem(req, res, notYours);
 
     // Void = the sender withdraws ITS OWN copy and REQUESTS cancellation from the recipients — never a cross-entity
-    // write. Each recipient acts on its own copy at its own will (it sees the flagged message below).
-    const me = railActions.meOf(req);
-    const gate = await withEntity(entity_id, (db) => withdrawOwnCopies(db, req, entity_id, chit_id, me, reason));
+    // write. Each recipient acts on its ownCopy copy at its own will (it sees the flagged message below).
+    const viewer = railActions.meOf(req);
+    const gate = await withEntity(entity_id, (db) => withdrawOwnCopies(db, req, entity_id, chit_id, viewer, reason));
     if (gate.refused) {
       return problem(req, res, withdrawRefusalSpec(gate.refused));
     }
