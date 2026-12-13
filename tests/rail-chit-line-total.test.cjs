@@ -5,6 +5,8 @@
  * Hand: 3 x 10.00 = 30.00 (the screen said 25.00) - 3 x 3.335 = 10.005 -> 10.01 half up - list_price 12 over price 10, 3 units = 30.00 (owed is the sold price) -
  * price 10, offer.off 2, 3 units = 28.00 - 2 x 11.00 (tax-inclusive AU shelf price) = 22.00 - JPY 3 x 33.5 = 100.5 -> 101.
  */
+const fs = require('fs');
+const path = require('path');
 const API = path.join(__dirname, '..');
 process.env.DATABASE_URL = '';
 process.env.NODE_ENV = 'test';
@@ -125,7 +127,11 @@ const keptOf = (r) => ((r.copies && (r.copies.find((c) => c.direction === 'sent'
   ok('discount 2: 28.00', lineTotal.lineTotalOf(mkLine({ discount: 2 }), 'INR') === 28);
   ok('AU tax-inclusive shelf price 2 x 11.00 = 22.00', lineTotal.lineTotalOf(mkLine({ quantity: 2, price: 11, gst_rate: 10 }), 'AUD') === 22);
   ok('JPY 3 x 33.5 = 100.5 -> 101 (no decimals)', lineTotal.lineTotalOf(mkLine({ price: 33.5 }), 'JPY') === 101);
-  ok('qty / unit_price names are read as the engine reads them', lineTotal.lineTotalOf({ qty: 3, unit_price: 10 }, 'INR') === 30);
+  const chitsSource = fs.readFileSync(path.join(API, 'routes', 'chits.js'), 'utf8');
+  const stepList = (chitsSource.match(/const SEND_STEPS = \[([\s\S]*?)\n\];/) || [])[1] || '';
+  ok('route pin: sendLineTotals runs before sendOffers in SEND_STEPS (the offers read the server total)', stepList.includes('sendLineTotals') && stepList.indexOf('sendLineTotals') < stepList.indexOf('sendOffers'));
+  ok('route pin: the send answer carries lineTotal.answerOf(sendState.corrected)', /lineTotal\.answerOf\(sendState\.corrected\)/.test(chitsSource));
+  ok('qty / unit_price names are read as the engine reads them',lineTotal.lineTotalOf({ qty: 3, unit_price: 10 }, 'INR') === 30);
   const r1 = lineTotal.restamp([mkLine({ line_id: 'a', total: 25 }), mkLine({ line_id: 'b', total: 30 }), mkLine({ line_id: 'c' }), mkLine({ line_id: 'd', removed: true, total: 1 })], { currency: 'INR' });
   ok('restamp: a (25) corrected to 30, b (30) untouched, c (none) filled, d removed left alone', J(r1.corrected) === '["a"]' && J(r1.filled) === '["c"]' && r1.lines.map((x) => x.total).join() === '30,30,30,1', J(r1));
   const r2 = lineTotal.restamp([mkLine({ line_id: 'a', total: 25 }), mkLine({ line_id: 'c' })], { currency: 'INR', counterBill: true });
