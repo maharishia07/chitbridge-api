@@ -43,7 +43,7 @@ const call = (port, p) => new Promise((done) => {
       const gold = JSON.parse(fs.readFileSync(GOLD, 'utf8'));
       ok('there is a golden of every request', Object.keys(gold).length === Object.keys(got).length, Object.keys(gold).join());
       /* PG-1 (4 Dec 2026): the answer gained the page facts (total · limit · more · next) and, on the finance views, groups. Strip exactly those keys and the money is STILL byte for byte the answer before the move. */
-      const PAGE_KEYS = ['total', 'limit', 'more', 'next', 'groups'];
+      const PAGE_KEYS = ['total', 'limit', 'more', 'next', 'groups', 'side_groups']; /* side_groups: the plain list's group nets, added with the dues-nets lane */
       const withoutPage = (text) => { try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !Array.isArray(o.parties)) return text; PAGE_KEYS.forEach((k) => { delete o[k]; }); return JSON.stringify(o); } catch (e) { return text; } };
       Object.keys(got).forEach((u) => ok(u + ' answers byte for byte as before the move (less the page keys)', gold[u] && gold[u].status === got[u].status && gold[u].body === withoutPage(got[u].body), got[u].body.slice(0, 200)));
       const page = JSON.parse(got['/dues'].body);
