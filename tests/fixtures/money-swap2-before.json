@@ -1,0 +1,682 @@
+{
+ "paidSinceClose": {
+  "value": {
+   "since": {
+    "gst": 150,
+    "cess": 3
+   },
+   "sinceRcm": {
+    "gst": 7
+   }
+  }
+ },
+ "subtractPaidSince": {
+  "value": {
+   "still_to_pay_minor": {
+    "gst_minor": 50,
+    "cess_minor": 0
+   },
+   "rcm_minor": {
+    "gst": 20
+   },
+   "paid_since_close_minor": {
+    "gst_minor": 150,
+    "cess_minor": 3
+   },
+   "still_to_pay_total_minor": 58
+  }
+ },
+ "subtractNothingPaid": {
+  "value": {
+   "still_to_pay_minor": {
+    "gst_minor": 200,
+    "cess_minor": 0
+   },
+   "rcm_minor": {
+    "gst": 20
+   },
+   "paid_since_close_minor": {
+    "gst_minor": 0,
+    "cess_minor": 0
+   },
+   "still_to_pay_total_minor": 215
+  }
+ },
+ "subtractOverpaid": {
+  "value": {
+   "still_to_pay_minor": {
+    "gst_minor": 0,
+    "cess_minor": 0
+   },
+   "rcm_minor": {
+    "gst": 20
+   },
+   "paid_since_close_minor": {
+    "gst_minor": 400,
+    "cess_minor": 9
+   },
+   "still_to_pay_total_minor": 0
+  }
+ },
+ "subtractNoStill": {
+  "value": {
+   "still_to_pay_minor": {
+    "gst_minor": 0,
+    "cess_minor": 0
+   },
+   "rcm_minor": {
+    "gst": 20
+   },
+   "paid_since_close_minor": {
+    "gst_minor": 10,
+    "cess_minor": 0
+   },
+   "still_to_pay_total_minor": 15
+  }
+ },
+ "adjustWaiting": {
+  "value": [
+   {
+    "code": "5000",
+    "role": "purchases",
+    "dr_minor": 0,
+    "cr_minor": 0
+   },
+   {
+    "code": "2310",
+    "role": "gst_paid",
+    "dr_minor": 0,
+    "cr_minor": 400
+   },
+   {
+    "code": "2310",
+    "role": "gst_paid_waiting",
+    "name": "Credit waiting for a tax invoice",
+    "dr_minor": 1500,
+    "cr_minor": 0
+   }
+  ]
+ },
+ "adjustClaimedLater": {
+  "value": [
+   {
+    "code": "5000",
+    "role": "purchases",
+    "name": "Purchases",
+    "dr_minor": 15000,
+    "cr_minor": 0
+   },
+   {
+    "code": "2310",
+    "role": "gst_paid",
+    "name": "GST paid",
+    "dr_minor": 1500,
+    "cr_minor": 0
+   }
+  ]
+ },
+ "adjustEarlierClaimedHere": {
+  "value": [
+   {
+    "code": "5000",
+    "role": "purchases",
+    "dr_minor": 0,
+    "cr_minor": 0
+   },
+   {
+    "code": "2310",
+    "role": "gst_paid",
+    "dr_minor": 0,
+    "cr_minor": 400
+   }
+  ]
+ },
+ "adjustReturnAgainstWaiting": {
+  "value": [
+   {
+    "code": "5000",
+    "role": "purchases",
+    "dr_minor": 0,
+    "cr_minor": 0
+   },
+   {
+    "code": "2310",
+    "role": "gst_paid",
+    "dr_minor": 0,
+    "cr_minor": 0
+   },
+   {
+    "code": "2310",
+    "role": "gst_paid_waiting",
+    "name": "Credit waiting for a tax invoice",
+    "dr_minor": 1500,
+    "cr_minor": 0
+   }
+  ]
+ },
+ "suspenseNote": {
+  "value": [
+   [
+    "Suspense will hold A$5,700.00 debit. A$2,200.00 debit of it clears when the open invoices and bills are moved in. This stays until you move it: Unknown Ledger A$3,500.00 debit (not moved in). Add the ledger under Shop ledgers, then move the amount from Suspense to it with a journal."
+   ],
+   [
+    "Suspense holds A$5,700.00 debit. A$2,200.00 debit of it clears when the open invoices and bills are moved in. This stays until you move it: Unknown Ledger A$3,500.00 debit (not moved in). Add the ledger under Shop ledgers, then move the amount from Suspense to it with a journal."
+   ],
+   [],
+   []
+  ]
+ },
+ "excessWarning": {
+  "value": [
+   {
+    "code": "excess",
+    "over_minor": 30000,
+    "over_words": "A$300.00",
+    "words": "A$800.00 is more than the A$500.00 open — A$300.00 would be kept as an advance from Bob."
+   },
+   {
+    "code": "excess",
+    "over_minor": 80001,
+    "over_words": "A$800.01",
+    "words": "A$800.01 is more than the A$0.00 open — A$800.01 would stay with Acme as an advance."
+   }
+  ]
+ },
+ "overlayBooks": {
+  "value": [
+   1680.07
+  ]
+ },
+ "adviceBody": {
+  "value": {
+   "words": "Shop received A$500.00 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00) · A$200.00 as an advance.",
+   "body": {
+    "recipients": [],
+    "purpose": "general",
+    "manual_subject": "Payment advice R-1",
+    "client_ref": "advice:pay:p1",
+    "line_items": [
+     {
+      "particulars": "Bill bill:1",
+      "quantity": 1,
+      "unit": "bill",
+      "price": 300,
+      "total": 300,
+      "currency": "AUD",
+      "ref_chit_id": "bill:1",
+      "bill_no": null,
+      "applied": 300,
+      "applied_minor": 30000
+     }
+    ],
+    "business_json": {
+     "kind": "payment_advice",
+     "currency": "AUD",
+     "payment_advice": {
+      "action": "received",
+      "adviser_payment_id": "p1",
+      "adviser_entry_no": "R-1",
+      "amount": 500,
+      "amount_minor": 50000,
+      "currency": "AUD",
+      "mode": "upi",
+      "reference": null,
+      "paid_on": "2026-11-04",
+      "applied_minor": 30000,
+      "on_account": 200,
+      "on_account_minor": 20000,
+      "collected_by": null,
+      "reverses_advice_chit_id": null,
+      "words": "Shop received A$500.00 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00) · A$200.00 as an advance."
+     }
+    }
+   },
+   "share": {
+    "text": "Shop received A$500.00 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00) · A$200.00 as an advance.",
+    "wa": "https://wa.me/?text=Shop%20received%20A%24500.00%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00)%20%C2%B7%20A%24200.00%20as%20an%20advance.",
+    "mailto": "mailto:?subject=Payment%20advice%20R-1%20%E2%80%94%20Shop&body=Shop%20received%20A%24500.00%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00)%20%C2%B7%20A%24200.00%20as%20an%20advance."
+   },
+   "to": "Bob"
+  }
+ },
+ "adviceBodyOnAccountGiven": {
+  "value": {
+   "words": "Shop received A$500.00 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00) · A$120.00 as an advance.",
+   "body": {
+    "recipients": [],
+    "purpose": "general",
+    "manual_subject": "Payment advice R-1",
+    "client_ref": "advice:pay:p1",
+    "line_items": [
+     {
+      "particulars": "Bill bill:1",
+      "quantity": 1,
+      "unit": "bill",
+      "price": 300,
+      "total": 300,
+      "currency": "AUD",
+      "ref_chit_id": "bill:1",
+      "bill_no": null,
+      "applied": 300,
+      "applied_minor": 30000
+     }
+    ],
+    "business_json": {
+     "kind": "payment_advice",
+     "currency": "AUD",
+     "payment_advice": {
+      "action": "received",
+      "adviser_payment_id": "p1",
+      "adviser_entry_no": "R-1",
+      "amount": 500,
+      "amount_minor": 50000,
+      "currency": "AUD",
+      "mode": "upi",
+      "reference": null,
+      "paid_on": "2026-11-04",
+      "applied_minor": 30000,
+      "on_account": 120,
+      "on_account_minor": 12000,
+      "collected_by": null,
+      "reverses_advice_chit_id": null,
+      "words": "Shop received A$500.00 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00) · A$120.00 as an advance."
+     }
+    }
+   },
+   "share": {
+    "text": "Shop received A$500.00 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00) · A$120.00 as an advance.",
+    "wa": "https://wa.me/?text=Shop%20received%20A%24500.00%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00)%20%C2%B7%20A%24120.00%20as%20an%20advance.",
+    "mailto": "mailto:?subject=Payment%20advice%20R-1%20%E2%80%94%20Shop&body=Shop%20received%20A%24500.00%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00)%20%C2%B7%20A%24120.00%20as%20an%20advance."
+   },
+   "to": "Bob"
+  }
+ },
+ "adviceBodyOverApplied": {
+  "value": {
+   "words": "Shop received A$200.00 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00).",
+   "body": {
+    "recipients": [],
+    "purpose": "general",
+    "manual_subject": "Payment advice R-1",
+    "client_ref": "advice:pay:p1",
+    "line_items": [
+     {
+      "particulars": "Bill bill:1",
+      "quantity": 1,
+      "unit": "bill",
+      "price": 300,
+      "total": 300,
+      "currency": "AUD",
+      "ref_chit_id": "bill:1",
+      "bill_no": null,
+      "applied": 300,
+      "applied_minor": 30000
+     }
+    ],
+    "business_json": {
+     "kind": "payment_advice",
+     "currency": "AUD",
+     "payment_advice": {
+      "action": "received",
+      "adviser_payment_id": "p1",
+      "adviser_entry_no": "R-1",
+      "amount": 200,
+      "amount_minor": 20000,
+      "currency": "AUD",
+      "mode": "upi",
+      "reference": null,
+      "paid_on": "2026-11-04",
+      "applied_minor": 30000,
+      "on_account": 0,
+      "on_account_minor": 0,
+      "collected_by": null,
+      "reverses_advice_chit_id": null,
+      "words": "Shop received A$200.00 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00)."
+     }
+    }
+   },
+   "share": {
+    "text": "Shop received A$200.00 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00).",
+    "wa": "https://wa.me/?text=Shop%20received%20A%24200.00%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00).",
+    "mailto": "mailto:?subject=Payment%20advice%20R-1%20%E2%80%94%20Shop&body=Shop%20received%20A%24200.00%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00)."
+   },
+   "to": "Bob"
+  }
+ },
+ "hostile": {
+  "paidFractionRow": {
+   "value": {
+    "since": {
+     "gst": 1.5
+    },
+    "sinceRcm": {}
+   }
+  },
+  "paidMissingRow": {
+   "value": {
+    "since": {
+     "gst": null
+    },
+    "sinceRcm": {}
+   }
+  },
+  "paidNaNRow": {
+   "value": {
+    "since": {
+     "gst": null
+    },
+    "sinceRcm": {}
+   }
+  },
+  "paidTextRow": {
+   "value": {
+    "since": {
+     "gst": "0abc"
+    },
+    "sinceRcm": {}
+   }
+  },
+  "subtractFraction": {
+   "value": {
+    "still_to_pay_minor": {
+     "gst_minor": 190.5,
+     "cess_minor": 0
+    },
+    "rcm_minor": {
+     "gst": 20
+    },
+    "paid_since_close_minor": {
+     "gst_minor": 10,
+     "cess_minor": 0
+    },
+    "still_to_pay_total_minor": 205.5
+   }
+  },
+  "subtractTextStill": {
+   "value": {
+    "still_to_pay_minor": {
+     "gst_minor": null,
+     "cess_minor": 0
+    },
+    "rcm_minor": {
+     "gst": 20
+    },
+    "paid_since_close_minor": {
+     "gst_minor": 10,
+     "cess_minor": 0
+    },
+    "still_to_pay_total_minor": null
+   }
+  },
+  "adjustMissingRowFigure": {
+   "value": [
+    {
+     "code": "2310",
+     "role": "gst_paid",
+     "dr_minor": null,
+     "cr_minor": 0
+    },
+    {
+     "code": "5000",
+     "role": "purchases",
+     "dr_minor": -14999,
+     "cr_minor": 0
+    },
+    {
+     "code": "2310",
+     "role": "gst_paid_waiting",
+     "name": "Credit waiting for a tax invoice",
+     "dr_minor": 1500,
+     "cr_minor": 0
+    }
+   ]
+  },
+  "adjustFractionLine": {
+   "value": [
+    {
+     "code": "5000",
+     "role": "purchases",
+     "dr_minor": 15000,
+     "cr_minor": 0
+    },
+    {
+     "code": "2310",
+     "role": "gst_paid",
+     "dr_minor": 1489.5,
+     "cr_minor": 400
+    },
+    {
+     "code": "2310",
+     "role": "gst_paid_waiting",
+     "name": "Credit waiting for a tax invoice",
+     "dr_minor": 1500,
+     "cr_minor": 0
+    }
+   ]
+  },
+  "adjustMissingCr": {
+   "value": [
+    {
+     "code": "2310",
+     "role": "gst_paid",
+     "dr_minor": -1500,
+     "cr_minor": null
+    },
+    {
+     "code": "5000",
+     "role": "purchases",
+     "name": "Purchases",
+     "dr_minor": -15000,
+     "cr_minor": 0
+    },
+    {
+     "code": "2310",
+     "role": "gst_paid_waiting",
+     "name": "Credit waiting for a tax invoice",
+     "dr_minor": 1500,
+     "cr_minor": 0
+    }
+   ]
+  },
+  "noteControlMissing": {
+   "value": [
+    "Suspense will hold A$1.00 debit."
+   ]
+  },
+  "noteControlFraction": {
+   "value": [
+    "Suspense will hold A$1.00 debit. A$0.11 debit of it clears when the open invoices and bills are moved in."
+   ]
+  },
+  "excessNaNAmount": {
+   "value": {
+    "code": "excess",
+    "over_minor": null,
+    "over_words": "",
+    "words": " is more than the A$500.00 open —  would be kept as an advance from Bob."
+   }
+  },
+  "excessMissingOpen": {
+   "value": {
+    "code": "excess",
+    "over_minor": null,
+    "over_words": "",
+    "words": "A$800.00 is more than the  open —  would be kept as an advance from Bob."
+   }
+  },
+  "excessTextOpen": {
+   "value": {
+    "code": "excess",
+    "over_minor": null,
+    "over_words": "",
+    "words": "A$800.00 is more than the  open —  would be kept as an advance from Bob."
+   }
+  },
+  "overlayFractionDay": {
+   "value": [
+    1.01
+   ]
+  },
+  "overlayTextDay": {
+   "value": [
+    null
+   ]
+  },
+  "adviceNoAmount": {
+   "value": {
+    "words": "Shop received  by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00).",
+    "body": {
+     "recipients": [],
+     "purpose": "general",
+     "manual_subject": "Payment advice R-1",
+     "client_ref": "advice:pay:p1",
+     "line_items": [
+      {
+       "particulars": "Bill bill:1",
+       "quantity": 1,
+       "unit": "bill",
+       "price": 300,
+       "total": 300,
+       "currency": "AUD",
+       "ref_chit_id": "bill:1",
+       "bill_no": null,
+       "applied": 300,
+       "applied_minor": 30000
+      }
+     ],
+     "business_json": {
+      "kind": "payment_advice",
+      "currency": "AUD",
+      "payment_advice": {
+       "action": "received",
+       "adviser_payment_id": "p1",
+       "adviser_entry_no": "R-1",
+       "amount": null,
+       "amount_minor": null,
+       "currency": "AUD",
+       "mode": "upi",
+       "reference": null,
+       "paid_on": "2026-11-04",
+       "applied_minor": 30000,
+       "on_account": null,
+       "on_account_minor": null,
+       "collected_by": null,
+       "reverses_advice_chit_id": null,
+       "words": "Shop received  by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00)."
+      }
+     }
+    },
+    "share": {
+     "text": "Shop received  by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00).",
+     "wa": "https://wa.me/?text=Shop%20received%20%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00).",
+     "mailto": "mailto:?subject=Payment%20advice%20R-1%20%E2%80%94%20Shop&body=Shop%20received%20%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00)."
+    },
+    "to": "Bob"
+   }
+  },
+  "adviceNullAmount": {
+   "value": {
+    "words": "Shop received  by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00).",
+    "body": {
+     "recipients": [],
+     "purpose": "general",
+     "manual_subject": "Payment advice R-1",
+     "client_ref": "advice:pay:p1",
+     "line_items": [
+      {
+       "particulars": "Bill bill:1",
+       "quantity": 1,
+       "unit": "bill",
+       "price": 300,
+       "total": 300,
+       "currency": "AUD",
+       "ref_chit_id": "bill:1",
+       "bill_no": null,
+       "applied": 300,
+       "applied_minor": 30000
+      }
+     ],
+     "business_json": {
+      "kind": "payment_advice",
+      "currency": "AUD",
+      "payment_advice": {
+       "action": "received",
+       "adviser_payment_id": "p1",
+       "adviser_entry_no": "R-1",
+       "amount": 0,
+       "amount_minor": 0,
+       "currency": "AUD",
+       "mode": "upi",
+       "reference": null,
+       "paid_on": "2026-11-04",
+       "applied_minor": 30000,
+       "on_account": 0,
+       "on_account_minor": 0,
+       "collected_by": null,
+       "reverses_advice_chit_id": null,
+       "words": "Shop received  by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00)."
+      }
+     }
+    },
+    "share": {
+     "text": "Shop received  by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00).",
+     "wa": "https://wa.me/?text=Shop%20received%20%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00).",
+     "mailto": "mailto:?subject=Payment%20advice%20R-1%20%E2%80%94%20Shop&body=Shop%20received%20%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00)."
+    },
+    "to": "Bob"
+   }
+  },
+  "adviceFractionAmount": {
+   "value": {
+    "words": "Shop received A$500.01 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00) · A$200.01 as an advance.",
+    "body": {
+     "recipients": [],
+     "purpose": "general",
+     "manual_subject": "Payment advice R-1",
+     "client_ref": "advice:pay:p1",
+     "line_items": [
+      {
+       "particulars": "Bill bill:1",
+       "quantity": 1,
+       "unit": "bill",
+       "price": 300,
+       "total": 300,
+       "currency": "AUD",
+       "ref_chit_id": "bill:1",
+       "bill_no": null,
+       "applied": 300,
+       "applied_minor": 30000
+      }
+     ],
+     "business_json": {
+      "kind": "payment_advice",
+      "currency": "AUD",
+      "payment_advice": {
+       "action": "received",
+       "adviser_payment_id": "p1",
+       "adviser_entry_no": "R-1",
+       "amount": 500.005,
+       "amount_minor": 50000.5,
+       "currency": "AUD",
+       "mode": "upi",
+       "reference": null,
+       "paid_on": "2026-11-04",
+       "applied_minor": 30000,
+       "on_account": 200.005,
+       "on_account_minor": 20000.5,
+       "collected_by": null,
+       "reverses_advice_chit_id": null,
+       "words": "Shop received A$500.01 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00) · A$200.01 as an advance."
+      }
+     }
+    },
+    "share": {
+     "text": "Shop received A$500.01 by UPI from you on 4 Nov 2026 for bill bill:1 (A$300.00) · A$200.01 as an advance.",
+     "wa": "https://wa.me/?text=Shop%20received%20A%24500.01%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00)%20%C2%B7%20A%24200.01%20as%20an%20advance.",
+     "mailto": "mailto:?subject=Payment%20advice%20R-1%20%E2%80%94%20Shop&body=Shop%20received%20A%24500.01%20by%20UPI%20from%20you%20on%204%20Nov%202026%20for%20bill%20bill%3A1%20(A%24300.00)%20%C2%B7%20A%24200.01%20as%20an%20advance."
+    },
+    "to": "Bob"
+   }
+  }
+ }
+}
