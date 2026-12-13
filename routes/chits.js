@@ -5252,7 +5252,7 @@ function overlayPicks(found, shortlist) {
 router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalogue-overlay'), async (req, res) => {
   try {
     const entity_id = entityId(req);
-    const q = textOf(req.query.q);
+    const searchText = textOf(req.query.q);
     const cat = await itemmatch.loadCatalogue(entity_id);
     /* No catalogue is a normal state, not an error — the farmer sending "milk 10 l" has none, and the amend box
        must still work as free text. Saying so explicitly stops the UI inventing an empty picker. */
@@ -5298,15 +5298,15 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
         })
         .filter(Boolean);
 
-    const m = q ? itemmatch.match(q, req.query.comment || '', cat) : null;
-    const nq = itemmatch.norm(q), picks = overlayPicks(m, shortlist);
+    const m = searchText ? itemmatch.match(searchText, req.query.comment || '', cat) : null;
+    const normalizedQuery = itemmatch.norm(searchText), picks = overlayPicks(m, shortlist);
     const items = (
-      nq
+      normalizedQuery
         ? cat.items.filter(
             (item) =>
-              itemmatch.norm(item.name).includes(nq) ||
-              nq.includes(itemmatch.norm(item.name)) ||
-              item.synonyms.some((entry) => entry.includes(nq) || nq.includes(entry))
+              itemmatch.norm(item.name).includes(normalizedQuery) ||
+              normalizedQuery.includes(itemmatch.norm(item.name)) ||
+              item.synonyms.some((entry) => entry.includes(normalizedQuery) || normalizedQuery.includes(entry))
           )
         : cat.items
     )
@@ -5525,15 +5525,15 @@ router.delete('/:chit_id/payment', auth, payOnce, ...checked('DELETE /:chit_id/p
     /* the books' record is not undone by clearing the mark (drift D1): name the entry, so the owner reverses it there — never silently */
     let books = null;
     try {
-      const S = require('../lib/books-store');
+      const booksStore = require('../lib/books-store');
       books = await withEntity(entity_id, async (db) => {
         /* H2: every press the chit recorded (chitpay:<chit> and chitpay:<chit>:<ref>), each named by its entry */
-        const mine = await S.paymentsOfChit(db, entity_id, req.params.chit_id);
+        const mine = await booksStore.paymentsOfChit(db, entity_id, req.params.chit_id);
         if (!mine.length) return null;
         const named = [];
         for (const p of mine) {
-          const en = await S.entryBySource(db, entity_id, 'pay:' + p.payment_id);
-          named.push({ payment_id: p.payment_id, entry_no: en ? en.entry_no : null });
+          const bookEntry = await booksStore.entryBySource(db, entity_id, 'pay:' + p.payment_id);
+          named.push({ payment_id: p.payment_id, entry_no: bookEntry ? bookEntry.entry_no : null });
         }
         const entryNumbers = named.map((x) => x.entry_no).filter(Boolean);
         return {
@@ -6139,18 +6139,18 @@ router.post(
       await ctpReturn.ensureShadows(entity_id, chit_id); // RAIL-106: a party on another installation is a participant here (its shadow row), so the roster below can hold it
 
       // C2 (Athi): raising on an already-CLOSED chit is allowed but flagged with a warning (bring back to Act if needed).
-      const _cs = access.rows[0].current_status;
+      const currentStatus = access.rows[0].current_status;
       const closedWarning =
-        _cs === 'completed' || _cs === 'cancelled'
-          ? `This chit is already ${_cs} — the dispute is raised anyway. Bring it back to Act if it needs work.`
+        currentStatus === 'completed' || currentStatus === 'cancelled'
+          ? `This chit is already ${currentStatus} — the dispute is raised anyway. Bring it back to Act if it needs work.`
           : null;
       // B3 (Athi): dispute records + messages carry the ENTITY's name; the acting actor stays as provenance in the timeline.
       let entityName = display_name;
       if (req.identity.parent_entity_id) {
-        const _e = await boundRead(query, entity_id, 'SELECT display_name FROM identities WHERE identity_id = $1', [entity_id]).catch(
+        const nameRead = await boundRead(query, entity_id, 'SELECT display_name FROM identities WHERE identity_id = $1', [entity_id]).catch(
           cbLog.orElse('chits POST /:chit_id/disputes: the read failed — answered with none', { rows: [] })
         );
-        if (_e.rows[0] && _e.rows[0].display_name) entityName = _e.rows[0].display_name;
+        if (nameRead.rows[0] && nameRead.rows[0].display_name) entityName = nameRead.rows[0].display_name;
       }
 
       // 2. can't target yourself
@@ -6352,19 +6352,19 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
   const entity_id = entityId(req);
   try {
     // B1 RLS: own-copy reads (status/header/detail) -> withEntity(me).
-    const rls = await withEntity(entity_id, async (db) => {
+    const readResult = await withEntity(entity_id, async (db) => {
       const access = await db.query(`SELECT 1 FROM chit_status WHERE chit_id=$1 AND entity_id=$2`, [chit_id, entity_id]);
       if (access.rows.length === 0) return null;
       const nestedHdr = await db.query(`SELECT auto_subject, schema_version FROM chit_header WHERE chit_id=$1 AND entity_id=$2`, [chit_id, entity_id]);
       const nestedDet = await db.query(`SELECT line_items FROM chit_detail WHERE chit_id=$1 AND entity_id=$2`, [chit_id, entity_id]);
-      return { hdr: nestedHdr, det: nestedDet };
+      return { chitHeader: nestedHdr, chitDetail: nestedDet };
     });
-    if (!rls) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') }); /* S35: as GET /:chit_id/messages */
-    const { hdr, det } = rls;
+    if (!readResult) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') }); /* S35: as GET /:chit_id/messages */
+    const { chitHeader, chitDetail } = readResult;
     let itemLabel = null;
     try {
-      const raw = det.rows[0]?.line_items;
-      const li = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : [];
+      const rawLines = chitDetail.rows[0]?.line_items;
+      const li = rawLines ? (typeof rawLines === 'string' ? JSON.parse(rawLines) : rawLines) : [];
       if (Array.isArray(li) && li.length) {
         itemLabel =
           li
@@ -6408,7 +6408,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
       coordinate: {
         party: x.target_display_name || 'all parties',
         line_item: itemLabel,
-        schema_version: hdr.rows[0]?.schema_version ?? null
+        schema_version: chitHeader.rows[0]?.schema_version ?? null
       },
       // route → how it is handled
       routing: { scope: x.scope, mode: x.mode, answerable: x.answerable },
@@ -6416,7 +6416,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
       proof: { evidence_captured: x.has_evidence, arose_from: x.via }
     }));
 
-    res.json({ chit_id, chit_subject: hdr.rows[0]?.auto_subject || null, diagnoses, count: diagnoses.length });
+    res.json({ chit_id, chit_subject: chitHeader.rows[0]?.auto_subject || null, diagnoses, count: diagnoses.length });
   } catch (err) {
     if (err.message.includes('chit_disputes')) return res.json({ chit_id, chit_subject: null, diagnoses: [], count: 0 });
     console.error('Diagnosis error:', err.message);
@@ -6455,16 +6455,16 @@ router.put(
       if (dispute.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Dispute not found' }, 'NOT_FOUND') });
 
       const d = dispute.rows[0];
-      /* T3-DISPUTES-ASSIST: the SAME verdict GET answers as actions.resolve (lib/dispute-may) — the status codes and words unchanged, `why` added */
-      const may = disputeMay.resolve(railActions.can({ held: true }, railActions.meOf(req), 'dispute'), {
+      /* T3-DISPUTES-ASSIST: the SAME verdict GET answers as actions.resolve (lib/dispute-mayRaise) — the status codes and words unchanged, `why` added */
+      const mayRaise = disputeMay.resolve(railActions.can({ held: true }, railActions.meOf(req), 'dispute'), {
         open: d.status === 'open',
         raisedByMe: d.raised_by_entity_id === entity_id
       });
-      if (!may.ok && may.why === 'already_resolved') return problem(req, res, { status: 400, ...said({ error: 'Dispute already resolved', why: may.why }, 'DISPUTE_ALREADY_RESOLVED') });
-      if (!may.ok && may.why === 'not_raiser') {
-        return problem(req, res, { status: 403, ...said({ error: 'Forbidden', message: 'Only the entity that raised the dispute can resolve it', why: may.why }, 'CHIT_NOT_PERMITTED') });
+      if (!mayRaise.ok && mayRaise.why === 'already_resolved') return problem(req, res, { status: 400, ...said({ error: 'Dispute already resolved', why: mayRaise.why }, 'DISPUTE_ALREADY_RESOLVED') });
+      if (!mayRaise.ok && mayRaise.why === 'not_raiser') {
+        return problem(req, res, { status: 403, ...said({ error: 'Forbidden', message: 'Only the entity that raised the dispute can resolve it', why: mayRaise.why }, 'CHIT_NOT_PERMITTED') });
       }
-      if (!may.ok) return problem(req, res, { status: 403, ...said({ error: 'Not permitted', message: may.say, why: may.why }, 'CHIT_NOT_PERMITTED') });
+      if (!mayRaise.ok) return problem(req, res, { status: 403, ...said({ error: 'Not permitted', message: mayRaise.say, why: mayRaise.why }, 'CHIT_NOT_PERMITTED') });
 
       /* ⭐ N02 / I2 — the body's target_entity_id becomes the notice list below, so it must be a PARTY on this dispute's roster.
          The definer only checks chit membership; an unchecked id would hand an outsider "Dispute resolved — <category>: <note>". */
@@ -6885,12 +6885,12 @@ router.delete('/:chit_id/purge', auth, ...checked('DELETE /:chit_id/purge'), asy
     const entity_id = entityId(req);
     // B1 RLS: caller purges only its own draft copy -> withEntity(me) (was withTransaction).
     await withEntity(entity_id, async (db) => {
-      const chk = await db.query(`SELECT role, created_by_actor_id FROM chit_header WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
-      if (chk.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Draft not found' }, 'NOT_FOUND') });
+      const roleRead = await db.query(`SELECT role, created_by_actor_id FROM chit_header WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
+      if (roleRead.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Draft not found' }, 'NOT_FOUND') });
       /* W2-RAIL R2: the same draft rule the trash door now enforces (canHousekeep: a sent/received copy → 409 co_held_record) */
-      const verdict = railActions.canHousekeep('purge', { role: chk.rows[0].role, open_disputes: await disputeMay.openOn(db, chit_id, entity_id) });
+      const verdict = railActions.canHousekeep('purge', { role: roleRead.rows[0].role, open_disputes: await disputeMay.openOn(db, chit_id, entity_id) });
       if (!verdict.ok) return problem(req, res, railSaid(railActions.housekeepRefusalOf(verdict)));
-      if (chk.rows[0].created_by_actor_id !== req.identity.identity_id)
+      if (roleRead.rows[0].created_by_actor_id !== req.identity.identity_id)
         return problem(req, res, { status: 403, ...said({ error: 'Forbidden', message: 'You can only delete drafts you created.' }, 'CHIT_NOT_PERMITTED') });
       await db.query(`DELETE FROM chit_messages WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]); // per-entity: my own copies only
       await db.query(`DELETE FROM state_log  WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
