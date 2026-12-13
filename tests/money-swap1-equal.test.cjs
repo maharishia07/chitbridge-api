@@ -105,9 +105,11 @@ const PINS = [
   ['lib/books-period-taxed.js', /MoneyOps\.addMinor\(sums\.cr, Number\(line\.cr_minor\), pack\.currency\)/, /sums\.cr \+= /],
   ['lib/books-period-taxed.js', /leftOutMinor = MoneyOps\.diffMinor\(mine\.dr, mine\.cr, ctx\.pack\.currency\)/, /leftOutMinor = mine\.dr - mine\.cr/],
   ['lib/books-period-taxed.js', /MoneyOps\.diffMinor\(ledgerMinor, leftOutMinor, ctx\.pack\.currency\) === returnMinor/, /ledgerMinor - leftOutMinor ===/],
+  ['lib/books-remit-heads.js', /moneyOps\.sumMinor\(Object\.keys\(owed\), pack\.currency/, /Object\.keys\(owed\)\.reduce\(/],
+  ['lib/books-remit-heads.js', /moneyOps\.addMinor\(answer\.payable_minor, total, pack\.currency\)/, /answer\.payable_minor \+ total/],
   ['lib/books-suspense.js', /MoneyOps\.diffMinor\(Math\.abs\(signed\), Math\.abs\(netMinor\), currency\)/, /Math\.abs\(signed\) - Math\.abs\(netMinor\)/],
   ['lib/home-facts-finance.js', /moneyOps\.sumMinor\(dueList, currency, \(item\) => helpers\.toNumber\(item\.amount\)\)/, /dueList\.reduce\(\(total, item\)/],
-  ['lib/books-remit-heads.js', /moneyOps\.sumMinor\(remitHeadsOf\(pack\), currency, \(item\) => named\.output\[item\.head\] \|\| 0\)/, /remitHeadsOf\(pack\)\.reduce\(\(sum, item\)/]
+  ['lib/books-remit-heads.js', /moneyOps\.sumMinor\(remitHeadsOf\(pack\), pack\.currency, \(item\) => named\.output\[item\.head\] \|\| 0\)/, /remitHeadsOf\(pack\)\.reduce\(\(sum, item\)/]
 ];
 
 (async () => {
