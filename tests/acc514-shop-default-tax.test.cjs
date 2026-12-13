@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/acc514-shop-default-tax.test.cjs — ACC-514 (Athi 11 Dec 2026): THE TAX A NEW INVOICE OR BILL STARTS ON (lib/default-tax-rate.js shopDefaultOf).
  *
@@ -82,6 +83,21 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + n
   const same = bill('27AAACB2230M1ZP', '27'), other = bill('29AAACB2230M1ZP', '29');
   ok('hand: 1,180.00 inclusive at 18%, same state → taxable 1,000 · CGST 90 · SGST 90 · IGST 0', same.AssAmt === 1000 && same.CgstAmt === 90 && same.SgstAmt === 90 && same.IgstAmt === 0, JSON.stringify(same));
   ok('hand: the same invoice to another state → taxable 1,000 · IGST 180 · no CGST or SGST', other.AssAmt === 1000 && other.IgstAmt === 180 && other.CgstAmt === 0 && other.SgstAmt === 0, JSON.stringify(other));
+
+  /* the ONE pair of percent ↔ basis points (lib/policy-pack-default): every pack rate round-trips; a pack that names no rate answers the flag's own default, never India's */
+  const packDefault = require(path.join(HERE, 'lib', 'policy-pack-default'));
+  const rates = [0.25, 1.5, 3, 5, 7, 10, 15, 18, 40, 0.57];
+  ok('basis points: 0.25 → 25 · 1.5 → 150 · 18 → 1800 and back; every menu rate (and 0.57, 7) round-trips whole', packDefault.basisPointsOfRate(0.25) === 25 && packDefault.basisPointsOfRate(1.5) === 150 && packDefault.basisPointsOfRate(18) === 1800
+    && packDefault.rateOfBasisPoints(25) === 0.25 && packDefault.rateOfBasisPoints(150) === 1.5 && packDefault.rateOfBasisPoints(1800) === 18 && rates.every((rate) => packDefault.rateOfBasisPoints(packDefault.basisPointsOfRate(rate)) === rate), rates.map((rate) => packDefault.rateOfBasisPoints(packDefault.basisPointsOfRate(rate))).join());
+  const rateFlag = { packRate: true, def: null };
+  ok('the pack default is never India\'s: a pack that names no rate (US) answers the flag\'s own default (null), a known one answers its pack (IN 1800 · AU 1000)', packDefault.defaultOf(rateFlag, 'US') === null && packDefault.defaultOf(rateFlag, null) === null && packDefault.defaultOf(rateFlag, 'IN') === 1800 && packDefault.defaultOf(rateFlag, 'AU') === 1000);
+
+  /* the door: the grid takes the shop's starting tax through the caller's OWN query (the db query: it binds the read to the shop), fails closed on a shop that cannot be read */
+  shop = { country: 'AU', gstn: '12345678901', policy_flags: {}, tax_registration: said.regular };
+  const taxGrid = await billTax.gridWithShopDefault(grid(), 'e1', query);
+  ok('gridWithShopDefault: the tax_rate field starts on the shop\'s rate (AU 10) and no other field is touched', taxGrid.events[0].fields[1].default === '10' && taxGrid.events[0].fields[0].default === undefined && taxGrid.events[1].fields[0].default === undefined, JSON.stringify(taxGrid.events[0].fields));
+  const unread = await billTax.gridWithShopDefault(grid(), 'e1', async () => { throw new Error('db down'); });
+  ok('gridWithShopDefault: a shop that cannot be read leaves the grid as it was (the form keeps its own rule)', unread.events[0].fields[1].default === undefined);
 
   console.log('\n' + pass + ' ok, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;

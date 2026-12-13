@@ -1711,8 +1711,7 @@ const M = () => require('../lib/books-manual');
 // @does Nothing in -> we list the kinds of manual entry the shop can post and their fields -> the grid of events.
 router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, res) => {
   try {
-    const shopDefault = await require('../lib/default-tax-rate').shopDefaultOf(ctx(req), require('../db').queryFor(ctx(req))); /* ACC-514: the tax a new form starts on (one reader, fails open) */
-    const grid = require('../lib/books-manual-bill-tax').withShopDefault(M().catalogue(req.books), shopDefault);
+    const grid = await require('../lib/books-manual-bill-tax').gridWithShopDefault(M().catalogue(req.books), ctx(req), require('../db').query); /* ACC-514: the tax a new form starts on (one reader, fails open; the db query binds the read to the shop) */
     res.json({ events: grid.events, picks: grid.picks, pending: grid.pending, golden: grid.golden, may: { post: postVerdict(req) } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
