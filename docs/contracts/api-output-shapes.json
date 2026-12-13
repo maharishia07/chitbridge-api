@@ -3374,12 +3374,25 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["code", "open_minor", "currency", "since"],
+                  "required": [
+                    "code",
+                    "open_minor",
+                    "currency",
+                    "since"
+                  ],
                   "properties": {
-                    "code": { "type": "string" },
-                    "open_minor": { "type": "number" },
-                    "currency": { "type": "string" },
-                    "since": { "type": "string" }
+                    "code": {
+                      "type": "string"
+                    },
+                    "open_minor": {
+                      "type": "number"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "since": {
+                      "type": "string"
+                    }
                   },
                   "additionalProperties": false
                 }
@@ -4804,13 +4817,20 @@
           },
           "since": {},
           "sales_by_day": {},
-          "drcr_by_day": {}, "entries_by_day": {},
-          "needs": { "type": "number" },
+          "drcr_by_day": {},
+          "entries_by_day": {},
+          "needs": {
+            "type": "number"
+          },
           "needs_by_day": {},
-          "quiet": { "type": "number" },
+          "quiet": {
+            "type": "number"
+          },
           "quiet_by_day": {},
           "day_close": {},
-          "nothing_waiting": { "type": "boolean" }
+          "nothing_waiting": {
+            "type": "boolean"
+          }
         },
         "additionalProperties": false
       },
@@ -11126,6 +11146,31 @@
       "example": {
         "url": "/api/relationships/suppliers/dddddddd-dddd-4ddd-8ddd-dddddddddddd/catalogue"
       }
+    },
+    "GET /api/session/lock": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "has_pin",
+          "pin_length",
+          "idle_minutes"
+        ],
+        "properties": {
+          "has_pin": {
+            "type": "boolean"
+          },
+          "pin_length": {
+            "type": "number"
+          },
+          "idle_minutes": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": []
     },
     "GET /api/signin/devices": {
       "status": "200",
@@ -30057,6 +30102,57 @@
         }
       }
     },
+    "POST /api/session/pin": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 1,
+      "open": []
+    },
+    "POST /api/session/pin/remove": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 1,
+      "open": []
+    },
+    "POST /api/session/unlock": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 1,
+      "open": []
+    },
     "POST /api/signin/ask": {
       "status": "200",
       "schema": {
@@ -43217,6 +43313,23 @@
         "url": "/api/testing/trace",
         "body": {}
       }
+    },
+    "PUT /api/session/pin": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 1,
+      "open": []
     },
     "PUT /api/testing/cmdb/:ci": {
       "status": "200",

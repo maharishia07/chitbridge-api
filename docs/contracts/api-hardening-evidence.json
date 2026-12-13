@@ -647,6 +647,21 @@
   "POST /api/signin/pin": {
    "strict_input": true
   },
+  "GET /api/session/lock": {
+   "output_allowlist": true
+  },
+  "POST /api/session/pin": {
+   "strict_input": true
+  },
+  "PUT /api/session/pin": {
+   "strict_input": true
+  },
+  "POST /api/session/pin/remove": {
+   "strict_input": true
+  },
+  "POST /api/session/unlock": {
+   "strict_input": true
+  },
   "GET /api/keys": {
    "output_allowlist": true
   },

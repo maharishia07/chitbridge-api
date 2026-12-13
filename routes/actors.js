@@ -35,6 +35,7 @@ const actorEmail = async (id) => {
 };
 const devOtp = require('../lib/dev-otp'); // NEVER gate OTP exposure on process.env.DEV_OTP directly
 const identityAuth = require('../lib/identity-auth'); // [capability: sign-in] the one token issuer, entity or coassist
+const ACTOR_PIN = identityAuth.pinRule('actor'); // OWNER-LOCK L20: the one PIN length rule, never a bare 4 in a route
 const accessEvents = require('../lib/access-events'); // b172 — who changed whose access
 const schema = require('../lib/schema'); // b173 — deploy-before-migration column probe
 const access = require('../lib/access'); // b173 — the one place that knows what a level means (FX-L2C: the INSERT writes it)
@@ -725,8 +726,8 @@ router.put(
   '/change-pin',
   auth,
   [
-    body('current_pin').isLength({ min: 4, max: 4 }).isNumeric(),
-    body('new_pin').isLength({ min: 4, max: 4 }).isNumeric().bail().custom(identityAuth.notWeakPin),
+    body('current_pin').isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric(),
+    body('new_pin').isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric().bail().custom(identityAuth.notWeakPin),
     body('confirm_pin').custom((val, { req }) => {
       if (val !== req.body.new_pin) throw new Error('New PINs do not match');
       return true;
@@ -744,12 +745,12 @@ router.put(
       if (actor.rows.length === 0) {
         return problem(req, res, { status: 404, ...words.actorGone() });
       }
-      const a = actor.rows[0];
-      if (!a.pin_hash) {
+      const seat = actor.rows[0];
+      if (!seat.pin_hash) {
         return problem(req, res, { status: 400, ...words.noPinSet() });
       }
       // PPL-30: the sign-in door's own check (ONE PIN engine) — a locked person is turned away, a wrong PIN is counted and locks at MAX_PIN_ATTEMPTS (ASVS V2.2.1)
-      const check = await identityAuth.verifyCredential(db, { ...a, identity_id, identity_type: 'actor' }, { pin: req.body.current_pin });
+      const check = await identityAuth.verifyCredential(db, { ...seat, identity_id, identity_type: 'actor' }, { pin: req.body.current_pin });
       if (!check.ok) {
         return problem(req, res, { status: 400, ...(check.reason === 'PIN_LOCKED' ? words.pinLocked() : words.pinIncorrect()) });
       }
