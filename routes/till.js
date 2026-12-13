@@ -49,6 +49,7 @@ const { priceRefusal, isUsablePrice } = require('../lib/price-refusal');
 const catwrite = require('../lib/catalogue-write'); /* ⭐ CAT-W1: the one product writer (patchItems) */
 const catalogueView = require('../lib/catalogue-view');
 const taxShelf = require('../lib/tax-shelf');
+const buyerState = require('../lib/buyer-state'); /* the shop's state from its GSTIN: a real state or none ('AB..' and '99' give none) */
 /** what tax-shelf.readShelf needs from this router — the db, the region layer, the catalogue face — in ONE place for its two callers (the snapshot, the rate door) */
 const shelfDeps = () => ({ withEntity, query, regionLayer: regional.regionLayer, getFace: (shopId) => catalogueView.getFace({ entity_id: shopId, withEntity }) });
 /* CTR-244: rateOf · taxFactsOf · soldPriceOf live in lib/till-row (the recheck's drift check at send reads the same projection); the row is still built here */
@@ -1301,7 +1302,7 @@ function shopRegistration(row, flags, gstin, stateSplit, registration) {
   return {
     gstin: gstin,
     handle: row.user_id || null,
-    state_code: String(gstin || '').slice(0, 2) && stateSplit ? String(gstin).slice(0, 2) : null /* CX0: only under a state-split pack (stateSplit above) */,
+    state_code: stateSplit ? buyerState.shopStateOf(gstin) : null /* CX0: only under a state-split pack (stateSplit above) */,
     /* ⭐ CTR-170 (R13, Athi 29 Oct): the registration as the ONE reader answers it — 'unknown' when nobody said, so the counter ASKS; never 'regular' by default */
     reg_type: countrySetup.registrationWord(registration, flags.gst_registration)
   };
@@ -4178,6 +4179,7 @@ router.get('/engine/:name', auth, ...checked('GET /engine/:name'), (req, res) =>
 router.openapi = { paths: pathsOf(), schemas: {} };
 
 module.exports = router;
+module.exports.shopRegistration = shopRegistration; /* tests/gstin-lookalikes.test.cjs asks the shop's state_code answer itself */
 module.exports.liveSummaries = liveSummaries; /* tests/till-takings-1129.test.cjs reads the live day fold without a database */
 module.exports.matchMoney = matchMoney; /* OPS-83: tests/ops83-match-money.test.cjs asks the answer itself (JSON would hide a -0) *//** who may not pair a screen: a stranger or a non-counter key (sign in first), and  S9, a screen key lasts a year  anyone but the owner or a manager hat (a counter key keeps its own narrow right); null when allowed */
 function pairRefusal(req, holder, viaCounter) {

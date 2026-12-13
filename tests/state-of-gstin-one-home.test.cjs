@@ -39,7 +39,9 @@ assert.strictEqual(buyerState.stateOfGstin('AB27AAAAA0000A1Z5'), null, 'letters 
 for (const code of Object.keys(profileMap.STATE_NAMES)) assert.strictEqual(buyerState.stateOfGstin(code + 'AAAAA0000A1Z5'), code, 'every state in STATE_NAMES reads back: ' + code);
 
 /* (2) no fourth copy */
-const SECOND_DEFINITION = [/function\s+stateOfGstin\s*\(/, /\bstateOfGstin\s*=\s*(?:\(|function|[a-z_]+\s*=>)/, /\/\^\\d\{2\}\/\.test\(\s*([\w.]+)\s*\)\s*\?\s*\1\.slice\(0,\s*2\)/];
+/* the UNCHECKED look-alike: the first two characters of a gstin-named value taken with no digit test, so 'AB..' reads as state 'AB' (13 Dec: gst-returns, books-tally and the till had it) */
+const UNCHECKED_SLICE = /gstin\w*\)?\s*(?:\|\|\s*(?:''|""))?\)?\s*\.(?:slice|substring|substr)\(\s*0\s*,\s*2\s*\)/i;
+const SECOND_DEFINITION = [UNCHECKED_SLICE, /function\s+stateOfGstin\s*\(/, /\bstateOfGstin\s*=\s*(?:\(|function|[a-z_]+\s*=>)/, /\/\^\\d\{2\}\/\.test\(\s*([\w.]+)\s*\)\s*\?\s*\1\.slice\(0,\s*2\)/];
 function copiesIn(source) { return SECOND_DEFINITION.filter((shape) => shape.test(source)).length; }
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(path.join(dir, entry.name)) : entry.name.endsWith('.js') ? [path.join(dir, entry.name)] : []));
@@ -60,5 +62,7 @@ assert.deepStrictEqual(found, [], 'a second reader of the GSTIN state: use lib/b
 assert.strictEqual(copiesIn('function stateOfGstin(g) { return null; }'), 1, 'planted named copy is seen');
 assert.strictEqual(copiesIn('const stateOfGstin = (g) => g;'), 1, 'planted arrow copy is seen');
 assert.strictEqual(copiesIn("const s = /^\\d{2}/.test(gstin) ? gstin.slice(0, 2) : null;"), 1, 'planted inline copy is seen');
+for (const planted of ["state: String(options.gstin).slice(0, 2)", "String(party.gstin || '').substring(0, 2)", "b.Gstin.substr(0,2)", "(gstin).slice(0, 2)"]) assert.strictEqual(copiesIn(planted), 1, 'planted unchecked slice is seen: ' + planted);
+assert.strictEqual(copiesIn('const prefix = String(period).slice(0, 2);'), 0, 'a slice of something else is not a copy');
 assert.strictEqual(copiesIn("const { stateOfGstin } = require('./buyer-state');"), 0, 'importing the helper is not a copy');
 console.log('state-of-gstin-one-home: ' + rows + ' fixture rows, ' + Object.keys(profileMap.STATE_NAMES).length + ' states, no second reader');
