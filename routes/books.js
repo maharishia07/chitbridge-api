@@ -498,9 +498,9 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         taxRoles = OtherSide.taxRolesOf(B.packOf(req.books)); /* W15-89b: the pack's own tax ledgers stay out of "the other side" */
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
-      const p = pg && !pg.entries ? await S.entryPage(h, e, from, to, account.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
-      const t = p ? await S.pageSums(h, e, from, to, account.account_id, party, pg.after, !!lo.period0) : null;
-      const rows = (p ? p.rows : await S.entryLines(h, e, from, to, account.account_id, party, null, { others: true })).filter(
+      const entryPage = pg && !pg.entries ? await S.entryPage(h, e, from, to, account.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
+      const t = entryPage ? await S.pageSums(h, e, from, to, account.account_id, party, pg.after, !!lo.period0) : null;
+      const rows = (entryPage ? entryPage.rows : await S.entryLines(h, e, from, to, account.account_id, party, null, { others: true })).filter(
         (item) => !(lo.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = t ? open + t.before_dr - t.before_cr : open;
@@ -546,8 +546,8 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
             page_opening_minor: pg.desc ? undefined : first,
             total: t.entries,
             page: pg.page,
-            limit: p.limit,
-            next: cursorOf(p.next),
+            limit: entryPage.limit,
+            next: cursorOf(entryPage.next),
             totals: { dr_minor: t.dr, cr_minor: t.cr }
           })
         : base;
@@ -1178,11 +1178,11 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
     const out = await withEntity(e, async (h) => {
-      const p = await S.payment(h, e, id);
-      if (!p) return null;
-      const found = {}, advice = await B.adviceFor(h, e, p, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready: await S.adviceReady(h, e), found });
-      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, h, e, found.pay_account_id)) || await B.paySide(h, e, p.party_id, p.direction, { payment_id: p.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
-      return Object.assign(advice, { direction: p.direction, side }); /* RAIL-146m: the side decides who may read the figures (FIN-146b: the derived side) */
+      const payment = await S.payment(h, e, id);
+      if (!payment) return null;
+      const found = {}, advice = await B.adviceFor(h, e, payment, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready: await S.adviceReady(h, e), found });
+      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, h, e, found.pay_account_id)) || await B.paySide(h, e, payment.party_id, payment.direction, { payment_id: payment.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
+      return Object.assign(advice, { direction: payment.direction, side }); /* RAIL-146m: the side decides who may read the figures (FIN-146b: the derived side) */
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
     res.json(await forPayer(req, e, 'advice', out.direction, { currency: curOf(req), payment_id: out.payment_id, party: out.party, advice: out.advice, may: out.may, words: out.words, body: out.body, share: out.share }, out.side));
