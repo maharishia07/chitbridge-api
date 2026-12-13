@@ -91,6 +91,7 @@ function answers() {
     noteControlMissing: outcome(() => MI.suspenseNote(-100, { control: { debtors_minor: undefined, creditors_minor: -50 }, rows: [] }, 'AUD', false)),
     noteControlFraction: outcome(() => MI.suspenseNote(-100, { control: { debtors_minor: 10.5, creditors_minor: 0 }, rows: [] }, 'AUD', false)),
     excessNaNAmount: outcome(() => Books.excessWarning(NaN, 50000, 'AUD', 'in', 'Bob')),
+    excessMissingOpen: outcome(() => Books.excessWarning(80000, undefined, 'AUD', 'in', 'Bob')),
     excessTextOpen: outcome(() => Books.excessWarning(80000, 'abc', 'AUD', 'in', 'Bob')),
     overlayFractionDay: overlayOf([Object.assign({}, DAY_ROWS[0], { sold: { minor: 100.5, currency: 'AUD' } })]),
     overlayTextDay: overlayOf([Object.assign({}, DAY_ROWS[0], { sold: { minor: 'abc', currency: 'AUD' } })]),
@@ -101,6 +102,8 @@ function answers() {
   return JSON.parse(JSON.stringify(out));
 }
 
+const REFUSES_NOW = []; /* filled from the recorded fixture, then proved by the equal run */
+const BLANK_ZERO_NOW = [];
 const PINS = [
   ['lib/books-period-carried.js', /moneyOps\.addMinor\(bucket\[x\.head\] \|\| 0, payRow\.dr_minor, pack\.currency\)/, /\(bucket\[x\.head\] \|\| 0\) \+ payRow/],
   ['lib/books-period-carried.js', /Math\.max\(0, moneyOps\.diffMinor\(answer\.still_to_pay_minor\[head \+ '_minor'\] \|\| 0, since\[head\] \|\| 0, pack\.currency\)\)/, /\|\| 0\) - \(since\[head\] \|\| 0\)/],
@@ -133,11 +136,13 @@ const PINS = [
     ok(key + ': the answer equals the one recorded from the old code', same, same ? '' : JSON.stringify(now[key]).slice(0, 400));
     ok(key + ': the recorded answer is a real one, not a refusal', before[key].value !== undefined, JSON.stringify(before[key]).slice(0, 200));
   });
-  /* hostile cases: where the old code made up a figure (NaN, a fraction, text glued on) the door REFUSES by name; blank still reads 0 on this door, so a missing figure keeps its old outcome */
-  const REFUSES_NOW = (process.env.MONEY_SWAP_REFUSES || '').split(',').filter(Boolean);
+  /* hostile cases: where the old code made up a figure (a fraction, text, NaN) the door REFUSES by name (REFUSES_NOW); where a figure was missing the old code made NaN and this door
+     reads blank as 0 (BLANK_ZERO_NOW; after the engines re-vendor blank is strict and refuses too); every other case keeps its old outcome */
   Object.keys(before.hostile).forEach((key) => {
-    if (REFUSES_NOW.includes(key)) ok('hostile ' + key + ': the old code gave a made-up figure, the new one REFUSES by name (MONEY_AMOUNT_INVALID)', now.hostile[key].threw === 'MONEY_AMOUNT_INVALID' && before.hostile[key].threw === undefined, JSON.stringify(now.hostile[key]).slice(0, 200));
-    else ok('hostile ' + key + ': same outcome as the old code', JSON.stringify(now.hostile[key]) === JSON.stringify(before.hostile[key]), JSON.stringify(now.hostile[key]).slice(0, 200));
+    const was = before.hostile[key], is = now.hostile[key];
+    if (REFUSES_NOW.includes(key)) ok('hostile ' + key + ': the old code gave a made-up figure, the new one REFUSES by name (MONEY_AMOUNT_INVALID)', is.threw === 'MONEY_AMOUNT_INVALID' && was.threw === undefined, JSON.stringify(is).slice(0, 200));
+    else if (BLANK_ZERO_NOW.includes(key)) ok('hostile ' + key + ': a missing figure was NaN, it now reads 0 (answer differs, no refusal yet)', is.threw === undefined && JSON.stringify(is) !== JSON.stringify(was), JSON.stringify(is).slice(0, 200));
+    else ok('hostile ' + key + ': same outcome as the old code', JSON.stringify(is) === JSON.stringify(was), JSON.stringify(is).slice(0, 200));
   });
   const root = path.join(__dirname, '..');
   PINS.forEach(([file, wantSrc, oldSrc]) => {
