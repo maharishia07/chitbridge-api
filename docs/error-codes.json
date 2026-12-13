@@ -15933,6 +15933,32 @@
    ]
   },
   {
+   "code": "REFUND_ABOVE_SALE",
+   "status": "422",
+   "title": "Refund above the sale",
+   "shopkeeper": "The sale has already been paid back up to its amount, or this refund would take it past.",
+   "hint": "Refund no more than what is still refundable on that sale.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Lower the refund"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-13",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
    "code": "REFUND_TENDER_MISMATCH",
    "status": "409",
    "title": "Refund by another tender",

@@ -575,6 +575,11 @@ const fakeDb = {
     { const off = require('./books-offrail-memory.cjs').answer(fakeDb.T, t, v); if (off) return off; } /* V-F-07: lib/offrail-itc's read */ { const sup = require('./books-supplier-memory.cjs').answer(T, t, v); if (sup) return sup; } /* ACC-412: the supplier terms read */
     { const chit = require('./books-chit-memory.cjs').answer(t); if (chit) return chit; } /* 1129: no chit is held in memory, so a chit_header read finds no row */
     if ((t.includes('SUM(l.dr_minor - l.cr_minor)::bigint AS net_minor') && t.includes('l.account_id = ANY(')) || (/FROM journal_entry h/.test(t) && /h\.reverses_entry_id/.test(t) && /event_type = \$5/.test(t))) return { rows: [] }; /* W-56 (books-card-clearing.openCard): no card takings are posted in memory, so none are open · BAS W1 / W2 (lib/books-pay-run.payRunLines): no pay run is posted in memory; the real read is proved on Postgres */
+    /* FIN refund cap (lib/books-refund-cap refundedOnSale): the refunds recorded against a sale (change-log rows), each once, a refund whose entry was reversed counts nothing */
+    if (/FROM books_change_log l/.test(t) && /l\.table_name = \$2/.test(t) && (v || [])[1] === 'bank_sales_return') {
+      const seen = new Set(), reversed = (src) => (T.entries || []).some((h) => h.source_ref === src && (T.entries || []).some((r) => r.reverses_entry_id === h.entry_id));
+      return { rows: (T.changes || []).filter((c) => c.table_name === 'bank_sales_return' && c.field === 'refunded' && c.row_id === v[3] && c.old !== v[4] && !reversed(c.old) && !seen.has(c.old) && seen.add(c.old)).map((c) => ({ source_ref: c.old, minor: c.new })) };
+    }
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };

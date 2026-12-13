@@ -10,7 +10,7 @@
  * a replay of the client_ref posts nothing more · every refusal is in words and posts nothing (no customer, a supplier, a stranger, a rate the pack lacks, a rate from a shop that collects no tax, an amount that is not whole).
  * Run: node tests/books-bank-sales-return.test.cjs   (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
  * CARD      16-finance/README
- * UNIT      lib/books-bank-return.js · lib/books-manual.js bank_sales_return
+ * UNIT      lib/books-bank-return.js · lib/books-manual.js bank_sales_return · lib/books-refund-cap.js · lib/books-event-guard.js
  * MIN unit-per-rule
  * MIN refusal-path
  * MIN fail-closed
@@ -51,6 +51,44 @@ async function country(code, want) {
     return r;
   };
 
+  const capCase = async (cc, what, ref, heldNow, half, keyed) => {
+    const Store = require('../lib/books-store'), bad = require('../lib/books-bad-debt');
+    const was = Store.inputTaxOfChits, wasSale = bad.saleOfParty;
+    Store.inputTaxOfChits = async (db, e, ids, roles, from, to, by) => (keyed ? (by === 'entry' && ids[0] === ref ? { [ref]: heldNow } : {}) : { [ref]: heldNow });
+    bad.saleOfParty = async (handle, entity, party, typed) => ({ ref: typed, entry_id: keyed ? typed : null, open: 0 });
+    const name = (n) => cc + '-cap-' + ref.slice(-3) + '-' + n;
+    const one = await send(name(1), { against_ref: ref, amount: half / 100, tax_rate: undefined });
+    ok(what + ': the first half is refunded (' + half + ')', one.status === 200 && one.body.ok, JSON.stringify(one.body));
+    const two = await send(name(2), { against_ref: ref, amount: half / 100, tax_rate: undefined });
+    ok('…the second half is refunded too', two.status === 200 && two.body.ok, JSON.stringify(two.body));
+    const replay = await send(name(2), { against_ref: ref, amount: half / 100, tax_rate: undefined });
+    ok('…a replay of the second half answers duplicate (never read as one more refund)', replay.status === 200 && replay.body.duplicate === true, JSON.stringify(replay.body));
+    const third = await refused('…one more cent-unit is refused: nothing left to refund', { client_ref: name(3), against_ref: ref, amount: 0.01, tax_rate: undefined });
+    ok('…in words with the code, naming 0 still refundable', JSON.stringify(third.body).indexOf('REFUND_ABOVE_SALE') >= 0 && /0 is still refundable/.test(JSON.stringify(third.body)), JSON.stringify(third.body));
+    const first = entryOf('ev:bank_sales_return:' + name(1));
+    T.entries.push({ entry_id: 'rev-' + name(1), entity_id: first.entity_id, reverses_entry_id: first.entry_id, source_ref: null, event_type: 'reversal', lines: [] }); /* the first refund is reversed: its amount can be refunded again */
+    const again = await send(name(4), { against_ref: ref, amount: half / 100, tax_rate: undefined });
+    ok('…a reversed refund frees its amount: refunding it again posts', again.status === 200 && again.body.ok, JSON.stringify(again.body));
+    await refused('…and past that it is refused again', { client_ref: name(5), against_ref: ref, amount: 0.01, tax_rate: undefined });
+    const readBack = await require('../db').withEntity(SHOP, (handle) => require('../lib/books-refund-cap').refundedOnSale(handle, SHOP, ref)); /* the ONE reader of "already refunded against sale X" (the web's later figure) */
+    eq('…the one reader says two halves are refunded (the reversed one counts nothing)', readBack, 2 * half);
+    Store.inputTaxOfChits = was; bad.saleOfParty = wasSale;
+  };
+  /* Athi 13 Dec: a return takes the ORIGINAL sale's tax kind: an in-state sale (CGST + SGST) refunded after the customer's number names another state still splits CGST + SGST */
+  const sameKindCase = async () => {
+    const Store = require('../lib/books-store'), bad = require('../lib/books-bad-debt'), was = Store.inputTaxOfChits, wasSale = bad.saleOfParty;
+    const REF = '0a1b2c3d-0000-4000-8000-000000000005';
+    Store.inputTaxOfChits = async () => ({ [REF]: { output_cgst: -4500, output_sgst: -4500, debtors: 59000 } });
+    bad.saleOfParty = async (handle, entity, party, typed) => ({ ref: typed, entry_id: null, open: 0 });
+    const customer = T.parties.find((p) => p.party_id === CUST), keep = customer.gstin;
+    customer.gstin = '27AAAAA0000A1Z5'; /* another state than the shop's 33 */
+    const r = await send('IN-samekind', { against_ref: REF, tax_rate: undefined });
+    customer.gstin = keep;
+    ok('an in-state sale refunded for a customer whose number now names another state posts', r.status === 200 && r.body.ok, JSON.stringify(r.body));
+    eq('…as CGST 45.00 + SGST 45.00 (the sale\'s own kind), never IGST', linesOf(entryOf('ev:bank_sales_return:IN-samekind')).filter((l) => l[1] > 0).map((l) => l[1]).sort((a, b) => a - b), [4500, 4500, 50000]);
+    Store.inputTaxOfChits = was; bad.saleOfParty = wasSale;
+  };
+
   if (code === 'IN') {
     /* India (several tax heads): a taxed return is given back only against the sale it came from, whose own heads are copied (CGST + SGST or IGST). The in-memory ledger holds no posted sale here, so this run proves the refusals and the untaxed path; the split against a real sale is the SIT run's (circle4c C1). */
     await refused('a taxed refund that names no sale is refused in India (the credit note cites the original invoice)', { client_ref: 'IN-nosale' });
@@ -62,10 +100,12 @@ async function country(code, want) {
     const SALE = '0a1b2c3d-0000-4000-8000-000000000001', Store = require('../lib/books-store'), bad = require('../lib/books-bad-debt');
     const realRead = Store.inputTaxOfChits, realSale = bad.saleOfParty, realDay = Store.entryDayOf;
     let held = {}, owing = 0;
-    Store.inputTaxOfChits = async () => ({ [SALE]: held });
-    const ENTRY = '0a1b2c3d-0000-4000-8000-0000000000e1'; /* a keyed sale invoice's entry id (it has no chit) */
+    const SALE2 = '0a1b2c3d-0000-4000-8000-000000000002', CHIT3 = '0a1b2c3d-0000-4000-8000-000000000003', CHIT4 = '0a1b2c3d-0000-4000-8000-000000000004'; /* one sale per case: the cap is per sale */
+    Store.inputTaxOfChits = async () => ({ [SALE]: held, [SALE2]: held, [CHIT3]: held, [CHIT4]: held });
+    const ENTRY = '0a1b2c3d-0000-4000-8000-0000000000e1', ENTRY_B = '0a1b2c3d-0000-4000-8000-0000000000e3', ENTRY_C = '0a1b2c3d-0000-4000-8000-0000000000e4', ENTRY_D = '0a1b2c3d-0000-4000-8000-0000000000e5'; /* keyed sale invoices' entry ids (they have no chit): one per case */
+    const ENTRIES = [ENTRY, ENTRY_B, ENTRY_C, ENTRY_D];
     let dayOf = null; /* the sale's posting day, when the sale is a keyed entry */
-    bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: ref === ENTRY ? ENTRY : null, open: owing }); /* the books' own naming of the sale among THIS customer's rows, answered here */
+    bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: ENTRIES.indexOf(ref) >= 0 ? ref : null, open: owing }); /* the books' own naming of the sale among THIS customer's rows, answered here */
     Store.entryDayOf = async () => dayOf;
     const debits = (ref) => linesOf(entryOf('ev:bank_sales_return:' + ref)).filter((l) => l[1] > 0).map((l) => l[1]).sort((a, b) => a - b);
     held = { output_igst: -9000, debtors: 59000 };
@@ -73,7 +113,7 @@ async function country(code, want) {
     ok('a paid inter-state sale (IGST 90.00 on 590.00): the refund posts', inter.status === 200 && inter.body.ok, JSON.stringify(inter.body));
     eq('…Dr sales returns 500.00 · Dr IGST 90.00 (no CGST or SGST) · Cr bank 590.00', debits('IN-igst'), [9000, 50000]);
     held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 };
-    const intra = await send('IN-intra', { against_ref: SALE });
+    const intra = await send('IN-intra', { against_ref: SALE2 });
     ok('a paid in-state sale: the refund posts, the same rate named agrees', intra.status === 200 && intra.body.ok, JSON.stringify(intra.body));
     eq('…Dr sales returns 500.00 · Dr CGST 45.00 · Dr SGST 45.00', debits('IN-intra'), [4500, 4500, 50000]);
     await refused('a rate that is not the sale\'s is refused', { client_ref: 'IN-wrongrate', against_ref: SALE, tax_rate: '12' });
@@ -83,7 +123,7 @@ async function country(code, want) {
     ok('…in words that name the credit note', /credit/i.test(JSON.stringify(unpaid.body)) && /not paid/i.test(JSON.stringify(unpaid.body)), JSON.stringify(unpaid.body));
     /* FIN-new-3 (13 Dec): a KEYED sale invoice has no chit; its ENTRY id names it (the Bank sheet sends chit_id || entry_id). The books' own read is answered here by entry id; the SQL itself is the SIT run's. */
     const chitOnly = {};
-    Store.inputTaxOfChits = async (db, e, ids, roles, from, to, by) => (by === 'entry' && String(ids[0]).toLowerCase() === ENTRY ? { [ENTRY]: held } : chitOnly);
+    Store.inputTaxOfChits = async (db, e, ids, roles, from, to, by) => (by === 'entry' && ENTRIES.indexOf(String(ids[0]).toLowerCase()) >= 0 ? { [String(ids[0]).toLowerCase()]: held } : chitOnly);
     owing = 0;
     dayOf = null;
     held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 };
@@ -91,7 +131,7 @@ async function country(code, want) {
     ok('a keyed in-state sale invoice named by its entry id: the refund posts', keyedIntra.status === 200 && keyedIntra.body.ok, JSON.stringify(keyedIntra.body));
     eq('…Dr sales returns 500.00 · Dr CGST 45.00 · Dr SGST 45.00 · Cr bank 590.00 (the sale\'s own heads)', debits('IN-keyed-intra'), [4500, 4500, 50000]);
     held = { output_igst: -9000, debtors: 59000 };
-    const keyedInter = await send('IN-keyed-igst', { against_ref: ENTRY });
+    const keyedInter = await send('IN-keyed-igst', { against_ref: ENTRY_B });
     ok('a keyed inter-state sale invoice: posts', keyedInter.status === 200 && keyedInter.body.ok, JSON.stringify(keyedInter.body));
     eq('…Dr sales returns 500.00 · Dr IGST 90.00 only', debits('IN-keyed-igst'), [9000, 50000]);
     await refused('an unknown entry id is refused', { client_ref: 'IN-keyed-unknown', against_ref: '0a1b2c3d-0000-4000-8000-0000000000e2' });
@@ -102,14 +142,17 @@ async function country(code, want) {
     bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: ENTRY, open: 59000 });
     await refused('a keyed sale the customer still owes is refused (L13)', { client_ref: 'IN-keyed-owing', against_ref: ENTRY });
     /* the rate is the one in force on the SALE's day: a 12% sale of Aug 2025 (the menu had 12 until 21 Sep 2025) is returned now; the same 12% dated after the cut is refused */
-    bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: ENTRY, open: 0 });
+    bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: ref, open: 0 });
     held = { output_cgst: -600, output_sgst: -600, debtors: 11200 };
     dayOf = '2025-08-15';
-    const old12 = await send('IN-keyed-12', { against_ref: ENTRY, amount: 112, tax_rate: undefined });
+    const old12 = await send('IN-keyed-12', { against_ref: ENTRY_C, amount: 112, tax_rate: undefined });
     ok('a 12% keyed sale of Aug 2025 refunded now: posts', old12.status === 200 && old12.body.ok, JSON.stringify(old12.body));
     eq('…Dr sales returns 100.00 · Dr CGST 6.00 · Dr SGST 6.00', debits('IN-keyed-12'), [600, 600, 10000]);
     dayOf = '2026-10-01';
-    await refused('the same 12% sale dated after the rate left the list is refused', { client_ref: 'IN-keyed-12-late', against_ref: ENTRY, amount: 112, tax_rate: undefined });
+    await refused('the same 12% sale dated after the rate left the list is refused', { client_ref: 'IN-keyed-12-late', against_ref: ENTRY_D, amount: 112, tax_rate: undefined });
+    await capCase('IN', 'a chit-born sale 1,180.00 (IN intra 1,000.00 + CGST 90.00 + SGST 90.00)', CHIT3, { output_cgst: -9000, output_sgst: -9000, debtors: 118000 }, 59000);
+    await capCase('IN', 'a keyed sale 1,180.00 (IN intra, the same figures)', ENTRY_D, { output_cgst: -9000, output_sgst: -9000, debtors: 118000 }, 59000, true);
+    await sameKindCase();
     Store.inputTaxOfChits = realRead;
     bad.saleOfParty = realSale;
     Store.entryDayOf = realDay;
@@ -158,6 +201,10 @@ async function country(code, want) {
   ok('…but the same refund with no rate posts as all sales return', unregFlat.status === 200 && unregFlat.body.ok, JSON.stringify(unregFlat.body));
   REG = 'regular';
 
+  {
+    const head = pack.taxHeads[0], role = pack.taxLedgers[head].output;
+    await capCase(code, 'a sale of ' + 2 * want.gross + ' (' + code + ', tax ' + 2 * want.tax[0] + ')', '0a1b2c3d-0000-4000-8000-000000000009', { [role]: -2 * want.tax[0], debtors: 2 * want.gross }, want.gross);
+  }
   R.close();
 }
 
