@@ -75,6 +75,20 @@ const NO_ROW = { tax: {}, taxLedgers: PACK.taxLedgers };
   saleIs(ENTRY, ENTRY, 59000);
   const inKeyed = await bad.withInvoice(keyed, 'E1', IN, { type: 'write_off', party: 'P1', against_ref: ENTRY, amount: 590 });
   ok('IN keyed sale 590.00: the India pack has no badDebt row, so no read, no note, the whole 590.00 to bad debts (unchanged)', [inKeyed.event.invoice, inKeyed.note], [undefined, null]);
+  /* the critic's three money paths: part-paid, no customer, cash basis */
+  saleIs(CHIT, null, 4950);
+  const half = await bad.withInvoice(h99, 'E1', PACK, { type: 'write_off', party: 'P1', against_ref: CHIT, amount: 99 });
+  ok('part-paid sale 99.00 (GST 9.00), 49.50 still open, whole 99.00 written off: the engine takes GST on the open 49.50 only = 4.50 (4950 x 900 / 9900), never 9.00', E2.badDebtTax(half.event, 9900, AU, true).tax, 450);
+  const trap = async () => { throw new Error('the sale was read although it cannot be named'); };
+  bad.saleOfParty = trap;
+  const noParty = await bad.withInvoice(h99, 'E1', PACK, { type: 'write_off', against_ref: CHIT, amount: 99 });
+  ok('a write-off with no customer: nothing is read (no throw), no invoice, the one sentence', [noParty.event.invoice, noParty.note === bad.notAdjusted(PACK)], [undefined, true]);
+  const Basis = require('../lib/books-return-tax-basis'), realCash = Basis.isCashNow;
+  Basis.isCashNow = async () => true;
+  const cash = await bad.withInvoice(h99, 'E1', PACK, { type: 'write_off', party: 'P1', against_ref: CHIT, amount: 99 });
+  Basis.isCashNow = realCash;
+  ok('cash basis is judged BEFORE any sale is read (s.21-5(2)): basis cash on the event, no invoice, the cash sentence, the trap never sprung', [cash.event.basis, cash.event.invoice, /cash basis/.test(cash.note)], ['cash', undefined, true]);
+  ok('…and the engine then posts no GST on it', E2.badDebtTax(cash.event, 9900, AU, true).tax, 0);
   bad.saleOfParty = realSale;
   /* critic 29 Nov point 5, GST Act s.21-5(2): no bad-debt adjustment on a cash basis. Today no door stores a shop's GST basis (CTRY-87 c: every AU book is read on accrual), so
      the engine's basis 'cash' check is never fed. The day a door reads or stores gst_basis, this fails until books-bad-debt hands the shop's basis to the event. */
