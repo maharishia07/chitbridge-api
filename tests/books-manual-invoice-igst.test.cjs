@@ -148,6 +148,10 @@ async function runTn() {
   eq('…and no second entry was posted', R.X.T.entries.filter((e) => e.source_ref === 'ev:sale_invoice:TN-5').length, 1);
   const other = await R.q('POST', '/events', { kind: 'sale_invoice', customer: CUST, doc_no: 'TN-5', date: '2026-10-05', price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: 2360, gst_rate: 18 }], client_ref: 'TN-5' });
   ok('(12b) the same ref with a REALLY different body (another amount) is still refused EVENT_REF_REUSED', other.status === 409 && JSON.stringify(other.body).indexOf('EVENT_REF_REUSED') >= 0, JSON.stringify(other.body));
+  const sameNamed = await post(R, 'TN-5', { state_code: '29' }, null, fig, { place_of_supply: '33' });
+  ok('(12d) first assumed (shop 33), resent NAMING 33: the same journal replays; the answer is the STORED tag (shop, assumed true), never given/false; one entry', sameNamed.res.body.duplicate === true && JSON.stringify(sameNamed.res.body.place_of_supply) === JSON.stringify({ state: '33', source: 'shop', assumed: true }) && R.X.T.entries.filter((e) => e.source_ref === 'ev:sale_invoice:TN-5').length === 1, JSON.stringify(sameNamed.res.body));
+  const previewed = await R.q('POST', '/preview', { kind: 'sale_invoice', customer: CUST, doc_no: 'TN-5', date: '2026-10-05', price_includes_tax: true, lines: [{ name: 'Goods', qty: 1, unit_price: fig.gross, gst_rate: fig.rate }], client_ref: 'TN-5', place_of_supply: '33' });
+  ok('(12e) the preview of that resend also answers the STORED tag (shop, assumed true)', previewed.body.duplicate && JSON.stringify(previewed.body.place_of_supply) === JSON.stringify({ state: '33', source: 'shop', assumed: true }), JSON.stringify(previewed.body));
   const named = await post(R, 'TN-5', { state_code: '29' }, null, fig, { place_of_supply: '29' });
   ok('(12c) the same ref with a place the sender NAMES now (29) is another body: refused EVENT_REF_REUSED', named.res.status === 409 && JSON.stringify(named.res.body).indexOf('EVENT_REF_REUSED') >= 0, JSON.stringify(named.res.body));
   R.close();
