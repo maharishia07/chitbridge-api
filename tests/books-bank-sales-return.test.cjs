@@ -67,7 +67,7 @@ async function country(code, want) {
     ok('…a replay of the second half answers duplicate (never read as one more refund)', replay.status === 200 && replay.body.duplicate === true, JSON.stringify(replay.body));
     const third = await refused('…one more cent-unit is refused: nothing left to refund', { client_ref: name(3), against_ref: ref, amount: 0.01, tax_rate: undefined });
     ok('…422 with the code in the problem body', third.status === 422 && (third.body.code === 'REFUND_ABOVE_SALE' || (third.body.error && third.body.error.code === 'REFUND_ABOVE_SALE')), JSON.stringify(third.body));
-    ok('…in words with the code, naming 0 still refundable', JSON.stringify(third.body).indexOf('REFUND_ABOVE_SALE') >= 0 && /0 is still refundable/.test(JSON.stringify(third.body)), JSON.stringify(third.body));
+    ok('…in words with the code, naming the limit and 0.00 left', JSON.stringify(third.body).indexOf('REFUND_ABOVE_SALE') >= 0 && /This refund is more than is left to refund on .+ \(.*0\.00 left\)\. Nothing was posted\./.test(JSON.stringify(third.body)), JSON.stringify(third.body));
     const first = entryOf('ev:bank_sales_return:' + name(1));
     T.entries.push({ entry_id: 'rev-' + name(1), entity_id: first.entity_id, reverses_entry_id: first.entry_id, source_ref: null, event_type: 'reversal', lines: [] }); /* the first refund is reversed: its amount can be refunded again */
     const again = await send(name(4), { against_ref: ref, amount: half / 100, tax_rate: undefined });
