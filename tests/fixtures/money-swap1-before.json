@@ -1,0 +1,413 @@
+{
+ "netOpen": {
+  "by_ref": {
+   "bill:a-1": {
+    "ref": "bill:a-1",
+    "party": "77777777-7777-4777-8777-777777777777",
+    "side": "receivable",
+    "kind": "bill",
+    "bill_minor": 837000,
+    "outstanding_minor": 49000,
+    "due_date": "2026-10-24",
+    "date": "2026-10-09",
+    "status": null,
+    "disputed": false,
+    "outstanding": 4490,
+    "covered_minor": 400000
+   },
+   "bill:b-1": {
+    "ref": "bill:b-1",
+    "party": "88888888-8888-4888-8888-888888888888",
+    "side": "receivable",
+    "kind": "bill",
+    "bill_minor": 100000,
+    "outstanding_minor": 0,
+    "due_date": "2026-10-20",
+    "date": "2026-10-05",
+    "status": null,
+    "disputed": false,
+    "outstanding": 1000,
+    "covered_minor": 100000
+   }
+  },
+  "unapplied_by_party": {
+   "88888888-8888-4888-8888-888888888888": 50000
+  }
+ },
+ "project": {
+  "asOf": "2026-10-24",
+  "days": 7,
+  "from": "2026-10-24",
+  "to": "2026-10-30",
+  "currency": "INR",
+  "opening_minor": 681000,
+  "drawer_minor": 701000,
+  "bank_minor": -20000,
+  "overdraft_minor": 20000,
+  "overdraft_words": "Includes a bank overdraft of ₹200.00, counted as cash here as the cash flow statement does; the Balance Sheet lists it as a liability.",
+  "in_transit": [],
+  "in_transit_minor": 0,
+  "headline_includes": [],
+  "headline_minor": 681000,
+  "opening": [
+   {
+    "role": "cash",
+    "code": "1400",
+    "name": "Cash",
+    "balance_minor": 701000
+   },
+   {
+    "role": "bank",
+    "code": "1410",
+    "name": "Bank",
+    "balance_minor": -20000
+   }
+  ],
+  "in_minor": 79000,
+  "out_minor": 0,
+  "closing_minor": 760000,
+  "lowest": {
+   "date": "2026-10-24",
+   "balance_minor": 730000
+  },
+  "shortfall": null,
+  "words": "You stay above zero for the next 7 days. Lowest ₹7,300.00 on 24 Oct 2026.",
+  "uncounted": {
+   "overdue_in_minor": 0,
+   "overdue_parties": 0,
+   "disputed_in_minor": 0,
+   "disputed_out_minor": 0,
+   "words": ""
+  },
+  "gst": null,
+  "series": [
+   {
+    "date": "2026-10-24",
+    "in_minor": 49000,
+    "out_minor": 0,
+    "balance_minor": 730000,
+    "items": [
+     {
+      "kind": "due_in",
+      "ref": "bill:a-1",
+      "party_id": "77777777-7777-4777-8777-777777777777",
+      "name": "Venkat Traders",
+      "amount_minor": 49000,
+      "date": "2026-10-24",
+      "due_date": "2026-10-24",
+      "promised": false,
+      "overdue": false,
+      "cheque_no": null
+     }
+    ]
+   },
+   {
+    "date": "2026-10-25",
+    "in_minor": 0,
+    "out_minor": 0,
+    "balance_minor": 730000,
+    "items": []
+   },
+   {
+    "date": "2026-10-26",
+    "in_minor": 30000,
+    "out_minor": 0,
+    "balance_minor": 760000,
+    "items": [
+     {
+      "kind": "cheque_in",
+      "ref": "pay:chq-1",
+      "party_id": "88888888-8888-4888-8888-888888888888",
+      "name": "Lakshmi Stores",
+      "amount_minor": 30000,
+      "date": "2026-10-26",
+      "due_date": "2026-10-26",
+      "promised": false,
+      "overdue": false,
+      "cheque_no": "0001"
+     }
+    ]
+   },
+   {
+    "date": "2026-10-27",
+    "in_minor": 0,
+    "out_minor": 0,
+    "balance_minor": 760000,
+    "items": []
+   },
+   {
+    "date": "2026-10-28",
+    "in_minor": 0,
+    "out_minor": 0,
+    "balance_minor": 760000,
+    "items": []
+   },
+   {
+    "date": "2026-10-29",
+    "in_minor": 0,
+    "out_minor": 0,
+    "balance_minor": 760000,
+    "items": []
+   },
+   {
+    "date": "2026-10-30",
+    "in_minor": 0,
+    "out_minor": 0,
+    "balance_minor": 760000,
+    "items": []
+   }
+  ]
+ },
+ "settledOf": {
+  "byCode": {
+   "2210": {
+    "dr": 120007,
+    "cr": 45000
+   },
+   "2220": {
+    "dr": 5000,
+    "cr": 0
+   }
+  },
+  "entries": 3
+ },
+ "returnReading": {
+  "form": "gstr3b",
+  "from": "2026-10-01",
+  "to": "2026-10-31",
+  "left_out": {
+   "entries_n": 3,
+   "dr_minor": 120007,
+   "cr_minor": 45000
+  },
+  "rows": [
+   {
+    "role": "gst_out",
+    "name": "GST payable",
+    "dr_minor": 10000,
+    "cr_minor": 50000
+   },
+   {
+    "role": "gst_out",
+    "name": "GST payable",
+    "dr_minor": 0,
+    "cr_minor": 25000,
+    "for": "taxed"
+   }
+  ],
+  "ledger_minor": 15000,
+  "left_out_minor": 75007,
+  "return_minor": -65000,
+  "tie": "relabelled",
+  "tie_ok": null
+ },
+ "returnReadingTie": {
+  "form": "gstr3b",
+  "from": "2026-10-01",
+  "to": "2026-10-31",
+  "left_out": {
+   "entries_n": 3,
+   "dr_minor": 120007,
+   "cr_minor": 45000
+  },
+  "rows": [
+   {
+    "role": "gst_out",
+    "name": "GST payable",
+    "dr_minor": 10000,
+    "cr_minor": 50000
+   },
+   {
+    "role": "gst_out",
+    "name": "GST payable",
+    "dr_minor": 0,
+    "cr_minor": 25000,
+    "for": "taxed"
+   }
+  ],
+  "ledger_minor": 0,
+  "left_out_minor": 75007,
+  "return_minor": -65000,
+  "tie": "relabelled",
+  "tie_ok": null
+ },
+ "itemsOf": {
+  "items": [
+   {
+    "ref": "J-1",
+    "entry_no": "J-1",
+    "date": "2026-11-01",
+    "side": "cr",
+    "amount_minor": 50000,
+    "cleared_minor": 20000,
+    "open_minor": 30000,
+    "net_minor": 30000,
+    "state": "partly_cleared",
+    "line": "bank:x-1",
+    "days_open": 9,
+    "narration": "unknown credit",
+    "accounts": []
+   },
+   {
+    "ref": "J-3",
+    "entry_no": "J-3",
+    "date": "2026-11-02",
+    "side": "dr",
+    "amount_minor": 30000,
+    "cleared_minor": 30000,
+    "open_minor": 0,
+    "net_minor": 0,
+    "state": "cleared",
+    "line": "bank:x-2",
+    "days_open": 0,
+    "narration": "unknown debit",
+    "accounts": []
+   },
+   {
+    "ref": "J-5",
+    "entry_no": "J-5",
+    "date": "2026-11-05",
+    "side": "cr",
+    "amount_minor": 700,
+    "cleared_minor": 0,
+    "open_minor": 700,
+    "net_minor": 700,
+    "state": "open",
+    "line": "bank:x-3",
+    "days_open": 5,
+    "narration": "small",
+    "accounts": []
+   }
+  ],
+  "count": 2,
+  "total_minor": 30700,
+  "oldest": "2026-11-01",
+  "currency": "INR"
+ },
+ "chequeLines": [
+  {
+   "text": "4 cheque to deposit · {money} · 1 overdue",
+   "value": 4,
+   "tone": "dn",
+   "money": {
+    "amount": 161,
+    "currency": "INR"
+   }
+  },
+  {
+   "text": "To collect {money}",
+   "value": 35000,
+   "money": {
+    "amount": 350,
+    "currency": "INR"
+   },
+   "act": {
+    "label": "Collections",
+    "href": "/finance.html#/collections"
+   }
+  }
+ ],
+ "hostile": {
+  "settledMissingFigure": {
+   "value": {
+    "byCode": {
+     "2210": {
+      "dr": null,
+      "cr": 5
+     }
+    },
+    "entries": 2
+   }
+  },
+  "settledFraction": {
+   "value": {
+    "byCode": {
+     "2210": {
+      "dr": 1.5,
+      "cr": 0
+     }
+    },
+    "entries": 1
+   }
+  },
+  "readingNoMovement": {
+   "value": {
+    "form": "gstr3b",
+    "from": "2026-10-01",
+    "to": "2026-10-31",
+    "left_out": {
+     "entries_n": 1,
+     "dr_minor": 1.5,
+     "cr_minor": 0
+    },
+    "rows": [
+     {
+      "role": "gst_out",
+      "name": "GST payable",
+      "dr_minor": 10000,
+      "cr_minor": 50000
+     },
+     {
+      "role": "gst_out",
+      "name": "GST payable",
+      "dr_minor": 0,
+      "cr_minor": 25000,
+      "for": "taxed"
+     }
+    ],
+    "left_out_minor": 1.5,
+    "return_minor": -65000,
+    "tie": "relabelled",
+    "tie_ok": null
+   }
+  },
+  "readingNaNMovement": {
+   "value": {
+    "form": "gstr3b",
+    "from": "2026-10-01",
+    "to": "2026-10-31",
+    "left_out": {
+     "entries_n": 1,
+     "dr_minor": 1.5,
+     "cr_minor": 0
+    },
+    "rows": [
+     {
+      "role": "gst_out",
+      "name": "GST payable",
+      "dr_minor": 10000,
+      "cr_minor": 50000
+     },
+     {
+      "role": "gst_out",
+      "name": "GST payable",
+      "dr_minor": 0,
+      "cr_minor": 25000,
+      "for": "taxed"
+     }
+    ],
+    "ledger_minor": null,
+    "left_out_minor": 1.5,
+    "return_minor": -65000,
+    "tie": "relabelled",
+    "tie_ok": null
+   }
+  },
+  "suspenseNaNFigure": {
+   "threw": "MONEY_AMOUNT_INVALID"
+  },
+  "chequeJunkAmounts": {
+   "value": [
+    {
+     "text": "3 cheque to deposit · {money}",
+     "value": 3,
+     "tone": "dn",
+     "money": {
+      "amount": 2.5,
+      "currency": "INR"
+     }
+    }
+   ]
+  }
+ }
+}
