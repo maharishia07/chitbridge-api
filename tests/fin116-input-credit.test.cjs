@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * fin116-input-credit.test.cjs — FIN-116 T8: GET country-setup's tax.input_credit and purchase posting (books-hooks.withBuyerCredit) read ONE answer (country-setup.inputCreditOf).
@@ -43,8 +44,15 @@ const shops = {
       assert.strictEqual(applied, shown, 'the profile and the purchase disagree');
     });
   await it('a PUT whose tax echoes input_credit stores nothing: the cleaner keeps only the keys it names', () => {
-    const cleaned = require('../lib/country-setup-clean').boundTo({ refuse_: (code, message) => Object.assign(new Error(message), { code }), registeredOf: (answer) => (answer === true ? true : answer === false ? false : null), zoneOk: () => true }).cleanTax('IN', { registered: true, number: GSTIN, scheme: 'regular', input_credit: false });
+    const cleaned = require('../lib/country-setup-clean').boundTo({ refuse_: (code, message) => Object.assign(new Error(message), { code }), registeredOf: (answer) => (answer === true ? true : answer === false ? false : null), zoneOk: () => true }).cleanTax('IN', { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular', input_credit: false });
     assert.ok(!('input_credit' in cleaned));
+  });
+  await it('the save tolerates the echo (the sign-up sends the answer back) and stores nothing of it, but a truly unknown key is still refused', () => {
+    const merge = require('../lib/country-setup-merge').mergeTax_;
+    const deps = { refuse_: (code, message) => Object.assign(new Error(message), { code }), registeredOf: (answer) => (answer === true ? true : answer === false ? false : null) };
+    const echoed = merge(deps, { tax: {} }, { tax: { registered: true, number: 'N', scheme: 'regular', input_credit: false } }, 'IN').tax;
+    assert.ok(!('input_credit' in echoed), 'the echo is never stored');
+    assert.throws(() => merge(deps, { tax: {} }, { tax: { registered: true, input_credit: true, vat_rate: 5 } }, 'IN'), /vat_rate/);
   });
   await it('a shop before b299 (no answer, null): nothing waits and nothing is flagged, as before', async () => {
     const was = setup.registrationOfShop;

@@ -369,7 +369,6 @@ const GUARDS_PART = [
   'books-day-country.test.cjs',
   'books-hooks-kinds.test.cjs',
   'acc355-buyer-credit.test.cjs', // ACC-355 (19 Nov): an unregistered or composition buyer's purchase events carry input_credit:false; unknown/regular untouched
-  'fin116-input-credit.test.cjs', // FIN-116 T8 (13 Dec): GET country-setup tax.input_credit and withBuyerCredit read ONE answer (inputCreditOf); regular true, composition/unregistered false, unknown null
   'g-f06-stray-tax-key.test.cjs', // G-F-06 (1128): a tax figure under a key no door reads is refused in words, never dropped
   'home-crm-leads.test.cjs', // E-F-05 (1128): the Home CRM card does not count a lead as a customer
   'in-export-3b.test.cjs', // VERIFY-GF-TAX F6 (1128): a stated India export is GSTR-3B 3.1(b), not 3.1(a)
