@@ -26,11 +26,16 @@ const items = [bill('INV-7'), bill('ev:expense:e4'), bill('ev:expense:' + NONE),
     assert.strictEqual(said[NONE], null, 'nothing names it: null, never the id');
     assert.strictEqual(trips, 2, 'six bills, two reads');
     assert.strictEqual(await shownRef(handle, 'e', items, NONE), 'an earlier bill', 'the sentence reader still never says an id');
+    /* the receivable side (FIN-173, the Receive sheet's BILL column): the same reader, the paper numbers already read are handed in, no entry read */
+    trips = 0;
+    const sold = await shownRefs(handle, 'e', [], ['INV-new-1', 'ev:sale_invoice:k1', RAIL, NONE, 'ev:sale_invoice:' + NONE], { [RAIL]: 'C1/26-27/0099' });
+    assert.deepStrictEqual(sold, { 'INV-new-1': 'INV-new-1', 'ev:sale_invoice:k1': 'k1', [RAIL]: 'C1/26-27/0099', [NONE]: null, ['ev:sale_invoice:' + NONE]: null }, 'keyed sale invoice, typed invoice, chit-born, none (null), id-named key (null)');
+    assert.strictEqual(trips, 0, 'numbers handed in and no items: no read at all');
     const base = { asOf: '2026-10-12', currency: 'INR', country: 'IN', creditDaysOf: () => 30, cheques: [], names: new Map(), chart: [], bill_nos: { 'INV-7': 'INV-7', 'ev:expense:e4': 'e4' } };
     const row = (ref) => ({ item_id: 'i-' + ref, party: 'p1', party_id: 'p1', side: 'payable', ref_kind: 'bill', kind: 'purchase', ref, against_ref: ref, amount_minor: 5000, currency: 'INR', date: '2026-09-20', due_date: '2026-10-20' });
     const view = Payables.view(Object.assign({}, base, { payable_items: [row('INV-7'), row('ev:expense:e4'), row('ev:expense:zz')] }));
     const bills = view.by_party.p1.bills.slice().sort((a, b) => a.ref.localeCompare(b.ref));
     assert.deepStrictEqual(bills.map((b) => [b.ref, b.bill_no]), [['INV-7', 'INV-7'], ['ev:expense:e4', 'e4'], ['ev:expense:zz', null]], 'every bill row carries bill_no; none is an ev: id');
   } finally { store.billNos = real; }
-  console.log('dues-bill-no: refusal-free, 10 passed');
+  console.log('dues-bill-no: refusal-free, 12 passed');
 })().catch((e) => { console.log('FAIL ' + e.message); process.exit(1); });
