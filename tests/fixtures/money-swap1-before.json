@@ -336,9 +336,9 @@
     "from": "2026-10-01",
     "to": "2026-10-31",
     "left_out": {
-     "entries_n": 1,
-     "dr_minor": 1.5,
-     "cr_minor": 0
+     "entries_n": 3,
+     "dr_minor": 120007,
+     "cr_minor": 45000
     },
     "rows": [
      {
@@ -355,7 +355,7 @@
       "for": "taxed"
      }
     ],
-    "left_out_minor": 1.5,
+    "left_out_minor": 75007,
     "return_minor": -65000,
     "tie": "relabelled",
     "tie_ok": null
@@ -367,9 +367,9 @@
     "from": "2026-10-01",
     "to": "2026-10-31",
     "left_out": {
-     "entries_n": 1,
-     "dr_minor": 1.5,
-     "cr_minor": 0
+     "entries_n": 3,
+     "dr_minor": 120007,
+     "cr_minor": 45000
     },
     "rows": [
      {
@@ -387,7 +387,7 @@
      }
     ],
     "ledger_minor": null,
-    "left_out_minor": 1.5,
+    "left_out_minor": 75007,
     "return_minor": -65000,
     "tie": "relabelled",
     "tie_ok": null

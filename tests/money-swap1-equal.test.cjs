@@ -64,6 +64,7 @@ async function hostile(Taxed, Store) {
   bad.settledMissingFigure = await outcome(() => Taxed.settledOf({}, 'e', PACK, '2026-10-01', '2026-10-31'));
   Store.taxEntryLines = async () => [{ entry_id: 'e1', code: '2210', dr_minor: 1.5, cr_minor: 0 }];
   bad.settledFraction = await outcome(() => Taxed.settledOf({}, 'e', PACK, '2026-10-01', '2026-10-31'));
+  Store.taxEntryLines = async () => TAX_ROWS; /* the readings below are about the movement, not the tax rows */
   bad.readingNoMovement = await outcome(reading(undefined));
   bad.readingNaNMovement = await outcome(reading(NaN));
   bad.suspenseNaNFigure = await outcome(() => require('../lib/books-suspense').itemsOf([Object.assign({}, SUSPENSE_ROWS[0], { signed_minor: NaN })], '2026-11-10', 'INR'));
@@ -124,6 +125,7 @@ const PINS = [
   let pass = 0, fail = 0;
   const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
   Object.keys(before).forEach((key) => {
+    if (key === 'hostile') return; /* judged key by key below */
     let same = true;
     try { assert.deepStrictEqual(now[key], before[key]); } catch (_) { same = false; }
     ok(key + ': the answer equals the one recorded from the old code', same, same ? '' : JSON.stringify(now[key]).slice(0, 400));
