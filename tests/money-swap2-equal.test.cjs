@@ -102,8 +102,8 @@ function answers() {
   return JSON.parse(JSON.stringify(out));
 }
 
-const REFUSES_NOW = ['paidFractionRow', 'paidNaNRow', 'paidTextRow', 'subtractFraction', 'subtractTextStill', 'adjustFractionLine', 'noteControlFraction', 'excessNaNAmount', 'excessTextOpen', 'overlayFractionDay', 'overlayTextDay', 'adviceFractionAmount'];
-const BLANK_ZERO_NOW = ['paidMissingRow', 'adjustMissingRowFigure', 'adjustMissingCr', 'noteControlMissing', 'excessMissingOpen', 'adviceNoAmount'];
+const REFUSES_NOW = ['paidFractionRow', 'paidNaNRow', 'paidTextRow', 'subtractFraction', 'subtractTextStill', 'adjustFractionLine', 'noteControlFraction', 'excessNaNAmount', 'excessTextOpen', 'overlayFractionDay', 'overlayTextDay', 'adviceFractionAmount', 'adjustMissingRowFigure', 'adjustMissingCr'];
+const BLANK_ZERO_NOW = ['paidMissingRow', 'noteControlMissing', 'excessMissingOpen', 'adviceNoAmount'];
 const PINS = [
   ['lib/books-period-carried.js', /moneyOps\.addMinor\(bucket\[x\.head\] \|\| 0, payRow\.dr_minor, pack\.currency\)/, /\(bucket\[x\.head\] \|\| 0\) \+ payRow/],
   ['lib/books-period-carried.js', /Math\.max\(0, moneyOps\.diffMinor\(answer\.still_to_pay_minor\[head \+ '_minor'\] \|\| 0, since\[head\] \|\| 0, pack\.currency\)\)/, /\|\| 0\) - \(since\[head\] \|\| 0\)/],
