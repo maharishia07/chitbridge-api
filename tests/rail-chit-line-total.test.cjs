@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/rail-chit-line-total.test.cjs - CT-1211 (rail, 11 Dec 2026): THE LINE TOTAL KEPT ON A CHIT IS THE SERVER'S.
  * The header total was always the engine's; the stored per-line `total` was the screen's (and offers-live and the rewards read it). lib/line-total re-stamps it before sendOffers:
@@ -127,7 +128,7 @@ const keptOf = (r) => ((r.copies && (r.copies.find((c) => c.direction === 'sent'
   ok('discount 2: 28.00', lineTotal.lineTotalOf(mkLine({ discount: 2 }), 'INR') === 28);
   ok('AU tax-inclusive shelf price 2 x 11.00 = 22.00', lineTotal.lineTotalOf(mkLine({ quantity: 2, price: 11, gst_rate: 10 }), 'AUD') === 22);
   ok('JPY 3 x 33.5 = 100.5 -> 101 (no decimals)', lineTotal.lineTotalOf(mkLine({ price: 33.5 }), 'JPY') === 101);
-  const chitsSource = fs.readFileSync(path.join(API, 'routes', 'chits.js'), 'utf8');
+  const chitsSource = require(path.join(API, 'tools', 'chits-files.cjs')).read(API); /* the chits route's code through the one list (a split keeps this pin honest) */
   const stepList = (chitsSource.match(/const SEND_STEPS = \[([\s\S]*?)\n\];/) || [])[1] || '';
   ok('route pin: sendLineTotals runs before sendOffers in SEND_STEPS (the offers read the server total)', stepList.includes('sendLineTotals') && stepList.indexOf('sendLineTotals') < stepList.indexOf('sendOffers'));
   ok('route pin: the send answer carries lineTotal.answerOf(sendState.corrected)', /lineTotal\.answerOf\(sendState\.corrected\)/.test(chitsSource));
@@ -160,5 +161,5 @@ const keptOf = (r) => ((r.copies && (r.copies.find((c) => c.direction === 'sent'
     server.close();
   }
   console.log(`\n${pass} passed, ${fail} failed`);
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();

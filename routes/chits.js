@@ -195,8 +195,6 @@ router.param('raida_id', junkIdGuard(RAIDA_GONE));
 router.param('subject_id', junkIdGuard(SUBJECT_GONE));
 router.param('dispute_id', junkIdGuard(DISPUTE_GONE));
 
-
-
 // Run a b50/b51/b52 definer inside withEntity(caller); before the delivery layer is applied, run the legacy
 // direct-SQL fallback instead (fallback(db) receives the tx client). Keeps every crossing feature working
 // before/after the migration; once the fns exist the definer path wins, so writes cross safely + audited.
@@ -216,7 +214,6 @@ async function folderColReady() {
   }
   return _folderColReady;
 }
-
 
 // Connection check removed — existence check only
 // Sender can send to any entity that exists in the system
@@ -449,7 +446,7 @@ const SEND_STEPS = [
   sendSeller,
   sendCreditReason /* AR-F-02: after sendBody, sendFanOut and sendSeller have set purpose, is_draft, business_json and counterBill (it sat before them and judged an empty state) */,
   sendLineRates,
-  sendLineTotals /* CT-1211: every line's total is the server's, before the offers read it */,
+  lineTotal.sendLineTotals /* CT-1211: every line's total is the server's, before the offers read it */,
   sendOffers,
   sendReceiptLines,
   sendOversell,
@@ -1530,18 +1527,6 @@ async function sendSeller(sendState, req, res) {
 }
 
 /**
- * CT-1211 (rail, 11 Dec 2026): THE LINE TOTAL KEPT ON A CHIT IS THE SERVER'S. The screen's per-line `total` is a hint: lib/line-total re-stamps it (quantity x price - the line's discount, the engine's own reading)
- * before sendOffers reads it as its base and before the rewards read it as the net. A client total that disagreed is replaced and its line id named in the answer (`corrected`), logged once as a count;
- * a missing one is filled. A counter bill is only filled, never overwritten (the till's own discount may sit in its total). Nothing is refused in this stage.
- */
-async function sendLineTotals(sendState) {
-  const stamped = lineTotal.restamp(sendState.line_items, { counterBill: sendState.counterBill, currency: sendState.currency_code });
-  sendState.line_items = stamped.lines;
-  sendState.corrected = stamped.corrected;
-  if (stamped.corrected.length || stamped.filled.length) cbLog.info('chits send: line totals set by the server', { corrected: stamped.corrected.length, filled: stamped.filled.length, counter: !!sendState.counterBill, purpose: sendState.purpose });
-}
-
-/**
  * AP-F-08: a line's rate must be one the SELLER's country pack names (Australia: GST-free or 10%). A 15% line was accepted and claimed on the buyer's side (BAS 1B); now 422 TAX_RATE_NOT_IN_PACK names the line, the rate and the pack's own.
  * The sender's own pack decides when the sender sells (an invoice, a counter bill); an order is rated by the seller's shelf and is left to it. A draft is the author's own copy and is let through; no rate on a line, or a pack with no rate list, is not judged here (the shelf and the engine speak).
  */
@@ -1782,7 +1767,6 @@ function businessJsonToCarry(sendState) {
 }
 /** does this invoice carry the engine's total? (the one test before a chit's header is mapped off it) */
 const hasInvoiceTotal = (invoice) => !!invoice && typeof invoice === 'object' && !!invoice.ValDtls && Number.isFinite(Number(invoice.ValDtls.TotInvVal));
-
 
 /**
  * ⭐⭐⭐ THE MONEY MUST ADD UP, OR THE SALE STOPS (Athi, 2026-10-30: "stop, ask to verify, over rule flag can be set, but it has to be addressed").

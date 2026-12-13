@@ -1,6 +1,5 @@
 {
  "routes/actors.js": 11,
- "routes/books.js": 1,
  "routes/catalogue.js": 2,
  "routes/chit-proposals.js": 1,
  "routes/chits-jobs.js": 1,
@@ -21,7 +20,6 @@
  "routes/testing.js": 5,
  "routes/till.js": 1,
  "lib/ai.js": 1,
- "lib/books-contract.js": 1,
  "lib/chit-read-marks.js": 1,
  "lib/chits-cancel-flag.js": 1,
  "lib/cost.js": 2,
