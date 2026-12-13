@@ -505,7 +505,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         (item) => !(lo.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = t ? open + t.before_dr - t.before_cr : open;
-      const { lines, run } = LedgerLines.linesOf(rows, first, { desc: !!(pg && pg.desc), taxRoles }); /* the ledger's lines and the running balance after the last (lib/books-ledger-lines) */
+      const { lines, run } = LedgerLines.linesOf(rows, first, { pg, taxRoles }); /* the ledger's lines and the running balance after the last (lib/books-ledger-lines) */
       const base = {
         account: { code: account.code, name: account.name, nature: account.nature },
         party,
