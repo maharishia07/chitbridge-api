@@ -6455,7 +6455,7 @@ router.put(
       if (dispute.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Dispute not found' }, 'NOT_FOUND') });
 
       const d = dispute.rows[0];
-      /* T3-DISPUTES-ASSIST: the SAME verdict GET answers as actions.resolve (lib/dispute-mayRaise) — the status codes and words unchanged, `why` added */
+      /* T3-DISPUTES-ASSIST: the SAME verdict GET answers as actions.resolve (lib/dispute-may) — the status codes and words unchanged, `why` added */
       const mayRaise = disputeMay.resolve(railActions.can({ held: true }, railActions.meOf(req), 'dispute'), {
         open: d.status === 'open',
         raisedByMe: d.raised_by_entity_id === entity_id
@@ -7012,7 +7012,7 @@ router.put('/:chit_id/void', auth, ...checked('PUT /:chit_id/void'), trimmedBody
     if (notYours) return problem(req, res, notYours);
 
     // Void = the sender withdraws ITS OWN copy and REQUESTS cancellation from the recipients — never a cross-entity
-    // write. Each recipient acts on its ownCopy copy at its own will (it sees the flagged message below).
+    // write. Each recipient acts on its own copy at its own will (it sees the flagged message below).
     const viewer = railActions.meOf(req);
     const gate = await withEntity(entity_id, (db) => withdrawOwnCopies(db, req, entity_id, chit_id, viewer, reason));
     if (gate.refused) {
