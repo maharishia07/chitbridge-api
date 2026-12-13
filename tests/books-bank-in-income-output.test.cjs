@@ -25,12 +25,15 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
   console.log('\n══ POST /api/books/events — India money in carries its output tax by head (IN-new-4) ══\n');
   const R = await rig(IN_SHOP);
   if (!R) return;
-  const { X, q } = R, T = X.T;
+  let { X, q } = R, T = X.T; /* let: the AU half below runs on its own rig, the readers follow */
   const D = '2026-10-05';
   const setup = require('../lib/country-setup');
   const asShop = (row) => { X.db.countryRow = row; setup.forget(SHOP); };
-  setup.registrationOfShop = async () => setup.registrationOf({ number: X.db.countryRow.gstn, scheme: X.db.countryRow.policy_flags.gst_registration, tax_registration: null });
-  setup.shopTaxNumber = async () => X.db.countryRow.gstn || '';
+  const standIn = () => { /* the registration answer reads the shop row of the rig now running */
+    setup.registrationOfShop = async () => setup.registrationOf({ number: X.db.countryRow.gstn, scheme: X.db.countryRow.policy_flags.gst_registration, tax_registration: null });
+    setup.shopTaxNumber = async () => X.db.countryRow.gstn || '';
+  };
+  standIn();
   const entryOf = (ref) => T.entries.find((e) => e.source_ref === ref);
   const linesOf = (e) => T.lines.filter((l) => l.entry_id === e.entry_id).sort((a, b) => a.line_no - b.line_no).map((l) => [l.code, l.dr_minor, l.cr_minor]);
   const before = () => T.entries.length;
@@ -92,13 +95,17 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
   asShop(IN_SHOP);
 
   /* ── AU single head: unchanged, and heads are refused there ── */
-  asShop(AU_SHOP);
+  /* the pack comes from the books setting's country, not the identities row: an AU shop is its own rig (as tests/books-manual-invoice-igst.test.cjs runAu) */
+  R.close();
+  const R2 = await rig(AU_SHOP);
+  if (!R2) return;
+  ({ X, q } = R2); T = X.T; standIn();
   const au = await q('POST', '/events', { kind: 'other_income', class: 'interest_received', date: D, amount: 1000, into: 'bank', output_tax_minor: 10000, client_ref: 'au-1', narration: 'Bank statement: fee income' });
   ok('AU 1,100.00 in: net 1,000.00 + GST 100.00 posts (200)', au.status === 200 && au.body.ok, JSON.stringify(au.body));
   const e = sums(entryOf('ev:other_income:au-1') || { entry_id: -1 });
   eq('…Dr = Cr = 110000, credits 100000 · 10000', [e.dr, e.cr, e.crs], [110000, 110000, [100000, 10000]]);
   await refused('heads sent to a one-head pack are refused, not ignored', { kind: 'other_income', class: 'interest_received', date: D, amount: 1000, into: 'bank', output_tax_minor: 10000, output_tax_heads_minor: { gst: 10000 }, client_ref: 'au-heads' }, [422]);
 
-  R.close();
+  R2.close();
   done();
 })();
