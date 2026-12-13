@@ -34,3 +34,6 @@ Not done: the hand-computed SIT business run (no SIT box was booked); no local t
 - The books' "assumed" review filter, and the GST-return "N assumed" count before filing.
 - The web must read the tag back (place-of-supply-tag.tagsOf) on GET invoice and entry.
 - docs/api-register.json, SEAMS.md and the trace are NOT regenerated here (generated-guard); docs/contracts/web-api.json to be refreshed by `--write` by the coordinator if the contract test asks.
+
+## cb-api sign-off
+cb-api 2026-12-13 (commit 2ec0cb112, docs/api-signoffs.json): SIGNED, 13/13 machine columns. POST /api/books/events (hash f40abd8e → 98e536c0) and POST /api/books/preview (30d09540 → ba2f4a7f) re-signed; POST /api/books/setting (b0a8055a → 96a66f02) re-signed too (its hash moved only by the local rename `s` → `setting`, no behaviour change). The answer key `place_of_supply` is in both res.json allow-lists; neither route has an `out` schema, so web-api.json cannot fail on the optional key. Not in this PR (generated-docs step from an LF checkout, as usual): regenerated api-register.json / API-REGISTER.md. Web must stop expecting the 400 needs:place_of_supply ask and the 422 PARTY_STATE_MISSING for a customer with no state.
