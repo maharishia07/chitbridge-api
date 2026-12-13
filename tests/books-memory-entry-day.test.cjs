@@ -16,7 +16,7 @@ let fail = 0;
 const ok = (name, cond, why) => { if (!cond) fail++; console.log((cond ? '   ok   ' : '   FAIL ') + name + (cond ? '' : '\n          ' + (why || ''))); };
 (async () => {
   const S = create(), E = '11111111-1111-4111-8111-111111111111', OTHER = '33333333-3333-4333-8333-333333333333';
-  const acct = async (code, role) => (await S.insertAccount(null, E, { code, name: role, nature: 'liability', role })).account_id;
+  const acct = (code, role) => S.insertAccount(null, E, { code, name: role, nature: 'liability', role }); /* the twin (like the real store) answers the new account's id itself */
   const cgst = await acct('2201', 'output_cgst'), sgst = await acct('2202', 'output_sgst');
   const posted = await S.insertEntry(null, E, { entry_no: 'SV/1', posting_date: '2025-08-14', fiscal_year: '2025-26', period: 5, event_type: 'sale_invoice', currency: 'INR', total_minor: 1200, source_ref: 'ev:sale_invoice:k1' });
   await S.insertLines(null, E, posted.entry_id, [{ line_no: 1, account_id: cgst, dr_minor: 0, cr_minor: 600, currency: 'INR' }, { line_no: 2, account_id: sgst, dr_minor: 0, cr_minor: 600, currency: 'INR' }]);
