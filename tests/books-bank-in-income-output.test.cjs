@@ -77,8 +77,10 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
   eq('…and the entry STORES it: assumed true', tagOf(entryOf('ev:other_income:in-noplace')), { v: 1, state: '27', source: 'shop', assumed: true });
   const lied = await q('POST', '/events', income({ client_ref: 'in-lied', place_of_supply: { state: '27', source: 'given', assumed: false } }));
   ok('a client object { state 27, assumed false } is read for its state only: the entry is a GIVEN place, assumed false', lied.status === 200 && tagOf(entryOf('ev:other_income:in-lied')).source === 'given' && tagOf(entryOf('ev:other_income:in-lied')).assumed === false, JSON.stringify(lied.body));
-  const unsaid = await q('POST', '/events', income({ client_ref: 'in-noplace-lie', place_of_supply: undefined, assumed: false, place_assumed: false }));
-  ok('an assumed:false beside no place changes nothing: still stored assumed true', unsaid.status === 200 && tagOf(entryOf('ev:other_income:in-noplace-lie')).assumed === true, JSON.stringify(unsaid.body));
+  const unsaid = await q('POST', '/events', income({ client_ref: 'in-noplace-lie', place_of_supply: { source: 'customer', assumed: false } }));
+  ok('a place object with assumed:false and NO state changes nothing (only .state is read): still stored assumed true', unsaid.status === 200 && tagOf(entryOf('ev:other_income:in-noplace-lie')).assumed === true, JSON.stringify(unsaid.body));
+  const stray = await q('POST', '/events', income({ client_ref: 'in-stray', place_of_supply: undefined, assumed: false }));
+  ok('a top-level assumed key is no field of the request contract: refused 422 (the closed body, S33), nothing posted', stray.status === 422 && !entryOf('ev:other_income:in-stray'), JSON.stringify(stray.body));
   await refused('heads that do not add to output_tax_minor', income({ client_ref: 'in-sum', output_tax_heads_minor: { cgst: 9000, sgst: 8000 } }), [422]);
   await refused('an odd total with equal halves cannot sum (17999 vs 9000 + 9000)', income({ client_ref: 'in-odd', output_tax_minor: 17999 }), [422]);
   await refused('CGST + SGST sent for a sale in another state', income({ client_ref: 'in-wrong-inter', place_of_supply: '29' }), [422]);
