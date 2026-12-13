@@ -56,7 +56,6 @@ const stripC = (l) => l.replace(/\/\*.*?\*\//g, '').replace(/\s\/\/.*$/, '');
 const zonelessIn = (text) => text.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => !/^\s*(\/\/|\*|\/\*)/.test(l) && !/clock-ok/.test(l) && ZONELESS.test(stripC(l)));
 /* the ratchet, dated 30 Nov 2026: [file, the line's own text (a shifted line number does not matter), line at that date, owner]. MAY ONLY SHRINK. */
 const ZONELESS_OK = [
-  ['lib/books.js', 'date: CLOCK.today(), amount: amount_minor / scale', 768, 'AS-AT G9: the posting preview; as-at build'],
   ['lib/books.js', 'confirmItems(items, confirmed, isoDay(entryEvent.date) || CLOCK.today())', 1067, 'AS-AT G1: books confirm day; as-at build'],
   ['lib/books.js', '    isoDay(entryEvent.date) || CLOCK.today()', 1101, 'AS-AT G1: books confirm day; as-at build'],
   ['lib/books.js', 'const today = options.today || CLOCK.today(),', 1561, 'AS-AT G4: the dues / ageing default day; as-at build'],
