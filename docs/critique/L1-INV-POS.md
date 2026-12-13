@@ -7,3 +7,9 @@ Decision (Athi 13 Dec, ATHI-DECISIONS 232bb5a69): a keyed sales invoice for a cu
 Hand cases (shop TN 33, Rs 1,180 incl 18%: taxable 1,000.00, tax 180.00): (1) customer TN → CGST 90 + SGST 90, assumed false · (2) customer KA 29 → IGST 180 · (5) customer with NO state → shop's 33, CGST 90 + SGST 90, assumed true, 200 not 422 · (6) junk '99'/'XX' → waits in words, never the shop's · (7) client sends assumed:false for a no-state customer → stored true · (8) client sends state 29 for a no-state customer → source 'given', IGST 180, assumed false · (9) shop with no state known and customer none → 422 PARTY_STATE_MISSING.
 Stored tests both ways: undo the swap → (5) is 422 → fails; undo the re-derive → (7) stores false → fails.
 VERDICT: BUILD WITH CHANGES (as above: change-log row not a column; no migration).
+
+## Amendment after cb-critic (CHANGE, 13 Dec)
+- The tag row is written with the POSTING handle (same transaction), `new` = {v:1,state,source,assumed}, one reader helper; a rollback fixture proves no orphan.
+- Shop state has THREE readers: services.shopOf, books-bank-tax.shopStateOf, and books-bank-return.js:125 (and books-manual-bill-tax.js:87) which already default to the shop's state UNTAGGED. All route through placeOfSupplyOf with one shopState helper, or the body names why one stays.
+- Added hand cases: (10) state in words "Tamil Nadu" -> 33 · (11) GSTIN state differs from listed -> number wins · (12) replay after the customer got a state: the first tag stays (point-in-time) · (13) odd paise, CGST+SGST sum exactly · (14) AU/AE: no tag, no row · (15) bank door no place -> shop assumed, a listed state beats it · (16) rollback leaves no tag · (17) undo-test also catches bank-return.js:125.
+- Landing order: l1-pos-default (base) -> this -> IN-new-4.

@@ -36,4 +36,5 @@ assert.strictEqual(placeOfSupplyOf({ number: '99AAAAA0000A1Z5', ...shop }), null
 assert.strictEqual(placeOfSupplyOf({ listed: 'XX', ...shop }), null, 'a stored junk state waits');
 assert.deepStrictEqual(placeOfSupplyOf({ given: '27', number: '29AAAAA0000A1Z5', ...shop }), { state: '27', source: 'given', assumed: false }, 'a given place overrides');
 assert.strictEqual(placeOfSupplyOf({ shopState: '99' }), null, 'a shop state that is no state is none');
-console.log('ok  buyer-state: 19 checks');
+assert.strictEqual(placeOfSupplyOf({ given: '99', ...shop }), null, 'a NAMED place that is no state waits, never swapped for the shop');
+console.log('ok  buyer-state: 20 checks');
