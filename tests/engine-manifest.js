@@ -538,12 +538,11 @@ const INFRA_LIBS = [
   /**
    * INFRA, THE SAME TEST, THREE MORE TIMES (2026-09-04 night, STUDY §6 G1/G3/G4). `tax-lines.js` rates a line from
    * what the seller's catalogue answers and builds the INV-01 block from tax.js; `tax-shelf.js` is the one reader
-   * of the shelves both order paths use; `tax-copy.js` is the DB-facing half — MY copy of a chit as a tax record,
-   * the freeze at completed, the month's ledger. None asserts a rate of CB's own; all carry what a party declared.
+   * of the shelves both order paths use; `tax-copy.js` is the DB-facing half — MY copy of a chit as a tax record, the freeze at completed, the month's ledger. None asserts a rate of CB's own; all carry what a party declared.
    * ⚠️ The freeze writes business_json.invoice on a chit copy — a record OF the chit, not a change to what a chit
    * means: the lines, parties and status it reads are untouched. That is the line between INFRA and ENGINE here.
    */
-  'tax-lines.js', 'tax-return-docs.js', 'gstr-refusal.js',        // rate on the line at send · INV-01 for a copy · the month's ledger · GSTR shapes
+  'tax-lines.js', 'buyer-state.js' /* ACC-524: the one order of a buyer's state */, 'tax-return-docs.js', 'gstr-refusal.js',        // rate on the line at send · INV-01 for a copy · the month's ledger · GSTR shapes
   'tax-shelf.js',          // one reader of slabs (own + governed) · categories · face
   'tax-copy.js', 'schedule.js', 'slab-cites.js',           // my copy as a tax record; freeze at completed; ledger over my copies
   /* INFRA, THE SAME TEST (2026-10-02): `issued-invoice.js` holds only the CHECK that compares the server's recompute with
