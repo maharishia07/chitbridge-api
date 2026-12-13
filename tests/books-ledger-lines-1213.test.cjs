@@ -19,4 +19,4 @@ ok('a newest-first page carries no running balance, the same run', desc.lines.ev
 ok('the money is Numbers in minor units', asc.lines[0].dr_minor === 550000 && asc.lines[1].cr_minor === 200000);
 const unreadable = Lines.linesOf([row('JE-3', undefined, 0)], 100000, { pg: null, taxRoles: [] });
 ok('an amount that is missing fails closed: the running balance is NaN, never a quiet 0', Number.isNaN(unreadable.run), String(unreadable.run));
-console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
+console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;

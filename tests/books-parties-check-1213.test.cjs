@@ -17,7 +17,7 @@ const auth = Object.assign((req, res, next) => { req.identity = owner; next(); }
 const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.1', port, path: p, method: 'GET', headers: { 'Identity-Type': 'entity' } }, (res) => { let raw = ''; res.on('data', (c) => (raw += c)); res.on('end', () => { let j = {}; try { j = JSON.parse(raw); } catch (e) { /* not json */ } done({ status: res.statusCode, body: j }); }); }).end(); });
 
 (async () => {
-  if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exit(1); }
+  if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
   const X = H.load({ auth });
   X.T.parties.push({ owner: SHOP, party_id: RAVI, party_no: 'P-00001', name: 'Ravi', customer: true, credit_days: 30, credit_limit_minor: null, terms: {} });
   X.T.parties.push({ owner: SHOP, party_id: ANAND, party_no: 'P-00002', name: 'Anand Mills', supplier: true, credit_days: 30, credit_limit_minor: null, terms: {} });
@@ -78,5 +78,5 @@ const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.
     ok('a dues read that is refused or unavailable (503) fails closed: no check answered, never agree', refusedRead === 'refused 503', refusedRead);
     Dues.partyDues = realPartyDues;
   } finally { cost.isCostBlind = realBlind; srv.close(); }
-  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
-})().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exit(1); });
+  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
+})().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exitCode = 1; });

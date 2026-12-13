@@ -37,5 +37,5 @@ const handle = { query: async (text, params) => {
   const empty = { query: async (text) => (/count\(\*\)/.test(text) ? { rows: [{ n: 0 }] } : { rows: [] }) };
   const none = (await Queue.queuePage(empty, STORE, asked, { totals: true })).totals;
   ok('an empty queue answers totals [] (not missing, not a zero)', Array.isArray(none) && none.length === 0, JSON.stringify(none));
-  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
-})().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exit(1); });
+  console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
+})().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exitCode = 1; });
