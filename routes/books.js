@@ -1155,7 +1155,7 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
         const billPrivacy = require('../lib/bill-privacy');
         await billPrivacy.moneySteps(e, pay, out.allocation.settled, { id: byOf(req), name: (req.identity && req.identity.display_name) || null }, (failure) => billPrivacy.raiseStepTicket(e, pay, failure)); /* FIN-71: a failed bill step raises ONE deduped ticket */
       } catch (e2) {
-        console.error('bill money steps:', e2.message);
+        logger.warn('bill money steps failed after the payment was recorded', { code: e2.code || '', request_id: req.id, reason: e2.message });
       }
     }
     res.json(await forPayer(req, e, 'record', direction, { ok: true, payment: out.payment, posted: out.posted, allocation: out.allocation, outcome: out.outcome, advice: out.advice }, out.side)); /* a replay has no allocation or outcome: undefined leaves the JSON as before */
