@@ -104,7 +104,7 @@ const PINS = [
   ['lib/books-period-taxed.js', /MoneyOps\.addMinor\(sums\.dr, Number\(line\.dr_minor\), pack\.currency\)/, /sums\.dr \+= /],
   ['lib/books-period-taxed.js', /MoneyOps\.addMinor\(sums\.cr, Number\(line\.cr_minor\), pack\.currency\)/, /sums\.cr \+= /],
   ['lib/books-period-taxed.js', /leftOutMinor = MoneyOps\.diffMinor\(mine\.dr, mine\.cr, ctx\.pack\.currency\)/, /leftOutMinor = mine\.dr - mine\.cr/],
-  ['lib/books-period-taxed.js', /MoneyOps\.diffMinor\(ledgerMinor, leftOutMinor, ctx\.pack\.currency\) === returnMinor/, /ledgerMinor - leftOutMinor ===/],
+  ['lib/books-period-taxed.js', /MoneyOps\.diffMinor\(ledgerMinor, leftOutMinor, currency\) === returnMinor/, /ledgerMinor - leftOutMinor ===/],
   ['lib/books-remit-heads.js', /moneyOps\.sumMinor\(Object\.keys\(owed\), pack\.currency/, /Object\.keys\(owed\)\.reduce\(/],
   ['lib/books-remit-heads.js', /moneyOps\.addMinor\(answer\.payable_minor, total, pack\.currency\)/, /answer\.payable_minor \+ total/],
   ['lib/books-suspense.js', /MoneyOps\.diffMinor\(Math\.abs\(signed\), Math\.abs\(netMinor\), currency\)/, /Math\.abs\(signed\) - Math\.abs\(netMinor\)/],
