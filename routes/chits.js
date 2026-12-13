@@ -3461,12 +3461,12 @@ router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...
     where = chitFilters(req, where, params);
     const countWhere = where,
       countParams = params.slice();
-    const ks = keysetOf(req, params, 'ch');
-    if (ks.where) where += ks.where;
-    const offset = ks.where ? 0 : (page - 1) * limit;
+    const keysetPage = keysetOf(req, params, 'ch');
+    if (keysetPage.where) where += keysetPage.where;
+    const offset = keysetPage.where ? 0 : (page - 1) * limit;
     // B1 RLS: caller reads only its own entity_id rows -> run inside withEntity(me).
     const { countResult, result, roles } = await withEntity(entity_id, async (db) => {
-      const nestedCountResult = page === 1 && !ks.where ? await db.query(`SELECT COUNT(*) ${frag(joinFrom)} WHERE ${frag(countWhere)}`, countParams) : null;
+      const nestedCountResult = page === 1 && !keysetPage.where ? await db.query(`SELECT COUNT(*) ${frag(joinFrom)} WHERE ${frag(countWhere)}`, countParams) : null;
 
       const limIdx = params.length + 1,
         offIdx = params.length + 2;
@@ -3729,7 +3729,7 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
      * show exactly that folder. Same query, one parameter apart.
      */
     if (await folderColReady()) {
-      const fid = textOf(req.query.folder_id);
+      const folderId = textOf(req.query.folder_id);
       /**
        * ⚠️ AN ASSIGNMENT FILTER IS A QUESTION ABOUT WORK, NOT ABOUT FILING (fixed 2026-08-13).
        *
@@ -3748,10 +3748,10 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
        */
       const asksAssignment =
         req.query.assignment === 'unassigned' || req.query.assignment === 'assigned' || (req.query.assigned_to && req.query.assigned_to !== 'all');
-      if (/^[0-9a-f-]{36}$/i.test(fid)) {
+      if (/^[0-9a-f-]{36}$/i.test(folderId)) {
         paramCount++;
         whereClause += ` AND cs.folder_id = $${paramCount}::uuid`;
-        params.push(fid);
+        params.push(folderId);
       } else if (!asksAssignment) whereClause += ` AND cs.folder_id IS NULL`;
     }
     /**
@@ -3778,14 +3778,14 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
     /* the count is of the same rows, before the keyset narrows them — and only on the first page (the pager keeps it: app.html pgNext) */
     const countWhere = whereClause,
       countParams = params.slice();
-    const ks = keysetOf(req, params, 'ch');
-    if (ks.where) whereClause += ks.where;
-    const offset = ks.where ? 0 : (page - 1) * limit;
+    const keysetPage = keysetOf(req, params, 'ch');
+    if (keysetPage.where) whereClause += keysetPage.where;
+    const offset = keysetPage.where ? 0 : (page - 1) * limit;
     paramCount = params.length;
     // B1 RLS: caller reads only its own entity_id rows -> run inside withEntity(me).
     const { countResult, result, roles } = await withEntity(entity_id, async (db) => {
       const nestedCountResult =
-        page === 1 && !ks.where
+        page === 1 && !keysetPage.where
           ? await db.query(
               `SELECT COUNT(*) FROM chit_status cs
         JOIN chit_header ch ON ch.chit_id = cs.chit_id AND ch.entity_id = cs.entity_id AND ch.direction = cs.direction
@@ -4011,12 +4011,12 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
   /* ⚠️ THE CLOCK STARTS AT THE TOP. It used to start after the main read, so ~2.8s of a 9s request sat in an
      'unaccounted' bucket — the largest single slice, invisible because the first mark measured nothing. */
   const _wantTiming = textOf(req.query.timing, { trim: false }) === '1';
-  const _T = {};
-  let _t0 = Date.now();
+  const stageMs = {};
+  let stageStart = Date.now();
   const _mark = (k) => {
     if (_wantTiming) {
-      _T[k] = Date.now() - _t0;
-      _t0 = Date.now();
+      stageMs[k] = Date.now() - stageStart;
+      stageStart = Date.now();
     }
   };
   try {
@@ -4254,7 +4254,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
        whole point of an amendment is that both readings stay on the record.
        Deliberately AFTER the main read and outside its transaction — a chit must open whether or not b137 is
        applied, so list() answers `migrated:false` rather than throwing. */
-    const amd = bundle.amd;
+    const amendmentBundle = bundle.amd;
     /* ⚠️ SORTED BY THE STATED ORDER, not by array position. Lines minted before this carry no `seq`, so they sort
        as 0 and keep their existing sequence — the fix is additive and cannot reshuffle an old chit. */
     const _lines = _lines0;
@@ -4274,21 +4274,21 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
      */
     let _red = { private: false, state_log: data.log.rows, participants: bundle.participants };
     try {
-      const _h = data.header.rows[0];
-      if (_h && billPrivacy.isBill(_h, entity_id)) {
+      const billHeader = data.header.rows[0];
+      if (billHeader && billPrivacy.isBill(billHeader, entity_id)) {
         const mine = await billPrivacy.mineSet(
           entity_id,
           data.log.rows.map((item) => item.action_by_identity_id)
         );
-        _red = billPrivacy.redactRead({ header: _h, me: entity_id, state_log: data.log.rows, participants: bundle.participants, mine });
+        _red = billPrivacy.redactRead({ header: billHeader, me: entity_id, state_log: data.log.rows, participants: bundle.participants, mine });
         if (_lines0) {
-          const dl = await withEntity(entity_id, (db) =>
+          const deliveryRows = await withEntity(entity_id, (db) =>
             db.query(
               deliverline.PROGRESS_SQL('l.chit_id = $2 AND (d.delivery_id IS NULL OR d.recorded_by_entity_id = $1)'),
               [entity_id, chit_id]
             )
           ).catch(cbLog.orElse('chits GET /:chit_id: failed — answered with nothing', null));
-          _prog = dl ? await deliverline.progress(entity_id, chit_id, null, dl.rows) : null;
+          _prog = deliveryRows ? await deliverline.progress(entity_id, chit_id, null, deliveryRows.rows) : null;
         }
       }
     } catch (e) {
@@ -4300,7 +4300,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
     const _live = _rows
       ? _rows.map((row, i) => {
           const orig = _byId.get(row.line_id) || (_lines || [])[i] || row;
-          const chain = (amd.amendments || []).filter((item) => item.line_id === row.line_id).sort((x, y) => x.seq - y.seq);
+          const chain = (amendmentBundle.amendments || []).filter((item) => item.line_id === row.line_id).sort((x, y) => x.seq - y.seq);
           return {
             index: i,
             line_id: row.line_id,
@@ -4319,14 +4319,14 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
             versions: chain.length
           };
         })
-      : amend.liveSet(_lines, amd.amendments);
+      : amend.liveSet(_lines, amendmentBundle.amendments);
     carryPricedFacts(_lines, _live);
     _mark('assemble');
     const _doc = FOLDER_INV.docOf(data.header.rows[0], entity_id);
     /* RW1-27: a bill of mine says how much of it is already credited, so the sheet can grey "Credit note" with the reason (null when not judged: the button stays, the cap judges at send) */
     const _credit = textOf(req.query.with).split(',').includes('credit') ? await withEntity(entity_id, (db) => creditCap.creditedOf(db, entity_id, chit_id)).catch((e) => { cbLog.fellBack('chits GET /:chit_id: credited read failed, carried on without it', e); return null; }) : null; /* only on ?with=credit: the chit sheet's Credit note button asks, every other open of a chit stays at its round-trip budget (w4ctr) */
     res.json(cutForGrant(req, costView.chitAnswer({ /* RAIL-146 LAST: a cost-blind co-assist reads a COPY of this answer with the cost gone, see lib/cost-view; the actions and docOf above read the real header */
-      _timing: _wantTiming ? _T : undefined /* S34: only on ?timing=1 */,
+      _timing: _wantTiming ? stageMs : undefined /* S34: only on ?timing=1 */,
       ...ctpReturn.markOf(await unconfirmedOf(entity_id, chit_id)), // RAIL-106: ctp_unconfirmed — a change of mine the party on another installation has not confirmed yet
       header: costView.headerWithCurrency(data.header.rows[0]),
       detail: detailWithPickedTotal(data.detail.rows[0], data.header.rows[0]), bill_total: moneyCheck.billTotalWire(data.header.rows[0]) /* ACC-348a: the key the lists carry, from the full header */,
@@ -4334,10 +4334,10 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
       state_log: _red.state_log,
       bill_private: _red.private ? true : undefined,
       attachments,
-      amendments: amd.amendments,
+      amendments: amendmentBundle.amendments,
       /* ⚠️ THE UI GATES THE ✎ ON THIS. Without it the pen renders on every line before b138 is applied, and the
          only way to discover that is to tap it and get a 503 — an affordance that exists solely to fail. */
-      amendments_migrated: amd.migrated !== false,
+      amendments_migrated: amendmentBundle.migrated !== false,
       /* ⭐⭐ R01 — MAY I DO X ON THIS COPY, answered by the rail engine (lib/rail.js) over the facts of MY copy: one verdict per
          action, { ok:true } or { ok:false, why } with why from the vocabulary of the engine. The writing routes ask the same
          engine before they write, so a ✓ here is never refused there. A host paints this; it never computes it. */
