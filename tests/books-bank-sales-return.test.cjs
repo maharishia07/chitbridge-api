@@ -72,8 +72,11 @@ async function country(code, want) {
     ok('a refund naming a sale with no client_ref is asked for in words (400), nothing posted', noRef.status === 400 && before() === countNow && /client_ref|reference/i.test(JSON.stringify(noRef.body)), JSON.stringify(noRef.body));
     const one = await send(name(1), { against_ref: ref, amount: half / 100, tax_rate: undefined });
     ok(what + ': the first half is refunded (' + half + ')', one.status === 200 && one.body.ok, JSON.stringify(one.body));
-    const asked = (rows) => require('../db').withEntity(SHOP, (handle) => require('../lib/books-party-bills').addRefundable(handle, SHOP, rows)); /* the picker's list: ?refundable=1 */
     const other = '0a1b2c3d-0000-4000-8000-0000000000ff', owing = '0a1b2c3d-0000-4000-8000-0000000000fe';
+    const baseRead = Store.inputTaxOfChits;
+    Store.inputTaxOfChits = async (...args) => Object.assign(await baseRead(...args), args[2].map(String).indexOf(other) >= 0 ? { [other]: { debtors: 1000 } } : {}); /* the untouched sale's own debtor line (the picker reads the sale's gross, not the row's face) */
+    const pickerItems = keyed ? [ref.toUpperCase(), ref].map((one) => ({ ref: one, against_ref: one, entry_id: ref })) : [];
+    const asked = (rows) => require('../db').withEntity(SHOP, (handle) => require('../lib/books-party-bills').addRefundable(handle, SHOP, rows, { x: { entity: SHOP, s: { country: cc }, cur: 'INR' }, items: pickerItems })); /* the picker's list: ?refundable=1 */
     const rows1 = [{ ref: ref.toUpperCase(), owed_minor: 0, amount_minor: heldNow.debtors }, { ref: other, owed_minor: 0, amount_minor: 1000 }, { ref: owing, owed_minor: 500, amount_minor: 500 }];
     await asked(rows1);
     eq('the picker: the sale half refunded shows what is left (the row ref in capitals finds the same sale), an untouched sale its face, a sale that still owes null', rows1.map((r) => r.refundable_minor), [heldNow.debtors - half, 1000, null]);
@@ -111,6 +114,23 @@ async function country(code, want) {
     Store.inputTaxOfChits = was; bad.saleOfParty = wasSale;
   };
 
+  /* the refund picker's rows (?refundable=1) carry the ORIGINAL sale's tax facts: kind · supply · gross_minor · day, read by the one reader the door posts by. Each case stands one sale in the books (held = its debtor + tax lines, invoice = its chit's lines, day = its posting day) */
+  const pickerFacts = async (sales, refunded) => {
+    const Store = require('../lib/books-store'), saleRead = require('../lib/books-sale-read'), cap = require('../lib/books-refund-cap');
+    const was = [Store.inputTaxOfChits, saleRead.entryDaysOf, saleRead.invoicesOfChits, cap.refundedOnSales];
+    const idOf = (n) => '0a1b2c3d-0000-4000-8000-0000000007' + String(n).padStart(2, '0'), entryOf2 = (n) => '0a1b2c3d-0000-4000-8000-00000000e7' + String(n).padStart(2, '0');
+    Store.inputTaxOfChits = async (db, e, ids, roles, from, to, by) => { const out = {}; sales.forEach((one, n) => { if (by !== 'entry' && ids.map(String).indexOf(idOf(n)) >= 0 && one.held) out[idOf(n)] = one.held; }); return out; };
+    saleRead.entryDaysOf = async (db, e, ids) => { const out = {}; sales.forEach((one, n) => { if (ids.map(String).indexOf(entryOf2(n)) >= 0) out[entryOf2(n)] = one.day; }); return out; };
+    saleRead.invoicesOfChits = async (db, e, ids) => { const out = {}; sales.forEach((one, n) => { if (one.invoice && ids.map(String).indexOf(idOf(n)) >= 0) out[idOf(n)] = one.invoice; }); return out; };
+    cap.refundedOnSales = async () => { const out = {}; Object.keys(refunded || {}).forEach((n) => { out[idOf(n)] = refunded[n]; }); return out; };
+    const rows = sales.map((one, n) => ({ ref: idOf(n), owed_minor: one.owed || 0, amount_minor: one.face || 0 }));
+    const items = sales.map((one, n) => ({ ref: idOf(n), against_ref: idOf(n), entry_id: entryOf2(n) }));
+    await require('../db').withEntity(SHOP, (handle) => require('../lib/books-party-bills').addRefundable(handle, SHOP, rows, { x: { entity: SHOP, s: { country: code }, cur: SHOPS[code].currency_code }, items }));
+    Store.inputTaxOfChits = was[0]; saleRead.entryDaysOf = was[1]; saleRead.invoicesOfChits = was[2]; cap.refundedOnSales = was[3];
+    return rows;
+  };
+  const factsOf = (row) => ({ kind: row.kind, supply: row.supply, gross_minor: row.gross_minor, day: row.day });
+
   if (code === 'IN') {
     /* India (several tax heads): a taxed return is given back only against the sale it came from, whose own heads are copied (CGST + SGST or IGST). The in-memory ledger holds no posted sale here, so this run proves the refusals and the untaxed path; the split against a real sale is the SIT run's (circle4c C1). */
     await needsSale('a taxed refund that names no sale is refused in India (the credit note cites the original invoice)');
@@ -119,7 +139,7 @@ async function country(code, want) {
     await refused('a supplier is refused', { client_ref: 'IN-supp', party_id: SUPP });
     /* against a posted sale (the books' own read, answered here as the books answer it): its heads and rate are copied, its payment is checked, its gross caps the refund */
     const SALE = '0a1b2c3d-0000-4000-8000-000000000001', Store = require('../lib/books-store'), bad = require('../lib/books-bad-debt');
-    const realRead = Store.inputTaxOfChits, realSale = bad.saleOfParty, realDay = Store.entryDayOf;
+    const realRead = Store.inputTaxOfChits, realSale = bad.saleOfParty, saleRead = require('../lib/books-sale-read'), realDays = saleRead.entryDaysOf;
     let held = {}, owing = 0;
     const SALE2 = '0a1b2c3d-0000-4000-8000-000000000002', CHIT3 = '0a1b2c3d-0000-4000-8000-000000000003', CHIT4 = '0a1b2c3d-0000-4000-8000-000000000004'; /* one sale per case: the cap is per sale */
     Store.inputTaxOfChits = async () => ({ [SALE]: held, [SALE2]: held, [CHIT3]: held, [CHIT4]: held });
@@ -127,7 +147,7 @@ async function country(code, want) {
     const ENTRIES = [ENTRY, ENTRY_B, ENTRY_C, ENTRY_D];
     let dayOf = null; /* the sale's posting day, when the sale is a keyed entry */
     bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: ENTRIES.indexOf(ref) >= 0 ? ref : null, open: owing }); /* the books' own naming of the sale among THIS customer's rows, answered here */
-    Store.entryDayOf = async () => dayOf;
+    saleRead.entryDaysOf = async (db, e, ids) => Object.fromEntries(ids.map((id) => [String(id).toLowerCase(), dayOf])); /* the batch day read, answered here: one day for every entry */
     const debits = (ref) => linesOf(entryOf('ev:bank_sales_return:' + ref)).filter((l) => l[1] > 0).map((l) => l[1]).sort((a, b) => a - b);
     held = { debtors: 59000 };
     const flatIn = await send('IN-flat', { against_ref: CHIT4, tax_rate: undefined });
@@ -177,9 +197,34 @@ async function country(code, want) {
     await capCase('IN', 'a chit-born sale 1,180.00 (IN intra 1,000.00 + CGST 90.00 + SGST 90.00)', CHIT3, { output_cgst: -9000, output_sgst: -9000, debtors: 118000 }, 59000);
     await capCase('IN', 'a keyed sale 1,180.00 (IN intra, the same figures)', ENTRY_D, { output_cgst: -9000, output_sgst: -9000, debtors: 118000 }, 59000, true);
     await sameKindCase();
+    /* the picker's rows: each refundable row carries the original sale's tax facts (kind null when it cannot be read, never a default) */
+    const D5 = '2026-10-05', lines18 = { ItemList: [{ GstRt: 18 }] };
+    const inRows = await pickerFacts([
+      { held: { output_cgst: -4500, output_sgst: -4500, debtors: 59000 }, invoice: lines18, day: D5, face: 59000 },
+      { held: { output_igst: -9000, debtors: 59000 }, invoice: lines18, day: D5, face: 59000 },
+      { held: { debtors: 59000 }, invoice: { ItemList: [{ GstRt: 0, _nil_kind: 'nil' }] }, day: D5, face: 59000 },
+      { held: { output_cgst: -4500, output_sgst: -4500, debtors: 59000 }, invoice: { ItemList: [{ GstRt: 18 }, { GstRt: 5 }] }, day: D5, face: 59000 },
+      { held: { output_igst: -1, debtors: 20 }, day: D5, face: 20 },
+      { held: null, day: D5, face: 500 },
+      { held: { output_igst: -9000, debtors: 40000 }, invoice: lines18, day: D5, face: 59000 },
+      { owed: 500, face: 500 }
+    ], { 6: 10000 });
+    eq('picker: an IN intra 590.00 sale: gst_18, intra, its debtor line, its posting day', factsOf(inRows[0]), { kind: 'gst_18', supply: 'intra', gross_minor: 59000, day: D5 });
+    eq('picker: an IN inter 590.00 sale: gst_18, inter', factsOf(inRows[1]), { kind: 'gst_18', supply: 'inter', gross_minor: 59000, day: D5 });
+    eq('picker: a nil sale: kind nil, no supply (no tax legs)', factsOf(inRows[2]), { kind: 'nil', supply: null, gross_minor: 59000, day: D5 });
+    eq('picker: a sale whose invoice mixes 18% and 5% lines: kind null (never one rate)', inRows[3].kind, null);
+    eq('picker: a tiny sale where 3%, 5% and 12% all land within the tolerance: kind null, never the first match', inRows[4].kind, null);
+    eq('picker: a sale the books do not hold: gross, kind, supply null and nothing refundable', [inRows[5].gross_minor, inRows[5].kind, inRows[5].supply, inRows[5].refundable_minor], [null, null, null, 0]);
+    eq('picker: a credit-noted sale (debtor line 400.00 of a 590.00 face) with 100.00 refunded: 300.00 left, by the debtor line the door caps on', [inRows[6].gross_minor, inRows[6].refundable_minor], [40000, 30000]);
+    ok('picker: a bill that still owes carries none of the four keys and refundable null', inRows[7].refundable_minor === null && !('kind' in inRows[7]) && !('gross_minor' in inRows[7]), JSON.stringify(inRows[7]));
+    /* the door and the picker read ONE reader: saleOf of a sale equals salesOf of it, minus the function */
+    const Rd = require('../lib/books-bank-return'), xIn = { entity: SHOP, s: { country: 'IN' }, cur: 'INR' }, strip = (sale) => JSON.parse(JSON.stringify(sale));
+    held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 }; owing = 0;
+    const viaDoor = await Rd.saleOf(xIn, CUST, CHIT3), viaBatch = await require('../db').withEntity(SHOP, async (handle) => (await Rd.salesOf(xIn, handle, [await bad.saleOfParty(handle, SHOP, CUST, CHIT3)]))[0]);
+    eq('the door\'s saleOf equals the batch salesOf of the same sale (one reader)', strip(viaDoor), strip(viaBatch));
     Store.inputTaxOfChits = realRead;
     bad.saleOfParty = realSale;
-    Store.entryDayOf = realDay;
+    saleRead.entryDaysOf = realDays;
     R.close();
     return;
   }
@@ -239,6 +284,17 @@ async function country(code, want) {
   {
     const head = pack.taxHeads[0], role = pack.taxLedgers[head].output;
     await capCase(code, 'a sale of ' + 2 * want.gross + ' (' + code + ', tax ' + 2 * want.tax[0] + ')', '0a1b2c3d-0000-4000-8000-000000000009', { [role]: -2 * want.tax[0], debtors: 2 * want.gross }, want.gross);
+  }
+  if (code === 'AU') { /* the picker's rows in a one-head country: taxable, gst_free, and a zero-rated sale that names no kind is null */
+    const role = pack.taxLedgers[pack.taxHeads[0]].output, D5 = '2026-10-05';
+    const auRows = await pickerFacts([
+      { held: { [role]: -5000, debtors: 55000 }, invoice: { ItemList: [{ GstRt: 10 }] }, day: D5, face: 55000 },
+      { held: { debtors: 55000 }, invoice: { ItemList: [{ GstRt: 0 }], _cb: { kinds: [{ line: 0, kind: 'gst_free' }] } }, day: D5, face: 55000 },
+      { held: { debtors: 55000 }, invoice: { ItemList: [{ GstRt: 0 }] }, day: D5, face: 55000 }
+    ]);
+    eq('picker: an AU 550.00 sale at 10%: taxable, no supply', factsOf(auRows[0]), { kind: 'taxable', supply: null, gross_minor: 55000, day: D5 });
+    eq('picker: an AU GST-free sale: gst_free', factsOf(auRows[1]), { kind: 'gst_free', supply: null, gross_minor: 55000, day: D5 });
+    eq('picker: an AU sale with no tax whose invoice names no kind: kind null (the engine refuses, never a default)', auRows[2].kind, null);
   }
   R.close();
 }
