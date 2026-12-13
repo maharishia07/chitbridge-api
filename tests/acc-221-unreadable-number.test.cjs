@@ -57,7 +57,7 @@ ok('a valid line still prices: 2 x 100 + 18% = 236', good.ValDtls.TotInvVal === 
 /* 5 · the routes use the guard (a source read, so a deleted call goes red) */
 const rt = fs.readFileSync(path.join(__dirname, '..', 'routes', 'tax.js'), 'utf8'), ri = fs.readFileSync(path.join(__dirname, '..', 'routes', 'invoice.js'), 'utf8');
 /* CAT-305: the unread check moved into the ONE shared helper S.lineRefusal (lib/services), which asks unreadSaid FIRST; tax badLine returns it before its own rate checks */
-ok('routes/tax.js badLine asks S.lineRefusal, and returns it, before any other check', /function badLine\(lines\) \{\s*const first = S\.lineRefusal\(lines, nameOf, \{ bound: false \}\)[^\n]*\n\s*if \(first\) return first;/.test(rt));
+ok('routes/tax.js badLine asks S.lineRefusal, and returns it, before any other check', /function badLine\(lines\) \{\s*const first = services\.lineRefusal\(lines, nameOf, \{ bound: false \}\)[^\n]*\n\s*if \(first\) return first;/.test(rt));
 ok('lib/services lineRefusal asks unreadSaid before its own qty and price checks', /function lineRefusal\(lines, name, opts\) \{(?:\s*const strange[^\n]*\n\s*if \(strange >= 0\)[^\n]*\n)?\s*const unread = unreadSaid\(lines, name\);\s*if \(unread\) return unread;/.test(fs.readFileSync(path.join(__dirname, '..', 'lib', 'services.js'), 'utf8')));
 /* the invoice route has no check of its own: normLines marks the line, computeTax throws, and readFault answers the throw as a named 400 (a handler that already runs at its size limit gets no new branch) */
 const TC = require('../lib/tax-contract');
@@ -65,7 +65,7 @@ const thrown = call(mapped({ unit_price: null, listPrice: null }));
 const spec = TC.readFault(thrown, {});
 ok('a line with no price at all -> computeTax throws, readFault answers a named 400 BAD_PRICE', spec.status === 400 && spec.code === 'BAD_PRICE' && /Tea/.test(spec.detail) && /price/.test(spec.detail), JSON.stringify(spec));
 ok('readFault on an ordinary error is still the 500 that says nothing of its cause', TC.readFault(new Error('x'), {}).status === 500);
-ok('routes/invoice.js reaches computeTax with the normLines lines (the throw is its guard)', ri.includes('S.normLines(req.body)') && ri.includes('S.computeTax(') && ri.includes('readFault(e, req)'));
+ok('routes/invoice.js reaches computeTax with the normLines lines (the throw is its guard)', ri.includes('services.normLines(req.body)') && ri.includes('services.computeTax(') && ri.includes('readFault(e, req)'));
 
 /* 6 · ACC-222 (folded): a rate below 0 or above 100 would answer a negative tax with bridge ok - refused, named, for every caller */
 for (const [field, v] of [['gst_rate', -5], ['gst_rate', 101], ['cess_rate', -1]]) {

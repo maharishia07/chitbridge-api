@@ -11,5 +11,5 @@ ok('the newest by day wins across the two formats, and the answer is never an IS
   assert.strictEqual(out, '2026-10-13'); assert.ok(/^\d{4}-\d\d-\d\d$/.test(out), 'last_at must be YYYY-MM-DD, got ' + out);
 });
 ok('a Date is said as a day too; no bills is null', () => { assert.strictEqual(crm.lastBillDay(new Date('2026-11-01T10:00:00Z')), '2026-11-01'); assert.strictEqual(crm.lastBillDay(null, null), null); });
-ok('the record builds last_at only through lastBillDay', () => assert.ok(/last_at: crm\.lastBillDay\(/.test(fs.readFileSync(path.join(__dirname, '..', 'routes', 'crm.js'), 'utf8'))));
+ok('the record builds last_at only through lastBillDay', () => assert.ok(/last_at: crmLib\.lastBillDay\(/.test(fs.readFileSync(path.join(__dirname, '..', 'routes', 'crm.js'), 'utf8'))));
 console.log(n + ' checks');

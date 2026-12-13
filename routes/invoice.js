@@ -20,10 +20,10 @@ const { schemaValidate } = require('../middleware/validate'); // S9: the request
 const { readFault, taxSaid, invoiceContract: contract } = require('../lib/tax-contract'); // the contract: each route's operation and the 5xx words
 const router = express.Router();
 const auth = require('../middleware/auth');
-const S = require('../lib/services');
+const services = require('../lib/services');
 const { round: roundMoney } = require('../lib/money'); /* the one rounder */
-const T = require('../lib/tax-lines');
-const C = require('../lib/tax-copy');
+const taxLines = require('../lib/tax-lines');
+const taxCopy = require('../lib/tax-copy');
 const shopClock = require('../lib/shop-clock'); // the seller's day, not the server's UTC
 const cost = require('../lib/cost'); // RAIL-146g: is this caller a co-assist without can_see_costs
 const costView = require('../lib/cost-view'); // RAIL-146g: the invoice answer for a blind reader
@@ -52,7 +52,7 @@ function unpricedRefusal(priced, shelf) {
   const unpriced = priced.find((item) => item.unit_price == null);
   if (!unpriced) return null;
   const nameOf = (line) => '"' + String(line.name || line.item_id || line.code || 'line ' + line.key).slice(0, 60) + '"';
-  const [code, words] = S.unpricedSaid(unpriced, shelf.productOf(unpriced), nameOf);
+  const [code, words] = services.unpricedSaid(unpriced, shelf.productOf(unpriced), nameOf);
   return taxSaid(422, code, words, { line: unpriced.key });
 }
 
@@ -80,23 +80,23 @@ const ratesEcho = (rated) =>
 router.post('/build', auth, auth.requireScope('invoice'), ...checked('POST /build'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const lines0 = S.normLines(req.body);
+    const lines0 = services.normLines(req.body);
     if (!lines0.length) return problem(req, res, { status: 400, code: 'INVOICE_BAD_REQUEST', detail: 'lines[] required', legacy: { error: 'validation', message: 'lines[] required' } });
-    const refused = S.lineRefusal(lines0, S.lineName); /* CTRY-134: the one line guard, before any shelf read (a quantity of 0 or a price below 0 was priced) */
+    const refused = services.lineRefusal(lines0, services.lineName); /* CTRY-134: the one line guard, before any shelf read (a quantity of 0 or a price below 0 was priced) */
     if (refused) return problem(req, res, taxSaid(400, refused[0], refused[1]));
     const body = req.body || {};
-    const shelf = await S.shelfOf(entity_id);
+    const shelf = await services.shelfOf(entity_id);
     const lines = lines0.map((item) => withShelfFacts(item, shelf));
     /* 1 · pricing structure */
-    const priced = lines.map((item) => Object.assign({}, item, S.priceLine(item, shelf.productOf(item))));
+    const priced = lines.map((item) => Object.assign({}, item, services.priceLine(item, shelf.productOf(item))));
     const noPrice = unpricedRefusal(priced, shelf);
     if (noPrice) return problem(req, res, noPrice);
-    const shop = await S.askedShopOf(entity_id, body); /* ACC-272: a shop that never said its registration is asked (409), not priced at no tax */
-    const seller = S.party(body.seller, shop.party);
+    const shop = await services.askedShopOf(entity_id, body); /* ACC-272: a shop that never said its registration is asked (409), not priced at no tax */
+    const seller = services.party(body.seller, shop.party);
     /* ⭐ CX1 (T5): no currency asked for → the SELLER's pack's money (tax-lines.currencyOf), never INR by name */
-    const currency = body.currency || T.currencyOf(seller);
+    const currency = body.currency || taxLines.currencyOf(seller);
     /* 2 · offers on the priced lines */
-    const offers = await S.offerLines(entity_id, priced, body.offers, { currency });
+    const offers = await services.offerLines(entity_id, priced, body.offers, { currency });
     /* ⭐ CAT-249: a basket offer's share of each line is the ENGINE's (ev.cart_shares, split by running net after the line offers) — the rule
        lib/offers-live.js applies to the chit; never a second split (by gross) here, so the bill matches the till and the offers screen */
     const cartShare = (key) => ((offers.ev.cart_shares && offers.ev.cart_shares[key]) || []).reduce((total, part) => total + Math.abs(Number(part.amount) || 0), 0);
@@ -106,17 +106,17 @@ router.post('/build', auth, auth.requireScope('invoice'), ...checked('POST /buil
       return Object.assign({}, item, { discount: roundMoney((item.discount || 0) + lineOff + cartShare(item.key), currency) /* reviews1 GF4: the currency own decimals (JPY 0, KWD 3), the one rounder */, offer_label: p.label || null });
     });
     /* 3 · tax rates, then the block */
-    const rated = S.rateLines(withOffers, shelf);
+    const rated = services.rateLines(withOffers, shelf);
     /* ⭐ BUY1: a walk-in buyer (no country, no place of supply) is taxed inside the shop — tax-lines.walkIn, the ONE rule (computeTax applies it too; the echo below shows what was taxed) */
-    const buyer = T.walkIn(seller, S.party(body.buyer, { RegType: 'regular' })).buyer;
-    const taxDetail = S.computeTax({
+    const buyer = taxLines.walkIn(seller, services.party(body.buyer, { RegType: 'regular' })).buyer;
+    const taxDetail = services.computeTax({
       seller,
       buyer,
       lines: rated,
-      priceIncludesTax: S.saidInclusive(body) != null ? S.saidInclusive(body) : shop.priceIncludesTax /* TAX-SRV1 G2: left out = the shop's own setting */,
+      priceIncludesTax: services.saidInclusive(body) != null ? services.saidInclusive(body) : shop.priceIncludesTax /* TAX-SRV1 G2: left out = the shop's own setting */,
       reverseCharge: !!body.reverseCharge,
       scheme: body.scheme,
-      isExport: T.exportStatedOf(body)
+      isExport: taxLines.exportStatedOf(body)
     });
     const invoice = Object.assign(
       {
@@ -139,7 +139,7 @@ router.post('/build', auth, auth.requireScope('invoice'), ...checked('POST /buil
       seller: { LglNm: seller.LglNm, Gstin: seller.Gstin, State: seller.State, Country: seller.Country, RegType: seller.RegType },
       buyer: { LglNm: buyer.LglNm, Gstin: buyer.Gstin, State: buyer.State, Pos: buyer.Pos, Country: buyer.Country },
       invoice,
-      heads: T.heads(invoice)
+      heads: taxLines.heads(invoice)
     });
   } catch (e) {
     problem(req, res, readFault(e, req));
@@ -154,13 +154,13 @@ router.get(
   ...checked('GET /:chit_id'),
   async (req, res) => {
     try {
-      const me = auth.entityOf(req);
+      const viewer = auth.entityOf(req);
       const notHeld = () => problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
       if (!UUID.test(String(req.params.chit_id))) return notHeld(); /* K-1: a junk id answers as an unknown one, not a 500 with the driver's words */
-      const hdr = await C.copyOf(req.params.chit_id, me);
-      if (!hdr) return notHeld();
-      /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is C.invoiceOf, the same as /api/tax/invoice/:id */
-      res.json(await costView.invoiceAnswer(await C.invoiceOf(hdr, me), await cost.isCostBlind(req, me), hdr, me));
+      const chitHeader = await taxCopy.copyOf(req.params.chit_id, viewer);
+      if (!chitHeader) return notHeld();
+      /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is taxCopy.invoiceOf, the same as /api/tax/invoice/:id */
+      res.json(await costView.invoiceAnswer(await taxCopy.invoiceOf(chitHeader, viewer), await cost.isCostBlind(req, viewer), chitHeader, viewer));
     } catch (e) {
       problem(req, res, readFault(e, req));
     }

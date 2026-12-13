@@ -54,21 +54,21 @@ const { contract, schemaOptions, crmFault, keyFence, notYourParty, noSuchFollowu
 const { withEntity } = require('../db');
 const { isOwner, may: ownerMay, managerGate } = require('../lib/owner');
 const access = require('../lib/access');
-const crm = require('../lib/crm');
+const crmLib = require('../lib/crm');
 const { chitEntry, ledgerEntry } = require('../lib/crm-timeline-rows'); // the timeline's chit and ledger entries
-const F = require('../lib/crm-followups');
+const followups = require('../lib/crm-followups');
 const { restoredAnswer } = require('../lib/party-live'); // CRM-247: the answer's keys when a deleted party was brought back
-const M = require('../lib/memberships');
-const PV = require('../lib/privacy');
+const memberships = require('../lib/memberships');
+const privacy = require('../lib/privacy');
 const { textOf } = require('../lib/input-hygiene');
-const PL = require('../lib/page-limit'); /* LIM2: the ONE pager */
+const pageLimit = require('../lib/page-limit'); /* LIM2: the ONE pager */
 const grantFront = require('../middleware/books-grant'), firm = require('../lib/crm-firm-read'); /* CON-165: a firm seat under a books grant READS the two party GETs below, cut by lib/party-grant-view; no other route here has the front, so the header on any other is refused by refuseElsewhere */
 const PAGE_DEFAULT = 300,
   PAGE_MAX = 1000; /* one page of this file's follow-ups and calls (300 = the queue's old silent cut, now a page with a total) */
 
 const ctx = (req) => auth.entityOf(req);
 const byOf = (req) => (req.identity && req.identity.identity_id) || null;
-const UUID = crm.UUID;
+const UUID = crmLib.UUID;
 const REMOVE_WHY = 'Only the owner can remove a party.';
 const VIEW_ONLY_WHY = 'Your login can only view.';
 const ANSWER_WHY = 'Only the owner answers a privacy request.';
@@ -92,10 +92,10 @@ function checked(route) {
   const operation = contract.operationFor(route);
   return operation.parameters || operation.requestBody ? [schemaValidate(operation, schemaOptions)] : [];
 }
-const bad = F.bad;
+const badRequest = followups.bad;
 const idOf = (req) => {
   const id = String(req.params.id || '');
-  if (!UUID.test(id)) throw bad(NOT_A_PARTY_ID, 400, 'BAD_ID');
+  if (!UUID.test(id)) throw badRequest(NOT_A_PARTY_ID, 400, 'BAD_ID');
   return id;
 };
 
@@ -103,14 +103,14 @@ const idOf = (req) => {
 // @does Optional view, consent flag and page in -> we list the shop's customers, suppliers and leads with their balances and alerts -> a page of parties.
 router.get('/parties', grantFront, auth, noKey, ...checked('GET /parties'), async (req, res) => {
   try {
-    const listed = await crm.list(ctx(req), {
+    const listed = await crmLib.list(ctx(req), {
       actor: byOf(req),
       blind: await require('../lib/cost').isCostBlind(req, ctx(req)), // RAIL-146e: ONE can_see_costs read; a blind reader's unbilled money is partial
       no_money: await noMoney(req), heads: req.query.heads === '1', // Y-F-05: dues are books money — the seat GET /dues refuses gets the list without them
-      limit: PL.limitOf(firm.askedOf(req).limit, crm.PAGE, crm.PAGE), /* CRM-261: 500 a page, the shared pager's cap */
+      limit: pageLimit.limitOf(firm.askedOf(req).limit, crmLib.PAGE, crmLib.PAGE), /* CRM-261: 500 a page, the shared pager's cap */
       ...firm.listOptions(req) /* CON-165: under a grant only q · page · limit are read, and no search on phone or e-mail */
     });
-    /* S34: every key crm.list can carry is named (consent_migrated only with ?with=consent, leads_migrated only on the leads view: undefined, so JSON leaves it out), then may */
+    /* S34: every key crmLib.list can carry is named (consent_migrated only with ?with=consent, leads_migrated only on the leads view: undefined, so JSON leaves it out), then may */
     if (req.acting_for_grant) return res.json(firm.cutList(listed));
     // prettier-ignore
     res.json({ parties: listed.parties, walk_ins: listed.walk_ins, count: listed.count, total: listed.total, page: listed.page, limit: listed.limit, next: listed.next, truncated: listed.truncated, alerts: listed.alerts, heads: listed.heads, consent_migrated: listed.consent_migrated, leads_migrated: listed.leads_migrated, may: crmMay(req) });
@@ -121,7 +121,7 @@ router.get('/parties', grantFront, auth, noKey, ...checked('GET /parties'), asyn
 
 /** LV-17: the party's chit bills → { n, last } (the newest created_at as an ISO string, or null) */
 function billsInChits(rows) {
-  const times = rows.filter((row) => row.doc_kind === 'bill').map((row) => crm.iso(row.created_at));
+  const times = rows.filter((row) => row.doc_kind === 'bill').map((row) => crmLib.iso(row.created_at));
   let newest = null; for (const at of times) if (!newest || at > newest) newest = at;
   return { n: times.length, last: newest };
 }
@@ -149,7 +149,7 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
     const owner = ctx(req),
       id = idOf(req);
     const blind = await require('../lib/cost').isCostBlind(req, owner); // RAIL-146i: ONE can_see_costs read; a blind reader sees no supplier-side balance or limit
-    const found = await crm.one(owner, id, { stages: true, consent: true, blind, no_money: await noMoney(req) });
+    const found = await crmLib.one(owner, id, { stages: true, consent: true, blind, no_money: await noMoney(req) });
     if (!found) return problem(req, res, { status: 404, ...notYourParty() });
     const party = found.party;
     if (req.acting_for_grant) return res.json(firm.cutRecord(party, found.merged_from)); /* CON-165: the cut row only: no points, follow-ups, consent or contact */
@@ -175,21 +175,21 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
     try {
       rec.followups = await withEntity(owner, async (h) => {
         ledgerBills = await billsInLedger(h, owner, party.party_id); /* in the SAME transaction (one trip) */
-        return F.list(h, owner, { party_id: party.party_id });
+        return followups.list(h, owner, { party_id: party.party_id });
       });
     } catch (e) {
-      if (e && (e.code === 'CRM_NOT_MIGRATED' || F.isTableGone(e))) rec.migrated = false;
+      if (e && (e.code === 'CRM_NOT_MIGRATED' || followups.isTableGone(e))) rec.migrated = false;
       else throw e;
     }
     /* a lead's stage chip + "Move to…": the server says which moves, and may/why (b297 not run → greyed with its sentence) */
     if (rec.lead)
       rec.lead = Object.assign({}, rec.lead, {
-        moves: M.KINDS.lead_stage.groups.filter((item) => item !== rec.lead.stage),
+        moves: memberships.KINDS.lead_stage.groups.filter((item) => item !== rec.lead.stage),
         may: require('../lib/lead-may').leadMay(found.leads_ready, crmMay(req)) /* DRIFT 21: not migrated -> its sentence; else the seat's own write verdict (the POST refuses a viewer) */
       });
     /* the bills: the dearer of the chit bills and the ledger bills (the same rule the record always used on a page of the timeline), now over the WHOLE history */
-    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), last_at: crm.lastBillDay(chitBills.last, ledgerBills.last) }; /* ONE day format: a chit's ISO moment and the ledger's date are both said as YYYY-MM-DD (lib/crm.lastBillDay) */
-    await crm.withUnbilled([rec], owner, byOf(req), blind); /* CRM-D7: the SAME figure the list row carries (the one sum, work-rows.sumUnbilled); absent when the shop is truncated, hidden whole for a blind reader */
+    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), last_at: crmLib.lastBillDay(chitBills.last, ledgerBills.last) }; /* ONE day format: a chit's ISO moment and the ledger's date are both said as YYYY-MM-DD (lib/crm.lastBillDay) */
+    await crmLib.withUnbilled([rec], owner, byOf(req), blind); /* CRM-D7: the SAME figure the list row carries (the one sum, work-rows.sumUnbilled); absent when the shop is truncated, hidden whole for a blind reader */
     rec.may = crmMay(req); /* W2-CRM: the record's actions — write · remove — are the server's word, with the sentence */
     /* S34: the party's keys (lib/crm.js assemble, in its order: a supplier-only party has no customer or lead), then what this record adds */
     // prettier-ignore
@@ -212,14 +212,14 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
   try {
     const owner = ctx(req),
       id = idOf(req);
-    const found = await crm.one(owner, id);
+    const found = await crmLib.one(owner, id);
     if (!found) return problem(req, res, { status: 404, ...notYourParty() });
     const party = found.party.party_id;
-    const limit = PL.limitOf(req.query.limit, TIMELINE_PAGE, TIMELINE_MAX);
+    const limit = pageLimit.limitOf(req.query.limit, TIMELINE_PAGE, TIMELINE_MAX);
     let before = Date.now() + 86400000;
     if (req.query.before) {
       const askedBefore = Date.parse(req.query.before);
-      if (!isFinite(askedBefore)) throw bad('before is a time.', 400, 'BAD_BEFORE');
+      if (!isFinite(askedBefore)) throw badRequest('before is a time.', 400, 'BAD_BEFORE');
       before = askedBefore;
     }
     const beforeIso = new Date(before).toISOString();
@@ -250,7 +250,7 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
         for (const x of extra.m)
           entries.push({
             kind: 'message',
-            at: crm.iso(x.created_at),
+            at: crmLib.iso(x.created_at),
             chit_id: x.chit_id,
             who: x.sender_display_name,
             text: String(x.message_text || '').slice(0, 200)
@@ -258,58 +258,58 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
         for (const x of extra.d) {
           const at = Date.parse(x.created_at);
           if (at < before)
-            entries.push({ kind: 'dispute', at: crm.iso(x.created_at), chit_id: x.chit_id, dispute_id: x.dispute_id, status: x.status, category: x.category });
+            entries.push({ kind: 'dispute', at: crmLib.iso(x.created_at), chit_id: x.chit_id, dispute_id: x.dispute_id, status: x.status, category: x.category });
         }
       }
     }
     /* the rest is read in one transaction, each optional source in its own savepoint (missing tables are quiet) */
-    await withEntity(owner, async (h) => {
-      const soft = (fn) => require('../db').trySavepoint(h, fn, { rows: [] });
+    await withEntity(owner, async (handle) => {
+      const soft = (fn) => require('../db').trySavepoint(handle, fn, { rows: [] });
       /* R8-03: the ledger rows are the party's JOURNAL entries, the very lines its Ledger section (GET /books/party/:id/statement) reads; party_item holds one receipt as three rows (advance + allocation pair) */
-      const ledgerRows = await soft(async () => ({ rows: await require('../lib/crm-timeline-ledger').read(h, owner, party, { before, limit }) }));
+      const ledgerRows = await soft(async () => ({ rows: await require('../lib/crm-timeline-ledger').read(handle, owner, party, { before, limit }) }));
       for (const x of ledgerRows.rows) entries.push(ledgerEntry(x, blind, found.party.roles, noMoneyReader));
       if (isOwner(req)) {
         const changeRows = await soft(() =>
-          h.query(
+          handle.query(
             `SELECT at, "by", table_name, field, old, new FROM books_change_log
                                               WHERE entity_id = $1 AND table_name IN ('customer_list','supplier_list') AND row_id = $2 AND at < $3 ORDER BY at DESC LIMIT $4`,
             [owner, party, beforeIso, limit]
           )
         );
-        for (const x of changeRows.rows) entries.push({ kind: 'change', at: crm.iso(x.at), field: x.field, old: x.old, new: x.new, by: x.by });
+        for (const x of changeRows.rows) entries.push({ kind: 'change', at: crmLib.iso(x.at), field: x.field, old: x.old, new: x.new, by: x.by });
       }
-      migrated = await F.migrated(h);
+      migrated = await followups.migrated(handle);
       if (migrated) {
-        const interactionRows = await h.query(
+        const interactionRows = await handle.query(
           `SELECT interaction_id, kind, direction, body, at, by_user_id FROM party_interaction WHERE owner_entity_id = $1 AND party_id = $2 AND at < $3 ORDER BY at DESC LIMIT $4`,
           [owner, party, beforeIso, limit]
         );
         for (const x of interactionRows.rows)
           entries.push({
             kind: 'interaction',
-            at: crm.iso(x.at),
+            at: crmLib.iso(x.at),
             interaction_id: x.interaction_id,
             interaction_kind: x.kind,
             direction: x.direction,
             body: x.body,
             by: x.by_user_id
           });
-        const followupRows = await h.query(
+        const followupRows = await handle.query(
           `SELECT followup_id, what, due_at, created_at, done_at, assignee_user_id FROM party_followup WHERE owner_entity_id = $1 AND party_id = $2 ORDER BY created_at DESC LIMIT $3`,
           [owner, party, limit * 2]
         );
         for (const x of followupRows.rows) {
           if (new Date(x.created_at).getTime() < before)
-            entries.push({ kind: 'followup', at: crm.iso(x.created_at), followup_id: x.followup_id, what: x.what, due_at: crm.iso(x.due_at) });
+            entries.push({ kind: 'followup', at: crmLib.iso(x.created_at), followup_id: x.followup_id, what: x.what, due_at: crmLib.iso(x.due_at) });
           if (x.done_at && new Date(x.done_at).getTime() < before)
-            entries.push({ kind: 'followup_done', at: crm.iso(x.done_at), followup_id: x.followup_id, what: x.what });
+            entries.push({ kind: 'followup_done', at: crmLib.iso(x.done_at), followup_id: x.followup_id, what: x.what });
         }
       }
       /* the stage trail (F7, FX-L2C): memberships IS the append-only history of every move (lib/memberships — the one writer), so the trail is a
          READ of it, never a second log: who · when · to, and "from" = the older row (one statement, LIMIT + 1 so the oldest row shown has its from).
          Before b297 the table is absent — its savepoint answers no rows (soft), exactly as the other optional sources. */
       const stageRows = await soft(() =>
-        h.query(
+        handle.query(
           `SELECT membership_id, grp, at, by_user_id FROM memberships WHERE entity_id = $1 AND item_type = 'party' AND item_id = $2 AND kind = 'lead_stage' AND at < $3
                                             ORDER BY at DESC, membership_id DESC LIMIT $4`,
           [owner, party, beforeIso, limit + 1]
@@ -318,7 +318,7 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
       stageRows.rows.slice(0, limit).forEach((x, index) =>
         entries.push({
           kind: 'stage',
-          at: crm.iso(x.at),
+          at: crmLib.iso(x.at),
           membership_id: x.membership_id,
           stage: x.grp,
           from: stageRows.rows[index + 1] ? stageRows.rows[index + 1].grp : null,
@@ -354,8 +354,8 @@ function contactOf(body) {
   if (dir !== 'out' || (kind !== 'call' && kind !== 'message')) return null;
   const channel = kind === 'call' ? 'phone' : String(x.channel || 'whatsapp').toLowerCase();
   const purpose = String(x.purpose || 'service').toLowerCase();
-  if (PV.CHANNELS.indexOf(channel) < 0) throw bad('Channel is phone, sms, whatsapp, email or chitbridge.', 400, 'BAD_CHANNEL');
-  if (PV.PURPOSES.indexOf(purpose) < 0) throw bad('Purpose is service or marketing.', 400, 'BAD_PURPOSE');
+  if (privacy.CHANNELS.indexOf(channel) < 0) throw badRequest('Channel is phone, sms, whatsapp, email or chitbridge.', 400, 'BAD_CHANNEL');
+  if (privacy.PURPOSES.indexOf(purpose) < 0) throw badRequest('Purpose is service or marketing.', 400, 'BAD_PURPOSE');
   return { channel, purpose };
 }
 
@@ -365,16 +365,16 @@ router.post('/parties/:id/interactions', auth, noKey, ...checked('POST /parties/
   try {
     const owner = ctx(req),
       id = idOf(req);
-    const row = await withEntity(owner, async (h) => {
-      await F.need(h);
-      const on = await require('../lib/books-store').partyOn(h, owner, id);
-      if (!on.customer && !on.supplier) throw bad(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
+    const row = await withEntity(owner, async (handle) => {
+      await followups.need(handle);
+      const on = await require('../lib/books-store').partyOn(handle, owner, id);
+      if (!on.customer && !on.supplier) throw badRequest(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
       const reach = contactOf(req.body); /* G2: a call or message the shop MAKES asks the one gate first; in-bound, visits and notes are facts */
       if (reach) {
-        const verdict = await PV.gate(h, owner, { party_id: id }, reach.channel, reach.purpose);
-        if (!verdict.may) throw PV.refusal(verdict);
+        const verdict = await privacy.gate(handle, owner, { party_id: id }, reach.channel, reach.purpose);
+        if (!verdict.may) throw privacy.refusal(verdict);
       }
-      return F.addInteraction(h, owner, id, req.body, byOf(req));
+      return followups.addInteraction(handle, owner, id, req.body, byOf(req));
     });
     res.status(201).json({ interaction: row });
   } catch (e) {
@@ -387,9 +387,9 @@ router.post('/parties/:id/interactions', auth, noKey, ...checked('POST /parties/
 router.get('/followups', auth, noKey, ...checked('GET /followups'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
+      page = pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
     const out = await withEntity(owner, (h) =>
-      F.page(h, owner, { scope: ['mine', 'unassigned'].includes(req.query.scope) ? req.query.scope : 'all', done: String(req.query.done) === '1', me: byOf(req), page })
+      followups.page(h, owner, { scope: ['mine', 'unassigned'].includes(req.query.scope) ? req.query.scope : 'all', done: String(req.query.done) === '1', me: byOf(req), page })
     );
     /* S34: the pager's keys (capped and cap_note only when the page was cut short), the counts, the shop's day, then may */
     // prettier-ignore
@@ -403,12 +403,12 @@ router.post('/followups', auth, noKey, ...checked('POST /followups'), async (req
   try {
     const owner = ctx(req),
       posted = req.body || {};
-    if (!UUID.test(String(posted.party_id || ''))) throw bad('Which party is it about?', 400, 'BAD_ID');
+    if (!UUID.test(String(posted.party_id || ''))) throw badRequest('Which party is it about?', 400, 'BAD_ID');
     const followUp = await withEntity(owner, async (h) => {
-      await F.need(h);
+      await followups.need(h);
       const on = await require('../lib/books-store').partyOn(h, owner, posted.party_id);
-      if (!on.customer && !on.supplier) throw bad(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
-      return F.create(h, owner, posted, byOf(req));
+      if (!on.customer && !on.supplier) throw badRequest(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
+      return followups.create(h, owner, posted, byOf(req));
     });
     res.status(201).json({ followup: followUp });
   } catch (e) {
@@ -421,8 +421,8 @@ router.patch('/followups/:id', auth, noKey, ...checked('PATCH /followups/:id'), 
     const owner = ctx(req),
       id = idOf(req);
     /* CRM-239: done is a JSON true or false. "false" (a non-empty string) is truthy and closed the follow-up; refuse it in words, nothing changes (checked here, not in lib/crm-followups) */
-    if (req.body && 'done' in req.body && typeof req.body.done !== 'boolean') throw bad('Send done as true or false.', 400, 'BAD_FLAG');
-    const patched = await withEntity(owner, (h) => F.patch(h, owner, id, req.body, { by: byOf(req), isOwner: isOwner(req) }));
+    if (req.body && 'done' in req.body && typeof req.body.done !== 'boolean') throw badRequest('Send done as true or false.', 400, 'BAD_FLAG');
+    const patched = await withEntity(owner, (h) => followups.patch(h, owner, id, req.body, { by: byOf(req), isOwner: isOwner(req) }));
     res.json({ followup: patched });
   } catch (e) {
     problem(req, res, crmFault(e, req));
@@ -435,7 +435,7 @@ const undoLimiter = require('../lib/rate-limit').namedLimiter({ name: 'crm-follo
 router.patch('/followups', auth, noKey, managerGate(), ...checked('PATCH /followups'), undoLimiter, async (req, res) => {
   try {
     const owner = ctx(req);
-    const done = await withEntity(owner, (handle) => F.restoreFollowupsAudited(handle, owner, req.body.previous, byOf(req))); /* S40 audit row rides in the same transaction: see lib/crm-followups */
+    const done = await withEntity(owner, (handle) => followups.restoreFollowupsAudited(handle, owner, req.body.previous, byOf(req))); /* S40 audit row rides in the same transaction: see lib/crm-followups */
     res.json({ moved: done.moved, skipped: done.skipped });
   } catch (e) {
     problem(req, res, crmFault(e, req));
@@ -446,7 +446,7 @@ router.delete('/followups/:id', auth, noKey, ...checked('DELETE /followups/:id')
   try {
     const owner = ctx(req),
       id = idOf(req);
-    const gone = await withEntity(owner, (h) => F.remove(h, owner, id, { by: byOf(req), isOwner: isOwner(req) }));
+    const gone = await withEntity(owner, (h) => followups.remove(h, owner, id, { by: byOf(req), isOwner: isOwner(req) }));
     if (!gone) return problem(req, res, { status: 404, ...noSuchFollowup() });
     res.json({ ok: true });
   } catch (e) {
@@ -461,10 +461,10 @@ router.delete('/followups/:id', auth, noKey, ...checked('DELETE /followups/:id')
 // @does A party id from the owner in -> we hide that party from the lists and delete nothing, so chits and notes stay -> ok with the party id; owner only.
 router.delete('/parties/:id', auth, noKey, ...checked('DELETE /parties/:id'), async (req, res) => {
   try {
-    if (!isOwner(req)) throw bad(REMOVE_WHY, 403, 'OWNER_ONLY'); /* the same sentence GET /parties may.remove.why carried */
+    if (!isOwner(req)) throw badRequest(REMOVE_WHY, 403, 'OWNER_ONLY'); /* the same sentence GET /parties may.remove.why carried */
     const owner = ctx(req),
       id = idOf(req);
-    await crm.removeParty(owner, id);
+    await crmLib.removeParty(owner, id);
     res.json({ ok: true, party_id: id });
   } catch (e) {
     problem(req, res, crmFault(e, req));
@@ -483,22 +483,22 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
     const name = String(posted.name || '')
       .replace(/\s+/g, ' ')
       .trim(); /* \s — the letter s was being replaced ("Esai" → "E ai"), found by the FX-L2C real walk */
-    if (!name) throw bad('Give the lead a name.', 400, 'BAD_NAME');
+    if (!name) throw badRequest('Give the lead a name.', 400, 'BAD_NAME');
     const localIdentity = require('../lib/local-identity');
     const parsedPhone = localIdentity.phoneOf(posted.phone); /* the one phone check (CRM-MINT1) */
-    if (parsedPhone.bad) throw bad('That phone number does not look right.', 400, 'BAD_PHONE');
+    if (parsedPhone.bad) throw badRequest('That phone number does not look right.', 400, 'BAD_PHONE');
     const phone = parsedPhone.phone;
     const stage = posted.stage == null || posted.stage === '' ? 'lead' : String(posted.stage);
-    if (M.LEAD_GROUPS.indexOf(stage) < 0) throw bad('That is not one of the stages.', 400, 'BAD_GROUP');
-    await M.need();
+    if (memberships.LEAD_GROUPS.indexOf(stage) < 0) throw badRequest('That is not one of the stages.', 400, 'BAD_GROUP');
+    await memberships.need();
     const out = await withEntity(owner, async (h) => {
       const a = await localIdentity.addCustomer(h, owner, { name, phone, via: 'lead' }); /* ⭐ CRM-MINT1: the one add-customer */
-      if (a.refused) throw bad((a.refused.error && a.refused.error.message) || 'Could not add them.', a.refused.status || 400, 'MINT_REFUSED');
-      if (a.exists) throw bad(localIdentity.existsWords(a, 'That name is already on your list.'), 409, 'EXISTS');
+      if (a.refused) throw badRequest((a.refused.error && a.refused.error.message) || 'Could not add them.', a.refused.status || 400, 'MINT_REFUSED');
+      if (a.exists) throw badRequest(localIdentity.existsWords(a, 'That name is already on your list.'), 409, 'EXISTS');
       const local = a.local,
         party_no = a.party_no;
-      const m = await M.add(h, owner, { kind: 'lead_stage', item_id: local.identity_id, group: stage, by: byOf(req) });
-      return { local, party_no, since: crm.iso(m.at), restored: !!a.restored };
+      const m = await memberships.add(h, owner, { kind: 'lead_stage', item_id: local.identity_id, group: stage, by: byOf(req) });
+      return { local, party_no, since: crmLib.iso(m.at), restored: !!a.restored };
     });
     /* S34: the new lead's keys named here, in the order they always went */
     res.status(201).json({
@@ -515,7 +515,7 @@ router.post('/leads', auth, noKey, ...checked('POST /leads'), async (req, res) =
 router.get('/calls', auth, noKey, ...checked('GET /calls'), async (req, res) => {
   try {
     const owner = ctx(req),
-      page = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX); /* REQ-1133a: nothing asked = ONE page of 300 (the web asks page + limit and reads every page) */
+      page = pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX); /* REQ-1133a: nothing asked = ONE page of 300 (the web asks page + limit and reads every page) */
     const queue = await withEntity(owner, (h) =>
       require('../lib/crm-calls').queue(h, owner, { scope: req.query.scope === 'mine' ? 'mine' : 'all', me: byOf(req), page, write: crmMay(req).write })
     );
@@ -550,7 +550,7 @@ router.post('/parties/:id/outcome', auth, noKey, ...checked('POST /parties/:id/o
 // @does Rows of leads from an editor, optionally a dry run -> we add new leads, merge ones we know and skip bad rows -> the counts and a per-row result; nothing saved on a dry run.
 router.post('/leads/import', auth, noKey, ...checked('POST /leads/import'), async (req, res) => {
   try {
-    if (!require('../lib/access').canEdit(req.identity)) throw bad('Only an editor can import leads.', 403, 'VIEW_ONLY');
+    if (!require('../lib/access').canEdit(req.identity)) throw badRequest('Only an editor can import leads.', 403, 'VIEW_ONLY');
     const posted = req.body || {};
     const out = await require('../lib/crm-leads').importLeads(ctx(req), posted.rows, { by: byOf(req), dry: !!posted.dry });
     res.status(out.dry ? 200 : 201); /* a preview answers 200, a real import 201 (API-4c (2) asks which the contract should say) */
@@ -567,18 +567,18 @@ router.post('/parties/:id/stage', auth, noKey, ...checked('POST /parties/:id/sta
     const owner = ctx(req),
       id = idOf(req),
       stage = String((req.body || {}).stage || '');
-    if (M.KINDS.lead_stage.groups.indexOf(stage) < 0) throw bad('That is not one of the stages.', 400, 'BAD_GROUP');
-    await M.need();
+    if (memberships.KINDS.lead_stage.groups.indexOf(stage) < 0) throw badRequest('That is not one of the stages.', 400, 'BAD_GROUP');
+    await memberships.need();
     const row = await withEntity(owner, async (h) => {
       const c = await h.query(`SELECT txn_count FROM customer_list WHERE owner_entity_id = $1 AND customer_identity_id = $2 AND added_via = 'lead'`, [
         owner,
         id
       ]);
-      if (!c.rows.length) throw bad('Not one of your leads.', 404, 'NOT_FOUND');
-      if (Number(c.rows[0].txn_count) > 0) throw bad('They are a customer now.', 409, 'IS_CUSTOMER');
-      return M.add(h, owner, { kind: 'lead_stage', item_id: id, group: stage, by: byOf(req) });
+      if (!c.rows.length) throw badRequest('Not one of your leads.', 404, 'NOT_FOUND');
+      if (Number(c.rows[0].txn_count) > 0) throw badRequest('They are a customer now.', 409, 'IS_CUSTOMER');
+      return memberships.add(h, owner, { kind: 'lead_stage', item_id: id, group: stage, by: byOf(req) });
     });
-    res.json({ ok: true, party_id: id, lead: { stage: row.grp, since: crm.iso(row.at) } });
+    res.json({ ok: true, party_id: id, lead: { stage: row.grp, since: crmLib.iso(row.at) } });
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
@@ -597,7 +597,7 @@ router.post('/walk-ins/add', auth, noKey, ...checked('POST /walk-ins/add'), asyn
       rewardStore = require('../lib/reward-store'),
       localIdentity = require('../lib/local-identity');
     const phone = localIdentity.phoneOf(body.phone); /* the one phone check (CRM-MINT1) */
-    if (!phone.phone) throw bad('Give the phone number they used.', 400, 'BAD_PHONE');
+    if (!phone.phone) throw badRequest('Give the phone number they used.', 400, 'BAD_PHONE');
     const from = rewards.holderOf({ phone: phone.phone });
     const digits = from.value.replace(/[^0-9]/g, '');
     const name =
@@ -607,18 +607,18 @@ router.post('/walk-ins/add', auth, noKey, ...checked('POST /walk-ins/add'), asyn
     /* ⭐⭐ CRM-MINT1: the five writes (mint · contact · list row · number · the points) are ONE transaction — a points claim that
        fails no longer leaves a customer added without their points */
     const inTx = (h) => (_entity, fn) => fn(h); /* the reward store's withEntity, answered by the transaction already open */
-    const { local, party_no, claimed, restored } = await withEntity(owner, async (h) => {
-      const added = await localIdentity.addCustomer(h, owner, { name, phone: from.value, via: 'manual' });
-      if (added.refused) throw bad((added.refused.error && added.refused.error.message) || 'Could not add them.', added.refused.status || 400, 'MINT_REFUSED');
-      if (added.exists) throw bad(localIdentity.existsWords(added, 'That customer is already on your list.'), 409, 'EXISTS');
+    const { local, party_no, claimed, restored } = await withEntity(owner, async (handle) => {
+      const added = await localIdentity.addCustomer(handle, owner, { name, phone: from.value, via: 'manual' });
+      if (added.refused) throw badRequest((added.refused.error && added.refused.error.message) || 'Could not add them.', added.refused.status || 400, 'MINT_REFUSED');
+      if (added.exists) throw badRequest(localIdentity.existsWords(added, 'That customer is already on your list.'), 409, 'EXISTS');
       /* the points: the ONE claim path (lib/reward-store.claim — the engine's claim, both halves locked and written together), here
          inside this same transaction. The ref names the new customer too: a phone claimed again later onto another customer is a
          NEW claim, never a half-replay (main's rule, kept through INT6a). */
       let gotCount = 0;
-      const prog = await rewardStore.programme(owner, inTx(h));
+      const prog = await rewardStore.programme(owner, inTx(handle));
       if (prog) {
         const to = { scheme: 'identity', value: String(added.local.identity_id) };
-        const claim = await rewardStore.claim(owner, from, to, 'claim:' + digits + ':' + added.local.identity_id, prog, inTx(h));
+        const claim = await rewardStore.claim(owner, from, to, 'claim:' + digits + ':' + added.local.identity_id, prog, inTx(handle));
         if (claim.ok) gotCount = claim.points;
       }
       return { local: added.local, party_no: added.party_no, claimed: gotCount, restored: !!added.restored };
@@ -633,12 +633,12 @@ router.post('/walk-ins/add', auth, noKey, ...checked('POST /walk-ins/add'), asyn
   }
 });
 
-/* ── CO1 privacy: contact consent (K2, b306) and the request register (K4 · K11, b307) — lib/privacy.js (PV, required at the top) ── */
+/* ── CO1 privacy: contact consent (K2, b306) and the request register (K4 · K11, b307) — lib/privacy.js (privacy, required at the top) ── */
 /** the party must be on this shop's list (the same test the log uses), and still LIVE — a deleted party answers 404 like a stranger (CRM-247, books-store.partyOn).
  *  `opt.removedOk`: the privacy-request log keeps taking a deleted party — hiding is not erasing, so the person's access / erasure request must still start its clock. */
 async function mine(h, owner, id, opt) {
   const on = await require('../lib/books-store').partyOn(h, owner, id);
-  if (!on.customer && !on.supplier && !(opt && opt.removedOk && on.removed)) throw bad(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
+  if (!on.customer && !on.supplier && !(opt && opt.removedOk && on.removed)) throw badRequest(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
 }
 // @does A party id in -> we read their contact preferences and the consent law words for the shop's country -> the preferences and the law text.
 router.get('/parties/:id/contact-prefs', auth, noKey, ...checked('GET /parties/:id/contact-prefs'), async (req, res) => {
@@ -647,12 +647,12 @@ router.get('/parties/:id/contact-prefs', auth, noKey, ...checked('GET /parties/:
       id = idOf(req);
     const out = await withEntity(owner, async (h) => {
       await mine(h, owner, id);
-      const p = await PV.prefs(h, owner, id);
+      const p = await privacy.prefs(h, owner, id);
       /* T3-P3-CONSENT: the shop's country's law words (one SELECT in this same transaction) — the consent block paints THESE, never a default */
       const c = (await h.query(`SELECT country FROM identities WHERE identity_id = $1`, [owner])).rows[0];
-      return Object.assign(p, { law: PV.lawOf(c && c.country) });
+      return Object.assign(p, { law: privacy.lawOf(c && c.country) });
     });
-    /* S34: the consent history, what may be done on each channel, and the shop's country law (PV.prefs + the law added above) */
+    /* S34: the consent history, what may be done on each channel, and the shop's country law (privacy.prefs + the law added above) */
     res.json({ party_id: id, history: out.history, may: out.may, law: out.law });
   } catch (e) {
     problem(req, res, crmFault(e, req));
@@ -670,11 +670,11 @@ router.post('/parties/:id/contact-prefs', auth, noKey, ...checked('POST /parties
     const owner = ctx(req),
       id = idOf(req);
     const sent = req.body && typeof req.body === 'object' ? req.body : {};
-    if (sent.source != null && sent.source !== 'staff') throw bad(STAFF_SOURCE_WHY);
+    if (sent.source != null && sent.source !== 'staff') throw badRequest(STAFF_SOURCE_WHY);
     const body = Object.assign({}, sent, { source: 'staff', source_ref: byOf(req) });
     const pref = await withEntity(owner, async (h) => {
-      await mine(h, owner, id); PV.checkedPref(sent); PV.requireStaffEvidence(sent, bad); /* SEC audit 2026-11-16: after the party and the words are judged (old answers unchanged), a staff yes needs its evidence */
-      return PV.notePref(h, owner, id, body, byOf(req));
+      await mine(h, owner, id); privacy.checkedPref(sent); privacy.requireStaffEvidence(sent, badRequest); /* SEC audit 2026-11-16: after the party and the words are judged (old answers unchanged), a staff yes needs its evidence */
+      return privacy.notePref(h, owner, id, body, byOf(req));
     });
     res.status(201).json({ pref });
   } catch (e) {
@@ -685,9 +685,9 @@ router.post('/parties/:id/contact-prefs', auth, noKey, ...checked('POST /parties
 // @does Optional open flag and page from the owner or an editor -> we read the register of privacy requests -> a page of requests with open and late counts; viewers are refused.
 router.get('/privacy-requests', auth, noKey, ...checked('GET /privacy-requests'), async (req, res) => {
   try {
-    if (!isOwner(req) && !access.canEdit(req.identity)) throw bad(VIEW_ONLY_WHY, 403, 'VIEW_ONLY');
+    if (!isOwner(req) && !access.canEdit(req.identity)) throw badRequest(VIEW_ONLY_WHY, 403, 'VIEW_ONLY');
     const owner = ctx(req);
-    const out = await withEntity(owner, (h) => PV.requests(h, owner, { open: String(req.query.open) === '1', page: req.query.page, limit: req.query.limit }));
+    const out = await withEntity(owner, (h) => privacy.requests(h, owner, { open: String(req.query.open) === '1', page: req.query.page, limit: req.query.limit }));
     /* S34: the register's page and counts (lib/privacy requests), then who may answer */
     res.json({ requests: out.requests, total: out.total, page: out.page, limit: out.limit, open: out.open, late: out.late, may_answer: isOwner(req), why: isOwner(req) ? null : ANSWER_WHY });
   } catch (e) {
@@ -699,10 +699,10 @@ router.post('/privacy-requests', auth, noKey, ...checked('POST /privacy-requests
   try {
     const owner = ctx(req),
       posted = req.body || {};
-    if (posted.party_id != null && !UUID.test(String(posted.party_id))) throw bad(NOT_A_PARTY_ID, 400, 'BAD_ID');
+    if (posted.party_id != null && !UUID.test(String(posted.party_id))) throw badRequest(NOT_A_PARTY_ID, 400, 'BAD_ID');
     const logged = await withEntity(owner, async (h) => {
       if (posted.party_id) await mine(h, owner, posted.party_id, { removedOk: true });
-      return PV.logRequest(h, owner, posted, byOf(req));
+      return privacy.logRequest(h, owner, posted, byOf(req));
     });
     res.status(201).json({ request: logged });
   } catch (e) {
@@ -712,11 +712,11 @@ router.post('/privacy-requests', auth, noKey, ...checked('POST /privacy-requests
 // @does A request id and the answer from the owner -> we record the shop's answer to the privacy request -> the updated request; owner only.
 router.post('/privacy-requests/:id/answer', auth, noKey, ...checked('POST /privacy-requests/:id/answer'), async (req, res) => {
   try {
-    if (!isOwner(req)) throw bad(ANSWER_WHY, 403, 'OWNER_ONLY');
+    if (!isOwner(req)) throw badRequest(ANSWER_WHY, 403, 'OWNER_ONLY');
     const owner = ctx(req),
       id = String(req.params.id || '');
-    if (!UUID.test(id)) throw bad('That is not a request id.', 400, 'BAD_ID');
-    const answered = await withEntity(owner, (h) => PV.answerRequest(h, owner, id, req.body, byOf(req)));
+    if (!UUID.test(id)) throw badRequest('That is not a request id.', 400, 'BAD_ID');
+    const answered = await withEntity(owner, (h) => privacy.answerRequest(h, owner, id, req.body, byOf(req)));
     res.json({ request: answered });
   } catch (e) {
     problem(req, res, crmFault(e, req));
@@ -724,13 +724,13 @@ router.post('/privacy-requests/:id/answer', auth, noKey, ...checked('POST /priva
 });
 
 /* ── T3-P2-CRM: segments & groups (lib/crm-groups.js) — the ONE segment definition counted, named groups written, a set messaged through the one gate ── */
-const CG = require('../lib/crm-groups');
+const crmGroups = require('../lib/crm-groups');
 const whoIs = (req) => ({ owner: isOwner(req), editor: access.canEdit(req.identity) });
 /** who may: anyone signed in to the shop reads it (a viewer sees every action greyed with the server's sentence — `may`) */
 // @does Nothing but the signed-in shop -> we read the customer segments, groups and what each action may do -> the segments, groups and counts.
 router.get('/segments', auth, noKey, ...checked('GET /segments'), async (req, res) => {
   try {
-    const overview = await CG.overview(ctx(req), whoIs(req));
+    const overview = await crmGroups.overview(ctx(req), whoIs(req));
     /* S34: every key lib/crm-groups overview answers */
     res.json({ segments: overview.segments, groups: overview.groups, groups_migrated: overview.groups_migrated, consent_migrated: overview.consent_migrated, channel: overview.channel, purpose: overview.purpose, customers: overview.customers, may: overview.may });
   } catch (e) {
@@ -741,9 +741,9 @@ router.get('/segments', auth, noKey, ...checked('GET /segments'), async (req, re
 // @does A group name with members to add or remove, from the owner or an editor -> we change the group in one transaction -> the group name, who was added or removed, and its count.
 router.post('/groups', auth, noKey, ...checked('POST /groups'), async (req, res) => {
   try {
-    if (!whoIs(req).editor) throw bad(VIEW_ONLY_WHY, 403, 'VIEW_ONLY');
+    if (!whoIs(req).editor) throw badRequest(VIEW_ONLY_WHY, 403, 'VIEW_ONLY');
     const owner = ctx(req);
-    const set = await withEntity(owner, (h) => CG.setGroup(h, owner, req.body));
+    const set = await withEntity(owner, (h) => crmGroups.setGroup(h, owner, req.body));
     res.status(201).json({ name: set.name, added: set.added, removed: set.removed, count: set.count }); /* S34 */
   } catch (e) {
     problem(req, res, crmFault(e, req));
@@ -753,9 +753,9 @@ router.post('/groups', auth, noKey, ...checked('POST /groups'), async (req, res)
 // @does A group name from the owner -> we delete the group from every customer -> the name and how many were removed; owner only.
 router.delete('/groups/:name', auth, noKey, ...checked('DELETE /groups/:name'), async (req, res) => {
   try {
-    if (!isOwner(req)) throw bad('Only the owner deletes a group.', 403, 'OWNER_ONLY');
+    if (!isOwner(req)) throw badRequest('Only the owner deletes a group.', 403, 'OWNER_ONLY');
     const owner = ctx(req);
-    const dropped = await withEntity(owner, (h) => CG.dropGroup(h, owner, req.params.name));
+    const dropped = await withEntity(owner, (h) => crmGroups.dropGroup(h, owner, req.params.name));
     res.json({ name: dropped.name, removed: dropped.removed }); /* S34 */
   } catch (e) {
     problem(req, res, crmFault(e, req));
@@ -765,8 +765,8 @@ router.delete('/groups/:name', auth, noKey, ...checked('DELETE /groups/:name'), 
 // @does A segment key, a message and an optional dry flag from the owner or an editor -> we count who may be messaged, or send to each allowed member -> the counts, who was refused and why.
 router.post('/segments/:key/send', auth, noKey, ...checked('POST /segments/:key/send'), async (req, res) => {
   try {
-    if (!whoIs(req).editor) throw bad(VIEW_ONLY_WHY, 403, 'VIEW_ONLY');
-    const sent = await CG.send(ctx(req), req.params.key, req.body);
+    if (!whoIs(req).editor) throw badRequest(VIEW_ONLY_WHY, 403, 'VIEW_ONLY');
+    const sent = await crmGroups.send(ctx(req), req.params.key, req.body);
     /* S34: every key lib/crm-groups send answers (refusals_logged and refusals_unlogged only after a real send: undefined on a preview, so JSON leaves them out) */
     // prettier-ignore
     res.json({ key: sent.key, send_ref: sent.send_ref, dry: sent.dry, channel: sent.channel, purpose: sent.purpose, members: sent.members, may: sent.may, refused: sent.refused, refused_by: sent.refused_by, sent: sent.sent, sent_n: sent.sent_n, failed_n: sent.failed_n, refused_n: sent.refused_n, overdue: sent.overdue, refusals_logged: sent.refusals_logged, refusals_unlogged: sent.refusals_unlogged });

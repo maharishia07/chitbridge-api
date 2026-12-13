@@ -11,8 +11,8 @@ const { schemaValidate } = require('../middleware/validate'); // S9: the request
 const { taxSaid, countryWords, faultOf, readFault, taxContract: contract } = require('../lib/tax-contract'); // the contract (each route's operation) and the words of a refusal
 const auth = require('../middleware/auth');
 const moneyReader = (req, res, next) => require('./books').gates.moneyReader(req, res, next); /* M-F-03: the returns are read by the same seats as the TB, P&L and BS (the ONE books-read gate, lib/books-readers); lazy so tax.js loads without books.js */
-const T = require('../lib/tax-lines');
-const C = require('../lib/tax-copy');
+const taxLines = require('../lib/tax-lines');
+const taxCopy = require('../lib/tax-copy');
 const cost = require('../lib/cost'); // RAIL-146g: is this caller a co-assist without can_see_costs
 const costView = require('../lib/cost-view'); // RAIL-146g: the invoice answer for a blind reader
 const ctx = (req) => auth.entityOf(req);
@@ -36,11 +36,11 @@ function checked(route) {
 // @does A chit id in the address (signed-in) -> we read the tax invoice block of the caller's own copy, hiding purchases from a cost-blind assistant -> the invoice, or not found.
 router.get('/invoice/:chit_id', auth, ...checked('GET /invoice/:chit_id'), async (req, res) => {
   try {
-    const me = ctx(req);
-    const hdr = await C.copyOf(req.params.chit_id, me);
-    if (!hdr) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
-    /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is C.invoiceOf, the same as /api/invoice/:id */
-    res.json(await costView.invoiceAnswer(await C.invoiceOf(hdr, me), await cost.isCostBlind(req, me), hdr, me));
+    const viewer = ctx(req);
+    const chitHeader = await taxCopy.copyOf(req.params.chit_id, viewer);
+    if (!chitHeader) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
+    /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is taxCopy.invoiceOf, the same as /api/invoice/:id */
+    res.json(await costView.invoiceAnswer(await taxCopy.invoiceOf(chitHeader, viewer), await cost.isCostBlind(req, viewer), chitHeader, viewer));
   } catch (err) {
     problem(req, res, readFault(err, req));
   }
@@ -51,7 +51,7 @@ router.get('/invoice/:chit_id', auth, ...checked('GET /invoice/:chit_id'), async
 router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
   try {
     const caller = ctx(req);
-    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await C.ledgerFor(caller, req.query.month);
+    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await taxCopy.ledgerFor(caller, req.query.month);
     res.json({
       month: bounds.month,
       period: bounds.period,
@@ -62,10 +62,10 @@ router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
       net: ledger.net,
       count: ledger.count,
       provisional: ledger.provisional,
-      prior_period: T.priorPeriodOf(ledger), // ACC-224: late bills of an earlier month the books hold in this one, each with its words
-      reversed: T.reversedOf(ledger), // ACC-270: bills reversed this month after an earlier month held them, with words
-      not_in_books: T.notInBooksOf(ledger), // ACC-270: counter bills the books hold no entry for, with words
-      expense_no_tax: T.expenseNoTaxOf(ledger), // ACC-269: till expenses with no ITC claimed (GST not stated / not in the books), with words
+      prior_period: taxLines.priorPeriodOf(ledger), // ACC-224: late bills of an earlier month the books hold in this one, each with its words
+      reversed: taxLines.reversedOf(ledger), // ACC-270: bills reversed this month after an earlier month held them, with words
+      not_in_books: taxLines.notInBooksOf(ledger), // ACC-270: counter bills the books hold no entry for, with words
+      expense_no_tax: taxLines.expenseNoTaxOf(ledger), // ACC-269: till expenses with no ITC claimed (GST not stated / not in the books), with words
       dropped: dropped, // ACC-266 C5: copies that could not be read just now — non-empty means the month above is SHORT
       dropped_why: droppedWhy || [], // ACC-302: the words for each (the same words the GSTR 422 shows)
       rows: ledger.rows.map((item) => ({
@@ -106,10 +106,10 @@ router.get('/gstr', require('../middleware/books-grant'), auth, moneyReader, ...
     const form = String(req.query.form || 'gstr1').toLowerCase();
     if (!GSTR_FORMS.includes(form)) return problem(req, res, Object.assign(taxSaid(400, 'BAD_FORM', 'form must be one of: ' + GSTR_FORMS.join(', ') + '.'), { field: 'form' }));
     const caller = ctx(req);
-    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await C.ledgerFor(caller, req.query.month, { carriedItc: form === 'gstr3b' });
+    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await taxCopy.ledgerFor(caller, req.query.month, { carriedItc: form === 'gstr3b' });
     /* ACC-266 C5: a return built from a short month is wrong — say so instead of handing out the file */
     if ((dropped || []).length) return problem(req, res, taxSaid(422, 'GSTR_REFUSED', droppedWords(dropped, droppedWhy), { dropped: dropped.slice(0, DROPPED_NAMED) }));
-    const out = form === 'gstr3b' ? T.gstr3b(ledger, meParty, bounds.period) : T.gstr1(ledger, meParty, bounds.period);
+    const out = form === 'gstr3b' ? taxLines.gstr3b(ledger, meParty, bounds.period) : taxLines.gstr1(ledger, meParty, bounds.period);
     /* the engine refuses in words (no 15-character GSTIN on this shop): 422, the shop's facts cannot answer a return */
     if (out.ok === false) return problem(req, res, taxSaid(422, 'GSTR_REFUSED', out.why));
     res.setHeader('Content-Disposition', `attachment; filename="${form}-${bounds.period}.json"`);
@@ -126,8 +126,8 @@ router.get('/gstr', require('../middleware/books-grant'), auth, moneyReader, ...
  *                                         price; seller omitted = this entity; priceIncludesTax omitted = the shop's own setting
  * Global by scheme: GST (state decides intra/inter) or a VAT-type scheme (the border decides domestic/cross) — the line's
  * or the slab's scheme, the parties' Country. */
-const S = require('../lib/services');
-const tax = require('../lib/tax');
+const services = require('../lib/services');
+const taxService = require('../lib/tax');
 const regulation = require('../lib/regulation');
 
 /* ⭐ TAX-SRV1 G5: EVERY REFUSAL IS A CODE AND A SENTENCE. A caller branches on `code`, a person reads `message`; the raw error text never
@@ -139,7 +139,7 @@ function refuse(req, res, status, code, message, extra) {
 const nameOf = (l) => '"' + String(l.name || l.item_id || l.code || 'line ' + l.key).slice(0, 60) + '"';
 /** the first malformed line, said — qty above 0, a price that is not negative, a rate 0–100 */
 function badLine(lines) {
-  const first = S.lineRefusal(lines, nameOf, { bound: false }); /* tax/compute keeps its own chit ceiling (ACC-282) */ /* ACC-221 + CAT-305: unreadable figure, qty above 0, price not below 0: the one helper the pricing and offers services share */
+  const first = services.lineRefusal(lines, nameOf, { bound: false }); /* tax/compute keeps its own chit ceiling (ACC-282) */ /* ACC-221 + CAT-305: unreadable figure, qty above 0, price not below 0: the one helper the pricing and offers services share */
   if (first) return first;
   for (const l of lines) {
     if (l.gst_rate != null && (l.gst_rate < 0 || l.gst_rate > 100)) return ['BAD_RATE', 'Line ' + nameOf(l) + ' has a tax rate outside 0–100%.'];
@@ -157,12 +157,12 @@ function flagRefused(req, res, body, said) {
 // @does Lines naming items (signed-in, tax scope) -> we look up the tax rate that applies to each, with no quantity or price needed -> the rate per line.
 router.post('/rate', auth, auth.requireScope('tax'), ...checked('POST /rate'), async (req, res) => {
   try {
-    const lines = S.normLines(req.body);
+    const lines = services.normLines(req.body);
     if (!lines.length) return refuse(req, res, 400, 'NO_LINES', 'Send at least one line.');
-    const refused = S.lineRefusal(lines, nameOf, { qtyOptional: true }); /* CTRY-134: the one line guard; a rate lookup takes no quantity or price */
+    const refused = services.lineRefusal(lines, nameOf, { qtyOptional: true }); /* CTRY-134: the one line guard; a rate lookup takes no quantity or price */
     if (refused) return refuse(req, res, 400, refused[0], refused[1]);
-    const shelf = await S.shelfOf(auth.entityOf(req));
-    const rated = S.rateLines(lines, shelf);
+    const shelf = await services.shelfOf(auth.entityOf(req));
+    const rated = services.rateLines(lines, shelf);
     res.json({
       engine: 'chitbridge-tax',
       version: 1,
@@ -189,7 +189,7 @@ router.post('/rate', auth, auth.requireScope('tax'), ...checked('POST /rate'), a
  *        in the answer says which value was used and whose (`caller` | `shop`).
  *   G3 · a line with no price that names an item (item_id or code) is priced by the one price reader (services.priceLine: the product's
  *        structure at the quantity, money.priceOf) — never 0. `priced[]` says each line's unit price and where it came from.
- *   G1 · `money` is tax.moneyOf (the summary_json.money shape: by_rate · heads · currency_code), `pack` is regulation.status of the seller's
+ *   G1 · `money` is taxService.moneyOf (the summary_json.money shape: by_rate · heads · currency_code), `pack` is regulation.status of the seller's
  *        country (id + version, or the code and sentence when there is none). No country → 422 NO_COUNTRY, a country with no pack → 422 NO_COUNTRY_PACK (CTRY-94): tax is never worked out on a guess.
  * Who may call: a signed-in session of the shop, or the shop's API key with scope `tax` (or `services`). Trips: 2 (identities, shelf) — the shelf
  * is read only when a line needs a rate or a price.
@@ -198,19 +198,19 @@ router.post('/rate', auth, auth.requireScope('tax'), ...checked('POST /rate'), a
 router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /compute'), async (req, res) => {
   try {
     const body = req.body || {};
-    const lines = S.normLines(body);
+    const lines = services.normLines(body);
     if (!lines.length) return refuse(req, res, 400, 'NO_LINES', 'Send at least one line to compute tax on.');
     const badLines = badLine(lines);
     if (badLines) return refuse(req, res, 400, badLines[0], badLines[1]);
-    const said = S.saidInclusive(body);
+    const said = services.saidInclusive(body);
     if (flagRefused(req, res, body, said)) return;
     const entity_id = auth.entityOf(req);
-    const shop = await S.askedShopOf(entity_id, body); /* ACC-272: a shop that never said its registration is asked (409), not priced at no tax */
-    const seller = S.party(body.seller, shop.party);
+    const shop = await services.askedShopOf(entity_id, body); /* ACC-272: a shop that never said its registration is asked (409), not priced at no tax */
+    const seller = services.party(body.seller, shop.party);
     const status = regulation.status(seller.Country);
     if (/^NO_COUNTRY/.test(status.code)) return refuse(req, res, 422, status.code, countryWords(status.code, status.why, status.country)); /* CTRY-94: a country with no pack is refused in the engine's words, not taxed as India */
     const needShelf = lines.some((item) => item.gst_rate == null || item.listPrice == null);
-    const shelf = needShelf ? await S.shelfOf(entity_id) : null;
+    const shelf = needShelf ? await services.shelfOf(entity_id) : null;
     const priced = [];
     for (const l of lines) {
       if (l.listPrice != null) {
@@ -219,9 +219,9 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
       }
       const prod = shelf && shelf.productOf(l);
       if (!prod) return refuse(req, res, 422, 'ITEM_NOT_FOUND', 'Line ' + nameOf(l) + ' names an item this shop does not sell.', { line: l.key });
-      const pricedLine = S.priceLine(l, prod);
+      const pricedLine = services.priceLine(l, prod);
       if (pricedLine.unit_price == null) {
-        const [code, words] = S.unpricedSaid(l, prod, nameOf);
+        const [code, words] = services.unpricedSaid(l, prod, nameOf);
         return refuse(req, res, 422, code, words, { line: l.key });
       }
       l.listPrice = pricedLine.unit_price;
@@ -229,20 +229,20 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
       l.item_id = l.item_id || shelf.idOf(l);
       priced.push({ key: l.key, unit_price: pricedLine.unit_price, source: 'shelf', structure: pricedLine.structure, why: pricedLine.why || null });
     }
-    const rated = shelf ? S.rateLines(lines, shelf) : lines;
+    const rated = shelf ? services.rateLines(lines, shelf) : lines;
     /* ⭐ BUY1: a walk-in buyer (no country, no place of supply) is taxed inside the shop — tax-lines.walkIn, the ONE rule (computeTax applies it too; the echo below shows what was taxed) */
-    const buyer = T.walkIn(seller, S.party(body.buyer, { RegType: 'regular' })).buyer;
+    const buyer = taxLines.walkIn(seller, services.party(body.buyer, { RegType: 'regular' })).buyer;
     const inclusive = said !== undefined ? said : shop.priceIncludesTax;
-    const taxDetail = S.computeTax({
+    const taxDetail = services.computeTax({
       seller,
       buyer,
       lines: rated.map((item) => Object.assign({}, item, { unit_price: item.listPrice })),
       priceIncludesTax: inclusive,
       reverseCharge: !!body.reverseCharge,
-      scheme: body.scheme, isExport: T.exportStatedOf(body) /* R6-01: the ONE reader, as invoiceFor's callers use it */
+      scheme: body.scheme, isExport: taxLines.exportStatedOf(body) /* R6-01: the ONE reader, as invoiceFor's callers use it */
     });
     /* no pack = no currency said: never the default pack's INR for a country we do not keep (regulation.lookup would fall back) */
-    const currency = status.pack ? T.currencyOf(seller) : null;
+    const currency = status.pack ? taxLines.currencyOf(seller) : null;
     res.json({
       engine: 'chitbridge-tax',
       version: 1,
@@ -252,9 +252,9 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
       priced,
       currency,
       pack: { id: status.pack, version: status.version, code: status.code, why: status.why },
-      money: tax.moneyOf(taxDetail, currency),
+      money: taxService.moneyOf(taxDetail, currency),
       invoice: taxDetail,
-      heads: T.heads(taxDetail)
+      heads: taxLines.heads(taxDetail)
     });
   } catch (e) {
     problem(req, res, faultOf(e, req));
