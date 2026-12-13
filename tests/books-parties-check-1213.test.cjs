@@ -50,6 +50,32 @@ const call = (port, p) => new Promise((done) => { http.request({ host: '127.0.0.
     const sup = await Check.partiesCheckOf(X.db, SHOP, withReq(creditors, -200000));
     ok('hand: the supplier side is signed as the ledger closes: -200000 agrees', sup && sup.agree === true && sup.list_minor === -200000 && sup.amount_minor === 0, JSON.stringify(sup));
     ok('a non-control account has no check (null)', (await Check.partiesCheckOf(X.db, SHOP, withReq(other, 0))) === null);
+    /* off-diagonal 1: an entry dated AFTER `to` is in neither the closing nor the list (asOf = to). Hand: to 2026-10-31 -> only the 1000.00 and 2000.00 sales: 300000 both. */
+    const early = await call(port, '/api/books/ledger/debtors?from=2026-04-01&to=2026-10-31&parties_check=1');
+    ok('hand: an entry after `to` (the 4000.00 sale of 10 Nov) is in neither side: ledger 300000 = list 300000', early.body.parties_check && early.body.parties_check.agree === true && early.body.parties_check.ledger_minor === 300000 && early.body.parties_check.list_minor === 300000, JSON.stringify(early.body.parties_check));
+    /* off-diagonal 2: a BACK-DATED entry (posted now, dated 1 May) is inside the range for both. Hand: 550000 + 10000 = 560000 */
+    await sale('2026-05-01', '04', 100);
+    const back = await call(port, '/api/books/ledger/debtors' + q + '&parties_check=1');
+    ok('hand: a back-dated 100.00 sale: ledger 560000 = list 560000', back.body.parties_check && back.body.parties_check.agree === true && back.body.parties_check.ledger_minor === 560000, JSON.stringify(back.body.parties_check));
+    /* off-diagonal 3: a party on BOTH sides. Ravi is also a supplier: we owe him 800.00. The control accounts are per side: debtors stay 560000, creditors 200000 + 80000 = 280000 (negative as the ledger closes). */
+    X.T.parties.find((p) => p.party_id === RAVI).supplier = true;
+    await X.B.postEntry(X.db, SHOP, { type: 'purchase_bill', ref: 'P03', date: '2026-11-12', currency: 'INR', party: RAVI, by_rate: [{ rate: 0, taxable: 800 }], paid: {}, round: false });
+    const dDebt = await call(port, '/api/books/ledger/debtors' + q + '&parties_check=1'), dCred = await call(port, '/api/books/ledger/creditors' + q + '&parties_check=1');
+    ok('hand: a party on both sides: each control account agrees with its own side (debtors 560000, creditors -280000)', dDebt.body.parties_check.agree === true && dDebt.body.parties_check.list_minor === 560000 && dCred.body.parties_check.agree === true && dCred.body.parties_check.list_minor === -280000, JSON.stringify([dDebt.body.parties_check, dCred.body.parties_check]));
+    const merged = await call(port, '/api/books/dues');
+    const mergedRows = (merged.body.parties || []).filter((row) => String(row.party_id) === RAVI);
+    console.log('   note: the merged /dues rows for Ravi (what the web summed): ' + JSON.stringify(mergedRows.map((row) => [row.side, row.balance_minor])));
+    ok('the merged dues read nets the both-sides party into ONE row, so the old web sum could not agree with either control account', mergedRows.length === 1 && mergedRows[0].balance_minor !== 560000 && mergedRows[0].balance_minor !== -280000, JSON.stringify(mergedRows));
+    /* an advance on account is already netted inside the side's list total (negative in by_party): a stubbed list of 450000 (550000 less a 100000 advance) against a closing of 450000 agrees */
+    const Dues = require(path.join(H.API, 'lib', 'books-dues')), realPartyDues = Dues.partyDues;
+    Dues.partyDues = async () => ({ ctx: { listTotal: { debtors: 450000 } } });
+    const adv = await Check.partiesCheckOf(X.db, SHOP, withReq(debtors, 450000));
+    ok('an advance already netted in the list: 450000 agrees', adv.agree === true && adv.amount_minor === 0, JSON.stringify(adv));
+    /* a dues read that is refused (503, unavailable) is never read as "agree": the check throws and the route answers its refusal */
+    Dues.partyDues = async () => { throw Object.assign(new Error('refused: books unavailable'), { status: 503 }); };
+    const refusedRead = await Check.partiesCheckOf(X.db, SHOP, withReq(debtors, 560000)).then(() => 'answered', (err) => 'refused ' + err.status);
+    ok('a dues read that is refused or unavailable (503) fails closed: no check answered, never agree', refusedRead === 'refused 503', refusedRead);
+    Dues.partyDues = realPartyDues;
   } finally { cost.isCostBlind = realBlind; srv.close(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
 })().catch((err) => { console.log('ERROR ' + (err && err.stack)); process.exit(1); });
