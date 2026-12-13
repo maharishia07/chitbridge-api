@@ -124,6 +124,10 @@ jobs:
           node tools/paged-reads-routes.cjs
       # CISPEED (29 Nov): on a PR only the guards the change reaches (KG1 trace map, the web's tools/graph/trace.cjs) plus the invariants; core, unmapped or unreadable-map = the full list.
       # develop, batch/*, main, the nightly and a dispatch always run the full list.
+      - name: money standard report (REPORT ONLY, CUR-1 + SPEC-FIGURES: STD-OK / STD-FIX / EXEMPT per site; never fails)
+        working-directory: chitbridge-api
+        continue-on-error: true
+        run: node tools/money-std-report.cjs
       - name: trace map for the PR's guard selection
         if: ${{ github.event_name == 'pull_request' }}
         continue-on-error: true
