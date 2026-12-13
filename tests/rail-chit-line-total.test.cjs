@@ -131,6 +131,8 @@ const keptOf = (r) => ((r.copies && (r.copies.find((c) => c.direction === 'sent'
   const stepList = (chitsSource.match(/const SEND_STEPS = \[([\s\S]*?)\n\];/) || [])[1] || '';
   ok('route pin: sendLineTotals runs before sendOffers in SEND_STEPS (the offers read the server total)', stepList.includes('sendLineTotals') && stepList.indexOf('sendLineTotals') < stepList.indexOf('sendOffers'));
   ok('route pin: the send answer carries lineTotal.answerOf(sendState.corrected)', /lineTotal\.answerOf\(sendState\.corrected\)/.test(chitsSource));
+  const sendShape = JSON.parse(fs.readFileSync(path.join(API, 'docs', 'contracts', 'api-output-shapes.json'), 'utf8')).routes['POST /api/chits/send'].schema;
+  ok('contract pin: the send 200 schema lists `corrected` (a closed allow-list would drop the key the screen reads)', !!(sendShape.properties && sendShape.properties.corrected && sendShape.properties.corrected.type === 'array'));
   ok('qty / unit_price names are read as the engine reads them',lineTotal.lineTotalOf({ qty: 3, unit_price: 10 }, 'INR') === 30);
   const r1 = lineTotal.restamp([mkLine({ line_id: 'a', total: 25 }), mkLine({ line_id: 'b', total: 30 }), mkLine({ line_id: 'c' }), mkLine({ line_id: 'd', removed: true, total: 1 })], { currency: 'INR' });
   ok('restamp: a (25) corrected to 30, b (30) untouched, c (none) filled, d removed left alone', J(r1.corrected) === '["a"]' && J(r1.filled) === '["c"]' && r1.lines.map((x) => x.total).join() === '30,30,30,1', J(r1));
