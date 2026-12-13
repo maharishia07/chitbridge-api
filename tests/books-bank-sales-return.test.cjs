@@ -60,10 +60,13 @@ async function country(code, want) {
     await refused('a supplier is refused', { client_ref: 'IN-supp', party_id: SUPP });
     /* against a posted sale (the books' own read, answered here as the books answer it): its heads and rate are copied, its payment is checked, its gross caps the refund */
     const SALE = '0a1b2c3d-0000-4000-8000-000000000001', Store = require('../lib/books-store'), bad = require('../lib/books-bad-debt');
-    const realRead = Store.inputTaxOfChits, realOpen = bad.openOn;
+    const realRead = Store.inputTaxOfChits, realSale = bad.saleOfParty, realDay = Store.entryDayOf;
     let held = {}, owing = 0;
     Store.inputTaxOfChits = async () => ({ [SALE]: held });
-    bad.openOn = async () => owing;
+    const ENTRY = '0a1b2c3d-0000-4000-8000-0000000000e1'; /* a keyed sale invoice's entry id (it has no chit) */
+    let dayOf = null; /* the sale's posting day, when the sale is a keyed entry */
+    bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: ref === ENTRY ? ENTRY : null, open: owing }); /* the books' own naming of the sale among THIS customer's rows, answered here */
+    Store.entryDayOf = async () => dayOf;
     const debits = (ref) => linesOf(entryOf('ev:bank_sales_return:' + ref)).filter((l) => l[1] > 0).map((l) => l[1]).sort((a, b) => a - b);
     held = { output_igst: -9000, debtors: 59000 };
     const inter = await send('IN-igst', { against_ref: SALE, tax_rate: undefined });
@@ -79,9 +82,10 @@ async function country(code, want) {
     const unpaid = await refused('a sale the customer still owes is refused (credit the account instead, L13)', { client_ref: 'IN-unpaid', against_ref: SALE });
     ok('…in words that name the credit note', /credit/i.test(JSON.stringify(unpaid.body)) && /not paid/i.test(JSON.stringify(unpaid.body)), JSON.stringify(unpaid.body));
     /* FIN-new-3 (13 Dec): a KEYED sale invoice has no chit; its ENTRY id names it (the Bank sheet sends chit_id || entry_id). The books' own read is answered here by entry id; the SQL itself is the SIT run's. */
-    const ENTRY = '0a1b2c3d-0000-4000-8000-0000000000e1', chitOnly = {};
+    const chitOnly = {};
     Store.inputTaxOfChits = async (db, e, ids, roles, from, to, by) => (by === 'entry' && String(ids[0]).toLowerCase() === ENTRY ? { [ENTRY]: held } : chitOnly);
     owing = 0;
+    dayOf = null;
     held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 };
     const keyedIntra = await send('IN-keyed-intra', { against_ref: ENTRY });
     ok('a keyed in-state sale invoice named by its entry id: the refund posts', keyedIntra.status === 200 && keyedIntra.body.ok, JSON.stringify(keyedIntra.body));
@@ -91,14 +95,24 @@ async function country(code, want) {
     ok('a keyed inter-state sale invoice: posts', keyedInter.status === 200 && keyedInter.body.ok, JSON.stringify(keyedInter.body));
     eq('…Dr sales returns 500.00 · Dr IGST 90.00 only', debits('IN-keyed-igst'), [9000, 50000]);
     await refused('an unknown entry id is refused', { client_ref: 'IN-keyed-unknown', against_ref: '0a1b2c3d-0000-4000-8000-0000000000e2' });
-    await refused('a bill number (INV-C1) is refused in words: the web sends the id', { client_ref: 'IN-keyed-number', against_ref: 'INV-C1' });
+    await refused('a number no row of the customer holds (INV-C1) is refused', { client_ref: 'IN-keyed-number', against_ref: 'INV-C1' });
     held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 };
-    bad.openOn = async () => null;
+    bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: null, open: null });
     await refused('a keyed sale of ANOTHER customer (the named customer holds no such invoice) is refused', { client_ref: 'IN-keyed-other', against_ref: ENTRY });
-    bad.openOn = async () => 59000;
+    bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: ENTRY, open: 59000 });
     await refused('a keyed sale the customer still owes is refused (L13)', { client_ref: 'IN-keyed-owing', against_ref: ENTRY });
+    /* the rate is the one in force on the SALE's day: a 12% sale of Aug 2025 (the menu had 12 until 21 Sep 2025) is returned now; the same 12% dated after the cut is refused */
+    bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: ENTRY, open: 0 });
+    held = { output_cgst: -600, output_sgst: -600, debtors: 11200 };
+    dayOf = '2025-08-15';
+    const old12 = await send('IN-keyed-12', { against_ref: ENTRY, amount: 112, tax_rate: undefined });
+    ok('a 12% keyed sale of Aug 2025 refunded now: posts', old12.status === 200 && old12.body.ok, JSON.stringify(old12.body));
+    eq('…Dr sales returns 100.00 · Dr CGST 6.00 · Dr SGST 6.00', debits('IN-keyed-12'), [600, 600, 10000]);
+    dayOf = '2026-10-01';
+    await refused('the same 12% sale dated after the rate left the list is refused', { client_ref: 'IN-keyed-12-late', against_ref: ENTRY, amount: 112, tax_rate: undefined });
     Store.inputTaxOfChits = realRead;
-    bad.openOn = realOpen;
+    bad.saleOfParty = realSale;
+    Store.entryDayOf = realDay;
     R.close();
     return;
   }
