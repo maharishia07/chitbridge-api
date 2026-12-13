@@ -50,6 +50,7 @@ const S = require('../lib/books-store'), LiveBill = require('../lib/books-live-b
 const Evidence = require('../lib/books-evidence'); /* the source document and the files held on it, per row (one read per page) */
 const Needs = require('../lib/books-needs');
 const Dues = require('../lib/books-dues'); /* the ONE dues read: GET /dues and the owner's overview call it (REQ-MIS-SHOWCASE A2) */ /* who needs you, and why: the one list of reasons (W15-114) */
+const LedgerLines = require('../lib/books-ledger-lines');
 const OtherSide = require('../lib/books-other-side'); /* W15-89b: a ledger line's other side (the entry's other ledger, and the party it names) */
 const { marksIn } = require('../lib/mark-embed'); /* MARK & QUERY: the marks of the entries a list serves, in the list's own transaction */
 const ctx = (req) => auth.entityOf(req);
@@ -504,29 +505,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         (item) => !(lo.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = t ? open + t.before_dr - t.before_cr : open;
-      let run = first;
-      const lines = rows.map((item) => {
-        run += Number(item.dr_minor) - Number(item.cr_minor);
-        return {
-          date: booksEngines.ymd(item.posting_date),
-          doc_date: booksEngines.ymd(item.doc_date),
-          what: item.narration || WORD[item.event_type] || item.event_type,
-          ref: item.entry_no,
-          entry_id: item.entry_id,
-          entry_no: item.entry_no,
-          event_type: item.event_type,
-          reverses_entry_id: item.reverses_entry_id || null,
-          reversed_by: item.reversed_by || null,
-          source_chit_id: item.source_chit_id,
-          source: sourceOf(item), ...traceOf(item) /* P-H: who and when */,
-          party_id: item.party_id,
-          party_name: OtherSide.partyNameOf(item.entry_lines) /* W15-89b: who the entry names, read in the same statement */,
-          other: OtherSide.otherOf(item.entry_lines, item, taxRoles) /* W15-89b: the entry's other side: { code, name } · { code: null, name: 'Split', count } · null */,
-          dr_minor: Number(item.dr_minor),
-          cr_minor: Number(item.cr_minor),
-          running_minor: pg && pg.desc ? null : run /* l16-scale: a newest-first page carries no running balance (it runs oldest first from the opening); the range closing_minor stays */
-        };
-      });
+      const { lines, run } = LedgerLines.linesOf(rows, first, { desc: !!(pg && pg.desc), taxRoles }); /* the ledger's lines and the running balance after the last (lib/books-ledger-lines) */
       const base = {
         account: { code: account.code, name: account.name, nature: account.nature },
         party,
