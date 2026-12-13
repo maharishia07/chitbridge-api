@@ -4792,17 +4792,17 @@ router.get('/:chit_id/use', auth, ...checked('GET /:chit_id/use'), async (req, r
     if (!copy) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found' }, 'NOT_FOUND') });
     if (!taxCopy.billReceived(copy, entity_id))
       return problem(req, res, { status: 409, ...said({ error: 'Not a bill', message: 'Only a bill you received says what its goods are for' }, 'CHIT_NOT_A_BILL') });
-    const eff = await require('../lib/bill-use').forCopy(entity_id, copy);
+    const billUse = await require('../lib/bill-use').forCopy(entity_id, copy);
     /* S34: bill · lines · uses are always there; asset_class and put_to_use only when the buyer chose them (lib/bill-use effective) */
     res.json({
       chit_id: req.params.chit_id,
       status: copy.current_status,
       changeable: railActions.BUCKETS.open.includes(String(copy.current_status || '')),
-      bill: eff.bill,
-      lines: eff.lines,
-      uses: eff.uses,
-      asset_class: eff.asset_class,
-      put_to_use: eff.put_to_use
+      bill: billUse.bill,
+      lines: billUse.lines,
+      uses: billUse.uses,
+      asset_class: billUse.asset_class,
+      put_to_use: billUse.put_to_use
     });
   } catch (err) {
     problem(req, res, failed(err, req, 'Failed'));
@@ -4828,9 +4828,9 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
     /* ⭐ SEC4 — the server decides, not the page's grey: the level first (no read, nothing written for a viewer), then "I hold a copy",
        through the rail's words (lib/rail-actions canDeliver). A copy read that FAILS is logged and left to the delivery definer's own
        participant gate, as before — only a read that answers "no copy" refuses here (404, the answer an id in the URL always got). */
-    const _me = railActions.meOf(req);
-    const _lv = railActions.canDeliver({ held: true }, _me);
-    if (!_lv.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(_lv)));
+    const viewer = railActions.meOf(req);
+    const levelVerdict = railActions.canDeliver({ held: true }, viewer);
+    if (!levelVerdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(levelVerdict)));
     let _mineCopy = null,
       _copyRead = true;
     try {
@@ -4840,8 +4840,8 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
       log.warn('deliver.copy-unread', { chit_id, entity_id, err: e && e.message, then: 'the delivery definer checks the participant' });
     }
     if (_copyRead) {
-      const _v = railActions.canDeliver({ held: !!_mineCopy }, _me);
-      if (!_v.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(_v)));
+      const deliverVerdict = railActions.canDeliver({ held: !!_mineCopy }, viewer);
+      if (!deliverVerdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(deliverVerdict)));
     }
     const useSaid = await deliverUse(req, entity_id, chit_id);
     /* ⭐⭐ ON A BILL, GOODS-IN IS MY OWN STEP (lib/bill-privacy): recorded on my copy only, and its line is written at my bill
@@ -5020,8 +5020,8 @@ router.post('/:chit_id/assign-lines', auth, ...checked('POST /:chit_id/assign-li
        party to — RLS would keep the row mine and harmless, but it would still be a record of someone else's job. */
     const held = await holdsCopy(entity_id, chit_id);
     /* ⭐ R01 — the engine decides: I hold a copy (and the level, which the hat gate already answered). DRIFT 9b: seat-abilities.assignOn is that verdict for every door — a SENT paper is assignable as a received one */
-    const _v = seatAbilities.assignOn(held, railActions.meOf(req));
-    if (!_v.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(_v)));
+    const assignVerdict = seatAbilities.assignOn(held, railActions.meOf(req));
+    if (!assignVerdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(assignVerdict)));
 
     const out = await assign.assign(entity_id, chit_id, req.body.edits || req.body, {
       actor_id: req.identity.identity_id,
@@ -5776,9 +5776,9 @@ router.post(
      */
     /* ⭐ R01 — THE ENGINE DECIDES (lib/rail.js): the level first, before any read (as this route always did), then the copy.
        The words below are the ones this route always said; the engine's refusal word rides along as `why`. */
-    const _me = railActions.meOf(req);
+    const viewer = railActions.meOf(req);
     const _act = thread_type === 'external' ? 'message_external' : 'message_internal';
-    const _lvl = railActions.can({ held: true }, _me, _act); // the copy is not read yet — this verdict is the level's alone
+    const _lvl = railActions.can({ held: true }, viewer, _act); // the copy is not read yet — this verdict is the level's alone
     if (!_lvl.ok) {
       return problem(req, res, railSaid(railActions.refusalOf(_lvl, 403, {
         error: 'Not permitted',
@@ -5786,7 +5786,7 @@ router.post(
           _lvl.why === 'read_only'
             ? 'Your access is view-only. You can read this conversation but not post to it.'
             : 'Your access is comment-only. You can reply internally, but not to the other party.',
-        access_level: _me.level
+        access_level: viewer.level
       })));
     }
 
@@ -5795,9 +5795,9 @@ router.post(
       const held = await withEntity(entity_id, (db) =>
         db.query(`SELECT entity_id FROM chit_status WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id])
       );
-      const _v = railActions.can({ held: held.rows.length > 0 }, _me, _act);
-      if (!_v.ok) {
-        return refuseUnlessHeld(req, res, held.rows.length > 0, railSaid(railActions.refusalOf(_v, 403, { error: 'Forbidden', message: 'Not a participant on this chit' })));
+      const actVerdict = railActions.can({ held: held.rows.length > 0 }, viewer, _act);
+      if (!actVerdict.ok) {
+        return refuseUnlessHeld(req, res, held.rows.length > 0, railSaid(railActions.refusalOf(actVerdict, 403, { error: 'Forbidden', message: 'Not a participant on this chit' })));
       }
 
       // D4: dispute-tagged message — stays filterable in the thread even after the dispute resolves.
