@@ -1,5 +1,5 @@
 {
- "note": "L1-ZG, 13 Dec 2026, origin/develop 7db3b1f10: bare zero/sign tests on raw *_minor property reads per file (tests/lib/zero-test-scan.cjs). Only lowers: set ZERO_TEST_WRITE=1 and run the ratchet guard. Never raise a number.",
+ "note": "L1-ZG, 13 Dec 2026, origin/develop 7db3b1f10: bare zero/sign tests on raw *_minor property reads per file (tests/lib/zero-test-scan.cjs). Only lowers: set ZERO_TEST_WRITE=1 and run the ratchet guard. Never raise a number. A count below its number only WARNS (order-independent landing); a count above FAILS.",
  "zero_tests": {
   "lib/bank-open.js": 1,
   "lib/bank-rec-log.js": 1,
