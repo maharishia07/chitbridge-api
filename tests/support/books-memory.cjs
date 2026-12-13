@@ -578,7 +578,7 @@ const fakeDb = {
     /* FIN refund cap (lib/books-refund-cap refundedOnSale): the refunds recorded against a sale (change-log rows), each once, a refund whose entry was reversed counts nothing */
     if (/FROM books_change_log l/.test(t) && /l\.table_name = \$2/.test(t) && (v || [])[1] === 'bank_sales_return') {
       const seen = new Set(), reversed = (src) => (T.entries || []).some((h) => h.source_ref === src && (T.entries || []).some((r) => r.reverses_entry_id === h.entry_id));
-      return { rows: (T.changes || []).filter((c) => c.table_name === 'bank_sales_return' && c.field === 'refunded' && c.row_id === v[3] && c.old !== v[4] && !reversed(c.old) && !seen.has(c.old) && seen.add(c.old)).map((c) => ({ source_ref: c.old, minor: c.new })) };
+      return { rows: (T.changes || []).filter((c) => c.table_name === 'bank_sales_return' && c.field === 'refunded' && (Array.isArray(v[3]) ? v[3].indexOf(c.row_id) >= 0 : c.row_id === v[3]) && c.old !== v[4] && !reversed(c.old) && !seen.has(c.old) && seen.add(c.old)).map((c) => ({ sale_ref: c.row_id, source_ref: c.old, minor: c.new })) };
     }
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },

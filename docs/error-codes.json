@@ -15959,6 +15959,32 @@
    ]
   },
   {
+   "code": "REFUND_NEEDS_SALE",
+   "status": "422",
+   "title": "Refund names no sale",
+   "shopkeeper": "A refund paid to a customer from the bank must say which sale it is for.",
+   "hint": "Choose the sale this refund is for, or credit the customer's account with a credit note.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the sale"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-13",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
    "code": "REFUND_TENDER_MISMATCH",
    "status": "409",
    "title": "Refund by another tender",
