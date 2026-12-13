@@ -57,6 +57,8 @@ async function country(code, want) {
     Store.inputTaxOfChits = async (db, e, ids, roles, from, to, by) => (keyed ? (by === 'entry' && ids[0] === ref ? { [ref]: heldNow } : {}) : { [ref]: heldNow });
     bad.saleOfParty = async (handle, entity, party, typed) => ({ ref: typed, entry_id: keyed ? typed : null, open: 0 });
     const name = (n) => cc + '-cap-' + ref.slice(-3) + '-' + n;
+    const countNow = before(), noRef = await send(undefined, { against_ref: ref, amount: half / 100, tax_rate: undefined });
+    ok('a refund naming a sale with no client_ref is asked for in words (400), nothing posted', noRef.status === 400 && before() === countNow && /client_ref|reference/i.test(JSON.stringify(noRef.body)), JSON.stringify(noRef.body));
     const one = await send(name(1), { against_ref: ref, amount: half / 100, tax_rate: undefined });
     ok(what + ': the first half is refunded (' + half + ')', one.status === 200 && one.body.ok, JSON.stringify(one.body));
     const two = await send(name(2), { against_ref: ref, amount: half / 100, tax_rate: undefined });
@@ -64,6 +66,7 @@ async function country(code, want) {
     const replay = await send(name(2), { against_ref: ref, amount: half / 100, tax_rate: undefined });
     ok('…a replay of the second half answers duplicate (never read as one more refund)', replay.status === 200 && replay.body.duplicate === true, JSON.stringify(replay.body));
     const third = await refused('…one more cent-unit is refused: nothing left to refund', { client_ref: name(3), against_ref: ref, amount: 0.01, tax_rate: undefined });
+    ok('…422 with the code in the problem body', third.status === 422 && (third.body.code === 'REFUND_ABOVE_SALE' || (third.body.error && third.body.error.code === 'REFUND_ABOVE_SALE')), JSON.stringify(third.body));
     ok('…in words with the code, naming 0 still refundable', JSON.stringify(third.body).indexOf('REFUND_ABOVE_SALE') >= 0 && /0 is still refundable/.test(JSON.stringify(third.body)), JSON.stringify(third.body));
     const first = entryOf('ev:bank_sales_return:' + name(1));
     T.entries.push({ entry_id: 'rev-' + name(1), entity_id: first.entity_id, reverses_entry_id: first.entry_id, source_ref: null, event_type: 'reversal', lines: [] }); /* the first refund is reversed: its amount can be refunded again */
