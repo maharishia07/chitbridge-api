@@ -34,3 +34,5 @@ cb-api: the door's input shape grows (two optional keys, new refusal sentences, 
 - [x] Guard green: `readability --changed --ratchet --md` — 0 failures · 0 warnings
 
 Undo check by reasoning (tests not run here, CI first): without the door change every India case answers 422 "no single tax to collect" from `outputHeadOf`, so the posting cases (`intra`, `inter`, both 1,001.00 cases) fail on `status === 200`; removing the supply check makes the 'CGST + SGST for another state' and 'IGST inside the state' cases post (fail on `!r.body.ok`); removing the place-of-supply ask fails the `in-noplace` case; removing the keys refusal fails `au-heads` and the `bank_sale` case.
+
+cb-api: SIGNED (re-sign by note, commit 585a70288; hashes unmoved). docs/api-register.json not regenerated on the laptop (no node_modules): CI or a box runs node tools/api-register.cjs --write. Non-blocking: a few refusal sentences name keys (output_tax_heads_minor) and "minor units", as input_tax_minor already does; cb-ux-locale may soften.
