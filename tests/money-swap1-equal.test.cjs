@@ -115,7 +115,7 @@ const PINS = [
   if (RECORD) {
     const packed = require('zlib').gzipSync(JSON.stringify(now)).toString('base64');
     for (let at = 0; at < packed.length; at += 200) console.log('REC ' + packed.slice(at, at + 200));
-    console.log('REC-END ' + Object.keys(now).length);
+    console.log('REC-END ' + Object.keys(now).length); process.exitCode = 3;
     return;
   }
   const before = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
