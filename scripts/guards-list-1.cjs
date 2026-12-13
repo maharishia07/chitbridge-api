@@ -287,6 +287,7 @@ const GUARDS_PART = [
   'xc-1119-no-pack.test.cjs', // XC-1119: the ONE no-pack sentence, the AE VAT scheme, a mixed firm filing verb, a client row own country (offline)
   'xc2-no-pack-sale.test.cjs', // XC2-1119: a shop with no pack MAY sell (untaxed, tax_checked:false, the one sentence); setup carries the notice; no door words a missing pack itself (offline)
   'money-check.test.cjs', // ACC-206 B: the one pick of a bill's total, the raise that reaches us (ticket, counter, mail, digest), no money arithmetic outside the engine
+  'money-zero-test-ratchet.test.cjs', // L1-ZG: a bare zero/sign test on a raw *_minor field may not grow (signMinor / isZeroMinor); a { blank: 'zero' } site needs a reason comment
   'money-no-arithmetic.test.cjs', // ACC-206: no sum, difference, reduce or rounding on money between the engine and the chit (send-money, money-check, chit-proposal, the send steps); named exceptions carry a backlog id
   'money-paths.test.cjs', // ACC-206 A: the engine's total on every path (purpose x how made x country x copy x reader), the stop, the override, the refusals
   'ctr-211-send-recheck.test.cjs', // CTR-211: at send the bridge step and its ValDtls figure are compared (total, taxable, round_off); a disagreement is 409 + one ticket, never overridable
