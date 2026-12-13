@@ -72,7 +72,7 @@
    },
    "paged_read": {
     "applies": 80,
-    "failing": 17
+    "failing": 16
    }
   },
   "resource_cap_causes": {},
@@ -7570,10 +7570,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "keyset",
-     "default": null,
+     "default": 50,
      "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "unasked": "bounded",
+     "via": "proven behind a lib: bank-statement-page.list answers one page of kept files, newest first (PG-4): 50 when no limit is asked, 200 at most (bounds.LIMIT_MAX), never the whole box"
     }
    },
    "human": {
@@ -8898,7 +8898,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": true,
@@ -8914,9 +8914,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "unproven_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -8925,10 +8923,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "keyset",
-     "default": null,
+     "default": 100,
      "max": 200,
-     "unasked": "unknown",
-     "via": "behind a lib the scan cannot follow: receivables and payables by party: lib/books-dues"
+     "unasked": "bounded",
+     "via": "proven behind a lib: duesRoute cuts ONE page of parties after the seat's cut (PG-1): 100 when nothing is asked, 200 at most; the totals beside it stay the whole set's"
     }
    },
    "human": {

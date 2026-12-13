@@ -27,7 +27,7 @@
   "audit_logged": 360,
   "stale_write_refused": 63,
   "documented_example": 715,
-  "paged_read": 17
+  "paged_read": 16
  },
  "debt": []
 }
