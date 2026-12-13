@@ -42,6 +42,10 @@ const shops = {
       assert.strictEqual(shown, shop.want);
       assert.strictEqual(applied, shown, 'the profile and the purchase disagree');
     });
+  await it('a PUT whose tax echoes input_credit stores nothing: the cleaner keeps only the keys it names', () => {
+    const cleaned = require('../lib/country-setup-clean').boundTo({ refuse_: (code, message) => Object.assign(new Error(message), { code }), registeredOf: (answer) => (answer === true ? true : answer === false ? false : null), zoneOk: () => true }).cleanTax('IN', { registered: true, number: GSTIN, scheme: 'regular', input_credit: false });
+    assert.ok(!('input_credit' in cleaned));
+  });
   await it('a shop before b299 (no answer, null): nothing waits and nothing is flagged, as before', async () => {
     const was = setup.registrationOfShop;
     setup.registrationOfShop = async () => null;
