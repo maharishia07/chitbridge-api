@@ -2,18 +2,18 @@
  "version": 1,
  "stage": "2b",
  "counts": {
-  "routes": 712,
+  "routes": 717,
   "no_does": 1,
   "not_started": 0,
   "partial": 0,
-  "meets": 712,
+  "meets": 717,
   "columns": {
    "strict_input": {
-    "applies": 366,
+    "applies": 370,
     "failing": 0
    },
    "output_allowlist": {
-    "applies": 712,
+    "applies": 717,
     "failing": 0
    },
    "foreign_id_404": {
@@ -29,7 +29,7 @@
     "failing": 0
    },
    "trips_budgeted": {
-    "applies": 712,
+    "applies": 717,
     "failing": 0
    }
   },
@@ -43,32 +43,32 @@
     "failing": 1
    },
    "rate_limited": {
-    "applies": 712,
-    "failing": 522
+    "applies": 717,
+    "failing": 524
    },
    "role_matrix": {
-    "applies": 712,
-    "failing": 647
+    "applies": 717,
+    "failing": 652
    },
    "junk_fuzz": {
-    "applies": 712,
-    "failing": 71
+    "applies": 717,
+    "failing": 76
    },
    "resource_cap": {
-    "applies": 712,
+    "applies": 717,
     "failing": 0
    },
    "audit_logged": {
-    "applies": 414,
+    "applies": 418,
     "failing": 360
    },
    "stale_write_refused": {
-    "applies": 64,
-    "failing": 62
+    "applies": 65,
+    "failing": 63
    },
    "documented_example": {
-    "applies": 712,
-    "failing": 710
+    "applies": 717,
+    "failing": 715
    },
    "paged_read": {
     "applies": 80,
@@ -121,7 +121,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 796,
+   "line": 797,
    "hash": "fe362f9825c34528",
    "does": "Which co-assist in -> we let the owner wipe that person's PIN so they must set a new one at their next code sign-in -> a confirmation (owner only).",
    "errors": {
@@ -3387,7 +3387,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 939,
+   "line": 940,
    "hash": "01f1958215ba9ecb",
    "does": "Optional status, type and page in -> we list your co-assists with their role, load and access level, for you or a colleague -> a page of co-assists.",
    "errors": {
@@ -3528,7 +3528,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1528,
+   "line": 1529,
    "hash": "20b12c5271bd0e9d",
    "does": "A co-assist id and page in -> we find the chits currently assigned to that person in your shop -> their task list with their load and cap.",
    "errors": {
@@ -3657,7 +3657,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1713,
+   "line": 1714,
    "hash": "1ced81f7599ddf1b",
    "does": "Optional person and page in -> we read the sign-in and access trail kept for your shop -> a page of who did what and when.",
    "errors": {
@@ -3783,7 +3783,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 715,
+   "line": 716,
    "hash": "da8032c1771607db",
    "does": "A typed co-assist login in, no sign-in needed -> we look nothing up, so nobody can learn who exists -> the same fixed answer for everyone (valid, no PIN known).",
    "errors": {
@@ -3905,7 +3905,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1398,
+   "line": 1399,
    "hash": "0756c97d3e81e58c",
    "does": "Nothing in -> we read your shop's rules for handing out work (pull or push, default load, auto-assign) and make the defaults if there are none -> the settings.",
    "errors": {
@@ -35833,13 +35833,137 @@
    }
   },
   {
+   "key": "GET /api/session/lock",
+   "method": "GET",
+   "path": "/api/session/lock",
+   "owner_area": "screen-lock",
+   "owner_agent": "cb-security",
+   "file": "routes/screen-lock.js",
+   "line": 93,
+   "hash": "ed1c6a69a4bbacd0",
+   "does": "Nothing in, an owner token -> we say whether a lock PIN is held, its length and the shop's idle minutes -> the lock facts.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     401,
+     403,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [
+    "identities"
+   ],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": false,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    401,
+    403,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": false,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "read"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "single",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": "no rows answered"
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-11 PR#1793 stage2 (independent review, not the builder; REQ-OWNER-SCREEN-LOCK): read-only owner facts (has_pin, pin_length, idle_minutes), no-store, owner session only (403 OWNER_ONLY), closed output, no token, 13 machine columns true on the register as CI computes it",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 2,
+    "wire": 2,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "GET /api/signin/devices",
    "method": "GET",
    "path": "/api/signin/devices",
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 151,
+   "line": 152,
    "hash": "ae9e177433a85913",
    "does": "Nothing in -> we list every device signed in to the shop with who used it and how many live sessions it holds -> the device list (owner only).",
    "errors": {
@@ -36457,7 +36581,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 123,
+   "line": 124,
    "hash": "d89748f46edaf4e7",
    "does": "Nothing in -> we list your own live sign-ins across devices, marking this one, and whether you may see all devices -> your sessions.",
    "errors": {
@@ -42431,7 +42555,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 531,
+   "line": 532,
    "hash": "692dba974a5c7cd3",
    "does": "Name, role, phone, task cap or access level in -> we let the owner change that co-assist's profile, never their login key or status -> the updated co-assist (owner only).",
    "errors": {
@@ -44044,7 +44168,7 @@
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
    "line": 341,
-   "hash": "7104215e19988a2c",
+   "hash": "f8e23e5fbdbaedb0",
    "does": "Policy switches to change (signed-in, owner only for the owner-held ones) -> we merge them into the business policy -> the flags now in force, or a refusal.",
    "errors": {
     "count": 0,
@@ -44143,7 +44267,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: route unchanged, hash moved by the new owner-only set flag cash_headline_includes (options card/upi, max 8, default [], shared set validation); error shape and codes unchanged; 13 columns pass",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-29 PR#1495 CARDCASH: route unchanged, hash moved by the new owner-only set flag cash_headline_includes (options card/upi, max 8, default [], shared set validation); error shape and codes unchanged; 13 columns pass | re-signed 2026-12-11 PR#1793 (REQ-OWNER-SCREEN-LOCK) cb-api stage2: diff HEAD~3..HEAD read: the hash moved only because lib/policy-signin.js FLAGS gained screen_lock_idle (enum off|1|5|15|30, default 5, owner-only SIGNIN_OWNER, stored in policy_flags); handler, chain, error shape and codes unchanged, an old key set and an old value behave as before; 13 machine columns true on the LF register run",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -46051,7 +46175,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 272,
+   "line": 273,
    "hash": "a94f94db12f098a2",
    "does": "Name, optional e-mail, login key and role in -> we let the owner add a co-assist under the shop with a first sign-in code -> the new co-assist (owner only).",
    "errors": {
@@ -46191,7 +46315,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 958,
+   "line": 959,
    "hash": "88c05cc1b9fd315d",
    "does": "Which co-assist in -> we let the owner issue a fresh one-time sign-in code for that person -> the new code details (owner only).",
    "errors": {
@@ -46326,7 +46450,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 841,
+   "line": 842,
    "hash": "58fccded03d568f2",
    "does": "Co-assist key and PIN or first code in -> we sign them in exactly as the common sign-in does (an old address kept alive) -> a session token or a refusal.",
    "errors": {
@@ -46454,7 +46578,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 719,
+   "line": 720,
    "hash": "18a7d03c0c2cc312",
    "does": "A new 4-digit PIN and its repeat in -> we save the PIN for the signed-in co-assist, the same as the common sign-in PIN door (old address) -> a confirmation.",
    "errors": {
@@ -46587,7 +46711,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 236,
+   "line": 237,
    "hash": "5b6d84f0c36544bd",
    "does": "A display name in -> we suggest a free login key, adding a number if it is taken -> the suggested key and whether it is available.",
    "errors": {
@@ -82350,13 +82474,401 @@
    }
   },
   {
+   "key": "POST /api/session/pin",
+   "method": "POST",
+   "path": "/api/session/pin",
+   "owner_area": "screen-lock",
+   "owner_agent": "cb-security",
+   "file": "routes/screen-lock.js",
+   "line": 106,
+   "hash": "c24238c6306954e1",
+   "does": "A 6-digit PIN and its repeat in -> we keep it as the owner's lock PIN (a first one only) -> a confirmation.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     400,
+     401,
+     403,
+     409,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [
+    "identities"
+   ],
+   "writes": [
+    "identities"
+   ],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    409,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": false,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-11 PR#1793 stage2 (independent review, not the builder; REQ-OWNER-SCREEN-LOCK): first lock PIN typed twice, weak and length rule from pinRule(entity)=6, 409 PIN_HELD on a replay, closed body, fixed sentences, internalSpec 500 now tested (set-db-fails), a lock never a sign-in, no token, 13 machine columns true",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 6,
+    "wire": 6,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/session/pin/remove",
+   "method": "POST",
+   "path": "/api/session/pin/remove",
+   "owner_area": "screen-lock",
+   "owner_agent": "cb-security",
+   "file": "routes/screen-lock.js",
+   "line": 140,
+   "hash": "2c9044f8fdf5899e",
+   "does": "The current PIN (or a fresh code) in -> we remove the lock PIN -> a confirmation.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     400,
+     401,
+     403,
+     409,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [
+    "identities"
+   ],
+   "writes": [
+    "identities"
+   ],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    409,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": true,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-11 PR#1793 stage2 (independent review, not the builder; REQ-OWNER-SCREEN-LOCK): remove proved by the current PIN or an e-mailed code (one PROOF code for every hidden reason), counts on the one PIN counter, limit ends the session 401, named deviation POST instead of DELETE-with-body accepted, fixed sentences from the SAID table, internalSpec 500, 13 machine columns true",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 6,
+    "wire": 6,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "POST /api/session/unlock",
+   "method": "POST",
+   "path": "/api/session/unlock",
+   "owner_area": "screen-lock",
+   "owner_agent": "cb-security",
+   "file": "routes/screen-lock.js",
+   "line": 155,
+   "hash": "07b667e783f25111",
+   "does": "The lock PIN in -> we check it against the owner of THIS token only -> a confirmation (no token), a wrong-PIN count, or the session ended at the limit.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     400,
+     401,
+     403,
+     409,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [
+    "identities"
+   ],
+   "writes": [],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    409,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": true,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": [
+     "create"
+    ]
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-11 PR#1793 stage2 (independent review, not the builder; REQ-OWNER-SCREEN-LOCK): lock PIN checked against this token owner only, unlockPin/verifyPin shared counter, never feeds the account budget, no token returned, limit ends the session 401, closed body, fixed sentences, 13 machine columns true",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 6,
+    "wire": 6,
+    "screens": []
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
    "key": "POST /api/signin/ask",
    "method": "POST",
    "path": "/api/signin/ask",
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 1004,
+   "line": 1007,
    "hash": "662e39b351cedc07",
    "does": "A mobile, e-mail or User ID typed at sign-in, no sign-in needed -> we find the account and send the first code (a new e-mail is not registered here but at /api/entities/register) -> a plain answer that never reveals who exists.",
    "errors": {
@@ -82483,7 +82995,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 108,
+   "line": 109,
    "hash": "af927b549fce1811",
    "does": "Nothing in, a signed-in token -> we end this session (or block an old token until it expires) -> a confirmation.",
    "errors": {
@@ -82614,7 +83126,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 1008,
+   "line": 1011,
    "hash": "28d6e47cf43821c0",
    "does": "A new 4-digit PIN and its repeat in -> we save it for the signed-in co-assist so later sign-ins use it, refusing owners -> a confirmation.",
    "errors": {
@@ -83394,7 +83906,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 82,
+   "line": 83,
    "hash": "46c497ea4cc3c2bd",
    "does": "A signed-in token and device id in -> we give the session a fresh expiry, opening a listed session for an old token -> a new token and its expiry.",
    "errors": {
@@ -83522,7 +84034,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 174,
+   "line": 175,
    "hash": "885f42d5770569ce",
    "does": "A session id or a device id in -> we end that sign-in, your own or anyone's if you are the owner, or a whole device (owner only) -> a confirmation.",
    "errors": {
@@ -83655,7 +84167,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 1006,
+   "line": 1009,
    "hash": "6642f0a8121dcc9c",
    "does": "The code or PIN typed with the account id, no sign-in needed -> we check it, open the shop's account if first time and start a session -> a session token or a refusal.",
    "errors": {
@@ -90177,7 +90689,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1494,
+   "line": 1495,
    "hash": "05d936a5609b61cb",
    "does": "Which co-assist and who covers them on leave in -> we let the owner set that cover person, refusing self or an unfit person -> the saved delegate (owner only).",
    "errors": {
@@ -90314,7 +90826,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1036,
+   "line": 1037,
    "hash": "7c900382f80b0d26",
    "does": "Deactivate, remove or reactivate plus what to do with their tasks in -> we let the owner change that person's standing and hand their work on -> the updated status (owner only).",
    "errors": {
@@ -90457,7 +90969,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1627,
+   "line": 1628,
    "hash": "6c56aafbf9b01bf9",
    "does": "A chit and pool or another co-assist in -> we let the owner take it off this person and return it to the pool or give it to someone else, logged -> the routed task (owner only).",
    "errors": {
@@ -90589,7 +91101,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1376,
+   "line": 1377,
    "hash": "fb956d176ed0f656",
    "does": "A chit and pull, push or return in -> we move the assignment: take it, hand it to a named co-assist, or give it back to the pool -> the new assignment.",
    "errors": {
@@ -90730,7 +91242,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1250,
+   "line": 1251,
    "hash": "6d3d4f82441e4493",
    "does": "Short break, leave or end of break, and what to do with open tasks in -> we set the status, holding or passing the work on -> the new status (the owner may name the person).",
    "errors": {
@@ -90866,8 +91378,8 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 724,
-   "hash": "165ee62d9f0ad186",
+   "line": 725,
+   "hash": "a8114240ca9833a0",
    "does": "Current PIN, new PIN and its repeat in -> we check the current one and save the new PIN for the signed-in co-assist -> a confirmation.",
    "errors": {
     "count": 0,
@@ -90968,7 +91480,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: new PIN must not be a weak one (notWeakPin, fixed sentences, the declared 400); same keys.",
+    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: new PIN must not be a weak one (notWeakPin, fixed sentences, the declared 400); same keys. | re-signed 2026-12-11 PR#1793 (REQ-OWNER-SCREEN-LOCK) cb-api stage2: diff HEAD~3..HEAD read: the hash moved with the 4 written as ACTOR_PIN.length (identityAuth.pinRule(actor) = 4) and the local a renamed seat; validators, sentences, 400/404 codes, counter and keys byte for byte; 13 machine columns true on the LF register run",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -90997,7 +91509,7 @@
    "owner_area": "actors",
    "owner_agent": "cb-people",
    "file": "routes/actors.js",
-   "line": 1420,
+   "line": 1421,
    "hash": "b48a31d99f5d4c3a",
    "does": "Assignment model, default load, visibility and auto-assign rules in -> we let the owner save how work is handed out in the shop -> the saved settings (owner only).",
    "errors": {
@@ -94861,6 +95373,134 @@
     "screens": [
      "cap-service.js 1/4"
     ]
+   },
+   "measured": {
+    "server_ms_p50": null,
+    "server_ms_p95": null,
+    "bytes_out": null,
+    "slow_3g": null
+   }
+  },
+  {
+   "key": "PUT /api/session/pin",
+   "method": "PUT",
+   "path": "/api/session/pin",
+   "owner_area": "screen-lock",
+   "owner_agent": "cb-security",
+   "file": "routes/screen-lock.js",
+   "line": 122,
+   "hash": "f473966d5bf0311f",
+   "does": "The current PIN (or a fresh code) and a new 6-digit PIN twice in -> we change the lock PIN -> a confirmation.",
+   "errors": {
+    "count": 0,
+    "statuses": [
+     400,
+     401,
+     403,
+     409,
+     500
+    ],
+    "codes": []
+   },
+   "reads": [
+    "identities"
+   ],
+   "writes": [
+    "identities"
+   ],
+   "money": false,
+   "actions": [],
+   "derived": [
+    "reads",
+    "writes",
+    "money"
+   ],
+   "columns": {
+    "schema_in": true,
+    "schema_out": true,
+    "missing_input_answer": true,
+    "error_shape": true,
+    "codes_registered": true,
+    "error_tests": true,
+    "status_codes": true,
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": true,
+    "idempotent_money_write": true,
+    "inbound_validated": true,
+    "trips_budgeted": true
+   },
+   "applies": {
+    "strict_input": true,
+    "output_allowlist": true,
+    "foreign_id_404": false,
+    "idempotent_money_write": false,
+    "inbound_validated": false,
+    "trips_budgeted": true
+   },
+   "declared": [
+    400,
+    401,
+    403,
+    409,
+    500
+   ],
+   "notes": [
+    "auth middleware answers 401 in the old body"
+   ],
+   "reported": {
+    "bfla_role_check": true,
+    "parameterised_query": true,
+    "rate_limited": true,
+    "role_matrix": false,
+    "junk_fuzz": false,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": false,
+    "documented_example": false,
+    "paged_read": true
+   },
+   "reported_applies": {
+    "bfla_role_check": false,
+    "parameterised_query": false,
+    "rate_limited": true,
+    "role_matrix": true,
+    "junk_fuzz": true,
+    "resource_cap": true,
+    "audit_logged": true,
+    "stale_write_refused": true,
+    "documented_example": true,
+    "paged_read": false
+   },
+   "reported_causes": {
+    "resource_cap": [],
+    "paged_read": [],
+    "stale_write_refused_na": []
+   },
+   "reported_facts": {
+    "paged_read": {
+     "kind": "n/a",
+     "mode": "none",
+     "default": null,
+     "max": null,
+     "unasked": "n/a",
+     "via": null
+    }
+   },
+   "human": {
+    "names_clear": true,
+    "sentence_plain": true,
+    "backward_compatible": true,
+    "signed_off_by_date": "cb-api 2026-12-11 PR#1793 stage2 (independent review, not the builder; REQ-OWNER-SCREEN-LOCK): change proved by current PIN or e-mailed code (PROOF), weak and length rule from pinRule(entity)=6, 409 NO_PIN, shared counter, closed body, fixed sentences, internalSpec 500, 13 machine columns true",
+    "lifecycle": "stable"
+   },
+   "status": "meets standard",
+   "callers": [],
+   "offline": "online-only",
+   "round_trips": {
+    "trips": 6,
+    "wire": 6,
+    "screens": []
    },
    "measured": {
     "server_ms_p50": null,

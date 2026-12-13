@@ -1744,6 +1744,47 @@
     "why": "not reached: answered 400"
    }
   },
+  "GET /api/session/lock": {
+   "output_allowlist": {
+    "pass": true
+   }
+  },
+  "POST /api/session/pin": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "PUT /api/session/pin": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "POST /api/session/pin/remove": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "POST /api/session/unlock": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
   "GET /api/keys": {
    "output_allowlist": {
     "pass": true

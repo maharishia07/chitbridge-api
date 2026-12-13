@@ -520,6 +520,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/practice-sums-differential.realstack.cjs
+      - name: PROFIT TILE (laneProfitTile1211) · the practice profit counts an account by the P&L's own rule (pack statement line, then nature) - hand figures on planted accounts (real Postgres as cb_app)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/practice-profit-tile.realstack.cjs
       - name: FIRM LIST (#1659) · the set-based practice marks read (ONE message, several clients) on real Postgres as cb_app, RLS on - each client's row = that client read alone, A never carries B; the slice time is printed
         env:
           TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41

@@ -56,7 +56,6 @@ const PORT = process.env.PORT || 3000;
 
 // Trust Railway's proxy
 app.set('trust proxy', 1);
-
 // ── CORS — locked to known origins ───────────────────────────
 // Extend/override the allowlist via ALLOWED_ORIGINS (comma-separated) on the host.
 // Requests with no Origin header (server-to-server, curl, PowerShell smoke tests) are allowed.
@@ -424,6 +423,7 @@ app.use('/api/quick-keys', require('./routes/quick-keys')); // Level 1 quick-key
 app.use('/api/network-offers', require('./routes/network-offers')); // a brand releases offers to its stores; a store takes them or not   // the shop's counters as standing identities — open / close / one PC at a time
 app.use('/api/signin', require('./routes/signin-provider')); // SEC-112 P0: GET /providers · /provider/:key/start · /provider/:key/callback (before routes/signin.js: it never answers these paths)
 app.use('/api/signin', require('./routes/signin')); // M05: a person's sessions — renew · logout · list · revoke (routes/signin.js)
+app.use('/api/session', require('./routes/screen-lock')); // OWNER-LOCK (REQ-OWNER-SCREEN-LOCK): the owner's screen lock PIN: lock facts · set · change · remove · unlock; a lock, never a sign-in
 app.use('/api/keys', require('./routes/keys')); // API keys another system uses to call the services (routes/keys.js)   // the mailbox bell — server push (SSE), lib/events.js
 app.use('/api/schemas', schemasRouter);
 app.use('/api/actors', actorsRouter);

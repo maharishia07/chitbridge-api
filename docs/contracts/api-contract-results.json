@@ -4170,6 +4170,30 @@
     422
    ]
   },
+  "POST /api/session/pin": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/session/pin/remove": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/session/unlock": {
+   "cases": 3,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/signin/ask": {
    "cases": 2,
    "failed": 0,
@@ -4924,6 +4948,14 @@
   },
   "PUT /api/service/:chit_id": {
    "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "PUT /api/session/pin": {
+   "cases": 6,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
