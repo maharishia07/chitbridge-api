@@ -4,7 +4,7 @@
  * The door works out NO tax: it posts the heads the engine's tax record gave (output_tax_heads_minor) and CHECKS them (supply from tax.supplyType over the shop's state and place_of_supply; heads sum to output_tax_minor).
  * HAND FIGURES (IN, 18% inclusive, INR): 1,180.00 intra = income 1,000.00 + CGST 90.00 + SGST 90.00; inter = income 1,000.00 + IGST 180.00 (shop state 27 Maharashtra).
  * 1,001.00: intra tax 152.70 = CGST 76.35 + SGST 76.35, income 848.30; inter IGST 152.69, income 848.31 (each head is rounded at its own rate: the engine's rule). AU 1,100.00 -> GST 100.00, unchanged.
- * Proves, both directions: the three IN postings above (Dr = Cr, bank figure to the paisa) · place of supply missing asks (needs place_of_supply) and posts nothing · heads that do not sum, CGST/SGST with another state, IGST inside the state, unequal halves, a cess head,
+ * Proves, both directions: the three IN postings above (Dr = Cr, bank figure to the paisa) · place of supply missing = the SHOP's state, tagged assumed and stored (Athi 13 Dec, reverses the 'asked, never assumed' rule; L1-INV-POS); a client's assumed:false is never trusted; a named junk place is refused · heads that do not sum, CGST/SGST with another state, IGST inside the state, unequal halves, a cess head,
  * no heads, an unregistered shop, an unknown state code, a shop number with no state: refused in words, nothing posted · heads sent to a one-head pack or to bank_sale: refused · a replay answers duplicate with the first entry · AU single head unchanged.
  * Run: node tests/books-bank-in-income-output.test.cjs   (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -68,8 +68,14 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
     ok(name + ' → ' + r.status, codes.indexOf(r.status) >= 0 && before() === n && !r.body.ok, JSON.stringify(r.body));
     return r;
   };
-  const noPlace = await refused('no place of supply: asked, nothing posted', income({ client_ref: 'in-noplace', place_of_supply: undefined }), [400, 422]);
-  ok('…the ask names place_of_supply', /place_of_supply|place of supply/.test(JSON.stringify(noPlace.body)), JSON.stringify(noPlace.body));
+  const tagOf = (e) => { const row = T.changes.find((c) => c.table_name === 'journal_entry' && c.field === 'place_of_supply' && c.row_id === e.entry_id); return row ? JSON.parse(row.new) : null; };
+  const noPlace = await q('POST', '/events', income({ client_ref: 'in-noplace', place_of_supply: undefined }));
+  ok("no place of supply: the shop's state (27) is assumed, CGST + SGST post (200), the answer says assumed", noPlace.status === 200 && noPlace.body.ok && JSON.stringify(noPlace.body.place_of_supply) === JSON.stringify({ state: '27', source: 'shop', assumed: true }), JSON.stringify(noPlace.body));
+  eq('…and the entry STORES it: assumed true', tagOf(entryOf('ev:other_income:in-noplace')), { v: 1, state: '27', source: 'shop', assumed: true });
+  const lied = await q('POST', '/events', income({ client_ref: 'in-lied', place_of_supply: { state: '27', source: 'given', assumed: false } }));
+  ok('a client object { state 27, assumed false } is read for its state only: the entry is a GIVEN place, assumed false', lied.status === 200 && tagOf(entryOf('ev:other_income:in-lied')).source === 'given' && tagOf(entryOf('ev:other_income:in-lied')).assumed === false, JSON.stringify(lied.body));
+  const unsaid = await q('POST', '/events', income({ client_ref: 'in-noplace-lie', place_of_supply: undefined, assumed: false, place_assumed: false }));
+  ok('an assumed:false beside no place changes nothing: still stored assumed true', unsaid.status === 200 && tagOf(entryOf('ev:other_income:in-noplace-lie')).assumed === true, JSON.stringify(unsaid.body));
   await refused('heads that do not add to output_tax_minor', income({ client_ref: 'in-sum', output_tax_heads_minor: { cgst: 9000, sgst: 8000 } }), [422]);
   await refused('an odd total with equal halves cannot sum (17999 vs 9000 + 9000)', income({ client_ref: 'in-odd', output_tax_minor: 17999 }), [422]);
   await refused('CGST + SGST sent for a sale in another state', income({ client_ref: 'in-wrong-inter', place_of_supply: '29' }), [422]);
