@@ -1118,7 +1118,7 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
     const date = dateQ(b.received_at || b.date, today(req));
     const chq = b.cheque && typeof b.cheque === 'object' ? b.cheque : {};
     const client_ref = clientRef(b.client_ref);
-    const ack = Array.isArray(b.acknowledge) ? b.acknowledge : []; /* a code, or { code, over_minor } — books.acknowledgements reads both */
+    const acknowledged = Array.isArray(b.acknowledge) ? b.acknowledge : []; /* a code, or { code, over_minor } — books.acknowledgements reads both */
     const allocations = allocationsOf(b, curOf(req));
     /* ⭐ the payment row and its entry are ONE transaction (B.recordPayment) — a refusal leaves nothing half-recorded */
     const out = await withEntity(e, async (h) => {
@@ -1143,7 +1143,7 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
         strict_date: b.if_locked !== 'next_open', /* l16 banklock: the owner's own press on a bank line in a locked month; its date stays received_at */
         allocations,
         allocate,
-        warn: { acknowledge: ack, country: q.country, name }
+        warn: { acknowledge: acknowledged, country: q.country, name }
       });
       if (!rec.payment.duplicate) rec.outcome = await outcomeFor(h, e, q, rec, name);
       rec.advice = await adviceOf(req, h, e, { question: q, rec, payer: who, date, reference: b.reference });
@@ -1152,11 +1152,11 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
     /* a bill settled here is a step of R-1400 (lib/bill-privacy) — after the commit, best effort, as /confirm does for "Choose the bills" */
     if (out.allocation && out.allocation.settled && out.allocation.settled.length) {
       try {
-        const pay = await withEntity(e, (h) => S.payment(h, e, out.payment.payment_id));
+        const paymentRow = await withEntity(e, (h) => S.payment(h, e, out.payment.payment_id));
         const billPrivacy = require('../lib/bill-privacy');
-        await billPrivacy.moneySteps(e, pay, out.allocation.settled, { id: byOf(req), name: (req.identity && req.identity.display_name) || null }, (failure) => billPrivacy.raiseStepTicket(e, pay, failure)); /* FIN-71: a failed bill step raises ONE deduped ticket */
+        await billPrivacy.moneySteps(e, paymentRow, out.allocation.settled, { id: byOf(req), name: (req.identity && req.identity.display_name) || null }, (failure) => billPrivacy.raiseStepTicket(e, paymentRow, failure)); /* FIN-71: a failed bill step raises ONE deduped ticket */
       } catch (e2) {
-        console.error('bill money steps:', e2.message);
+        logger.warn('bill money steps failed after the payment was recorded', { code: e2.code, request_id: req.id, reason: e2.message });
       }
     }
     res.json(await forPayer(req, e, 'record', direction, { ok: true, payment: out.payment, posted: out.posted, allocation: out.allocation, outcome: out.outcome, advice: out.advice }, out.side)); /* a replay has no allocation or outcome: undefined leaves the JSON as before */

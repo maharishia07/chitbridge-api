@@ -25678,6 +25678,15 @@
           },
           "says": {
             "type": "string"
+          },
+          "corrected": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         },
         "additionalProperties": false
