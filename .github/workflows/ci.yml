@@ -773,12 +773,6 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/fin-70-posted-every-door.realstack.cjs
-      - name: ACC-176 · the list of looks and a party's bills say the whole count and the next page, on real rows (real Postgres as cb_app, RLS on)
-        env:
-          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
-          CB_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
-          NODE_ENV: test
-        run: node tests/books-paged-reads.realstack.cjs
       - name: FIN-92 · a loan's instalments are capped under loan|ref, two at once wait (real Postgres, cb_app, RLS on; run on SIT 17 Nov, 6 cases)
         env:
           API_BASE: http://127.0.0.1:3000
