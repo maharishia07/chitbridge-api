@@ -43,9 +43,7 @@ function whatSaid(answer, party) {
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   const s1 = idOf(ok(await j('/api/relationships/suppliers', { method: 'POST', token: shop.token, body: { name: 'Own-date supplier ' + RUN } }), 's1'), 'supplier');
   const made2 = ok(await j('/api/relationships/suppliers', { method: 'POST', token: shop.token, body: { name: 'Thirty-day supplier ' + RUN } }), 's2'), s2 = idOf(made2, 'supplier');
-  const listId = (made2.b || {}).supplier_list_id || ((made2.b || {}).supplier || {}).supplier_list_id;
-  expect(listId, 'no supplier_list_id in ' + JSON.stringify(made2.b).slice(0, 300));
-  ok(await j('/api/relationships/suppliers/' + listId, { method: 'PATCH', token: shop.token, body: { credit_days: 30 } }), 'supplier 30 agreed days');
+  ok(await j('/api/books/terms', { method: 'POST', token: shop.token, body: { party_id: s2, side: 'supplier', credit_days: 30 } }), 'supplier 30 agreed days (POST /books/terms, the owner\'s one door)');
   const bill = async (party, date, due) => { const id = chitId(), event = { type: 'purchase_bill', date, currency: 'INR', party, source_chit_id: id, by_rate: [{ rate: 0, taxable: 218 }], paid: {}, round_off: 0, source_ref: 'chit:' + id }; if (due) event.due_date = due; const r = await Books.postEntry(null, shop.entity, event); expect(r && !r.refused && !r.error, 'bill not posted: ' + JSON.stringify(r).slice(0, 200)); };
   await bill(s1, '2026-10-15', '2026-11-20');
   await bill(s2, '2026-10-01', null);
