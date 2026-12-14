@@ -29003,6 +29003,58 @@
       ],
       "message": "Your access does not include cost or price. A reprice sets prices; the account owner can grant \"Sees costs\" in Co-assists to change: price."
      }
+    },
+    {
+     "scenario": "reprice-issued-preview",
+     "status": 409,
+     "body_keys": {
+      "error": "Already invoiced",
+      "message": "This bill is already invoiced. A change in price needs a credit or debit note. Propose the change; the note is issued when the other side accepts.",
+      "code": "INVOICE_MONEY_LOCKED",
+      "type": "https://chitbridge.com/problems/invoice_money_locked",
+      "title": "Already invoiced",
+      "status": 409,
+      "detail": "This bill is already invoiced. A change in price needs a credit or debit note. Propose the change; the note is issued when the other side accepts.",
+      "hint": "Ask for a credit or debit note instead of changing the bill.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Already invoiced",
+      "message": "This bill is already invoiced. A change in price needs a credit or debit note. Propose the change; the note is issued when the other side accepts.",
+      "code": "INVOICE_MONEY_LOCKED",
+      "type": "https://chitbridge.com/problems/invoice_money_locked",
+      "title": "Already invoiced",
+      "status": 409,
+      "detail": "This bill is already invoiced. A change in price needs a credit or debit note. Propose the change; the note is issued when the other side accepts.",
+      "hint": "Ask for a credit or debit note instead of changing the bill.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "reprice-issued-apply",
+     "status": 409,
+     "body_keys": {
+      "error": "Already invoiced",
+      "message": "This bill is already invoiced. A change in price needs a credit or debit note. Propose the change; the note is issued when the other side accepts.",
+      "code": "INVOICE_MONEY_LOCKED",
+      "type": "https://chitbridge.com/problems/invoice_money_locked",
+      "title": "Already invoiced",
+      "status": 409,
+      "detail": "This bill is already invoiced. A change in price needs a credit or debit note. Propose the change; the note is issued when the other side accepts.",
+      "hint": "Ask for a credit or debit note instead of changing the bill.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "error": "Already invoiced",
+      "message": "This bill is already invoiced. A change in price needs a credit or debit note. Propose the change; the note is issued when the other side accepts.",
+      "code": "INVOICE_MONEY_LOCKED",
+      "type": "https://chitbridge.com/problems/invoice_money_locked",
+      "title": "Already invoiced",
+      "status": 409,
+      "detail": "This bill is already invoiced. A change in price needs a credit or debit note. Propose the change; the note is issued when the other side accepts.",
+      "hint": "Ask for a credit or debit note instead of changing the bill.",
+      "request_id": "req-test"
+     }
     }
    ]
   },

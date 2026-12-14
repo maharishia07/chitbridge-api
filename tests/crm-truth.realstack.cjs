@@ -58,13 +58,15 @@ const segCounts = async (shop) => { const s = ok(await j('/api/crm/segments', { 
     for (let k = 0; k < 6; k++) await sendBill(A, RUN + '-w' + k, P, 1, null);
     await pause(3000);
     const seg = await segCounts(A);
-    await kase('CR-02a', 'segments match the bills sent: 3-or-more bills = regular (4), fewer = new (+ the CR-01 customer), none inactive', async () => {
-      expect(seg.c.regular === 4 && seg.c.new === 2 && seg.c.inactive === 0, 'counts ' + JSON.stringify(seg.c) + ' (expected regular 4 · new 2 · inactive 0)');
+    /* HAND COUNT (CRM-34): 6 named customers (First 1 bill · 20 · 10 · 5 · 4 bills · the last 1 on credit). The shop rule is the default, top 10 % with at least 3 bills: of 6 customers the top CEIL(0.6) = 1 rank,
+       and the top spender by value is the 20-bill customer (20 x 60 = 1200), who has 20 >= 3 bills: HIGH VALUE (paid at once, so it counts since CRM-34). The 10 · 5 · 4 bill customers stay regular (3 or more), First and the credit one are new. */
+    await kase('CR-02a', 'segments match the bills sent: the 20-bill top spender is high_value (1), 3-or-more bills = regular (3: 10 · 5 · 4 bills), fewer = new (2), none inactive', async () => {
+      expect(seg.c.high_value === 1 && seg.c.regular === 3 && seg.c.new === 2 && seg.c.inactive === 0, 'counts ' + JSON.stringify(seg.c) + ' (expected high_value 1 · regular 3 · new 2 · inactive 0)');
     });
     await kase('CR-02b', 'with 40 named bills the top spender is HIGH VALUE (the count is not 0)', async () => {
       const rows = (await pg.query("SELECT COUNT(*)::int AS n FROM party_item WHERE entity_id = $1 AND ref_kind = 'bill'", [A.entity])).rows[0].n;
       expect(seg.c.high_value >= 1, 'high_value ' + seg.c.high_value + ' — the rule reads party_item bill rows: ' + rows + ' rows for 41 named bills');
-    }, 'W14: High value counts only bills that reached party_item (credit bills); a cash-paid customer is never high value');
+    }); /* W14 closed by CRM-34: a cash-paid customer counts, read from the Ledger's journal */
     await kase('CR-03a', 'unnamed (walk-in) bills are in no segment: customers = the named ones only', async () => {
       const total = Object.values(seg.c).reduce((a, b) => a + b, 0);
       expect(seg.raw.customers === 6 && total === 6, 'customers ' + seg.raw.customers + ' · segment total ' + total + ' (6 named, 6 unnamed bills)');

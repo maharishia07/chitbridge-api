@@ -24,7 +24,7 @@ it('the SQL and the words agree for any rule, because both read highValueRule', 
   [undefined, {}, { pct: 25, minBills: 5 }, { pct: 'x', minBills: -4 }, { pct: 900 }].forEach((rule) => {
     const r = G.highValueRule(rule), sql = G.segmentSql(rule).replace(/\s+/g, ' ');
     assert.ok(sql.includes('* ' + r.pct + ' / 100.0') && sql.includes('r.bills >= ' + r.min));
-    assert.strictEqual(W.ruleWords(rule).high_value, 'top ' + r.pct + '% by bills in 12 months, at least ' + r.min + ' bills');
+    assert.strictEqual(W.ruleWords(rule).high_value, 'top ' + r.pct + '% by sales in 12 months (paid at once or on account, credit notes taken off), at least ' + r.min + ' sales');
   });
 });
 (async () => {
