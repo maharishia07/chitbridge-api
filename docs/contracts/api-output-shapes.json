@@ -4510,6 +4510,27 @@
               }
             },
             "additionalProperties": false
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "cap_note": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -7035,7 +7056,28 @@
               },
               "held": {},
               "received": {},
-              "sender": {}
+              "sender": {},
+              "reprice": {
+                "type": "object",
+                "required": [
+                  "ok"
+                ],
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "say": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false
           },
@@ -12353,6 +12395,27 @@
               },
               "additionalProperties": false
             }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "cap_note": {
+            "type": "string"
           },
           "typed_not_in_return": {
             "type": "object",
@@ -39897,7 +39960,9 @@
           "code",
           "opening_minor",
           "closing_minor",
-          "lines"
+          "lines",
+          "payee_entries",
+          "payee_count"
         ],
         "properties": {
           "currency": {
@@ -39921,7 +39986,16 @@
           "closing_minor": {
             "type": "number"
           },
-          "lines": {}
+          "lines": {},
+          "payee_entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "payee_count": {
+            "type": "number"
+          }
         },
         "additionalProperties": false
       },
@@ -40426,7 +40500,13 @@
             "type": "boolean"
           },
           "off": {},
-          "warnings": {}
+          "warnings": {},
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": false
       },
@@ -40890,7 +40970,13 @@
           },
           "needs": {},
           "code": {},
-          "duplicate": {}
+          "duplicate": {},
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": false
       },

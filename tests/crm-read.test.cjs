@@ -204,7 +204,7 @@ const byId = (list, id) => list.parties.filter((p) => p.party_id === id);
     D.chits = []; D.ledger = [{ entity: 'E1', party_id: P(2), item_id: 3, ref: 'B-2', ref_kind: 'bill', kind: 'sale', amount_minor: '100', currency: 'INR', doc_date: '2026-10-12', created_at: '2026-11-29T01:00:00.000Z' }]; /* CIR-R8-15: keyed in on 29 Nov for a 12 Oct bill */
     assert.strictEqual((await t.get('/parties/' + P(2))).body.bills.last_at, '2026-10-12', 'the last bill is the bill date (12 Oct), never the recording day (29 Nov)');
     D.chits = []; D.ledger = [];
-    assert.deepStrictEqual((await t.get('/parties/' + P(2))).body.bills, { n: 0, last_at: null }, 'no bills: 0 and no date');
+    assert.deepStrictEqual((await t.get('/parties/' + P(2))).body.bills, { n: 0, on_account: 0, last_at: null }, 'no bills: 0 on account too, and no date');
   });
 
   t.close();

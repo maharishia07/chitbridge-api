@@ -76,13 +76,13 @@ const seg = (r, k) => r.body.segments.find((s) => s.key === k);
     assert.deepStrictEqual(r.body.segments.map((s) => s.key), ['new', 'regular', 'high_value', 'inactive']);
     assert.deepStrictEqual(r.body.segments.map((s) => s.count), [1, 1, 1, 1], JSON.stringify(r.body.segments));
     assert.strictEqual(seg(r, 'high_value').overrides, 1); assert.strictEqual(seg(r, 'new').overrides, 0);
-    assert.ok(/top 10% by bills in 12 months, at least 3 bills/.test(seg(r, 'high_value').rule), seg(r, 'high_value').rule);
+    assert.ok(/top 10% by sales in 12 months \(paid at once or on account, credit notes taken off\), at least 3 sales/.test(seg(r, 'high_value').rule), seg(r, 'high_value').rule);
     assert.ok(/90 days/.test(seg(r, 'inactive').rule) && /3 or more/.test(seg(r, 'regular').rule) && /fewer than 3/.test(seg(r, 'new').rule));
     assert.strictEqual(r.body.customers, 4);
   });
   await ita('the shop\'s own high-value rule (policy_flags.crm) reaches the words', async () => {
     D.rule = { high_value_pct: 25, high_value_min_bills: 5 }; const r = await t.get('/segments'); D.rule = null;
-    assert.ok(/top 25% by bills in 12 months, at least 5 bills/.test(seg(r, 'high_value').rule), seg(r, 'high_value').rule);
+    assert.ok(/top 25% by sales in 12 months \(paid at once or on account, credit notes taken off\), at least 5 sales/.test(seg(r, 'high_value').rule), seg(r, 'high_value').rule);
   });
   await ita('the named group Dealers: one member, 2 offers name it ("Only for", ONE statement); the segment regular has 1 offer; groups_migrated true', async () => {
     const r = await t.get('/segments');
