@@ -45,6 +45,14 @@ const entriesOf = (db) => db.seen.filter((s) => !/row_number\(\)/.test(s.sql));
     assert.strictEqual(lookup.args[lookup.args.length - 1], 10, 'row (3 - 1) x 5 = 10');
     assert.ok(/\(p\.posting_date, p\.entry_no\) < /.test(entriesOf(db)[0].sql));
   });
+  await check('the page SQL part (lib/books-store-page.js) holds the maximum the store still exports, and a named set of entries is capped at it', () => {
+    const Page = require('../lib/books-store-page');
+    assert.strictEqual(Page.PAGE_MAX, Store.PAGE_MAX); assert.strictEqual(Page.PAGE_DEFAULT, Store.PAGE_DEFAULT);
+    const args = [];
+    const fragment = Page.pageSql(args, { entries: Array.from({ length: Page.PAGE_MAX + 5 }, (_, i) => 'e' + i) }, null, null);
+    assert.ok(/h\.entry_id = ANY\(\$1::uuid\[\]\)/.test(fragment) && args[0].length === Page.PAGE_MAX, 'the entries asked for are cut at the page maximum');
+    assert.strictEqual(Page.directionOf({ desc: true }), ' DESC'); assert.strictEqual(Page.directionOf({}), '');
+  });
   await check('page 1, a sent cursor (?after=) and a named set of entries need no lookup, and a sent cursor wins', async () => {
     for (const pg of [{ limit: 3, page: 1 }, { limit: 3 }, { limit: 3, page: 4, after: { date: '2026-04-05', no: 'SV/000001' } }]) {
       const db = dbOf([]);
