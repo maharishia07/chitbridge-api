@@ -2874,6 +2874,8 @@
       "dr_minor": 118000,
       "cr_minor": 0,
       "net_minor": 118000,
+      "direction": 1,
+      "moved": true,
       "prior_net_minor": 100000,
       "change_minor": 18000,
       "change_bp": 1800,
