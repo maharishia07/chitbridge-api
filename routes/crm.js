@@ -347,17 +347,21 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
   }
 });
 
+/** a body's word, in lower case (a missing one is the fallback) */
+function wordOf(value, fallback) {
+  return String(value || fallback || '').toLowerCase();
+}
 /**
  * contactOf(body) → { channel, purpose } for a contact the shop makes, else null (MKT-SRV1 G2). An out call is the phone; an out message is
  * body.channel, else whatsapp (the one message kind the log offers); purpose is body.purpose, else service. Unknown words → 400 in words.
  */
 function contactOf(body) {
-  const x = body || {},
-    kind = String(x.kind || '').toLowerCase(),
-    dir = String(x.direction || '').toLowerCase();
-  if (dir !== 'out' || (kind !== 'call' && kind !== 'message')) return null;
-  const channel = kind === 'call' ? 'phone' : String(x.channel || 'whatsapp').toLowerCase();
-  const purpose = String(x.purpose || 'service').toLowerCase();
+  const posted = body || {},
+    kind = wordOf(posted.kind),
+    direction = wordOf(posted.direction);
+  if (direction !== 'out' || (kind !== 'call' && kind !== 'message')) return null;
+  const channel = kind === 'call' ? 'phone' : wordOf(posted.channel, 'whatsapp');
+  const purpose = wordOf(posted.purpose, 'service');
   if (PV.CHANNELS.indexOf(channel) < 0) throw bad('Channel is phone, sms, whatsapp, email or chitbridge.', 400, 'BAD_CHANNEL');
   if (PV.PURPOSES.indexOf(purpose) < 0) throw bad('Purpose is service or marketing.', 400, 'BAD_PURPOSE');
   return { channel, purpose };
