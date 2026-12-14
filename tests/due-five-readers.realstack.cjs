@@ -61,6 +61,7 @@ function whatSaid(answer, party) {
       await kase('D5-' + name + '-' + label.replace(/ /g, '-'), name + ': supplier with ' + label + ' reads due ' + want + ', not no_terms', async () => {
         const said = whatSaid(answer, party);
         console.log('   ' + name + ' | ' + label + ' | due: ' + (said.dues.join(' ') || '(none printed)') + ' | flags: ' + (said.flags.join(' ') || '(none printed)'));
+        if (!said.dues.length) console.log('   RAW ' + name + ' keys: ' + Object.keys(answer || {}).join(',') + ' | ' + JSON.stringify(answer).slice(0, 900));
         expect(said.dues.length > 0, name + ' prints no due date for this supplier (cannot compare)');
         expect(said.dues.every((entry) => entry.endsWith('=' + want)), name + ' due dates ' + said.dues.join(' ') + ' differ from ' + want);
         expect(said.flags.every((entry) => entry.endsWith('=false')), name + ' says no terms: ' + said.flags.join(' '));
