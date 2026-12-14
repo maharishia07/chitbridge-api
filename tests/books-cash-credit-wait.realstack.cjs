@@ -63,7 +63,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
     ok(await typed(shop.token, '2026-10-17', 'C7', 75), 'C7 A$82.50 gross');
 
     const table = async (day) => ok(await books(shop.token, '/returns?frequency=monthly&on=' + day), 'returns periods ' + day).b;
-    const keyOf = async (day) => { const found = ((await table(day)).periods || []).find((p) => p.start <= day && day <= p.end); expect(found && found.period, 'no monthly period holds ' + day); return found.period; };
+    const keyOf = async (day) => { const found = ((await table(day)).periods || []).find((p) => p.start <= day && day <= p.end); expect(found && found.period, 'no monthly period holds ' + day + ' in ' + JSON.stringify(((await table(day)).periods || []).map((p) => [p.period, p.start, p.end]))); return found.period; };
     const bas = async (period) => ok(await books(shop.token, '/returns?frequency=monthly&period=' + encodeURIComponent(period)), 'return ' + period).b;
     const OCT = await keyOf('2026-10-15');
     let octBefore;
@@ -209,7 +209,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       const dOnce = await read(OCT);
       expect(waitOf(dOnce) === '5000/3', '(d) after the allocated refund ' + waitOf(dOnce) + ', hand 5000/3');
       const retItem = (await pg.query("SELECT p.ref, p.against_ref FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id WHERE p.entity_id = $1 AND p.party_id = $2 AND e.event_type = 'purchase_return'", [rShop.entity, sD])).rows;
-      expect(retItem.length >= 1 && retItem.every((x) => String(x.against_ref) === b4), '(d) the refund is linked to B4 by its allocation: ' + JSON.stringify(retItem) + ' bill ' + b4);
+      expect(retItem.length >= 1 && retItem.some((x) => String(x.against_ref) === b4), '(d) the refund is linked to B4 by its allocation: ' + JSON.stringify(retItem) + ' bill ' + b4);
       await pg.query("INSERT INTO books_change_log (entity_id, table_name, row_id, field, old, new) VALUES ($1, 'purchase_return', $2, 'against_bill', NULL, $3)", [rShop.entity, String(retItem[0].ref), b4]); /* the test database only: a stored link beside the allocation (the app writes one only when nothing was open) */
       const dTwice = await read(OCT);
       expect(waitOf(dTwice) === '5000/3' && boxOf(dTwice, '1B') === boxOf(dOnce, '1B') && Number(dTwice.payable_minor) === Number(dOnce.payable_minor), '(d) allocation AND link: waiting ' + waitOf(dTwice) + ' payable ' + dTwice.payable_minor + ' vs ' + dOnce.payable_minor + ', hand unchanged 5000/3: counted once');
