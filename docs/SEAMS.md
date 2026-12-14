@@ -11,9 +11,9 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 258 | `rows` | `crm.js` | still in them: |
 | 251 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 233 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 234 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 219 | `words` | `variant.browser.js` |  |
-| 182 | `answer` | `availability.js` | from March; then nearest. |
+| 184 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
 | 163 | `item` | `bank-band.js` |  |
 | 157 | `money` | `bill-privacy.js` | the api's line money: |
@@ -22,7 +22,7 @@ of file each thing is; this says what already does the job.
 | 142 | `entry` | `books-store.js` |  |
 | 135 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 125 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 124 | `pack` | `books-store-packs.js` |  |
+| 125 | `pack` | `books-store-packs.js` |  |
 | 124 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 121 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 119 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
@@ -53,8 +53,8 @@ of file each thing is; this says what already does the job.
 | 82 | `failed` | `service.js` | what every catch answers: |
 | 80 | `account` | `home-facts.js` | OMITTED: |
 | 79 | `record` | `access-events.js` |  |
+| 79 | `named` | `bank-rec-log.js` | W15-71: |
 | 79 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
-| 78 | `named` | `bank-rec-log.js` | W15-71: |
 | 76 | `body` | `books-acting.js` | a write's body: |
 | 76 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 76 | `shape` | `books-practice.js` | a client's practice row: |
@@ -83,24 +83,24 @@ of file each thing is; this says what already does the job.
 | 58 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 58 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 57 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
+| 57 | `rate` | `convert.js` | A rate, with its evidence. |
 | 56 | `shell` | `pick.js` |  |
 | 56 | `status` | `books-backfill.js` | read: |
 | 56 | `gate` | `country-setup.js` | gate(h, entity): |
 | 55 | `closeModal` | `app.html` |  |
 | 55 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
-| 55 | `rate` | `convert.js` | A rate, with its evidence. |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `sentence` | `one-person.js` |  |
 | 54 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 54 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 53 | `entries` | `books-store.js` |  |
+| 53 | `rules` | `docnumber.js` | the rule set for a country — |
 | 53 | `hold` | `orders.js` |  |
 | 53 | `mine` | `crm.js` | `opt.removedOk`: |
 | 52 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 52 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 52 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
-| 52 | `rules` | `docnumber.js` | the rule set for a country — |
 | 50 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 49 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 49 | `order` | `cap-iddocs.js` | var LIST = null; |
@@ -112,14 +112,14 @@ of file each thing is; this says what already does the job.
 | 47 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 46 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 46 | `changes` | `books-store.js` |  |
+| 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 46 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 45 | `load` | `books-grant-view.js` |  |
 | 45 | `names` | `shortcuts.js` |  |
 | 45 | `guard` | `amend.js` | would disturb what has gone out. |
-| 45 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 44 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
+| 44 | `says` | `adopt.js` |  |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
-| 43 | `says` | `adopt.js` |  |
 | 42 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 42 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 42 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
