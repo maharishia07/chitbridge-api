@@ -179,7 +179,7 @@ async function main() {
     });
     await kase('k3', 'a different accept on the same line is a new row (newest wins); the same two at once never error', async () => {
       await sendMark({ act: 'accept', key: kfp(2), how: 'matched', ledger: [String(Z.entry_no)] });
-      const other = await sendMark({ act: 'accept', key: kfp(2), how: 'matched', ledger: [String(X.entry_no)] });
+      const other = await sendMark({ act: 'accept', key: kfp(2), how: 'matched', ledger: [String(M1.entry_no)] }); /* never X: an accepted X is rightly refused at S2x */
       expect(other.status === 201 && (await markCount(kfp(2))) === 2, 'two rows: ' + (await markCount(kfp(2))));
       const both = await Promise.all([sendMark({ act: 'note', key: kfp(4), text: 'at once' }), sendMark({ act: 'note', key: kfp(4), text: 'at once' })]);
       expect(both.every((r) => r.status === 201) && (await markCount(kfp(4))) <= 2, 'both answered; at most two equal rows (the named limit): ' + (await markCount(kfp(4))));
@@ -255,7 +255,7 @@ async function main() {
     });
     if (MODE === 'after') {
       const bad = async (name, sql, args) => { try { await withEntity(G.id, (h) => h.query(sql, args)); return false; } catch (error) { return error.constraint === name || String(error.message).includes(name); } }; /* the NAMED constraint refused it, not another check */
-      await kase('K1', 'the row constraints refuse a mark row carrying a list', async () => expect(await bad('bank_rec_log_timing_kind_chk', "INSERT INTO bank_rec_log (entity_id, account_id, kind, line_key, act, timing_minor, timing_items, timing_source) VALUES ($1, $2, 'mark', 'k', 'note', 0, '[]'::jsonb, 'page_list')", [G.id, AG.bank.account_id]), 'accepted a mark with a list'));
+      await kase('K1', 'the row constraints refuse a mark row carrying a list', async () => expect(await bad('bank_rec_log_timing_kind_chk', "INSERT INTO bank_rec_log (entity_id, account_id, kind, line_key, act, note, timing_minor, timing_items, timing_source) VALUES ($1, $2, 'mark', 'k', 'note', 'n', 0, '[]'::jsonb, 'page_list')", [G.id, AG.bank.account_id]), 'accepted a mark with a list'));
       await kase('K2', 'a list without its net is refused (all or none)', async () => expect(await bad('bank_rec_log_timing_all_or_none_chk', "INSERT INTO bank_rec_log (entity_id, account_id, kind, file_hash, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, currency, tied, timing_items, timing_source) VALUES ($1, $2, 'statement', 'h', $3, $3, 0, 0, 0, 0, 'AUD', true, '[]'::jsonb, 'page_list')", [G.id, AG.bank.account_id, D]), 'accepted a list without a net'));
       await kase('K3', '501 items are refused', async () => expect(await bad('bank_rec_log_timing_items_chk', "INSERT INTO bank_rec_log (entity_id, account_id, kind, file_hash, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, currency, tied, timing_minor, timing_items, timing_source) VALUES ($1, $2, 'statement', 'h2', $3, $3, 0, 0, 0, 0, 'AUD', true, 0, (SELECT jsonb_agg(i) FROM generate_series(1, 501) i), 'page_list')", [G.id, AG.bank.account_id, D]), 'accepted 501 items'));
     }
