@@ -46,7 +46,7 @@ async function main() {
       return { ret, g1: Number(box(ret, 'G1').amount_minor || 0), a1: Number(box(ret, '1A').amount_minor || 0), basis: JSON.stringify(ret.body && ret.body.tax_basis), period: holding && holding.period };
     };
     const first = await bas();
-    ok('setup: the BAS for the October quarter answers 200 with a period and G1 and 1A boxes (the basis is the one SET at setup, accrual; the answer's tax_basis key is null for an accrual shop, so it is not read)', first.ret.status === 200 && !!first.period && box(first.ret, 'G1').code === 'G1' && box(first.ret, '1A').code === '1A', JSON.stringify([first.ret.status, first.period, first.basis]).slice(0, 400));
+    ok('setup: the BAS for the October quarter answers 200 with a period and G1 and 1A boxes (the basis is the one SET at setup, accrual; the tax_basis key of the answer is null for an accrual shop, so it is not read)', first.ret.status === 200 && !!first.period && box(first.ret, 'G1').code === 'G1' && box(first.ret, '1A').code === '1A', JSON.stringify([first.ret.status, first.period, first.basis]).slice(0, 400));
 
     const measure = async (name, hand, door, want) => {
       const before = await bas(), gstBefore = await collected(M), said = await door();

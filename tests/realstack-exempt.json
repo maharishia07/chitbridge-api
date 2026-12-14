@@ -19,6 +19,7 @@
   {"file": "shop-bookkeeper-approves.realstack.cjs", "reason": "R8: writes TRUTH_JSON, a walk-shaped run on a seeded shop", "row": "QA-RS1 R8 (walk env)", "owner": "cb-qa", "review_by": "2026-12-16"},
   {"file": "sec-199-identities-as-app.realstack.cjs", "reason": "needs CB_OWNER_DB_URL and not proven green on a box since 2 Dec; enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-security", "review_by": "2026-12-16"},
   {"file": "books-baseline-route.realstack.cjs", "reason": "not proven green on a box since 2 Dec; needs ADMIN and DATABASE_URL, enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"},
-  {"file": "in-typed-sales-gstr1.realstack.cjs", "reason": "red proof of the full IN-new-5 fix: the 14 known-gap cases stay red until the return reads typed sales (the interim only names them); the TOLD asserts of the interim are green", "row": "IN-new-5 (typed sales in the India return)", "owner": "cb-finance", "review_by": "2026-12-21"}
+  {"file": "in-typed-sales-gstr1.realstack.cjs", "reason": "IN-new-5 PR 1 proof (typed sale invoices counted, the later-month credit note named, the books = 3B + notice check); written on a laptop and not yet run on a box: enrol after one SIT run", "row": "IN-new-5 (typed sales in the India return)", "owner": "cb-finance", "review_by": "2026-12-21"},
+  {"file": "au-typed-sales-bas.realstack.cjs", "reason": "AU sister proof of IN-new-5 (typed sales reach the BAS from the books); written on a laptop and not yet run on a box: enrol after one SIT run", "row": "IN-new-5 (typed sales in the India return)", "owner": "cb-finance", "review_by": "2026-12-21"}
  ]
 }
