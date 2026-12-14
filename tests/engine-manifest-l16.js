@@ -141,6 +141,8 @@ const INFRA = [
   'books-balance-rows.js', /* moved out of books.js (20 Nov): the monthly balance rows of a journal's lines, pure grouping, no posting rule of its own (INFRA) */
   'books-store-kind.js', /* moved out of books-store.js (29 Nov, ACC-290): the BAS reader of 0% sales lines by the line's stated kind, a read, no posting rule */
   'books-store-page.js', /* moved out of books-store.js (14 Dec 2026): the page maximum, the keyset filter and the ?page=N cursor lookup as SQL: reads, no posting rule */
+  'books-cheques-list.js', /* moved out of routes/books.js (14 Dec 2026): the cheque list's rows for one page; the receivables engine decides each next step, no posting rule */
+  'tax-ledger-page.js', /* ACC-291 (14 Dec 2026): one page of the tax ledger's rows, after the month is summed; slices a list, no tax rule */
   'books-store-locks.js', /* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
   'practice-switch-audit.js', /* H-h1 (20 Nov): the access_events row of a moved practice switch, no posting or tax rule (INFRA) */
   'signin-ask-cap.js', /* gorilla 20 Nov: the per-account send cap on the sign-in code request, a limiter, no rule of the books (INFRA) */
