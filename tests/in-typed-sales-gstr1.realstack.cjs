@@ -154,6 +154,18 @@ async function main() {
     ok('setup: the bank income posts (200)', Dd.said.status === 200, JSON.stringify([Dd.said.status, Dd.said.body]));
     named(Dd, 135);
 
+    /* F and G: typed sale invoices with NO invoice number (doc_no left out): NAMED with their own reason, never numbered by us; absent from GSTR-1 (B2B, B2CS, Table 13) and 3.1(a), and still inside the identity books = return + named */
+    const noNumberBody = (id, ref, date, gross) => ({ kind: 'sale_invoice', customer: id, date, price_includes_tax: true, lines: [{ name: 'Goods ' + ref, qty: 1, unit_price: gross, gst_rate: 18 }], client_ref: ref + ':' + RUN });
+    const docsBefore = JSON.stringify((await snap(OCT)).one.body && (await snap(OCT)).one.body.doc_issue);
+    const F = await measure('F typed invoice with NO number (customer with GSTIN, 15 Oct)', OCT, () => own('POST', '/api/books/events', noNumberBody(idOf(withGstin), 'NONUM-F', '2026-10-15', 1180)));
+    ok('setup: F posts (200)', F.said.status === 200, JSON.stringify([F.said.status, F.said.body]));
+    named(F, 90);
+    const G = await measure('G typed invoice with NO number (customer with no GSTIN, 16 Oct)', OCT, () => own('POST', '/api/books/events', noNumberBody(idOf(withoutGstin), 'NONUM-G', '2026-10-16', 590)));
+    ok('setup: G posts (200)', G.said.status === 200, JSON.stringify([G.said.status, G.said.body]));
+    named(G, 45);
+    const afterFG = await snap(OCT), oneText = JSON.stringify(afterFG.one.body);
+    ok('F and G: no made-up number reaches GSTR-1 (no ev:, no T000, no JV/, no typed-, no NONUM) and Table 13 (doc_issue) is exactly what it was before them', !/ev:sale_invoice|"T0000|JV\/|typed-|NONUM/.test(oneText) && JSON.stringify(afterFG.one.body && afterFG.one.body.doc_issue) === docsBefore, oneText.slice(0, 400));
+
     /* E credit note against A in a LATER month: November. NOT counted; October keeps A */
     const E = await measure('E credit note against TYP-A (reverse door, 5 Nov: a later month)', NOV, () => own('POST', '/api/books/entries/' + entryA + '/reverse', { reason: 'Credit note: goods returned', date: '2026-11-05' }));
     ok('setup: the credit note posts (200)', E.said.status === 200 && E.said.body && E.said.body.ok !== false, JSON.stringify([E.said.status, E.said.body]));
@@ -163,13 +175,13 @@ async function main() {
     const oct = await snap(OCT), nov = await snap(NOV);
     console.log('  OCTOBER books (minor) ' + JSON.stringify(oct.books) + ' | 3.1(a) ' + show(oct.b3) + ' | ledger ' + JSON.stringify(oct.ledger) + ' | GSTR-1 outward ' + show(oct.outward));
     console.log('  NOVEMBER books (minor) ' + JSON.stringify(nov.books) + ' | 3.1(a) ' + show(nov.b3) + ' | ledger ' + JSON.stringify(nov.ledger));
-    const octTax = 90 + 900 + 180 + 135 + (cPosted ? 270 : 0);
+    const octTax = 90 + 900 + 180 + 135 + 90 + 45 + (cPosted ? 270 : 0);
     ok('OCTOBER the books: output CGST and SGST are each ' + octTax + ' (the hand figure)', totalOf(oct.books, 'cgst') === octTax * 100 && totalOf(oct.books, 'sgst') === octTax * 100 && totalOf(oct.books, 'igst') === 0, JSON.stringify(oct.books));
     ok('OCTOBER 3.1(a) = control + A + B: 13,000.00 taxable, CGST 1,170.00, SGST 1,170.00 (the chit once, each typed sale once)', near(oct.b3.txval, 13000) && near(oct.b3.camt, 1170) && near(oct.b3.samt, 1170), JSON.stringify(oct.b3));
     ok('OCTOBER the ledger output equals 3.1(a) (CGST 1,170.00)', near(oct.ledger.cgst, 1170) && near(oct.ledger.sgst, 1170), JSON.stringify(oct.ledger));
     ok('OCTOBER the return says what it counts: typed_in_return 2 invoices, taxable 1,200,000 minor, CGST and SGST 108,000 minor each; the one to a registered buyer carries no HSN', oct.counted && oct.counted.entries === 2 && oct.counted.taxable_minor === 1200000 && oct.counted.tax_minor.cgst === 108000 && oct.counted.tax_minor.sgst === 108000 && oct.counted.b2b_no_hsn === 1, JSON.stringify(oct.counted));
-    const wantEntries = cPosted ? 2 : 1, wantMinor = cPosted ? 40500 : 13500;
-    ok('OCTOBER typed_not_in_return names only what is still left out: the bank income' + (cPosted ? ' and the bank sale' : '') + ' (' + wantEntries + ' entries, ' + wantMinor + ' minor per head, taxable null)', oct.notice && oct.notice.checked === true && oct.notice.entries === wantEntries && oct.notice.credit_notes === 0 && oct.notice.tax_minor.cgst === wantMinor && oct.notice.tax_minor.sgst === wantMinor && oct.notice.taxable_minor === null, JSON.stringify(oct.notice));
+    const wantEntries = (cPosted ? 2 : 1) + 2, wantMinor = (cPosted ? 40500 : 13500) + 13500;
+    ok('OCTOBER typed_not_in_return names only what is still left out: the bank income' + (cPosted ? ' and the bank sale' : '') + ' (' + wantEntries + ' entries, ' + wantMinor + ' minor per head, taxable null)', oct.notice && oct.notice.checked === true && oct.notice.entries === wantEntries && oct.notice.credit_notes === 0 && oct.notice.no_number_entries === 2 && /no invoice number/.test(oct.notice.words) && /reverse/i.test(oct.notice.words) && oct.notice.tax_minor.cgst === wantMinor && oct.notice.tax_minor.sgst === wantMinor && oct.notice.taxable_minor === null, JSON.stringify(oct.notice));
     ok('NOVEMBER 3.1(a) is 0 (the credit note is NOT counted by PR 1) and the notice names it: 1 entry, 1 credit note, -90000 minor per head', near(nov.b3.camt, 0) && nov.notice && nov.notice.entries === 1 && nov.notice.credit_notes === 1 && nov.notice.tax_minor.cgst === -90000 && nov.notice.tax_minor.sgst === -90000 && /stays in the month it was posted/.test(nov.notice.words), JSON.stringify([nov.b3, nov.notice]));
 
     /* THE CHECK WITHOUT HAND FIGURES: per month, per head, in minor units: books output tax = GSTR-3B output + what the notice names (net) */
