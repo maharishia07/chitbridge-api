@@ -1672,7 +1672,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **GET /api/books-grants/log** · books-grants · cb-accounting · meets standard
 - does: Optional filters in -> we read when auditors looked at the books -> the list of looks (owner only).
-- errors: 2 code(s) [INTERNAL, SIGN_IN_FOR_BOOKS_GRANT] · statuses 401, 403, 422, 500, 503 · money n (derived)
+- errors: 2 code(s) [INTERNAL, SIGN_IN_FOR_BOOKS_GRANT] · statuses 400, 401, 403, 422, 500, 503 · money n (derived)
 - effect: offline online-only · round trips 1 (wire 4; share books-grant-member.js 1/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: books-grant-member.js · actions: -
 

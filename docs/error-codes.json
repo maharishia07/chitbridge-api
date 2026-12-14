@@ -3109,7 +3109,6 @@
    "since": "2026-11-14",
    "raised_by": [
     "GET /api/books-grants",
-    "GET /api/books-grants/log",
     "GET /api/books-grants/practice",
     "GET /api/books/daybook",
     "GET /api/flags",
@@ -6652,6 +6651,7 @@
    "owner_area": "books",
    "since": "2026-11-17",
    "raised_by": [
+    "GET /api/books-grants/log",
     "GET /api/books/bank/statement-files"
    ]
   },

@@ -50,8 +50,8 @@ router.get('/invoice/:chit_id', auth, ...checked('GET /invoice/:chit_id'), async
 // @does Signed-in shop with a month -> we total output tax, input credit and the net for that month with the rows behind them -> the monthly tax ledger.
 router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
   try {
-    const me = ctx(req);
-    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await C.ledgerFor(me, req.query.month);
+    const shopId = ctx(req);
+    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await C.ledgerFor(shopId, req.query.month);
     res.json({
       month: bounds.month,
       period: bounds.period,
@@ -82,7 +82,7 @@ router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
         provisional: item.provisional,
         unrated: item.unrated
       })),
-      note: 'Computed from chits on the rail. A copy is frozen when it reaches completed; until then its figures are provisional. Off-rail purchases are not here. This is not a filing.'
+      note: 'Computed from chits on the rail. A copy is frozen when it reaches completed; until then its figures are provisional. Input tax on purchases typed into the books is added from the books. This is not a filing.'
     });
   } catch (err) {
     problem(req, res, readFault(err, req));
