@@ -1,6 +1,8 @@
 {
  "_about": "QA-RS1 (2 Dec 2026): a tests/*.realstack.cjs that no step of the integration job in .github/workflows/ci.yml runs MUST be listed here with a reason, a backlog row, an owner and a review_by date (YYYY-MM-DD). tests/realstack-enrolled.test.cjs fails on a file in neither place, on a listed file that CI now runs (delete the line), and on a review_by date that has passed (enrol it, or renew with a new reason).",
  "exempt": [
+  {"file": "bank-signoff-net.realstack.cjs", "reason": "passes on sit-au (real Postgres, 14 Dec 2026); its step in ci.yml waits for a push by someone whose GitHub sign-in may change workflows", "row": "BNK-new-4", "owner": "cb-finance", "review_by": "2026-12-21"},
+  {"file": "bank-signoff-net-before.realstack.cjs", "reason": "passes on sit-au (real Postgres, 14 Dec 2026); its step in ci.yml waits for a push by someone whose GitHub sign-in may change workflows", "row": "BNK-new-4", "owner": "cb-finance", "review_by": "2026-12-21"},
   {"file": "acc-265-cancel-credit-note.realstack.cjs", "reason": "still red on a product row: AC-1/2/3/5 (api #1622 body); enrol when the refusal says has_credit_note", "row": "ACC-265 (R4 residual)", "owner": "cb-accounting", "review_by": "2026-12-16"},
   {"file": "acc-265b-note-after-cancel.realstack.cjs", "reason": "still red on a product row: B-2 (the refusal says paid, not has_credit_note; api #1622 body)", "row": "ACC-265b (R4 residual B-2)", "owner": "cb-accounting", "review_by": "2026-12-16"},
   {"file": "adviser-bank.realstack.cjs", "reason": "still red on a product row: cases 5, 7, 13 (access codes; api #1622 body)", "row": "ACC-176b (adviser access codes)", "owner": "cb-accounting", "review_by": "2026-12-16"},

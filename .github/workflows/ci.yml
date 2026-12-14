@@ -786,12 +786,6 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/erp-receipt-race.realstack.cjs
-      - name: BNK-new-4 · a bank sign-off's listed items are proven against the books, first without the b937 columns, then with them (real Postgres, RLS on)
-        env:
-          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
-          CB_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
-          NODE_ENV: test
-        run: node tests/bank-signoff-net-before.realstack.cjs && node tests/bank-signoff-net.realstack.cjs
       - name: BOOKS-MIS · the overview equals soldTotals, /pl, /dues and /cashflow on one year of trade, p95 under 1 s (real Postgres, cb_app, RLS on; YEARS=1 RUNS=20; run on SIT 17 Nov, 13 checks)
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
