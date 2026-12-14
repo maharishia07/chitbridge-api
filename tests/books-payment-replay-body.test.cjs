@@ -38,7 +38,7 @@ const call = (port, p, body) => new Promise((done) => {
     ok(c.side + ': the first send records (200, not a duplicate)', one.status === 200 && one.body.payment && one.body.payment.duplicate === false, JSON.stringify(one.body));
     const before = [X.T.payments.length, X.T.entries.length];
     const other = await q('/payments', body(c.now));
-    ok(c.side + ': same ref, CHANGED amount -> 409 EVENT_REF_REUSED in words, not 200 duplicate', other.status === 409 && other.body.code === 'EVENT_REF_REUSED' && /already used for a different/.test(String(other.body.error || other.body.message)), other.status + ' ' + JSON.stringify(other.body));
+    ok(c.side + ': same ref, CHANGED amount -> 409 EVENT_REF_REUSED in words, not 200 duplicate', other.status === 409 && other.body.code === 'EVENT_REF_REUSED' && /already in the books as .*with different details/.test(String(other.body.error || other.body.message)), other.status + ' ' + JSON.stringify(other.body));
     ok(c.side + ': nothing changed (payments and entries as before)', X.T.payments.length === before[0] && X.T.entries.length === before[1]);
     const same = await q('/payments', body(c.was));
     ok(c.side + ': same ref, SAME body -> still 200 duplicate:true with the first payment', same.status === 200 && same.body.payment && same.body.payment.duplicate === true && same.body.payment.payment_id === one.body.payment.payment_id, same.status + ' ' + JSON.stringify(same.body));
