@@ -166,9 +166,9 @@ function create() {
       const lim = Math.min(S.PAGE_MAX, Math.max(1, Math.floor(Number(pg.limit) || S.PAGE_DEFAULT)));
       const rows = await S.entryLines(db, e, from, to, account_id, party_id, Object.assign({}, pg, { limit: lim, entries: null }));
       const ids = []; rows.forEach((l) => { if (ids[ids.length - 1] !== l.entry_id) ids.push(l.entry_id); });
-      if (ids.length <= lim) return { rows, next: null, limit: lim };
+      if (ids.length <= lim) return { rows, next: null, limit: lim, after: pg.after || null };
       const keep = rows.filter((l) => l.entry_id !== ids[lim]), last = keep[keep.length - 1];
-      return { rows: keep, next: last ? { date: last.posting_date, no: last.entry_no } : null, limit: lim };
+      return { rows: keep, next: last ? { date: last.posting_date, no: last.entry_no } : null, limit: lim, after: pg.after || null };
     },
     async pageSums(db, e, from, to, account_id, party_id, after, noOpening) {
       const all = (await allLines(e, from, to, account_id, party_id)).filter((l) => !(noOpening && Number(l.period) === 0));
@@ -400,14 +400,8 @@ function create() {
     },
     async paymentsOfChit(db, e, chit) { const key = 'chitpay:' + chit; return T.payments.filter((x) => x.entity_id === e && (x.client_ref === key || String(x.client_ref || '').indexOf(key + ':') === 0)).map((p) => ({ payment_id: p.payment_id, amount_minor: p.amount_minor, currency: p.currency, client_ref: p.client_ref })); },
     async paymentByRef(db, e, ref) { const p = T.payments.find((x) => x.entity_id === e && x.client_ref === String(ref)); return p ? { payment_id: p.payment_id, mode: p.mode } : null; },
-    async cheques(db, e, all, limit) {
-      const steps = ['received', 'deposited', 'cleared', 'bounced'];
-      return clone(T.payments.filter((p) => p.entity_id === e && p.mode === 'cheque')).map((p) => {
-        const st = T.items.filter((i) => i.payment_id === p.payment_id && i.ref_kind === 'status' && steps.indexOf(i.status) >= 0).slice(-1)[0];
-        return Object.assign(p, { status: st ? st.status : null });
-      }).filter((p) => all || !p.status || p.status === 'received' || p.status === 'deposited')
-        .sort((a, b) => String(b.received_at).localeCompare(String(a.received_at))).slice(0, limit || 200);
-    },
+    async cheques(db, e, all, limit) { return (await this.chequesPage(db, e, all, limit, null, 0)).rows; },
+    async chequesPage(db, e, all, limit, partyId, offset) { return require('./books-memory-cheques.cjs').chequesPageOf(T, e, { all, limit, partyId, offset }); },
     async payment(db, e, pid) { const p = T.payments.find((x) => x.entity_id === e && x.payment_id === pid); return p ? clone(p) : null; },
     /* M-F-05: ONE open row per bill — the key is the chit, else the source_ref; a second park renews the open row (event, why), keeps tries and place */
     async queue(db, e, o) {

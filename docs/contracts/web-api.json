@@ -931,6 +931,10 @@
     "currency": "INR",
     "asOf": "2027-04-10",
     "cheques": [],
+    "total": 0,
+    "page": 1,
+    "limit": 200,
+    "next": null,
     "pdc_reminders": [],
     "remind": {
      "on": true,
