@@ -15,8 +15,8 @@ t('one handler serves the page and the ids', () => {
   assert.ok(/router\.get\('\/dues\/ids', auth, moneyReader, onDues, \.\.\.checked\('GET \/dues\/ids'\), \(req, res\) => duesRoute\(true\)\(req, res\)\.catch\(\(err\) => problem\(req, res, refusalOf\(err, req\)\)\)\);/.test(books), 'the ids door is the same duesRoute(true), with its error shape visible on the route');
 });
 t('the search and sort run after the seat cut and before the page is cut', () => {
-  const at = books.indexOf('const whole = await forReader('), apply = books.indexOf('ListControls.apply(DUES_ROUTE, whole.parties, req.query)'), page = books.indexOf('Dues.pageOfParties(matched');
-  assert.ok(at > 0 && apply > at && page > apply, 'order: whole, apply, page');
+  const at = books.indexOf('const whole = await forReader('), apply = books.indexOf('const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query)'), page = books.indexOf('Dues.pageOfParties(matched');
+  assert.ok(at > 0 && apply > at && page > apply, 'order: whole, then the owing filter inside apply, then the page');
   assert.ok(!/Dues\.pageOfParties\(whole\.parties/.test(books), 'the page is cut from the matched rows, never the whole set');
 });
 t('the totals beside the page are the whole set (the page answer spreads `whole`)', () => assert.ok(/Object\.assign\(\{\}, whole, Dues\.pageOfParties\(matched/.test(books)));

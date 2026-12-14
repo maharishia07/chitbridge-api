@@ -242,7 +242,7 @@
   "POST /api/chits/send": {
    "output_allowlist": {
     "pass": false,
-    "why": "not reached: answered 409"
+    "why": "not reached: answered 422"
    }
   },
   "GET /api/chits/sent": {
