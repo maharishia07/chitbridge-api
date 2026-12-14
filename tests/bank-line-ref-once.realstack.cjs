@@ -12,7 +12,7 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  *   1 press: pay S 200.00 (20000) out, allocations [{bill, 20000}], ref bank:FP-1, today → 200, ONE payment row, ONE pay entry, the bill is 10000 open.
  *   2 the same press again (lost answer) → 200, duplicate true, the SAME payment_id, still ONE row, ONE entry.
  *   3 the same ref, the bill allocation 10000 (changed answer) → 409 EVENT_REF_REUSED, words name the entry, "A$200.00", S and "Reverse it first to change it.", entry_no is the first entry's; still ONE row.
- *   4 the same ref, amount 21000 → 409 the same words; the same ref, another day → 409; the same ref with allocate 'none' (no bills) → 409; still ONE row.
+ *   4 the same ref, amount 21000 → 409 the same words; the same ref, another day → 409; the same ref with allocate 'none' (no bills, money out) → 422 NEEDS_WHICH_ACCOUNT from the bank-line gate; still ONE row.
  *   NOT HERE (open question to the coordinator, 14 Dec): reversed, then posted again. A payment row is INSERT-ONLY (trigger books_payment_insert_only, grant SELECT,INSERT), so its ref cannot be renamed to let it go;
  *   a reversed first payment still holds the ref. Today the same line posts again only as a duplicate of the reversed one (nothing new posted).
  * The last line fails when fewer checks than EXPECTED ran: a run where nothing ran cannot say "0 failed" (a skip is a red).
@@ -118,7 +118,7 @@ async function main() {
     const other = await pay({ received_at: yesterday });
     ok('4 another day: 409 EVENT_REF_REUSED', other.status === 409 && other.body && other.body.code === 'EVENT_REF_REUSED', JSON.stringify([other.status, other.body]).slice(0, 400));
     const none = await pay({ allocations: undefined, allocate: 'none' });
-    ok('4 no bills at all (allocate none): 409 EVENT_REF_REUSED', none.status === 409 && none.body && none.body.code === 'EVENT_REF_REUSED', JSON.stringify([none.status, none.body]).slice(0, 400));
+    ok('4 no bills at all, money out (allocate none): refused, nothing posted — the bank-line gate asks 422 NEEDS_WHICH_ACCOUNT before the compare (money in has no such gate)', none.status === 422 && none.body && none.body.code === 'NEEDS_WHICH_ACCOUNT', JSON.stringify([none.status, none.body]).slice(0, 400));
     ok('4 still ONE row, ONE entry', (await rowsOf(M)).length === 1 && (await payEntries(M)) === 1);
 
   } finally {
