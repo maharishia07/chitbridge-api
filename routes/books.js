@@ -328,14 +328,14 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
 router.post('/terms', auth, owner, on, ...checked('POST /terms'), async (req, res) => {
   try {
     const e = ctx(req),
-      T = require('../lib/finance-terms'),
-      b = req.body || {},
-      pid = b.party_id ? String(b.party_id) : null,
-      side = b.side === 'supplier' ? 'supplier' : 'customer';
+      terms = require('../lib/finance-terms'),
+      body = req.body || {},
+      pid = body.party_id ? String(body.party_id) : null,
+      side = body.side === 'supplier' ? 'supplier' : 'customer';
     if (pid && !UUID.test(pid)) return notAnId(req, res); /* FIN-86 */
-    if (!(await T.migrated()))
+    if (!(await terms.migrated()))
       return problem(req, res, { status: 503, code: 'TERMS_NOT_MIGRATED', detail: SAID.termsNotMigrated, legacy: { error: SAID.termsNotMigrated, message: SAID.termsNotMigrated } });
-    const out = await withEntity(e, (h) => (pid ? T.saveParty(h, e, pid, side, b, byOf(req)) : T.saveShop(h, e, b, byOf(req))));
+    const out = await withEntity(e, (handle) => (pid ? terms.saveParty(handle, e, pid, side, body, byOf(req)) : terms.saveShop(handle, e, body, byOf(req))));
     res.json({ ok: true, terms: out });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
