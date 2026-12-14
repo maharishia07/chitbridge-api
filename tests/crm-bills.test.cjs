@@ -1,4 +1,5 @@
 // @type: unit
+// @guard
 /**
  * tests/crm-bills.test.cjs — lib/crm-bills.billsOfParty: THE PARTY RECORD'S BILL COUNT (CRM-34 follow-up).
  * HAND FIGURES: 2 bills on account (party_item, the later dated 2026-10-12) + 1 sale paid at once (journal, dated 2026-11-02) = n 3, on_account 2, last 2026-11-02.
