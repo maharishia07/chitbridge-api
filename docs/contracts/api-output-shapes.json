@@ -2429,6 +2429,15 @@
               },
               "additionalProperties": false
             }
+          },
+          "total": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false
@@ -5861,6 +5870,12 @@
           },
           "limit": {
             "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
