@@ -133,7 +133,7 @@ async function main() {
     ok('8 the second shop ledger is on', (await call(own2, 'POST', '/api/books/enable', {})).status === 200);
     const chitId = crypto.randomUUID();
     const sold = await withEntity(M2.id, async (h) => {
-      const invoice = await require(path.join(API, 'lib', 'send-money.js')).invoiceOfLines({ lines: [{ particulars: 'Goods', quantity: 1, unit: 'pc', price: 136.36, total: 136.36, list_price: 136.36, gst_rate: 10 }], sellerId: M2.id, buyerId: C2.id, business_json: { billed_at: '2026-08-10T00:00:00Z' }, currency_code: 'AUD' });
+      const invoice = await require(path.join(API, 'lib', 'send-money.js')).invoiceOfLines({ lines: [{ particulars: 'Goods', quantity: 1, unit: 'pc', price: 150, total: 150, list_price: 150, gst_rate: 10 }], sellerId: M2.id, buyerId: C2.id, business_json: { billed_at: '2026-08-10T00:00:00Z' }, currency_code: 'AUD' });
       return require(path.join(API, 'lib', 'books.js')).postEntry(h, M2.id, { type: 'sale_bill', date: '2026-08-10', currency: 'AUD', party: C2.id, source_chit_id: chitId, source_ref: 'chit:' + chitId, against_ref: chitId, by_rate: require(path.join(API, 'lib', 'books-hooks.js')).byRateOf(invoice).rows, paid: {}, round_off: 0 });
     }).then((r) => ({ ok: true, r }), (e) => ({ ok: false, e }));
     show('sale_bill', sold.ok ? sold.r : [sold.e && sold.e.code, sold.e && sold.e.message]);
