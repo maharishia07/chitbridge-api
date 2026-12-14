@@ -344,15 +344,15 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       expect(boxOf(nov, '1B') === -6000, 'November 1B ' + boxOf(nov, '1B') + ', hand -6000 (10 Nov takes the last 20.00 of the bill, its other 20.00 and the 40.00 of 11 Nov stay)');
       return 'typed Nov, Oct, Nov: Oct 0 · Nov -6000';
     });
-    await kase('CASH-PREPAID-BEFORE-SWITCH', 'accrual until 31 December, cash from 1 January; a bill of GST 60.00 dated 5 January WITH its tax invoice, prepaid on 20 December: the engine counts it on its first payment day (20 December, before the cash stretch), so it is claimed once, in December on accrual (1B 6000), January 0, and never held back by the cash reading', async () => {
+    await kase('CASH-PREPAID-BEFORE-SWITCH', 'accrual until 30 November, cash from 1 December; a bill of GST 60.00 dated 5 December WITH its tax invoice, prepaid on 20 November: the engine counts it on its first payment day (20 November, before the cash stretch), so it is claimed once, in November on accrual (1B 6000), December 0, and never held back by the cash reading', async () => {
       const q = await newShop('q1', 'Cash prepaid', Object.assign({}, AU, { particulars: { period: 'monthly' } }));
-      await pg.query("UPDATE entity_governance SET tax_registration = jsonb_set(tax_registration, '{asked,basis_history}', '[{\"from\":\"2026-07-01\",\"basis\":\"accrual\"},{\"from\":\"2027-01-01\",\"basis\":\"cash\"}]'::jsonb) WHERE entity_id = $1", [q.shopX.entity]);
-      const sQ = await q.supplierX('Prepaid supplier'), bQ = await q.billX('PP1', '2027-01-05', sQ);
-      ok(await attach(q.shopX.token, bQ.entry, 59), 'tax invoice at once'); await q.payX(sQ, 66000, '2026-12-20', 'q');
-      const dec = await q.read(await keyOf('2026-12-15')), jan = await q.read(await keyOf('2027-01-15'));
-      expect(boxOf(dec, '1B') === 6000 && boxOf(jan, '1B') === 0, 'December 1B ' + boxOf(dec, '1B') + ', January ' + boxOf(jan, '1B') + '; hand 6000 and 0 (claimed once, on the day the engine counts it)');
+      await pg.query("UPDATE entity_governance SET tax_registration = jsonb_set(tax_registration, '{asked,basis_history}', '[{\"from\":\"2026-07-01\",\"basis\":\"accrual\"},{\"from\":\"2026-12-01\",\"basis\":\"cash\"}]'::jsonb) WHERE entity_id = $1", [q.shopX.entity]);
+      const sQ = await q.supplierX('Prepaid supplier'), bQ = await q.billX('PP1', '2026-12-05', sQ);
+      ok(await attach(q.shopX.token, bQ.entry, 59), 'tax invoice at once'); await q.payX(sQ, 66000, '2026-11-20', 'q');
+      const dec = await q.read(await keyOf('2026-11-15')), jan = await q.read(await keyOf('2026-12-15'));
+      expect(boxOf(dec, '1B') === 6000 && boxOf(jan, '1B') === 0, 'November 1B ' + boxOf(dec, '1B') + ', December ' + boxOf(jan, '1B') + '; hand 6000 and 0 (claimed once, on the day the engine counts it)');
       expect(!((jan.credit_waiting || {}).tax_minor) && !((dec.credit_waiting || {}).tax_minor), 'nothing waits: ' + JSON.stringify(jan.credit_waiting));
-      return 'Dec 6000 · Jan 0 · nothing waiting';
+      return 'Nov 6000 · Dec 0 · nothing waiting';
     });
     await kase('CASH-UNLINKED-NOTE', 'a refund on account that names no bill (an older note: its link row gone), a supplier with a waiting purchase: the BAS says so in one plain line with the count and the amount, and does not guess a bill', async () => {
       const u = await newShop('u1', 'Cash unlinked');
