@@ -53,7 +53,11 @@ const fakeHandle = {
   query: async (sql, params) => {
     const text = String(sql);
     if (/count\(\*\)::int AS n FROM books_action_step p/.test(text)) return { rows: [{ n: headsOf(params).length }], rowCount: 1 };
-    if (/SELECT p\.action_id FROM books_action_step p/.test(text)) return { rows: headsOf(params).map((head) => ({ action_id: head.action_id })), rowCount: 1 };
+    if (/SELECT p\.action_id FROM books_action_step p/.test(text)) {
+      const cut = /LIMIT (\d+) OFFSET (\d+)/.exec(text); /* the page is in the query's own text */
+      if (!cut) throw new Error('the page read asks for no LIMIT and OFFSET');
+      return { rows: headsOf(params).slice(Number(cut[2]), Number(cut[2]) + Number(cut[1])).map((head) => ({ action_id: head.action_id })), rowCount: 1 };
+    }
     if (/FROM books_action_step WHERE store = \$1 AND action_id = ANY/.test(text)) return { rows: ROWS.filter((row) => row.store === params[0] && params[1].includes(row.action_id)), rowCount: 1 };
     return { rows: [], rowCount: 0 };
   }
