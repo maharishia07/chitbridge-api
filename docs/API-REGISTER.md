@@ -4662,7 +4662,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: Signed-in shop with a month -> we total output tax, input credit and the net for that month with the rows behind them -> the monthly tax ledger.
 - errors: 0 code(s) [-] · statuses 400, 401, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 5; share cap-admin.js 2/119) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): identities, journal_entry · writes (derived): - · callers: cap-admin.js · actions: -
+- reads (derived): - · writes (derived): - · callers: cap-admin.js · actions: -
 
 **POST /api/tax/compute** · tax · cb-accounting · meets standard
 - does: Lines with items, quantities and prices (signed-in, tax scope) -> we work out the tax on each line from the shop's catalogue and country -> the tax per line and the totals.
