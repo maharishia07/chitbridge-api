@@ -35,7 +35,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 18;
+const EXPECTED = 22;
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const RUN = 'sa' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -116,6 +116,26 @@ async function main() {
     const out2 = await payOut({ reference: OUT2, client_ref: OUT2 });
     const outWarning = out2.body && Array.isArray(out2.body.warnings) ? out2.body.warnings.find((w) => w.code === 'same_again') : null;
     ok('7 the same 300.00 out again is asked about (409, same_again, mode bank), nothing written', out2.status === 409 && !!outWarning && outWarning.mode === 'bank', JSON.stringify([out2.status, out2.body]));
+    /* 8 THE SIGN-OFF FIGURES. A statement of 500.00 in for this shop: with a hand receipt recorded to the BANK the books' bank ledger already holds 500.00 (difference 0, Same money writes nothing); with the same hand receipt recorded as CASH the bank ledger holds 0.00 and the cash ledger 500.00: the difference of 500.00 stays and is shown. */
+    const closingOf = async (who, code) => {
+      const led = await call(who, 'GET', '/api/books/ledger/' + code);
+      const b = led.body || {};
+      return Number(b.closing_minor != null ? b.closing_minor : (b.balance_minor != null ? b.balance_minor : (b.closing && b.closing.balance_minor)));
+    };
+    for (const [tag, mode, bankWant, cashWant] of [['n', 'bank', 50000, 0], ['o', 'cash', 0, 50000]]) {
+      const S2 = await business(tag), C2 = await business('c' + tag);
+      await withEntity(S2.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, S2.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'cash' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, S2.id));
+      await withEntity(S2.id, (h) => h.query("INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, nickname, added_via) VALUES ($1, $2, 'entity', $3, 'manual')", [S2.id, C2.id, 'Customer ' + tag]));
+      const own2 = ownerOf(S2);
+      await call(own2, 'POST', '/api/books/enable', {});
+      const chart2 = (await call(own2, 'GET', '/api/books/accounts')).body;
+      const accounts2 = chart2.accounts || chart2.rows || chart2 || [];
+      const bank2 = accounts2.find((a) => a.role === 'bank'), cash2 = accounts2.find((a) => a.role === 'cash');
+      const hand2 = await call(own2, 'POST', '/api/books/payments', { party_id: C2.id, direction: 'in', amount_minor: 50000, mode, received_at: day, allocate: 'none', reference: 'h-' + tag + RUN, client_ref: 'h-' + tag + RUN });
+      ok('8 (' + mode + ') the hand receipt of 500.00 posts', hand2.status === 200, JSON.stringify([hand2.status, hand2.body]));
+      const bankClose = await closingOf(own2, bank2.code), cashClose = await closingOf(own2, cash2.code);
+      ok('8 (' + mode + ') books bank ' + bankWant / 100 + ' and cash ' + cashWant / 100 + ' against a statement of 500.00: difference ' + (50000 - bankClose) / 100, bankClose === bankWant && cashClose === cashWant, JSON.stringify([bankClose, cashClose]));
+    }
   } finally {
     server.close();
   }
