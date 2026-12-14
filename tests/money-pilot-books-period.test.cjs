@@ -64,4 +64,4 @@ const asset = (id, cost, acc, extra) => Object.assign({ asset_id: id, asset_clas
     await assert.rejects(() => listWith([asset(1, blank, 40000)], { byRole: { cost: { net_minor: 0 }, acc: { net_minor: 0 } } }, 'INR'), (error) => error.code === 'MONEY_AMOUNT_INVALID', 'a blank cost (' + String(blank) + ') refuses');
   }
   console.log('money-pilot-books-period ok');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
