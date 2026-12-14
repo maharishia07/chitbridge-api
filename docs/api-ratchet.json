@@ -1,7 +1,7 @@
 {
  "version": 1,
  "stage": "2b",
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "total": 717,
  "not_meeting": 0,
  "codes_total": 884,
@@ -27,7 +27,7 @@
   "audit_logged": 360,
   "stale_write_refused": 63,
   "documented_example": 715,
-  "paged_read": 17
+  "paged_read": 16
  },
  "debt": []
 }

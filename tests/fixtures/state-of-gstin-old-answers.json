@@ -1,0 +1,610 @@
+{
+ "_about": "What the old copies answered (lib/tax-lines.stateOfGstin and lib/profile-map.stateOfGstin, identical on every row; the trim+upper inline in lib/profile.js and lib/public-facts.js too) on 100 two-digit prefixes 00-99 plus junk, recorded 13 Dec 2026 BEFORE the dedupe. kind: how the test rebuilds the input (undefined, null, object = {}, number, string).",
+ "rows": [
+  {
+   "input": "00AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "00"
+  },
+  {
+   "input": "01AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "01"
+  },
+  {
+   "input": "02AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "02"
+  },
+  {
+   "input": "03AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "03"
+  },
+  {
+   "input": "04AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "04"
+  },
+  {
+   "input": "05AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "05"
+  },
+  {
+   "input": "06AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "06"
+  },
+  {
+   "input": "07AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "07"
+  },
+  {
+   "input": "08AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "08"
+  },
+  {
+   "input": "09AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "09"
+  },
+  {
+   "input": "10AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "10"
+  },
+  {
+   "input": "11AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "11"
+  },
+  {
+   "input": "12AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "12"
+  },
+  {
+   "input": "13AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "13"
+  },
+  {
+   "input": "14AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "14"
+  },
+  {
+   "input": "15AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "15"
+  },
+  {
+   "input": "16AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "16"
+  },
+  {
+   "input": "17AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "17"
+  },
+  {
+   "input": "18AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "18"
+  },
+  {
+   "input": "19AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "19"
+  },
+  {
+   "input": "20AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "20"
+  },
+  {
+   "input": "21AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "21"
+  },
+  {
+   "input": "22AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "22"
+  },
+  {
+   "input": "23AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "23"
+  },
+  {
+   "input": "24AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "24"
+  },
+  {
+   "input": "25AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "25"
+  },
+  {
+   "input": "26AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "26"
+  },
+  {
+   "input": "27AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "27"
+  },
+  {
+   "input": "28AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "28"
+  },
+  {
+   "input": "29AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "29"
+  },
+  {
+   "input": "30AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "30"
+  },
+  {
+   "input": "31AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "31"
+  },
+  {
+   "input": "32AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "32"
+  },
+  {
+   "input": "33AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "33"
+  },
+  {
+   "input": "34AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "34"
+  },
+  {
+   "input": "35AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "35"
+  },
+  {
+   "input": "36AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "36"
+  },
+  {
+   "input": "37AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "37"
+  },
+  {
+   "input": "38AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "38"
+  },
+  {
+   "input": "39AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "39"
+  },
+  {
+   "input": "40AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "40"
+  },
+  {
+   "input": "41AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "41"
+  },
+  {
+   "input": "42AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "42"
+  },
+  {
+   "input": "43AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "43"
+  },
+  {
+   "input": "44AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "44"
+  },
+  {
+   "input": "45AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "45"
+  },
+  {
+   "input": "46AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "46"
+  },
+  {
+   "input": "47AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "47"
+  },
+  {
+   "input": "48AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "48"
+  },
+  {
+   "input": "49AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "49"
+  },
+  {
+   "input": "50AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "50"
+  },
+  {
+   "input": "51AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "51"
+  },
+  {
+   "input": "52AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "52"
+  },
+  {
+   "input": "53AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "53"
+  },
+  {
+   "input": "54AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "54"
+  },
+  {
+   "input": "55AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "55"
+  },
+  {
+   "input": "56AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "56"
+  },
+  {
+   "input": "57AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "57"
+  },
+  {
+   "input": "58AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "58"
+  },
+  {
+   "input": "59AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "59"
+  },
+  {
+   "input": "60AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "60"
+  },
+  {
+   "input": "61AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "61"
+  },
+  {
+   "input": "62AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "62"
+  },
+  {
+   "input": "63AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "63"
+  },
+  {
+   "input": "64AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "64"
+  },
+  {
+   "input": "65AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "65"
+  },
+  {
+   "input": "66AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "66"
+  },
+  {
+   "input": "67AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "67"
+  },
+  {
+   "input": "68AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "68"
+  },
+  {
+   "input": "69AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "69"
+  },
+  {
+   "input": "70AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "70"
+  },
+  {
+   "input": "71AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "71"
+  },
+  {
+   "input": "72AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "72"
+  },
+  {
+   "input": "73AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "73"
+  },
+  {
+   "input": "74AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "74"
+  },
+  {
+   "input": "75AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "75"
+  },
+  {
+   "input": "76AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "76"
+  },
+  {
+   "input": "77AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "77"
+  },
+  {
+   "input": "78AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "78"
+  },
+  {
+   "input": "79AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "79"
+  },
+  {
+   "input": "80AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "80"
+  },
+  {
+   "input": "81AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "81"
+  },
+  {
+   "input": "82AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "82"
+  },
+  {
+   "input": "83AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "83"
+  },
+  {
+   "input": "84AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "84"
+  },
+  {
+   "input": "85AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "85"
+  },
+  {
+   "input": "86AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "86"
+  },
+  {
+   "input": "87AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "87"
+  },
+  {
+   "input": "88AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "88"
+  },
+  {
+   "input": "89AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "89"
+  },
+  {
+   "input": "90AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "90"
+  },
+  {
+   "input": "91AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "91"
+  },
+  {
+   "input": "92AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "92"
+  },
+  {
+   "input": "93AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "93"
+  },
+  {
+   "input": "94AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "94"
+  },
+  {
+   "input": "95AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "95"
+  },
+  {
+   "input": "96AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "96"
+  },
+  {
+   "input": "97AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "97"
+  },
+  {
+   "input": "98AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "98"
+  },
+  {
+   "input": "99AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": "99"
+  },
+  {
+   "input": "",
+   "kind": "string",
+   "expected": null
+  },
+  {
+   "input": null,
+   "kind": "null",
+   "expected": null
+  },
+  {
+   "input": "__undefined__",
+   "kind": "undefined",
+   "expected": null
+  },
+  {
+   "input": "XX",
+   "kind": "string",
+   "expected": null
+  },
+  {
+   "input": "99",
+   "kind": "string",
+   "expected": "99"
+  },
+  {
+   "input": "00",
+   "kind": "string",
+   "expected": "00"
+  },
+  {
+   "input": "27aaaaa0000a1z5",
+   "kind": "string",
+   "expected": "27"
+  },
+  {
+   "input": "27AAAAA0000A1Z",
+   "kind": "string",
+   "expected": "27"
+  },
+  {
+   "input": "27",
+   "kind": "string",
+   "expected": "27"
+  },
+  {
+   "input": "2",
+   "kind": "string",
+   "expected": null
+  },
+  {
+   "input": " 27AAAAA0000A1Z5 ",
+   "kind": "string",
+   "expected": "27"
+  },
+  {
+   "input": "AB27AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": null
+  },
+  {
+   "input": "2X7AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": null
+  },
+  {
+   "input": "27AAAAA0000A1Z5X",
+   "kind": "string",
+   "expected": "27"
+  },
+  {
+   "input": "X7AAAAA0000A1Z5",
+   "kind": "string",
+   "expected": null
+  },
+  {
+   "input": "AA1234567890123",
+   "kind": "string",
+   "expected": null
+  },
+  {
+   "input": "12aaaaa0000a1z5",
+   "kind": "string",
+   "expected": "12"
+  },
+  {
+   "input": 27,
+   "kind": "number",
+   "expected": "27"
+  },
+  {
+   "input": 0,
+   "kind": "number",
+   "expected": null
+  },
+  {
+   "input": "__object__",
+   "kind": "object",
+   "expected": null
+  },
+  {
+   "input": "٢٧AAAAA",
+   "kind": "string",
+   "expected": null
+  }
+ ]
+}

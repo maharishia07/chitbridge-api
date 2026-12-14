@@ -851,7 +851,7 @@ JOBS.push(['⭐⭐⭐ every vendored engine EXECUTES in a browser and hands over
                     'lots.js': 'CBLots', 'nums.js': 'CBNums', 'pricing.js': 'CBPricing', 'locale.js': 'CBLocale',
                     /* ⭐ the NINTH engine (2026-09-11): an amount is never a bare number, and the browser did not
                        have this module — so the rule was written out five times instead. */
-                    'money.js': 'CBMoney', 'docnumber.js': 'CBDoc',
+                    'money.js': 'CBMoney', 'money-line-total.js': 'CBMoneyLineTotal', 'docnumber.js': 'CBDoc',
                     /**
                      * ⭐ the governance context — what we can know about a shop without asking it anything.
                      * ⚠️ THE COUNTER LOADS IT NOW ([TILL-105], 2026-09-19) and it IS in KEEP. This comment said the
@@ -898,7 +898,7 @@ JOBS.push(['⭐⭐⭐ every vendored engine EXECUTES in a browser and hands over
    */
   /* bank-recon (engines v1.28+, adopted by the web at v1.44.1 in BR1) reads the pack registry at load: engine/tax.js bundles regulation
      and the packs, as engine/tax.js does ahead of it on accounts.html */
-  const DEPS = { 'convert.js': ['money.js', 'units.js'], 'bank-recon.js': ['money.js', 'tax.js'],
+  const DEPS = { 'convert.js': ['money.js', 'units.js'], 'money-line-total.js': ['money.js'], 'bank-recon.js': ['money.js', 'tax.js'],
                  'accounts-packs.js': ['tax.js', 'chart.js'], 'posting.js': ['money.js', 'tax.js', 'chart.js', 'accounts-packs.js', 'posting-voucher.js', 'posting-rcm-base.js', 'posting-depreciation.js'],
                  'chart-draw-status.js': ['chart-draw.js'], 'chart-draw-rows.js': ['chart-draw.js'], 'bank-entry.js': ['money.js', 'tax.js'], 'bank-project.js': ['money.js', 'tax.js', 'bank-entry.js'] };
   const files = fs.readdirSync(dir).filter((n) => n.endsWith('.js'));

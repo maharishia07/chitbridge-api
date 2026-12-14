@@ -796,12 +796,12 @@ it('⭐ a modified key is not the search box key', () => {
  */
 it('⭐⭐ the state code comes from the same GSTIN the shop is shown as having', () => {
   const src = fs.readFileSync(path.join(API, 'routes', 'till.js'), 'utf8');
-  /* moved 2026-09-17: profile.gstin was never selected, so the fallback now reads invoiceParty (the vault's GSTIN row) */
+  /* moved 2026-09-17: profile.gstin was never selected, so the fallback now reads invoiceParty (the vault's GSTIN row) · 14 Dec 2026: the state through lib/buyer-state.shopStateOf, from the SAME `gstin` */
   assert.ok(src.indexOf('const gstin = row.gstn || party.gstin || null;') > 0,
     'the GSTIN is not read once into one place');
-  assert.ok(/state_code:\s*String\(gstin \|\|/.test(src),
+  assert.ok(/state_code:\s*stateSplit \? require\('\.\.\/lib\/buyer-state'\)\.shopStateOf\(gstin\) : null/.test(src),
     'the state code is derived from a different field than the GSTIN that is shown — a profile GSTIN would charge tax it cannot split');
-  assert.ok(src.indexOf("state_code: String(row.gstn ||") < 0, 'the old identity-row-only derivation is back');
+  assert.ok(!/state_code:[^\n]*row\.gstn/.test(src), 'the old identity-row-only derivation is back');
 });
 
 /**
