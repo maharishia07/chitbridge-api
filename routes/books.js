@@ -1912,9 +1912,9 @@ async function auditorMay(req, e) {
 }
 /* compare and the returns read behind the ONE money-reader gate (moneyReader: owner, the shop's accountant or bookkeeper, a live grant, the auditor): READ_MONEY_WORDS is the sentence it answers with */
 const notMigrated = () => {
-  const x = new Error(COMPARE_NOT_READY);
-  x.code = 'BOOKS_NOT_MIGRATED';
-  return x;
+  const refusal = new Error(COMPARE_NOT_READY);
+  refusal.code = 'BOOKS_NOT_MIGRATED';
+  return refusal;
 };
 /** GET /compare → { currency, ready, why, may: { load: { may, why } }, snapshots: [{ snapshot_id, label, source, period_from, period_to, currency, parts, lines, created_at }] } — one transaction */
 // @does Nothing in -> we list the parallel-run snapshots loaded from the old package -> the snapshots and whether the caller may load more.
@@ -2230,16 +2230,16 @@ router.get('/periods', auth, periodsReader, on, ...checked('GET /periods'), asyn
 
 /* ── packs ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 function manifestView(manifest) {
-  const x = manifest || {};
-  return Object.assign({}, x, {
-    files: (x.files || []).map((item) => ({
+  const shown = manifest || {};
+  return Object.assign({}, shown, {
+    files: (shown.files || []).map((item) => ({
       name: item.file || item.name,
       file: item.file || item.name,
       sha256: item.sha256,
       bytes: item.bytes,
       rows: item.rows
     })),
-    controls: { counts: x.counts || null, totals: x.totals || null, checks: x.checks || null }
+    controls: { counts: shown.counts || null, totals: shown.totals || null, checks: shown.checks || null }
   });
 }
 // @does Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).
