@@ -31,7 +31,7 @@ async function shopWithInvoice(tag, basis) {
   const made = ok(await j('/api/relationships/customers', { method: 'POST', token: shop.token, body: { name: 'Buyer ' + RUN + tag, phone: '98400' + String(Date.now()).slice(-5) } }), 'customer').b;
   const party = made.customer && (made.customer.customer_identity_id || made.customer.party_id || made.customer.id);
   expect(party, 'no customer id ' + JSON.stringify(made).slice(0, 200));
-  const sold = await Books.postEntry(null, shop.entity, { type: 'sale_bill', date: '2026-10-05', currency: 'AUD', party, source_chit_id: chit('00' + (40 + ++n)), by_rate: [{ rate: 10, taxable: 1000, gst: 100 }], paid: {}, round_off: 0, source_ref: 'bill:' + RUN + tag });
+  const sold = await Books.postEntry(null, shop.entity, { type: 'sale_bill', date: '2026-10-05', currency: 'AUD', party, source_chit_id: chit('00' + (40 + ++n)), by_rate: [{ rate: 10, taxable: 100, gst: 10 }], paid: {}, round_off: 0, source_ref: 'bill:' + RUN + tag });
   expect(sold && !sold.refused && !sold.error, 'invoice not posted: ' + JSON.stringify(sold).slice(0, 300));
   const key = async () => { const table = ok(await j('/api/books/returns?frequency=monthly&on=2026-10-15', { token: shop.token }), 'periods').b; const found = (table.periods || []).find((p) => p.start <= '2026-10-15' && '2026-10-15' <= p.end); expect(found && found.period, 'no October period'); return found.period; };
   const read = async () => ok(await j('/api/books/returns?frequency=monthly&period=' + encodeURIComponent(await key()), { token: shop.token }), 'October return').b;
