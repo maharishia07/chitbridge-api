@@ -2040,7 +2040,8 @@
    "junk_fuzz": true
   },
   "POST /api/chits/:chit_id/reprice": {
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "output_allowlist": true
   },
   "POST /api/chits/:chit_id/restore": {
    "junk_fuzz": true
