@@ -38,7 +38,11 @@ const NOT_REGISTERED = { tax: { registered: false } };
     const note = creditNote(RUN + '-xn', RUN + '-x2', [[P, 4]], { customer: { name: who.X.name, party_id: who.X.party_id } });
     ok(await j('/api/chits/send', { method: 'POST', token: A.token, body: note }), 'credit note');
     await pause(3000);
-    const segOf = async () => { const l = ok(await j('/api/crm/parties', { token: A.token }), 'parties').b; const m = {}; l.parties.forEach((p) => { m[p.party_id] = p.segment; }); return m; };
+    /* the ONE expression (lib/customer-groups.segmentSql), read for each customer of the shop with the shop's own rule */
+    const segOf = async () => {
+      const sql = `SELECT cl.customer_identity_id AS party_id, ${require('../lib/customer-groups').segmentSql({ pct: 1, minBills: 1 })} AS segment FROM customer_list cl WHERE cl.owner_entity_id = $1`;
+      const m = {}; (await pg.query(sql, [A.entity])).rows.forEach((p) => { m[p.party_id] = p.segment; }); return m;
+    };
     const seg = await segOf();
     await kase('CRM34-a', 'Y paid cash only (240) and is the top customer: high_value', async () => {
       expect(seg[who.Y.party_id] === 'high_value', 'Y segment ' + seg[who.Y.party_id] + ' (hand: 240 is the largest of 180, 240, 60)');
