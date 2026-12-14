@@ -9,6 +9,7 @@
  *   CS-1 GET /api/books/dues side_groups: rcv (To collect) = 2 parties, 23100 (the two who owe); cadv (customers paid ahead) = 1 party, -900; adv 0; pay 0; the heads add to total_minor 22200
  *   CS-2 the row of X carries balance_minor -900, owes_now false, balance_words "you owe ..." (never "they owe you"); ?owing=1 lists Y and W only
  *   CS-3 paging with a minus: limit=1 followed by `next` reaches all 3 parties once, and their balances add to total_minor 22200
+ *   CS-4 GET /api/books/overview to_collect = the same To collect head: 23100 over 2 parties (the net 22200 stays in the Dues header and the trial balance)
  * Run (CI integration job): API_BASE=http://127.0.0.1:3000 TRUTH_DB=postgres://postgres:postgres@127.0.0.1:55432/cb_s41 DATABASE_URL=postgres://cb_app:cbapp@localhost:5432/cb_s41 node tests/dues-credit-side.realstack.cjs
  * CARD 16-finance/receivables-and-payables
  */
@@ -63,6 +64,10 @@ const DAY = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     expect(seen.length === 3 && new Set(ids).size === 3, 'paged ' + seen.length + ' rows, ' + new Set(ids).size + ' different');
     const sum = seen.reduce((t, party) => t + Number(party.balance_minor || 0), 0);
     expect(sum === total && total === 22200, 'rows add to ' + sum + ', total_minor ' + total + ', the hand figure is 22200');
+  });
+  await kase('CS-4', 'the Overview tile says the same To collect as the Dues head: 23100 over 2 parties, not the net 22200', async () => {
+    const view = (await j('/api/books/overview?period=ytd', { token: shop.token })).b, tile = view && view.to_collect;
+    expect(tile && tile.minor === 23100 && tile.parties === 2, 'overview to_collect is ' + JSON.stringify(tile) + ', the Dues To collect head is 2 parties, 23100');
   });
   finish('dues-credit-side', process.env.OS_JSON);
 })().catch((e) => { console.error('FAIL ' + (e && e.stack || e)); process.exit(1); });
