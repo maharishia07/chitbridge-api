@@ -26413,7 +26413,7 @@
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
    "line": 486,
-   "hash": "d1f1d6ae045980db",
+   "hash": "47bb95aeec8a7f83",
    "does": "Nothing in -> we read your shop's country, currency, financial year start and whether setup is done -> the country profile.",
    "errors": {
     "count": 0,
@@ -93906,7 +93906,7 @@
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
    "line": 500,
-   "hash": "2562d2c2ec494d99",
+   "hash": "b1ccdf3d5f97c913",
    "does": "Country, currency and year start in -> we let the owner save the shop's country setup and refresh the books switches -> the saved profile (owner only).",
    "errors": {
     "count": 1,
