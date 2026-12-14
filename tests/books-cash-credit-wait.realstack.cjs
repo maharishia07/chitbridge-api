@@ -169,6 +169,60 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       expect(boxOf(q5After, '1B') === q5Before && (q5After.credit_waiting || {}).tax_minor === q5Waiting - 500, 'refund of a bill PAID in full that waits (cash): 1B ' + q5Before + ' -> ' + boxOf(q5After, '1B') + ', waiting ' + q5Waiting + ' -> ' + (q5After.credit_waiting || {}).tax_minor + '; hand: 1B unchanged, waiting down by 500');
       return '1B ' + boxOf(before, '1B') + ' -> ' + boxOf(after, '1B') + ' waiting ' + before.credit_waiting.tax_minor + ' -> ' + after.credit_waiting.tax_minor;
     });
+    await kase('CASH-REFUND-LINKS', 'cash: a refund named to a waiting bill (a) comes back when the refund is reversed, (b) is counted once when the bill is open again (its payment reversed), (c) in a later period leaves the earlier period as it was, (d) is counted once with an allocation AND a stored link', async () => {
+      const rShop = await freshShop(RUN + 'r', 'Cash wait R', AU);
+      ok(await j('/api/books/enable', { method: 'POST', token: rShop.token }), 'books on (R)');
+      const supplierOf = async (name) => { const s = ok(await j('/api/relationships/suppliers', { method: 'POST', token: rShop.token, body: { name: name + ' ' + RUN } }), name).b.supplier || {}; return s.supplier_identity_id || s.supplier_entity_id || s.party_id || s.id; };
+      const put = (event) => Books.postEntry(null, rShop.entity, event);
+      const read = readerOf(rShop.token);
+      { const r = await put({ type: 'sale_bill', date: '2026-10-05', currency: 'AUD', party: null, source_chit_id: chit('0051'), by_rate: [{ rate: 10, taxable: 1000, gst: 100 }], paid: { cash: 1100 }, round_off: 0, source_ref: 'bill:' + RUN + ':rs' }); expect(r && !r.refused && !r.error, 'R sale not posted'); }
+      ok(await j('/api/books/events', { method: 'POST', token: rShop.token, body: { kind: 'expense', class: 'sundry_expense', date: '2026-10-06', paid_from: 'bank', client_ref: ref(), narration: 'Cash wait R base', bill: { supplier_gstin: '98765432122', my_gstin: AU.tax.number, price_includes_tax: false, lines: [{ name: 'Purchase base', qty: 1, unit_price: 75, gst_rate: 10 }] } } }), 'R base expense A$82.50 (claimed)');
+      const billOf = async (tag, date, supplier) => { const b = await put({ type: 'purchase_bill', ref: tag + RUN, date, currency: 'AUD', party: supplier, source_chit_id: chit('00' + (60 + ++n)), by_rate: [{ rate: 10, taxable: 200, gst: 20 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + ':' + tag }); expect(b && !b.refused && !b.error, tag + ' not posted'); return String((await pg.query('SELECT p.ref FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id WHERE p.entity_id = $1 AND e.source_ref = $2 AND p.ref = p.against_ref AND p.ref_kind = $3', [rShop.entity, 'chit:' + RUN + ':' + tag, 'bill'])).rows[0].ref); };
+      const pay = async (supplier, minor, day, tag) => ok(await j('/api/books/payments', { method: 'POST', token: rShop.token, body: { party_id: supplier, direction: 'out', amount_minor: minor, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: day, client_ref: RUN + 'r' + tag, acknowledge: true } }), 'payment ' + tag);
+      const noteOn = async (supplier, billRef, day, tag) => { ok(await j('/api/books/events', { method: 'POST', token: rShop.token, body: { event: { kind: 'debit_note', date: day, supplier, supplier_gstin: '98765432122', against_ref: billRef, reason: 'rate', client_ref: RUN + '-rdn' + tag, lines: [{ name: 'Refund', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'debit note ' + tag); };
+      const entryOfParty = async (party, kindRe) => { const found = (await pg.query('SELECT DISTINCT e.entry_id, e.event_type, e.created_at FROM journal_entry e JOIN journal_line l ON l.entry_id = e.entry_id AND l.entity_id = e.entity_id WHERE e.entity_id = $1 AND l.party_id = $2 AND e.reverses_entry_id IS NULL AND NOT EXISTS (SELECT 1 FROM journal_entry r WHERE r.entity_id = e.entity_id AND r.reverses_entry_id = e.entry_id) ORDER BY e.created_at DESC', [rShop.entity, party])).rows.filter((x) => kindRe.test(x.event_type)); expect(found.length, 'no entry like ' + kindRe + ' for the party'); return found[0].entry_id; };
+      const reverse = async (id, why) => ok(await j('/api/books/entries/' + id + '/reverse', { method: 'POST', token: rShop.token, body: { reason: why, client_ref: RUN + '-rv-' + why } }), 'reverse ' + why);
+      const waitOf = (x) => (x.credit_waiting || {}).tax_minor + '/' + (x.credit_waiting || {}).count;
+      const base = await read(OCT);
+      expect(boxOf(base, '1B') === 750 && !(base.credit_waiting && base.credit_waiting.tax_minor), 'base: 1B ' + boxOf(base, '1B') + ' waiting ' + waitOf(base) + ', hand 750 and none');
+      /* (a) B1 200 + GST 20, paid in full 8 Oct, no invoice: waits 2000; a refund of GST 5.00 on 20 Oct: waits 1500; the refund reversed: 2000 again */
+      const sA = await supplierOf('R-A supplier'), b1 = await billOf('RB1', '2026-10-06', sA); await pay(sA, 22000, '2026-10-08', 'a');
+      expect(waitOf(await read(OCT)) === '2000/1', '(a) waiting before the refund ' + waitOf(await read(OCT)) + ', hand 2000/1');
+      await noteOn(sA, b1, '2026-10-20', 'a');
+      expect(waitOf(await read(OCT)) === '1500/1' && boxOf(await read(OCT), '1B') === 750, '(a) after the refund waiting ' + waitOf(await read(OCT)) + ' 1B ' + boxOf(await read(OCT), '1B') + ', hand 1500/1 and 750');
+      await reverse(await entryOfParty(sA, /purchase_return/), 'a');
+      const aBack = await read(OCT);
+      expect(waitOf(aBack) === '2000/1' && boxOf(aBack, '1B') === 750, '(a) the refund reversed: waiting ' + waitOf(aBack) + ' 1B ' + boxOf(aBack, '1B') + ', hand 2000/1 and 750: the credit comes back');
+      /* (b) B2 paid in full 10 Oct, refund 21 Oct (waits 3500 in all, 2 bills), then its PAYMENT reversed: B2 is open and unpaid, nothing of it waits; the refund counted once: waiting is B1 alone 2000/1, 1B 750, BAS payable = 10000 - 750 = 9250 = the owed figure */
+      const sB = await supplierOf('R-B supplier'), b2 = await billOf('RB2', '2026-10-09', sB); await pay(sB, 22000, '2026-10-10', 'b');
+      await noteOn(sB, b2, '2026-10-21', 'b');
+      expect(waitOf(await read(OCT)) === '3500/2', '(b) waiting with B2 paid and refunded ' + waitOf(await read(OCT)) + ', hand 3500/2');
+      await reverse(await entryOfParty(sB, /payment/), 'b');
+      const bOpen = await read(OCT), { withEntity } = require('../db'), Period = require('../lib/books-period');
+      const bOwed = await withEntity(rShop.entity, async (handle) => (await Period.gstPayableAt(handle, rShop.entity, { country: 'AU', currency: 'AUD' }, '2026-10-31', null)).payable_minor);
+      expect(waitOf(bOpen) === '2000/1' && boxOf(bOpen, '1B') === 750, '(b) bill open again: waiting ' + waitOf(bOpen) + ' 1B ' + boxOf(bOpen, '1B') + ', hand 2000/1 and 750');
+      expect(Number(bOpen.payable_minor) === 9250 && Number(bOwed) === 9250, '(b) BAS payable ' + bOpen.payable_minor + ' and owed ' + bOwed + ', hand 9250 each: the refund of an unpaid bill is counted once');
+      /* (d) B4 half paid 14 Oct (waits 2000 whole, as Q4), a refund applied to the open half (an allocation): waits 1500; a link row for that same refund written beside it: counted once, still 3500 in all */
+      const sD = await supplierOf('R-D supplier'), b4 = await billOf('RB4', '2026-10-13', sD); await pay(sD, 11000, '2026-10-14', 'd');
+      expect(waitOf(await read(OCT)) === '4000/2', '(d) waiting with B4 half paid ' + waitOf(await read(OCT)) + ', hand 4000/2');
+      await noteOn(sD, b4, '2026-10-22', 'd');
+      const dOnce = await read(OCT);
+      expect(waitOf(dOnce) === '3500/2', '(d) after the allocated refund ' + waitOf(dOnce) + ', hand 3500/2');
+      const retItem = (await pg.query("SELECT p.ref, p.against_ref FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id WHERE p.entity_id = $1 AND p.party_id = $2 AND e.event_type = 'purchase_return'", [rShop.entity, sD])).rows;
+      expect(retItem.length >= 1 && retItem.every((x) => String(x.against_ref) === b4), '(d) the refund is linked to B4 by its allocation: ' + JSON.stringify(retItem) + ' bill ' + b4);
+      await pg.query("INSERT INTO books_change_log (entity_id, table_name, row_id, field, old, new) VALUES ($1, 'purchase_return', $2, 'against_bill', NULL, $3)", [rShop.entity, String(retItem[0].ref), b4]); /* the test database only: a stored link beside the allocation (the app writes one only when nothing was open) */
+      const dTwice = await read(OCT);
+      expect(waitOf(dTwice) === '3500/2' && boxOf(dTwice, '1B') === boxOf(dOnce, '1B') && Number(dTwice.payable_minor) === Number(dOnce.payable_minor), '(d) allocation AND link: waiting ' + waitOf(dTwice) + ' payable ' + dTwice.payable_minor + ' vs ' + dOnce.payable_minor + ', hand unchanged 3500/2: counted once');
+      /* (c) B3 paid in full 12 Oct, refunded on 10 Nov: October reads exactly as before (5500/3), November waits 5000/3 and claims nothing (1B 0) */
+      const sC = await supplierOf('R-C supplier'), b3 = await billOf('RB3', '2026-10-11', sC); await pay(sC, 22000, '2026-10-12', 'c');
+      const octBefore3 = await read(OCT);
+      expect(waitOf(octBefore3) === '5500/3', '(c) October before the November refund ' + waitOf(octBefore3) + ', hand 5500/3');
+      await noteOn(sC, b3, '2026-11-10', 'c');
+      const octAfter3 = await read(OCT), NOV3 = await keyOf('2026-11-15'), nov3 = await read(NOV3);
+      expect(waitOf(octAfter3) === waitOf(octBefore3) && boxOf(octAfter3, '1B') === boxOf(octBefore3, '1B') && Number(octAfter3.payable_minor) === Number(octBefore3.payable_minor), '(c) October moved by a November refund: ' + JSON.stringify([waitOf(octBefore3), waitOf(octAfter3), octBefore3.payable_minor, octAfter3.payable_minor]));
+      expect(waitOf(nov3) === '5000/3' && boxOf(nov3, '1B') === 0, '(c) November waiting ' + waitOf(nov3) + ' 1B ' + boxOf(nov3, '1B') + ', hand 5000/3 and 0');
+      return '(a) 2000 -> 1500 -> 2000 · (b) open again 2000/1 payable 9250 · (d) 3500/2 once · (c) Oct 5500/3 unchanged, Nov 5000/3';
+    });
     await kase('CASH-10', 'the same entries on an ACCRUAL shop read exactly as before: 1A 10000, 1B 1750, waiting 5000 in 2 entries, payable 8250', async () => {
       const acc = await freshShop(RUN + 'a', 'Accrual wait', Object.assign({}, AU, { particulars: { period: 'monthly' } }));
       ok(await j('/api/books/enable', { method: 'POST', token: acc.token }), 'books on (accrual)');
