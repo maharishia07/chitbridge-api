@@ -44,6 +44,7 @@ function rowsFor(sql, p) {
   if (/FROM chit_disputes WHERE entity_id = [$]2 AND chit_id = ANY/.test(s)) return DISP;
   if (/FROM party_item i LEFT JOIN books_payment p/.test(s)) return PI;
   if (/FROM party_item WHERE entity_id = \$1 AND against_ref = \$2/.test(s)) return [{ open_minor: -18165, bill_minor: -48165, party_id: PARTY_ITEMS.length ? 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' : null }];
+  if (/FROM books_setting s LEFT JOIN identities/.test(s)) return [{ country: 'IN', timezone: 'Asia/Kolkata', functional_currency: 'INR' }];
   if (/FROM party_item WHERE entity_id = \$1 AND \(\$2::uuid IS NULL OR party_id = \$2\)/.test(s)) return PARTY_ITEMS;
   if (/SELECT identity_id, user_id, display_name FROM identities/.test(s)) return (p[0] || []).map((id) => PEOPLE[id]).filter(Boolean);
   if (/SELECT identity_id FROM identities WHERE identity_id = ANY\(\$1::uuid\[\]\) AND parent_entity_id = \$2/.test(s)) return (p[0] || []).filter((id) => PEOPLE[id] && PEOPLE[id].parent === p[1]).map((id) => ({ identity_id: id }));
@@ -157,20 +158,27 @@ const srv = app.listen(0, '127.0.0.1', async () => {
     const sent = fan ? JSON.parse(fan.p[4]) : {};
     ok('the buyer\'s part payment crosses (R-1400 external): ₹300.00 of ₹481.65, ₹181.65 due, from Chola Auto Care',
       fan && sent.code === 'R-1400' && sent.amount_minor === 30000 && sent.of_minor === 48165 && sent.due_minor === 18165 && sent.party === 'Chola Auto Care' && sent.step === 'paid', JSON.stringify(sent));
-    /* HC-8: the bill's due is the ONE due figure (books-engines.netOpen): net of its allocation AND the party's receipt on account. Hand: 481.65 - 300.00 allocated - 100.00 on account = 81.65 */
+    /* HC-8: the bill's due is the ONE owed reader (books-party-bills.owedRowsOfItems): net of its allocation AND the party's receipt on account. Hand: 481.65 - 300.00 allocated - 100.00 on account = 81.65 */
     {
       const P = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', r = (o) => Object.assign({ party_id: P, side: 'payable', currency: 'INR', doc_date: '2026-10-01', due_date: '2026-10-31' }, o);
-      reset(); PARTY_ITEMS = [
+      const PARTY_ITEMS_KEPT = [
         r({ item_id: 'a1', ref_kind: 'bill', kind: 'purchase', ref: BILL, against_ref: BILL, amount_minor: 48165 }),
         r({ item_id: 'a2', ref_kind: 'advance', kind: 'payment', ref: 'pay:1', against_ref: 'pay:1', amount_minor: -30000 }),
         r({ item_id: 'a3', ref_kind: 'allocation', kind: 'payment', ref: 'pay:1', against_ref: BILL, amount_minor: -30000 }),
         r({ item_id: 'a4', ref_kind: 'allocation', kind: 'payment', ref: 'pay:1', against_ref: 'pay:1', amount_minor: 30000 }),
         r({ item_id: 'a5', ref_kind: 'advance', kind: 'payment', ref: 'pay:2', against_ref: 'pay:2', amount_minor: -10000 })
       ];
+      reset(); PARTY_ITEMS = PARTY_ITEMS_KEPT;
       COPY = { chit_id: BILL, purpose: 'invoice', sender_entity_id: SHOP, business_json: Object.assign({ counter_bill: true }, tillBill) };
       await BP.moneySteps(CUST, { direction: 'out', currency: 'INR' }, [{ against_ref: BILL, amount_minor: 30000 }], { id: BUYER_P, name: 'Ravi K' });
       const fan2 = wrote(/state_log_fanout/)[0], sent2 = fan2 ? JSON.parse(fan2.p[4]) : {};
-      ok('HC-8 · a receipt on account lowers the bill\'s due: of 481.65, due 81.65 (8165 minor), the figure netOpen gives', sent2.of_minor === 48165 && sent2.due_minor === 8165, JSON.stringify(sent2));
+      ok('HC-8 · a receipt on account lowers the bill\'s due: of 481.65, due 81.65 (8165 minor), the books\' one owed reader gives', sent2.of_minor === 48165 && sent2.due_minor === 8165, JSON.stringify(sent2));
+      /* the shop's day: a receipt dated in the future (2099) is not in today's picture, so it does not lower today's due (still 81.65) */
+      reset(); PARTY_ITEMS = PARTY_ITEMS_KEPT.concat([r({ item_id: 'a6', ref_kind: 'advance', kind: 'payment', ref: 'pay:3', against_ref: 'pay:3', amount_minor: -5000, doc_date: '2099-01-01' })]);
+      COPY = { chit_id: BILL, purpose: 'invoice', sender_entity_id: SHOP, business_json: Object.assign({ counter_bill: true }, tillBill) };
+      await BP.moneySteps(CUST, { direction: 'out', currency: 'INR' }, [{ against_ref: BILL, amount_minor: 30000 }], { id: BUYER_P, name: 'Ravi K' });
+      const fan3 = wrote(/state_log_fanout/)[0], sent3 = fan3 ? JSON.parse(fan3.p[4]) : {};
+      ok('HC-8 · a receipt dated after the shop\'s day does not lower today\'s due: still 81.65 (8165), not 31.65', sent3.due_minor === 8165, JSON.stringify(sent3));
       PARTY_ITEMS = [];
     }
     ok('…and reads, in the buyer\'s own words, "Paid ₹300.00 of ₹481.65"', BP.label(sent, true) === 'Paid ₹300.00 of ₹481.65', BP.label(sent, true));
