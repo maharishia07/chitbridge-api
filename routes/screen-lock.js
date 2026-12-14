@@ -2,7 +2,7 @@
 // OWNER     cb-security
 // RISK      security
 // OWNS      GET /api/session/lock · POST /api/session/pin (first) · PUT /api/session/pin (change) · POST /api/session/pin/remove · POST /api/session/unlock (REQ-OWNER-SCREEN-LOCK L1-L23)
-// FLOW      owner token ──▶ auth ──▶ ownerSession (entity only) ──▶ lockLimiter (keyed on the verified token) ──▶ identityAuth.unlockPin (the employee PIN's verifyPin: lock window, doubling relock, shared pin_attempts) ──▶ { ok } | 400 left | 401 + session ended
+// FLOW      owner token ──▶ auth ──▶ ownerSession (entity only; GET /lock also lets a staff seat in and answers it the constant "no lock") ──▶ lockLimiter (keyed on the verified token) ──▶ identityAuth.unlockPin (the employee PIN's verifyPin: lock window, doubling relock, shared pin_attempts) ──▶ { ok } | 400 left | 401 + session ended
 // CALLED BY web public/app/cb-lock.js · Settings › Security (public/app/cap-settings-lock.js) · registration's optional PIN step
 // CARD      18-identity-sign-in-and-access/sign-in
 'use strict';
@@ -37,6 +37,14 @@ function ownerSession(req, res, next) {
   if (req.api_key || !req.identity || req.identity.identity_type !== 'entity') return refuse(req, res, 403, 'OWNER_ONLY', SAID.OWNER_ONLY);
   next();
 }
+/** a staff seat: a signed-in co-assist of a shop, never a key. It holds no screen lock of its own (the lock is the owner's) */
+const staffSeat = (req) => !req.api_key && !!req.identity && req.identity.identity_type === 'actor' && !!req.identity.parent_entity_id;
+/** GET /lock only: the owner, or a staff seat (answered the plain "no lock" below). Every other seat (a key, a customer, anything unclear) is refused as before; the writing doors keep ownerSession */
+function ownerOrStaffSession(req, res, next) {
+  return staffSeat(req) ? next() : ownerSession(req, res, next);
+}
+/** what a staff seat is told: ONE constant for every staff seat of every shop (the owner's "no lock" shape). It reads no owner row and no shop policy, so it can say nothing of the owner's lock */
+const NO_LOCK_OF_ITS_OWN = Object.freeze({ has_pin: false, pin_length: identityAuth.pinRule('entity').length, idle_minutes: 0 });
 /** the unlock limiter is keyed on the verified token (lib/limiter-key), so a made-up header cannot buy a new bucket */
 const lockLimiter = rateLimit({ name: 'screen-lock-per-token', windowMs: 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false, keyGenerator: callerKey });
 
@@ -89,10 +97,11 @@ const pinChecks = (req, res, pin, confirm) => {
   return null;
 };
 
-// @does Nothing in, an owner token -> we say whether a lock PIN is held, its length and the shop's idle minutes -> the lock facts.
-router.get('/lock', auth, ownerSession, ...contract.checked('GET /lock'), async (req, res) => {
+// @does Nothing in, an owner token -> we say whether a lock PIN is held, its length and the shop's idle minutes (a staff seat is told it holds no lock, the same words for every shop) -> the lock facts.
+router.get('/lock', auth, ownerOrStaffSession, ...contract.checked('GET /lock'), async (req, res) => {
   try {
     res.set({ 'Cache-Control': 'no-store' });
+    if (staffSeat(req)) return res.json(Object.assign({}, NO_LOCK_OF_ITS_OWN));
     const row = await rowOf(req);
     const flags = await policy.get(shopOf(req));
     const idle = String(flags.screen_lock_idle == null ? '5' : flags.screen_lock_idle);
