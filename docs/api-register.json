@@ -36965,7 +36965,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/tax.js",
    "line": 104,
-   "hash": "755fda8f48c5ffdb",
+   "hash": "f184201f97433319",
    "does": "Signed-in shop with a month and form gstr1 or gstr3b -> we build the return from its ledger and refuse a short month -> the offline filing JSON, to validate before filing.",
    "errors": {
     "count": 0,
@@ -37070,7 +37070,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: now behind the money-reader gate (403 declared and tested) and carries the carried ITC for gstr3b; new keys isup_rev, itc_rev, itc_inelg are in the shape with x-closed-by recordings (tool-written marks, not typed). Behaviour M-F-03 belongs to cb-accounting.",
+    "signed_off_by_date": "cb-api 2026-12-14 MERGE RE-SIGN at f184201f97433319 (head 83884bb0b; hash moved from f73167de76c2bdad, register 13/13 true): the same diff 759fd9cb8..HEAD as GET /api/tax/ledger: the purchases and typed reads are one UNION ALL statement with the purchases half unchanged and re-read alone on failure (typed notice then checked:false), the notice still moves no figure of gstr1 or gstr3b, HC-4's take-back words go through money-words (wording only), the carried-ITC withOpening reads each head through creditHead with the same figures, typed_not_in_return currency may be null (shape allows it). stage2 | prior: cb-api 2026-12-14 MERGE RE-SIGN at f73167de76c2bdad (hash unmoved by the merge; HC-4 at eb08187ee does not move this route; register on the merged tree 13/13 true): the merged lib carries HC-4's take-back (GSTR-3B 4(B)(2) credit-note row from offrail-itc entriesOf, unchanged from its own branch) AND IN-NEW-5's typed_not_in_return in _cb for gstr1 and gstr3b (spread in tax-lines only when present); the notice is read apart from the engine and moves no figure of either return, and the HC-4 diff against the merged files shows additions only. stage2 | prior: cb-api 2026-12-14 IN-NEW-5 RE-SIGN at f73167de76c2bdad (hash moved from 755fda8f48c5ffdb, register on head f39f21274: 13/13 true): same change as GET /api/tax/ledger: _cb gains typed_not_in_return for gstr1 and gstr3b (spread in only when present, India only, key omitted when nothing is left out, checked:false with null figures when the read fails); no figure of either return moves (the notice is read apart from the engine and only named in _cb; the lifted ledgerFor loop and the add/sub rename change nothing). gstr1 body keys, form query, statuses and codes unchanged. stage2 | prior: cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: now behind the money-reader gate (403 declared and tested) and carries the carried ITC for gstr3b; new keys isup_rev, itc_rev, itc_inelg are in the shape with x-closed-by recordings (tool-written marks, not typed). Behaviour M-F-03 belongs to cb-accounting.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -37204,7 +37204,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler unchanged, output shape widened: the e-invoice block gains DocDtls { Typ, No, Dt } (closed by recordings, captured), the invoice document header the engine now carries (engines v1.109.0, walk V); same statuses and gate.",
+    "signed_off_by_date": "cb-api 2026-12-14 RE-SIGN at 07bdf1285c8fc09b (head fdd6fbbd8; register 13/13): diff 4e99532c7..fdd6fbbd8 read: the local copyHeader is back to hdr at its three uses (copyOf, the 404 guard, invoiceOf/invoiceAnswer), the text I signed before the split; answer, 404 problem() and cost-blind gate unchanged. Names only. | prior: cb-api 2026-12-14 IN-NEW-5 interim RE-SIGN at 5865e0a829dd1ec5 (head 5e071ad40; register 13/13): the only change in this handler is the local rename hdr to copyHeader (copyOf, the 404 guard, invoiceOf and invoiceAnswer); same lines otherwise, same text as PR 1 c8b0d8d88 which I read. partiesFor split (customerOf, railBuyerOf, counterSaleOf) compared with c8b0d8d88: identical. Ledger and gstr hashes did not move. No business change. | prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler unchanged, output shape widened: the e-invoice block gains DocDtls { Typ, No, Dt } (closed by recordings, captured), the invoice document header the engine now carries (engines v1.109.0, walk V); same statuses and gate.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -37234,7 +37234,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/tax.js",
    "line": 51,
-   "hash": "f59aa2f62172060a",
+   "hash": "1b84c1a7ae12db12",
    "does": "Signed-in shop with a month -> we total output tax, input credit and the net for that month with the rows behind them -> the monthly tax ledger.",
    "errors": {
     "count": 0,
@@ -37246,10 +37246,7 @@
     ],
     "codes": []
    },
-   "reads": [
-    "identities",
-    "journal_entry"
-   ],
+   "reads": [],
    "writes": [],
    "money": false,
    "actions": [],
@@ -37336,7 +37333,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-14 PR(l1/gst-typed-purchase-reversal-fix-1214) RE-SIGN at f59aa2f62172060a (hash moved from 982fa58847fe59d3, 13/13 true): diff of routes/tax.js read: the handler's local me renamed shopId (every use follows, meParty untouched), the note sentence reworded (typed purchases are now added from the books); no key, gate, status or query changed. Output shape: reversed items now take invoice_day as optional (a take-back row of the typed-purchase reversal sums several purchases, no single day) and list credit_note, which the chit-path items already carried; the take-back item (chit_id, kind reversed_after_filed, credit_note, month, words) now fits the shape. Figures change in the answer (one credit-note row in the reversal month, table 4(B)(2)), shape otherwise unchanged; business rule is accounting/country's, not reviewed here. stage2 | prior: cb-api (independent reviewer, not the builder) 2026-11-12 PR#1180 stage2: C11 10c read: GET /tax/ledger gains the additive dropped_why key (fixed sentences 'Bill X: it could not be read.', no error text relayed), declared in api-output-shapes; an unreadable expense chit is named in dropped instead of losing every ITC in silence; no refusal path or status changed; 13 columns true",
+    "signed_off_by_date": "cb-api 2026-12-14 MERGE RE-SIGN at 1b84c1a7ae12db12 (head 83884bb0b, HC-4 corrected 915e93c58 merged; hash moved from 3775b1cff12457c9, register 13/13 true): git diff 759fd9cb8..HEAD read for lib/offrail-itc.js, lib/tax-copy-words.js, lib/tax-copy.js, lib/tax-lines.js, api-output-shapes.json, round-trips.budget.json. monthFor reads the purchases (HC-4) and the typed sales (IN-NEW-5) in ONE statement, UNION ALL, told apart by entry_id (null = a purchases row); each half is its own unchanged SQL (purchasesSql and typedSql, the same text the two separate reads used, with the typed half's parameters moved to $6 and $7 so $1 shop, $3 from and $4 to are shared), split in JS back into postedFrom (purchases) and typedFrom (typed). Column types hold: entry_id text (NULL::text and entry_id::text), role text, is_tax boolean (NULL::boolean and the typed boolean), minor numeric (COALESCE(SUM bigint) and SUM bigint are both numeric), back numeric (the typed half sends 0::numeric and its back is never read); the typed minor still goes through Number(). HC-4's purchases figures cannot change or be lost: the purchases half is the same query text and postedFrom/entriesFrom the same arithmetic (creditOf = a positive figure else 0 as Math.max(0, x); totals added in minor units by books-money-ops and turned to major only at the entry by fromMinor, the same values as before); if the one statement fails, the purchases are read again ALONE through entriesOf in a fresh withEntity (a new transaction, not the aborted one) and the notice says checked:false, so a failed typed half never takes the purchases credit down, and a failure of the purchases themselves still throws as before. The notice moves no figure (read-only, merged after the engine). The words: the take-back's `reversed` words now write amounts through money-words (IGST ₹180.00 instead of IGST INR 180.00): wording only, no figure; typedNotice currency may be null when the pack states none (the figure alone, no made-up currency), and the shape allows it. HC-4's withOpening reads each carried head through creditHead (a head the books carry none for is 0; itcCarriedInto returns numbers for the heads it holds), same figures. Round-trip budget back from 3 to 2 (one statement). Statuses and codes unchanged. stage2 | prior: cb-api 2026-12-14 MERGE RE-SIGN at 3775b1cff12457c9 (merge b6ab0488e of HC-4 eb08187ee, signed at f59aa2f62172060a, into IN-NEW-5 bf520ded4, signed at 1e3615acc44123a4; register on the merged tree: 13/13 true): read git diff eb08187ee HEAD and git diff bf520ded4 HEAD for lib/offrail-itc.js, lib/tax-copy.js, lib/tax-lines.js, routes/tax.js. Against HC-4: offrail-itc only ADDS (typedRows, leftOutFrom, noticeFor; the one line removed is the old module.exports), so entriesOf and the take-back are exactly as on HC-4's branch; tax-copy differs only by typedNoticeOf and the one Object.assign that adds the notice after reversed, not_in_books, expense_no_tax, tax_differs; tax-lines differs only by the typedNotInReturnOf spread in _cb and its export; routes/tax.js differs only by the typed_not_in_return spread on the answer, HC-4's shopId and reworded note stay. So carryGap, expenseBack, returnNotes and the take-back credit-note row are untouched. The notice moves no figure: it is its own read (noticeFor, shop-scoped, India only, fails to checked:false) merged onto the ledger object after the engine has built every row, and nothing reads it back into the figures. HC-4's reversed-item shape (invoice_day optional, credit_note listed) and the IN-NEW-5 typed_not_in_return object are both in api-output-shapes.json. stage2 | prior: cb-api 2026-12-14 PR(l1/gst-typed-purchase-reversal-fix-1214) RE-SIGN at f59aa2f62172060a (hash moved from 982fa58847fe59d3, 13/13 true): diff of routes/tax.js read: the handler's local me renamed shopId (every use follows, meParty untouched), the note sentence reworded (typed purchases are now added from the books); no key, gate, status or query changed. Output shape: reversed items now take invoice_day as optional (a take-back row of the typed-purchase reversal sums several purchases, no single day) and list credit_note, which the chit-path items already carried; the take-back item (chit_id, kind reversed_after_filed, credit_note, month, words) now fits the shape. Figures change in the answer (one credit-note row in the reversal month, table 4(B)(2)), shape otherwise unchanged; business rule is accounting/country's, not reviewed here. stage2 | prior: cb-api (independent reviewer, not the builder) 2026-11-12 PR#1180 stage2: C11 10c read: GET /tax/ledger gains the additive dropped_why key (fixed sentences 'Bill X: it could not be read.', no error text relayed), declared in api-output-shapes; an unreadable expense chit is named in dropped instead of losing every ITC in silence; no refusal path or status changed; 13 columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -84947,7 +84944,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/tax.js",
    "line": 198,
-   "hash": "1c8a4005f2e0fed2",
+   "hash": "84bdb9c97f432854",
    "does": "Lines with items, quantities and prices (signed-in, tax scope) -> we work out the tax on each line from the shop's catalogue and country -> the tax per line and the totals.",
    "errors": {
     "count": 0,
@@ -85052,7 +85049,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-19 batch 1121 (PR#1379 XC-1119 over 1378): the 422 NO_COUNTRY_PACK refusal now names the country in the one no-pack sentence (words only, same status and registered code); 13 columns true",
+    "signed_off_by_date": "cb-api 2026-12-14 RE-SIGN at 84bdb9c97f432854 (head fdd6fbbd8; register 13/13): diff read: the local bad is renamed malformedLine at its three uses (badLine(lines), the guard, refuse(req, res, 400, [0], [1])); the same 400 refusal through refuse, same code and words, same order. Names only. | prior: cb-api (independent re-sign, not the builder) 2026-11-19 batch 1121 (PR#1379 XC-1119 over 1378): the 422 NO_COUNTRY_PACK refusal now names the country in the one no-pack sentence (words only, same status and registered code); 13 columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
