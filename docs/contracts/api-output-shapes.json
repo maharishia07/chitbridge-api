@@ -11558,7 +11558,72 @@
               "tax_differs": {},
               "einvoice": {},
               "table13": {},
-              "payment": {}
+              "payment": {},
+              "typed_not_in_return": {
+                "type": "object",
+                "required": [
+                  "checked",
+                  "entries",
+                  "credit_notes",
+                  "tax_minor",
+                  "taxable_minor",
+                  "currency",
+                  "words"
+                ],
+                "properties": {
+                  "checked": {
+                    "type": "boolean"
+                  },
+                  "entries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "credit_notes": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "tax_minor": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "cgst": {
+                        "type": "number"
+                      },
+                      "sgst": {
+                        "type": "number"
+                      },
+                      "igst": {
+                        "type": "number"
+                      },
+                      "cess": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "taxable_minor": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "currency": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "words": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false,
             "x-closed-by": "recordings"
@@ -12234,6 +12299,71 @@
           },
           "cap_note": {
             "type": "string"
+          },
+          "typed_not_in_return": {
+            "type": "object",
+            "required": [
+              "checked",
+              "entries",
+              "credit_notes",
+              "tax_minor",
+              "taxable_minor",
+              "currency",
+              "words"
+            ],
+            "properties": {
+              "checked": {
+                "type": "boolean"
+              },
+              "entries": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "credit_notes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tax_minor": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "cgst": {
+                    "type": "number"
+                  },
+                  "sgst": {
+                    "type": "number"
+                  },
+                  "igst": {
+                    "type": "number"
+                  },
+                  "cess": {
+                    "type": "number"
+                  }
+                }
+              },
+              "taxable_minor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "currency": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
