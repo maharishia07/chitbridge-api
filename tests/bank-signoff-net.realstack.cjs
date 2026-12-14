@@ -161,6 +161,29 @@ async function main() {
     await refuse('r7', 'an entry of another shop listed: refused', [Yentry], 40000, NET_CODE);
     await refuse('r8', 'C1 listed twice: refused', [C1, C1], 100000, NET_CODE);
     await refuse('r9', 'an id that is not an id: refused', [{ entry_id: 'nope' }], 0, NET_CODE);
+    await refuse('r10', 'a bank-only fee of 25.00 (no book entry; the page counts -2500, lists nothing): refused, naming statement lines not in your books', [], -2500, NET_CODE, 'not in your books');
+    await refuse('r11', 'a true cheque C1 and a bank-only fee together (page 47500, listed 50000): refused', [C1], 47500, NET_CODE, 'not in your books');
+    const markCount = async (key) => (await withEntity(F.id, (h) => h.query("SELECT count(*)::int AS n FROM bank_rec_log WHERE entity_id = $1 AND kind = 'mark' AND line_key = $2", [F.id, key]))).rows[0].n;
+    const sendMark = (mark) => call(ownerOf(F), 'POST', '/api/books/bank/marks', { account: AF.bank.code, file_hash: FP.slice(0, 24), marks: [mark] });
+    const kfp = (n) => 'bank:' + FP.slice(0, 24) + '-' + n;
+    await kase('k1', 'the same accept sent again (a retry): 201, still ONE row, the same seq', async () => {
+      const again = await sendMark({ act: 'accept', key: kfp(1), how: 'matched', ledger: [String(M1.entry_no)] });
+      expect(again.status === 201 && String(again.body.marks[0].seq) === String(mk.body.marks[0].seq), 'answers the first row: ' + again.status + JSON.stringify(again.body).slice(0, 200));
+      expect((await markCount(kfp(1))) === 1, 'one row, not ' + (await markCount(kfp(1))));
+    });
+    await kase('k2', 'the same note twice: one row; a different note on the line: a second row', async () => {
+      const a = await sendMark({ act: 'note', key: kfp(3), text: 'chased the bank' }), b = await sendMark({ act: 'note', key: kfp(3), text: 'chased the bank' });
+      expect(a.status === 201 && b.status === 201 && (await markCount(kfp(3))) === 1, 'one note row: ' + (await markCount(kfp(3))));
+      await sendMark({ act: 'note', key: kfp(3), text: 'bank answered' });
+      expect((await markCount(kfp(3))) === 2, 'a different note is a second row: ' + (await markCount(kfp(3))));
+    });
+    await kase('k3', 'a different accept on the same line is a new row (newest wins); the same two at once never error', async () => {
+      await sendMark({ act: 'accept', key: kfp(2), how: 'matched', ledger: [String(Z.entry_no)] });
+      const other = await sendMark({ act: 'accept', key: kfp(2), how: 'matched', ledger: [String(X.entry_no)] });
+      expect(other.status === 201 && (await markCount(kfp(2))) === 2, 'two rows: ' + (await markCount(kfp(2))));
+      const both = await Promise.all([sendMark({ act: 'note', key: kfp(4), text: 'at once' }), sendMark({ act: 'note', key: kfp(4), text: 'at once' })]);
+      expect(both.every((r) => r.status === 201) && (await markCount(kfp(4))) <= 2, 'both answered; at most two equal rows (the named limit): ' + (await markCount(kfp(4))));
+    });
     await kase('s0', 'nothing was stored by the refusals', async () => expect((await rowsOf(F)).length === 0, 'rows ' + (await rowsOf(F)).length));
 
     let s1;
