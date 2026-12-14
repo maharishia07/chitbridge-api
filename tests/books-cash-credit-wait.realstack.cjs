@@ -226,6 +226,9 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       try { const CW = require('../lib/books-credit-waits'), shopRow = { country: 'AU', currency: 'AUD' }, packNov = Books.packOf(shopRow, '2026-11-01');
         const pos = await withEntity(rShop.entity, (handle) => CW.positionAt(handle, rShop.entity, shopRow, packNov, { end: '2026-11-30' }, null, shopDayAt(0, ZONE)));
         dump = ' position ' + JSON.stringify(pos.entries.map((x) => [String(x.id).slice(0, 4), x.own, x.state, x.net_minor, (x.pair || []).map((p) => [String(p.id).slice(0, 4), p.posting])])); } catch (err) { dump = ' position failed ' + err.message; }
+      try { const TB = require('../lib/books-return-tax-basis'), CW = require('../lib/books-credit-waits'), shopRow = { country: 'AU', currency: 'AUD' }, packNov = Books.packOf(shopRow, '2026-11-01');
+        const eng = await withEntity(rShop.entity, async (handle) => { const ctx = await Books.ledgerCtx(handle, rShop.entity); const o = await TB.optionsFor(handle, rShop.entity, ctx, packNov, { start: '2026-11-01', end: '2026-11-30' }); const pos = await CW.positionAt(handle, rShop.entity, shopRow, packNov, { end: '2026-11-30' }, null, shopDayAt(0, ZONE)); const before = JSON.stringify(o.opts.cash.documents.map((d) => [d.ref.slice(-4), d.held || null])); CW.applyToCash(pos, o.opts.cash, null); const res = packNov.returns.basis.attribute({ period: { start: '2026-11-01', end: '2026-11-30' }, timeline: o.opts.cash.timeline, documents: o.opts.cash.documents, allocations: o.opts.cash.allocations }); return { before, held: o.opts.cash.documents.map((d) => [d.ref.slice(-4), d.held || null, !!d.reversed]), rows: res.rows, waiting: res.waiting.map((w) => [w.ref.slice(-4), w.code]), allocs: o.opts.cash.allocations.map((a) => [String(a.doc).slice(-4), a.on, a.amount_minor, a.reversed]) }; });
+        dump += ' ENGINE ' + JSON.stringify(eng).slice(0, 1500); } catch (err) { dump += ' engine dump failed ' + err.message; }
       expect(waitOf(nov3) === '6500/4' && boxOf(nov3, '1B') === 0, '(c) October 1B ' + boxOf(octAfter3, '1B') + dump + ' November lines ' + JSON.stringify(novLines) + ' November waiting ' + waitOf(nov3) + ' 1B ' + boxOf(nov3, '1B') + ', hand 6500/4 and 0; boxes ' + JSON.stringify((nov3.boxes || []).map((x) => [x.code || x.id, x.amount_minor])) + ' items ' + JSON.stringify(((nov3.credit_waiting || {}).items || []).map((x) => [x.original_period, x.tax_minor])) + ' notes ' + JSON.stringify((nov3.notes || []).map((x) => x.words || x.text || x).slice(0, 4)).slice(0, 700));
       /* one rule when a refund has two link rows: the LATER wins (books-refund-link); the log is insert-only, so a link can never vanish */
       { const Store = require('../lib/books-store'), Link = require('../lib/books-refund-link');
@@ -283,6 +286,25 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       expect(boxOf(after, '1B') === 1500, '1B after the refund ' + boxOf(after, '1B') + ', hand 1500 (2000 claimed less the 500 handed back)');
       expect(Number(after.payable_minor) === 8500 && closePay === 8500 && Number(owed) === 8500, 'BAS / close / owed: ' + JSON.stringify([after.payable_minor, closePay, owed]) + ', hand 8500 each');
       return '1B 1500, payable 8500 on all three';
+    });
+    await kase('CASH-LATER-REFUND', 'cash, the bill HAS its tax invoice: paid and claimed in October (1B 2000); a refund of GST 5.00 dated 10 November: October unchanged, November 1B -500 (the credit handed back is taken off in the month of the refund)', async () => {
+      const ls = await freshShop(RUN + 'm', 'Cash wait later', AU);
+      ok(await j('/api/books/enable', { method: 'POST', token: ls.token }), 'books on (later)');
+      const s1 = ok(await j('/api/relationships/suppliers', { method: 'POST', token: ls.token, body: { name: 'Later supplier ' + RUN } }), 'supplier').b.supplier || {}, sid = s1.supplier_identity_id || s1.supplier_entity_id || s1.party_id || s1.id;
+      const put = (event) => Books.postEntry(null, ls.entity, event);
+      { const r = await put({ type: 'sale_bill', date: '2026-10-05', currency: 'AUD', party: null, source_chit_id: chit('0091'), by_rate: [{ rate: 10, taxable: 1000, gst: 100 }], paid: { cash: 1100 }, round_off: 0, source_ref: 'bill:' + RUN + ':ms' }); expect(r && !r.refused && !r.error, 'sale not posted'); }
+      const b = await put({ type: 'purchase_bill', ref: 'M1' + RUN, date: '2026-10-06', currency: 'AUD', party: sid, source_chit_id: chit('0092'), by_rate: [{ rate: 10, taxable: 200, gst: 20 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + ':m1' }); expect(b && !b.refused && !b.error, 'M1 not posted');
+      ok(await j('/api/books/payments', { method: 'POST', token: ls.token, body: { party_id: sid, direction: 'out', amount_minor: 22000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: '2026-10-08', client_ref: RUN + 'mpay', acknowledge: true } }), 'M1 paid in full');
+      const m1 = (await pg.query('SELECT entry_id FROM journal_entry WHERE entity_id = $1 AND source_ref = $2', [ls.entity, 'chit:' + RUN + ':m1'])).rows[0].entry_id;
+      ok(await attach(ls.token, m1, 43), 'M1 tax invoice');
+      const read = readerOf(ls.token), octBefore = await read(OCT);
+      expect(boxOf(octBefore, '1B') === 2000, 'October before 1B ' + boxOf(octBefore, '1B') + ', hand 2000');
+      const mRef = (await pg.query('SELECT p.ref FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id WHERE p.entity_id = $1 AND e.source_ref = $2 AND p.ref = p.against_ref AND p.ref_kind = $3', [ls.entity, 'chit:' + RUN + ':m1', 'bill'])).rows[0].ref;
+      ok(await j('/api/books/events', { method: 'POST', token: ls.token, body: { event: { kind: 'debit_note', date: '2026-11-10', supplier: sid, supplier_gstin: '98765432122', against_ref: String(mRef), reason: 'rate', client_ref: RUN + '-mdn', lines: [{ name: 'Refund', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'refund in November');
+      const octAfter = await read(OCT), novKey = await keyOf('2026-11-15'), nov = await read(novKey);
+      expect(boxOf(octAfter, '1B') === 2000 && Number(octAfter.payable_minor) === Number(octBefore.payable_minor), 'October moved: ' + JSON.stringify([boxOf(octAfter, '1B'), octAfter.payable_minor, octBefore.payable_minor]));
+      expect(boxOf(nov, '1B') === -500, 'November 1B ' + boxOf(nov, '1B') + ' (boxes ' + JSON.stringify((nov.boxes || []).map((x) => [x.code || x.id, x.amount_minor])) + '), hand -500');
+      return 'October 2000 unchanged, November 1B ' + boxOf(nov, '1B');
     });
     await kase('CASH-10', 'the same entries on an ACCRUAL shop read exactly as before: 1A 10000, 1B 1750, waiting 5000 in 2 entries, payable 8250', async () => {
       const acc = await freshShop(RUN + 'a', 'Accrual wait', Object.assign({}, AU, { particulars: { period: 'monthly' } }));
