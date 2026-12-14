@@ -40,10 +40,11 @@ ok('a difference keeps its sign (credit minus debit) and an addition carries it'
   assert.strictEqual(MO.diffMinor('1000', '250', 'INR'), 750);
   assert.strictEqual(MO.addMinor(-4, 10, 'INR'), 6);
 });
-ok('signMinor says the side (1, 0, -1) of a number or its text, blank is 0, a word refuses; isZeroMinor is the same reading', () => {
-  assert.deepStrictEqual([250, '250', -1, '-3', 0, -0, null, undefined, ''].map((item) => MO.signMinor(item)), [1, 1, -1, -1, 0, 0, 0, 0, 0]);
-  assert.deepStrictEqual([0, null, 1, -1].map((item) => MO.isZeroMinor(item)), [true, true, false, false]);
-  assert.strictEqual(code(() => MO.signMinor('ten')), 'MONEY_AMOUNT_INVALID');
+ok('signMinor says the side (1, 0, -1) of a whole number or its text; a blank, a fraction and a word refuse; a blank reads 0 only when the caller says so; isZeroMinor is the same reading', () => {
+  assert.deepStrictEqual([250, '250', -1, '-3', 0, '0'].map((item) => MO.signMinor(item)), [1, 1, -1, -1, 0, 0]);
+  assert.deepStrictEqual([0, '0', 1, -1].map((item) => MO.isZeroMinor(item)), [true, true, false, false]);
+  [null, undefined, '', 1.5, 'ten'].forEach((item) => assert.strictEqual(code(() => MO.signMinor(item)), 'MONEY_AMOUNT_INVALID'));
+  assert.strictEqual(MO.signMinor(null, { blank: 'zero' }), 0); /* the caller names a known line */
 });
 ok('a figure is rounded to whole minor units half AWAY from zero, both signs (what half() did for basis points)', () => {
   assert.strictEqual(MO.roundMinor(0.5, 'AUD'), 1);
