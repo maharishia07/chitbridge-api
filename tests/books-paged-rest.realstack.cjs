@@ -128,7 +128,9 @@ const noteOf = (page) => page.entries.map((item) => item.narration);
     /* its OWN registered shop (set-up as tests/ctr-234-creditnote-bill-truth.realstack.cjs: a 33AAAPK... GSTIN, a 1000 item at 18%, each bill carrying the till's invoice) so the bills leave tax rows */
     const D = await freshShop(RUN + 'd', 'Paged rest tax', REGISTERED);
     ok(await j('/api/books/enable', { method: 'POST', token: D.token }), 'books on');
-    const buyer = await customer(D, 'd'); /* a known customer: the bill posts its own entry at once (books-hooks walkinGrain), so it is a ROW of the return and not "not in books" */
+    /* WHAT PUTS A BILL IN THE RETURN: lib/tax-copy.js:386-404 (copiesFor) reads only copies for which the books hold an unreversed journal_entry (ENTRY_OF_COPY_SQL, tax-copy.js:349-351: source_ref chit:<id>.. / bill:<id> / walkin-late:<id> / a day entry covering it) dated in the month; a counter bill with NO entry is named in not_in_books (tax-copy.js:375-379), never a row.
+       A walk-in bill (no known customer, no GSTIN, not on credit) posts NOTHING until its counter's day closes (books-hooks.js:1176 walkinVerdict -> 1143 kind 'walkin'), so a registered shop with GST items alone has 0 rows. A bill with a KNOWN CUSTOMER (party_id) is posted at once as its own entry (books-hooks.js:1177 onward). So: books ON before the bills, and each bill names a known customer. */
+    const buyer = await customer(D, 'd');
     const made = ok(await j('/api/products', { method: 'POST', token: D.token, body: { item_data: { name: 'PRS tea ' + RUN, unit: 'piece', price: 1000, gst_rate: 18 } } }), 'product').b.item;
     const p = { id: made.item_id, name: 'PRS tea ' + RUN, unit: 'piece', price: 1000, gst_rate: 18 };
     /* HAND FIGURES, bill n = n x 1000 + 18%: assessable 1000 · 2000 · 3000; CGST 90 · 180 · 270; SGST 90 · 180 · 270; total 1180 · 2360 · 3540.
