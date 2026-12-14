@@ -35,7 +35,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 15;
+const EXPECTED = 23;
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const show = (what, value) => console.log('  SEE  ' + what + ' ' + JSON.stringify(value).slice(0, 1500));
@@ -115,6 +115,38 @@ async function main() {
     const boxes2 = await boxesOf();
     show('boxes after the bill is settled', boxes2.filter((x) => x[1] || x[2]));
     ok('6 the bill is fully paid (20.00 + 30.00 + 100.00): G1 150.00 and 1A 13.64', (at(boxes2, 'G1') || [])[1] === 15000 && [(at(boxes2, '1A') || [])[1], (at(boxes2, '1A') || [])[2]].includes(1364), JSON.stringify(boxes2.filter((x) => x[1] || x[2])));
+    /* 7 — a bill line of 0 or a minus amount is refused in words (billsOf), and nothing is posted */
+    const LINE4 = 'bank:' + FP + '-4', LINE5 = 'bank:' + FP + '-5';
+    const zero = await pay({ client_ref: LINE4, reference: LINE4, amount_minor: 500, allocations: [{ against_ref: billRef, amount_minor: 0 }] });
+    ok('7 a bill line of 0: 422 in words, nothing posted', zero.status === 422 && /settles nothing/.test(JSON.stringify(zero.body)), JSON.stringify([zero.status, zero.body]));
+    const minus = await pay({ client_ref: LINE5, reference: LINE5, amount_minor: 500, allocations: [{ against_ref: billRef, amount_minor: -100 }] });
+    ok('7 a bill line of -100: 422 in words, nothing posted', minus.status === 422 && /minus amount/.test(JSON.stringify(minus.body)), JSON.stringify([minus.status, minus.body]));
+    const stray = await withEntity(M.id, (h) => h.query("SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND client_ref IN ($2, $3)", [M.id, LINE4, LINE5])).then((r) => r.rows[0].n);
+    ok('7 and no payment row for either', stray === 0, stray);
+    ok('7 a text amount "3000" is refused in words (the web and the bank page send numbers)', (await pay({ client_ref: 'bank:' + FP + '-8', allocations: [{ against_ref: billRef, amount_minor: '3000' }] })).status === 422);
+
+    /* 8 — a NORMAL sales bill (sale_bill to a named customer, as a sent invoice posts it): 20.00 of 150.00 in one BAS quarter, the rest in the next */
+    const M2 = await business('n'), C2 = await business('d');
+    await withEntity(M2.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M2.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'cash' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M2.id));
+    await withEntity(M2.id, (h) => h.query("INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, nickname, added_via) VALUES ($1, $2, 'entity', $3, 'manual')", [M2.id, C2.id, 'Customer D']));
+    const own2 = ownerOf(M2);
+    ok('8 the second shop ledger is on', (await call(own2, 'POST', '/api/books/enable', {})).status === 200);
+    const chitId = crypto.randomUUID();
+    const sold = await withEntity(M2.id, async (h) => {
+      const invoice = await require(path.join(API, 'lib', 'send-money.js')).invoiceOfLines({ lines: [{ particulars: 'Goods', quantity: 1, unit: 'pc', price: 136.36, total: 136.36, list_price: 136.36, gst_rate: 10 }], sellerId: M2.id, buyerId: C2.id, business_json: { billed_at: '2026-08-10T00:00:00Z' }, currency_code: 'AUD' });
+      return require(path.join(API, 'lib', 'books.js')).postEntry(h, M2.id, { type: 'sale_bill', date: '2026-08-10', currency: 'AUD', party: C2.id, source_chit_id: chitId, source_ref: 'chit:' + chitId, by_rate: require(path.join(API, 'lib', 'books-hooks.js')).byRateOf(invoice).rows, paid: {}, round_off: 0 });
+    }).then((r) => ({ ok: true, r }), (e) => ({ ok: false, e }));
+    show('sale_bill', sold.ok ? sold.r : [sold.e && sold.e.code, sold.e && sold.e.message]);
+    ok('8 the sale_bill of 150.00 (136.36 + GST 13.64) posts', sold.ok && sold.r.entry_id, sold.ok ? '' : String(sold.e && sold.e.stack).slice(0, 600));
+    const sref = 'chit:' + chitId;
+    const payAt = (ref, amount, date) => call(own2, 'POST', '/api/books/payments', { party_id: C2.id, direction: 'in', amount_minor: amount, mode: 'bank', received_at: date, reference: ref, client_ref: ref, bank_line: true, allocations: [{ against_ref: sref, amount_minor: amount }] });
+    const p1 = await payAt('bank:' + FP + '-91', 2000, '2026-08-15'), p2 = await payAt('bank:' + FP + '-92', 13000, day);
+    ok('8 20.00 in the first quarter and 130.00 in this one both post', p1.status === 200 && p2.status === 200, JSON.stringify([p1.status, p1.body, p2.status, p2.body]).slice(0, 700));
+    const boxesFor = async (period) => ((await call(own2, 'GET', '/api/books/returns?period=' + period)).body.boxes || []).map((x) => [x.code, x.amount_minor]);
+    const q1 = await boxesFor('2026-Q1'), q2 = await boxesFor('2026-Q2');
+    show('quarter 1 and 2', [q1.filter((x) => x[1]), q2.filter((x) => x[1])]);
+    const box = (list, code) => (list.find((x) => x[0] === code) || [])[1];
+    ok('8 first quarter: G1 20.00, 1A 1.82; second quarter: G1 130.00, 1A 11.82; together 150.00 and 13.64', box(q1, 'G1') === 2000 && box(q1, '1A') === 182 && box(q2, 'G1') === 13000 && box(q2, '1A') === 1182, JSON.stringify([q1.filter((x) => x[1]), q2.filter((x) => x[1])]));
   } finally {
     server.close();
   }
