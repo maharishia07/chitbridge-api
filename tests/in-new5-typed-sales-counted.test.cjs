@@ -235,6 +235,20 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   }
   ok('the limit is the engine table\'s, not typed in our code: no 100000 or 250000 literal in typed-sales.js', !/\b(100000|250000|1,00,000|2,50,000)\b/.test(require('fs').readFileSync(path.join(API, 'lib', 'typed-sales.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')), '');
 
+
+  /* ───────── HAND EXAMPLE: the file's invoice count is LOWER than the documents the engine read (December 2026, shop and buyers in state 29) ─────────
+     The books hold SIX typed entries. FOUR are counted: INV-1 (B2B, 10,000.00 + CGST 900 + SGST 900) and INV-2 (B2CS, 2,000.00 + 180 + 180) are issued, numbered invoices; c1 (bank income 1,000.00 + 90 + 90, state 29) and
+     c2 (bank income 1,000.00 + IGST 180, state 27) are bank receipts: counted in the tax, but NO issued invoice. TWO are not counted and named: c5 (500.00 + 45 + 45) carries no tax rate; c6 (200,000.00 + IGST 36,000, state 27) is an inter-State
+     bank income over the Rs 1 lakh large-sale limit, and Table 5 lists each sale by its invoice number, which a bank receipt has none of.
+     Hand figures: taxable 10,000 + 2,000 + 1,000 + 1,000 = 14,000.00 · CGST 900 + 180 + 90 = 1,170.00 · SGST 1,170.00 · IGST 180.00 · tax 2,520.00.
+     Invoice count: the engine read 4 documents (INV-1, INV-2, c1, c2); 2 are bank receipts, so the file says 2 invoices (INV-1 to INV-2), and Table 13 lists the 2 issued ones only. */
+  const hxRows = [].concat(S1, S2, income('c1', '18', 100000, 9000, 9000, 0), income('c2', '18', 100000, 0, 0, 18000), income('c5', null, 50000, 4500, 4500, 0), income('c6', '18', 20000000, 0, 0, 3600000));
+  const hxLed = (await ledgerOf(hxRows, { parties: PARTIES, taxIds: TAXIDS, tags: [{ entry: 'c1', state: '29' }, { entry: 'c2', state: '27' }, { entry: 'c5', state: '29' }, { entry: 'c6', state: '27' }] })).led;
+  const hxG1 = T.gstr1(hxLed.ledger, hxLed.me, hxLed.bounds.period);
+  const hxOut = hxLed.ledger.output, hxIn = hxLed.ledger.typed_in_return, hxNot = hxLed.ledger.typed_not_in_return;
+  ok('HAND EXAMPLE 6 typed entries: 4 counted, 2 named (the return counts 14,000.00 taxable, CGST 1,170.00, SGST 1,170.00, IGST 180.00)', hxIn && hxIn.entries === 4 && hxNot && hxNot.entries === 2 && hxOut.taxable === 14000 && hxOut.cgst === 1170 && hxOut.sgst === 1170 && hxOut.igst === 180, JSON.stringify([hxIn, hxNot, hxOut]));
+  ok('HAND EXAMPLE the 2 not counted, each with its own reason: 1 with no tax rate (CGST 45.00 + SGST 45.00), 1 inter-State over the large-sale limit (IGST 36,000.00)', hxNot.no_rate_entries === 1 && hxNot.large_unnumbered_entries === 1 && hxNot.tax_minor.cgst === 4500 && hxNot.tax_minor.sgst === 4500 && hxNot.tax_minor.igst === 3600000, JSON.stringify(hxNot));
+  ok('HAND EXAMPLE the file says 2 invoices, not 4: the 2 bank receipts are counted in the tax and are no issued invoice; Table 13 lists INV-1 to INV-2 (2 documents)', hxG1._cb.summary.invoices === 2 && hxG1._cb.summary.taxable === 14000 && hxG1._cb.summary.tax === 2520 && JSON.stringify(hxG1.doc_issue.doc_det[0].docs[0]).indexOf('"totnum":2') > 0, JSON.stringify([hxG1._cb.summary, hxG1.doc_issue]));
   console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
   process.exitCode = fail ? 1 : 0;
 })();
