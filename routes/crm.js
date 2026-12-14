@@ -128,7 +128,11 @@ function billsInChits(rows) {
 /** the ledger's bills for this party on the caller's handle, a missing table read as none → { n, last }. `last` is the newest BILL DATE (doc_date), never the day it was recorded (created_at): a bill keyed in on 29 Nov for 12 Oct is a 12 Oct bill (CIR-R8-15, P-C). A row with no doc_date falls back to its recording day. */
 async function billsInLedger(h, owner, partyId) {
   const led = await require('../db').trySavepoint(h, () => h.query(`SELECT count(*)::int AS n, max(COALESCE(doc_date, created_at::date)) AS last FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref_kind = 'bill'`, [owner, partyId]), { rows: [] });
-  const found = led.rows[0]; return found ? { n: Number(found.n) || 0, last: found.last ? require('../lib/books-engines').ymd(found.last) : null } : { n: 0, last: null };
+  const onAccount = led.rows[0] || {};
+  const paidAtOnce = await require('../db').trySavepoint(h, () => require('../lib/customer-groups').salesOfParty(h, owner, partyId), { n: 0, last: null }); /* CRM-34: the same sales the high_value rank reads */
+  const ymd = require('../lib/books-engines').ymd;
+  const days = [onAccount.last, paidAtOnce.last].filter(Boolean).map((day) => ymd(day));
+  return { n: (Number(onAccount.n) || 0) + paidAtOnce.n, on_account: Number(onAccount.n) || 0, last: days.length ? days.sort().pop() : null };
 }
 /** a customer's programme points (reward-store, the same reader the customer's own pane uses), or null: not a customer, no programme, or the table not there yet */
 async function pointsOf(owner, party) {
@@ -171,7 +175,7 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
     /* the follow-ups: soft — before b276 the record is complete without them and says so */
     rec.migrated = true;
     rec.followups = [];
-    let ledgerBills = { n: 0, last: null };
+    let ledgerBills = { n: 0, on_account: 0, last: null };
     try {
       rec.followups = await withEntity(owner, async (h) => {
         ledgerBills = await billsInLedger(h, owner, p.party_id); /* in the SAME transaction (one trip) */
@@ -188,7 +192,7 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
         may: require('../lib/lead-may').leadMay(found.leads_ready, crmMay(req)) /* DRIFT 21: not migrated -> its sentence; else the seat's own write verdict (the POST refuses a viewer) */
       });
     /* the bills: the dearer of the chit bills and the ledger bills (the same rule the record always used on a page of the timeline), now over the WHOLE history */
-    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), last_at: crm.lastBillDay(chitBills.last, ledgerBills.last) }; /* ONE day format: a chit's ISO moment and the ledger's date are both said as YYYY-MM-DD (lib/crm.lastBillDay) */
+    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), on_account: ledgerBills.on_account || 0, last_at: crm.lastBillDay(chitBills.last, ledgerBills.last) }; /* ONE day format: a chit's ISO moment and the ledger's date are both said as YYYY-MM-DD (lib/crm.lastBillDay) */
     await crm.withUnbilled([rec], owner, byOf(req), blind); /* CRM-D7: the SAME figure the list row carries (the one sum, work-rows.sumUnbilled); absent when the shop is truncated, hidden whole for a blind reader */
     rec.may = crmMay(req); /* W2-CRM: the record's actions — write · remove — are the server's word, with the sentence */
     /* S34: the party's keys (lib/crm.js assemble, in its order: a supplier-only party has no customer or lead), then what this record adds */

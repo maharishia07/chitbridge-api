@@ -67,6 +67,16 @@ const NOT_REGISTERED = { tax: { registered: false } };
       const high = Object.entries(seg).filter(([, s]) => s === 'high_value').map(([id]) => id);
       expect(seg[who.Z.party_id] !== 'high_value' && high.length === 1 && high[0] === who.Y.party_id, 'high_value parties ' + JSON.stringify(high));
     });
+    /* the party record counts the SAME sales (CRM-34 follow-up): a cash customer is high_value AND shows the sale, never "0 bills" */
+    const recordOf = async (person) => ok(await j('/api/crm/parties/' + person.party_id, { token: A.token }), 'record ' + person.name).b.bills;
+    await kase('CRM34-e', 'Y (one cash sale of 240, no bill on account) shows 1 sale on the record, 0 on account (red before: 0)', async () => {
+      const bills = await recordOf(who.Y);
+      expect(bills.n === 1 && bills.on_account === 0, 'Y record bills ' + JSON.stringify(bills));
+    });
+    await kase('CRM34-f', 'X shows 2 (one cash sale + one bill on account), 1 on account; Z shows 1, 1 on account; a credit note is not a sale', async () => {
+      const x = await recordOf(who.X), z = await recordOf(who.Z);
+      expect(x.n === 2 && x.on_account === 1 && z.n === 1 && z.on_account === 1, 'X ' + JSON.stringify(x) + ' Z ' + JSON.stringify(z));
+    });
   } finally { await pg.end(); }
   finish('crm-34-cash-value', process.env.TRUTH_JSON || null);
 })().catch((e) => { console.error(e); process.exitCode = 1; });
