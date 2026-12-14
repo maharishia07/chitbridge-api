@@ -86,6 +86,8 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
   await refused('IN-new-5: a bank income with tax and no rate is ASKED its rate, nothing is saved', income({ client_ref: 'in-no-rate', tax_rate: undefined }), [400]);
   await refused('IN-new-5: a rate that is no number, nothing, or over 100 is asked again', income({ client_ref: 'in-bad-rate', tax_rate: 'eighteen' }), [400]);
   await refused('IN-new-5: a rate that does not fit the heads (5% stated, 18% of the net posted) is refused, nothing posted', income({ client_ref: 'in-wrong-rate', tax_rate: 5 }), [400]);
+  await refused('IN-new-5: a tax_rate WITHOUT heads or tax stays refused (never ignored)', { kind: 'other_income', class: 'sundry_income', date: D, amount: 1000, into: 'bank', tax_rate: 18, client_ref: 'in-rate-noheads' }, [400, 422]);
+  await refused('IN-new-5: a tax_rate with output_tax_minor but NO heads stays refused', income({ client_ref: 'in-rate-notheads', output_tax_heads_minor: undefined }), [400, 422]);
   await refused('heads that do not add to output_tax_minor', income({ client_ref: 'in-sum', output_tax_heads_minor: { cgst: 9000, sgst: 8000 } }), [422]);
   await refused('an odd total with equal halves cannot sum (17999 vs 9000 + 9000)', income({ client_ref: 'in-odd', output_tax_minor: 17999 }), [422]);
   await refused('CGST + SGST sent for a sale in another state', income({ client_ref: 'in-wrong-inter', place_of_supply: '29' }), [422]);
