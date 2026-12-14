@@ -2127,7 +2127,7 @@ router.post('/periods/:fy/:p/reopen', auth, owner, on, ...checked('POST /periods
   try {
     if (!/^\d{4}(-\d{2})?$/.test(req.params.fy) || !/^\d{1,2}$/.test(req.params.p)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const month = await B.reopenMonth(null, ctx(req), req.params.fy, Number(req.params.p), byOf(req), (req.body || {}).reason);
-    res.json({ ok: month.ok, fiscal_year: month.fiscal_year, period: month.period, status: month.status, ...(month.reason_cut ? { reason_cut: true } : {}) });
+    res.json({ ok: month.ok, fiscal_year: month.fiscal_year, period: month.period, status: month.status });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 /** POST /periods/:fy/:p/lock { reason, hard } · /unlock { reason } → { period: { fiscal_year, period, status } } */
@@ -2139,7 +2139,7 @@ router.post('/periods/:fy/:p/:act', auth, owner, on, ...checked('POST /periods/:
     const b = req.body || {};
     const status = act === 'unlock' ? 'open' : b.hard === true ? 'hard_locked' : 'soft_locked';
     const r = await B.setPeriod(null, ctx(req), fy, Number(p), status, byOf(req), b.reason, { amendTax: act === 'unlock' && b.amend_tax === true });
-    res.json({ ok: true, period: { fiscal_year: r.fiscal_year, period: r.period, status: r.status }, ...(r.reason_cut ? { reason_cut: true } : {}) });
+    res.json({ ok: true, period: { fiscal_year: r.fiscal_year, period: r.period, status: r.status } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2166,7 +2166,7 @@ router.post('/year/:fy/reopen', auth, owner, on, ...checked('POST /year/:fy/reop
   try {
     if (!/^\d{4}(-\d{2})?$/.test(req.params.fy)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const year = await B.reopenYear(null, ctx(req), req.params.fy, byOf(req), (req.body || {}).reason);
-    res.json({ ok: year.ok, fiscal_year: year.fiscal_year, reopened: year.reopened, ...(year.reason_cut ? { reason_cut: true } : {}) });
+    res.json({ ok: year.ok, fiscal_year: year.fiscal_year, reopened: year.reopened });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
 /** GET /year/:fy/status → { fiscal_year, closed, closed_with? { at, by, by_name, how, profit_minor? } (a closed year's evidence), can_close, can_close_if_lodged, reclosing, refusals, warnings, months, next } — what a close would say, nothing written */

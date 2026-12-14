@@ -1,8 +1,8 @@
 'use strict';
 /**
- * tests/books-change-reason.realstack.cjs — ACC-210 stage 2 on a REAL Postgres: a reopen keeps its reason once, cut once, read once (docs/critique/L1-ACC-210.md). No migration is needed or touched.
+ * tests/books-change-reason.realstack.cjs — ACC-210 stage 2 on a REAL Postgres: a reopen keeps its reason once, never cut, read once (docs/critique/L1-ACC-210.md). No migration is needed or touched.
  *   1 a closed year reopened with a 400-character reason: the change-log row and every month hold all 400 (the month copy used to cut at 300).
- *   2 a 900-character reason is cut at 500 and the answer carries reason_cut:true (a second shop).
+ *   2 a reason of 501 characters is REFUSED (BOOKS_BAD_REQUEST, both numbers in the words): no month row changed, no change-log row, the year still closed (a second shop); exactly 500 is kept whole.
  *   3 the year's latest event reads back the reopen's reason through the one reader (reopenReasonOf over store.yearLastEvent); a close written through closeWords carries it; after it nothing more is carried.
  *   4 a second reopen of the already-open year is refused ("is not closed"), so two reopens never stand between two closes.
  *   5 the lock trail (store.lockTrail → lockTrailOf) returns a reason that itself holds " — " whole.
@@ -63,8 +63,13 @@ async function main() {
   ok('3 after that close the latest event is a close: nothing more to carry', Reason.reopenReasonOf(await lastOf(E)) === null);
 
   const B = await closedShop('b');
-  const cut = await Books.reopenYear(null, B, FY, B, 'y'.repeat(900));
-  ok('2 a 900-character reason is cut at 500 and the answer says reason_cut', cut.reason_cut === true && (await lastOf(B)).new === 'open — ' + 'y'.repeat(500), JSON.stringify(cut));
+  const logRows = () => withEntity(B, (db) => db.query(`SELECT count(*)::int AS n FROM books_change_log WHERE entity_id = $1`, [B])).then((res) => res.rows[0].n);
+  const rowsBefore = await logRows();
+  const refused = await Books.reopenYear(null, B, FY, B, 'y'.repeat(501)).then(() => null, (e) => e);
+  ok('2 501 characters: refused with both numbers and the code a blank reason uses', !!refused && refused.code === 'BOOKS_BAD_REQUEST' && refused.message === 'The reason is 501 characters, 500 fit: shorten it.', refused && refused.message);
+  ok('2 nothing was written: no change-log row, every month still closed', (await logRows()) === rowsBefore && (await monthsOf(B)).every((row) => row.reason === yearPast.yearCloseReason(FY, false)));
+  const whole = await Books.reopenYear(null, B, FY, B, 'y'.repeat(500));
+  ok('2 exactly 500 is kept whole', whole.ok === true && (await lastOf(B)).new === 'open — ' + 'y'.repeat(500), JSON.stringify(whole));
 
   await withEntity(B, (db) => store.logChange(db, B, { by: B, table_name: 'fiscal_period', row_id: FY + '/4', field: 'status', old: 'hard_locked', new: Reason.joinWords('open', 'bill 7 — the supplier — twice') }));
   const trail = await withEntity(B, (db) => store.lockTrail(db, B, FY));

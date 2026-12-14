@@ -22,33 +22,44 @@ const make = (rows) => { const log = [], set = []; return { log, set, periods: a
 const closedYear = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => ({ fiscal_year: '2026-27', period: n, status: 'hard_locked', reason: 'Year close 2026-27' }));
 
 (async () => {
-  console.log('\n══ ACC-210 stage 2 — the reason is kept once, cut once, read once ══');
+  console.log('\n══ ACC-210 stage 2 — the reason is kept once, never cut, read once ══');
 
-  console.log('\n── W1 · year reopen: trimmed; the same words in the log and on every month; nothing silent ──');
+  console.log('\n── W1 · year reopen: trimmed; the same words in the log and on every month; the answer has its three keys and no more ──');
   let store = make(closedYear);
   let answer = await reopen.reopenYear({}, E, '2026-27', E, '  Auditor found a missing bill  ', store, refuse);
   ok('the log row says "open — <reason>"', store.log.some((c) => c.field === 'year_reopened' && c.new === 'open — Auditor found a missing bill'), JSON.stringify(store.log));
   ok('every month says "Reopened — <reason>"', store.set.length === closedYear.length && store.set.every((s) => s.why === 'Reopened — Auditor found a missing bill'), JSON.stringify(store.set.slice(0, 2)));
-  ok('no cut, no reason_cut key', answer.reason_cut === undefined && answer.ok === true);
+  ok('the answer keys did not change (ok, fiscal_year, reopened): no reason_cut, nothing else', JSON.stringify(Object.keys(answer)) === JSON.stringify(['ok', 'fiscal_year', 'reopened']), JSON.stringify(Object.keys(answer)));
 
-  console.log('\n── W2 · a 400-character reason: kept whole in BOTH places (the month copy cut it at 300 before, the log did not: that disagreement is gone) ──');
-  store = make(closedYear);
-  answer = await reopen.reopenYear({}, E, '2026-27', E, 'z'.repeat(400), store, refuse);
-  ok('the month copy holds all 400', store.set.every((s) => s.why === 'Reopened — ' + 'z'.repeat(400)), String(store.set[0] && store.set[0].why.length));
-  ok('the log holds all 400', store.log.some((c) => c.new === 'open — ' + 'z'.repeat(400)));
-  ok('not cut, so no reason_cut', answer.reason_cut === undefined);
+  console.log('\n── W2 · 400, exactly 500 and 500 with spaces around: kept WHOLE in both places (the month copy cut at 300 before, the log did not) ──');
+  for (const [label, typed, kept] of [['400', 'z'.repeat(400), 'z'.repeat(400)], ['exactly 500', 'q'.repeat(500), 'q'.repeat(500)], ['500 with spaces around', '   ' + 'q'.repeat(500) + '  ', 'q'.repeat(500)]]) {
+    store = make(closedYear);
+    await reopen.reopenYear({}, E, '2026-27', E, typed, store, refuse);
+    ok(label + ': the month copy holds all of it', store.set.length === closedYear.length && store.set.every((s) => s.why === 'Reopened — ' + kept), String(store.set[0] && store.set[0].why.length));
+    ok(label + ': the log holds all of it', store.log.some((c) => c.new === 'open — ' + kept));
+  }
 
-  console.log('\n── W3 · 900 characters: cut at 500 and the answer SAYS so (month reopen too) ──');
+  console.log('\n── W3 · 501 characters (after the trim): REFUSED in words with both numbers, nothing written, the year still closed — year, month, and the soft unlock ──');
+  const words501 = 'The reason is 501 characters, 500 fit: shorten it.';
   store = make(closedYear);
-  answer = await reopen.reopenYear({}, E, '2026-27', E, 'y'.repeat(900), store, refuse);
-  ok('year: cut to 500 in both places, answer says reason_cut', answer.reason_cut === true && store.log.some((c) => c.new === 'open — ' + 'y'.repeat(500)) && store.set.every((s) => s.why === 'Reopened — ' + 'y'.repeat(500)));
+  let err = await reopen.reopenYear({}, E, '2026-27', E, 'y'.repeat(501), store, refuse).then(() => null, (e) => e);
+  ok('year: refused with BOOKS_BAD_REQUEST (the code a blank reason uses) and the words', !!err && err.code === 'BOOKS_BAD_REQUEST' && err.message === words501, err && err.message);
+  ok('year: no month row changed, no change-log row, so the year still stands closed', !store.set.length && !store.log.length && closedYear.every((row) => row.status === 'hard_locked'));
+  store = make(closedYear);
+  err = await reopen.reopenYear({}, E, '2026-27', E, '   ' + 'y'.repeat(501) + '  ', store, refuse).then(() => null, (e) => e);
+  ok('year: 501 with spaces around is still refused (the count is after the trim)', !!err && err.message === words501 && !store.set.length && !store.log.length);
   const month = [{ fiscal_year: '2026-27', period: 4, status: 'hard_locked' }];
   store = make(month);
-  answer = await reopen.reopenMonth({}, E, '2026-27', 4, E, 'w'.repeat(900), store, refuse);
-  ok('month: cut to 500, answer says reason_cut', answer.reason_cut === true && store.log.some((c) => c.new === 'open — ' + 'w'.repeat(500)));
+  err = await reopen.reopenMonth({}, E, '2026-27', 4, E, 'w'.repeat(612), store, refuse).then(() => null, (e) => e);
+  ok('month: 612 characters refused with both numbers, nothing written', !!err && err.code === 'BOOKS_BAD_REQUEST' && err.message === 'The reason is 612 characters, 500 fit: shorten it.' && !store.set.length && !store.log.length, err && err.message);
   store = make(month);
   answer = await reopen.reopenMonth({}, E, '2026-27', 4, E, '  wrong month  ', store, refuse);
-  ok('month: a normal reason, trimmed, no reason_cut', answer.reason_cut === undefined && store.log.some((c) => c.new === 'open — wrong month'));
+  ok('month: a normal reason is kept, trimmed; the answer keys are ok, fiscal_year, period, status', store.log.some((c) => c.new === 'open — wrong month') && JSON.stringify(Object.keys(answer)) === JSON.stringify(['ok', 'fiscal_year', 'period', 'status']), JSON.stringify(Object.keys(answer)));
+  err = (() => { try { reopen.keptReason('open', 'u'.repeat(501), refuse); return null; } catch (e) { return e; } })();
+  ok('setPeriod (soft unlock): 501 refused before it writes, with the code the door uses for a blank one (none)', !!err && err.message === words501 && err.code === undefined, err && err.message);
+  err = (() => { try { reopen.keptReason('soft_locked', 'u'.repeat(501), refuse); return null; } catch (e) { return e; } })();
+  ok('a lock with an OPTIONAL reason: 501 refused too, never dropped', !!err && err.message === words501);
+  ok('a lock with 500 keeps it whole; a lock with none is fine', reopen.keptReason('soft_locked', 'u'.repeat(500), refuse).text.length === 500 && reopen.keptReason('soft_locked', '', refuse).text === null);
 
   console.log('\n── W4 · KEPT GUARDS: a blank reason refuses in words before anything is written; an OPEN year cannot be reopened (so two reopens never stand between two closes) ──');
   for (const blank of ['', '   ', undefined, null]) {
@@ -84,9 +95,14 @@ const closedYear = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => ({ fisc
   ok('no second indexOf(" — ") parser in books-month-advice or books.js (reversalWhy lives in books-reason and is re-exported)', !/indexOf\(' — '\)/.test(adviceSrc) && !/indexOf\(' — '\)/.test(books));
 
   console.log('\n── S1 · setPeriod (soft unlock and lock) uses the same trim, cut and join (static) ──');
-  ok('setPeriod keeps through books-reason and logs through joinWords', /keptReason\(status, reason, refuse\)/.test(books) && /joinWords\(status, reason\)/.test(books) && /kept\.cut \? \{ reason_cut: true \}/.test(books));
+  ok('setPeriod keeps through books-reason and logs through joinWords', /keptReason\(status, reason, refuse\)/.test(books) && /joinWords\(status, reason\)/.test(books));
   const routes = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8');
-  ok('the three reopen answers carry reason_cut only when cut', (routes.match(/\.\.\.\((?:month|year|r)\.reason_cut \? \{ reason_cut: true \} : \{\}\)/g) || []).length === 3);
+  ok('no reason_cut anywhere: the three reopen answers are what they were', !/reason_cut/.test(routes) && !/reason_cut/.test(books) && !/reason_cut/.test(fs.readFileSync(path.join(API, 'lib', 'books-year-reopen.js'), 'utf8')));
+  const closeAt = books.indexOf('async function closeYear') >= 0 ? books.indexOf('async function closeYear') : books.indexOf('const closeYear');
+  const closeBody = books.slice(closeAt, books.indexOf('YEARCLOSE: the owner opens the newest closed year'));
+  ok('reopened_for stays internal: no route names it, and the close answer (an explicit literal) does not carry it', !/reopened_for/.test(routes) && !/reopened_for/.test(closeBody.slice(closeBody.lastIndexOf('return {'))), String(closeAt));
+  const contract = require(path.join(API, 'lib', 'books-contract'));
+  ok('the two refusal codes the doors use are already declared for every route: 400 BOOKS_BAD_REQUEST (year, month) and 422 BOOKS_REFUSED (soft unlock, the default refuse code)', contract.REFUSALS.some((r) => r.status === 400 && /BOOKS_BAD_REQUEST/.test(r.code)) && contract.REFUSALS.some((r) => r.status === 422 && /BOOKS_REFUSED/.test(r.code)));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
