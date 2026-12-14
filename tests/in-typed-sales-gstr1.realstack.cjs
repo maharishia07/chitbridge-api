@@ -181,7 +181,17 @@ async function main() {
     /* what the shop is told */
     const told = { ledger_not_in_books: end.led.body && end.led.body.not_in_books, ledger_dropped: end.led.body && end.led.body.dropped_why, ledger_reversed: end.led.body && end.led.body.reversed, expense_no_tax: end.led.body && end.led.body.expense_no_tax,
       g1_warnings: end.one.body && end.one.body._cb && end.one.body._cb.warnings, g1_not_in_books: end.one.body && end.one.body._cb && end.one.body._cb.not_in_books, g3_warnings: end.three.body && end.three.body._cb && end.three.body._cb.warnings, g3_not_in_books: end.three.body && end.three.body._cb && end.three.body._cb.not_in_books, g3_note: end.three.body && end.three.body._cb && end.three.body._cb.note };
+    const inCb = (body) => (body && body._cb && body._cb.typed_not_in_return) || null;
+    Object.assign(told, { led_notice: (end.led.body && end.led.body.typed_not_in_return) || null, g1_notice: inCb(end.one.body), g3_notice: inCb(end.three.body) });
     console.log('  TOLD ' + JSON.stringify(told, null, 1).slice(0, 2500));
+    /* IN-NEW-5 INTERIM: the key `typed_not_in_return`, on all three answers. October holds A (sale) + E (its same-month reversal) + B + D (+ C if it posted): ALL named (a sale and its reversal count, net 0); the control chit is not typed and is not named.
+       Hand: tax per head = 900 - 900 + 180 + 135 = 315.00 (+ 270.00 if C), so 31500 minor; the books hold 405.00 and the return 90.00 per head: 315.00 is exactly the gap. taxable is null (D holds no rate). */
+    const wantEntries = posted ? 5 : 4, wantMinor = posted ? 58500 : 31500;
+    ['led_notice', 'g1_notice', 'g3_notice'].forEach((name) => {
+      const got = told[name];
+      ok('TOLD ' + name + ': typed_not_in_return names ' + wantEntries + ' entries, 1 credit note, CGST and SGST ' + wantMinor + ' minor each, taxable null, October 2026', got && got.checked === true && got.entries === wantEntries && got.credit_notes === 1 && got.tax_minor.cgst === wantMinor && got.tax_minor.sgst === wantMinor && got.taxable_minor === null && /October 2026/.test(got.words), JSON.stringify(got));
+    });
+    ok('TOLD the notice moved no figure: 3.1(a) CGST is still the control chit\'s 90.00 beside the books\' ' + money(end.books.cgst * 100) + ' (the gap named is ' + wantMinor / 100 + ' per head)', near(end.b3.camt, 90) && near(end.books.cgst - end.b3.camt, wantMinor / 100), JSON.stringify([end.b3, end.books]));
     const words = JSON.stringify(told).toLowerCase();
     const names = ['typ-a', 'typ-b', 'sale_invoice', 'typed', 'keyed', 'sundry', '11800', '11,800', '2360', '2,360'].some((w) => words.includes(w)) || /(sales?|invoices?)[^"]{0,60}(not (in|counted)|left out|missing)/.test(words);
     ok('TOLD: some answer names the typed sales the return leaves out (by number, amount or in words), so the shop is not told a short month is whole', names, 'nothing in not_in_books, dropped, warnings or the note names a typed sale; the 3B note says "off-rail purchases are not here" and is silent on sales');
