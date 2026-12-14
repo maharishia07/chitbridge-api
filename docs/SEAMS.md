@@ -9,8 +9,8 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 255 | `rows` | `crm.js` | still in them: |
-| 250 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 256 | `rows` | `crm.js` | still in them: |
+| 251 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 233 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 218 | `words` | `variant.browser.js` |  |
 | 181 | `answer` | `availability.js` | from March; then nearest. |
@@ -18,7 +18,7 @@ of file each thing is; this says what already does the job.
 | 163 | `item` | `bank-band.js` |  |
 | 157 | `money` | `bill-privacy.js` | the api's line money: |
 | 156 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 145 | `list` | `cap-flag.js` |  |
+| 146 | `list` | `cap-flag.js` |  |
 | 141 | `entry` | `books-store.js` |  |
 | 136 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 124 | `pack` | `books-store-packs.js` |  |
@@ -26,17 +26,17 @@ of file each thing is; this says what already does the job.
 | 123 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 121 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 119 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 118 | `next` | `dayopen.js` | the next thing to do — |
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
-| 116 | `next` | `dayopen.js` | the next thing to do — |
 | 115 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
-| 110 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 111 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 107 | `again` | `signin-ui.js` |  |
 | 106 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
-| 101 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 102 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 96 | `read` | `books-grant-asks.js` |  |
-| 94 | `count` | `money-check.js` | the count /health reads |
+| 95 | `count` | `money-check.js` | the count /health reads |
+| 94 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 93 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
-| 93 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 91 | `items` | `books-store.js` | PERF1: |
 | 91 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 91 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
@@ -55,11 +55,11 @@ of file each thing is; this says what already does the job.
 | 80 | `account` | `home-facts.js` | OMITTED: |
 | 79 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 77 | `named` | `bank-rec-log.js` | W15-71: |
+| 77 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 76 | `body` | `books-acting.js` | a write's body: |
 | 76 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 75 | `facts` | `bill-steps.js` | MY state_log — |
 | 75 | `shape` | `books-practice.js` | a client's practice row: |
-| 75 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 75 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 73 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 72 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
@@ -76,8 +76,8 @@ of file each thing is; this says what already does the job.
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 65 | `live` | `receivables.js` | the allocations that still count: |
 | 63 | `name` | `role-names.js` | the one word for the role |
+| 62 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 61 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
-| 61 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 60 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 60 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 58 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
@@ -163,6 +163,7 @@ of file each thing is; this says what already does the job.
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 35 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 35 | `allowed` | `trips.js` | let _idsFrom = null, |
+| 34 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 34 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 34 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
@@ -171,7 +172,6 @@ of file each thing is; this says what already does the job.
 | 34 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 34 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 33 | `figures` | `bank-demo.js` |  |
-| 33 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 33 | `post` | `books-manual.js` | POST /events — |
