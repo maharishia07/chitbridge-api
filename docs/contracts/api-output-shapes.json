@@ -12097,7 +12097,6 @@
               "required": [
                 "chit_id",
                 "kind",
-                "invoice_day",
                 "month",
                 "words"
               ],
@@ -12107,6 +12106,9 @@
                 },
                 "kind": {
                   "type": "string"
+                },
+                "credit_note": {
+                  "type": "boolean"
                 },
                 "invoice_day": {
                   "type": "string"

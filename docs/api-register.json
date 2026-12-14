@@ -6238,11 +6238,12 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-grants.js",
    "line": 121,
-   "hash": "cf91a95bf267417a",
+   "hash": "c86fdab18491a305",
    "does": "Optional filters in -> we read when auditors looked at the books -> the list of looks (owner only).",
    "errors": {
     "count": 2,
     "statuses": [
+     400,
      401,
      403,
      422,
@@ -6287,6 +6288,7 @@
     "trips_budgeted": true
    },
    "declared": [
+    400,
     401,
     403,
     422,
@@ -6332,18 +6334,18 @@
    "reported_facts": {
     "paged_read": {
      "kind": "list",
-     "mode": "none",
-     "default": 50,
+     "mode": "keyset",
+     "default": null,
      "max": 200,
-     "unasked": "bounded",
-     "via": "limitOf"
+     "unasked": "unknown",
+     "via": "schema"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 PR#(firm-connect-1138 api branch, open pending) stage2: diff read: answer adds visits[] (closed shape in api-output-shapes.json, owner-only door unchanged, looks kept byte for byte so legacy callers hold); 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-14 PAGED READS SIGN at c86fdab18491a305 (hash moved from cf91a95bf267417a, register on head 36b8fe09a: 13/13 true; error_tests now passes because api-error-tests.json lists 400, and the grants error test has the log-bad-cursor scenario): diff origin/develop...HEAD read. New answer keys total (integer, the looks under the same grant_id filter, the whole log when none) and next (string cursor or null), new query key after, inline 400 CURSOR_INVALID (registered, ERROR-CODES.md:317) thrown through the grant module's refusal and answered in the one problem shape. Old keys looks and visits and the default first page (50, at most 200, newest first) are unchanged: the rows lose only the helper columns (log_id, cursor_at, total_rows) before they are sent. The count and the next page carry the same shop and filter as the first: one filter string (grantor_entity = $1 AND optional grant_id) is used by the page, the in-statement count and the fallback count, run inside asEntity(grantor). The cursor is bounded: base64url of an exact UTC microsecond time and a log_id of 1 to 18 digits, matched by a strict regex and a date parse, else 400; it only narrows the same owner's rows (tuple compare), so a forged cursor cannot reach another shop's log. Order at DESC, log_id DESC is total. The paged reader moved verbatim to lib/books-grant-looks.js, handed the grant module's own door (one reader, no copy); looks() stays the plain list. Output shape, FIELDS.md and the contract match the code. stage2 | prior: cb-api 2026-11-28 PR#(firm-connect-1138 api branch, open pending) stage2: diff read: answer adds visits[] (closed shape in api-output-shapes.json, owner-only door unchanged, looks kept byte for byte so legacy callers hold); 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11236,7 +11238,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 636,
-   "hash": "7f2d51b6bc93f739",
+   "hash": "9e45f1a1b159f930",
    "does": "A party, a side and a filter in -> we read that party's bills with what is still owed, their age, mark and evidence flag -> one page of bills and the counts.",
    "errors": {
     "count": 1,
@@ -11340,7 +11342,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1773 rep/journey-1210 over 8d35df167: diff origin/develop...8d35df167 read (routes/books.js, lib/books-contract.js, lib/books-dues.js, lib/books-party-bills.js, lib/books-pl-columns.js, lib/books-pay-pattern.js). New query words are strict: by is an enum month|quarter on /pl, pattern an enum 1 on /dues and /party/:id/bills (a wrong value is the contract 422, an unknown key stays refused); the two hand 400s on /pl (BY_UNKNOWN, BY_ONE_YEAR) go through refuse()/problem() and are registered in docs/ERROR-CODES.md with a shopkeeper sentence; answers stay in the books reader door (forBooksDoor/forReader, so the seat cut applies to the new columns_minor and pattern figures), the pattern is a customer-side read only (never the supplier side) and reads the same netted documents as the rows; /party/:id/bills stays entity-scoped so a foreign id is still 404; no write, no money behaviour change; 13 columns pass on the register row",
+    "signed_off_by_date": "cb-api 2026-12-14 PR(l1/books-paged-reads-1214) RE-SIGN at 9e45f1a1b159f930 (head 3c81881e7; hash moved from 7f2d51b6bc93f739, register regenerated over the head: 13/13 true): diff origin/develop...HEAD read for lib/books-party-bills.js, docs/contracts/api-output-shapes.json, FIELDS.md. New answer key next (integer page number or null on the last page): nextPageOf peeks ONE row past the page of the SAME filtered, sorted list (wanted) that total and the page are cut from, so the count and the next page carry the same party, side, state and band as the first; the old keys (bills, total, page, limit, counts, owed_minor, bands, ...) and the default first page are unchanged, no second paging sum. The output shape declares next as integer or null and not required. Cost-blind supplier answer (routes/books.js:662) has no next: accepted, because it is the empty page (bills [], total 0, limit 0) with nothing to page and the key is optional in the shape; documented absent. A client that reads next as falsy gets the right answer on both; next: null there would be tidier. Gates, statuses and codes unchanged; the party is checked against the shop first as before. stage2 | prior: cb-api (independent re-sign, not the builder) 2026-12-10 PR#1773 rep/journey-1210 over 8d35df167: diff origin/develop...8d35df167 read (routes/books.js, lib/books-contract.js, lib/books-dues.js, lib/books-party-bills.js, lib/books-pl-columns.js, lib/books-pay-pattern.js). New query words are strict: by is an enum month|quarter on /pl, pattern an enum 1 on /dues and /party/:id/bills (a wrong value is the contract 422, an unknown key stays refused); the two hand 400s on /pl (BY_UNKNOWN, BY_ONE_YEAR) go through refuse()/problem() and are registered in docs/ERROR-CODES.md with a shopkeeper sentence; answers stay in the books reader door (forBooksDoor/forReader, so the seat cut applies to the new columns_minor and pattern figures), the pattern is a customer-side read only (never the supplier side) and reads the same netted documents as the rows; /party/:id/bills stays entity-scoped so a foreign id is still 404; no write, no money behaviour change; 13 columns pass on the register row",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -37232,7 +37234,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/tax.js",
    "line": 51,
-   "hash": "982fa58847fe59d3",
+   "hash": "f59aa2f62172060a",
    "does": "Signed-in shop with a month -> we total output tax, input credit and the net for that month with the rows behind them -> the monthly tax ledger.",
    "errors": {
     "count": 0,
@@ -37334,7 +37336,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-12 PR#1180 stage2: C11 10c read: GET /tax/ledger gains the additive dropped_why key (fixed sentences 'Bill X: it could not be read.', no error text relayed), declared in api-output-shapes; an unreadable expense chit is named in dropped instead of losing every ITC in silence; no refusal path or status changed; 13 columns true",
+    "signed_off_by_date": "cb-api 2026-12-14 PR(l1/gst-typed-purchase-reversal-fix-1214) RE-SIGN at f59aa2f62172060a (hash moved from 982fa58847fe59d3, 13/13 true): diff of routes/tax.js read: the handler's local me renamed shopId (every use follows, meParty untouched), the note sentence reworded (typed purchases are now added from the books); no key, gate, status or query changed. Output shape: reversed items now take invoice_day as optional (a take-back row of the typed-purchase reversal sums several purchases, no single day) and list credit_note, which the chit-path items already carried; the take-back item (chit_id, kind reversed_after_filed, credit_note, month, words) now fits the shape. Figures change in the answer (one credit-note row in the reversal month, table 4(B)(2)), shape otherwise unchanged; business rule is accounting/country's, not reviewed here. stage2 | prior: cb-api (independent reviewer, not the builder) 2026-11-12 PR#1180 stage2: C11 10c read: GET /tax/ledger gains the additive dropped_why key (fixed sentences 'Bill X: it could not be read.', no error text relayed), declared in api-output-shapes; an unreadable expense chit is named in dropped instead of losing every ITC in silence; no refusal path or status changed; 13 columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
