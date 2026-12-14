@@ -1084,7 +1084,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
 /** the bills a payment body names: { against_ref, amount_minor } with the money rounded to the shop's currency; null when the body names none */
 const allocationsOf = (body, currency) =>
   Array.isArray(body.allocations)
-    ? body.allocations.filter((item) => item && typeof item === 'object').map((item) => ({ against_ref: String(item.against_ref || ''), amount_minor: moneyOps.roundMinor(item.amount_minor, currency) }))
+    ? (require('../lib/books-input').billsShape(body.allocations), body.allocations).filter((item) => item && typeof item === 'object').map((item) => ({ against_ref: String(item.against_ref || ''), amount_minor: moneyOps.roundMinor(item.amount_minor, currency) }))
     : null;
 // @does A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).
 router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...checked('POST /payments'), require('../lib/books-approval').paymentGate, async (req, res) => {
