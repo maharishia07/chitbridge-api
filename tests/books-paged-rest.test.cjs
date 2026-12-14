@@ -23,6 +23,11 @@ const dbOf = (lookup, rows) => {
   const seen = [];
   return { seen, query: async (sql, args) => { seen.push({ sql, args }); return /row_number\(\)/.test(sql) ? { rows: lookup } : { rows: rows || [] }; } };
 };
+/** Postgres refuses a statement given a value that no $n names (42P18, seen on sit-grund 14 Dec: the Day book's page 2 answered 500), and one that names a $n it was not given: the numbers named must be exactly 1..args.length */
+const namedExactly = (sql, count) => {
+  const named = Array.from(new Set((sql.match(/\$\d+/g) || []).map((word) => Number(word.slice(1))))).sort((a, b) => a - b);
+  return JSON.stringify(named) === JSON.stringify(Array.from({ length: count }, (_, i) => i + 1));
+};
 const entriesOf = (db) => db.seen.filter((s) => !/row_number\(\)/.test(s.sql));
 
 (async () => {
@@ -46,12 +51,28 @@ const entriesOf = (db) => db.seen.filter((s) => !/row_number\(\)/.test(s.sql));
     assert.ok(/\(p\.posting_date, p\.entry_no\) < /.test(entriesOf(db)[0].sql));
   });
   await check('the page SQL part (lib/books-store-page.js) holds the maximum the store still exports, and a named set of entries is capped at it', () => {
-    const Page = require('../lib/books-store-page');
-    assert.strictEqual(Page.PAGE_MAX, Store.PAGE_MAX); assert.strictEqual(Page.PAGE_DEFAULT, Store.PAGE_DEFAULT);
+    const Page = require('../lib/books-store-page')({ max: Store.PAGE_MAX, default: Store.PAGE_DEFAULT });
+    assert.deepStrictEqual([Store.PAGE_MAX, Store.PAGE_DEFAULT], [500, 100]);
     const args = [];
-    const fragment = Page.pageSql(args, { entries: Array.from({ length: Page.PAGE_MAX + 5 }, (_, i) => 'e' + i) }, null, null);
-    assert.ok(/h\.entry_id = ANY\(\$1::uuid\[\]\)/.test(fragment) && args[0].length === Page.PAGE_MAX, 'the entries asked for are cut at the page maximum');
+    const fragment = Page.pageSql(args, { entries: Array.from({ length: Store.PAGE_MAX + 5 }, (_, i) => 'e' + i) }, null, null);
+    assert.ok(/h\.entry_id = ANY\(\$1::uuid\[\]\)/.test(fragment) && args[0].length === Store.PAGE_MAX, 'the entries asked for are cut at the page maximum');
     assert.strictEqual(Page.directionOf({ desc: true }), ' DESC'); assert.strictEqual(Page.directionOf({}), '');
+  });
+  await check('every value sent is named in the statement, for each paged read (RED: the lookup sends the account and party values a Day book never names)', async () => {
+    const PARTY = '33333333-3333-4333-8333-333333333333';
+    const asks = [{ limit: 5, page: 2 }, { limit: 5, page: 3, desc: true }, { limit: 5, page: 2, noOpening: true }, { limit: 5 }, { limit: 5, after: { date: '2026-04-05', no: 'SV/000001' } }];
+    let statements = 0;
+    for (const [account, party] of [[null, null], [ACC, null], [null, PARTY], [ACC, PARTY]]) {
+      for (const ask of asks) {
+        const db = dbOf([{ posting_date: '2026-04-10', entry_no: 'SV/000003' }]);
+        await Store.entryPage(db, ENT, '2026-04-01', '2026-04-30', account, party, ask);
+        db.seen.forEach((sent) => { statements++; assert.ok(namedExactly(sent.sql, sent.args.length), 'sent ' + sent.args.length + ' values for ' + JSON.stringify([account, party, ask]) + ': ' + sent.sql.slice(0, 200)); });
+      }
+    }
+    const cheques = dbOf([], []);
+    await Store.chequesPage(cheques, ENT, false, 2, null, 4);
+    cheques.seen.forEach((sent) => { statements++; assert.ok(namedExactly(sent.sql, sent.args.length), 'cheques: ' + sent.sql.slice(0, 200)); });
+    assert.ok(statements >= 30,'the lookups were really read: ' + statements);
   });
   await check('page 1, a sent cursor (?after=) and a named set of entries need no lookup, and a sent cursor wins', async () => {
     for (const pg of [{ limit: 3, page: 1 }, { limit: 3 }, { limit: 3, page: 4, after: { date: '2026-04-05', no: 'SV/000001' } }]) {

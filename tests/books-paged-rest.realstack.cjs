@@ -20,6 +20,7 @@
  * Run: API_BASE=http://127.0.0.1:<port> (the harness refuses anything but local or a named SIT box); listed in tests/realstack-exempt.json until the integration job names it.
  */
 const H = require('./lib/truth-harness.cjs');
+const { shopToday } = require('./lib/shop-day.cjs');
 const { j, ok, kase, skip, expect, freshShop, finish } = H;
 
 const RUN = 'prs' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -125,7 +126,7 @@ const noteOf = (page) => page.entries.map((item) => item.narration);
     const product = ok(await j('/api/products', { method: 'POST', token: C.token, body: { item_data: { name: 'PRS tea ' + RUN, unit: 'piece', price: 100 } } }), 'product').b.item;
     const p = { id: product.item_id, name: 'PRS tea ' + RUN, unit: 'piece', price: 100 };
     for (let n = 1; n <= 3; n++) ok(await j('/api/chits/send', { method: 'POST', token: C.token, body: H.bill(RUN + '-T' + n, [[p, n]], { billedAt: new Date().toISOString() }) }), 'bill ' + n);
-    const month = H.shopToday().slice(0, 7); /* the shop's own day, never the UTC one */
+    const month = shopToday().slice(0, 7); /* the shop's own day, never the UTC one */
     const get = async (extra) => ok(await j('/api/tax/ledger?month=' + month + (extra ? '&' + extra : ''), { token: C.token }), 'tax ledger ' + extra).b;
     const whole = await get('');
     if (!whole.total) return skip('TX-1', 'tax ledger rows paged', 'the month holds no tax rows for this shop (the bills left no tax chit): nothing to page');
