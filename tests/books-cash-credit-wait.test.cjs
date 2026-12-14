@@ -83,5 +83,12 @@ t('held once: the close holds back the expense only; the bill is held by pending
   assert.strictEqual(W.holdBackAt(position, '2026-10-31'), 900);
   assert.strictEqual(W.holdBackAt({ currency: 'AUD', entries: [entry('e1'), entry('e3')] }, '2026-10-31'), 1800, 'accrual: no documents, both held back, as before');
 });
+t('IN, AE and NZ: no pack of theirs carries creditWaits, so no position is read and nothing is told or moved (AU does)', () => {
+  const Books = require('../lib/books');
+  const has = (country, currency) => !!W.ruleOf(Books.packOf({ country, currency }));
+  assert.deepStrictEqual(['IN', 'AE', 'NZ'].map((c) => has(c, { IN: 'INR', AE: 'AED', NZ: 'NZD' }[c])), [false, false, false]);
+  assert.strictEqual(has('AU', 'AUD'), true);
+  W.applyToCash(null, inputsOf([doc('d1')], [alloc('d1', '2026-10-15')], { d1: 'e1' }));
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exitCode = 1;
