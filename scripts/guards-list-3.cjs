@@ -495,5 +495,7 @@ const GUARDS_PART = [
   'w4acc-bas-wages-boxes.test.cjs', // wave7 1130: enrolled (every-test-is-enrolled)
   'cat353-offer-scope-save.test.cjs', // CAT-353: an offer with an unreadable scope is refused at save
   'home-facts-network.test.cjs', // firm-connect-1138: the Home network card, owner only
+  'acc-341-close-unread-ticket.test.cjs', // ACC-341: a GST close that cannot read a payment raises one ticket and says the old base was used
+  'hc-6-still-owed-unknown.test.cjs', // HC-6: a month whose tax cannot be worked out is shown as unknown on the To do list, never 0
 ];
 module.exports = { GUARDS_PART };
