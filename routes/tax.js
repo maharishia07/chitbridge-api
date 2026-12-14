@@ -50,8 +50,8 @@ router.get('/invoice/:chit_id', auth, ...checked('GET /invoice/:chit_id'), async
 // @does Signed-in shop with a month -> we total output tax, input credit and the net for that month with the rows behind them -> the monthly tax ledger.
 router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
   try {
-    const me = ctx(req);
-    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await C.ledgerFor(me, req.query.month);
+    const shopId = ctx(req);
+    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await C.ledgerFor(shopId, req.query.month);
     res.json({
       month: bounds.month,
       period: bounds.period,
@@ -64,7 +64,7 @@ router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
       provisional: ledger.provisional,
       prior_period: T.priorPeriodOf(ledger), // ACC-224: late bills of an earlier month the books hold in this one, each with its words
       reversed: T.reversedOf(ledger), // ACC-270: bills reversed this month after an earlier month held them, with words
-      not_in_books: T.notInBooksOf(ledger), // ACC-270: counter bills the books hold no entry for, with words
+      not_in_books: T.notInBooksOf(ledger), ...T.typedNotInReturnOf(ledger), // ACC-270: counter bills the books hold no entry for, with words · IN-NEW-5: typed sales the books hold and this return leaves out (key omitted when none)
       expense_no_tax: T.expenseNoTaxOf(ledger), // ACC-269: till expenses with no ITC claimed (GST not stated / not in the books), with words
       dropped: dropped, // ACC-266 C5: copies that could not be read just now — non-empty means the month above is SHORT
       dropped_why: droppedWhy || [], // ACC-302: the words for each (the same words the GSTR 422 shows)
@@ -82,7 +82,7 @@ router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
         provisional: item.provisional,
         unrated: item.unrated
       })),
-      note: 'Computed from chits on the rail. A copy is frozen when it reaches completed; until then its figures are provisional. Off-rail purchases are not here. This is not a filing.'
+      note: 'Computed from chits on the rail. A copy is frozen when it reaches completed; until then its figures are provisional. Input tax on purchases typed into the books is added from the books. This is not a filing.'
     });
   } catch (err) {
     problem(req, res, readFault(err, req));
@@ -200,8 +200,8 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
     const body = req.body || {};
     const lines = S.normLines(body);
     if (!lines.length) return refuse(req, res, 400, 'NO_LINES', 'Send at least one line to compute tax on.');
-    const bad = badLine(lines);
-    if (bad) return refuse(req, res, 400, bad[0], bad[1]);
+    const malformedLine = badLine(lines);
+    if (malformedLine) return refuse(req, res, 400, malformedLine[0], malformedLine[1]);
     const said = S.saidInclusive(body);
     if (flagRefused(req, res, body, said)) return;
     const entity_id = auth.entityOf(req);

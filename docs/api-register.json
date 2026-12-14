@@ -5796,7 +5796,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-07 PR#1761 SIGN (head b5783c064; route hash unmoved at 705d9ff341c6b10d: register regenerated on the head reads 710 of 710 meet, 13 columns true): diff origin/develop...HEAD of routes/books-actions.js, lib/books-action.js, lib/books-action-queue.js, lib/books-action-personal.js, lib/vaultcrypto.js read. actorOf now passes owner: !actingAuditor for the owner seat and the queue and getAction hand it to viewOf; seenBy (the one gate) answers body: null for a held pay run (event body kind pay_run, a positive test) to every seat that is not the owner's, and leaves every other kind of action untouched. The key `body` stays in the closed answer (null is a value of an untyped node; no key, status or code added); web reads action bodies only as `row.body || {}` and `one.body || {}` (public/app/books-actions-view.js:50, :210), so null shows an empty detail and a plain row name, never an error. Error shape unchanged: refusals are the existing ACTION_BODY_INVALID 422, BOOKS_ACTION_NOT_SWITCHED_ON 503 and VAULT_ENC_UNCONFIGURED 503 through the books problem() path; none carries a name or an amount. The prepare, review, return and accept answers call viewOf without the owner flag, so a pay run's body is null there for everyone: the owner reads it from GET /:id. FIELDS row written for retain_until and the null body. Not judged here: b936 migration, retention, key use (cb-db, cb-compliance, cb-people). stage2 | prior: cb-api (independent re-sign, not the builder) 2026-11-19 PR#1378 stage2: diff e50388a0d..173d488d6 read per route against DECISIONS 2026-11-19 Role-cycle rule answers; RC-11 auditor reads the queue read-only (firmOrOwnerOrAuditor, no grant filter, same store check); adds review/review_state/reviewed_by/reviewed_at keys, legacy keys kept; 13 machine columns true | cb-api 2026-12-13 branch l1/books-screen-figures-1213 RE-SIGN (stage2, 13 machine columns true, route hash unmoved 705d9ff341c6b10d; the change is in lib/books-action.js, lib/books-action-queue.js, lib/books-actions-contract.js): diff origin/develop...HEAD read. Answer gains `totals` [{ currency, total_minor }] over the whole filtered queue, computed by one SUM ... GROUP BY currency on the SAME base filter as the count and the page (totalsOf), only on the queue reader (queuePage held.totals), so the To-do and Home readers are unchanged and pay nothing. OpenAPI out schema declares the key (optional, array of {currency,total_minor}); no new request key, status or code; additive, legacy keys unchanged; FIELDS row present. Read by hand, not a hash refresh.",
+    "signed_off_by_date": "cb-api 2026-12-14 ACC-447 REVIEW at 705d9ff341c6b10d (head da63e4624 on origin/develop 86cdeaa97; route hash unmoved, register regenerated over the head: 13/13 true, 0 moved, 0 not meeting; the change is in lib/books-action-queue.js): diff origin/develop...HEAD read. For the OWNER seat, ?state=waiting_accept now also returns the actions whose latest step is prepared with nobody reviewing (statesOf, the one helper); each row keeps its TRUE state (waiting_review) and says review not_reviewed in the same viewOf keys, so a client tells it apart; total is the same count. A firm person and the auditor get the state's own steps as before. The answer shape, query keys, statuses and codes are unchanged (additive in what is listed). A held pay run's body stays hidden: the only gate is actor.owner === true (viewOf and books-action-personal.seenBy), and the new owner_accept flag the To-do and Home reads pass does not set it. Business rule (the owner may accept an unreviewed action, review is never enforced) is cb-accounting's, DECISIONS 19 Nov. stage2 |prior: cb-api 2026-12-07 PR#1761 SIGN (head b5783c064; route hash unmoved at 705d9ff341c6b10d: register regenerated on the head reads 710 of 710 meet, 13 columns true): diff origin/develop...HEAD of routes/books-actions.js, lib/books-action.js, lib/books-action-queue.js, lib/books-action-personal.js, lib/vaultcrypto.js read. actorOf now passes owner: !actingAuditor for the owner seat and the queue and getAction hand it to viewOf; seenBy (the one gate) answers body: null for a held pay run (event body kind pay_run, a positive test) to every seat that is not the owner's, and leaves every other kind of action untouched. The key `body` stays in the closed answer (null is a value of an untyped node; no key, status or code added); web reads action bodies only as `row.body || {}` and `one.body || {}` (public/app/books-actions-view.js:50, :210), so null shows an empty detail and a plain row name, never an error. Error shape unchanged: refusals are the existing ACTION_BODY_INVALID 422, BOOKS_ACTION_NOT_SWITCHED_ON 503 and VAULT_ENC_UNCONFIGURED 503 through the books problem() path; none carries a name or an amount. The prepare, review, return and accept answers call viewOf without the owner flag, so a pay run's body is null there for everyone: the owner reads it from GET /:id. FIELDS row written for retain_until and the null body. Not judged here: b936 migration, retention, key use (cb-db, cb-compliance, cb-people). stage2 MERGE 2026-12-14 (develop PR#1813 merged in, 6895c15d7): develop gave the queue reader (books-action.js:486, the queue only; the To-do and Home do not ask) a totals answer key [{currency,total_minor}] from totalsOf, over the SAME base filter as total and the page, so under the owner accept list the totals count the same prepared/reviewed actions the page lists; no key, status or code else changed; the merged lib/books-action-queue.js carries statesOf and totalsOf together, route hash still 705d9ff341c6b10d. Both reviews stand on the merged code. | prior: cb-api (independent re-sign, not the builder) 2026-11-19 PR#1378 stage2: diff e50388a0d..173d488d6 read per route against DECISIONS 2026-11-19 Role-cycle rule answers; RC-11 auditor reads the queue read-only (firmOrOwnerOrAuditor, no grant filter, same store check); adds review/review_state/reviewed_by/reviewed_at keys, legacy keys kept; 13 machine columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -6238,11 +6238,12 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-grants.js",
    "line": 121,
-   "hash": "cf91a95bf267417a",
+   "hash": "c86fdab18491a305",
    "does": "Optional filters in -> we read when auditors looked at the books -> the list of looks (owner only).",
    "errors": {
     "count": 2,
     "statuses": [
+     400,
      401,
      403,
      422,
@@ -6287,6 +6288,7 @@
     "trips_budgeted": true
    },
    "declared": [
+    400,
     401,
     403,
     422,
@@ -6332,18 +6334,18 @@
    "reported_facts": {
     "paged_read": {
      "kind": "list",
-     "mode": "none",
-     "default": 50,
+     "mode": "keyset",
+     "default": null,
      "max": 200,
-     "unasked": "bounded",
-     "via": "limitOf"
+     "unasked": "unknown",
+     "via": "schema"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 PR#(firm-connect-1138 api branch, open pending) stage2: diff read: answer adds visits[] (closed shape in api-output-shapes.json, owner-only door unchanged, looks kept byte for byte so legacy callers hold); 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-14 PAGED READS SIGN at c86fdab18491a305 (hash moved from cf91a95bf267417a, register on head 36b8fe09a: 13/13 true; error_tests now passes because api-error-tests.json lists 400, and the grants error test has the log-bad-cursor scenario): diff origin/develop...HEAD read. New answer keys total (integer, the looks under the same grant_id filter, the whole log when none) and next (string cursor or null), new query key after, inline 400 CURSOR_INVALID (registered, ERROR-CODES.md:317) thrown through the grant module's refusal and answered in the one problem shape. Old keys looks and visits and the default first page (50, at most 200, newest first) are unchanged: the rows lose only the helper columns (log_id, cursor_at, total_rows) before they are sent. The count and the next page carry the same shop and filter as the first: one filter string (grantor_entity = $1 AND optional grant_id) is used by the page, the in-statement count and the fallback count, run inside asEntity(grantor). The cursor is bounded: base64url of an exact UTC microsecond time and a log_id of 1 to 18 digits, matched by a strict regex and a date parse, else 400; it only narrows the same owner's rows (tuple compare), so a forged cursor cannot reach another shop's log. Order at DESC, log_id DESC is total. The paged reader moved verbatim to lib/books-grant-looks.js, handed the grant module's own door (one reader, no copy); looks() stays the plain list. Output shape, FIELDS.md and the contract match the code. stage2 | prior: cb-api 2026-11-28 PR#(firm-connect-1138 api branch, open pending) stage2: diff read: answer adds visits[] (closed shape in api-output-shapes.json, owner-only door unchanged, looks kept byte for byte so legacy callers hold); 13 columns pass",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11236,7 +11238,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 636,
-   "hash": "7f2d51b6bc93f739",
+   "hash": "9e45f1a1b159f930",
    "does": "A party, a side and a filter in -> we read that party's bills with what is still owed, their age, mark and evidence flag -> one page of bills and the counts.",
    "errors": {
     "count": 1,
@@ -11340,7 +11342,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-10 PR#1773 rep/journey-1210 over 8d35df167: diff origin/develop...8d35df167 read (routes/books.js, lib/books-contract.js, lib/books-dues.js, lib/books-party-bills.js, lib/books-pl-columns.js, lib/books-pay-pattern.js). New query words are strict: by is an enum month|quarter on /pl, pattern an enum 1 on /dues and /party/:id/bills (a wrong value is the contract 422, an unknown key stays refused); the two hand 400s on /pl (BY_UNKNOWN, BY_ONE_YEAR) go through refuse()/problem() and are registered in docs/ERROR-CODES.md with a shopkeeper sentence; answers stay in the books reader door (forBooksDoor/forReader, so the seat cut applies to the new columns_minor and pattern figures), the pattern is a customer-side read only (never the supplier side) and reads the same netted documents as the rows; /party/:id/bills stays entity-scoped so a foreign id is still 404; no write, no money behaviour change; 13 columns pass on the register row",
+    "signed_off_by_date": "cb-api 2026-12-14 PR(l1/books-paged-reads-1214) RE-SIGN at 9e45f1a1b159f930 (head 3c81881e7; hash moved from 7f2d51b6bc93f739, register regenerated over the head: 13/13 true): diff origin/develop...HEAD read for lib/books-party-bills.js, docs/contracts/api-output-shapes.json, FIELDS.md. New answer key next (integer page number or null on the last page): nextPageOf peeks ONE row past the page of the SAME filtered, sorted list (wanted) that total and the page are cut from, so the count and the next page carry the same party, side, state and band as the first; the old keys (bills, total, page, limit, counts, owed_minor, bands, ...) and the default first page are unchanged, no second paging sum. The output shape declares next as integer or null and not required. Cost-blind supplier answer (routes/books.js:662) has no next: accepted, because it is the empty page (bills [], total 0, limit 0) with nothing to page and the key is optional in the shape; documented absent. A client that reads next as falsy gets the right answer on both; next: null there would be tidier. Gates, statuses and codes unchanged; the party is checked against the shop first as before. stage2 | prior: cb-api (independent re-sign, not the builder) 2026-12-10 PR#1773 rep/journey-1210 over 8d35df167: diff origin/develop...8d35df167 read (routes/books.js, lib/books-contract.js, lib/books-dues.js, lib/books-party-bills.js, lib/books-pl-columns.js, lib/books-pay-pattern.js). New query words are strict: by is an enum month|quarter on /pl, pattern an enum 1 on /dues and /party/:id/bills (a wrong value is the contract 422, an unknown key stays refused); the two hand 400s on /pl (BY_UNKNOWN, BY_ONE_YEAR) go through refuse()/problem() and are registered in docs/ERROR-CODES.md with a shopkeeper sentence; answers stay in the books reader door (forBooksDoor/forReader, so the seat cut applies to the new columns_minor and pattern figures), the pattern is a customer-side read only (never the supplier side) and reads the same netted documents as the rows; /party/:id/bills stays entity-scoped so a foreign id is still 404; no write, no money behaviour change; 13 columns pass on the register row",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -12698,7 +12700,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: LV-05/LV-06 (fixLV 1d696599f): an isOwner flag is handed to the todo builder so held entries are told only to the owner; same answer keys, doors and statuses. | note 2026-12-03 PR#1685 (W-14): return_due kind + stable reorder (late, due soon, tidy), same keys/doors/statuses, backward_compatible true, items node open so period/label/due/days_left pass; route hash unmoved, no re-sign",
+    "signed_off_by_date": "cb-api 2026-12-14 ACC-447 REVIEW at 0e61a15919187cd1 (head da63e4624; hash unmoved, 13/13 true): entries_to_ok items gain state (waiting_review | waiting_accept) and review (reviewed | self_reviewed | not_reviewed), the same words as the rows of GET /api/books-actions, and the list now includes unreviewed adviser actions for the owner (statesOf, one helper). Contract: the answer is an array of rows whose items are open objects in docs/contracts/api-output-shapes.json (only amount_minor, owed_minor, cost_hidden are typed, no additionalProperties false on an item) and web-api.json holds no entries_to_ok item, so the two new keys need no line there; FIELDS.md has the row. Who sees it: held is read only when the caller may OK (mayOk false gives total 0, no actions, lib/books-todo.js:439), and a held pay run keeps its body hidden from any non-owner (narration is null, the body gate is actor.owner only; the Home read passes owner_accept without owner). total_minor of a held action was already listed before this change. The Home held count is served by GET /api/facts/account (routes/facts.js, card account via readAccounts, lib/home-facts.js:234, lib/home-waiting.waitingWithHeld, the same waitingForOwner), whose hash is unmoved and whose count now includes the unreviewed ones. stage2 | prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: LV-05/LV-06 (fixLV 1d696599f): an isOwner flag is handed to the todo builder so held entries are told only to the owner; same answer keys, doors and statuses. | note 2026-12-03 PR#1685 (W-14): return_due kind + stable reorder (late, due soon, tidy), same keys/doors/statuses, backward_compatible true, items node open so period/label/due/days_left pass; route hash unmoved, no re-sign",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -25920,7 +25922,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 562,
+   "line": 560,
    "hash": "cf1d3b18bbcc525b",
    "does": "Nothing in -> we list the AI drafting skills and where each applies, from the skills table -> the list so screens can show Draft with AI.",
    "errors": {
@@ -26041,7 +26043,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 547,
+   "line": 545,
    "hash": "328373386394ebd9",
    "does": "Nothing in -> we total this shop's AI calls, tokens and spend against its credit and budget -> the usage summary.",
    "errors": {
@@ -26162,7 +26164,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 210,
+   "line": 207,
    "hash": "8df62bfce68a955b",
    "does": "A mould key in, platform operators only -> we read the sealed boilerplate with its declared sources and locale -> the mould, or not found.",
    "errors": {
@@ -26291,7 +26293,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 355,
+   "line": 352,
    "hash": "4345a64878ef69f5",
    "does": "Nothing in -> we read the commerce standards (Incoterms, UCP, FRM) held as governed sources -> the framework and its sources.",
    "errors": {
@@ -26412,8 +26414,8 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 489,
-   "hash": "32a4ff44b04b26e4",
+   "line": 486,
+   "hash": "47bb95aeec8a7f83",
    "does": "Nothing in -> we read your shop's country, currency, financial year start and whether setup is done -> the country profile.",
    "errors": {
     "count": 0,
@@ -26508,7 +26510,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-14 FIN-116 T8 RE-SIGN #2 at 32a4ff44b04b26e4 (head d2cbb95f3; route hash unmoved, register regenerated over the head: 13/13 true): diff d786d9507..HEAD read. The read answer is unchanged: tax.input_credit (true | false | null) is the same value, now through inputCreditOf moved unchanged from lib/country-setup.js to lib/tax-facts.js (country-setup.js still exports it, books-hooks.withBuyerCredit reads it from there), so GET and purchase posting still read one function. No new key, no new status. stage2 | prior: cb-api 2026-12-13 FIN-116 T8 RE-SIGN at 32a4ff44b04b26e4 (head d786d9507; route hash unmoved: routes/governance.js untouched, the change is lib-only): 13/13 unchanged; additive tax.input_credit (true | false | null) in the open tax object; PUT answer carries it too; one helper inputCreditOf shared with purchase posting (withBuyerCredit). Business rule is cb-accounting's. stage2 | prior: cb-api 2026-12-10 PR#1783 RE-SIGN at 32a4ff44b04b26e4 (head 3fdae372b; route hash unmoved: register regenerates byte-identical, ratchet --require-signed reads 0 touched, 710 of 710 meet; routes/governance.js untouched, the change is in lib/country-asks.js, lib/country-setup.js and the new lib/books-cash-ground.js): diff origin/develop...HEAD read. The read answer is unchanged in shape: asks may now list a basis_ground question (a held cash basis on pack 1.0.9) as an ordinary ask item; GET does NOT carry the warnings (only PUT does), so the setup screen must read them from the PUT answer. 13 machine columns re-read true. Not reviewed here: the eligibility rule and limits (cb-accounting / cb-country own them), who may call (unchanged: owner only on PUT). cb-api 2026-12-07 PR#1755 RE-SIGN #3 at 32a4ff44b04b26e4 (head 4657b9799; route hash unmoved: register --check reads 710 of 710 meet; the change is in the libs the route calls): diff 84ce920e8..4657b9799 of lib/country-setup.js, lib/books-fy-month.js, lib/books.js read. The save now writes setup_source through stampedSource: fy_country only when the month differs from the country pack's own (a chosen year), so a stored month equal to the pack's saves without the stamp; same single UPDATE and the same INSERT fallback with the same value, same transaction; fy_country is still internal (setupSourceOf_ strips it, the only reader that puts setup_source in an answer), so the `source` object, every key, status and error code of the route are unchanged. enablePackOf: pack0 now carries the month this country's books hold, else the registration month stamped for this country, else the pack's (no pinned line moves), then the caller's month, else pack0's; answer keys (ok, accounts_added, fiscal_year, parties_numbered) and the 422 in words when no year or money is stated are unchanged. Pinned by tests/acc468-fy-start-one-helper.test.cjs and acc468-fy-start-guard.test.cjs. 13 machine columns re-read true. Business rule (which month a year starts in) is cb-accounting's, not judged here. stage2 | prior: cb-api 2026-12-07 PR#1755 RE-SIGN #2 at 32a4ff44b04b26e4 (head 6ab36cb07; route hash unmoved: register --check reads ok, 710 of 710; the change is in the libs the route calls): diff dd7ed43b7..6ab36cb07 of lib/country-setup.js, lib/books-fy-month.js, lib/books.js, lib/books-practice.js read. writeGovernance_ still stamps setup_source.fy_country (internal jsonb key, no input or column); setupSourceOf_ is now one line (Object.fromEntries minus fy_country) with the same result, and is still the only reader that puts setup_source in an answer, so the `source` object is unchanged; unused yearStartOf removed (no caller left); profile() now sets fyAnswered with Object.defineProperty, non-enumerable like heldFlag, so no new key reaches the answer, the contract or JSON; enable() lays only a month stamped for this shop's country (stampedMonthOf), otherwise the pack's, which is the CS2 behaviour before the stamp, and the answer keys (ok, accounts_added, fiscal_year, parties_numbered) and the 422 in words when no year is stated are unchanged. Statuses and codes unchanged, the save is the same transaction and statements. Pinned by tests/acc468-fy-start-one-helper.test.cjs. 13 machine columns re-read true. Business rule (which month a year starts in) is cb-accounting's, not judged here. stage2 | prior: cb-api 2026-12-04 PR#1713 stage2 RE-SIGN at 32a4ff44b04b26e4 (route file untouched; head bcf46b003): diff origin/develop...HEAD read (lib/country-asks.js asksForShop + withoutMarker, lib/country-setup.js identityFields). asks[] drops the period and basis asks of a shop that said not registered (registered===false only; unknown keeps all); the internal afterRegistration marker is stripped before the wire (test: the internal marker afterRegistration never reaches the wire), so the answer shape is unchanged. 13 columns read true on the register (--check: 709 of 709). Rule change approved by cb-country (AU/IN/AE) and cb-accounting.",
+    "signed_off_by_date": "cb-api 2026-12-14 ACC-449 RE-SIGN at 47bb95aeec8a7f83 (hash moved from the develop sign, register on head 4ec3eed84: 13/13 true; only this route moved, the books-grant middleware change reaches no other route's hash): diff origin/develop...HEAD read for routes/governance.js, lib/registration-grant-view.js, lib/delegation.js, middleware/books-grant.js, lib/governance-contract.js, FIELDS.md. Owner's own answer unchanged: grantFront returns next() at once when there is no x-books-for header (middleware/books-grant.js:411), and the handler's only new line is `if (req.acting_for_grant) return res.json(registrationCut(setup))`; the profile read is the same. Under a grant the answer is { country:{code,name}, tax:{registered?,number?}, asked:{basis?} } built by picking named keys into new objects (keepNamed, taxKept, a basis only when cash or accrual): nothing nested is copied whole, so scheme, registered_on, input_credit, the pack, state and currency cannot leak, and a key the profile gains later is born cut; registered is present only when a real boolean (null or unsaid is absent, never false) and an empty value is absent. The read runs BEGIN READ ONLY (runStamped) and the profile only SELECTs. Refusals: a write on the registration path is 403 BOOKS_FOR_READ_ONLY (FIRM_READ_AREAS, same door as the party reads), adding a customer for a client (/api/crm/walk-ins/add) is 403 BOOKS_FOR_NOT_HERE; both codes are registered (ERROR-CODES.md:138-139); the per-place sentence is the established pattern (the same codes already carry PARTIES_READ_ONLY and the books-grant BOOKS_FOR_NOT_HERE detail while the register holds the generic title/hint), and both new sentences end with Nothing was done like the register's; the missing, ended or wrong-shop grant is the existing BOOKS_GRANT_NONE | BOOKS_GRANT_ENDED listed as a refusal (the joined-code form the contracts already use). Output shape: the grant answer is a key-subset of the owner's closed answer, so the allow-list filter passes it; the second shape is documented in FIELDS.md and the route summary but has no separate response schema in the contract (not required: same closed object). stage2 | prior: cb-api 2026-12-14 FIN-116 T8 RE-SIGN #2 at 32a4ff44b04b26e4 (head d2cbb95f3; route hash unmoved, register regenerated over the head: 13/13 true): diff d786d9507..HEAD read. The read answer is unchanged: tax.input_credit (true | false | null) is the same value, now through inputCreditOf moved unchanged from lib/country-setup.js to lib/tax-facts.js (country-setup.js still exports it, books-hooks.withBuyerCredit reads it from there), so GET and purchase posting still read one function. No new key, no new status. stage2 | prior: cb-api 2026-12-13 FIN-116 T8 RE-SIGN at 32a4ff44b04b26e4 (head d786d9507; route hash unmoved: routes/governance.js untouched, the change is lib-only): 13/13 unchanged; additive tax.input_credit (true | false | null) in the open tax object; PUT answer carries it too; one helper inputCreditOf shared with purchase posting (withBuyerCredit). Business rule is cb-accounting's. stage2 | prior: cb-api 2026-12-10 PR#1783 RE-SIGN at 32a4ff44b04b26e4 (head 3fdae372b; route hash unmoved: register regenerates byte-identical, ratchet --require-signed reads 0 touched, 710 of 710 meet; routes/governance.js untouched, the change is in lib/country-asks.js, lib/country-setup.js and the new lib/books-cash-ground.js): diff origin/develop...HEAD read. The read answer is unchanged in shape: asks may now list a basis_ground question (a held cash basis on pack 1.0.9) as an ordinary ask item; GET does NOT carry the warnings (only PUT does), so the setup screen must read them from the PUT answer. 13 machine columns re-read true. Not reviewed here: the eligibility rule and limits (cb-accounting / cb-country own them), who may call (unchanged: owner only on PUT). cb-api 2026-12-07 PR#1755 RE-SIGN #3 at 32a4ff44b04b26e4 (head 4657b9799; route hash unmoved: register --check reads 710 of 710 meet; the change is in the libs the route calls): diff 84ce920e8..4657b9799 of lib/country-setup.js, lib/books-fy-month.js, lib/books.js read. The save now writes setup_source through stampedSource: fy_country only when the month differs from the country pack's own (a chosen year), so a stored month equal to the pack's saves without the stamp; same single UPDATE and the same INSERT fallback with the same value, same transaction; fy_country is still internal (setupSourceOf_ strips it, the only reader that puts setup_source in an answer), so the `source` object, every key, status and error code of the route are unchanged. enablePackOf: pack0 now carries the month this country's books hold, else the registration month stamped for this country, else the pack's (no pinned line moves), then the caller's month, else pack0's; answer keys (ok, accounts_added, fiscal_year, parties_numbered) and the 422 in words when no year or money is stated are unchanged. Pinned by tests/acc468-fy-start-one-helper.test.cjs and acc468-fy-start-guard.test.cjs. 13 machine columns re-read true. Business rule (which month a year starts in) is cb-accounting's, not judged here. stage2 | prior: cb-api 2026-12-07 PR#1755 RE-SIGN #2 at 32a4ff44b04b26e4 (head 6ab36cb07; route hash unmoved: register --check reads ok, 710 of 710; the change is in the libs the route calls): diff dd7ed43b7..6ab36cb07 of lib/country-setup.js, lib/books-fy-month.js, lib/books.js, lib/books-practice.js read. writeGovernance_ still stamps setup_source.fy_country (internal jsonb key, no input or column); setupSourceOf_ is now one line (Object.fromEntries minus fy_country) with the same result, and is still the only reader that puts setup_source in an answer, so the `source` object is unchanged; unused yearStartOf removed (no caller left); profile() now sets fyAnswered with Object.defineProperty, non-enumerable like heldFlag, so no new key reaches the answer, the contract or JSON; enable() lays only a month stamped for this shop's country (stampedMonthOf), otherwise the pack's, which is the CS2 behaviour before the stamp, and the answer keys (ok, accounts_added, fiscal_year, parties_numbered) and the 422 in words when no year is stated are unchanged. Statuses and codes unchanged, the save is the same transaction and statements. Pinned by tests/acc468-fy-start-one-helper.test.cjs. 13 machine columns re-read true. Business rule (which month a year starts in) is cb-accounting's, not judged here. stage2 | prior: cb-api 2026-12-04 PR#1713 stage2 RE-SIGN at 32a4ff44b04b26e4 (route file untouched; head bcf46b003): diff origin/develop...HEAD read (lib/country-asks.js asksForShop + withoutMarker, lib/country-setup.js identityFields). asks[] drops the period and basis asks of a shop that said not registered (registered===false only; unknown keeps all); the internal afterRegistration marker is stripped before the wire (test: the internal marker afterRegistration never reaches the wire), so the answer shape is unchanged. 13 columns read true on the register (--check: 709 of 709). Rule change approved by cb-country (AU/IN/AE) and cb-accounting.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -26539,7 +26541,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 53,
+   "line": 50,
    "hash": "91f0cb25a0a8fdbf",
    "does": "A shop id in -> we read that shop's governed plan, overrides and exceptions, only your own or any for platform operators -> the governance record or not found.",
    "errors": {
@@ -26672,7 +26674,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 333,
+   "line": 330,
    "hash": "0bce9d98503ac909",
    "does": "Optional incoterm and cross-border flag in -> we group the export instruments by the risk each covers -> the instrument cluster.",
    "errors": {
@@ -26799,7 +26801,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 344,
+   "line": 341,
    "hash": "31b9ee010d1c6425",
    "does": "Optional incoterm and cross-border flag in -> we lay out the settlement chain stage by stage with partner and cover -> the ordered chain.",
    "errors": {
@@ -26922,7 +26924,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 303,
+   "line": 300,
    "hash": "ed18220df1d5093b",
    "does": "Optional vertical and origin in -> we work out your trade readiness for each destination with gaps -> the market readiness matrix.",
    "errors": {
@@ -27049,7 +27051,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 366,
+   "line": 363,
    "hash": "094e8e3e410dcf65",
    "does": "Nothing in -> we read your trade profile: mode, markets, sectors, adopted certificates and the vault -> the profile.",
    "errors": {
@@ -27182,7 +27184,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 467,
+   "line": 464,
    "hash": "16ad5c28a4f1437c",
    "does": "Nothing in -> we work out which markets you could reach next and what to add -> the forward roadmap of lanes.",
    "errors": {
@@ -27303,7 +27305,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 456,
+   "line": 453,
    "hash": "f5ab03811ab83248",
    "does": "Nothing in -> we resolve the clearances your own profile requires and how many you hold -> your readiness with a summary.",
    "errors": {
@@ -27424,7 +27426,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 284,
+   "line": 281,
    "hash": "bf302810e657e9d2",
    "does": "Optional destination, vertical and origin in -> we check your trade standards, for that destination if given, with guidance per gap -> your readiness and what you may do.",
    "errors": {
@@ -27557,7 +27559,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 581,
+   "line": 579,
    "hash": "f85d7225ec8248f0",
    "does": "A counterparty bridge id or user id in -> we read that party's shareable readiness passport, status and validity only, if it is you or lists you -> the passport.",
    "errors": {
@@ -27690,7 +27692,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 269,
+   "line": 266,
    "hash": "4a4d526df2fabfe7",
    "does": "A source key in -> we read that source with its typed content and owning source entity -> the source, or not found.",
    "errors": {
@@ -27817,7 +27819,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 742,
+   "line": 740,
    "hash": "2b55f80c5cd4cab5",
    "does": "A supplier handle in -> we find the latest time your shop accepted that supplier's readiness -> the acceptance or none.",
    "errors": {
@@ -27949,7 +27951,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 318,
+   "line": 315,
    "hash": "c62ac0e212831a25",
    "does": "Nothing in -> we count your counterparties, settled dealings and dispute health from your own chit copies -> your track record.",
    "errors": {
@@ -28070,7 +28072,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 406,
+   "line": 403,
    "hash": "4f285b6f37f32fe8",
    "does": "Nothing in -> we list the section types and checkable tags the vault offers -> the vault schema.",
    "errors": {
@@ -36963,7 +36965,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/tax.js",
    "line": 104,
-   "hash": "755fda8f48c5ffdb",
+   "hash": "f184201f97433319",
    "does": "Signed-in shop with a month and form gstr1 or gstr3b -> we build the return from its ledger and refuse a short month -> the offline filing JSON, to validate before filing.",
    "errors": {
     "count": 0,
@@ -37068,7 +37070,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: now behind the money-reader gate (403 declared and tested) and carries the carried ITC for gstr3b; new keys isup_rev, itc_rev, itc_inelg are in the shape with x-closed-by recordings (tool-written marks, not typed). Behaviour M-F-03 belongs to cb-accounting.",
+    "signed_off_by_date": "cb-api 2026-12-14 MERGE RE-SIGN at f184201f97433319 (head 83884bb0b; hash moved from f73167de76c2bdad, register 13/13 true): the same diff 759fd9cb8..HEAD as GET /api/tax/ledger: the purchases and typed reads are one UNION ALL statement with the purchases half unchanged and re-read alone on failure (typed notice then checked:false), the notice still moves no figure of gstr1 or gstr3b, HC-4's take-back words go through money-words (wording only), the carried-ITC withOpening reads each head through creditHead with the same figures, typed_not_in_return currency may be null (shape allows it). stage2 | prior: cb-api 2026-12-14 MERGE RE-SIGN at f73167de76c2bdad (hash unmoved by the merge; HC-4 at eb08187ee does not move this route; register on the merged tree 13/13 true): the merged lib carries HC-4's take-back (GSTR-3B 4(B)(2) credit-note row from offrail-itc entriesOf, unchanged from its own branch) AND IN-NEW-5's typed_not_in_return in _cb for gstr1 and gstr3b (spread in tax-lines only when present); the notice is read apart from the engine and moves no figure of either return, and the HC-4 diff against the merged files shows additions only. stage2 | prior: cb-api 2026-12-14 IN-NEW-5 RE-SIGN at f73167de76c2bdad (hash moved from 755fda8f48c5ffdb, register on head f39f21274: 13/13 true): same change as GET /api/tax/ledger: _cb gains typed_not_in_return for gstr1 and gstr3b (spread in only when present, India only, key omitted when nothing is left out, checked:false with null figures when the read fails); no figure of either return moves (the notice is read apart from the engine and only named in _cb; the lifted ledgerFor loop and the add/sub rename change nothing). gstr1 body keys, form query, statuses and codes unchanged. stage2 | prior: cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: now behind the money-reader gate (403 declared and tested) and carries the carried ITC for gstr3b; new keys isup_rev, itc_rev, itc_inelg are in the shape with x-closed-by recordings (tool-written marks, not typed). Behaviour M-F-03 belongs to cb-accounting.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -37202,7 +37204,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler unchanged, output shape widened: the e-invoice block gains DocDtls { Typ, No, Dt } (closed by recordings, captured), the invoice document header the engine now carries (engines v1.109.0, walk V); same statuses and gate.",
+    "signed_off_by_date": "cb-api 2026-12-14 RE-SIGN at 07bdf1285c8fc09b (head fdd6fbbd8; register 13/13): diff 4e99532c7..fdd6fbbd8 read: the local copyHeader is back to hdr at its three uses (copyOf, the 404 guard, invoiceOf/invoiceAnswer), the text I signed before the split; answer, 404 problem() and cost-blind gate unchanged. Names only. | prior: cb-api 2026-12-14 IN-NEW-5 interim RE-SIGN at 5865e0a829dd1ec5 (head 5e071ad40; register 13/13): the only change in this handler is the local rename hdr to copyHeader (copyOf, the 404 guard, invoiceOf and invoiceAnswer); same lines otherwise, same text as PR 1 c8b0d8d88 which I read. partiesFor split (customerOf, railBuyerOf, counterSaleOf) compared with c8b0d8d88: identical. Ledger and gstr hashes did not move. No business change. | prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: handler unchanged, output shape widened: the e-invoice block gains DocDtls { Typ, No, Dt } (closed by recordings, captured), the invoice document header the engine now carries (engines v1.109.0, walk V); same statuses and gate.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -37232,7 +37234,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/tax.js",
    "line": 51,
-   "hash": "982fa58847fe59d3",
+   "hash": "1b84c1a7ae12db12",
    "does": "Signed-in shop with a month -> we total output tax, input credit and the net for that month with the rows behind them -> the monthly tax ledger.",
    "errors": {
     "count": 0,
@@ -37244,10 +37246,7 @@
     ],
     "codes": []
    },
-   "reads": [
-    "identities",
-    "journal_entry"
-   ],
+   "reads": [],
    "writes": [],
    "money": false,
    "actions": [],
@@ -37334,7 +37333,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-12 PR#1180 stage2: C11 10c read: GET /tax/ledger gains the additive dropped_why key (fixed sentences 'Bill X: it could not be read.', no error text relayed), declared in api-output-shapes; an unreadable expense chit is named in dropped instead of losing every ITC in silence; no refusal path or status changed; 13 columns true",
+    "signed_off_by_date": "cb-api 2026-12-14 MERGE RE-SIGN at 1b84c1a7ae12db12 (head 83884bb0b, HC-4 corrected 915e93c58 merged; hash moved from 3775b1cff12457c9, register 13/13 true): git diff 759fd9cb8..HEAD read for lib/offrail-itc.js, lib/tax-copy-words.js, lib/tax-copy.js, lib/tax-lines.js, api-output-shapes.json, round-trips.budget.json. monthFor reads the purchases (HC-4) and the typed sales (IN-NEW-5) in ONE statement, UNION ALL, told apart by entry_id (null = a purchases row); each half is its own unchanged SQL (purchasesSql and typedSql, the same text the two separate reads used, with the typed half's parameters moved to $6 and $7 so $1 shop, $3 from and $4 to are shared), split in JS back into postedFrom (purchases) and typedFrom (typed). Column types hold: entry_id text (NULL::text and entry_id::text), role text, is_tax boolean (NULL::boolean and the typed boolean), minor numeric (COALESCE(SUM bigint) and SUM bigint are both numeric), back numeric (the typed half sends 0::numeric and its back is never read); the typed minor still goes through Number(). HC-4's purchases figures cannot change or be lost: the purchases half is the same query text and postedFrom/entriesFrom the same arithmetic (creditOf = a positive figure else 0 as Math.max(0, x); totals added in minor units by books-money-ops and turned to major only at the entry by fromMinor, the same values as before); if the one statement fails, the purchases are read again ALONE through entriesOf in a fresh withEntity (a new transaction, not the aborted one) and the notice says checked:false, so a failed typed half never takes the purchases credit down, and a failure of the purchases themselves still throws as before. The notice moves no figure (read-only, merged after the engine). The words: the take-back's `reversed` words now write amounts through money-words (IGST ₹180.00 instead of IGST INR 180.00): wording only, no figure; typedNotice currency may be null when the pack states none (the figure alone, no made-up currency), and the shape allows it. HC-4's withOpening reads each carried head through creditHead (a head the books carry none for is 0; itcCarriedInto returns numbers for the heads it holds), same figures. Round-trip budget back from 3 to 2 (one statement). Statuses and codes unchanged. stage2 | prior: cb-api 2026-12-14 MERGE RE-SIGN at 3775b1cff12457c9 (merge b6ab0488e of HC-4 eb08187ee, signed at f59aa2f62172060a, into IN-NEW-5 bf520ded4, signed at 1e3615acc44123a4; register on the merged tree: 13/13 true): read git diff eb08187ee HEAD and git diff bf520ded4 HEAD for lib/offrail-itc.js, lib/tax-copy.js, lib/tax-lines.js, routes/tax.js. Against HC-4: offrail-itc only ADDS (typedRows, leftOutFrom, noticeFor; the one line removed is the old module.exports), so entriesOf and the take-back are exactly as on HC-4's branch; tax-copy differs only by typedNoticeOf and the one Object.assign that adds the notice after reversed, not_in_books, expense_no_tax, tax_differs; tax-lines differs only by the typedNotInReturnOf spread in _cb and its export; routes/tax.js differs only by the typed_not_in_return spread on the answer, HC-4's shopId and reworded note stay. So carryGap, expenseBack, returnNotes and the take-back credit-note row are untouched. The notice moves no figure: it is its own read (noticeFor, shop-scoped, India only, fails to checked:false) merged onto the ledger object after the engine has built every row, and nothing reads it back into the figures. HC-4's reversed-item shape (invoice_day optional, credit_note listed) and the IN-NEW-5 typed_not_in_return object are both in api-output-shapes.json. stage2 | prior: cb-api 2026-12-14 PR(l1/gst-typed-purchase-reversal-fix-1214) RE-SIGN at f59aa2f62172060a (hash moved from 982fa58847fe59d3, 13/13 true): diff of routes/tax.js read: the handler's local me renamed shopId (every use follows, meParty untouched), the note sentence reworded (typed purchases are now added from the books); no key, gate, status or query changed. Output shape: reversed items now take invoice_day as optional (a take-back row of the typed-purchase reversal sums several purchases, no single day) and list credit_note, which the chit-path items already carried; the take-back item (chit_id, kind reversed_after_filed, credit_note, month, words) now fits the shape. Figures change in the answer (one credit-note row in the reversal month, table 4(B)(2)), shape otherwise unchanged; business rule is accounting/country's, not reviewed here. stage2 | prior: cb-api (independent reviewer, not the builder) 2026-11-12 PR#1180 stage2: C11 10c read: GET /tax/ledger gains the additive dropped_why key (fixed sentences 'Bill X: it could not be read.', no error text relayed), declared in api-output-shapes; an unreadable expense chit is named in dropped instead of losing every ITC in silence; no refusal path or status changed; 13 columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -71180,7 +71179,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 531,
+   "line": 529,
    "hash": "48f1a51c8f99929d",
    "does": "A skill or document type and context in -> we invoke the AI to draft a clearance document, metered to your shop -> a draft to confirm.",
    "errors": {
@@ -71315,7 +71314,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 225,
+   "line": 222,
    "hash": "1e62a3126825dff1",
    "does": "A mould key in, platform operators only -> we stamp the caller's own shop with that mould, keeping any constitution -> the adopted mould.",
    "errors": {
@@ -71448,7 +71447,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 624,
+   "line": 622,
    "hash": "6fa8504de14802cb",
    "does": "A standard and document details in -> we record a clearance your shop gathered, never accepting a verified stamp from you -> the stored clearance (owner or editor).",
    "errors": {
@@ -71579,7 +71578,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 196,
+   "line": 193,
    "hash": "4c35f4d6a5970028",
    "does": "Data and a scope in, platform operators only -> we check it against the standard and compute a verdict without changing anything -> status, gaps and notes.",
    "errors": {
@@ -71707,8 +71706,8 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 99,
-   "hash": "6c868ccf8cbde546",
+   "line": 96,
+   "hash": "1279c953c3bfc323",
    "does": "A name, e-mail, plan and overrides in, platform operators only -> we create a governed shop and its exceptions together -> the new shop.",
    "errors": {
     "count": 4,
@@ -71824,7 +71823,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api-reviewer 2026-11-05 PR#734 stage2",
+    "signed_off_by_date": "cb-api 2026-12-14 RE-SIGN at 1279c953c3bfc323 (head 17cbe8e3b; hash moved from 6c868ccf8cbde546, register 13/13): diff 93413e2a2..17cbe8e3b read. The pass-through countEntities(rootId) (its one caller) is removed and the route calls require('../lib/platform-count').governedCount(active.root_id) directly, the same function with the same argument, so the same count and the same SEC-198 platform door; no other caller remained (grep). Status codes, codes, validation and answer unchanged. No business change. | prior: cb-api-reviewer 2026-11-05 PR#734 stage2",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -71849,7 +71848,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 148,
+   "line": 145,
    "hash": "42a7f44ffff1d51c",
    "does": "A shop id in, platform operators only -> we put the shop under the active constitution for new chits, old ones stay frozen -> the new version.",
    "errors": {
@@ -71986,7 +71985,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 250,
+   "line": 247,
    "hash": "8efbaa16c9d5a5de",
    "does": "A source key, title, facet and kind in, platform operators only -> we register the source every shop's standards resolve against -> the new source.",
    "errors": {
@@ -72113,7 +72112,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 700,
+   "line": 698,
    "hash": "beb8b155a6d4c9d6",
    "does": "A supplier handle in -> we record that your shop accepted that supplier's readiness, if switched on -> the acceptance (owner or editor).",
    "errors": {
@@ -72256,7 +72255,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 650,
+   "line": 648,
    "hash": "c8a4f2851052edab",
    "does": "A registry id type and value in -> we check the id with a provider if connected, else record it as a format-checked claim -> the verdict (owner or editor).",
    "errors": {
@@ -84945,7 +84944,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/tax.js",
    "line": 198,
-   "hash": "1c8a4005f2e0fed2",
+   "hash": "84bdb9c97f432854",
    "does": "Lines with items, quantities and prices (signed-in, tax scope) -> we work out the tax on each line from the shop's catalogue and country -> the tax per line and the totals.",
    "errors": {
     "count": 0,
@@ -85050,7 +85049,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-19 batch 1121 (PR#1379 XC-1119 over 1378): the 422 NO_COUNTRY_PACK refusal now names the country in the one no-pack sentence (words only, same status and registered code); 13 columns true",
+    "signed_off_by_date": "cb-api 2026-12-14 RE-SIGN at 84bdb9c97f432854 (head fdd6fbbd8; register 13/13): diff read: the local bad is renamed malformedLine at its three uses (badLine(lines), the guard, refuse(req, res, 400, [0], [1])); the same 400 refusal through refuse, same code and words, same order. Names only. | prior: cb-api (independent re-sign, not the builder) 2026-11-19 batch 1121 (PR#1379 XC-1119 over 1378): the 422 NO_COUNTRY_PACK refusal now names the country in the one no-pack sentence (words only, same status and registered code); 13 columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -93907,7 +93906,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 502,
+   "line": 500,
    "hash": "b1ccdf3d5f97c913",
    "does": "Country, currency and year start in -> we let the owner save the shop's country setup and refresh the books switches -> the saved profile (owner only).",
    "errors": {
@@ -94039,7 +94038,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 383,
+   "line": 380,
    "hash": "dd00a6537ec84cf8",
    "does": "Trade mode, markets, sectors and supplier details in -> we save your trade profile and tell open screens it changed -> the saved profile (owner or editor).",
    "errors": {
@@ -94170,7 +94169,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 436,
+   "line": 433,
    "hash": "3956541db49b2344",
    "does": "Vault sections and the version you read in -> we save your business vault, refusing a stale version or a tax id change not confirmed -> the saved vault (owner or editor).",
    "errors": {
