@@ -11577,7 +11577,10 @@
                     ]
                   },
                   "currency": {
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "words": {
                     "type": "string"
@@ -12294,7 +12297,10 @@
                 ]
               },
               "currency": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "words": {
                 "type": "string"

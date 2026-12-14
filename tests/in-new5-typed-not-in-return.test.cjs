@@ -22,9 +22,9 @@ const IDENTITY = { identity_id: SHOP, gstn: '29AABCV7001A1ZT', display_name: 'Sh
 const MONTH = '2026-10';
 const row = (entry, role, minor, tax) => ({ entry_id: entry, role, is_tax: tax, minor: String(minor) });
 /** the typed query's rows for a month; `fails` makes that one query throw (a read that cannot be made) */
-function loadWith(typedRows, identity, fails) {
+function loadWith(typedRows, identity, fails, seen) {
   const dbPath = require.resolve(path.join(API, 'db')), tcPath = require.resolve(path.join(API, 'lib', 'tax-copy'));
-  const handle = { query: async (sql) => { if (/source_ref ~/.test(sql)) { if (fails) throw new Error('db down'); return { rows: typedRows }; } return { rows: [] }; } };
+  const handle = { query: async (sql) => { if (seen && /source_ref (~|LIKE 'ev:)/.test(sql)) seen.push(/UNION ALL/.test(sql) ? 'one' : 'alone'); if (/source_ref ~/.test(sql)) { if (fails) throw new Error('db down'); return { rows: typedRows }; } return { rows: [] }; } };
   require.cache[dbPath] = { exports: { query: async (sql) => ({ rows: /identities/.test(sql) ? [identity || IDENTITY] : [] }), withEntity: async (e, fn) => fn(handle) } };
   ['tax-copy', 'offrail-itc', 'tax-copy-words'].forEach((name) => { delete require.cache[require.resolve(path.join(API, 'lib', name))]; });
   return require(tcPath);
@@ -46,7 +46,7 @@ const D = [row('d', 'output_cgst', 13500, true), row('d', 'output_sgst', 13500, 
   ok('  and the sentence stays true at a net of nothing', pair && /2 entries in your books for October 2026, with a tax net of .0\.00, are not in this return\. 1 is a credit note or reversal, so the tax shown is the net\./.test(pair.words), pair && pair.words);
 
   const note = (await loadWith([row('n', 'output_cgst', -9000, true), row('n', 'output_sgst', -9000, true), row('n', 'sales', -100000, false)]).ledgerFor(SHOP, MONTH)).ledger.typed_not_in_return;
-  ok('a credit note alone (negative net): 1 entry, CGST -9000 SGST -9000, the words show minus', note && note.entries === 1 && note.credit_notes === 1 && note.tax_minor.cgst === -9000 && /CGST −₹90\.00 and SGST −₹90\.00, is not in this return/.test(note.words), JSON.stringify(note));
+  ok('a credit note alone (negative net): 1 entry, CGST -9000 SGST -9000, the words show minus', note && note.entries === 1 && note.credit_notes === 1 && note.tax_minor.cgst === -9000 && /CGST [-−]₹90\.00 and SGST [-−]₹90\.00, is not in this return/.test(note.words), JSON.stringify(note));
 
   const none = await loadWith([]).ledgerFor(SHOP, MONTH);
   ok('nothing typed (a shop with only chits and counter days): the key is ABSENT', !('typed_not_in_return' in none.ledger), JSON.stringify(Object.keys(none.ledger)));
@@ -58,6 +58,15 @@ const D = [row('d', 'output_cgst', 13500, true), row('d', 'output_sgst', 13500, 
 
   const broken = (await loadWith(B, null, true).ledgerFor(SHOP, MONTH)).ledger.typed_not_in_return;
   ok('a read that fails says it could not be checked: checked false, figures null (never 0, never "nothing missing")', broken && broken.checked === false && broken.entries === null && broken.tax_minor === null && broken.taxable_minor === null && /could not be checked/.test(broken.words) && /October 2026/.test(broken.words), JSON.stringify(broken));
+
+  /* SPD-48: the purchases and the typed sales are read in ONE statement; if it fails the purchases are read again alone and the notice says checked:false */
+  const seen = [], seenFail = [];
+  await loadWith(B.concat(D), null, false, seen).ledgerFor(SHOP, MONTH);
+  ok('the typed and the purchases reads go in ONE statement', seen.length === 1 && seen[0] === 'one', JSON.stringify(seen));
+  const failed = (await loadWith(B, null, true, seenFail).ledgerFor(SHOP, MONTH)).ledger;
+  ok('the one statement fails: the purchases are read again alone, the notice says checked:false', seenFail.join() === 'one,alone' && failed.typed_not_in_return && failed.typed_not_in_return.checked === false, JSON.stringify(seenFail));
+  const nothing = (await loadWith(B, Object.assign({}, IDENTITY, { country: 'AU', gstn: null }), false, []).ledgerFor(SHOP, MONTH)).ledger;
+  ok('a shop with no such return reads nothing: no key', !('typed_not_in_return' in nothing));
 
   const led = await loadWith(B.concat(D)).ledgerFor(SHOP, MONTH);
   const g1 = T.gstr1(led.ledger, led.me, led.bounds.period), g3 = T.gstr3b(led.ledger, led.me, led.bounds.period);

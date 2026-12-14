@@ -2206,7 +2206,7 @@
     },
     "GET /api/tax/gstr": {
       "file": "tax.js",
-      "trips": 3,
+      "trips": 2,
       "wire": 5,
       "fired": true,
       "status": 422,
@@ -2222,7 +2222,7 @@
     },
     "GET /api/tax/ledger": {
       "file": "tax.js",
-      "trips": 3,
+      "trips": 2,
       "wire": 5,
       "fired": true,
       "status": 200
