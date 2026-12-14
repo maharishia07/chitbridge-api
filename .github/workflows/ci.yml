@@ -208,6 +208,8 @@ jobs:
           node tools/generated-guard.cjs --base "origin/$CB_BASE_BRANCH"
       - name: Twin checkouts fall back to the PR base branch, then main (tools/twin-ref.sh; tests/twin-ref-guard.test.cjs)
         run: node tests/twin-ref-guard.test.cjs
+      - name: The allocation-reversed SQL text, one place (lib/books-allocation-sql.js; tests/books-allocation-sql.test.cjs)
+        run: node tests/books-allocation-sql.test.cjs
 
   develop-regen:
     # CIFIX (29 Nov, class 1): the generated files (docs/SEAMS.md, SEAT-MATRIX.md, API-REGISTER.md, api-register.json, api-ratchet.json, the contract results) and the sign-offs layout are
@@ -440,6 +442,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-daybook-entries-day.realstack.cjs
+      - name: BANK LINE ONCE (14 Dec) · one bank line, one live payment - a changed answer is 409 in words, a reversed line is refused, over-allocation refused, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-line-ref-once.realstack.cjs
       - name: DAYBOOK ONE READER (10 Dec) · total_minor, posted_by, needs / quiet per day on real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
