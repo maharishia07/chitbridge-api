@@ -45,7 +45,7 @@ async function taxFieldsOf(shop) {
   });
   await kase('A514-d', 'AU registered (an ABN): every tax_rate field starts on the AU pack rate, no supplier-number flag (the same rule as India; AU unchanged: its one rate)', async () => {
     const auRate = require('../lib/regulation').packFor('AU').tax.standard_rate;
-    const auReg = await freshShop(RUN + 'g', 'Au514r', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556' } });
+    const auReg = await freshShop(RUN + 'g', 'Au514r', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016' } });
     const fields = await taxFieldsOf(auReg);
     expect(fields.length > 0, 'no tax_rate field on the grid');
     fields.forEach(({ kind, field }) => expect(String(field.default) === String(auRate) && !field.default_needs_supplier_number, kind + ' starts on ' + field.default + ' flag ' + field.default_needs_supplier_number + ' (pack ' + auRate + ')'));
