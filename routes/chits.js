@@ -3943,7 +3943,13 @@ async function withFreshSupplierWait(bundle, entity_id, chit_id) {
 /** S34: what `make` builds from a map that holds something, else undefined (the key then drops out of the answer) */
 const whenFilled = (map, make) => (map && map.size ? make(map) : undefined);
 
-/** creditedOnRequest(req, entity_id, chit_id) → how much of this bill is already credited, read only on ?with=credit (RW1-27); null when not asked or when the read failed (logged, the sheet carries on without it) */
+/**
+ * creditedOnRequest(req, entity_id, chit_id) → how much of this bill is already credited, read only on ?with=credit (RW1-27)
+ *
+ * Why it is asked only on request: the chit sheet's Credit note button is the one screen that needs it, and every other open of a chit stays at its round-trip budget (w4ctr).
+ * Null when it was not asked, or when the read failed: the failure is logged (cbLog.fellBack) and the sheet carries on without the figure, the button stays and the cap judges at send.
+ * It was a ternary inside the chit read; lifted out unchanged so the handler is shorter and this has a name.
+ */
 async function creditedOnRequest(req, entity_id, chit_id) {
   if (!textOf(req.query.with).split(',').includes('credit')) return null;
   return withEntity(entity_id, (db) => creditCap.creditedOf(db, entity_id, chit_id)).catch((e) => { cbLog.fellBack('chits GET /:chit_id: credited read failed, carried on without it', e); return null; });
@@ -3951,6 +3957,10 @@ async function creditedOnRequest(req, entity_id, chit_id) {
 /**
  * chitActionsOf(req, entity_id, header, bundle, doc) → the `actions` of GET /chits/:id: the rail's verdict per action over the facts of MY copy (R01), the bill's Accept
  * (forBill), a withdrawn chit's greying (forWithdrawn), and `reprice` (ACC-323: the reprice door's own verdict, lib/invoice-issued withReprice over the facts read in the same statement)
+ *
+ * Order matters: the rail's engine answers first (viewer and commenter levels, my copy, my received status); the bill's Accept is composed from what the books wait on;
+ * a withdrawn chit greys what is left; reprice is added last, from the same row the reprice door reads, so a button shown here is never refused there.
+ * Pure: it reads nothing, every fact is already in `bundle` (one round trip for the whole chit read).
  */
 function chitActionsOf(req, entity_id, header, bundle, doc) {
   const sender = !!(header && String(header.sender_entity_id) === String(entity_id));
