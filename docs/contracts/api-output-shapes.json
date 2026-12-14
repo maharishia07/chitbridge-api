@@ -24511,10 +24511,16 @@
           },
           "rcm_minor": {
             "type": "object",
-            "required": [
-              "vat"
-            ],
             "properties": {
+              "cgst": {
+                "type": "number"
+              },
+              "sgst": {
+                "type": "number"
+              },
+              "igst": {
+                "type": "number"
+              },
               "vat": {
                 "type": "number"
               }
@@ -24524,10 +24530,16 @@
           },
           "cash_minor": {
             "type": "object",
-            "required": [
-              "vat"
-            ],
             "properties": {
+              "cgst": {
+                "type": "number"
+              },
+              "sgst": {
+                "type": "number"
+              },
+              "igst": {
+                "type": "number"
+              },
               "vat": {
                 "type": "number"
               }
@@ -24685,22 +24697,16 @@
           "still_to_pay_rcm_minor": {
             "type": "object",
             "properties": {
-              "gst_minor": {
+              "cgst": {
                 "type": "number"
               },
-              "vat_minor": {
+              "sgst": {
                 "type": "number"
               },
-              "cgst_minor": {
+              "igst": {
                 "type": "number"
               },
-              "sgst_minor": {
-                "type": "number"
-              },
-              "igst_minor": {
-                "type": "number"
-              },
-              "cess_minor": {
+              "vat": {
                 "type": "number"
               }
             },
