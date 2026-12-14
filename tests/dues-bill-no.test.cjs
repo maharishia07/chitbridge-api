@@ -1,3 +1,4 @@
+// @guard
 /**
  * dues-bill-no.test.cjs - FIN-173: every payable bill of GET /dues?side=supplier&finance=1 carries `bill_no`, the number people read (books-bill-ref.shownRefs, the ONE reader), never an ev: id.
  * HAND CASES: a typed doc_no ref (INV-7) says INV-7 · a keyed ref ev:expense:e4 says e4 (no wire prefix) · a rail bill (uuid) says its printed number · a uuid with no number but an entry says the entry number ·
@@ -34,8 +35,8 @@ const items = [bill('INV-7'), bill('ev:expense:e4'), bill('ev:expense:' + NONE),
     const base = { asOf: '2026-10-12', currency: 'INR', country: 'IN', creditDaysOf: () => 30, cheques: [], names: new Map(), chart: [], bill_nos: { 'INV-7': 'INV-7', 'ev:expense:e4': 'e4' } };
     const row = (ref) => ({ item_id: 'i-' + ref, party: 'p1', party_id: 'p1', side: 'payable', ref_kind: 'bill', kind: 'purchase', ref, against_ref: ref, amount_minor: 5000, currency: 'INR', date: '2026-09-20', due_date: '2026-10-20' });
     const view = Payables.view(Object.assign({}, base, { payable_items: [row('INV-7'), row('ev:expense:e4'), row('ev:expense:zz')] }));
-    const bills = view.by_party.p1.bills.slice().sort((a, b) => a.ref.localeCompare(b.ref));
+    const bills = view.by_party.p1.bills.slice().sort((a, b) => (a.ref < b.ref ? -1 : 1));
     assert.deepStrictEqual(bills.map((b) => [b.ref, b.bill_no]), [['INV-7', 'INV-7'], ['ev:expense:e4', 'e4'], ['ev:expense:zz', null]], 'every bill row carries bill_no; none is an ev: id');
   } finally { store.billNos = real; }
   console.log('dues-bill-no: refusal-free, 12 passed');
-})().catch((e) => { console.log('FAIL ' + e.message); process.exit(1); });
+})().catch((e) => { console.log('FAIL ' + e.message); process.exitCode = 1; });
