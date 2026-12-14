@@ -28,7 +28,7 @@
 'use strict';
 
 const API = require('../tests/lib/run-target.cjs').apiBase('prove-network-mint.js');
-const OTP = process.env.DEV_OTP || '123456';
+const FIXED_OTP = process.env.DEV_OTP || '123456';
 const SUFFIX = process.env.CB_SUFFIX || '1'; // bump for a fresh network
 const ROOT_HANDLE = 'athitest' + SUFFIX;
 
@@ -61,7 +61,7 @@ async function api(path, { method = 'GET', token, body } = {}) {
 async function shop(key, name) {
   const email = `mint-${key}-${SUFFIX}@test-cb.com`;
   await api('/api/entities/register', { method: 'POST', body: { email, display_name: name } });
-  const reply = await api('/api/entities/verify', { method: 'POST', body: { email, otp: OTP } });
+  const reply = await api('/api/entities/verify', { method: 'POST', body: { email, otp: FIXED_OTP } });
   const token = (reply.json || {}).token;
   const me = await api('/api/entities/me', { token });
   const e = (me.json && (me.json.entity || me.json)) || {};

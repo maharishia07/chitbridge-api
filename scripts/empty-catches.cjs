@@ -55,34 +55,34 @@ function closing(src, i, open, close) {
   return -1;
 }
 /** the line numbers of every silent catch in one source text */
-function silentCatches(src) {
+function silentCatches(source) {
   const at = [];
   const block = /\bcatch\s*(\(\s*[\w$]*\s*\))?\s*\{/g;
-  for (let m; (m = block.exec(src));) {
-    if (src[m.index - 1] === '.') continue;
-    const o = m.index + m[0].length - 1,
-      c = closing(src, o, '{', '}');
-    if (c > 0 && silent(src.slice(o + 1, c))) at.push(m.index);
+  for (let m; (m = block.exec(source));) {
+    if (source[m.index - 1] === '.') continue;
+    const openBrace = m.index + m[0].length - 1,
+      closeBrace = closing(source, openBrace, '{', '}');
+    if (closeBrace > 0 && silent(source.slice(openBrace + 1, closeBrace))) at.push(m.index);
   }
   const handler = /\.catch\(\s*(?:\(\s*[\w$]*\s*\)|[\w$]+|function\s*\(\s*[\w$]*\s*\))\s*(=>)?\s*/g;
-  for (let m; (m = handler.exec(src));) {
-    const pc = closing(src, m.index + 6, '(', ')');
-    if (pc < 0) continue;
-    const body = src.slice(m.index + m[0].length, pc).trim();
+  for (let m; (m = handler.exec(source));) {
+    const closeParen = closing(source, m.index + 6, '(', ')');
+    if (closeParen < 0) continue;
+    const body = source.slice(m.index + m[0].length, closeParen).trim();
     if (body.startsWith('{') && body.endsWith('}') ? silent(body.slice(1, -1)) : silent('return ' + body)) at.push(m.index);
   }
-  return at.map((item) => src.slice(0, item).split('\n').length).sort((first, second) => first - second);
+  return at.map((item) => source.slice(0, item).split('\n').length).sort((first, second) => first - second);
 }
-function files(p, out) {
-  if (fs.statSync(p).isFile()) {
-    out.push(p);
+function files(folder, out) {
+  if (fs.statSync(folder).isFile()) {
+    out.push(folder);
     return out;
   }
-  for (const f of fs.readdirSync(p, { withFileTypes: true })) {
+  for (const f of fs.readdirSync(folder, { withFileTypes: true })) {
     if (f.name === 'node_modules' || f.name.startsWith('.')) continue;
-    const q = path.join(p, f.name);
-    if (f.isDirectory()) files(q, out);
-    else if (/\.(c?js|html)$/.test(f.name)) out.push(q);
+    const childPath = path.join(folder, f.name);
+    if (f.isDirectory()) files(childPath, out);
+    else if (/\.(c?js|html)$/.test(f.name)) out.push(childPath);
   }
   return out;
 }

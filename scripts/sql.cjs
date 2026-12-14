@@ -64,33 +64,33 @@ const { Client } = require('pg');
 
 const argv = process.argv.slice(2);
 const has = (f) => argv.includes(f);
-const val = (f) => {
+const flagValue = (f) => {
   const i = argv.indexOf(f);
   return i >= 0 ? argv[i + 1] : null;
 };
-const file = argv.find((item) => !item.startsWith('-') && item !== val('--entity') && item !== val('-e'));
+const file = argv.find((item) => !item.startsWith('-') && item !== flagValue('--entity') && item !== flagValue('-e'));
 
 const WRITE = has('--write');
-const ENTITY = val('--entity');
+const ENTITY = flagValue('--entity');
 const OWNER = has('--as-owner');
-const INLINE = val('-e');
+const INLINE = flagValue('-e');
 const FORCE = has('--i-mean-it');
 
 /* ⚠️ REFUSED, NOT WARNED ABOUT. A tool that prints a warning and proceeds has taught its user to skip warnings. */
 const DESTRUCTIVE = /\b(DROP\s+(TABLE|SCHEMA|DATABASE|COLUMN)|TRUNCATE|DELETE\s+FROM)\b/i;
 
-function die(msg, code) {
+function exitWith(msg, code) {
   console.error('\n  ' + msg + '\n');
   process.exit(code == null ? 1 : code);
 }
 
 (async () => {
-  if (!INLINE && !file) die('usage: node scripts/sql.cjs <file.sql | -e "SQL"> [--entity <uuid> | --as-owner] [--write]', 2);
-  if (ENTITY && OWNER) die('--entity and --as-owner are opposite answers to "with RLS?" — pick one.', 2);
+  if (!INLINE && !file) exitWith('usage: node scripts/sql.cjs <file.sql | -e "SQL"> [--entity <uuid> | --as-owner] [--write]', 2);
+  if (ENTITY && OWNER) exitWith('--entity and --as-owner are opposite answers to "with RLS?" — pick one.', 2);
   /* ⚠️ ASKED BEFORE ANYTHING IS OPENED. Which side of RLS this runs on is a decision, not an environment problem,
      and answering it after a failed connection buries a usage error under whatever the network happened to say. */
   if (!ENTITY && !OWNER)
-    die(
+    exitWith(
       'say which side of RLS this runs on:\n' +
         '    --entity <uuid>   WITH RLS    · for data — the database refuses a row that lands in the wrong shop\n' +
         '    --as-owner        WITHOUT RLS · for structure (CREATE, ALTER, GRANT), which needs ownership',
@@ -102,11 +102,11 @@ function die(msg, code) {
 
   /* ⚠️ REFUSED BEFORE A CONNECTION IS OPENED. Whether a file drops a table is a property of the FILE — checking
      it after connecting to production means the dangerous case is the one that has already reached the door. */
-  if (DESTRUCTIVE.test(sql) && !FORCE) die('this file DROPs, TRUNCATEs or DELETEs. Read it, decide, then re-run with --i-mean-it.', 5);
+  if (DESTRUCTIVE.test(sql) && !FORCE) exitWith('this file DROPs, TRUNCATEs or DELETEs. Read it, decide, then re-run with --i-mean-it.', 5);
 
   const url = process.env.DATABASE_URL;
   if (!url || /\[YOUR-REF\]|<.*>/.test(url))
-    die(
+    exitWith(
       'DATABASE_URL in chitbridge-api/.env is still the placeholder — there is no database to reach from here.\n' +
         '  Paste the real connection string (Supabase → Project Settings → Database → Connection string → URI)\n' +
         '  into .env yourself. It is a credential: put it there by hand, and it is already gitignored.',
@@ -117,12 +117,12 @@ function die(msg, code) {
   try {
     await c.connect();
   } catch (e) {
-    die('could not connect: ' + e.message, 3);
+    exitWith('could not connect: ' + e.message, 3);
   }
 
   /* ⭐ ALWAYS ANSWERED, NEVER ASSUMED — the standing rule is to say WITH or WITHOUT RLS unprompted */
-  const who = (await c.query(`SELECT current_user, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user`)).rows[0] || {};
-  const bypasses = !!(who.rolsuper || who.rolbypassrls);
+  const whoAmI = (await c.query(`SELECT current_user, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user`)).rows[0] || {};
+  const bypasses = !!(whoAmI.rolsuper || whoAmI.rolbypassrls);
 
   /**
    * ⚠️⚠️ THE CONNECTION GOES THROUGH A POOLER, AND THAT CHANGES HOW THE ENTITY MUST BE SET.
@@ -146,26 +146,26 @@ function die(msg, code) {
        file, so anything that is not a uuid is refused rather than escaped — the narrow rule, not the clever one. */
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ENTITY)) {
       await c.end();
-      die('--entity must be a uuid; got "' + ENTITY + '"', 2);
+      exitWith('--entity must be a uuid; got "' + ENTITY + '"', 2);
     }
     /* the role has to be one this connection may assume — checked here, where the failure is still cheap */
-    const may = (
+    const privileges = (
       await c.query(
         `SELECT rolsuper, rolbypassrls, pg_has_role(current_user, 'cb_app', 'MEMBER') AS may
          FROM pg_roles WHERE rolname = 'cb_app'`
       )
     ).rows[0];
-    if (!may) {
+    if (!privileges) {
       await c.end();
-      die('there is no cb_app role on this database.', 4);
+      exitWith('there is no cb_app role on this database.', 4);
     }
-    if (may.rolsuper || may.rolbypassrls) {
+    if (privileges.rolsuper || privileges.rolbypassrls) {
       await c.end();
-      die('cb_app bypasses RLS — then nothing on this platform is isolated. Stop and check the role.', 4);
+      exitWith('cb_app bypasses RLS — then nothing on this platform is isolated. Stop and check the role.', 4);
     }
-    if (!may.may && who.current_user !== 'cb_app') {
+    if (!privileges.may && whoAmI.current_user !== 'cb_app') {
       await c.end();
-      die('this connection (' + who.current_user + ') may not SET ROLE cb_app.', 4);
+      exitWith('this connection (' + whoAmI.current_user + ') may not SET ROLE cb_app.', 4);
     }
     /* ⚠️ SET ROLE FIRST, THEN THE ENTITY. The other order sets a variable nothing is reading yet, and a variable
        set for a role that bypasses RLS is decoration. Both ride at the head of the batch below. */
@@ -180,12 +180,12 @@ function die(msg, code) {
      * WITH RLS, and printing "WITHOUT RLS" because a flag was passed would be the exact lie this script exists to
      * prevent. The line is derived from what the DATABASE said, never from what was typed.
      */
-    mode = who.current_user + (bypasses ? ' (superuser / bypassrls)' : ' (NOSUPERUSER · NOBYPASSRLS)');
+    mode = whoAmI.current_user + (bypasses ? ' (superuser / bypassrls)' : ' (NOSUPERUSER · NOBYPASSRLS)');
     rls = bypasses ? 'WITHOUT RLS' : 'WITH RLS';
     if (!bypasses)
       console.log(
         '\n  ⚠ --as-owner was asked for, but ' +
-          who.current_user +
+          whoAmI.current_user +
           ' does not bypass RLS.\n' +
           '    Policies still apply, and DDL on tables it does not own will be refused. This connection cannot do\n' +
           '    structure — that stays a Supabase-editor job, which is the gate working rather than a fault.'
@@ -301,13 +301,13 @@ function die(msg, code) {
     const results = (Array.isArray(out) ? out : [out]).slice(prelude ? 2 : 0); /* hide the prelude's own results */
     results.forEach((item, index) => {
       if (!item) return;
-      const n = String(index + 1).padStart(2, ' ');
+      const rowNumber = String(index + 1).padStart(2, ' ');
       if (item.command === 'SELECT' && item.rows && item.rows.length) {
-        console.log('  ' + n + '  SELECT → ' + item.rows.length + ' row(s)');
+        console.log('  ' + rowNumber + '  SELECT → ' + item.rows.length + ' row(s)');
         console.table(item.rows.slice(0, 20));
         if (item.rows.length > 20) console.log('      … ' + (item.rows.length - 20) + ' more');
       } else {
-        console.log('  ' + n + '  ' + (item.command || '?') + (item.rowCount != null ? ' ' + item.rowCount : ''));
+        console.log('  ' + rowNumber + '  ' + (item.command || '?') + (item.rowCount != null ? ' ' + item.rowCount : ''));
       }
     });
     console.log('\n  ▸ done · ' + rls + '\n');

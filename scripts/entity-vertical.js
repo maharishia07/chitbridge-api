@@ -20,11 +20,11 @@ function check(n, ok, d) {
     console.log('  ✗ ' + n + (d ? '  — ' + d : ''));
   }
 }
-async function api(m, p, { token, key, body } = {}) {
-  const h = { 'Content-Type': 'application/json' };
-  if (token) h.Authorization = 'Bearer ' + token;
-  if (key) h['X-Bridge-Key'] = key;
-  const reply = await fetch(BASE + p, { method: m, headers: h, body: body ? JSON.stringify(body) : undefined });
+async function api(method, apiPath, { token, key, body } = {}) {
+  const jsonHeaders = { 'Content-Type': 'application/json' };
+  if (token) jsonHeaders.Authorization = 'Bearer ' + token;
+  if (key) jsonHeaders['X-Bridge-Key'] = key;
+  const reply = await fetch(BASE + apiPath, { method: method, headers: jsonHeaders, body: body ? JSON.stringify(body) : undefined });
   let j = null;
   try {
     j = await reply.json();
@@ -50,16 +50,16 @@ async function fireSignal(token) {
   });
   const conns = await api('GET', '/api/connectors/' + connId + '/connections', { token });
   const bridge = ((conns.json && conns.json.connections) || [])[0] && ((conns.json && conns.json.connections) || [])[0].bridge_id;
-  const ing = await api('POST', '/api/connectors/ingest', { key, body: { bridge_id: bridge, signal: 'vehicle', value: '1' } });
-  const det = await api('GET', '/api/chits/' + (ing.json && ing.json.chit_id), { token });
-  return JSON.stringify(det.json || {});
+  const ingestReply = await api('POST', '/api/connectors/ingest', { key, body: { bridge_id: bridge, signal: 'vehicle', value: '1' } });
+  const chitDetail = await api('GET', '/api/chits/' + (ingestReply.json && ingestReply.json.chit_id), { token });
+  return JSON.stringify(chitDetail.json || {});
 }
 (async () => {
   console.log('== PER-ENTITY / VERTICAL minting ==\n');
-  const A = await login('Alpha Timbers');
-  const B = await login('Beta Traders');
+  const alphaSession = await login('Alpha Timbers');
+  const betaSession = await login('Beta Traders');
 
-  const aBlob = await fireSignal(A);
+  const aBlob = await fireSignal(alphaSession);
   check(
     'Alpha (unstamped) → chit governed by DEFAULT constitution base@v1',
     aBlob.indexOf('base@v1') >= 0,
@@ -67,7 +67,7 @@ async function fireSignal(token) {
   );
   check('Alpha chit is NOT on the service-desk vertical', aBlob.indexOf('service-desk@v1') < 0);
 
-  const bBlob = await fireSignal(B);
+  const bBlob = await fireSignal(betaSession);
   check(
     'Beta (minted) → chit governed by its VERTICAL constitution service-desk@v1',
     bBlob.indexOf('service-desk@v1') >= 0,

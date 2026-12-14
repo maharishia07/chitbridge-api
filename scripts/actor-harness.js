@@ -43,20 +43,20 @@ async function entLogin(name) {
   const v = await api('POST', '/api/entities/verify', { body: { email: reply.json.email, otp: o } });
   return { token: v.json && v.json.token };
 }
-const has = (o, id) => JSON.stringify(o || '').includes(id);
+const hasText = (o, id) => JSON.stringify(o || '').includes(id);
 
 (async () => {
   console.log('== ACTOR-PERSPECTIVE HARNESS ==  ' + BASE + '\n');
-  const A = await entLogin(ALPHA),
-    B = await entLogin(BETA);
-  check('Alpha entity login', !!A.token);
-  check('Beta entity login', !!B.token);
-  if (!A.token || !B.token) return done();
+  const alphaSession = await entLogin(ALPHA),
+    betaSession = await entLogin(BETA);
+  check('Alpha entity login', !!alphaSession.token);
+  check('Beta entity login', !!betaSession.token);
+  if (!alphaSession.token || !betaSession.token) return done();
 
   // create two actors under Alpha
   const ts = Date.now().toString().slice(-6);
   async function mkActor(key, nm) {
-    const response = await api('POST', '/api/actors', { token: A.token, body: { display_name: nm, actor_key: key, hat: 'act' } });
+    const response = await api('POST', '/api/actors', { token: alphaSession.token, body: { display_name: nm, actor_key: key, hat: 'act' } });
     const otp = response.json && (response.json.otp || response.json.dev_otp || (response.json.actor && response.json.actor.otp));
     if (!otp) return { err: 'no otp: ' + JSON.stringify(response.json).slice(0, 160) };
     const answer = await api('POST', '/api/actors/login', { body: { username: key + '@' + ALPHA.toLowerCase(), otp } });
@@ -71,16 +71,16 @@ const has = (o, id) => JSON.stringify(o || '').includes(id);
   // ===== 1 · Actors SHARE the entity's inbox (not actor-private) =====
   console.log('\n1 · Actors share the entity mailbox');
   const reply = await api('POST', '/api/chits/send', {
-    token: B.token,
+    token: betaSession.token,
     body: { recipients: [{ entity_id: ALPHA_ID, role: 'to' }], purpose: 'general', manual_subject: 'ACTORTEST ' + ts, business_json: {} }
   });
   const chit_id = reply.json && (reply.json.chit_id || (reply.json.chit && reply.json.chit.chit_id));
   check('Beta sent a chit to Alpha', !!chit_id, chit_id);
   if (chit_id) {
     const anaIn = await api('GET', '/api/chits/inbox', { token: ana.token });
-    check('Ana (actor) SEES the entity inbox chit', has(anaIn.json, chit_id));
+    check('Ana (actor) SEES the entity inbox chit', hasText(anaIn.json, chit_id));
     const bobIn = await api('GET', '/api/chits/inbox', { token: bob.token });
-    check('Bob (other actor) ALSO sees it (shared, not actor-private)', has(bobIn.json, chit_id));
+    check('Bob (other actor) ALSO sees it (shared, not actor-private)', hasText(bobIn.json, chit_id));
     const anaDet = await api('GET', '/api/chits/' + chit_id, { token: ana.token });
     check('Ana can open it', anaDet.status === 200, 'status ' + anaDet.status);
     const bobDet = await api('GET', '/api/chits/' + chit_id, { token: bob.token });
@@ -90,7 +90,7 @@ const has = (o, id) => JSON.stringify(o || '').includes(id);
   // ===== 2 · Cross-entity isolation FROM AN ACTOR =====
   console.log("\n2 · Actor cannot see another entity's data");
   const bSelf = await api('POST', '/api/chits/send', {
-    token: B.token,
+    token: betaSession.token,
     body: { recipients: [{ entity_id: BETA_ID, role: 'to' }], purpose: 'general', manual_subject: 'BETAONLY ' + ts, business_json: {} }
   });
   const betaChit = bSelf.json && (bSelf.json.chit_id || (bSelf.json.chit && bSelf.json.chit.chit_id));
@@ -99,22 +99,22 @@ const has = (o, id) => JSON.stringify(o || '').includes(id);
     const anaTry = await api('GET', '/api/chits/' + betaChit, { token: ana.token });
     check("Ana (Alpha actor) CANNOT open Beta's chit", anaTry.status === 403 || anaTry.status === 404, 'status ' + anaTry.status);
     const anaIn2 = await api('GET', '/api/chits/inbox', { token: ana.token });
-    check("Beta's chit is NOT in Ana's inbox", !has(anaIn2.json, betaChit));
+    check("Beta's chit is NOT in Ana's inbox", !hasText(anaIn2.json, betaChit));
   }
 
   // ===== 3 · DRAFTS are actor-private (the ONLY allowed private) =====
   console.log('\n3 · Draft privacy (author-only)');
-  const dr = await api('POST', '/api/chits/send', {
+  const sendReply = await api('POST', '/api/chits/send', {
     token: ana.token,
     body: { is_draft: true, purpose: 'general', manual_subject: 'ANADRAFT ' + ts, business_json: {} }
   });
-  const draftId = dr.json && (dr.json.chit_id || (dr.json.chit && dr.json.chit.chit_id));
-  check('Ana can create a draft', !!draftId, draftId || JSON.stringify(dr.json).slice(0, 140));
+  const draftId = sendReply.json && (sendReply.json.chit_id || (sendReply.json.chit && sendReply.json.chit.chit_id));
+  check('Ana can create a draft', !!draftId, draftId || JSON.stringify(sendReply.json).slice(0, 140));
   if (draftId) {
     const anaDrafts = await api('GET', '/api/chits/folder?view=drafts', { token: ana.token });
-    check('Ana sees HER draft in drafts', has(anaDrafts.json, draftId));
+    check('Ana sees HER draft in drafts', hasText(anaDrafts.json, draftId));
     const bobDrafts = await api('GET', '/api/chits/folder?view=drafts', { token: bob.token });
-    check("Bob does NOT see Ana's draft in drafts", !has(bobDrafts.json, draftId));
+    check("Bob does NOT see Ana's draft in drafts", !hasText(bobDrafts.json, draftId));
     // the sharper test: can Bob reach it directly? (draft is an entity-owned row → RLS lets Bob read the ROW)
     const bobReach = await api('GET', '/api/chits/' + draftId, { token: bob.token });
     check(
@@ -135,7 +135,7 @@ const has = (o, id) => JSON.stringify(o || '').includes(id);
     });
     check('Ana can post a message on the entity chit', anaMsg.status === 200 || anaMsg.status === 201, 'status ' + anaMsg.status);
     const bobMsgs = await api('GET', '/api/chits/' + chit_id + '/messages', { token: bob.token });
-    check("Bob (other actor) SEES Ana's message (shared)", has(bobMsgs.json, 'note from ana ' + ts));
+    check("Bob (other actor) SEES Ana's message (shared)", hasText(bobMsgs.json, 'note from ana ' + ts));
   }
 
   done();

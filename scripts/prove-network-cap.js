@@ -26,7 +26,7 @@
 'use strict';
 
 const API = require('../tests/lib/run-target.cjs').apiBase('prove-network-cap.js');
-const OTP = process.env.DEV_OTP || '123456';
+const FIXED_OTP = process.env.DEV_OTP || '123456';
 const PLATFORM_TOKEN = process.env.CB_PLATFORM_TOKEN || '';
 
 let pass = 0,
@@ -62,7 +62,7 @@ async function api(path, { method = 'GET', token, body } = {}) {
 }
 async function signIn(email, name) {
   await api('/api/entities/register', { method: 'POST', body: { email, display_name: name } });
-  const reply = await api('/api/entities/verify', { method: 'POST', body: { email, otp: OTP } });
+  const reply = await api('/api/entities/verify', { method: 'POST', body: { email, otp: FIXED_OTP } });
   return (reply.json || {}).token || null;
 }
 
@@ -74,30 +74,30 @@ async function signIn(email, name) {
 
   // ── 1 · the rule itself, with no network involved ───────────────────────────────────────────────────────────
   step(1, 'the RULE — cap vs choice');
-  const V = require('../lib/visibility-cap');
-  const capped = V.capOf({ plan: 'free', paramsOverride: { caps: { catalogue_visibility: 'private' } } });
-  const free = V.capOf({ plan: 'free', paramsOverride: {} });
+  const visibilityCap = require('../lib/visibility-cap');
+  const capped = visibilityCap.capOf({ plan: 'free', paramsOverride: { caps: { catalogue_visibility: 'private' } } });
+  const free = visibilityCap.capOf({ plan: 'free', paramsOverride: {} });
 
-  ok('a capped node is refused when it asks for public', V.check('public', capped).status === 403, V.check('public', capped).message);
+  ok('a capped node is refused when it asks for public', visibilityCap.check('public', capped).status === 403, visibilityCap.check('public', capped).message);
   ok('…and the refusal names WHO capped it', capped.by === 'operator');
-  ok('a capped node may still go private — a cap bounds how OPEN, never how closed', V.check('private', capped).ok);
-  ok('★ a flag set BEFORE the cap still reads as private', V.effective('public', capped) === 'private', 'the cap wins at READ time, not only at write');
-  ok('an ordinary shop is unaffected', V.check('public', free).ok === true);
+  ok('a capped node may still go private — a cap bounds how OPEN, never how closed', visibilityCap.check('private', capped).ok);
+  ok('★ a flag set BEFORE the cap still reads as private', visibilityCap.effective('public', capped) === 'private', 'the cap wins at READ time, not only at write');
+  ok('an ordinary shop is unaffected', visibilityCap.check('public', free).ok === true);
   ok('…and says so honestly when nothing is declared', free.enforced === false, free.reason);
 
   // ── 2 · the governance resolver accepts the cap as a KNOWN key ──────────────────────────────────────────────
   step(2, 'the CONSTITUTION — a cap is governance, not an unknown key');
   const { resolve } = require('../governance/resolver');
-  const c = {
+  const config = {
     version: 'v1',
     defaults: { currency_code: 'INR', exposure_default: 'private' },
     allowed: { exposure_tiers: ['private', 'public'], languages: ['en'] }
   };
-  const r1 = resolve(c, { caps: { catalogue_visibility: 'private' } });
-  ok('a private cap resolves clean, with no spurious exception', r1.exceptions.length === 0, 'effective.cap = ' + r1.effective.cap_catalogue_visibility);
+  const resolved = resolve(config, { caps: { catalogue_visibility: 'private' } });
+  ok('a private cap resolves clean, with no spurious exception', resolved.exceptions.length === 0, 'effective.cap = ' + resolved.effective.cap_catalogue_visibility);
   let widened = false;
   try {
-    resolve(c, { caps: { catalogue_visibility: 'public' } });
+    resolve(config, { caps: { catalogue_visibility: 'public' } });
     widened = true;
   } catch (_) {}
   ok('★ a cap may only TIGHTEN — one that would widen is refused', !widened, 'a cap that can loosen what the constitution permits is not a cap');
@@ -127,17 +127,17 @@ async function signIn(email, name) {
   }
 
   if (provisioned) {
-    const tok = await signIn(NODE.email, NODE.name);
-    const reply = await api('/api/entities/me', { token: tok });
-    const ent = (reply.json && (reply.json.entity || reply.json)) || {};
-    ok('★ its own profile REPORTS the cap', ent.visibility_cap && ent.visibility_cap.max === 'private', JSON.stringify(ent.visibility_cap));
-    ok('…and reports its EFFECTIVE visibility as private', ent.catalogue_visibility === 'private');
+    const token = await signIn(NODE.email, NODE.name);
+    const reply = await api('/api/entities/me', { token: token });
+    const entity = (reply.json && (reply.json.entity || reply.json)) || {};
+    ok('★ its own profile REPORTS the cap', entity.visibility_cap && entity.visibility_cap.max === 'private', JSON.stringify(entity.visibility_cap));
+    ok('…and reports its EFFECTIVE visibility as private', entity.catalogue_visibility === 'private');
 
-    const tryOpen = await api('/api/entities/profile', { method: 'PATCH', token: tok, body: { catalogue_visibility: 'public' } });
+    const tryOpen = await api('/api/entities/profile', { method: 'PATCH', token: token, body: { catalogue_visibility: 'public' } });
     ok('★ the node CANNOT open itself from its own profile', tryOpen.status === 403, (tryOpen.json && tryOpen.json.message) || String(tryOpen.status));
 
-    const pub = await api('/api/catalogue/' + (ent.bridge_id || ''));
-    ok('★ and the world sees nothing', pub.status === 404 || (pub.json && pub.json.available === false), (pub.json && pub.json.message) || String(pub.status));
+    const publicPage = await api('/api/catalogue/' + (entity.bridge_id || ''));
+    ok('★ and the world sees nothing', publicPage.status === 404 || (publicPage.json && publicPage.json.available === false), (publicPage.json && publicPage.json.message) || String(publicPage.status));
   } else {
     skipped('the node cannot open itself', 'needs the provisioning half');
     skipped('the world sees nothing', 'needs the provisioning half');

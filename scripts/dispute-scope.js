@@ -40,30 +40,30 @@ async function login(n) {
   const v = await api('POST', '/api/entities/verify', { body: { email: reply.json.email, otp: o } });
   return { token: v.json && v.json.token };
 }
-const eid = (text) => {
+const entityIdOf = (text) => {
   try {
     return JSON.parse(Buffer.from(text.split('.')[1], 'base64').toString()).identity_id;
   } catch (_) {
     return null;
   }
 };
-const has = (o, s) => JSON.stringify(o || '').includes(s);
+const hasText = (o, s) => JSON.stringify(o || '').includes(s);
 (async () => {
   console.log('== DISPUTE MESSAGE SCOPING ==\n');
-  const A = await login(ALPHA),
-    B = await login(BETA),
-    G = await login('gamma-reg@test.com');
-  check('Alpha/Beta/Gamma logged in', A.token && B.token && G.token);
-  if (!(A.token && B.token && G.token)) return done();
-  const gid = eid(G.token);
+  const alphaSession = await login(ALPHA),
+    betaSession = await login(BETA),
+    gammaSession = await login('gamma-reg@test.com');
+  check('Alpha/Beta/Gamma logged in', alphaSession.token && betaSession.token && gammaSession.token);
+  if (!(alphaSession.token && betaSession.token && gammaSession.token)) return done();
+  const gammaEntityId = entityIdOf(gammaSession.token);
   const ts = Date.now().toString().slice(-5);
   // Alpha -> Beta(to) + Gamma(cc): all three are CHIT participants
   const reply = await api('POST', '/api/chits/send', {
-    token: A.token,
+    token: alphaSession.token,
     body: {
       recipients: [
         { entity_id: BETA_ID, role: 'to' },
-        { entity_id: gid, role: 'cc' }
+        { entity_id: gammaEntityId, role: 'cc' }
       ],
       purpose: 'general',
       manual_subject: 'DSCOPE ' + ts,
@@ -73,29 +73,29 @@ const has = (o, s) => JSON.stringify(o || '').includes(s);
   const chit = reply.json && (reply.json.chit_id || (reply.json.chit && reply.json.chit.chit_id));
   check('3-party chit created (Beta TO, Gamma CC)', !!chit, chit);
   if (!chit) return done();
-  check('Gamma is a chit participant', has((await api('GET', '/api/chits/inbox', { token: G.token })).json, chit));
+  check('Gamma is a chit participant', hasText((await api('GET', '/api/chits/inbox', { token: gammaSession.token })).json, chit));
   // Beta raises a TARGETED dispute against Alpha only (Gamma is NOT a dispute party)
   const disp = await api('POST', '/api/chits/' + chit + '/disputes', {
-    token: B.token,
+    token: betaSession.token,
     body: { category: 'quality', reason: 'Targeted dispute against Alpha only for scope test.', target_entity_id: ALPHA_ID, chit_wide: false }
   });
-  const did = disp.json && (disp.json.dispute_id || (disp.json.dispute && disp.json.dispute.dispute_id));
-  check('Beta raised a targeted dispute vs Alpha', !!did, did || JSON.stringify(disp.json).slice(0, 160));
-  if (!did) return done();
+  const disputeId = disp.json && (disp.json.dispute_id || (disp.json.dispute && disp.json.dispute.dispute_id));
+  check('Beta raised a targeted dispute vs Alpha', !!disputeId, disputeId || JSON.stringify(disp.json).slice(0, 160));
+  if (!disputeId) return done();
   // Beta posts a dispute message
-  const dm = await api('POST', '/api/chits/' + chit + '/messages', {
-    token: B.token,
-    body: { message_text: 'DISPUTE-SECRET-' + ts, thread_type: 'external', is_dispute: true, dispute_id: did }
+  const disputeMessage = await api('POST', '/api/chits/' + chit + '/messages', {
+    token: betaSession.token,
+    body: { message_text: 'DISPUTE-SECRET-' + ts, thread_type: 'external', is_dispute: true, dispute_id: disputeId }
   });
-  check('Beta posted a dispute message', dm.status === 200 || dm.status === 201, 'status ' + dm.status);
+  check('Beta posted a dispute message', disputeMessage.status === 200 || disputeMessage.status === 201, 'status ' + disputeMessage.status);
   // Alpha (dispute party) SEES it
-  const aMsgs = await api('GET', '/api/chits/' + chit + '/messages', { token: A.token });
-  check('Alpha (dispute party) SEES the dispute message', has(aMsgs.json, 'DISPUTE-SECRET-' + ts));
+  const aMsgs = await api('GET', '/api/chits/' + chit + '/messages', { token: alphaSession.token });
+  check('Alpha (dispute party) SEES the dispute message', hasText(aMsgs.json, 'DISPUTE-SECRET-' + ts));
   // Gamma (chit participant, NOT dispute party) must NOT see it
-  const gMsgs = await api('GET', '/api/chits/' + chit + '/messages', { token: G.token });
+  const gMsgs = await api('GET', '/api/chits/' + chit + '/messages', { token: gammaSession.token });
   check(
     'Gamma (chit party, NOT dispute party) does NOT see it',
-    !has(gMsgs.json, 'DISPUTE-SECRET-' + ts),
+    !hasText(gMsgs.json, 'DISPUTE-SECRET-' + ts),
     'Gamma msg payload len ' + JSON.stringify(gMsgs.json || '').length
   );
   done();

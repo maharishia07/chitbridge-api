@@ -20,11 +20,11 @@ function check(n, ok, d) {
     console.log('  ✗ ' + n + (d ? '  — ' + d : ''));
   }
 }
-async function api(m, p, { token, key, body } = {}) {
-  const h = { 'Content-Type': 'application/json' };
-  if (token) h.Authorization = 'Bearer ' + token;
-  if (key) h['X-Bridge-Key'] = key;
-  const reply = await fetch(BASE + p, { method: m, headers: h, body: body ? JSON.stringify(body) : undefined });
+async function api(method, apiPath, { token, key, body } = {}) {
+  const jsonHeaders = { 'Content-Type': 'application/json' };
+  if (token) jsonHeaders.Authorization = 'Bearer ' + token;
+  if (key) jsonHeaders['X-Bridge-Key'] = key;
+  const reply = await fetch(BASE + apiPath, { method: method, headers: jsonHeaders, body: body ? JSON.stringify(body) : undefined });
   let j = null;
   try {
     j = await reply.json();
@@ -44,9 +44,9 @@ async function bridgeOf(token, connId, ref) {
 }
 (async () => {
   console.log('== IoT default-assignee (resolution seam) ==\n');
-  const A = await login('Alpha Timbers');
+  const alphaSession = await login('Alpha Timbers');
   const reply = await api('POST', '/api/connectors', {
-    token: A,
+    token: alphaSession,
     body: { display_name: 'ASG ' + Date.now().toString().slice(-5), type: 'iot', config: { mode: 'push' } }
   });
   const connId = reply.json && reply.json.connector && reply.json.connector.identity_id;
@@ -55,33 +55,33 @@ async function bridgeOf(token, connId, ref) {
   if (!connId) return done();
 
   // an actor to be the assignee
-  const nm = 'Handler ' + Date.now().toString().slice(-4);
-  const ac = await api('POST', '/api/actors', { token: A, body: { display_name: nm, actor_key: 'h' + Date.now().toString().slice(-5), hat: 'act' } });
-  const assigneeId = ac.json && ((ac.json.actor && ac.json.actor.identity_id) || ac.json.identity_id || (ac.json.actor && ac.json.actor.id) || ac.json.id);
+  const handlerName = 'Handler ' + Date.now().toString().slice(-4);
+  const actorReply = await api('POST', '/api/actors', { token: alphaSession, body: { display_name: handlerName, actor_key: 'h' + Date.now().toString().slice(-5), hat: 'act' } });
+  const assigneeId = actorReply.json && ((actorReply.json.actor && actorReply.json.actor.identity_id) || actorReply.json.identity_id || (actorReply.json.actor && actorReply.json.actor.id) || actorReply.json.id);
   check('assignee co-assist created', !!assigneeId, assigneeId);
   if (!assigneeId) return done();
 
   // device WITH a per-device default_assignee
   await api('POST', '/api/connectors/' + connId + '/connections', {
-    token: A,
+    token: alphaSession,
     body: { ref: 'Gate A', direction: 'in', config: { folder: 'Gate log', device_id: 'gw-asg', default_assignee: assigneeId } }
   });
-  const bridge = await bridgeOf(A, connId, 'Gate A');
+  const bridge = await bridgeOf(alphaSession, connId, 'Gate A');
   check('device added (bridge_id)', !!bridge, bridge);
   if (!bridge) return done();
 
-  const ing = await api('POST', '/api/connectors/ingest', { key, body: { bridge_id: bridge, signal: 'vehicle', value: '1' } });
-  check('signal ingested → chit', ing.status === 200 && !!(ing.json && ing.json.chit_id), 'status ' + ing.status);
-  check('signal filed into the folder', !!(ing.json && ing.json.filed));
+  const ingestReply = await api('POST', '/api/connectors/ingest', { key, body: { bridge_id: bridge, signal: 'vehicle', value: '1' } });
+  check('signal ingested → chit', ingestReply.status === 200 && !!(ingestReply.json && ingestReply.json.chit_id), 'status ' + ingestReply.status);
+  check('signal filed into the folder', !!(ingestReply.json && ingestReply.json.filed));
   check(
     'signal ASSIGNED to the per-device assignee (seam resolved it)',
-    ing.json && ing.json.assigned === assigneeId,
-    'assigned=' + (ing.json && ing.json.assigned)
+    ingestReply.json && ingestReply.json.assigned === assigneeId,
+    'assigned=' + (ingestReply.json && ingestReply.json.assigned)
   );
 
   // verify the chit carries the MINTED blueprint reference in its governed audit stamp (proves b70 + the seam read it)
-  const det = await api('GET', '/api/chits/' + (ing.json && ing.json.chit_id), { token: A });
-  const blob = JSON.stringify(det.json || {});
+  const chitDetail = await api('GET', '/api/chits/' + (ingestReply.json && ingestReply.json.chit_id), { token: alphaSession });
+  const blob = JSON.stringify(chitDetail.json || {});
   check(
     'chit stamped with MINTED blueprint iot-signal@v1 (from work_pattern)',
     blob.indexOf('iot-signal@v1') >= 0,
@@ -100,10 +100,10 @@ async function bridgeOf(token, connId, ref) {
 
   // device WITHOUT a per-device assignee → cascade falls through (entity default, or none)
   await api('POST', '/api/connectors/' + connId + '/connections', {
-    token: A,
+    token: alphaSession,
     body: { ref: 'Gate B', direction: 'in', config: { folder: 'Gate log B', device_id: 'gw-noasg' } }
   });
-  const bridge2 = await bridgeOf(A, connId, 'Gate B');
+  const bridge2 = await bridgeOf(alphaSession, connId, 'Gate B');
   const ing2 = await api('POST', '/api/connectors/ingest', { key, body: { bridge_id: bridge2, signal: 'vehicle', value: '2' } });
   check(
     'device without a per-device assignee still ingests (cascade to entity default / none)',

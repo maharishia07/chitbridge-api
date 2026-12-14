@@ -16,7 +16,7 @@ const arg = (name, dflt) => {
   const i = process.argv.indexOf('--' + name);
   return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : dflt;
 };
-const has = (name) => process.argv.includes('--' + name);
+const hasFlag = (name) => process.argv.includes('--' + name);
 
 /** null when the url is a SIT / seed database, else the sentence saying why not */
 function refusal(url) {
@@ -40,15 +40,15 @@ const like = (words) => words.map((w) => '%' + w.replace(/[\\%_]/g, '\\$&') + '%
 
 /** the picked ids by kind, inside the caller's transaction (client): { marks, flags, messages } as arrays */
 async function pick(client, { words, since, by }) {
-  const L = like(words);
+  const likeClause = like(words);
   const sinceTs = since || null;
   const byName = by || null;
-  const wordSql = (cols) => (L.length ? '(' + cols.map((c) => `${c} ILIKE ANY($1::text[])`).join(' OR ') + ')' : 'cardinality($1::text[]) = 0');
+  const wordSql = (cols) => (likeClause.length ? '(' + cols.map((c) => `${c} ILIKE ANY($1::text[])`).join(' OR ') + ')' : 'cardinality($1::text[]) = 0');
   const marks = (
-    await client.query(`SELECT mark_id FROM review_mark WHERE ${wordSql(['note', 'by_name'])} AND ($2::timestamptz IS NULL OR at >= $2) AND ($3::text IS NULL OR by_name ILIKE $3) ORDER BY mark_id`, [L, sinceTs, byName])
+    await client.query(`SELECT mark_id FROM review_mark WHERE ${wordSql(['note', 'by_name'])} AND ($2::timestamptz IS NULL OR at >= $2) AND ($3::text IS NULL OR by_name ILIKE $3) ORDER BY mark_id`, [likeClause, sinceTs, byName])
   ).rows.map((r) => String(r.mark_id));
   const flags = (
-    await client.query(`SELECT flag_id FROM private_flag WHERE ${wordSql(['label', 'note', 'author_name'])} AND ($2::timestamptz IS NULL OR created_at >= $2) AND ($3::text IS NULL OR author_name ILIKE $3) ORDER BY flag_id`, [L, sinceTs, byName])
+    await client.query(`SELECT flag_id FROM private_flag WHERE ${wordSql(['label', 'note', 'author_name'])} AND ($2::timestamptz IS NULL OR created_at >= $2) AND ($3::text IS NULL OR author_name ILIKE $3) ORDER BY flag_id`, [likeClause, sinceTs, byName])
   ).rows.map((r) => String(r.flag_id));
   /* replies: by their own words/date/sender, or orphaned by the removal (their thread keeps no mark / flag once the picked ones go) */
   const messages = (
@@ -58,7 +58,7 @@ async function pick(client, { words, since, by }) {
         OR (c.subject_type = 'mark' AND NOT EXISTS (SELECT 1 FROM review_mark r WHERE r.thread_id = c.subject_id AND r.mark_id::text <> ALL($4::text[])))
         OR (c.subject_type = 'flag' AND NOT EXISTS (SELECT 1 FROM private_flag f WHERE f.thread_id = c.subject_id AND f.flag_id::text <> ALL($5::text[]))))
       ORDER BY c.created_at`,
-      [L, sinceTs, byName, marks, flags]
+      [likeClause, sinceTs, byName, marks, flags]
     )
   ).rows.map((r) => r.message_id);
   return { marks, flags, messages };
@@ -91,19 +91,19 @@ module.exports = { refusal, run, pick, DEFAULT_WORDS };
 if (require.main === module)
   (async () => {
     const url = arg('db', process.env.DATABASE_URL || '');
-    const why = refusal(url);
-    if (why) {
-      console.error('clean-lane-rows: REFUSED — ' + why);
+    const reason = refusal(url);
+    if (reason) {
+      console.error('clean-lane-rows: REFUSED — ' + reason);
       process.exit(3);
     }
-    const apply = has('apply');
+    const apply = hasFlag('apply');
     const opts = { words: wordsOf(), since: arg('since', null), by: arg('by', null), apply };
     const { Pool } = require(path.join(__dirname, '..', '..', 'node_modules', 'pg'));
     const pool = new Pool({ connectionString: url, max: 1, connectionTimeoutMillis: 8000 });
     try {
-      const n = await run(pool, opts);
+      const runResult = await run(pool, opts);
       console.log('clean-lane-rows · ' + new URL(url).pathname.slice(1) + ' · ' + (apply ? 'APPLIED' : 'DRY RUN (nothing removed; add --apply)') + ' · words: ' + (opts.words.join(', ') || '(none)') + (opts.since ? ' · since ' + opts.since : '') + (opts.by ? ' · by ' + opts.by : ''));
-      console.log('  review_mark ' + n.marks + ' · private_flag ' + n.flags + ' · chit_messages (mark|flag replies) ' + n.messages);
+      console.log('  review_mark ' + runResult.marks + ' · private_flag ' + runResult.flags + ' · chit_messages (mark|flag replies) ' + runResult.messages);
     } catch (e) {
       console.error('clean-lane-rows failed: ' + e.message);
       process.exit(2);
