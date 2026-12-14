@@ -3888,8 +3888,8 @@ router.get('/pulse', auth, async (req, res) => {
         [viewerId]
       )
     );
-    const x = pulseRow.rows[0] || {};
-    const list = ['h', 's', 'c'].map((item) => (x[item] ? new Date(x[item]).getTime() : 0)).join('.') + '.' + (x.n || 0);
+    const marks = pulseRow.rows[0] || {};
+    const list = ['h', 's', 'c'].map((item) => (marks[item] ? new Date(marks[item]).getTime() : 0)).join('.') + '.' + (marks.n || 0);
     res.json({ w: list });
   } catch (e) {
     /**
@@ -3943,6 +3943,20 @@ async function withFreshSupplierWait(bundle, entity_id, chit_id) {
 /** S34: what `make` builds from a map that holds something, else undefined (the key then drops out of the answer) */
 const whenFilled = (map, make) => (map && map.size ? make(map) : undefined);
 
+/** creditedOnRequest(req, entity_id, chit_id) → how much of this bill is already credited, read only on ?with=credit (RW1-27); null when not asked or when the read failed (logged, the sheet carries on without it) */
+async function creditedOnRequest(req, entity_id, chit_id) {
+  if (!textOf(req.query.with).split(',').includes('credit')) return null;
+  return withEntity(entity_id, (db) => creditCap.creditedOf(db, entity_id, chit_id)).catch((e) => { cbLog.fellBack('chits GET /:chit_id: credited read failed, carried on without it', e); return null; });
+}
+/**
+ * chitActionsOf(req, entity_id, header, bundle, doc) → the `actions` of GET /chits/:id: the rail's verdict per action over the facts of MY copy (R01), the bill's Accept
+ * (forBill), a withdrawn chit's greying (forWithdrawn), and `reprice` (ACC-323: the reprice door's own verdict, lib/invoice-issued withReprice over the facts read in the same statement)
+ */
+function chitActionsOf(req, entity_id, header, bundle, doc) {
+  const sender = !!(header && String(header.sender_entity_id) === String(entity_id));
+  const verdicts = railActions.forBill(doc, bundle.books_wait, railActions.actions({ held: true, received: bundle.my_received || null, sender }, railActions.meOf(req)));
+  return invoiceIssued.withReprice(railStatus.forWithdrawn(verdicts, header, bundle.participants, entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder */), bundle.issued_facts);
+}
 /** AE-F-19: a books wait that names the supplier is read again against the live supplier list, on the bundle itself */
 async function withFreshWait(bundle, entity_id, chit_id) {
   if (bundle && bundle.books_wait && bundle.books_wait.wait === 'supplier') bundle.books_wait = await require('../lib/supplier-list').freshWait(entity_id, chit_id, bundle.books_wait);
@@ -4010,32 +4024,16 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
 
     // B1 RLS: everything here is the caller's OWN copy -> withEntity(me).
     const data = await withEntity(entity_id, async (db) => {
-      /**
-       * ⭐ ONE READ OF chit_header, NOT TWO. This asked for `role, created_by_actor_id` and then, forty lines
-       * later, asked the SAME TABLE for `*` with the SAME WHERE — two round trips for one row, ~270ms of them
-       * on the Railway→Supabase hop. `*` already contains both columns, so the participation check reads the
-       * header it was going to read anyway.
-       *
-       * ⚠️ The ORDER still matters and is preserved: participation and draft-privacy are decided before the
-       * mark-read write below, so an actor who may not see a draft never marks it read.
-       */
-      const header = await db.query(
-        `SELECT * FROM chit_header
-         WHERE chit_id = $1 AND entity_id = $2`,
-        [chit_id, entity_id]
-      );
-      const participation = header;
-      if (participation.rows.length === 0) return { notFound: true };
-      // Draft privacy: a draft is the author's PRIVATE WIP — another actor of the SAME entity must not read it,
-      // even by direct id. The drafts LIST is author-scoped (created_by_actor_id); the detail read must be too.
-      const _draft = participation.rows.find((item) => item.role === 'Draft');
+      /* ⭐ ONE READ OF chit_header, NOT TWO (participation and the header are the same row: one round trip saved). ⚠️ The ORDER matters: participation and draft privacy are decided BEFORE the mark-read write, so an actor who may not see a draft never marks it read. */
+      const header = await db.query('SELECT * FROM chit_header WHERE chit_id = $1 AND entity_id = $2', [chit_id, entity_id]);
+      if (header.rows.length === 0) return { notFound: true };
+      /* Draft privacy: a draft is the author's PRIVATE WIP; another actor of the SAME entity must not read it, even by direct id (the drafts LIST is author-scoped, the detail read must be too) */
+      const _draft = header.rows.find((item) => item.role === 'Draft');
       if (_draft && _draft.created_by_actor_id !== req.identity.identity_id) return { notFound: true };
 
       await markRead(db, req, chit_id);
 
-      // (the header was read above — the participation check and this are the same row)
-
-      // Get my detail — line items if still present
+      /* my detail - line items if still present */
       const detail = await db.query(
         `SELECT detail_type, line_item_count, total_value, currency_code,
                 line_items, payload_delivered_at, payload_deleted_at
@@ -4144,6 +4142,8 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
         -- in the same statement, so the actions answer costs no round trip. The same row PUT /status reads and moves.
         (SELECT cs.current_status FROM chit_status cs
           WHERE cs.chit_id = $2 AND cs.entity_id = $1 AND cs.direction = 'received' LIMIT 1)            AS my_received,
+        -- ACC-323: the issued-invoice facts of MY copy (lib/invoice-issued, the reprice door's own reader) - a scalar, no round trip; actions.reprice is said from it
+        ${invoiceIssued.FACTS_SCALAR}                                                                     AS issued_facts,
         -- ⭐ STD1: what the books wait on for THIS chit (books_outbox, b273: todo · name · why · candidates) — a scalar, no round trip;
         -- the bill's Accept verdict below is composed from it (the server's may/why), never from a list the page happens to hold.
         ${require('../lib/books-store').waitOfChitSql('$1', '$2')}                                        AS books_wait, ${orderBilledSql(data.header.rows[0])} AS order_billed`;
@@ -4161,6 +4161,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
           prog: _lines0 ? await deliverline.progress(entity_id, chit_id, db, oneShotRow.deliveries || []) : null,
           my_received: oneShotRow.my_received || null,
           books_wait: oneShotRow.books_wait || null,
+          issued_facts: oneShotRow.issued_facts || null,
           order_billed: oneShotRow.order_billed /* W36: orderBilledSql */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], oneShotRow.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
           /**
            * ⭐ THE ATTACHMENT LIST RIDES ALONG — it cost a whole transaction of its own, measured at 1074ms,
@@ -4308,7 +4309,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
     _mark('assemble');
     const _doc = FOLDER_INV.docOf(data.header.rows[0], entity_id);
     /* RW1-27: a bill of mine says how much of it is already credited, so the sheet can grey "Credit note" with the reason (null when not judged: the button stays, the cap judges at send) */
-    const _credit = textOf(req.query.with).split(',').includes('credit') ? await withEntity(entity_id, (db) => creditCap.creditedOf(db, entity_id, chit_id)).catch((e) => { cbLog.fellBack('chits GET /:chit_id: credited read failed, carried on without it', e); return null; }) : null; /* only on ?with=credit: the chit sheet's Credit note button asks, every other open of a chit stays at its round-trip budget (w4ctr) */
+    const _credit = await creditedOnRequest(req, entity_id, chit_id); /* only on ?with=credit: the chit sheet's Credit note button asks, every other open of a chit stays at its round-trip budget (w4ctr) */
     res.json(cutForGrant(req, costView.chitAnswer({ /* RAIL-146 LAST: a cost-blind co-assist reads a COPY of this answer with the cost gone, see lib/cost-view; the actions and docOf above read the real header */
       _timing: _wantTiming ? stageMs : undefined /* S34: only on ?timing=1 */,
       ...ctpReturn.markOf(await unconfirmedOf(entity_id, chit_id)), // RAIL-106: ctp_unconfirmed — a change of mine the party on another installation has not confirmed yet
@@ -4325,18 +4326,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
       /* ⭐⭐ R01 — MAY I DO X ON THIS COPY, answered by the rail engine (lib/rail.js) over the facts of MY copy: one verdict per
          action, { ok:true } or { ok:false, why } with why from the vocabulary of the engine. The writing routes ask the same
          engine before they write, so a ✓ here is never refused there. A host paints this; it never computes it. */
-      actions: railStatus.forWithdrawn(
-        railActions.forBill(
-          _doc,
-          bundle.books_wait,
-          railActions.actions(
-            { held: true, received: bundle.my_received || null, sender: !!(data.header.rows[0] && String(data.header.rows[0].sender_entity_id) === String(entity_id)) },
-            railActions.meOf(req)
-          )
-        ),
-        data.header.rows[0], bundle.participants,
-        entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder */
-      ),
+      actions: chitActionsOf(req, entity_id, data.header.rows[0], bundle, _doc),
       /* ⭐ STD1: WHAT DOCUMENT THIS COPY IS, said by the server (lib/folder-inventory docOf — the Bills folders' own classification), so the popup
          never guesses whether it holds a bill; and what the books wait on for it (books_wait: todo · name · why · candidates, or null) */
       doc: _doc,

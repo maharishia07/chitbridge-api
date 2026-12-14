@@ -94,6 +94,27 @@ const isRefusal = (e) => e.status === 409 && e.code === 'INVOICE_MONEY_LOCKED' &
     assert.strictEqual(spec.legacy.message, SENTENCE);
   });
 
+  console.log('\n== A · the chit answer says it (actions.reprice) ==\n');
+  const issuedMod = require(root('lib/invoice-issued'));
+  const may = (facts) => issuedMod.withReprice({ amend: { ok: true } }, facts).reprice;
+  await t('an issued invoice (posted): ok false, why invoice_issued, the code and the registered sentence', () => assert.deepStrictEqual(may(row({ posted: true, purpose: 'invoice' })), { ok: false, why: 'invoice_issued', code: 'INVOICE_MONEY_LOCKED', say: SENTENCE }));
+  await t('the received copy of an invoice (a carried tax invoice on the buyer copy): the same refusal', () => assert.strictEqual(may(row({ has_invoice: true, document: 'tax_invoice', purpose: 'invoice' })).ok, false));
+  await t('an order sent (carried engine figures): ok true; a draft (no invoice, no books): ok true', () => {
+    assert.deepStrictEqual(may(row({ has_invoice: true, purpose: 'order' })), { ok: true });
+    assert.deepStrictEqual(may(row({ purpose: 'invoice' })), { ok: true });
+  });
+  await t('no facts (the fallback path): no claim, the actions come back as they were; the other actions are kept', () => {
+    assert.deepStrictEqual(issuedMod.withReprice({ amend: { ok: true } }, null), { amend: { ok: true } });
+    assert.deepStrictEqual(issuedMod.withReprice({ amend: { ok: true } }, row({})).amend, { ok: true });
+  });
+  await t('the verdict and the door cannot drift: the door refuses exactly when the answer says ok false (same isIssuedRow, order flag on)', async () => {
+    for (const facts of [row({ posted: true }), row({ has_invoice: true, purpose: 'order' }), row({ has_invoice: true, document: 'quotation' }), row({})]) {
+      HEADER = facts;
+      const refused = await reprice.plan('e1', 'c1', {}).then(() => false, (e) => e.code === 'INVOICE_MONEY_LOCKED');
+      assert.strictEqual(refused, may(facts).ok === false);
+    }
+  });
+
   console.log('\n== C · the contract ==\n');
   await t('POST /:chit_id/reprice declares the 409 inline, as amend does', () => {
     const src = require('fs').readFileSync(root('lib/chits-contract.js'), 'utf8');

@@ -85,5 +85,16 @@ const setPrice = async (shop, id, price) => ok(await j('/api/products/' + id, { 
     const a = await amendments(S, orderId);
     expect(a.n === 1 && Number(a.top) === 18, 'amendments ' + JSON.stringify(a));
   });
+  await kase('RP-6', 'the chit answer says it: actions.reprice ok false + code on the issued invoice (both copies), ok true on the sent order and on a draft', async () => {
+    const read = async (shop, id) => ok(await j('/api/chits/' + id, { token: shop.token }), 'chit read').b.actions.reprice;
+    for (const [shop, who] of [[S, 'seller'], [R, 'buyer']]) {
+      const may = await read(shop, invoiceId);
+      expect(may && may.ok === false && may.code === CODE && may.say === SENTENCE, who + ' copy: ' + JSON.stringify(may));
+    }
+    const o = ok(await j('/api/chits/send', { method: 'POST', token: S.token, body: H.order('O2' + RUN, [[piece, 1, 10]], { to }) }), 'order sent');
+    expect((await read(S, idOf(o))).ok === true, 'a sent order must read ok true');
+    const d = ok(await j('/api/chits/send', { method: 'POST', token: S.token, body: Object.assign(H.invoice('D1' + RUN, [[piece, 1]], { to }), { is_draft: true }) }), 'draft saved');
+    expect((await read(S, idOf(d))).ok === true, 'a draft must read ok true');
+  });
   finish('acc-323');
 })().catch((e) => { console.error('FATAL ' + e.message); process.exit(1); });
