@@ -3,7 +3,7 @@
 /**
  * tests/books-lib-units.test.cjs — READ-GUARD §7 unit evidence for the small books / sign-in / people modules of the 20 Nov batch that had none: one unit per rule, the refusal path and the fail-closed case, offline.
  * OWNS      books-input (strict input: text amounts, long narration and ref refused, never cut) · books-reversal-date (a reversal ahead of the shop's day is refused) · books-debit-check (a note against no booked bill is refused) ·
- *           books-event-guard (the same ref with another journal is refused, the same journal replays) · books-balance-rows · books-store-locks · books-year-reopen (no reason, not closed: refused) ·
+ *           books-event-guard (the same ref with another journal is refused, the same journal replays) · books-balance-rows · books-line-rate · tax-unissued · books-doc-kinds · books-store-locks · books-year-reopen (no reason, not closed: refused) ·
  *           practice-switch-audit (only a moved switch leaves a row) · signin-ask-cap (one budget per account, no account typed = not capped) · no-store-signed-in (signed-in answers are never cached)
  * CALLED BY scripts/guards.cjs
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -59,6 +59,31 @@ const refusedWith = (fn, status) => { try { fn(); } catch (e) { return !status |
     const own = out.find((row) => row.party_key === require('../lib/books-store').ZERO);
     assert.deepStrictEqual([own.dr_minor, own.cr_minor, own.line_count], [500, 200, 2]);
     assert.deepStrictEqual(rows.balanceRows([], '2026-27', 7), []);
+  });
+
+  const lineRate = require('../lib/books-line-rate');
+  await t('books-line-rate: the engine stamp stands; a bank income puts the rate the owner stated on its income line only; anything else, and a stated rate with no income line, is null (never guessed)', () => {
+    const event = { type: 'other_income', class: 'sundry_income', output_tax: { cgst: 90, sgst: 90, rate: 18 } };
+    assert.strictEqual(lineRate.rateOf({ account: 'output_cgst', rate: 18, cr_minor: 9000 }, event), '18');
+    assert.strictEqual(lineRate.rateOf({ account: 'sundry_income', cr_minor: 100000 }, event), '18');
+    assert.strictEqual(lineRate.rateOf({ account: 'bank', dr_minor: 118000, cr_minor: 0 }, event), null);
+    assert.strictEqual(lineRate.rateOf({ account: 'sundry_income', cr_minor: 100000 }, { type: 'other_income', class: 'sundry_income' }), null);
+    assert.strictEqual(lineRate.rateOf({ account: 'sundry_income', cr_minor: 100000 }, { type: 'expense', class: 'sundry_income', output_tax: { rate: 18 } }), null);
+  });
+  const unissued = require('../lib/tax-unissued');
+  await t('tax-unissued: only a row marked unissued is counted; the engine words that quote the marker go, every other word stays; nothing (no rows, no warnings) answers none, never an error', () => {
+    assert.strictEqual(unissued.unissuedCount({ rows: [{ unissued: true }, { unissued: false }, {}] }), 1);
+    assert.strictEqual(unissued.unissuedCount(null), 0);
+    assert.deepStrictEqual(unissued.withoutUnissuedWords(['documents issued: "' + unissued.UNISSUED + '5:unnumbered" does not end in a number', 'another warning']), ['another warning']);
+    assert.deepStrictEqual(unissued.withoutUnissuedWords(undefined), []);
+    assert.strictEqual(unissued.UNISSUED, 'unissued:');
+  });
+  const kinds = require('../lib/books-doc-kinds');
+  await t('books-doc-kinds: a sale opens a sale bill, a payment makes a payment, a write-off its own; an event type with no row has none (planItems falls back)', () => {
+    assert.strictEqual(kinds.BILL_KIND.sale_bill, 'sale');
+    assert.strictEqual(kinds.CREDIT_KIND.payment_received, 'payment');
+    assert.strictEqual(kinds.CREDIT_KIND.write_off, 'write_off');
+    assert.strictEqual(kinds.BILL_KIND.no_such_event, undefined);
   });
 
   const locks = require('../lib/books-store-locks');

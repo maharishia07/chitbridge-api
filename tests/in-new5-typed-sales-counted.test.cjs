@@ -177,12 +177,12 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   const unrated = income('n1', null, 100000, 9000, 9000, 0);
   const big = income('n2', '18', 20000000, 0, 0, 3600000);
   const noFigure = income('n3', '18', 100000, 9000, 9000, 0).map((line) => (line.role === 'output_sgst' ? Object.assign({}, line, { minor: null }) : line));
-  const mixed = (await ledgerOf([].concat(credits, unrated, big, noFigure), { parties: PARTIES, taxIds: TAXIDS, tags: tags.concat([{ entry: 'n1', state: '29' }, { entry: 'n2', state: '27' }, { entry: 'n3', state: '29' }]) })).led.ledger;
-  const mixedNot = mixed.typed_not_in_return, mixedG1 = T.gstr1(mixed, live.led.me, live.led.bounds.period);
-  ok('an income saved with NO rate is named with its own reason (no_rate_entries 1) and is not in the return', mixedNot && mixedNot.no_rate_entries === 1 && /no GST rate|no rate/i.test(mixedNot.words) && mixed.output.cgst === 166.35, JSON.stringify(mixedNot));
-  ok('an inter-state income over the B2CL limit has no invoice number to list: named (large_unnumbered_entries 1), never in B2CL, never numbered by us', mixedNot && mixedNot.large_unnumbered_entries === 1 && !(mixedG1.b2cl || []).length && mixed.output.igst === 332.69, JSON.stringify([mixedNot, mixedG1.b2cl]));
-  ok('a line with a MISSING amount is not read as 0: the entry is named (no_figure_entries 1) and not counted', mixedNot && mixedNot.no_figure_entries === 1 && mixedNot.entries === 3 && mixed.output.sgst === 166.35, JSON.stringify(mixedNot));
-  ok('the three named entries add up: entries 3, and no_rate + large + no_figure = 3 (no entry is in neither list nor in two)', mixedNot && mixedNot.no_rate_entries + mixedNot.large_unnumbered_entries + mixedNot.no_figure_entries === mixedNot.entries, JSON.stringify(mixedNot));
+  const left3 = (await ledgerOf([].concat(credits, unrated, big, noFigure), { parties: PARTIES, taxIds: TAXIDS, tags: tags.concat([{ entry: 'n1', state: '29' }, { entry: 'n2', state: '27' }, { entry: 'n3', state: '29' }]) })).led.ledger;
+  const leftNot = left3.typed_not_in_return, leftG1 = T.gstr1(left3, live.led.me, live.led.bounds.period);
+  ok('an income saved with NO rate is named with its own reason (no_rate_entries 1) and is not in the return', leftNot && leftNot.no_rate_entries === 1 && /no GST rate|no rate/i.test(leftNot.words) && left3.output.cgst === 166.35, JSON.stringify(leftNot));
+  ok('an inter-state income over the B2CL limit has no invoice number to list: named (large_unnumbered_entries 1), never in B2CL, never numbered by us', leftNot && leftNot.large_unnumbered_entries === 1 && !(leftG1.b2cl || []).length && left3.output.igst === 332.69, JSON.stringify([leftNot, leftG1.b2cl]));
+  ok('a line with a MISSING amount is not read as 0: the entry is named (no_figure_entries 1) and not counted', leftNot && leftNot.no_figure_entries === 1 && leftNot.entries === 3 && left3.output.sgst === 166.35, JSON.stringify(leftNot));
+  ok('the three named entries add up: entries 3, and no_rate + large + no_figure = 3 (no entry is in neither list nor in two)', leftNot && leftNot.no_rate_entries + leftNot.large_unnumbered_entries + leftNot.no_figure_entries === leftNot.entries, JSON.stringify(leftNot));
 
   /* a reversal: the same month nets, a later month names both sides' difference */
   const reversal = (entry, of, rows) => rows.map((line) => Object.assign({}, line, { entry_id: entry, reverses: of, minor: String(-Number(line.minor)) }));
