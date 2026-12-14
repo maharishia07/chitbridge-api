@@ -287,7 +287,7 @@ router.post('/setting', auth, owner, on, ...checked('POST /setting'), async (req
 router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res) => {
   try {
     const e = ctx(req),
-      terms = require('../lib/finance-terms'),
+      T = require('../lib/finance-terms'),
       pid = req.query.party_id ? String(req.query.party_id) : null,
       side = req.query.side === 'supplier' ? 'supplier' : 'customer';
     if (pid && !UUID.test(pid)) return notAnId(req, res); /* FIN-86: an id that is not an id names no party: the shared 404, never the database */
@@ -328,7 +328,7 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
 router.post('/terms', auth, owner, on, ...checked('POST /terms'), async (req, res) => {
   try {
     const e = ctx(req),
-      terms = require('../lib/finance-terms'),
+      T = require('../lib/finance-terms'),
       b = req.body || {},
       pid = b.party_id ? String(b.party_id) : null,
       side = b.side === 'supplier' ? 'supplier' : 'customer';

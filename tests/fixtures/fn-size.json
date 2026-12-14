@@ -1,6 +1,6 @@
 {
   "limit": 80,
-  "long_functions": 95,
+  "long_functions": 94,
   "worst_complexity": 101,
   "worst_at": "lib/tax-engine.browser.js determine_",
   "long": {
@@ -113,9 +113,6 @@
     ],
     "routes/adopt.js": [
       "POST /:chit_id"
-    ],
-    "routes/books.js": [
-      "GET /cheques"
     ],
     "routes/catalogue.js": [
       "(anonymous)",
