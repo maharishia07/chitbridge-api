@@ -4,7 +4,7 @@
 /**
  * list-bounded-behind-lib-1133.test.cjs — REQ-1133a: GET /loans and GET /move-in/imports are bounded when nothing is asked, behind a lib the paged-read scan cannot follow; each claim carries the text that proves it.
  * HAND CASES: loans -> default 100, max 500, bounded, no causes; move-in imports -> default 20, max 20, bounded, no causes; each lib file still holds its proof text (undo the paging in the lib and this fails, so the claim cannot outlive it);
- *   a route that is NOT in the map is not called proven (dues stays an unproven list behind a lib: cause unproven_unasked).
+ *   a route that is NOT in the map is not called proven (refused as unproven).
  * MIN fail-closed: the proof text is read from the lib at test time, never trusted.
  * MIN refusal-path: an unlisted list behind a lib is refused as unproven.
  * OWNS    the proof of the two lists the register used to count as unproven.
@@ -48,10 +48,18 @@ check('every claim still holds its proof text in the lib (the claim cannot outli
     assert.ok(text.includes(claim.proof), key + ': ' + claim.file + ' no longer holds "' + claim.proof + '"');
   }
 });
-check('a list behind a lib that is NOT proven stays failing (dues: cause unproven_unasked, beside no_server_max)', () => {
+check('dues: one page of parties, 100 unasked and 200 at most (routes/books.js firstPageOf), no causes (FIN paged reads 13 Dec)', () => {
   const f = facts('/api/books/dues');
-  assert.deepStrictEqual([f.kind, f.unasked], ['list', 'unknown']);
-  assert.ok(causesOf(f).includes('unproven_unasked'), 'causes: ' + causesOf(f).join(','));
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 100, 200, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('statement-files: one page of kept files, 50 unasked and 200 at most (lib/bank-statement-page), no causes (FIN paged reads 13 Dec)', () => {
+  const f = facts('/api/books/bank/statement-files');
+  assert.deepStrictEqual([f.kind, f.default, f.max, f.unasked], ['list', 50, 200, 'bounded']);
+  assert.deepStrictEqual(causesOf(f), []);
+});
+check('a route that is NOT in the map is never called proven', () => {
+  assert.strictEqual(require('../lib/list-allowance').boundedBehindLib('routes/books.js', '/api/books/not-listed'), null);
 });
 console.log(pass + ' passed, ' + fail + ' failed');
 if (fail) process.exitCode = 1;
