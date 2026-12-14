@@ -14,17 +14,19 @@
  *   LG-1  GET /ledger/debtors limit 5: page 1 ends at running 2000+4000+9000+6000+11000 = 32000; page 2 opens at page_opening_minor 32000 (= page 1's closing running) and ends at 32000+3000+7000+10000+12000+5000 = 69000;
  *         page 3 holds E1 E8 and ends at 69000+1000+8000 = 78000; total 12 on each page.
  *   CQ-1  shop C: 5 cheques received 12-01..12-05 (100001..100005), newest first: limit 2 → [100005 100004] [100003 100002] [100001], total 5, next 2 · 3 · null; page 4 is empty with total 5.
- *   TX-1  shop C: 3 counter bills in this month: GET /api/tax/ledger?limit=2 holds 2 rows of total 3 (next 2), page 2 holds 1; output, itc, net and count are EQUAL on every page and equal the unpaged answer's (the whole month).
+ *   TX-1  shop D (REGISTERED, 18% item): 3 bills of 1, 2, 3 x 1000 (CGST 90 180 270, SGST the same): GET /api/tax/ledger?limit=2 holds 2 rows of total 3 (next 2), page 2 holds 1, page 3 none (total 3);
+ *         output CGST 540 / SGST 540, itc 0, net 540 / 540, count 3 on EVERY page, equal to the hand figures and to the unpaged answer. No row is a FAIL: nothing skips and nothing excuses a short month.
  *   ISO-1 shop B (3 entries on the same days, narrations B-1..B-3) never appears in A's Day book or Ledger, and A's totals stay 12.
  * CARD 16-finance/books-and-ledgers
  * Run: API_BASE=http://127.0.0.1:<port> (the harness refuses anything but local or a named SIT box); listed in tests/realstack-exempt.json until the integration job names it.
  */
 const H = require('./lib/truth-harness.cjs');
 const { shopToday } = require('./lib/shop-day.cjs');
-const { j, ok, kase, skip, expect, freshShop, finish } = H;
+const { j, ok, kase, expect, near, freshShop, finish } = H;
 
 const RUN = 'prs' + (Date.now() % 1e10).toString(36).padStart(6, '0');
 const NOT_REGISTERED = { tax: { registered: false } };
+const REGISTERED = { tax: { registered: true, number: '33AAAPK9001M1ZW', scheme: 'regular' } }; /* an IN shop that is on the GST register: its bills leave tax rows (shops A, B, C stay unregistered: they hold no tax) */
 let phoneN = Date.now() % 1e7;
 const DAYS = ['2026-12-05', '2026-12-01', '2026-12-03', '2026-12-01', '2026-12-04', '2026-12-02', '2026-12-03', '2026-12-05', '2026-12-01', '2026-12-03', '2026-12-02', '2026-12-03'];
 const EXPECT_ORDER = [2, 4, 9, 6, 11, 3, 7, 10, 12, 5, 1, 8];
@@ -123,19 +125,36 @@ const noteOf = (page) => page.entries.map((item) => item.narration);
   });
 
   await kase('TX-1', 'shop C: 3 counter bills this month: tax ledger limit 2 → rows 2 then 1 of total 3; output, itc, net and count equal on every page and to the unpaged answer', async () => {
-    const product = ok(await j('/api/products', { method: 'POST', token: C.token, body: { item_data: { name: 'PRS tea ' + RUN, unit: 'piece', price: 100 } } }), 'product').b.item;
-    const p = { id: product.item_id, name: 'PRS tea ' + RUN, unit: 'piece', price: 100 };
-    for (let n = 1; n <= 3; n++) ok(await j('/api/chits/send', { method: 'POST', token: C.token, body: H.bill(RUN + '-T' + n, [[p, n]], { billedAt: new Date().toISOString() }) }), 'bill ' + n);
+    /* its OWN registered shop (set-up as tests/ctr-234-creditnote-bill-truth.realstack.cjs: a 33AAAPK... GSTIN, a 1000 item at 18%, each bill carrying the till's invoice) so the bills leave tax rows */
+    const D = await freshShop(RUN + 'd', 'Paged rest tax', REGISTERED);
+    ok(await j('/api/books/enable', { method: 'POST', token: D.token }), 'books on');
+    const buyer = await customer(D, 'd'); /* a known customer: the bill posts its own entry at once (books-hooks walkinGrain), so it is a ROW of the return and not "not in books" */
+    const made = ok(await j('/api/products', { method: 'POST', token: D.token, body: { item_data: { name: 'PRS tea ' + RUN, unit: 'piece', price: 1000, gst_rate: 18 } } }), 'product').b.item;
+    const p = { id: made.item_id, name: 'PRS tea ' + RUN, unit: 'piece', price: 1000, gst_rate: 18 };
+    /* HAND FIGURES, bill n = n x 1000 + 18%: assessable 1000 · 2000 · 3000; CGST 90 · 180 · 270; SGST 90 · 180 · 270; total 1180 · 2360 · 3540.
+       Whole month: output CGST 540 and SGST 540 (IGST 0), itc 0 so net CGST 540 and SGST 540, count 3 bills, rows total 3. */
+    const invoiceOf = (n) => ({ ValDtls: { AssVal: 1000 * n, CgstVal: 90 * n, SgstVal: 90 * n, IgstVal: 0, RndOffAmt: 0, TotInvVal: 1180 * n } });
+    for (let n = 1; n <= 3; n++) {
+      const body = H.bill(RUN + '-T' + n, [[p, n]], { customer: { name: 'PRS buyer ' + RUN, party_id: buyer }, invoice: invoiceOf(n), billedAt: new Date().toISOString() });
+      ok(await j('/api/chits/send', { method: 'POST', token: D.token, body }), 'bill ' + n);
+    }
     const month = shopToday().slice(0, 7); /* the shop's own day, never the UTC one */
-    const get = async (extra) => ok(await j('/api/tax/ledger?month=' + month + (extra ? '&' + extra : ''), { token: C.token }), 'tax ledger ' + extra).b;
-    const whole = await get('');
-    if (!whole.total) return skip('TX-1', 'tax ledger rows paged', 'the month holds no tax rows for this shop (the bills left no tax chit): nothing to page');
-    const one = await get('limit=2'), two = await get('limit=2&page=2');
-    expect(one.rows.length === Math.min(2, whole.total) && one.total === whole.total && one.limit === 2 && one.page === 1, 'page 1: ' + one.rows.length + ' of ' + one.total);
-    expect(whole.total > 2 ? one.next === 2 && two.rows.length === whole.total - 2 && two.next === null : one.next === null, 'next ' + one.next + ', page 2 holds ' + two.rows.length);
+    const get = async (extra) => ok(await j('/api/tax/ledger?month=' + month + (extra ? '&' + extra : ''), { token: D.token }), 'tax ledger ' + extra).b;
+    let whole = await get('');
+    for (let tries = 0; tries < 20 && whole.total !== 3; tries++) { await H.pause(500); whole = await get(''); } /* the books hook posts after the send answers: wait for the 3 rows, then judge strictly */
+    expect(whole.total === 3, 'the month must hold exactly 3 tax rows (3 bills sent): total ' + whole.total + ', count ' + whole.count + ', not_in_books ' + JSON.stringify(whole.not_in_books) + ', dropped ' + JSON.stringify(whole.dropped));
+    const one = await get('limit=2'), two = await get('limit=2&page=2'), three = await get('limit=2&page=3');
+    expect(JSON.stringify([one.rows.length, two.rows.length, three.rows.length]) === '[2,1,0]', 'rows per page ' + JSON.stringify([one.rows.length, two.rows.length, three.rows.length]) + ' (expected 2, 1, 0)');
+    expect([one, two, three].every((a) => a.total === 3) && one.page === 1 && two.page === 2 && three.page === 3 && one.limit === 2, 'total 3 and page echoed on every page: ' + JSON.stringify([one, two, three].map((a) => [a.total, a.page, a.limit])));
+    expect(one.next === 2 && two.next === null && three.next === null, 'next ' + JSON.stringify([one.next, two.next, three.next]) + ' (expected 2, null, null)');
+    const ids = one.rows.concat(two.rows).map((row) => row.chit_id);
+    expect(new Set(ids).size === 3 && JSON.stringify(ids.slice().sort()) === JSON.stringify(whole.rows.map((row) => row.chit_id).sort()), 'pages 1 and 2 hold the 3 bills once each, the same as the unpaged answer: ' + ids.length + ' rows, ' + new Set(ids).size + ' distinct');
     const figures = (a) => JSON.stringify([a.output, a.itc, a.net, a.count]);
-    expect(figures(one) === figures(whole) && figures(two) === figures(whole), 'output, itc, net and count are the whole month\'s on every page: ' + figures(one) + ' vs ' + figures(whole));
-    expect(whole.total === 3 || whole.total === whole.count, 'rows total ' + whole.total + ' (3 bills sent; count ' + whole.count + ')');
+    expect([one, two, three].every((a) => figures(a) === figures(whole)), 'output, itc, net and count are the whole month\'s on every page: ' + [one, two, three].map(figures).join(' | ') + ' vs ' + figures(whole));
+    const head = (side, name) => Number(side && side[name] || 0);
+    expect(near(head(whole.output, 'cgst'), 540) && near(head(whole.output, 'sgst'), 540) && near(head(whole.output, 'igst'), 0), 'output is CGST 90+180+270 = 540 and SGST 540, IGST 0 (hand figures): ' + JSON.stringify(whole.output));
+    expect(near(head(whole.net, 'cgst'), 540) && near(head(whole.net, 'sgst'), 540) && near(head(whole.itc, 'cgst'), 0), 'itc 0 so net CGST 540 and SGST 540 (hand figures): net ' + JSON.stringify(whole.net) + ' itc ' + JSON.stringify(whole.itc));
+    expect(whole.count === 3, 'count is the 3 bills: ' + whole.count);
   });
 
   finish('books-paged-rest');
