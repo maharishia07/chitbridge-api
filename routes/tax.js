@@ -37,10 +37,10 @@ function checked(route) {
 router.get('/invoice/:chit_id', auth, ...checked('GET /invoice/:chit_id'), async (req, res) => {
   try {
     const me = ctx(req);
-    const hdr = await C.copyOf(req.params.chit_id, me);
-    if (!hdr) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
+    const copyHeader = await C.copyOf(req.params.chit_id, me);
+    if (!copyHeader) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
     /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is C.invoiceOf, the same as /api/invoice/:id */
-    res.json(await costView.invoiceAnswer(await C.invoiceOf(hdr, me), await cost.isCostBlind(req, me), hdr, me));
+    res.json(await costView.invoiceAnswer(await C.invoiceOf(copyHeader, me), await cost.isCostBlind(req, me), copyHeader, me));
   } catch (err) {
     problem(req, res, readFault(err, req));
   }
