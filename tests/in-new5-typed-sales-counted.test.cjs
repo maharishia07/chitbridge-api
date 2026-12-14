@@ -84,6 +84,14 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   const cn = (await ledgerOf(credit, withS)).led.ledger;
   ok('a credit note whose sale is an earlier month is NAMED (net -9000 each), not counted: 3.1(a) stays 0', cn.output.cgst === 0 && cn.typed_not_in_return && cn.typed_not_in_return.credit_notes === 1 && cn.typed_not_in_return.tax_minor.cgst === -9000 && /stays in the month it was posted/.test(cn.typed_not_in_return.words), JSON.stringify([cn.output, cn.typed_not_in_return]));
 
+  /* a customer the party list no longer returns (merged or removed) is NAMED, never filed as an unregistered buyer; an unnumbered invoice gets a number the portal takes (16 characters at most) */
+  const gone = sale('g1', '18', 100000, 9000, { party_id: 'a0000000-0000-4000-8000-0000000000ff', entry_no: 'JV/2026-27/000007' });
+  const goneLed = (await ledgerOf(gone, withS)).led.ledger;
+  ok('a party the list no longer returns: the sale is NAMED, not counted', goneLed.output.taxable === 0 && goneLed.typed_not_in_return && goneLed.typed_not_in_return.entries === 1 && !('typed_in_return' in goneLed), JSON.stringify(goneLed.typed_not_in_return));
+  const numbered = (await ledgerOf(sale('u1', '18', 100000, 9000, { party_id: P_NONE, entry_no: 'JV/2026-27/000007' }), withS)).led.ledger;
+  const unnumbered = numbered.rows.find((r) => r.typed);
+  ok('an unnumbered typed invoice is numbered T000007 (7 characters, under the portal limit of 16)', unnumbered && unnumbered.doc_no === 'T000007' && unnumbered.doc_no.length <= 16, JSON.stringify(unnumbered && unnumbered.doc_no));
+
   /* named: no rate on a sales line; a pure 0% sale; IGST with no place; foreign money; another kind */
   const noRate = [row('q1', 'sales', null, 100000, { party_id: P_NONE }), row('q1', 'output_cgst', '18', 9000, { party_id: P_NONE }), row('q1', 'output_sgst', '18', 9000, { party_id: P_NONE })];
   const zero = [row('z1', 'sales', '0', 50000, { party_id: P_NONE }), row('z1', 'debtors', null, -50000, { party_id: P_NONE })];
