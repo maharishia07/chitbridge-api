@@ -66,6 +66,21 @@ const keys = (list) => list.map((a) => a.key);
   const offRefusal = await gate(false), onRefusal = await gate(true);
   ok('books OFF and the period never answered: the switch is refused naming the period (as W-28 intends)', offRefusal && offRefusal.code === 'COUNTRY_SETUP_PENDING' && offRefusal.missing.some((m) => m.field === 'period'), offRefusal && offRefusal.message);
   ok('books already ON and never answered: nothing is refused (no lock-out by a question added later)', onRefusal === null, onRefusal && onRefusal.message);
+  /* (a) NO answer is given by the harness: a regular shop is refused BY NAME at the switch, a composition shop switches without being asked */
+  const compoSetup = { tax: { registered: true }, zones: [], asks: asks.asksForShop(IN_NEW, true, undefined, 'composition'), asked: {} };
+  const compoPass = await (async () => {
+    require.cache[setupPath] = { id: setupPath, filename: setupPath, loaded: true, exports: { profile: async () => compoSetup } };
+    require.cache[bookPath] = { id: bookPath, filename: bookPath, loaded: true, exports: { settingOf: async () => ({ enabled: false }) } };
+    delete require.cache[missPath];
+    return require(missPath).requireAnswers({}, 'e2').then(() => null, (e) => e);
+  })();
+  ok('a regular shop with nothing answered is refused BY NAME at switch-on: the sentence says "return period", code COUNTRY_SETUP_PENDING, status 422', offRefusal && offRefusal.status === 422 && /return period/.test(offRefusal.message) && offRefusal.missing.length === 1 && offRefusal.missing[0].field === 'period', offRefusal && offRefusal.message);
+  ok('a composition shop with nothing answered switches its books on without being asked (nothing refused)', compoPass === null, compoPass && compoPass.message);
+  /* (b) a shop whose books are on keeps posting, closing a month and reading its setup with the question unanswered: those doors never read the setup asks */
+  const fsx = require('fs'), askReaders = ['routes', 'lib'].flatMap((dir) => fsx.readdirSync(path.join(API, dir)).filter((f) => f.endsWith('.js')).map((f) => path.join(API, dir, f)).filter((f) => /require\([^)]*country-setup-missing/.test(fsx.readFileSync(f, 'utf8')))).map((f) => path.relative(API, f).replace(/\\/g, '/')).sort();
+  ok('the only file that requires the switch-on gate (the reader of the required asks) is routes/books.js (posting, closing a month and the setup read never ask): ' + askReaders.join(', '), JSON.stringify(askReaders) === JSON.stringify(['routes/books.js']), JSON.stringify(askReaders));
+  const booksSrc = fsx.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8');
+  ok('…and in routes/books.js it is called on POST /enable only', (booksSrc.match(/require\([^)]*country-setup-missing/g) || []).length === 1 && /router\.post\('\/enable'[\s\S]{0,900}country-setup-missing/.test(booksSrc));
   if (saved.books) require.cache[bookPath] = saved.books; else delete require.cache[bookPath];
   if (saved.setup) require.cache[setupPath] = saved.setup; else delete require.cache[setupPath];
   delete require.cache[missPath];
