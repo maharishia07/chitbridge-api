@@ -8,7 +8,7 @@
  *   2 marksToWrite: the newest row of the line equals the mark -> nothing to write, the answer is that row.
  *   3 marksToWrite: a different mark on the line -> written (newest wins).
  *   4 marksToWrite: the same mark twice in one body -> ONE write, both answers point at it.
- *   5 insertMarks with no marks -> no query at all, an empty list.
+ *   5 marksToWrite with no marks -> nothing to write, an empty plan (the INSERT itself is lib/bank-rec-log.js insertMarks, tested with appendMarks in bank-marks-repeat.test.cjs).
  * Run: node tests/bank-rec-marks.test.cjs
  */
 const Marks = require('../lib/bank-rec-marks');
@@ -32,9 +32,8 @@ const row = (extra) => Object.assign({ line_key: 'K', act: 'accept', how: 'match
   eq('4 the same mark twice in one body is ONE write', twice.fresh.length === 1 && twice.plan[0].at === 0 && twice.plan[1].at === 0, JSON.stringify(twice));
   const unsure = await Marks.marksToWrite(dbWith([row({ file_hash: 'other' })]), 'e', account, [mark()], 'h', 'seq');
   eq('4b a mark that differs only in the file hash is written (when unsure, write)', unsure.fresh.length === 1, JSON.stringify(unsure));
-  const db = dbWith([]);
-  const none = await Marks.insertMarks(db, 'e', account, [], 'h', null, { on: false }, 'seq');
-  eq('5 no marks: no query, an empty list', db.calls === 0 && Array.isArray(none) && none.length === 0, 'calls ' + db.calls);
+  const none = await Marks.marksToWrite(dbWith([]), 'e', account, [], 'h', 'seq');
+  eq('5 no marks: nothing to write, an empty plan', none.fresh.length === 0 && none.plan.length === 0, JSON.stringify(none));
   console.log(pass + fail + ' checks, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })();
