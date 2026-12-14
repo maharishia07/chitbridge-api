@@ -45,7 +45,7 @@ function loadWith(typedRows, opts) {
   tc.seen = seen;
   return tc;
 }
-const PARTIES = [{ party_id: P_GSTIN, display_name: 'Kaveri Traders', gstn: null, legal_name: 'Kaveri Traders', state_code: '29' }, { party_id: P_NONE, display_name: 'Walk-in Buyer', gstn: null, legal_name: null, state_code: '29' }];
+const PARTIES = [{ party_id: P_GSTIN, name: 'Kaveri Traders', nickname: null, gstin: null, legal_name: 'Kaveri Traders', state_code: '29' }, { party_id: P_NONE, name: 'Walk-in Buyer', nickname: null, gstin: null, legal_name: null, state_code: '29' }]; /* the shape books-store.parties() answers */
 const TAXIDS = [{ party_id: P_GSTIN, scheme: 'gstin', value: BUYER_GSTIN }];
 const S1 = sale('s1', '18', 1000000, 90000, { doc_ref: 'INV-1', party_id: P_GSTIN });
 const S2 = sale('s2', '18.00', 200000, 18000, { doc_ref: 'INV-2', party_id: P_NONE });
@@ -88,6 +88,14 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   const gone = sale('g1', '18', 100000, 9000, { party_id: 'a0000000-0000-4000-8000-0000000000ff', entry_no: 'JV/2026-27/000007' });
   const goneLed = (await ledgerOf(gone, withS)).led.ledger;
   ok('a party the list no longer returns: the sale is NAMED, not counted', goneLed.output.taxable === 0 && goneLed.typed_not_in_return && goneLed.typed_not_in_return.entries === 1 && !('typed_in_return' in goneLed), JSON.stringify(goneLed.typed_not_in_return));
+  /* the buyer's GSTIN as the customer door really stores it: on the party's identity row (books-store.parties answers it as `gstin`), with NO party_tax_id row. Found on sit-au 14 Dec: the reader looked for `gstn` and the sale went out as B2C (the buyer would lose the input credit) */
+  const P_ID_ONLY = 'a0000000-0000-4000-8000-000000000003';
+  const idOnly = sale('i1', '18', 1000000, 90000, { doc_ref: 'INV-I', party_id: P_ID_ONLY });
+  const idOnlyLed = await ledgerOf(idOnly, { parties: [{ party_id: P_ID_ONLY, name: 'Kaveri Traders', nickname: null, gstin: BUYER_GSTIN, legal_name: null, state_code: '29' }], taxIds: [] });
+  const idOnlyG1 = T.gstr1(idOnlyLed.led.ledger, idOnlyLed.led.me, idOnlyLed.led.bounds.period);
+  ok('a buyer whose GSTIN sits only on the identity row (parties().gstin, no party_tax_id) is B2B under it, with the number INV-I', (idOnlyG1.b2b || []).length === 1 && idOnlyG1.b2b[0].ctin === BUYER_GSTIN && JSON.stringify(idOnlyG1.b2b).includes('INV-I') && !(idOnlyG1.b2cs || []).length, JSON.stringify([idOnlyG1.b2b, idOnlyG1.b2cs]));
+  ok('and it is counted as a B2B invoice with no HSN (b2b_no_hsn 1)', idOnlyLed.led.ledger.typed_in_return && idOnlyLed.led.ledger.typed_in_return.b2b_no_hsn === 1, JSON.stringify(idOnlyLed.led.ledger.typed_in_return));
+
   /* NEVER A MADE-UP NUMBER ON A FILING: a sale with no number of its own is NAMED with its own reason, whether the buyer has a GSTIN (B2B), none (B2CS) or is far away (B2CL); nothing of the kind reaches the return or Table 13 */
   const unB2b = sale('u1', '18', 100000, 9000, { party_id: P_GSTIN, entry_no: 'JV/2026-27/000007' });
   const unB2c = sale('u2', '18', 50000, 4500, { party_id: P_NONE, entry_no: 'JV/2026-27/000008', doc_ref: 'ev:sale_invoice:ref-u2' });
