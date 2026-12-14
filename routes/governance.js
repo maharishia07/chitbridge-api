@@ -17,6 +17,8 @@ const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error
 const { said, faultOf, thrownAs, vaultFault, countrySetupFault, conformanceRefusal, contract } = require('../lib/governance-contract'); // each route's operation (S9) and the words of its refusals
 const { query, withTransaction, withEntity } = require('../db');
 const auth = require('../middleware/auth');
+const grantFront = require('../middleware/books-grant'); /* ACC-449: a firm seat under a books grant READS GET /country-setup, cut by lib/registration-grant-view; no other route here has the front, so the header on any other is refused by refuseElsewhere */
+const registrationView = require('../lib/registration-grant-view');
 const taxIdDoor = require('../lib/tax-id-door'); /* CTR-182: only the owner changes the shop's tax number */
 const { writeGate } = require('../lib/access'); /* TRADE-SRV1 G8: a trade write is the owner's or an editor's — the server says why not */
 const platformroot = require('../lib/platformroot'); /* W1-SET: the ONE platform-role door (create · re-attest · register a source) */
@@ -486,11 +488,12 @@ router.get('/profile/path', auth, async (req, res) => {
  * Trips: GET 2 (identities + entity_governance, inside one withEntity) · PUT 2 reads + 2 writes (+1 insert for a shop with no stamp row).
  */
 // @does Nothing in -> we read your shop's country, currency, financial year start and whether setup is done -> the country profile.
-router.get('/country-setup', auth, ...checked('GET /country-setup'), async (req, res) => {
+router.get('/country-setup', grantFront, auth, ...checked('GET /country-setup'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const CS = require('../lib/country-setup');
-    const setup = await withEntity(entity_id, (h) => CS.profile(h, entity_id));
+    const countrySetup = require('../lib/country-setup');
+    const setup = await withEntity(entity_id, (handle) => countrySetup.profile(handle, entity_id)); /* a grant GET runs READ ONLY (books-grant runStamped: reqctx.runReadOnly, so withEntity opens BEGIN READ ONLY); CS.profile only SELECTs (no opt.lock) */
+    if (req.acting_for_grant) return res.json(registrationView.registrationCut(setup)); /* ACC-449: the named keys only: country · tax.registered · tax.number · asked.basis */
     /* S34: the profile's keys, all named (lib/country-setup.js profile) */
     // prettier-ignore
     res.json({ migrated: setup.migrated, done: setup.done, set_at: setup.set_at, required: setup.required, country: setup.country, currency: setup.currency, fy_start_month: setup.fy_start_month, tax: setup.tax, asks: setup.asks, asked: setup.asked, timezone: setup.timezone, zones: setup.zones, constituted: setup.constituted, constituted_by: setup.constituted_by, countries: setup.countries, source: setup.source, pack: setup.pack, tax_checked: setup.tax_checked, notice: setup.notice });

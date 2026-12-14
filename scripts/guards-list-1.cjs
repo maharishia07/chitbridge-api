@@ -9,6 +9,7 @@
  */
 'use strict';
 const GUARDS_PART = [
+  'acc-449-adviser-reads-registration.test.cjs', // ACC-449: a firm seat under a books grant reads the client's registration cut to named keys; every write and adding a customer stay refused in words (offline)
   'con-165-firm-reads-parties.test.cjs', // CON-165: a firm seat under a books grant reads the client's parties cut to names, numbers, terms and dues (offline)
   'crm-259-261-search-and-page.test.cjs', // CRM-259/261: the list's ?q search and its 500-row page with { total, page, limit, next } (offline over crm-stub)
   'reviews1-invoice-discount-dp.test.cjs', // reviews1 GF4: an invoice discount rounds in the invoice's own currency (JPY 0 dp)

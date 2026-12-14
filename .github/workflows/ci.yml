@@ -681,6 +681,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/con-165-firm-parties.realstack.cjs
+      - name: ACC-449 · a firm seat under a live adviser grant reads the client's registration cut to country, tax number, registered (absent when unsaid) and basis; every write, adding a customer, an ended, paused, never-approved or foreign grant is refused in words, byte-identical to the party read (real Postgres, api role cb_app, RLS on)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/acc-449-registration-read.realstack.cjs
       - name: ONE-CUSTOMER · the one reader of "is X a customer" over real rows, and the b912 backfill (files a billed supplier once, a second run files none (real Postgres, api role cb_app))
         env:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
