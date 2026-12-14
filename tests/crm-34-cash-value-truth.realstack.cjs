@@ -77,6 +77,25 @@ const NOT_REGISTERED = { tax: { registered: false } };
       const x = await recordOf(who.X), z = await recordOf(who.Z);
       expect(x.n === 2 && x.on_account === 1 && z.n === 1 && z.on_account === 1, 'X ' + JSON.stringify(x) + ' Z ' + JSON.stringify(z));
     });
+    /* the reversed-entry clause: a cash sale whose journal entry a mirror entry reverses counts as nothing. A paid chit cannot be withdrawn through the books (409 "a credit note is the way out"), so the
+       mirror is written straight into the journal (a copy of the entry that names the original: reverses_entry_id), which is the very shape the clause reads. */
+    const lw = await lead('Cash value W', '9876534005'); who.W = { party_id: lw.party_id, name: lw.display_name };
+    await sale(RUN + '-w9', 10, who.W, false); await pause(2500);
+    const before = await segOf();
+    const original = (await pg.query(`SELECT je.entry_id FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id
+        WHERE je.entity_id = $1 AND je.event_type = 'sale_bill' AND ch.business_json->'customer'->>'party_id' = $2`, [A.entity, who.W.party_id])).rows[0];
+    await kase('CRM34-g1', 'W buys 10 for cash (600, the largest): high_value before any reversal (the entry is read)', async () => {
+      expect(original && before[who.W.party_id] === 'high_value', 'W segment ' + before[who.W.party_id] + ' entry ' + JSON.stringify(original));
+    });
+    const unique = (await pg.query(`SELECT DISTINCT a.attname AS col, format_type(a.atttypid, a.atttypmod) AS typ FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+        WHERE i.indrelid = 'journal_entry'::regclass AND i.indisunique`)).rows.filter((c) => c.col !== 'entity_id' && c.col !== 'entry_id');
+    const fresh = unique.map((c) => `'${c.col}', ${/uuid/.test(c.typ) ? 'to_jsonb(gen_random_uuid())' : /int|numeric/.test(c.typ) ? 'to_jsonb(7000000 + (random() * 1000000)::int)' : "to_jsonb(md5(random()::text))"}`);
+    await pg.query(`INSERT INTO journal_entry SELECT r.* FROM (SELECT to_jsonb(je) || jsonb_build_object('entry_id', gen_random_uuid(), 'reverses_entry_id', je.entry_id${fresh.length ? ', ' + fresh.join(', ') : ''}) AS j
+        FROM journal_entry je WHERE je.entity_id = $1 AND je.entry_id = $2) s, jsonb_populate_record(NULL::journal_entry, s.j) r`, [A.entity, original.entry_id]);
+    const after = await segOf();
+    await kase('CRM34-g2', 'the same sale, reversed by a mirror entry, counts as nothing: W is no longer high_value and Y (240) is the top again', async () => {
+      expect(after[who.W.party_id] !== 'high_value' && after[who.Y.party_id] === 'high_value', 'W ' + after[who.W.party_id] + ' · Y ' + after[who.Y.party_id]);
+    });
   } finally { await pg.end(); }
   finish('crm-34-cash-value', process.env.TRUTH_JSON || null);
 })().catch((e) => { console.error(e); process.exitCode = 1; });
