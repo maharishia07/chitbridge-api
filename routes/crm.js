@@ -192,7 +192,7 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
         may: require('../lib/lead-may').leadMay(found.leads_ready, crmMay(req)) /* DRIFT 21: not migrated -> its sentence; else the seat's own write verdict (the POST refuses a viewer) */
       });
     /* the bills: the dearer of the chit bills and the ledger bills (the same rule the record always used on a page of the timeline), now over the WHOLE history */
-    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), on_account: ledgerBills.on_account || 0, last_at: crm.lastBillDay(chitBills.last, ledgerBills.last) }; /* ONE day format: a chit's ISO moment and the ledger's date are both said as YYYY-MM-DD (lib/crm.lastBillDay) */
+    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), on_account: ledgerBills.on_account, last_at: crm.lastBillDay(chitBills.last, ledgerBills.last) }; /* ONE day format: a chit's ISO moment and the ledger's date are both said as YYYY-MM-DD (lib/crm.lastBillDay) */
     await crm.withUnbilled([rec], owner, byOf(req), blind); /* CRM-D7: the SAME figure the list row carries (the one sum, work-rows.sumUnbilled); absent when the shop is truncated, hidden whole for a blind reader */
     rec.may = crmMay(req); /* W2-CRM: the record's actions — write · remove — are the server's word, with the sentence */
     /* S34: the party's keys (lib/crm.js assemble, in its order: a supplier-only party has no customer or lead), then what this record adds */
