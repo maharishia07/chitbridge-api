@@ -12,6 +12,10 @@
  *   CASH-1/2  the October return says so; CASH-8 the close of October says payable 8250 = the return's payable_minor (two carried totals compared).
  *   CASH-9    every reader of the same October figure agrees BEFORE the close: the return's payable_minor (the BAS page and the cash-flow due line read it) = the To do's still-to-pay (books-still-owed gstStillToPay) = 8250
  *   CASH-L    a cash month closed BEFORE this fix (no claim row = legacy, every entry counted as filed): it reads as filed, and a tax invoice added later is NOT claimed a second time in the period holding today
+ *   CASH-3/7/11 (a second cash shop, October, no sale): Q1 expense A$82.50 (GST 750) is claimed; Q2 expense A$82.51 (GST 750) waits (more than A$82.50); Q3 bill A$220.00 (GST 2000) part paid A$110.00 on 8 Oct, tax invoice
+ *        attached: only the paid half counts (1000); Q4 bill A$220.00 (GST 2000) of a second supplier, paid in full 10 Oct, no invoice: waits. Before the refund 1B 1750, waiting 2750 (2 entries).
+ *        Then a debit note of A$55.00 (GST 500) against Q4: 1B stays 1750 (never a minus: a credit never claimed is never given back), waiting 2250 (2 entries).
+ *   CASH-10   an ACCRUAL shop with the same entries as the first one (the bill C2 unpaid): 1A 10000, 1B 1750, waiting 5000 in 2 entries, payable 8250: the same figures as on cash and as develop reads them.
  *   CASH-5    C5 above is in 1B (the invoice was held in the same open period).
  *   CASH-6    after October is closed the tax invoice of C1 is attached: October reads EXACTLY as before (1A, 1B, payable_minor); the period holding today claims C1: its 1B is 3000 and the waiting credit falls to 2000.
  * Run: API_BASE=http://127.0.0.1:<port> TRUTH_DB=<owner url> node tests/books-cash-credit-wait.realstack.cjs   (a named SIT box, never sit-au while a ladder runs; the harness refuses anything else)
@@ -112,6 +116,51 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       expect(boxOf(now, '1B') === 0, 'claimed twice: the period holding today has 1B ' + boxOf(now, '1B') + ', hand 0');
       expect(boxOf(again, '1B') === 3000 && Number(again.payable_minor) === Number(filed.payable_minor), 'October moved after the invoice came');
       return 'October as filed 1B 3000; ' + nowKey + ' 1B 0';
+    });
+    const readerOf = (tok) => async (period) => ok(await books(tok, '/returns?frequency=monthly&period=' + encodeURIComponent(period)), 'return ' + period).b;
+    await kase('CASH-3-7-11', 'cash: A$82.50 is claimed, A$82.51 waits; a bill part paid counts only the paid half once its invoice is held; a debit note against a waiting bill leaves with it (1B 1750 before and after, waiting 2750 then 2250)', async () => {
+      const qShop = await freshShop(RUN + 'q', 'Cash wait Q', AU);
+      ok(await j('/api/books/enable', { method: 'POST', token: qShop.token }), 'books on (Q)');
+      const supplierOf = async (name) => { const s = ok(await j('/api/relationships/suppliers', { method: 'POST', token: qShop.token, body: { name: name + ' ' + RUN } }), name).b.supplier || {}; return s.supplier_identity_id || s.supplier_entity_id || s.party_id || s.id; };
+      const s3 = await supplierOf('Q3 supplier'), s4 = await supplierOf('Q4 supplier');
+      const put = (event) => Books.postEntry(null, qShop.entity, event);
+      const typedAt = (date, tag, price, includes) => j('/api/books/events', { method: 'POST', token: qShop.token, body: { kind: 'expense', class: 'sundry_expense', date, paid_from: 'bank', client_ref: ref(), narration: 'Cash wait ' + tag, bill: { supplier_gstin: '98765432122', my_gstin: AU.tax.number, price_includes_tax: !!includes, lines: [{ name: 'Purchase ' + tag, qty: 1, unit_price: price, gst_rate: 10 }] } } });
+      ok(await typedAt('2026-10-06', 'Q1', 75), 'Q1 A$82.50');
+      ok(await typedAt('2026-10-07', 'Q2', 82.51, true), 'Q2 A$82.51');
+      const q3 = await put({ type: 'purchase_bill', ref: 'Q3' + RUN, date: '2026-10-06', currency: 'AUD', party: s3, source_chit_id: chit('0021'), by_rate: [{ rate: 10, taxable: 200, gst: 20 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + ':q3' });
+      expect(q3 && !q3.refused && !q3.error, 'Q3 not posted');
+      ok(await j('/api/books/payments', { method: 'POST', token: qShop.token, body: { party_id: s3, direction: 'out', amount_minor: 11000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: '2026-10-08', client_ref: RUN + 'q3pay', acknowledge: true } }), 'Q3 half paid 8 Oct');
+      const q3Entry = (await pg.query("SELECT entry_id FROM journal_entry WHERE entity_id = $1 AND source_ref = $2", [qShop.entity, 'chit:' + RUN + ':q3'])).rows[0];
+      ok(await attach(qShop.token, q3Entry.entry_id, 81), 'Q3 tax invoice attached');
+      const q4 = await put({ type: 'purchase_bill', ref: 'Q4' + RUN, date: '2026-10-09', currency: 'AUD', party: s4, source_chit_id: chit('0022'), by_rate: [{ rate: 10, taxable: 200, gst: 20 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + ':q4' });
+      expect(q4 && !q4.refused && !q4.error, 'Q4 not posted');
+      ok(await j('/api/books/payments', { method: 'POST', token: qShop.token, body: { party_id: s4, direction: 'out', amount_minor: 22000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: '2026-10-10', client_ref: RUN + 'q4pay', acknowledge: true } }), 'Q4 paid in full 10 Oct');
+      const read = readerOf(qShop.token), before = await read(OCT);
+      expect(boxOf(before, '1B') === 1750, 'before the refund 1B ' + boxOf(before, '1B') + ', hand 1750 (Q1 750 + half of Q3 1000; Q2 and Q4 wait)');
+      expect((before.credit_waiting || {}).tax_minor === 2750 && (before.credit_waiting || {}).count === 2, 'waiting before ' + JSON.stringify(before.credit_waiting));
+      const note = ok(await j('/api/books/events', { method: 'POST', token: qShop.token, body: { event: { kind: 'debit_note', supplier: s4, against_ref: 'Q4' + RUN, reason: 'rate', client_ref: RUN + '-dn', lines: [{ name: 'Price agreed lower', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'debit note against Q4').b;
+      expect(note.ok, 'debit note ' + JSON.stringify(note).slice(0, 200));
+      const after = await read(OCT);
+      expect(boxOf(after, '1B') === 1750 && Number(after.refund_minor || 0) >= 0, 'after the refund 1B ' + boxOf(after, '1B') + ', hand 1750: a credit never claimed is not given back');
+      expect((after.credit_waiting || {}).tax_minor === 2250 && (after.credit_waiting || {}).count === 2, 'waiting after ' + JSON.stringify(after.credit_waiting) + ', hand 2250');
+      return '1B ' + boxOf(before, '1B') + ' -> ' + boxOf(after, '1B') + ' waiting ' + before.credit_waiting.tax_minor + ' -> ' + after.credit_waiting.tax_minor;
+    });
+    await kase('CASH-10', 'the same entries on an ACCRUAL shop read exactly as before: 1A 10000, 1B 1750, waiting 5000 in 2 entries, payable 8250', async () => {
+      const acc = await freshShop(RUN + 'a', 'Accrual wait', Object.assign({}, AU, { particulars: {} }));
+      ok(await j('/api/books/enable', { method: 'POST', token: acc.token }), 'books on (accrual)');
+      const s = ok(await j('/api/relationships/suppliers', { method: 'POST', token: acc.token, body: { name: 'Accrual supplier ' + RUN } }), 'supplier').b.supplier || {};
+      const sid = s.supplier_identity_id || s.supplier_entity_id || s.party_id || s.id;
+      const put = (event) => Books.postEntry(null, acc.entity, event);
+      const typedA = (date, tag, price) => j('/api/books/events', { method: 'POST', token: acc.token, body: { kind: 'expense', class: 'sundry_expense', date, paid_from: 'bank', client_ref: ref(), narration: 'Accrual ' + tag, bill: { supplier_gstin: '98765432122', my_gstin: AU.tax.number, price_includes_tax: false, lines: [{ name: 'Purchase ' + tag, qty: 1, unit_price: price, gst_rate: 10 }] } } });
+      { const r = await put({ type: 'sale_bill', date: '2026-10-05', currency: 'AUD', party: null, source_chit_id: chit('0031'), by_rate: [{ rate: 10, taxable: 1000, gst: 100 }], paid: { cash: 1100 }, round_off: 0, source_ref: 'bill:' + RUN + ':as' }); expect(r && !r.refused && !r.error, 'sale not posted'); }
+      ok(await typedA('2026-10-12', 'C1', 300), 'C1');
+      { const r = await put({ type: 'purchase_bill', ref: 'A' + RUN, date: '2026-10-14', currency: 'AUD', party: sid, source_chit_id: chit('0032'), by_rate: [{ rate: 10, taxable: 200, gst: 20 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + ':ac2' }); expect(r && !r.refused && !r.error, 'C2 unpaid not posted'); }
+      const c5a = ok(await typedA('2026-10-16', 'C5', 100), 'C5').b;
+      ok(await attach(acc.token, c5a.entry_id, 91), 'C5 invoice');
+      ok(await typedA('2026-10-17', 'C7', 75), 'C7');
+      const got = await readerOf(acc.token)(OCT);
+      expect(Number(got.payable_minor) === 8250 && boxOf(got, '1A') === 10000 && boxOf(got, '1B') === 1750 && (got.credit_waiting || {}).tax_minor === 5000 && (got.credit_waiting || {}).count === 2, 'accrual October: ' + JSON.stringify([boxOf(got, '1A'), boxOf(got, '1B'), got.payable_minor, got.credit_waiting && got.credit_waiting.tax_minor]));
+      return 'accrual 1A 10000 1B 1750 waiting 5000 payable 8250';
     });
   } finally { await pg.end(); }
   finish('books-cash-credit-wait');
