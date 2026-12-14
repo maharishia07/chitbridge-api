@@ -136,6 +136,7 @@ const INFRA = [
   'books-pay-side.js', /* B6-12 (20 Nov): which control a payment touches by the party's role; the customer refund is the engine's manual Dr Debtors event: no posting rule of its own (INFRA) */
   'home-waiting.js', /* SHOPBK-B: the Home card's waiting counts and words for the books, split out of home-facts.js: reads one count and words it, no rule of its own */
   'books-debit-check.js', /* B6-14 (20 Nov): a debit note names a booked bill and not more than it owes: reads the party rows, holds no posting rule (INFRA) */
+  'books-refund-cap.js', /* FIN-new-3b (13 Dec): a bank refund names its sale and may not take the refunds past the sale's own gross: reads the refunds recorded on the sale (the change log) and refuses in words, the sibling of books-debit-check (a debit note not more than it owes); the refund's own split, tax and posting stay in the engines: no posting rule of its own (INFRA) */
   'books-event-guard.js', /* R12a/R4 (20 Nov): a reused client_ref with another body is refused, a look-alike is warned; reads the previewed journal, holds no posting rule (INFRA) */
   'books-balance-rows.js', /* moved out of books.js (20 Nov): the monthly balance rows of a journal's lines, pure grouping, no posting rule of its own (INFRA) */
   'books-store-kind.js', /* moved out of books-store.js (29 Nov, ACC-290): the BAS reader of 0% sales lines by the line's stated kind, a read, no posting rule */
