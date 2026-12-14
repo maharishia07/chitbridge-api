@@ -18,6 +18,7 @@
   {"file": "shop-bookkeeper.realstack.cjs", "reason": "R8: writes TRUTH_JSON, a walk-shaped run on a seeded shop", "row": "QA-RS1 R8 (walk env)", "owner": "cb-qa", "review_by": "2026-12-16"},
   {"file": "shop-bookkeeper-approves.realstack.cjs", "reason": "R8: writes TRUTH_JSON, a walk-shaped run on a seeded shop", "row": "QA-RS1 R8 (walk env)", "owner": "cb-qa", "review_by": "2026-12-16"},
   {"file": "sec-199-identities-as-app.realstack.cjs", "reason": "needs CB_OWNER_DB_URL and not proven green on a box since 2 Dec; enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-security", "review_by": "2026-12-16"},
-  {"file": "books-baseline-route.realstack.cjs", "reason": "not proven green on a box since 2 Dec; needs ADMIN and DATABASE_URL, enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"}
+  {"file": "books-baseline-route.realstack.cjs", "reason": "not proven green on a box since 2 Dec; needs ADMIN and DATABASE_URL, enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"},
+  {"file": "in-hc4-typed-purchase-reversal.realstack.cjs", "reason": "L1-HC4: written on the laptop and never run (its sign-in stub, the reverse route's date and the 18% body are guesses); enrol after one SIT run on a booked box", "row": "L1-HC4 proof-then-enrol (docs/critique/L1-HC4.md)", "owner": "cb-accounting", "review_by": "2026-12-18"}
  ]
 }

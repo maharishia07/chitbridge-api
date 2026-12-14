@@ -22,6 +22,7 @@
  * UNIT      lib/offrail-itc.js · lib/tax-copy.js · lib/tax-lines.js
  */
 'use strict';
+// @guard
 const path = require('path');
 const API = path.join(__dirname, '..');
 const SHOP = '11111111-1111-4111-8111-111111111111';
@@ -83,5 +84,5 @@ const rev = (r) => (r.itc_elg.itc_rev || []).find((x) => x.ty === 'OTH') || { ia
   ok('H11 the portal compare reads 4(C) igst -180.00 as -18000 minor', boxes && boxes.amount_minor === -18000, JSON.stringify(boxes));
 
   console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
