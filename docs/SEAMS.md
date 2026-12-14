@@ -13,7 +13,7 @@ of file each thing is; this says what already does the job.
 | 248 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 228 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 218 | `words` | `variant.browser.js` |  |
-| 179 | `answer` | `availability.js` | from March; then nearest. |
+| 180 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
 | 163 | `item` | `bank-band.js` |  |
 | 156 | `problem` | `problem.js` | problem(req, res, spec) — |
@@ -38,10 +38,10 @@ of file each thing is; this says what already does the job.
 | 93 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 92 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 91 | `items` | `books-store.js` | PERF1: |
+| 91 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 91 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
 | 90 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 90 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 90 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 89 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 87 | `host` | `chit-sheet.js` |  |
