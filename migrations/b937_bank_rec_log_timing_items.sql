@@ -14,10 +14,10 @@
 --    · bank_rec_log_timing_items_chk (an array, 500 items at most: the api's MAX_TIMING_ITEMS in lib/bank-rec-signoff.js, the SAME number; a longer list is refused in words by the api, never cut) · bank_rec_log_timing_source_chk ('page_list').
 --    Why 500: entry_ids on a mark is capped at 50 (b864); a month's cheques and deposits not yet on the statement for a busy shop is tens, a few hundred at the most; 500 items is about 75 KB of jsonb a row. This is a judgement, not a census: re-count with the real lists after the first quarter.
 -- OWNER: lib/bank-rec-log.js appendStatement (the write) · lib/bank-rec-signoff.js (the proof and MAX_TIMING_ITEMS).
--- ROLL BACK: ALTER TABLE bank_rec_log DROP CONSTRAINT IF EXISTS bank_rec_log_timing_kind_chk, DROP CONSTRAINT IF EXISTS bank_rec_log_timing_all_or_none_chk, DROP CONSTRAINT IF EXISTS bank_rec_log_timing_items_chk, DROP CONSTRAINT IF EXISTS bank_rec_log_timing_source_chk,
+-- ROLL BACK (drops the kept lists of every sign-off made since: copy the three columns first if any exist): ALTER TABLE bank_rec_log DROP CONSTRAINT IF EXISTS bank_rec_log_timing_kind_chk, DROP CONSTRAINT IF EXISTS bank_rec_log_timing_all_or_none_chk, DROP CONSTRAINT IF EXISTS bank_rec_log_timing_items_chk, DROP CONSTRAINT IF EXISTS bank_rec_log_timing_source_chk,
 --    DROP COLUMN IF EXISTS timing_minor, DROP COLUMN IF EXISTS timing_items, DROP COLUMN IF EXISTS timing_source;
 -- CHECK (read-only, all-true block; every row must read ok = true):
---    SELECT 'timing columns' AS what, (SELECT count(*) FROM information_schema.columns WHERE table_name = 'bank_rec_log' AND column_name IN ('timing_minor', 'timing_items', 'timing_source') AND is_nullable = 'YES') = 3 AS ok
+--    SELECT 'timing columns' AS what, (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'bank_rec_log' AND column_name IN ('timing_minor', 'timing_items', 'timing_source') AND is_nullable = 'YES') = 3 AS ok
 --    UNION ALL SELECT 'four named constraints', (SELECT count(*) FROM pg_constraint WHERE conrelid = 'public.bank_rec_log'::regclass AND conname IN ('bank_rec_log_timing_kind_chk', 'bank_rec_log_timing_all_or_none_chk', 'bank_rec_log_timing_items_chk', 'bank_rec_log_timing_source_chk')) = 4
 --    UNION ALL SELECT 'log still insert-only', NOT has_table_privilege('cb_app', 'public.bank_rec_log', 'UPDATE')
 --    UNION ALL SELECT 'RLS still enabled and forced', (SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid = 'public.bank_rec_log'::regclass);
@@ -30,16 +30,16 @@ ALTER TABLE bank_rec_log ADD COLUMN IF NOT EXISTS timing_minor bigint;
 ALTER TABLE bank_rec_log ADD COLUMN IF NOT EXISTS timing_items jsonb;
 ALTER TABLE bank_rec_log ADD COLUMN IF NOT EXISTS timing_source text;
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'bank_rec_log_timing_kind_chk') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.bank_rec_log'::regclass AND conname = 'bank_rec_log_timing_kind_chk') THEN
     ALTER TABLE bank_rec_log ADD CONSTRAINT bank_rec_log_timing_kind_chk CHECK (kind = 'statement' OR (timing_minor IS NULL AND timing_items IS NULL AND timing_source IS NULL));
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'bank_rec_log_timing_all_or_none_chk') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.bank_rec_log'::regclass AND conname = 'bank_rec_log_timing_all_or_none_chk') THEN
     ALTER TABLE bank_rec_log ADD CONSTRAINT bank_rec_log_timing_all_or_none_chk CHECK ((timing_minor IS NULL AND timing_items IS NULL AND timing_source IS NULL) OR (timing_minor IS NOT NULL AND timing_items IS NOT NULL AND timing_source IS NOT NULL));
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'bank_rec_log_timing_items_chk') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.bank_rec_log'::regclass AND conname = 'bank_rec_log_timing_items_chk') THEN
     ALTER TABLE bank_rec_log ADD CONSTRAINT bank_rec_log_timing_items_chk CHECK (timing_items IS NULL OR (jsonb_typeof(timing_items) = 'array' AND jsonb_array_length(timing_items) <= 500));
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'bank_rec_log_timing_source_chk') THEN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.bank_rec_log'::regclass AND conname = 'bank_rec_log_timing_source_chk') THEN
     ALTER TABLE bank_rec_log ADD CONSTRAINT bank_rec_log_timing_source_chk CHECK (timing_source IS NULL OR timing_source IN ('page_list'));
   END IF;
 END $$;
