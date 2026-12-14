@@ -814,8 +814,7 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const whole = await forReader(req, entity, {
         currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
       });
-    const listed = Dues.listOf(whole.parties, req.query); /* the pay-pattern list: only who still owes, the totals beside it stay the whole set's */
-    const matched = ListControls.apply(DUES_ROUTE, listed, req.query); /* the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
+    const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
     res.json(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
   } catch (err) {
@@ -1326,7 +1325,10 @@ router.post('/bank/statement-files', auth, noKey, editor, bankWriter, on, ...che
     res.status(201).json(await bankStatementFile.add(withEntity, e, account, curOf(req), body, stampOfReq(req)));
   } catch (err) {
     const box = bankStatementFile.verdictOf(err); /* the box's own refusals that are not a bad question, each with its status named here: the same file twice, a file over 6 MB, a type that is no statement, the box not ready or the file not kept */
-    if (box && [409, 413, 415, 503].includes(box.status)) return problem(req, res, { status: box.status, ...statementBody(box) }); /* the same four answers as before, one line (touch rule) */
+    if (box && box.status === 409) return problem(req, res, { status: 409, ...statementBody(box) });
+    if (box && box.status === 413) return problem(req, res, { status: 413, ...statementBody(box) });
+    if (box && box.status === 415) return problem(req, res, { status: 415, ...statementBody(box) });
+    if (box && box.status === 503) return problem(req, res, { status: 503, ...statementBody(box) });
     statementFail(req, res, err);
   }
 });
