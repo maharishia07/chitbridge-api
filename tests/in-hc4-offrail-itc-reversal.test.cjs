@@ -10,7 +10,13 @@
  *   H3 two heads: CGST 90.00 + SGST 90.00 taken back -> 4(B)(2) camt 90 samt 90, net camt -90 samt -90
  *   H4 net negative month: Nov bought 50.00 IGST and the reversal takes back 180.00 -> 4(A)(5) 50.00 · 4(B)(2) 180.00 · net -130.00
  *   H5 same-month reversal: the query answers nothing for the pair -> nothing (GREEN today and after)
- * RED today: H1, H3, H4 (the code ignores `back` and drops a head whose sum is not above 0). H2 and H5 must stay green.
+ *   H6 a shop that is not a regular taxpayer claims nothing and takes nothing back (GREEN today and after)
+ *   H7 one aggregate row (two reversals in a month are ONE query row): ONE credit-note row in the ledger and ONE line in the month's `reversed` words
+ *   H8 opening 180.00 (the October credit unused): bought 50.00, taken back 180.00 -> 6.1 credit available igst 50.00 (= 180 + 50 - 180, as the books)
+ *   H9 opening 0.00 (the October credit already set off): the same month -> 6.1 credit available igst 0.00 (floored AFTER the typed purchase is added; today 50.00); the set-off preview carries 0
+ *   H10 the expense chits a reversal of the month took away reach the ONE query (params[4]) and give the same take-back row (chit expense and typed purchase share the reader)
+ *   H11 the portal compare reads 4(C) net igst -180.00 as -18000 minor
+ * RED today: H1, H3, H4, H7-H11 (the code ignores `back`, drops a head whose sum is not above 0 and floors the credit before the typed purchases). H2, H5, H6 must stay green.
  * Run (SIT or CI only): node tests/in-hc4-offrail-itc-reversal.test.cjs
  * CARD      14-accounting/gst-returns
  * UNIT      lib/offrail-itc.js · lib/tax-copy.js · lib/tax-lines.js
@@ -23,10 +29,11 @@ let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const IDENTITY = { identity_id: SHOP, gstn: '29AABCV7001A1ZT', display_name: 'Shop', country: 'IN', timezone: 'Asia/Kolkata', policy_flags: { price_includes_tax: 'no' } };
 const month = '2026-11';
-function loadWith(eventRows) {
+const asked = []; /* the params of every off-rail query, to see the chit ids reach it */
+function loadWith(eventRows, identity) {
   const dbPath = require.resolve(path.join(API, 'db')), tcPath = require.resolve(path.join(API, 'lib', 'tax-copy'));
-  const handle = { query: async (sql) => ({ rows: /source_ref LIKE 'ev:/.test(sql) ? eventRows : [] }) };
-  require.cache[dbPath] = { exports: { query: async (sql) => ({ rows: /identities/.test(sql) ? [IDENTITY] : [] }), withEntity: async (e, fn) => fn(handle) } };
+  const handle = { query: async (sql, params) => { if (/source_ref LIKE 'ev:/.test(sql)) asked.push(params); return { rows: /source_ref LIKE 'ev:/.test(sql) ? eventRows : [] }; } };
+  require.cache[dbPath] = { exports: { query: async (sql) => ({ rows: /identities/.test(sql) ? [identity || IDENTITY] : [] }), withEntity: async (e, fn) => fn(handle) } };
   delete require.cache[tcPath]; delete require.cache[require.resolve(path.join(API, 'lib', 'offrail-itc'))];
   return require(tcPath);
 }
@@ -57,6 +64,22 @@ const rev = (r) => (r.itc_elg.itc_rev || []).find((x) => x.ty === 'OTH') || { ia
 
   const h5 = await loadWith([]).ledgerFor(SHOP, month);
   ok('H5 same-month reversal (query answers nothing): the return stays 0', three(h5).itc_elg.itc_net.iamt === 0 && h5.ledger.itc.tax === 0);
+
+  const un = await loadWith([{ role: 'input_igst', minor: '0', back: '18000' }], Object.assign({}, IDENTITY, { policy_flags: { gst_registration: 'composition' } })).ledgerFor(SHOP, month);
+  ok('H6 a shop that is not a regular taxpayer claims and takes back nothing', un.ledger.itc.tax === 0 && un.ledger.rows.filter((row) => row.side === 'itc_cn').length === 0, JSON.stringify(un.ledger.itc));
+  ok('H7 ONE credit-note row and ONE line of words for the take-back', h1.ledger.rows.filter((row) => row.expense_itc && row.side === 'itc_cn').length === 1 && h1.reversed.length === 1 && /4\(B\)\(2\)/.test(h1.reversed[0].words) && /IGST/.test(h1.reversed[0].words), JSON.stringify([h1.ledger.rows.length, h1.reversed]));
+  const open = async (opening, rows) => { const led = await loadWith(rows).ledgerFor(SHOP, month); led.ledger.opening_itc = opening; return three(led); };
+  const h8 = await open({ igst: 180, cgst: 0, sgst: 0, cess: 0 }, [{ role: 'input_igst', minor: '5000', back: '18000' }]);
+  ok('H8 opening 180.00: 6.1 credit available igst 50.00', h8._cb.payment.itc_available.igst === 50, JSON.stringify(h8._cb.payment.itc_available));
+  const h9 = await open({ igst: 0, cgst: 0, sgst: 0, cess: 0 }, [{ role: 'input_igst', minor: '5000', back: '18000' }]);
+  ok('H9 opening 0.00: 6.1 credit available igst 0.00 and the set-off carries 0', h9._cb.payment.itc_available.igst === 0 && h9._cb.setoff && h9._cb.setoff.carried.igst === 0, JSON.stringify([h9._cb.payment.itc_available, h9._cb.setoff]));
+  const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', before = asked.length;
+  const offrail = require(path.join(API, 'lib', 'offrail-itc')), pack = require(path.join(API, 'lib', 'regulation')).lookup('IN');
+  const named = await offrail.entriesOf(pack, SHOP, month, { from: '2026-11-01', to: '2026-12-01' }, { Country: 'IN' }, [id]);
+  ok('H10 the chit ids reach the one query and give the take-back row', asked.length > before && JSON.stringify(asked[asked.length - 1][4]) === JSON.stringify([id]) && named.length === 1 && named[0].purpose === 'credit_note' && named[0].invoice.ValDtls.IgstVal === 180, JSON.stringify([asked[asked.length - 1], named]));
+  let boxes = null;
+  try { boxes = require(path.join(API, 'lib', 'parallel-run')).gstr3bBoxes(r1).boxes.find((box) => box.code === '4(C) IGST'); } catch (e) { boxes = { fault: String(e && e.message) }; }
+  ok('H11 the portal compare reads 4(C) igst -180.00 as -18000 minor', boxes && boxes.amount_minor === -18000, JSON.stringify(boxes));
 
   console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
   process.exit(fail ? 1 : 0);
