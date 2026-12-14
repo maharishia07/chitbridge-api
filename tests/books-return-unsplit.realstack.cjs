@@ -22,7 +22,7 @@ const AU = (basis) => ({ country: 'AU', currency: 'AUD', fy_start_month: 7, time
 let n = 0;
 const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + tag;
 const boxOf = (answer, code) => (answer.boxes || []).find((b) => String(b.code) === code);
-const noteAbout = (answer, code) => (answer.notes || []).map(String).find((x) => /breakdown by account is not available/.test(x) && x.includes(code));
+const noteAbout = (answer, code) => (answer.notes || []).map(String).find((x) => /breakdown by account does not add up to box/.test(x) && x.includes('box ' + code + ','));
 
 /** a fresh AU shop on `basis` with one A$110.00 invoice on a customer (dated 5 Oct), and its October return reader */
 async function shopWithInvoice(tag, basis) {
@@ -43,11 +43,11 @@ async function shopWithInvoice(tag, basis) {
   const pg = new Client({ connectionString: DB });
   await pg.connect();
   try {
-    await kase('G1-CASH-UNPAID', 'cash basis, one unpaid invoice of A$110.00: G1 0.00, no lines under it, and the notes say the breakdown for G1 is not available', async () => {
+    await kase('G1-CASH-UNPAID', 'cash basis, one unpaid invoice of A$110.00: G1 0.00, no lines under it, and the notes say the breakdown does not add up to box G1', async () => {
       const w = await shopWithInvoice('a', 'cash');
       const answer = await w.read(), g1 = boxOf(answer, 'G1');
       expect(g1 && Number(g1.amount_minor) === 0, 'G1 ' + JSON.stringify(g1 && g1.amount_minor) + ', hand 0');
-      expect((g1.accounts || []).length === 0 && g1.accounts_n === 0, 'G1 must list no ledger: ' + JSON.stringify(g1.accounts));
+      expect((g1.accounts || []).length === 0 && g1.accounts_n === null, 'G1 must list no ledger: ' + JSON.stringify(g1.accounts));
       expect(noteAbout(answer, 'G1'), 'no note about the missing breakdown in ' + JSON.stringify(answer.notes));
       return 'G1 0 · no lines · note: ' + noteAbout(answer, 'G1');
     });
@@ -59,6 +59,7 @@ async function shopWithInvoice(tag, basis) {
       const shown = (g1.accounts || []).reduce((sum, item) => sum + Number(item.amount_minor || 0), 0);
       expect((g1.accounts || []).length ? shown === 2000 && g1.split_ok === true : !!noteAbout(answer, 'G1'), 'lines ' + JSON.stringify(g1.accounts) + ' add to ' + shown + ' against a box of 2000, split_ok ' + g1.split_ok + ', notes ' + JSON.stringify(answer.notes));
       (answer.boxes || []).forEach((b) => expect((b.accounts || []).length === 0 || b.split_ok === true, 'box ' + b.code + ' lists lines that do not add up'));
+      (answer.boxes || []).forEach((b) => expect((b.accounts_n === null) === !!noteAbout(answer, b.code), 'box ' + b.code + ': a note exactly when its lines were hidden (accounts_n ' + b.accounts_n + ', split_ok ' + b.split_ok + ')'));
       return 'G1 2000 · lines ' + (g1.accounts || []).length + ' summing ' + shown;
     });
     await kase('G1-ACCRUAL', 'accrual shop, the same invoice: G1 11000, its lines add up to 11000, no note', async () => {
@@ -69,6 +70,14 @@ async function shopWithInvoice(tag, basis) {
       expect(g1.split_ok === true && shown === 11000, 'lines ' + JSON.stringify(g1.accounts) + ' add to ' + shown + ', hand 11000, split_ok ' + g1.split_ok);
       expect(!noteAbout(answer, 'G1'), 'no note expected when the lines add up: ' + JSON.stringify(answer.notes));
       return 'G1 11000 · ' + (g1.accounts || []).length + ' lines summing 11000';
+    });
+    await kase('G1-IN-READ', 'an Indian regular shop (the default shop of the harness): GET /returns is read from the rail, so no box of it goes through the lines rule and no table loses lines', async () => {
+      const shop = await freshShop(RUN + 'in', 'Unsplit IN');
+      ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on IN');
+      const r = await j('/api/books/returns?frequency=monthly&on=2026-10-15', { token: shop.token });
+      const boxes = (r.b && r.b.boxes) || [];
+      expect(r.status !== 200 || boxes.every((b) => b.accounts_n !== null), 'an IN return lost lines: ' + JSON.stringify(boxes.filter((b) => b.accounts_n === null).map((b) => b.code)));
+      return 'status ' + r.status + ' code ' + (r.b && (r.b.code || r.b.error)) + ' boxes ' + boxes.length + ' hidden ' + boxes.filter((b) => b.accounts_n === null).length;
     });
   } finally {
     await pg.end();
