@@ -1766,6 +1766,7 @@
     "events[].bill",
     "events[].fields",
     "events[].fields[].default",
+    "events[].fields[].default_needs_supplier_number",
     "events[].fields[].group",
     "events[].fields[].label",
     "events[].fields[].options",
@@ -5392,6 +5393,11 @@
      "igst_minor": 0,
      "cess_minor": 0
     },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
+    },
     "still_to_pay_total_minor": 9000,
     "excess_paid_minor": {
      "cgst_minor": 0,
@@ -5498,6 +5504,9 @@
      "gst_minor": 6000,
      "vat_minor": 4000
     },
+    "still_to_pay_rcm_minor": {
+     "vat": 2000
+    },
     "still_to_pay_total_minor": 6000,
     "excess_paid_minor": {
      "gst_minor": 0,
@@ -5539,7 +5548,8 @@
     "return_period.due_rule",
     "return_period.stagger",
     "still_to_pay_minor.gst_minor",
-    "still_to_pay_minor.vat_minor"
+    "still_to_pay_minor.vat_minor",
+    "still_to_pay_rcm_minor.vat"
    ]
   },
   "POST /api/books/gst/pay": {
