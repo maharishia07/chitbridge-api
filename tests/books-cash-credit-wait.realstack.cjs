@@ -142,7 +142,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       const read = readerOf(qShop.token), before = await read(OCT);
       expect(boxOf(before, '1B') === 1750, 'before the refund 1B ' + boxOf(before, '1B') + ', hand 1750 (Q1 750 + half of Q3 1000; Q2 and Q4 wait)');
       expect((before.credit_waiting || {}).tax_minor === 2750 && (before.credit_waiting || {}).count === 2, 'waiting before ' + JSON.stringify(before.credit_waiting));
-      const q4No = (await pg.query('SELECT entry_no FROM journal_entry WHERE entity_id = $1 AND source_ref = $2', [qShop.entity, 'chit:' + RUN + ':q4'])).rows[0].entry_no; /* the entry number is one of the three ways the books name a bill */
+      const q4No = (await pg.query('SELECT p.ref FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id WHERE p.entity_id = $1 AND e.source_ref = $2 AND p.ref = p.against_ref AND p.ref_kind = $3', [qShop.entity, 'chit:' + RUN + ':q4', 'bill'])).rows[0].ref; /* the bill's own reference as the books hold it: the debit note then names THIS bill */
       const note = ok(await j('/api/books/events', { method: 'POST', token: qShop.token, body: { event: { kind: 'debit_note', date: '2026-10-20', supplier: s4, supplier_gstin: '98765432122', against_ref: String(q4No), reason: 'rate', client_ref: RUN + '-dn', lines: [{ name: 'Price agreed lower', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'debit note against Q4').b;
       expect(note.ok, 'debit note ' + JSON.stringify(note).slice(0, 200));
       const linked = (await pg.query("SELECT p.ref, p.against_ref, p.ref_kind, p.kind, p.entry_id, e.event_type, e.entry_no FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id WHERE p.entity_id = $1 AND p.party_id = $2 ORDER BY p.created_at", [qShop.entity, s4])).rows;
@@ -177,7 +177,11 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       const { withEntity } = require('../db'), Period = require('../lib/books-period');
       const owed = await withEntity(acc.entity, async (handle) => (await Period.gstPayableAt(handle, acc.entity, { country: 'AU', currency: 'AUD' }, '2026-10-31', null)).payable_minor);
       expect(Number(owed) === 8250, 'accrual owed (gstPayableAt) ' + owed + ', hand 8250: equal to the BAS (develop reads the plain ledger balance, 3250)');
-      return 'accrual 1A 10000 1B 1750 waiting 5000 payable 8250 owed ' + owed;
+      const c2Ref = (await pg.query('SELECT p.ref FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id WHERE p.entity_id = $1 AND e.source_ref = $2 AND p.ref = p.against_ref AND p.ref_kind = $3', [acc.entity, 'chit:' + RUN + ':ac2', 'bill'])).rows[0].ref;
+      ok(await j('/api/books/events', { method: 'POST', token: acc.token, body: { event: { kind: 'debit_note', date: '2026-10-20', supplier: sid, supplier_gstin: '98765432122', against_ref: String(c2Ref), reason: 'rate', client_ref: RUN + '-adn', lines: [{ name: 'Price agreed lower', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'debit note against the waiting bill (accrual)');
+      const refunded = await readerOf(acc.token)(OCT);
+      expect(boxOf(refunded, '1B') === 1750 && (refunded.credit_waiting || {}).tax_minor === 4500, 'accrual after the refund of a waiting purchase: 1B ' + boxOf(refunded, '1B') + ' waiting ' + JSON.stringify(refunded.credit_waiting && refunded.credit_waiting.tax_minor) + ', hand 1750 and 4500 (accrual, develop and branch alike)');
+      return 'accrual 1A 10000 1B 1750 waiting 5000 payable 8250 owed ' + owed + '; after a refund of a waiting bill 1B ' + boxOf(refunded, '1B') + ' waiting ' + refunded.credit_waiting.tax_minor;
     });
   } finally { await pg.end(); }
   finish('books-cash-credit-wait');
