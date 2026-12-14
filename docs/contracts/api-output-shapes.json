@@ -4070,6 +4070,12 @@
           "books_start": {},
           "may": {
             "type": "object"
+          },
+          "months_due": {
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -24528,7 +24534,32 @@
           "paid_note": {
             "type": "string"
           },
-          "pack_mismatch": {}
+          "pack_mismatch": {},
+          "still_to_pay_rcm_minor": {
+            "type": "object",
+            "properties": {
+              "gst_minor": {
+                "type": "number"
+              },
+              "vat_minor": {
+                "type": "number"
+              },
+              "cgst_minor": {
+                "type": "number"
+              },
+              "sgst_minor": {
+                "type": "number"
+              },
+              "igst_minor": {
+                "type": "number"
+              },
+              "cess_minor": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
         },
         "additionalProperties": false,
         "x-closed-by": "recordings"
