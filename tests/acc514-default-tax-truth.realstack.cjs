@@ -24,7 +24,7 @@ async function taxFieldsOf(shop) {
 (async () => {
   console.log('\n── acc-514 default tax on ' + H.API + ' · run ' + RUN + ' ──');
   ok(await j('/health'), 'health');
-  const indiaRate = require('../lib/tax-packs').packFor('IN').tax.default_rate; /* the pack's own starting rate: India has several rates, so no one standard rate */
+  const indiaRate = require('../lib/regulation').packFor('IN').tax.default_rate; /* the pack's own starting rate: India has several rates, so no one standard rate */
   const inReg = await freshShop(RUN + 'r', 'In514', { tax: { registered: true, number: '33AAAPK9001M1ZW', scheme: 'regular' } });
   const inNot = await freshShop(RUN + 'n', 'In514n', { tax: { registered: false } });
   const auNot = await freshShop(RUN + 'u', 'Au514', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } });
