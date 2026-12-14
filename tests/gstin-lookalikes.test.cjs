@@ -2,6 +2,7 @@
  * gstin-lookalikes.test.cjs — a junk GSTIN ('AB…') never becomes a state: the Tally party master and the till's shop state_code read it through lib/buyer-state (STD 2b, 13 Dec 2026).
  * HAND FIGURES: a real '33…' party → state name Tamil Nadu; '29…' → Karnataka; 'AB…' → no state name (was 'AB'); no GSTIN → none.
  * Till: shop GSTIN '33…' → '33'; 'AB…' → null (was 'AB'); '99…' → null; a pack with no state split → null whatever the GSTIN.
+ * 97 (Other Territory) is a state for sign-up, the till and the books alike; 25, 28 and 99 are none.
  * Undo the fix and the 'AB' cases fail. Pure; no database.
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
  * UNIT      lib/books-tally.js
@@ -38,4 +39,22 @@ assert.strictEqual(shopState('33ABCDE1234F1Z5', true), '33', 'till: real shop GS
 assert.strictEqual(shopState('ABABCDE1234F1Z5', true), null, "till: junk shop GSTIN → none, never 'AB'");
 assert.strictEqual(shopState('99ABCDE1234F1Z5', true), null, 'till: 99 names no state → none');
 assert.strictEqual(shopState('33ABCDE1234F1Z5', false), null, 'till: no state split → none (unchanged)');
-console.log('gstin-lookalikes: tally party state and till shop state, hand cases ok · 8 checks');
+
+/* 97 is the GST portal's Other Territory: sign-up accepts it, so the till and the books must too. 25 and 28 were retired, 99 is the centre's own, 'AB' is junk: none names a state. */
+const states = require('../lib/buyer-state');
+const tax = require('../lib/tax');
+const numberOf = (code) => code + 'ABCDE1234F1Z5';
+assert.strictEqual(shopState(numberOf('97'), true), '97', 'till: a 97 shop keeps its state');
+for (const code of ['25', '28']) assert.strictEqual(shopState(numberOf(code), true), null, 'till: the retired code ' + code + ' names no state');
+for (const code of ['33', '97']) assert.strictEqual(states.isStateCode(code), true, code + ' is a state code');
+for (const code of ['25', '28', '99', 'AB', '', null]) assert.strictEqual(states.isStateCode(code), false, JSON.stringify(code) + ' is not a state code');
+const placeFor = (buyer, shop) => states.placeOfSupplyOf({ number: numberOf(buyer), shopState: states.shopStateOf(numberOf(shop)) });
+assert.deepStrictEqual(placeFor('97', '33'), { state: '97', source: 'customer', assumed: false }, 'books: a 97 buyer is known');
+for (const code of ['25', '28', '99', 'AB']) assert.strictEqual(placeFor(code, '33'), null, 'books: buyer ' + code + ' waits, it is never swapped for the shop');
+assert.strictEqual(states.buyerStateOf({ listed: 'Other Territory' }), '97', 'the list may say it by name');
+assert.strictEqual(tax.supplyType('97', '33'), 'inter', 'a 97 shop to a Tamil Nadu buyer: inter');
+assert.strictEqual(tax.supplyType('33', '97'), 'inter', 'a Tamil Nadu shop to a 97 buyer: inter');
+assert.strictEqual(tax.supplyType('97', '97'), 'intra', '97 to 97: inside one state');
+const profileSource = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'profile.js'), 'utf8');
+assert.ok(/return isStateCode\(stateOfGstin\(gstin\)\)/.test(profileSource) && !/=== '97'/.test(profileSource), 'sign-up asks the one rule, it keeps no list of its own');
+console.log('gstin-lookalikes: tally party state and till shop state, hand cases ok · 29 checks');
