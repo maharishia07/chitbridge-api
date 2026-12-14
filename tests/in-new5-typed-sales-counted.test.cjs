@@ -46,7 +46,7 @@ function loadWith(typedRows, opts) {
   return tc;
 }
 const PARTIES = [{ party_id: P_GSTIN, name: 'Kaveri Traders', nickname: null, gstin: null, legal_name: 'Kaveri Traders', state_code: '29' }, { party_id: P_NONE, name: 'Walk-in Buyer', nickname: null, gstin: null, legal_name: null, state_code: '29' }]; /* the shape books-store.parties() answers */
-const TAXIDS = [{ party_id: P_GSTIN, scheme: 'gstin', value: BUYER_GSTIN }];
+const TAXIDS = [{ party_id: P_GSTIN, scheme: 'GSTIN', value: BUYER_GSTIN }];
 const S1 = sale('s1', '18', 1000000, 90000, { doc_ref: 'INV-1', party_id: P_GSTIN });
 const S2 = sale('s2', '18.00', 200000, 18000, { doc_ref: 'INV-2', party_id: P_NONE });
 const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts); const led = await tc.ledgerFor(SHOP, month || DEC); return { led, tc }; };
