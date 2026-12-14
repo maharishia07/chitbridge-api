@@ -64,6 +64,10 @@ test('GET /chits/:id reads the credited figure only on ?with=credit', () => {
   const src = require('../tools/chits-files.cjs').read(path.join(__dirname, '..'));
   const at = src.indexOf('creditCap.creditedOf(db, entity_id, chit_id)');
   assert.ok(at > 0, 'the read is there');
-  const line = src.slice(src.lastIndexOf('\n', at) + 1, src.indexOf('\n', at));
-  assert.ok(/req\.query\.with[^?]*includes\('credit'\)\s*\?/.test(line), 'gated on ?with=credit, a plain read costs no credit queries');
+  /* the read lives in creditedOnRequest (lifted out of the handler, ACC-323): its first statement leaves BEFORE any query unless ?with=credit, and the handler asks only through it */
+  const fnAt = src.lastIndexOf('async function creditedOnRequest(', at);
+  assert.ok(fnAt > 0 && at - fnAt < 700, 'the read sits inside creditedOnRequest');
+  const gate = src.slice(fnAt, at);
+  assert.ok(/req\.query\.with[^\n]*includes\('credit'\)\)\s*return null;/.test(gate), 'gated on ?with=credit, a plain read costs no credit queries');
+  assert.ok(/await creditedOnRequest\(req, entity_id, chit_id\)/.test(src), 'the handler reads the credited figure only through the gate');
 });
