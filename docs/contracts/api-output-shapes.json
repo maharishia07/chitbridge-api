@@ -2429,6 +2429,15 @@
               },
               "additionalProperties": false
             }
+          },
+          "total": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false
@@ -5868,6 +5877,12 @@
           },
           "limit": {
             "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -12088,7 +12103,6 @@
               "required": [
                 "chit_id",
                 "kind",
-                "invoice_day",
                 "month",
                 "words"
               ],
@@ -12098,6 +12112,9 @@
                 },
                 "kind": {
                   "type": "string"
+                },
+                "credit_note": {
+                  "type": "boolean"
                 },
                 "invoice_day": {
                   "type": "string"
