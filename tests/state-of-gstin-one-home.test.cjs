@@ -61,4 +61,4 @@ assert.strictEqual(copiesIn('function stateOfGstin(g) { return null; }'), 1, 'pl
 assert.strictEqual(copiesIn('const stateOfGstin = (g) => g;'), 1, 'planted arrow copy is seen');
 assert.strictEqual(copiesIn("const s = /^\\d{2}/.test(gstin) ? gstin.slice(0, 2) : null;"), 1, 'planted inline copy is seen');
 assert.strictEqual(copiesIn("const { stateOfGstin } = require('./buyer-state');"), 0, 'importing the helper is not a copy');
-console.log('state-of-gstin-one-home: ' + rows + ' fixture rows, ' + Object.keys(profileMap.STATE_NAMES).length + ' states, no second reader');
+console.log('state-of-gstin-one-home: ' + rows + ' fixture rows, ' + Object.keys(profileMap.STATE_NAMES).length + ' states, no second reader · ' + (2 * rows + Object.keys(profileMap.STATE_NAMES).length + 9) + ' checks');

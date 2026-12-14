@@ -27,4 +27,4 @@ assert.strictEqual(factsOf({ gstn: 'AB27AAAAA0000A1Z5', country: 'IN' }).state_c
 assert.strictEqual(factsOf({ country: 'in' }).state_code, null, 'no number: no state, the country still shows');
 assert.strictEqual(factsOf(null), null, 'no row: nothing is known');
 assert.strictEqual(factsOf({}), null, 'a row with no number and no country shows nothing');
-console.log('public-facts-state: ok');
+console.log('public-facts-state: ok · 10 checks');
