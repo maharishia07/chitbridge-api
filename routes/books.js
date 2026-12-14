@@ -1154,18 +1154,18 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
 // @does A payment id in -> we read whether a payment advice was sent to the other party and what may be done next -> the advice state.
 router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:id/advice'), async (req, res) => {
   try {
-    const e = ctx(req),
+    const entity = ctx(req),
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    const out = await withEntity(e, async (handle) => {
-      const payment = await S.payment(handle, e, id);
+    const out = await withEntity(entity, async (handle) => {
+      const payment = await S.payment(handle, entity, id);
       if (!payment) return null;
-      const found = {}, advice = await B.adviceFor(handle, e, payment, { level: levelOf(req), me: await meName(req, handle, e), names: await partyNames(handle, e), ready: await S.adviceReady(handle, e), found });
-      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, handle, e, found.pay_account_id)) || await B.paySide(handle, e, payment.party_id, payment.direction, { payment_id: payment.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
+      const found = {}, advice = await B.adviceFor(handle, entity, payment, { level: levelOf(req), me: await meName(req, handle, entity), names: await partyNames(handle, entity), ready: await S.adviceReady(handle, entity), found });
+      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, handle, entity, found.pay_account_id)) || await B.paySide(handle, entity, payment.party_id, payment.direction, { payment_id: payment.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
       return Object.assign(advice, { direction: payment.direction, side }); /* RAIL-146m: the side decides who may read the figures (FIN-146b: the derived side) */
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    res.json(await forPayer(req, e, 'advice', out.direction, { currency: curOf(req), payment_id: out.payment_id, party: out.party, advice: out.advice, may: out.may, words: out.words, body: out.body, share: out.share }, out.side));
+    res.json(await forPayer(req, entity, 'advice', out.direction, { currency: curOf(req), payment_id: out.payment_id, party: out.party, advice: out.advice, may: out.may, words: out.words, body: out.body, share: out.share }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
