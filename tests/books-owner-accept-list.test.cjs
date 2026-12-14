@@ -21,7 +21,7 @@ const standIn = (relative, exported) => {
   require.cache[file] = { id: file, filename: file, loaded: true, exports: exported };
 };
 standIn('lib/schema', { hasColumn: async () => true, hasTable: async () => true });
-standIn('lib/books-grant', { liveById: async () => true });
+standIn('lib/books-grant', { liveById: async () => true, endedSql: () => 'false', endedReasonSql: () => "''" }); /* the owner opening the queue first closes what an ended grant left open: none here */
 
 const SHOP = '11111111-1111-4111-8111-111111111111', OTHER = '22222222-2222-4222-8222-222222222222', GRANT = '33333333-3333-4333-8333-333333333333';
 const id = (n) => '00000000-0000-4000-8000-00000000000' + n;
