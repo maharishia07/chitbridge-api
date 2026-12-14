@@ -25,8 +25,8 @@ const url = process.env.DATABASE_URL || '';
 const ALLOWED_HOSTS = /^(localhost|127\.0\.0\.1|db|sit-[a-z]+(\.[a-z0-9.-]+)?)$/;
 const hostOk = (u) => { const p = /^postgres(?:ql)?:\/\/([^:@/]+):[^@]*@([^:/]+)/.exec(u || ''); return p && ALLOWED_HOSTS.test(p[2]) ? p[1] : null; };
 if (hostOk(url) !== 'cb_app') { console.error('REFUSED: needs DATABASE_URL as cb_app on localhost, the compose db or a SIT host'); process.exit(3); }
-const MODE = process.env.NET_SCHEMA === 'before' ? 'before' : 'after';
-const ADMIN = process.env.ADMIN_DATABASE_URL || '';
+const MODE = process.env.NET_SCHEMA === 'before' || process.argv.includes('before') ? 'before' : 'after'; /* the word, or the argument `before` on a list line of toolset/sit-realstack.sh */
+const ADMIN = process.env.ADMIN_DATABASE_URL || process.env.CB_OWNER_DB_URL || ''; /* sit-realstack.sh gives the second name */
 if (!hostOk(ADMIN)) { console.error('REFUSED: needs ADMIN_DATABASE_URL (postgres role, the same throwaway db) to set the schema for NET_SCHEMA=' + MODE); process.exit(3); }
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'bnknew4_test_secret_at_least_32_chars_pad';
