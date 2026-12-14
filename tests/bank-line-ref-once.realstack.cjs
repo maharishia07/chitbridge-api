@@ -13,8 +13,7 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  *   2 the same press again (lost answer) → 200, duplicate true, the SAME payment_id, still ONE row, ONE entry.
  *   3 the same ref, the bill allocation 10000 (changed answer) → 409 EVENT_REF_REUSED, words name the entry, "A$200.00", S and "Reverse it first to change it.", entry_no is the first entry's; still ONE row.
  *   4 the same ref, amount 21000 → 409 the same words; the same ref, another day → 409; the same ref with allocate 'none' (no bills, money out) → 422 NEEDS_WHICH_ACCOUNT from the bank-line gate; still ONE row.
- *   NOT HERE (open question to the coordinator, 14 Dec): reversed, then posted again. A payment row is INSERT-ONLY (trigger books_payment_insert_only, grant SELECT,INSERT), so its ref cannot be renamed to let it go;
- *   a reversed first payment still holds the ref. Today the same line posts again only as a duplicate of the reversed one (nothing new posted).
+ *   5 the first entry is reversed; the same press again → 409 EVENT_REF_REUSED "This line was added as entry <no> and reversed as <no>. It cannot be added again from here yet. Record the payment under Receivables or Payables." (never a silent duplicate:true); one row. Posting it AGAIN under a derived ref is the next PR.
  * The last line fails when fewer checks than EXPECTED ran: a run where nothing ran cannot say "0 failed" (a skip is a red).
  * Written red first on the laptop, NOT RUN there. Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-line-ref-once.realstack.cjs
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -43,7 +42,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 15; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 19; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bl' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -120,6 +119,15 @@ async function main() {
     const none = await pay({ allocations: undefined, allocate: 'none' });
     ok('4 no bills at all, money out (allocate none): refused, nothing posted — the bank-line gate asks 422 NEEDS_WHICH_ACCOUNT before the compare (money in has no such gate)', none.status === 422 && none.body && none.body.code === 'NEEDS_WHICH_ACCOUNT', JSON.stringify([none.status, none.body]).slice(0, 400));
     ok('4 still ONE row, ONE entry', (await rowsOf(M)).length === 1 && (await payEntries(M)) === 1);
+    /* 5 — reversed: the same line again is NOT answered as if it had worked (a silent yes) */
+    const rev = await call(own, 'POST', '/api/books/entries/' + first.body.posted.entry_id + '/reverse', { reason: 'wrong bills, test' });
+    ok('5 the first entry reverses: 200', rev.status === 200 && rev.body && rev.body.ok !== false, JSON.stringify([rev.status, rev.body]).slice(0, 300));
+    const backNo = rev.body && rev.body.entry_no;
+    const afterRev = await pay({});
+    const said = JSON.stringify(afterRev.body || {});
+    ok('5 the same line again: 409 EVENT_REF_REUSED, not duplicate:true', afterRev.status === 409 && afterRev.body && afterRev.body.code === 'EVENT_REF_REUSED', JSON.stringify([afterRev.status, afterRev.body]).slice(0, 400));
+    ok('5 the words name both entries and the way out', said.includes('This line was added as entry ' + firstNo + ' and reversed as ' + backNo + '.') && said.includes('Record the payment under Receivables or Payables.'), said);
+    ok('5 still ONE payment row (nothing new posted)', (await rowsOf(M)).length === 1);
 
   } finally {
     server.close();
