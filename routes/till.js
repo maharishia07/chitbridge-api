@@ -49,7 +49,6 @@ const { priceRefusal, isUsablePrice } = require('../lib/price-refusal');
 const catwrite = require('../lib/catalogue-write'); /* ⭐ CAT-W1: the one product writer (patchItems) */
 const catalogueView = require('../lib/catalogue-view');
 const taxShelf = require('../lib/tax-shelf');
-const buyerState = require('../lib/buyer-state'); /* the shop's state from its GSTIN: a real state or none ('AB..' and '99' give none) */
 /** what tax-shelf.readShelf needs from this router — the db, the region layer, the catalogue face — in ONE place for its two callers (the snapshot, the rate door) */
 const shelfDeps = () => ({ withEntity, query, regionLayer: regional.regionLayer, getFace: (shopId) => catalogueView.getFace({ entity_id: shopId, withEntity }) });
 /* CTR-244: rateOf · taxFactsOf · soldPriceOf live in lib/till-row (the recheck's drift check at send reads the same projection); the row is still built here */
@@ -1302,7 +1301,7 @@ function shopRegistration(row, flags, gstin, stateSplit, registration) {
   return {
     gstin: gstin,
     handle: row.user_id || null,
-    state_code: stateSplit ? buyerState.shopStateOf(gstin) : null /* CX0: only under a state-split pack (stateSplit above) */,
+    state_code: stateSplit ? require('../lib/buyer-state').shopStateOf(gstin) : null /* CX0: only under a state-split pack (stateSplit above); a real state or none ('AB..' and '99' give none) */,
     /* ⭐ CTR-170 (R13, Athi 29 Oct): the registration as the ONE reader answers it — 'unknown' when nobody said, so the counter ASKS; never 'regular' by default */
     reg_type: countrySetup.registrationWord(registration, flags.gst_registration)
   };

@@ -38,4 +38,4 @@ assert.strictEqual(shopState('33ABCDE1234F1Z5', true), '33', 'till: real shop GS
 assert.strictEqual(shopState('ABABCDE1234F1Z5', true), null, "till: junk shop GSTIN → none, never 'AB'");
 assert.strictEqual(shopState('99ABCDE1234F1Z5', true), null, 'till: 99 names no state → none');
 assert.strictEqual(shopState('33ABCDE1234F1Z5', false), null, 'till: no state split → none (unchanged)');
-console.log('gstin-lookalikes: tally party state and till shop state, 8 hand cases ok');
+console.log('gstin-lookalikes: tally party state and till shop state, hand cases ok · 8 checks');

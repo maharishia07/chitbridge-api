@@ -61,7 +61,7 @@ assert.deepStrictEqual(found, [], 'a second reader of the GSTIN state: use lib/b
 /* the guard itself bites: a planted copy of each shape is seen, the real home is not mistaken */
 assert.strictEqual(copiesIn('function stateOfGstin(g) { return null; }'), 1, 'planted named copy is seen');
 assert.strictEqual(copiesIn('const stateOfGstin = (g) => g;'), 1, 'planted arrow copy is seen');
-assert.strictEqual(copiesIn("const s = /^\\d{2}/.test(gstin) ? gstin.slice(0, 2) : null;"), 1, 'planted inline copy is seen');
+assert.strictEqual(copiesIn("const s = /^\\d{2}/.test(gstin) ? gstin.slice(0, 2) : null;"), 2, 'planted inline copy is seen, by the inline shape and by the gstin-slice shape');
 for (const planted of ["state: String(options.gstin).slice(0, 2)", "String(party.gstin || '').substring(0, 2)", "b.Gstin.substr(0,2)", "(gstin).slice(0, 2)"]) assert.strictEqual(copiesIn(planted), 1, 'planted unchecked slice is seen: ' + planted);
 assert.strictEqual(copiesIn('const prefix = String(period).slice(0, 2);'), 0, 'a slice of something else is not a copy');
 assert.strictEqual(copiesIn("const { stateOfGstin } = require('./buyer-state');"), 0, 'importing the helper is not a copy');
