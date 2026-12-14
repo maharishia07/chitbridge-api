@@ -1157,11 +1157,11 @@ router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:i
     const e = ctx(req),
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    const out = await withEntity(e, async (h) => {
-      const payment = await S.payment(h, e, id);
+    const out = await withEntity(e, async (handle) => {
+      const payment = await S.payment(handle, e, id);
       if (!payment) return null;
-      const found = {}, advice = await B.adviceFor(h, e, payment, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready: await S.adviceReady(h, e), found });
-      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, h, e, found.pay_account_id)) || await B.paySide(h, e, payment.party_id, payment.direction, { payment_id: payment.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
+      const found = {}, advice = await B.adviceFor(handle, e, payment, { level: levelOf(req), me: await meName(req, handle, e), names: await partyNames(handle, e), ready: await S.adviceReady(handle, e), found });
+      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, handle, e, found.pay_account_id)) || await B.paySide(handle, e, payment.party_id, payment.direction, { payment_id: payment.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
       return Object.assign(advice, { direction: payment.direction, side }); /* RAIL-146m: the side decides who may read the figures (FIN-146b: the derived side) */
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
