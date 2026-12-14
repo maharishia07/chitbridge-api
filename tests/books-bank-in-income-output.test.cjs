@@ -25,12 +25,15 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
   console.log('\n══ POST /api/books/events — India money in carries its output tax by head (IN-new-4) ══\n');
   const R = await rig(IN_SHOP);
   if (!R) return;
-  const { X, q } = R, T = X.T;
+  let { X, q } = R, T = X.T; /* let: the AU half below runs on its own rig, the readers follow */
   const D = '2026-10-05';
   const setup = require('../lib/country-setup');
   const asShop = (row) => { X.db.countryRow = row; setup.forget(SHOP); };
-  setup.registrationOfShop = async () => setup.registrationOf({ number: X.db.countryRow.gstn, scheme: X.db.countryRow.policy_flags.gst_registration, tax_registration: null });
-  setup.shopTaxNumber = async () => X.db.countryRow.gstn || '';
+  const standIn = () => { /* the registration answer reads the shop row of the rig now running */
+    setup.registrationOfShop = async () => setup.registrationOf({ number: X.db.countryRow.gstn, scheme: X.db.countryRow.policy_flags.gst_registration, tax_registration: null });
+    setup.shopTaxNumber = async () => X.db.countryRow.gstn || '';
+  };
+  standIn();
   const entryOf = (ref) => T.entries.find((e) => e.source_ref === ref);
   const linesOf = (e) => T.lines.filter((l) => l.entry_id === e.entry_id).sort((a, b) => a.line_no - b.line_no).map((l) => [l.code, l.dr_minor, l.cr_minor]);
   const before = () => T.entries.length;
@@ -74,8 +77,12 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
   eq('…and the entry STORES it: assumed true', tagOf(entryOf('ev:other_income:in-noplace')), { v: 1, state: '27', source: 'shop', assumed: true });
   const lied = await q('POST', '/events', income({ client_ref: 'in-lied', place_of_supply: { state: '27', source: 'given', assumed: false } }));
   ok('a client object { state 27, assumed false } is read for its state only: the entry is a GIVEN place, assumed false', lied.status === 200 && tagOf(entryOf('ev:other_income:in-lied')).source === 'given' && tagOf(entryOf('ev:other_income:in-lied')).assumed === false, JSON.stringify(lied.body));
-  const unsaid = await q('POST', '/events', income({ client_ref: 'in-noplace-lie', place_of_supply: undefined, assumed: false, place_assumed: false }));
-  ok('an assumed:false beside no place changes nothing: still stored assumed true', unsaid.status === 200 && tagOf(entryOf('ev:other_income:in-noplace-lie')).assumed === true, JSON.stringify(unsaid.body));
+  const unsaid = await q('POST', '/events', income({ client_ref: 'in-noplace-lie', place_of_supply: { source: 'customer', assumed: false } }));
+  ok('a place object with assumed:false and NO state changes nothing (only .state is read): still stored assumed true', unsaid.status === 200 && tagOf(entryOf('ev:other_income:in-noplace-lie')).assumed === true, JSON.stringify(unsaid.body));
+  const renamed = await q('POST', '/events', income({ client_ref: 'in-noplace', place_of_supply: '27' }));
+  ok('a bank line first assumed, then resent NAMING the same state (27): the same journal replays (duplicate), the answer is the STORED tag (shop, assumed true), one entry', renamed.status === 200 && renamed.body.duplicate === true && JSON.stringify(renamed.body.place_of_supply) === JSON.stringify({ state: '27', source: 'shop', assumed: true }) && T.entries.filter((e) => e.source_ref === 'ev:other_income:in-noplace').length === 1, JSON.stringify(renamed.body));
+  const stray = await q('POST', '/events', income({ client_ref: 'in-stray', place_of_supply: undefined, assumed: false }));
+  ok('a top-level assumed key is no field of the request contract: refused 422 (the closed body, S33), nothing posted', stray.status === 422 && !entryOf('ev:other_income:in-stray'), JSON.stringify(stray.body));
   await refused('heads that do not add to output_tax_minor', income({ client_ref: 'in-sum', output_tax_heads_minor: { cgst: 9000, sgst: 8000 } }), [422]);
   await refused('an odd total with equal halves cannot sum (17999 vs 9000 + 9000)', income({ client_ref: 'in-odd', output_tax_minor: 17999 }), [422]);
   await refused('CGST + SGST sent for a sale in another state', income({ client_ref: 'in-wrong-inter', place_of_supply: '29' }), [422]);
@@ -98,13 +105,17 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
   asShop(IN_SHOP);
 
   /* ── AU single head: unchanged, and heads are refused there ── */
-  asShop(AU_SHOP);
+  /* the pack comes from the books setting's country, not the identities row: an AU shop is its own rig (as tests/books-manual-invoice-igst.test.cjs runAu) */
+  R.close();
+  const R2 = await rig(AU_SHOP);
+  if (!R2) return;
+  ({ X, q } = R2); T = X.T; standIn();
   const au = await q('POST', '/events', { kind: 'other_income', class: 'interest_received', date: D, amount: 1000, into: 'bank', output_tax_minor: 10000, client_ref: 'au-1', narration: 'Bank statement: fee income' });
   ok('AU 1,100.00 in: net 1,000.00 + GST 100.00 posts (200)', au.status === 200 && au.body.ok, JSON.stringify(au.body));
   const e = sums(entryOf('ev:other_income:au-1') || { entry_id: -1 });
   eq('…Dr = Cr = 110000, credits 100000 · 10000', [e.dr, e.cr, e.crs], [110000, 110000, [100000, 10000]]);
   await refused('heads sent to a one-head pack are refused, not ignored', { kind: 'other_income', class: 'interest_received', date: D, amount: 1000, into: 'bank', output_tax_minor: 10000, output_tax_heads_minor: { gst: 10000 }, client_ref: 'au-heads' }, [422]);
 
-  R.close();
+  R2.close();
   done();
 })();

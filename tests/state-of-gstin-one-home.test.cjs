@@ -65,4 +65,4 @@ assert.strictEqual(copiesIn("const s = /^\\d{2}/.test(gstin) ? gstin.slice(0, 2)
 for (const planted of ["state: String(options.gstin).slice(0, 2)", "String(party.gstin || '').substring(0, 2)", "b.Gstin.substr(0,2)", "(gstin).slice(0, 2)"]) assert.strictEqual(copiesIn(planted), 1, 'planted unchecked slice is seen: ' + planted);
 assert.strictEqual(copiesIn('const prefix = String(period).slice(0, 2);'), 0, 'a slice of something else is not a copy');
 assert.strictEqual(copiesIn("const { stateOfGstin } = require('./buyer-state');"), 0, 'importing the helper is not a copy');
-console.log('state-of-gstin-one-home: ' + rows + ' fixture rows, ' + Object.keys(profileMap.STATE_NAMES).length + ' states, no second reader');
+console.log('state-of-gstin-one-home: ' + rows + ' fixture rows, ' + Object.keys(profileMap.STATE_NAMES).length + ' states, no second reader · ' + (2 * rows + Object.keys(profileMap.STATE_NAMES).length + 9) + ' checks');
