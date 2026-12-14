@@ -500,7 +500,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
       const pageRead = pg && !pg.entries ? await S.entryPage(h, e, from, to, account.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
-      const sums = pageRead ? await S.pageSums(h, e, from, to, account.account_id, party, pg.after, !!lo.period0) : null;
+      const sums = pageRead ? await S.pageSums(h, e, from, to, account.account_id, party, pageRead.after, !!lo.period0) : null;
       const rows = (pageRead ? pageRead.rows : await S.entryLines(h, e, from, to, account.account_id, party, null, { others: true })).filter(
         (item) => !(lo.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
@@ -1537,92 +1537,30 @@ router.get('/cheques', auth, moneyReader, on, ...checked('GET /cheques'), async 
   try {
     const e = ctx(req),
       all = textOf(req.query.all, { trim: false }) === '1',
-      T = require('../lib/finance-terms'),
-      may = isOwner(req);
-    const mig = await T.migrated();
-    const out = await withEntity(e, async (h) => {
-      const rows = await S.cheques(h, e, all, 200);
-      const remind = T.pdcRemind(mig ? await T.shopTerms(h, e) : {});
-      const pids = Array.from(new Set(rows.map((item) => String(item.party_id))));
-      const names = await partyNames(h, e, pids),
-        chart = await S.accounts(h, e),
-        R = booksEngines.receivables(),
-        kept = new Map(),
-        day = today(req);
-      /* PERF1: every listed party's items on each control account in ONE read per account (≤ 2) — it was one read per party inside the loop (N+1) */
-      for (const role of ['debtors', 'creditors']) {
-        const a = chart.find((x) => x.role === role),
-          ids = Array.from(new Set(rows.filter((item) => (item.direction === 'in') === (role === 'debtors')).map((item) => String(item.party_id))));
-        if (!a || !ids.length) continue;
-        ids.forEach((pid) => kept.set(pid + '|' + a.account_id, []));
-        (await S.items(h, e, ids, a.account_id)).forEach((item) => {
-          const k = String(item.party_id) + '|' + a.account_id;
-          if (kept.has(k)) kept.get(k).push(booksEngines.itemOf(item));
-        });
-      }
-      const list = [];
-      /* the engine's credit shape ({ id, amount, cheque: { no, date, status } }) from the same rows; the amount back from the row by id, so no second rounding */
-      const byId = new Map(rows.map((item) => [String(item.payment_id), item]));
-      const pdc = (
-        R.pdcReminders(
-          rows
-            .filter((item) => item.direction === 'in')
-            .map((item) => ({
-              id: String(item.payment_id),
-              amount: Number(item.amount_minor),
-              cheque: { no: item.cheque_no || null, date: booksEngines.ymd(item.cheque_date), status: item.status || 'received' }
-            })),
-          day,
-          { on: remind.on, lead_days: remind.lead_days }
-        ) || []
-      ).map((item) => {
-        const c = byId.get(String(item.credit)) || {};
-        return { payment_id: item.credit, cheque_no: item.no, cheque_date: item.date, amount_minor: Number(c.amount_minor || 0), state: item.state };
-      });
-      for (const c of rows) {
-        const a = chart.find((x) => x.role === (c.direction === 'in' ? 'debtors' : 'creditors'));
-        const k = c.party_id + '|' + (a ? a.account_id : '');
-        if (!kept.has(k)) kept.set(k, []);
-        const next = ['deposited', 'cleared', 'bounced'].filter((to) => {
-          try {
-            R.itemsOfCheque(kept.get(k), 'pay:' + c.payment_id, to, day);
-            return true;
-          } catch (notNext) {
-            logger.fellBack('books cheques: not a next step for this cheque — not offered', notNext, 'debug');
-            return false;
-          }
-        });
-        const p = names.get(String(c.party_id)) || {};
-        list.push({
-          payment_id: c.payment_id,
-          party_id: c.party_id,
-          party_no: p.party_no || null,
-          name: p.nickname || p.name || null,
-          direction: c.direction,
-          amount_minor: Number(c.amount_minor),
-          currency: c.currency,
-          reference: c.reference || null,
-          cheque_no: c.cheque_no || null,
-          cheque_bank: c.cheque_bank || null,
-          cheque_date: booksEngines.ymd(c.cheque_date),
-          received_at: booksEngines.ymd(c.received_at),
-          status: c.status || 'received',
-          next
-        });
-      }
-      return { list, pdc, remind, day };
+      terms = require('../lib/finance-terms'),
+      ownerMay = isOwner(req),
+      paging = pageLimit.firstPageOf(req.query, 200, 200); /* nothing asked = ONE page of 200 (the server maximum), as the list always was; the answer says total, page, limit, next */
+    const migrated = await terms.migrated();
+    const out = await withEntity(e, async (handle) => {
+      const read = await S.chequesPage(handle, e, all, paging.limit, null, paging.offset),
+        rows = read.rows;
+      const remind = terms.pdcRemind(migrated ? await terms.shopTerms(handle, e) : {});
+      const { list, pdc } = await require('../lib/books-cheques-list').chequeListOf(handle, e, rows, { remind, day: today(req) }); /* the rows of the page: names, the engine's next steps, the post-dated reminders */
+      return { list, pdc, remind, day: today(req), total: read.total };
     });
     res.json(await forBooksDoor(req, e, 'cheques', {
       currency: curOf(req),
       asOf: out.day,
       cheques: out.list,
+      ...pageLimit.pageOut('cheques', out.list, paging, out.total), /* total · page · limit (+ capped when ?limit was past the maximum) beside the list; `next` is the ?page= that follows */
+      next: paging.offset + out.list.length < out.total ? paging.page + 1 : null,
       pdc_reminders: out.pdc,
       remind: {
         on: out.remind.on,
         lead_days: out.remind.lead_days,
         from: out.remind.from,
-        may_set: may,
-        why_not: may ? null : 'Only the owner may set the reminder.'
+        may_set: ownerMay,
+        why_not: ownerMay ? null : 'Only the owner may set the reminder.'
       }
     }));
   } catch (err) {
