@@ -1766,6 +1766,7 @@
     "events[].bill",
     "events[].fields",
     "events[].fields[].default",
+    "events[].fields[].default_needs_supplier_number",
     "events[].fields[].group",
     "events[].fields[].label",
     "events[].fields[].options",
