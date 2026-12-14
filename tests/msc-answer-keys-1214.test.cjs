@@ -8,10 +8,10 @@
  * HAND-COMPUTED
  *   MSC-003  rcm_minor { igst: 10000 } owed, a payment named for the period paid 4000 on the igst reverse-charge role, forward heads (igst 0, cgst 0) all paid → still_to_pay_rcm_minor { igst: 6000 }, total 6000 (= 0 + 6000).
  *            Paid 12000 (more than owed) → { igst: 0 } (never negative), total 0. Nothing paid → { igst: 10000 }. A closed period replayed with 1000 more paid since the close → { igst: 5000 }.
- *            A pack with no reverse-charge head → {}.
- *   MSC-005  bank 1500 holds opening lines Dr 10000 and Cr 2500 → by_account['1500'].net_minor 7500; a debtors line WITH a party (Dr 3000) is not in it; a ledger whose only lines have a party has no key; no lines → {} (not 0).
+ *            A pack with no reverse-charge head → {}. A close that kept NO rcm_minor at all (pack has an rcm head) → null + still_to_pay_rcm_note, total unchanged (Athi 14 Dec: not known is never 0).
+ *   MSC-005  a line with no amount on a side → that ledger net_minor null. bank 1500 holds opening lines Dr 10000 and Cr 2500 → by_account['1500'].net_minor 7500; a debtors line WITH a party (Dr 3000) is not in it; a ledger whose only lines have a party has no key; no lines → {} (not 0).
  *   MSC-006  books start 2026-07-01, today 2026-12-14, answer months 2026-07 .. 2026-12 → 5 (Jul to Nov ended; Dec is in progress). Books start 2026-09-01 → Jul and Aug are before the books: 3 (Sep, Oct, Nov).
- *            No books start known → 5 (no month is before it). Shop's day unknown → null (never 0). No months → 0.
+ *            No books start known → null (not known, never a guess that no month is before it). Shop's day unknown → null (never 0). No months → 0.
  * Run: node tests/msc-answer-keys-1214.test.cjs
  */
 'use strict';
@@ -47,6 +47,16 @@ same(replayOver.still_to_pay_rcm_minor, { igst: 0 }, 'a replay that paid more th
 const periodSource = require('fs').readFileSync(path.join(__dirname, '..', 'lib', 'books-period.js'), 'utf8');
 ok(/'still_to_pay_minor', 'still_to_pay_rcm_minor', 'still_to_pay_total_minor'/.test(periodSource), 'a close whose paid figures are not shown drops the reverse-charge key with the others');
 
+/* Athi 14 Dec 2026: not known is never 0 */
+const noRcm = Period.paidFigures(pack, { payable_minor: { igst_minor: 0, cgst_minor: 0 } }, paid({}));
+ok(noRcm.still_to_pay_rcm_minor === null && /not known/.test(noRcm.still_to_pay_rcm_note), 'a close that kept no rcm_minor at all (pack has an rcm head) → null and a plain reason, not {igst: 0}');
+ok(noRcm.still_to_pay_total_minor === 0, 'the total keeps the value it always had for that case (0): the note says it is not complete');
+same(Period.paidFigures(pack, { payable_minor: {}, rcm_minor: {} }, paid({})).still_to_pay_rcm_minor, { igst: 0 }, 'a PRESENT rcm_minor without the head = no such tax, a known nothing: 0');
+ok(Period.paidFigures({ taxHeads: ['gst'], taxLedgers: { gst: { output: 'gst_out' } } }, { payable_minor: {} }, paid({})).still_to_pay_rcm_note === undefined, 'a pack with no reverse-charge head has nothing to be unknown: {} and no note');
+const replayNone = { still_to_pay_minor: { igst_minor: 0, cgst_minor: 0 } };
+Carried.subtractPaidSince(replayNone, pack, { paid_rcm: {} }, {}, { igst: 1000 });
+ok(replayNone.still_to_pay_rcm_minor === null && !!replayNone.still_to_pay_rcm_note, 'an older closed period with no rcm_minor, replayed → null and the reason');
+
 /* MSC-005 */
 const Opening = lib('books-opening.js');
 const line = (code, dr, cr, party) => ({ code, dr_minor: dr, cr_minor: cr, party_id: party || null });
@@ -55,6 +65,8 @@ const byAccount = Opening.byAccountOf(rows, 'INR');
 ok(byAccount['1500'].net_minor === 7500, 'bank 1500: Dr 10000 less Cr 2500 → 7500');
 ok(byAccount['3000'].net_minor === -7500, 'equity 3000: Cr 7500 → -7500');
 ok(!('1300' in byAccount), 'a ledger with only party lines has no key');
+const noAmount = Opening.byAccountOf([line('1500', 10000, 0), { code: '1500', party_id: null, dr_minor: undefined, cr_minor: 2500 }, line('3000', 0, 100)], 'INR');
+ok(noAmount['1500'].net_minor === null && noAmount['3000'].net_minor === -100, 'a line with no Dr on its side → that ledger net is null, never a sum that looks complete; other ledgers stand');
 same(Opening.byAccountOf([], 'INR'), {}, 'no lines → {} (nothing saved, not 0)');
 same(Opening.byAccountOf([line('1500', 5000, 0), line('1500', 0, 5000)], 'INR'), { '1500': { net_minor: 0 } }, 'lines that net to 0 → { net_minor: 0 }, the key stays (saved, balanced)');
 
@@ -63,10 +75,10 @@ const Page = lib('bank-statement-page.js');
 const half = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
 ok(Page.monthsDueOf(half, '2026-07-01', '2026-12-14') === 5, 'start 1 Jul, today 14 Dec → Jul to Nov = 5');
 ok(Page.monthsDueOf(half, '2026-09-01', '2026-12-14') === 3, 'start 1 Sep → Jul and Aug are before the books: 3');
-ok(Page.monthsDueOf(half, null, '2026-12-14') === 5, 'no books start known → no month is before it: 5');
+ok(Page.monthsDueOf(half, null, '2026-12-14') === null, 'no books start known (books not switched on) → not known: null, never a count that guesses no month is before it');
 ok(Page.monthsDueOf(half, '2026-07-01', null) === null, "the shop's day unknown → null, never 0");
 ok(Page.monthsDueOf([], '2026-07-01', '2026-12-14') === 0, 'no months → 0');
-ok(Page.monthsDueOf(['2026-05', '2026-06'], null, '2026-12-14') === 2, 'no books start known: past months still count (a number, never null)');
+ok(Page.monthsDueOf(['2026-05', '2026-06'], null, '2026-12-14') === null, 'no books start known: past months are not counted either (null)');
 ok(Page.monthsDueOf(half, '2026-07-01', '2026-12-31') === 5 && Page.monthsDueOf(half, '2026-07-01', '2027-01-01') === 6, 'a month is due once its last day is before today: 31 Dec still 5, 1 Jan 6');
 
 /* the reader named: months_due asks the one rule (books-start.isBefore), never a date compare of its own */
