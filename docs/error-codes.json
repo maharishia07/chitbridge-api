@@ -2041,6 +2041,22 @@
    ]
   },
   {
+   "code": "BANK_SIGNOFF_NET_UNPROVEN",
+   "status": "409",
+   "title": "The listed items are not proven",
+   "shopkeeper": "The items listed for this month are not all in your books, or do not add up to the amount sent, so the month was not signed off and nothing was saved.",
+   "hint": "Update this page if it asks you to, then match or add the lines under Needs you on the Bank page and sign off again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Check the items you listed"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-14",
+   "raised_by": [
+    "POST /api/books/bank/statements"
+   ]
+  },
+  {
    "code": "BANK_SIGNOFF_NOT_LATEST",
    "status": "409",
    "title": "A later month is still signed",
