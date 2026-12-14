@@ -42,7 +42,8 @@ function whatSaid(answer, party) {
   const shop = await freshShop(RUN + 'd5', 'Due five readers', { tax: { registered: false } });
   ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on');
   const s1 = idOf(ok(await j('/api/relationships/suppliers', { method: 'POST', token: shop.token, body: { name: 'Own-date supplier ' + RUN } }), 's1'), 'supplier');
-  const s2 = idOf(ok(await j('/api/relationships/suppliers', { method: 'POST', token: shop.token, body: { name: 'Thirty-day supplier ' + RUN, credit_days: 30 } }), 's2'), 'supplier');
+  const s2 = idOf(ok(await j('/api/relationships/suppliers', { method: 'POST', token: shop.token, body: { name: 'Thirty-day supplier ' + RUN } }), 's2'), 'supplier');
+  ok(await j('/api/relationships/suppliers/' + s2, { method: 'PATCH', token: shop.token, body: { credit_days: 30 } }), 'supplier 30 agreed days');
   const bill = async (party, date, due) => { const id = chitId(), event = { type: 'purchase_bill', date, currency: 'INR', party, source_chit_id: id, by_rate: [{ rate: 0, taxable: 218 }], paid: {}, round_off: 0, source_ref: 'chit:' + id }; if (due) event.due_date = due; const r = await Books.postEntry(null, shop.entity, event); expect(r && !r.refused && !r.error, 'bill not posted: ' + JSON.stringify(r).slice(0, 200)); };
   await bill(s1, '2026-10-15', '2026-11-20');
   await bill(s2, '2026-10-01', null);
