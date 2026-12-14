@@ -593,28 +593,28 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const to = dateQ(req.query.to, today(req)),
       from = dateQ(req.query.from, fyStart(req, to));
-    const out = await withEntity(e, async (h) => {
-      if (!(await B.knownParty(h, e, id))) return null;
-      const st = await B.partyStatement(h, e, id, null, from, to); /* RC12: the one assembler */
-      const meta = new Map((await S.ledgerLines(h, e, from, to, id)).map((item) => [String(item.entry_id), item]));
+    const out = await withEntity(e, async (handle) => {
+      if (!(await B.knownParty(handle, e, id))) return null;
+      const assembled = await B.partyStatement(handle, e, id, null, from, to); /* RC12: the one assembler */
+      const meta = new Map((await S.ledgerLines(handle, e, from, to, id)).map((item) => [String(item.entry_id), item]));
       /* where each entry came from (its bill, how it was paid, the counter, who rang it) - the same `source` the day book and a ledger carry, so a party's own ledger reads like theirs */
       const lookup = new Map();
-      (await S.entryLines(h, e, from, to, null, id)).forEach((item) => {
+      (await S.entryLines(handle, e, from, to, null, id)).forEach((item) => {
         if (!lookup.has(String(item.entry_id))) lookup.set(String(item.entry_id), item);
       });
       const payIdOf = (m) => (/^pay:/.test(String(m.source_ref || '')) ? String(m.source_ref).slice(4) : null);
-      const said = await require('../lib/books-narration').namesOf(h, e, st.rows.map((item) => item.narration)); /* R8 #18: words, never an id */ const anyPay = st.rows.some((item) => payIdOf(meta.get(String(item.entry_id)) || {}));
-      const byRef = anyPay ? booksEngines.receivables().outstanding(await B.partyItems(h, e, id, null)).by_ref : null;
+      const said = await require('../lib/books-narration').namesOf(handle, e, assembled.rows.map((item) => item.narration)); /* R8 #18: words, never an id */ const anyPay = assembled.rows.some((item) => payIdOf(meta.get(String(item.entry_id)) || {}));
+      const byRef = anyPay ? booksEngines.receivables().outstanding(await B.partyItems(handle, e, id, null)).by_ref : null;
       /* M30: the advice columns of the payments on this statement (one read) and where their chits stand on my copy (one read) — only once b285 is in */
-      const payIds = st.rows.map((item) => payIdOf(meta.get(String(item.entry_id)) || {})).filter(Boolean);
-      const advReady = payIds.length ? await S.adviceReady(h, e) : false;
-      const adv = new Map(advReady ? (await S.paymentsAdvice(h, e, payIds)).map((x) => [String(x.payment_id), x]) : []);
-      const advChits = Array.from(adv.values())
+      const payIds = assembled.rows.map((item) => payIdOf(meta.get(String(item.entry_id)) || {})).filter(Boolean);
+      const advReady = payIds.length ? await S.adviceReady(handle, e) : false;
+      const advice = new Map(advReady ? (await S.paymentsAdvice(handle, e, payIds)).map((x) => [String(x.payment_id), x]) : []);
+      const advChits = Array.from(advice.values())
         .map((x) => x.advice_chit_id)
         .filter(Boolean);
-      const advCs = advChits.length ? await S.adviceStates(h, e, advChits) : {};
+      const advCs = advChits.length ? await S.adviceStates(handle, e, advChits) : {};
       const adviceOf = (pid) => {
-        const x = adv.get(String(pid)) || {};
+        const x = advice.get(String(pid)) || {};
         return {
           chit_id: x.advice_chit_id || null,
           state: B.adviceState(x, x.advice_chit_id ? advCs[x.advice_chit_id] : null),
@@ -622,11 +622,11 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
         };
       };
       return {
-        roles: await S.partyOn(h, e, id),
-        code: st.code,
-        opening_minor: st.opening_minor,
-        closing_minor: st.closing_minor,
-        lines: st.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf })), ...(await require('../lib/payee-memo').statementKeys(h, e, id, from, to)) /* FIN-128: the payee memos, beside the lines, no money moved */
+        roles: await S.partyOn(handle, e, id),
+        code: assembled.code,
+        opening_minor: assembled.opening_minor,
+        closing_minor: assembled.closing_minor,
+        lines: assembled.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf })), ...(await require('../lib/payee-memo').statementKeys(handle, e, id, from, to)) /* FIN-128: the payee memos, beside the lines, no money moved */
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
