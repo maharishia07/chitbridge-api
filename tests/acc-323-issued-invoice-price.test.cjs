@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/acc-323-issued-invoice-price.test.cjs — ACC-323: an ISSUED invoice cannot be repriced from the catalogue (lib/reprice → lib/invoice-issued).
  *

@@ -135,7 +135,6 @@ const GUARDS_PART = [
   'acc192-credit-note.test.cjs', // ACC-192 1b: IN/AU/AE credit note over the changed lines only, half-up per line, the books keep the original and add the note
   'chit-proposals.test.cjs', // RAIL-106 part 4: one proposal mechanism on ONE chit (rounds, seller computes, accept stores the seller's invoice byte for byte); ACC-192 1b: a decrease on an issued invoice is one credit note, a raise is refused, the buyer applies only when the seller confirms
   'acc192-invoice-issued.test.cjs', // ACC-192 slice 1a: an issued invoice (books entry · frozen_at · a carried tax invoice) is never rewritten by a round or an amend; the money edits are told from a comment fix; quotations and pro-formas still re-issue
-  'acc-323-issued-invoice-price.test.cjs', // ACC-323: reprice (preview and apply) is refused 409 INVOICE_MONEY_LOCKED on an issued invoice; a sent order, quotation, pro-forma and an ask for a quote still reprice
   'send-seller-currency.test.cjs', // RAIL-106: a send is priced in the SELLER's money; a seller on another installation prices its own goods
   'ao-bill-books.test.cjs', // AO-F-02/03: a USD bill posts in AED at the day's rate (USD kept); an invoice with no lines waits in words; a rail credit note waits for its bill's resolve
   'ar-1129-order.test.cjs', // AR-F-02/06: the reason step through routes/chits.js SEND_STEPS in the real order from {}; a declared clearance stays declared
