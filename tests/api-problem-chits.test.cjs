@@ -575,6 +575,8 @@ const EXTRAS = [
   X('pulse-with-rows', 'GET ' + C + '/pulse', 200, { setup: { sqlRows: answering(/MAX\(created_at\)/, [{ h: AT, s: null, c: AT, n: '3' }]) } }),
   X('reprice-previewed', 'POST ' + C + '/:chit_id/reprice', 200, { body: { preview: true, line_ids: [PARTY] }, setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/FROM chit_line WHERE/, [LINE_ROW]], [/FROM catalogue_items WHERE/, CATALOGUE_ROWS]]) } }),
   X('reprice-applied', 'POST ' + C + '/:chit_id/reprice', 200, { body: { only_unpriced: true }, setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/FROM chit_line WHERE/, [LINE_ROW]], [/FROM catalogue_items WHERE/, CATALOGUE_ROWS]]) }, patch: { amend: { record: async () => ({ amendments: [{ amendment_id: PARTY }] }) } } }),
+  X('reprice-issued-preview', 'POST ' + C + '/:chit_id/reprice', 409, { body: { preview: true }, setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/AS has_invoice/, [{ has_invoice: true, frozen_at: null, document: null, deal_type: null, purpose: 'invoice', posted: true }]]]) } }),
+  X('reprice-issued-apply', 'POST ' + C + '/:chit_id/reprice', 409, { body: {}, setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/AS has_invoice/, [{ has_invoice: true, frozen_at: null, document: null, deal_type: null, purpose: 'invoice', posted: true }]]]) }, patch: { amend: { record: async () => { throw new Error('an issued bill must never reach amend.record'); } } } }),
   X('reprice-no-catalogue', 'POST ' + C + '/:chit_id/reprice', 200, { body: {}, setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/FROM chit_line WHERE/, [LINE_ROW, Object.assign({}, LINE_ROW, { line_id: OTHER, particulars: 'Pallet', price: '12', removed: false })]]]) } }),
   X('cost-recorded', 'POST ' + C + '/:chit_id/costs', 200, { body: [{ kind: 'fare', amount: 50, currency: 'inr', note: 'auto' }, { kind: 'labour', minutes: 80, rate_per_hour: 150, currency: 'inr' }], setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/INSERT INTO chit_line_cost/, [COST_ROW]]]) } }),
   X('costs-read-owner', 'GET ' + C + '/:chit_id/costs', 200, { setup: { sqlRows: answeringAll([[/FROM chit_line_cost WHERE/, [COST_ROW]], [/FROM chit_detail WHERE/, [{ total_value: '360.00', currency_code: 'INR' }]]]) } }),
@@ -864,6 +866,7 @@ const ALLOWLIST_BY_AREA_TEST = [
   'POST /api/chits/:chit_id/payment',
   'POST /api/chits/:chit_id/raida',
   'POST /api/chits/:chit_id/raida/:raida_id/close',
+  'POST /api/chits/:chit_id/reprice',
   'POST /api/chits/register/entries/:raida_id/close',
   'POST /api/chits/register/entries/:raida_id/revise',
   'POST /api/chits/register/subjects/:subject_id/close',
@@ -874,6 +877,28 @@ const ALLOWLIST_BY_AREA_TEST = [
   'PUT /api/chits/:chit_id/use',
   'PUT /api/chits/:chit_id/void'
 ];
+/**
+ * ACC-323: POST /:chit_id/reprice. The 200 worlds (reprice-previewed, reprice-applied) hold a catalogue row with columns the shop's answer must not show (sku · their_ref · synonyms), and the
+ * answer's rows are built from named fields only (lib/reprice priceVerdict / willPriceRow): each row's keys are checked against that list, and the canary values are searched in the whole answer.
+ * The issued bill (a books entry) answers 409 INVOICE_MONEY_LOCKED in the registered words on the preview AND on the apply, and the apply never reaches amend.record.
+ */
+const REPRICE_ROW_KEYS = ['line_id', 'particulars', 'quantity', 'unit', 'price', 'reason', 'to', 'matched', 'currency', 'structure', 'tier', 'matched_by_spelling', 'replaces_stated_price'];
+const REPRICE_CANARIES = ['their_ref', 'synonyms', 'chawal', '"sku"', '"R1"', 'erp'];
+function checkReprice(recording) {
+  const route = 'POST ' + C + '/:chit_id/reprice';
+  ['reprice-previewed', 'reprice-applied'].forEach((id) => {
+    const one = recording[route + '|' + id] || {};
+    const body = one.body || {};
+    const rows = [].concat(body.will_price || [], body.needs_price || [], Array.isArray(body.unchanged) ? body.unchanged : []);
+    check(id + ': 200, with at least one row to look inside', one.status === 200 && rows.length >= 1, { status: one.status, rows: rows.length });
+    check(id + ': no catalogue column the shop should not see (' + REPRICE_CANARIES.join(' · ') + ') is in the answer', REPRICE_CANARIES.every((word) => !JSON.stringify(body).includes(word)), body);
+    check(id + ': every row holds only the named fields', rows.every((row) => Object.keys(row).every((key) => REPRICE_ROW_KEYS.includes(key))), rows.map((row) => Object.keys(row)));
+  });
+  ['reprice-issued-preview', 'reprice-issued-apply'].forEach((id) => {
+    const one = recording[route + '|' + id] || {};
+    check(id + ': an issued bill answers 409 INVOICE_MONEY_LOCKED in the registered words', one.status === 409 && one.body && one.body.code === 'INVOICE_MONEY_LOCKED' && /already invoiced/.test(String(one.body.detail || one.body.message)) && /credit or debit note/.test(String(one.body.detail || one.body.message)), one.body);
+  });
+}
 /** CUR-1b: a withdrawn money is refused in words on the live send door: the bill's own money (MONEY_CURRENCY_UNKNOWN, withdrawn: true) and the shop's own money (the document gate, NO_MONEY); both name the successor */
 function checkWithdrawnSend(recording) {
   const named = (answer) => /replaced by EUR/.test(String(answer.body && answer.body.detail)) && /nothing is converted/.test(String(answer.body && answer.body.detail));
@@ -1160,6 +1185,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   check('a 500 never says its cause: no answer of any route carries the database text', Object.values(recording).every((one) => !JSON.stringify(one.body || {}).includes('vault')));
   check('the output allow-list dropped no key from any answer', require(path.join(HERE, 'lib', 'output-allowlist')).droppedKeys().length === 0, require(path.join(HERE, 'lib', 'output-allowlist')).droppedKeys());
   checkWithdrawnSend(recording);
+  checkReprice(recording);
   const allowed = checkAllowList(recording);
   const { prune, shapeOf } = require(path.join(HERE, 'lib', 'output-allowlist'));
   const statusAnswers = Object.values(recording).filter((one) => one.route === 'PUT ' + C + '/:chit_id/status' && one.status === 200 && one.body);
