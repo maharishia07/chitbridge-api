@@ -35,7 +35,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 16;
+const EXPECTED = 18;
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const RUN = 'sa' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -82,6 +82,14 @@ async function main() {
     ok('2 it carries a same_again warning with words and the hand receipt entry', !!warning && typeof warning.words === 'string' && warning.words.length > 10 && !!warning.entry_no, JSON.stringify(asked.body));
     ok('2 nothing was written: still ONE row', (await rowsOf()) === 1);
     ok('2 the warning says how the hand receipt was recorded: mode bank', !!warning && warning.mode === 'bank', JSON.stringify(warning));
+    const chart = (await call(own, 'GET', '/api/books/accounts')).body;
+    const list = chart.accounts || chart.rows || chart || [];
+    const bankA = list.find((a) => a.role === 'bank'), cashA = list.find((a) => a.role === 'cash');
+    ok('2 and the ledger it went to: the shop\'s bank ledger (account_code)', !!bankA && !!warning && warning.account_code === bankA.code, JSON.stringify([bankA && bankA.code, warning]));
+    /* a SECOND bank ledger B (role null, as every added ledger): a receipt in mode bank still lands on ledger A, so a statement of B must not call it "the same money" */
+    const added = await call(own, 'POST', '/api/books/accounts', { name: 'Savings bank ' + RUN, parent_code: bankA && bankA.parent_code });
+    const bankB = added.body && added.body.account;
+    ok('2 a second bank ledger B exists with a code of its own, and the receipt is NOT on it', added.status < 300 && !!bankB && bankB.code !== bankA.code && warning.account_code !== bankB.code, JSON.stringify([added.status, added.body]));
     /* 3 acknowledged by the person: a second payment */
     const second = await receive({ reference: LINE, client_ref: LINE, acknowledge: [{ code: 'same_again' }] });
     ok('3 acknowledged with the code the person saw: 200, a second payment', second.status === 200 && second.body.payment && second.body.payment.duplicate === false, JSON.stringify([second.status, second.body]));
@@ -99,7 +107,7 @@ async function main() {
     ok('6 a cash receipt of 400.00 posts', cashHand.status === 200 && cashHand.body.payment && cashHand.body.payment.duplicate === false, JSON.stringify([cashHand.status, cashHand.body]));
     const cashAsked = await receive({ reference: LINE3, client_ref: LINE3, amount_minor: 40000 });
     const cashWarning = cashAsked.body && Array.isArray(cashAsked.body.warnings) ? cashAsked.body.warnings.find((w) => w.code === 'same_again') : null;
-    ok('6 the 400.00 bank line is asked about and the warning says mode cash', cashAsked.status === 409 && !!cashWarning && cashWarning.mode === 'cash', JSON.stringify([cashAsked.status, cashAsked.body]));
+    ok('6 the 400.00 bank line is asked about and the warning says mode cash', cashAsked.status === 409 && !!cashWarning && cashWarning.mode === 'cash' && !!cashA && cashWarning.account_code === cashA.code, JSON.stringify([cashAsked.status, cashAsked.body, cashA && cashA.code]));
     /* 7 MONEY OUT: a refund of 300.00 paid out to the customer, then the same 300.00 out again: asked, the same way, and the direction is never mixed with money in */
     const OUT = 'out-' + RUN, OUT2 = 'out2-' + RUN;
     const payOut = (body) => call(own, 'POST', '/api/books/payments', Object.assign({ party_id: C.id, direction: 'out', amount_minor: 30000, mode: 'bank', received_at: day, allocate: 'none' }, body));
