@@ -11699,6 +11699,26 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "filing_period": {
+                "type": "object",
+                "required": [
+                  "needs",
+                  "code",
+                  "why"
+                ],
+                "properties": {
+                  "needs": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "additionalProperties": false,
@@ -12506,6 +12526,26 @@
                 ]
               },
               "words": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "filing_period": {
+            "type": "object",
+            "required": [
+              "needs",
+              "code",
+              "why"
+            ],
+            "properties": {
+              "needs": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "why": {
                 "type": "string"
               }
             },
