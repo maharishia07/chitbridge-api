@@ -210,14 +210,6 @@
     ]
    },
    {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
-    ]
-   },
-   {
     "via": "query",
     "sql": "SELECT installation_key, ctp_endpoint, region, active, hosted_locally, domain, label FROM installation",
     "params": null
@@ -1034,14 +1026,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -2383,14 +2367,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -12138,14 +12114,6 @@
     ]
    },
    {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
-    ]
-   },
-   {
     "via": "query",
     "sql": "SELECT identity_id, gstn, display_name, policy_flags, country, address, timezone FROM identities WHERE identity_id = ANY($1::uuid[])",
     "params": [
@@ -14202,14 +14170,6 @@
     ]
    },
    {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
-    ]
-   },
-   {
     "via": "query",
     "sql": "SELECT identity_id, gstn, display_name, policy_flags, country, address, timezone FROM identities WHERE identity_id = ANY($1::uuid[])",
     "params": [
@@ -15577,14 +15537,6 @@
     ]
    },
    {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
-    ]
-   },
-   {
     "via": "query",
     "sql": "SELECT identity_id, gstn, display_name, policy_flags, country, address, timezone FROM identities WHERE identity_id = ANY($1::uuid[])",
     "params": [
@@ -15681,14 +15633,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -15919,14 +15863,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -17352,14 +17288,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -18988,14 +18916,6 @@
     ]
    },
    {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
-    ]
-   },
-   {
     "via": "query",
     "sql": "SELECT identity_id, gstn, display_name, policy_flags, country, address, timezone FROM identities WHERE identity_id = ANY($1::uuid[])",
     "params": [
@@ -20093,14 +20013,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -22984,14 +22896,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT v.party_id, COUNT(*) FILTER (WHERE v.value_minor > 0) AS bills, RANK() OVER (ORDER BY SUM(v.value_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM ( SELECT pi.party_id, pi.amount_minor AS value_minor FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') UNION ALL SELECT paid.party_id, paid.value_minor FROM ( SELECT cash.party_id, cash.value_minor, cash.day FROM ( SELECT CASE WHEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN COALESCE(ch.business_json->'customer'->>'party_id', ch.business_json->'customer'->>'identity_id', ch.business_json->'customer'->>'entity_id')::uuid END AS party_id, CASE WHEN je.event_type IN ('credit_note', 'return') THEN -je.total_minor ELSE je.total_minor END AS value_minor, COALESCE(je.doc_date, je.posting_date) AS day FROM journal_entry je JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 AND je.event_type IN ('sale_bill', 'credit_note', 'return') AND je.reverses_entry_id IS NULL AND COALESCE(je.doc_date, je.posting_date) >= (CURRENT_DATE - INTERVAL '12 months') AND NOT EXISTS (SELECT 1 FROM journal_entry rv WHERE rv.entity_id = je.entity_id AND rv.reverses_entry_id = je.entry_id) AND (je.event_type <> 'sale_bill' OR NOT EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id))) cash WHERE cash.party_id IS NOT NULL) paid) v GROUP BY v.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
