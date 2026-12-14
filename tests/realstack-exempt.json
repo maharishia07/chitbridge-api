@@ -23,6 +23,7 @@
   {"file": "sec-199-identities-as-app.realstack.cjs", "reason": "needs CB_OWNER_DB_URL and not proven green on a box since 2 Dec; enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-security", "review_by": "2026-12-16"},
   {"file": "books-baseline-route.realstack.cjs", "reason": "not proven green on a box since 2 Dec; needs ADMIN and DATABASE_URL, enrol after one SIT run", "row": "QA-RS1 proof-then-enrol", "owner": "cb-qa", "review_by": "2026-12-16"},
   {"file": "in-typed-sales-gstr1.realstack.cjs", "reason": "IN-new-5 PR 1 proof (typed sale invoices counted, the later-month credit note named, the books = 3B + notice check); written on a laptop and not yet run on a box: enrol after one SIT run", "row": "IN-new-5 (typed sales in the India return)", "owner": "cb-finance", "review_by": "2026-12-21"},
+  {"file": "in-bank-income-return.realstack.cjs", "reason": "IN-new-5 PR 2 proof (bank income with GST asked its rate and counted in GSTR-1 B2CS, 3.1(a) and the ledger to the paisa; the live case of 14 Dec); written on a laptop and not yet run on a box: enrol after one SIT run", "row": "IN-new-5 PR 2 (bank income in the India return)", "owner": "cb-finance", "review_by": "2026-12-21"},
   {"file": "au-typed-sales-bas.realstack.cjs", "reason": "AU sister proof of IN-new-5 (typed sales reach the BAS from the books); written on a laptop and not yet run on a box: enrol after one SIT run", "row": "IN-new-5 (typed sales in the India return)", "owner": "cb-finance", "review_by": "2026-12-21"}
  ]
 }

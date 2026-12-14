@@ -11545,6 +11545,9 @@
                   "entries",
                   "credit_notes",
                   "no_number_entries",
+                  "no_rate_entries",
+                  "large_unnumbered_entries",
+                  "no_figure_entries",
                   "no_tax_entries",
                   "tax_minor",
                   "taxable_minor",
@@ -11568,6 +11571,24 @@
                     ]
                   },
                   "no_number_entries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "no_rate_entries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "large_unnumbered_entries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "no_figure_entries": {
                     "type": [
                       "number",
                       "null"
@@ -12335,6 +12356,9 @@
               "entries",
               "credit_notes",
               "no_number_entries",
+              "no_rate_entries",
+              "large_unnumbered_entries",
+              "no_figure_entries",
               "no_tax_entries",
               "tax_minor",
               "taxable_minor",
@@ -12358,6 +12382,24 @@
                 ]
               },
               "no_number_entries": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "no_rate_entries": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "large_unnumbered_entries": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "no_figure_entries": {
                 "type": [
                   "number",
                   "null"
