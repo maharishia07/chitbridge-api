@@ -35839,9 +35839,9 @@
    "owner_area": "screen-lock",
    "owner_agent": "cb-security",
    "file": "routes/screen-lock.js",
-   "line": 93,
-   "hash": "ed1c6a69a4bbacd0",
-   "does": "Nothing in, an owner token -> we say whether a lock PIN is held, its length and the shop's idle minutes -> the lock facts.",
+   "line": 101,
+   "hash": "06d75f3d3363930c",
+   "does": "Nothing in, an owner token -> we say whether a lock PIN is held, its length and the shop's idle minutes (a staff seat is told it holds no lock, the same words for every shop) -> the lock facts.",
    "errors": {
     "count": 0,
     "statuses": [
@@ -35938,7 +35938,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-11 PR#1793 stage2 (independent review, not the builder; REQ-OWNER-SCREEN-LOCK): read-only owner facts (has_pin, pin_length, idle_minutes), no-store, owner session only (403 OWNER_ONLY), closed output, no token, 13 machine columns true on the register as CI computes it",
+    "signed_off_by_date": "cb-api 2026-12-14 RE-SIGN at 06d75f3d3363930c (head 748a6609c; hash moved from the signed one, register 13/13): diff origin/develop..HEAD read (routes/screen-lock.js, lib/screen-lock-contract.js, FIELDS.md, the test file). A staff seat (a signed-in actor under a parent entity, never a key) now gets 200 { has_pin:false, pin_length, idle_minutes:0 } where it got 403 OWNER_ONLY; the answer is the frozen constant NO_LOCK_OF_ITS_OWN, pin_length from identityAuth.pinRule('entity').length (the owner's own rule, 6), no owner row and no shop policy read, so it says nothing of the owner's lock and cannot tell an owner without a PIN from a staff seat. A key, a customer and anything unclear still go through ownerSession and are refused 403 OWNER_ONLY, so the declared 403 (gateStatus session) stays true and tested; the four writing doors (POST /pin, PUT /pin, POST /pin/remove, POST /unlock) keep ownerSession, unchanged. Output shape unchanged (the same three keys, closed); summary now says a staff seat is told it holds none, the same for every shop; FIELDS has the section. No seat matrix or role column for this contract (it has no seats row), nothing to move. Note, not a blocker: staffSeat repeats the actor-under-a-parent test that lib/assign-bulk isFirmSeat holds (that one also excludes acting_for_grant, which is never set on this route, the grant door is books-only); one shared helper would be tidier when security next touches this file. The staff 200 case is covered by tests/session-lock-staff-answer.test.cjs, read not run. Behaviour change for staff only, owner area security has read it. | prior: cb-api 2026-12-11 PR#1793 stage2 (independent review, not the builder; REQ-OWNER-SCREEN-LOCK): read-only owner facts (has_pin, pin_length, idle_minutes), no-store, owner session only (403 OWNER_ONLY), closed output, no token, 13 machine columns true on the register as CI computes it",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -82477,7 +82477,7 @@
    "owner_area": "screen-lock",
    "owner_agent": "cb-security",
    "file": "routes/screen-lock.js",
-   "line": 106,
+   "line": 115,
    "hash": "c24238c6306954e1",
    "does": "A 6-digit PIN and its repeat in -> we keep it as the owner's lock PIN (a first one only) -> a confirmation.",
    "errors": {
@@ -82607,7 +82607,7 @@
    "owner_area": "screen-lock",
    "owner_agent": "cb-security",
    "file": "routes/screen-lock.js",
-   "line": 140,
+   "line": 149,
    "hash": "2c9044f8fdf5899e",
    "does": "The current PIN (or a fresh code) in -> we remove the lock PIN -> a confirmation.",
    "errors": {
@@ -82737,7 +82737,7 @@
    "owner_area": "screen-lock",
    "owner_agent": "cb-security",
    "file": "routes/screen-lock.js",
-   "line": 155,
+   "line": 164,
    "hash": "07b667e783f25111",
    "does": "The lock PIN in -> we check it against the owner of THIS token only -> a confirmation (no token), a wrong-PIN count, or the session ended at the limit.",
    "errors": {
@@ -95385,7 +95385,7 @@
    "owner_area": "screen-lock",
    "owner_agent": "cb-security",
    "file": "routes/screen-lock.js",
-   "line": 122,
+   "line": 131,
    "hash": "f473966d5bf0311f",
    "does": "The current PIN (or a fresh code) and a new 6-digit PIN twice in -> we change the lock PIN -> a confirmation.",
    "errors": {

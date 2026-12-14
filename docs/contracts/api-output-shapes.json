@@ -4079,6 +4079,12 @@
           "books_start": {},
           "may": {
             "type": "object"
+          },
+          "months_due": {
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -24505,10 +24511,16 @@
           },
           "rcm_minor": {
             "type": "object",
-            "required": [
-              "vat"
-            ],
             "properties": {
+              "cgst": {
+                "type": "number"
+              },
+              "sgst": {
+                "type": "number"
+              },
+              "igst": {
+                "type": "number"
+              },
               "vat": {
                 "type": "number"
               }
@@ -24518,10 +24530,16 @@
           },
           "cash_minor": {
             "type": "object",
-            "required": [
-              "vat"
-            ],
             "properties": {
+              "cgst": {
+                "type": "number"
+              },
+              "sgst": {
+                "type": "number"
+              },
+              "igst": {
+                "type": "number"
+              },
               "vat": {
                 "type": "number"
               }
@@ -24675,7 +24693,26 @@
           "paid_note": {
             "type": "string"
           },
-          "pack_mismatch": {}
+          "pack_mismatch": {},
+          "still_to_pay_rcm_minor": {
+            "type": "object",
+            "properties": {
+              "cgst": {
+                "type": "number"
+              },
+              "sgst": {
+                "type": "number"
+              },
+              "igst": {
+                "type": "number"
+              },
+              "vat": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
         },
         "additionalProperties": false,
         "x-closed-by": "recordings"
