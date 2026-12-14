@@ -115,8 +115,10 @@ const dbBill = (party, ref, minor, day, due) => ({ item_id: ref, entry_id: 'e-' 
   ok('owesNow: a disputed amount still owes; zero and overpaid do not (the ONE meaning groupTotals reads too)', Dues.owesNow({ balance_minor: 0, disputed_minor: 5 }) && !Dues.owesNow({ balance_minor: 0, disputed_minor: 0 }) && !Dues.owesNow({ balance_minor: -1, disputed_minor: 0 }) && Dues.groupTotals([{ side: 'customer', balance_minor: 0, disputed_minor: 5 }], 'INR', 'collect').coll.count === 1);
   ok('pageExtras carries side_groups on every read (plain too); a cost-blind reader gets null beside the hidden total', 'side_groups' in Dues.pageExtras(false, null, hand, ['debtors'], 'INR') && require(path.join(API, 'lib', 'dues-view')).blindDuesAnswer({ parties: [{ side: 'supplier', balance_minor: -5 }], side_groups: heads, total_minor: -5 }).side_groups === null);
   // a credit-noted bill counts net: 1,000.00 bill less a 400.00 credit note = 600.00 in To collect
+  /* as the ledger writes it: the credit on account (-400.00), then the two halves of its allocation (-400.00 on the bill, +400.00 on the credit) */
+  const creditNoteRows = [['on_account', 'CN1', -40000], ['allocation', 'B1', -40000], ['allocation', 'CN1', 40000]].map(([kind, against, minor], at) => Object.assign(dbBill('p1', 'CN1', minor, '2026-10-05'), { item_id: 'CN1-' + at, ref_kind: kind, against_ref: against }));
   chart = [{ role: 'debtors', account_id: 'AD' }];
-  rowsBy = { AD: [dbBill('p1', 'B1', 100000, '2026-10-01', '2026-10-15'), Object.assign(dbBill('p1', 'B1', -40000, '2026-10-05'), { item_id: 'CN1', ref: 'CN1', ref_kind: 'credit_note', against_ref: 'B1' })] };
+  rowsBy = { AD: [dbBill('p1', 'B1', 100000, '2026-10-01', '2026-10-15'), ...creditNoteRows] };
   const noted = await Dues.read({}, 'shop', { req, fin: false, pay: false, sides: ['debtors'], asOf: '2026-11-01', partyNames: names });
   const notedHeads = Dues.sideGroups(noted.rows, 'INR');
   ok('credit-noted bill counts net: the row is 60000 and To collect is 1 party, 60000', noted.rows.length === 1 && noted.rows[0].balance_minor === 60000 && notedHeads.rcv.count === 1 && notedHeads.rcv.total_minor === 60000, JSON.stringify([noted.rows.map((r) => r.balance_minor), notedHeads.rcv]));
