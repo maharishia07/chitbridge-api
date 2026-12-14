@@ -27,35 +27,44 @@ const Period = lib('books-period.js');
 const pack = { taxHeads: ['igst', 'cgst'], taxLedgers: { igst: { output: 'igst_out', rcm: 'igst_rcm' }, cgst: { output: 'cgst_out' } } };
 const owed = { payable_minor: { igst_minor: 0, cgst_minor: 0 }, rcm_minor: { igst: 10000 } };
 const paid = (rcmPaid) => ({ output: {}, rcm: rcmPaid, inSpan: { output: {}, rcm: {} }, entries: [], lastDate: null });
-const four = Period.paidFigures(pack, owed, paid({ igst: 4000 }));
+const four = Period.paidFigures(pack, owed, paid({ igst: 4000 }), 'INR');
 same(four.still_to_pay_rcm_minor, { igst: 6000 }, 'igst 10000 owed, 4000 paid → 6000');
 ok(four.still_to_pay_total_minor === 6000 && four.still_to_pay_total_minor === 0 + 0 + four.still_to_pay_rcm_minor.igst, 'the total carries the same figure (forward 0 + reverse charge 6000)');
-same(Period.paidFigures(pack, owed, paid({ igst: 12000 })).still_to_pay_rcm_minor, { igst: 0 }, 'paid above what is owed → 0, never negative');
-same(Period.paidFigures(pack, owed, paid({})).still_to_pay_rcm_minor, { igst: 10000 }, 'nothing paid → the whole amount');
-same(Period.paidFigures({ taxHeads: ['gst'], taxLedgers: { gst: { output: 'gst_out' } } }, { payable_minor: { gst_minor: 500 }, rcm_minor: {} }, paid({})).still_to_pay_rcm_minor, {}, 'a pack with no reverse-charge head → {}');
-const Carried = require(path.join('..', 'lib', 'books-period-carried.js'))({ headsOf: (p) => p.taxHeads.map((head) => Object.assign({ head }, p.taxLedgers[head])), rcmHeadsOf: (p) => p.taxHeads.filter((head) => p.taxLedgers[head].rcm), minorMap: (map, names, suffix) => names.reduce((out, name) => Object.assign(out, { [name + suffix]: map[name] || 0 }), {}) });
+same(Period.paidFigures(pack, owed, paid({ igst: 12000 }), 'INR').still_to_pay_rcm_minor, { igst: 0 }, 'paid above what is owed → 0, never negative');
+same(Period.paidFigures(pack, owed, paid({}), 'INR').still_to_pay_rcm_minor, { igst: 10000 }, 'nothing paid → the whole amount');
+same(Period.paidFigures({ taxHeads: ['gst'], taxLedgers: { gst: { output: 'gst_out' } } }, { payable_minor: { gst_minor: 500 }, rcm_minor: {} }, paid({}), 'INR').still_to_pay_rcm_minor, {}, 'a pack with no reverse-charge head → {}');
+const Carried = require(path.join('..', 'lib', 'books-period-carried.js'))({ headsOf: (p) => p.taxHeads.map((head) => Object.assign({ head }, p.taxLedgers[head])), rcmHeadsOf: (p) => p.taxHeads.filter((head) => p.taxLedgers[head].rcm), minorMap: (map, names, suffix) => names.reduce((out, name) => Object.assign(out, { [name + suffix]: map[name] || 0 }), {}), lineAmount: (map, key) => (map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : 0) });
 const replay = { still_to_pay_minor: { igst_minor: 0, cgst_minor: 0 }, rcm_minor: { igst: 10000 } };
-Carried.subtractPaidSince(replay, pack, { paid_rcm: { igst: 4000 } }, {}, { igst: 1000 });
+Carried.subtractPaidSince(replay, pack, { paid_rcm: { igst: 4000 } }, {}, { igst: 1000 }, 'INR');
 same(replay.still_to_pay_rcm_minor, { igst: 5000 }, 'a closed period replayed: 4000 at the close + 1000 since → 5000');
 ok(replay.still_to_pay_total_minor === 5000, 'the replay total is the same figure');
 
 const twoHeads = { taxHeads: ['igst', 'cgst'], taxLedgers: { igst: { output: 'igst_out', rcm: 'igst_rcm' }, cgst: { output: 'cgst_out', rcm: 'cgst_rcm' } } };
-same(Period.paidFigures(twoHeads, { payable_minor: {}, rcm_minor: { igst: 10000, cgst: 5000 } }, paid({ igst: 4000 })).still_to_pay_rcm_minor, { igst: 6000, cgst: 5000 }, 'two reverse-charge heads, only igst paid');
+same(Period.paidFigures(twoHeads, { payable_minor: {}, rcm_minor: { igst: 10000, cgst: 5000 } }, paid({ igst: 4000 }), 'INR').still_to_pay_rcm_minor, { igst: 6000, cgst: 5000 }, 'two reverse-charge heads, only igst paid');
 const replayOver = { still_to_pay_minor: { igst_minor: 0, cgst_minor: 0 }, rcm_minor: { igst: 10000 } };
-Carried.subtractPaidSince(replayOver, pack, { paid_rcm: { igst: 10000 } }, {}, { igst: 500 });
+Carried.subtractPaidSince(replayOver, pack, { paid_rcm: { igst: 10000 } }, {}, { igst: 500 }, 'INR');
 same(replayOver.still_to_pay_rcm_minor, { igst: 0 }, 'a replay that paid more than owed → 0, never negative');
 const periodSource = require('fs').readFileSync(path.join(__dirname, '..', 'lib', 'books-period.js'), 'utf8');
 ok(/'still_to_pay_minor', 'still_to_pay_rcm_minor', 'still_to_pay_total_minor'/.test(periodSource), 'a close whose paid figures are not shown drops the reverse-charge key with the others');
 
 /* Athi 14 Dec 2026: not known is never 0 */
-const noRcm = Period.paidFigures(pack, { payable_minor: { igst_minor: 0, cgst_minor: 0 } }, paid({}));
+const noRcm = Period.paidFigures(pack, { payable_minor: { igst_minor: 0, cgst_minor: 0 } }, paid({}), 'INR');
 same(noRcm.still_to_pay_rcm_minor, { igst: 0 }, 'an ordinary close has NO rcm_minor (setOffOf passes reverse charge only when a reverse-charge ledger holds an amount): a known nothing, { igst: 0 }, never null');
 ok(!('still_to_pay_rcm_note' in noRcm), 'and no note key');
 ok(noRcm.still_to_pay_total_minor === 0, 'the total is as before (0)');
-same(Period.paidFigures(pack, { payable_minor: {}, rcm_minor: {} }, paid({})).still_to_pay_rcm_minor, { igst: 0 }, 'a PRESENT rcm_minor without the head = no such tax, a known nothing: 0');
+same(Period.paidFigures(pack, { payable_minor: {}, rcm_minor: {} }, paid({}), 'INR').still_to_pay_rcm_minor, { igst: 0 }, 'a PRESENT rcm_minor without the head = no such tax, a known nothing: 0');
 const replayNone = { still_to_pay_minor: { igst_minor: 0, cgst_minor: 0 } };
-Carried.subtractPaidSince(replayNone, pack, { paid_rcm: {} }, {}, { igst: 1000 });
+Carried.subtractPaidSince(replayNone, pack, { paid_rcm: {} }, {}, { igst: 1000 }, 'INR');
 same(replayNone.still_to_pay_rcm_minor, { igst: 0 }, 'an older closed period with no rcm_minor, replayed → { igst: 0 } (a known nothing), and the total is as before');
+
+/* a head that IS there with no amount refuses: owed, paid at the close, paid since */
+const noValue = (fn, what) => { assert.throws(fn, (error) => error.code === 'MONEY_AMOUNT_INVALID', what); checks += 1; };
+const closed = (owedIgst) => ({ still_to_pay_minor: { igst_minor: 0, cgst_minor: 0 }, rcm_minor: { igst: owedIgst } });
+for (const blank of [null, undefined, '']) {
+  noValue(() => Carried.subtractPaidSince(closed(blank), pack, { paid_rcm: {} }, {}, {}, 'INR'), 'owed with no amount (' + String(blank) + ')');
+  noValue(() => Carried.subtractPaidSince(closed(10000), pack, { paid_rcm: { igst: blank } }, {}, {}, 'INR'), 'paid at the close with no amount (' + String(blank) + ')');
+  noValue(() => Carried.subtractPaidSince(closed(10000), pack, { paid_rcm: {} }, {}, { igst: blank }, 'INR'), 'paid since with no amount (' + String(blank) + ')');
+}
 
 /* MSC-005 */
 const Opening = lib('books-opening.js');
