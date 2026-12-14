@@ -42,7 +42,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 19; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 21; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bl' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -128,6 +128,13 @@ async function main() {
     ok('5 the same line again: 409 EVENT_REF_REUSED, not duplicate:true', afterRev.status === 409 && afterRev.body && afterRev.body.code === 'EVENT_REF_REUSED', JSON.stringify([afterRev.status, afterRev.body]).slice(0, 400));
     ok('5 the words name both entries and the way out', said.includes('This line was added as entry ' + firstNo + ' and reversed as ' + backNo + '.') && said.includes('Record the payment under Receivables or Payables.'), said);
     ok('5 still ONE payment row (nothing new posted)', (await rowsOf(M)).length === 1);
+
+    /* 6 — the server checks the bills against the money: 25000 on a 20000 line is refused, and nothing is left behind */
+    const LINE2 = 'bank:' + FP + '-2';
+    const over = await pay({ client_ref: LINE2, reference: LINE2, allocations: [{ against_ref: billRef, amount_minor: 25000 }] });
+    ok('6 bills 250.00 on a 200.00 line: refused (4xx), no payment kept', over.status >= 400 && over.status < 500, JSON.stringify([over.status, over.body]).slice(0, 400));
+    const left = await withEntity(M.id, (h) => h.query("SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND client_ref = $2", [M.id, LINE2])).then((r) => r.rows[0].n);
+    ok('6 and the refused press left no payment row', left === 0, left);
 
   } finally {
     server.close();
