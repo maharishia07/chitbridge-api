@@ -166,9 +166,9 @@ function create() {
       const lim = Math.min(S.PAGE_MAX, Math.max(1, Math.floor(Number(pg.limit) || S.PAGE_DEFAULT)));
       const rows = await S.entryLines(db, e, from, to, account_id, party_id, Object.assign({}, pg, { limit: lim, entries: null }));
       const ids = []; rows.forEach((l) => { if (ids[ids.length - 1] !== l.entry_id) ids.push(l.entry_id); });
-      if (ids.length <= lim) return { rows, next: null, limit: lim };
+      if (ids.length <= lim) return { rows, next: null, limit: lim, after: pg.after || null };
       const keep = rows.filter((l) => l.entry_id !== ids[lim]), last = keep[keep.length - 1];
-      return { rows: keep, next: last ? { date: last.posting_date, no: last.entry_no } : null, limit: lim };
+      return { rows: keep, next: last ? { date: last.posting_date, no: last.entry_no } : null, limit: lim, after: pg.after || null };
     },
     async pageSums(db, e, from, to, account_id, party_id, after, noOpening) {
       const all = (await allLines(e, from, to, account_id, party_id)).filter((l) => !(noOpening && Number(l.period) === 0));

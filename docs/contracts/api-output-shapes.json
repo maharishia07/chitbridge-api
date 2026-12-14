@@ -4504,6 +4504,27 @@
               }
             },
             "additionalProperties": false
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "cap_note": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -12192,6 +12213,27 @@
               },
               "additionalProperties": false
             }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "cap_note": {
+            "type": "string"
           }
         },
         "additionalProperties": false

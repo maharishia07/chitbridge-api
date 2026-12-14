@@ -12,6 +12,7 @@ const { taxSaid, countryWords, faultOf, readFault, taxContract: contract } = req
 const auth = require('../middleware/auth');
 const moneyReader = (req, res, next) => require('./books').gates.moneyReader(req, res, next); /* M-F-03: the returns are read by the same seats as the TB, P&L and BS (the ONE books-read gate, lib/books-readers); lazy so tax.js loads without books.js */
 const T = require('../lib/tax-lines');
+const { rowsPageOf } = require('../lib/tax-ledger-page'); // ACC-291: the page of the ledger's rows (the one pager inside)
 const C = require('../lib/tax-copy');
 const cost = require('../lib/cost'); // RAIL-146g: is this caller a co-assist without can_see_costs
 const costView = require('../lib/cost-view'); // RAIL-146g: the invoice answer for a blind reader
@@ -52,6 +53,7 @@ router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
   try {
     const shopId = ctx(req);
     const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await C.ledgerFor(shopId, req.query.month);
+    const paged = rowsPageOf(ledger.rows, req.query); // only the `rows` list is paged: output, itc, net and count above were summed over EVERY row
     res.json({
       month: bounds.month,
       period: bounds.period,
@@ -68,7 +70,7 @@ router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
       expense_no_tax: T.expenseNoTaxOf(ledger), // ACC-269: till expenses with no ITC claimed (GST not stated / not in the books), with words
       dropped: dropped, // ACC-266 C5: copies that could not be read just now — non-empty means the month above is SHORT
       dropped_why: droppedWhy || [], // ACC-302: the words for each (the same words the GSTR 422 shows)
-      rows: ledger.rows.map((item) => ({
+      rows: paged.rows.map((item) => ({
         chit_id: item.chit_id,
         subject: item.subject,
         purpose: item.purpose,
@@ -82,6 +84,7 @@ router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
         provisional: item.provisional,
         unrated: item.unrated
       })),
+      total: paged.total, page: paged.page, limit: paged.limit, next: paged.next, ...paged.cap, // the rows list says its place: total rows of the month, this page, the page size, the page after (null on the last)
       note: 'Computed from chits on the rail. A copy is frozen when it reaches completed; until then its figures are provisional. Input tax on purchases typed into the books is added from the books. This is not a filing.'
     });
   } catch (err) {
