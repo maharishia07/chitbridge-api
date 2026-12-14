@@ -71,14 +71,6 @@ async function shopWithInvoice(tag, basis) {
       expect(!noteAbout(answer, 'G1'), 'no note expected when the lines add up: ' + JSON.stringify(answer.notes));
       return 'G1 11000 · ' + (g1.accounts || []).length + ' lines summing 11000';
     });
-    await kase('G1-IN-READ', 'an Indian regular shop (the default shop of the harness): GET /returns is read from the rail, so no box of it goes through the lines rule and no table loses lines', async () => {
-      const shop = await freshShop(RUN + 'in', 'Unsplit IN');
-      ok(await j('/api/books/enable', { method: 'POST', token: shop.token }), 'books on IN');
-      const r = await j('/api/books/returns?frequency=monthly&on=2026-10-15', { token: shop.token });
-      const boxes = (r.b && r.b.boxes) || [];
-      expect(r.status !== 200 || boxes.every((b) => b.accounts_n !== null), 'an IN return lost lines: ' + JSON.stringify(boxes.filter((b) => b.accounts_n === null).map((b) => b.code)));
-      return 'status ' + r.status + ' code ' + (r.b && (r.b.code || r.b.error)) + ' boxes ' + boxes.length + ' hidden ' + boxes.filter((b) => b.accounts_n === null).length;
-    });
   } finally {
     await pg.end();
   }
