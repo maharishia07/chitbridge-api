@@ -18,6 +18,7 @@
  *   shop G: Dr bank 100000 dated D, nothing outstanding: items [] exceptions 0 -> signs, the list kept as [] (after). A kept file closing 900.00 signed at 1,000.00 with file_sha256 -> refused BANK_SIGNOFF_CLOSING_DIFFERS; a kept file closing 1,000.00 with the key -> signs, closing_source file;
  *   the older page (no key, 16-char file_hash, the first file kept) -> signs as today, closing_source null.
  *   after b937 only: the row constraints refuse a mark row carrying a list, a list without its net, and 501 items.
+ * DATE TRAPS (named): if D and T fall either side of 1 July (the shop's FY start) the books closing at T is not -85000 and the run fails for that reason, once a year; S3 is skipped (printed, not counted) when the shop clock's tomorrow is not after T.
  * NOT COVERED (named): a chit-linked entry and a payment-linked entry (their LEFT JOINs run with no match here: the SQL is checked for syntax and grouping, not for those two matches); a reopened previous sign-off.
  */
 const url = process.env.DATABASE_URL || '';
@@ -199,8 +200,8 @@ async function main() {
       const r = await signed(F, await body(F, AF, D, T, keepFour, 55000));
       expect(r.status === 201, 'signs: ' + r.status + JSON.stringify(r.body).slice(0, 300));
     });
-    await kase('S3', N > T ? 'a third month (to ' + N + '): C1 carried a third time: signs' : 'skipped: the shop clock day equals T', async () => {
-      if (!(N > T)) return;
+    if (!(N > T)) console.log('  SKIP S3 (the shop clock day equals T: no third period today); the carried-three-times path is NOT covered in this run');
+    else await kase('S3', 'a third month (to ' + N + '): C1 carried a third time: signs', async () => {
       const r = await signed(F, await body(F, AF, T, N, keepFour, 55000));
       expect(r.status === 201, 'signs: ' + r.status + JSON.stringify(r.body).slice(0, 300));
     });
@@ -230,10 +231,10 @@ async function main() {
       expect(r.status === 201 && r.body.statement.closing_source == null, 'signs, no source: ' + r.status + JSON.stringify(r.body).slice(0, 300));
     });
     if (MODE === 'after') {
-      const bad = async (what, sql, args) => { try { await withEntity(G.id, (h) => h.query(sql, args)); return false; } catch (error) { return /violates check constraint|23514/.test(String(error.message) + String(error.code)); } };
-      await kase('K1', 'the row constraints refuse a mark row carrying a list', async () => expect(await bad('mark', "INSERT INTO bank_rec_log (entity_id, account_id, kind, line_key, act, timing_minor, timing_items, timing_source) VALUES ($1, $2, 'mark', 'k', 'note', 0, '[]'::jsonb, 'page_list')", [G.id, AG.bank.account_id]), 'accepted a mark with a list'));
-      await kase('K2', 'a list without its net is refused (all or none)', async () => expect(await bad('half', "INSERT INTO bank_rec_log (entity_id, account_id, kind, file_hash, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, currency, tied, timing_items, timing_source) VALUES ($1, $2, 'statement', 'h', $3, $3, 0, 0, 0, 0, 'AUD', true, '[]'::jsonb, 'page_list')", [G.id, AG.bank.account_id, D]), 'accepted a list without a net'));
-      await kase('K3', '501 items are refused', async () => expect(await bad('big', "INSERT INTO bank_rec_log (entity_id, account_id, kind, file_hash, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, currency, tied, timing_minor, timing_items, timing_source) VALUES ($1, $2, 'statement', 'h2', $3, $3, 0, 0, 0, 0, 'AUD', true, 0, (SELECT jsonb_agg(i) FROM generate_series(1, 501) i), 'page_list')", [G.id, AG.bank.account_id, D]), 'accepted 501 items'));
+      const bad = async (name, sql, args) => { try { await withEntity(G.id, (h) => h.query(sql, args)); return false; } catch (error) { return error.constraint === name || String(error.message).includes(name); } }; /* the NAMED constraint refused it, not another check */
+      await kase('K1', 'the row constraints refuse a mark row carrying a list', async () => expect(await bad('bank_rec_log_timing_kind_chk', "INSERT INTO bank_rec_log (entity_id, account_id, kind, line_key, act, timing_minor, timing_items, timing_source) VALUES ($1, $2, 'mark', 'k', 'note', 0, '[]'::jsonb, 'page_list')", [G.id, AG.bank.account_id]), 'accepted a mark with a list'));
+      await kase('K2', 'a list without its net is refused (all or none)', async () => expect(await bad('bank_rec_log_timing_all_or_none_chk', "INSERT INTO bank_rec_log (entity_id, account_id, kind, file_hash, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, currency, tied, timing_items, timing_source) VALUES ($1, $2, 'statement', 'h', $3, $3, 0, 0, 0, 0, 'AUD', true, '[]'::jsonb, 'page_list')", [G.id, AG.bank.account_id, D]), 'accepted a list without a net'));
+      await kase('K3', '501 items are refused', async () => expect(await bad('bank_rec_log_timing_items_chk', "INSERT INTO bank_rec_log (entity_id, account_id, kind, file_hash, period_from, period_to, opening_minor, closing_bank_minor, closing_books_minor, difference_minor, currency, tied, timing_minor, timing_items, timing_source) VALUES ($1, $2, 'statement', 'h2', $3, $3, 0, 0, 0, 0, 'AUD', true, 0, (SELECT jsonb_agg(i) FROM generate_series(1, 501) i), 'page_list')", [G.id, AG.bank.account_id, D]), 'accepted 501 items'));
     }
   } finally {
     server.close();
