@@ -37,6 +37,10 @@ const pay = (amount) => ({ parts: [{ how: 'Cash', amount }] });
   eq('a FREE bill: lines that really add to 0 (AssAmt 0) are not a missing amount', N.problemOf(lines([{ PrdDesc: 'Sample', GstRt: 0, AssAmt: 0, CgstAmt: 0, SgstAmt: 0, IgstAmt: 0 }])), null);
   eq('UnitPrice, TotAmt or TotItemVal WITHOUT AssAmt is not an amount: the books add up AssAmt (sumIntoRow_), so it would count as 0', [N.problemOf(lines([{ PrdDesc: 'A', UnitPrice: 100 }])), N.problemOf(lines([{ PrdDesc: 'B', TotAmt: 100 }])), N.problemOf(lines([{ PrdDesc: 'C', TotItemVal: 118 }]))], [{ kind: 'line_no_amount', at: 1, name: 'A' }, { kind: 'line_no_amount', at: 1, name: 'B' }, { kind: 'line_no_amount', at: 1, name: 'C' }]);
   eq('one good line and one with only UnitPrice: the second is named', N.problemOf(lines([{ PrdDesc: 'Good', AssAmt: 100, GstRt: 18 }, { PrdDesc: 'Bad', UnitPrice: 50, TotAmt: 50, GstRt: 18 }])), { kind: 'line_no_amount', at: 2, name: 'Bad' });
+  const assetUses = { lines: [{ use: 'resale' }, { use: 'asset' }] };
+  eq('ACC-207: an ASSET line with no amount is left to "What did … cost?" (the owner can answer it), so it is not this problem', N.problemOf(lines([{ PrdDesc: 'Tea', AssAmt: 10 }, { PrdDesc: 'Laptop', UnitPrice: 900 }]), assetUses), null);
+  eq('a NON-asset line with no amount still gets the generic wait, even beside an asset line', N.problemOf(lines([{ PrdDesc: 'Tea', UnitPrice: 10 }, { PrdDesc: 'Laptop', UnitPrice: 900 }]), assetUses), { kind: 'line_no_amount', at: 1, name: 'Tea' });
+  eq('a bill with no lines at all always waits, whatever it is for', N.problemOf(totalsOnly(), { lines: [{ use: 'asset' }] }), { kind: 'no_lines' });
   eq('a tax-only line WITHOUT AssAmt is named; with AssAmt 0 and tax it is known (byRateOf adds the tax)', [N.problemOf(lines([{ GstRt: 18, CgstAmt: 9, SgstAmt: 9 }])).kind, N.problemOf(lines([{ GstRt: 18, AssAmt: 0, CgstAmt: 9, SgstAmt: 9 }]))], ['line_no_amount', null]);
   eq('lines with amounts', N.problemOf(lines([{ GstRt: 18, AssAmt: 1000, CgstAmt: 90, SgstAmt: 90 }])), null);
 
@@ -90,7 +94,7 @@ const pay = (amount) => ({ parts: [{ how: 'Cash', amount }] });
   const gap = till(lines([{ GstRt: 18, AssAmt: 1000, CgstAmt: 90, SgstAmt: 90, IgstAmt: 0, CesAmt: 0 }]), { chit: { chit_id: 'c5', purpose: 'order', currency_code: 'INR', sender_entity_id: SELLER, business_json: { bill_no: 'C1-0005', till: { id: 'C1' }, billed_at: '2026-10-17T05:00:00Z', payment: pay(1100) } } });
   ok('a real gap on a bill that HAS lines still says the gap (the payment words stay for the case they are true for)', gap.kind === 'queue' && /short by ₹80\.00: paid ₹1,100\.00, tax invoice ₹1,180\.00/.test(gap.why), gap.why);
 
-  const note = K.classify({ chit: { chit_id: 'c6', purpose: 'credit_note', currency_code: 'INR', sender_entity_id: SELLER, business_json: { bill_no: 'CN-1', till: { id: 'C1' }, refund: pay(1180) } }, entry: { sells: true, invoice: totalsOnly(), me: { entity_id: SELLER } }, setting: S_IN });
+  const note = K.classify({ chit: { chit_id: 'c6', purpose: 'credit_note', currency_code: 'INR', sender_entity_id: SELLER, business_json: { bill_no: 'CN-1', till: { id: 'C1' }, billed_at: '2026-10-17T05:00:00Z', refund: pay(1180) } }, entry: { sells: true, invoice: totalsOnly(), me: { entity_id: SELLER } }, setting: S_IN });
   ok('a credit note I issued with totals but no lines: named, not "refund is not the note\'s total ₹0.00"', note.kind === 'queue' && /^Credit note CN-1 has a total of ₹1,180\.00 but no lines/.test(note.why), note.why);
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
