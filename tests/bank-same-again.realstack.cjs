@@ -35,7 +35,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 11;
+const EXPECTED = 14;
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const RUN = 'sa' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -81,6 +81,7 @@ async function main() {
     ok('2 the bank line without an acknowledgement: 409 ALREADY_PAID', asked.status === 409 && asked.body && asked.body.code === 'ALREADY_PAID', JSON.stringify([asked.status, asked.body]));
     ok('2 it carries a same_again warning with words and the hand receipt entry', !!warning && typeof warning.words === 'string' && warning.words.length > 10 && !!warning.entry_no, JSON.stringify(asked.body));
     ok('2 nothing was written: still ONE row', (await rowsOf()) === 1);
+    ok('2 the warning says how the hand receipt was recorded: mode bank', !!warning && warning.mode === 'bank', JSON.stringify(warning));
     /* 3 acknowledged by the person: a second payment */
     const second = await receive({ reference: LINE, client_ref: LINE, acknowledge: [{ code: 'same_again' }] });
     ok('3 acknowledged with the code the person saw: 200, a second payment', second.status === 200 && second.body.payment && second.body.payment.duplicate === false, JSON.stringify([second.status, second.body]));
@@ -92,6 +93,13 @@ async function main() {
     /* 5 another figure is not asked */
     const other = await receive({ reference: LINE2, client_ref: LINE2, amount_minor: 70000 });
     ok('5 a bank line of 700.00 is not asked about', other.status === 200 && other.body.payment && other.body.payment.duplicate === false, JSON.stringify([other.status, other.body]));
+    /* 6 a CASH hand receipt of 400.00, then the bank line of 400.00: asked, and the warning says cash (the page must not call it "already in the bank") */
+    const CASH = 'cash-' + RUN, LINE3 = 'bank:' + FP + '-3';
+    const cashHand = await receive({ reference: CASH, client_ref: CASH, amount_minor: 40000, mode: 'cash' });
+    ok('6 a cash receipt of 400.00 posts', cashHand.status === 200 && cashHand.body.payment && cashHand.body.payment.duplicate === false, JSON.stringify([cashHand.status, cashHand.body]));
+    const cashAsked = await receive({ reference: LINE3, client_ref: LINE3, amount_minor: 40000 });
+    const cashWarning = cashAsked.body && Array.isArray(cashAsked.body.warnings) ? cashAsked.body.warnings.find((w) => w.code === 'same_again') : null;
+    ok('6 the 400.00 bank line is asked about and the warning says mode cash', cashAsked.status === 409 && !!cashWarning && cashWarning.mode === 'cash', JSON.stringify([cashAsked.status, cashAsked.body]));
   } finally {
     server.close();
   }
