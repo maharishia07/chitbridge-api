@@ -7056,7 +7056,28 @@
               },
               "held": {},
               "received": {},
-              "sender": {}
+              "sender": {},
+              "reprice": {
+                "type": "object",
+                "required": [
+                  "ok"
+                ],
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "say": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false
           },

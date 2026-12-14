@@ -39,7 +39,7 @@
     "failing": 0
    },
    "parameterised_query": {
-    "applies": 278,
+    "applies": 277,
     "failing": 1
    },
    "rate_limited": {
@@ -656,7 +656,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6597,
+   "line": 6588,
    "hash": "8b6269af3af81427",
    "does": "A chit id in -> we move your own copy to Trash if the rail allows it (never with a dispute open) and log it -> a confirmation, or the reason it is refused.",
    "errors": {
@@ -795,7 +795,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5502,
+   "line": 5493,
    "hash": "46e5ba719f495dec",
    "does": "A chit id in -> we clear the Mark-paid on your bill, close any payment still waiting for the books and name the books entry to reverse -> the cleared chit, or 404.",
    "errors": {
@@ -932,7 +932,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6866,
+   "line": 6857,
    "hash": "aed01235e1ea4bf9",
    "does": "A draft id in -> we permanently delete your own un-sent draft with its messages and attachments, never a real chit -> a confirmation, or the reason it is refused.",
    "errors": {
@@ -1354,7 +1354,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 445,
+   "line": 444,
    "hash": "2067c7efa6139a2c",
    "does": "A follow-up id in -> we remove that follow-up from the shop's list -> ok, or not-found.",
    "errors": {
@@ -1489,7 +1489,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 754,
+   "line": 753,
    "hash": "b9e82e9953752b7f",
    "does": "A group name from the owner -> we delete the group from every customer -> the name and how many were removed; owner only.",
    "errors": {
@@ -1622,7 +1622,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 462,
+   "line": 461,
    "hash": "2d3e6d49caf3438b",
    "does": "A party id from the owner in -> we hide that party from the lists and delete nothing, so chits and notes stay -> ok with the party id; owner only.",
    "errors": {
@@ -12699,7 +12699,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-14 ACC-447 REVIEW at 0e61a15919187cd1 (head da63e4624; hash unmoved, 13/13 true): entries_to_ok items gain state (waiting_review | waiting_accept) and review (reviewed | self_reviewed | not_reviewed), the same words as the rows of GET /api/books-actions, and the list now includes unreviewed adviser actions for the owner (statesOf, one helper). Contract: the answer is an array of rows whose items are open objects in docs/contracts/api-output-shapes.json (only amount_minor, owed_minor, cost_hidden are typed, no additionalProperties false on an item) and web-api.json holds no entries_to_ok item, so the two new keys need no line there; FIELDS.md has the row. Who sees it: held is read only when the caller may OK (mayOk false gives total 0, no actions, lib/books-todo.js:439), and a held pay run keeps its body hidden from any non-owner (narration is null, the body gate is actor.owner only; the Home read passes owner_accept without owner). total_minor of a held action was already listed before this change. The Home held count is served by GET /api/facts/account (routes/facts.js, card account via readAccounts, lib/home-facts.js:234, lib/home-waiting.waitingWithHeld, the same waitingForOwner), whose hash is unmoved and whose count now includes the unreviewed ones. stage2 | prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: LV-05/LV-06 (fixLV 1d696599f): an isOwner flag is handed to the todo builder so held entries are told only to the owner; same answer keys, doors and statuses. | note 2026-12-03 PR#1685 (W-14): return_due kind + stable reorder (late, due soon, tidy), same keys/doors/statuses, backward_compatible true, items node open so period/label/due/days_left pass; route hash unmoved, no re-sign",
+    "signed_off_by_date": "cb-api 2026-12-14 ACC-285 REVIEW at 0e61a15919187cd1 (head b434ad377; hash unmoved, lib only; register 13/13): new kind bills_waiting_to_post, built by lib/books-todo-record.js addRecordWaits from read.counts.record = Store.waitingCount, the ONE count Home, /health and the Accounts card say (never the length of the capped page); items are [{ id, chit_id, ref }] from the open Waiting rows whose todo is 'record', the same three keys and the same action { label, screen:'waiting', call:'GET /api/books/health' } as bills_to_accept and suppliers_to_add, no money key, so a cost-blind or grant reader gets no more than for those two. Words follow the others (plural helper, one next step). Left out at 0 like every kind. Shape: kind is a plain string and items is an open list in api-output-shapes.json, so the new kind and its items pass the allowlist without an edit. FIELDS.md has no row for any To do kind list, so none for this one (a words row is optional). No business change: counts and names only. | prior: cb-api 2026-12-14 ACC-447 REVIEW at 0e61a15919187cd1 (head da63e4624; hash unmoved, 13/13 true): entries_to_ok items gain state (waiting_review | waiting_accept) and review (reviewed | self_reviewed | not_reviewed), the same words as the rows of GET /api/books-actions, and the list now includes unreviewed adviser actions for the owner (statesOf, one helper). Contract: the answer is an array of rows whose items are open objects in docs/contracts/api-output-shapes.json (only amount_minor, owed_minor, cost_hidden are typed, no additionalProperties false on an item) and web-api.json holds no entries_to_ok item, so the two new keys need no line there; FIELDS.md has the row. Who sees it: held is read only when the caller may OK (mayOk false gives total 0, no actions, lib/books-todo.js:439), and a held pay run keeps its body hidden from any non-owner (narration is null, the body gate is actor.owner only; the Home read passes owner_accept without owner). total_minor of a held action was already listed before this change. The Home held count is served by GET /api/facts/account (routes/facts.js, card account via readAccounts, lib/home-facts.js:234, lib/home-waiting.waitingWithHeld, the same waitingForOwner), whose hash is unmoved and whose count now includes the unreviewed ones. stage2 | prior: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: LV-05/LV-06 (fixLV 1d696599f): an isOwner flag is handed to the todo builder so held entries are told only to the owner; same answer keys, doors and statuses. | note 2026-12-03 PR#1685 (W-14): return_due kind + stable reorder (late, due soon, tidy), same keys/doors/statuses, backward_compatible true, items node open so period/label/due/days_left pass; route hash unmoved, no re-sign",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -15051,8 +15051,8 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 3994,
-   "hash": "bbce663f41116e0b",
+   "line": 4008,
+   "hash": "b68317f49b08156b",
    "does": "A chit id in -> we read your own copy with its lines, status, history and who holds it, and mark it read for you -> the full chit, with cost hidden from actors who may not see costs.",
    "errors": {
     "count": 0,
@@ -15165,7 +15165,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved reviewed (identifier renames only (_T to stageMs, _t0 to stageStart, g to oneShotRow, amd to amendmentBundle, _h to billHeader, dl to deliveryRows), checked token by token; status, codes, schema unchanged); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api 2026-12-14 ACC-323 RE-SIGN at b68317f49b08156b (head f845bd7cb; hash moved from the one I signed at f4150051b; register 13/13): diff f4150051b..f845bd7cb read. The door's cost-blind verdict now rides bundle.reprice_cost, set in the handler where `blind` is known (costWrite.repriceVerdict(blind, header, entity_id, bundle.party)), and chitActionsOf reads it as a fact of the bundle: same value as before, no extra read, chitActionsOf lost its blind parameter. cost-view ACTIONS_KEEP keeps `code` for every action (say stays withheld). PRIVACY: the only producers of a `code` on an action are two constants, reprice COST_BLIND (lib/cost-write.js repriceVerdict) and INVOICE_MONEY_LOCKED (lib/invoice-issued.js withReprice); the books' wait verdict (acceptForBooks) carries why, say and todo, no code; forWithdrawn and the rail's level verdicts carry none. Each code repeats the why the reader already gets (cost_blind, invoice_issued), no figure, no name, no state the read hides. The `*` key is broader than the need: a later action that sets a dynamic code would pass it, so keep the rule that an action's code is a registered constant (narrow to reprice if one ever is not). Other lib changes in the range (bill-use, bill-privacy, books-money-ops) came with the develop merge and are not this route's. No business change. | prior: cb-api 2026-12-14 ACC-323 RE-SIGN at 3ca30e83e9dd7373 (head dd99eca16; hash moved from the one I signed at 29be4bdd0445e19b; register 13/13): diff 465f8c4ae..dd99eca16 read (lib/cost-write.js, lib/invoice-issued.js, routes/chits.js). actions.reprice now follows the door's order: amend level, then the cost-blind step (costWrite.repriceVerdict over repriceRefusal, the one rule), then issued. The door repriceOpts is unchanged in behaviour: same 403 COST_BLIND with the same blocked list and words, same early return for a reader who is not blind, same side read. For a blind reader the read says { ok:false, why:'cost_blind', code:'COST_BLIND', say } only when costSideOf over the counterparty role the read already computed is not 'sell'; that side already decides what the blind answer hides, no new query, no figure said. A non-blind reader short-circuits to null. The answer shape actions.reprice allows ok, why, code, say (strings, closed), so cost_blind and the say pass the allowlist; no new key, no shape edit. The route change passes blind into chitActionsOf. The reprice door's own hash did not move (its change is lib only). No business change. | prior: cb-api 2026-12-14 ACC-323 RE-REVIEW at 29be4bdd0445e19b (head 96577906f; hash unmoved from my 7f31bea90 sign, register 13/13 true): git diff 18aff3dae..63e995c6c read. withReprice now asks the rail's amend verdict first (a seat that may not amend, or holds no copy, gets the rail's own refusal object as reprice, exactly the order the door asks: holdsCopy, then railActions.can amend, then the issued reader), and reprice is built BEFORE forWithdrawn so it sits inside it (a chit the sender withdrew greys it with the sender-withdrew words, why withdrawn_by_sender; accept and complete as before). No key, status or code added beyond the already-signed actions.reprice; the answer's other keys unchanged. Pins re-pointed: rail-actions (exact key list now ACTIONS plus reprice, and a new section E asks every seat for an order, an order with engine figures and an issued invoice and compares the verdict with the door: stronger), rail-new-1 (the route pin now follows chitActionsOf and the forWithdrawn(withReprice(...)) composition, and unit rows cover withdrawn, withdrawn and issued, and not withdrawn: as strong), rw127-1130 (the credit-gate pin moved into creditedOnRequest: the gate must be the function's first statement before any query and the handler may ask only through it: as strong). Opinion, no change: the button is stricter than the door for a withdrawn chit (the door refuses only on level, copy and issued), which is acceptable because the door is not weaker than before, but verdict and door then disagree on that one case, so a follow-up should give the door the same withdrawn refusal (or drop the greying). stage2 | prior: cb-api 2026-12-14 ACC-323 RE-SIGN at 29be4bdd0445e19b (hash moved from bbce663f41116e0b, register on head 0c68da5d3: 13/13 true; my reprice sign ed87e3a18 is in the line): diff ed87e3a18..HEAD read for routes/chits.js, lib/invoice-issued.js, api-output-shapes.json, FIELDS.md. The answer's `actions` gains reprice: { ok:true } or { ok:false, why:'invoice_issued', code:'INVOICE_MONEY_LOCKED', say } (declared in the output shape; no other key added, removed or retyped). It is said from invoice-issued.withReprice over the facts of THIS caller's copy, read as one scalar sub-select in the existing ONE_SHOT statement (FACTS_SCALAR: no round trip), through isIssuedRow(facts, true): the same rule and the same orderIsNoInvoice flag the reprice door refuses with, so a received copy carrying an invoice, or a posted or frozen one, is ok:false and a sent order that is no invoice is ok:true, matching POST /reprice; no facts (the scalar absent) means no claim and the actions are as before. $2 is sound: in ONE_SHOT it is used against uuid columns (chit_id = $2 in amendments, lines, assignments, status, outbox) and as ::uuid / ($2::uuid)::text in the scalar, one type (uuid), and billedOfChitSql's $2::text is a cast of a uuid parameter, as before (the ACC-281 text-versus-uuid clash does not arise); entity scoping is $1 on every table. The verdict speaks only for the invoice lock, not the caller's seat (a viewer is still refused by the door's level check). Lifted helpers chitActionsOf (same arguments, same forBill then forWithdrawn composition, the new reprice added last) and creditedOnRequest (same ?with=credit gate and the same fallback) leave the rest of the answer unchanged; the comment block and header-read rewrite change no query. stage2 | prior: cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved reviewed (identifier renames only (_T to stageMs, _t0 to stageStart, g to oneShotRow, amd to amendmentBundle, _h to billHeader, dl to deliveryRows), checked token by token; status, codes, schema unchanged); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -15232,7 +15232,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5236,
+   "line": 5227,
    "hash": "25e06fed09f85649",
    "does": "A chit id and search words in -> we read your catalogue so an amend can pick an item and its price with currency -> the items and best match, or has_catalogue false.",
    "errors": {
@@ -15365,7 +15365,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4437,
+   "line": 4428,
    "hash": "f308778e43b196af",
    "does": "A chit id in -> we read the costs recorded on it, with totals only if you may see costs, otherwise just your own rows -> the cost rows and totals by kind and currency.",
    "errors": {
@@ -15496,7 +15496,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6334,
+   "line": 6325,
    "hash": "497e1dbc6145e218",
    "does": "A chit id in -> we read your copy's disputes and line items and say what is wrong, who it concerns and how it is handled -> one diagnosis per dispute, or 404.",
    "errors": {
@@ -15626,7 +15626,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6287,
+   "line": 6278,
    "hash": "7624b8be2d5edb4c",
    "does": "A chit id in -> we read your copies of its disputes and work out who a new dispute may name -> the disputes and those parties, or 404.",
    "errors": {
@@ -15767,7 +15767,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5863,
+   "line": 5854,
    "hash": "d1c7cdc23a9ffa27",
    "does": "A chit id and thread filter in -> we read your copies of its messages, internal, external or dispute -> the message thread, or 404 if you are not on the chit.",
    "errors": {
@@ -16047,7 +16047,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4657,
+   "line": 4648,
    "hash": "fb9018a1e7dd429d",
    "does": "A chit id and optional line in -> we read the register entries on it, that line plus the order-level ones -> the entries, open and closed counts.",
    "errors": {
@@ -16178,7 +16178,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4772,
+   "line": 4763,
    "hash": "4b347999f4feb70c",
    "does": "A chit id in -> we read what each line of a bill you received is for, resale, use or asset, and whether it can still change -> the bill, lines and uses, or 409 if it is not a received bill.",
    "errors": {
@@ -16569,7 +16569,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6497,
+   "line": 6488,
    "hash": "fe95dec23741a856",
    "does": "Status, side, search words and paging in -> we list the disputes on your own copies across all chits, open ones by default -> a page of disputes.",
    "errors": {
@@ -17241,7 +17241,7 @@
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
    "line": 3878,
-   "hash": "3b44f6c78ee4b557",
+   "hash": "10f28c9ee7686015",
    "does": "Nothing in -> we read when your chits, their statuses and logs last changed -> a short marker the screen polls to know whether to refresh.",
    "errors": {
     "count": 0,
@@ -17339,7 +17339,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-06 PR#1756 RE-SIGN at 3b44f6c78ee4b557 (read by a person, not only by the tool): diff origin/develop...HEAD of routes/chits.js read; the handler renames me to viewerId and r to pulseRow, nothing else; the SQL text and its one parameter are identical, the answer is still { w } built from the same four values, no status, code, key, input or chain change; the register's reads list lost three tables only because the best-effort scan does not see through the rename (derived, not a behaviour change). 13 machine columns true on the head register. stage2 | prior: cb-api 2026-12-06 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api 2026-12-14 ACC-323 RE-SIGN at 10f28c9ee7686015 (hash moved with the file's helper lift; register 13/13 true): diff read: the only change in this handler is the local x renamed marks (both uses follow: the four-key read and the watermark join); query, answer { w } and statuses unchanged. stage2 | prior: cb-api 2026-12-06 PR#1756 RE-SIGN at 3b44f6c78ee4b557 (read by a person, not only by the tool): diff origin/develop...HEAD of routes/chits.js read; the handler renames me to viewerId and r to pulseRow, nothing else; the SQL text and its one parameter are identical, the answer is still { w } built from the same four values, no status, code, key, input or chain change; the register's reads list lost three tables only because the best-effort scan does not see through the rename (derived, not a behaviour change). 13 machine columns true on the head register. stage2 | prior: cb-api 2026-12-06 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -17368,7 +17368,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4638,
+   "line": 4629,
    "hash": "b51207cab328c7db",
    "does": "Optional register and standard in -> we read every register entry you hold across all chits -> the entries counted by kind and disposition.",
    "errors": {
@@ -17497,7 +17497,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4467,
+   "line": 4458,
    "hash": "6c723ef8908ee772",
    "does": "Nothing in -> we list the kinds of thing a register can be attached to -> the attachable types.",
    "errors": {
@@ -17624,7 +17624,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4478,
+   "line": 4469,
    "hash": "211750c4fabb452d",
    "does": "Optional type and open-only flag in -> we list the registers you hold -> the registers with their open counts.",
    "errors": {
@@ -17753,7 +17753,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4523,
+   "line": 4514,
    "hash": "077c4a340f489f7d",
    "does": "Nothing in -> we read the library of reusable register wordings with how often each was raised and closed -> the templates.",
    "errors": {
@@ -17879,7 +17879,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4592,
+   "line": 4583,
    "hash": "ac296de840414378",
    "does": "A starting entry, direction and depth in -> we follow what it breaks, or backwards what broke it -> the hops reached and whether the walk was cut.",
    "errors": {
@@ -19633,7 +19633,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 515,
+   "line": 514,
    "hash": "df2a3d263253f50d",
    "does": "Optional scope and page in -> we build the call desk queue of who to ring and what outcomes can be logged -> a page of calls with late and today counts.",
    "errors": {
@@ -19762,7 +19762,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 387,
+   "line": 386,
    "hash": "f30c1713ddf29486",
    "does": "Optional scope, done flag and page in -> we read the shop's follow-ups with late and today counts -> a page of follow-ups and what the caller may do.",
    "errors": {
@@ -20026,8 +20026,8 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 147,
-   "hash": "15ccf84f53cd3478",
+   "line": 144,
+   "hash": "92a0bbcb33421cb0",
    "does": "A party id in -> we read that party's record with its relationship totals, points and open follow-ups -> the party record, or not-your-party.",
    "errors": {
     "count": 0,
@@ -20042,8 +20042,7 @@
    },
    "reads": [
     "chit_disputes",
-    "chit_messages",
-    "party_item"
+    "chit_messages"
    ],
    "writes": [],
    "money": false,
@@ -20101,7 +20100,7 @@
    },
    "reported_applies": {
     "bfla_role_check": false,
-    "parameterised_query": true,
+    "parameterised_query": false,
     "rate_limited": true,
     "role_matrix": true,
     "junk_fuzz": true,
@@ -20132,7 +20131,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-05 PR#1742 stage2 RE-SIGN #2 at 15ccf84f53cd3478: the hash moved because routes/crm.js GET /parties/:id now lists is_lead in its explicit res.json key list (the key readerFacts derives once through crm.isLead was being dropped by that list). Diff read: one key added to the answer, no status, code, chain or input change; is_lead is in the closed output schema and web-api.json, FIELDS row present, pinned by tests/crm-traded.test.cjs (source pin on the key list). Existing readers unaffected. 13 machine columns true.",
+    "signed_off_by_date": "cb-api 2026-12-14 PR#1837 stage2 RE-SIGN #3 at 92a0bbcb33421cb0: the hash moved because routes/crm.js GET /parties/:id now answers rec.bills.on_account (the ledger bills on account alone) beside n and last_at; n now also counts sales paid at once, read through lib/crm-bills.billsOfParty (the reader the high_value rank reads). Diff read: one key added to bills, an unreadable read still answers 0; no status, code, chain or input change; no new error code. on_account is in docs/contracts/web-api.json, FIELDS row and API-CHANGELOG line present, pinned by the crm-bills unit case and the crm-34 cash-value realstack case. Same commit: contactOf now reads wordOf (same lower-casing and fallbacks, helper only; the contact-log route hashes did not move) and billsInLedger is a one-line call to lib/crm-bills. Existing readers unaffected. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -20165,7 +20164,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 644,
+   "line": 643,
    "hash": "b09fcc80d1f69502",
    "does": "A party id in -> we read their contact preferences and the consent law words for the shop's country -> the preferences and the law text.",
    "errors": {
@@ -20299,7 +20298,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 211,
+   "line": 208,
    "hash": "3cf9e2183fe269d4",
    "does": "A party id and an optional page cursor in -> we gather their chits, messages, disputes, notes and follow-ups into one history -> a newest-first timeline page.",
    "errors": {
@@ -20443,7 +20442,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 686,
+   "line": 685,
    "hash": "3405bf0bb45f6e72",
    "does": "Optional open flag and page from the owner or an editor -> we read the register of privacy requests -> a page of requests with open and late counts; viewers are refused.",
    "errors": {
@@ -20574,7 +20573,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 731,
+   "line": 730,
    "hash": "0fb6b1b604ab1138",
    "does": "Nothing but the signed-in shop -> we read the customer segments, groups and what each action may do -> the segments, groups and counts.",
    "errors": {
@@ -43511,7 +43510,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 435,
+   "line": 434,
    "hash": "0abc1b9314f37f3e",
    "does": "A previous[] list from a hand-over in -> we put each follow-up back with who held it, through the one follow-up mover, naming any we could not -> how many moved and the named skips.",
    "errors": {
@@ -43639,7 +43638,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 419,
+   "line": 418,
    "hash": "ade4e878c4c69865",
    "does": "A follow-up id and changes in -> we update the follow-up, refusing a done flag that is not true or false -> the saved follow-up.",
    "errors": {
@@ -59737,7 +59736,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5149,
+   "line": 5140,
    "hash": "673f533181fb5c0c",
    "does": "A chit id and line corrections in -> we record them as amendments on your held copy, never changing an issued invoice's money -> the recorded amendment, or the reason it is refused.",
    "errors": {
@@ -59878,7 +59877,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6753,
+   "line": 6744,
    "hash": "d20837aa4859ec4f",
    "does": "A chit id in -> we hide your copy from inbox and sent, refused while a dispute is open -> a confirmation, or 404.",
    "errors": {
@@ -60017,7 +60016,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4999,
+   "line": 4990,
    "hash": "f2ab6e0f20e8f672",
    "does": "A chit id and per-line assignees in -> we record who does which line, private to you, and log it -> the assignments.",
    "errors": {
@@ -60154,7 +60153,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5551,
+   "line": 5542,
    "hash": "bb3cdd74b0866f6c",
    "does": "A chit id in -> we mark the chit as sent to your books and signal the books screen, for a signed-in person only -> ok and the request time.",
    "errors": {
@@ -60291,7 +60290,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4418,
+   "line": 4409,
    "hash": "be0f4bc09d39ec60",
    "does": "A chit id and cost rows in -> we record the costs against the chit or a line, any shop holding a copy of the chit may enter -> the cost rows.",
    "errors": {
@@ -60418,7 +60417,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4808,
+   "line": 4799,
    "hash": "2de9f852dfe0f2bb",
    "does": "A chit id and delivered quantities per line in -> we record the delivery on every party's copy, a negative quantity correcting an earlier one -> the delivery record.",
    "errors": {
@@ -60560,7 +60559,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6107,
+   "line": 6098,
    "hash": "a800065603a45195",
    "does": "A chit id, category and reason in -> we raise a dispute on a chit you hold, warning if it is already closed -> the new dispute.",
    "errors": {
@@ -60712,7 +60711,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5732,
+   "line": 5723,
    "hash": "a0de6a8fec11b923",
    "does": "A chit id and message text in -> we post it to the chit thread, internal or external, read-only people may write internal only -> the posted message.",
    "errors": {
@@ -60851,7 +60850,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5469,
+   "line": 5460,
    "hash": "5e63a32afb42df92",
    "does": "A chit id with a payment reference in -> we mark your bill paid and post it to the books once per press -> the paid chit, or 409 if the bill was withdrawn.",
    "errors": {
@@ -61531,7 +61530,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4672,
+   "line": 4663,
    "hash": "4a379baf5d566d9d",
    "does": "A chit id and an entry in -> we record a risk, issue or other register entry on your chit or one of its lines -> the new entry.",
    "errors": {
@@ -61662,7 +61661,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4729,
+   "line": 4720,
    "hash": "f8826c1afe34fa9d",
    "does": "A chit id, an entry id and a disposition in -> we end that register entry, saying where a carried-forward one goes -> the closing record.",
    "errors": {
@@ -61793,7 +61792,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4750,
+   "line": 4741,
    "hash": "63475840b2c31f40",
    "does": "A chit id, an entry id and a dispute id in -> we link the register entry to a dispute raised the normal way -> the link.",
    "errors": {
@@ -61920,14 +61919,15 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4378,
-   "hash": "e044c9bbdbe2e3b4",
+   "line": 4369,
+   "hash": "8ed38300cd4d1e45",
    "does": "A chit id, optional lines and a preview flag in -> we price lines from your catalogue as amendments, or only show what would be priced -> the plan, or how many were applied.",
    "errors": {
     "count": 0,
     "statuses": [
      401,
      404,
+     409,
      422,
      500
     ],
@@ -61970,6 +61970,7 @@
    "declared": [
     401,
     404,
+    409,
     422,
     500
    ],
@@ -62022,7 +62023,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-20 batch 1123 PR#1389 head 13809b8f8 (Athi approved the review 20 Nov) stage2: diff origin/main...13809b8f8 read per route; 13 machine columns true; hash moved only because x-chits-refusals gained ASSIGN_PICKUP_OFF and ASSIGN_HELD_BY_OTHER (403, both registered in docs/error-codes.json with shopkeeper sentences); handler, input and answer unchanged",
+    "signed_off_by_date": "cb-api 2026-12-14 ACC-323 RE-CHECK at 8ed38300cd4d1e45 (hash unmoved by 0c68da5d3, 13/13 true): the door still refuses through reprice.plan's refuseIfIssued(..., true) and the verdict in GET /chits/:id now comes from the same isIssuedRow rule, so the two agree. stage2 | prior: cb-api 2026-12-14 ACC-323 RE-SIGN at 8ed38300cd4d1e45 (hash moved, register on head f5738fc2b: 13/13 true; preview is the same route, body key preview): diff origin/develop...HEAD read for lib/reprice.js, lib/invoice-issued.js, lib/chits-contract.js. plan() (which apply() calls first, so preview and apply both pass it) now asks invoice-issued.refuseIfIssued(entity, chit, true) and an issued invoice answers 409 INVOICE_MONEY_LOCKED, the registered code and sentence of the amend door (ERROR-CODES.md:458), thrown with the same body so faultOf answers it in the one problem shape; contract gains inline [409]. Three checks: (1) a sent ORDER that is no invoice still reprices: orderIsNoInvoice ignores the engine figures only when purpose is order and the chit is not posted and not frozen; the flag is reprice-only, amend and rounds read the row as before (unit rows pin both readings, realstack RP-5); (2) the received copy is refused: the guard reads the CALLER's own copy by entity_id, a buyer's received invoice carries has_invoice and a posted bill, so it is issued (realstack RP-4); (3) a cost-blind caller: the route runs holdsCopy, the amend level check and costWrite.repriceOpts (403 COST_BLIND) BEFORE plan, so the 409 is never reached by a caller who may not see the cost-side chit, and a non-holder gets the usual not-found; nothing about invoice status leaks to them. Body keys, other statuses and codes unchanged. Business rule (an issued invoice is changed by a credit or debit note, not a catalogue price) is accounting/catalogue's. stage2 | prior: cb-api (independent re-sign, not the builder) 2026-11-20 batch 1123 PR#1389 head 13809b8f8 (Athi approved the review 20 Nov) stage2: diff origin/main...13809b8f8 read per route; 13 machine columns true; hash moved only because x-chits-refusals gained ASSIGN_PICKUP_OFF and ASSIGN_HELD_BY_OTHER (403, both registered in docs/error-codes.json with shopkeeper sentences); handler, input and answer unchanged",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -62051,7 +62052,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6836,
+   "line": 6827,
    "hash": "8be18f42ce05cad0",
    "does": "A chit id in -> we bring your copy back from Trash and log it -> a confirmation, or 404.",
    "errors": {
@@ -62187,7 +62188,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6814,
+   "line": 6805,
    "hash": "ed5cf54ae4bb1bf2",
    "does": "A chit id in -> we put your archived copy back in inbox or sent -> a confirmation, or 404.",
    "errors": {
@@ -62322,7 +62323,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6795,
+   "line": 6786,
    "hash": "2fdd369694e6e116",
    "does": "A chit id in -> we mark your copy unread -> a confirmation, or 404.",
    "errors": {
@@ -62457,7 +62458,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 7031,
+   "line": 7022,
    "hash": "d19b76e595f35a71",
    "does": "Up to 200 chit ids and an actor in -> we assign them all to that person, honouring your assignment setting and their capacity, all or nothing -> the assigned counts.",
    "errors": {
@@ -62851,7 +62852,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4615,
+   "line": 4606,
    "hash": "494f01b18eb0122a",
    "does": "An entry id, authority level, rationale and review date in -> we record the signed acceptance of a residual risk -> the acceptance id and entry severity.",
    "errors": {
@@ -62978,7 +62979,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4581,
+   "line": 4572,
    "hash": "c9ebbbced3031efb",
    "does": "A register entry id and disposition in -> we end that entry wherever it lives -> the closing record.",
    "errors": {
@@ -63109,7 +63110,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4604,
+   "line": 4595,
    "hash": "4c193cc48b45d88b",
    "does": "A register entry id and new wording in -> we append a revision and keep what it said before -> the revision and what changed.",
    "errors": {
@@ -63240,7 +63241,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4493,
+   "line": 4484,
    "hash": "577d6bca39073155",
    "does": "A type, reference and name in -> we open the register for that thing, or reuse the one already open -> the register id.",
    "errors": {
@@ -63372,7 +63373,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4512,
+   "line": 4503,
    "hash": "780f291c1e88e385",
    "does": "A register id in -> we close it unless entries are still undispositioned, and name them if so -> the closing time, or a 409 listing what is outstanding.",
    "errors": {
@@ -63503,7 +63504,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4557,
+   "line": 4548,
    "hash": "c06b0ad1f8a30490",
    "does": "A register id and an entry in -> we record the entry on a standalone register that belongs to no order -> the new entry.",
    "errors": {
@@ -63634,7 +63635,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4535,
+   "line": 4526,
    "hash": "9c17cb7f0b8f6261",
    "does": "A risk or issue wording in -> we save it in the reusable library -> the template id.",
    "errors": {
@@ -65944,7 +65945,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 402,
+   "line": 401,
    "hash": "f14ed4424fc74306",
    "does": "A party and what to follow up in -> we check it is one of the shop's parties and save the follow-up -> the new follow-up.",
    "errors": {
@@ -66084,7 +66085,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 742,
+   "line": 741,
    "hash": "deddee562f8e3e70",
    "does": "A group name with members to add or remove, from the owner or an editor -> we change the group in one transaction -> the group name, who was added or removed, and its count.",
    "errors": {
@@ -66221,7 +66222,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 479,
+   "line": 478,
    "hash": "864b1df11fd7a7c7",
    "does": "A lead's name, phone and optional stage in -> we add them as a local customer marked as a lead at that stage -> the new lead, or a refusal if they exist.",
    "errors": {
@@ -66360,7 +66361,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 551,
+   "line": 550,
    "hash": "3406356c11a808f0",
    "does": "Rows of leads from an editor, optionally a dry run -> we add new leads, merge ones we know and skip bad rows -> the counts and a per-row result; nothing saved on a dry run.",
    "errors": {
@@ -66491,7 +66492,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 668,
+   "line": 667,
    "hash": "b8cb2cfe60d90913",
    "does": "A party id and what the customer said about contact -> we note it as staff-recorded consent, never as the customer's own answer -> the saved preference.",
    "errors": {
@@ -66626,7 +66627,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 364,
+   "line": 363,
    "hash": "2d0946c8959932d0",
    "does": "A party id and a call, message, visit or note in -> we check the contact rules for outbound contact and log it against that party -> the saved interaction.",
    "errors": {
@@ -66768,7 +66769,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 531,
+   "line": 530,
    "hash": "bb6acb6480c11916",
    "does": "A party id and a call outcome in -> we log the call and set the next follow-up and stage it suggests -> the interaction, follow-up, stage and suggestion.",
    "errors": {
@@ -66901,7 +66902,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 565,
+   "line": 564,
    "hash": "5fcb14cbaa194032",
    "does": "A lead's id and a stage in -> we record the new stage as a fresh entry, refusing anyone who has already traded -> ok with the lead's stage and date.",
    "errors": {
@@ -67039,7 +67040,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 698,
+   "line": 697,
    "hash": "22adcd2efc98aeda",
    "does": "A privacy request, optionally about a party -> we log it in the register -> the saved request.",
    "errors": {
@@ -67172,7 +67173,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 713,
+   "line": 712,
    "hash": "f9c937191964b452",
    "does": "A request id and the answer from the owner -> we record the shop's answer to the privacy request -> the updated request; owner only.",
    "errors": {
@@ -67309,7 +67310,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 766,
+   "line": 765,
    "hash": "4d8b4ee4c2c6e82a",
    "does": "A segment key, a message and an optional dry flag from the owner or an editor -> we count who may be messaged, or send to each allowed member -> the counts, who was refused and why.",
    "errors": {
@@ -67442,7 +67443,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 592,
+   "line": 591,
    "hash": "3cdce5ba282ecb4b",
    "does": "A walk-in's phone and optional name in -> we add them as a customer and move the points held on that phone to them in one go -> the new party and the points claimed.",
    "errors": {
@@ -92167,7 +92168,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6414,
+   "line": 6405,
    "hash": "ef34edb286eb53e7",
    "does": "A dispute id and resolution note in -> we let the shop that raised it resolve it, for one party or all, and post the note in its name -> the resolved dispute.",
    "errors": {
@@ -92309,7 +92310,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6643,
+   "line": 6634,
    "hash": "318b6e1fa44ca187",
    "does": "A chit id, a priority and a reason (urgent needs one) in -> we set your private queue priority, never shown to the other side -> the new priority.",
    "errors": {
@@ -92443,7 +92444,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6700,
+   "line": 6691,
    "hash": "2a4fe9a39ad56e94",
    "does": "A chit id and a priority flag in -> we set the customer priority once on every party's copy and lock it -> the flag, or 409 if already set.",
    "errors": {
@@ -92579,7 +92580,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6777,
+   "line": 6768,
    "hash": "e98258687776f959",
    "does": "A chit id in -> we toggle the star on your copy -> the new star state.",
    "errors": {
@@ -92713,7 +92714,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 5596,
+   "line": 5587,
    "hash": "23e5cabc8b8d5f3f",
    "does": "A chit id, a new status and a note in -> we move your copy to that status if the rail allows and log it -> the updated status, or the reason it is refused.",
    "errors": {
@@ -92946,7 +92947,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 4796,
+   "line": 4787,
    "hash": "d08645d5cd4ce1f1",
    "does": "A chit id and a use choice in -> we record what a received bill's goods are for on your copy, refused once accepted -> the saved use and what each line will post as.",
    "errors": {
@@ -93077,7 +93078,7 @@
    "owner_area": "chits",
    "owner_agent": "cb-rail",
    "file": "routes/chits.js",
-   "line": 6985,
+   "line": 6976,
    "hash": "ab40107dce95cc7e",
    "does": "A chit id and a reason in -> we withdraw your own copy as cancelled and ask each recipient to cancel, sender only -> a confirmation.",
    "errors": {
