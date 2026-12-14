@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 255 | `rows` | `crm.js` | still in them: |
-| 250 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 251 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 233 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 218 | `words` | `variant.browser.js` |  |
 | 181 | `answer` | `availability.js` | from March; then nearest. |
@@ -18,7 +18,7 @@ of file each thing is; this says what already does the job.
 | 163 | `item` | `bank-band.js` |  |
 | 157 | `money` | `bill-privacy.js` | the api's line money: |
 | 156 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 145 | `list` | `cap-flag.js` |  |
+| 146 | `list` | `cap-flag.js` |  |
 | 141 | `entry` | `books-store.js` |  |
 | 136 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 124 | `pack` | `books-store-packs.js` |  |
@@ -32,7 +32,7 @@ of file each thing is; this says what already does the job.
 | 110 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 107 | `again` | `signin-ui.js` |  |
 | 106 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
-| 101 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
+| 102 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 96 | `read` | `books-grant-asks.js` |  |
 | 94 | `count` | `money-check.js` | the count /health reads |
 | 93 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
@@ -163,6 +163,7 @@ of file each thing is; this says what already does the job.
 | 35 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 35 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 35 | `allowed` | `trips.js` | let _idsFrom = null, |
+| 34 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 34 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 34 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
@@ -171,7 +172,6 @@ of file each thing is; this says what already does the job.
 | 34 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 34 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 33 | `figures` | `bank-demo.js` |  |
-| 33 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 33 | `post` | `books-manual.js` | POST /events — |
