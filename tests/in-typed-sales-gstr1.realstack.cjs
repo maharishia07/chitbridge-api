@@ -11,7 +11,7 @@
  *   E  a credit note against A (the entry's own reversal door, 28 Oct: the whole of A)
  * HAND FIGURES (taxable = gross x 100 / 118, tax = gross - taxable, split in two equal halves; rupees)
  *   doc      taxable    CGST     SGST    books output GST (Cr)            GSTR-1 where it belongs                      3B 3.1(a) adds
- *   0 chit    1,000.00    90.00    90.00  Cr output_cgst 90 / output_sgst 90   B2CS (walk-in, state 29, 18%)               txval 1,000  camt 90  samt 90      (GUESS: chit prices included; the books' own delta is the truth for 0)
+ *   0 chit    1,000.00    90.00    90.00  Cr output_cgst 90 / output_sgst 90   B2CS (walk-in, state 29, 18%)               txval 1,000  camt 90  samt 90      (a counter bill posts only when its DAY is closed: the test sends the day summary after the bill; setup STOPS the run unless the books moved by exactly 90 / 90)
  *   A        10,000.00   900.00   900.00  Cr 900 / 900                          B2B under the customer's GSTIN, inv value 11,800   txval 10,000 camt 900 samt 900
  *   B         2,000.00   180.00   180.00  Cr 180 / 180                          B2CS (no GSTIN, within the state, under the B2CL limit)  txval 2,000 camt 180 samt 180
  *   C         3,000.00   270.00   270.00  Cr 270 / 270  IF THE DOOR POSTS IT    NOT SURE which section (a day's takings: B2CS likely): only presence and amount are asserted   3,000 / 270 / 270
@@ -119,12 +119,19 @@ async function main() {
     const chitBody = { recipients: [{ self: true, name: 'self' }], purpose: 'order', subject: 'Counter sale ' + RUN, manual_subject: 'Counter sale ' + RUN, client_ref: 'ts-chit-' + RUN,
       business_json: { customer: { name: 'Walk-in' }, till: { id: 'C1', name: 'Counter 1', host: 'browser' }, bill_no: 'TS-C-' + RUN, billed_at: '2026-10-20T06:30:00.000Z', payment: { mode: 'cash', paid: 1180, change: 0, parts: [{ how: 'cash', amount: 1180 }] }, slip: 'cash' },
       line_items: [{ particulars: 'Control item', quantity: 1, unit: 'nos', price: 1180, total: 1180, gst_rate: 18 }] };
-    const control = await measure('0 CONTROL chit sale (1,180.00, 20 Oct)', 'hand: taxable 1,000 + 90 + 90 (GUESS prices included)', () => own('POST', '/api/chits/send', chitBody));
-    ok('setup: the counter bill is sent (200)', control.said.status === 200, JSON.stringify([control.said.status, control.said.body]).slice(0, 400));
-    const cWant = { g1: { txval: control.books.cgst * 100 / 9, camt: control.books.cgst, samt: control.books.sgst }, led: { cgst: control.books.cgst, sgst: control.books.sgst }, books: { cgst: control.books.cgst, sgst: control.books.sgst } };
-    console.log('  CONTROL hand figure (taxable 1,000, tax 90 + 90) vs the books: CGST ' + money(control.books.cgst) + ' SGST ' + money(control.books.sgst) + ' (read-only: the return must equal the BOOKS for a chit)');
+    /* a counter (walk-in) bill reaches the books only when its DAY is closed (lib/books-hooks.js postWalkinChit :1887 answers "waiting: day close" and logs books.walkin-waiting-day-close): the counter's day-summary chit
+       (business_json.summary { period: 'day', key, till }) is what posts that day (daySummaryVerdict :749, postDayChit :1859). The first run sent the bill alone, so the books never moved. The door is the till's own: bill, then day close. */
+    const daySummary = { recipients: [{ self: true, name: 'self' }], purpose: 'general', subject: 'Day summary 2026-10-20 ' + RUN, manual_subject: 'Day summary 2026-10-20 ' + RUN, client_ref: 'ts-day-' + RUN,
+      business_json: { summary: { period: 'day', key: '2026-10-20', till: { id: 'C1', name: 'Counter 1' }, summarised_at: '2026-10-20T16:00:00.000Z', totals: { bills: 1, count: 1, total: 1180 } } }, line_items: [] };
+    let closed = null;
+    const control = await measure('0 CONTROL chit sale (1,180.00, 20 Oct, day closed)', 'hand: taxable 1,000 + 90 + 90 (18% included)', async () => { const sent = await own('POST', '/api/chits/send', chitBody); closed = await own('POST', '/api/chits/send', daySummary); return sent; });
+    ok('setup: the counter bill and its day summary are sent (200 each)', control.said.status === 200 && closed && closed.status === 200, JSON.stringify([control.said.status, closed && closed.status, closed && closed.body]).slice(0, 500));
+    const alive = near(control.books.cgst, 90) && near(control.books.sgst, 90);
+    ok('setup: the control moved the books by exactly 1,000.00 taxable, CGST 90.00, SGST 90.00 (a dead control stops the run here)', alive, JSON.stringify([control.books, closed && closed.body]).slice(0, 500));
+    if (!alive) { console.log('  STOP: the control sale did not reach the books, so no return figure below proves anything'); return R.finish(); }
+    const cWant = D(1000, 90);
     check(control, cWant, 'out');
-    ok('0 CONTROL: counted ONCE (GSTR-1 outward equals the books once, not twice)', near(control.g1.camt, control.books.cgst) && control.books.cgst > 0, JSON.stringify([control.g1, control.books]));
+    ok('0 CONTROL: counted ONCE (GSTR-1 outward is 1,000.00 / 90.00 / 90.00, once, not twice)', near(control.g1.txval, 1000) && near(control.g1.camt, 90) && near(control.g1.samt, 90), JSON.stringify([control.g1, control.books]));
 
     /* the two customers, through the real door */
     const withGstin = await own('POST', '/api/relationships/customers', { name: 'Kaveri Traders ' + RUN, gstin: BUYER_GSTIN });
@@ -166,8 +173,8 @@ async function main() {
     const end = await snap();
     const posted = C.said.status === 200;
     const finalTax = 90 + 900 + 180 + 135 - 900 + (posted ? 270 : 0);
-    console.log('  FINAL books output CGST/SGST ' + money(end.books.cgst) + ' / ' + money(end.books.sgst) + ' (hand ' + finalTax + ') | 3.1(a) ' + showFig(end.b3) + ' | ledger ' + JSON.stringify(end.ledger) + ' | GSTR-1 outward ' + showFig(end.outward) + ' notes ' + showFig(end.notes) + ' hsn ' + showFig(end.hsn));
-    ok('FINAL the books: output CGST and SGST are each ' + finalTax + ' (the hand figure; the control chit by its own books delta)', near(end.books.cgst, finalTax - 90 + control.books.cgst) && near(end.books.sgst, finalTax - 90 + control.books.sgst) && near(end.books.igst, 0), JSON.stringify(end.books));
+    console.log('  FINAL books output CGST/SGST ' + money(end.books.cgst) + ' / ' + money(end.books.sgst) + ' (hand ' + finalTax + ' = 90 control + 900 A + 180 B + 135 D - 900 credit note' + (posted ? ' + 270 C' : '') + ') | 3.1(a) ' + showFig(end.b3) + ' | ledger ' + JSON.stringify(end.ledger) + ' | GSTR-1 outward ' + showFig(end.outward) + ' notes ' + showFig(end.notes) + ' hsn ' + showFig(end.hsn));
+    ok('FINAL the books: output CGST and SGST are each ' + finalTax + ' (the hand figure; the control 90 is proved at setup)', near(end.books.cgst, finalTax) && near(end.books.sgst, finalTax) && near(end.books.igst, 0), JSON.stringify(end.books));
     ok('FINAL the return equals the books: 3.1(a) camt/samt = the books output CGST/SGST', near(end.b3.camt, end.books.cgst) && near(end.b3.samt, end.books.sgst), JSON.stringify([end.b3, end.books]));
     ok('FINAL the ledger equals the books: output cgst/sgst', near(end.ledger.cgst, end.books.cgst) && near(end.ledger.sgst, end.books.sgst), JSON.stringify([end.ledger, end.books]));
 
