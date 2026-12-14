@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 // @type: unit
 /**
  * acc-449-adviser-reads-registration.test.cjs — ACC-449 (Athi 14 Dec 2026): a firm seat with a live books grant READS the client's registration (GET /api/governance/country-setup), cut to named keys; every write on it and
