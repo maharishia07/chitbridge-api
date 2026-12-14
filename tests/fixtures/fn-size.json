@@ -1,6 +1,6 @@
 {
   "limit": 80,
-  "long_functions": 95,
+  "long_functions": 94,
   "worst_complexity": 101,
   "worst_at": "lib/tax-engine.browser.js determine_",
   "long": {
@@ -89,9 +89,6 @@
     ],
     "lib/stock-store.js": [
       "post"
-    ],
-    "lib/tax-copy.js": [
-      "partiesFor"
     ],
     "lib/visibility-cap.js": [
       "capOf"
