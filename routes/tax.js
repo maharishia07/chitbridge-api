@@ -200,8 +200,8 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
     const body = req.body || {};
     const lines = S.normLines(body);
     if (!lines.length) return refuse(req, res, 400, 'NO_LINES', 'Send at least one line to compute tax on.');
-    const bad = badLine(lines);
-    if (bad) return refuse(req, res, 400, bad[0], bad[1]);
+    const malformedLine = badLine(lines);
+    if (malformedLine) return refuse(req, res, 400, malformedLine[0], malformedLine[1]);
     const said = S.saidInclusive(body);
     if (flagRefused(req, res, body, said)) return;
     const entity_id = auth.entityOf(req);
