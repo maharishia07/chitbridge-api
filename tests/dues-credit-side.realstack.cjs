@@ -69,5 +69,21 @@ const DAY = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     const view = (await j('/api/books/overview?period=ytd', { token: shop.token })).b, tile = view && view.to_collect;
     expect(tile && tile.minor === 23100 && tile.parties === 2, 'overview to_collect is ' + JSON.stringify(tile) + ', the Dues To collect head is 2 parties, 23100');
   });
+  /* a second fresh shop: a credit of exactly 0 and a party on BOTH lists (hand figures, A$ minor units): Z a sale of 11.00 paid in full 11.00 = 0, no row; B a sale of 11.00 to it and a purchase of 20.00 from the SAME party = net -900 */
+  const two = await freshShop(RUN + 'c2', 'Dues credit side two', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } });
+  ok(await j('/api/books/enable', { method: 'POST', token: two.token }), 'books on (two)');
+  const mine = async (name) => idOf(ok(await j('/api/relationships/customers', { method: 'POST', token: two.token, body: { name: name + ' ' + RUN } }), 'customer ' + name));
+  const entry = async (type, party, amount) => { const id = chitId(), r = await Books.postEntry(null, two.entity, { type, date: DAY, currency: 'AUD', party, source_chit_id: id, by_rate: [{ rate: 0, taxable: amount }], paid: {}, round_off: 0, source_ref: 'chit:' + id }); expect(r && !r.refused && !r.error, type + ' not posted: ' + JSON.stringify(r).slice(0, 200)); };
+  const z = await mine('Exact Z'), both = await mine('Both B');
+  await entry('sale_bill', z, 11); await entry('sale_bill', both, 11); await entry('purchase_bill', both, 20);
+  ok(await j('/api/books/payments', { method: 'POST', token: two.token, body: { party_id: z, direction: 'in', amount_minor: 1100, currency: 'AUD', mode: 'cash', allocate: 'oldest_first', received_at: DAY, client_ref: RUN + '-z', acknowledge: ACK } }), 'Z pays 11.00');
+  await kase('CS-5', 'a credit of exactly 0 has no row; a customer AND supplier with net -900 is under To pay, never paid ahead', async () => {
+    const got = (await j('/api/books/dues', { token: two.token })).b, heads = got.side_groups || {};
+    expect(!(got.parties || []).some((party) => String(party.party_id) === String(z)), 'Z (balance 0) has a row: ' + JSON.stringify((got.parties || []).find((party) => String(party.party_id) === String(z))));
+    const row = (got.parties || []).find((party) => String(party.party_id) === String(both));
+    expect(row && row.balance_minor === -900, 'B row ' + JSON.stringify(row && { side: row.side, balance_minor: row.balance_minor }));
+    expect(heads.pay && heads.pay.count === 1 && heads.pay.total_minor === -900 && heads.cadv.count === 0 && heads.rcv.count === 0, 'heads ' + JSON.stringify(heads) + ', the hand figures: pay 1 party -900, cadv 0, rcv 0');
+    expect(got.total_minor === -900, 'total_minor ' + got.total_minor + ', the hand figure is -900');
+  });
   finish('dues-credit-side', process.env.OS_JSON);
 })().catch((e) => { console.error('FAIL ' + (e && e.stack || e)); process.exit(1); });
