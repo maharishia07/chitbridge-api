@@ -82,12 +82,14 @@ async function main() {
 
     /* R0 the state ACC-325 saw: a received invoice, pending on the buyer's side, no entry, and its waiting row CLOSED with tries 1 */
     const chit = crypto.randomUUID();
-    const invoice = { currency: 'AUD', DocDtls: { Typ: 'INV', No: 'ACC325-1', Dt: '2026-11-09' }, SellerDtls: { LglNm: 'Outbox seller ' + RUN }, ValDtls: { AssVal: 100, GstVal: 10, TotInvVal: 110 }, ItemList: [{ PrdDesc: 'Goods', Qty: 1, UnitPrice: 100, AssAmt: 100, GstRt: 10, TotItemVal: 110 }] };
+    /* the shape the engine freezes for an AU bill (the same as acc-263-credit-refund.test.cjs:23, an offline file; no real-Postgres file carries an AU line with TaxAmt): the one head is the line's TaxAmt and
+       _cb.scheme names it (books-hooks byRateOf :249, addLineToRow_ :224), so the lines add to 100.00 + 10.00 = 110.00 and carriedRoundOff (:1215) finds a gap of 0 */
+    const invoice = { currency: 'AUD', _cb: { scheme: 'GST' }, DocDtls: { Typ: 'INV', No: 'ACC325-1', Dt: '2026-11-09' }, ValDtls: { TotInvVal: 110 }, ItemList: [{ PrdDesc: 'Goods', Qty: 1, UnitPrice: 100, GstRt: 10, AssAmt: 100, CgstAmt: 0, SgstAmt: 0, IgstAmt: 0, TaxAmt: 10, CesAmt: 0, TotItemVal: 110 }] };
     await withEntity(shop, async (c) => {
-      await c.query("INSERT INTO chit_header (chit_id, entity_id, direction, sender_entity_id, sender_entity_bridge_id, sender_entity_display_name, purpose, business_json, summary_json) VALUES ($1, $2, 'received', $3, $4, $5, 'invoice', $6::jsonb, $7::jsonb)", [chit, shop, SELLER.id, SELLER.bridgeId, SELLER.name, JSON.stringify({ bill_no: 'ACC325-1', invoice }), JSON.stringify({ money: { total: 110, currency: 'AUD' } })]);
+      await c.query("INSERT INTO chit_header (chit_id, entity_id, direction, sender_entity_id, sender_entity_bridge_id, sender_entity_display_name, purpose, business_json, summary_json) VALUES ($1, $2, 'received', $3, $4, $5, 'invoice', $6::jsonb, $7::jsonb)", [chit, shop, SELLER.id, SELLER.bridgeId, SELLER.name, JSON.stringify({ invoice_no: 'ACC325-1', invoice }), JSON.stringify({ money: { total: 110, currency: 'AUD' } })]);
       await c.query("INSERT INTO chit_detail (chit_id, entity_id, direction, total_value, currency_code) VALUES ($1, $2, 'received', 110, 'AUD')", [chit, shop]);
       await c.query("INSERT INTO chit_status (chit_id, entity_id, current_status) VALUES ($1, $2, 'pending')", [chit, shop]);
-      await c.query("INSERT INTO books_outbox (entity_id, source_chit_id, source_ref, event, why, tries, done_at) VALUES ($1, $2, $3, $4::jsonb, $5, 1, now())", [shop, chit, 'chit:' + chit, JSON.stringify({ job: 'chit', chit_id: chit, waiting: 'acceptance', todo: 'accept' }), 'Waiting for you to confirm the goods were received (bill ACC325-1 from Outbox seller)']);
+      await c.query("INSERT INTO books_outbox (entity_id, source_chit_id, source_ref, event, why, tries, done_at) VALUES ($1, $2, $3, $4::jsonb, $5, 1, now())", [shop, chit, 'chit:' + chit, JSON.stringify({ job: 'chit', chit_id: chit, waiting: 'acceptance', todo: 'accept' }), 'Waiting for you to confirm the goods were received (bill ACC325-1 from ' + SELLER.name + ')']); /* the sentence buyerGate writes (books-hooks :523-531, :535): the gate is reached because the bill adds up, a supplier is on the copy and the status is pending */
     });
     const facts = () => withEntity(shop, async (c) => ({
       entries: Number((await c.query("SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1 AND (source_ref LIKE '%' || $2 || '%' OR source_chit_ids @> ARRAY[$2::uuid])", [shop, chit])).rows[0].n),
