@@ -106,11 +106,11 @@ of file each thing is; this says what already does the job.
 | 49 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 49 | `order` | `cap-iddocs.js` | var LIST = null; |
 | 48 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
+| 48 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 48 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 47 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 47 | `opts` | `books-grant-filters.js` |  |
 | 47 | `money` | `cart.js` |  |
-| 47 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 47 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 46 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
 | 46 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
