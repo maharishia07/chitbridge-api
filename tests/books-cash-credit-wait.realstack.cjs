@@ -29,7 +29,7 @@ const Books = require('../lib/books');
 
 const RUN = 'cw' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const ZONE = 'Australia/Sydney';
-const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' }, particulars: { basis: 'cash', frequency: 'monthly' } }; /* the shop SAYS monthly (the stored answer the period states read), as the auditor's shops do */
+const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' }, particulars: { basis: 'cash', period: 'monthly' } }; /* the shop SAYS monthly (the stored answer the period states read), as the auditor's shops do */
 let n = 0;
 const ref = () => RUN + '-' + ++n;
 const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + tag;
@@ -157,7 +157,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       return '1B ' + boxOf(before, '1B') + ' -> ' + boxOf(after, '1B') + ' waiting ' + before.credit_waiting.tax_minor + ' -> ' + after.credit_waiting.tax_minor;
     });
     await kase('CASH-10', 'the same entries on an ACCRUAL shop read exactly as before: 1A 10000, 1B 1750, waiting 5000 in 2 entries, payable 8250', async () => {
-      const acc = await freshShop(RUN + 'a', 'Accrual wait', Object.assign({}, AU, { particulars: { frequency: 'monthly' } }));
+      const acc = await freshShop(RUN + 'a', 'Accrual wait', Object.assign({}, AU, { particulars: { period: 'monthly' } }));
       ok(await j('/api/books/enable', { method: 'POST', token: acc.token }), 'books on (accrual)');
       const s = ok(await j('/api/relationships/suppliers', { method: 'POST', token: acc.token, body: { name: 'Accrual supplier ' + RUN } }), 'supplier').b.supplier || {};
       const sid = s.supplier_identity_id || s.supplier_entity_id || s.party_id || s.id;
