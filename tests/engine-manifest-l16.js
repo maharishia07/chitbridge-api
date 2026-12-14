@@ -137,6 +137,7 @@ const INFRA = [
   'home-waiting.js', /* SHOPBK-B: the Home card's waiting counts and words for the books, split out of home-facts.js: reads one count and words it, no rule of its own */
   'books-debit-check.js', /* B6-14 (20 Nov): a debit note names a booked bill and not more than it owes: reads the party rows, holds no posting rule (INFRA) */
   'books-event-guard.js', /* R12a/R4 (20 Nov): a reused client_ref with another body is refused, a look-alike is warned; reads the previewed journal, holds no posting rule (INFRA) */
+  'books-journal-head.js', /* moved out of books.js (14 Dec, FIN-128): the header columns of a posted entry, copied from the composed posting; pure, no rule of its own (INFRA) */
   'books-balance-rows.js', /* moved out of books.js (20 Nov): the monthly balance rows of a journal's lines, pure grouping, no posting rule of its own (INFRA) */
   'books-store-kind.js', /* moved out of books-store.js (29 Nov, ACC-290): the BAS reader of 0% sales lines by the line's stated kind, a read, no posting rule */
   'books-store-locks.js', /* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
