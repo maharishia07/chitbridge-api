@@ -40,7 +40,6 @@ const ROWS = [
   step(9, 'prepared', { kind: 'event', body: RUN, total_minor: 70000 }) /* an adviser's pay run nobody reviewed */
 ];
 /** the queue's SQL rule in JS: a head is the `prepared` step of this store; its latest step reads `reviewed` when it is still `prepared` and the role has no review step (staff, auditor); it is kept when that is one of the asked states */
-const NO_REVIEW = require(path.join(HERE, 'lib', 'books-action')).NO_REVIEW_ROLES;
 function headsOf(params) {
   const [store, states, mine, grant] = params;
   const latest = (head) => {
@@ -61,6 +60,7 @@ const fakeHandle = {
 };
 standIn('db', { withEntity: async (store, run) => run(fakeHandle), queryAs: async () => ({ rows: [] }) });
 const action = require(path.join(HERE, 'lib', 'books-action'));
+const NO_REVIEW = action.NO_REVIEW_ROLES; /* read only after the db stand-in: loading the books first would cache the real db */
 const queue = require(path.join(HERE, 'lib', 'books-action-queue'));
 const NO_REVIEW_ROLES = action.NO_REVIEW_ROLES;
 
