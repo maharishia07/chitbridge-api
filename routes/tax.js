@@ -207,8 +207,8 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
     const entity_id = auth.entityOf(req);
     const shop = await S.askedShopOf(entity_id, body); /* ACC-272: a shop that never said its registration is asked (409), not priced at no tax */
     const seller = S.party(body.seller, shop.party);
-    const st = regulation.status(seller.Country);
-    if (/^NO_COUNTRY/.test(st.code)) return refuse(req, res, 422, st.code, countryWords(st.code, st.why, st.country)); /* CTRY-94: a country with no pack is refused in the engine's words, not taxed as India */
+    const regulationStatus = regulation.status(seller.Country);
+    if (/^NO_COUNTRY/.test(regulationStatus.code)) return refuse(req, res, 422, regulationStatus.code, countryWords(regulationStatus.code, regulationStatus.why, regulationStatus.country)); /* CTRY-94: a country with no pack is refused in the engine's words, not taxed as India */
     const needShelf = lines.some((item) => item.gst_rate == null || item.listPrice == null);
     const sh = needShelf ? await S.shelfOf(entity_id) : null;
     const priced = [];
@@ -242,7 +242,7 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
       scheme: body.scheme, isExport: T.exportStatedOf(body) /* R6-01: the ONE reader, as invoiceFor's callers use it */
     });
     /* no pack = no currency said: never the default pack's INR for a country we do not keep (regulation.lookup would fall back) */
-    const currency = st.pack ? T.currencyOf(seller) : null;
+    const currency = regulationStatus.pack ? T.currencyOf(seller) : null;
     res.json({
       engine: 'chitbridge-tax',
       version: 1,
@@ -251,7 +251,7 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
       price_includes_tax: { value: inclusive, source: said !== undefined ? 'caller' : 'shop' },
       priced,
       currency,
-      pack: { id: st.pack, version: st.version, code: st.code, why: st.why },
+      pack: { id: regulationStatus.pack, version: regulationStatus.version, code: regulationStatus.code, why: regulationStatus.why },
       money: tax.moneyOf(det, currency),
       invoice: det,
       heads: T.heads(det)
