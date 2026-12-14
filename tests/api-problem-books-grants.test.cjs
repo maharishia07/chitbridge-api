@@ -115,6 +115,7 @@ const EXTRAS = [
   X('revoke-db-fails', 'POST /api/books-grants/:id/revoke', 500, { url: MOUNT + '/' + GRANT_ID + '/revoke', setup: { db: 'fail' } }),
   X('revoke-made', 'POST /api/books-grants/:id/revoke', 200, { url: MOUNT + '/' + GRANT_ID + '/revoke', setup: { sqlRows: firstOf(OPEN_ONE(GRANT()), WROTE(REVOKED)) } }),
   X('log-limit-asked-twice', 'GET /api/books-grants/log', 422, { url: MOUNT + '/log?limit=5&limit=6' }),
+  X('log-bad-cursor', 'GET /api/books-grants/log', 400, { url: MOUNT + '/log?after=nonsense' }),
   X('log-not-switched-on', 'GET /api/books-grants/log', 503, { setup: { sqlRows: NOT_RUN } }),
   X('log-read', 'GET /api/books-grants/log', 200, { url: MOUNT + '/log?limit=50', setup: { sqlRows: LOOKS } })
 ];

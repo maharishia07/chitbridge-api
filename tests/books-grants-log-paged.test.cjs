@@ -2,7 +2,7 @@
 /**
  * tests/books-grants-log-paged.test.cjs - GET /api/books-grants/log SAYS WHEN IT CUT THE LIST: `total` and `next` (14 Dec 2026, additive).
  *
- * OWNS      the proof of lib/books-grant.js looks(): the statement reads limit + 1 rows (page-limit.peek) so `next` is a cursor only when another page exists
+ * OWNS      the proof of lib/books-grant.js looksPage() (looks() stays the plain list): the statement reads limit + 1 rows (page-limit.peek) so `next` is a cursor only when another page exists
  *           (exactly limit rows = null); following `next` reaches every look once (order at DESC, log_id DESC, so looks with the SAME moment are neither missed nor repeated);
  *           `total` counts the looks under the same grant_id filter for THIS owner only (another shop's looks are never counted, never paged); a cursor this list did not give is 400 CURSOR_INVALID.
  * CALLED BY the test library (api T1). No database, no network: db.withEntity is a stand-in that answers the statement the way Postgres would (same filter, same order, same row cut).
@@ -42,8 +42,8 @@ const grants = require('../lib/books-grant');
 let n = 0;
 const check = (name, fn) => Promise.resolve().then(fn).then(() => { n++; }, (e) => { console.log('  FAIL ' + name + '\n      ' + e.message); process.exitCode = 1; });
 const walk = async (query) => {
-  const seen = []; let page = await grants.looks(MINE, query);
-  for (let guard = 0; guard < 50; guard++) { seen.push(page); if (!page.next) break; page = await grants.looks(MINE, Object.assign({}, query, { after: page.next })); }
+  const seen = []; let page = await grants.looksPage(MINE, query);
+  for (let guard = 0; guard < 50; guard++) { seen.push(page); if (!page.next) break; page = await grants.looksPage(MINE, Object.assign({}, query, { after: page.next })); }
   return seen;
 };
 const cursorOf = (text) => Buffer.from(text, 'utf8').toString('base64url');
@@ -53,16 +53,16 @@ const cursorOf = (text) => Buffer.from(text, 'utf8').toString('base64url');
   for (let i = 0; i < 4; i++) add(OTHER, GRANT_A, T0 + i * 1000); /* another shop's looks: never counted, never paged */
 
   await check('limit+1 rows gives next (RED: LIMIT without + 1)', async () => {
-    const first = await grants.looks(MINE, { limit: '4' });
+    const first = await grants.looksPage(MINE, { limit: '4' });
     assert.strictEqual(first.looks.length, 4); assert.strictEqual(first.total, 5);
     assert.strictEqual(typeof first.next, 'string');
   });
   await check('exactly limit rows gives next null', async () => {
-    const all = await grants.looks(MINE, { limit: '5' });
+    const all = await grants.looksPage(MINE, { limit: '5' });
     assert.strictEqual(all.looks.length, 5); assert.strictEqual(all.next, null); assert.strictEqual(all.total, 5);
   });
   await check('the default first page keeps the old keys, newest first, no helper column', async () => {
-    const page = await grants.looks(MINE, {});
+    const page = await grants.looksPage(MINE, {});
     assert.deepStrictEqual(Object.keys(page.looks[0]), ['at', 'grant_id', 'grantee_entity', 'actor_identity_id', 'preset', 'actor_name', 'actor_entity_name', 'route_pattern', 'query_shape', 'status', 'outcome']);
     assert.ok(page.looks[0].at > page.looks[4].at);
   });
@@ -83,21 +83,21 @@ const cursorOf = (text) => Buffer.from(text, 'utf8').toString('base64url');
     assert.strictEqual(everything.flatMap((p) => p.looks).length, 11);
   });
   await check('another shop is never counted or paged (RED: count without grantor_entity)', async () => {
-    const other = await grants.looks(OTHER, { limit: '2' });
+    const other = await grants.looksPage(OTHER, { limit: '2' });
     assert.strictEqual(other.total, 4); assert.strictEqual(other.looks.length, 2);
-    const mine = await grants.looks(MINE, { limit: '200' });
+    const mine = await grants.looksPage(MINE, { limit: '200' });
     assert.strictEqual(mine.total, 11); assert.strictEqual(mine.looks.length, 11);
     assert.ok(statements.every((s) => /grantor_entity = \$1/.test(s)), 'every statement, count included, filters on the owner');
   });
   await check('a page past the end has no row to carry the count: total is asked again, never a wrong 0', async () => {
-    const past = await grants.looks(MINE, { limit: '5', after: cursorOf('2000-01-01T00:00:00.000000Z|1') });
+    const past = await grants.looksPage(MINE, { limit: '5', after: cursorOf('2000-01-01T00:00:00.000000Z|1') });
     assert.strictEqual(past.looks.length, 0); assert.strictEqual(past.total, 11); assert.strictEqual(past.next, null);
   });
   await check('a bad cursor is the one 400 CURSOR_INVALID (RED: a loose cursor read)', async () => {
     for (const bad of ['nonsense', cursorOf('2026-12-01|5'), cursorOf('2026-13-45T99:00:00.000000Z|5')]) {
-      await assert.rejects(grants.looks(MINE, { after: bad }), (e) => e.status === 400 && e.code === 'CURSOR_INVALID' && /page marker/.test(e.words), bad);
+      await assert.rejects(grants.looksPage(MINE, { after: bad }), (e) => e.status === 400 && e.code === 'CURSOR_INVALID' && /page marker/.test(e.words), bad);
     }
-    assert.ok((await grants.looks(MINE, { after: '' })).looks.length > 0, 'an empty after is none asked');
+    assert.ok((await grants.looksPage(MINE, { after: '' })).looks.length > 0, 'an empty after is none asked');
   });
   console.log('\n' + n + ' checks');
 })();
