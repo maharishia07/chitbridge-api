@@ -106,9 +106,9 @@ async function main() {
   const via = (who, M, method, route, opts) => call(who, method, route, Object.assign({ member: M.id }, opts));
   try {
     const before = await identityRow(M1), customersBefore = await customerCount(M1);
-    const made1 = await call(ownerOf(M1), 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', purpose: 'prepare the returns', consent: true } });
-    const made2 = await call(ownerOf(M2), 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', purpose: 'prepare the returns', consent: true } });
-    const made3 = await call(ownerOf(M3), 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', purpose: 'prepare the returns', consent: true } });
+    const made1 = await call(ownerOf(M1), 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', posting: 'owner_approves', purpose: 'prepare the returns', consent: true } });
+    const made2 = await call(ownerOf(M2), 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', posting: 'owner_approves', purpose: 'prepare the returns', consent: true } });
+    const made3 = await call(ownerOf(M3), 'POST', '/api/books-grants', { body: { grantee: P.id, preset: 'adviser', posting: 'owner_approves', purpose: 'prepare the returns', consent: true } });
     ok('the grants are given by M1, M2, M3 (201)', made1.status === 201 && made2.status === 201 && made3.status === 201, text(made1) + text(made2) + text(made3));
 
     /* 1 the read: exactly the named keys, an unsaid answer absent */
