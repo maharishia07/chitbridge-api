@@ -94,6 +94,34 @@ const dbBill = (party, ref, minor, day, due) => ({ item_id: ref, entry_id: 'e-' 
   ok('both sides: the customer total ties to the debtors control (5,440), the supplier total to the creditors control', totals.customer.balance_minor === 5440 && totals.supplier.balance_minor === -4642, JSON.stringify(totals));
   ok('both sides: the late debtor is in the customer total aged 90+ days', totals.customer.d90_plus === 5000, JSON.stringify(totals.customer));
   ok('both sides, cost-blind reader: the supplier half rides nowhere (sides null, balance hidden)', (() => { const blind = require(path.join(API, 'lib', 'dues-view')).blindDuesRow(harbour); return blind.sides === null && blind.balance_minor === null && blind.follow_up === null; })(), 'blind row');
+  // DUES NETS (group heads on the server) + the owing filter: hand cases, both directions
+  const hand = [
+    { party_id: 'a', side: 'customer', balance_minor: 100000, disputed_minor: 0 }, /* owes 1,000.00 */
+    { party_id: 'b', side: 'customer', balance_minor: 25050, disputed_minor: 0 }, /* owes 250.50 */
+    { party_id: 'c', side: 'customer', balance_minor: -10000, disputed_minor: 0 } /* overpaid 100.00 */
+  ];
+  const heads = Dues.sideGroups(hand, 'INR');
+  ok('sideGroups: 3 customers (1,000.00 · 250.50 · overpaid -100.00) → To collect 3 parties, net 115050 (1,150.50); the other heads are 0, present', heads.rcv.count === 3 && heads.rcv.total_minor === 115050 && heads.adv.count === 0 && heads.adv.total_minor === 0 && heads.pay.count === 0 && heads.pay.total_minor === 0, JSON.stringify(heads));
+  ok('owingParties: lists the 2 who still owe, in the read order; the overpaid one is not listed (and the reverse: dropping the filter lists 3)', (() => { const list = Dues.owingParties(hand); return list.length === 2 && list[0].party_id === 'a' && list[1].party_id === 'b' && hand.length === 3; })());
+  ok('listOf: ?owing=1 lists the 2 who owe; without it all 3 (both directions)', Dues.listOf(hand, { owing: '1' }).length === 2 && Dues.listOf(hand, {}).length === 3);
+  ok('one meaning of owing: groupTotals source reads owesNow, not its own copy of the test', !/Number\(row\.balance_minor\) > 0 \|\| Number\(row\.disputed_minor\) > 0/.test(require('fs').readFileSync(path.join(API, 'lib', 'books-dues.js'), 'utf8').split('function owesNow')[1].split('function owingParties')[1] || ''));
+  const empty = Dues.sideGroups([], 'INR');
+  ok('empty group: every head is count 0, net 0, never missing; the owing list is empty', ['rcv', 'adv', 'pay'].every((key) => empty[key].count === 0 && empty[key].total_minor === 0) && Dues.owingParties([]).length === 0);
+  const mixed = [{ party_id: 's1', side: 'supplier', balance_minor: -20000, disputed_minor: 0 }, { party_id: 's2', side: 'supplier', balance_minor: 5000, disputed_minor: 0 }, { party_id: 'x', side: 'both', balance_minor: -300, disputed_minor: 0, sides: { customer: { balance_minor: 700, disputed_minor: 0 }, supplier: { balance_minor: -1000 } } }, { party_id: 'y', side: 'both', balance_minor: 400, disputed_minor: 0, sides: { customer: { balance_minor: 400, disputed_minor: 0 } } }].concat(hand);
+  ok('owes_now both ways: owing true; overpaid, settled and supplier-only false; a both-sides row by its customer half; the same test the filter uses', hand.map((row) => Dues.withOwesNow(Object.assign({}, row)).owes_now).join() === 'true,true,false' && Dues.withOwesNow({ side: 'customer', balance_minor: 0, disputed_minor: 0 }).owes_now === false && Dues.withOwesNow(Object.assign({}, mixed[0])).owes_now === false && Dues.withOwesNow(Object.assign({}, mixed[2])).owes_now === true && Dues.owingParties(hand).length === hand.filter((row) => Dues.owesAsCustomer(row)).length);
+  const mixedHeads = Dues.sideGroups(mixed, 'INR');
+  ok('sideGroups: supplier owed = To pay, supplier paid ahead = Advance paid, both-sides follow the net sign; the three nets add up to the list total', mixedHeads.pay.count === 2 && mixedHeads.pay.total_minor === -20300 && mixedHeads.adv.count === 1 && mixedHeads.adv.total_minor === 5000 && mixedHeads.rcv.count === 4 && mixedHeads.rcv.total_minor === 115450 && mixedHeads.rcv.total_minor + mixedHeads.adv.total_minor + mixedHeads.pay.total_minor === mixed.reduce((sum, row) => sum + row.balance_minor, 0), JSON.stringify(mixedHeads));
+  ok('owingParties: a both-sides row counts by its CUSTOMER half (owes 700 though the net is -300); a supplier-only row never', Dues.owingParties(mixed).map((row) => row.party_id).join() === 'x,y,a,b');
+  ok('owesNow: a disputed amount still owes; zero and overpaid do not (the ONE meaning groupTotals reads too)', Dues.owesNow({ balance_minor: 0, disputed_minor: 5 }) && !Dues.owesNow({ balance_minor: 0, disputed_minor: 0 }) && !Dues.owesNow({ balance_minor: -1, disputed_minor: 0 }) && Dues.groupTotals([{ side: 'customer', balance_minor: 0, disputed_minor: 5 }], 'INR', 'collect').coll.count === 1);
+  ok('pageExtras carries side_groups on every read (plain too); a cost-blind reader gets null beside the hidden total', 'side_groups' in Dues.pageExtras(false, null, hand, ['debtors'], 'INR') && require(path.join(API, 'lib', 'dues-view')).blindDuesAnswer({ parties: [{ side: 'supplier', balance_minor: -5 }], side_groups: heads, total_minor: -5 }).side_groups === null);
+  // a credit-noted bill counts net: 1,000.00 bill less a 400.00 credit note = 600.00 in To collect
+  /* as the ledger writes it: the credit on account (-400.00), then the two halves of its allocation (-400.00 on the bill, +400.00 on the credit) */
+  const creditNoteRows = [['on_account', 'CN1', -40000], ['allocation', 'B1', -40000], ['allocation', 'CN1', 40000]].map(([kind, against, minor], at) => Object.assign(dbBill('p1', 'CN1', minor, '2026-10-05'), { item_id: 'CN1-' + at, ref_kind: kind, against_ref: against }));
+  chart = [{ role: 'debtors', account_id: 'AD' }];
+  rowsBy = { AD: [dbBill('p1', 'B1', 100000, '2026-10-01', '2026-10-15'), ...creditNoteRows] };
+  const noted = await Dues.read({}, 'shop', { req, fin: false, pay: false, sides: ['debtors'], asOf: '2026-11-01', partyNames: names });
+  const notedHeads = Dues.sideGroups(noted.rows, 'INR');
+  ok('credit-noted bill counts net: the row is 60000 and To collect is 1 party, 60000', noted.rows.length === 1 && noted.rows[0].balance_minor === 60000 && notedHeads.rcv.count === 1 && notedHeads.rcv.total_minor === 60000, JSON.stringify([noted.rows.map((r) => r.balance_minor), notedHeads.rcv]));
   chart = [];
   const closed = await Dues.read({}, 'shop', { req, fin: false, pay: false, sides: ['debtors', 'creditors'], asOf: '2026-11-01', partyNames: names });
   ok('fail closed: a role with no chart account reads nothing — no rows, no payables, no throw', closed.rows.length === 0 && closed.payables === null);
