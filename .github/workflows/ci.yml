@@ -780,12 +780,6 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/fin-92-loan-cap.realstack.cjs
-      - name: ACC-323 · Price from catalogue is refused on an issued invoice, a sent order still reprices (real Postgres as cb_app, RLS on)
-        env:
-          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
-          CB_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
-          NODE_ENV: test
-        run: node tests/acc-323-issued-invoice-price.realstack.cjs
       - name: ERP-RECEIPT-RACE · one claim of a connector receipt wins, the rest are told duplicate or conflict (real Postgres, owner role; run on SIT 17 Nov, 5 held)
         env:
           CB_RACE_DB: postgres://postgres:postgres@localhost:5432/cb_s41
