@@ -134,11 +134,13 @@ async function main() {
     const chitId = crypto.randomUUID();
     const sold = await withEntity(M2.id, async (h) => {
       const invoice = await require(path.join(API, 'lib', 'send-money.js')).invoiceOfLines({ lines: [{ particulars: 'Goods', quantity: 1, unit: 'pc', price: 136.36, total: 136.36, list_price: 136.36, gst_rate: 10 }], sellerId: M2.id, buyerId: C2.id, business_json: { billed_at: '2026-08-10T00:00:00Z' }, currency_code: 'AUD' });
-      return require(path.join(API, 'lib', 'books.js')).postEntry(h, M2.id, { type: 'sale_bill', date: '2026-08-10', currency: 'AUD', party: C2.id, source_chit_id: chitId, source_ref: 'chit:' + chitId, by_rate: require(path.join(API, 'lib', 'books-hooks.js')).byRateOf(invoice).rows, paid: {}, round_off: 0 });
+      return require(path.join(API, 'lib', 'books.js')).postEntry(h, M2.id, { type: 'sale_bill', date: '2026-08-10', currency: 'AUD', party: C2.id, source_chit_id: chitId, source_ref: 'chit:' + chitId, against_ref: chitId, by_rate: require(path.join(API, 'lib', 'books-hooks.js')).byRateOf(invoice).rows, paid: {}, round_off: 0 });
     }).then((r) => ({ ok: true, r }), (e) => ({ ok: false, e }));
     show('sale_bill', sold.ok ? sold.r : [sold.e && sold.e.code, sold.e && sold.e.message]);
     ok('8 the sale_bill of 150.00 (136.36 + GST 13.64) posts', sold.ok && sold.r.entry_id, sold.ok ? '' : String(sold.e && sold.e.stack).slice(0, 600));
-    const sref = 'chit:' + chitId;
+    const items = await withEntity(M2.id, (h) => h.query("SELECT ref, ref_kind, side, amount_minor FROM party_item WHERE entity_id = $1 AND party_id = $2 ORDER BY item_id", [M2.id, C2.id])).then((r) => r.rows);
+    show('sale_bill party items', items);
+    const sref = (items.find((x) => x.ref_kind === 'bill') || {}).ref;
     const payAt = (ref, amount, date) => call(own2, 'POST', '/api/books/payments', { party_id: C2.id, direction: 'in', amount_minor: amount, mode: 'bank', received_at: date, reference: ref, client_ref: ref, bank_line: true, allocations: [{ against_ref: sref, amount_minor: amount }] });
     const p1 = await payAt('bank:' + FP + '-91', 2000, '2026-08-15'), p2 = await payAt('bank:' + FP + '-92', 13000, day);
     ok('8 20.00 in the first quarter and 130.00 in this one both post', p1.status === 200 && p2.status === 200, JSON.stringify([p1.status, p1.body, p2.status, p2.body]).slice(0, 700));
