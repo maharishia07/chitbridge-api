@@ -82,6 +82,17 @@ const verdict = (promise) => promise.then(() => 'ok', (e) => e.code);
   for (const amount of [2360, 1180, 1]) mixed.push(await verdict(part.sendNote(amount)));
   ok('partial notes of different sizes: 2,360.00 + 1,180.00 fill the bill; one more rupee is refused', mixed.join(',') === 'ok,ok,CREDIT_NOTE_OVER_BILL', mixed.join(','));
 
+  /* ACC-284b: the RAIL case, no till and no invoice object: the note names its bill by chit id and carries its total in the send's money block (AI-F-02); same 3,540.00 invoice, same ten notes of 1,180.00 */
+  const railBill = [Object.assign(row(BILL, 3540, 'B-1'), { till_id: '' })];
+  const railNote = (rail) => rail.sendNote(1180, { business_json: { against: { chit_id: BILL } }, moneyBlock: { total: 1180 } });
+  const railPar = world(null, railBill);
+  const railFound = tally(await Promise.allSettled(Array.from({ length: 10 }, () => railNote(railPar))));
+  ok('ACC-284b · RAIL: ten notes of 1,180.00 at once on one 3,540.00 rail invoice: exactly 3 accepted, 7 refused (409 CREDIT_NOTE_OVER_BILL)', railFound.accepted === 3 && railFound.refused === 7, JSON.stringify(railFound));
+  ok('ACC-284b · RAIL: never more than 3,540.00 credited in all (354000 minor)', railPar.committed.reduce((sum, item) => sum + Math.round(item.invoice_total * 100), 0) === 354000, String(railPar.committed.length));
+  const railSeq = world(null, railBill); const railAnswers = [];
+  for (let i = 0; i < 4; i++) railAnswers.push(await verdict(railNote(railSeq)));
+  ok('ACC-284b · RAIL: one after the other, the 4th is refused', railAnswers.join(',') === 'ok,ok,ok,CREDIT_NOTE_OVER_BILL', railAnswers.join(','));
+
   const au = world(330); const auAnswers = [];
   for (const amount of [165, 165, 0.05]) auAnswers.push(await verdict(au.sendNote(amount, { currency_code: 'AUD' })));
   ok('AU · A$330.00 bill: two notes of A$165.00 fill it, A$0.05 more is refused', auAnswers.join(',') === 'ok,ok,CREDIT_NOTE_OVER_BILL', auAnswers.join(','));
