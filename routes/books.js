@@ -262,13 +262,13 @@ router.post('/setting', auth, owner, on, ...checked('POST /setting'), async (req
   try {
     const e = ctx(req),
       sent = req.body || {},
-      s = req.books;
-    const grain = ['day', 'shift', 'bill'].indexOf(sent.walkin_grain) >= 0 ? sent.walkin_grain : s.walkin_grain;
+      setting = req.books;
+    const grain = ['day', 'shift', 'bill'].indexOf(sent.walkin_grain) >= 0 ? sent.walkin_grain : setting.walkin_grain;
     const enabled = sent.enabled !== false; let restamped = null;
     await withEntity(e, async (h) => {
-      await S.saveSetting(h, e, Object.assign({}, s, { enabled, walkin_grain: grain })); if (sent.pack_version) restamped = await require('../lib/books-pack-pin').restampFor(h, e, s, sent, byOf(req)); /* pack pinning: forward only, from a tax-period start, audited; periods already closed keep their version */
-      if (grain !== s.walkin_grain)
-        await S.logChange(h, e, { by: byOf(req), table_name: 'books_setting', row_id: e, field: 'walkin_grain', old: s.walkin_grain, new: grain });
+      await S.saveSetting(h, e, Object.assign({}, setting, { enabled, walkin_grain: grain })); if (sent.pack_version) restamped = await require('../lib/books-pack-pin').restampFor(h, e, setting, sent, byOf(req)); /* pack pinning: forward only, from a tax-period start, audited; periods already closed keep their version */
+      if (grain !== setting.walkin_grain)
+        await S.logChange(h, e, { by: byOf(req), table_name: 'books_setting', row_id: e, field: 'walkin_grain', old: setting.walkin_grain, new: grain });
       if (!enabled) await S.logChange(h, e, { by: byOf(req), table_name: 'books_setting', row_id: e, field: 'enabled', old: 'true', new: 'false' });
     });
     require('../lib/books-hooks').forget(e);
@@ -1725,7 +1725,7 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), (req, res) => 
 router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
   try {
     const out = await M().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, by: byOf(req) });
-    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate });
+    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1736,7 +1736,7 @@ router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /eve
   try {
     const out = await M().post(ctx(req), req.books, req.body || {}, byOf(req));
     const kept = await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word: (req.body || {}).tax_invoice, out }]); /* W-42: the owner's word that the tax invoice is held is kept (who, when); said in the note when it is not */
-    res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
+    res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
