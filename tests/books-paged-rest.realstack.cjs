@@ -124,7 +124,7 @@ const noteOf = (page) => page.entries.map((item) => item.narration);
     expect(whole.cheques.length === 5 && whole.total === 5 && whole.limit === 200 && whole.next === null, 'nothing asked: the whole list of 5 on one page of 200');
   });
 
-  await kase('TX-1', 'shop C: 3 counter bills this month: tax ledger limit 2 → rows 2 then 1 of total 3; output, itc, net and count equal on every page and to the unpaged answer', async () => {
+  await kase('TX-1', 'shop D (registered): 3 counter bills this month: tax ledger limit 2 → rows 2 then 1 of total 3; output, itc, net and count equal on every page and to the unpaged answer', async () => {
     /* its OWN registered shop (set-up as tests/ctr-234-creditnote-bill-truth.realstack.cjs: a 33AAAPK... GSTIN, a 1000 item at 18%, each bill carrying the till's invoice) so the bills leave tax rows */
     const D = await freshShop(RUN + 'd', 'Paged rest tax', REGISTERED);
     ok(await j('/api/books/enable', { method: 'POST', token: D.token }), 'books on');
@@ -135,7 +135,8 @@ const noteOf = (page) => page.entries.map((item) => item.narration);
     const p = { id: made.item_id, name: 'PRS tea ' + RUN, unit: 'piece', price: 1000, gst_rate: 18 };
     /* HAND FIGURES, bill n = n x 1000 + 18%: assessable 1000 · 2000 · 3000; CGST 90 · 180 · 270; SGST 90 · 180 · 270; total 1180 · 2360 · 3540.
        Whole month: output CGST 540 and SGST 540 (IGST 0), itc 0 so net CGST 540 and SGST 540, count 3 bills, rows total 3. */
-    const invoiceOf = (n) => ({ ValDtls: { AssVal: 1000 * n, CgstVal: 90 * n, SgstVal: 90 * n, IgstVal: 0, RndOffAmt: 0, TotInvVal: 1180 * n } });
+    /* the LINES are what the books add up (books-hooks.js byRateOf): totals with no ItemList come to 0.00, so the bill waits instead of posting */
+    const invoiceOf = (n) => ({ ItemList: [{ SlNo: '1', PrdDesc: 'PRS tea ' + RUN, Qty: n, UnitPrice: 1000, TotAmt: 1000 * n, AssAmt: 1000 * n, GstRt: 18, CgstAmt: 90 * n, SgstAmt: 90 * n, IgstAmt: 0, TotItemVal: 1180 * n }], ValDtls: { AssVal: 1000 * n, CgstVal: 90 * n, SgstVal: 90 * n, IgstVal: 0, RndOffAmt: 0, TotInvVal: 1180 * n } });
     for (let n = 1; n <= 3; n++) {
       const body = H.bill(RUN + '-T' + n, [[p, n]], { customer: { name: 'PRS buyer ' + RUN, party_id: buyer }, invoice: invoiceOf(n), billedAt: new Date().toISOString() });
       ok(await j('/api/chits/send', { method: 'POST', token: D.token, body }), 'bill ' + n);
