@@ -1082,10 +1082,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
  * A cheque posts only when it CLEARS (C3) — until then it is a status row, and there is nothing to propose.
  */
 /** the bills a payment body names: { against_ref, amount_minor } with the money rounded to the shop's currency; null when the body names none */
-const allocationsOf = (body, currency) =>
-  Array.isArray(body.allocations)
-    ? (require('../lib/books-input').billsShape(body.allocations), body.allocations).filter((item) => item && typeof item === 'object').map((item) => ({ against_ref: String(item.against_ref || ''), amount_minor: moneyOps.roundMinor(item.amount_minor, currency) }))
-    : null;
+const allocationsOf = (body, currency) => require('../lib/books-input').billsOf(body.allocations, currency);
 // @does A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).
 router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...checked('POST /payments'), require('../lib/books-approval').paymentGate, async (req, res) => {
   try {
@@ -1095,9 +1092,8 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
     if (q.refuse) return refuseQuote(req, res, q.refuse);
     const { party, direction, amount_minor, cur, mode, allocate } = q;
     const date = dateQ(b.received_at || b.date, today(req));
-    const chq = b.cheque && typeof b.cheque === 'object' ? b.cheque : {};
+    const { chq, acknowledged } = require('../lib/books-input').payExtras(b); /* the cheque object, and the acknowledged codes (a code, or { code, over_minor } — books.acknowledgements reads both) */
     const client_ref = clientRef(b.client_ref);
-    const acknowledged = Array.isArray(b.acknowledge) ? b.acknowledge : []; /* a code, or { code, over_minor } — books.acknowledgements reads both */
     const allocations = allocationsOf(b, curOf(req));
     /* ⭐ the payment row and its entry are ONE transaction (B.recordPayment) — a refusal leaves nothing half-recorded */
     const out = await withEntity(e, async (h) => {
