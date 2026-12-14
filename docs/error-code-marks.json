@@ -1,5 +1,5 @@
 {
- "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
+ "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | not-an-error (a flag, warning, skip reason or gate outcome inside an answer that is not a refusal: no path sends it as an error status, so it is counted apart and never marked proven) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
  "unraised_unmarked_max": 91,
  "marks": {
   "ASSIGN_AT_CAPACITY": {
@@ -177,6 +177,78 @@
   "cash_basis_limit": {
    "mark": "api-only",
    "why": "A warning (200) the AU pack 1.0.9 eligibility() returns; lib/books-cash-ground.js carries it on the basis_ground ask of the PUT /api/governance/country-setup answer. The code literal lives in the engines pack, so no route scan finds it."
+  },
+  "BANK_MONTH_SIGNED": {
+   "mark": "not-an-error",
+   "why": "a warning in the flags list of a posted preview, answered 200 (lib/books-manual.js:521); no refusal or problem() carries it"
+  },
+  "LOOKS_LIKE_EARLIER": {
+   "mark": "not-an-error",
+   "why": "a warning on a posted entry, answered 200 (lib/books-event-guard.js:84); the entry is saved, so nothing is refused"
+  },
+  "OUTSIDE_MONTH_BEING_WORKED": {
+   "mark": "not-an-error",
+   "why": "an advisory warning of a prepare, never a refusal (lib/books-action.js:212, warningsOf)"
+  },
+  "BOOKS_PACK_VERSION_MISMATCH": {
+   "mark": "not-an-error",
+   "why": "a receipt attached to a read of a closed period, the figures stand (lib/books-pack-pin.js:103, lodgedCheck); answered 200"
+  },
+  "DSP": {
+   "mark": "not-an-error",
+   "why": "a folder code of the folder list (lib/folder-inventory.js:98), never an answer of a route"
+  },
+  "OK": {
+   "mark": "not-an-error",
+   "why": "the allowed verdict of the consent gate, may: true (lib/crm-groups.js:139, lib/privacy.js:502); a refusal is only made from may: false"
+  },
+  "OVERDUE": {
+   "mark": "not-an-error",
+   "why": "a gate outcome listed in a 200 segment answer (lib/crm-groups.js:94); the person is left out of the send, nothing is refused"
+  },
+  "NO_PHONE": {
+   "mark": "not-an-error",
+   "why": "a skip reason in a 200 segment send and its log (lib/crm-groups.js:371), never a status"
+  },
+  "CONSENT_UNREADABLE": {
+   "mark": "not-an-error",
+   "why": "a gate outcome recorded in the outbound log when consent cannot be read, nothing is sent (lib/whatsapp-out.js:195); not an HTTP status"
+  },
+  "POSTED_NOT_ACCEPTED": {
+   "mark": "not-an-error",
+   "why": "an exception row in the 200 answer of GET /api/books/bank/log (lib/bank-rec-log.js:208)"
+  },
+  "TARGET_CANNOT_HOLD": {
+   "mark": "not-an-error",
+   "why": "a skip reason of a 200 bulk hand-over and undo answer (lib/assign-holds.js:126,160, lib/crm-followups.js:387); the one that refuses is thrown under another code"
+  },
+  "CTP_DRAFT": {
+   "mark": "api-only",
+   "why": "needs a second installation (the other business's system) to provoke, so no single-shop screen walk meets it; raised through the chit send path"
+  },
+  "CTP_PEER_INACTIVE": {
+   "mark": "api-only",
+   "why": "needs a second installation whose system is switched off, so no single-shop screen walk meets it"
+  },
+  "CTP_REFUSED": {
+   "mark": "api-only",
+   "why": "needs a second installation that refuses the copy, so no single-shop screen walk meets it"
+  },
+  "INVALID_JSON": {
+   "mark": "api-only",
+   "why": "a body that does not parse (lib/knownerr.js:58), which no screen sends; the words are kept for a hand-made call"
+  },
+  "BOOKS_GRANT_PRESET_INVALID": {
+   "mark": "api-only",
+   "why": "lib/books-grant.js:132 stays as the belt; the body schema enum (lib/books-grants-contract.js) answers INVALID_INPUT 422 first, so no screen meets it"
+  },
+  "BOOKS_GRANT_POSTING_INVALID": {
+   "mark": "api-only",
+   "why": "lib/books-grant.js:105 stays as the belt; the body schema enum (lib/books-grants-contract.js) answers INVALID_INPUT 422 first, so no screen meets it"
+  },
+  "BY_UNKNOWN": {
+   "mark": "api-only",
+   "why": "lib/books-pl-columns.js:73 stays as the belt; the query bound oneOf month, quarter (lib/books-contract.js GET /pl) answers INVALID_INPUT 422 first, so no screen meets it"
   }
  },
  "why_lint_max": 13

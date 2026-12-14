@@ -71,6 +71,9 @@ function checkWords() {
     const spec = fault(status);
     check('faultOf: a refusal with status ' + status + ' keeps its status, its words and the screen\'s label (' + code + ')', spec.status === status && spec.code === code && sameValue(spec.legacy, { error: 'Add failed', message: 'Because.' }), spec);
   });
+  const finer = words.faultOf(Object.assign(new Error('At most 2 decimal places.'), { status: 400, code: 'PRICE_DECIMALS' }), { id: 'r1' }, 'Add failed');
+  check('faultOf: a price finer than its currency keeps status 400 and its own code PRICE_DECIMALS, the words unchanged', finer.status === 400 && finer.code === 'PRICE_DECIMALS' && finer.legacy.message === 'At most 2 decimal places.', finer);
+  check('the published refusals list PRICE_DECIMALS beside PRODUCT_BAD_REQUEST at 400', words.REFUSALS.some((row) => row.status === 400 && row.code === 'PRICE_DECIMALS') && words.REFUSALS.some((row) => row.status === 400 && row.code === 'PRODUCT_BAD_REQUEST'), words.REFUSALS);
   const server = fault(502, SECRET_SQL);
   check('faultOf: a 5xx from a library says nothing of its cause', server.status === 500 && server.code === 'INTERNAL' && !JSON.stringify(server).includes('vault'), server);
   const plain = words.faultOf(new Error(SECRET_SQL), { id: 'r1' }, 'List failed');
