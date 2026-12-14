@@ -2032,6 +2032,14 @@ Additive only: every old key, its order and the default first page stay. Both ro
 | `GET /api/books-grants/log` · `next` | text or null | the `?after=` cursor of the following (older) page of looks, null on the last page. Opaque: the moment of the last look kept (to the microsecond) and its log id, base64url. The order is `at DESC, log_id DESC`, so looks with the same moment are never missed or repeated. A cursor this list did not give is 400 `CURSOR_INVALID`. `limit` stays 50 by default, at most 200 |
 | `GET /api/books-grants/log` · `?after=` | the `next` of the last answer | new query word of the same route; absent = the newest page, as before |
 
+## GET /api/books/daybook · /ledger/:account · /cheques · GET /api/tax/ledger (?page= moves the rows; ACC-316, ACC-291, 14 Dec 2026)
+Additive: every old key and the default first page stay. One pager (lib/page-limit.js); `?after=` still wins over `?page=`.
+
+| Route / key | Shape | Meaning |
+|---|---|---|
+| `GET /api/books/daybook` · `GET /api/books/ledger/:account` · `?page=N` | integer from 2 | page N starts after the last entry of page N-1, in the same order and filter as the page (lib/books-store `pageAfterOf`: one row-number read, +1 statement on page 2 and later, none on page 1 or with `?after=`). A page past the end is empty with the true `total`, never page 1. The ledger's page opening and closing read from the same cursor. `page` was echoed and ignored before |
+| `GET /api/books/cheques` · `total` · `page` · `limit` · `next` (+ `capped`, `cap_note` past the maximum) | integers · `next` integer or null | the cheque list pages by `?page=` and `?limit=` (default and maximum 200, so a shop's list is as before); `total` is every cheque the list holds (the window count of the same statement, no second trip); `next` the `?page=` that follows, null on the last. `pdc_reminders` are read from the cheques on the page |
+| `GET /api/tax/ledger` · `total` · `page` · `limit` · `next` (+ `capped`, `cap_note`) | integers · `next` integer or null | only the `rows` list is paged (`?page=` `?limit=`, default and maximum 200, `lib/tax-ledger-page`). `output`, `itc`, `net`, `count`, `prior_period`, `reversed`, `not_in_books` and `expense_no_tax` are summed over EVERY row of the month and never from the page; GSTR-1 and GSTR-3B (`GET /api/tax/gstr`) read the whole month and are not paged. `total` is the month's row count: a month over 200 rows says so and `next` leads on |
 ## GET /api/session/lock · a staff seat is answered (14 Dec 2026, additive)
 | Route / key | Shape | Meaning |
 |---|---|---|
