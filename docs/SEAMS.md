@@ -9,34 +9,34 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 255 | `rows` | `crm.js` | still in them: |
+| 256 | `rows` | `crm.js` | still in them: |
 | 251 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 233 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 218 | `words` | `variant.browser.js` |  |
+| 219 | `words` | `variant.browser.js` |  |
 | 181 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
 | 163 | `item` | `bank-band.js` |  |
 | 157 | `money` | `bill-privacy.js` | the api's line money: |
 | 156 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 146 | `list` | `cap-flag.js` |  |
-| 141 | `entry` | `books-store.js` |  |
-| 136 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 142 | `entry` | `books-store.js` |  |
+| 135 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 124 | `pack` | `books-store-packs.js` |  |
+| 124 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 123 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 123 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 121 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 119 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 118 | `next` | `dayopen.js` | the next thing to do — |
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
-| 116 | `next` | `dayopen.js` | the next thing to do — |
 | 115 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
-| 110 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 111 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 107 | `again` | `signin-ui.js` |  |
 | 106 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 102 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 96 | `read` | `books-grant-asks.js` |  |
-| 94 | `count` | `money-check.js` | the count /health reads |
+| 95 | `count` | `money-check.js` | the count /health reads |
+| 94 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 93 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
-| 93 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 91 | `items` | `books-store.js` | PERF1: |
 | 91 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 91 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
@@ -55,12 +55,12 @@ of file each thing is; this says what already does the job.
 | 80 | `account` | `home-facts.js` | OMITTED: |
 | 79 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 77 | `named` | `bank-rec-log.js` | W15-71: |
+| 77 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 76 | `body` | `books-acting.js` | a write's body: |
 | 76 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
+| 76 | `shape` | `books-practice.js` | a client's practice row: |
 | 75 | `facts` | `bill-steps.js` | MY state_log — |
-| 75 | `shape` | `books-practice.js` | a client's practice row: |
-| 75 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
-| 75 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
+| 74 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 73 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 72 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 72 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
@@ -76,8 +76,8 @@ of file each thing is; this says what already does the job.
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 65 | `live` | `receivables.js` | the allocations that still count: |
 | 63 | `name` | `role-names.js` | the one word for the role |
+| 62 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 61 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
-| 61 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 60 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 60 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 58 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
@@ -93,10 +93,10 @@ of file each thing is; this says what already does the job.
 | 54 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 54 | `rate` | `convert.js` | A rate, with its evidence. |
 | 54 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
+| 53 | `entries` | `books-store.js` |  |
 | 53 | `hold` | `orders.js` |  |
 | 53 | `mine` | `crm.js` | `opt.removedOk`: |
 | 52 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
-| 52 | `entries` | `books-store.js` |  |
 | 52 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 52 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
