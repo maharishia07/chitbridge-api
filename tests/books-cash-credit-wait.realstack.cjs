@@ -29,7 +29,7 @@ const Books = require('../lib/books');
 
 const RUN = 'cw' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const ZONE = 'Australia/Sydney';
-const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' }, particulars: { basis: 'cash' } };
+const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: ZONE, tax: { registered: true, number: '12345679016', scheme: 'regular' }, particulars: { basis: 'cash', frequency: 'monthly' } }; /* the shop SAYS monthly (the stored answer the period states read), as the auditor's shops do */
 let n = 0;
 const ref = () => RUN + '-' + ++n;
 const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + tag;
@@ -38,6 +38,7 @@ const said = (r) => JSON.stringify([r.status, r.b]).slice(0, 400);
 const books = (token, path, o) => j('/api/books' + path, Object.assign({ token }, o || {}));
 const typed = (token, date, tag, price) => j('/api/books/events', { method: 'POST', token, body: { kind: 'expense', class: 'sundry_expense', date, paid_from: 'bank', client_ref: ref(), narration: 'Cash wait ' + tag, bill: { supplier_gstin: '98765432122', my_gstin: AU.tax.number, price_includes_tax: false, lines: [{ name: 'Purchase ' + tag, qty: 1, unit_price: price, gst_rate: 10 }] } } });
 const attach = (token, entry, seed) => j('/api/attachments', { method: 'POST', token, body: { entry_id: entry, name: 'tax-invoice.png', mime: 'image/png', data_base64: PNG(seed).toString('base64') } });
+const totalOf = (x) => (x && typeof x === 'object' ? Object.values(x).reduce((sum, v) => sum + Number(v || 0), 0) : Number(x));
 const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [b.code, b.id, b.box, b.key].map(String).includes(code)); return row ? Number(row.amount_minor != null ? row.amount_minor : row.value_minor) : null; };
 
 (async () => {
@@ -77,22 +78,24 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       return '1B ' + boxOf(octBefore, '1B') + ' waiting ' + waiting.tax_minor + '/' + waiting.count;
     });
     await kase('CASH-9', 'before the close, the BAS payable_minor and the To do still-to-pay (the close figure the To do and the overview read) are the same number, 8250', async () => {
-      const { withEntity } = require('../db'), StillOwed = require('../lib/books-still-owed');
+      const { withEntity } = require('../db'), StillOwed = require('../lib/books-still-owed'), Period = require('../lib/books-period');
       const shopRow = { country: 'AU', currency: 'AUD' }, pack = Books.packOf(shopRow, '2026-10-01');
       const still = await withEntity(shop.entity, (handle) => StillOwed.gstStillToPay(handle, shop.entity, shopRow, pack, { fy: '2026-27', period: 4, start: '2026-10-01', end: '2026-10-31' }, shopDayAt(0, ZONE)));
       expect(Number(still) === Number(octBefore.payable_minor) && Number(still) === 8250, 'still-to-pay ' + still + ' vs return ' + octBefore.payable_minor + ', hand 8250');
-      return 'return ' + octBefore.payable_minor + ' = still-to-pay ' + still;
+      const owed = await withEntity(shop.entity, async (handle) => (await Period.gstPayableAt(handle, shop.entity, shopRow, '2026-10-31', null)).payable_minor);
+      expect(Number(owed) === 8250, 'gstPayableAt (the owed figure the cash position reads) ' + owed + ', hand 8250: the same position as the BAS');
+      return 'return ' + octBefore.payable_minor + ' = still-to-pay ' + still + ' = owed ' + owed;
     });
     await kase('CASH-8', 'closing October: the close says payable 8250, the same as the return (two carried totals), and the credit-waiting claims are stored', async () => {
       const closed = ok(await j('/api/books/gst/close', { method: 'POST', token: shop.token, body: { period: OCT, frequency: 'monthly' } }), 'close October').b;
-      const payable = closed.payable_minor != null ? closed.payable_minor : (closed.out && closed.out.payable_minor);
+      const payable = totalOf(closed.payable_minor != null ? closed.payable_minor : (closed.out && closed.out.payable_minor));
       expect(Number(payable) === Number(octBefore.payable_minor), 'close payable ' + payable + ' vs return ' + octBefore.payable_minor + ' (develop: the close sets off 6750 of input)');
       return 'close payable ' + payable + ' = return ' + octBefore.payable_minor;
     });
     await kase('CASH-6', 'the tax invoice of C1 arrives after October is closed: October reads exactly as before; the period holding today claims it (1B 3000), the waiting credit falls to 2000', async () => {
       ok(await attach(shop.token, c1.entry_id, 61), 'C1 tax invoice attached after the close');
       const octAfter = await bas(OCT);
-      expect(boxOf(octAfter, '1A') === boxOf(octBefore, '1A') && boxOf(octAfter, '1B') === boxOf(octBefore, '1B') && Number(octAfter.payable_minor) === Number(octBefore.payable_minor), 'October moved: ' + JSON.stringify([boxOf(octBefore, '1B'), boxOf(octAfter, '1B'), octBefore.payable_minor, octAfter.payable_minor]));
+      expect(boxOf(octAfter, '1A') === boxOf(octBefore, '1A') && boxOf(octAfter, '1B') === boxOf(octBefore, '1B') && Number(octAfter.payable_minor) === Number(octBefore.payable_minor), 'October moved (period as listed: ' + JSON.stringify(((await table('2026-10-15')).periods || []).find((p) => p.period === OCT)) + '): ' + JSON.stringify([boxOf(octBefore, '1B'), boxOf(octAfter, '1B'), octBefore.payable_minor, octAfter.payable_minor]));
       const nowKey = await keyOf(shopDayAt(0, ZONE)), now = await bas(nowKey);
       expect(nowKey !== OCT && boxOf(now, '1B') === 3000, 'the period holding today (' + nowKey + ') has 1B ' + boxOf(now, '1B') + ', hand 3000 (C1 claimed there)');
       expect((now.credit_waiting || {}).tax_minor === 2000, 'waiting now ' + JSON.stringify(now.credit_waiting));
@@ -122,6 +125,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       const qShop = await freshShop(RUN + 'q', 'Cash wait Q', AU);
       ok(await j('/api/books/enable', { method: 'POST', token: qShop.token }), 'books on (Q)');
       const supplierOf = async (name) => { const s = ok(await j('/api/relationships/suppliers', { method: 'POST', token: qShop.token, body: { name: name + ' ' + RUN } }), name).b.supplier || {}; return s.supplier_identity_id || s.supplier_entity_id || s.party_id || s.id; };
+      { const r = await Books.postEntry(null, qShop.entity, { type: 'sale_bill', date: '2026-10-05', currency: 'AUD', party: null, source_chit_id: chit('0041'), by_rate: [{ rate: 10, taxable: 1000, gst: 100 }], paid: { cash: 1100 }, round_off: 0, source_ref: 'bill:' + RUN + ':qs' }); expect(r && !r.refused && !r.error, 'Q sale not posted'); }
       const s3 = await supplierOf('Q3 supplier'), s4 = await supplierOf('Q4 supplier');
       const put = (event) => Books.postEntry(null, qShop.entity, event);
       const typedAt = (date, tag, price, includes) => j('/api/books/events', { method: 'POST', token: qShop.token, body: { kind: 'expense', class: 'sundry_expense', date, paid_from: 'bank', client_ref: ref(), narration: 'Cash wait ' + tag, bill: { supplier_gstin: '98765432122', my_gstin: AU.tax.number, price_includes_tax: !!includes, lines: [{ name: 'Purchase ' + tag, qty: 1, unit_price: price, gst_rate: 10 }] } } });
@@ -138,15 +142,22 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       const read = readerOf(qShop.token), before = await read(OCT);
       expect(boxOf(before, '1B') === 1750, 'before the refund 1B ' + boxOf(before, '1B') + ', hand 1750 (Q1 750 + half of Q3 1000; Q2 and Q4 wait)');
       expect((before.credit_waiting || {}).tax_minor === 2750 && (before.credit_waiting || {}).count === 2, 'waiting before ' + JSON.stringify(before.credit_waiting));
-      const note = ok(await j('/api/books/events', { method: 'POST', token: qShop.token, body: { event: { kind: 'debit_note', supplier: s4, against_ref: 'Q4' + RUN, reason: 'rate', client_ref: RUN + '-dn', lines: [{ name: 'Price agreed lower', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'debit note against Q4').b;
+      const note = ok(await j('/api/books/events', { method: 'POST', token: qShop.token, body: { event: { kind: 'debit_note', supplier: s4, supplier_gstin: '98765432122', against_ref: 'Q4' + RUN, reason: 'rate', client_ref: RUN + '-dn', lines: [{ name: 'Price agreed lower', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'debit note against Q4').b;
       expect(note.ok, 'debit note ' + JSON.stringify(note).slice(0, 200));
       const after = await read(OCT);
       expect(boxOf(after, '1B') === 1750 && Number(after.refund_minor || 0) >= 0, 'after the refund 1B ' + boxOf(after, '1B') + ', hand 1750: a credit never claimed is not given back');
       expect((after.credit_waiting || {}).tax_minor === 2250 && (after.credit_waiting || {}).count === 2, 'waiting after ' + JSON.stringify(after.credit_waiting) + ', hand 2250');
+      const { withEntity } = require('../db'), Period = require('../lib/books-period');
+      const ledgerInput = Number((await pg.query("SELECT COALESCE(SUM(l.dr_minor - l.cr_minor), 0)::bigint AS n FROM journal_line l JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id WHERE l.entity_id = $1 AND a.role = 'gst_paid'", [qShop.entity])).rows[0].n);
+      const owed = await withEntity(qShop.entity, async (handle) => (await Period.gstPayableAt(handle, qShop.entity, { country: 'AU', currency: 'AUD' }, '2026-10-31', null)).payable_minor);
+      const closedQ = ok(await j('/api/books/gst/close', { method: 'POST', token: qShop.token, body: { period: OCT, frequency: 'monthly' } }), 'close October (Q)').b;
+      const closePay = totalOf(closedQ.payable_minor != null ? closedQ.payable_minor : (closedQ.out && closedQ.out.payable_minor));
+      console.log('       side by side after the refund: BAS payable ' + after.payable_minor + ' · close payable ' + closePay + ' · owed (gstPayableAt) ' + owed + ' · BAS waiting ' + after.credit_waiting.tax_minor + ' · ledger input-tax balance ' + ledgerInput + ' (Q1 750 + Q2 750 + Q3 2000 + Q4 2000 less the note 500 = 5000: the BAS claims 1750 of it, the rest waits or is unpaid)');
+      expect(Number(after.payable_minor) === 8250 && closePay === 8250 && Number(owed) === 8250, 'BAS / close / owed after the refund: ' + JSON.stringify([after.payable_minor, closePay, owed]) + ', hand 8250 each');
       return '1B ' + boxOf(before, '1B') + ' -> ' + boxOf(after, '1B') + ' waiting ' + before.credit_waiting.tax_minor + ' -> ' + after.credit_waiting.tax_minor;
     });
     await kase('CASH-10', 'the same entries on an ACCRUAL shop read exactly as before: 1A 10000, 1B 1750, waiting 5000 in 2 entries, payable 8250', async () => {
-      const acc = await freshShop(RUN + 'a', 'Accrual wait', Object.assign({}, AU, { particulars: {} }));
+      const acc = await freshShop(RUN + 'a', 'Accrual wait', Object.assign({}, AU, { particulars: { frequency: 'monthly' } }));
       ok(await j('/api/books/enable', { method: 'POST', token: acc.token }), 'books on (accrual)');
       const s = ok(await j('/api/relationships/suppliers', { method: 'POST', token: acc.token, body: { name: 'Accrual supplier ' + RUN } }), 'supplier').b.supplier || {};
       const sid = s.supplier_identity_id || s.supplier_entity_id || s.party_id || s.id;
@@ -160,7 +171,10 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       ok(await typedA('2026-10-17', 'C7', 75), 'C7');
       const got = await readerOf(acc.token)(OCT);
       expect(Number(got.payable_minor) === 8250 && boxOf(got, '1A') === 10000 && boxOf(got, '1B') === 1750 && (got.credit_waiting || {}).tax_minor === 5000 && (got.credit_waiting || {}).count === 2, 'accrual October: ' + JSON.stringify([boxOf(got, '1A'), boxOf(got, '1B'), got.payable_minor, got.credit_waiting && got.credit_waiting.tax_minor]));
-      return 'accrual 1A 10000 1B 1750 waiting 5000 payable 8250';
+      const { withEntity } = require('../db'), Period = require('../lib/books-period');
+      const owed = await withEntity(acc.entity, async (handle) => (await Period.gstPayableAt(handle, acc.entity, { country: 'AU', currency: 'AUD' }, '2026-10-31', null)).payable_minor);
+      expect(Number(owed) === 8250, 'accrual owed (gstPayableAt) ' + owed + ', hand 8250: equal to the BAS (develop reads the plain ledger balance, 3250)');
+      return 'accrual 1A 10000 1B 1750 waiting 5000 payable 8250 owed ' + owed;
     });
   } finally { await pg.end(); }
   finish('books-cash-credit-wait');
