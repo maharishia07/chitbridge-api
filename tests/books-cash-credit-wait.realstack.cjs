@@ -13,7 +13,7 @@
  *   CASH-9    every reader of the same October figure agrees BEFORE the close: the return's payable_minor (the BAS page and the cash-flow due line read it) = the To do's still-to-pay (books-still-owed gstStillToPay) = 8250
  *   CASH-L    a cash month closed BEFORE this fix (no claim row = legacy, every entry counted as filed): it reads as filed, and a tax invoice added later is NOT claimed a second time in the period holding today
  *   CASH-3/7/11 (a second cash shop, October, no sale): Q1 expense A$82.50 (GST 750) is claimed; Q2 expense A$82.51 (GST 750) waits (more than A$82.50); Q3 bill A$220.00 (GST 2000) part paid A$110.00 on 8 Oct, tax invoice
- *        attached: only the paid half counts (1000); Q4 bill A$220.00 (GST 2000) of a second supplier, paid in full 10 Oct, no invoice: waits. Before the refund 1B 1750, waiting 2750 (2 entries).
+ *        attached: only the paid half counts (1000); Q4 bill A$220.00 (GST 2000) of a second supplier, half paid 10 Oct, no invoice: waits (the books link a debit note to a bill only while the bill is open). Before the refund 1B 1750, waiting 2750 (2 entries).
  *        Then a debit note of A$55.00 (GST 500) against Q4: 1B stays 1750 (never a minus: a credit never claimed is never given back), waiting 2250 (2 entries).
  *   CASH-10   an ACCRUAL shop with the same entries as the first one (the bill C2 unpaid): 1A 10000, 1B 1750, waiting 5000 in 2 entries, payable 8250: the same figures as on cash and as develop reads them.
  *   CASH-5    C5 above is in 1B (the invoice was held in the same open period).
@@ -138,7 +138,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       ok(await attach(qShop.token, q3Entry.entry_id, 81), 'Q3 tax invoice attached');
       const q4 = await put({ type: 'purchase_bill', ref: 'Q4' + RUN, date: '2026-10-09', currency: 'AUD', party: s4, source_chit_id: chit('0022'), by_rate: [{ rate: 10, taxable: 200, gst: 20 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + ':q4' });
       expect(q4 && !q4.refused && !q4.error, 'Q4 not posted');
-      ok(await j('/api/books/payments', { method: 'POST', token: qShop.token, body: { party_id: s4, direction: 'out', amount_minor: 22000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: '2026-10-10', client_ref: RUN + 'q4pay', acknowledge: true } }), 'Q4 paid in full 10 Oct');
+      ok(await j('/api/books/payments', { method: 'POST', token: qShop.token, body: { party_id: s4, direction: 'out', amount_minor: 11000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: '2026-10-10', client_ref: RUN + 'q4pay', acknowledge: true } }), 'Q4 half paid 10 Oct (the debit note then settles the open half and is linked to the bill)');
       const read = readerOf(qShop.token), before = await read(OCT);
       expect(boxOf(before, '1B') === 1750, 'before the refund 1B ' + boxOf(before, '1B') + ', hand 1750 (Q1 750 + half of Q3 1000; Q2 and Q4 wait)');
       expect((before.credit_waiting || {}).tax_minor === 2750 && (before.credit_waiting || {}).count === 2, 'waiting before ' + JSON.stringify(before.credit_waiting));
@@ -157,6 +157,14 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       const closePay = totalOf(closedQ.payable_minor != null ? closedQ.payable_minor : (closedQ.out && closedQ.out.payable_minor));
       console.log('       side by side after the refund: BAS payable ' + after.payable_minor + ' · close payable ' + closePay + ' · owed (gstPayableAt) ' + owed + ' · BAS waiting ' + after.credit_waiting.tax_minor + ' · ledger input-tax balance ' + ledgerInput + ' (Q1 750 + Q2 750 + Q3 2000 + Q4 2000 less the note 500 = 5000: the BAS claims 1750 of it, the rest waits or is unpaid)');
       expect(Number(after.payable_minor) === 8250 && closePay === 8250 && Number(owed) === 8250, 'BAS / close / owed after the refund: ' + JSON.stringify([after.payable_minor, closePay, owed]) + ', hand 8250 each');
+      /* OBSERVED, not asserted: a supplier refund of a bill that was PAID IN FULL is posted by the books as credit on account, with no link to the bill, so no reader can tell which purchase it takes back */
+      const q5 = await put({ type: 'purchase_bill', ref: 'Q5' + RUN, date: '2026-10-21', currency: 'AUD', party: s3, source_chit_id: chit('0023'), by_rate: [{ rate: 10, taxable: 200, gst: 20 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + ':q5' });
+      expect(q5 && !q5.refused && !q5.error, 'Q5 not posted');
+      ok(await j('/api/books/payments', { method: 'POST', token: qShop.token, body: { party_id: s3, direction: 'out', amount_minor: 22000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: '2026-10-22', client_ref: RUN + 'q5pay', acknowledge: true } }), 'Q5 paid in full');
+      const q5Ref = (await pg.query('SELECT p.ref FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id WHERE p.entity_id = $1 AND e.source_ref = $2 AND p.ref = p.against_ref AND p.ref_kind = $3', [qShop.entity, 'chit:' + RUN + ':q5', 'bill'])).rows[0].ref;
+      const q5Before = boxOf(await read(OCT), '1B');
+      ok(await j('/api/books/events', { method: 'POST', token: qShop.token, body: { event: { kind: 'debit_note', date: '2026-10-25', supplier: s3, supplier_gstin: '98765432122', against_ref: String(q5Ref), reason: 'rate', client_ref: RUN + '-dn5', lines: [{ name: 'Refund', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'refund of the PAID waiting bill Q5');
+      console.log('       OBSERVED (cash, refund of a bill PAID in full that waits for its invoice): 1B ' + q5Before + ' -> ' + boxOf(await read(OCT), '1B'));
       return '1B ' + boxOf(before, '1B') + ' -> ' + boxOf(after, '1B') + ' waiting ' + before.credit_waiting.tax_minor + ' -> ' + after.credit_waiting.tax_minor;
     });
     await kase('CASH-10', 'the same entries on an ACCRUAL shop read exactly as before: 1A 10000, 1B 1750, waiting 5000 in 2 entries, payable 8250', async () => {
@@ -181,6 +189,12 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       ok(await j('/api/books/events', { method: 'POST', token: acc.token, body: { event: { kind: 'debit_note', date: '2026-10-20', supplier: sid, supplier_gstin: '98765432122', against_ref: String(c2Ref), reason: 'rate', client_ref: RUN + '-adn', lines: [{ name: 'Price agreed lower', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'debit note against the waiting bill (accrual)');
       const refunded = await readerOf(acc.token)(OCT);
       expect(boxOf(refunded, '1B') === 1750 && (refunded.credit_waiting || {}).tax_minor === 4500, 'accrual after the refund of a waiting purchase: 1B ' + boxOf(refunded, '1B') + ' waiting ' + JSON.stringify(refunded.credit_waiting && refunded.credit_waiting.tax_minor) + ', hand 1750 and 4500 (accrual, develop and branch alike)');
+      { const c3 = await put({ type: 'purchase_bill', ref: 'A3' + RUN, date: '2026-10-21', currency: 'AUD', party: sid, source_chit_id: chit('0033'), by_rate: [{ rate: 10, taxable: 200, gst: 20 }], paid: {}, round_off: 0, source_ref: 'chit:' + RUN + ':ac3' }); expect(c3 && !c3.refused && !c3.error, 'C3 not posted');
+        ok(await j('/api/books/payments', { method: 'POST', token: acc.token, body: { party_id: sid, direction: 'out', amount_minor: 22000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: '2026-10-22', client_ref: RUN + 'a3pay', acknowledge: true } }), 'C3 paid');
+        const c3Ref = (await pg.query('SELECT p.ref FROM party_item p JOIN journal_entry e ON e.entry_id = p.entry_id WHERE p.entity_id = $1 AND e.source_ref = $2 AND p.ref = p.against_ref AND p.ref_kind = $3', [acc.entity, 'chit:' + RUN + ':ac3', 'bill'])).rows[0].ref;
+        const a3Before = boxOf(await readerOf(acc.token)(OCT), '1B');
+        ok(await j('/api/books/events', { method: 'POST', token: acc.token, body: { event: { kind: 'debit_note', date: '2026-10-25', supplier: sid, supplier_gstin: '98765432122', against_ref: String(c3Ref), reason: 'rate', client_ref: RUN + '-adn3', lines: [{ name: 'Refund', qty: 1, unit_price: 50, gst_rate: 10 }] } } }), 'refund of the PAID waiting bill C3 (accrual)');
+        console.log('       OBSERVED (accrual, refund of a bill PAID in full that waits for its invoice): 1B ' + a3Before + ' -> ' + boxOf(await readerOf(acc.token)(OCT), '1B')); }
       return 'accrual 1A 10000 1B 1750 waiting 5000 payable 8250 owed ' + owed + '; after a refund of a waiting bill 1B ' + boxOf(refunded, '1B') + ' waiting ' + refunded.credit_waiting.tax_minor;
     });
   } finally { await pg.end(); }
