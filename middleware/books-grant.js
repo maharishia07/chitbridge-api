@@ -198,6 +198,7 @@ function unclassifiedGets(router) {
 
 /** THE ONE SEAT RULE lives in lib/delegation.js (area-neutral: the grant is the ceiling, the seat narrows within it); this door asks it for the area 'books' */
 const delegation = require('../lib/delegation');
+const registrationView = require('../lib/registration-grant-view'); /* ACC-449: the refusal sentences of the registration read and of adding a customer for a client */
 const AREA = 'books';
 const { seatKindOf, SEAT_CAPS } = delegation;
 /** the caps of this person under the grant of a KNOWN role (the ceiling LEVEL and the seat: mayActIn); with no role named, the SEAT alone (capsOf): a person-level pre-check, never a grant decision (syntheticOf applies the live grant's own ceiling) */
@@ -363,9 +364,17 @@ async function deniedAs(req, verdict) {
  */
 const PARTIES_READ_ONLY = "Read only for a firm seat: a conversation or a client's parties can be read, not changed. Nothing was done.";
 /** is this request one of the listed party reads: a GET on the exact paths of the delegation area 'parties' */
-const isPartyRead = (req) => req.method === 'GET' && delegation.areaOfPath(fullPathOf(req)) === 'parties';
+const isPartyRead = (req) => req.method === 'GET' && delegation.FIRM_READ_AREAS.has(delegation.areaOfPath(fullPathOf(req))); /* ACC-449: the party reads and the registration read are the same kind of door: one helper, the set of areas decides */
 /** is this request a write (any method but GET) on the party paths: refused read-only before it can reach a handler */
-const partyWrite = (req) => req.method !== 'GET' && delegation.areaOfPath(req.path) === 'parties';
+const partyWrite = (req) => req.method !== 'GET' && delegation.FIRM_READ_AREAS.has(delegation.areaOfPath(req.path));
+/** ACC-449: adding a customer for a client is refused in its own words (the path is outside every area, so the generic sentence would be the only one) */
+const walkInAdd = (req) => req.method !== 'GET' && /^\/api\/crm\/walk-ins\/add\/?$/.test(String(req.path));
+/** the refusal of a write a firm seat makes on a read-only area, or of adding a customer for the client → { code, words } | null (no header: null): the registration's sentence, the parties' sentence, the customer sentence */
+function firmWriteRefusal(req) {
+  if (req.headers[HEADER] === undefined) return null;
+  if (partyWrite(req)) return { code: 'BOOKS_FOR_READ_ONLY', words: delegation.areaOfPath(req.path) === 'registration' ? registrationView.READ_ONLY_WORDS : PARTIES_READ_ONLY };
+  return walkInAdd(req) ? { code: 'BOOKS_FOR_NOT_HERE', words: registrationView.NO_CUSTOMER_WORDS } : null;
+}
 
 /** the refusals that need no look at the grant → { code, words } | null: a seat that may not open a client's books, a Reports seat past its three reports, the adviser's import (the owner's until slice 3). Also resolves the role the request works under (req.books_role). */
 async function refusalBeforeLook(req) {
@@ -417,7 +426,8 @@ const grantsWrite = (req) => req.method !== 'GET' && req.method !== 'HEAD' && /^
 /** the app-level fence: X-Books-For on a path no grant area reaches is refused in words; a write on a party path is refused read-only; a path an area reaches passes on to its own front */
 function refuseElsewhere(req, res, next) {
   if (req.headers[HEADER] !== undefined && grantsWrite(req)) return problem(req, res, { status: 403, code: 'BOOKS_FOR_NOT_HERE', detail: BOOKS_FOR_NOT_HERE, legacy: { error: BOOKS_FOR_NOT_HERE, message: BOOKS_FOR_NOT_HERE } });
-  if (req.headers[HEADER] !== undefined && partyWrite(req)) return problem(req, res, { status: 403, code: 'BOOKS_FOR_READ_ONLY', detail: PARTIES_READ_ONLY, legacy: { error: PARTIES_READ_ONLY, message: PARTIES_READ_ONLY } });
+  const writeRefusal = firmWriteRefusal(req);
+  if (writeRefusal) return problem(req, res, { status: 403, code: writeRefusal.code, detail: writeRefusal.words, legacy: { error: writeRefusal.words, message: writeRefusal.words } });
   if (req.headers[HEADER] === undefined || delegation.grantReaches(roleOfHeader(req), delegation.areaOfPath(req.path))) return next(); /* the grant's areas decide: a path outside every area the grant reaches is refused (today the only area is books) */
   if (evidencePath(req.path)) { /* RC-11: the routes themselves put the grant front in (routes/chits GET /:chit_id/messages); only a GET gets this far */
     if (req.method === 'GET') return next();
