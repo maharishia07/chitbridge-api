@@ -12,18 +12,18 @@ of file each thing is; this says what already does the job.
 | 256 | `rows` | `crm.js` | still in them: |
 | 251 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 233 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 218 | `words` | `variant.browser.js` |  |
+| 219 | `words` | `variant.browser.js` |  |
 | 181 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
 | 163 | `item` | `bank-band.js` |  |
 | 157 | `money` | `bill-privacy.js` | the api's line money: |
 | 156 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 146 | `list` | `cap-flag.js` |  |
-| 141 | `entry` | `books-store.js` |  |
-| 136 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 142 | `entry` | `books-store.js` |  |
+| 135 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 124 | `pack` | `books-store-packs.js` |  |
+| 124 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 123 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 123 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
 | 121 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 119 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 118 | `next` | `dayopen.js` | the next thing to do — |
@@ -58,9 +58,9 @@ of file each thing is; this says what already does the job.
 | 77 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 76 | `body` | `books-acting.js` | a write's body: |
 | 76 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
+| 76 | `shape` | `books-practice.js` | a client's practice row: |
 | 75 | `facts` | `bill-steps.js` | MY state_log — |
-| 75 | `shape` | `books-practice.js` | a client's practice row: |
-| 75 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
+| 74 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 73 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 72 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 72 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
@@ -93,10 +93,10 @@ of file each thing is; this says what already does the job.
 | 54 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 54 | `rate` | `convert.js` | A rate, with its evidence. |
 | 54 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
+| 53 | `entries` | `books-store.js` |  |
 | 53 | `hold` | `orders.js` |  |
 | 53 | `mine` | `crm.js` | `opt.removedOk`: |
 | 52 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
-| 52 | `entries` | `books-store.js` |  |
 | 52 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 52 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |

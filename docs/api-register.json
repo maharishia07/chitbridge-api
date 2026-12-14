@@ -37234,7 +37234,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/tax.js",
    "line": 51,
-   "hash": "982fa58847fe59d3",
+   "hash": "f59aa2f62172060a",
    "does": "Signed-in shop with a month -> we total output tax, input credit and the net for that month with the rows behind them -> the monthly tax ledger.",
    "errors": {
     "count": 0,
@@ -37336,7 +37336,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-12 PR#1180 stage2: C11 10c read: GET /tax/ledger gains the additive dropped_why key (fixed sentences 'Bill X: it could not be read.', no error text relayed), declared in api-output-shapes; an unreadable expense chit is named in dropped instead of losing every ITC in silence; no refusal path or status changed; 13 columns true",
+    "signed_off_by_date": "cb-api 2026-12-14 PR(l1/gst-typed-purchase-reversal-fix-1214) RE-SIGN at f59aa2f62172060a (hash moved from 982fa58847fe59d3, 13/13 true): diff of routes/tax.js read: the handler's local me renamed shopId (every use follows, meParty untouched), the note sentence reworded (typed purchases are now added from the books); no key, gate, status or query changed. Output shape: reversed items now take invoice_day as optional (a take-back row of the typed-purchase reversal sums several purchases, no single day) and list credit_note, which the chit-path items already carried; the take-back item (chit_id, kind reversed_after_filed, credit_note, month, words) now fits the shape. Figures change in the answer (one credit-note row in the reversal month, table 4(B)(2)), shape otherwise unchanged; business rule is accounting/country's, not reviewed here. stage2 | prior: cb-api (independent reviewer, not the builder) 2026-11-12 PR#1180 stage2: C11 10c read: GET /tax/ledger gains the additive dropped_why key (fixed sentences 'Bill X: it could not be read.', no error text relayed), declared in api-output-shapes; an unreadable expense chit is named in dropped instead of losing every ITC in silence; no refusal path or status changed; 13 columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
