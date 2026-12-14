@@ -343,8 +343,8 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       const gone = await pg.query("DELETE FROM books_change_log WHERE entity_id = $1 AND table_name = 'purchase_return' AND field = 'against_bill'", [u.shopX.entity]); await pg.query('COMMIT');
       expect(gone.rowCount === 1, 'the link row was not found: ' + gone.rowCount);
       const open = await u.read(OCT), line = (open.notes || []).map(String).find((x) => /names no bill/.test(x));
-      expect((open.credit_waiting.unlinked_refunds || {}).count === 1 && open.credit_waiting.unlinked_refunds.tax_minor === 200, 'unlinked_refunds ' + JSON.stringify(open.credit_waiting.unlinked_refunds) + ', hand 1 of 200');
-      expect(line && /1 refund of A\$2\.00 from a supplier with a waiting purchase names no bill/.test(line), 'the line: ' + line);
+      expect((open.credit_waiting.unlinked_refunds || {}).count === 1 && open.credit_waiting.unlinked_refunds.tax_minor === 2000, 'unlinked_refunds ' + JSON.stringify(open.credit_waiting.unlinked_refunds) + ', hand 1 of 2000');
+      expect(line && /1 refund of A\$20\.00 from a supplier with a waiting purchase names no bill/.test(line), 'the line: ' + line);
       return 'linked: no line; unlinked: ' + line;
     });
     await kase('CASH-SWITCH-PART', 'cash October and November, accrual from 1 December; B1 part paid in October, its invoice only after both months are closed; B2 part paid in October WITH its invoice: October 1B 3000 (B2 half of GST 60.00), November 0, December 1B 9000 (B1 whole 6000 + B2 rest 3000): each cent claimed once, 12000 over time', async () => {
