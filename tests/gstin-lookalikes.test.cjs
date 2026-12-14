@@ -52,9 +52,15 @@ const placeFor = (buyer, shop) => states.placeOfSupplyOf({ number: numberOf(buye
 assert.deepStrictEqual(placeFor('97', '33'), { state: '97', source: 'customer', assumed: false }, 'books: a 97 buyer is known');
 for (const code of ['25', '28', '99', 'AB']) assert.strictEqual(placeFor(code, '33'), null, 'books: buyer ' + code + ' waits, it is never swapped for the shop');
 assert.strictEqual(states.buyerStateOf({ listed: 'Other Territory' }), '97', 'the list may say it by name');
+for (const listed of ['97', 'Other Territory']) assert.deepStrictEqual(states.placeOfSupplyOf({ listed, shopState: '33' }), { state: '97', source: 'customer', assumed: false }, 'books: the list says ' + listed + ', no number');
+assert.deepStrictEqual(states.placeOfSupplyOf({ given: '97', shopState: '33' }), { state: '97', source: 'given', assumed: false }, 'books: a person names 97');
+assert.strictEqual(states.placeOfSupplyOf({ given: '99', shopState: '33' }), null, 'books: a person names 99: it waits');
+assert.strictEqual(states.placeOfSupplyOf({ shopState: states.shopStateOf(numberOf('25')) }), null, 'books: a shop with an old 25 number and no buyer: it waits, no state is assumed');
+const { gstinStateOk } = require('../lib/profile');
+for (const [code, isState] of [['33', true], ['97', true], ['25', false], ['28', false], ['99', false]]) assert.strictEqual(gstinStateOk(numberOf(code)), isState, 'sign-up: ' + code);
 assert.strictEqual(tax.supplyType('97', '33'), 'inter', 'a 97 shop to a Tamil Nadu buyer: inter');
 assert.strictEqual(tax.supplyType('33', '97'), 'inter', 'a Tamil Nadu shop to a 97 buyer: inter');
 assert.strictEqual(tax.supplyType('97', '97'), 'intra', '97 to 97: inside one state');
 const profileSource = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'profile.js'), 'utf8');
 assert.ok(/return isStateCode\(stateOfGstin\(gstin\)\)/.test(profileSource) && !/=== '97'/.test(profileSource), 'sign-up asks the one rule, it keeps no list of its own');
-console.log('gstin-lookalikes: tally party state and till shop state, hand cases ok · 29 checks');
+console.log('gstin-lookalikes: tally party state and till shop state, hand cases ok · 39 checks');
