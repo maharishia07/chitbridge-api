@@ -289,7 +289,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/repeat/:id | repeat-supply | routes/repeat-supply.js:99 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/schemas/fields | schemas | routes/schemas.js:78 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/service/:chit_id | service | routes/service.js:80 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/session/lock | screen-lock | routes/screen-lock.js:93 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
+| GET | /api/session/lock | screen-lock | routes/screen-lock.js:101 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
 | GET | /api/signin/devices | signin | routes/signin.js:152 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/signin/provider/:key/callback | signin-provider | routes/signin-provider.js:190 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
 | GET | /api/signin/provider/:key/start | signin-provider | routes/signin-provider.js:126 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
@@ -637,9 +637,9 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/service/:chit_id/pause/:pause_id/end | service | routes/service.js:333 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/service/:chit_id/resolve | service | routes/service.js:244 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/service/:chit_id/respond | service | routes/service.js:222 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/session/pin | screen-lock | routes/screen-lock.js:106 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
-| POST | /api/session/pin/remove | screen-lock | routes/screen-lock.js:140 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
-| POST | /api/session/unlock | screen-lock | routes/screen-lock.js:155 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
+| POST | /api/session/pin | screen-lock | routes/screen-lock.js:115 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | yes | yes | no | yes |
+| POST | /api/session/pin/remove | screen-lock | routes/screen-lock.js:149 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
+| POST | /api/session/unlock | screen-lock | routes/screen-lock.js:164 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | yes | no | yes |
 | POST | /api/signin/ask | signin | routes/signin.js:1007 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
 | POST | /api/signin/logout | signin | routes/signin.js:109 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/signin/pin | signin | routes/signin.js:1011 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
@@ -733,7 +733,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | PUT | /api/products/:id/status | products | routes/products.js:1823 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | no | no | yes |
 | PUT | /api/quick-keys/screen-config/default | quick-keys | routes/quick-keys.js:144 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PUT | /api/service/:chit_id | service | routes/service.js:176 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
-| PUT | /api/session/pin | screen-lock | routes/screen-lock.js:122 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | no | no | yes |
+| PUT | /api/session/pin | screen-lock | routes/screen-lock.js:131 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | yes | no | no | yes |
 | PUT | /api/testing/cmdb/:ci | testing | routes/testing.js:1147 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 
 ## Endpoint cards
@@ -4407,7 +4407,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 ### screen-lock (cb-security, 5 of 5 with a description)
 
 **GET /api/session/lock** · screen-lock · cb-security · meets standard
-- does: Nothing in, an owner token -> we say whether a lock PIN is held, its length and the shop's idle minutes -> the lock facts.
+- does: Nothing in, an owner token -> we say whether a lock PIN is held, its length and the shop's idle minutes (a staff seat is told it holds no lock, the same words for every shop) -> the lock facts.
 - errors: 0 code(s) [-] · statuses 401, 403, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 2) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): - · callers: - · actions: -

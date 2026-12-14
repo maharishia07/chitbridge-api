@@ -293,12 +293,12 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
     if (pid && !UUID.test(pid)) return notAnId(req, res); /* FIN-86: an id that is not an id names no party: the shared 404, never the database */
     const migrated = await T.migrated(),
       mayEdit = isOwner(req);
-    const out = await withEntity(e, async (h) => {
-      const dflt = migrated ? await T.shopTerms(h, e) : {};
-      const events = migrated ? await (pid ? T.partyEvents(h, e, pid) : T.shopEvents(h, e)) : [];
+    const out = await withEntity(e, async (handle) => {
+      const dflt = migrated ? await T.shopTerms(handle, e) : {};
+      const events = migrated ? await (pid ? T.partyEvents(handle, e, pid) : T.shopEvents(handle, e)) : [];
       let party = null;
       if (pid) {
-        const row = await T.partyRow(h, e, pid, side, migrated);
+        const row = await T.partyRow(handle, e, pid, side, migrated);
         if (row)
           party = {
             party_id: pid,
@@ -1298,11 +1298,11 @@ const stampOfReq = (req) => Object.assign({ user: byOf(req), name: (req.identity
 // @does A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.
 router.post('/bank/statement-files', auth, noKey, editor, bankWriter, on, ...checked('POST /bank/statement-files'), async (req, res) => {
   try {
-    const e = ctx(req),
+    const entity = ctx(req),
       body = req.body || {};
     if (!body.account) return statementFail(req, res, bankStatementFile.refuse('Which bank account is this statement for? Pick one before it is kept.', 'ACCOUNT_NEEDED', 400));
-    const account = await withEntity(e, (handle) => bankAccountOf(handle, e, body.account));
-    res.status(201).json(await bankStatementFile.add(withEntity, e, account, curOf(req), body, stampOfReq(req)));
+    const account = await withEntity(entity, (handle) => bankAccountOf(handle, entity, body.account));
+    res.status(201).json(await bankStatementFile.add(withEntity, entity, account, curOf(req), body, stampOfReq(req)));
   } catch (err) {
     const box = bankStatementFile.verdictOf(err); /* the box's own refusals that are not a bad question, each with its status named here: the same file twice, a file over 6 MB, a type that is no statement, the box not ready or the file not kept */
     if (box && box.status === 409) return problem(req, res, { status: 409, ...statementBody(box) });
@@ -1313,22 +1313,22 @@ router.post('/bank/statement-files', auth, noKey, editor, bankWriter, on, ...che
   }
 });
 /** the statements box of one shop for a read: the page of files + the sign-off grid + the books' start, the unexplained list, the card clearing, and (asOf) the sign-off as at a day */
-async function statementFilesRead(req, handle, e, months, asked) {
-  const chart = await S.accounts(handle, e);
+async function statementFilesRead(req, handle, entity, months, asked) {
+  const chart = await S.accounts(handle, entity);
   const accounts = asked.map((key) => BANK_LOG.accountIn(chart, key)).filter((item, at, all) => item && all.indexOf(item) === at);
-  const box = await bankStatementPage.list(handle, e, { accounts, chart, months, limit: req.query.limit, after: req.query.after, q: req.query.q }); /* PG-4: always the page (no limit = the first 50), never the whole box */
-  const booksStart = await require('../lib/books-start').startOf(handle, e, await B.settingOf(handle, e)); /* PATTERN-A (W-15): the books' start, so the sign-off grid leaves out the months before it */
-  return Object.assign(box, { books_start: booksStart, unexplained: await BANK_LOG.unexplained(handle, e), card_unsettled: await require('../lib/books-card-clearing').unsettledCard(handle, e, chart, today(req), curOf(req)) }, req.query.asOf ? { signed_as_at: await BANK_LOG.signedAsAt(handle, e, dateQ(req.query.asOf), chart) } : {}); /* the practice list's own rule (newest sign-off per account, in its currency): one figure per account and per currency, never added across */
+  const box = await bankStatementPage.list(handle, entity, { accounts, chart, months, limit: req.query.limit, after: req.query.after, q: req.query.q }); /* PG-4: always the page (no limit = the first 50), never the whole box */
+  const booksStart = await require('../lib/books-start').startOf(handle, entity, await B.settingOf(handle, entity)); /* PATTERN-A (W-15): the books' start, so the sign-off grid leaves out the months before it */
+  return Object.assign(box, { books_start: booksStart, months_due: bankStatementPage.monthsDueOf(months, booksStart, today(req)), unexplained: await BANK_LOG.unexplained(handle, entity), card_unsettled: await require('../lib/books-card-clearing').unsettledCard(handle, entity, chart, today(req), curOf(req)) }, req.query.asOf ? { signed_as_at: await BANK_LOG.signedAsAt(handle, entity, dateQ(req.query.asOf), chart) } : {}); /* the practice list's own rule (newest sign-off per account, in its currency): one figure per account and per currency, never added across */
 }
 /** GET /bank/statement-files?accounts=<codes>&months=6&to=YYYY-MM[&limit=25&after=<cursor>&q=<search>][&asOf=YYYY-MM-DD → also signed_as_at: { asOf, accounts: [{ account_id, currency, period_to, statement_minor, books_signed_minor, unexplained_minor (absolute: the remainder after the timing items, NOT statement minus books), tied, made_at }] } = the sign-off of each account on or before that day, newest period end first (the ONE rule, LATEST_SQL)] (the files are ALWAYS a page, newest first: limit 1 to 200, none asked = 50; lib/bank-statement-page; the cells and the count always cover the whole window) → { currency, today, months, books_start ('YYYY-MM-DD' | null: the day the books start, lib/books-start; a month whose last day is before it is "before your books", never a sign-off to do), card_unsettled: { threshold_days, accounts: [{ account_id, code, name, currency, balance_minor, aged_minor, since, age_days }] } (P2-11: card takings unsettled beyond threshold_days, oldest first in first out; empty when none), accounts: [{ account_id, code, name, label }], cells: [{ account_id, month, missing, file_ids }], unexplained: { accounts: [{ account_id, currency, unexplained_minor, to }], by_currency: [{ currency, unexplained_minor, to }], currency, unexplained_minor, to, count } (the newest sign-off of each account: the practice list's own rule), files: [{ id, account_id, label, period_from, period_to, name, size, source, overlaps, by_name, by_firm, for_client, added_at, read_at, reads }], older } — the page's own bank list names the accounts; a month with no file reads missing. Two reads. */
 // @does A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.
 router.get('/bank/statement-files', auth, noKey, on, ...checked('GET /bank/statement-files'), async (req, res) => {
   try {
-    const e = ctx(req),
+    const entity = ctx(req),
       months = bankStatementFile.windowOf(req.query, today(req)),
       asked = textOf(req.query.accounts, { trim: false }).split(',').map((item) => item.trim()).filter(Boolean).slice(0, 60);
-    if (await costBlindStops(req, res, e)) return;
-    const out = await withEntity(e, (handle) => statementFilesRead(req, handle, e, months, asked));
+    if (await costBlindStops(req, res, entity)) return;
+    const out = await withEntity(entity, (handle) => statementFilesRead(req, handle, entity, months, asked));
     res.json(Object.assign({ currency: curOf(req), today: today(req), may: { write: require('../lib/access').mayWrite(req), post: postVerdict(req) } /* W26: the Bank page draws Add / Match / Sign off from what the server says this seat may do */ }, out)); /* today = the shop's day (the one clock), so a month not over yet is told by the server's day, never the browser's */
   } catch (err) {
     const box = bankStatementFile.verdictOf(err);
@@ -1340,11 +1340,11 @@ router.get('/bank/statement-files', auth, noKey, on, ...checked('GET /bank/state
 // @does A kept statement's id in -> we serve its bytes and record who opened it -> the file.
 router.get('/bank/statement-files/:id/file', auth, noKey, on, ...checked('GET /bank/statement-files/:id/file'), async (req, res) => {
   try {
-    const e = ctx(req),
+    const entity = ctx(req),
       id = String(req.params.id);
-    if (await costBlindStops(req, res, e)) return;
+    if (await costBlindStops(req, res, entity)) return;
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such statement.');
-    const out = await bankStatementFile.open(withEntity, e, id, req.query.use === 'read' ? 'read' : 'download', stampOfReq(req));
+    const out = await bankStatementFile.open(withEntity, entity, id, req.query.use === 'read' ? 'read' : 'download', stampOfReq(req));
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such statement in this shop.');
     require('../lib/attachment-send').sendBlob(res, out.file, { cache: 'private, no-store' });
   } catch (err) {
