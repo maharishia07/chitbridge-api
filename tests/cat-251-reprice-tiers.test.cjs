@@ -13,7 +13,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
-require.cache[require.resolve(path.join(__dirname, '..', 'db'))] = { exports: { query: async () => ({ rows: [] }), withEntity: async (_id, fn) => fn({ query: async () => ({ rows: [] }) }) } };
+require.cache[require.resolve(path.join(__dirname, '..', 'db'))] = { exports: { query: async () => ({ rows: [] }), withEntity: async (_id, fn) => fn({ query: async () => ({ rows: [] }) }), onEntity: async (_id, _db, fn) => fn({ query: async () => ({ rows: [] }) }) /* ACC-323: reprice asks lib/invoice-issued first; no header row = not issued */ } };
 const stub = (file, exports) => (require.cache[require.resolve(path.join(__dirname, '..', 'lib', file))] = { id: file, filename: file, loaded: true, exports });
 
 const RICE = { name: 'Rice', price: { amount: 100, currency: 'INR' }, pricing_kind: 'tiered', pricing_tiers: [{ qty: 10, price: 80 }] };

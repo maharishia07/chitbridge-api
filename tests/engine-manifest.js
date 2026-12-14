@@ -216,10 +216,7 @@ const INFRA_LIBS = [
   'async-routes.js', 'process-faults.js', 'screen-words.js', /* W-50: pack words on their way to a screen (research notes dropped); no money, tax or rule */ 'bank-line-once.js', /* B2: one bank line, one sale: the seller's earlier bill from the same bank line, and the 409 (no money worked here) */ 'bank-source-ref.js', /* R7-07/SRC-1: which bank line an entry was posted from (ref text, JS + SQL form); no money, tax or rule */ 'profilemap.js', /* red1128: the one-line door engines v1.107.0 country.js requires for the adopted profile-map.js (lib/profilemap.js) */
   /* C11 10b/10d (2026-11-12): input-shape and wording helpers of the chit routes (RAIL-79 dispute sentence, RAIL-177/81 send lines, RAIL-135 list filters) and the one team-membership reader (ORD-80). Each decides no money, tax or rule. */
   'business-status.js', // R2-03: whether a business is erased or closed — the one read the auth judge and the sign-in door share
-  'dispute-alert.js',
-  'line-shape.js',
-  'list-filters.js',
-  'team-member.js',
+  'dispute-alert.js', 'line-shape.js', 'list-filters.js', 'team-member.js',
   /* SHARED-CHECKS 0a (2026-11-09): the schema fragments a route names for a quantity, minor-unit amount, day, text, page and list bound (ceilings read off chit-ceiling). Decides no money, tax or rule. */
   'bounds.js',
   /* CUR-1 (2026-11-09, ACC-331/332): which cells of a bill or a journal can carry a currency and the one refusal of another currency (lib/money.assertSameCurrency decides). Decides no money rule. */
@@ -233,23 +230,15 @@ const INFRA_LIBS = [
   /* sit/run6 (SIT network work, 2026-10-25): plumbing of the network between installations (certificates, membership, the master's pulls, the installer's one-time token),
      the search Here and There (NET-39) and its local read, a far shop's catalogue read, the one message-size limit, and the repair of copies that arrived before RAIL-107.
      No money, no tax, no rule of the rail: each reads or carries what the rail already decided. */
-  'netcert.js',
-  'netmember.js',
-  'netsync.js',
-  'installer-token.js',
-  'network-search.js',
-  'business-search.js',
-  'remote-catalogue.js',
-  'message-limit.js',
-  'ctp-repair.js',
+  'netcert.js', 'netmember.js', 'netsync.js', 'installer-token.js', 'network-search.js', 'business-search.js', 'remote-catalogue.js',
+  'message-limit.js', 'ctp-repair.js',
   'ctp-arrival.js',        // R3-03: builds the receiving door's copy of an arriving chit (direction, role, status, log row) from rail-actions — plumbing of routes/ctp.js, the rules stay in rail-actions
   /* RAIL-101: adds a business that lives on another installation, by address (asks the far end, writes the local party row) — database plumbing over the CTP seams, not a rule of the platform. (2026-10-25) */
   'remote-party.js',
   /* API-1 slice 1a: the one error body every route and the server answer with (RFC 9457 plus our code) — HTTP plumbing, not a rule of the platform. (2026-10-22) */
   'problem.js',
   /* S7 (2026-10-30): the API-key list and the counter register on an entity, moved out of routes/keys.js and routes/counters.js — per-shop state in policy_flags, no rule of the platform. */
-  'api-keys.js',
-  'counters-store.js',
+  'api-keys.js', 'counters-store.js',
   /* API-4 sweep: the contract of the ledger, tax and invoice routes (their OpenAPI operations and the words of their refusals) and the kit that builds an area's operations — the contract of a door, not a rule of the platform. (2026-10-23) */
   'contract-kit.js',
   /* API-1 output allow-list (S34): the filter that keeps a success answer to the keys its closed schema lists — HTTP plumbing, not a rule of the platform. (2026-10-23) */
@@ -258,9 +247,7 @@ const INFRA_LIBS = [
   'books-grant.js', 'books-grants-contract.js', 'books-may.js', 'books-may-contract.js', /* REQ-ACTION-GRANT: what a seat may do on four screens (gate predicates and the read's contract); no money, tax or rule */ 'books-action.js', 'books-actions-contract.js', /* ACC-176b: the adviser's maker-checker steps (a store-side record of who prepared, reviewed and accepted) and its contract: infra around the one posting writer, no rule of the platform */
   'tax-contract.js',
   /* API-4 sweep, marketing: the contracts of the Marketing, offer-service, network-offers and combo-templates routes (their OpenAPI operations and the words of their refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
-  'marketing-contract.js',
-  'offers-contract.js',
-  'combo-templates-contract.js',
+  'marketing-contract.js', 'offers-contract.js', 'combo-templates-contract.js',
   /* API-4 sweep: the contract of the governance routes (their OpenAPI operations and the words of their refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
   'governance-contract.js',
   /* API-4 sweep, till: the counter routes' OpenAPI operations and the words of their refusals — the contract of a door, not a rule of the platform. (2026-10-23) */
@@ -268,9 +255,7 @@ const INFRA_LIBS = [
   /* API-4 sweep, the proposal doors: their OpenAPI operations (closed bodies and answers) and the library refusals they publish — the contract of a door, not a rule of the platform. (2026-10-25) */
   'chit-proposals-contract.js',
   /* API-4 sweep, finance: the contract of the folders, Home-facts and pricing routes (their OpenAPI operations and the words of their refusals) — the contract of a door, not a rule of the platform. (2026-10-23) */
-  'folders-contract.js',
-  'facts-contract.js',
-  'pricing-contract.js',
+  'folders-contract.js', 'facts-contract.js', 'pricing-contract.js',
   /* API-4 sweep, chits: the contract of the chit routes (their OpenAPI operations and the words of their refusals) — the contract of a door, not a rule of the rail: sending, sealing and the status writer are not in it. (2026-10-23) */
   'chits-contract.js',
   'chits-input.js', 'chits-parts.js', 'chits-cancel-flag.js',
@@ -325,10 +310,7 @@ const INFRA_LIBS = [
   /* API-4 stage-2 sweep, the authority forms: the contract of routes/forms.js (its OpenAPI operations and the words of its refusals) — the contract of a door, not a rule of the platform. tests/api-problem-forms.test.cjs (2026-10-23) */
   'forms-contract.js',
   /* Lane B2 small files 1 (#700, 2026-11-04): the contracts of routes/adopt.js, routes/people.js and routes/csp-report.js — the contract of a door, not a rule of the platform */
-  'adopt-contract.js',
-  'people-contract.js',
-  'csp-report-contract.js',
-  'plumbing-contract.js',
+  'adopt-contract.js', 'people-contract.js', 'csp-report-contract.js', 'plumbing-contract.js',
   /* Lane B2 (4 Nov 2026): the contract of routes/network-offers.js (its OpenAPI operations and the words of its refusals) — the contract of a door, not a rule of the platform */
   'network-offers-contract.js',
   /* Lane B2 (4 Nov 2026): the contract of routes/signin.js — the contract of a door, not a rule of the platform */
@@ -360,7 +342,7 @@ const INFRA_LIBS = [
   'books-manual-invoice.js' /* W-17: a keyed sales invoice and supplier bill through the one events door; the tax is the engine's, infra */,
   'books-manual-tax-ledger.js' /* NW-L-02: the one check of a typed journal against the shop's registration, reads the chart and the shop, infra */, 'books-store.js', 'books-person.js' /* V2-03: who made an entry, stamped on the one insert, infra */, 'books-store-sql.js', 'books-pl-class.js', 'books-day-sales.js' /* DRIFT: the Day book's per-day SQL columns, store-side, infra */, 'books-store-late.js', /* ONE-FIGURE RC2: the one read of tax entries posted after a close: store-side, infra */ 'books-nightly.js', 'books-pack.js', 'books-assets.js', 'books-period.js', 'books-manual.js', 'books-bank-tax.js', 'books-bank-return.js' /* a refund to a customer from a bank line: store-side door over the engine return event, infra */, 'bank-pay-needs.js', /* BB-P1-3: a bank line to a party with no account or bill is asked: store-side door, no engine logic */ 'books-year-past.js', 'books-year-reopen.js', 'ledger-months.js', /* ACC-381: the ledger's month bands, one SQL read, no rule of its own */ 'books-evidence-attach.js', /* 2026-11-20: store-side books doors (lock-date reopen, receipt on an entry): infra, no engine logic */
   /* [BOOKS v2] the repeating entries (b281 store + the daily sweep) and the To-do feed — SQL, the clock and counting; every figure is an engine's or the books' (2026-10-03) */
-  'books-recurring.js', 'books-todo.js', 'books-no-lines.js' /* ACC-NOLINES-1: the one check and one sentence for a bill with no lines (reads an invoice, says words) */, 'books-todo-order.js' /* W-14: the To do's late → soon → tidy order, split out of books-todo.js */, 'books-todo-return-owed.js' /* CW3-02: the tax-still-to-pay row, split out of books-todo.js; the pack's words and calendar, no rule here */, 'books-still-owed.js' /* FIG-GST-STILL-OWED: the one still-to-pay number of a tax month; reads books-period, no rule here */, 'books-keyed-sum.js' /* the one keyed-sum fold (follow-up total, needs header, over-60 pair); decides no fact */, 'books-fx-payment.js', 'books-payment-outcome.js' /* FIN-146: the sign and the sentence of a payment's outcome, split out of books.js; the figures are passed in */, 'books-waits.js', 'books-locked-wait.js', 'books-waiting-row.js', 'books-bill-order.js',
+  'books-recurring.js', 'books-todo.js', 'books-no-lines.js' /* ACC-NOLINES-1: the one check and one sentence for a bill with no lines (reads an invoice, says words) */, 'books-todo-order.js' /* W-14: the To do's late → soon → tidy order, split out of books-todo.js */, 'books-reason.js' /* ACC-210: the one trim, the one length and the one " — " reader of a reopen's reason; pure text, no rule */, 'books-todo-record.js' /* L1-ACC-285: the To do row for waits that ask the owner to record; one count, no rule */, 'books-todo-return-owed.js' /* CW3-02: the tax-still-to-pay row, split out of books-todo.js; the pack's words and calendar, no rule here */, 'books-still-owed.js' /* FIG-GST-STILL-OWED: the one still-to-pay number of a tax month; reads books-period, no rule here */, 'books-keyed-sum.js' /* the one keyed-sum fold (follow-up total, needs header, over-60 pair); decides no fact */, 'books-fx-payment.js', 'books-payment-outcome.js' /* FIN-146: the sign and the sentence of a payment's outcome, split out of books.js; the figures are passed in */, 'books-waits.js', 'books-locked-wait.js', 'books-waiting-row.js', 'books-bill-order.js',
   /* [CB FINANCE F3] the cash position: gathers the five sources (one query each) and projects the engines' figures day by day — the dues are CBReceivables', the balance CBLedger's, GST CBPosting's set-off; the only rule of its own is "the first day below zero" (2026-10-12) */
   'books-cashflow.js', 'books-cashflow-series.js' /* the series steps of project (day items, running balance, uncounted block): the figures are the engines', no rule */, 'books-side-items.js', /* SPEED 1129: which party items a control account's reader loads (open documents from today, every row for a past day): a choice of rows, no figure */
   'repeat-supply.js',   /* RI1: the repeat-supply agreement beside the chit — bound to the table (b303), the chit's own send path and the status writer */
@@ -374,7 +356,7 @@ const INFRA_LIBS = [
   /* [CB Sides] the two panels' read (sides: SQL + the reuses) and the impact walk shared with raida.walk (impact: pure graph rule, used by the register and the panel) (2026-10-09) */
   'sides.js', 'impact.js',
   /* [CB CRM] the party read model (assembled from the two lists, nothing stored) and the log / follow-up stores with their nightly sweep — SQL and the bell, no pure rule */
-  'crm.js', 'crm-books-activity.js', 'party-key.js', 'books-bill-days.js', 'crm-party-money.js', 'crm-followups.js', 'memberships.js', 'crm-calls.js', 'crm-leads.js', 'crm-groups.js', 'marketing-results.js', 'offer-books.js',   /* T3-P2-CRM: segments & groups counted from lib/crm's rows, the group writes, the group send — SQL + the one gate, not an engine */
+  'crm.js', 'crm-books-activity.js', 'crm-bills.js', 'party-key.js', 'books-bill-days.js', 'crm-party-money.js', 'crm-followups.js', 'memberships.js', 'crm-calls.js', 'crm-leads.js', 'crm-groups.js', 'marketing-results.js', 'offer-books.js',   /* T3-P2-CRM: segments & groups counted from lib/crm's rows, the group writes, the group send — SQL + the one gate, not an engine */
   'shop-day-ahead.js',   /* AT-F-04: is a typed date past the shop's today (shop clock + zone) */
   'privacy.js',   /* CO1: consent rows (b306) + the request register (b307) — SQL through the CRM's handle; the gate (mayMessage) is pure but tiny, not an engine */   /* L3: leads from a CSV — SQL over the lists + the one phone helper; the pure half (normalise · plan) is tested, not an engine */
   /* maps journal entries onto the Tally adapter's builders for the pack — writes no Tally XML of its own (critic M7) */
@@ -384,8 +366,7 @@ const INFRA_LIBS = [
      trigger. (2026-09-28, external review §23) */
   'knownerr.js',
   /* the ONE sentence for a part that waits for a database update (503 not migrated): wording only, no rule (API-STANDARD S8a) */
-  'not-migrated.js',
-  'input-hygiene.js',
+  'not-migrated.js', 'input-hygiene.js',
   /* API-25: the router-level guard for a uuid path id (404 in the one error shape); transport shape, no business rule (12 Nov 2026) */
   'id-guard.js',
   /* E01: the body budget per route, the request deadline and the statement deadline — transport limits, read from env;
@@ -707,8 +688,7 @@ const ENGINE_OTHER = [
      else's FORMAT is our own logic, and this one is ours because the npm readers were not safe to take. */
   'xlsx-read.js',
   /* ⭐ [TILL-115] — and the writer: the catalogue and its masters, generated FROM the database */
-  'xlsx-write.js',
-  'offers-engine.js',
+  'xlsx-write.js', 'offers-engine.js',
   /* ⚠️ NOT infra, and the difference matters. testnews.js ANNOUNCES; this one DECIDES — what state a finding
      is in, from its own history. That is a rule, and a rule is an engine: swap it and the board, the screen
      and the report all change their minds together, which is exactly why it is one file. (2026-09-13) */
@@ -818,8 +798,7 @@ const ENGINE_OTHER = [
   'ctpquery.js',
   /* sit/run6 (RAIL-106, 2026-10-25): the rail's own decisions across installations: the return path (a status, message, dispute or proposal told to the far side and
      applied there through the same writers) and the ONE proposal mechanism (rounds, counters, change orders). CB's rules, not plumbing. */
-  'ctpreturn.js',
-  'chit-proposal.js',
+  'ctpreturn.js', 'chit-proposal.js',
   'invoice-issued.js',   /* ACC-192: what "issued" means for an invoice, and the one refusal of a money change on it */
   'invoice-lease.js', /* CTR-213 (ACC-192 S2): the block of invoice numbers a counter leases from the issuer's one counter, and the day close of what became of each number */
   'price-note.js',    /* ACC-192 1b + 2: the credit or debit note an accepted price change on an issued invoice issues (changed lines only, one direction, idempotent, through the one send path) */
