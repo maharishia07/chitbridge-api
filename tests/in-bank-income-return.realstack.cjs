@@ -106,6 +106,8 @@ async function main() {
     ok('the shop is told what is counted: typed_in_return 4 entries, taxable 369,661 minor, CGST 16,635, SGST 16,635, IGST 33,269; nothing is named', after.counted && after.counted.entries === 4 && after.counted.taxable_minor === 369661 && after.counted.tax_minor.cgst === 16635 && after.counted.tax_minor.sgst === 16635 && after.counted.tax_minor.igst === 33269 && !after.notice, JSON.stringify([after.counted, after.notice]));
     const cb = after.one.body && after.one.body._cb;
     ok('the file does not count them as issued invoices (_cb.summary.invoices 0)', cb && cb.summary && cb.summary.invoices === 0, JSON.stringify(cb && cb.summary));
+    const told = (snapshot) => (((snapshot.one.body && snapshot.one.body._cb) || {}).warnings || []).filter((line) => /Table 13 \(documents issued\) lists no documents/.test(String(line)));
+    ok('a month with bank receipts only: the file says ONCE that Table 13 lists no documents and the portal will not accept it; the empty month before them says nothing', told(after).length === 1 && told(first).length === 0, JSON.stringify([cb && cb.warnings, first.one.body && first.one.body._cb && first.one.body._cb.warnings]));
     const rates = await ratesOfIncome(M);
     ok('the books carry the rate on the income line and the tax lines: every one is 18 (none blank)', rates.length === 4 && rates.every((r) => /=18x\d+$/.test(r)), JSON.stringify(rates));
 
