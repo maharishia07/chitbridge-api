@@ -5288,7 +5288,10 @@
     "items": 0,
     "note": null
    },
-   "optional": []
+   "optional": [],
+   "also_optional": [
+    "payee_id"
+   ]
   },
   "POST /api/books/fx-rates": {
    "status": 201,
@@ -6191,7 +6194,8 @@
     "lines[].party"
    ],
    "also_optional": [
-    "lines[].party"
+    "lines[].party",
+    "payee_id"
    ]
   },
   "POST /api/books/recurring": {
