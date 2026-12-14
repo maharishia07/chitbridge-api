@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 260 | `rows` | `crm.js` | still in them: |
-| 252 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 253 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 234 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 220 | `words` | `variant.browser.js` |  |
 | 184 | `answer` | `availability.js` | from March; then nearest. |
@@ -52,7 +52,7 @@ of file each thing is; this says what already does the job.
 | 82 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 82 | `failed` | `service.js` | what every catch answers: |
 | 81 | `account` | `home-facts.js` | OMITTED: |
-| 79 | `record` | `access-events.js` |  |
+| 80 | `record` | `access-events.js` |  |
 | 79 | `named` | `bank-rec-log.js` | W15-71: |
 | 79 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 78 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
