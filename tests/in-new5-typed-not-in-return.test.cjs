@@ -10,8 +10,8 @@
  * Run: node tests/in-new5-typed-not-in-return.test.cjs
  * CARD      14-accounting/gst-returns
  * UNIT      lib/offrail-itc.js (noticeFor, leftOutFrom) · lib/tax-copy-words.js (typedNotice) · lib/tax-copy.js · lib/tax-lines.js
- * @guard
  */
+// @guard
 'use strict';
 const path = require('path');
 const API = path.join(__dirname, '..');
