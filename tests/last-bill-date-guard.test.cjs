@@ -12,7 +12,7 @@ for (const f of files) {
   text.split(/\r?\n/).forEach((line, i) => { if (/max\s*\(\s*(\w+\.)?created_at\s*\)/i.test(line) && /party_item/i.test(line)) bad.push(path.relative(root, f) + ':' + (i + 1)); });
 }
 assert.deepStrictEqual(bad, [], 'a last-bill date read from created_at (the recording day), use doc_date: ' + bad.join(', '));
-const crm = fs.readFileSync(path.join(root, 'routes', 'crm.js'), 'utf8');
+const crm = fs.readFileSync(path.join(root, 'lib', 'crm-bills.js'), 'utf8'); /* the record's ledger-bill reader (moved out of routes/crm.js with CRM-34's follow-up) */
 assert.ok(/max\(COALESCE\(doc_date, created_at::date\)\)[^`]*party_item/.test(crm), 'billsInLedger must read the newest doc_date');
 console.log('last-bill-date-guard: ' + files.length + ' files scanned');
 console.log('2 checks');

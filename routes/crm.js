@@ -126,7 +126,7 @@ function billsInChits(rows) {
   return { n: times.length, last: newest };
 }
 /** the ledger's bills for this party on the caller's handle, a missing table read as none → { n, last }. `last` is the newest BILL DATE (doc_date), never the day it was recorded (created_at): a bill keyed in on 29 Nov for 12 Oct is a 12 Oct bill (CIR-R8-15, P-C). A row with no doc_date falls back to its recording day. */
-const billsInLedger = (h, owner, partyId) => require('../lib/customer-groups').billsOfParty(h, owner, partyId);
+const billsInLedger = (h, owner, partyId) => require('../lib/crm-bills').billsOfParty(h, owner, partyId);
 /** a customer's programme points (reward-store, the same reader the customer's own pane uses), or null: not a customer, no programme, or the table not there yet */
 async function pointsOf(owner, party) {
   if (!party.roles.customer) return null;
