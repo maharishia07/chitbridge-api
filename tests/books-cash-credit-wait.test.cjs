@@ -83,6 +83,12 @@ t('held once: the close holds back the expense only; the bill is held by pending
   assert.strictEqual(W.holdBackAt(position, '2026-10-31'), 900);
   assert.strictEqual(W.holdBackAt({ currency: 'AUD', entries: [entry('e1'), entry('e3')] }, '2026-10-31'), 1800, 'accrual: no documents, both held back, as before');
 });
+t('refund: a waiting bill whose return took back 5.00 of its 9.00 is held at 9.00 by the engine, so the close gives back 5.00 (the ledger holds 4.00); an expense is held at its net by holdBackAt and gives nothing back', () => {
+  const position = { currency: 'AUD', entries: [entry('e1', { net_minor: 400 }), entry('e3', { net_minor: 400 })], document_entries: new Set(['e1']) };
+  assert.strictEqual(W.documentReturnsAt(position, '2026-10-31'), 500);
+  assert.strictEqual(W.holdBackAt(position, '2026-10-31'), 400);
+  assert.strictEqual(W.documentReturnsAt({ currency: 'AUD', entries: position.entries }, '2026-10-31'), 0, 'accrual: no documents');
+});
 t('IN, AE and NZ: no pack of theirs carries creditWaits, so no position is read and nothing is told or moved (AU does)', () => {
   const Books = require('../lib/books');
   const has = (country, currency) => !!W.ruleOf(Books.packOf({ country, currency }));
