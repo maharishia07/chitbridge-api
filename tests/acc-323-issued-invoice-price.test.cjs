@@ -3,7 +3,7 @@
  *
  * Hand figures (the same as the real-Postgres twin tests/acc-323-issued-invoice-price.realstack.cjs): the invoice was issued at 10.00, the catalogue now says 18.00.
  *   I  issued (a books entry): reprice.plan (the preview) and reprice.apply both throw 409 INVOICE_MONEY_LOCKED before any line is read or written
- *   N  not issued (an order, a quote, a pro-forma, a draft): the guard lets the call through to the lines, exactly as before
+ *   N  not issued (a sent order whose carried figures are the engine's, a quote, a pro-forma, a draft): the guard lets the call through to the lines, exactly as before
  *   S  the answer: faultOf turns the refusal into the same problem the amend door gives (409, code INVOICE_MONEY_LOCKED, the registered sentence)
  *   C  the contract row of POST /:chit_id/reprice declares the 409
  *
@@ -64,8 +64,16 @@ const isRefusal = (e) => e.status === 409 && e.code === 'INVOICE_MONEY_LOCKED' &
     await assert.rejects(reprice.plan('e1', 'c1', {}), isRefusal);
   });
 
+  await t('an order the books HAVE posted is issued; the amend/round reader still reads a sent order as before (the order flag is reprice-only)', async () => {
+    HEADER = row({ posted: true, purpose: 'order' });
+    await assert.rejects(reprice.plan('e1', 'c1', {}), isRefusal);
+    const reader = require(root('lib/invoice-issued'));
+    assert.strictEqual(reader.isIssuedRow(row({ has_invoice: true, purpose: 'order' })), true);
+    assert.strictEqual(reader.isIssuedRow(row({ has_invoice: true, purpose: 'order' }), true), false);
+  });
+
   console.log('\n== N · what is no issued invoice still reprices ==\n');
-  for (const [what, header] of [['an order with no invoice', row({})], ['a quotation', row({ has_invoice: true, document: 'quotation' })], ['a pro-forma', row({ has_invoice: true, document: 'pro_forma' })], ['an ask for a quote', row({ has_invoice: true, deal_type: 'rfq' })], ['a copy the shop cannot read (no row)', null]]) {
+  for (const [what, header] of [['an order with no invoice', row({})], ['a quotation', row({ has_invoice: true, document: 'quotation' })], ['a pro-forma', row({ has_invoice: true, document: 'pro_forma' })], ['a SENT ORDER carrying the engine figures (purpose order)', row({ has_invoice: true, purpose: 'order' })], ['an ask for a quote', row({ has_invoice: true, deal_type: 'rfq' })], ['a copy the shop cannot read (no row)', null]]) {
     await t(what + ': the guard lets plan through to the lines', async () => {
       HEADER = header;
       READS = 0;
