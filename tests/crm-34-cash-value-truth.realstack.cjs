@@ -37,6 +37,11 @@ const NOT_REGISTERED = { tax: { registered: false } };
     await sale(RUN + '-y1', 4, who.Y, false); await sale(RUN + '-z1', 1, who.Z, true); await sale(RUN + '-w1', 20, null, false);
     const note = creditNote(RUN + '-xn', RUN + '-x2', [[P, 4]], { customer: { name: who.X.name, party_id: who.X.party_id } });
     ok(await j('/api/chits/send', { method: 'POST', token: A.token, body: note }), 'credit note');
+    /* V buys 10 for cash (600, the largest of all) and the sale is cancelled: a reversed sale counts 0, so V is not high_value (it would be, at 600, if the reversal were ignored) */
+    const lv = await lead('Cash value V', '9876534004'); who.V = { party_id: lv.party_id, name: lv.display_name };
+    const sold = await sale(RUN + '-v1', 10, who.V, false);
+    await pause(1500);
+    ok(await j('/api/chits/' + (sold.chit_id || (sold.chit && sold.chit.chit_id)) + '/void', { method: 'PUT', token: A.token, body: { reason: 'cancel' } }), 'void V');
     await pause(3000);
     /* the ONE expression (lib/customer-groups.segmentSql), read for each customer of the shop with the shop's own rule */
     const segOf = async () => {
@@ -53,6 +58,9 @@ const NOT_REGISTERED = { tax: { registered: false } };
     });
     await kase('CRM34-b', 'X (120 cash + 300 credit - 240 credit note = 180) is below Y: not high_value (420 if the note were ignored)', async () => {
       expect(seg[who.X.party_id] !== 'high_value', 'X segment ' + seg[who.X.party_id]);
+    });
+    await kase('CRM34-d', 'V (600 cash, then reversed) counts 0: not high_value, and Y (240) stays the only one', async () => {
+      expect(seg[who.V.party_id] !== 'high_value', 'V segment ' + seg[who.V.party_id] + ' (hand: 600 - 600 reversed = 0)');
     });
     await kase('CRM34-c', 'Z (60 on credit) is not high_value, and the walk-in cash 1200 made nobody high_value', async () => {
       const high = Object.entries(seg).filter(([, s]) => s === 'high_value').map(([id]) => id);
