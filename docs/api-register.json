@@ -5,8 +5,8 @@
   "routes": 717,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 716,
+  "partial": 0,
+  "meets": 717,
   "columns": {
    "strict_input": {
     "applies": 370,
@@ -54631,7 +54631,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1090,
-   "hash": "8332f0e37dbb4065",
+   "hash": "2d9ce7176fd5d2c1",
    "does": "A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).",
    "errors": {
     "count": 3,
@@ -54745,11 +54745,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "8332f0e37dbb4065"
+    "signed_off_by_date": "cb-api 2026-12-13 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved reviewed (identifier renames (ack to acknowledged, pay to paymentRow) plus one log call: console.error became logger.warn with code and request id; the answer, status and codes are unchanged); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person. | re-signed cb-api 2026-12-14 ACC-514 at 2d9ce7176fd5d2c1 (diff merge-base...HEAD of routes/books.js read, 19 lines): hash moved only because the editor() gate text changed: the local variable say renamed sentence in routes/books.js (same rail.say(text) sentence, same 403 code, same legacy keys); handler, chain, schema and codes unchanged; 13 machine columns read true.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-post.js",
     "cap-books.js"
