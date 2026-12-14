@@ -126,14 +126,7 @@ function billsInChits(rows) {
   return { n: times.length, last: newest };
 }
 /** the ledger's bills for this party on the caller's handle, a missing table read as none → { n, last }. `last` is the newest BILL DATE (doc_date), never the day it was recorded (created_at): a bill keyed in on 29 Nov for 12 Oct is a 12 Oct bill (CIR-R8-15, P-C). A row with no doc_date falls back to its recording day. */
-async function billsInLedger(h, owner, partyId) {
-  const led = await require('../db').trySavepoint(h, () => h.query(`SELECT count(*)::int AS n, max(COALESCE(doc_date, created_at::date)) AS last FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref_kind = 'bill'`, [owner, partyId]), { rows: [] });
-  const onAccount = led.rows[0] || {};
-  const paidAtOnce = await require('../db').trySavepoint(h, () => require('../lib/customer-groups').salesOfParty(h, owner, partyId), { n: 0, last: null }); /* CRM-34: the same sales the high_value rank reads */
-  const ymd = require('../lib/books-engines').ymd;
-  const days = [onAccount.last, paidAtOnce.last].filter(Boolean).map((day) => ymd(day));
-  return { n: (Number(onAccount.n) || 0) + paidAtOnce.n, on_account: Number(onAccount.n) || 0, last: days.length ? days.sort().pop() : null };
-}
+const billsInLedger = (h, owner, partyId) => require('../lib/customer-groups').billsOfParty(h, owner, partyId);
 /** a customer's programme points (reward-store, the same reader the customer's own pane uses), or null: not a customer, no programme, or the table not there yet */
 async function pointsOf(owner, party) {
   if (!party.roles.customer) return null;
@@ -348,9 +341,7 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
 });
 
 /** a body's word, in lower case (a missing one is the fallback) */
-function wordOf(value, fallback) {
-  return String(value || fallback || '').toLowerCase();
-}
+const wordOf = (value, fallback) => String(value || fallback || '').toLowerCase();
 /**
  * contactOf(body) → { channel, purpose } for a contact the shop makes, else null (MKT-SRV1 G2). An out call is the phone; an out message is
  * body.channel, else whatsapp (the one message kind the log offers); purpose is body.purpose, else service. Unknown words → 400 in words.
