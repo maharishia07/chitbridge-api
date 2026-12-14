@@ -8,7 +8,7 @@
  * HAND-COMPUTED
  *   MSC-003  rcm_minor { igst: 10000 } owed, a payment named for the period paid 4000 on the igst reverse-charge role, forward heads (igst 0, cgst 0) all paid → still_to_pay_rcm_minor { igst: 6000 }, total 6000 (= 0 + 6000).
  *            Paid 12000 (more than owed) → { igst: 0 } (never negative), total 0. Nothing paid → { igst: 10000 }. A closed period replayed with 1000 more paid since the close → { igst: 5000 }.
- *            A pack with no reverse-charge head → {}. A close that kept NO rcm_minor at all (pack has an rcm head) → null + still_to_pay_rcm_note, total unchanged (Athi 14 Dec: not known is never 0).
+ *            A pack with no reverse-charge head → {}. A close with NO rcm_minor (an ordinary month: setOffOf passes reverse charge only when a reverse-charge ledger holds an amount) → { each head: 0 }, no note, total as before.
  *   MSC-005  a line with no amount on a side → that ledger net_minor null. bank 1500 holds opening lines Dr 10000 and Cr 2500 → by_account['1500'].net_minor 7500; a debtors line WITH a party (Dr 3000) is not in it; a ledger whose only lines have a party has no key; no lines → {} (not 0).
  *   MSC-006  books start 2026-07-01, today 2026-12-14, answer months 2026-07 .. 2026-12 → 5 (Jul to Nov ended; Dec is in progress). Books start 2026-09-01 → Jul and Aug are before the books: 3 (Sep, Oct, Nov).
  *            No books start known → null (not known, never a guess that no month is before it). Shop's day unknown → null (never 0). No months → 0.
@@ -49,13 +49,13 @@ ok(/'still_to_pay_minor', 'still_to_pay_rcm_minor', 'still_to_pay_total_minor'/.
 
 /* Athi 14 Dec 2026: not known is never 0 */
 const noRcm = Period.paidFigures(pack, { payable_minor: { igst_minor: 0, cgst_minor: 0 } }, paid({}));
-ok(noRcm.still_to_pay_rcm_minor === null && /not known/.test(noRcm.still_to_pay_rcm_note), 'a close that kept no rcm_minor at all (pack has an rcm head) → null and a plain reason, not {igst: 0}');
-ok(noRcm.still_to_pay_total_minor === 0, 'the total keeps the value it always had for that case (0): the note says it is not complete');
+same(noRcm.still_to_pay_rcm_minor, { igst: 0 }, 'an ordinary close has NO rcm_minor (setOffOf passes reverse charge only when a reverse-charge ledger holds an amount): a known nothing, { igst: 0 }, never null');
+ok(!('still_to_pay_rcm_note' in noRcm), 'and no note key');
+ok(noRcm.still_to_pay_total_minor === 0, 'the total is as before (0)');
 same(Period.paidFigures(pack, { payable_minor: {}, rcm_minor: {} }, paid({})).still_to_pay_rcm_minor, { igst: 0 }, 'a PRESENT rcm_minor without the head = no such tax, a known nothing: 0');
-ok(Period.paidFigures({ taxHeads: ['gst'], taxLedgers: { gst: { output: 'gst_out' } } }, { payable_minor: {} }, paid({})).still_to_pay_rcm_note === undefined, 'a pack with no reverse-charge head has nothing to be unknown: {} and no note');
 const replayNone = { still_to_pay_minor: { igst_minor: 0, cgst_minor: 0 } };
 Carried.subtractPaidSince(replayNone, pack, { paid_rcm: {} }, {}, { igst: 1000 });
-ok(replayNone.still_to_pay_rcm_minor === null && !!replayNone.still_to_pay_rcm_note, 'an older closed period with no rcm_minor, replayed → null and the reason');
+same(replayNone.still_to_pay_rcm_minor, { igst: 0 }, 'an older closed period with no rcm_minor, replayed → { igst: 0 } (a known nothing), and the total is as before');
 
 /* MSC-005 */
 const Opening = lib('books-opening.js');
