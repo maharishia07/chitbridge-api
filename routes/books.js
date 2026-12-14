@@ -745,12 +745,12 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
   }
 });
 /** the P&L reads of GET /pl in one handle: the range, its comparison (none when that range ends before the books start: "before your books") and the columns when asked */
-async function plReads(h, e, req, { from, to, prior, colAsk }) {
-  const now = await B.profitAndLoss(h, e, from, to);
-  const beforeBooks = !!prior && require('../lib/books-start').isBefore(prior.to, await require('../lib/books-start').startOf(h, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
+async function plReads(handle, e, req, { from, to, prior, colAsk }) {
+  const now = await B.profitAndLoss(handle, e, from, to);
+  const beforeBooks = !!prior && require('../lib/books-start').isBefore(prior.to, await require('../lib/books-start').startOf(handle, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
   let priorPl = null;
-  if (prior && !beforeBooks) priorPl = await B.profitAndLoss(h, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
-  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(h, e) };
+  if (prior && !beforeBooks) priorPl = await B.profitAndLoss(handle, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
+  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(handle, e) };
 }
 /** GET /pl?from&to | ?preset&step&compare → { currency, income, expense, profit_minor, profit_share_bp, by_line (each head and ledger: prior_minor, change_bp, share_bp), period, presets, compare } (inside one financial year; ACC-357: the same range last year beside it) */
 // @does A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.
@@ -1154,18 +1154,18 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
 // @does A payment id in -> we read whether a payment advice was sent to the other party and what may be done next -> the advice state.
 router.get('/payments/:id/advice', auth, noKey, on, ...checked('GET /payments/:id/advice'), async (req, res) => {
   try {
-    const entity = ctx(req),
+    const e = ctx(req),
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    const out = await withEntity(entity, async (handle) => {
-      const payment = await S.payment(handle, entity, id);
-      if (!payment) return null;
-      const found = {}, advice = await B.adviceFor(handle, entity, payment, { level: levelOf(req), me: await meName(req, handle, entity), names: await partyNames(handle, entity), ready: await S.adviceReady(handle, entity), found });
-      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, handle, entity, found.pay_account_id)) || await B.paySide(handle, entity, payment.party_id, payment.direction, { payment_id: payment.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
-      return Object.assign(advice, { direction: payment.direction, side }); /* RAIL-146m: the side decides who may read the figures (FIN-146b: the derived side) */
+    const out = await withEntity(e, async (h) => {
+      const p = await S.payment(h, e, id);
+      if (!p) return null;
+      const found = {}, advice = await B.adviceFor(h, e, p, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready: await S.adviceReady(h, e), found });
+      const side = (await require('../lib/books-pay-side').sideOfAccount(B.controlOf, h, e, found.pay_account_id)) || await B.paySide(h, e, p.party_id, p.direction, { payment_id: p.payment_id }); /* the side from the rows the advice read already holds; the full reader only when the payment has no rows yet */
+      return Object.assign(advice, { direction: p.direction, side }); /* RAIL-146m: the side decides who may read the figures (FIN-146b: the derived side) */
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    res.json(await forPayer(req, entity, 'advice', out.direction, { currency: curOf(req), payment_id: out.payment_id, party: out.party, advice: out.advice, may: out.may, words: out.words, body: out.body, share: out.share }, out.side));
+    res.json(await forPayer(req, e, 'advice', out.direction, { currency: curOf(req), payment_id: out.payment_id, party: out.party, advice: out.advice, may: out.may, words: out.words, body: out.body, share: out.share }, out.side));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
