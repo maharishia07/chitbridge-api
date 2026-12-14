@@ -69,7 +69,7 @@ test('IN asks the tax registration only; NZ and AE the same rule from their own 
   assert.deepEqual(nz.shown, nz.refusal);
   assert.ok(fieldsOf(nz.shown).includes('tax_registration'));
 });
-test('a profile that cannot be read refuses nothing and lists nothing: unknown stays unknown, never done', async () => {
+test('a handle whose every query throws: requireAnswers returns null (the switch stays open, as before this change) and does not throw', async () => {
   const broken = { query: async () => { throw new Error('boom'); } };
   assert.equal(await M.requireAnswers(broken, 'E2'), null);
 });

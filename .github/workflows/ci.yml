@@ -475,6 +475,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-card-unsettled.realstack.cjs
+      - name: SWITCH-ON-SILENT-1 · the switch's own rule on real Postgres as cb_app - a shop stamped at sign-up with tax unanswered is refused with the list; answered it switches on; books ON with a question newly unanswered is not locked out; books OFF again is refused
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/sw1-switch-answers.realstack.cjs
       - name: FIN-146 · the four quadrants of a payment (customer in, customer refund, supplier out, supplier refund) on real Postgres as cb_app - hand figures written before the run, the row sign + on account + balance + the control account moved
         env:
           API_BASE: http://127.0.0.1:3000
