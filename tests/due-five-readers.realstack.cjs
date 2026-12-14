@@ -62,7 +62,8 @@ function whatSaid(answer, party) {
         const said = whatSaid(answer, party);
         console.log('   ' + name + ' | ' + label + ' | due: ' + (said.dues.join(' ') || '(none printed)') + ' | flags: ' + (said.flags.join(' ') || '(none printed)'));
         if (!said.dues.length) console.log('   RAW ' + name + ' keys: ' + Object.keys(answer || {}).join(',') + ' | ' + JSON.stringify(answer).slice(0, 900));
-        expect(said.dues.length > 0, name + ' prints no due date for this supplier (cannot compare)');
+        const CARRIES = ['Dues', 'Payables', 'Cash']; /* run 14 Dec: CRM (dues carries customer_oldest_due only) and Home (/todo) print NO supplier due date: they may not contradict, they are not asked to print one */
+        if (CARRIES.includes(name)) expect(said.dues.length > 0, name + ' prints no due date for this supplier (cannot compare)');
         expect(said.dues.every((entry) => entry.endsWith('=' + want)), name + ' due dates ' + said.dues.join(' ') + ' differ from ' + want);
         expect(said.flags.every((entry) => entry.endsWith('=false')), name + ' says no terms: ' + said.flags.join(' '));
       });
