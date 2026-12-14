@@ -122,10 +122,12 @@ function txf(english, vars, context) {
   });
 }
 
+/** FIN-173: the shapes of a machine's id: a prefixed hex id, a uuid, a books event id ("ev:sale_invoice:web-…") */
+var CB_RAW_ID_SHAPES = [/^[a-z_]+:[0-9a-f-]{16,}$/i, /^[0-9a-f]{8}-[0-9a-f]{4}-/i, /^ev:[a-z_]+:/i];
 /** an id that is a machine's, not a person's ("pay:0d102689-…" or a uuid) is never shown (C7, R109, R123); MOVED here from cap-crm-record.js so every screen asks the one test */
 function cbIsRawId(text) {
   var word = String(text || '');
-  return /^[a-z_]+:[0-9a-f-]{16,}$/i.test(word) || /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(word);
+  return CB_RAW_ID_SHAPES.some(function (shape) { return shape.test(word); });
 }
 
 /**
@@ -144,17 +146,17 @@ function cbIsRawId(text) {
  * number, and a number is written differently in different places. Writing `n` into the string directly would
  * give an Arabic reader Western digits inside an Arabic sentence.
  */
-function txn(one, other, n, vars) {
-  var count = Number(n) || 0;
+function txn(one, other, total, vars) {
+  var count = Number(total) || 0;
   var cat = 'other';
   try {
     cat = new Intl.PluralRules((globalThis.CBLocale ? globalThis.CBLocale.locale() : undefined)).select(count);
   } catch (_) {
     cat = count === 1 ? 'one' : 'other';
   }
-  var m = CBSTR[cbLang()] || {};
+  var pack = CBSTR[cbLang()] || {};
   /* the exact category, then the catch-all, then English — never a key on screen */
-  var text = m[one + '\u0005' + cat] || m[one + '\u0005other'] || (count === 1 ? one : other);
+  var text = pack[one + '\u0005' + cat] || pack[one + '\u0005other'] || (count === 1 ? one : other);
   var all = { count: globalThis.CBLocale ? globalThis.CBLocale.number(count) : String(count) };
   for (var k in vars || {}) if (Object.prototype.hasOwnProperty.call(vars, k)) all[k] = vars[k];
   return text.replace(/\{(\w+)\}/g, function (whole, key) {
