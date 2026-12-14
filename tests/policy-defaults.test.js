@@ -74,7 +74,7 @@ t('every enum flag defaults to one of its own options', () => {
 t('every number flag defaults within its own min/max', () => {
   Object.keys(FLAGS).forEach((k) => {
     const f = FLAGS[k];
-    if (f.type !== 'number') return;
+    if (f.type !== 'number' || f.packRate) return; /* a packRate flag (default_tax_rate_bp) has no number of its own: unset = the pack's, def null */
     if (f.min !== undefined) assert.ok(f.def >= f.min, `${k}: default ${f.def} is below min ${f.min}`);
     if (f.max !== undefined) assert.ok(f.def <= f.max, `${k}: default ${f.def} is above max ${f.max}`);
   });
