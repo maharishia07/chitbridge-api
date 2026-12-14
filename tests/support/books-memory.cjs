@@ -398,6 +398,12 @@ function create() {
       const h = T.entries.find((x) => x.entity_id === e && x.source_ref === ref);
       return h ? { entry_id: h.entry_id, entry_no: h.entry_no, created_at: h.created_at, tax_close: closeColumn ? clone(h.tax_close || null) : null } : null;
     },
+    async paymentAllocations(db, e, payment_id) { /* the real read: net of taken-back allocations (lib/books-allocation-sql) */
+      const live = T.items.filter((x) => x.entity_id === e && String(x.payment_id) === String(payment_id) && x.ref_kind === 'allocation' && x.against_ref !== x.ref && !T.items.some((r) => r.entity_id === e && r.ref_kind === 'reversal' && r.reverses_kind === 'allocation' && String(r.reverses) === String(x.item_id)));
+      const by = new Map();
+      live.forEach((x) => by.set(x.against_ref, { amount: (by.get(x.against_ref) || { amount: 0 }).amount + Math.abs(Number(x.amount_minor)), currency: x.currency }));
+      return [...by.keys()].sort().map((ref) => [ref, by.get(ref).amount, String(by.get(ref).currency)]);
+    },
     async paymentsOfChit(db, e, chit) { const key = 'chitpay:' + chit; return T.payments.filter((x) => x.entity_id === e && (x.client_ref === key || String(x.client_ref || '').indexOf(key + ':') === 0)).map((p) => ({ payment_id: p.payment_id, amount_minor: p.amount_minor, currency: p.currency, client_ref: p.client_ref })); },
     async paymentByRef(db, e, ref) { const p = T.payments.find((x) => x.entity_id === e && x.client_ref === String(ref)); return p ? { payment_id: p.payment_id, mode: p.mode } : null; },
     async cheques(db, e, all, limit) { return (await this.chequesPage(db, e, all, limit, null, 0)).rows; },
