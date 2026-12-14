@@ -5045,7 +5045,8 @@
           "payables": {},
           "follow_up_total": {},
           "needs": {},
-          "aged_totals": {}
+          "aged_totals": {},
+          "side_groups": {}
         },
         "additionalProperties": false
       },
