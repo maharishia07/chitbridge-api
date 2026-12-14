@@ -193,14 +193,14 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       await reverse(await entryOfParty(sA, /purchase_return/), 'a');
       const aBack = await read(OCT);
       expect(waitOf(aBack) === '2000/1' && boxOf(aBack, '1B') === 750, '(a) the refund reversed: waiting ' + waitOf(aBack) + ' 1B ' + boxOf(aBack, '1B') + ', hand 2000/1 and 750: the credit comes back');
-      /* (b) B2 paid in full 10 Oct, refund 21 Oct (waits 3500 in all, 2 bills), then its PAYMENT reversed: B2 is open and unpaid, nothing of it waits; the refund counted once: waiting is B1 alone 2000/1, 1B 750, BAS payable = 10000 - 750 = 9250 = the owed figure */
+      /* (b) B2 paid in full 10 Oct, refund 21 Oct (waits 3500 in all, 2 bills), then its PAYMENT reversed: B2 is open and unpaid, it still lacks its invoice (2000 less its refund 500 = 1500 waits, B1 2000): 3500/2; 1B 750; the refund is counted once, so BAS payable = 10000 - 750 = 9250 = the owed figure (a second count would read 9750) */
       const sB = await supplierOf('R-B supplier'), b2 = await billOf('RB2', '2026-10-09', sB); await pay(sB, 22000, '2026-10-10', 'b');
       await noteOn(sB, b2, '2026-10-21', 'b');
       expect(waitOf(await read(OCT)) === '3500/2', '(b) waiting with B2 paid and refunded ' + waitOf(await read(OCT)) + ', hand 3500/2');
       await reverse(await entryOfParty(sB, /payment/), 'b');
       const bOpen = await read(OCT), { withEntity } = require('../db'), Period = require('../lib/books-period');
       const bOwed = await withEntity(rShop.entity, async (handle) => (await Period.gstPayableAt(handle, rShop.entity, { country: 'AU', currency: 'AUD' }, '2026-10-31', null)).payable_minor);
-      expect(waitOf(bOpen) === '2000/1' && boxOf(bOpen, '1B') === 750, '(b) bill open again: waiting ' + waitOf(bOpen) + ' 1B ' + boxOf(bOpen, '1B') + ', hand 2000/1 and 750');
+      expect(waitOf(bOpen) === '3500/2' && boxOf(bOpen, '1B') === 750, '(b) bill open again: waiting ' + waitOf(bOpen) + ' 1B ' + boxOf(bOpen, '1B') + ', hand 3500/2 and 750');
       expect(Number(bOpen.payable_minor) === 9250 && Number(bOwed) === 9250, '(b) BAS payable ' + bOpen.payable_minor + ' and owed ' + bOwed + ', hand 9250 each: the refund of an unpaid bill is counted once');
       /* (d) B4 half paid 14 Oct (waits 2000 whole, as Q4), a refund applied to the open half (an allocation): waits 1500; a link row for that same refund written beside it: counted once, still 3500 in all */
       const sD = await supplierOf('R-D supplier'), b4 = await billOf('RB4', '2026-10-13', sD); await pay(sD, 11000, '2026-10-14', 'd');
@@ -221,7 +221,7 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       const octAfter3 = await read(OCT), NOV3 = await keyOf('2026-11-15'), nov3 = await read(NOV3);
       expect(waitOf(octAfter3) === waitOf(octBefore3) && boxOf(octAfter3, '1B') === boxOf(octBefore3, '1B') && Number(octAfter3.payable_minor) === Number(octBefore3.payable_minor), '(c) October moved by a November refund: ' + JSON.stringify([waitOf(octBefore3), waitOf(octAfter3), octBefore3.payable_minor, octAfter3.payable_minor]));
       expect(waitOf(nov3) === '5000/3' && boxOf(nov3, '1B') === 0, '(c) November waiting ' + waitOf(nov3) + ' 1B ' + boxOf(nov3, '1B') + ', hand 5000/3 and 0');
-      return '(a) 2000 -> 1500 -> 2000 · (b) open again 2000/1 payable 9250 · (d) 3500/2 once · (c) Oct 5500/3 unchanged, Nov 5000/3';
+      return '(a) 2000 -> 1500 -> 2000 · (b) open again 3500/2 payable 9250 · (d) 3500/2 once · (c) Oct 5500/3 unchanged, Nov 5000/3';
     });
     await kase('CASH-10', 'the same entries on an ACCRUAL shop read exactly as before: 1A 10000, 1B 1750, waiting 5000 in 2 entries, payable 8250', async () => {
       const acc = await freshShop(RUN + 'a', 'Accrual wait', Object.assign({}, AU, { particulars: { period: 'monthly' } }));
