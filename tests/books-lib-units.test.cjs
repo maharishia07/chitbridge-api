@@ -74,8 +74,9 @@ const refusedWith = (fn, status) => { try { fn(); } catch (e) { return !status |
   await t('tax-unissued: only a row marked unissued is counted; the engine words that quote the marker go, every other word stays; nothing (no rows, no warnings) answers none, never an error', () => {
     assert.strictEqual(unissued.unissuedCount({ rows: [{ unissued: true }, { unissued: false }, {}] }), 1);
     assert.strictEqual(unissued.unissuedCount(null), 0);
-    assert.deepStrictEqual(unissued.withoutUnissuedWords(['documents issued: "' + unissued.UNISSUED + '5:unnumbered" does not end in a number', 'another warning']), ['another warning']);
+    assert.deepStrictEqual(unissued.withoutUnissuedWords(['documents issued: "' + unissued.UNISSUED + '5:unnumbered" does not end in a number, so it is in no series', 'another warning']), ['another warning']);
     assert.deepStrictEqual(unissued.withoutUnissuedWords(undefined), []);
+    assert.deepStrictEqual(unissued.withoutUnissuedWords(['document "' + unissued.UNISSUED + '5:unnumbered" left out: no supply type']), ['document "' + unissued.UNISSUED + '5:unnumbered" left out: no supply type']); // a different word about the same id is kept
     assert.strictEqual(unissued.UNISSUED, 'unissued:');
   });
   const kinds = require('../lib/books-doc-kinds');
