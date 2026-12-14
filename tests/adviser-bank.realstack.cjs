@@ -125,7 +125,7 @@ async function main() {
 
     /* 3 marks and statement */
     const mk = await adv(A, M1, 'POST', '/bank/marks', { account: bank, file_hash: FP, marks: [{ act: 'accept', key: ref(1), how: 'matched', ledger: [String(p1.body.entry_no)] }] });
-    const st = await adv(A, M1, 'POST', '/bank/statements', { account: bank, period_from: day, period_to: day, opening_minor: 0, closing_bank_minor: -1000, closing_books_minor: -1000, difference_minor: 0, currency: 'AUD', file_hash: FP });
+    const st = await adv(A, M1, 'POST', '/bank/statements', { account: bank, period_from: day, period_to: day, opening_minor: 0, closing_bank_minor: -1000, closing_books_minor: -1000, exceptions_minor: 0, difference_minor: 0, currency: 'AUD', file_hash: FP });
     ok('3 the adviser marks a line and signs the statement: 201 each, rows name A and the firm', mk.status === 201 && st.status === 201 && st.body.statement.by_name === A.display_name && st.body.statement.by_firm === P.name && mk.body.marks[0].by_firm === P.name, JSON.stringify([mk, st]));
     const spoof = await adv(A, M1, 'POST', '/bank/marks', { account: bank, file_hash: FP, by: crypto.randomUUID(), marks: [{ act: 'note', key: ref(1), text: 'x' }] });
     ok('11 a body naming `by` is refused, not stored', spoof.status >= 400 && spoof.status < 500, JSON.stringify(spoof));

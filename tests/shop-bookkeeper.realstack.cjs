@@ -79,7 +79,7 @@ const owner = (reply) => reply.status === 403 && reply.b.code === 'OWNER_ONLY' &
       const fee = ok(await call(R, 'POST', '/events', { kind: 'expense', class: 'bank_charges', date: DAY, amount_minor: 1000, narration: 'Account fee', paid_from: 'bank', client_ref: RUN + 'f' }), 'bank fee');
       const FP = 'fp' + RUN;
       const mark = await call(R, 'POST', '/bank/marks', { account: bank, file_hash: FP, marks: [{ act: 'accept', key: RUN + 'f', how: 'matched', ledger: [String(fee.b.entry_no)] }] });
-      const statement = await call(R, 'POST', '/bank/statements', { account: bank, period_from: DAY, period_to: DAY, opening_minor: 0, closing_bank_minor: -1000, closing_books_minor: -1000, difference_minor: 0, currency: 'INR', file_hash: FP });
+      const statement = await call(R, 'POST', '/bank/statements', { account: bank, period_from: DAY, period_to: DAY, opening_minor: 0, closing_bank_minor: -1000, closing_books_minor: -1000, exceptions_minor: 0, difference_minor: 0, currency: 'INR', file_hash: FP });
       expect(mark.status === 201 && statement.status === 201, 'marks/statement ' + said(mark) + ' ' + said(statement));
       const files = ok(await call(R, 'GET', '/bank/statement-files?accounts=' + bank), 'statement-files').b;
       expect(files.may && files.may.write && files.may.write.may === true && files.may.post.ok === true, 'may ' + JSON.stringify(files.may));

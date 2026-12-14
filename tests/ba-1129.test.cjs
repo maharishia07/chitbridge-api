@@ -54,7 +54,7 @@ const { check, world } = lab;
   };
   const stored = () => log.filter((one) => /INSERT INTO bank_rec_log/.test(one.sql)).length;
   const tiedStored = () => log.find((one) => /INSERT INTO bank_rec_log/.test(one.sql)).params[10];
-  const STMT = { account: '1510', period_from: '2026-04-01', period_to: '2026-04-30', opening_minor: 0, currency: 'INR', file_hash: 'abc' };
+  const STMT = { account: '1510', period_from: '2026-04-01', period_to: '2026-04-30', opening_minor: 0, exceptions_minor: 0, currency: 'INR', file_hash: 'abc' };
 
   /* BA-F-07 marks on a cash ledger */
   let a = await play('POST', '/api/books/bank/marks', { account: '1400', marks: [{ act: 'note', key: 'k', text: 'x' }] });

@@ -52,7 +52,7 @@ const ACCOUNTANT = Object.assign({}, STAFF, { hat: 'manager' });
     return lab.send(port, method, url, body);
   };
   const stored = () => log.filter((one) => /INSERT INTO bank_rec_log|INSERT INTO bank_statement/.test(one.sql)).length;
-  const NOV = { account: '1510', period_from: '2026-10-01', period_to: '2026-10-31', opening_minor: 0, closing_bank_minor: 1, closing_books_minor: 1, difference_minor: 0, currency: 'AUD', file_hash: 'abc123' };
+  const NOV = { account: '1510', period_from: '2026-10-01', period_to: '2026-10-31', opening_minor: 0, closing_bank_minor: 1, closing_books_minor: 1, exceptions_minor: 0, difference_minor: 0, currency: 'AUD', file_hash: 'abc123' };
   const FILE = { account: '1510', period_from: '2026-10-01', period_to: '2026-10-31', currency: 'AUD', sha256: 'a', name: 'n.csv', text: 'x' };
 
   /* U-F-01 */

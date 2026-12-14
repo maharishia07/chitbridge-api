@@ -10,7 +10,7 @@ const { ok, eq, done } = counter();
 (async () => {
   const R = await rig(); if (!R) return;
   const { q, X } = R;
-  const body = { account: '1510', period_from: '2026-09-01', period_to: '2026-09-30', opening_minor: 0, closing_bank_minor: 100, closing_books_minor: 100, difference_minor: 0, currency: 'INR', file_hash: 'af03' };
+  const body = { account: '1510', period_from: '2026-09-01', period_to: '2026-09-30', opening_minor: 0, closing_bank_minor: 100, closing_books_minor: 100, exceptions_minor: 0, difference_minor: 0, currency: 'INR', file_hash: 'af03' };
   R.asStaff();
   const read = await q('GET', '/daybook');
   const sign = await q('POST', '/bank/statements', body);

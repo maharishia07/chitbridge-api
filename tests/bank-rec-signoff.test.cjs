@@ -11,7 +11,7 @@ const assert = new Proxy(plain, { get: (target, key) => (typeof target[key] === 
 const S = require('../lib/bank-rec-signoff');
 const fileHash = (value) => (/^[0-9a-f]{64}$/.test(String(value || '')) ? String(value) : null);
 const HASH = 'a'.repeat(64);
-const good = { currency: 'INR', period_from: '2026-10-01', period_to: '2026-10-31', opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, file_hash: HASH };
+const good = { currency: 'INR', period_from: '2026-10-01', period_to: '2026-10-31', opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, exceptions_minor: 0, difference_minor: 0, file_hash: HASH };
 const refused = (body, code) => {
   try { S.readStatement(body, 'INR', fileHash); } catch (error) { assert.strictEqual(error.code, code, JSON.stringify(error.message)); assert.ok(error.refused, 'a refusal in words'); return error; }
   assert.fail('should have been refused: ' + code);

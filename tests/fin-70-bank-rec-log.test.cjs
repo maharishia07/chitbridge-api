@@ -127,7 +127,7 @@ const POSTED = [
   check('nothing refused was stored', db.rows.length === 3, db.rows.length);
 
   /* statements: the carried figures with their currency; a re-sign is a new row */
-  const sheet = { period_from: '2026-09-01', period_to: '2026-09-30', opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', file_hash: 'abc123' };
+  const sheet = { period_from: '2026-09-01', period_to: '2026-09-30', opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, exceptions_minor: 0, difference_minor: 0, currency: 'INR', file_hash: 'abc123' };
   const wrongCurrency = await refusal(() => BRL.appendStatement(db, SHOP, ACCOUNT, 'INR', Object.assign({}, sheet, { currency: 'USD' }), STAFF));
   check('a statement in another currency than the account is refused CURRENCY_MISMATCH (409)', wrongCurrency && wrongCurrency.code === 'CURRENCY_MISMATCH' && wrongCurrency.status === 409, wrongCurrency && wrongCurrency.code);
   const fraction = await refusal(() => BRL.appendStatement(db, SHOP, ACCOUNT, 'INR', Object.assign({}, sheet, { closing_bank_minor: 1500.5 }), STAFF));

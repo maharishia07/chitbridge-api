@@ -715,7 +715,7 @@ async function scaleThen(shopId) {
     const reply = await callApi('/api/books/bank/statements', {
       method: 'POST',
       token,
-      body: { account: 'bank', period_from: from, period_to: to, opening_minor: opening, closing_bank_minor: books + diff, closing_books_minor: books, difference_minor: diff, currency: CURRENCY, file_hash: require('crypto').createHash('sha256').update('demo bank statement ' + SHOP + ' ' + key).digest('hex') }
+      body: { account: 'bank', period_from: from, period_to: to, opening_minor: opening, closing_bank_minor: books + diff, closing_books_minor: books, exceptions_minor: 0, difference_minor: diff, currency: CURRENCY, file_hash: require('crypto').createHash('sha256').update('demo bank statement ' + SHOP + ' ' + key).digest('hex') }
     });
     if (reply.status === 201) note('bank statement ' + key + ' signed with a difference of ' + majorText(diff) + ' (bank ' + majorText(books + diff) + ' · books ' + majorText(books) + ')');
     else console.log('   RED  bank statement ' + key + ' refused — HTTP ' + reply.status + ' ' + JSON.stringify(reply.b).slice(0, 240));
