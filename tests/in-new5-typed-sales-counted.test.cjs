@@ -214,6 +214,27 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   const sameIn = sameMonth.typed_in_return;
   ok('after the same-month reversal 3 entries are counted and nothing is named', sameIn && sameIn.entries === 3 && !sameMonth.typed_not_in_return, JSON.stringify([sameIn, sameMonth.typed_not_in_return]));
 
+  /* ───────── B2CL BOUNDARY: our comparison and the engine's own sorter must give the SAME answer (a drift shows here) ─────────
+   * An inter-state bank income with no buyer number is "large" when its total (income + tax) is MORE than the engine's limit for the month (lib/gst-returns B2CL_LIMITS, read in typed-sales.b2clLimitOf: never a number typed in our code):
+   * 2,50,000 up to July 2024, 1,00,000 from August 2024. Each case is built once and sorted twice: by typed-sales.documentsOf (demoted = large) and by the engine's gstr1 through tax-lines (a B2CL row = large). Minor units; the total is the net plus the IGST. */
+  const offrail = require(path.join(API, 'lib', 'offrail-itc'));
+  const boundary = [['2026-12', '2026-12-10', 10000000, false, 'Rs 1,00,000.00 in December 2026 is not large'], ['2026-12', '2026-12-10', 10000001, true, 'Rs 1,00,000.01 is large'], ['2024-07', '2024-07-31', 25000000, false, 'July 2024: Rs 2,50,000.00 is not large'], ['2024-07', '2024-07-31', 25000001, true, 'July 2024: Rs 2,50,000.01 is large'],
+    ['2024-07', '2024-07-31', 10000001, false, '31 July 2024: Rs 1,00,000.01 is still under the old limit'], ['2024-08', '2024-08-01', 10000001, true, '1 August 2024: the same Rs 1,00,000.01 is large'], ['2024-08', '2024-08-01', 10000000, false, '1 August 2024: Rs 1,00,000.00 is not large']];
+  for (const [bMonth, bDay, bTotal, large, why] of boundary) {
+    const igst = 1000000, net = bTotal - igst;
+    const bRows = income('bd', '18', net, 0, 0, igst, { day: bDay });
+    const bEntry = lib.entriesFromRows(bRows.map((r) => Object.assign({}, r, { minor: Number(r.minor) })), wanted)[0];
+    const bMe = live.led.me, bCtx = { me: bMe, currency: 'INR', month: bMonth };
+    const bBuild = (e, b, p) => offrail.typedSaleRow(e, bCtx, b, p);
+    const ours = lib.documentsOf([bEntry], Object.assign({ buyers: new Map(), tags: new Map([[String(bEntry.id), { state: '27' }]]), rowOf: bBuild }, bCtx));
+    const ourLarge = ours.demoted.length === 1 && ours.rows.length === 0;
+    const theRow = Object.assign({ side: 'output' }, bBuild(bEntry, {}, '27')); /* side: the ledger's own label of an outward invoice, which the engine's document reader asks for */
+    const engine = T.gstr1({ rows: [theRow] }, bMe, bMonth.slice(5, 7) + bMonth.slice(0, 4));
+    const engineLarge = Array.isArray(engine.b2cl) && engine.b2cl.length > 0;
+    ok('B2CL boundary, ' + why + ': we say ' + (large ? 'large' : 'not large') + ' and so does the engine', ourLarge === large && engineLarge === large, JSON.stringify({ ourLarge, engineLarge, b2cl: engine.b2cl, ok: engine.ok, why: engine.why }));
+  }
+  ok('the limit is the engine table\'s, not typed in our code: no 100000 or 250000 literal in typed-sales.js', !/\b(100000|250000|1,00,000|2,50,000)\b/.test(require('fs').readFileSync(path.join(API, 'lib', 'typed-sales.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')), '');
+
   console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
   process.exitCode = fail ? 1 : 0;
 })();
