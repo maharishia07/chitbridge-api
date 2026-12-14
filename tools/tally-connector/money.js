@@ -1,4 +1,4 @@
-/* ADOPTED from chitbridge-engines v1.148.0 · money · sha256 69c2cfe6fd71815969c9c70b4b45f527c22f34e86a1ea49dc99133c4c27d23c2 — DO NOT EDIT HERE. Change it in chitbridge-engines, release a version, then run tools/adopt.cjs. */
+/* ADOPTED from chitbridge-engines v1.149.0 · money · sha256 193c3de190eed8f145fb6d1105033b394a2ca894cb3508d3b88d8f5265750a9b — DO NOT EDIT HERE. Change it in chitbridge-engines, release a version, then run tools/adopt.cjs. */
 /* chitbridge-engines · money. Edited ONLY in chitbridge-engines/src/money.js; every platform adopts a released version of it. */
 /*
  * OWNS      the one money type: an amount with its currency (the value type, ISO 4217 list and minor units, plus/minus/compare/times/allocate/round/format, assertMoneyShape), the one rounder and the one price reader; never converts
@@ -95,7 +95,7 @@
    *   read(3290)                                     → throws  (no currency to assume; never guesses)
    */
   function read(text, opts = {}) {
-    if (text === null || text === undefined || (typeof text === 'string' && text.trim() === '')) return null; /* blank, '' or '   ' is no amount, never 0 (VERIFY-TAX-01 row 8) */
+    if (isBlankFigure_(text)) return null; /* blank, '' or '   ' is no amount, never 0 (VERIFY-TAX-01 row 8) */
     if (isMoney(text, { stored: !!opts.stored })) return { amount: text.amount, currency: text.currency };
 
     // A legacy bare number (or a numeric string from a form field).
@@ -201,20 +201,7 @@
     return `${m.currency} ${m.amount.toLocaleString(opts.locale || 'en-US', { minimumFractionDigits: 0, maximumFractionDigits: dp })}`;
   }
 
-  /**
-   * amountOfLoose(v) → the NUMBER, or NaN when there is no readable price. Never throws.
-   *
-   * ⚠ USE ONLY WHERE THE CURRENCY IS ALREADY KNOWN TO BE UNIFORM — in practice, when every row came from ONE entity's
-   * catalogue (`WHERE entity_id = $1`), because an entity owns exactly one currency. There the denomination is a
-   * constant, the arithmetic is safe, and the currency is attached once at mint.
-   *
-   * DO NOT use it to total across entities. The network-order path aggregates items from several stores, which may sit
-   * in different countries; there the currency is NOT constant and `sum()` — which refuses to mix — is the right tool.
-   *
-   * It returns NaN rather than null on purpose: the call sites it replaces already test `Number.isFinite(price)` and
-   * reject, so a missing price keeps failing exactly as loudly as it did before. This function changes what shapes are
-   * READABLE, and nothing else. That is the whole point of a migration reader.
-   */
+  /** amountOfLoose(v) → the NUMBER, or NaN when there is no readable price; never throws. ⚠ Only where the currency is already uniform (one entity's catalogue); never total across entities (use sum()). Full text: docs/MONEY-ORIGINS.md. */
   function amountOfLoose(v) {
     /* ⭐ READS THROUGH priceOf (SPEC-money-one-reader.md step 3) — one reading of every stored shape, so this and the
      counter and the storefront cannot disagree again. It keeps ITS contract (NaN for "no price", which its 19 callers
@@ -336,25 +323,7 @@
     return out;
   }
 
-  /**
-   * summarise(rows) — the shape every money summary should be built from.
-   *
-   * Athi, 2026-07-31, on a network holding INR + USD + AED: *"if different currencies are involved then we abruptly
-   * say so and show three different totals; if the request is to ignore currency and sum only the product, that can
-   * be done; otherwise if a conversion table is available we convert to the common currency used at network level.
-   * My only concern is it should not be summed under one currency."*
-   *
-   * So there are THREE legitimate modes and the choice between them is a BUSINESS decision — this function does not
-   * make it. It returns the facts a caller needs to choose, and makes the wrong answer unavailable rather than merely
-   * discouraged: there is no field here that holds a cross-currency total.
-   *
-   *   mode 1 · split      → `by_currency[]`, already computed. The default, and always safe.
-   *   mode 2 · product    → not money at all; total the quantity axis instead (see scripts/money-4-mis.sql section B)
-   *   mode 3 · convert    → the caller supplies a DATED rate table and labels the result derived. Not done here,
-   *                         because a rate belongs to a feed with a timestamp, never to library code.
-   *
-   * `rows` are `{ value, currency }` — map your own column names in before calling.
-   */
+  /** summarise(rows) → the facts of a money summary, one total PER currency, never one across currencies; rows are { value, currency }. Why, and the three modes a business chooses from: docs/MONEY-ORIGINS.md. */
   function summarise(rows) {
     const list = rows || [];
     const nonMonetary = list.filter((item) => !item.currency).length;
@@ -747,10 +716,7 @@
     return operandOf_(amount).minor === 0;
   }
 
-  /* ⭐ THE MINOR-UNIT HELPERS (MONEY-STD swap plan P2, lifted from the api's lib/books-money-ops.js, which re-exports them once the api adopts this version): plain minor-unit
-   * integers plus the currency in, a plain integer out (compareMinor: -1, 0, 1). Each is a value-type operator on makeMinor values, so a currency mismatch, an unlisted code, a fraction
-   * or any figure past ±Number.MAX_SAFE_INTEGER (an operand or a running total) REFUSES by name, never loses a unit. STRICT BY DEFAULT, like toMinor and priceOf (a blank is no amount, never 0):
-   * the last argument { blank: 'zero' } is the books' rule MONEY-01 A19 (a blank on a KNOWN line reads 0); the api door passes it, so that rule is stated once, in the api. */
+  /* ⭐ THE MINOR-UNIT HELPERS (MONEY-STD swap plan P2; STRICT by default, { blank: 'zero' } is books rule MONEY-01 A19; the whole text is in docs/MONEY-ORIGINS.md). */
   /** Is this figure blank (null, undefined, or text that is only spaces): no amount, never 0. */
   function isBlankFigure_(value) {
     return value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
@@ -790,6 +756,32 @@
   /** compareMinor(a, b, currency[, opts]) → -1, 0 or 1, one currency: compareMinor(a, b, cur) > 0 reads "a is more than b". */
   function compareMinor(first, second, currency, opts) {
     return compareMoney(...minorPair_(first, second, currency, opts));
+  }
+  /** A figure as a safe whole number (no fraction, no overflow, -0 is 0), or MONEY_AMOUNT_INVALID. A blank ALWAYS refuses here, there is no option: a missing amount is asked for, never 0 (Athi, 14 Dec 2026). */
+  function wholeOf_(value) {
+    const figure = minorFigureOf_(value);
+    if (!Number.isSafeInteger(figure)) throw moneyError_('MONEY_AMOUNT_INVALID', 422, `A whole-unit figure is not a safe whole number (${String(value).slice(0, 20)}).`);
+    return figure + 0;
+  }
+  /** sumWhole(list[, pick]) → whole units added, no currency in: the CALLER asserts one currency, the helper checks whole numbers and overflow only, and refuses rows that carry two currencies or only some. An empty list is 0; a missing one refuses. */
+  function sumWhole(list, pick) {
+    if (!Array.isArray(list)) throw moneyError_('MONEY_AMOUNT_INVALID', 422, 'There is no list to add up; a missing list is not read as 0.');
+    assertRowCurrency_(list);
+    return list.reduce((total, row) => wholeOf_(total + wholeOf_(pick ? pick(row) : row)), 0);
+  }
+  /** diffWhole(a, b) → a − b and addWhole(a, b) → a + b in whole units, no currency in (the caller asserts one). */
+  function diffWhole(first, second) {
+    return wholeOf_(wholeOf_(first) - wholeOf_(second));
+  }
+  function addWhole(first, second) {
+    return wholeOf_(wholeOf_(first) + wholeOf_(second));
+  }
+  /** signMinor(x) → -1, 0 or 1; isZeroMinor(x) → a boolean. The zero test on a raw row figure ('0' === 0 and null === 0 are false): same strict reader, a blank refuses. */
+  function signMinor(figure) {
+    return Math.sign(wholeOf_(figure));
+  }
+  function isZeroMinor(figure) {
+    return wholeOf_(figure) === 0;
   }
 
   /** The explicit rounding modes of timesMoney: half_away (D1, the default), toward_zero, away_from_zero. */
@@ -1036,6 +1028,11 @@
     diffMinor,
     addMinor,
     compareMinor,
+    sumWhole,
+    diffWhole,
+    addWhole,
+    signMinor,
+    isZeroMinor,
     timesMoney,
     allocate,
     roundMoney,
