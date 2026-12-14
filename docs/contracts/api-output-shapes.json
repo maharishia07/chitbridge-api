@@ -11529,6 +11529,7 @@
                   "checked",
                   "entries",
                   "credit_notes",
+                  "no_tax_entries",
                   "tax_minor",
                   "taxable_minor",
                   "currency",
@@ -11545,6 +11546,12 @@
                     ]
                   },
                   "credit_notes": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "no_tax_entries": {
                     "type": [
                       "number",
                       "null"
@@ -11575,6 +11582,66 @@
                       "number",
                       "null"
                     ]
+                  },
+                  "currency": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "words": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "typed_in_return": {
+                "type": "object",
+                "required": [
+                  "entries",
+                  "taxable_minor",
+                  "tax_minor",
+                  "no_number",
+                  "b2b_no_hsn",
+                  "currency",
+                  "words"
+                ],
+                "properties": {
+                  "entries": {
+                    "type": "number"
+                  },
+                  "taxable_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "object",
+                    "required": [
+                      "cgst",
+                      "sgst",
+                      "igst",
+                      "cess"
+                    ],
+                    "properties": {
+                      "cgst": {
+                        "type": "number"
+                      },
+                      "sgst": {
+                        "type": "number"
+                      },
+                      "igst": {
+                        "type": "number"
+                      },
+                      "cess": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "no_number": {
+                    "type": "number"
+                  },
+                  "b2b_no_hsn": {
+                    "type": "number"
                   },
                   "currency": {
                     "type": [
@@ -12249,6 +12316,7 @@
               "checked",
               "entries",
               "credit_notes",
+              "no_tax_entries",
               "tax_minor",
               "taxable_minor",
               "currency",
@@ -12265,6 +12333,12 @@
                 ]
               },
               "credit_notes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "no_tax_entries": {
                 "type": [
                   "number",
                   "null"
@@ -12295,6 +12369,66 @@
                   "number",
                   "null"
                 ]
+              },
+              "currency": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "typed_in_return": {
+            "type": "object",
+            "required": [
+              "entries",
+              "taxable_minor",
+              "tax_minor",
+              "no_number",
+              "b2b_no_hsn",
+              "currency",
+              "words"
+            ],
+            "properties": {
+              "entries": {
+                "type": "number"
+              },
+              "taxable_minor": {
+                "type": "number"
+              },
+              "tax_minor": {
+                "type": "object",
+                "required": [
+                  "cgst",
+                  "sgst",
+                  "igst",
+                  "cess"
+                ],
+                "properties": {
+                  "cgst": {
+                    "type": "number"
+                  },
+                  "sgst": {
+                    "type": "number"
+                  },
+                  "igst": {
+                    "type": "number"
+                  },
+                  "cess": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "no_number": {
+                "type": "number"
+              },
+              "b2b_no_hsn": {
+                "type": "number"
               },
               "currency": {
                 "type": [

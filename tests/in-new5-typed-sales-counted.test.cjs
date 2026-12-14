@@ -1,0 +1,135 @@
+/**
+ * in-new5-typed-sales-counted.test.cjs - IN-NEW-5 PR 1: a sale invoice typed into the books is COUNTED in GSTR-1, GSTR-3B 3.1(a) and /api/tax/ledger; the notice names only what is still left out.
+ * The real tax-copy / offrail-itc / typed-sales / tax-lines / gst-returns on a stubbed db: the ONE statement answers the typed rows (and the purchases), the buyer and place lookups answer from stubs.
+ * HAND FIGURES (December 2026, shop and buyers in state 29, 18% included, CGST + SGST; minor units are rupees x 100):
+ *   S1 sale to a buyer WITH a GSTIN, INV-1:   taxable 10,000.00, CGST 900.00, SGST 900.00   -> B2B, 3.1(a) 10,000 / 900 / 900
+ *   S2 sale to a buyer with NO GSTIN (rate '18.00'): taxable 2,000.00, CGST 180.00, SGST 180.00 -> B2CS pos 29, 3.1(a) adds 2,000 / 180 / 180   (so 12,000 / 1,080 / 1,080 together)
+ *   NETTED   a sale 500.00 + 45 + 45 and its reversal the SAME month: nothing supplied, in neither the return nor the notice
+ *   NAMED    a credit note whose sale is an earlier month (-90 / -90) · a sale with a line of no rate · a pure 0% sale (500.00, no tax) · an inter-state sale (IGST) with no place · a foreign-currency sale · another kind (bank income)
+ *   A month BEFORE the counted-from month (October): nothing is counted, everything is named exactly as the interim said it.
+ * THE FIRST TEST (double count): a chit-born entry is never read (the whitelist), a typed sale is counted ONCE, and the notice + the counted documents partition every entry read (counted + netted + named = all, no overlap).
+ * Run: node tests/in-new5-typed-sales-counted.test.cjs
+ * CARD      14-accounting/gst-returns
+ * UNIT      lib/offrail-itc.js (monthFor) · lib/typed-sales.js · lib/tax-copy-words.js · lib/tax-copy.js · lib/tax-lines.js
+ */
+// @guard
+'use strict';
+const path = require('path');
+const API = path.join(__dirname, '..');
+const SHOP = '11111111-1111-4111-8111-111111111111';
+let pass = 0, fail = 0;
+const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
+const IDENTITY = { identity_id: SHOP, gstn: '29AABCV7001A1ZT', display_name: 'Shop', country: 'IN', timezone: 'Asia/Kolkata', policy_flags: { price_includes_tax: 'no' } };
+const P_GSTIN = 'a0000000-0000-4000-8000-000000000001', P_NONE = 'a0000000-0000-4000-8000-000000000002', BUYER_GSTIN = '29AAKCC1234D1ZP';
+const DEC = '2026-12', OCT = '2026-10';
+
+/** one typed row as the ONE statement answers it (the extras the new statement adds) */
+const row = (entry, role, rate, minor, extra) => Object.assign({ entry_id: entry, role, is_tax: /^output_/.test(role), rate, minor: String(minor), kind: 'sale_invoice', day: '2026-12-08', reverses: null, entry_no: 'JV-' + entry, doc_ref: null, party_id: null, foreign_money: false }, extra || {});
+/** a taxed sale: its sales line, its CGST and SGST lines at one rate (each carries the rate, as posting stamps it), and the debtor line that names the customer */
+const sale = (entry, rate, taxable, tax, extra) => [row(entry, 'sales', rate, taxable, extra), row(entry, 'output_cgst', rate, tax, extra), row(entry, 'output_sgst', rate, tax, extra), row(entry, 'debtors', null, -(taxable + 2 * tax), extra)];
+
+function loadWith(typedRows, opts) {
+  const o = opts || {};
+  const dbPath = require.resolve(path.join(API, 'db')), tcPath = require.resolve(path.join(API, 'lib', 'tax-copy'));
+  const seen = { lookups: 0, unions: 0 };
+  const handle = { query: async (sql) => {
+    if (/UNION ALL/.test(sql)) { seen.unions++; if (o.fails) throw new Error('db down'); return { rows: typedRows }; }
+    if (/FROM books_change_log/.test(sql)) { seen.lookups++; return { rows: (o.tags || []).map((t) => ({ row_id: t.entry, new: JSON.stringify({ v: 1, state: t.state, source: 'given', assumed: false }) })) }; }
+    if (/JOIN identities i/.test(sql)) { seen.lookups++; return { rows: o.parties || [] }; }
+    if (/FROM party_tax_id/.test(sql)) { seen.lookups++; return { rows: o.taxIds || [] }; }
+    return { rows: [] };
+  } };
+  require.cache[dbPath] = { exports: { query: async (sql) => ({ rows: /identities/.test(sql) ? [o.identity || IDENTITY] : [] }), withEntity: async (e, fn) => fn(handle), trySavepoint: async (db, fn, fallback) => { try { return await fn(); } catch (_) { return fallback; } } } };
+  ['tax-copy', 'offrail-itc', 'tax-copy-words', 'typed-sales', 'books-store', 'books-store-parties', 'party-tax-ids', 'place-of-supply-tag'].forEach((name) => { try { delete require.cache[require.resolve(path.join(API, 'lib', name))]; } catch (_) { /* a module that is not loaded yet */ } });
+  const tc = require(tcPath);
+  tc.seen = seen;
+  return tc;
+}
+const PARTIES = [{ party_id: P_GSTIN, display_name: 'Kaveri Traders', gstn: null, legal_name: 'Kaveri Traders', state_code: '29' }, { party_id: P_NONE, display_name: 'Walk-in Buyer', gstn: null, legal_name: null, state_code: '29' }];
+const TAXIDS = [{ party_id: P_GSTIN, scheme: 'gstin', value: BUYER_GSTIN }];
+const S1 = sale('s1', '18', 1000000, 90000, { doc_ref: 'INV-1', party_id: P_GSTIN });
+const S2 = sale('s2', '18.00', 200000, 18000, { doc_ref: 'ev:sale_invoice:ref-2', party_id: P_NONE });
+const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts); const led = await tc.ledgerFor(SHOP, month || DEC); return { led, tc }; };
+
+(async () => {
+  console.log('\n== IN-NEW-5 PR 1: typed sale invoices are in the return ==\n');
+  const T = require(path.join(API, 'lib', 'tax-lines'));
+  const withS = { parties: PARTIES, taxIds: TAXIDS };
+
+  const both = await ledgerOf(S1.concat(S2), withS);
+  const out = both.led.ledger.output;
+  ok('S1 + S2: the ledger output is 12,000 taxable, CGST 1,080, SGST 1,080 (hand figures)', out.taxable === 12000 && out.cgst === 1080 && out.sgst === 1080 && out.igst === 0, JSON.stringify(out));
+  const g1 = T.gstr1(both.led.ledger, both.led.me, both.led.bounds.period), g3 = T.gstr3b(both.led.ledger, both.led.me, both.led.bounds.period);
+  const b2b = (g1.b2b || []), b2cs = (g1.b2cs || []);
+  ok('S1 is a B2B document under the buyer GSTIN with its own number INV-1', b2b.length === 1 && b2b[0].ctin === BUYER_GSTIN && JSON.stringify(b2b).includes('INV-1'), JSON.stringify(g1.b2b));
+  ok('S2 is B2CS at place 29, rate 18 (the text "18.00" is one rate), taxable 2,000.00', b2cs.length === 1 && b2cs[0].pos === '29' && b2cs[0].rt === 18 && b2cs[0].txval === 2000 && b2cs[0].camt === 180, JSON.stringify(g1.b2cs));
+  ok('GSTR-3B 3.1(a) carries each ONCE: 12,000 / CGST 1,080 / SGST 1,080', g3.sup_details.osup_det.txval === 12000 && g3.sup_details.osup_det.camt === 1080 && g3.sup_details.osup_det.samt === 1080, JSON.stringify(g3.sup_details && g3.sup_details.osup_det));
+  ok('nothing is left out, so the notice key is ABSENT (it leaves by itself)', !('typed_not_in_return' in both.led.ledger), JSON.stringify(both.led.ledger.typed_not_in_return));
+  const counted = both.led.ledger.typed_in_return;
+  ok('the return says what it counts: 2 invoices, taxable 1,200,000 minor, CGST and SGST 108,000 minor each, S2 has no number of its own, S1 carries no HSN', counted && counted.entries === 2 && counted.taxable_minor === 1200000 && counted.tax_minor.cgst === 108000 && counted.tax_minor.sgst === 108000 && counted.no_number === 1 && counted.b2b_no_hsn === 1 && /December 2026/.test(counted.words), JSON.stringify(counted));
+  ok('GSTR-1 and 3B _cb carry the same typed_in_return', g1._cb.typed_in_return && g3._cb.typed_in_return && g1._cb.typed_in_return.entries === 2, JSON.stringify([g1._cb.typed_in_return, g3._cb.typed_in_return]));
+
+  /* trips: the ONE statement; the buyer and place lookups happen only because something is counted */
+  ok('the typed rows and the purchases are ONE statement', both.tc.seen.unions === 1, JSON.stringify(both.tc.seen));
+  const none = await ledgerOf([], withS);
+  ok('a month with no typed sale reads nothing more (no lookup)', none.tc.seen.unions === 1 && none.tc.seen.lookups === 0 && !('typed_in_return' in none.led.ledger), JSON.stringify(none.tc.seen));
+
+  /* netted: a sale and its reversal the same month: neither counted nor named */
+  const pair = sale('n1', '18', 50000, 4500, { party_id: P_NONE }).concat(sale('n2', '18', -50000, -4500, { party_id: P_NONE, reverses: 'n1' }));
+  const net = await ledgerOf(pair, withS);
+  ok('a sale and its same-month reversal are NETTED: no figure, no notice, no counted line', net.led.ledger.output.taxable === 0 && net.led.ledger.output.cgst === 0 && !('typed_not_in_return' in net.led.ledger) && !('typed_in_return' in net.led.ledger), JSON.stringify([net.led.ledger.output, net.led.ledger.typed_not_in_return]));
+
+  /* named: credit note of an earlier month's sale */
+  const credit = sale('c1', '18', -100000, -9000, { party_id: P_NONE, reverses: 'earlier-sale' });
+  const cn = (await ledgerOf(credit, withS)).led.ledger;
+  ok('a credit note whose sale is an earlier month is NAMED (net -9000 each), not counted: 3.1(a) stays 0', cn.output.cgst === 0 && cn.typed_not_in_return && cn.typed_not_in_return.credit_notes === 1 && cn.typed_not_in_return.tax_minor.cgst === -9000 && /stays in the month it was posted/.test(cn.typed_not_in_return.words), JSON.stringify([cn.output, cn.typed_not_in_return]));
+
+  /* named: no rate on a sales line; a pure 0% sale; IGST with no place; foreign money; another kind */
+  const noRate = [row('q1', 'sales', null, 100000, { party_id: P_NONE }), row('q1', 'output_cgst', '18', 9000, { party_id: P_NONE }), row('q1', 'output_sgst', '18', 9000, { party_id: P_NONE })];
+  const zero = [row('z1', 'sales', '0', 50000, { party_id: P_NONE }), row('z1', 'debtors', null, -50000, { party_id: P_NONE })];
+  const inter = [row('i1', 'sales', '18', 100000, { party_id: P_NONE }), row('i1', 'output_igst', '18', 18000, { party_id: P_NONE })];
+  const foreign = sale('f1', '18', 100000, 9000, { party_id: P_NONE, foreign_money: true });
+  const bankIncome = [row('b1', 'sundry_income', '18', 150000, { kind: 'other_income' }), row('b1', 'output_cgst', '18', 13500, { kind: 'other_income' }), row('b1', 'output_sgst', '18', 13500, { kind: 'other_income' })];
+  const left = (await ledgerOf([].concat(noRate, zero, inter, foreign, bankIncome), withS)).led.ledger;
+  const n = left.typed_not_in_return;
+  ok('named, never counted: a no-rate line, a pure 0% sale, IGST with no place, foreign money, another kind = 5 entries', n && n.entries === 5 && n.no_tax_entries === 1 && left.output.taxable === 0 && !('typed_in_return' in left), JSON.stringify([n, left.output]));
+  ok('  the 0% sale is named with NO tax (count and value), the sentence says so', n && /1 carries no tax \(0% or exempt\)/.test(n.words) && n.tax_minor.igst === 18000, n && n.words);
+
+  /* a counted and a named entry in one month: only the named is in the notice */
+  const mixed = (await ledgerOf(S1.concat(zero), withS)).led.ledger;
+  ok('one counted + one named: the notice names ONLY the 0% sale, the return counts S1', mixed.output.taxable === 10000 && mixed.typed_not_in_return && mixed.typed_not_in_return.entries === 1 && mixed.typed_in_return.entries === 1, JSON.stringify([mixed.output, mixed.typed_not_in_return]));
+
+  /* the filed-month rule: a month before the counted-from month changes NOTHING */
+  const oct = (await ledgerOf(S1.concat(S2), withS, OCT)).led.ledger;
+  ok('October (before the counted-from month): nothing counted, both sales NAMED, the words say the month is not changed', oct.output.taxable === 0 && !('typed_in_return' in oct) && oct.typed_not_in_return && oct.typed_not_in_return.entries === 2 && /counted from December 2026, so this month is not changed/.test(oct.typed_not_in_return.words), JSON.stringify(oct.typed_not_in_return));
+  const lib = require(path.join(API, 'lib', 'typed-sales'));
+  ok('the constant is one YYYY-MM', /^\d{4}-(0[1-9]|1[0-2])$/.test(lib.COUNTED_FROM), lib.COUNTED_FROM);
+
+  /* the partition is exhaustive and has no overlap (property over the fixtures above) */
+  const wanted = [{ head: 'cgst', role: 'output_cgst' }, { head: 'sgst', role: 'output_sgst' }, { head: 'igst', role: 'output_igst' }];
+  const all = [].concat(S1, S2, pair, credit, noRate, zero, inter, foreign, bankIncome);
+  const entries = lib.entriesFromRows(all.map((r) => Object.assign({}, r, { minor: Number(r.minor) })), wanted);
+  const part = lib.classify(entries, DEC);
+  const ids = [].concat(part.counted, part.netted, part.named).map((e) => e.id);
+  ok('counted + netted + named is EVERY entry read, once each', ids.length === entries.length && new Set(ids).size === entries.length, ids.join());
+  ok('counted = the two sales; netted = the pair', part.counted.map((e) => e.id).sort().join() === 's1,s2' && part.netted.map((e) => e.id).sort().join() === 'n1,n2', JSON.stringify([part.counted.map((e) => e.id), part.netted.map((e) => e.id)]));
+
+  /* a lookup that fails names the entries: never a guess, never a silent drop */
+  const tcBroken = loadWith(S1, { parties: PARTIES, taxIds: TAXIDS });
+  const brokenDb = require.cache[require.resolve(path.join(API, 'db'))].exports;
+  const realWith = brokenDb.withEntity;
+  brokenDb.withEntity = async (e, fn) => fn({ query: async (sql) => { if (/FROM books_change_log/.test(sql)) throw new Error('lookup down'); if (/UNION ALL/.test(sql)) return { rows: S1 }; return { rows: [] }; } });
+  const bad = (await tcBroken.ledgerFor(SHOP, DEC)).ledger;
+  brokenDb.withEntity = realWith;
+  ok('a failed buyer/place lookup NAMES the entry (not counted, not "could not be checked", not a B2CS guess)', bad.output.taxable === 0 && !('typed_in_return' in bad) && bad.typed_not_in_return && bad.typed_not_in_return.checked === true && bad.typed_not_in_return.entries === 1, JSON.stringify(bad.typed_not_in_return));
+
+  /* the whole statement failing: purchases read again alone, notice says could not be checked, nothing counted */
+  const dead = (await ledgerOf(S1, { fails: true })).led.ledger;
+  ok('the one statement failing: checked:false, nothing counted', dead.typed_not_in_return && dead.typed_not_in_return.checked === false && !('typed_in_return' in dead), JSON.stringify(dead.typed_not_in_return));
+
+  /* the whitelist: only the four typed doors; a chit-born entry is never selected (the double-count guard) */
+  const re = new RegExp(require('fs').readFileSync(path.join(API, 'lib', 'offrail-itc.js'), 'utf8').match(/TYPED_OUTPUT = '([^']+)'/)[1]);
+  ok('a chit, a counter bill, a late counter bill, a bill and a journal are never read as typed sales', ['chit:1', 'walkin:C1:2026-12-20', 'walkin-late:1', 'bill:1', 'reverse:1', 'ev:journal:x', 'gstclose:x'].every((ref) => !re.test(ref)) && re.test('ev:sale_invoice:x'));
+  console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
+  process.exitCode = fail ? 1 : 0;
+})();
