@@ -2224,6 +2224,17 @@
     "code": "1300",
     "opening_minor": 118000,
     "closing_minor": 118000,
+    "payee_entries": [
+     {
+      "entry_id": "00000000-0000-4000-8000-000000000119",
+      "entry_no": "MJ/2026-27/000003",
+      "date": "2027-04-05",
+      "what": "Paid Rent",
+      "total_minor": 118000,
+      "reversed": false
+     }
+    ],
+    "payee_count": 1,
     "lines": [
      {
       "date": "2026-09-06",
@@ -5290,6 +5301,7 @@
    "status": 200,
    "example": {
     "kind": "expense",
+    "payee_id": null,
     "ok": true,
     "entry_id": "00000000-0000-4000-8000-000000000118",
     "entry_no": "MJ/2026-27/000002",
@@ -5300,7 +5312,10 @@
     "items": 0,
     "note": null
    },
-   "optional": []
+   "optional": [],
+   "also_optional": [
+    "payee_id"
+   ]
   },
   "POST /api/books/fx-rates": {
    "status": 201,
@@ -6177,6 +6192,7 @@
    "example": {
     "ok": true,
     "kind": "expense",
+    "payee_id": null,
     "voucher": {
      "series": "MJ",
      "type": "Payment"
@@ -6211,7 +6227,8 @@
     "lines[].party"
    ],
    "also_optional": [
-    "lines[].party"
+    "lines[].party",
+    "payee_id"
    ]
   },
   "POST /api/books/recurring": {
@@ -6248,6 +6265,7 @@
    "example": {
     "posted": {
      "kind": "expense",
+     "payee_id": null,
      "ok": true,
      "entry_id": "00000000-0000-4000-8000-000000000135",
      "entry_no": "MJ/2027-28/000002",
@@ -6281,6 +6299,9 @@
     "date": "2027-04-01"
    },
    "optional": [],
+   "also_optional": [
+    "posted.payee_id"
+   ],
    "free": [
     "template.event"
    ]
