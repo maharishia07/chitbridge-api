@@ -208,6 +208,8 @@ jobs:
           node tools/generated-guard.cjs --base "origin/$CB_BASE_BRANCH"
       - name: Twin checkouts fall back to the PR base branch, then main (tools/twin-ref.sh; tests/twin-ref-guard.test.cjs)
         run: node tests/twin-ref-guard.test.cjs
+      - name: The allocation-reversed SQL text, one place (lib/books-allocation-sql.js; tests/books-allocation-sql.test.cjs)
+        run: node tests/books-allocation-sql.test.cjs
 
   develop-regen:
     # CIFIX (29 Nov, class 1): the generated files (docs/SEAMS.md, SEAT-MATRIX.md, API-REGISTER.md, api-register.json, api-ratchet.json, the contract results) and the sign-offs layout are
