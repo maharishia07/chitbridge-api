@@ -78,5 +78,5 @@ const D = [row('d', 'output_cgst', 13500, true), row('d', 'output_sgst', 13500, 
   const re = new RegExp(require('fs').readFileSync(path.join(API, 'lib', 'offrail-itc.js'), 'utf8').match(/TYPED_OUTPUT = '([^']+)'/)[1]);
   ok('whitelist reads ev:sale_invoice / other_income / bank_sale / bank_sales_return only', ['ev:sale_invoice:x', 'ev:other_income:x', 'ev:bank_sale:x', 'ev:bank_sales_return:x'].every((ref) => re.test(ref)) && ['chit:1', 'walkin:C1:2026-10-20', 'walkin-late:1', 'bill:1', 'reverse:1', 'ev:journal:x', 'ev:expense:x', 'gstclose:x'].every((ref) => !re.test(ref)));
   console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
