@@ -318,6 +318,7 @@ const tally = {};
       if (!v) { t(label + ': the read carries a reprice verdict', false, JSON.stringify(g.body.actions)); continue; }
       const here = locked && chit === C1;
       if (!level.ok) t(label + ': the seat may not amend → the verdict is the rail\'s refusal, and the door refuses', v.ok === false && v.why === level.why && refused(r), JSON.stringify(v) + ' door ' + r.status);
+      else if (v.code === 'COST_BLIND' || (r.status === 403 && r.body.code === 'COST_BLIND')) t(label + ': a cost-blind seat → the verdict and the door say the same COST_BLIND, in the same words', v.ok === false && v.code === 'COST_BLIND' && r.status === 403 && r.body.code === 'COST_BLIND' && v.say === r.body.message, JSON.stringify(v) + ' door ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 160));
       else if (here) t(label + ': issued → ok:false, INVOICE_MONEY_LOCKED, and the door answers 409 with that code', v.ok === false && v.code === 'INVOICE_MONEY_LOCKED' && r.status === 409 && r.body.code === 'INVOICE_MONEY_LOCKED', JSON.stringify(v) + ' door ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 120));
       else t(label + ': not issued → ok:true, and the door does not refuse', v.ok === true && !refused(r) && r.status !== 409, JSON.stringify(v) + ' door ' + r.status);
     }
