@@ -18,5 +18,5 @@ const INFRA = ['books-backfill.js', 'books-events-batch.js', 'books-return-regis
   'cash-roles.js', 'cash-channels.js', /* CARDCASH (29 Nov): channel rows and the headline pick, every sum through books-money-ops: INFRA. ONE-FIGURE RC9 (28 Nov): the one list of the cash ledger roles; data only, no rule or sum: INFRA */
   'chit-bill-step.js' /* 1130 (foldreds): the bill's history step written once, lifted unchanged out of chit-move.js for its size: the parent's class (infra) */
 ];
-const PENDING = ['offrail-itc.js', 'tender-sum.js', 'books-bs-shape.js', 'chits-send-bill.js', 'tax-engine-line.js', 'tax-line-status.js', 'till-credit-note-money.js', 'bill-no.js', 'rail-invoice-number.js', 'credit-original.js', 'rcm-lines.js', 'clearance-gather.js'];
+const PENDING = ['offrail-itc.js', 'typed-sales.js', 'tender-sum.js', 'books-bs-shape.js', 'chits-send-bill.js', 'tax-engine-line.js', 'tax-line-status.js', 'till-credit-note-money.js', 'bill-no.js', 'rail-invoice-number.js', 'credit-original.js', 'rcm-lines.js', 'clearance-gather.js'];
 module.exports = { INFRA, PENDING };
