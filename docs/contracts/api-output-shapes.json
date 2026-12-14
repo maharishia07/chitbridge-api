@@ -39523,7 +39523,9 @@
           "code",
           "opening_minor",
           "closing_minor",
-          "lines"
+          "lines",
+          "payee_entries",
+          "payee_count"
         ],
         "properties": {
           "currency": {
@@ -39547,7 +39549,16 @@
           "closing_minor": {
             "type": "number"
           },
-          "lines": {}
+          "lines": {},
+          "payee_entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "payee_count": {
+            "type": "number"
+          }
         },
         "additionalProperties": false
       },
@@ -40052,7 +40063,13 @@
             "type": "boolean"
           },
           "off": {},
-          "warnings": {}
+          "warnings": {},
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": false
       },
@@ -40516,7 +40533,13 @@
           },
           "needs": {},
           "code": {},
-          "duplicate": {}
+          "duplicate": {},
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": false
       },
