@@ -182,6 +182,7 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   ok('an income saved with NO rate is named with its own reason (no_rate_entries 1) and is not in the return', leftNot && leftNot.no_rate_entries === 1 && /no GST rate|no rate/i.test(leftNot.words) && left3.output.cgst === 166.35, JSON.stringify(leftNot));
   ok('an inter-state income over the B2CL limit has no invoice number to list: named (large_unnumbered_entries 1), never in B2CL, never numbered by us', leftNot && leftNot.large_unnumbered_entries === 1 && !(leftG1.b2cl || []).length && left3.output.igst === 332.69, JSON.stringify([leftNot, leftG1.b2cl]));
   ok('a line with a MISSING amount is not read as 0: the entry is named (no_figure_entries 1) and not counted', leftNot && leftNot.no_figure_entries === 1 && leftNot.entries === 3 && left3.output.sgst === 166.35, JSON.stringify(leftNot));
+  ok('the words for an unnumbered large sale say its tax is STILL OWED and not in this return', left3.typed_not_in_return && /still owed/.test(left3.typed_not_in_return.words) && /pay too little/.test(left3.typed_not_in_return.words), JSON.stringify(left3.typed_not_in_return && left3.typed_not_in_return.words));
   ok('the three named entries add up: entries 3, and no_rate + large + no_figure = 3 (no entry is in neither list nor in two)', leftNot && leftNot.no_rate_entries + leftNot.large_unnumbered_entries + leftNot.no_figure_entries === leftNot.entries, JSON.stringify(leftNot));
 
   /* a reversal: the same month nets, a later month names both sides' difference */

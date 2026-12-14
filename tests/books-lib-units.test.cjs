@@ -78,6 +78,11 @@ const refusedWith = (fn, status) => { try { fn(); } catch (e) { return !status |
     assert.deepStrictEqual(unissued.withoutUnissuedWords(undefined), []);
     assert.deepStrictEqual(unissued.withoutUnissuedWords(['document "' + unissued.UNISSUED + '5:unnumbered" left out: no supply type']), ['document "' + unissued.UNISSUED + '5:unnumbered" left out: no supply type']); // a different word about the same id is kept
     assert.strictEqual(unissued.UNISSUED, 'unissued:');
+    const word = unissued.emptyIssuedTableWords({ rows: [{ unissued: true }] }, { doc_issue: { doc_det: [] } });
+    assert.ok(/lists no documents issued/.test(word) && /200 rupees/.test(word) && /consolidated invoice/.test(word) && /No number has been made up/.test(word));
+    assert.strictEqual(unissued.emptyIssuedTableWords({ rows: [{ unissued: true }] }, { doc_issue: { doc_det: [{ doc_num: 1 }] } }), null); // a chit's document is listed: nothing to say
+    assert.strictEqual(unissued.emptyIssuedTableWords({ rows: [{}] }, { doc_issue: { doc_det: [] } }), null); // no bank-receipt row: nothing to say
+    assert.strictEqual(unissued.emptyIssuedTableWords({ rows: [{ unissued: true }] }, {}), null); // the table unread: not guessed
   });
   const kinds = require('../lib/books-doc-kinds');
   await t('books-doc-kinds: a sale opens a sale bill, a payment makes a payment, a write-off its own; an event type with no row has none (planItems falls back)', () => {
