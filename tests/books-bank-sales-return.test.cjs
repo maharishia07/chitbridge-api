@@ -219,7 +219,9 @@ async function country(code, want) {
     ok('picker: a bill that still owes carries none of the four keys and refundable null', inRows[7].refundable_minor === null && !('kind' in inRows[7]) && !('gross_minor' in inRows[7]), JSON.stringify(inRows[7]));
     /* the door and the picker read ONE reader: saleOf of a sale equals salesOf of it, minus the function */
     const Rd = require('../lib/books-bank-return'), xIn = { entity: SHOP, s: { country: 'IN' }, cur: 'INR' }, strip = (sale) => JSON.parse(JSON.stringify(sale));
-    held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 }; owing = 0;
+    held = { output_cgst: -4500, output_sgst: -4500, debtors: 59000 };
+    Store.inputTaxOfChits = async (db, e, ids, roles, from, to, by) => (by === 'entry' ? {} : { [CHIT3]: held }); /* a chit-born sale: the keyed cases above left a read that holds no chit */
+    bad.saleOfParty = async (handle, entity, party, ref) => ({ ref, entry_id: null, open: 0 });
     const viaDoor = await Rd.saleOf(xIn, CUST, CHIT3), viaBatch = await require('../db').withEntity(SHOP, async (handle) => (await Rd.salesOf(xIn, handle, [await bad.saleOfParty(handle, SHOP, CUST, CHIT3)]))[0]);
     eq('the door\'s saleOf equals the batch salesOf of the same sale (one reader)', strip(viaDoor), strip(viaBatch));
     Store.inputTaxOfChits = realRead;
