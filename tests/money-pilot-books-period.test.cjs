@@ -10,7 +10,10 @@
  * FLOW      function text cut out of lib/books-period.js by name ──▶ run in a vm with the real lib/money.js and lib/books-money-ops.js and small stubs ──▶ hand figures
  * CARD      14-accounting/README
  */
-const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const realAssert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+let checks = 0; /* every assertion and refusal counts as it runs: the runner reads this count, no fixed number */
+const assert = Object.assign((...args) => { checks++; return realAssert(...args); }, realAssert);
+['ok', 'strictEqual', 'deepStrictEqual', 'throws', 'rejects'].forEach((name) => { assert[name] = (...args) => { checks++; return realAssert[name](...args); }; });
 const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-period.js'), 'utf8');
 const part = (name) => { const at = new RegExp('^(?:async )?function ' + name + '\\(', 'm').exec(src); assert.ok(at, 'found ' + name); return src.slice(at.index, src.indexOf('\n}\n', at.index) + 3); };
 const Money = require('../lib/money'), moneyOps = require('../lib/books-money-ops');
@@ -63,5 +66,5 @@ const asset = (id, cost, acc, extra) => Object.assign({ asset_id: id, asset_clas
   for (const blank of [null, undefined, '']) {
     await assert.rejects(() => listWith([asset(1, blank, 40000)], { byRole: { cost: { net_minor: 0 }, acc: { net_minor: 0 } } }, 'INR'), (error) => error.code === 'MONEY_AMOUNT_INVALID', 'a blank cost (' + String(blank) + ') refuses');
   }
-  console.log('money-pilot-books-period ok');
+  console.log('\n  ✓ ' + checks + ' passed · ' + checks + ' checks');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
