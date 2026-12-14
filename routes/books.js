@@ -139,8 +139,8 @@ const { mayReadMoney, moneyReader, periodsReader, stripFigures } = booksReaders(
 function editor(req, res, next) {
   const text = require('../lib/rail').byLevel(levelOf(req), 'amend');
   if (text) {
-    const say = require('../lib/rail').say(text);
-    return problem(req, res, { status: 403, code: text.toUpperCase(), detail: say, legacy: { error: say, message: say, why: text } });
+    const sentence = require('../lib/rail').say(text);
+    return problem(req, res, { status: 403, code: text.toUpperCase(), detail: sentence, legacy: { error: sentence, message: sentence, why: text } });
   }
   next();
 }
@@ -745,12 +745,12 @@ router.get('/trial-balance', auth, moneyReader, on, ...checked('GET /trial-balan
   }
 });
 /** the P&L reads of GET /pl in one handle: the range, its comparison (none when that range ends before the books start: "before your books") and the columns when asked */
-async function plReads(h, e, req, { from, to, prior, colAsk }) {
-  const now = await B.profitAndLoss(h, e, from, to);
-  const beforeBooks = !!prior && require('../lib/books-start').isBefore(prior.to, await require('../lib/books-start').startOf(h, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
+async function plReads(handle, e, req, { from, to, prior, colAsk }) {
+  const now = await B.profitAndLoss(handle, e, from, to);
+  const beforeBooks = !!prior && require('../lib/books-start').isBefore(prior.to, await require('../lib/books-start').startOf(handle, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
   let priorPl = null;
-  if (prior && !beforeBooks) priorPl = await B.profitAndLoss(h, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
-  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(h, e) };
+  if (prior && !beforeBooks) priorPl = await B.profitAndLoss(handle, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
+  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(handle, e) };
 }
 /** GET /pl?from&to | ?preset&step&compare → { currency, income, expense, profit_minor, profit_share_bp, by_line (each head and ledger: prior_minor, change_bp, share_bp), period, presets, compare } (inside one financial year; ACC-357: the same range last year beside it) */
 // @does A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.
@@ -1686,12 +1686,12 @@ router.post('/parties/:id/dispute', auth, editor, on, ...checked('POST /parties/
 });
 
 /* ── the "＋ Entry" door: the grid, the preview, the everyday events ───────────────────────────────────────────── */
-const M = () => require('../lib/books-manual');
+const manualBook = () => require('../lib/books-manual');
 /** GET /events → { events: [{ kind, words, icon, band, voucher, fields, ledger_group, preview, post | route }], picks, pending, golden } — the grid; the screen holds no rules */
 // @does Nothing in -> we list the kinds of manual entry the shop can post and their fields -> the grid of events.
-router.get('/events', auth, noKey, on, ...checked('GET /events'), (req, res) => {
+router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, res) => {
   try {
-    const grid = M().catalogue(req.books);
+    const grid = await require('../lib/books-manual-bill-tax').gridWithShopDefault(manualBook().catalogue(req.books), ctx(req), require('../db').query); /* ACC-514: the tax a new form starts on (one reader, fails open; the db query binds the read to the shop) */
     res.json({ events: grid.events, picks: grid.picks, pending: grid.pending, golden: grid.golden, may: { post: postVerdict(req) } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1704,7 +1704,7 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), (req, res) => 
 // @does A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.
 router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
   try {
-    const out = await M().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, by: byOf(req) });
+    const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, by: byOf(req) });
     res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1714,7 +1714,7 @@ router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req
 // @does A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
 router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
   try {
-    const out = await M().post(ctx(req), req.books, req.body || {}, byOf(req));
+    const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req));
     const kept = await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word: (req.body || {}).tax_invoice, out }]); /* W-42: the owner's word that the tax invoice is held is kept (who, when); said in the note when it is not */
     res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
   } catch (err) {
@@ -1912,9 +1912,9 @@ async function auditorMay(req, e) {
 }
 /* compare and the returns read behind the ONE money-reader gate (moneyReader: owner, the shop's accountant or bookkeeper, a live grant, the auditor): READ_MONEY_WORDS is the sentence it answers with */
 const notMigrated = () => {
-  const x = new Error(COMPARE_NOT_READY);
-  x.code = 'BOOKS_NOT_MIGRATED';
-  return x;
+  const refusal = new Error(COMPARE_NOT_READY);
+  refusal.code = 'BOOKS_NOT_MIGRATED';
+  return refusal;
 };
 /** GET /compare → { currency, ready, why, may: { load: { may, why } }, snapshots: [{ snapshot_id, label, source, period_from, period_to, currency, parts, lines, created_at }] } — one transaction */
 // @does Nothing in -> we list the parallel-run snapshots loaded from the old package -> the snapshots and whether the caller may load more.
@@ -2230,16 +2230,16 @@ router.get('/periods', auth, periodsReader, on, ...checked('GET /periods'), asyn
 
 /* ── packs ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 function manifestView(manifest) {
-  const x = manifest || {};
-  return Object.assign({}, x, {
-    files: (x.files || []).map((item) => ({
+  const shown = manifest || {};
+  return Object.assign({}, shown, {
+    files: (shown.files || []).map((item) => ({
       name: item.file || item.name,
       file: item.file || item.name,
       sha256: item.sha256,
       bytes: item.bytes,
       rows: item.rows
     })),
-    controls: { counts: x.counts || null, totals: x.totals || null, checks: x.checks || null }
+    controls: { counts: shown.counts || null, totals: shown.totals || null, checks: shown.checks || null }
   });
 }
 // @does Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).

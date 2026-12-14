@@ -511,11 +511,11 @@
     },
     "GET /api/books/events": {
       "file": "books.js",
-      "trips": 1,
+      "trips": 2,
       "wire": 3,
       "fired": true,
       "status": 422,
-      "basis": "live from sit-in 2026-11-06"
+      "basis": "live from sit-in 2026-11-06; ACC-514 11 Dec: +1 trip, the shop row (default-tax-rate.shopDefaultOf, one identities read for the starting tax), by reading the code - to be measured on sit-au"
     },
     "GET /api/books/fx-rates": {
       "file": "books.js",
