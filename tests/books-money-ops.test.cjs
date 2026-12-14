@@ -84,5 +84,20 @@ ok('addMinor is the mirror of diffMinor: -4 + 10 = 6 and KWD 1234500 + 500 = 123
   assert.strictEqual(MO.addMinor(-4, 10, 'JPY'), 6);
   assert.strictEqual(MO.addMinor(1234500, 500, 'KWD'), 1235000);
 });
+ok('HC-1: minorOf reads a number, a decimal text or a blank; [] false true "0x10" [5] an object and a Date REFUSE (RED if: minorOf goes back to Number(value) alone), through sumMinor, diffMinor, signMinor and isZeroMinor', () => {
+  const loose = [[], false, true, '0x10', [5], {}, new Date(0), '1e3', 'abc'];
+  loose.forEach((value) => {
+    assert.strictEqual(codeOf(() => MO.sumMinor([value], 'AUD')), 'MONEY_AMOUNT_INVALID', 'sumMinor ' + JSON.stringify(value));
+    assert.strictEqual(codeOf(() => MO.diffMinor(value, 0, 'AUD')), 'MONEY_AMOUNT_INVALID', 'diffMinor ' + JSON.stringify(value));
+    assert.strictEqual(codeOf(() => MO.signMinor(value)), 'MONEY_AMOUNT_INVALID', 'signMinor ' + JSON.stringify(value));
+    assert.strictEqual(codeOf(() => MO.isZeroMinor(value)), 'MONEY_AMOUNT_INVALID', 'isZeroMinor ' + JSON.stringify(value));
+  });
+  assert.strictEqual(MO.sumMinor([100, '250', ' 5 ', '-7', null, ''], 'AUD'), 348, 'the forms the books carry still add: 100 + 250 + 5 - 7');
+});
+ok('HC-2: sumMinor reads a row\'s own currency: AUD 100 + AUD 50 = 150, but an AUD row and a USD row REFUSE (409 MONEY_CURRENCY_MISMATCH), never added (RED if: the row currency is ignored)', () => {
+  assert.strictEqual(MO.sumMinor([{ currency: 'AUD', a: 100 }, { currency: 'AUD', a: 50 }], 'AUD', (row) => row.a), 150);
+  assert.strictEqual(codeOf(() => MO.sumMinor([{ currency: 'AUD', a: 100 }, { currency: 'USD', a: 50 }], 'AUD', (row) => row.a)), 'MONEY_CURRENCY_MISMATCH');
+  assert.strictEqual(MO.sumMinor([{ a: 100 }, { a: 50 }], 'AUD', (row) => row.a), 150, 'a row that names no currency is read in the books\' own');
+});
 
 console.log(n + ' checks');
