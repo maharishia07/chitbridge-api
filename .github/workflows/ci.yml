@@ -124,6 +124,10 @@ jobs:
           node tools/paged-reads-routes.cjs
       # CISPEED (29 Nov): on a PR only the guards the change reaches (KG1 trace map, the web's tools/graph/trace.cjs) plus the invariants; core, unmapped or unreadable-map = the full list.
       # develop, batch/*, main, the nightly and a dispatch always run the full list.
+      - name: money standard report (REPORT ONLY, CUR-1 + SPEC-FIGURES; STD-OK / STD-FIX / EXEMPT per site; never fails)
+        working-directory: chitbridge-api
+        continue-on-error: true
+        run: node tools/money-std-report.cjs
       - name: trace map for the PR's guard selection
         if: ${{ github.event_name == 'pull_request' }}
         continue-on-error: true
@@ -369,7 +373,7 @@ jobs:
     #      after the writes. Known gaps live in tests/isolation-s41.expected.json (each filed); anything new, or a gap that healed, fails the job.
     name: integration (S41 · cross-shop isolation, real Postgres + RLS)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25   # 13 Dec: S41 ran 13-15 min on every PR and was cancelled at 15 (#1805 x2, laneMoveIn1207); root cause (runtime creep) queued for cb-platform
     services:
       postgres:
         image: postgres:16
