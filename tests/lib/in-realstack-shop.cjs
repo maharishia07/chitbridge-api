@@ -42,11 +42,13 @@ function rig(prefix) {
   const state = { pass: 0, fail: 0, base: '' };
   const RUN = prefix + (Date.now() % 1e10).toString(36).padStart(6, '0');
   const ok = (what, cond, info) => { if (cond) { state.pass++; console.log('  ok   ' + what); } else { state.fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
-  async function business(tag) {
-    const bridgeId = 'CB' + RUN + tag;
-    const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'IN', 'INR', $3) RETURNING identity_id, display_name", [bridgeId, prefix + ' shop ' + tag + ' ' + RUN, bridgeId.toLowerCase()]);
+  async function business(tag, where) {
+    const bridgeId = 'CB' + RUN + tag, place = Object.assign({ country: 'IN', currency: 'INR' }, where);
+    const { rows: [identity] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', $4, $5, $3) RETURNING identity_id, display_name", [bridgeId, prefix + ' shop ' + tag + ' ' + RUN, bridgeId.toLowerCase(), place.country, place.currency]);
     return { tag, bridgeId, id: identity.identity_id, name: identity.display_name, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
   }
+  /** a shop's country setup as country-setup.save takes it (any country) */
+  const setup = (shop, body) => withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, body, shop.id));
   /** a registered regular India shop, GSTIN `number`, FY from April */
   const registered = (shop, number) => withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, { country: 'IN', particulars: {}, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: true, number, scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
   async function call(who, method, route, body) {
@@ -66,7 +68,7 @@ function rig(prefix) {
     return server;
   }
   const finish = () => { console.log('\n' + state.pass + ' passed, ' + state.fail + ' failed'); process.exit(state.fail ? 1 : 0); };
-  return { RUN, ok, business, registered, call, serve, finish, state };
+  return { RUN, ok, business, setup, registered, call, serve, finish, state };
 }
 
 module.exports = { gstin, ownerOf, rig, query, withEntity, API };
