@@ -28,13 +28,20 @@ refuses(() => dueCtx.classDue(rows(100, 'abc', 50), 'INR'), 'text that is not a 
 assert.strictEqual(dueCtx.classDue(rows('250', 0, 0), 'INR')[0].due_minor, 250, 'a bigint that arrives as text adds as 250, never glued to "0250"');
 
 /* paidFigures: owed cgst 1000 sgst 500 igst 0; paid cgst 400 sgst 700; reverse charge owed cgst 300, paid 100 */
-const paidCtx = world(); vm.runInContext(part('paidFigures') + ';this.paidFigures=paidFigures;', paidCtx);
+const paidCtx = world(); vm.runInContext(part('lineAmount') + part('paidFigures') + ';this.paidFigures=paidFigures;', paidCtx);
 const out = (extra) => Object.assign({ payable_minor: { cgst_minor: 1000, sgst_minor: 500, igst_minor: 0 }, rcm_minor: { cgst: 300, igst: 0 } }, extra || {});
 const named = (extra) => Object.assign({ output: { cgst: 400, sgst: 700, igst: 0 }, rcm: { cgst: 100, igst: 0 } }, extra || {});
 const got = JSON.parse(JSON.stringify(paidCtx.paidFigures({}, out(), named(), 'INR')));
 assert.deepStrictEqual(got, { paid_before_close_minor: { cgst_minor: 400, sgst_minor: 700 }, still_to_pay_minor: { cgst_minor: 600, sgst_minor: 0, igst_minor: 0 }, still_to_pay_total_minor: 800, excess_paid_minor: { cgst_minor: 0, sgst_minor: 200, igst_minor: 0 } }, 'still to pay 600 + 200 reverse charge');
 const noLine = JSON.parse(JSON.stringify(paidCtx.paidFigures({}, { payable_minor: { cgst_minor: 1000 }, rcm_minor: null }, { output: {}, rcm: {} }, 'INR')));
 assert.strictEqual(noLine.still_to_pay_total_minor, 1000, 'a head with no line is named zero (the old explicit || 0): only the 1000 is owed');
+/* a line that is NOT there is nothing; a line that IS there with no amount is missing and refuses (never 0) */
+for (const blank of [null, undefined, '']) {
+  refuses(() => paidCtx.paidFigures({}, out({ payable_minor: { cgst_minor: blank, sgst_minor: 500, igst_minor: 0 } }), named(), 'INR'), 'a payable line with no amount (' + String(blank) + ')');
+  refuses(() => paidCtx.paidFigures({}, out(), named({ output: { cgst: blank, sgst: 700, igst: 0 } }), 'INR'), 'a named payment line with no amount (' + String(blank) + ')');
+  refuses(() => paidCtx.paidFigures({}, out({ rcm_minor: { cgst: blank, igst: 0 } }), named(), 'INR'), 'a reverse-charge line with no amount (' + String(blank) + ')');
+}
+assert.strictEqual(JSON.parse(JSON.stringify(paidCtx.paidFigures({}, out({ rcm_minor: { igst: 0 } }), named({ rcm: { igst: 0 } }), 'INR'))).still_to_pay_total_minor, 600, 'a reverse-charge head with no line at all is nothing: only the 600 is owed');
 refuses(() => paidCtx.paidFigures({}, out({ payable_minor: { cgst_minor: 'abc', sgst_minor: 500, igst_minor: 0 } }), named(), 'INR'), 'text that is not a number');
 refuses(() => paidCtx.paidFigures({}, out({ payable_minor: { cgst_minor: 0.5, sgst_minor: 500, igst_minor: 0 } }), named(), 'INR'), 'a fraction of a minor unit');
 assert.throws(() => paidCtx.paidFigures({}, out(), named(), undefined), 'no currency refuses');
