@@ -53,5 +53,5 @@ const run = async (name, fn) => { checks++; log.length = 0; try { await fn(); co
   await run('4 accept, undo, accept again: three rows', async () => { await send([accept('bank:K-1', 'J-12')]); await send([{ act: 'undo', key: 'bank:K-1' }]); await send([accept('bank:K-1', 'J-12')]); assert.strictEqual(log.length, 3, 'three rows, not ' + log.length); });
   await run('5 the same accept on another line key: a new row', async () => { await send([accept('bank:K-1', 'J-12')]); await send([accept('bank:K-9', 'J-12')]); assert.strictEqual(log.length, 2); });
   console.log('bank-marks-repeat: ' + (checks - fails.length) + ' green, ' + fails.length + ' red [' + fails.join(' ') + '] · ' + checks + ' checks');
-  process.exit(fails.length ? 1 : 0);
-})().catch((error) => { console.error(error); process.exit(1); });
+  process.exitCode = fails.length ? 1 : 0;
+})().catch((error) => { console.error(error); process.exitCode = 1; });

@@ -102,5 +102,5 @@ const NET = 'BANK_SIGNOFF_NET_UNPROVEN';
   await run('x a true cheque J-12 (50000) AND a bank-only fee (-2500) together: the page counts 47500, the listed item is 50000: refused', async () => { await mustRefuse(() => sign({ closing_bank_minor: 197500, exceptions_minor: 47500, timing_items: listed('e-12'), file_hash: 'c2'.repeat(32) }), NET); });
   console.log('(c pending: a wrong unmatched_lines count - see header; not run, not counted)');
   console.log('bank-signoff-net: ' + (checks - fails.length) + ' green, ' + fails.length + ' red [' + fails.join(' ') + '] · ' + checks + ' checks');
-  process.exit(fails.length ? 1 : 0);
-})().catch((error) => { console.error(error); process.exit(1); });
+  process.exitCode = fails.length ? 1 : 0;
+})().catch((error) => { console.error(error); process.exitCode = 1; });

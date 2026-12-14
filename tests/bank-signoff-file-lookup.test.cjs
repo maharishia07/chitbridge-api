@@ -50,5 +50,5 @@ const run = async (name, fn) => { checks++; try { await fn(); console.log('  ok 
   await run('2 an older page (16-char file_hash only): still signs, source not recorded as file', async () => { rows.length = 0; await sign({}); assert.ok(!rows[0].args.includes('file'), 'closing_source is not file'); });
   await run('3 kept closing equals the signed one: signs and records closing_source file', async () => { keptClosing = 100000; rows.length = 0; await sign({ file_sha256: FULL}); assert.ok(rows[0].args.includes('file'), 'closing_source file is in the INSERT: ' + JSON.stringify(rows[0].args).slice(0, 200)); });
   console.log('bank-signoff-file-lookup: ' + (checks - fails.length) + ' green, ' + fails.length + ' red [' + fails.join(' ') + '] · ' + checks + ' checks');
-  process.exit(fails.length ? 1 : 0);
-})().catch((error) => { console.error(error); process.exit(1); });
+  process.exitCode = fails.length ? 1 : 0;
+})().catch((error) => { console.error(error); process.exitCode = 1; });
