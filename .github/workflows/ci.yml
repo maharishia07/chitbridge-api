@@ -555,6 +555,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-ledger-months.realstack.cjs
+      - name: ACC-CASH-WAIT-1 · AU CASH basis: a purchase over A$82.50 with no tax invoice waits for it in the BAS and in the close (two carried totals), the invoice later is claimed in the period that holds today, a month closed before the fix is not claimed twice, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-cash-credit-wait.realstack.cjs
       - name: Overdue sums (#1729, SPEC-FIGURES 7d) · GET /api/books/dues follow-up total and needs line equal the old bodies over the same rows, AU and IN shops, real Postgres as cb_app, RLS on
         env:
           API_BASE: http://127.0.0.1:3000

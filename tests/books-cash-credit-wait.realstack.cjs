@@ -10,6 +10,8 @@
  *   C7     expense A$82.50 on 17 Oct paid at once, GST 7.50: needs no tax invoice (not more than A$82.50) -> claimed (750)
  *   October BAS: 1A 10000, 1B 1750 (not 6750 as on develop), credit waiting 5000 (2 entries), net to pay 8250.
  *   CASH-1/2  the October return says so; CASH-8 the close of October says payable 8250 = the return's payable_minor (two carried totals compared).
+ *   CASH-9    every reader of the same October figure agrees BEFORE the close: the return's payable_minor (the BAS page and the cash-flow due line read it) = the To do's still-to-pay (books-still-owed gstStillToPay) = 8250
+ *   CASH-L    a cash month closed BEFORE this fix (no claim row = legacy, every entry counted as filed): it reads as filed, and a tax invoice added later is NOT claimed a second time in the period holding today
  *   CASH-5    C5 above is in 1B (the invoice was held in the same open period).
  *   CASH-6    after October is closed the tax invoice of C1 is attached: October reads EXACTLY as before (1A, 1B, payable_minor); the period holding today claims C1: its 1B is 3000 and the waiting credit falls to 2000.
  * Run: API_BASE=http://127.0.0.1:<port> TRUTH_DB=<owner url> node tests/books-cash-credit-wait.realstack.cjs   (a named SIT box, never sit-au while a ladder runs; the harness refuses anything else)
@@ -70,6 +72,13 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       expect(Number(octBefore.payable_minor) === 8250, 'payable_minor ' + octBefore.payable_minor + ', hand 8250');
       return '1B ' + boxOf(octBefore, '1B') + ' waiting ' + waiting.tax_minor + '/' + waiting.count;
     });
+    await kase('CASH-9', 'before the close, the BAS payable_minor and the To do still-to-pay (the close figure the To do and the overview read) are the same number, 8250', async () => {
+      const { withEntity } = require('../db'), StillOwed = require('../lib/books-still-owed');
+      const shopRow = { country: 'AU', currency: 'AUD' }, pack = Books.packOf(shopRow, '2026-10-01');
+      const still = await withEntity(shop.entity, (handle) => StillOwed.gstStillToPay(handle, shop.entity, shopRow, pack, { fy: '2026-27', period: 4, start: '2026-10-01', end: '2026-10-31' }, shopDayAt(0, ZONE)));
+      expect(Number(still) === Number(octBefore.payable_minor) && Number(still) === 8250, 'still-to-pay ' + still + ' vs return ' + octBefore.payable_minor + ', hand 8250');
+      return 'return ' + octBefore.payable_minor + ' = still-to-pay ' + still;
+    });
     await kase('CASH-8', 'closing October: the close says payable 8250, the same as the return (two carried totals), and the credit-waiting claims are stored', async () => {
       const closed = ok(await j('/api/books/gst/close', { method: 'POST', token: shop.token, body: { period: OCT, frequency: 'monthly' } }), 'close October').b;
       const payable = closed.payable_minor != null ? closed.payable_minor : (closed.out && closed.out.payable_minor);
@@ -84,6 +93,25 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       expect(nowKey !== OCT && boxOf(now, '1B') === 3000, 'the period holding today (' + nowKey + ') has 1B ' + boxOf(now, '1B') + ', hand 3000 (C1 claimed there)');
       expect((now.credit_waiting || {}).tax_minor === 2000, 'waiting now ' + JSON.stringify(now.credit_waiting));
       return 'October unchanged; ' + nowKey + ' 1B 3000, waiting 2000';
+    });
+    await kase('CASH-L', 'a cash October closed before this fix (its claim row gone = legacy): it reads as it was filed (C1 counted, 1B 3000); the tax invoice added later is not claimed again by the period holding today', async () => {
+      const old = await freshShop(RUN + 'l', 'Cash wait legacy', AU);
+      ok(await j('/api/books/enable', { method: 'POST', token: old.token }), 'books on (legacy shop)');
+      const sale = await Books.postEntry(null, old.entity, { type: 'sale_bill', date: '2026-10-05', currency: 'AUD', party: null, source_chit_id: chit('0011'), by_rate: [{ rate: 10, taxable: 1000, gst: 100 }], paid: { cash: 1100 }, round_off: 0, source_ref: 'bill:' + RUN + ':ls' });
+      expect(sale && !sale.refused && !sale.error, 'legacy sale not posted');
+      const e1 = ok(await typed(old.token, '2026-10-12', 'L1', 300), 'L1').b;
+      const asOld = async (period) => ok(await books(old.token, '/returns?frequency=monthly&period=' + encodeURIComponent(period)), 'return ' + period).b;
+      ok(await j('/api/books/gst/close', { method: 'POST', token: old.token, body: { period: OCT, frequency: 'monthly' } }), 'close October (legacy shop)');
+      await pg.query('BEGIN'); await pg.query('SET LOCAL session_replication_role = replica'); /* the test database only: the close of the old build wrote no claim row */
+      const gone = await pg.query("DELETE FROM books_change_log WHERE entity_id = $1 AND table_name = 'tax_close' AND field = 'credit_claimed'", [old.entity]); await pg.query('COMMIT');
+      expect(gone.rowCount === 1, 'the claim row of the close was not found: ' + gone.rowCount);
+      const filed = await asOld(OCT);
+      expect(boxOf(filed, '1B') === 3000, 'October as filed counts L1: 1B ' + boxOf(filed, '1B'));
+      ok(await attach(old.token, e1.entry_id, 71), 'L1 tax invoice attached after the close');
+      const nowKey = await keyOf(shopDayAt(0, ZONE)), now = await asOld(nowKey), again = await asOld(OCT);
+      expect(boxOf(now, '1B') === 0, 'claimed twice: the period holding today has 1B ' + boxOf(now, '1B') + ', hand 0');
+      expect(boxOf(again, '1B') === 3000 && Number(again.payable_minor) === Number(filed.payable_minor), 'October moved after the invoice came');
+      return 'October as filed 1B 3000; ' + nowKey + ' 1B 0';
     });
   } finally { await pg.end(); }
   finish('books-cash-credit-wait');
