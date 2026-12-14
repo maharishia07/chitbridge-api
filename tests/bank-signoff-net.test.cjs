@@ -1,6 +1,6 @@
+// @guard
 /**
  * tests/bank-signoff-net.test.cjs - lane BNK-new-4 (14 Dec 2026): a sign-off's listed-items net must be REAL, not the page's word. RED TESTS, written before the fix (docs/critique/L1-BNK-NEW-4.md).
- * // @guard
  * Hand figures (minor units, AUD). Books closing 150000 (stubbed, the Ledger page's reader). Bank closing = books + cheques issued not presented - deposits not credited.
  * SIGN RULE (one, in the one function): exceptions_minor = -(sum of the listed entries' Dr - Cr) = cheques issued less deposits not credited; tiedFigures uses left = bank - books - exceptions.
  *   a  bank 200000, gap 50000, the item named does not exist in the books, exceptions_minor 50000 -> refused BANK_SIGNOFF_NET_UNPROVEN.   RED today: tiedFigures + differenceRefused see 200000-150000-50000 = 0 and sign.

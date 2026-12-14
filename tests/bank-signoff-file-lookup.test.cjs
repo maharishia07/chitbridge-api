@@ -1,6 +1,6 @@
+// @guard
 /**
  * tests/bank-signoff-file-lookup.test.cjs - lane BNK-new-4, second finding (14 Dec 2026): the sign-off's file lookup can never find a kept file when the page sends its 16-character hash.
- * // @guard
  * TRACE (read, origin/develop of web): cap-bank.js:295 `file: { name, hash: hash.slice(0, 16) }` (BKB.file) -> bankStoreLoad(BKB) cap-bank.js:391 makes bankStoreState.view = BKB (cap-bank-store.js:74)
  *   -> bankStoreBody sends file_hash: view.file.hash (cap-bank-store.js:197) = 16 chars. The kept statement is keyed by the FULL sha256 (lib/bank-statement-file.js:66,83; b872 CHECK sha256 ~ '^[0-9a-f]{64}$').
  *   lib/bank-rec-signoff.js:117 looks it up with `sha256 = $3` = the 16 chars: never equal, so BANK_SIGNOFF_CLOSING_DIFFERS can never fire from the page and closing_source is never 'file'.

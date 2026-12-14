@@ -1,6 +1,6 @@
+// @guard
 /**
  * tests/bank-marks-repeat.test.cjs - lane BNK-new-4 (14 Dec 2026): a mark sent again (the page retries a failed send) is not a second row and changes no figure.
- * // @guard
  * BEFORE: appendMarks wrote one row per mark sent, always (lib/bank-rec-log.js, one INSERT of every mark in the body), so a retry wrote a duplicate row (a note twice, an accept twice).
  * NOW: each mark is compared with the newest mark of its line; an equal one answers that row and writes nothing. Hand cases (one bank account, one line key K):
  *   1 accept J-12 on K, then the SAME accept again (a retry): one row; the second answer is the first row (same seq).     RED before the fix: two rows.

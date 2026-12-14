@@ -1,7 +1,7 @@
+// @guard
 'use strict';
 /**
  * tests/bank-rec-marks.test.cjs - lib/bank-rec-marks.js on its own (BNK-new-4, 14 Dec 2026): when is a mark "the same again", and which marks of a body are written.
- * // @guard
  * MIN unit-per-rule · MIN fail-closed · MIN refusal-path (the module refuses nothing itself: a mark it cannot prove equal is WRITTEN, and an empty list writes nothing, never a blank row)
  * Hand cases (one account, fake db: newestMarks' one read answers `rows`):
  *   1 sameMark: every field equal (an absent field equals null, an empty list equals none) -> true; any one field different -> false.
