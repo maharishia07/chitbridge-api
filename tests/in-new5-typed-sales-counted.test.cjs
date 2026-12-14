@@ -3,7 +3,7 @@
  * The real tax-copy / offrail-itc / typed-sales / tax-lines / gst-returns on a stubbed db: the ONE statement answers the typed rows (and the purchases), the buyer and place lookups answer from stubs.
  * HAND FIGURES (December 2026, shop and buyers in state 29, 18% included, CGST + SGST; minor units are rupees x 100):
  *   S1 sale to a buyer WITH a GSTIN, INV-1:   taxable 10,000.00, CGST 900.00, SGST 900.00   -> B2B, 3.1(a) 10,000 / 900 / 900
- *   S2 sale to a buyer with NO GSTIN (rate '18.00'): taxable 2,000.00, CGST 180.00, SGST 180.00 -> B2CS pos 29, 3.1(a) adds 2,000 / 180 / 180   (so 12,000 / 1,080 / 1,080 together)
+ *   S2 (INV-2) sale to a buyer with NO GSTIN (rate '18.00'): taxable 2,000.00, CGST 180.00, SGST 180.00 -> B2CS pos 29, 3.1(a) adds 2,000 / 180 / 180   (so 12,000 / 1,080 / 1,080 together)
  *   NETTED   a sale 500.00 + 45 + 45 and its reversal the SAME month: nothing supplied, in neither the return nor the notice
  *   NAMED    a credit note whose sale is an earlier month (-90 / -90) · a sale with a line of no rate · a pure 0% sale (500.00, no tax) · an inter-state sale (IGST) with no place · a foreign-currency sale · another kind (bank income)
  *   A month BEFORE the counted-from month (October): nothing is counted, everything is named exactly as the interim said it.
@@ -48,7 +48,7 @@ function loadWith(typedRows, opts) {
 const PARTIES = [{ party_id: P_GSTIN, display_name: 'Kaveri Traders', gstn: null, legal_name: 'Kaveri Traders', state_code: '29' }, { party_id: P_NONE, display_name: 'Walk-in Buyer', gstn: null, legal_name: null, state_code: '29' }];
 const TAXIDS = [{ party_id: P_GSTIN, scheme: 'gstin', value: BUYER_GSTIN }];
 const S1 = sale('s1', '18', 1000000, 90000, { doc_ref: 'INV-1', party_id: P_GSTIN });
-const S2 = sale('s2', '18.00', 200000, 18000, { doc_ref: 'ev:sale_invoice:ref-2', party_id: P_NONE });
+const S2 = sale('s2', '18.00', 200000, 18000, { doc_ref: 'INV-2', party_id: P_NONE });
 const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts); const led = await tc.ledgerFor(SHOP, month || DEC); return { led, tc }; };
 
 (async () => {
@@ -66,7 +66,7 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   ok('GSTR-3B 3.1(a) carries each ONCE: 12,000 / CGST 1,080 / SGST 1,080', g3.sup_details.osup_det.txval === 12000 && g3.sup_details.osup_det.camt === 1080 && g3.sup_details.osup_det.samt === 1080, JSON.stringify(g3.sup_details && g3.sup_details.osup_det));
   ok('nothing is left out, so the notice key is ABSENT (it leaves by itself)', !('typed_not_in_return' in both.led.ledger), JSON.stringify(both.led.ledger.typed_not_in_return));
   const counted = both.led.ledger.typed_in_return;
-  ok('the return says what it counts: 2 invoices, taxable 1,200,000 minor, CGST and SGST 108,000 minor each, S2 has no number of its own, S1 carries no HSN', counted && counted.entries === 2 && counted.taxable_minor === 1200000 && counted.tax_minor.cgst === 108000 && counted.tax_minor.sgst === 108000 && counted.no_number === 1 && counted.b2b_no_hsn === 1 && /December 2026/.test(counted.words), JSON.stringify(counted));
+  ok('the return says what it counts: 2 invoices, taxable 1,200,000 minor, CGST and SGST 108,000 minor each, S1 carries no HSN', counted && counted.entries === 2 && counted.taxable_minor === 1200000 && counted.tax_minor.cgst === 108000 && counted.tax_minor.sgst === 108000 && !('no_number' in counted) && counted.b2b_no_hsn === 1 && /December 2026/.test(counted.words), JSON.stringify(counted));
   ok('GSTR-1 and 3B _cb carry the same typed_in_return', g1._cb.typed_in_return && g3._cb.typed_in_return && g1._cb.typed_in_return.entries === 2, JSON.stringify([g1._cb.typed_in_return, g3._cb.typed_in_return]));
 
   /* trips: the ONE statement; the buyer and place lookups happen only because something is counted */
@@ -88,9 +88,14 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   const gone = sale('g1', '18', 100000, 9000, { party_id: 'a0000000-0000-4000-8000-0000000000ff', entry_no: 'JV/2026-27/000007' });
   const goneLed = (await ledgerOf(gone, withS)).led.ledger;
   ok('a party the list no longer returns: the sale is NAMED, not counted', goneLed.output.taxable === 0 && goneLed.typed_not_in_return && goneLed.typed_not_in_return.entries === 1 && !('typed_in_return' in goneLed), JSON.stringify(goneLed.typed_not_in_return));
-  const numbered = (await ledgerOf(sale('u1', '18', 100000, 9000, { party_id: P_NONE, entry_no: 'JV/2026-27/000007' }), withS)).led.ledger;
-  const unnumbered = numbered.rows.find((r) => r.typed);
-  ok('an unnumbered typed invoice is numbered T000007 (7 characters, under the portal limit of 16)', unnumbered && unnumbered.doc_no === 'T000007' && unnumbered.doc_no.length <= 16, JSON.stringify(unnumbered && unnumbered.doc_no));
+  /* NEVER A MADE-UP NUMBER ON A FILING: a sale with no number of its own is NAMED with its own reason, whether the buyer has a GSTIN (B2B), none (B2CS) or is far away (B2CL); nothing of the kind reaches the return or Table 13 */
+  const unB2b = sale('u1', '18', 100000, 9000, { party_id: P_GSTIN, entry_no: 'JV/2026-27/000007' });
+  const unB2c = sale('u2', '18', 50000, 4500, { party_id: P_NONE, entry_no: 'JV/2026-27/000008', doc_ref: 'ev:sale_invoice:ref-u2' });
+  const un = await ledgerOf(unB2b.concat(unB2c), withS);
+  const unRows = un.led.ledger.rows.filter((r) => r.typed), unG1 = T.gstr1(un.led.ledger, un.led.me, un.led.bounds.period);
+  ok('two sales with no number of their own (B2B and B2CS): neither is counted, both are NAMED with the reason', unRows.length === 0 && un.led.ledger.output.taxable === 0 && un.led.ledger.typed_not_in_return && un.led.ledger.typed_not_in_return.entries === 2 && un.led.ledger.typed_not_in_return.no_number_entries === 2 && /no invoice number/.test(un.led.ledger.typed_not_in_return.words), JSON.stringify(un.led.ledger.typed_not_in_return));
+  ok('no made-up number appears anywhere in the return (no T000007, no JV/, no typed-)', !/T0000|JV\/|typed-/.test(JSON.stringify([unG1, un.led.ledger.rows])), JSON.stringify(unG1).slice(0, 300));
+  ok('a sale WITH its own number is counted and its number is the one typed (INV-1), in B2B and in the document list of the ledger rows', both.led.ledger.rows.some((r) => r.typed && r.doc_no === 'INV-1') && both.led.ledger.rows.some((r) => r.typed && r.doc_no === 'INV-2'), JSON.stringify(both.led.ledger.rows.map((r) => r.doc_no)));
 
   /* named: no rate on a sales line; a pure 0% sale; IGST with no place; foreign money; another kind */
   const noRate = [row('q1', 'sales', null, 100000, { party_id: P_NONE }), row('q1', 'output_cgst', '18', 9000, { party_id: P_NONE }), row('q1', 'output_sgst', '18', 9000, { party_id: P_NONE })];

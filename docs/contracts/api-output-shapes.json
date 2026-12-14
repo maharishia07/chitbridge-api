@@ -11529,6 +11529,7 @@
                   "checked",
                   "entries",
                   "credit_notes",
+                  "no_number_entries",
                   "no_tax_entries",
                   "tax_minor",
                   "taxable_minor",
@@ -11546,6 +11547,12 @@
                     ]
                   },
                   "credit_notes": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "no_number_entries": {
                     "type": [
                       "number",
                       "null"
@@ -11601,7 +11608,6 @@
                   "entries",
                   "taxable_minor",
                   "tax_minor",
-                  "no_number",
                   "b2b_no_hsn",
                   "currency",
                   "words"
@@ -11636,9 +11642,6 @@
                       }
                     },
                     "additionalProperties": false
-                  },
-                  "no_number": {
-                    "type": "number"
                   },
                   "b2b_no_hsn": {
                     "type": "number"
@@ -12316,6 +12319,7 @@
               "checked",
               "entries",
               "credit_notes",
+              "no_number_entries",
               "no_tax_entries",
               "tax_minor",
               "taxable_minor",
@@ -12333,6 +12337,12 @@
                 ]
               },
               "credit_notes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "no_number_entries": {
                 "type": [
                   "number",
                   "null"
@@ -12388,7 +12398,6 @@
               "entries",
               "taxable_minor",
               "tax_minor",
-              "no_number",
               "b2b_no_hsn",
               "currency",
               "words"
@@ -12423,9 +12432,6 @@
                   }
                 },
                 "additionalProperties": false
-              },
-              "no_number": {
-                "type": "number"
               },
               "b2b_no_hsn": {
                 "type": "number"
