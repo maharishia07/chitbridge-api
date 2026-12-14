@@ -23,7 +23,8 @@ let seq = 0;
 const chitId = () => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + String(++seq).padStart(4, '0');
 const idOf = (r) => { const x = (r.b || {}).customer || {}; const id = x.customer_identity_id || x.party_id || x.id; if (!id) throw new Error('no customer id in ' + JSON.stringify(r.b).slice(0, 300)); return id; };
 const ACK = ['same_again', 'just_settled', 'nothing_owed', 'excess'];
-const DAY = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+const { shopDayAt } = require('./lib/shop-day.cjs'); /* the shop's own day (this shop is Australia/Sydney), never the UTC day (tzsweep) */
+const DAY = shopDayAt(-1, 'Australia/Sydney');
 
 (async () => {
   console.log('\n-- dues: a customer in credit (DUES-CREDIT-SIDE-1) on real Postgres - run ' + RUN + ' --');

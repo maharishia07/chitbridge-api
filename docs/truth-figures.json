@@ -514,7 +514,7 @@
      "route": "GET /api/books/overview",
      "sign": "owed_positive",
      "asat": "param:asOf",
-     "sign_note": "to_collect.minor positive",
+     "sign_note": "to_collect.minor positive: the To collect head of the Dues side_groups (Dues.sideGroups decides who is in it); a customer paid ahead is in the cadv head, not here",
      "compare_keys": [
       "customers.total"
      ],
@@ -826,14 +826,14 @@
      "route": "GET /api/books/overview",
      "sign": "owed_positive",
      "asat": "param:asOf",
-     "sign_note": "to_pay.minor positive (negated from the dues total)",
+     "sign_note": "to_pay.minor positive: the To pay head of the Dues side_groups (Dues.sideGroups in lib/books-dues.js decides the side and the sign: a supplier we owe, or a both-sides party whose net is negative), negated here; a supplier paid ahead is not in it",
      "compare_keys": [
       "payables.total"
      ],
      "sign_field": "overview.to_pay.minor",
      "sign_pin": {
       "file": "lib/books-mis.js",
-      "snippet": "moneyOps.diffMinor(0, totals.supplier.balance_minor"
+      "snippet": "moneyOps.diffMinor(0, heads.pay.total_minor"
      }
     },
     {
