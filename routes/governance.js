@@ -43,11 +43,6 @@ const { loadActiveConstitution, CHITS_TODAY_SQL, countChitsToday, assertChitAllo
 const genBridge = require('../lib/bridgeid').generateBridgeId;
 const { textOf } = require('../lib/input-hygiene');
 
-
-async function countEntities(rootId) {
-  return require('../lib/platform-count').governedCount(rootId); /* SEC-198: a count across shops goes through the named platform door */
-}
-
 // ── GET /api/governance/entities/:id — read-only view, no PII ──
 /* the one answer for an id this caller may not read and for an id that is not there: the door never says another shop exists */
 const notGoverned = () => said({ status: 404, code: 'NOT_FOUND' }, 'entity not found or not governed');
@@ -110,7 +105,7 @@ router.post('/entities', auth, platformGate, ...checked('POST /entities'), async
     if (!active) return problem(req, res, said({ status: 503, code: 'NO_CONSTITUTION' }, 'no active constitution (default-deny)'));
 
     // entitlement: entity-count quota for the installation's plan
-    const used = await countEntities(active.root_id);
+    const used = await require('../lib/platform-count').governedCount(active.root_id); /* SEC-198: a count across shops goes through the named platform door */
     const q = checkCount(planFor(active, plan), 'max_entities', used);
     if (!q.ok) return problem(req, res, said({ status: 409, code: 'ENTITY_QUOTA' }, 'entity quota reached', undefined, { quota: q.info }));
 
