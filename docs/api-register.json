@@ -39,7 +39,7 @@
     "failing": 0
    },
    "parameterised_query": {
-    "applies": 278,
+    "applies": 277,
     "failing": 1
    },
    "rate_limited": {
@@ -1354,7 +1354,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 445,
+   "line": 444,
    "hash": "2067c7efa6139a2c",
    "does": "A follow-up id in -> we remove that follow-up from the shop's list -> ok, or not-found.",
    "errors": {
@@ -1489,7 +1489,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 754,
+   "line": 753,
    "hash": "b9e82e9953752b7f",
    "does": "A group name from the owner -> we delete the group from every customer -> the name and how many were removed; owner only.",
    "errors": {
@@ -1622,7 +1622,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 462,
+   "line": 461,
    "hash": "2d3e6d49caf3438b",
    "does": "A party id from the owner in -> we hide that party from the lists and delete nothing, so chits and notes stay -> ok with the party id; owner only.",
    "errors": {
@@ -19633,7 +19633,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 515,
+   "line": 514,
    "hash": "df2a3d263253f50d",
    "does": "Optional scope and page in -> we build the call desk queue of who to ring and what outcomes can be logged -> a page of calls with late and today counts.",
    "errors": {
@@ -19762,7 +19762,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 387,
+   "line": 386,
    "hash": "f30c1713ddf29486",
    "does": "Optional scope, done flag and page in -> we read the shop's follow-ups with late and today counts -> a page of follow-ups and what the caller may do.",
    "errors": {
@@ -20026,8 +20026,8 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 147,
-   "hash": "15ccf84f53cd3478",
+   "line": 144,
+   "hash": "92a0bbcb33421cb0",
    "does": "A party id in -> we read that party's record with its relationship totals, points and open follow-ups -> the party record, or not-your-party.",
    "errors": {
     "count": 0,
@@ -20042,8 +20042,7 @@
    },
    "reads": [
     "chit_disputes",
-    "chit_messages",
-    "party_item"
+    "chit_messages"
    ],
    "writes": [],
    "money": false,
@@ -20101,7 +20100,7 @@
    },
    "reported_applies": {
     "bfla_role_check": false,
-    "parameterised_query": true,
+    "parameterised_query": false,
     "rate_limited": true,
     "role_matrix": true,
     "junk_fuzz": true,
@@ -20132,7 +20131,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-05 PR#1742 stage2 RE-SIGN #2 at 15ccf84f53cd3478: the hash moved because routes/crm.js GET /parties/:id now lists is_lead in its explicit res.json key list (the key readerFacts derives once through crm.isLead was being dropped by that list). Diff read: one key added to the answer, no status, code, chain or input change; is_lead is in the closed output schema and web-api.json, FIELDS row present, pinned by tests/crm-traded.test.cjs (source pin on the key list). Existing readers unaffected. 13 machine columns true.",
+    "signed_off_by_date": "cb-api 2026-12-14 PR#1837 stage2 RE-SIGN #3 at 92a0bbcb33421cb0: the hash moved because routes/crm.js GET /parties/:id now answers rec.bills.on_account (the ledger bills on account alone) beside n and last_at; n now also counts sales paid at once, read through lib/crm-bills.billsOfParty (the reader the high_value rank reads). Diff read: one key added to bills, an unreadable read still answers 0; no status, code, chain or input change; no new error code. on_account is in docs/contracts/web-api.json, FIELDS row and API-CHANGELOG line present, pinned by the crm-bills unit case and the crm-34 cash-value realstack case. Same commit: contactOf now reads wordOf (same lower-casing and fallbacks, helper only; the contact-log route hashes did not move) and billsInLedger is a one-line call to lib/crm-bills. Existing readers unaffected. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -20165,7 +20164,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 644,
+   "line": 643,
    "hash": "b09fcc80d1f69502",
    "does": "A party id in -> we read their contact preferences and the consent law words for the shop's country -> the preferences and the law text.",
    "errors": {
@@ -20299,7 +20298,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 211,
+   "line": 208,
    "hash": "3cf9e2183fe269d4",
    "does": "A party id and an optional page cursor in -> we gather their chits, messages, disputes, notes and follow-ups into one history -> a newest-first timeline page.",
    "errors": {
@@ -20443,7 +20442,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 686,
+   "line": 685,
    "hash": "3405bf0bb45f6e72",
    "does": "Optional open flag and page from the owner or an editor -> we read the register of privacy requests -> a page of requests with open and late counts; viewers are refused.",
    "errors": {
@@ -20574,7 +20573,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 731,
+   "line": 730,
    "hash": "0fb6b1b604ab1138",
    "does": "Nothing but the signed-in shop -> we read the customer segments, groups and what each action may do -> the segments, groups and counts.",
    "errors": {
@@ -43511,7 +43510,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 435,
+   "line": 434,
    "hash": "0abc1b9314f37f3e",
    "does": "A previous[] list from a hand-over in -> we put each follow-up back with who held it, through the one follow-up mover, naming any we could not -> how many moved and the named skips.",
    "errors": {
@@ -43639,7 +43638,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 419,
+   "line": 418,
    "hash": "ade4e878c4c69865",
    "does": "A follow-up id and changes in -> we update the follow-up, refusing a done flag that is not true or false -> the saved follow-up.",
    "errors": {
@@ -65944,7 +65943,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 402,
+   "line": 401,
    "hash": "f14ed4424fc74306",
    "does": "A party and what to follow up in -> we check it is one of the shop's parties and save the follow-up -> the new follow-up.",
    "errors": {
@@ -66084,7 +66083,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 742,
+   "line": 741,
    "hash": "deddee562f8e3e70",
    "does": "A group name with members to add or remove, from the owner or an editor -> we change the group in one transaction -> the group name, who was added or removed, and its count.",
    "errors": {
@@ -66221,7 +66220,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 479,
+   "line": 478,
    "hash": "864b1df11fd7a7c7",
    "does": "A lead's name, phone and optional stage in -> we add them as a local customer marked as a lead at that stage -> the new lead, or a refusal if they exist.",
    "errors": {
@@ -66360,7 +66359,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 551,
+   "line": 550,
    "hash": "3406356c11a808f0",
    "does": "Rows of leads from an editor, optionally a dry run -> we add new leads, merge ones we know and skip bad rows -> the counts and a per-row result; nothing saved on a dry run.",
    "errors": {
@@ -66491,7 +66490,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 668,
+   "line": 667,
    "hash": "b8cb2cfe60d90913",
    "does": "A party id and what the customer said about contact -> we note it as staff-recorded consent, never as the customer's own answer -> the saved preference.",
    "errors": {
@@ -66626,7 +66625,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 364,
+   "line": 363,
    "hash": "2d0946c8959932d0",
    "does": "A party id and a call, message, visit or note in -> we check the contact rules for outbound contact and log it against that party -> the saved interaction.",
    "errors": {
@@ -66768,7 +66767,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 531,
+   "line": 530,
    "hash": "bb6acb6480c11916",
    "does": "A party id and a call outcome in -> we log the call and set the next follow-up and stage it suggests -> the interaction, follow-up, stage and suggestion.",
    "errors": {
@@ -66901,7 +66900,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 565,
+   "line": 564,
    "hash": "5fcb14cbaa194032",
    "does": "A lead's id and a stage in -> we record the new stage as a fresh entry, refusing anyone who has already traded -> ok with the lead's stage and date.",
    "errors": {
@@ -67039,7 +67038,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 698,
+   "line": 697,
    "hash": "22adcd2efc98aeda",
    "does": "A privacy request, optionally about a party -> we log it in the register -> the saved request.",
    "errors": {
@@ -67172,7 +67171,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 713,
+   "line": 712,
    "hash": "f9c937191964b452",
    "does": "A request id and the answer from the owner -> we record the shop's answer to the privacy request -> the updated request; owner only.",
    "errors": {
@@ -67309,7 +67308,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 766,
+   "line": 765,
    "hash": "4d8b4ee4c2c6e82a",
    "does": "A segment key, a message and an optional dry flag from the owner or an editor -> we count who may be messaged, or send to each allowed member -> the counts, who was refused and why.",
    "errors": {
@@ -67442,7 +67441,7 @@
    "owner_area": "crm",
    "owner_agent": "cb-crm",
    "file": "routes/crm.js",
-   "line": 592,
+   "line": 591,
    "hash": "3cdce5ba282ecb4b",
    "does": "A walk-in's phone and optional name in -> we add them as a customer and move the points held on that phone to them in one go -> the new party and the points claimed.",
    "errors": {
