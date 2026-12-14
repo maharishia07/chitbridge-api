@@ -7692,7 +7692,7 @@
    "status": "409",
    "title": "Reference already used",
    "shopkeeper": "That reference is already in the books with different details, so nothing was posted this time.",
-   "hint": "Open the earlier record and check it first. Change it only if it is wrong.",
+   "hint": "Open the earlier record and check it first. Change it only if it is wrong. A bank line already added and then reversed cannot be added again from the bank page yet: record the payment under Receivables or Payables.",
    "fix": {
     "action": "open-blocker",
     "label": "Check the earlier record"
