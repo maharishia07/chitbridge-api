@@ -224,7 +224,7 @@ taxLines.invoiceFor = (inp) => {
   const net = inp.lines.reduce((sum, l) => sum + (Number(l.total != null ? l.total : l.price * l.quantity) || 0), 0);
   const tax = Math.round(net * 18) / 100;
   return {
-    invoice: { stamped_by: inp.seller.LglNm, currency: inp.currency, ValDtls: { AssVal: net, Discount: 0, TaxVal: tax, TotInvVal: Math.round((net + tax) * 100) / 100 }, ItemList: inp.lines.map((l) => ({ TotAmt: Number(l.total != null ? l.total : l.price * l.quantity) })), _cb: { scheme: 'GST', supply: 'domestic', slabs: [] } }
+    invoice: { stamped_by: inp.seller.LglNm, currency: inp.currency, ValDtls: { AssVal: net, Discount: 0, TaxVal: tax, TotInvVal: Math.round((net + tax) * 100) / 100 }, ItemList: inp.lines.map((l) => { const figure = Number(l.total != null ? l.total : l.price * l.quantity); return { AssAmt: figure, TotAmt: figure }; }), _cb: { scheme: 'GST', supply: 'domestic', slabs: [] } }
   };
 };
 const chits = require(root('routes/chits'));
