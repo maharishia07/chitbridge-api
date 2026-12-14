@@ -73,6 +73,7 @@ const rev = (r) => (r.itc_elg.itc_rev || []).find((x) => x.ty === 'OTH') || { ia
   ok('H8 opening 180.00: 6.1 credit available igst 50.00', h8._cb.payment.itc_available.igst === 50, JSON.stringify(h8._cb.payment.itc_available));
   const h9 = await open({ igst: 0, cgst: 0, sgst: 0, cess: 0 }, [{ role: 'input_igst', minor: '5000', back: '18000' }]);
   ok('H9 opening 0.00: 6.1 credit available igst 0.00 and the set-off carries 0', h9._cb.payment.itc_available.igst === 0 && h9._cb.setoff && h9._cb.setoff.carried.igst === 0, JSON.stringify([h9._cb.payment.itc_available, h9._cb.setoff]));
+  loadWith([{ role: 'input_igst', minor: '0', back: '18000' }]); /* its own rows: a take-back only (H9's rows also hold a purchase of 50.00) */
   const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', before = asked.length;
   const offrail = require(path.join(API, 'lib', 'offrail-itc')), pack = require(path.join(API, 'lib', 'regulation')).lookup('IN');
   const named = await offrail.entriesOf(pack, SHOP, month, { from: '2026-11-01', to: '2026-12-01' }, { Country: 'IN' }, [id]);
