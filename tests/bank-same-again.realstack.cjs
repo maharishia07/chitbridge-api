@@ -35,7 +35,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 14;
+const EXPECTED = 16;
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const RUN = 'sa' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -100,6 +100,14 @@ async function main() {
     const cashAsked = await receive({ reference: LINE3, client_ref: LINE3, amount_minor: 40000 });
     const cashWarning = cashAsked.body && Array.isArray(cashAsked.body.warnings) ? cashAsked.body.warnings.find((w) => w.code === 'same_again') : null;
     ok('6 the 400.00 bank line is asked about and the warning says mode cash', cashAsked.status === 409 && !!cashWarning && cashWarning.mode === 'cash', JSON.stringify([cashAsked.status, cashAsked.body]));
+    /* 7 MONEY OUT: a refund of 300.00 paid out to the customer, then the same 300.00 out again: asked, the same way, and the direction is never mixed with money in */
+    const OUT = 'out-' + RUN, OUT2 = 'out2-' + RUN;
+    const payOut = (body) => call(own, 'POST', '/api/books/payments', Object.assign({ party_id: C.id, direction: 'out', amount_minor: 30000, mode: 'bank', received_at: day, allocate: 'none' }, body));
+    const out1 = await payOut({ reference: OUT, client_ref: OUT });
+    ok('7 a refund of 300.00 paid out posts', out1.status === 200 && out1.body.payment && out1.body.payment.duplicate === false, JSON.stringify([out1.status, out1.body]));
+    const out2 = await payOut({ reference: OUT2, client_ref: OUT2 });
+    const outWarning = out2.body && Array.isArray(out2.body.warnings) ? out2.body.warnings.find((w) => w.code === 'same_again') : null;
+    ok('7 the same 300.00 out again is asked about (409, same_again, mode bank), nothing written', out2.status === 409 && !!outWarning && outWarning.mode === 'bank', JSON.stringify([out2.status, out2.body]));
   } finally {
     server.close();
   }
