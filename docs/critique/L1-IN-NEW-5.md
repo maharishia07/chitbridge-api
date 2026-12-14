@@ -59,3 +59,11 @@ Q1 filed months: recompute or only name? (recommend name, count from the release
 - s.34(2) as amended by Finance Act 2022 s.102: credit note declared in the return for the month issued, last date 30 Nov after the FY (or annual return). Corrections: GSTR-1 tables 9A/9C; 3B cannot be revised, later month adjusts. s.37(3) / s.39(9) (FA 2022 ss.103, 105): omission goes in the month noticed, with interest, same 30 Nov limit. → a shop that filed short is told the gap by month; the later return carries it.
 - No rule found that 3.1(a) must tie to the books; our tie is a product guard.
 - NOT READ: Rule 50 text, Notification 78/2020-CT, current amended Rule 46, GSTR-1 guide past char 100,000 (SEZ rows, B2CS credit-note netting: CDNUR holds only B2CL/export notes, so a credit note to an unregistered B2CS buyer is expected to net in Table 7: unconfirmed), what Table 13 counts as a document, offline-tool notes.
+
+## Athi's answers (14 Dec 09:08, via laptop2; PM/ATHI-DECISIONS.md): "go with the recommended on the three India questions"
+- Q1 filed months stay as filed; what was missed is shown (named, not recomputed).
+- Q2 bank income with GST asks for the RATE before it saves; entries saved without one are listed (not_in_books-style words).
+- Q3 bank sales with GST in India are allowed ONLY once the return counts them: the door opens in the same PR as, or after, the reader.
+## Missed-sale rule, official text (cb-country, scratchpad/in-missed-sale-rule.md)
+Noticed later: declared in the return of the month noticed (s.39(9); GSTR-1 s.37(3)) with interest s.50(1) 18% a year from the day after the original due date (s.50(2)); last date 30 Nov after the FY or the annual return, earlier of the two (FA 2022 ss.102/103/105, in force 1 Oct 2022); three-year bar s.37(5)/s.39(11) separate. NOT confirmed: Finance Acts 2024-26 changes, Rule 88B, the GSTR-1 mechanism for an omitted invoice. The date and the 18% (from the pack) go in the FULL fix's sentence only, NOT in the interim.
+## Interim built as its own PR (branch l1/gst-return-names-left-out-1214, from develop, no HC-4): key `typed_not_in_return`; a same-month sale and its reversal are BOTH named (entries 2, tax net 0); a failed read is { checked: false, null figures }.

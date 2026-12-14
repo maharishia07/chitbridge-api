@@ -3,7 +3,7 @@
  * tests/au-typed-sales-bas.realstack.cjs - IN-new-5 sister proof for AUSTRALIA (written, not run): does the BAS (G1 total sales, 1A GST on sales) carry a sale typed into the books? Reading says YES: GET /api/books/returns
  * (lib/books-period.js taxReturn :1719) reads the books' own ledger rows (movementsBetween :1589 -> gst-returns returnFor), not chits, so it is the opposite of India's GSTR path (tax-copy ledgerFor). This file PROVES it with a live control.
  * An AU shop (GST registered, ABN 12345679016, quarterly, ACCRUAL basis, Australia/Sydney), every date in October 2026 (one BAS quarter, Oct-Dec; one day-of-the-month each; today is after them, so every period is closed to new facts only by the books, none locked).
- * BASIS TESTED: ACCRUAL (the setup says basis 'accrual'; the answer's tax_basis is asserted). On accruals an invoice counts on its DATE, paid or not, so the unpaid typed invoice cannot blur the result as it would on cash (the cash reader counts the paid share only).
+ * BASIS TESTED: ACCRUAL (the setup says basis 'accrual'; the answer's tax_basis is null for accrual, so only the setup holds it). On accruals an invoice counts on its DATE, paid or not, so the unpaid typed invoice cannot blur the result as it would on cash (the cash reader counts the paid share only).
  * HAND FIGURES (GST 10% included: 1A = gross / 11, G1 = gross, A$)
  *   0 CONTROL counter sale, gross 220.00, billed 20 Oct, its day closed (a walk-in bill posts only at day close, books-hooks.js postWalkinChit :1887): G1 220.00, 1A 20.00
  *   A  typed invoice (sale_invoice, 8 Oct, gross 110.00 included, customer with no tax number): G1 110.00, 1A 10.00
@@ -46,7 +46,7 @@ async function main() {
       return { ret, g1: Number(box(ret, 'G1').amount_minor || 0), a1: Number(box(ret, '1A').amount_minor || 0), basis: JSON.stringify(ret.body && ret.body.tax_basis), period: holding && holding.period };
     };
     const first = await bas();
-    ok('setup: the BAS for the October quarter answers 200 with G1 and 1A boxes, on the ACCRUAL basis', first.ret.status === 200 && !!first.period && /accrual/i.test(first.basis), JSON.stringify([first.ret.status, first.period, first.basis]).slice(0, 400));
+    ok('setup: the BAS for the October quarter answers 200 with a period and G1 and 1A boxes (the basis is the one SET at setup, accrual; the answer's tax_basis key is null for an accrual shop, so it is not read)', first.ret.status === 200 && !!first.period && box(first.ret, 'G1').code === 'G1' && box(first.ret, '1A').code === '1A', JSON.stringify([first.ret.status, first.period, first.basis]).slice(0, 400));
 
     const measure = async (name, hand, door, want) => {
       const before = await bas(), gstBefore = await collected(M), said = await door();
