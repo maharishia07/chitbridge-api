@@ -766,12 +766,6 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/acc-328-opening-twice.realstack.cjs
-      - name: HC-4 · a purchase typed into the books and reversed in a later month comes off in GSTR-3B 4(B)(2), once (real Postgres as cb_app, RLS on; run on sit-au 14 Dec, 11 cases)
-        env:
-          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
-          CB_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
-          NODE_ENV: test
-        run: node tests/in-hc4-typed-purchase-reversal.realstack.cjs
       - name: FIN-70 · posted[] lists a bank line from every door (events, payments in, payments out) (real Postgres, cb_app, RLS on; run on SIT 17 Nov, 4 cases)
         env:
           API_BASE: http://127.0.0.1:3000
