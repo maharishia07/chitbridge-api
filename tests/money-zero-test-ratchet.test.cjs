@@ -8,7 +8,7 @@
  *           DOWN the guard only WARNS (a line is printed, the run passes) so stacked PRs that fix sites land in any order; whoever lands last lowers the baseline. ALSO every `{ blank: 'zero' }` call site: one that has no one-line reason comment (same line or the line above)
  *           is counted and may not grow (cb-accounting: only on a KNOWN line, never on a balance). The shapes live in ONE list, tests/lib/zero-test-scan.cjs.
  *           A test on a value that already came out of a money helper (sumMinor, diffMinor, sumWhole ...) is not a `.x_minor` read and may stay bare.
- * CALLED BY scripts/guards.cjs (scripts/guards-list-1.cjs). No site is fixed here: each owner moves its sites onto engines signMinor / isZeroMinor (the api gets them at the v1.146.x re-vendor).
+ * CALLED BY scripts/guards.cjs (enrolled by the @guard marker above). No site is fixed here: each owner moves its sites onto engines signMinor / isZeroMinor (the api gets them at the v1.146.x re-vendor).
  * FLOW      read each source file → comments and string text blanked → each shape per line → count per file → compare with the baseline → plant-and-bite checks
  * CARD      14-accounting/README
  *
@@ -65,7 +65,7 @@ console.log('\n  per file (bare zero tests, today):');
 Object.keys(zeroCounts).sort((a, b) => zeroCounts[b] - zeroCounts[a] || a.localeCompare(b)).forEach((file) => console.log('    ' + String(zeroCounts[file]).padStart(3) + '  ' + file));
 
 /* down only warns: a file below its baseline is reported by lowered() yet is never "raised" */
-ok('a count that goes DOWN is not a failure: lowered() reports it, raised() does not', lowered({ 'lib/books.js': 0 }, BASELINE.zero_tests).length === 1 && raised({ 'lib/books.js': 0 }, BASELINE.zero_tests).length === 0);
+ok('a count that goes DOWN is not a failure: lowered() reports it, raised() does not', lowered({ ...BASELINE.zero_tests, 'lib/books.js': 0 }, BASELINE.zero_tests).length === 1 && raised({ ...BASELINE.zero_tests, 'lib/books.js': 0 }, BASELINE.zero_tests).length === 0);
 
 /* the scan bites: every shape, planted in a file that is not on disk, is found; a helper output and a string are not */
 const planted = {
