@@ -28,13 +28,16 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/auth-middleware.test.js",
     "tests/iam-access.test.cjs",
     "tests/schema-probe.test.cjs",
     "tests/seat-grant-text.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [
+    "tests/iam-access.test.cjs"
+   ],
    "family": "08c4836ab9",
    "status": "shared"
   },
@@ -58,14 +61,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/actors-create-level.test.cjs",
     "tests/assign-holder-rule.test.cjs"
    ],
-   "test_count": 9,
+   "reached_test_count": 9,
+   "own_tests": [
+    "tests/iam-access.test.cjs"
+   ],
    "family": "2b84a39853",
    "status": "shared"
   },
@@ -85,13 +91,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/drift-21-lead-may.test.cjs",
     "tests/trade-srv1.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "5d5f130cd8",
    "status": "shared"
   },
@@ -111,14 +118,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-328-opening-twice.test.cjs",
     "tests/acc-331-currency-cells.test.cjs",
     "tests/ae-f02-trn-dashes.test.cjs",
     "tests/ai-one-pipe.test.cjs",
     "tests/ap-move-in.test.cjs"
    ],
-   "test_count": 87,
+   "reached_test_count": 87,
+   "own_tests": [
+    "tests/rail147-amend-cost-gate.test.cjs"
+   ],
    "family": "c62f3d404e",
    "status": "shared"
   },
@@ -137,12 +147,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/amend-live-set.test.cjs",
     "tests/ord-fix.test.cjs",
     "tests/rail146g-doors-cost-blind.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/amend-live-set.test.cjs"
+   ],
    "family": "fc360c036c",
    "status": "shared"
   },
@@ -164,10 +177,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/amend-live-set.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/amend-live-set.test.cjs"
+   ],
    "family": "62c7cc2053",
    "status": "shared"
   },
@@ -186,14 +202,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc375-auditor-proposes.test.cjs",
     "tests/amend-guard.test.cjs"
    ],
-   "test_count": 18,
+   "reached_test_count": 18,
+   "own_tests": [
+    "tests/amend-guard.test.cjs"
+   ],
    "family": "5a2169dc74",
    "status": "shared"
   },
@@ -212,11 +231,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/assign-race-r9.test.cjs",
     "tests/query-shape.test.js"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "c57c0ea869",
    "status": "shared"
   },
@@ -235,8 +255,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "0fe8c3413a",
    "status": "shared"
   },
@@ -255,13 +276,16 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-books.test.cjs",
     "tests/b3-bank-statements-cost-blind.test.cjs",
     "tests/fin-70-bank-rec-log.test.cjs",
     "tests/lock-wait-1129.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [
+    "tests/fin-70-bank-rec-log.test.cjs"
+   ],
    "family": "b6b173c87e",
    "status": "shared"
   },
@@ -280,11 +304,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bank-sale-chit-door.test.cjs",
     "tests/bank-source-ref.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/bank-source-ref.test.cjs"
+   ],
    "family": "f1dfa65b81",
    "status": "shared"
   },
@@ -303,11 +330,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bank-sale-chit-door.test.cjs",
     "tests/bank-source-ref.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/bank-source-ref.test.cjs"
+   ],
    "family": "7fc791429f",
    "status": "shared"
   },
@@ -326,11 +356,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bank-source-ref.test.cjs",
     "tests/move-in-gl.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/bank-source-ref.test.cjs"
+   ],
    "family": "2fe1adb4e3",
    "status": "shared"
   },
@@ -349,14 +382,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-221-unreadable-number.test.cjs",
     "tests/acc-265-cancel-credit-note.test.cjs",
     "tests/acc-272-unknown-registration.test.cjs",
     "tests/acc-278-gstr3b-no-gstin.test.cjs"
    ],
-   "test_count": 160,
+   "reached_test_count": 160,
+   "own_tests": [],
    "family": "730794c9aa",
    "status": "shared"
   },
@@ -375,8 +409,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "3394b0685d",
    "status": "shared"
   },
@@ -395,8 +430,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "a9995ffebf",
    "status": "shared"
   },
@@ -415,10 +451,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bb-p1-2-propose.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "27a5011f91",
    "status": "shared"
   },
@@ -437,10 +474,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/practice-rollup-read.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "914e22dd77",
    "status": "shared"
   },
@@ -459,10 +497,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-cashflow-parts.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "27b8c72a32",
    "status": "shared"
   },
@@ -488,14 +527,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-265-cancel-credit-note.test.cjs",
     "tests/acc-331-currency-cells.test.cjs",
     "tests/acc-new-2-supply-kind.test.cjs",
     "tests/api-problem-books.test.cjs",
     "tests/api-problem-chits.test.cjs"
    ],
-   "test_count": 25,
+   "reached_test_count": 25,
+   "own_tests": [],
    "family": "5970fe9516",
    "status": "shared"
   },
@@ -531,14 +571,15 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-pl-columns.test.cjs",
     "tests/books-year-reclose.test.cjs",
     "tests/crm-calls.test.cjs",
     "tests/daybook-day-close-missed.test.cjs",
     "tests/fx-dates-tz.test.cjs"
    ],
-   "test_count": 10,
+   "reached_test_count": 10,
+   "own_tests": [],
    "family": "0fbed07fd9",
    "status": "shared"
   },
@@ -557,13 +598,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ops-80-fefo-replay.test.cjs",
     "tests/rewards.test.js",
     "tests/stock-cycle.test.js",
     "tests/supplies-truth.realstack.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "f9e1be882b",
    "status": "shared"
   },
@@ -583,14 +625,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc381-ledger-months.test.cjs",
     "tests/ageing-one-answer.test.cjs",
     "tests/api-problem-books.test.cjs",
     "tests/api-problem-relationships.test.cjs",
     "tests/bank-as-at.test.cjs"
    ],
-   "test_count": 102,
+   "reached_test_count": 102,
+   "own_tests": [],
    "family": "4758222a64",
    "status": "shared"
   },
@@ -609,10 +652,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/finance-one-due.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "c3556a57bb",
    "status": "shared"
   },
@@ -631,8 +675,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "666864da5d",
    "status": "shared"
   },
@@ -652,14 +697,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc413-named-credit-both-sides.test.cjs",
     "tests/ag-counter-kinds.test.cjs",
     "tests/books-dates-tz.test.cjs",
     "tests/books-pay-pattern.test.cjs",
     "tests/crm-party-money-narrow.test.cjs"
    ],
-   "test_count": 14,
+   "reached_test_count": 14,
+   "own_tests": [],
    "family": "11013f15b2",
    "status": "shared"
   },
@@ -678,10 +724,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-collections.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "76284229ed",
    "status": "shared"
   },
@@ -700,14 +747,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc413-named-credit-both-sides.test.cjs",
     "tests/ageing-one-answer.test.cjs",
     "tests/fin-15-advance-key.test.cjs",
     "tests/finance-followup.test.cjs",
     "tests/finance-one-due.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [],
    "family": "12e308cde5",
    "status": "shared"
   },
@@ -742,14 +790,15 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-268-unread-bills.test.cjs"
    ],
-   "test_count": 110,
+   "reached_test_count": 110,
+   "own_tests": [],
    "family": "0efbf6cdfa",
    "status": "shared"
   },
@@ -768,14 +817,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-carry.test.cjs",
     "tests/books-cash-basis.test.cjs",
     "tests/books-periods-scale.test.cjs",
     "tests/books-post.test.cjs",
     "tests/wages-moved-1126.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [],
    "family": "c9b9860b6b",
    "status": "shared"
   },
@@ -794,14 +844,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176-grants-contract.test.cjs",
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs"
    ],
-   "test_count": 1140,
+   "reached_test_count": 1140,
+   "own_tests": [],
    "family": "9d44be980b",
    "status": "shared"
   },
@@ -820,10 +871,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/walkac-claim-cap.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "fcd12e7305",
    "status": "shared"
   },
@@ -843,14 +895,18 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grants-contract.test.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-221-blank-rate-route.test.cjs",
     "tests/acc-221-unreadable-number.test.cjs"
    ],
-   "test_count": 533,
+   "reached_test_count": 533,
+   "own_tests": [
+    "tests/acc-176-books-grant.realstack.cjs",
+    "tests/api-problem-books-grants.test.cjs"
+   ],
    "family": "0da58593ca",
    "status": "shared"
   },
@@ -869,12 +925,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/assign-register.test.cjs",
     "tests/private-flag-isolation.realstack.cjs",
     "tests/products-bulk.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "92c23d53f5",
    "status": "shared"
   },
@@ -893,14 +950,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-223-238-cancel.test.cjs",
     "tests/bb-foreign-invoice.test.cjs",
     "tests/bill-use.test.cjs",
     "tests/bills-private.test.cjs",
     "tests/books-hooks.test.cjs"
    ],
-   "test_count": 38,
+   "reached_test_count": 38,
+   "own_tests": [
+    "tests/books-hooks.test.cjs"
+   ],
    "family": "1be00f933f",
    "status": "shared"
   },
@@ -923,14 +983,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-dues-units.test.cjs",
     "tests/crm-followup-assign.test.cjs",
     "tests/crm-followups.test.cjs",
     "tests/crm-sweep.test.cjs",
     "tests/shop-day-tz.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "733647d192",
    "status": "shared"
   },
@@ -956,14 +1017,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-240-lock-trail.test.cjs",
     "tests/acc-268-unread-bills.test.cjs",
     "tests/acc-269-expense-itc.test.cjs",
     "tests/acc-269-live-expense.test.cjs",
     "tests/acc-478-expense-not-outward.test.cjs"
    ],
-   "test_count": 60,
+   "reached_test_count": 60,
+   "own_tests": [
+    "tests/books-hooks.test.cjs"
+   ],
    "family": "0237980922",
    "status": "shared"
   },
@@ -982,10 +1046,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/overdue-sums-identity.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "b4ee388184",
    "status": "shared"
   },
@@ -1004,10 +1069,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bill-abn-from-party.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "0aecbf4dc7",
    "status": "shared"
   },
@@ -1026,8 +1092,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "a71fa3e9a8",
    "status": "shared"
   },
@@ -1053,13 +1120,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/l16-money-ops.test.cjs",
     "tests/money01-1129.test.cjs",
     "tests/readers-one-rule.test.cjs",
     "tests/sim-history.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "502d4cd0a2",
    "status": "shared"
   },
@@ -1096,12 +1164,13 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-todo-return-owed.test.cjs",
     "tests/l16-money-ops.test.cjs",
     "tests/readers-one-rule.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "6c2ce48616",
    "status": "shared"
   },
@@ -1144,14 +1213,15 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-todo-return-owed.test.cjs",
     "tests/crm-heads-currency.test.cjs",
     "tests/dues-row-bills-page-one-figure.test.cjs",
     "tests/l16-money-ops.test.cjs",
     "tests/money01-1129.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "a6d4189593",
    "status": "shared"
   },
@@ -1170,12 +1240,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-pay-pattern.test.cjs",
     "tests/review-mark.realstack.cjs",
     "tests/sample-no-real-ids.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/books-pay-pattern.test.cjs"
+   ],
    "family": "c7199e99ef",
    "status": "shared"
   },
@@ -1194,10 +1267,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-pay-pattern.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/books-pay-pattern.test.cjs"
+   ],
    "family": "35c194abf3",
    "status": "shared"
   },
@@ -1221,14 +1297,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bare-slate.test.cjs",
     "tests/books-strict-input.test.cjs",
     "tests/cat-324-till-negative-price.test.cjs",
     "tests/cat282-parallel-merge.test.cjs",
     "tests/convert.test.cjs"
    ],
-   "test_count": 9,
+   "reached_test_count": 9,
+   "own_tests": [],
    "family": "540a5176c2",
    "status": "shared"
   },
@@ -1247,10 +1324,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-cash-credit-wait-one-hold.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "3b4ab65696",
    "status": "shared"
   },
@@ -1269,11 +1347,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-remit-heads-w32.test.cjs",
     "tests/country-setup.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "66b0bb10fb",
    "status": "shared"
   },
@@ -1296,12 +1375,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-date-given.test.cjs",
     "tests/books-strict-input.test.cjs",
     "tests/gor-fullproof-1120.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "b32bafd8e8",
    "status": "shared"
   },
@@ -1321,14 +1401,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-mis.test.cjs",
     "tests/books-report-compare.test.cjs",
     "tests/l16-money-ops.test.cjs",
     "tests/sold-one-rule.test.cjs",
     "tests/tax-truth.test.cjs"
    ],
-   "test_count": 7,
+   "reached_test_count": 7,
+   "own_tests": [],
    "family": "c544ac0124",
    "status": "shared"
   },
@@ -1347,14 +1428,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/daybook-sales-by-role-rc7.test.cjs",
     "tests/mis-1121-grossprofit.test.cjs",
     "tests/one-figure-gross.test.cjs",
     "tests/period-control.test.cjs",
     "tests/pl-class-one-owner.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [],
    "family": "eb56eda2ae",
    "status": "shared"
   },
@@ -1373,10 +1455,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-report-compare.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "9d8b5e1e01",
    "status": "shared"
   },
@@ -1395,10 +1478,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-report-compare.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "c92b891c99",
    "status": "shared"
   },
@@ -1418,14 +1502,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc468-fy-start-one-helper.test.cjs",
     "tests/books-mis.test.cjs",
     "tests/books-report-compare.test.cjs",
     "tests/books-report-period-week.test.cjs",
     "tests/country-asks-period-choices.test.cjs"
    ],
-   "test_count": 8,
+   "reached_test_count": 8,
+   "own_tests": [
+    "tests/books-report-period-week.test.cjs"
+   ],
    "family": "d916e633a7",
    "status": "shared"
   },
@@ -1445,11 +1532,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-report-compare.test.cjs",
     "tests/books-report-period-week.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/books-report-period-week.test.cjs"
+   ],
    "family": "4d02ed4a87",
    "status": "shared"
   },
@@ -1468,11 +1558,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-report-compare.test.cjs",
     "tests/l16-money-ops.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "9c9cf94dd4",
    "status": "shared"
   },
@@ -1492,10 +1583,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-report-compare.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "53509d4bcd",
    "status": "shared"
   },
@@ -1527,12 +1619,16 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-country.test.cjs",
     "tests/books-dues-units.test.cjs",
     "tests/crm-heads-currency.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/books-country.test.cjs",
+    "tests/books-dues-units.test.cjs"
+   ],
    "family": "bd3849491b",
    "status": "shared"
   },
@@ -1551,8 +1647,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "244f085a56",
    "status": "shared"
   },
@@ -1574,8 +1671,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "96e7891fa1",
    "status": "shared"
   },
@@ -1594,10 +1692,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-328-opening-twice.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "8db0457a2c",
    "status": "shared"
   },
@@ -1638,14 +1737,31 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-224-period-of-record.test.cjs",
     "tests/acc468-fy-start-one-helper.test.cjs",
     "tests/ad-f04-rail-tax-invoice.test.cjs",
     "tests/am-bank-twice.test.cjs",
     "tests/au-pack-pin-1138.test.cjs"
    ],
-   "test_count": 43,
+   "reached_test_count": 43,
+   "own_tests": [
+    "tests/bkbeh-books-doors-behaviour.test.cjs",
+    "tests/books-bank-sale.test.cjs",
+    "tests/books-carry.test.cjs",
+    "tests/books-country.test.cjs",
+    "tests/books-credit-waits-wire.test.cjs",
+    "tests/books-due-one-reader.test.cjs",
+    "tests/books-dues-units.test.cjs",
+    "tests/books-ledger-months.realstack.cjs",
+    "tests/books-pay-run.test.cjs",
+    "tests/books-periods-scale.test.cjs",
+    "tests/books-post.test.cjs",
+    "tests/books-remit-heads-w32.test.cjs",
+    "tests/books-returns.test.cjs",
+    "tests/books-start-pattern-a.test.cjs",
+    "tests/books-statement-notes.test.cjs"
+   ],
    "family": "7f25412e25",
    "status": "shared"
   },
@@ -1665,14 +1781,34 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-221-unreadable-number.test.cjs",
     "tests/acc-265-cancel-credit-note.test.cjs",
     "tests/acc-272-unknown-registration.test.cjs",
     "tests/acc-278-gstr3b-no-gstin.test.cjs"
    ],
-   "test_count": 160,
+   "reached_test_count": 160,
+   "own_tests": [
+    "tests/acc-176-books-grant.realstack.cjs",
+    "tests/api-problem-books.test.cjs",
+    "tests/books-evidence-attach.test.cjs",
+    "tests/books-fixes.test.cjs",
+    "tests/books-hooks.test.cjs",
+    "tests/books-lib-units.test.cjs",
+    "tests/books-manual-modes.test.cjs",
+    "tests/books-missed-years.test.cjs",
+    "tests/books-opening-page.test.cjs",
+    "tests/books-payment-gorilla-truth.realstack.cjs",
+    "tests/books-payments.test.cjs",
+    "tests/books-period.test.cjs",
+    "tests/books-recurring.test.cjs",
+    "tests/books-routes.test.cjs",
+    "tests/books-stock-value.test.cjs",
+    "tests/books-suspense-read.test.cjs",
+    "tests/books-suspense.test.cjs",
+    "tests/books-tally.test.cjs"
+   ],
    "family": "3afd607f32",
    "status": "shared"
   },
@@ -1691,14 +1827,18 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-141-named-customer-credit.test.cjs",
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-191-till-not-decided.test.cjs",
     "tests/acc-198-tax-unknown.test.cjs",
     "tests/acc-200-cash-rounding.test.cjs"
    ],
-   "test_count": 390,
+   "reached_test_count": 390,
+   "own_tests": [
+    "tests/bounds.test.cjs",
+    "tests/c11-10a-supplies-bounds.test.cjs"
+   ],
    "family": "1f918046aa",
    "status": "shared"
   },
@@ -1718,14 +1858,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-118-cmdb-documents-records.test.cjs",
     "tests/acc-168-freeze-no-second-read.test.cjs",
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-176b-adviser.realstack.cjs"
    ],
-   "test_count": 598,
+   "reached_test_count": 598,
+   "own_tests": [
+    "tests/bounds.test.cjs"
+   ],
    "family": "92c0582e1e",
    "status": "shared"
   },
@@ -1748,14 +1891,18 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/am-bank-twice.test.cjs",
     "tests/ap-move-in.test.cjs"
    ],
-   "test_count": 101,
+   "reached_test_count": 101,
+   "own_tests": [
+    "tests/canon-depth.test.js",
+    "tests/canon.test.js"
+   ],
    "family": "05f4f8fe49",
    "status": "shared"
   },
@@ -1774,10 +1921,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-cashflow.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "61d2f91459",
    "status": "shared"
   },
@@ -1798,14 +1946,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-junk-types-api9394.test.cjs",
     "tests/api-problem-till.test.cjs",
     "tests/cat124-reference-store-lists.test.cjs",
     "tests/cat210-rate-owner-only.test.cjs",
     "tests/cat344-start-priced-1133.test.cjs"
    ],
-   "test_count": 23,
+   "reached_test_count": 23,
+   "own_tests": [
+    "tests/catalogue-blueprint.test.js"
+   ],
    "family": "a8ef1365e3",
    "status": "shared"
   },
@@ -1824,11 +1975,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/cat124-reference-store-lists.test.cjs",
     "tests/catalogue-blueprint.test.js"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/catalogue-blueprint.test.js"
+   ],
    "family": "2f0ec17a6e",
    "status": "shared"
   },
@@ -1847,13 +2001,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/cat345-starter-unpriced-1133.test.cjs",
     "tests/ctp-arrival-copy.test.cjs",
     "tests/leak-1128-starter.test.cjs",
     "tests/walkx-sample-country.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "c4977ebd93",
    "status": "shared"
   },
@@ -1872,13 +2027,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/cat210-rate-owner-only.test.cjs",
     "tests/cat345-starter-unpriced-1133.test.cjs",
     "tests/leak-1128-starter.test.cjs",
     "tests/till2-start-country-1128.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "285f2622ae",
    "status": "shared"
   },
@@ -1897,8 +2053,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "1ff32d6f4e",
    "status": "shared"
   },
@@ -1917,14 +2074,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-221-unreadable-number.test.cjs",
     "tests/categories.test.js",
     "tests/sec-75-entity-schemas.realstack.cjs",
     "tests/shop-bookkeeper.realstack.cjs",
     "tests/stock-gorilla-truth.realstack.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [
+    "tests/categories.test.js"
+   ],
    "family": "fd75088831",
    "status": "shared"
   },
@@ -1943,10 +2103,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/isolation-s41.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "d9eb53ce70",
    "status": "shared"
   },
@@ -1968,8 +2129,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "9315225cb5",
    "status": "shared"
   },
@@ -1988,8 +2150,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "3453675b10",
    "status": "shared"
   },
@@ -2010,14 +2173,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-17-query-day.test.cjs",
     "tests/api-problem-capture.test.cjs",
     "tests/consolidate-units.test.js",
     "tests/engine-boundary.test.js",
     "tests/engine-manifest.js"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [
+    "tests/consolidate-units.test.js"
+   ],
    "family": "1eeaa7d138",
    "status": "shared"
   },
@@ -2036,10 +2202,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/rev04-cost-leak.test.js"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "e07b258e1c",
    "status": "shared"
   },
@@ -2108,14 +2275,15 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-books.test.cjs",
     "tests/api-problem-finance.test.cjs",
     "tests/api-problem-governance.test.cjs",
     "tests/api-problem-marketing.test.cjs",
     "tests/api-problem-network-offers.test.cjs"
    ],
-   "test_count": 8,
+   "reached_test_count": 8,
+   "own_tests": [],
    "family": "4f6c9d99a0",
    "status": "shared"
   },
@@ -2134,8 +2302,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "db7ba4fe06",
    "status": "shared"
   },
@@ -2155,10 +2324,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/rail146-chit-cost-blind.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "26c38ab8f1",
    "status": "shared"
   },
@@ -2178,12 +2348,16 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/rev04-cost-leak.test.js",
     "tests/seat-cut-books-guard.test.cjs",
     "tests/till-network-source-cost.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/rev04-cost-leak.test.js",
+    "tests/till-network-source-cost.test.cjs"
+   ],
    "family": "af41daf559",
    "status": "shared"
   },
@@ -2206,13 +2380,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-206-readers.test.cjs",
     "tests/bill-total-sql.realstack.cjs",
     "tests/money-reader-scan.test.cjs",
     "tests/rail146-chit-cost-blind.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "204dbaa4ea",
    "status": "shared"
   },
@@ -2239,14 +2414,15 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-206-lifecycle-truth.realstack.cjs",
     "tests/acc-206-readers.test.cjs",
     "tests/ao-reward-return.test.cjs",
     "tests/bill-total-sql.realstack.cjs",
     "tests/bill-total-wire.test.cjs"
    ],
-   "test_count": 10,
+   "reached_test_count": 10,
+   "own_tests": [],
    "family": "0a99da80ba",
    "status": "shared"
   },
@@ -2265,11 +2441,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/cost-margin-basis.test.cjs",
     "tests/money-reader-scan.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "2fe2897813",
    "status": "shared"
   },
@@ -2289,11 +2466,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/neutral-core.test.cjs",
     "tests/till-day-1121.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "27180480b0",
    "status": "shared"
   },
@@ -2312,14 +2490,18 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-198-tax-unknown.test.cjs",
     "tests/acc-272-unknown-registration.test.cjs",
     "tests/books-bank-line-tax.test.cjs",
     "tests/books-bank-sale.test.cjs",
     "tests/books-card-split.test.cjs"
    ],
-   "test_count": 15,
+   "reached_test_count": 15,
+   "own_tests": [
+    "tests/set86-country-setup-merge.test.cjs",
+    "tests/tax01-1128-country-setup.test.cjs"
+   ],
    "family": "32a30b11cb",
    "status": "shared"
   },
@@ -2340,12 +2522,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-books.test.cjs",
     "tests/shop-bookkeeper.test.cjs",
     "tests/till-rate-door.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "30b3218935",
    "status": "shared"
   },
@@ -2366,11 +2549,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/identity-country.test.cjs",
     "tests/trade-srv1.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "644bf860b1",
    "status": "shared"
   },
@@ -2390,10 +2574,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/country-setup.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/country-setup.test.cjs"
+   ],
    "family": "49400fd316",
    "status": "shared"
   },
@@ -2412,10 +2599,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/csv-preflight.test.js"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/csv-preflight.test.js"
+   ],
    "family": "f2755b66bf",
    "status": "shared"
   },
@@ -2434,11 +2624,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-241-move-in-currency.test.cjs",
     "tests/csv-preflight.test.js"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/csv-preflight.test.js"
+   ],
    "family": "2f0c6ad4d0",
    "status": "shared"
   },
@@ -2458,12 +2651,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/catalogue-blueprint.test.js",
     "tests/country-crm-shop.test.cjs",
     "tests/csv-preflight.test.js"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/csv-preflight.test.js"
+   ],
    "family": "fa770afd13",
    "status": "shared"
   },
@@ -2482,14 +2678,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-tools.test.cjs",
     "tests/b10-crm-door.test.cjs",
     "tests/catalogue-columns.test.js",
     "tests/channels.test.js",
     "tests/crm-import-duplicate-phone.test.cjs"
    ],
-   "test_count": 14,
+   "reached_test_count": 14,
+   "own_tests": [
+    "tests/csv-preflight.test.js"
+   ],
    "family": "4b6c1958a7",
    "status": "shared"
   },
@@ -2508,11 +2707,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/csv-preflight.test.js",
     "tests/move-in.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/csv-preflight.test.js"
+   ],
    "family": "311d55e58e",
    "status": "shared"
   },
@@ -2533,10 +2735,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/csv-preflight.test.js"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/csv-preflight.test.js"
+   ],
    "family": "6e6e66a94a",
    "status": "shared"
   },
@@ -2555,12 +2760,16 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/csv-preflight.test.js",
     "tests/csv.test.js",
     "tests/xlsx-read.test.js"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/csv-preflight.test.js",
+    "tests/csv.test.js"
+   ],
    "family": "79e23da0cb",
    "status": "shared"
   },
@@ -2580,14 +2789,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ai-one-pipe.test.cjs",
     "tests/ajv-formats-registered.test.cjs",
     "tests/api-problem-attachments.test.cjs",
     "tests/api-problem-governance.test.cjs",
     "tests/as-1129.test.cjs"
    ],
-   "test_count": 51,
+   "reached_test_count": 51,
+   "own_tests": [],
    "family": "3fa15bf4d7",
    "status": "shared"
   },
@@ -2607,14 +2817,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bkbeh-books-doors-behaviour.test.cjs",
     "tests/ctp-query.test.cjs",
     "tests/ctp-return-path.test.cjs",
     "tests/jwt-rotation.test.cjs",
     "tests/net-39-search.test.cjs"
    ],
-   "test_count": 10,
+   "reached_test_count": 10,
+   "own_tests": [],
    "family": "b52b1fad04",
    "status": "shared"
   },
@@ -2636,14 +2847,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176-grants-contract.test.cjs",
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs"
    ],
-   "test_count": 1140,
+   "reached_test_count": 1140,
+   "own_tests": [],
    "family": "26c6fb6534",
    "status": "shared"
   },
@@ -2662,14 +2874,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-ctp.test.cjs",
     "tests/ctp-arrival-copy.test.cjs",
     "tests/ctp-door.test.cjs",
     "tests/ctp-keys.test.cjs",
     "tests/ctp-query.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "d95a833db6",
    "status": "shared"
   },
@@ -2688,12 +2901,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ctp-return-path.test.cjs",
     "tests/ctp-window-shopping.test.cjs",
     "tests/qa-131-status-bulk.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "48085ea3bf",
    "status": "shared"
   },
@@ -2712,10 +2926,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-331-currency-cells.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/acc-331-currency-cells.test.cjs"
+   ],
    "family": "dcba9bfe84",
    "status": "shared"
   },
@@ -2735,13 +2952,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/network-storefront.test.cjs",
     "tests/offers-live-line-categories.test.cjs",
     "tests/reviews3-catalogue-gates.test.cjs",
     "tests/snapshot-wire.test.js"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "70b853c722",
    "status": "shared"
   },
@@ -2760,14 +2978,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-csp.test.cjs",
     "tests/api-problem-csp-report.test.cjs",
     "tests/bill-use.test.cjs",
     "tests/books-dues-units.test.cjs",
     "tests/defaults.test.js"
    ],
-   "test_count": 10,
+   "reached_test_count": 10,
+   "own_tests": [
+    "tests/defaults.test.js"
+   ],
    "family": "bb877a4e08",
    "status": "shared"
   },
@@ -2787,13 +3008,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ord-fix.test.cjs",
     "tests/rail-mirror-sent-order.test.cjs",
     "tests/till-t2c.test.cjs",
     "tests/till-t2d.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "4956e1a349",
    "status": "shared"
   },
@@ -2812,13 +3034,16 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/dev-otp.test.js",
     "tests/one-writer.test.cjs",
     "tests/people-writes-sec2.test.cjs",
     "tests/tester-code.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [
+    "tests/dev-otp.test.js"
+   ],
    "family": "6f8442009b",
    "status": "shared"
   },
@@ -2837,11 +3062,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/sec-nits-n2-n5-n6.test.cjs",
     "tests/tester-code.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "96bb14fafc",
    "status": "shared"
   },
@@ -2860,10 +3086,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/finance-terms.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/finance-terms.test.cjs"
+   ],
    "family": "31e04a794c",
    "status": "shared"
   },
@@ -2883,14 +3112,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-198-tax-unknown.test.cjs"
    ],
-   "test_count": 665,
+   "reached_test_count": 665,
+   "own_tests": [
+    "tests/finance-terms.test.cjs"
+   ],
    "family": "5938b44e21",
    "status": "shared"
   },
@@ -2911,14 +3143,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-chits.test.cjs",
     "tests/bills-folder.test.cjs",
     "tests/books-hooks.test.cjs",
     "tests/rail-218-reject-paid.test.cjs",
     "tests/rail-actions.test.cjs"
    ],
-   "test_count": 7,
+   "reached_test_count": 7,
+   "own_tests": [],
    "family": "bc5a0e8120",
    "status": "shared"
   },
@@ -2937,12 +3170,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bills-folder.test.cjs",
     "tests/books-hooks.test.cjs",
     "tests/select-received-party.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "8ad911bc8c",
    "status": "shared"
   },
@@ -2962,14 +3196,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/actors-create-level.test.cjs",
     "tests/bills-private.test.cjs",
     "tests/books-strict-input.test.cjs",
     "tests/canon-depth.test.js",
     "tests/canon.test.js"
    ],
-   "test_count": 22,
+   "reached_test_count": 22,
+   "own_tests": [],
    "family": "b14aa05548",
    "status": "shared"
   },
@@ -2988,8 +3223,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "eb8f5e17b2",
    "status": "shared"
   },
@@ -3008,14 +3244,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-actors.test.cjs",
     "tests/api-problem-assist.test.cjs",
     "tests/api-problem-attachments.test.cjs",
     "tests/api-problem-bell.test.cjs",
     "tests/api-problem-books-actions.test.cjs"
    ],
-   "test_count": 76,
+   "reached_test_count": 76,
+   "own_tests": [
+    "tests/form-handshake.test.js"
+   ],
    "family": "5c2f9d4751",
    "status": "shared"
   },
@@ -3034,14 +3273,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-198-tax-unknown.test.cjs"
    ],
-   "test_count": 665,
+   "reached_test_count": 665,
+   "own_tests": [
+    "tests/form-handshake.test.js"
+   ],
    "family": "ede060716d",
    "status": "shared"
   },
@@ -3060,14 +3302,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/crm-d7-unbilled-by-currency.test.cjs",
     "tests/form-handshake.test.js",
     "tests/goods-in-accepts.test.cjs",
     "tests/line-complete.test.cjs",
     "tests/line-rules.test.cjs"
    ],
-   "test_count": 9,
+   "reached_test_count": 9,
+   "own_tests": [
+    "tests/form-handshake.test.js"
+   ],
    "family": "b747d48144",
    "status": "shared"
   },
@@ -3086,10 +3331,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/trade-srv1.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "591e6c86fd",
    "status": "shared"
   },
@@ -3108,10 +3354,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/vertical-readers-characterisation.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "6661e7f548",
    "status": "shared"
   },
@@ -3130,10 +3377,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/vertical-readers-characterisation.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "af5fc97aaf",
    "status": "shared"
   },
@@ -3154,14 +3402,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-221-unreadable-number.test.cjs",
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-231-move-in-role-ledgers.test.cjs"
    ],
-   "test_count": 682,
+   "reached_test_count": 682,
+   "own_tests": [
+    "tests/handle.test.js"
+   ],
    "family": "7543b83950",
    "status": "shared"
   },
@@ -3181,13 +3432,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/local-supplier.test.js",
     "tests/namespace.test.cjs",
     "tests/signin-provider.test.cjs",
     "tests/user-id-rule.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "eeaacb8fe9",
    "status": "shared"
   },
@@ -3206,14 +3458,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ajv-formats-registered.test.cjs",
     "tests/api-problem-chits.test.cjs",
     "tests/assign1-trips.realstack.cjs",
     "tests/assign1.realstack.cjs",
     "tests/books-dates-tz.test.cjs"
    ],
-   "test_count": 52,
+   "reached_test_count": 52,
+   "own_tests": [
+    "tests/handle.test.js"
+   ],
    "family": "5e94b05723",
    "status": "shared"
   },
@@ -3233,14 +3488,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/customer-by-name.test.cjs",
     "tests/handle.test.js",
     "tests/lenssec-1129-network.test.cjs",
     "tests/local-supplier.test.js",
     "tests/sec-130-minted-email-signin.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [
+    "tests/handle.test.js"
+   ],
    "family": "fb40758e2e",
    "status": "shared"
   },
@@ -3259,14 +3517,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-141-named-customer-credit.test.cjs",
     "tests/actors-switch-off.test.cjs",
     "tests/api-problem-bell.test.cjs",
     "tests/api-problem-books.test.cjs",
     "tests/api-problem-ctp.test.cjs"
    ],
-   "test_count": 85,
+   "reached_test_count": 85,
+   "own_tests": [
+    "tests/handle.test.js"
+   ],
    "family": "c38e817092",
    "status": "shared"
   },
@@ -3285,11 +3546,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/handle.test.js",
     "tests/local-supplier.test.js"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/handle.test.js"
+   ],
    "family": "5e7f3cb47f",
    "status": "shared"
   },
@@ -3308,8 +3572,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "0086f8d117",
    "status": "shared"
   },
@@ -3330,13 +3595,16 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/handle.test.js",
     "tests/network-build.test.js",
     "tests/network-tools.test.cjs",
     "tests/ppl-21-login-format.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [
+    "tests/handle.test.js"
+   ],
    "family": "ea134b5745",
    "status": "shared"
   },
@@ -3355,11 +3623,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/identity-auth.test.js",
     "tests/owner-screen-lock.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/identity-auth.test.js"
+   ],
    "family": "786638fb21",
    "status": "shared"
   },
@@ -3378,12 +3649,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-signin-provider.test.cjs",
     "tests/crm-viewer.test.cjs",
     "tests/identity-auth.test.js"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/identity-auth.test.js"
+   ],
    "family": "feb509b7fb",
    "status": "shared"
   },
@@ -3402,14 +3676,20 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-221-unreadable-number.test.cjs",
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-231-move-in-role-ledgers.test.cjs"
    ],
-   "test_count": 682,
+   "reached_test_count": 682,
+   "own_tests": [
+    "tests/api-problem-identity-docs.test.cjs",
+    "tests/identity-auth.test.js",
+    "tests/identity.test.js",
+    "tests/rate-limit-identity.test.cjs"
+   ],
    "family": "1e517e552a",
    "status": "shared"
   },
@@ -3428,14 +3708,22 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-198-tax-unknown.test.cjs"
    ],
-   "test_count": 665,
+   "reached_test_count": 665,
+   "own_tests": [
+    "tests/api-problem-identity-docs.test.cjs",
+    "tests/identity-country.test.cjs",
+    "tests/identity-key-compare.test.cjs",
+    "tests/identity-secret.test.cjs",
+    "tests/identity.test.js",
+    "tests/rate-limit-identity.test.cjs"
+   ],
    "family": "406bbe34ec",
    "status": "shared"
   },
@@ -3454,14 +3742,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-200-cash-rounding.test.cjs",
     "tests/acc-206-lifecycle-truth.realstack.cjs",
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-330-billed-at-future.test.cjs"
    ],
-   "test_count": 336,
+   "reached_test_count": 336,
+   "own_tests": [],
    "family": "e94d71d8ee",
    "status": "shared"
   },
@@ -3500,14 +3789,15 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-allowlist.test.cjs",
     "tests/api-contract.test.cjs",
     "tests/api-problem-bell.test.cjs",
     "tests/api-problem-privacy.test.cjs",
     "tests/api-problem-simulator.test.cjs"
    ],
-   "test_count": 17,
+   "reached_test_count": 17,
+   "own_tests": [],
    "family": "eadc0a8c4a",
    "status": "shared"
   },
@@ -3526,12 +3816,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/home-facts.test.cjs",
     "tests/rail-lab.test.cjs",
     "tests/samecount-parties.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "2a73c5a8cb",
    "status": "shared"
   },
@@ -3553,14 +3844,19 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-206-readers.test.cjs",
     "tests/acc-221-blank-rate-route.test.cjs",
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-270-reversed-named.test.cjs",
     "tests/acc-272-unknown-registration.test.cjs"
    ],
-   "test_count": 424,
+   "reached_test_count": 424,
+   "own_tests": [
+    "tests/itemmatch-corpus-mutation.test.cjs",
+    "tests/itemmatch-corpus.test.cjs",
+    "tests/itemmatch-qualifier.test.cjs"
+   ],
    "family": "bd963ed806",
    "status": "shared"
   },
@@ -3580,8 +3876,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "8967d91379",
    "status": "shared"
   },
@@ -3600,14 +3897,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-232-parallel-run.test.cjs",
     "tests/api-problem-marketing.test.cjs",
     "tests/api-problem-offers.test.cjs",
     "tests/api-tolerant-outward.test.cjs",
     "tests/bank-rec-signoff.test.cjs"
    ],
-   "test_count": 27,
+   "reached_test_count": 27,
+   "own_tests": [],
    "family": "ca4349aee7",
    "status": "shared"
   },
@@ -3626,14 +3924,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-301-note-issued-basis.test.cjs",
     "tests/acc375-auditor-proposes.test.cjs",
     "tests/acc420-setting-route.test.cjs",
     "tests/acc468-fy-start-one-helper.test.cjs",
     "tests/ag-counter-kinds.test.cjs"
    ],
-   "test_count": 106,
+   "reached_test_count": 106,
+   "own_tests": [],
    "family": "82b136f180",
    "status": "shared"
   },
@@ -3652,8 +3951,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "9532140cd6",
    "status": "shared"
   },
@@ -3674,14 +3974,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-simulator.test.cjs",
     "tests/catalogue-owner-empty.test.cjs",
     "tests/ctr-245-ack-audience.test.cjs",
     "tests/idempotency.test.cjs",
     "tests/jwt-rotation.test.cjs"
    ],
-   "test_count": 8,
+   "reached_test_count": 8,
+   "own_tests": [],
    "family": "5210518b03",
    "status": "shared"
   },
@@ -3700,14 +4001,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-230-expense-gst.test.cjs",
     "tests/acc-270-reversed-named.test.cjs",
     "tests/acc-272-unknown-registration.test.cjs",
     "tests/ai-box.test.cjs",
     "tests/api-card-helpers.test.cjs"
    ],
-   "test_count": 217,
+   "reached_test_count": 217,
+   "own_tests": [
+    "tests/knownerr.test.js"
+   ],
    "family": "fc85fc77df",
    "status": "shared"
   },
@@ -3726,8 +4030,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "2414008fef",
    "status": "shared"
   },
@@ -3746,14 +4051,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/crm-maytrade.test.cjs",
     "tests/customer-by-name.test.cjs",
     "tests/iso8601.test.cjs",
     "tests/may-trade.test.cjs",
     "tests/two-sided-bill.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "d38b95a742",
    "status": "shared"
   },
@@ -3773,11 +4079,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/drift-35b-party-phone.test.cjs",
     "tests/one-writer.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "27bacf8d3c",
    "status": "shared"
   },
@@ -3796,14 +4103,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-301-note-issued-basis.test.cjs",
     "tests/books-1126-units.test.cjs",
     "tests/books-periods-scale.test.cjs",
     "tests/lib-period-units.test.cjs",
     "tests/mark-offline.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "60ac0865eb",
    "status": "shared"
   },
@@ -3822,14 +4130,22 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-206-readers.test.cjs",
     "tests/acc-221-blank-rate-route.test.cjs",
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-270-reversed-named.test.cjs",
     "tests/acc-272-unknown-registration.test.cjs"
    ],
-   "test_count": 424,
+   "reached_test_count": 424,
+   "own_tests": [
+    "tests/itemmatch-corpus-mutation.test.cjs",
+    "tests/itemmatch-corpus.test.cjs",
+    "tests/itemmatch-qualifier.test.cjs",
+    "tests/ops100-match-open.test.cjs",
+    "tests/ops82-match-invoice.test.cjs",
+    "tests/ops83-match-money.test.cjs"
+   ],
    "family": "5550de9fdc",
    "status": "shared"
   },
@@ -3850,14 +4166,19 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/account-sessions.test.cjs",
     "tests/api-problem-finance.test.cjs",
     "tests/bell-delivery.test.js",
     "tests/circle-error-capture.test.cjs",
     "tests/csv-preflight.test.js"
    ],
-   "test_count": 21,
+   "reached_test_count": 21,
+   "own_tests": [
+    "tests/measure.test.cjs",
+    "tests/rail146k-blind-measure.test.cjs",
+    "tests/walkl-measure-credit-note-sign-1128.test.cjs"
+   ],
    "family": "8907b44409",
    "status": "shared"
   },
@@ -3876,14 +4197,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-17-query-day.test.cjs",
     "tests/api-problem-relationships.test.cjs",
     "tests/k1-path-uuid.test.cjs",
     "tests/rail146k-blind-measure.test.cjs",
     "tests/select-received-party.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [
+    "tests/rail146k-blind-measure.test.cjs"
+   ],
    "family": "90d6d7cc75",
    "status": "shared"
   },
@@ -3902,12 +4226,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/ctp-return-gaps.test.cjs",
     "tests/guards-list.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "dd86a7dca5",
    "status": "shared"
   },
@@ -3928,14 +4253,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs"
    ],
-   "test_count": 236,
+   "reached_test_count": 236,
+   "own_tests": [],
    "family": "c8ddf5b357",
    "status": "shared"
   },
@@ -3956,14 +4282,18 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-141-named-customer-credit.test.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-223-238-cancel.test.cjs"
    ],
-   "test_count": 405,
+   "reached_test_count": 405,
+   "own_tests": [
+    "tests/b10-crm-mint.test.cjs",
+    "tests/sec-130-minted-email-signin.test.cjs"
+   ],
    "family": "61931aeed2",
    "status": "shared"
   },
@@ -3984,14 +4314,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-206-lifecycle-truth.realstack.cjs",
     "tests/acc-206-readers.test.cjs",
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-225-gstr1-b2cl.test.cjs",
     "tests/acc-268-unread-bills.test.cjs"
    ],
-   "test_count": 117,
+   "reached_test_count": 117,
+   "own_tests": [
+    "tests/mint-riders.test.cjs"
+   ],
    "family": "69274a8fd7",
    "status": "shared"
   },
@@ -4010,14 +4343,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/actors-create-level.test.cjs",
     "tests/api-problem-actors.test.cjs",
     "tests/catalogue-truth.realstack.cjs",
     "tests/ctp-query.test.cjs",
     "tests/employee-code.test.cjs"
    ],
-   "test_count": 29,
+   "reached_test_count": 29,
+   "own_tests": [],
    "family": "963b9e5d60",
    "status": "shared"
   },
@@ -4036,14 +4370,22 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-231-move-in-role-ledgers.test.cjs",
     "tests/acc-241-move-in-currency.test.cjs",
     "tests/acc-244-move-in-credit-type.test.cjs",
     "tests/acc-331-currency-cells.test.cjs",
     "tests/acc-331-part-currency-truth.realstack.cjs"
    ],
-   "test_count": 28,
+   "reached_test_count": 28,
+   "own_tests": [
+    "tests/acc-231-move-in-role-ledgers.test.cjs",
+    "tests/acc-241-move-in-currency.test.cjs",
+    "tests/acc-244-move-in-credit-type.test.cjs",
+    "tests/ap-move-in.test.cjs",
+    "tests/move-in-gl.test.cjs",
+    "tests/move-in.test.cjs"
+   ],
    "family": "3d89857d11",
    "status": "shared"
   },
@@ -4062,14 +4404,20 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-234-actor-tester-code.test.cjs",
     "tests/accw2-gst-gap.test.cjs",
     "tests/ag-counter-kinds.test.cjs",
     "tests/ageing-one-answer.test.cjs",
     "tests/ap-move-in.test.cjs"
    ],
-   "test_count": 91,
+   "reached_test_count": 91,
+   "own_tests": [
+    "tests/ap-move-in.test.cjs",
+    "tests/move-in-country-gate.test.cjs",
+    "tests/move-in-gl.test.cjs",
+    "tests/move-in.test.cjs"
+   ],
    "family": "8110b34d00",
    "status": "shared"
   },
@@ -4088,14 +4436,20 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ap-move-in.test.cjs",
     "tests/books-strict-input.test.cjs",
     "tests/move-in-country-gate.test.cjs",
     "tests/move-in-gl.test.cjs",
     "tests/move-in.test.cjs"
    ],
-   "test_count": 8,
+   "reached_test_count": 8,
+   "own_tests": [
+    "tests/ap-move-in.test.cjs",
+    "tests/move-in-country-gate.test.cjs",
+    "tests/move-in-gl.test.cjs",
+    "tests/move-in.test.cjs"
+   ],
    "family": "919ece867f",
    "status": "shared"
   },
@@ -4114,14 +4468,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-221-unreadable-number.test.cjs",
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-231-move-in-role-ledgers.test.cjs"
    ],
-   "test_count": 682,
+   "reached_test_count": 682,
+   "own_tests": [],
    "family": "500db8cc99",
    "status": "shared"
   },
@@ -4140,14 +4495,18 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-231-move-in-role-ledgers.test.cjs",
     "tests/acc-241-move-in-currency.test.cjs",
     "tests/acc-244-move-in-credit-type.test.cjs",
     "tests/acc-336-close-reads-period.test.cjs",
     "tests/acc192-debit-note.test.cjs"
    ],
-   "test_count": 104,
+   "reached_test_count": 104,
+   "own_tests": [
+    "tests/network-build-golden.test.cjs",
+    "tests/network-build.test.js"
+   ],
    "family": "97e4e999ce",
    "status": "shared"
   },
@@ -4166,13 +4525,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-grant-list-gate-drift.test.cjs",
     "tests/identity-key-compare.test.cjs",
     "tests/net-agency-firm-not-network.realstack.cjs",
     "tests/readers-one-rule.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "4317299d06",
    "status": "shared"
   },
@@ -4191,10 +4551,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/network-member-rows.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "6441391a01",
    "status": "shared"
   },
@@ -4213,10 +4574,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/net-94-release-time.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "c5c93464fe",
    "status": "shared"
   },
@@ -4236,14 +4598,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-206-readers.test.cjs",
     "tests/ai-box.test.cjs",
     "tests/ai-one-pipe.test.cjs",
     "tests/bank-sale-chit-door.test.cjs",
     "tests/board-kinds.test.cjs"
    ],
-   "test_count": 48,
+   "reached_test_count": 48,
+   "own_tests": [],
    "family": "69d387be3e",
    "status": "shared"
   },
@@ -4305,14 +4668,17 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-198-tax-unknown.test.cjs",
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-265b-note-after-cancel.test.cjs",
     "tests/acc-275-gst-replay-truth.realstack.cjs"
    ],
-   "test_count": 113,
+   "reached_test_count": 113,
+   "own_tests": [
+    "tests/not-migrated.test.cjs"
+   ],
    "family": "6fb4693241",
    "status": "shared"
   },
@@ -4331,8 +4697,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "1ed8da2c74",
    "status": "shared"
   },
@@ -4351,14 +4718,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-setoff-both-roles-1138.test.cjs",
     "tests/column-home.test.cjs",
     "tests/fin-combos-books.test.cjs",
     "tests/home-facts.test.cjs",
     "tests/home-narrow-fields.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [],
    "family": "eb39f9193a",
    "status": "shared"
   },
@@ -4379,14 +4747,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-198-tax-unknown.test.cjs"
    ],
-   "test_count": 665,
+   "reached_test_count": 665,
+   "own_tests": [
+    "tests/order-input.test.js"
+   ],
    "family": "dde76b1305",
    "status": "shared"
   },
@@ -4407,14 +4778,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ajv-formats-registered.test.cjs",
     "tests/api-47-closed-bodies.test.cjs",
     "tests/api-8-strict-money.test.cjs",
     "tests/api-contract.test.cjs",
     "tests/api-fuzzfix-shared.test.cjs"
    ],
-   "test_count": 64,
+   "reached_test_count": 64,
+   "own_tests": [
+    "tests/order-input.test.js"
+   ],
    "family": "da3e6882b3",
    "status": "shared"
   },
@@ -4435,14 +4809,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-actors.test.cjs",
     "tests/iddocs-verify.test.cjs",
     "tests/one-writer.test.cjs",
     "tests/people-writes-sec2.test.cjs",
     "tests/tester-code.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "609f14d6e6",
    "status": "shared"
   },
@@ -4462,11 +4837,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-allowlist.test.cjs",
     "tests/timeout-idempotency.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "ccd6f8544c",
    "status": "shared"
   },
@@ -4485,13 +4861,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-books-grants.test.cjs",
     "tests/assign-holds.test.cjs",
     "tests/assign-register.test.cjs",
     "tests/staffpick-seen.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "1cf9b934f7",
    "status": "shared"
   },
@@ -4511,14 +4888,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/auae-1129.test.cjs",
     "tests/pack-words.test.cjs",
     "tests/pathreds-1130.test.cjs",
     "tests/practice-words.test.cjs",
     "tests/w4bank-1130.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [
+    "tests/pack-words.test.cjs"
+   ],
    "family": "fe0fb5c55d",
    "status": "shared"
   },
@@ -4546,14 +4926,15 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/actors-assist-first-page.test.cjs",
     "tests/connector-trace-first-page.test.cjs",
     "tests/crm-calls.test.cjs",
     "tests/crm-followups.test.cjs",
     "tests/folders-thread-first-page.test.cjs"
    ],
-   "test_count": 10,
+   "reached_test_count": 10,
+   "own_tests": [],
    "family": "371fd91aca",
    "status": "shared"
   },
@@ -4581,14 +4962,17 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/bank-log-paging-params-1133.test.cjs",
     "tests/books-pages.test.cjs",
     "tests/crm-259-261-search-and-page.test.cjs",
     "tests/l16-statement-page.test.cjs",
     "tests/list-paging-guard.test.cjs"
    ],
-   "test_count": 8,
+   "reached_test_count": 8,
+   "own_tests": [
+    "tests/page-limit.test.cjs"
+   ],
    "family": "a26659a5f7",
    "status": "shared"
   },
@@ -4621,14 +5005,17 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/actors-assist-first-page.test.cjs",
     "tests/api-fuzzfix-shared.test.cjs",
     "tests/connector-trace-first-page.test.cjs",
     "tests/folders-thread-first-page.test.cjs",
     "tests/housekeeping-guards.test.cjs"
    ],
-   "test_count": 13,
+   "reached_test_count": 13,
+   "own_tests": [
+    "tests/page-limit.test.cjs"
+   ],
    "family": "dd9bf819c8",
    "status": "shared"
   },
@@ -4667,14 +5054,17 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-allowlist.test.cjs",
     "tests/connector-trace-first-page.test.cjs",
     "tests/folders-thread-first-page.test.cjs",
     "tests/housekeeping-guards.test.cjs",
     "tests/list-paging-guard.test.cjs"
    ],
-   "test_count": 7,
+   "reached_test_count": 7,
+   "own_tests": [
+    "tests/page-limit.test.cjs"
+   ],
    "family": "3b99d093cd",
    "status": "shared"
   },
@@ -4693,14 +5083,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-card-helpers.test.cjs",
     "tests/ctr-177-bill-number-unique.test.cjs",
     "tests/page-peek-1133.test.cjs",
     "tests/practice-rollup-core.test.cjs",
     "tests/till-fix2.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "b64e37843d",
    "status": "shared"
   },
@@ -4719,12 +5110,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bank-open.test.cjs",
     "tests/party-tax-ids.test.cjs",
     "tests/std2-one-reading.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/party-tax-ids.test.cjs"
+   ],
    "family": "3c0d3e4b5f",
    "status": "shared"
   },
@@ -4743,14 +5137,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-286-credit-note-cap.test.cjs",
     "tests/books-grant-list-gate-drift.test.cjs",
     "tests/connector-state.test.cjs",
     "tests/payment-gorilla-truth.realstack.cjs",
     "tests/practice-rollup-core.test.cjs"
    ],
-   "test_count": 7,
+   "reached_test_count": 7,
+   "own_tests": [],
    "family": "948ac7d770",
    "status": "shared"
   },
@@ -4770,12 +5165,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-screen-lock.test.cjs",
     "tests/owner-screen-lock.test.cjs",
     "tests/person-session.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/person-session.test.cjs"
+   ],
    "family": "14ceeefd37",
    "status": "shared"
   },
@@ -4796,10 +5194,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/person-session.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/person-session.test.cjs"
+   ],
    "family": "3cbad5dfb2",
    "status": "shared"
   },
@@ -4818,13 +5219,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-bell.test.cjs",
     "tests/api-problem.test.cjs",
     "tests/keys-kinds.test.cjs",
     "tests/sec-fix3.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "4a5e45c1b9",
    "status": "shared"
   },
@@ -4843,10 +5245,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/platform-door.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "e6b5d698c1",
    "status": "shared"
   },
@@ -4865,14 +5268,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-206-readers.test.cjs",
     "tests/acc192-invoice-issued.test.cjs",
     "tests/actors-max-tasks-cap.test.cjs",
     "tests/ageing-one-answer.test.cjs"
    ],
-   "test_count": 134,
+   "reached_test_count": 134,
+   "own_tests": [],
    "family": "2cf4416998",
    "status": "shared"
   },
@@ -4892,14 +5296,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ad-f04-rail-tax-invoice.test.cjs",
     "tests/api-problem.test.cjs",
     "tests/books-returns.test.cjs",
     "tests/ctr-212-recheck-setting.test.cjs",
     "tests/keys-kinds.test.cjs"
    ],
-   "test_count": 11,
+   "reached_test_count": 11,
+   "own_tests": [],
    "family": "8fa5a9eeca",
    "status": "shared"
   },
@@ -4918,12 +5323,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/practice-bands.test.cjs",
     "tests/practice-health.test.cjs",
     "tests/practice-rollup-core.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/practice-health.test.cjs"
+   ],
    "family": "8a051cf288",
    "status": "shared"
   },
@@ -4942,12 +5350,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-before-books-lock.test.cjs",
     "tests/practice-bands.test.cjs",
     "tests/ye-f09-twelve-months.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "64123bb181",
    "status": "shared"
   },
@@ -4966,8 +5375,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "832ad4a9ca",
    "status": "shared"
   },
@@ -4986,8 +5396,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "a855bcd0b9",
    "status": "shared"
   },
@@ -5006,12 +5417,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/marketing-outbound.test.cjs",
     "tests/optout.test.cjs",
     "tests/privacy.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/privacy.test.cjs"
+   ],
    "family": "ec4eeb2136",
    "status": "shared"
   },
@@ -5030,14 +5444,18 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176-grants-contract.test.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-221-blank-rate-route.test.cjs",
     "tests/acc-221-unreadable-number.test.cjs"
    ],
-   "test_count": 533,
+   "reached_test_count": 533,
+   "own_tests": [
+    "tests/api-problem-privacy.test.cjs",
+    "tests/privacy.test.cjs"
+   ],
    "family": "9d33057bb6",
    "status": "shared"
   },
@@ -5061,14 +5479,21 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-bell.test.cjs",
     "tests/api-problem-capture.test.cjs",
     "tests/api-problem-plumbing.test.cjs",
     "tests/api-problem-privacy.test.cjs",
     "tests/api-problem.test.cjs"
    ],
-   "test_count": 9,
+   "reached_test_count": 9,
+   "own_tests": [
+    "tests/api-problem-bell.test.cjs",
+    "tests/api-problem-capture.test.cjs",
+    "tests/api-problem-plumbing.test.cjs",
+    "tests/api-problem-privacy.test.cjs",
+    "tests/api-problem.test.cjs"
+   ],
    "family": "d9ce96188d",
    "status": "shared"
   },
@@ -5120,11 +5545,12 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/eprred-thrown-refusal.test.cjs",
     "tests/plt86c-bills-inflight-503.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "05c09ee116",
    "status": "shared"
   },
@@ -5242,14 +5668,74 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-237-actors-list-level.test.cjs",
     "tests/acc-331-currency-cells.test.cjs",
     "tests/acc-new-2-supply-kind.test.cjs",
     "tests/actors-max-tasks-cap.test.cjs",
     "tests/am-bank-twice.test.cjs"
    ],
-   "test_count": 229,
+   "reached_test_count": 229,
+   "own_tests": [
+    "tests/api-4b-auth-problem.test.cjs",
+    "tests/api-problem-actors.test.cjs",
+    "tests/api-problem-assist.test.cjs",
+    "tests/api-problem-attachments.test.cjs",
+    "tests/api-problem-bell.test.cjs",
+    "tests/api-problem-books-actions.test.cjs",
+    "tests/api-problem-books-grants.test.cjs",
+    "tests/api-problem-books-may.test.cjs",
+    "tests/api-problem-books.test.cjs",
+    "tests/api-problem-capture.test.cjs",
+    "tests/api-problem-catalogue.test.cjs",
+    "tests/api-problem-channels.test.cjs",
+    "tests/api-problem-chit-proposals.test.cjs",
+    "tests/api-problem-chits-holds.test.cjs",
+    "tests/api-problem-chits-jobs.test.cjs",
+    "tests/api-problem-chits.test.cjs",
+    "tests/api-problem-connectors.test.cjs",
+    "tests/api-problem-crm.test.cjs",
+    "tests/api-problem-csp-report.test.cjs",
+    "tests/api-problem-ctp.test.cjs",
+    "tests/api-problem-definitions.test.cjs",
+    "tests/api-problem-entities.test.cjs",
+    "tests/api-problem-finance.test.cjs",
+    "tests/api-problem-flags.test.cjs",
+    "tests/api-problem-forms.test.cjs",
+    "tests/api-problem-governance.test.cjs",
+    "tests/api-problem-identity-docs.test.cjs",
+    "tests/api-problem-integrations.test.cjs",
+    "tests/api-problem-kyb.test.cjs",
+    "tests/api-problem-marketing.test.cjs",
+    "tests/api-problem-marks.test.cjs",
+    "tests/api-problem-network-offers.test.cjs",
+    "tests/api-problem-network.test.cjs",
+    "tests/api-problem-offers.test.cjs",
+    "tests/api-problem-orders.test.cjs",
+    "tests/api-problem-plumbing.test.cjs",
+    "tests/api-problem-pricing.test.cjs",
+    "tests/api-problem-privacy.test.cjs",
+    "tests/api-problem-products.test.cjs",
+    "tests/api-problem-quick-keys.test.cjs",
+    "tests/api-problem-relationships.test.cjs",
+    "tests/api-problem-schemas.test.cjs",
+    "tests/api-problem-screen-lock.test.cjs",
+    "tests/api-problem-service.test.cjs",
+    "tests/api-problem-signin-provider.test.cjs",
+    "tests/api-problem-signin.test.cjs",
+    "tests/api-problem-simulator.test.cjs",
+    "tests/api-problem-small.test.cjs",
+    "tests/api-problem-storefront.test.cjs",
+    "tests/api-problem-supplies.test.cjs",
+    "tests/api-problem-testing.test.cjs",
+    "tests/api-problem-till-price.test.cjs",
+    "tests/api-problem-till.test.cjs",
+    "tests/api-problem.test.cjs",
+    "tests/hat-gate-problem.test.cjs",
+    "tests/problem-books-dues-rows.cjs",
+    "tests/problem-http-semantics.test.cjs",
+    "tests/problem-sweep-kit.cjs"
+   ],
    "family": "5e0b631e4e",
    "status": "shared"
   },
@@ -5271,8 +5757,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "923cb02115",
    "status": "shared"
   },
@@ -5291,14 +5778,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/country-crm-shop.test.cjs",
     "tests/country-registry-callers.test.cjs",
     "tests/std2-one-reading.test.cjs",
     "tests/till-country-bill.test.cjs",
     "tests/till-country-slip.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [],
    "family": "6bc2abdaff",
    "status": "shared"
   },
@@ -5320,8 +5808,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "851187b981",
    "status": "shared"
   },
@@ -5340,8 +5829,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "5273bd230d",
    "status": "shared"
   },
@@ -5360,8 +5850,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "f020e6a692",
    "status": "shared"
   },
@@ -5380,10 +5871,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/current-actor.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "4a8709861f",
    "status": "shared"
   },
@@ -5402,8 +5894,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "4154fd30bf",
    "status": "shared"
   },
@@ -5422,12 +5915,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176-grant-classification.test.cjs",
     "tests/l16-audbank.test.cjs",
     "tests/review-platform-1129.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "872bc95706",
    "status": "shared"
   },
@@ -5446,12 +5940,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/books-person-stamp.test.cjs",
     "tests/fw2-p1-attach-1132.test.cjs",
     "tests/movein-firm-door.realstack.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "84c5d9d0a2",
    "status": "shared"
   },
@@ -5470,11 +5965,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bas-period-books-start-1138.test.cjs",
     "tests/one-reader-parity.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "31000e7ee7",
    "status": "shared"
   },
@@ -5493,14 +5989,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bas-new-shop-not-overdue-rw05.test.cjs",
     "tests/books-start-pattern-a.test.cjs",
     "tests/nw12-overdue-registration-frequency.test.cjs",
     "tests/one-reader-parity.test.cjs",
     "tests/w14-return-due-next.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [],
    "family": "3ff4f8ace8",
    "status": "shared"
   },
@@ -5519,11 +6016,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/mark-offline.test.cjs",
     "tests/rail-truth.realstack.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "ec4351b6fa",
    "status": "shared"
   },
@@ -5542,12 +6040,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/lib-period-units.test.cjs",
     "tests/mark-offline.test.cjs",
     "tests/speed17-marks-key-uncast.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "b7ca43384f",
    "status": "shared"
   },
@@ -5566,10 +6065,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/visibility-mirror.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "ade971f0e8",
    "status": "shared"
   },
@@ -5588,14 +6088,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-221-blank-rate-route.test.cjs",
     "tests/acc-221-unreadable-number.test.cjs",
     "tests/walk-in-buyer.test.cjs",
     "tests/walkd-credit-note-waits-for-supplier.test.cjs",
     "tests/walkd-default-tax-rate.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "4e4ae60156",
    "status": "shared"
   },
@@ -5616,12 +6117,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-221-unreadable-number.test.cjs",
     "tests/cat-305-pricing-input-guards.test.cjs",
     "tests/line-door-one-guard.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "d31cf298b3",
    "status": "shared"
   },
@@ -5642,10 +6144,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-221-unreadable-number.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "eb8c2cf550",
    "status": "shared"
   },
@@ -5664,14 +6167,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-141-named-customer-credit.test.cjs",
     "tests/acc-176-grant-classification.test.cjs",
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-223-238-cancel.test.cjs"
    ],
-   "test_count": 405,
+   "reached_test_count": 405,
+   "own_tests": [],
    "family": "4153951037",
    "status": "shared"
   },
@@ -5692,10 +6196,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/cat-251-reprice-tiers.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "7f56ecc6d1",
    "status": "shared"
   },
@@ -5714,10 +6219,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-221-unreadable-number.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "fe0581abef",
    "status": "shared"
   },
@@ -5736,8 +6242,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "3099c02c4c",
    "status": "shared"
   },
@@ -5756,10 +6263,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/cat-258-unpriced-bands.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "6ae7d68b3a",
    "status": "shared"
   },
@@ -5780,14 +6288,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ctr-157-offer-live-signal.test.cjs",
     "tests/mint-product.test.cjs",
     "tests/network-offers-choice.test.cjs",
     "tests/offer-clash.test.cjs",
     "tests/snapshot-wire.test.js"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [],
    "family": "b92f93ae43",
    "status": "shared"
   },
@@ -5808,12 +6317,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-screen-lock.test.cjs",
     "tests/audit-ip-trusted-proxy-m8.test.cjs",
     "tests/owner-screen-lock.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "fcb996fa6a",
    "status": "shared"
   },
@@ -5834,14 +6344,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-118-cmdb-documents-records.test.cjs",
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-191-undecided-tax-null.test.cjs",
     "tests/acc-224-period-of-record.test.cjs"
    ],
-   "test_count": 258,
+   "reached_test_count": 258,
+   "own_tests": [],
    "family": "09b18eb2f1",
    "status": "shared"
   },
@@ -5861,14 +6372,19 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-actors.test.cjs",
     "tests/api-problem-bell.test.cjs",
     "tests/api-problem-capture.test.cjs",
     "tests/api-problem-entities.test.cjs",
     "tests/api-problem-kyb.test.cjs"
    ],
-   "test_count": 31,
+   "reached_test_count": 31,
+   "own_tests": [
+    "tests/api-problem-signin-provider.test.cjs",
+    "tests/signin-provider-connect.test.cjs",
+    "tests/signin-provider.test.cjs"
+   ],
    "family": "2d8827706c",
    "status": "shared"
   },
@@ -5887,11 +6403,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-signin-provider.test.cjs",
     "tests/signin-provider.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/api-problem-signin-provider.test.cjs",
+    "tests/signin-provider.test.cjs"
+   ],
    "family": "615837407c",
    "status": "shared"
   },
@@ -5912,14 +6432,19 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-270-reversed-named.test.cjs",
     "tests/api-card-helpers.test.cjs",
     "tests/api-problem-books.test.cjs",
     "tests/api-problem-signin-provider.test.cjs"
    ],
-   "test_count": 39,
+   "reached_test_count": 39,
+   "own_tests": [
+    "tests/api-problem-signin-provider.test.cjs",
+    "tests/signin-provider-connect.test.cjs",
+    "tests/signin-provider.test.cjs"
+   ],
    "family": "60af4cb9ce",
    "status": "shared"
   },
@@ -5938,8 +6463,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "b0e4fb976c",
    "status": "shared"
   },
@@ -5958,14 +6484,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-313-pack-shop-day.test.cjs",
     "tests/acc-330-billed-at-future.test.cjs",
     "tests/acc-336-close-reads-period.test.cjs",
     "tests/acc-377-foreign-invoice.test.cjs"
    ],
-   "test_count": 157,
+   "reached_test_count": 157,
+   "own_tests": [],
    "family": "9e68abf00f",
    "status": "shared"
   },
@@ -5984,8 +6511,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "1daba0e73c",
    "status": "shared"
   },
@@ -6004,14 +6532,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bank-status-one-reader.test.cjs",
     "tests/beckn-map.test.js",
     "tests/books-bill-shown-ref.test.cjs",
     "tests/books-payments.test.cjs",
     "tests/c11-10b-rail-shape.test.cjs"
    ],
-   "test_count": 41,
+   "reached_test_count": 41,
+   "own_tests": [],
    "family": "2005dff813",
    "status": "shared"
   },
@@ -6030,11 +6559,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/csv-preflight.test.js",
     "tests/starter-fields.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [
+    "tests/starter-fields.test.cjs"
+   ],
    "family": "8338195c11",
    "status": "shared"
   },
@@ -6053,10 +6585,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/stock-cycle.test.js"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "594f8ecf33",
    "status": "shared"
   },
@@ -6075,13 +6608,14 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/k1-path-uuid.test.cjs",
     "tests/sec3-s12-public-media.test.cjs",
     "tests/storage-ownership.test.cjs",
     "tests/storage-s3-live.test.cjs"
    ],
-   "test_count": 4,
+   "reached_test_count": 4,
+   "own_tests": [],
    "family": "44f0e491c7",
    "status": "shared"
   },
@@ -6107,14 +6641,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-storefront.test.cjs",
     "tests/api-strict-input-status.test.cjs",
     "tests/books-auto-post.test.cjs",
     "tests/ops121-oversell.test.cjs",
     "tests/policy-one-writer.test.cjs"
    ],
-   "test_count": 7,
+   "reached_test_count": 7,
+   "own_tests": [],
    "family": "6af53179bc",
    "status": "shared"
   },
@@ -6133,14 +6668,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/api-problem-catalogue.test.cjs",
     "tests/api-problem-chits.test.cjs",
     "tests/api-problem-finance.test.cjs",
     "tests/api-problem-network.test.cjs"
    ],
-   "test_count": 46,
+   "reached_test_count": 46,
+   "own_tests": [],
    "family": "347a04e516",
    "status": "shared"
   },
@@ -6162,12 +6698,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/b10-crm-door.test.cjs",
     "tests/crm-fix.test.cjs",
     "tests/crm-leads-import.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "12d0fd542b",
    "status": "shared"
   },
@@ -6186,10 +6723,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-books.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "0a06058a10",
    "status": "shared"
   },
@@ -6209,14 +6747,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-chits.test.cjs",
     "tests/bill-use.test.cjs",
     "tests/bills-folder.test.cjs",
     "tests/books-hooks.test.cjs",
     "tests/till-t2d.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "426a9f7223",
    "status": "shared"
   },
@@ -6235,14 +6774,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-chits.test.cjs",
     "tests/bills-private.test.cjs",
     "tests/books-payments.test.cjs",
     "tests/fin-chit-books-agree.test.cjs",
     "tests/fin51-payment-safe-repeat.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [],
    "family": "332d4814d1",
    "status": "shared"
   },
@@ -6262,10 +6802,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bills-folder.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "44bf9fd661",
    "status": "shared"
   },
@@ -6284,10 +6825,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/tax-credit-exclusive-row.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "1e9e771085",
    "status": "shared"
   },
@@ -6308,11 +6850,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/g1-unregistered-no-return-asks.test.cjs",
     "tests/startfix-abn-not-gst.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "7594b580b3",
    "status": "shared"
   },
@@ -6331,10 +6874,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/tax01-1128-country-setup.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "2d341c4ba8",
    "status": "shared"
   },
@@ -6353,14 +6897,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/entities-header.test.cjs",
     "tests/g1-unregistered-no-return-asks.test.cjs",
     "tests/setupfacts-one-number.test.cjs",
     "tests/startfix-abn-not-gst.test.cjs",
     "tests/tax-facts.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [
+    "tests/tax-facts.test.cjs"
+   ],
    "family": "d7bfb5d5ec",
    "status": "shared"
   },
@@ -6379,10 +6926,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/supply-kind-in-note-day.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "a0d2743501",
    "status": "shared"
   },
@@ -6405,10 +6953,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ctry-139-band-asof.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "8b0f5c36e7",
    "status": "shared"
   },
@@ -6428,12 +6977,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/convert.test.cjs",
     "tests/cur1b-withdrawn.test.cjs",
     "tests/till-country-bill.test.cjs"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "ebcf7c44a4",
    "status": "shared"
   },
@@ -6452,14 +7002,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/crm-party-money-shop-day.test.cjs",
     "tests/handle.test.js",
     "tests/ord-18-bom-detail.test.cjs",
     "tests/rail146l-suppliers-cost-blind.test.cjs",
     "tests/reviews4-crm.test.cjs"
    ],
-   "test_count": 10,
+   "reached_test_count": 10,
+   "own_tests": [
+    "tests/tax-lines.test.js"
+   ],
    "family": "493cbff956",
    "status": "shared"
   },
@@ -6478,14 +7031,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-224-period-of-record.test.cjs",
     "tests/acc-225-gstr1-b2cl.test.cjs",
     "tests/acc-268-unread-bills.test.cjs",
     "tests/acc-270-reversed-named.test.cjs",
     "tests/acc-278-gstr3b-no-gstin.test.cjs"
    ],
-   "test_count": 23,
+   "reached_test_count": 23,
+   "own_tests": [
+    "tests/tax-lines.test.js"
+   ],
    "family": "7795ea2e60",
    "status": "shared"
   },
@@ -6504,14 +7060,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-224-period-of-record.test.cjs",
     "tests/acc-268-unread-bills.test.cjs",
     "tests/acc-269-expense-itc.test.cjs",
     "tests/acc-269-live-expense.test.cjs",
     "tests/acc-270-reversed-named.test.cjs"
    ],
-   "test_count": 30,
+   "reached_test_count": 30,
+   "own_tests": [
+    "tests/tax-lines.test.js"
+   ],
    "family": "4d717853e6",
    "status": "shared"
   },
@@ -6533,14 +7092,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-191-till-not-decided.test.cjs",
     "tests/acc-230-expense-gst.test.cjs",
     "tests/acc-336-close-reads-period.test.cjs",
     "tests/acc192-debit-note.test.cjs",
     "tests/ad-f04-rail-tax-invoice.test.cjs"
    ],
-   "test_count": 72,
+   "reached_test_count": 72,
+   "own_tests": [],
    "family": "7c5e086c1b",
    "status": "shared"
   },
@@ -6561,14 +7121,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-191-undecided-tax-null.test.cjs",
     "tests/acc-225-gstr1-b2cl.test.cjs",
     "tests/acc-278-gstr3b-no-gstin.test.cjs",
     "tests/acc-301-note-issued-basis.test.cjs",
     "tests/acc192-debit-note.test.cjs"
    ],
-   "test_count": 51,
+   "reached_test_count": 51,
+   "own_tests": [
+    "tests/tax-lines.test.js"
+   ],
    "family": "ebbcf28531",
    "status": "shared"
   },
@@ -6589,14 +7152,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-198-tax-unknown.test.cjs",
     "tests/acc-273-send-reads-registration.test.cjs",
     "tests/ar-1129.test.cjs",
     "tests/ay-1129.test.cjs",
     "tests/ay-till-1129.test.cjs"
    ],
-   "test_count": 18,
+   "reached_test_count": 18,
+   "own_tests": [
+    "tests/tax-lines.test.js"
+   ],
    "family": "c36bd38af3",
    "status": "shared"
   },
@@ -6615,11 +7181,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ag-counter-kinds.test.cjs",
     "tests/tax-shop-day.test.js"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "ef464fbb94",
    "status": "shared"
   },
@@ -6639,10 +7206,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/profile-map-ladder.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "679735e5b0",
    "status": "shared"
   },
@@ -6662,11 +7230,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/reward-cycle.test.js",
     "tests/walk-in-buyer.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "a6bdea6004",
    "status": "shared"
   },
@@ -6686,14 +7255,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-198-tax-unknown.test.cjs",
     "tests/acc-290a-needs-answer.test.cjs",
     "tests/books-todo.test.cjs",
     "tests/tax01-1128-shelf.test.cjs",
     "tests/till-rate-door.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "056afc3f39",
    "status": "shared"
   },
@@ -6712,10 +7282,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/bas-new-shop-not-overdue-rw05.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "e94d0451c3",
    "status": "shared"
   },
@@ -6734,8 +7305,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "ba8f394419",
    "status": "shared"
   },
@@ -6755,11 +7327,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/shop-name.test.js",
     "tests/vault-patch.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "073c27e266",
    "status": "shared"
   },
@@ -6779,12 +7352,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-governance.test.cjs",
     "tests/ctr-117-trade-name-profile-first.test.cjs",
     "tests/shop-name.test.js"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [],
    "family": "857ffd9a94",
    "status": "shared"
   },
@@ -6806,11 +7380,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-identity-docs.test.cjs",
     "tests/shop-name.test.js"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "52524fceb1",
    "status": "shared"
   },
@@ -6829,10 +7404,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-identity-docs.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "4dd90a8800",
    "status": "shared"
   },
@@ -6857,14 +7433,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ai-one-pipe.test.cjs",
     "tests/ajv-formats-registered.test.cjs",
     "tests/api-problem-attachments.test.cjs",
     "tests/api-problem-governance.test.cjs",
     "tests/as-1129.test.cjs"
    ],
-   "test_count": 51,
+   "reached_test_count": 51,
+   "own_tests": [],
    "family": "2e14e57a1b",
    "status": "shared"
   },
@@ -6884,14 +7461,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-attachments.test.cjs",
     "tests/api-problem-chits.test.cjs",
     "tests/claim-series.test.cjs",
     "tests/cmp-54-55-ppl-45-swallowed-sql-truth.realstack.cjs",
     "tests/consolidate-units.test.js"
    ],
-   "test_count": 15,
+   "reached_test_count": 15,
+   "own_tests": [],
    "family": "070c64b470",
    "status": "shared"
   },
@@ -6910,14 +7488,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-118-cmdb-documents-records.test.cjs",
     "tests/acc-176-books-grant.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-224-period-of-record.test.cjs",
     "tests/acc-240-lock-trail.test.cjs"
    ],
-   "test_count": 590,
+   "reached_test_count": 590,
+   "own_tests": [],
    "family": "5f8a0d7c6d",
    "status": "shared"
   },
@@ -6940,14 +7519,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/housekeeping-guards.test.cjs",
     "tests/net-98-reducers.test.cjs",
     "tests/network-standing.test.cjs",
     "tests/page-limit.test.cjs",
     "tests/visibility-cap.test.js"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [
+    "tests/visibility-cap.test.js"
+   ],
    "family": "55b3dcc6a3",
    "status": "shared"
   },
@@ -6966,14 +7548,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser-realauth.realstack.cjs",
     "tests/acc-176b-adviser.realstack.cjs",
     "tests/acc-221-unreadable-number.test.cjs",
     "tests/acc-223-238-cancel.test.cjs",
     "tests/acc-231-move-in-role-ledgers.test.cjs"
    ],
-   "test_count": 682,
+   "reached_test_count": 682,
+   "own_tests": [
+    "tests/visibility-cap.test.js"
+   ],
    "family": "2dbab8f0c6",
    "status": "shared"
   },
@@ -6995,14 +7580,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-csp.test.cjs",
     "tests/api-problem-csp-report.test.cjs",
     "tests/bill-use.test.cjs",
     "tests/books-dues-units.test.cjs",
     "tests/defaults.test.js"
    ],
-   "test_count": 10,
+   "reached_test_count": 10,
+   "own_tests": [
+    "tests/visibility-cap.test.js"
+   ],
    "family": "75c72acc76",
    "status": "shared"
   },
@@ -7021,12 +7609,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/p2wave-sec-1130.test.cjs",
     "tests/xlsx-read.test.js",
     "tests/xlsx-write.test.js"
    ],
-   "test_count": 3,
+   "reached_test_count": 3,
+   "own_tests": [
+    "tests/xlsx-read.test.js"
+   ],
    "family": "834758db14",
    "status": "shared"
   },
@@ -7045,14 +7636,18 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-176b-adviser-doors.test.cjs",
     "tests/api-problem-books-grants.test.cjs",
     "tests/books-grants-seats.test.cjs",
     "tests/books-may.test.cjs",
     "tests/practice-w12-one-reader.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [
+    "tests/api-problem-books-grants.test.cjs",
+    "tests/books-grants-seats.test.cjs"
+   ],
    "family": "9a10853941",
    "status": "shared"
   },
@@ -7108,14 +7703,15 @@
     "api"
    ],
    "tier": "core",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-47-closed-bodies.test.cjs",
     "tests/api-contract.test.cjs",
     "tests/api-junk-types-api9394.test.cjs",
     "tests/api-problem-catalogue.test.cjs",
     "tests/api-problem-definitions.test.cjs"
    ],
-   "test_count": 25,
+   "reached_test_count": 25,
+   "own_tests": [],
    "family": "364a966cc4",
    "status": "shared"
   },
@@ -7134,14 +7730,17 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/api-problem-identity-docs.test.cjs",
     "tests/claim-series.test.cjs",
     "tests/sec-130-minted-email-signin.test.cjs",
     "tests/sec101-iddoc-hash.test.cjs",
     "tests/signin-contact.test.cjs"
    ],
-   "test_count": 6,
+   "reached_test_count": 6,
+   "own_tests": [
+    "tests/api-problem-identity-docs.test.cjs"
+   ],
    "family": "90846208bc",
    "status": "shared"
   },
@@ -7160,8 +7759,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "4197d339ca",
    "status": "shared"
   },
@@ -7181,10 +7781,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/base-ref-default.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/base-ref-default.test.cjs"
+   ],
    "family": "6d927efc64",
    "status": "shared"
   },
@@ -7206,10 +7809,13 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/chits-files.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [
+    "tests/chits-files.test.cjs"
+   ],
    "family": "70b5197273",
    "status": "shared"
   },
@@ -7229,11 +7835,12 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/money-std-report.test.cjs",
     "tests/patterns-guard.test.cjs"
    ],
-   "test_count": 2,
+   "reached_test_count": 2,
+   "own_tests": [],
    "family": "ca81633317",
    "status": "shared"
   },
@@ -7253,14 +7860,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/acc-191-till-not-decided.test.cjs",
     "tests/ai-box.test.cjs",
     "tests/al-move-in-gstin-sources.test.cjs",
     "tests/api-problem-actors.test.cjs",
     "tests/api-problem-assist.test.cjs"
    ],
-   "test_count": 61,
+   "reached_test_count": 61,
+   "own_tests": [],
    "family": "8989df3e06",
    "status": "shared"
   },
@@ -7280,14 +7888,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ajv-formats-registered.test.cjs",
     "tests/api-auth-first.test.cjs",
     "tests/api-fuzz500.test.cjs",
     "tests/api-fuzzfix-shared.test.cjs",
     "tests/api-invalid-json.test.cjs"
    ],
-   "test_count": 35,
+   "reached_test_count": 35,
+   "own_tests": [],
    "family": "85d5223f5b",
    "status": "shared"
   },
@@ -7307,14 +7916,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/ajv-formats-registered.test.cjs",
     "tests/api-auth-first.test.cjs",
     "tests/api-fuzz500.test.cjs",
     "tests/api-fuzzfix-shared.test.cjs",
     "tests/api-invalid-json.test.cjs"
    ],
-   "test_count": 26,
+   "reached_test_count": 26,
+   "own_tests": [],
    "family": "903ce83b1b",
    "status": "shared"
   },
@@ -7333,14 +7943,15 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/assign-capacity.realstack.cjs",
     "tests/assign-race.realstack.cjs",
     "tests/assign1.realstack.cjs",
     "tests/rail-truth.realstack.cjs",
     "tests/sim-load.test.cjs"
    ],
-   "test_count": 5,
+   "reached_test_count": 5,
+   "own_tests": [],
    "family": "1059bcaa07",
    "status": "shared"
   },
@@ -7359,10 +7970,11 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [
+   "reached_by_tests": [
     "tests/sim-load.test.cjs"
    ],
-   "test_count": 1,
+   "reached_test_count": 1,
+   "own_tests": [],
    "family": "4158f1ec5a",
    "status": "shared"
   },
@@ -7381,8 +7993,9 @@
     "api"
    ],
    "tier": "shared",
-   "tests": [],
-   "test_count": 0,
+   "reached_by_tests": [],
+   "reached_test_count": 0,
+   "own_tests": [],
    "family": "081a2559b1",
    "status": "shared"
   }
