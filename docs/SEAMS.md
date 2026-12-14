@@ -60,8 +60,8 @@ of file each thing is; this says what already does the job.
 | 75 | `shape` | `books-practice.js` | a client's practice row: |
 | 75 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 74 | `facts` | `bill-steps.js` | MY state_log — |
+| 73 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 73 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
-| 72 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 72 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 71 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 71 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
