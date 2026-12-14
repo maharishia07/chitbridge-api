@@ -1686,12 +1686,12 @@ router.post('/parties/:id/dispute', auth, editor, on, ...checked('POST /parties/
 });
 
 /* ── the "＋ Entry" door: the grid, the preview, the everyday events ───────────────────────────────────────────── */
-const M = () => require('../lib/books-manual');
+const manualBook = () => require('../lib/books-manual');
 /** GET /events → { events: [{ kind, words, icon, band, voucher, fields, ledger_group, preview, post | route }], picks, pending, golden } — the grid; the screen holds no rules */
 // @does Nothing in -> we list the kinds of manual entry the shop can post and their fields -> the grid of events.
 router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, res) => {
   try {
-    const grid = await require('../lib/books-manual-bill-tax').gridWithShopDefault(M().catalogue(req.books), ctx(req), require('../db').query); /* ACC-514: the tax a new form starts on (one reader, fails open; the db query binds the read to the shop) */
+    const grid = await require('../lib/books-manual-bill-tax').gridWithShopDefault(manualBook().catalogue(req.books), ctx(req), require('../db').query); /* ACC-514: the tax a new form starts on (one reader, fails open; the db query binds the read to the shop) */
     res.json({ events: grid.events, picks: grid.picks, pending: grid.pending, golden: grid.golden, may: { post: postVerdict(req) } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1704,7 +1704,7 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, re
 // @does A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.
 router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
   try {
-    const out = await M().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, by: byOf(req) });
+    const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, by: byOf(req) });
     res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1714,7 +1714,7 @@ router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req
 // @does A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).
 router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /events'), require('../lib/books-approval').grantProposeGate(refusalOf), require('../lib/books-approval').heldGate('event', refusalOf), async (req, res) => {
   try {
-    const out = await M().post(ctx(req), req.books, req.body || {}, byOf(req));
+    const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req));
     const kept = await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word: (req.body || {}).tax_invoice, out }]); /* W-42: the owner's word that the tax invoice is held is kept (who, when); said in the note when it is not */
     res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
   } catch (err) {
