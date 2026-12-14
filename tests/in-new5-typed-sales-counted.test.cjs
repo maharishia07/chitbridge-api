@@ -34,6 +34,7 @@ function loadWith(typedRows, opts) {
   const seen = { lookups: 0, unions: 0 };
   const handle = { query: async (sql) => {
     if (/UNION ALL/.test(sql)) { seen.unions++; if (o.fails) throw new Error('db down'); return { rows: typedRows }; }
+    if (/FROM entity_governance/.test(sql)) return { rows: o.period ? [{ tax_registration: { asked: { period: o.period } } }] : [] }; /* the held answer to the period ask */
     if (/FROM books_change_log/.test(sql)) { seen.lookups++; return { rows: (o.tags || []).map((t) => ({ row_id: t.entry, new: JSON.stringify({ v: 1, state: t.state, source: 'given', assumed: false }) })) }; }
     if (/JOIN identities i/.test(sql)) { seen.lookups++; return { rows: o.parties || [] }; }
     if (/FROM party_tax_id/.test(sql)) { seen.lookups++; return { rows: o.taxIds || [] }; }
@@ -122,9 +123,29 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
 
   /* the filed-month rule: a month before the counted-from month changes NOTHING */
   const oct = (await ledgerOf(S1.concat(S2), withS, OCT)).led.ledger;
-  ok('October (before the counted-from month): nothing counted, both sales NAMED, the words say the month is not changed', oct.output.taxable === 0 && !('typed_in_return' in oct) && oct.typed_not_in_return && oct.typed_not_in_return.entries === 2 && /counted from December 2026, so this month is not changed/.test(oct.typed_not_in_return.words), JSON.stringify(oct.typed_not_in_return));
+  ok('October (before the counted-from month): nothing counted, both sales NAMED, the words say the month is not changed', oct.output.taxable === 0 && !('typed_in_return' in oct) && oct.typed_not_in_return && oct.typed_not_in_return.entries === 2 && oct.typed_not_in_return.words.includes(require(path.join(API, 'lib', 'tax-copy-words')).EARLIER_MONTH_WORDS) /* Athi 14 Dec 17:52: not changed, goes into the NEXT return, interest may be due, ask the adviser: one constant */ && /count from December 2026/.test(oct.typed_not_in_return.words), JSON.stringify(oct.typed_not_in_return));
   const lib = require(path.join(API, 'lib', 'typed-sales'));
   ok('the constant is one YYYY-MM', /^\d{4}-(0[1-9]|1[0-2])$/.test(lib.COUNTED_FROM), lib.COUNTED_FROM);
+
+  /* ───────── THE START MONTH BY FILING FREQUENCY (Athi 14 Dec 17:52): December 2026 for a shop that files every month; the January 2027 quarter for a shop that files by quarter ───────── */
+  const W = require(path.join(API, 'lib', 'tax-copy-words'));
+  ok('the earlier-month words are ONE constant: not changed, NEXT return, interest may be due, ask your adviser; no rate, no amount, no digit', /not changed/.test(W.EARLIER_MONTH_WORDS) && /NEXT return/.test(W.EARLIER_MONTH_WORDS) && /interest may be due/.test(W.EARLIER_MONTH_WORDS) && /adviser/.test(W.EARLIER_MONTH_WORDS) && !/[\d%]/.test(W.EARLIER_MONTH_WORDS), W.EARLIER_MONTH_WORDS);
+  ok('the start month: monthly (or not said) December 2026; quarterly the first whole quarter on or after it, January 2027; a start already at a quarter stays', lib.countedFromFor('monthly', '2026-12') === '2026-12' && lib.countedFromFor(null, '2026-12') === '2026-12' && lib.countedFromFor('quarterly', '2026-12') === '2027-01' && lib.countedFromFor('quarterly', '2027-01') === '2027-01' && lib.countedFromFor('quarterly', '2026-10') === '2026-10', '');
+  const JAN = '2027-01', jan = (rows) => rows.map((r) => Object.assign({}, r, { day: '2027-01-08' }));
+  /* hand figures: S1 + S2 = taxable 12,000.00, CGST 1,080.00, SGST 1,080.00 (above) */
+  const monthlyDec = (await ledgerOf(S1.concat(S2), Object.assign({ period: 'monthly' }, withS))).led.ledger;
+  ok('a MONTHLY shop: December 2026 counts both sales (12,000.00 / 1,080.00 / 1,080.00), nothing named', monthlyDec.output.taxable === 12000 && monthlyDec.output.cgst === 1080 && monthlyDec.typed_in_return.entries === 2 && !('typed_not_in_return' in monthlyDec), JSON.stringify(monthlyDec.output));
+  const quarterDec = (await ledgerOf(S1.concat(S2), Object.assign({ period: 'quarterly' }, withS))).led.ledger;
+  ok('a QUARTERLY shop: its October to December 2026 return does NOT count them (3.1(a) 0), both are NAMED with the earlier-month words and "count from January 2027"', quarterDec.output.taxable === 0 && !('typed_in_return' in quarterDec) && quarterDec.typed_not_in_return && quarterDec.typed_not_in_return.entries === 2 && quarterDec.typed_not_in_return.words.includes(W.EARLIER_MONTH_WORDS) && /count from January 2027/.test(quarterDec.typed_not_in_return.words), JSON.stringify(quarterDec.typed_not_in_return));
+  const quarterJan = (await ledgerOf(jan(S1.concat(S2)), Object.assign({ period: 'quarterly' }, withS), JAN)).led.ledger;
+  ok('a QUARTERLY shop: its January to March 2027 return DOES count them (12,000.00 / 1,080.00 / 1,080.00)', quarterJan.output.taxable === 12000 && quarterJan.output.cgst === 1080 && quarterJan.typed_in_return && quarterJan.typed_in_return.entries === 2 && !('typed_not_in_return' in quarterJan), JSON.stringify(quarterJan.output));
+  const notSaid = (await ledgerOf(S1.concat(S2), withS)).led.ledger;
+  ok('a shop that has NOT said (nothing writes the answer for an India shop yet) is read as monthly: December counts', notSaid.output.taxable === 12000, JSON.stringify(notSaid.output));
+  /* a shop that changes: the books hold the answer it gives NOW, so the same December rows read differently before and after the change (the limit, said in typed-sales.js) */
+  const switchedToMonthly = (await ledgerOf(S1.concat(S2), Object.assign({ period: 'monthly' }, withS))).led.ledger, stillQuarterly = (await ledgerOf(S1.concat(S2), Object.assign({ period: 'quarterly' }, withS))).led.ledger;
+  ok('a shop that changes between monthly and quarterly is read under the answer it holds now: quarterly names December, monthly counts it', stillQuarterly.output.taxable === 0 && switchedToMonthly.output.taxable === 12000, JSON.stringify([stillQuarterly.output, switchedToMonthly.output]));
+  const quarterNov = (await ledgerOf(S1.concat(S2).map((r) => Object.assign({}, r, { day: '2026-11-08' })), Object.assign({ period: 'quarterly' }, withS), '2026-11')).led.ledger;
+  ok('a quarterly shop: November 2026 is named too (the quarter is never half counted)', quarterNov.output.taxable === 0 && quarterNov.typed_not_in_return && quarterNov.typed_not_in_return.entries === 2, JSON.stringify(quarterNov.typed_not_in_return));
 
   /* the partition is exhaustive and has no overlap (property over the fixtures above) */
   const wanted = [{ head: 'cgst', role: 'output_cgst' }, { head: 'sgst', role: 'output_sgst' }, { head: 'igst', role: 'output_igst' }];
