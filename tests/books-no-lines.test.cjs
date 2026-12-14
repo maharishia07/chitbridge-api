@@ -35,7 +35,9 @@ const pay = (amount) => ({ parts: [{ how: 'Cash', amount }] });
   eq('a line with no figure at all is named, 1-based, with its item', N.problemOf(lines([{ GstRt: 18, AssAmt: 100 }, { PrdDesc: 'Tea', GstRt: 5 }])), { kind: 'line_no_amount', at: 2, name: 'Tea' });
   eq('an empty line object is named too', N.problemOf(lines([{}])), { kind: 'line_no_amount', at: 1, name: '' });
   eq('a FREE bill: lines that really add to 0 (AssAmt 0) are not a missing amount', N.problemOf(lines([{ PrdDesc: 'Sample', GstRt: 0, AssAmt: 0, CgstAmt: 0, SgstAmt: 0, IgstAmt: 0 }])), null);
-  eq('a line holding any one figure has an amount (a gst-only line)', N.problemOf(lines([{ GstRt: 0, TaxAmt: 0 }])), null);
+  eq('UnitPrice, TotAmt or TotItemVal WITHOUT AssAmt is not an amount: the books add up AssAmt (sumIntoRow_), so it would count as 0', [N.problemOf(lines([{ PrdDesc: 'A', UnitPrice: 100 }])), N.problemOf(lines([{ PrdDesc: 'B', TotAmt: 100 }])), N.problemOf(lines([{ PrdDesc: 'C', TotItemVal: 118 }]))], [{ kind: 'line_no_amount', at: 1, name: 'A' }, { kind: 'line_no_amount', at: 1, name: 'B' }, { kind: 'line_no_amount', at: 1, name: 'C' }]);
+  eq('one good line and one with only UnitPrice: the second is named', N.problemOf(lines([{ PrdDesc: 'Good', AssAmt: 100, GstRt: 18 }, { PrdDesc: 'Bad', UnitPrice: 50, TotAmt: 50, GstRt: 18 }])), { kind: 'line_no_amount', at: 2, name: 'Bad' });
+  eq('a tax-only line WITHOUT AssAmt is named; with AssAmt 0 and tax it is known (byRateOf adds the tax)', [N.problemOf(lines([{ GstRt: 18, CgstAmt: 9, SgstAmt: 9 }])).kind, N.problemOf(lines([{ GstRt: 18, AssAmt: 0, CgstAmt: 9, SgstAmt: 9 }]))], ['line_no_amount', null]);
   eq('lines with amounts', N.problemOf(lines([{ GstRt: 18, AssAmt: 1000, CgstAmt: 90, SgstAmt: 90 }])), null);
 
   console.log('\n── N2 · the one sentence, per side ──');
