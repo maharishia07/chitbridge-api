@@ -13,8 +13,8 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  *   2 the same press again (lost answer) → 200, duplicate true, the SAME payment_id, still ONE row, ONE entry.
  *   3 the same ref, the bill allocation 10000 (changed answer) → 409 EVENT_REF_REUSED, words name the entry, "A$200.00", S and "Reverse it first to change it.", entry_no is the first entry's; still ONE row.
  *   4 the same ref, amount 21000 → 409 the same words; the same ref, another day → 409; the same ref with allocate 'none' (no bills) → 409; still ONE row.
- *   5 the first entry is reversed; the same ref now posts again with the allocation 10000 → 200, duplicate false, a NEW payment_id; the old row is 'reversed:…:bank:FP-1', the new one 'bank:FP-1'.
- *   6 that press again → duplicate true, the new payment_id, still ONE live row.
+ *   NOT HERE (open question to the coordinator, 14 Dec): reversed, then posted again. A payment row is INSERT-ONLY (trigger books_payment_insert_only, grant SELECT,INSERT), so its ref cannot be renamed to let it go;
+ *   a reversed first payment still holds the ref. Today the same line posts again only as a duplicate of the reversed one (nothing new posted).
  * The last line fails when fewer checks than EXPECTED ran: a run where nothing ran cannot say "0 failed" (a skip is a red).
  * Written red first on the laptop, NOT RUN there. Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-line-ref-once.realstack.cjs
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -43,7 +43,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 23; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 15; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bl' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -121,24 +121,6 @@ async function main() {
     ok('4 no bills at all (allocate none): 409 EVENT_REF_REUSED', none.status === 409 && none.body && none.body.code === 'EVENT_REF_REUSED', JSON.stringify([none.status, none.body]).slice(0, 400));
     ok('4 still ONE row, ONE entry', (await rowsOf(M)).length === 1 && (await payEntries(M)) === 1);
 
-    /* 5 — reversed, then posted again with the changed answer */
-    const rev = await call(own, 'POST', '/api/books/entries/' + first.body.posted.entry_id + '/reverse', { reason: 'wrong bills, test' });
-    ok('5 the first entry reverses: 200', rev.status === 200 && rev.body && rev.body.ok !== false, JSON.stringify([rev.status, rev.body]).slice(0, 400));
-    const rows5 = await rowsOf(M);
-    ok('5 the old payment let go of the ref: its row reads reversed:<entry no>:<ref>', rows5.length === 1 && rows5[0].client_ref === 'reversed:' + firstNo + ':' + LINE, JSON.stringify(rows5));
-    const second = await pay({ allocations: [{ against_ref: billRef, amount_minor: 10000 }] });
-    ok('5 the same line posts again with the changed answer: 200, NOT a duplicate, a NEW payment id', second.status === 200 && second.body && second.body.payment && second.body.payment.duplicate === false && second.body.payment.payment_id !== first.body.payment.payment_id, JSON.stringify([second.status, second.body]).slice(0, 500));
-    const rows5b = await rowsOf(M);
-    ok('5 two rows now: the reversed one and the live one under the plain ref', rows5b.length === 2 && rows5b.filter((x) => x.client_ref === LINE).length === 1, JSON.stringify(rows5b));
-    const open = await withEntity(M.id, (h) => h.query("SELECT count(*)::int AS n FROM journal_entry WHERE entity_id = $1 AND source_ref = 'pay:' || $2", [M.id, second.body.payment.payment_id])).then((r) => r.rows[0].n);
-    ok('5 the new payment has its own entry', open === 1, open);
-
-    /* 6 — that press again */
-    const replay = await pay({ allocations: [{ against_ref: billRef, amount_minor: 10000 }] });
-    ok('6 the new press again: duplicate true, the new payment id', replay.status === 200 && replay.body && replay.body.payment && replay.body.payment.duplicate === true && replay.body.payment.payment_id === second.body.payment.payment_id, JSON.stringify([replay.status, replay.body]).slice(0, 500));
-    ok('6 the live row is still ONE', (await rowsOf(M)).filter((x) => x.client_ref === LINE).length === 1);
-    const open6 = await call(own, 'GET', '/api/books/party/' + S.id + '/statement');
-    ok('6 the bill reads 20000 still open (300.00 less the 100.00 now settled)', open6.status === 200 && Math.abs(Number(open6.body && open6.body.closing_minor)) === 20000, JSON.stringify(open6.body).slice(0, 400));
   } finally {
     server.close();
   }
