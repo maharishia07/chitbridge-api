@@ -6,7 +6,8 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  * (party, side, amount, day, the bills settled — lib/books-event-guard.refuseOtherPayment, the ONE helper) and answers:
  *   the same press again (the first answer was lost)  → the FIRST payment, duplicate: true, nothing posted twice
  *   the same ref with another answer (day, amount, bills) → 409 EVENT_REF_REUSED in words: "This bank line is already in the books as entry <no>: A$200.00, <party>. Reverse it first to change it."
- *   the first entry reversed (POST /entries/:id/reverse) → the ref is let go (renamed 'reversed:<entry_no>:<ref>'), the line may be posted again, once.
+ *   the first entry reversed (POST /entries/:id/reverse) → the same line sent again is refused in words, never a replay (posting it again under a derived ref is a later PR; books_payment is insert-only)
+ *   a doubt (the compare cannot tell) is the 409 with the entry, never duplicate:true; the bills held are read net of taken-back allocations (lib/books-allocation-sql.reversedSql, shared with lib/books-cash-docs)
  * Sign-in is a stand-in as tests/payee-memo.realstack.cjs, whose harness this follows. Throwaway database only.
  * HAND-COMPUTED (AUD, minor units): supplier S has a credit bill of 300.00 (30000).
  *   1 press: pay S 200.00 (20000) out, allocations [{bill, 20000}], ref bank:FP-1, today → 200, ONE payment row, ONE pay entry, the bill is 10000 open.
@@ -14,8 +15,11 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  *   3 the same ref, the bill allocation 10000 (changed answer) → 409 EVENT_REF_REUSED, words name the entry, "A$200.00", S and "Reverse it first to change it.", entry_no is the first entry's; still ONE row.
  *   4 the same ref, amount 21000 → 409 the same words; the same ref, another day → 409; the same ref with allocate 'none' (no bills, money out) → 422 NEEDS_WHICH_ACCOUNT from the bank-line gate; still ONE row.
  *   5 the first entry is reversed; the same press again → 409 EVENT_REF_REUSED "This line was added as entry <no> and reversed as <no>. It cannot be added again from here yet. Record the payment under Receivables or Payables." (never a silent duplicate:true); one row. Posting it AGAIN under a derived ref is the next PR.
+ *   7 two presses at the SAME moment: same answer = ONE payment, both told the same id; another answer = ONE payment, the loser 409 (route, and the index path through B.recordPayment with no duplicate question)
+ *   8 an excess (30.00 line, 20.00 on the bill): the same press after a lost answer is the replay
+ *   9 two bills on a line, one taken back: only the other is held (the net read)
  * The last line fails when fewer checks than EXPECTED ran: a run where nothing ran cannot say "0 failed" (a skip is a red).
- * Written red first on the laptop, NOT RUN there. Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-line-ref-once.realstack.cjs
+ * Written red first; run on a booked SIT box (sit-in, sit-au) with a throwaway database, never on the laptop. Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-line-ref-once.realstack.cjs
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
  */
 const url = process.env.DATABASE_URL || '';
@@ -42,7 +46,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 21; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = 28; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bl' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -135,6 +139,38 @@ async function main() {
     ok('6 bills 250.00 on a 200.00 line: refused (4xx), no payment kept', over.status >= 400 && over.status < 500, JSON.stringify([over.status, over.body]).slice(0, 400));
     const left = await withEntity(M.id, (h) => h.query("SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND client_ref = $2", [M.id, LINE2])).then((r) => r.rows[0].n);
     ok('6 and the refused press left no payment row', left === 0, left);
+
+    /* 7 — two presses AT THE SAME MOMENT: the same answer = ONE payment, both told the same; another answer = ONE payment, the loser is the 409 */
+    const LINE3 = 'bank:' + FP + '-3', LINE4 = 'bank:' + FP + '-4';
+    const bothSame = await Promise.all([pay({ client_ref: LINE3, reference: LINE3, amount_minor: 1100, allocations: [{ against_ref: billRef, amount_minor: 1100 }] }), pay({ client_ref: LINE3, reference: LINE3, amount_minor: 1100, allocations: [{ against_ref: billRef, amount_minor: 1100 }] })]);
+    ok('7 same answer twice at once: both 200, the SAME payment id, exactly one not a duplicate', bothSame.every((x) => x.status === 200) && bothSame[0].body.payment.payment_id === bothSame[1].body.payment.payment_id && bothSame.filter((x) => x.body.payment.duplicate === false).length === 1, JSON.stringify(bothSame.map((x) => [x.status, x.body && x.body.payment])).slice(0, 500));
+    const bothOther = await Promise.all([pay({ client_ref: LINE4, reference: LINE4, amount_minor: 1200, allocations: [{ against_ref: billRef, amount_minor: 1200 }] }), pay({ client_ref: LINE4, reference: LINE4, amount_minor: 1200, allocations: [{ against_ref: billRef, amount_minor: 600 }] })]);
+    ok('7 two different answers at once: one 200 and one 409 EVENT_REF_REUSED', bothOther.map((x) => x.status).sort().join() === '200,409' && bothOther.find((x) => x.status === 409).body.code === 'EVENT_REF_REUSED', JSON.stringify(bothOther.map((x) => [x.status, x.body && (x.body.code || x.body.payment)])).slice(0, 500));
+    const rowsOfRef = (ref) => withEntity(M.id, (h) => h.query('SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND client_ref = $2', [M.id, ref])).then((r) => r.rows[0].n);
+    ok('7 and ONE payment row each', (await rowsOfRef(LINE3)) === 1 && (await rowsOfRef(LINE4)) === 1);
+    /* 7b — the index path itself (no duplicate question asked, as the counter's money chit does): the loser meets the same compare */
+    const B = require(path.join(API, 'lib', 'books.js'));
+    const LINE5 = 'bank:' + FP + '-5';
+    const direct = (bills) => withEntity(M.id, (h) => B.recordPayment(h, M.id, { party_id: S.id, direction: 'out', amount_minor: 1300, currency: 'AUD', mode: 'bank', received_at: day, client_ref: LINE5, by: M.id, allocations: [{ against_ref: billRef, amount_minor: bills }] })).then((r) => ({ ok: true, r }), (e) => ({ ok: false, e }));
+    const raced = await Promise.all([direct(1300), direct(400)]);
+    ok('7b the index path: one wins, the other is EVENT_REF_REUSED, ONE row', raced.filter((x) => x.ok).length === 1 && raced.filter((x) => !x.ok && x.e && x.e.code === 'EVENT_REF_REUSED').length === 1 && (await rowsOfRef(LINE5)) === 1, JSON.stringify(raced.map((x) => (x.ok ? 'ok' : [x.e && x.e.code, x.e && x.e.message]))).slice(0, 500));
+
+    /* 8 — an excess (the line is more than the bill asked): the same press after a lost answer is the replay, not a false 409 */
+    const LINE6 = 'bank:' + FP + '-6';
+    const excess = await pay({ client_ref: LINE6, reference: LINE6, amount_minor: 3000, allocations: [{ against_ref: billRef, amount_minor: 2000 }] });
+    const excessBack = await pay({ client_ref: LINE6, reference: LINE6, amount_minor: 3000, allocations: [{ against_ref: billRef, amount_minor: 2000 }] });
+    ok('8 excess: the line 30.00 with 20.00 on the bill posts, and the same press again is 200 duplicate true', excess.status === 200 && excessBack.status === 200 && excessBack.body.payment.duplicate === true, JSON.stringify([excess.status, excess.body, excessBack.status, excessBack.body]).slice(0, 600));
+
+    /* 9 — the read nets a taken-back allocation: two bills on one line, one of them reversed → only the other is held */
+    const bill2 = await call(own, 'POST', '/api/books/events', { kind: 'expense', class: 'rent', supplier: S.id, date: day, amount_minor: 8000, narration: 'Second bill', client_ref: 'bill2-' + RUN });
+    const bill2Ref = await withEntity(M.id, (h) => h.query("SELECT ref FROM party_item WHERE entity_id = $1 AND entry_id = $2 AND ref_kind <> 'allocation' ORDER BY item_id LIMIT 1", [M.id, bill2.body.entry_id])).then((r) => (r.rows[0] || {}).ref);
+    const LINE7 = 'bank:' + FP + '-7';
+    const two = await pay({ client_ref: LINE7, reference: LINE7, amount_minor: 5000, allocations: [{ against_ref: billRef, amount_minor: 2000 }, { against_ref: bill2Ref, amount_minor: 3000 }] });
+    const store = require(path.join(API, 'lib', 'books-store.js'));
+    const held = () => withEntity(M.id, (h) => store.paymentAllocations(h, M.id, two.body.payment.payment_id)).then((rows) => rows.map((r) => r[0] + ':' + r[1]).sort().join(';'));
+    ok('9 two bills held before: ' + '2000 + 3000', two.status === 200 && (await held()) === [billRef + ':2000', bill2Ref + ':3000'].sort().join(';'), JSON.stringify([two.status, two.body]).slice(0, 400));
+    await withEntity(M.id, (h) => h.query("INSERT INTO party_item (entity_id, party_id, account_id, side, ref, against_ref, ref_kind, kind, amount_minor, currency, reverses, reverses_kind, payment_id, entry_id) SELECT entity_id, party_id, account_id, side, ref, against_ref, 'reversal', kind, -amount_minor, currency, item_id::text, 'allocation', payment_id, entry_id FROM party_item WHERE entity_id = $1 AND payment_id = $2 AND ref_kind = 'allocation' AND against_ref = $3", [M.id, two.body.payment.payment_id, bill2Ref]));
+    ok('9 after taking back the second bill only the first is held (2000)', (await held()) === billRef + ':2000', await held());
 
   } finally {
     server.close();
