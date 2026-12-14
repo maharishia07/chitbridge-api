@@ -161,6 +161,7 @@ ENGINE.push('reg-au-v109.js'); /* engines v1.143.0: AU pack 1.0.9 (cash-basis el
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */
 ENGINE.push('tax-credit-rule.js'); /* batch auditor-1129b (cb-capability): the one tax-credit decision, GST Act s 29-70(1)(c), s 29-80(1), reg 29-80.01 */
+INFRA.push('books-sale-read.js'); /* FIN-new-4: the batch reads of a sale's own day and invoice, one query each; no rule, no figure */
 INFRA.push('books-closing.js'); /* ONE-FIGURE RC5: an account's closing read ONE way (opening + the range's sums through MoneyOps) for the Ledger page and the bank sign-off: a read, no rule of the engines */
 INFRA.push('books-cheque-return.js'); /* BB-P1-1: the day a person gives a reversal and the 'bounced' status row of a returned cheque, made by the receivables engine; split out of books.js (the parent's class), no rule of its own */
 PENDING.push('books-suspense.js'); /* suspense lane: park and clear rules (a clear is at most what is left, the right direction, never into a cash or bank ledger) plus the aged list: a decision for cb-capability whether the rules move to the posting engine; keep this list shrinking */
