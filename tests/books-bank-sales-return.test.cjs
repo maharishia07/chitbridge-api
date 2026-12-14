@@ -52,7 +52,7 @@ async function country(code, want) {
   const needsSale = async (name, extra) => {
     const n = before(), ref = (extra && extra.client_ref) || code + '-nosale', r = await send(ref, Object.assign({ client_ref: ref, against_ref: undefined }, extra)), text = JSON.stringify(r.body);
     ok(name + ' → 422 REFUND_NEEDS_SALE, nothing posted', r.status === 422 && text.indexOf('REFUND_NEEDS_SALE') >= 0 && before() === n && !entryOf('ev:bank_sales_return:' + ref), text);
-    ok('…in words that say what to do', /Choose the sale this refund is for\./.test(text) && /Nothing was posted\./.test(text), text);
+    ok('…in words that say what to do', /Choose the sale this refund is for, or credit the customer's account with a credit note\./.test(text) && /Nothing was posted\./.test(text), text);
     return r;
   };
   const before = () => T.entries.length;
@@ -191,7 +191,7 @@ async function country(code, want) {
   await needsSale('a refund that names no sale is refused in ' + code);
   await needsSale('...also with no rate', { client_ref: code + '-nosale-flat', tax_rate: undefined });
   const noSalePreview = await q('POST', '/preview', body(code + '-nosale-pv', { against_ref: undefined }));
-  ok('...and the preview refuses it the same way (422, the code)', noSalePreview.status === 422 && JSON.stringify(noSalePreview.body).indexOf('REFUND_NEEDS_SALE') >= 0, JSON.stringify(noSalePreview.body));
+  ok('...and the preview answers the same refusal as a question (200, ok false, the code, no lines)', noSalePreview.status === 200 && noSalePreview.body.ok === false && noSalePreview.body.code === 'REFUND_NEEDS_SALE' && !(noSalePreview.body.lines || []).length, JSON.stringify(noSalePreview.body));
   const first = await send(code + '-1');
   ok('the refund posts (200) as kind bank_sales_return', first.status === 200 && first.body.ok && first.body.kind === 'bank_sales_return' && !first.body.duplicate, JSON.stringify(first.body));
   const entry = entryOf('ev:bank_sales_return:' + code + '-1');
