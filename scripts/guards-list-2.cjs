@@ -47,6 +47,7 @@ const GUARDS_PART = [
   'crm-maytrade.test.cjs', // one mayTrade (onRail + population) with the verdict as a word; tillMaySend and the till snapshot ask it; mint kind 'cus'
   'crm-segment.test.cjs', // high_value in SEGMENT_SQL (top 10 %, >= 3 bills, override wins) and the fall-back before party_item exists
   'crm-read.test.cjs', // a both-roles party is ONE row; a merged / hidden / other-population party is never listed; dues = the stored figures; no per-row fetch
+  'crm-parties-q-merged-hidden.test.cjs', // GET /parties?q= never returns a merged (merged_into) or hidden (hidden_at) party, also with limit=4 and paging: a dropped row takes no place of a live one
   'crm-interactions.test.cjs', // log a call / note (party_interaction stubbed); the 503 before b276
   'optout.test.cjs', // ⭐ CON-2: a STOP reply withdraws marketing consent for every party on the number (whatsapp + sms, source reply), whole-message match, per-country words, the offer footer, the signed webhook dismisses it and confirms after the 200
   'crm-followups.test.cjs', // follow-ups CRUD, assignment (owner or assignee), late in the SHOP's day, the 503 before b276
