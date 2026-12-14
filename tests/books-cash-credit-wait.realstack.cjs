@@ -333,6 +333,27 @@ const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => [
       expect(boxOf(novRead, '1B') === -6000, 'November 1B ' + boxOf(novRead, '1B') + ', hand -6000 (the second return of 40.00 takes the last 20.00 of the bill and splits: its other 20.00 and the third 40.00 stay)');
       return 'three of 40 on 60 -> -6000 · one of 80 -> -2000 · over two months Oct 0, Nov -6000';
     });
+    await kase('CASH-RETURN-ORDER', 'cash, a waiting bill of GST 60.00 paid in full; a return of 40.00 dated 10 November is entered FIRST, then one dated 12 October is entered later (late but dated early), then one of 40.00 dated 11 November: the cap walks by posting date, so October 1B 0 (its 40.00 is taken off the bill), November -60.00 (20.00 + 40.00 left after the cap), whatever order they were typed in', async () => {
+      const o = await newShop('o1', 'Cash cap order');
+      const sO = await o.supplierX('Order supplier'), bO = await o.billX('OB1', '2026-10-06', sO); await o.payX(sO, 66000, '2026-10-08', 'o');
+      await o.noteX(sO, bO.ref, '2026-11-10', 'o0', 400);
+      await o.noteX(sO, bO.ref, '2026-10-12', 'o1', 400);
+      await o.noteX(sO, bO.ref, '2026-11-11', 'o2', 400);
+      const oct = await o.read(OCT), nov = await o.read(await keyOf('2026-11-15'));
+      expect(boxOf(oct, '1B') === 0, 'October 1B ' + boxOf(oct, '1B') + ', hand 0 (the 12 October return is the first by date and takes 40.00 of the bill)');
+      expect(boxOf(nov, '1B') === -6000, 'November 1B ' + boxOf(nov, '1B') + ', hand -6000 (10 Nov takes the last 20.00 of the bill, its other 20.00 and the 40.00 of 11 Nov stay)');
+      return 'typed Nov, Oct, Nov: Oct 0 · Nov -6000';
+    });
+    await kase('CASH-PREPAID-BEFORE-SWITCH', 'accrual until 31 December, cash from 1 January; a bill of GST 60.00 dated 5 January WITH its tax invoice, prepaid on 20 December: the engine counts it on its first payment day (20 December, before the cash stretch), so it is claimed once, in December on accrual (1B 6000), January 0, and never held back by the cash reading', async () => {
+      const q = await newShop('q1', 'Cash prepaid', Object.assign({}, AU, { particulars: { period: 'monthly' } }));
+      await pg.query("UPDATE entity_governance SET tax_registration = jsonb_set(tax_registration, '{asked,basis_history}', '[{\"from\":\"2026-07-01\",\"basis\":\"accrual\"},{\"from\":\"2027-01-01\",\"basis\":\"cash\"}]'::jsonb) WHERE entity_id = $1", [q.shopX.entity]);
+      const sQ = await q.supplierX('Prepaid supplier'), bQ = await q.billX('PP1', '2027-01-05', sQ);
+      ok(await attach(q.shopX.token, bQ.entry, 59), 'tax invoice at once'); await q.payX(sQ, 66000, '2026-12-20', 'q');
+      const dec = await q.read(await keyOf('2026-12-15')), jan = await q.read(await keyOf('2027-01-15'));
+      expect(boxOf(dec, '1B') === 6000 && boxOf(jan, '1B') === 0, 'December 1B ' + boxOf(dec, '1B') + ', January ' + boxOf(jan, '1B') + '; hand 6000 and 0 (claimed once, on the day the engine counts it)');
+      expect(!((jan.credit_waiting || {}).tax_minor) && !((dec.credit_waiting || {}).tax_minor), 'nothing waits: ' + JSON.stringify(jan.credit_waiting));
+      return 'Dec 6000 · Jan 0 · nothing waiting';
+    });
     await kase('CASH-UNLINKED-NOTE', 'a refund on account that names no bill (an older note: its link row gone), a supplier with a waiting purchase: the BAS says so in one plain line with the count and the amount, and does not guess a bill', async () => {
       const u = await newShop('u1', 'Cash unlinked');
       const sU = await u.supplierX('Unlinked supplier'), bU = await u.billX('UB1', '2026-10-06', sU); await u.payX(sU, 66000, '2026-10-08', 'u');
