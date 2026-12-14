@@ -3949,13 +3949,13 @@ async function creditedOnRequest(req, entity_id, chit_id) {
   return withEntity(entity_id, (db) => creditCap.creditedOf(db, entity_id, chit_id)).catch((e) => { cbLog.fellBack('chits GET /:chit_id: credited read failed, carried on without it', e); return null; });
 }
 /**
- * chitActionsOf(req, entity_id, header, bundle, doc, blind) → the `actions` of GET /chits/:id: the rail's verdict per action over the facts of MY copy (R01), the bill's Accept
+ * chitActionsOf(req, entity_id, header, bundle, doc) → the `actions` of GET /chits/:id: the rail's verdict per action over the facts of MY copy (R01), the bill's Accept
  * (forBill), a withdrawn chit's greying (forWithdrawn), and `reprice` (ACC-323: the reprice door's own verdict, lib/invoice-issued withReprice over the facts read in the same statement)
  */
-function chitActionsOf(req, entity_id, header, bundle, doc, blind) {
+function chitActionsOf(req, entity_id, header, bundle, doc) {
   const sender = !!(header && String(header.sender_entity_id) === String(entity_id));
   const verdicts = railActions.forBill(doc, bundle.books_wait, railActions.actions({ held: true, received: bundle.my_received || null, sender }, railActions.meOf(req)));
-  return railStatus.forWithdrawn(invoiceIssued.withReprice(verdicts, bundle.issued_facts, costWrite.repriceVerdict(blind, header, entity_id, bundle.party)), header, bundle.participants, entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder; reprice rides inside it */);
+  return railStatus.forWithdrawn(invoiceIssued.withReprice(verdicts, bundle.issued_facts, bundle.reprice_cost), header, bundle.participants, entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder; reprice rides inside it */);
 }
 /** AE-F-19: a books wait that names the supplier is read again against the live supplier list, on the bundle itself */
 async function withFreshWait(bundle, entity_id, chit_id) {
@@ -4309,6 +4309,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
     _mark('assemble');
     const _doc = FOLDER_INV.docOf(data.header.rows[0], entity_id);
     /* RW1-27: a bill of mine says how much of it is already credited, so the sheet can grey "Credit note" with the reason (null when not judged: the button stays, the cap judges at send) */
+    bundle.reprice_cost = costWrite.repriceVerdict(blind, data.header.rows[0], entity_id, bundle.party); /* ACC-323: the door's cost-blind step, said where `blind` is known; chitActionsOf reads it as a fact of the bundle */
     const _credit = await creditedOnRequest(req, entity_id, chit_id); /* only on ?with=credit: the chit sheet's Credit note button asks, every other open of a chit stays at its round-trip budget (w4ctr) */
     res.json(cutForGrant(req, costView.chitAnswer({ /* RAIL-146 LAST: a cost-blind co-assist reads a COPY of this answer with the cost gone, see lib/cost-view; the actions and docOf above read the real header */
       _timing: _wantTiming ? stageMs : undefined /* S34: only on ?timing=1 */,
@@ -4326,7 +4327,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
       /* ⭐⭐ R01 — MAY I DO X ON THIS COPY, answered by the rail engine (lib/rail.js) over the facts of MY copy: one verdict per
          action, { ok:true } or { ok:false, why } with why from the vocabulary of the engine. The writing routes ask the same
          engine before they write, so a ✓ here is never refused there. A host paints this; it never computes it. */
-      actions: chitActionsOf(req, entity_id, data.header.rows[0], bundle, _doc, blind),
+      actions: chitActionsOf(req, entity_id, data.header.rows[0], bundle, _doc),
       /* ⭐ STD1: WHAT DOCUMENT THIS COPY IS, said by the server (lib/folder-inventory docOf — the Bills folders' own classification), so the popup
          never guesses whether it holds a bill; and what the books wait on for it (books_wait: todo · name · why · candidates, or null) */
       doc: _doc,
