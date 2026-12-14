@@ -11,7 +11,7 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 254 | `rows` | `crm.js` | still in them: |
 | 249 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 231 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 232 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 218 | `words` | `variant.browser.js` |  |
 | 181 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
@@ -96,11 +96,11 @@ of file each thing is; this says what already does the job.
 | 53 | `hold` | `orders.js` |  |
 | 53 | `mine` | `crm.js` | `opt.removedOk`: |
 | 52 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
+| 52 | `entries` | `books-store.js` |  |
+| 52 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 52 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 52 | `rules` | `docnumber.js` | the rule set for a country — |
-| 51 | `entries` | `books-store.js` |  |
-| 51 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 49 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 49 | `order` | `cap-iddocs.js` | var LIST = null; |
 | 49 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
@@ -116,8 +116,8 @@ of file each thing is; this says what already does the job.
 | 45 | `load` | `books-grant-view.js` |  |
 | 45 | `names` | `shortcuts.js` |  |
 | 45 | `guard` | `amend.js` | would disturb what has gone out. |
+| 45 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 44 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
-| 44 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 43 | `says` | `adopt.js` |  |
 | 42 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
