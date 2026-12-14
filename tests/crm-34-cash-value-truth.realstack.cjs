@@ -44,6 +44,10 @@ const NOT_REGISTERED = { tax: { registered: false } };
       const m = {}; (await pg.query(sql, [A.entity])).rows.forEach((p) => { m[p.party_id] = p.segment; }); return m;
     };
     const seg = await segOf();
+    const seen = (await pg.query(`SELECT je.event_type, je.total_minor, je.reverses_entry_id IS NOT NULL AS rev, je.source_chit_id IS NOT NULL AS has_chit, ch.business_json->'customer' AS cust,
+        EXISTS (SELECT 1 FROM party_item pj WHERE pj.entity_id = je.entity_id AND pj.entry_id = je.entry_id) AS has_item
+      FROM journal_entry je LEFT JOIN chit_header ch ON ch.chit_id = je.source_chit_id AND ch.entity_id = je.entity_id WHERE je.entity_id = $1 ORDER BY je.created_at`, [A.entity])).rows;
+    console.log('  journal seen: ' + JSON.stringify(seen));
     await kase('CRM34-a', 'Y paid cash only (240) and is the top customer: high_value', async () => {
       expect(seg[who.Y.party_id] === 'high_value', 'Y segment ' + seg[who.Y.party_id] + ' (hand: 240 is the largest of 180, 240, 60)');
     });
