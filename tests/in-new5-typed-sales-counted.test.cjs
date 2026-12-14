@@ -91,7 +91,7 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   /* the buyer's GSTIN as the customer door really stores it: on the party's identity row (books-store.parties answers it as `gstin`), with NO party_tax_id row. Found on sit-au 14 Dec: the reader looked for `gstn` and the sale went out as B2C (the buyer would lose the input credit) */
   const P_ID_ONLY = 'a0000000-0000-4000-8000-000000000003';
   const idOnly = sale('i1', '18', 1000000, 90000, { doc_ref: 'INV-I', party_id: P_ID_ONLY });
-  const idOnlyLed = await ledgerOf(idOnly, { parties: [{ party_id: P_ID_ONLY, name: 'Kaveri Traders', nickname: null, gstin: BUYER_GSTIN, legal_name: null, state_code: '29' }], taxIds: [] });
+  const idOnlyLed = await ledgerOf(idOnly, { parties: [{ party_id: P_ID_ONLY, display_name: 'Kaveri Traders', gstn: BUYER_GSTIN, legal_name: null, state_code: '29' }], taxIds: [] }); /* the database's own row: the column is identities.gstn, books-store.parties names it gstin */
   const idOnlyG1 = T.gstr1(idOnlyLed.led.ledger, idOnlyLed.led.me, idOnlyLed.led.bounds.period);
   ok('a buyer whose GSTIN sits only on the identity row (parties().gstin, no party_tax_id) is B2B under it, with the number INV-I', (idOnlyG1.b2b || []).length === 1 && idOnlyG1.b2b[0].ctin === BUYER_GSTIN && JSON.stringify(idOnlyG1.b2b).includes('INV-I') && !(idOnlyG1.b2cs || []).length, JSON.stringify([idOnlyG1.b2b, idOnlyG1.b2cs]));
   ok('and it is counted as a B2B invoice with no HSN (b2b_no_hsn 1)', idOnlyLed.led.ledger.typed_in_return && idOnlyLed.led.ledger.typed_in_return.b2b_no_hsn === 1, JSON.stringify(idOnlyLed.led.ledger.typed_in_return));
