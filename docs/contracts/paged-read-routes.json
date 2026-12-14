@@ -16,7 +16,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/actors/access-events",
@@ -24,7 +24,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/assist/catalogue-mine",
@@ -32,7 +32,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/assist/erp-handoffs",
@@ -40,7 +40,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/assist/questions",
@@ -61,7 +61,7 @@
   {
    "key": "GET /api/books-grants/log",
    "path": "/api/books-grants/log",
-   "mode": "none",
+   "mode": "keyset",
    "default": null,
    "max": 200,
    "unasked": "unknown"
@@ -85,26 +85,26 @@
   {
    "key": "GET /api/books/bank/log",
    "path": "/api/books/bank/log",
-   "mode": "offset",
-   "default": 100,
-   "max": 500,
-   "unasked": "everything"
+   "mode": "none",
+   "default": 200,
+   "max": 200,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/bank/statement-files",
    "path": "/api/books/bank/statement-files",
    "mode": "keyset",
-   "default": null,
+   "default": 50,
    "max": 200,
-   "unasked": "unknown"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/cashflow",
    "path": "/api/books/cashflow",
-   "mode": "offset",
-   "default": 100,
-   "max": 500,
-   "unasked": "everything"
+   "mode": "none",
+   "default": 7,
+   "max": 30,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/daybook",
@@ -117,7 +117,15 @@
   {
    "key": "GET /api/books/dues",
    "path": "/api/books/dues",
-   "mode": "offset",
+   "mode": "keyset",
+   "default": 100,
+   "max": 200,
+   "unasked": "bounded"
+  },
+  {
+   "key": "GET /api/books/dues/ids",
+   "path": "/api/books/dues/ids",
+   "mode": "keyset",
    "default": 100,
    "max": 200,
    "unasked": "bounded"
@@ -125,26 +133,26 @@
   {
    "key": "GET /api/books/fx-rates",
    "path": "/api/books/fx-rates",
-   "mode": "none",
-   "default": null,
-   "max": null,
-   "unasked": "everything"
+   "mode": "offset",
+   "default": 500,
+   "max": 500,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/health",
    "path": "/api/books/health",
    "mode": "offset",
-   "default": 100,
-   "max": 500,
-   "unasked": "everything"
+   "default": 50,
+   "max": 200,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/ledger/:account",
    "path": "/api/books/ledger/:account",
    "mode": "keyset",
-   "default": 100,
+   "default": 500,
    "max": 500,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/loans",
@@ -152,23 +160,23 @@
    "mode": "offset",
    "default": 100,
    "max": 500,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/move-in/imports",
    "path": "/api/books/move-in/imports",
    "mode": "none",
-   "default": null,
-   "max": null,
-   "unasked": "everything"
+   "default": 20,
+   "max": 20,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/overview",
    "path": "/api/books/overview",
-   "mode": "offset",
-   "default": 100,
-   "max": 500,
-   "unasked": "everything"
+   "mode": "none",
+   "default": 12,
+   "max": 12,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/party/:id/bills",
@@ -176,15 +184,15 @@
    "mode": "offset",
    "default": 100,
    "max": 500,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/recurring",
    "path": "/api/books/recurring",
-   "mode": "none",
-   "default": null,
-   "max": null,
-   "unasked": "everything"
+   "mode": "offset",
+   "default": 200,
+   "max": 500,
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/books/suspense/items",
@@ -248,7 +256,7 @@
    "mode": "offset",
    "default": 20,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/chits/disputes/queue",
@@ -296,7 +304,7 @@
    "mode": "offset",
    "default": 20,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/combo-templates",
@@ -312,23 +320,23 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/connectors/:actorId/connections",
    "path": "/api/connectors/:actorId/connections",
-   "mode": "offset",
+   "mode": "none",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/connectors/:actorId/receipts",
    "path": "/api/connectors/:actorId/receipts",
-   "mode": "offset",
+   "mode": "none",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/crm/calls",
@@ -336,7 +344,7 @@
    "mode": "offset",
    "default": 300,
    "max": 1000,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/crm/followups",
@@ -344,7 +352,7 @@
    "mode": "offset",
    "default": 300,
    "max": 1000,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/crm/parties",
@@ -408,7 +416,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/folders/:id/chits",
@@ -416,7 +424,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/folders/messages",
@@ -424,7 +432,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/folders/rules",
@@ -432,7 +440,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/identity/documents",
@@ -496,7 +504,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/relationships/suppliers",
@@ -504,7 +512,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/relationships/suppliers/availability",
@@ -512,7 +520,7 @@
    "mode": "offset",
    "default": 50,
    "max": 200,
-   "unasked": "everything"
+   "unasked": "bounded"
   },
   {
    "key": "GET /api/testing/cases",
