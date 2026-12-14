@@ -139,8 +139,8 @@ const { mayReadMoney, moneyReader, periodsReader, stripFigures } = booksReaders(
 function editor(req, res, next) {
   const text = require('../lib/rail').byLevel(levelOf(req), 'amend');
   if (text) {
-    const say = require('../lib/rail').say(text);
-    return problem(req, res, { status: 403, code: text.toUpperCase(), detail: say, legacy: { error: say, message: say, why: text } });
+    const sentence = require('../lib/rail').say(text);
+    return problem(req, res, { status: 403, code: text.toUpperCase(), detail: sentence, legacy: { error: sentence, message: sentence, why: text } });
   }
   next();
 }
