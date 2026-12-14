@@ -3955,7 +3955,7 @@ async function creditedOnRequest(req, entity_id, chit_id) {
 function chitActionsOf(req, entity_id, header, bundle, doc) {
   const sender = !!(header && String(header.sender_entity_id) === String(entity_id));
   const verdicts = railActions.forBill(doc, bundle.books_wait, railActions.actions({ held: true, received: bundle.my_received || null, sender }, railActions.meOf(req)));
-  return invoiceIssued.withReprice(railStatus.forWithdrawn(verdicts, header, bundle.participants, entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder */), bundle.issued_facts);
+  return railStatus.forWithdrawn(invoiceIssued.withReprice(verdicts, bundle.issued_facts), header, bundle.participants, entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder; reprice rides inside it */);
 }
 /** AE-F-19: a books wait that names the supplier is read again against the live supplier list, on the bundle itself */
 async function withFreshWait(bundle, entity_id, chit_id) {

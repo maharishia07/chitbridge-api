@@ -49,6 +49,7 @@ const ACTORS = {   // co-assists: parent, level — what auth reads with break_s
 
 /* ── the store: chit_status / chit_header rows, (chit, entity, direction) ───────────────────────────────────── */
 let STATUS = [], HEADER = [];
+let MODE = { purpose: 'order', business_json: null }; /* what C1 is, for the reprice verdict (ACC-323, section E) */
 function world(c1Received, c2Received) {
   STATUS = [
     { chit_id: C1, entity_id: S, direction: 'sent', current_status: 'delivered' },
@@ -57,14 +58,15 @@ function world(c1Received, c2Received) {
     { chit_id: C2, entity_id: F, direction: 'received', current_status: c2Received },
   ];
   HEADER = [
-    { chit_id: C1, entity_id: S, direction: 'sent', role: 'Act', sender_entity_id: S, purpose: 'order', business_json: null, all_recipients: [{ entity_id: R }] },
-    { chit_id: C1, entity_id: R, direction: 'received', role: 'To', sender_entity_id: S, purpose: 'order', business_json: null, all_recipients: [{ entity_id: R }] },
+    { chit_id: C1, entity_id: S, direction: 'sent', role: 'Act', sender_entity_id: S, purpose: MODE.purpose, business_json: MODE.business_json, all_recipients: [{ entity_id: R }] },
+    { chit_id: C1, entity_id: R, direction: 'received', role: 'To', sender_entity_id: S, purpose: MODE.purpose, business_json: MODE.business_json, all_recipients: [{ entity_id: R }] },
     { chit_id: C2, entity_id: F, direction: 'received', role: 'To', sender_entity_id: F, purpose: 'order', business_json: null, all_recipients: [{ entity_id: F }] },
   ];
 }
 const st = (chit, ent, dir) => STATUS.filter((r) => r.chit_id === chit && r.entity_id === ent && (!dir || r.direction === dir));
 const hd = (chit, ent) => HEADER.filter((r) => r.chit_id === chit && r.entity_id === ent);
 
+const factsOf = (chit, ent) => { const h = hd(chit, ent)[0]; return h ? { has_invoice: !!(h.business_json && h.business_json.invoice), frozen_at: null, document: null, deal_type: null, purpose: h.purpose, posted: false } : null; };
 function rowsFor(sql, p) {
   const s = String(sql).replace(/\s+/g, ' ').trim();
   p = p || [];
@@ -74,9 +76,10 @@ function rowsFor(sql, p) {
   /* GET */
   if (/^SELECT \* FROM chit_header WHERE chit_id = \$1 AND entity_id = \$2/.test(s)) return hd(p[0], p[1]);
   if (/FROM chit_detail/.test(s)) return [{ detail_type: 'order', line_item_count: 0, total_value: null, currency_code: 'INR', line_items: null }];
+  if (/AS has_invoice/.test(s) && !/AS participants/.test(s)) return [factsOf(p[1], p[0])].filter(Boolean); /* lib/invoice-issued issuedOn: $1 entity, $2 chit */
   if (/AS participants/.test(s) && /AS deliveries/.test(s)) {
     const mine = st(p[1], p[0], 'received')[0];
-    return [{ participants: [], amendments: [], lines: [], assignments: [], deliveries: [], my_received: mine ? mine.current_status : null }];
+    return [{ participants: [], amendments: [], lines: [], assignments: [], deliveries: [], my_received: mine ? mine.current_status : null, issued_facts: factsOf(p[1], p[0]) }];
   }
   /* PUT /status — the received-copy read, then the header */
   if (/SELECT current_status FROM chit_status/.test(s) && /direction = 'received'/.test(s)) return st(p[0], p[1], 'received').map((r) => ({ current_status: r.current_status }));
@@ -187,7 +190,7 @@ const tally = {};
     if (!holds) t(name + ': GET answers 404 — a stranger is told nothing, not even its actions', g.status === 404 && !g.body.actions, 'got ' + g.status);
     else {
       t(name + ': GET answers 200 with `actions`', g.status === 200 && g.body.actions, 'got ' + g.status + ' ' + JSON.stringify(g.body).slice(0, 160));
-      t(name + ': `actions` answers exactly the engine\'s ACTIONS', g.body.actions && JSON.stringify(Object.keys(g.body.actions)) === JSON.stringify(rail.ACTIONS));
+      t(name + ': `actions` answers exactly the engine\'s ACTIONS, plus reprice (the reprice door\'s own verdict, section E)', g.body.actions && JSON.stringify(Object.keys(g.body.actions)) === JSON.stringify(rail.ACTIONS.concat('reprice')));
     }
     const acts = (g.body && g.body.actions) || {};
     const row = [];
@@ -283,7 +286,7 @@ const tally = {};
   t('…a viewer stays refused by the rail (level wins over everything)', RA.forBill('bill_received', null, { accept: { ok: false, why: 'read_only' } }).accept.why === 'read_only');
   const task = { accept: { ok: true } };
   t('not a bill (a task, an order, a bill I issued) → the rail\'s answer, the same object', RA.forBill('bill_issued', gap, task) === task && RA.forBill(null, gap, task) === task);
-  t('the chit read composes it (routes/chits.js: railActions.forBill over docOf + books_wait)', /railActions\.forBill\(\s*_doc,\s*bundle\.books_wait,/.test(SRC) && /doc: _doc,/.test(SRC) && /books_wait: bundle\.books_wait \|\| null/.test(SRC));
+  t('the chit read composes it (routes/chits.js: railActions.forBill over docOf + books_wait)', /railActions\.forBill\(\s*_?doc,\s*bundle\.books_wait,/.test(SRC) && /doc: _doc,/.test(SRC) && /books_wait: bundle\.books_wait \|\| null/.test(SRC));
 
   /* ── FW-29 · an expense is a record the books took at send: Accept greyed on the read AND refused by the status writer, one word ── */
   t('FW-29 · an expense chit: Accept is refused (already_booked, with a sentence); Dispute and the rest stay the rail answer',
@@ -296,6 +299,30 @@ const tally = {};
   t('RAIL-193 · deliveryOn: the withdrawn words are states of rail.TRANSITIONS and of the closed bucket', RA.WITHDRAWN.every((w) => Object.keys(rail.TRANSITIONS).includes(w) && RA.BUCKETS.close.includes(w)));
   t('RAIL-193 · deliveryOn refuses rejected and cancelled with the rail word wrong_step and a sentence naming the status', ['rejected', 'cancelled'].every((w) => { const v = RA.deliveryOn(w); return v.ok === false && v.why === 'wrong_step' && Object.keys(rail.WHY).includes(v.why) && v.from === w && v.say.includes(w); }));
   t('RAIL-193 · deliveryOn lets every other status through (a completed copy still takes a correction)', Object.keys(rail.TRANSITIONS).filter((w) => !RA.WITHDRAWN.includes(w)).every((w) => RA.deliveryOn(w).ok === true));
+
+  /* ── E · ACC-323: actions.reprice IS the reprice door's verdict — per seat, for an order, an order carrying the engine's figures, and an issued invoice ── */
+  console.log('\n— E · reprice: the verdict on GET and the reprice door agree (ACC-323) —');
+  const KINDS = [
+    ['an order', { purpose: 'order', business_json: null }, false],
+    ['an order carrying the engine figures', { purpose: 'order', business_json: { invoice: { ValDtls: {} } } }, false],
+    ['an issued invoice', { purpose: 'invoice', business_json: { invoice: { ValDtls: {} } } }, true],
+  ];
+  for (const [kind, mode, locked] of KINDS) {
+    for (const [name, who, chit, steps] of SITUATIONS) {
+      if (who.entity === X) continue;
+      MODE = mode; world(steps[0], steps[1]);
+      const g = await call(AFTER, 'GET', '/api/chits/' + chit, who.token);
+      const v = (g.body.actions || {}).reprice, level = (g.body.actions || {}).amend || {};
+      const r = await call(AFTER, 'POST', '/api/chits/' + chit + '/reprice', who.token, { preview: true });
+      const label = kind + ' · ' + name + ' · reprice';
+      if (!v) { t(label + ': the read carries a reprice verdict', false, JSON.stringify(g.body.actions)); continue; }
+      const here = locked && chit === C1;
+      if (!level.ok) t(label + ': the seat may not amend → the verdict is the rail\'s refusal, and the door refuses', v.ok === false && v.why === level.why && refused(r), JSON.stringify(v) + ' door ' + r.status);
+      else if (here) t(label + ': issued → ok:false, INVOICE_MONEY_LOCKED, and the door answers 409 with that code', v.ok === false && v.code === 'INVOICE_MONEY_LOCKED' && r.status === 409 && r.body.code === 'INVOICE_MONEY_LOCKED', JSON.stringify(v) + ' door ' + r.status + ' ' + JSON.stringify(r.body).slice(0, 120));
+      else t(label + ': not issued → ok:true, and the door does not refuse', v.ok === true && !refused(r) && r.status !== 409, JSON.stringify(v) + ' door ' + r.status);
+    }
+  }
+  MODE = { purpose: 'order', business_json: null };
 
   console.error = origErr;
   console.log('\n' + pass + ' passed, ' + fail + ' failed · ' + (pass + fail) + ' checks');

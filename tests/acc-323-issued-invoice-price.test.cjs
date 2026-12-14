@@ -104,6 +104,11 @@ const isRefusal = (e) => e.status === 409 && e.code === 'INVOICE_MONEY_LOCKED' &
     assert.deepStrictEqual(may(row({ has_invoice: true, purpose: 'order' })), { ok: true });
     assert.deepStrictEqual(may(row({ purpose: 'invoice' })), { ok: true });
   });
+  await t('a seat the rail does not let amend (viewer, commenter) gets the amend refusal as reprice, before the invoice is looked at', () => {
+    const viewer = { amend: { ok: false, why: 'read_only' } };
+    assert.deepStrictEqual(issuedMod.withReprice(viewer, row({ posted: true })).reprice, { ok: false, why: 'read_only' });
+    assert.deepStrictEqual(issuedMod.withReprice(viewer, row({})).reprice, { ok: false, why: 'read_only' });
+  });
   await t('no facts (the fallback path): no claim, the actions come back as they were; the other actions are kept', () => {
     assert.deepStrictEqual(issuedMod.withReprice({ amend: { ok: true } }, null), { amend: { ok: true } });
     assert.deepStrictEqual(issuedMod.withReprice({ amend: { ok: true } }, row({})).amend, { ok: true });
