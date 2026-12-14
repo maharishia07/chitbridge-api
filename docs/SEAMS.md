@@ -12,7 +12,7 @@ of file each thing is; this says what already does the job.
 | 260 | `rows` | `crm.js` | still in them: |
 | 254 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 234 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 223 | `words` | `variant.browser.js` |  |
+| 224 | `words` | `variant.browser.js` |  |
 | 185 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
 | 163 | `item` | `bank-band.js` |  |
@@ -20,7 +20,7 @@ of file each thing is; this says what already does the job.
 | 157 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 147 | `list` | `cap-flag.js` |  |
 | 143 | `entry` | `books-store.js` |  |
-| 138 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 139 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 125 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 125 | `pack` | `books-store-packs.js` |  |
 | 125 | `lines` | `catalogue-read.js` | own products are the ones they maintain, and an arbitrary interleave would put a rule where a decision belongs |
@@ -50,10 +50,10 @@ of file each thing is; this says what already does the job.
 | 86 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 86 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 82 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 82 | `account` | `home-facts.js` | OMITTED: |
 | 82 | `failed` | `service.js` | what every catch answers: |
-| 81 | `account` | `home-facts.js` | OMITTED: |
 | 80 | `record` | `access-events.js` |  |
-| 79 | `named` | `bank-rec-log.js` | W15-71: |
+| 80 | `named` | `bank-rec-log.js` | W15-71: |
 | 79 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 78 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 76 | `body` | `books-acting.js` | a write's body: |
@@ -86,10 +86,10 @@ of file each thing is; this says what already does the job.
 | 57 | `rate` | `convert.js` | A rate, with its evidence. |
 | 56 | `shell` | `pick.js` |  |
 | 56 | `status` | `books-backfill.js` | read: |
+| 56 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 56 | `gate` | `country-setup.js` | gate(h, entity): |
 | 55 | `closeModal` | `app.html` |  |
 | 55 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
-| 55 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `sentence` | `one-person.js` |  |
 | 54 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
