@@ -1215,8 +1215,8 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       const books = await require('../lib/bank-open').openDocuments(handle, entity, { names, currency: curOf(req), withCosts, chart: await S.accounts(handle, entity), shopDay: today(req) }); /* W-56: card_sales = what the card clearing ledger still holds, so a settlement with nothing open to clear is asked, not cleared */
       return { rows, names, books, me: await meName(req, handle, entity) };
     });
-    const R = require('../lib/rail'),
-      lvl = R.byLevel(levelOf(req), 'ask');
+    const rail = require('../lib/rail'),
+      lvl = rail.byLevel(levelOf(req), 'ask');
     const parties = [...out.names.values()]
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
