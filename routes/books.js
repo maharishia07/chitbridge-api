@@ -175,10 +175,10 @@ const on = (req, res, next) => /* the ledger-off refusal is status: 404 LEDGER_O
 /** GET /dues with the ledger off: nobody owes anybody yet — the same shape, empty (a side not asked for stays null) */
 const onDues = (req, res, next) =>
   /* status: 404 LEDGER_OFF when the shop has no ledger and the read is not the dues one (see gateOn) */ gateOn(req, res, next, async (rq, rs, e, st) => {
-    const sides = rq.query.side === 'customer' ? ['debtors'] : rq.query.side === 'supplier' ? ['creditors'] : ['debtors', 'creditors'];
+    const sides = Dues.sidesOf(rq.query.side) || ['debtors', 'creditors']; /* a word that is neither side reads as both, as it always did here */
     rq.books = rq.books || {};
     rq.booksCountry = st || null;
-    rs.json({ currency: B.curOf({ country: st && st.country && st.country.code }), asOf: agedAt(rq), parties: [], total_minor: 0, needs: { customer: sides.includes('debtors') ? Needs.sumNeeds([]) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds([]) : null } });
+    rs.json({ currency: B.curOf({ country: st && st.country && st.country.code }), asOf: agedAt(rq), parties: [], total_minor: 0, needs: Dues.needsBySide([], sides) });
   });
 /**
  * ⭐ FIN-63 (5 Nov): A MONEY DOOR TAKES ONE KEY PER ATTEMPT. `client_ref` stops a second tap on POST /payments, but confirm had no replay
@@ -262,13 +262,13 @@ router.post('/setting', auth, owner, on, ...checked('POST /setting'), async (req
   try {
     const e = ctx(req),
       sent = req.body || {},
-      s = req.books;
-    const grain = ['day', 'shift', 'bill'].indexOf(sent.walkin_grain) >= 0 ? sent.walkin_grain : s.walkin_grain;
+      setting = req.books;
+    const grain = ['day', 'shift', 'bill'].indexOf(sent.walkin_grain) >= 0 ? sent.walkin_grain : setting.walkin_grain;
     const enabled = sent.enabled !== false; let restamped = null;
     await withEntity(e, async (h) => {
-      await S.saveSetting(h, e, Object.assign({}, s, { enabled, walkin_grain: grain })); if (sent.pack_version) restamped = await require('../lib/books-pack-pin').restampFor(h, e, s, sent, byOf(req)); /* pack pinning: forward only, from a tax-period start, audited; periods already closed keep their version */
-      if (grain !== s.walkin_grain)
-        await S.logChange(h, e, { by: byOf(req), table_name: 'books_setting', row_id: e, field: 'walkin_grain', old: s.walkin_grain, new: grain });
+      await S.saveSetting(h, e, Object.assign({}, setting, { enabled, walkin_grain: grain })); if (sent.pack_version) restamped = await require('../lib/books-pack-pin').restampFor(h, e, setting, sent, byOf(req)); /* pack pinning: forward only, from a tax-period start, audited; periods already closed keep their version */
+      if (grain !== setting.walkin_grain)
+        await S.logChange(h, e, { by: byOf(req), table_name: 'books_setting', row_id: e, field: 'walkin_grain', old: setting.walkin_grain, new: grain });
       if (!enabled) await S.logChange(h, e, { by: byOf(req), table_name: 'books_setting', row_id: e, field: 'enabled', old: 'true', new: 'false' });
     });
     require('../lib/books-hooks').forget(e);
@@ -812,9 +812,9 @@ const duesRoute = (idsOnly) => async (req, res) => {
     const { rows: dueRows, payables, tbControl } = await withEntity(entity, (handle) => Dues.read(handle, entity, { req, fin: withFinance, pay: asPayables, sides, asOf, partyNames, control: req.query.control === '1', pattern: req.query.pattern === '1' }));
     /* PG-1: the whole set is built and totalled, the seat's cut is taken over the WHOLE answer, and only then is ONE page of parties cut (a blind seat's hidden total is decided once, never per page) */
     const whole = await forReader(req, entity, {
-        currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: { customer: sides.includes('debtors') ? Needs.sumNeeds(dueRows.filter((row) => row.side !== 'supplier')) : null, supplier: sides.includes('creditors') ? Needs.sumNeeds(dueRows.filter((row) => row.side === 'supplier')) : null } /* a side not asked for is null, never a zero */, ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
+        currency: curOf(req), asOf, parties: dueRows, total_minor: moneyOps.sumMinor(dueRows, curOf(req), (item) => item.balance_minor), needs: Dues.needsBySide(dueRows, sides), ...Dues.pageExtras(withFinance && sides.includes('debtors'), payables, dueRows, sides, curOf(req)), ...(tbControl ? { tb_control: tbControl } : {})
       });
-    const matched = ListControls.apply(DUES_ROUTE, whole.parties, req.query); /* the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
+    const matched = ListControls.apply(DUES_ROUTE, Dues.listOf(whole.parties, req.query), req.query); /* listOf = the pay-pattern list: only who still owes; the seat's cut is already taken: a hidden figure sorts as missing, the order never leaks it; the totals beside the page stay the whole set's */
     if (idsOnly) return res.json(ListControls.idsOf(DUES_ROUTE, matched));
     res.json(Object.assign({}, whole, Dues.pageOfParties(matched, pageLimit.firstPageOf(req.query, DUES_PAGE_DEFAULT, DUES_PAGE_MAX), req.query.after)));
   } catch (err) {
@@ -1215,8 +1215,8 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       const books = await require('../lib/bank-open').openDocuments(handle, entity, { names, currency: curOf(req), withCosts, chart: await S.accounts(handle, entity), shopDay: today(req) }); /* W-56: card_sales = what the card clearing ledger still holds, so a settlement with nothing open to clear is asked, not cleared */
       return { rows, names, books, me: await meName(req, handle, entity) };
     });
-    const R = require('../lib/rail'),
-      lvl = R.byLevel(levelOf(req), 'ask');
+    const rail = require('../lib/rail'),
+      lvl = rail.byLevel(levelOf(req), 'ask');
     const parties = [...out.names.values()]
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
@@ -1725,7 +1725,7 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), (req, res) => 
 router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
   try {
     const out = await M().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, by: byOf(req) });
-    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate });
+    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1736,7 +1736,7 @@ router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /eve
   try {
     const out = await M().post(ctx(req), req.books, req.body || {}, byOf(req));
     const kept = await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word: (req.body || {}).tax_invoice, out }]); /* W-42: the owner's word that the tax invoice is held is kept (who, when); said in the note when it is not */
-    res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
+    res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

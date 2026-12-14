@@ -43,14 +43,22 @@ const call = (port, p) => new Promise((done) => {
       const gold = JSON.parse(fs.readFileSync(GOLD, 'utf8'));
       ok('there is a golden of every request', Object.keys(gold).length === Object.keys(got).length, Object.keys(gold).join());
       /* PG-1 (4 Dec 2026): the answer gained the page facts (total · limit · more · next) and, on the finance views, groups. Strip exactly those keys and the money is STILL byte for byte the answer before the move. */
-      const PAGE_KEYS = ['total', 'limit', 'more', 'next', 'groups'];
-      const withoutPage = (text) => { try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !Array.isArray(o.parties)) return text; PAGE_KEYS.forEach((k) => { delete o[k]; }); return JSON.stringify(o); } catch (e) { return text; } };
+      const PAGE_KEYS = ['total', 'limit', 'more', 'next', 'groups', 'side_groups']; /* side_groups: the plain list's group nets, added with the dues-nets lane */
+      const withoutPage = (text) => { try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !Array.isArray(o.parties)) return text; PAGE_KEYS.forEach((k) => { delete o[k]; }); o.parties.forEach((row) => { delete row.owes_now; }); return JSON.stringify(o); } catch (e) { return text; } };
       Object.keys(got).forEach((u) => ok(u + ' answers byte for byte as before the move (less the page keys)', gold[u] && gold[u].status === got[u].status && gold[u].body === withoutPage(got[u].body), got[u].body.slice(0, 200)));
       const page = JSON.parse(got['/dues'].body);
       ok('/dues carries the page facts: total 2 parties · limit 100 · no more · no next', page.total === 2 && page.limit === 100 && page.more === false && page.next === null, JSON.stringify([page.total, page.limit, page.more, page.next]));
     }
     ok('the money is really there (not an empty page matching an empty golden)', JSON.parse(got['/dues'].body).parties.length === 2 && JSON.parse(got['/dues?side=customer'].body).parties[0].balance_minor > 0 && JSON.parse(got['/dues?side=supplier'].body).parties[0].balance_minor < 0 && JSON.parse(got['/dues?side=supplier'].body).parties.length === 1, got['/dues'].body.slice(0, 300));
     ok('the cost-blind reader gets no supplier money (the seat rule stays in the route)', JSON.parse(got['/dues (cost-blind reader)'].body).cost_hidden === true, got['/dues (cost-blind reader)'].body.slice(0, 200));
+    /* DUES NETS through a full read (the in-memory books): the three group nets add up to the whole-set total, and ?owing=1 narrows only the list */
+    const whole = JSON.parse(got['/dues'].body), heads = whole.side_groups;
+    ok('side_groups: rcv + adv + pay = the whole-set total_minor, one customer To collect and one supplier To pay', heads.rcv.count === 1 && heads.pay.count === 1 && heads.adv.count === 0 && heads.rcv.total_minor + heads.adv.total_minor + heads.pay.total_minor === whole.total_minor && heads.rcv.total_minor > 0 && heads.pay.total_minor < 0, JSON.stringify([heads, whole.total_minor]));
+    const owing = JSON.parse((await call(port, '/api/books/dues?owing=1')).text);
+    ok('?owing=1: the list is the customer who owes (total 1 of the 2), while total_minor, needs, aged_totals and side_groups stay the whole set', owing.total === 1 && owing.parties.length === 1 && owing.parties[0].party_id === RAVI && whole.total === 2 && owing.total_minor === whole.total_minor && JSON.stringify(owing.side_groups) === JSON.stringify(whole.side_groups) && JSON.stringify(owing.aged_totals) === JSON.stringify(whole.aged_totals) && JSON.stringify(owing.needs) === JSON.stringify(whole.needs), JSON.stringify([owing.total, whole.total]));
+    ok('every row carries owes_now: the customer who owes true, the supplier-only row false', whole.parties.every((row) => typeof row.owes_now === 'boolean') && whole.parties.find((row) => row.party_id === RAVI).owes_now === true && whole.parties.find((row) => row.party_id === ANAND).owes_now === false, JSON.stringify(whole.parties.map((row) => [row.party_id, row.owes_now])));
+    const ids = JSON.parse((await call(port, '/api/books/dues/ids?owing=1')).text);
+    ok('?owing=1 on /dues/ids hands out the same one party', ids.total === 1 && ids.ids[0] === RAVI, JSON.stringify(ids));
     const lib = require(path.join(H.API, 'lib', 'books-dues'));
     ok('the lib holds the one read, and the route calls it', typeof lib.read === 'function' && /Dues\.read\(/.test(fs.readFileSync(path.join(H.API, 'routes', 'books.js'), 'utf8')));
   } finally { cost.isCostBlind = realBlind; srv.close(); }
