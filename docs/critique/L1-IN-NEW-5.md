@@ -67,3 +67,11 @@ Q1 filed months: recompute or only name? (recommend name, count from the release
 ## Missed-sale rule, official text (cb-country, scratchpad/in-missed-sale-rule.md)
 Noticed later: declared in the return of the month noticed (s.39(9); GSTR-1 s.37(3)) with interest s.50(1) 18% a year from the day after the original due date (s.50(2)); last date 30 Nov after the FY or the annual return, earlier of the two (FA 2022 ss.102/103/105, in force 1 Oct 2022); three-year bar s.37(5)/s.39(11) separate. NOT confirmed: Finance Acts 2024-26 changes, Rule 88B, the GSTR-1 mechanism for an omitted invoice. The date and the 18% (from the pack) go in the FULL fix's sentence only, NOT in the interim.
 ## Interim built as its own PR (branch l1/gst-return-names-left-out-1214, from develop, no HC-4): key `typed_not_in_return`; a same-month sale and its reversal are BOTH named (entries 2, tax net 0); a failed read is { checked: false, null figures }.
+
+## Proof the full fix must carry (laptop2, 14 Dec, from Athi's question "do we have any measure to state that the values are correct?")
+1. The India circle scenario, with hand figures: a typed sale, a typed sale reversed in a LATER month, a typed credit note, a bank sale.
+2. ONE CHECK WITHOUT HAND FIGURES, per month and per head (CGST, SGST, IGST, cess), in minor units: output tax in the books = output tax in GSTR-3B + what `typed_not_in_return` names.
+   - The books side is read from the output-tax ledger accounts (trial balance or ledger route), NEVER through offrail-itc `noticeFor`: two readers of one query would agree with each other and prove nothing.
+   - After the full fix the last term is empty and absent, and the check must still hold. It stays as a standing check.
+   - Known today: October of the interim proof, 405.00 = 90.00 + 315.00 per head. Not yet shown for a month that holds only the later reversal.
+   - Settle and name before relying on it: reverse charge (GSTR-3B 3.1(d) sits beside 3.1(a)), entries typed straight to a tax account, payments and settlement of the tax, rounding of the return to whole rupees. A difference from one of these is shown by name, never absorbed in a tolerance.
