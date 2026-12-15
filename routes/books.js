@@ -2132,18 +2132,18 @@ router.get('/year/:fy/status', auth, moneyReader, on, ...checked('GET /year/:fy/
 router.get('/periods', auth, periodsReader, on, ...checked('GET /periods'), async (req, res) => {
   try {
     const e = ctx(req);
-    const fy = req.query.fy ? String(req.query.fy) : null;
-    const { rows, figures, setting, taxStates, trail, marks } = await withEntity(e, async (h) => {
-      const all = await S.periods(h, e, null),
-        books = await B.settingOf(h, e);
-      const figures = await S.periodFigures(h, e, null); /* every year: the books start and the lock line are read across years, whatever year the page asks */
+    const yearAsked = req.query.fy ? String(req.query.fy) : null;
+    const { rows, figures, setting, taxStates, trail, marks } = await withEntity(e, async (handle) => {
+      const all = await S.periods(handle, e, null),
+        books = await B.settingOf(handle, e);
+      const figures = await S.periodFigures(handle, e, null); /* every year: the books start and the lock line are read across years, whatever year the page asks */
       /* REP-69 A: the months are chosen by entries, not by an SV sum: a bank-fed client has income and no SV entry. ONE-FIGURE: a month's "sales" is the profit and loss's income for that month (its total_income_minor: the sales ledgers, before tax) — the entry totals the store sums carry the tax in them, so they only count the entries */
       const byMonth = new Map(all.map((item) => [item.fiscal_year + '|' + Number(item.period), item]));
       const withSales = !req.reads_money ? [] : figures.filter((x) => x.entries > 0 && byMonth.get(x.fiscal_year + '|' + x.period) && Number(x.period) >= 1);
-      const monthlyPl = await B.profitAndLossMonths(h, e, withSales.map((x) => { const month = byMonth.get(x.fiscal_year + '|' + x.period); return { from: booksEngines.ymd(month.start_date), to: booksEngines.ymd(month.end_date) }; })); /* ONE read of the lines for every month, the P&L engine once per month */
+      const monthlyPl = await B.profitAndLossMonths(handle, e, withSales.map((x) => { const month = byMonth.get(x.fiscal_year + '|' + x.period); return { from: booksEngines.ymd(month.start_date), to: booksEngines.ymd(month.end_date) }; })); /* ONE read of the lines for every month, the P&L engine once per month */
       withSales.forEach((item, n) => { item.sales_minor = Number(monthlyPl[n].total_income_minor || 0); item.profit_minor = Number(monthlyPl[n].profit_minor || 0); /* C-F-01: income less expenses, before tax, from the same P&L read: a month of rent and fees is a loss, not "no income" */ });
-      const marks = req.query.marks ? await require('../db').trySavepoint(h, () => require('../lib/books-period-choices').checkedByMonth(h, e, all, figures), null) : null; /* a read that fails inside the transaction is rolled back to its savepoint: the picker then names no count. ?marks=1: each month's checked n of m (review-mark's rule, one read) */
-      return { rows: all, figures, setting: books, taxStates: await P().returnStatesFor(h, e, books, all), trail: await S.lockTrail(h, e, fy), marks };
+      const marks = req.query.marks ? await require('../db').trySavepoint(handle, () => require('../lib/books-period-choices').checkedByMonth(handle, e, all, figures), null) : null; /* a read that fails inside the transaction is rolled back to its savepoint: the picker then names no count. ?marks=1: each month's checked n of m (review-mark's rule, one read) */
+      return { rows: all, figures, setting: books, taxStates: await P().returnStatesFor(handle, e, books, all), trail: await S.lockTrail(handle, e, yearAsked), marks };
     });
     /* the dates as dates ('YYYY-MM-DD'), never a Date through JSON — that is the day before, east of UTC */
     const dated = rows.map((item) => Object.assign({}, item, { start_date: booksEngines.ymd(item.start_date), end_date: booksEngines.ymd(item.end_date) }));

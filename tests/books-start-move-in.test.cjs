@@ -9,6 +9,7 @@
  * CARD      14-accounting/move-in-from-xero-quickbooks
  * Run: CB_ENGINES_DIR=../chitbridge-engines node tests/books-start-move-in.test.cjs
  */
+// @guard
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -24,8 +25,16 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
 (async () => {
   console.log('\n== books start on, through the Move-in screen ==');
   const X = H.load({});
-  if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); process.exit(1); }
+  if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); process.exitCode = 1; return; }
   const API = H.API;
+  /* the twins of store.keepLiveFrom / store.emptyFacts (lib/books-store-start.js; the SQL is not run here): T.chits (posting chits, created_at), T.entries, T.periods, T.signoffs (period_from) */
+  X.T.chits = []; X.T.signoffs = [];
+  X.store.keepLiveFrom = async (db, entity, ts) => { const row = X.T.setting.get(String(entity)); if (row && !row.live_from) row.live_from = new Date(ts).toISOString(); };
+  X.store.emptyFacts = async (db, entity, fromTs, toTs, newDay, oldDay) => {
+    const mine = X.T.entries.filter((x) => x.entity_id === entity), dayOf = (x) => String(x.posting_date).slice(0, 10);
+    return { chits: X.T.chits.filter((c) => c.created_at >= fromTs && c.created_at < toTs).length, entries_in_window: mine.filter((x) => dayOf(x) >= newDay && dayOf(x) < oldDay).length, opening: mine.filter((x) => Number(x.period) === 0).length,
+      closed: X.T.periods.filter((x) => x.entity_id === entity && Number(x.period) >= 1 && x.status !== 'open').length, signed_off: X.T.signoffs.filter((x) => x.period_from < oldDay).length };
+  };
   const BF = require(path.join(API, 'lib', 'books-backfill'));
   const BS = require(path.join(API, 'lib', 'books-start'));
   const K = require(path.join(API, 'lib', 'books-hooks'));
@@ -56,7 +65,6 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   const changes = [];
   X.store.logChange = async (h, entity, row) => { changes.push(row); };
   X.T.setting.set(SHOP, lived());
-  X.T.chits = []; X.T.signoffs = [];
   const asked = '2025-07-01';
   e = await refusalOf(async () => { X.T.chits.push({ created_at: '2025-09-01T00:00:00.000Z' }); await BF.lowerForMoveIn(SHOP, asked, SHOP); });
   ok('a bill in the window: refused, nothing moved (the sweep would post it twice)', e && e.code === 'BOOKS_START_CHITS' && X.T.setting.get(SHOP).enabled_at === LIVE && !X.T.setting.get(SHOP).live_from && changes.length === 0, e && e.message);
@@ -143,5 +151,5 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   ok('the import without the confirm sentence is refused BOOKS_START_UNCONFIRMED (nothing lowered)', unconfirmed && unconfirmed.code === 'BOOKS_START_UNCONFIRMED', unconfirmed && unconfirmed.message);
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((error) => { console.log('   FAIL threw: ' + (error && error.stack || error)); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((error) => { console.log('   FAIL threw: ' + (error && error.stack || error)); process.exitCode = 1; });
