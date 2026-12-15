@@ -1,5 +1,6 @@
+// @guard
 'use strict';
-// Runnable spec: `node tests/test_governance.js`. Plain node assert — no jest needed.
+// Runnable spec: `node tests/governance-resolver.test.cjs` (was tests/test_governance.js, which no CI step ran: its name escaped the enrolment guard). Plain node assert — no jest needed.
 // Mirrors the GV-01..GV-14 acceptance set. Exit code 0 = all green.
 
 const assert = require('assert');
