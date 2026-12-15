@@ -62,6 +62,14 @@ async function shopWithInvoice(tag, basis) {
       (answer.boxes || []).forEach((b) => expect((b.accounts_n === null) === !!noteAbout(answer, b.code), 'box ' + b.code + ': a note exactly when its lines were hidden (accounts_n ' + b.accounts_n + ', split_ok ' + b.split_ok + ')'));
       return 'G1 2000 · lines ' + (g1.accounts || []).length + ' summing ' + shown;
     });
+    await kase('G1-CASH-PAID', 'cash basis, the A$110.00 invoice paid in full on 10 Oct: G1 11000, 1A 1000, box 9 1000; every box ties, its lines add to it, no note on any box', async () => {
+      const w = await shopWithInvoice('d', 'cash');
+      ok(await j('/api/books/payments', { method: 'POST', token: w.shop.token, body: { party_id: w.party, direction: 'in', amount_minor: 11000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: '2026-10-10', client_ref: RUN + 'pd', acknowledge: true } }), 'A$110.00 received');
+      const answer = await w.read();
+      [['G1', 11000], ['1A', 1000], ['9', 1000], ['1B', 0]].forEach(([code, hand]) => expect(Number((boxOf(answer, code) || {}).amount_minor) === hand, 'box ' + code + ' hand ' + hand + ', got ' + JSON.stringify((boxOf(answer, code) || {}).amount_minor)));
+      (answer.boxes || []).forEach((b) => expect(b.split_ok === true && !noteAbout(answer, b.code) && (b.accounts || []).reduce((sum, item) => sum + Number(item.amount_minor || 0), 0) + Number(b.accounts_more_amount_minor || 0) === Number(b.amount_minor), 'box ' + b.code + ' must tie to its lines with no note: ' + JSON.stringify(b)));
+      return 'G1 11000 · 1A 1000 · 9 1000 · every box ties';
+    });
     await kase('G1-ACCRUAL', 'accrual shop, the same invoice: G1 11000, its lines add up to 11000, no note', async () => {
       const w = await shopWithInvoice('c', 'accrual');
       const answer = await w.read(), g1 = boxOf(answer, 'G1');
