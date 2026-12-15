@@ -75,7 +75,7 @@ async function ledgerOn(M) {
   const on = await call(ownerOf(M), 'POST', '/api/books/enable', { body: {} });
   ok('the ledger of ' + M.tag + ' is on', on.status === 200, JSON.stringify(on));
 }
-const day = shopToday();
+const day = shopToday('Australia/Sydney');
 let n = 0;
 const body = (extra) => Object.assign({ kind: 'expense', class: 'bank_charges', amount_minor: 1500, paid_from: 'bank', narration: 'ACCOUNT SERVICE FEE', date: day, client_ref: RUN + '-' + (++n) }, extra);
 /** the trial balance as { code: dr - cr }, zero rows dropped, read by `who` (owner, or an adviser/auditor through the grant) */

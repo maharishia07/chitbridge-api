@@ -73,7 +73,7 @@ async function call(who, method, route, opts) {
 }
 const give = (P, M, extra) => call(ownerOf(M), 'POST', '/api/books-grants', { body: Object.assign({ grantee: P.id, purpose: 'bank reconciliation', consent: true }, extra) });
 const adv = (who, M, method, route, body) => call(who, method, '/api/books' + route, { member: M.id, role: 'adviser', body });
-const day = shopToday();
+const day = shopToday('Australia/Sydney');
 const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
 const ref = (n) => 'bank:' + FP + '-' + n;
 /** the card settlement as the Bank sheet's adapter sends it (cap-bank-post.js bodyOf): contra, amount the bank figure, fee the NET of its tax, fee_tax_minor the tax inside */

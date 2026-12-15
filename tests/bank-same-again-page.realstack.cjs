@@ -54,7 +54,7 @@ async function call(who, method, route, body) {
   try { out = await res.json(); } catch (_) { out = null; }
   return { status: res.status, body: out };
 }
-const day = shopToday('Australia/Sydney'); /* the shop is AU / Australia/Sydney (see bank-same-again.realstack.cjs): shopToday() alone is Asia/Kolkata's day */
+const day = shopToday('Australia/Sydney'); /* the shop is AU / Australia/Sydney (see bank-same-again.realstack.cjs): a bare shopToday call is Asia/Kolkata's day */
 const LINES = [{ date: day, narration: 'Customer C', credit_minor: 50000, debit_minor: 0 }];
 const REFS = ['bank:' + 'b'.repeat(23) + '0-1'];
 const money = (minor) => ({ amount_minor: minor, currency: 'AUD' });

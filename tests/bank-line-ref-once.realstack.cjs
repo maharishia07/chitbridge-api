@@ -64,7 +64,7 @@ async function call(who, method, route, body) {
   try { out = await res.json(); } catch (_) { out = null; }
   return { status: res.status, body: out };
 }
-const day = shopToday();
+const day = shopToday('Australia/Sydney');
 const yesterday = new Date(Date.parse(day + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
 const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
 const LINE = 'bank:' + FP + '-1';

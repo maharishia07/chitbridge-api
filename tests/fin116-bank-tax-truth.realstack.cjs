@@ -20,7 +20,7 @@ const { DB, j, ok, kase, expect, freshShop, finish } = H;
 
 const RUN = 'f116' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' } };
-const DAY = shopDayAt(-1);
+const DAY = shopDayAt(-1, 'Australia/Sydney');
 let pg = null, shop = null;
 
 /** a bank charge as the Bank sheet sends it: the flat body, `amount_minor` the NET */

@@ -52,7 +52,7 @@ async function call(who, method, route, body) {
   try { out = await res.json(); } catch (_) { out = null; }
   return { status: res.status, body: out };
 }
-const day = shopToday();
+const day = shopToday('Australia/Sydney');
 const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
 const ref = (n) => 'bank:' + FP + '-' + n;
 const stored = (M, like) => withEntity(M.id, (h) => h.query(

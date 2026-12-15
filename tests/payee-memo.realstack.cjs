@@ -67,7 +67,7 @@ async function call(who, method, route, body) {
   try { out = await res.json(); } catch (_) { out = null; }
   return { status: res.status, body: out };
 }
-const day = shopToday();
+const day = shopToday('Australia/Sydney');
 const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
 const ref = (n) => 'bank:' + FP + '-' + n;
 const linesOf = (M, entryId) => withEntity(M.id, (h) => h.query('SELECT dr_minor::bigint AS dr, cr_minor::bigint AS cr FROM journal_line WHERE entity_id = $1 AND entry_id = $2 ORDER BY line_no', [M.id, entryId])).then((r) => r.rows.map((x) => ({ dr: Number(x.dr), cr: Number(x.cr) })));
