@@ -215,11 +215,13 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
       const asked = ok(await close(shop, shop.nov, { client_ref: clientRef }), 'press').b;
       expect(asked.needs_confirm === true, 'no list: ' + JSON.stringify(asked).slice(0, 200));
       expect((await closes(pg, shop)) === 0, 'the press wrote a close');
+      expect((await ret(shop, shop.nov)).periods.every((p) => !p.closed), 'the press closed a month');
       const done = ok(await close(shop, shop.nov, { client_ref: clientRef, sweep: true, through: shop.nov }), 'confirm').b;
       expect(done.needs_confirm !== true && (done.closed || []).length === 2, 'the confirm was answered from the press: ' + JSON.stringify(done).slice(0, 300));
-      expect((await closes(pg, shop)) === 2, 'closes after the confirm: ' + (await closes(pg, shop)));
+      const states = (await ret(shop, shop.nov)).periods.filter((p) => p.closed).map((p) => p.period);
+      expect(states.indexOf(shop.oct) >= 0 && states.indexOf(shop.nov) >= 0, 'closed after the confirm: ' + JSON.stringify(states)); /* a month with nothing to set off posts no entry, so the state is read, not counted */
       const again = ok(await close(shop, shop.nov, { client_ref: clientRef, sweep: true, through: shop.nov }), 'retry');
-      expect((await closes(pg, shop)) === 2, 'a retry wrote another close: ' + said(again));
+      expect(again.status === 200 && again.b.needs_confirm !== true && (await closes(pg, shop)) === 0, 'a retry wrote another close: ' + said(again));
       return 'press quiet, confirm closed 2, retry quiet';
     });
 
