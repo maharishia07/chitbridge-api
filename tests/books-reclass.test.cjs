@@ -29,7 +29,7 @@ const SHOP = 'bbbbbbbb-6666-4111-8111-161216121612';
   const bank = chart().find((a) => a.role === 'bank') || chart().find((a) => a.role === 'cash');
   ok('the AU chart has a non-current assets group, an expense group and a bank ledger', !!(assets && expenses && bank), JSON.stringify([assets && assets.name, expenses && expenses.name, bank && bank.role]));
   const mystery = await X.B.addAccount(null, SHOP, { name: 'Imported Mystery', parent_id: assets.account_id, by: SHOP });
-  const journal = (date, amount) => X.B.postEntry(X.db, SHOP, { type: 'journal', date, narration: 'mystery', lines: [{ account: mystery.code, dr: amount }, { account: bank.code, cr: amount }] });
+  const journal = (date, amount) => X.B.postEntry(X.db, SHOP, { type: 'manual', owner: true, date, currency: 'AUD', narration: 'mystery', source_ref: 'k:' + date + ':' + amount, lines: [{ account: mystery.code, dr: amount }, { account: bank.code, cr: amount }] });
   await journal('2026-11-05', 1000);
   CLOCK.set('2026-12-10T02:00:00Z');
   await journal('2026-12-20', 200);
