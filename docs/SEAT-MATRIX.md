@@ -33,7 +33,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /pl` | Profit and loss over a range inside one financial year (owner, auditor) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
 | `GET /bs` | The balance sheet as at a day (owner, auditor) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
 | `POST /payments/preview` | What a payment would settle, nothing written | yes | yes | yes | yes | - | - | auth > noKey > on |
-| `POST /payments` | Record a payment in or out, settling bills oldest first or as named | yes | money in | money in | - | door | - | auth > noKey > editor > payOut > onceOnly > on |
+| `POST /payments` | Record a payment in or out, settling bills oldest first or as named (a bank line, client_ref bank:..., sent again: the same body replays; another day, amount or bills is 409 EVENT_REF_REUSED; a body that names no bills and not allocate none, such as oldest first, is a doubt and also 409 on retry; money kept on account and settled in Dues since is 409 "already in the books"; each bill line carries amount_minor as a whole JSON number above 0: text, 0, a minus amount and a missing amount are each 422 in words) | yes | money in | money in | - | door | - | auth > noKey > editor > payOut > onceOnly > on |
 | `GET /payments/:id/advice` | The payment advice for one payment: whether it may be sent or shared, and the words | yes | yes | yes | yes | - | - | auth > noKey > on |
 | `GET /bank/rail` | The rail leg of the bank reconciliation: the shop's payments over a range of at most 400 days | yes | yes | - | - | reads | - | auth > moneyReader > on |
 | `POST /evidence` | Attach a receipt (JPEG, PNG or PDF by its bytes, at most 6 MB, add-only) to a posted entry of these books: the owner, an editor seat, or an adviser under a live grant (in the client books); nothing is stored on a refusal | yes | yes | yes | - | door | - | (contract) noKey > editor > on |
@@ -61,7 +61,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /opening` | Post the opening balances as one entry | yes | unless the owner asks to approve | - | - | - | - | auth > ownerOrAccountant > openingGate > on |
 | `POST /opening/preview` | The opening balances as the posting engine would see them: its own Difference, the bills against their control line, what would refuse; nothing is written | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /opening/replace` | Change the saved opening balances on a day: the old entries are reversed with the reason and the new rows posted, all or nothing | yes | - | - | - | - | - | (contract) owner > on |
-| `GET /opening` | Every live opening line of a day (the first day that has one when none is named), with the ledger, party, bill, who entered it and when | yes | - | - | - | reads | reads | (contract) owner > on |
+| `GET /opening` | Every live opening line of a day (the first day that has one when none is named), with the ledger, party, bill, who entered it and when; by_account is the net of the party-less lines of each ledger, not the total of a control account | yes | - | - | - | reads | reads | (contract) owner > on |
 | `GET /opening/years` | Each financial year's opening and carry, read from the year close; the carried-out total set beside the next year's opening (nothing stored, nothing typed) | yes | - | - | - | reads | reads | (contract) owner > on |
 | `POST /move-in/preflight` | Read a file from another system and guess its columns, nothing written | yes | - | - | - | - | - | auth > owner > on |
 | `POST /move-in/preview` | What importing the file would add, merge, skip or hold | yes | - | - | - | - | - | auth > owner > on |
@@ -101,7 +101,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /depreciation/schedule` | The depreciation to a day per asset and class, posting nothing | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /depreciation/run` | Post the depreciation to a day (a month end; the year end when left out) from the register | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /closing-stock` | Post the closing stock, by hand or valued from the stock ledger | yes | - | - | - | - | - | (contract) owner > on |
-| `POST /gst/close` | Close the GST month: utilise the credit and show what is payable | yes | - | - | - | - | - | (contract) owner > on |
+| `POST /gst/close` | Close the GST month: utilise the credit and show what is payable; a pack that closes in order asks first (needs_confirm), then sweep:true with through:<period> closes the earlier open periods oldest first | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /gst/pay` | Record the GST payment for a month | yes | - | - | - | - | - | (contract) owner > on |
 | `GET /returns` | The shop's own tax return read from the books for one period | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `POST /loans` | Take a loan | yes | - | - | - | - | - | (contract) owner > on |

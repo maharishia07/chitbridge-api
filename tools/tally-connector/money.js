@@ -1,4 +1,4 @@
-/* ADOPTED from chitbridge-engines v1.110.0 · money · sha256 0137a6afb47b46ceca304c687a3d3fc20fd60652719d02887abd9f2128219d39 — DO NOT EDIT HERE. Change it in chitbridge-engines, release a version, then run tools/adopt.cjs. */
+/* ADOPTED from chitbridge-engines v1.149.0 · money · sha256 193c3de190eed8f145fb6d1105033b394a2ca894cb3508d3b88d8f5265750a9b — DO NOT EDIT HERE. Change it in chitbridge-engines, release a version, then run tools/adopt.cjs. */
 /* chitbridge-engines · money. Edited ONLY in chitbridge-engines/src/money.js; every platform adopts a released version of it. */
 /*
  * OWNS      the one money type: an amount with its currency (the value type, ISO 4217 list and minor units, plus/minus/compare/times/allocate/round/format, assertMoneyShape), the one rounder and the one price reader; never converts
@@ -17,41 +17,7 @@
    * on an amount, or a bare amount in a new column or json slot is a defect. Enforced TODAY in this repo: tests/money-ops.test.js (the value type, the ISO list, assertMoneyShape). Planned, NOT yet in place: tests/money-no-arithmetic.test.cjs widened (api, from slice 7), schema-lint R9 (api, from slice 3a/6) and the unchecked-operations ratchet (from slice 7). (CUR-1 slice 1: the value type is the section "THE VALUE TYPE" at the end of this file; the
    * operators carry the names plusMoney, minusMoney, compareMoney, timesMoney, allocate, roundMoney, formatMoney so no existing function changes.)
    *
-   * The older text, kept: an amount is never a bare number.
-   *
-   * Athi, 2026-07-31: "The product price cannot be currency-less. Assume someone spoofs the currency, everything is
-   * going for a toss."
-   *
-   * The exposure was never spoofing. Every price in this codebase is a bare number whose denomination is resolved LIVE
-   * from `identities.currency_code` at read time — so an entity editing its own currency setting silently redenominates
-   * every price it has ever published. Nothing is rewritten and nothing logs. This module makes the denomination travel
-   * WITH the amount, so meaning is fixed at write time instead of inferred at read time.
-   *
-   *   { "amount": 3290, "currency": "INR" }
-   *
-   * ── THE RULES, and why each is shaped this way ──────────────────────────────────────────────────────────────────
-   *
-   * 1. IT NEVER CONVERTS. There is no rate table here and no function that takes one. Conversion is a presentation act
-   *    or an ERP act; a converted number must never reach a minted record. If you find yourself wanting `convert()`,
-   *    what you want is a display overlay in the UI — see BACKLOG-currency-governance.md OPEN 3.
-   *
-   * 2. `read()` NEVER INVENTS A CURRENCY. A bare legacy number can only be read by passing the currency to assume, and
-   *    the result is flagged `assumed: true` so a caller can tell an inferred denomination from a declared one. There
-   *    is no default. A module-level fallback here would recreate the exact bug this module exists to end.
-   *
-   * 3. `amountOf()` RETURNS null FOR ABSENT, NEVER 0. The prevailing idiom in the front end is `+d.price || 0`, which
-   *    turns an unreadable price into a FREE PRODUCT rather than an error — silent, and correct-looking on the page.
-   *    Returning null forces the caller to decide. Zero is a price; absent is not.
-   *
-   * 4. `sum()` REFUSES MIXED CURRENCIES. The network-order path aggregates items across several stores, which may be
-   *    in different countries. Today `items.reduce((s,i) => s + i.price*i.qty, 0)` will happily add INR to AED and
-   *    produce a confident wrong number. This is a LATENT bug that the money type makes visible; sum() throws instead.
-   *
-   * ── PRECISION — a deliberate non-change ─────────────────────────────────────────────────────────────────────────
-   * Amounts stay JS numbers in MAJOR units, exactly as today. Floats are a genuine hazard for money and integer minor
-   * units are the correct long-term answer (it is what Medusa does) — but changing precision AND adding currency in one
-   * migration means a failure could come from either, and neither is separately reversible. One change at a time.
-   * Rounding is centralised in `round2()` so the eventual switch has one place to happen.
+   * The older text (the rules: never converts, read() never invents a currency, amountOf() returns null for absent, sum() refuses mixed currencies; the precision decision) lives in docs/MONEY-ORIGINS.md.
    */
 
   const SHAPE = '{ amount: <number>, currency: "XXX" }';
@@ -129,7 +95,7 @@
    *   read(3290)                                     → throws  (no currency to assume; never guesses)
    */
   function read(text, opts = {}) {
-    if (text === null || text === undefined || (typeof text === 'string' && text.trim() === '')) return null; /* blank, '' or '   ' is no amount, never 0 (VERIFY-TAX-01 row 8) */
+    if (isBlankFigure_(text)) return null; /* blank, '' or '   ' is no amount, never 0 (VERIFY-TAX-01 row 8) */
     if (isMoney(text, { stored: !!opts.stored })) return { amount: text.amount, currency: text.currency };
 
     // A legacy bare number (or a numeric string from a form field).
@@ -235,20 +201,7 @@
     return `${m.currency} ${m.amount.toLocaleString(opts.locale || 'en-US', { minimumFractionDigits: 0, maximumFractionDigits: dp })}`;
   }
 
-  /**
-   * amountOfLoose(v) → the NUMBER, or NaN when there is no readable price. Never throws.
-   *
-   * ⚠ USE ONLY WHERE THE CURRENCY IS ALREADY KNOWN TO BE UNIFORM — in practice, when every row came from ONE entity's
-   * catalogue (`WHERE entity_id = $1`), because an entity owns exactly one currency. There the denomination is a
-   * constant, the arithmetic is safe, and the currency is attached once at mint.
-   *
-   * DO NOT use it to total across entities. The network-order path aggregates items from several stores, which may sit
-   * in different countries; there the currency is NOT constant and `sum()` — which refuses to mix — is the right tool.
-   *
-   * It returns NaN rather than null on purpose: the call sites it replaces already test `Number.isFinite(price)` and
-   * reject, so a missing price keeps failing exactly as loudly as it did before. This function changes what shapes are
-   * READABLE, and nothing else. That is the whole point of a migration reader.
-   */
+  /** amountOfLoose(v) → the NUMBER, or NaN when there is no readable price; never throws. ⚠ Only where the currency is already uniform (one entity's catalogue); never total across entities (use sum()). Full text: docs/MONEY-ORIGINS.md. */
   function amountOfLoose(v) {
     /* ⭐ READS THROUGH priceOf (SPEC-money-one-reader.md step 3) — one reading of every stored shape, so this and the
      counter and the storefront cannot disagree again. It keeps ITS contract (NaN for "no price", which its 19 callers
@@ -258,27 +211,7 @@
     return p === null ? NaN : p;
   }
 
-  /**
-   * ── STAMPING ON WRITE — where a price ACQUIRES its currency ─────────────────────────────────────────────────────
-   *
-   * Athi, 2026-08-05: *"we don't need to worry about migration — clear the database, create new data, and it should
-   * follow the strategy we defined."*
-   *
-   * Right call, and it removes the migration's one unverifiable assumption (that an entity's CURRENT currency is what
-   * its historical prices were written in). But it only holds if new data is born correct, and until now nothing
-   * stamped: `money.make()` existed and was called by no write path in the codebase.
-   *
-   * ── THE ANTI-SPOOF PROPERTY, and why it is a shape rather than a check ─────────────────────────────────────────
-   *
-   * The currency is taken from the OWNING ENTITY, never from the request. A caller that cannot choose a currency has
-   * nothing to spoof, so the guarantee comes from what the function accepts rather than from validation that someone
-   * could later relax.
-   *
-   * One necessary exception, and it is not a hole: a client that READS an item, edits it and writes it back will send
-   * the price as `{amount, currency}` — the shape it just read. Rejecting that outright would break every round-trip
-   * edit. So a money value is accepted ONLY when its currency already equals the entity's. A DIFFERENT currency is
-   * refused, which is precisely the spoof case.
-   */
+  /** STAMPING ON WRITE: the currency is taken from the OWNING ENTITY, never from the request (the anti-spoof shape); the full text is in docs/MONEY-ORIGINS.md. */
 
   /** Keys treated as prices. Explicit rather than pattern-matched — a new price field is a deliberate addition. */
   const PRICE_KEYS = ['price', 'price_min', 'price_max'];
@@ -312,29 +245,7 @@
         e.status = 409;
         throw e;
       }
-      /**
-       * ⭐⭐ PROVENANCE SURVIVES THE STAMP — Athi, 2026-09-02: *"if it is gold bullion, then the price changes
-       * according to market rate, so how do we bring it here?"*
-       *
-       * ⚠️⚠️ THE SCREEN ALREADY STATED A RULE THE STORAGE COULD NOT KEEP. The Pricing panel says *"a
-       * market-referenced price without a reading date is a rumour — the same rule the availability engine applies
-       * to a stock figure"*, and `market-ref` / `exchange` have been offered in the registries all along. But a
-       * stamped price was `{amount, currency}` and nothing else, so the reading and its date were dropped on the
-       * way in. The vocabulary existed; the mechanism did not.
-       *
-       * ⭐ THE SAME SHAPE AS `avail`, DELIBERATELY. Stock is `{qty, source, as_of}` and a price read from a market
-       * is `{amount, currency, source, as_of}` — one rule, applied twice: **a number without a timestamp is not an
-       * answer.** A trader quoting bullion off the morning fix and one quoting a price typed in March are making
-       * different claims, and a total that cannot tell them apart is the kind of figure a dispute turns on.
-       *
-       * ⚠️ CARRIED, NEVER FETCHED. cap-definitions says it in the vocabulary itself: *"Recorded, never fetched live
-       * at seal — a chit whose total depends on someone else's page being up is a chit two parties can compute
-       * differently."* This function is the storage half of that decision and must never become a lookup.
-       *
-       * ⚠️ STRICTLY ADDITIVE. Absent provenance stays absent — no default source, no `as_of: now`. Stamping "now"
-       * on a number somebody typed would manufacture a reading that never happened, which is worse than no reading
-       * at all: the second is honest about what it does not know.
-       */
+      /* PROVENANCE SURVIVES THE STAMP (Athi, 2 Sep 2026): carried, never fetched, strictly additive; the full text is in docs/MONEY-ORIGINS.md. */
       const out = { amount: value.amount, currency: c };
       if (value.source != null && String(value.source).trim() !== '') out.source = String(value.source).slice(0, 120);
       if (value.as_of != null && String(value.as_of).trim() !== '') {
@@ -412,25 +323,7 @@
     return out;
   }
 
-  /**
-   * summarise(rows) — the shape every money summary should be built from.
-   *
-   * Athi, 2026-07-31, on a network holding INR + USD + AED: *"if different currencies are involved then we abruptly
-   * say so and show three different totals; if the request is to ignore currency and sum only the product, that can
-   * be done; otherwise if a conversion table is available we convert to the common currency used at network level.
-   * My only concern is it should not be summed under one currency."*
-   *
-   * So there are THREE legitimate modes and the choice between them is a BUSINESS decision — this function does not
-   * make it. It returns the facts a caller needs to choose, and makes the wrong answer unavailable rather than merely
-   * discouraged: there is no field here that holds a cross-currency total.
-   *
-   *   mode 1 · split      → `by_currency[]`, already computed. The default, and always safe.
-   *   mode 2 · product    → not money at all; total the quantity axis instead (see scripts/money-4-mis.sql section B)
-   *   mode 3 · convert    → the caller supplies a DATED rate table and labels the result derived. Not done here,
-   *                         because a rate belongs to a feed with a timestamp, never to library code.
-   *
-   * `rows` are `{ value, currency }` — map your own column names in before calling.
-   */
+  /** summarise(rows) → the facts of a money summary, one total PER currency, never one across currencies; rows are { value, currency }. Why, and the three modes a business chooses from: docs/MONEY-ORIGINS.md. */
   function summarise(rows) {
     const list = rows || [];
     const nonMonetary = list.filter((item) => !item.currency).length;
@@ -823,6 +716,74 @@
     return operandOf_(amount).minor === 0;
   }
 
+  /* ⭐ THE MINOR-UNIT HELPERS (MONEY-STD swap plan P2; STRICT by default, { blank: 'zero' } is books rule MONEY-01 A19; the whole text is in docs/MONEY-ORIGINS.md). */
+  /** Is this figure blank (null, undefined, or text that is only spaces): no amount, never 0. */
+  function isBlankFigure_(value) {
+    return value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
+  }
+  /** One row figure: a number, plain-decimal text (a pg bigint) or a bigint; blank reads 0 ONLY with { blank: 'zero' }; anything else (boolean, array, object, NaN, 0x10) is MONEY_AMOUNT_INVALID, never 0. */
+  function minorFigureOf_(value, opts) {
+    if (isBlankFigure_(value) && opts && opts.blank === 'zero') return 0;
+    const figure = typeof value === 'string' ? numberOfText_(value) : typeof value === 'number' || typeof value === 'bigint' ? Number(value) : NaN;
+    if (!Number.isFinite(figure)) throw moneyError_('MONEY_AMOUNT_INVALID', 422, `A minor-unit figure is not a number (${String(value).slice(0, 20)}); it is not read as 0.`);
+    return figure;
+  }
+  /** The ONE row-currency check of every minor-unit helper: a row (or operand) that carries a currency must match; a row with no currency field passes. A currency given: any other carried code is MONEY_CURRENCY_MISMATCH. None given (reserved for the whole-unit form, which the next PR adds; no caller here passes none): the carried codes must be listed codes, all one code, and carried by every row or by none. */
+  function assertRowCurrency_(rows, currency) {
+    const carried = rows.map((row) => (row !== null && typeof row === 'object' ? row.currency : undefined)).filter((code) => code !== undefined && code !== null);
+    const codes = new Set(carried.map((code) => (currency === undefined ? strictCurrency_(code) : code)));
+    const wrong = currency === undefined ? codes.size > 1 || (carried.length > 0 && carried.length < rows.length) : [...codes].some((code) => code !== currency);
+    if (wrong) throw moneyError_('MONEY_CURRENCY_MISMATCH', 409, 'These rows are not all in ' + (currency || 'one currency') + ': ' + (codes.size > 1 || currency ? [...codes].join(', ') : 'some carry a currency and some do not') + '.');
+  }
+  function minorPair_(first, second, currency, opts) {
+    strictCurrency_(currency);
+    assertRowCurrency_([first, second], currency);
+    return [makeMinor(minorFigureOf_(first, opts), currency), makeMinor(minorFigureOf_(second, opts), currency)];
+  }
+  /** sumMinor(list, currency[, pick[, opts]]) → the rows' amounts added in one currency, a whole integer; pick(row) reads a row's figure (default: the row is the figure); an empty list is 0; a row that carries a different currency refuses MONEY_CURRENCY_MISMATCH, a row with no currency field sums. */
+  function sumMinor(list, currency, pick, opts) {
+    strictCurrency_(currency);
+    assertRowCurrency_(list || [], currency);
+    return (list || []).reduce((total, item) => plusMoney(total, makeMinor(minorFigureOf_(pick ? pick(item) : item, opts), currency)), makeMinor(0, currency)).amount_minor;
+  }
+  /** diffMinor(a, b, currency[, opts]) → a − b; addMinor → a + b; whole minor units, one currency. */
+  function diffMinor(first, second, currency, opts) {
+    return minusMoney(...minorPair_(first, second, currency, opts)).amount_minor;
+  }
+  function addMinor(first, second, currency, opts) {
+    return plusMoney(...minorPair_(first, second, currency, opts)).amount_minor;
+  }
+  /** compareMinor(a, b, currency[, opts]) → -1, 0 or 1, one currency: compareMinor(a, b, cur) > 0 reads "a is more than b". */
+  function compareMinor(first, second, currency, opts) {
+    return compareMoney(...minorPair_(first, second, currency, opts));
+  }
+  /** A figure as a safe whole number (no fraction, no overflow, -0 is 0), or MONEY_AMOUNT_INVALID. A blank ALWAYS refuses here, there is no option: a missing amount is asked for, never 0 (Athi, 14 Dec 2026). */
+  function wholeOf_(value) {
+    const figure = minorFigureOf_(value);
+    if (!Number.isSafeInteger(figure)) throw moneyError_('MONEY_AMOUNT_INVALID', 422, `A whole-unit figure is not a safe whole number (${String(value).slice(0, 20)}).`);
+    return figure + 0;
+  }
+  /** sumWhole(list[, pick]) → whole units added, no currency in: the CALLER asserts one currency, the helper checks whole numbers and overflow only, and refuses rows that carry two currencies or only some. An empty list is 0; a missing one refuses. */
+  function sumWhole(list, pick) {
+    if (!Array.isArray(list)) throw moneyError_('MONEY_AMOUNT_INVALID', 422, 'There is no list to add up; a missing list is not read as 0.');
+    assertRowCurrency_(list);
+    return list.reduce((total, row) => wholeOf_(total + wholeOf_(pick ? pick(row) : row)), 0);
+  }
+  /** diffWhole(a, b) → a − b and addWhole(a, b) → a + b in whole units, no currency in (the caller asserts one). */
+  function diffWhole(first, second) {
+    return wholeOf_(wholeOf_(first) - wholeOf_(second));
+  }
+  function addWhole(first, second) {
+    return wholeOf_(wholeOf_(first) + wholeOf_(second));
+  }
+  /** signMinor(x) → -1, 0 or 1; isZeroMinor(x) → a boolean. The zero test on a raw row figure ('0' === 0 and null === 0 are false): same strict reader, a blank refuses. */
+  function signMinor(figure) {
+    return Math.sign(wholeOf_(figure));
+  }
+  function isZeroMinor(figure) {
+    return wholeOf_(figure) === 0;
+  }
+
   /** The explicit rounding modes of timesMoney: half_away (D1, the default), toward_zero, away_from_zero. */
   const TIMES_MODES = {
     half_away: Math.round,
@@ -1063,6 +1024,15 @@
     lessThanMoney,
     greaterThanMoney,
     isZeroMoney,
+    sumMinor,
+    diffMinor,
+    addMinor,
+    compareMinor,
+    sumWhole,
+    diffWhole,
+    addWhole,
+    signMinor,
+    isZeroMinor,
     timesMoney,
     allocate,
     roundMoney,

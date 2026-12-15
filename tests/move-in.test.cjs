@@ -77,7 +77,7 @@ t('⭐ Xero: BANK → Bank Accounts (add, code kept); Sales is a merge on 4000; 
   const inv = byLine(pl, 11); assert.strictEqual(inv.action, 'add'); assert.strictEqual(inv.data.group_name, 'Inventory');   /* INVENTORY → the Inventory group; the pack's "Inventory on hand" is another name */
   const cogs = byLine(pl, 6); assert.strictEqual(cogs.action, 'add'); assert.strictEqual(cogs.data.group_name, 'Cost of Sales');
   const rent = byLine(pl, 9); assert.strictEqual(rent.action, 'merge'); assert.strictEqual(rent.data.code, '6010');
-  const trk = byLine(pl, 16); assert.strictEqual(trk.action, 'skip'); assert.ok(/No home for Xero type "TRACKING"/.test(trk.why), trk.why);
+  const trk = byLine(pl, 16); assert.strictEqual(trk.action, 'skip'); assert.ok(/No home for Xero type "MYSTERYTYPE"/.test(trk.why), trk.why);
   assert.deepStrictEqual(pl.counts, { add: 6, merge: 8, skip: 1, hold: 0 });
   assert.ok(/default tax GST on Income = Taxable supply 10% — not kept/.test(sales.data.note), sales.data.note);
 });
@@ -98,7 +98,7 @@ t('QBO Account List: A/R and A/P types ARE the control ledgers; Bank → add; No
   assert.strictEqual(byLine(pl, 2).action, 'add'); assert.strictEqual(byLine(pl, 2).data.group_name, 'Bank Accounts'); assert.strictEqual(byLine(pl, 2).data.source_code, null);
   assert.strictEqual(byLine(pl, 3).data.code, '1300'); assert.strictEqual(byLine(pl, 5).data.code, '2100');
   assert.strictEqual(byLine(pl, 4).action, 'add'); assert.strictEqual(byLine(pl, 4).data.group_name, 'Current Assets');   /* "Other Current Assets" — the report's plural (engines v1.38.1) */
-  assert.strictEqual(byLine(pl, 6).action, 'add'); assert.strictEqual(byLine(pl, 6).data.group_name, 'Current Liabilities');
+  assert.strictEqual(byLine(pl, 6).action, 'merge'); assert.strictEqual(byLine(pl, 6).data.code, '2200'); /* AU 1.0.11 move-in + 15 Dec 2026: QuickBooks' own GST control account, by name (NAME_ROLES) */
   assert.strictEqual(byLine(pl, 11).action, 'skip'); assert.ok(/No home for QuickBooks type "Non-Posting"/.test(byLine(pl, 11).why));
   const pl2 = planAU('accounts', { source: 'qbo', rows: rowsOf('accounts', 'qbo-accounts.csv').concat([{ line: 99, name: 'Advertising', type: 'Expenses' }]), world: WORLD() });
   assert.ok(/already on line 9 of this file/.test(byLine(pl2, 99).why));
@@ -228,7 +228,7 @@ t('dates and money: the readers refuse rather than guess', () => {
     const chart = await X.store.accounts(X.db, SHOP);
     const bank = chart.find((a) => a.name === 'Business Savings Account'); assert.ok(bank && /^15\d\d$/.test(bank.code), 'a bank ledger under Bank Accounts (15xx): ' + (bank && bank.code));
     assert.ok(chart.some((a) => a.name === 'Cost of Goods Sold' && /^5[1-9]\d\d$/.test(a.code)));
-    assert.strictEqual(out.rows.length, 1); assert.ok(/TRACKING/.test(out.rows[0].why));
+    assert.strictEqual(out.rows.length, 1); assert.ok(/MYSTERYTYPE/.test(out.rows[0].why));
     /* the same file again: everything is a merge or a skip, nothing is added twice (the names are there now) */
     const w2 = await MI.world(X.db, SHOP, 'accounts', setting);
     const pl2 = planAU('accounts', { source: 'xero', rows: rowsOf('accounts', 'xero-accounts.csv'), world: w2 });

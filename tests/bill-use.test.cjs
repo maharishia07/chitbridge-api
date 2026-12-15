@@ -71,6 +71,16 @@ const BROOM = { line_id: 'l2', particulars: 'Shop broom', quantity: 1, unit: 'pi
   wrote = [];
   const s2 = await BU.set(CUST, 'x', { use: 'resale' }, null, deps('accepted'));
   ok('once ACCEPTED it is settled: 409, nothing written', !s2.ok && s2.status === 409 && wrote.length === 0, JSON.stringify(s2));
+  /* ACC-226: an ACCEPTED bill whose purchase has not posted still takes the answer the books asked for (the kind of asset), never anything else */
+  wrote = [];
+  const a1 = await BU.set(CUST, 'x', { asset_class: 'plant' }, null, Object.assign(deps('accepted', { bill: 'asset' }), { posted: async () => false }));
+  ok('ACC-226 · accepted, nothing posted yet: the asset kind plant is taken (ok, one UPDATE of my copy, use.asset_class = plant, the bill\'s own choice kept)',
+    a1.ok && stored && stored.asset_class === 'plant' && stored.bill === 'asset' && wrote.length === 1, JSON.stringify([a1.ok, a1.status, stored, wrote.length]));
+  wrote = [];
+  const a2 = await BU.set(CUST, 'x', { asset_class: 'plant' }, null, Object.assign(deps('accepted', { bill: 'asset' }), { posted: async () => true }));
+  ok('ACC-226 · accepted AND posted: settled, 409, nothing written', !a2.ok && a2.status === 409 && wrote.length === 0, JSON.stringify(a2));
+  const a3 = await BU.set(CUST, 'x', { asset_class: 'plant', use: 'resale' }, null, Object.assign(deps('accepted', { bill: 'asset' }), { posted: async () => false }));
+  ok('ACC-226 · accepted, not posted, but a change of mind (use resale) is not the answer to the ask: 409, nothing written', !a3.ok && a3.status === 409 && wrote.length === 0, JSON.stringify(a3));
   const s3 = await BU.set(SHOP, 'x', { use: 'resale' }, null, { taxCopy: { copyOf: async () => copyOf([PAD]), billReceived: TC.billReceived }, withEntity: deps().withEntity });
   ok('the SELLER cannot say what the buyer\'s goods are for (not a bill they received): 409', !s3.ok && s3.status === 409, JSON.stringify(s3));
 
