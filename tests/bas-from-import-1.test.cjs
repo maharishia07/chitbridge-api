@@ -57,6 +57,11 @@ const run = async (cash, lines, extra) => {
   const kindOf = (id, cash) => MovedIn.classify(LINES.filter((line) => line.entry_id === id), kit, cash).kind;
   eq(['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9', 'E10'].map((id) => kindOf(id, false)), ['output', 'input', 'input', 'output', 'settlement', 'input', 'output', 'no_tax_line', 'undecided', 'shaped'], 'each entry by its counter lines (accrual)');
   eq(kindOf('E7', true), 'waiting', 'an invoice on the cash basis waits');
+  // an imported second bank account has no role of its own: the store marks it money when it sits in the group of a money ledger (is_money), so an ATO payment from it is a settlement, never a stock purchase
+  const roleless = (entry, key, dr, cr) => Object.assign(L(entry, key, dr, cr), { role: null, is_money: true });
+  eq(MovedIn.classify([L('X1', 'gst', 15, 0), L('X1', 'payg', 30, 0), roleless('X1', 'bank', 0, 45)], kit, false).kind, 'settlement', 'a payment to the tax office from a roleless bank account is a settlement');
+  eq(MovedIn.classify([L('X2', 'gst', 15, 0), roleless('X2', 'bank', 0, 15)], kit, false).kind, 'settlement', 'GST and a roleless bank account only: settledOf does not know the account, so this reader takes it out');
+  eq(MovedIn.classify([L('X3', 'gst', 0, 5), L('X3', 'sales', 0, 50), roleless('X3', 'bank', 55, 0)], kit, false).kind, 'output', 'a sale into a roleless bank account is output tax');
 
   let got = await run(false, LINES);
   eq([got.labels['1A'], got.labels['1B']], [3500, 2900], 'accrual 1A 35.00, 1B 29.00');
