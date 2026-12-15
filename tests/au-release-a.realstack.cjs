@@ -249,6 +249,18 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
       return 'refused';
     });
 
+    await kase('CS-8', 'the running month cannot be closed on an in-order pack: 422 PERIOD_NOT_ENDED, October (open, earlier) is NOT swept, nothing is written', async () => {
+      const shop = await octoberShop('u', 'accrual');
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Sydney' }); /* the shop's own day */
+      const running = await keyOf(shop, today);
+      const before = await closes(pg, shop);
+      const r = await close(shop, running);
+      expect(r.status === 422 && r.b && r.b.code === 'PERIOD_NOT_ENDED', 'asked for the running month: ' + said(r));
+      expect((await closes(pg, shop)) === before, 'a close was written');
+      const states = (await ret(shop, shop.oct)).periods.filter((p) => p.closed).map((p) => p.period);
+      expect(states.length === 0, 'October (or another month) was closed by the refused request: ' + JSON.stringify(states));
+      return 'refused before any sweep, October still open';
+    });
     await kase('CL-1', 'a month closed and paid in full reads closed, paid 10000 on 2026-11-05, still to pay 0, its figures as they were before the close', async () => {
       const shop = await newShop('n', 'cash');
       await sale(shop, '2026-10-05', 1000, 100, true, 'no');
