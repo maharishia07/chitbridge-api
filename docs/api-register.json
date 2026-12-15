@@ -5,8 +5,8 @@
   "routes": 717,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 717,
+  "partial": 1,
+  "meets": 716,
   "columns": {
    "strict_input": {
     "applies": 370,
@@ -52597,7 +52597,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2434,
-   "hash": "9d1ad769120ae534",
+   "hash": "775fa4df9680fb4a",
    "does": "A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).",
    "errors": {
     "count": 2,
@@ -52702,10 +52702,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-14 MSC-003 SHAPE FIX RE-SIGN at 9d1ad769120ae534 (head 6d4fd8a57 plus the shapes edit; hash moved by the shapes file only, register 13/13): the closed nodes still_to_pay_rcm_minor, rcm_minor and cash_minor named heads with the wrong keys (gst_minor, vat_minor, cgst_minor ... for the first; vat only, required, for the other two, from a UAE recording) while the server answers PLAIN heads: minorByHead(setOff, key, rcmHeadsOf(pack), currency, '') and reverseChargeStill map[head]. Derived by loading every pack of engines.packs().PACKS and keeping the taxHeads whose taxLedgers entry has an rcm role: IN cgst, sgst, igst (cess rcm null), AE vat; AU, SG, MY, US, JP, NZ none (an empty object). The three nodes now list cgst, sgst, igst, vat (numbers, optional, no required), so an India close keeps its heads under OUTPUT_ALLOWLIST=enforce. by_account (opening) has no closed shape and months_due (statement-files) is integer or null as monthsDueOf returns: no guess there. FIELDS row 86 said the head map of every paid figure was `<head>_minor`; it now says still_to_pay_rcm_minor is the plain head. No code change. | prior: cb-api 2026-12-14 MSC-003 RE-SIGN at cc8bb9a545876a3a (head 2d07627d6 plus my shape line; hash moved, register 13/13 true): git diff origin/develop...HEAD read for lib/books-period.js, lib/books-period-carried.js, routes/books.js, books-contract.js, FIELDS.md. New answer key still_to_pay_rcm_minor { <head>: minor }, one key per reverse-charge head the pack names ({} for a pack with none), the SAME per-head figure the close already summed into still_to_pay_total_minor (stillRcm[head] is assigned once and added to the total, so the map and the total cannot disagree; no second sum), on the close answer and on the carried replay of a closed period (books-period-carried also less what was paid since). A replay of a close made before its figures were carried shows none: closedAnswer's strip list now includes still_to_pay_rcm_minor beside the other four, so no stale key leaks. The closed output shape had still_to_pay_minor but not the new key, so under enforce it would have been dropped: I added still_to_pay_rcm_minor (the same closed object of head figures) to api-output-shapes.json, optional. Body, statuses, codes unchanged. stage2 | prior: cb-api 2026-11-28 PR#1437 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the close carries pack_version and a repeat of a lodged close under another rules version answers the stored figures plus the optional pack_mismatch receipt (code BOOKS_PACK_VERSION_MISMATCH, registered, fixed shopkeeper sentence, no raw error text); pack_mismatch added to the output shape as an optional key; request body, gates and statuses unchanged. | re-signed 2026-11-30 PR#1565 (REQ-ACTION-GRANT): diff origin/main...HEAD read, handler text and operation unchanged; the hash moved only because the chain gate moved into lib/books-may.js (owner() now calls booksMay.ownerAct, ownerOrGrantUser calls booksMay.grantReadAct, memberOnly takes MEMBER_WORDS). Gate decision proven equal old vs new over 160 cases (api key or not, 8 identities, GET/POST/PATCH/DELETE/HEAD, acting_bank_write on/off): 0 differences, no seat gains access; seat-matrix, role-matrix 755/0, books-grants-seats and api-problem-books-grants 544/0 run; 13 machine columns true",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "775fa4df9680fb4a"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-period.js"
    ],
