@@ -22,7 +22,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
 const API = path.join(__dirname, '..');
-const WEB = path.join(API, '..', 'chitbridge-web', 'public');
+const WEB = path.join(process.env.CB_WEB_REPO ? path.resolve(process.env.CB_WEB_REPO) : path.join(API, '..', 'chitbridge-web'), 'public'); /* CI checks the web out inside the workspace (CB_WEB_REPO); a SIT box lays it beside the api */
 const authPath = require.resolve(path.join(API, 'middleware', 'auth.js'));
 const { query, withEntity } = require(path.join(API, 'db'));
 const fakeAuth = async (req, res, next) => {
