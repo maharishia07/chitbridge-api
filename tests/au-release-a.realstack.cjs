@@ -181,7 +181,7 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
       const owed = Number(answers[1].still_to_pay_total_minor);
       expect(owed === 20000, 'owed ' + owed + ', hand 20000 (a closed unpaid October stays inside)');
       const again = await close(shop, shop.nov, { sweep: true, through: shop.nov });
-      expect(again.status === 200 && (await closes(pg, shop)) === (await closes(pg, shop)), 'retry ' + said(again));
+      expect(again.status === 200, 'retry ' + said(again));
       const before = await closes(pg, shop);
       await close(shop, shop.nov, { sweep: true, through: shop.nov });
       expect((await closes(pg, shop)) === before, 'a retry wrote another close');
@@ -209,6 +209,20 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
       return 'straight';
     });
 
+    await kase('CS-5', 'the press and the confirm use the SAME client_ref (as the page does): the press writes nothing under it, the confirm closes both months', async () => {
+      const shop = await twoMonths('o');
+      const clientRef = 'gstclose-' + shop.nov;
+      const asked = ok(await close(shop, shop.nov, { client_ref: clientRef }), 'press').b;
+      expect(asked.needs_confirm === true, 'no list: ' + JSON.stringify(asked).slice(0, 200));
+      expect((await closes(pg, shop)) === 0, 'the press wrote a close');
+      const done = ok(await close(shop, shop.nov, { client_ref: clientRef, sweep: true, through: shop.nov }), 'confirm').b;
+      expect(done.needs_confirm !== true && (done.closed || []).length === 2, 'the confirm was answered from the press: ' + JSON.stringify(done).slice(0, 300));
+      expect((await closes(pg, shop)) === 2, 'closes after the confirm: ' + (await closes(pg, shop)));
+      const again = ok(await close(shop, shop.nov, { client_ref: clientRef, sweep: true, through: shop.nov }), 'retry');
+      expect((await closes(pg, shop)) === 2, 'a retry wrote another close: ' + said(again));
+      return 'press quiet, confirm closed 2, retry quiet';
+    });
+
     await kase('CL-1', 'a month closed and paid in full reads closed, paid 10000 on 2026-11-05, still to pay 0, its figures as they were before the close', async () => {
       const shop = await newShop('n', 'cash');
       await sale(shop, '2026-10-05', 1000, 100, true, 'no');
@@ -220,6 +234,24 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
       expect(c.closed === true && Number(c.paid_minor) === 10000 && c.paid_on === '2026-11-05' && Number(c.still_to_pay_minor) === 0, 'closed_state ' + JSON.stringify(c));
       expect(boxOf(after, '1A') === boxOf(before, '1A') && Number(after.payable_minor) === Number(before.payable_minor), 'figures moved: ' + JSON.stringify([boxOf(before, '1A'), boxOf(after, '1A'), before.payable_minor, after.payable_minor]));
       return 'closed_state ' + JSON.stringify(c);
+    });
+    const closedMonth = async (tag, paidMinor) => {
+      const shop = await newShop(tag, 'cash');
+      await sale(shop, '2026-10-05', 1000, 100, true, tag + 'o');
+      const key = await keyOf(shop, '2026-10-15');
+      ok(await close(shop, key), 'close');
+      if (paidMinor) ok(await pay(shop, key, paidMinor, 'CL-' + tag + RUN, '2026-11-05'), 'pay');
+      return (await ret(shop, key)).closed_state || {};
+    };
+    await kase('CL-2', 'part paid: owed 10000, paid 4000 on 2026-11-05 reads paid 4000, still to pay 6000 (paid + still = the owed figure)', async () => {
+      const c = await closedMonth('p', 4000);
+      expect(c.closed === true && Number(c.paid_minor) === 4000 && c.paid_on === '2026-11-05' && Number(c.still_to_pay_minor) === 6000, 'closed_state ' + JSON.stringify(c));
+      return JSON.stringify(c);
+    });
+    await kase('CL-3', 'closed and unpaid: reads closed, paid 0, still to pay 10000', async () => {
+      const c = await closedMonth('q', 0);
+      expect(c.closed === true && Number(c.paid_minor) === 0 && Number(c.still_to_pay_minor) === 10000, 'closed_state ' + JSON.stringify(c));
+      return JSON.stringify(c);
     });
   } finally {
     await pg.end();
