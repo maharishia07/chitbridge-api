@@ -95,4 +95,4 @@ const run = async (cash, lines, extra) => {
   await require('../lib/books-store-movedin').movedInLines(fakeDb, 'shop', '2026-10-01', '2026-12-31', '50%_off');
   eq(seen[1].params[3], '50\\%\\_off%', 'the store reader: a % or _ in the prefix is escaped, never a wildcard');
   console.log('bas-from-import-1: ' + n + ' checks passed');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
