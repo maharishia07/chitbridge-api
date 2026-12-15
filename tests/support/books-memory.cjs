@@ -43,14 +43,6 @@ function create() {
       fy_start_month: s.fy_start_month || cur.fy_start_month || null /* ACC-468: like the real table, no month unless one was saved (never defaulted to April) */, functional_currency: s.functional_currency || 'INR', country: s.country || 'IN', pack_version: s.pack_version || (cur.country && s.country && cur.country !== s.country ? null : cur.pack_version) || null /* a version belongs to its country: a shop moved to another country does not keep the old one's */,
       enabled_at: cur.enabled_at || (s.enabled ? now() : null) /* the FIRST time it was switched on, kept (the real upsert's COALESCE) */ })); },
     async lowerStart(db, e, ts) { const s = T.setting.get(String(e)); if (!s || !s.enabled_at || new Date(s.enabled_at) <= new Date(ts)) return false; s.enabled_at = new Date(ts).toISOString(); return true; },
-    async keepLiveFrom(db, e, ts) { const s = T.setting.get(String(e)); if (s && !s.live_from) s.live_from = new Date(ts).toISOString(); },
-    /* the twin of store.emptyFacts: T.chits (posting chits, created_at), T.entries (posting_date, period), T.periods (status), T.signoffs (period_from) */
-    async emptyFacts(db, e, fromTs, toTs, newDay, oldDay) {
-      const inWin = (T.chits || []).filter((c) => c.created_at >= fromTs && c.created_at < toTs).length;
-      const mine = T.entries.filter((x) => x.entity_id === e);
-      return { chits: inWin, entries_in_window: mine.filter((x) => { const d = String(x.posting_date).slice(0, 10); return d >= newDay && d < oldDay; }).length, opening: mine.filter((x) => Number(x.period) === 0).length,
-        closed: T.periods.filter((p) => p.entity_id === e && Number(p.period) >= 1 && p.status !== 'open').length, signed_off: (T.signoffs || []).filter((x) => x.period_from < oldDay).length };
-    },
     async saveCheck(db, e, r) { const s = T.setting.get(String(e)); if (s) s.last_check = clone(r); },
     async accounts(db, e) { return clone(T.accounts.filter((a) => a.entity_id === e)).sort((a, b) => String(a.code).localeCompare(String(b.code))); },
     async freeRetiredRoles(db, e, codes) { return T.accounts.filter((x) => x.entity_id === e && x.role && codes.indexOf(String(x.code)) >= 0).map((x) => { const r = { account_id: x.account_id, code: x.code, role: x.role }; x.role = null; return r; }); }, async setSourceCode(db, e, id, code) { const a = T.accounts.find((x) => x.entity_id === e && x.account_id === id); if (!a) return false; a.source_code = String(code).trim().slice(0, 20); return true; },

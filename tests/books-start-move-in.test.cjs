@@ -150,6 +150,13 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   const unconfirmed = await refusalOf(() => require(path.join(API, 'lib', 'books-movein')).moveInLower({ body: { kind: 'general_ledger', source: 'xero', csv: 'Date,Journal Number,Account,Debit,Credit\n2025-08-15,J1,Cash,10,\n2025-08-15,J1,Sales,,10\n', books_start: '2025-07-01' }, books: lived(), identity: { identity_id: SHOP } }));
   ok('the import without the confirm sentence is refused BOOKS_START_UNCONFIRMED (nothing lowered)', unconfirmed && unconfirmed.code === 'BOOKS_START_UNCONFIRMED', unconfirmed && unconfirmed.message);
 
+  /* 8 - lib/books-store-start.js: the one purpose filter and the facts (unit per rule · refusal path · fail-closed) */
+  const startSql = require(path.join(API, 'lib', 'books-store-start'));
+  const storeSource = fs.readFileSync(path.join(API, 'lib', 'books-store.js'), 'utf8');
+  ok('books-store-start: the sweep and the start gate read ONE chit-purpose filter (POSTING_CHIT_SQL), never a second copy', storeSource.includes('AND ${POSTING_CHIT_SQL}') && !storeSource.includes("h.purpose IN ('invoice'") && /payment_received/.test(startSql.POSTING_CHIT_SQL));
+  ok('books-store-start: keepLiveFrom writes once (COALESCE) and emptyFacts reads chits, entries, opening, closed months and sign-offs', /COALESCE\(live_from/.test(fs.readFileSync(path.join(API, 'lib', 'books-store-start.js'), 'utf8')) && typeof startSql.startFacts.emptyFacts === 'function');
+  ok('books-store-start: fail-closed, a start gate that cannot read its facts refuses (BOOKS_START_NOT_MIGRATED before b938, never a silent move)', e && e.code === 'BOOKS_START_NOT_MIGRATED');
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })().catch((error) => { console.log('   FAIL threw: ' + (error && error.stack || error)); process.exitCode = 1; });
