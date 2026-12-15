@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/au-move-in-class-choice.test.cjs - MOVEIN-DEPRECIATN-1 / MOVEIN-TYPE-NAMES-1 (15 Dec 2026, AU pack 1.0.11, Athi: "make it a switch rather than changing the type completely, it can be corrected").
@@ -13,6 +14,7 @@ const assert = require('assert');
 const MI = require('../lib/move-in');
 const E = require('../lib/books-engines');
 const AU = require('../lib/reg-au');
+const CLASS = require('../lib/move-in-class');
 
 let pass = 0,
   fail = 0;
@@ -123,5 +125,37 @@ t('a type no map knows is still SKIPPED and said, never guessed', () => {
   assert.ok(/No home/.test(r.why));
 });
 
+console.log('\nlib/move-in-class.js · unit per rule');
+const OFFER = { default: 'operating_expenses', options: [{ group: 'operating_expenses', label: 'expense' }, { group: 'non_current_assets', label: 'reduces fixed assets' }] };
+const refusal = (reason) => Object.assign(new Error(reason), { refused: true });
+const DEPS = { badRequest: refusal, hold_: (line, what, code, sentence, data) => ({ line, what, action: 'hold', code, why: sentence, data }) };
+t('classChoice: an older pack with no choicesFor gives null (fail closed to the old behaviour)', () => {
+  assert.strictEqual(CLASS.classChoice({}, 'xero', 'Depreciation'), null);
+  assert.deepStrictEqual(CLASS.classChoice({ choicesFor: () => OFFER }, 'xero', 'Depreciation'), OFFER);
+});
+t('groupPick: no answer gives null; an offered class is returned and marked used', () => {
+  assert.strictEqual(CLASS.groupPick({ line: 2 }, OFFER, { code: '1', name: 'A' }, DEPS), null);
+  const row = { line: 2, answer: { action: 'group', ref: '1', value: 'non_current_assets' } };
+  assert.strictEqual(CLASS.groupPick(row, OFFER, { code: '1', name: 'A' }, DEPS), 'non_current_assets');
+  assert.strictEqual(row.answer.used, true);
+});
+t('groupPick refuses a class not offered, a changed file, and any answer when there is no choice (refusal path, fail closed)', () => {
+  const ask = (value, ref, choice) => () => CLASS.groupPick({ line: 2, answer: { action: 'group', ref, value } }, choice, { code: '1', name: 'A', what: 'A' }, DEPS);
+  assert.throws(ask('sales', '1', OFFER), /not one of the classes offered/);
+  assert.throws(ask('non_current_assets', '9', OFFER), /the file changed/);
+  assert.throws(ask('non_current_assets', '1', null), /not one of the classes offered/);
+});
+t('needsPick: no default waits; an expense default waits only for a contra name; a picked row never waits', () => {
+  assert.strictEqual(CLASS.needsPick({ default: null, options: OFFER.options }, null, 'X'), true);
+  assert.strictEqual(CLASS.needsPick(OFFER, null, 'Accumulated Depreciation'), true);
+  assert.strictEqual(CLASS.needsPick(OFFER, null, 'Depreciation expense'), false);
+  assert.strictEqual(CLASS.needsPick(OFFER, 'non_current_assets', 'Accumulated Depreciation'), false);
+  assert.strictEqual(CLASS.needsPick(null, null, 'X'), false);
+});
+t('holdForClass marks the fixed-asset side likely for a contra name and none otherwise', () => {
+  assert.strictEqual(CLASS.holdForClass(DEPS, 2, 'A', 'Xero', 'Depreciation', OFFER, 'Acc. Dep Plant').data.likely, 'non_current_assets');
+  assert.strictEqual(CLASS.holdForClass(DEPS, 2, 'A', 'Xero', 'Assets', { default: null, options: OFFER.options }, 'Thing').data.likely, null);
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
