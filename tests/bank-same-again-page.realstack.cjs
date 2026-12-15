@@ -113,7 +113,7 @@ async function main() {
         entry: { resolve: (line) => (known ? ((resolvedKnown = true), { ok: true, event: { type: 'payment_received', date: line.date, amount: line.credit_minor / 100, party: C.id }, amount_minor: line.credit_minor, open_bills: [] }) : { ok: true }) },
         project: {
           refsOf: () => REFS,
-          project: (lines) => ({ ok: true, currency: 'AUD', lines: lines.map((l, i) => ({ i, state: known && !resolvedKnown ? 'needs_you' : 'proposed', ready: !known || resolvedKnown, blockers: [], ref: REFS[i], entry: { lines: [] }, party: known ? knownParty : null, tax: null })), ledger: [], brs: null, totals: { entries: 1, in: money(50000), out: money(0), tax: money(0), from: day, to: day }, counts: { lines: 1, in_books: 0, proposed: 1, ready: 1, needs_you: 0 }, parties_to_create: [] })
+          project: (lines) => ({ ok: true, currency: 'AUD', lines: lines.map((l, i) => ({ i, state: known && !resolvedKnown ? 'needs_you' : 'proposed', ready: !known || resolvedKnown, blockers: [], ref: REFS[i], entry: known && !resolvedKnown ? null : { lines: [] }, party: known ? knownParty : null, tax: null })), ledger: [], brs: null, totals: { entries: 1, in: money(50000), out: money(0), tax: money(0), from: day, to: day }, counts: { lines: 1, in_books: 0, proposed: 1, ready: 1, needs_you: 0 }, parties_to_create: [] })
         }
       };
       const open = () => {
