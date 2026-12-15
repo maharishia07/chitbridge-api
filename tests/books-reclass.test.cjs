@@ -61,7 +61,7 @@ const SHOP = 'bbbbbbbb-6666-4111-8111-161216121612';
   const tbTotal = (tb) => JSON.stringify([tb.total_dr_minor, tb.total_cr_minor]);
   ok('trial balance Dr = Cr on both days, totals did not move', after.tbJan.total_dr_minor === after.tbJan.total_cr_minor && after.tbDec.total_dr_minor === after.tbDec.total_cr_minor && tbTotal(before.tbJan) === tbTotal(after.tbJan), tbTotal(before.tbJan) + ' ' + tbTotal(after.tbJan));
   const rowsOf = (tb) => (tb.rows || []).filter((r) => String(r.name).indexOf('Imported Mystery') === 0);
-  const net = (r) => Number(r.dr_minor || 0) - Number(r.cr_minor || 0);
+  const net = (r) => Number(r.debit_minor || 0) - Number(r.credit_minor || 0);
   ok('31 Jan: two rows for the ledger, 120,000 and 30,000 (its whole 150,000)', rowsOf(after.tbJan).length === 2 && rowsOf(after.tbJan).map(net).sort((a, b) => a - b).join() === '30000,120000', JSON.stringify(rowsOf(after.tbJan)));
   ok('31 Dec: one row, the same figure as before the move', rowsOf(after.tbDec).length === 1 && net(rowsOf(after.tbDec)[0]) === 120000 && JSON.stringify(rowsOf(before.tbDec).map(net)) === JSON.stringify(rowsOf(after.tbDec).map(net)));
   ok('the balance sheet of 31 Dec is untouched by the move', JSON.stringify(before.bsDec) === JSON.stringify(after.bsDec));
