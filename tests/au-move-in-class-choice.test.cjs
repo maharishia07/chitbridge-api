@@ -125,6 +125,20 @@ t('a type no map knows is still SKIPPED and said, never guessed', () => {
   assert.ok(/No home/.test(r.why));
 });
 
+console.log('\nGST control account by name (the QuickBooks AU real export: "GST Liabilities Payable")');
+t('QuickBooks "GST Liabilities Payable" is shown as a merge into the GST ledger (role gst_collected), so a cash shop\'s BAS reads it', () => {
+  const r = at(plan([['', 'GST Liabilities Payable', 'Current liabilities', '']], [], 'qbo'), 2);
+  assert.strictEqual(r.action, 'merge', r.why);
+  assert.strictEqual(r.data.code, '2200', 'lands on the pack GST ledger (role gst_collected = 2200)');
+  assert.ok(/GST/.test(r.why), r.why);
+});
+t('the other direction: other tax-looking liabilities (Luxury Car Tax, Income tax payable) are NOT merged into the GST ledger', () => {
+  for (const name of ['Luxury Car Tax Liabilities', 'Income tax payable']) {
+    const r = at(plan([['', name, 'Current liabilities', '']], [], 'qbo'), 2);
+    assert.notStrictEqual(r.action, 'merge', name + ' ' + r.why);
+  }
+});
+
 console.log('\nlib/move-in-class.js · unit per rule');
 const OFFER = { default: 'operating_expenses', options: [{ group: 'operating_expenses', label: 'expense' }, { group: 'non_current_assets', label: 'reduces fixed assets' }] };
 const refusal = (reason) => Object.assign(new Error(reason), { refused: true });
