@@ -457,9 +457,9 @@ router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (r
 // @does A ledger, a group and a reason in -> we count the ledger in that group from next month, leaving earlier months as they were -> the day it starts and what stays the same (owner only).
 router.post('/accounts/:id/reclass', auth, owner, on, ...checked('POST /accounts/:id/reclass'), async (req, res) => {
   try {
-    const e = ctx(req),
+    const entity = ctx(req),
       body = req.body || {};
-    const done = await withEntity(e, (h) => require('../lib/books-reclass').reclass(h, e, { account_id: req.params.id, to_group_id: body.to_group_id, why: body.why, statement_change: body.statement_change === true, by: byOf(req) }));
+    const done = await withEntity(entity, (handle) => require('../lib/books-reclass').reclass(handle, entity, { account_id: req.params.id, to_group_id: body.to_group_id, why: body.why, statement_change: body.statement_change === true, by: byOf(req) }));
     res.json(done);
   } catch (err) {
     problem(req, res, refusalOf(err, req));
