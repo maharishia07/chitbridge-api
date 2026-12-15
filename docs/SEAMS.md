@@ -22,7 +22,7 @@ of file each thing is; this says what already does the job.
 | 143 | `entry` | `books-store.js` |  |
 | 140 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 129 | `pack` | `books-store-packs.js` |  |
-| 127 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
+| 128 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 125 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 124 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 121 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
