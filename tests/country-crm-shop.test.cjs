@@ -31,7 +31,7 @@ require.cache[require.resolve(path.join(API, 'db'))] = { id: 'db', loaded: true,
   ok('R1 a wrong check digit → 400 in words', e1 && e1.status === 400 && /does not check out/.test(e1.message), e1 && e1.message);
   let e2 = null; try { PF.cleanTaxIds([{ scheme: 'GSTIN', value: 'HELLO' }]); } catch (e) { e2 = e; }
   ok('R1 not a GSTIN shape → 400 in words', e2 && e2.status === 400 && /does not look like a GSTIN/.test(e2.message), e2 && e2.message);
-  let e3 = null; try { PF.cleanTaxIds([{ scheme: 'ABN', value: '51 824 753 556' }]); } catch (e) { e3 = e; }
+  let e3 = null; try { PF.cleanTaxIds([{ scheme: 'ABN', value: '12 345 679 016' }]); } catch (e) { e3 = e; }
   ok('R1 an ABN still goes through reg-au (unchanged)', !e3, e3 && e3.message);
 
   /* S1 */
@@ -41,7 +41,7 @@ require.cache[require.resolve(path.join(API, 'db'))] = { id: 'db', loaded: true,
   ROW = { display_name: 'Sim Stores', gstn: '33AAPFU0939F1ZV', address: 'Anna Salai', phone: '9876543210', country: 'IN', currency_code: 'INR' };
   const inP = await P.invoiceParty('e-in');
   ok('R4 India: state and PAN off the GSTIN, as before', inP.state_code === '33' && inP.pan === 'AAPFU0939F' && inP.complete && /GSTIN on Profile$/.test(inP.fix), JSON.stringify(inP));
-  ROW = { display_name: 'Sim Sydney', gstn: '51824753556', address: '1 George St', phone: '+61290000000', country: 'AU', currency_code: null };
+  ROW = { display_name: 'Sim Sydney', gstn: '12345679016', address: '1 George St', phone: '+61290000000', country: 'AU', currency_code: null };
   const auP = await P.invoiceParty('e-au');
   ok('R4 Australia: no state off an ABN ("51" is not a state), no PAN, the pack\'s money', auP.state_code === null && auP.pan === null && auP.currency === 'AUD', JSON.stringify(auP));
   ok('R4 Australia: what is missing is said, the fix names the ABN (N2: a state is asked only where the pack splits tax by state - India)', auP.missing.indexOf('state') < 0 && /ABN on Profile$/.test(auP.fix));

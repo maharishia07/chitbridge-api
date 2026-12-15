@@ -9,7 +9,7 @@
 require('../lib/country-setup-missing').requireAnswers = async () => null; /* W-28: these in-memory shops are not about the switch-on rule (tests/w28-switch-on-answers is) */
 const { rig, counter, SUPP, SHOP } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
-const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
+const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
 
 (async () => {
   console.log('\n══ BB-P1-3 · a bank line to a party with no account and no bill is asked ══\n');

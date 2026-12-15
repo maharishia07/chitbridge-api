@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true   # CIMIN 4 Dec: a new push cancels the stale run (Actions minutes are blocked; Athi: make the cuts)
+
 jobs:
   analyze:
     name: analyze (javascript)

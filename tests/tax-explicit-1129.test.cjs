@@ -14,7 +14,7 @@ const money = require('../lib/money');
 
 const IN_SELLER = { Gstin: '27AAPFU0939F1ZV', LglNm: 'S', State: '27', Country: 'IN', RegType: 'regular' };
 const IN_BUYER = { Country: 'IN', State: '27', Gstin: '27AAPFU0939F1ZV' };
-const AU_SELLER = { Country: 'AU', LglNm: 'S', RegType: 'regular', Gstin: '51824753556' };
+const AU_SELLER = { Country: 'AU', LglNm: 'S', RegType: 'regular', Gstin: '12345679016' };
 const AE_SELLER = { Country: 'AE', LglNm: 'S', RegType: 'regular', Gstin: '100000000000003' };
 const bill = (seller, buyer, lines, currency) => TL.invoiceFor({ lines, seller, buyer, currency, at: '2026-11-07T00:00:00Z' });
 const minor = (n, cur) => money.toMinor(n, cur);

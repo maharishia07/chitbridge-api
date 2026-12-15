@@ -126,10 +126,7 @@ function billsInChits(rows) {
   return { n: times.length, last: newest };
 }
 /** the ledger's bills for this party on the caller's handle, a missing table read as none → { n, last }. `last` is the newest BILL DATE (doc_date), never the day it was recorded (created_at): a bill keyed in on 29 Nov for 12 Oct is a 12 Oct bill (CIR-R8-15, P-C). A row with no doc_date falls back to its recording day. */
-async function billsInLedger(h, owner, partyId) {
-  const led = await require('../db').trySavepoint(h, () => h.query(`SELECT count(*)::int AS n, max(COALESCE(doc_date, created_at::date)) AS last FROM party_item WHERE entity_id = $1 AND party_id = $2 AND ref_kind = 'bill'`, [owner, partyId]), { rows: [] });
-  const found = led.rows[0]; return found ? { n: Number(found.n) || 0, last: found.last ? require('../lib/books-engines').ymd(found.last) : null } : { n: 0, last: null };
-}
+const billsInLedger = (h, owner, partyId) => require('../lib/crm-bills').billsOfParty(h, owner, partyId);
 /** a customer's programme points (reward-store, the same reader the customer's own pane uses), or null: not a customer, no programme, or the table not there yet */
 async function pointsOf(owner, party) {
   if (!party.roles.customer) return null;
@@ -171,7 +168,7 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
     /* the follow-ups: soft — before b276 the record is complete without them and says so */
     rec.migrated = true;
     rec.followups = [];
-    let ledgerBills = { n: 0, last: null };
+    let ledgerBills = { n: 0, on_account: 0, last: null };
     try {
       rec.followups = await withEntity(owner, async (h) => {
         ledgerBills = await billsInLedger(h, owner, p.party_id); /* in the SAME transaction (one trip) */
@@ -188,12 +185,12 @@ router.get('/parties/:id', grantFront, auth, noKey, ...checked('GET /parties/:id
         may: require('../lib/lead-may').leadMay(found.leads_ready, crmMay(req)) /* DRIFT 21: not migrated -> its sentence; else the seat's own write verdict (the POST refuses a viewer) */
       });
     /* the bills: the dearer of the chit bills and the ledger bills (the same rule the record always used on a page of the timeline), now over the WHOLE history */
-    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), last_at: crm.lastBillDay(chitBills.last, ledgerBills.last) }; /* ONE day format: a chit's ISO moment and the ledger's date are both said as YYYY-MM-DD (lib/crm.lastBillDay) */
+    rec.bills = { n: Math.max(chitBills.n, ledgerBills.n), on_account: ledgerBills.on_account, last_at: crm.lastBillDay(chitBills.last, ledgerBills.last) }; /* ONE day format: a chit's ISO moment and the ledger's date are both said as YYYY-MM-DD (lib/crm.lastBillDay) */
     await crm.withUnbilled([rec], owner, byOf(req), blind); /* CRM-D7: the SAME figure the list row carries (the one sum, work-rows.sumUnbilled); absent when the shop is truncated, hidden whole for a blind reader */
     rec.may = crmMay(req); /* W2-CRM: the record's actions — write · remove — are the server's word, with the sentence */
     /* S34: the party's keys (lib/crm.js assemble, in its order: a supplier-only party has no customer or lead), then what this record adds */
     // prettier-ignore
-    res.json({ party_id: rec.party_id, display_name: rec.display_name, user_id: rec.user_id, bridge_id: rec.bridge_id, email: rec.email, phone: rec.phone, gstn: rec.gstn, city: rec.city, status: rec.status, kind: rec.kind, on_chitbridge: rec.on_chitbridge, may_trade: rec.may_trade, roles: rec.roles, party_no: rec.party_no, last_activity: rec.last_activity, customer: rec.customer, lead: rec.lead, supplier: rec.supplier, legal_name: rec.legal_name, nickname: rec.nickname, state_code: rec.state_code, tax_ids: rec.tax_ids, terms: rec.terms, dues: rec.dues, gstin: rec.gstin, name: rec.name, contact_prefs: rec.contact_prefs, merged_from: rec.merged_from, relationship: rec.relationship, points: rec.points, unbilled: rec.unbilled, bills: rec.bills, migrated: rec.migrated, followups: rec.followups, may: rec.may });
+    res.json({ party_id: rec.party_id, display_name: rec.display_name, user_id: rec.user_id, bridge_id: rec.bridge_id, email: rec.email, phone: rec.phone, gstn: rec.gstn, is_lead: rec.is_lead, city: rec.city, status: rec.status, kind: rec.kind, on_chitbridge: rec.on_chitbridge, may_trade: rec.may_trade, roles: rec.roles, party_no: rec.party_no, last_activity: rec.last_activity, customer: rec.customer, lead: rec.lead, supplier: rec.supplier, legal_name: rec.legal_name, nickname: rec.nickname, state_code: rec.state_code, tax_ids: rec.tax_ids, terms: rec.terms, dues: rec.dues, gstin: rec.gstin, name: rec.name, contact_prefs: rec.contact_prefs, merged_from: rec.merged_from, relationship: rec.relationship, points: rec.points, unbilled: rec.unbilled, bills: rec.bills, migrated: rec.migrated, followups: rec.followups, may: rec.may });
   } catch (e) {
     problem(req, res, crmFault(e, req));
   }
@@ -266,25 +263,25 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
     await withEntity(owner, async (h) => {
       const soft = (fn) => require('../db').trySavepoint(h, fn, { rows: [] });
       /* R8-03: the ledger rows are the party's JOURNAL entries, the very lines its Ledger section (GET /books/party/:id/statement) reads; party_item holds one receipt as three rows (advance + allocation pair) */
-      const led = await soft(async () => ({ rows: await require('../lib/crm-timeline-ledger').read(h, owner, party, { before, limit }) }));
-      for (const x of led.rows) entries.push(ledgerEntry(x, blind, found.party.roles, noMoneyReader));
+      const ledgerRows = await soft(async () => ({ rows: await require('../lib/crm-timeline-ledger').read(h, owner, party, { before, limit }) }));
+      for (const x of ledgerRows.rows) entries.push(ledgerEntry(x, blind, found.party.roles, noMoneyReader));
       if (isOwner(req)) {
-        const ch = await soft(() =>
+        const changeRows = await soft(() =>
           h.query(
             `SELECT at, "by", table_name, field, old, new FROM books_change_log
                                               WHERE entity_id = $1 AND table_name IN ('customer_list','supplier_list') AND row_id = $2 AND at < $3 ORDER BY at DESC LIMIT $4`,
             [owner, party, beforeIso, limit]
           )
         );
-        for (const x of ch.rows) entries.push({ kind: 'change', at: crm.iso(x.at), field: x.field, old: x.old, new: x.new, by: x.by });
+        for (const x of changeRows.rows) entries.push({ kind: 'change', at: crm.iso(x.at), field: x.field, old: x.old, new: x.new, by: x.by });
       }
       migrated = await F.migrated(h);
       if (migrated) {
-        const it = await h.query(
+        const interactionRows = await h.query(
           `SELECT interaction_id, kind, direction, body, at, by_user_id FROM party_interaction WHERE owner_entity_id = $1 AND party_id = $2 AND at < $3 ORDER BY at DESC LIMIT $4`,
           [owner, party, beforeIso, limit]
         );
-        for (const x of it.rows)
+        for (const x of interactionRows.rows)
           entries.push({
             kind: 'interaction',
             at: crm.iso(x.at),
@@ -294,11 +291,11 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
             body: x.body,
             by: x.by_user_id
           });
-        const fu = await h.query(
+        const followupRows = await h.query(
           `SELECT followup_id, what, due_at, created_at, done_at, assignee_user_id FROM party_followup WHERE owner_entity_id = $1 AND party_id = $2 ORDER BY created_at DESC LIMIT $3`,
           [owner, party, limit * 2]
         );
-        for (const x of fu.rows) {
+        for (const x of followupRows.rows) {
           if (new Date(x.created_at).getTime() < before)
             entries.push({ kind: 'followup', at: crm.iso(x.created_at), followup_id: x.followup_id, what: x.what, due_at: crm.iso(x.due_at) });
           if (x.done_at && new Date(x.done_at).getTime() < before)
@@ -308,20 +305,20 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
       /* the stage trail (F7, FX-L2C): memberships IS the append-only history of every move (lib/memberships — the one writer), so the trail is a
          READ of it, never a second log: who · when · to, and "from" = the older row (one statement, LIMIT + 1 so the oldest row shown has its from).
          Before b297 the table is absent — its savepoint answers no rows (soft), exactly as the other optional sources. */
-      const st = await soft(() =>
+      const stageRows = await soft(() =>
         h.query(
           `SELECT membership_id, grp, at, by_user_id FROM memberships WHERE entity_id = $1 AND item_type = 'party' AND item_id = $2 AND kind = 'lead_stage' AND at < $3
                                             ORDER BY at DESC, membership_id DESC LIMIT $4`,
           [owner, party, beforeIso, limit + 1]
         )
       );
-      st.rows.slice(0, limit).forEach((x, index) =>
+      stageRows.rows.slice(0, limit).forEach((x, index) =>
         entries.push({
           kind: 'stage',
           at: crm.iso(x.at),
           membership_id: x.membership_id,
           stage: x.grp,
-          from: st.rows[index + 1] ? st.rows[index + 1].grp : null,
+          from: stageRows.rows[index + 1] ? stageRows.rows[index + 1].grp : null,
           by: x.by_user_id || null
         })
       );
@@ -343,17 +340,19 @@ router.get('/parties/:id/timeline', auth, noKey, ...checked('GET /parties/:id/ti
   }
 });
 
+/** a body's word, in lower case (a missing one is the fallback) */
+const wordOf = (value, fallback) => String(value || fallback || '').toLowerCase();
 /**
  * contactOf(body) → { channel, purpose } for a contact the shop makes, else null (MKT-SRV1 G2). An out call is the phone; an out message is
  * body.channel, else whatsapp (the one message kind the log offers); purpose is body.purpose, else service. Unknown words → 400 in words.
  */
 function contactOf(body) {
-  const x = body || {},
-    kind = String(x.kind || '').toLowerCase(),
-    dir = String(x.direction || '').toLowerCase();
-  if (dir !== 'out' || (kind !== 'call' && kind !== 'message')) return null;
-  const channel = kind === 'call' ? 'phone' : String(x.channel || 'whatsapp').toLowerCase();
-  const purpose = String(x.purpose || 'service').toLowerCase();
+  const posted = body || {},
+    kind = wordOf(posted.kind),
+    direction = wordOf(posted.direction);
+  if (direction !== 'out' || (kind !== 'call' && kind !== 'message')) return null;
+  const channel = kind === 'call' ? 'phone' : wordOf(posted.channel, 'whatsapp');
+  const purpose = wordOf(posted.purpose, 'service');
   if (PV.CHANNELS.indexOf(channel) < 0) throw bad('Channel is phone, sms, whatsapp, email or chitbridge.', 400, 'BAD_CHANNEL');
   if (PV.PURPOSES.indexOf(purpose) < 0) throw bad('Purpose is service or marketing.', 400, 'BAD_PURPOSE');
   return { channel, purpose };
@@ -371,8 +370,8 @@ router.post('/parties/:id/interactions', auth, noKey, ...checked('POST /parties/
       if (!on.customer && !on.supplier) throw bad(NOT_YOUR_PARTY, 404, 'NOT_FOUND');
       const reach = contactOf(req.body); /* G2: a call or message the shop MAKES asks the one gate first; in-bound, visits and notes are facts */
       if (reach) {
-        const v = await PV.gate(h, owner, { party_id: id }, reach.channel, reach.purpose);
-        if (!v.may) throw PV.refusal(v);
+        const verdict = await PV.gate(h, owner, { party_id: id }, reach.channel, reach.purpose);
+        if (!verdict.may) throw PV.refusal(verdict);
       }
       return F.addInteraction(h, owner, id, req.body, byOf(req));
     });

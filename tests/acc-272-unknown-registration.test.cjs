@@ -21,7 +21,7 @@ const LINES = [{ key: 'a', name: 'Tea', qty: 2, price: 100, gst_rate: 18 }];
 const DOORS = [['POST', '/api/tax/compute', (extra) => Object.assign({ lines: LINES, priceIncludesTax: false }, extra)], ['POST', '/api/invoice/build', (extra) => Object.assign({ lines: LINES, priceIncludesTax: false }, extra)]];
 const SHOPS = { IN: { gstin: null, name: 'Ponni', country: 'IN' }, AU: { gstin: null, name: 'Milk Bar', country: 'AU' }, AE: { gstin: null, name: 'Souq', country: 'AE' } };
 const WORD = { IN: 'GST', AU: 'GST', AE: 'VAT' };
-const GSTIN = { IN: '33AAAAA0000A1Z5', AU: '51824753556', AE: '100123456700003' };
+const GSTIN = { IN: '33AAAAA0000A1Z5', AU: '12345679016', AE: '100123456700003' };
 const original = CS.registrationOfShop;
 test.afterEach(() => { CS.registrationOfShop = original; });
 const as = (country, answer, over) => { SHOP.row = shopRow(Object.assign({}, SHOPS[country], over || {})); SHOP.items = []; CS.registrationOfShop = async () => answer; };

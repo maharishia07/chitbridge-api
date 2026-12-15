@@ -74,7 +74,6 @@ const CUT_OK = {
   'lib/books-practice.js': 1,
   'lib/books-year-reopen.js': 3,
   'lib/credit-cap.js': 1,
-  'lib/crm-calls.js': 1,
   'lib/crm-followups.js': 4,
   'lib/forms.js': 2,
   'lib/home-facts.js': 1,

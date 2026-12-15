@@ -20,7 +20,8 @@ const fs = require('fs'), path = require('path');
 const API = path.join(__dirname, '..');
 const ALLOW = []; /* { file, snippet, why } — empty; coordinator only */
 const KNOWN = [ /* today's breaches, each with its gap id; a fix removes its row (STALE fails) */
-  { gap: 'C8', file: 'lib/customer-groups.js', snippet: 'RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC)', note: 'SUM(pi.amount_minor) rank' }
+  { gap: 'C8', file: 'lib/customer-groups.js', snippet: 'RANK() OVER (ORDER BY SUM(v.value_minor) DESC)', note: 'SUM of the one value column (party_item bills + the journal sales, CRM-34) rank' },
+  { gap: 'C8', file: 'lib/customer-groups.js', snippet: 'THEN -je.total_minor', note: 'CRM-34: a credit note or return of the customer takes its total off the same rank sum' }
 ];
 const REVIEWED = [ /* lines that carry a money word but make no party money figure; each reviewed by hand (cb-crm, 30 Nov) */
   { file: 'routes/relationships.js', snippet: 'expired_now: b.expired.reduce((total, e) => total + Math.abs(e.points), 0)', why: 'reward POINTS expiring, not money' }

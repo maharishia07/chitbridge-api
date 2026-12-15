@@ -59,7 +59,7 @@ const confirmed = (kind, parsed) => MI.guess(kind, parsed.headers).guess.filter(
     const AU = require('../lib/books-engines').packFor ? require('../lib/books-engines').packFor('AU') : require('../lib/country').packFor('AU');
     const pl = MI.plan('contacts', { country: 'AU', source_country: 'AU', source: 'qbo', side: 'customer', rows: MI.cells('contacts', parsed, decisions), world: { pack: AU, chart: [], parties: [], taxIds: [], phones: [], listIds: [] } });
     const harbour = pl.rows.find((r) => /Harbour Cafe/.test(r.what) && r.action !== 'skip');
-    assert.ok(harbour && JSON.stringify(harbour.data).includes('51824753556'), 'the good ABN is kept: ' + JSON.stringify(pl.rows.map((r) => [r.what, r.action])));
+    assert.ok(harbour && JSON.stringify(harbour.data).includes('12345679016'), 'the good ABN is kept: ' + JSON.stringify(pl.rows.map((r) => [r.what, r.action])));
     const reef = pl.rows.find((r) => /Reef Hardware/.test(r.what));
     assert.strictEqual(reef.action, 'skip');
     assert.ok(/ABN 12345678901/.test(reef.why), reef.why);

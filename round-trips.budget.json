@@ -501,13 +501,21 @@
       "status": 422,
       "basis": "live from sit-in 2026-11-06"
     },
-    "GET /api/books/events": {
+    "GET /api/books/dues/ids": {
       "file": "books.js",
-      "trips": 1,
+      "trips": 3,
       "wire": 3,
       "fired": true,
       "status": 422,
-      "basis": "live from sit-in 2026-11-06"
+      "basis": "the same reads as GET /api/books/dues (one handler, duesRoute): the dues line, live from sit-in 2026-11-06; the ids route is not fired on its own yet"
+    },
+    "GET /api/books/events": {
+      "file": "books.js",
+      "trips": 2,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "basis": "live from sit-in 2026-11-06; ACC-514 11 Dec: +1 trip, the shop row (default-tax-rate.shopDefaultOf, one identities read for the starting tax), by reading the code - to be measured on sit-au"
     },
     "GET /api/books/fx-rates": {
       "file": "books.js",
@@ -2129,6 +2137,50 @@
       "fired": true,
       "status": 200,
       "registered_only": true
+    },
+    "GET /api/session/lock": {
+      "file": "screen-lock.js",
+      "trips": 2,
+      "wire": 2,
+      "fired": true,
+      "status": 200,
+      "registered_only": true
+    },
+    "POST /api/session/pin": {
+      "file": "screen-lock.js",
+      "trips": 6,
+      "wire": 6,
+      "fired": true,
+      "status": 400,
+      "registered_only": true,
+      "floor_is_cost": "ceiling read from the handler (row read, one update, one audit row, the session close): 6 statements at most; the stub answers a 4xx floor, so a live measure on sit-in is still to take"
+    },
+    "POST /api/session/pin/remove": {
+      "file": "screen-lock.js",
+      "trips": 6,
+      "wire": 6,
+      "fired": true,
+      "status": 409,
+      "registered_only": true,
+      "floor_is_cost": "ceiling read from the handler (row read, one update, one audit row, the session close): 6 statements at most; the stub answers a 4xx floor, so a live measure on sit-in is still to take"
+    },
+    "POST /api/session/unlock": {
+      "file": "screen-lock.js",
+      "trips": 6,
+      "wire": 6,
+      "fired": true,
+      "status": 409,
+      "registered_only": true,
+      "floor_is_cost": "ceiling read from the handler (row read, one update, one audit row, the session close): 6 statements at most; the stub answers a 4xx floor, so a live measure on sit-in is still to take"
+    },
+    "PUT /api/session/pin": {
+      "file": "screen-lock.js",
+      "trips": 6,
+      "wire": 6,
+      "fired": true,
+      "status": 409,
+      "registered_only": true,
+      "floor_is_cost": "ceiling read from the handler (row read, one update, one audit row, the session close): 6 statements at most; the stub answers a 4xx floor, so a live measure on sit-in is still to take"
     },
     "GET /api/signin/sessions": {
       "file": "signin.js",
@@ -5841,13 +5893,29 @@
       "status": 503,
       "basis": "SEC-112 connect step, hand ceiling by reading the code path (no run): the route's own reads are the shop's sign-in flags (policy.get), the person's links (one withEntity read) and the person's own row (identity-auth rowsOfCandidates), each a trip or two; the sign-in middleware is counted apart. The offline stub answers 503 (no store) = a floor; live measure on sit-in pending (cb-speed)"
     },
-    "POST /api/signin/provider/handoff": {
+    "POST /api/signin/provider/choose": {
       "file": "signin-provider.js",
-      "trips": 20,
+      "trips": 22,
       "wire": null,
       "fired": true,
       "status": 400,
-      "basis": "SEC-112 P1a, hand ceiling by reading the code path (no run): the one-time code is spent (signin-pending take), the linked account's row, the shop's sign-in flags, the link read again, then the ONE session writer (identity-auth issueToken: the device and session rows) and one sign-in event row; the per-account budget is in memory. The offline stub answers 400 (no device) = a floor; live measure on sit-in pending (cb-speed)"
+      "basis": "SEC-112 P1b, hand ceiling by reading the code path (no run): the ticket is spent (signin-pending take), the chosen link is found by reading each linked account row and its chooser words (identity-auth rowsOfCandidates, choicesOf), then the same tail as the hand-off (shop flags, link read again, the ONE session writer, one sign-in event). The offline stub answers 400 (no device) = a floor; live measure on sit pending (cb-speed)"
+    },
+    "POST /api/signin/provider/connect": {
+      "file": "signin-provider.js",
+      "trips": 8,
+      "wire": null,
+      "fired": true,
+      "status": 400,
+      "basis": "SEC-112 P1b, hand ceiling by reading the code path (no run): the ticket is spent (one take), the person row, the shop flags, the existing-link read, one link insert (withEntity) and one sign-in event row; the notice mail is not awaited. The offline stub answers 400/401 = a floor; live measure on sit pending (cb-speed)"
+    },
+    "POST /api/signin/provider/handoff": {
+      "file": "signin-provider.js",
+      "trips": 24,
+      "wire": null,
+      "fired": true,
+      "status": 400,
+      "basis": "SEC-112 P1a, hand ceiling by reading the code path (no run): the one-time code is spent (signin-pending take), P1b: a step (not linked, unconfirmed e-mail, several links) opens a ticket (one put) and asks the user-id suggestions (up to 3 availability reads) instead of a session; otherwise the linked account's row, the shop's sign-in flags, the link read again, then the ONE session writer (identity-auth issueToken: the device and session rows) and one sign-in event row; the per-account budget is in memory. The offline stub answers 400 (no device) = a floor; live measure on sit-in pending (cb-speed)"
     },
     "POST /api/signin/provider/link/finish": {
       "file": "signin-provider.js",

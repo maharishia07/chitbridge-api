@@ -290,7 +290,7 @@ const body = (inv, extra) => ({ purpose: 'order', subject: 'Bill', recipients: [
     ok('a draft with a planted head is never stopped', draftNoHeads.status === 200, J(draftNoHeads.answer));
 
     /* T2 to T4 and T6 at the compare itself, with the real engine (hand figures in the cases): every pair of a correct bill agrees → null */
-    const au = { identity_id: SHOP, country: 'AU', gstn: '51824753556', policy_flags: { price_includes_tax: 'no' }, display_name: 'AU Shop' };
+    const au = { identity_id: SHOP, country: 'AU', gstn: '12345679016', policy_flags: { price_includes_tax: 'no' }, display_name: 'AU Shop' };
     const ae = { identity_id: SHOP, country: 'AE', gstn: '100123456700003', policy_flags: { price_includes_tax: 'no' }, display_name: 'AE Shop' };
     const mk = (party, buyer, lines, currency) => JSON.parse(J(taxLines.invoiceFor({ lines, seller: taxLines.partyOf(party), buyer: buyer || {}, currency, at: '2026-11-08T05:00:00Z', priceIncludesTax: false }).invoice));
     const send0 = { where: 'send' };

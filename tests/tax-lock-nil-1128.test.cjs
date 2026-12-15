@@ -32,7 +32,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   console.log('\n== F4 LEFT: a nil tax close keeps its lock through a year reopen ==\n');
   const X = H.load({ auth: authStub });
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); return; }
-  X.T.identities.push({ identity_id: AU, gstn: '51824753556', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+  X.T.identities.push({ identity_id: AU, gstn: '12345679016', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
   const K = require(path.join(H.API, 'lib', 'books-hooks'));
   const app = express(); app.use(express.json()); app.use('/api/books', require(path.join(H.API, 'routes', 'books')));
   const srv = app.listen(0); const port = srv.address().port;

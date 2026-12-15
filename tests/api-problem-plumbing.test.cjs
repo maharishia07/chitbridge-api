@@ -93,7 +93,7 @@ function checkProblem(label, answer, status, code, causes) {
   check('/health: exactly the keys the operation lists, no more', !!up.json && sameValue(Object.keys(up.json).sort(), KEYS.slice().sort()), up.json && Object.keys(up.json));
   check('/health: it is JSON, not a Problem', /^application\/json/.test(String(up.headers['content-type'])) && !up.json.type, up.headers['content-type']);
   const declaredKeys = Object.keys(operations[HEALTH].responses['200'].content['application/json'].schema.properties).sort();
-  check('/health: the operation declares those same keys', sameValue(declaredKeys, KEYS.slice().sort()), declaredKeys);
+  check('/health: the operation declares those same keys, plus fault_switch (optional: present only while the SIT fault switch is on)', sameValue(declaredKeys, KEYS.concat(['fault_switch']).sort()), declaredKeys);
   check('/health: db is one of ok · slow · down (the stand-in database may be any)', ['ok', 'slow', 'down'].includes(up.json.db), up.json.db);
 
   const accessEvents = require('../lib/access-events');

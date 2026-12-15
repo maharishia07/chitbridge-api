@@ -20,7 +20,7 @@ const SHOP = '11111111-1111-4111-8111-aaaaaaaa1138', TRADER = '55555555-5555-455
 const T1 = 'b1111111-1111-4111-8111-aaaaaaaa1138', T7 = 'b7777777-7777-4777-8777-aaaaaaaa1138';
 const S_AU = { enabled: true, walkin_grain: 'bill', country: 'AU', functional_currency: 'AUD', timezone: 'Australia/Sydney' };
 const TAX = require(path.join(H.API, 'lib', 'tax'));
-const party = () => ({ Abn: '51824753556', LglNm: 'X', Country: 'AU', RegType: 'regular' });
+const party = () => ({ Abn: '12345679016', LglNm: 'X', Country: 'AU', RegType: 'regular' });
 
 /** part 1: the cause - the customer row is written for a receiver that is already a supplier (the send step, its db stubbed to record the SQL it is asked) */
 async function sendStep() {

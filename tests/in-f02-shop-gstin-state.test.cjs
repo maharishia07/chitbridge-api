@@ -18,6 +18,6 @@ ok('a wrong check character on a state is still refused as the check', profile.g
 ok('the shop refusal for 99 is in words naming the two digits', /first two digits/.test(profile.taxIdRefusal('IN', '99ABCPK1234L1ZH').why));
 ok('the shop refusal for 99 has the code TAX_ID_BAD', profile.taxIdRefusal('IN', '99ABCPK1234L1ZH').code === 'TAX_ID_BAD');
 ok('a good shop GSTIN is not refused', profile.taxIdRefusal('IN', '33ABCPK1234L1ZZ') === null);
-ok('AU is untouched (an ABN has no state code)', profile.taxIdRefusal('AU', '51824753556') === null);
+ok('AU is untouched (an ABN has no state code)', profile.taxIdRefusal('AU', '12345679016') === null);
 
 console.log(n + ' checks');

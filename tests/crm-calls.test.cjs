@@ -36,6 +36,9 @@ D.pre = async (sql, p) => {
     const open = D.followups.filter((f) => f.owner === p[0] && !f.done_at).map((f) => ({ followup_id: f.followup_id, party_id: f.party_id, what: f.what, due_at: f.due_at, assignee_user_id: f.assignee_user_id, holder_name: f.assignee_user_id === 'E1' ? 'Ena' : null, src: 'followup' }));
     const touched = new Set(D.followups.concat(D.interactions).filter((x) => x.owner === p[0]).map((x) => x.party_id));
     const fresh = D.cust.filter((c) => c.owner === p[0] && c.added_via === 'lead' && !c.txn_count && !touched.has(c.party_id)).map((c) => ({ followup_id: null, party_id: c.party_id, what: null, due_at: null, assignee_user_id: null, src: 'new' }));
+    /* W-46: Postgres drops an untouched lead whose latest stage is 'customer' only when the statement says so (the clause is the guard) */
+    const left = /st\.grp IS DISTINCT FROM 'customer'/.test(sql) ? new Set(MEM.filter((m) => m.kind === 'lead_stage' && m.grp === 'customer').map((m) => m.item_id)) : new Set();
+    fresh.splice(0, fresh.length, ...fresh.filter((x) => !left.has(x.party_id)));
     const all = open.concat(fresh).map((x) => Object.assign(x, { party_name: (D.cust.find((c) => c.party_id === x.party_id) || {}).display_name, phone: '+919840011111', last_outcome: null, last_at: null, stage: 'lead' }));
     /* W2-CRM: the window counts every row carries ($4 = the start of the shop's today) and the page ($5 LIMIT, null = all · $6 OFFSET), as Postgres answers */
     const counts = { total_rows: all.length, late_rows: all.filter((x) => x.due_at && x.due_at < p[3]).length, today_rows: all.filter((x) => x.due_at && x.due_at >= p[3]).length };
@@ -129,6 +132,24 @@ const post = (id, body) => t.post('/parties/' + id + '/outcome', body);
     assert.ok(table.length >= 3 && table.every((o) => o.key && o.label && !('days' in o)));
     assert.strictEqual(CALLS.nextDay(CALLS.OUTCOMES.find((o) => o.key === 'wrong_number'), {}, '2026-10-15', 0), null);
     assert.strictEqual(CALLS.addDays('2026-10-15', 3), '2026-10-18');
+  });
+  await ita('W-46: a lead moved to Customer leaves the untouched-leads list', async () => {
+    D.cust.push(cs(row({ party_id: P(20), display_name: 'Fresh Fatima' }), 'lead', 0));   /* nobody has called her: an untouched lead */
+    const before = (await t.get('/calls')).body.calls.map((c) => c.party_id);
+    assert.ok(before.includes(P(20)), 'Fresh Fatima is an untouched lead');
+    MEM.push({ membership_id: 'mc', entity_id: 'E1', item_id: P(20), kind: 'lead_stage', grp: 'customer', at: new Date().toISOString() });
+    const after = (await t.get('/calls')).body.calls.map((c) => c.party_id);
+    assert.ok(!after.includes(P(20)), 'moved to Customer: gone from the call desk');
+    MEM.pop(); D.cust.pop();
+  });
+  await ita('the call desk SQL copies the stage, supplier and trade parts of isLead and says so: change one side and this fails', async () => {
+    const fs = require('fs'), crmSrc = fs.readFileSync(path.join(API, 'lib/crm.js'), 'utf8'), sql = fs.readFileSync(path.join(API, 'lib/crm-calls.js'), 'utf8');
+    const rule = crmSrc.slice(crmSrc.indexOf('const isLead ='), crmSrc.indexOf('const isLead =') + 400);
+    assert.ok(/!party\.roles\.supplier/.test(rule) && /txn_count === 0/.test(rule) && /stage !== 'customer'/.test(rule), 'isLead still has its supplier, trade and stage parts');
+    assert.ok(/AND \$\{CUSTOMER_ROLE_SQL\}/.test(sql) && /require\('\.\/customer-groups'\)/.test(sql), 'the SQL: not a supplier, by the one role predicate (customer-groups)');
+    assert.ok(/cl\.txn_count = 0/.test(sql), 'the SQL: no trade');
+    assert.ok(/st\.grp IS DISTINCT FROM 'customer'/.test(sql), 'the SQL: stage not customer');
+    assert.ok(/lib\/crm-calls\.js/.test(crmSrc.slice(crmSrc.indexOf('const isLead =') - 300, crmSrc.indexOf('const isLead ='))), 'isLead names its SQL copy');
   });
   console.log(pass + ' checks'); process.exit(process.exitCode || 0);
 })();

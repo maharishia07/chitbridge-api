@@ -242,7 +242,7 @@
   "POST /api/chits/send": {
    "output_allowlist": {
     "pass": false,
-    "why": "not reached: answered 409"
+    "why": "not reached: answered 422"
    }
   },
   "GET /api/chits/sent": {
@@ -310,7 +310,8 @@
     "pass": true
    },
    "output_allowlist": {
-    "pass": true
+    "pass": false,
+    "why": "not reached: answered 409"
    },
    "foreign_id_404": {
     "pass": true
@@ -1628,6 +1629,24 @@
     "why": "not reached: answered 400"
    }
   },
+  "POST /api/signin/provider/choose": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "POST /api/signin/provider/connect": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 403"
+   }
+  },
   "GET /api/signin/provider/links": {
    "output_allowlist": {
     "pass": true
@@ -1718,6 +1737,47 @@
    }
   },
   "POST /api/signin/pin": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "GET /api/session/lock": {
+   "output_allowlist": {
+    "pass": true
+   }
+  },
+  "POST /api/session/pin": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "PUT /api/session/pin": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "POST /api/session/pin/remove": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 400"
+   }
+  },
+  "POST /api/session/unlock": {
    "strict_input": {
     "pass": true
    },
@@ -4140,8 +4200,7 @@
   },
   "GET /api/books/health": {
    "output_allowlist": {
-    "pass": false,
-    "why": "not reached: answered 500"
+    "pass": true
    }
   },
   "POST /api/books/check": {
@@ -4213,11 +4272,6 @@
     "why": "not reached: the caller's own id answered 404 too"
    }
   },
-  "GET /api/books/dues": {
-   "output_allowlist": {
-    "pass": true
-   }
-  },
   "GET /api/books/party/:id/bills": {
    "output_allowlist": {
     "pass": false,
@@ -4256,6 +4310,16 @@
    "output_allowlist": {
     "pass": false,
     "why": "not reached: answered 404"
+   }
+  },
+  "GET /api/books/dues": {
+   "output_allowlist": {
+    "pass": true
+   }
+  },
+  "GET /api/books/dues/ids": {
+   "output_allowlist": {
+    "pass": true
    }
   },
   "GET /api/books/bs": {

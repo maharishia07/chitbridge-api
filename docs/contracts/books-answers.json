@@ -275,16 +275,6 @@
     },
     "periods": [
      {
-      "period": "2025-Q1",
-      "label": "FY26 Q1 (Jul–Sep 2025)",
-      "frequency": "quarterly",
-      "start": "2025-07-01",
-      "end": "2025-09-30",
-      "due": "2025-10-28",
-      "ended": true,
-      "before_books": true
-     },
-     {
       "period": "2025-Q2",
       "label": "FY26 Q2 (Oct–Dec 2025)",
       "frequency": "quarterly",
@@ -497,6 +487,8 @@
     ],
     "payable_minor": 7000,
     "refund_minor": 0,
+     "payg_payable_minor": 0,
+     "total_payable_minor": 7000,
     "net_minor": 7000,
     "notes": [
      "Basis: non-cash (accrual): GST in the period of the invoice or the payment, whichever comes first",
@@ -510,6 +502,11 @@
      "currency": "AUD",
      "items": [],
      "more": 0,
+     "unlinked_refunds": {
+      "currency": "AUD",
+      "count": 0,
+      "tax_minor": 0
+     },
      "lost": {
       "currency": "AUD",
       "count": 0,
@@ -1702,6 +1699,7 @@
     "still_to_pay_minor": {
      "gst_minor": 7000
     },
+    "still_to_pay_rcm_minor": {},
     "still_to_pay_total_minor": 7000,
     "excess_paid_minor": {
      "gst_minor": 0
@@ -1775,6 +1773,7 @@
     "still_to_pay_minor": {
      "gst_minor": 7000
     },
+    "still_to_pay_rcm_minor": {},
     "still_to_pay_total_minor": 7000,
     "excess_paid_minor": {
      "gst_minor": 0
@@ -1836,6 +1835,9 @@
     "paid_before_close_minor": {},
     "still_to_pay_minor": {
      "vat_minor": 2000
+    },
+    "still_to_pay_rcm_minor": {
+     "vat": 2000
     },
     "still_to_pay_total_minor": 4000,
     "excess_paid_minor": {
@@ -1913,6 +1915,11 @@
      "igst_minor": 0,
      "cess_minor": 0
     },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
+    },
     "still_to_pay_total_minor": 9000,
     "excess_paid_minor": {
      "cgst_minor": 0,
@@ -1984,6 +1991,11 @@
      "igst_minor": 0,
      "cess_minor": 0
     },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
+    },
     "still_to_pay_total_minor": 9000,
     "excess_paid_minor": {
      "cgst_minor": 0,
@@ -2043,6 +2055,11 @@
      "sgst_minor": 0,
      "igst_minor": 0,
      "cess_minor": 0
+    },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
     },
     "still_to_pay_total_minor": 0,
     "excess_paid_minor": {
@@ -2110,6 +2127,11 @@
      "igst_minor": 0,
      "cess_minor": 0
     },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
+    },
     "still_to_pay_total_minor": 9000,
     "excess_paid_minor": {
      "cgst_minor": 0,
@@ -2167,6 +2189,11 @@
      "sgst_minor": 4500,
      "igst_minor": 0,
      "cess_minor": 0
+    },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
     },
     "still_to_pay_total_minor": 9000,
     "excess_paid_minor": {
@@ -2228,6 +2255,11 @@
      "igst_minor": 0,
      "cess_minor": 0
     },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
+    },
     "still_to_pay_total_minor": 0,
     "excess_paid_minor": {
      "cgst_minor": 0,
@@ -2280,6 +2312,11 @@
      "sgst_minor": 0,
      "igst_minor": 0,
      "cess_minor": 0
+    },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
     },
     "still_to_pay_total_minor": 0,
     "excess_paid_minor": {

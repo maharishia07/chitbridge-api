@@ -35,6 +35,7 @@ t('a naive timestamp (1114) is still a moment, read as UTC (M210 is untouched)',
 /* ── the static guard ── */
 const ALLOW = [
   /* [file, the expression inside String( ), why it is already text] */
+  ['lib/reg-au-v106.js', "value == null ? '' : value", 'adopted engine v1.127.0 (never hand-edited): day_ reads a day the host passes as a YYYY-MM-DD string (the cash documents and payments reader) and answers null for anything else; no row Date reaches it'],
   ['lib/reg-au-v105.js', "value == null ? '' : value", 'adopted engine v1.122.0 (never hand-edited): day_ reads a day the host passes as a YYYY-MM-DD string (claimIn) and answers null for anything else; no row Date reaches it'],
   ['lib/books-card-clearing.js', 'to', 'daysBetween(from, to): both are the shop-day strings the caller built (shop-clock / ymd), never a row Date'],
   ['lib/books-card-clearing.js', 'from', 'daysBetween(from, to): both are the shop-day strings the caller built (shop-clock / ymd), never a row Date'],
@@ -54,7 +55,6 @@ const ALLOW = [
   ['lib/crm-followups.js', 'dayText', 'a date column is text now (db/index.js, pg type 1082), so this cut reads a day correctly; kept because the file is not touched by this PR (readability touch rule)'],
   ['lib/tax-copy.js', 'row.books_posting_date', 'a date column is text now (db/index.js, pg type 1082), so this cut reads a day correctly; kept because the file is not touched by this PR (readability touch rule)'],
   ['routes/chits.js', 'item.due_date', 'a date column is text now (db/index.js, pg type 1082), so this cut reads a day correctly; kept because the file is not touched by this PR (readability touch rule)'],
-  ['lib/crm-calls.js', 'b.due_at', 'the request body: JSON gives text, then the regex on the next line refuses anything that is not YYYY-MM-DD'],
   ['lib/crm-followups.js', 'today', 'today is the shop\'s day text (shop-clock / dayOf), never a row'],
   ['lib/forms.js', 'order.invoice_date', 'order.invoice_date is read from the order\'s summary_json (JSON text), and the regex test on the same line guards it'],
   ['lib/forms.js', 'inst.signed_at', 'signed_at is JSON text stamped by the form signer (ISO string); not a pg column read'],

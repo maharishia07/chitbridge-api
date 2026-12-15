@@ -77,7 +77,7 @@ const COUNTRY = {
   const chitNet = (sale) => { const net = {}; for (const e of [sale].concat(reversalsOf(sale.entity_id, sale))) for (const l of linesOf(e)) net[l.role] = (net[l.role] || 0) + l.dr - l.cr; return allZero(net) ? 'every account 0' : JSON.stringify(net); };
   const setup = async (cc) => {
     const C = COUNTRY[cc], shop = SHOPS[cc];
-    X.T.identities.push({ identity_id: shop, gstn: cc === 'AU' ? '51824753556' : '33ABCDE1234F1Z5', display_name: cc + ' shop', country: cc, policy_flags: { gst_registration: 'regular' } });
+    X.T.identities.push({ identity_id: shop, gstn: cc === 'AU' ? '12345679016' : '33ABCDE1234F1Z5', display_name: cc + ' shop', country: cc, policy_flags: { gst_registration: 'regular' } });
     X.T.parties.push({ owner: shop, party_id: CUST, party_no: 'P-00001', name: 'Ravi', customer: true, credit_days: 10 }, { owner: shop, party_id: SUPP, party_no: 'P-00002', name: 'Kumar Traders', supplier: true, credit_days: 15 });
     await X.store.saveSetting(X.db, shop, C.setting);
     await X.B.enable(X.db, shop, { by: shop, today: DAY }); K.forget(shop);

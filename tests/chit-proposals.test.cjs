@@ -224,7 +224,7 @@ taxLines.invoiceFor = (inp) => {
   const net = inp.lines.reduce((sum, l) => sum + (Number(l.total != null ? l.total : l.price * l.quantity) || 0), 0);
   const tax = Math.round(net * 18) / 100;
   return {
-    invoice: { stamped_by: inp.seller.LglNm, currency: inp.currency, ValDtls: { AssVal: net, Discount: 0, TaxVal: tax, TotInvVal: Math.round((net + tax) * 100) / 100 }, ItemList: inp.lines.map((l) => ({ TotAmt: Number(l.total != null ? l.total : l.price * l.quantity) })), _cb: { scheme: 'GST', supply: 'domestic', slabs: [] } }
+    invoice: { stamped_by: inp.seller.LglNm, currency: inp.currency, ValDtls: { AssVal: net, Discount: 0, TaxVal: tax, TotInvVal: Math.round((net + tax) * 100) / 100 }, ItemList: inp.lines.map((l) => { const figure = Number(l.total != null ? l.total : l.price * l.quantity); return { AssAmt: figure, TotAmt: figure }; }), _cb: { scheme: 'GST', supply: 'domestic', slabs: [] } }
   };
 };
 const chits = require(root('routes/chits'));
@@ -910,7 +910,7 @@ const call = (method, url, id, body) =>
     const verdict = require(root('lib/books-hooks')).classify({
       chit: { chit_id: noteAtB[0].chit_id, created_at: '2026-11-08T05:00:00Z', purpose: 'credit_note', business_json: JSON.parse(wire).business_json },
       entry: { sells: false, seller: { entity_id: SELL_STUB }, invoice: JSON.parse(wire).business_json.invoice },
-      setting: { enabled: true, country: 'IN', functional_currency: 'INR' }
+      setting: { enabled: true, country: 'IN', functional_currency: 'INR' }, status: 'accepted' /* TS-1 */
     });
     assert.deepStrictEqual([verdict.kind, verdict.event && verdict.event.type, verdict.event && verdict.event.party], ['post', 'purchase_return', SELL_STUB]);
     assert.strictEqual(A.taxCalls.length, taxA, 'posting it ran no tax engine either');

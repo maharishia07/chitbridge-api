@@ -128,6 +128,14 @@ export SOURCE_COMMIT CB_WEB_DIR="$WEB_DIR"
 # the compose project name: chitbridge, or SIT_PROJECT, so a second stack on the same VM never reuses the first one's volumes (the network spin keeps the old data aside this way)
 PROJECT=${SIT_PROJECT:-$(get_kv SIT_PROJECT)}; PROJECT=${PROJECT:-chitbridge}
 DC="$DOCKER compose -p $PROJECT -f ../compose.yml -f docker-compose.yml --env-file .env"
+# provider sign-in (SEC-112): when deploy/sso/sso-box-setup.sh has put its overlay and env file on this box (~/ssop0/sso, env mode 600), EVERY
+# deploy keeps them, so a level change or a plain re-run never switches Google off. This line is the ONE place that decides (sso-box-setup.sh
+# only writes the two files). No files = a box that never ran it = unchanged. Keycloak is under profile `test`, so it never starts here.
+SSO_HOME=${SSO_DIR:-$HOME/ssop0}/sso
+if [ -f "$SSO_HOME/.sso.env" ] && [ -f "$SSO_HOME/docker-compose.sso.yml" ]; then
+  DC="$DC -f $SSO_HOME/docker-compose.sso.yml --env-file $SSO_HOME/.sso.env"
+  echo "provider sign-in overlay: on ($SSO_HOME)"
+fi
 
 # ---- 5. database + migrations (tools/migrate.cjs: empty = baseline + every bNNN; later = only the new files; also sets cb_app's password) ----
 say "database and migrations"

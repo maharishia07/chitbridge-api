@@ -34,7 +34,7 @@ const dayAt = (daysAgo) => shopDayAt(-daysAgo); /* the shop's day, not the UTC o
   const { rows: [identity] } = await query(`INSERT INTO identities (bridge_id, display_name, identity_type, country, currency_code, user_id) VALUES ($1, $2, 'entity', 'AU', 'AUD', $3) RETURNING identity_id`, ['CB' + RUN, 'MIS rig ' + RUN, 'u' + RUN]);
   const SHOP = identity.identity_id, owner = { identity_id: SHOP, bridge_id: 'CB' + RUN, identity_type: 'entity', parent_entity_id: null, display_name: 'rig' };
   await net.nodeOf(SHOP, { ensure: true });
-  await withEntity(SHOP, (c) => require(path.join(API, 'lib', 'country-setup.js')).save(c, SHOP, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' }, source: { tax: 'typed' } }));
+  await withEntity(SHOP, (c) => require(path.join(API, 'lib', 'country-setup.js')).save(c, SHOP, { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }));
   const app = express(); app.use(require(path.join(API, 'lib', 'trips')).middleware()); app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
@@ -59,8 +59,7 @@ const dayAt = (daysAgo) => shopDayAt(-daysAgo); /* the shop's day, not the UTC o
     ok('the overview answers 200', first.status === 200 && o && o.sales, JSON.stringify(first.body).slice(0, 300));
     ok('income · expenses · profit equal GET /pl (real SQL)', o.income.minor === pl.total_income_minor && o.expenses.minor === pl.total_expense_minor && o.profit.minor === pl.profit_minor, JSON.stringify([o.income, pl.total_income_minor]));
     ok('gross equals /pl gross_profit', JSON.stringify(o.gross) === JSON.stringify(pl.gross_profit));
-    const sum = (rows, side) => rows.filter((r) => (side === 'supplier') === (r.side === 'supplier')).reduce((t, r) => t + r.balance_minor, 0);
-    ok('to collect equals the /dues customer total; to pay the supplier total, unsigned', o.to_collect.minor === sum(dues.parties, 'customer') && o.to_pay.minor === -sum(dues.parties, 'supplier'), JSON.stringify([o.to_collect, o.to_pay, dues.total_minor]));
+    ok('to collect equals the /dues To collect head (side_groups.rcv); to pay its To pay head, unsigned (DUES-CREDIT-SIDE-1)', o.to_collect.minor === dues.side_groups.rcv.total_minor && o.to_pay.minor === -dues.side_groups.pay.total_minor, JSON.stringify([o.to_collect, o.to_pay, dues.side_groups]));
     ok('cash ahead equals /cashflow?days=30', o.cash && o.cash.words === cash.words && JSON.stringify(o.cash.lowest) === JSON.stringify(cash.lowest) && o.cash.closing_minor === cash.closing_minor, 'overview cash ' + JSON.stringify(o.cash) + ' | /cashflow ' + JSON.stringify({ words: cash.words, lowest: cash.lowest, closing_minor: cash.closing_minor, asOf: cash.asOf, from: cash.from, to: cash.to }) + ' | overview period ' + JSON.stringify(o.period)); /* flaky equality (crm-finance row): both values are logged, with the day each read as at, so a clock/zone split between the two reads shows in the CI log */
     ok('twelve bars and twelve months', o.bars.length === 12 && o.profit_by_month.length === 12);
     const salesYear = await withEntity(SHOP, (h) => require(path.join(API, 'lib', 'books-store')).soldTotals(h, SHOP, [{ from: o.period.from, to: o.period.to }]));

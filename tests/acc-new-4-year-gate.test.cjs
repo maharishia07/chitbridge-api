@@ -36,7 +36,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   console.log('\n== the year close: period codes in the refusal (AU) and the gate without a stagger (AE) ==\n');
   const X = H.load({ auth: authStub });
   if (!X.src.dir) { console.log('   SKIP: ' + X.src.why); return; }
-  X.T.identities.push({ identity_id: AU, gstn: '51824753556', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } },
+  X.T.identities.push({ identity_id: AU, gstn: '12345679016', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } },
     { identity_id: AE, gstn: '100123456700003', display_name: 'Deira Stores', country: 'AE', policy_flags: { gst_registration: 'regular' } },
     { identity_id: AENOTRN, gstn: null, display_name: 'Karama Stall', country: 'AE', policy_flags: {} });
   const K = require(path.join(H.API, 'lib', 'books-hooks'));

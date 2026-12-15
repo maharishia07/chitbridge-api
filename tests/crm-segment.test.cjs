@@ -43,4 +43,13 @@ it('groupsOf with the table present answers high_value', async () => {
   const withEntity = async (id, fn) => fn({ query: async () => ({ rows: [{ segment: 'high_value', groups: [] }] }) });
   assert.deepStrictEqual(await G.groupsOf({ seller_id: 'S', viewer_id: 'V', withEntity }), ['customer:V', 'high_value']);
 });
+it('groupsFor reads the segment only when an offer is aimed at a group or a customer (CRM-34: the costliest read of a send)', async () => {
+  let reads = 0;
+  const withEntity = async (id, fn) => fn({ query: async () => { reads++; return { rows: [{ segment: 'high_value', groups: [] }] }; } });
+  assert.deepStrictEqual(await G.groupsFor([{ id: 1 }, { id: 2, customer_group: null }], { seller_id: 'S', viewer_id: 'V', withEntity }), []);
+  assert.deepStrictEqual(await G.groupsFor([], { seller_id: 'S', viewer_id: 'V', withEntity }), []);
+  assert.strictEqual(reads, 0, 'no offer for a group: no statement at all');
+  assert.deepStrictEqual(await G.groupsFor([{ id: 3, customer_group: 'high_value' }], { seller_id: 'S', viewer_id: 'V', withEntity }), ['customer:V', 'high_value']);
+  assert.strictEqual(reads, 1, 'an offer for a group: the one statement');
+});
 (async () => { let ok = 0; for (const [w, f] of checks) { try { await f(); ok++; console.log('  ok  ' + w); } catch (e) { process.exitCode = 1; console.log('  FAIL ' + w + '\n      ' + e.message); } } console.log('  ' + ok + ' checks'); })();

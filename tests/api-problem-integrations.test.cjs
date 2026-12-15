@@ -37,7 +37,7 @@ const PROFILE_ROUTE = 'POST /api/integrations/profile'; /* S33-T: its 200 is clo
 const isApprove = (route) => route === APPROVE_ROUTE || route === PROFILE_ROUTE;
 const MINE = (route) => / \/api\/integrations\//.test(route);
 const argv = process.argv.slice(2);
-const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors'];
+const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
 const REQUIRED_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id'];
 
 let passed = 0;

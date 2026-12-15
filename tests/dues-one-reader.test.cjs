@@ -60,6 +60,7 @@ FILES.forEach((file) => {
   fs.readFileSync(path.join(__dirname, '..', file), 'utf8').split('\n').forEach((l) => {
     const m = l.match(/^\s*router\.(get|post|put|delete|patch)\(\s*'([^']+)'/);
     if (m) cur = m[1] === 'get' ? prefix + 'GET ' + m[2] : null;
+    else if (file === 'routes/books.js' && /^const duesRoute = /.test(l)) cur = 'GET /dues'; /* the one handler of GET /dues and GET /dues/ids is a const above its two router lines (list controls): its body is GET /dues's */
     else if (cur && DECIDE.test(l) && !/^\s*(\/\/|\*)/.test(l)) found.add(cur);
   });
 });

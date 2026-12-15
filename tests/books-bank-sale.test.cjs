@@ -18,7 +18,7 @@
 const { rig, counter, SHOP } = require('./support/books-manual-rig.cjs');
 const { ok, eq, done } = counter();
 
-const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '51824753556', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
+const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', timezone: 'Australia/Sydney', policy_flags: { gst_registration: 'regular' } };
 
 (async () => {
   console.log('\n══ POST /api/books/events — card takings as sales (W-56) ══\n');

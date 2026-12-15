@@ -45,7 +45,8 @@ const call = (port, p, body) => new Promise((done) => {
     ok(d.name + ': the first send posts (200, not a duplicate)', one.status === 200 && !one.body.duplicate, one.status + ' ' + JSON.stringify(one.body));
     const before = X.T.entries.length;
     const other = await q(d.path, d.body(d.now));
-    ok(d.name + ': same ref, CHANGED amount -> 409 EVENT_REF_REUSED in words, not 200 duplicate', other.status === 409 && other.body.code === 'EVENT_REF_REUSED' && /already used for a different/.test(String(other.body.error || other.body.message)), other.status + ' ' + JSON.stringify(other.body));
+    ok(d.name + ': same ref, CHANGED amount -> 409 EVENT_REF_REUSED in words, not 200 duplicate', other.status === 409 && other.body.code === 'EVENT_REF_REUSED' && /already in the books as .*with different details/.test(String(other.body.error || other.body.message)), other.status + ' ' + JSON.stringify(other.body));
+    ok(d.name + ': the hint the api sends (from the register) says check the earlier record, never to send a new reference', /Open the earlier record and check it first/.test(String(other.body.hint)) && !/new reference/i.test(String(other.body.hint)), String(other.body.hint));
     ok(d.name + ': nothing changed in the entries', X.T.entries.length === before);
     const same = await q(d.path, d.body(d.was));
     ok(d.name + ': same ref, SAME body -> still 200 duplicate (a replay)', same.status === 200 && (same.body.duplicate === true || same.body.posted && same.body.posted.duplicate === true || JSON.stringify(same.body).includes('"duplicate":true')), same.status + ' ' + JSON.stringify(same.body));

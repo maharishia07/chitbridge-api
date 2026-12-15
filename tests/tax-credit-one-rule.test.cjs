@@ -38,7 +38,7 @@ ok('A$82.50 exactly: no invoice needed (the official wording is "more than"); A$
 ok('A$100.00: the typed door asks the ABN, in words that point to the box above; with the ABN it passes', () => {
   const e = refused(() => typed('AU', 'AUD', bill(100)));
   assert.ok(e && /supplier's ABN is needed to claim GST/.test(e.message) && !/next screen/.test(e.message), e && e.message);
-  assert.strictEqual(refused(() => typed('AU', 'AUD', bill(100, { supplier_gstin: '51 824 753 556' }))), null);
+  assert.strictEqual(refused(() => typed('AU', 'AUD', bill(100, { supplier_gstin: '12 345 679 016' }))), null);
   assert.strictEqual(bank(10000, true), 'lets through');
 });
 ok('UAE: the supplier TRN is asked at every amount (the pack requires a tax invoice at any amount)', () => {

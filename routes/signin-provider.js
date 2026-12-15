@@ -1,4 +1,4 @@
-// OWNS      the provider-sign-in doors (and the connect step's three signed-in routes, handlers in routes/signin-provider-connect.js): GET /api/signin/providers, GET /api/signin/provider/:key/start, GET /api/signin/provider/:key/callback, POST /api/signin/provider/handoff (P1a, routes/signin-provider-handoff.js)
+// OWNS      the provider-sign-in doors (and the connect step's three signed-in routes, handlers in routes/signin-provider-connect.js): GET /api/signin/providers, GET /api/signin/provider/:key/start, GET /api/signin/provider/:key/callback, POST /api/signin/provider/handoff and /provider/choose (P1a/P1b, routes/signin-provider-handoff.js), POST /api/signin/provider/connect (P1b, the ticket spent by a freshly proved session)
 // FLOW      page ──▶ start (device id, next) ──▶ start row + __Host-cb_sso ──▶ 302 provider ──▶ callback (cookie → row, code exchange, ID token checks, link lookup) ──▶ handoff row ──▶ 302 web #h=<one-time code>
 // CALLED BY server.js (mounted at /api/signin BEFORE routes/signin.js) · the web's sign-in page (P1a)
 // CARD      18-identity-sign-in-and-access/sign-in
@@ -26,7 +26,7 @@ const store = require('../lib/signin-provider-store');
 const { deviceIdOf } = require('../lib/person-session');
 const { contract } = require('../lib/signin-provider-contract');
 const { schemaOptions } = require('../lib/signin-contract');
-const { handoff } = require('./signin-provider-handoff');
+const { handoff, choose } = require('./signin-provider-handoff');
 const connect = require('./signin-provider-connect');
 const auth = require('../middleware/auth');
 const { declaresStatuses } = require('../lib/contract-kit'); /* names the statuses a handler answers through a table or a helper in its own file (the register reads text, not tables) */
@@ -74,9 +74,9 @@ const same = (left, right) => {
   return leftBytes.length === rightBytes.length && crypto.timingSafeEqual(leftBytes, rightBytes);
 };
 
-/** a refusal of a visit: 302 to the web sign-in page with #e=<CODE>; when that page's address is not configured the provider is off, a plain 404 problem */
-function refuseVisit(req, res, code) {
-  const page = provider.webSigninUrl();
+/** a refusal of a visit: 302 to the front door (/) with #e=<CODE>; when that page's address is not configured the provider is off, a plain 404 problem */
+function refuseVisit(req, res, code, onSettings) {
+  const page = onSettings ? provider.webSigninUrl() : provider.webDoorUrl(); /* a sign-in refusal is painted by the front door's one window; a connect (Settings) refusal stays on app.html */
   log.info('signin_provider', { event: 'refused', refusal: code });
   if (!page) return problem(req, res, { status: 404, code: 'PROVIDER_OFF', detail: 'Provider sign-in is not switched on here.' });
   return res.redirect(302, page + '#e=' + encodeURIComponent(code));
@@ -197,11 +197,11 @@ router.get('/provider/:key/callback', ...contract.checked('GET /provider/:key/ca
   const spent = await spendStartRow(req, row);
   if (spent.refusal) return refuseVisit(req, res, spent.refusal);
   const answer = await checkAnswer(row, req.query, spent.started);
-  if (answer.refusal) return refuseVisit(req, res, answer.refusal);
+  if (answer.refusal) return refuseVisit(req, res, answer.refusal, spent.started.intent === 'link');
   if (spent.started.intent === 'link') return finishLinkVisit(res, spent.started, answer.claims, req);
   try {
     const code = await keepHandoff(row, spent.started, answer.claims);
-    return res.redirect(302, provider.webSigninUrl() + '#h=' + encodeURIComponent(code));
+    return res.redirect(302, provider.webDoorUrl() + '#h=' + encodeURIComponent(code));
   } catch (failure) {
     log.error('signin_provider', { why: 'handoff failed: ' + String((failure && failure.code) || 'ERR'), provider: row.key });
     return refuseVisit(req, res, 'PROVIDER_OFF');
@@ -211,6 +211,11 @@ router.get('/provider/:key/callback', ...contract.checked('GET /provider/:key/ca
 /* 4 · handoff: the page swaps the one-time #h= code for the session (P1a); the session is in the body, never an address */
 // @does A one-time code from the provider hand-off and this device's id -> we spend the code, find the one account connected to that provider identity and start its session -> the same answer as the code sign-in, or a refusal in words.
 router.post('/provider/handoff', declaresStatuses([401, 403, 404, 503]) /* the door table (lib/signin-provider-door STATUS): spent code 401, not linked or refused 403, provider off 404, our fault 503 */, ...contract.checked('POST /provider/handoff', schemaOptions), handoff);
+
+// @does A ticket from the chooser step and the id of one of its accounts (public, this device) -> we spend the ticket and start that account's session -> the same answer as the code sign-in, or a refusal in words.
+router.post('/provider/choose', declaresStatuses([401, 403, 404, 503]) /* the door table (lib/signin-provider-door STATUS), as the hand-off */, ...contract.checked('POST /provider/choose', schemaOptions), choose);
+// @does The ticket the provider left on this device (signed-in person who has just proved an account or registered) -> we spend it and connect that provider identity to this account -> a done answer, or a refusal in words.
+router.post('/provider/connect', auth, personOnly, ...contract.checked('POST /provider/connect', schemaOptions), connect.confirmTicket);
 
 /* 5-7 · connect: a signed-in person links a provider to their own account (re-proof every time), lists the links, unlinks */
 // @does Nothing in (signed-in person) -> we read the provider accounts this person has connected and which providers can be connected here -> the links (never a subject or issuer), the providers and the re-proof the person can give.

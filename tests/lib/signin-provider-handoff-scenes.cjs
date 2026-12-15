@@ -35,6 +35,17 @@ module.exports = async function sectionF({ assert, crypto, http, apiBase, issuer
       req.on('error', reject);
       req.end(data);
     });
+  const postTo = (path, body, headers) =>
+    new Promise((resolve, reject) => {
+      const data = JSON.stringify(body);
+      const req = http.request(apiBase + path, { method: 'POST', headers: Object.assign({ 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) }, headers || {}) }, (res) => {
+        let text = '';
+        res.on('data', (d) => (text += d));
+        res.on('end', () => resolve({ status: res.statusCode, body: text, json: (() => { try { return JSON.parse(text); } catch (e) { return null; } })() }));
+      });
+      req.on('error', reject);
+      req.end(data);
+    });
   const codeOf = (res) => new URLSearchParams(fragment(res)).get('h');
   const linkFor = (identity, extra) => Object.assign({ provider: 'google', issuer, tenant: '', subject: 'g-sub-1', link_id: 'bbbbbbbb-0000-4000-8000-000000000001', identity_id: identity.identity_id, entity_id: identity.identity_id }, extra);
   const reset2 = () => { shopFlags = { signin_providers: ['google', 'microsoft'] }; provider._connectBuilt(true); resetWorld(); written.length = 0; issued.length = 0; account = IDENTITY; };
@@ -63,26 +74,33 @@ module.exports = async function sectionF({ assert, crypto, http, apiBase, issuer
     assert.strictEqual(issued.length, 1, 'a replayed code opens nothing');
     reset2();
   });
-  await checkAsync('F2 an UNVERIFIED e-mail is refused in words, even for a linked subject; no session', async () => {
+  await checkAsync('F2 an UNVERIFIED e-mail is never matched on the provider word, even for a linked subject: the connect step, a ticket, no session (P1b)', async () => {
     reset2();
     world.links.push(linkFor(IDENTITY));
     const r = await roundTrip({ tamper: claimsOf({ email_verified: false }) });
     const res = await post({ code: codeOf(r.callback) }, dev);
-    assert.strictEqual(res.status, 403);
-    assert.strictEqual(res.json.code, 'SSO_EMAIL_UNVERIFIED');
-    assert.ok(/code we send you/.test(res.json.detail));
+    assert.strictEqual(res.status, 200, res.body);
+    assert.strictEqual(res.json.step, 'connect');
+    assert.ok(typeof res.json.ticket === 'string' && res.json.ticket.length >= 20, 'a ticket');
+    assert.strictEqual(res.json.hint.verified, false);
+    assert.ok(!('token' in res.json), 'no session');
     assert.strictEqual(issued.length, 0);
     reset2();
   });
-  await checkAsync('F3 an UNLINKED account is refused with the sentence that points at the code sign-in; nobody is created, nobody is found by e-mail', async () => {
+  await checkAsync('F3 an UNLINKED account is no dead end: the connect-or-register step with a ticket and a hint; nobody is created, nobody is found by e-mail, and the answer is the same whether an account holds that e-mail or not (P1b)', async () => {
     reset2();
     const r = await roundTrip({ tamper: claimsOf() }); // no link row: the e-mail is on file at the identity, and must not matter
     const res = await post({ code: codeOf(r.callback) }, dev);
-    assert.strictEqual(res.status, 403);
-    assert.strictEqual(res.json.code, 'SSO_NOT_LINKED');
-    assert.ok(/mobile number or e-mail and the code/.test(res.json.detail));
+    assert.strictEqual(res.status, 200, res.body);
+    assert.deepStrictEqual(Object.keys(res.json).sort(), ['hint', 'label', 'provider', 'step', 'suggestions', 'ticket']);
+    assert.strictEqual(res.json.step, 'connect');
+    assert.ok(Array.isArray(res.json.suggestions));
     assert.strictEqual(issued.length, 0);
-    assert.ok(!world.queries.some((sql) => /INSERT|identities/i.test(sql)), 'no account is read or written by e-mail, none is created');
+    assert.ok(!world.queries.some((sql) => /INSERT|UPDATE/i.test(sql)), 'nothing is written by the step itself, and no account is created');
+    account = null; // no account behind the e-mail at all
+    const r2 = await roundTrip({ tamper: claimsOf() });
+    const res2 = await post({ code: codeOf(r2.callback) }, dev);
+    assert.deepStrictEqual(Object.keys(res2.json).sort(), Object.keys(res.json).sort(), 'blind: the same shape with or without an account behind the e-mail');
     reset2();
   });
   await checkAsync('F4 a bad nonce, a replayed callback and alg none never reach a hand-off code: the callback refuses, and a made-up code opens nothing', async () => {
@@ -120,7 +138,11 @@ module.exports = async function sectionF({ assert, crypto, http, apiBase, issuer
     const second = Object.assign({}, IDENTITY, { identity_id: 'aaaaaaaa-0000-4000-8000-000000000002' });
     world.links.push(linkFor(IDENTITY), linkFor(second, { link_id: 'bbbbbbbb-0000-4000-8000-000000000002' }));
     let res = await post({ code: codeOf((await roundTrip({ tamper: claimsOf() })).callback) }, dev);
-    assert.deepStrictEqual([res.status, res.json.code], [409, 'SSO_MANY']);
+    assert.deepStrictEqual([res.status, res.json.code], [409, 'CHOOSE_IDENTITY']);
+    assert.ok(typeof res.json.ticket === 'string' && Array.isArray(res.json.choices), 'the M14 chooser, with the ticket the page sends back to POST /provider/choose');
+    const picked = await postTo('/api/signin/provider/choose', { ticket: res.json.ticket, id: res.json.choices[0] && res.json.choices[0].id }, dev);
+    assert.strictEqual(picked.status, 200, picked.body);
+    assert.strictEqual(issued.length, 1, 'the chosen account only');
     reset2();
     world.links.push(linkFor(IDENTITY));
     account = Object.assign({}, IDENTITY, { status: 'closed' });

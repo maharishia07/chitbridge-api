@@ -16,7 +16,8 @@ const pack = { id: 'x' };
 const headsOf = () => heads;
 const rcmHeadsOf = () => ['gst'];
 const minorMap = (map, names, suffix) => names.reduce((out, name) => Object.assign(out, { [name + suffix]: map[name] || 0 }), {});
-const C = Carried({ headsOf, rcmHeadsOf, minorMap });
+const lineAmount = (map, key) => (map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : 0);
+const C = Carried({ headsOf, rcmHeadsOf, minorMap, lineAmount });
 
 /* paidSinceClose: each payment lands on its head, forward and reverse charge kept apart */
 const split = C.paidSinceClose(pack, [{ role: 'gst_out', dr_minor: 100 }, { role: 'gst_out', dr_minor: 50 }, { role: 'gst_rcm', dr_minor: 7 }, { role: 'cess_out', dr_minor: 3 }]);
@@ -24,7 +25,7 @@ ok(split.since.gst === 150 && split.since.cess === 3 && split.sinceRcm.gst === 7
 
 /* subtractPaidSince: what was paid since comes off the carried still-to-pay, never below zero, and the total is added up again */
 const answer = { still_to_pay_minor: { gst_minor: 200, cess_minor: 2 }, rcm_minor: { gst: 20 } };
-C.subtractPaidSince(answer, pack, { paid_rcm: { gst: 5 } }, { gst: 150, cess: 3 }, { gst: 7 });
+C.subtractPaidSince(answer, pack, { paid_rcm: { gst: 5 } }, { gst: 150, cess: 3 }, { gst: 7 }, 'INR');
 ok(answer.still_to_pay_minor.gst_minor === 50 && answer.still_to_pay_minor.cess_minor === 0, 'never below zero');
 ok(answer.still_to_pay_total_minor === 50 + 0 + (20 - 12), 'the total counts the reverse-charge remainder');
 ok(answer.paid_since_close_minor.gst_minor === 150, 'the paid-since figure is carried');

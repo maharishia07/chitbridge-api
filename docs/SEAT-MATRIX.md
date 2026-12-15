@@ -23,7 +23,8 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /evidence/:id` | One document file behind an entry of the books (the owner, or a firm under a live read-only grant); not cached | yes | yes | - | - | reads | - | auth > moneyReader > on |
 | `GET /ledger/:account` | One ledger over a range (the account is its code, its role or its id) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `GET /party/:id/statement` | One party's statement over a range | yes | yes | - | - | reads | reads | auth > moneyReader > on |
-| `GET /dues` | Who owes the shop and whom the shop owes, as at a day (minor units (integers) with the currency beside them) | yes | yes | - | - | reads | reads | auth > moneyReader > onDues |
+| `GET /dues/ids` | The party ids of everyone the dues search matches (select all matching), at most 5,000; more is refused in a sentence and nothing is cut | yes | needs the Sees costs flag | - | - | - | - | auth > moneyReader > onDues > costBlindStops |
+| `GET /dues` | Who owes the shop and whom the shop owes, as at a day (minor units (integers) with the currency beside them) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > onDues > costBlindStops |
 | `GET /party/:id/bills` | One party's bills, open first, newest first, a page at a time, each with its age, mark and evidence flag (minor units (integers) with the currency beside them) | yes | yes | - | - | - | - | auth > moneyReader > on |
 | `GET /attention` | The Day book's evidence counts over a range — no tax invoice, no file, no source, open queries — or the entries behind one | yes | yes | yes | yes | reads | - | auth > noKey > on |
 | `GET /overview` | How the business is doing: sales, profit, owed, owing and cash ahead in one read (minor units (integers) with the currency beside them) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
@@ -32,7 +33,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /pl` | Profit and loss over a range inside one financial year (owner, auditor) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
 | `GET /bs` | The balance sheet as at a day (owner, auditor) | yes | needs the Sees costs flag | - | - | reads | reads | auth > moneyReader > on > costBlindStops |
 | `POST /payments/preview` | What a payment would settle, nothing written | yes | yes | yes | yes | - | - | auth > noKey > on |
-| `POST /payments` | Record a payment in or out, settling bills oldest first or as named | yes | money in | money in | - | door | - | auth > noKey > editor > payOut > onceOnly > on |
+| `POST /payments` | Record a payment in or out, settling bills oldest first or as named (a bank line, client_ref bank:..., sent again: the same body replays; another day, amount or bills is 409 EVENT_REF_REUSED; a body that names no bills and not allocate none, such as oldest first, is a doubt and also 409 on retry; money kept on account and settled in Dues since is 409 "already in the books"; each bill line carries amount_minor as a whole JSON number above 0: text, 0, a minus amount and a missing amount are each 422 in words) | yes | money in | money in | - | door | - | auth > noKey > editor > payOut > onceOnly > on |
 | `GET /payments/:id/advice` | The payment advice for one payment: whether it may be sent or shared, and the words | yes | yes | yes | yes | - | - | auth > noKey > on |
 | `GET /bank/rail` | The rail leg of the bank reconciliation: the shop's payments over a range of at most 400 days | yes | yes | - | - | reads | - | auth > moneyReader > on |
 | `POST /evidence` | Attach a receipt (JPEG, PNG or PDF by its bytes, at most 6 MB, add-only) to a posted entry of these books: the owner, an editor seat, or an adviser under a live grant (in the client books); nothing is stored on a refusal | yes | yes | yes | - | door | - | (contract) noKey > editor > on |
@@ -60,7 +61,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /opening` | Post the opening balances as one entry | yes | unless the owner asks to approve | - | - | - | - | auth > ownerOrAccountant > openingGate > on |
 | `POST /opening/preview` | The opening balances as the posting engine would see them: its own Difference, the bills against their control line, what would refuse; nothing is written | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /opening/replace` | Change the saved opening balances on a day: the old entries are reversed with the reason and the new rows posted, all or nothing | yes | - | - | - | - | - | (contract) owner > on |
-| `GET /opening` | Every live opening line of a day (the first day that has one when none is named), with the ledger, party, bill, who entered it and when | yes | - | - | - | reads | reads | (contract) owner > on |
+| `GET /opening` | Every live opening line of a day (the first day that has one when none is named), with the ledger, party, bill, who entered it and when; by_account is the net of the party-less lines of each ledger, not the total of a control account | yes | - | - | - | reads | reads | (contract) owner > on |
 | `GET /opening/years` | Each financial year's opening and carry, read from the year close; the carried-out total set beside the next year's opening (nothing stored, nothing typed) | yes | - | - | - | reads | reads | (contract) owner > on |
 | `POST /move-in/preflight` | Read a file from another system and guess its columns, nothing written | yes | - | - | - | - | - | auth > owner > on |
 | `POST /move-in/preview` | What importing the file would add, merge, skip or hold | yes | - | - | - | - | - | auth > owner > on |
@@ -84,7 +85,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /packs/:id` | One audit pack and its manifest (owner or the shop accountant) | yes | yes | - | - | reads | - | auth > ownerOrAccountant > on |
 | `GET /packs/:id/file` | The pack as a zip file (owner or the shop accountant) | yes | yes | - | - | - | - | auth > ownerOrAccountant > on |
 | `POST /packs/:id/ack` | Say the pack was received | yes | - | - | - | - | - | auth > owner > on |
-| `GET /recurring` | The recurring entries | yes | - | - | - | reads | - | auth > owner > on |
+| `GET /recurring` | The recurring entries, a page at a time | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /recurring` | Add a recurring entry | yes | - | - | - | - | - | auth > owner > on |
 | `PATCH /recurring/:id` | Change a recurring entry; only the fields sent change | yes | - | - | - | - | - | auth > owner > on |
 | `DELETE /recurring/:id` | Stop a recurring entry; what it posted stays | yes | - | - | - | - | - | auth > owner > on |
@@ -108,10 +109,10 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /accruals` | Accrue an expense or income to be reversed later | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /accruals/:ref/reverse` | Reverse an accrual | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /contra` | Move money between cash, bank and UPI | yes | - | - | - | - | - | (contract) owner > on |
-| `GET /fx-rates` | The exchange rates the owner has entered | yes | yes | yes | yes | reads | reads | auth > noKey > on |
+| `GET /fx-rates` | The exchange rates the owner has entered, newest day first, a page at a time | yes | yes | yes | yes | reads | reads | auth > noKey > on |
 | `POST /fx-rates` | Add an exchange rate for a day (owner or the shop accountant); insert-only | yes | yes | - | - | - | - | auth > noKey > on > ownerOrAccountant |
 | `POST /fx-rates/import` | Import exchange rates from a CSV (owner or the shop accountant) | yes | yes | - | - | - | - | auth > noKey > on > ownerOrAccountant |
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |
 | `POST /fx-revalue` | Post the revaluation and its reversal (owner); idempotent | yes | - | - | - | - | - | auth > noKey > on > owner |
 
-107 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
+108 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.

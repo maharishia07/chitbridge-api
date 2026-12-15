@@ -9,8 +9,8 @@
  *
  *   AU-04a  A$1,100 incl. GST, Walk-in            → held buyer_identity, the pack's buyer_why and cite
  *   AU-04b  A$1,100, buyer named (no ABN)         → not held
- *   AU-04c  A$1,100, buyer ABN 51 824 753 556      → not held, no refusal (the ABR's own example number)
- *   AU-04d  buyer ABN 51 824 753 557 (mod-89 fails) → refusal BUYER_TAX_ID_BAD, the pack's words, the same words shop setup gets
+ *   AU-04c  A$1,100, buyer ABN 12 345 679 016      → not held, no refusal (the ABR's own example number)
+ *   AU-04d  buyer ABN 12 345 679 017 (mod-89 fails) → refusal BUYER_TAX_ID_BAD, the pack's words, the same words shop setup gets
  *   AU-04e  A$990, Walk-in                        → nothing (under the threshold)
  *   AU-04f  A$1,200 GST-free (tax 0), Walk-in      → nothing (not a tax invoice)
  *   IN control: the pack's own r.46(f) line (Rs 50,000 taxable, unregistered buyer) reads the same way; a bad GSTIN is the same refusal
@@ -62,16 +62,16 @@ const AU = (o) => BP.paperOf({ country: 'AU', currency: 'AUD', business_json: bi
   ok('AU-04b: a named buyer (no ABN) is not held, not refused', !r.held && !r.refusal && r.rule && r.rule.buyer_identity === true);
 }
 {
-  const r = AU({ taxable: 1000, tax: 100, customer: { name: 'Walk-in', gstin: '51 824 753 556' } });
+  const r = AU({ taxable: 1000, tax: 100, customer: { name: 'Walk-in', gstin: '12 345 679 016' } });
   ok('AU-04c: a buyer ABN that checks out names the buyer — not held, not refused', !r.held && !r.refusal);
 }
 {
-  const r = AU({ taxable: 1000, tax: 100, customer: { name: 'Acme Pty Ltd', gstin: '51 824 753 557' } });
+  const r = AU({ taxable: 1000, tax: 100, customer: { name: 'Acme Pty Ltd', gstin: '12 345 679 017' } });
   ok('AU-04d: a buyer ABN failing mod-89 is REFUSED', r.refusal && r.refusal.code === 'BUYER_TAX_ID_BAD' && !r.held);
   eq('AU-04d: the field named', r.refusal && r.refusal.field, 'business_json.customer.gstin');
-  eq('AU-04d: ONE check — the same words shop setup gets (profile.taxIdRefusal)', r.refusal && r.refusal.why, P.taxIdRefusal('AU', '51824753557').why);
+  eq('AU-04d: ONE check — the same words shop setup gets (profile.taxIdRefusal)', r.refusal && r.refusal.why, P.taxIdRefusal('AU', '12345679017').why);
   ok('AU-04d: the words are the pack\'s (mod-89), not a length rule', /check digits/.test(String(r.refusal && r.refusal.why)));
-  const under = AU({ taxable: 500, tax: 50, customer: { name: 'Acme', gstin: '51 824 753 557' } });
+  const under = AU({ taxable: 500, tax: 50, customer: { name: 'Acme', gstin: '12 345 679 017' } });
   ok('AU-04d: a bad ABN is refused under the threshold too (a defective tax invoice at any total)', under.refusal && under.refusal.code === 'BUYER_TAX_ID_BAD');
 }
 {
@@ -83,7 +83,7 @@ const AU = (o) => BP.paperOf({ country: 'AU', currency: 'AUD', business_json: bi
 {
   const r = AU({ taxable: 1200, tax: 0, rate: 0 });
   ok('AU-04f: a GST-free A$1,200 sale carries no tax — not a tax invoice, nothing to hold', !r.held && !r.refusal && r.rule === null);
-  const bad = AU({ taxable: 1200, tax: 0, rate: 0, customer: { name: 'X', gstin: '51 824 753 557' } });
+  const bad = AU({ taxable: 1200, tax: 0, rate: 0, customer: { name: 'X', gstin: '12 345 679 017' } });
   ok('AU-04f: no tax levied → the buyer id is not checked (an export or GST-free sale; a foreign buyer has no ABN)', !bad.refusal);
 }
 {
@@ -125,7 +125,7 @@ const AU = (o) => BP.paperOf({ country: 'AU', currency: 'AUD', business_json: bi
 
 /* ── 5 · buyerNamed: the till's reading ─────────────────────────────────────────────────────────────────────────── */
 ok('buyerNamed: Walk-in names nobody', !BP.buyerNamed({ name: 'Walk-in' }) && !BP.buyerNamed({ name: '  ' }) && !BP.buyerNamed(null));
-ok('buyerNamed: a name or a tax id names the buyer', BP.buyerNamed({ name: 'Acme' }) && BP.buyerNamed({ name: 'Walk-in', gstin: '51824753556' }));
+ok('buyerNamed: a name or a tax id names the buyer', BP.buyerNamed({ name: 'Acme' }) && BP.buyerNamed({ name: 'Walk-in', gstin: '12345679016' }));
 
 /* ── 6 · the wire in routes/chits.js: its own step after sendIssued, outside the fail-open try; the answer carries it ── */
 {

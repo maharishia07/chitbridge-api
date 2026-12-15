@@ -39,7 +39,7 @@ const HOLDS_DOOR = new RegExp('^(GET|POST) ' + MOUNT + '/(holds|my-work|hand-ove
 const MINE = (route) => (route.includes(' ' + MOUNT + '/') || route.endsWith(' ' + MOUNT)) && !PROPOSAL_DOOR.test(route) && !JOBS_DOOR.test(route) && !HOLDS_DOOR.test(route);
 const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
-const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors'];
+const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
 const REQUIRED_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id'];
 const GENERIC_SENTENCE = /^Something went wrong( — please try again\.| on our side\.)$/; /* lib/respond SAFE_SENTENCE · lib/problem INTERNAL_DETAIL: the words of a fault, never of a refusal */
 let passed = 0;
@@ -575,7 +575,7 @@ const EXTRAS = [
   X('pulse-with-rows', 'GET ' + C + '/pulse', 200, { setup: { sqlRows: answering(/MAX\(created_at\)/, [{ h: AT, s: null, c: AT, n: '3' }]) } }),
   X('reprice-previewed', 'POST ' + C + '/:chit_id/reprice', 200, { body: { preview: true, line_ids: [PARTY] }, setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/FROM chit_line WHERE/, [LINE_ROW]], [/FROM catalogue_items WHERE/, CATALOGUE_ROWS]]) } }),
   X('reprice-applied', 'POST ' + C + '/:chit_id/reprice', 200, { body: { only_unpriced: true }, setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/FROM chit_line WHERE/, [LINE_ROW]], [/FROM catalogue_items WHERE/, CATALOGUE_ROWS]]) }, patch: { amend: { record: async () => ({ amendments: [{ amendment_id: PARTY }] }) } } }),
-  X('reprice-no-catalogue', 'POST ' + C + '/:chit_id/reprice', 200, { body: {}, setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/FROM chit_line WHERE/, [LINE_ROW, Object.assign({}, LINE_ROW, { line_id: OTHER, particulars: 'Pallet', price: '12', removed: false })]]]) } }),
+  ...require('./lib/reprice-answers.cjs').scenarios(X, C, answeringAll, COPY_ROW), X('reprice-no-catalogue', 'POST ' + C + '/:chit_id/reprice', 200, { body: {}, setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/FROM chit_line WHERE/, [LINE_ROW, Object.assign({}, LINE_ROW, { line_id: OTHER, particulars: 'Pallet', price: '12', removed: false })]]]) } }),
   X('cost-recorded', 'POST ' + C + '/:chit_id/costs', 200, { body: [{ kind: 'fare', amount: 50, currency: 'inr', note: 'auto' }, { kind: 'labour', minutes: 80, rate_per_hour: 150, currency: 'inr' }], setup: { sqlRows: answeringAll([[/SELECT 1 FROM chit_header/, [COPY_ROW]], [/INSERT INTO chit_line_cost/, [COST_ROW]]]) } }),
   X('costs-read-owner', 'GET ' + C + '/:chit_id/costs', 200, { setup: { sqlRows: answeringAll([[/FROM chit_line_cost WHERE/, [COST_ROW]], [/FROM chit_detail WHERE/, [{ total_value: '360.00', currency_code: 'INR' }]]]) } }),
   X('costs-read-mixed-currency', 'GET ' + C + '/:chit_id/costs', 200, { setup: { sqlRows: answeringAll([[/FROM chit_line_cost WHERE/, [COST_ROW, COST_BARE]], [/FROM chit_detail WHERE/, [{ total_value: null, currency_code: null }]]]) } }),
@@ -863,7 +863,7 @@ const ALLOWLIST_BY_AREA_TEST = [
   'POST /api/chits/:chit_id/disputes',
   'POST /api/chits/:chit_id/payment',
   'POST /api/chits/:chit_id/raida',
-  'POST /api/chits/:chit_id/raida/:raida_id/close',
+  'POST /api/chits/:chit_id/raida/:raida_id/close', 'POST /api/chits/:chit_id/reprice', /* ACC-323: proved here (the generated stand-in row is an issued bill) */
   'POST /api/chits/register/entries/:raida_id/close',
   'POST /api/chits/register/entries/:raida_id/revise',
   'POST /api/chits/register/subjects/:subject_id/close',
@@ -1159,7 +1159,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
   check('a caller who is not signed in is refused with 401 on every route that asks for sign-in', Object.keys(recording).filter((key) => key.endsWith('|signed-out')).every((key) => recording[key].status === 401));
   check('a 500 never says its cause: no answer of any route carries the database text', Object.values(recording).every((one) => !JSON.stringify(one.body || {}).includes('vault')));
   check('the output allow-list dropped no key from any answer', require(path.join(HERE, 'lib', 'output-allowlist')).droppedKeys().length === 0, require(path.join(HERE, 'lib', 'output-allowlist')).droppedKeys());
-  checkWithdrawnSend(recording);
+  checkWithdrawnSend(recording); require('./lib/reprice-answers.cjs').check(recording, check, C); /* ACC-323 */
   const allowed = checkAllowList(recording);
   const { prune, shapeOf } = require(path.join(HERE, 'lib', 'output-allowlist'));
   const statusAnswers = Object.values(recording).filter((one) => one.route === 'PUT ' + C + '/:chit_id/status' && one.status === 200 && one.body);

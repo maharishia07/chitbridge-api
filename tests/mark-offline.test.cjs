@@ -44,7 +44,7 @@ const t = async (name, fn) => {
   await t('1g a detector column that does not exist fails', () => planted((entry) => { entry.change.column = 'no_such_column'; }, /does not exist/));
   await t('1h a removed word without allow_removed fails', () => planted((entry) => { entry.allow_removed = false; }, /allow_removed/));
 
-  const BANNED = /journal|auditor|books|drawing|invoice|ledger|grant_id|books_access/i;
+  const BANNED = /overrid|journal|auditor|books|drawing|invoice|ledger|grant_id|books_access/i;
   for (const file of ['lib/review-mark.js', 'lib/message-post.js', 'migrations/b868_review_mark.sql']) {
     await t('2 the core file holds no adopter word: ' + file, () => {
       const hit = fs.readFileSync(path.join(API, file), 'utf8').split('\n').map((line, index) => ({ line, n: index + 1 })).filter((row) => BANNED.test(row.line));
@@ -163,6 +163,78 @@ const t = async (name, fn) => {
     assert.strictEqual(found.marks.s1.actions.reply.ok, true);
     const removed = await core.marksFor(stubDb({ latest: Object.assign({}, open, { class: 'removed', kind: 'removed' }) }), 'acc.audit', 'e1', ['s1'], ctxOf('owner'));
     assert.strictEqual(removed.marks.s1, null);
+  });
+
+  /* 7 FIN-126: the owner's OVERRIDE of a hold another business raised (per-word policy + the precondition), on the recording stub */
+  const row = (kind, cls, by) => ({ latest: { mark_id: 11, entity_id: 'e1', adopter: 'acc.audit', subject_id: 's1', thread_id: 'th', kind, class: cls, note: 'n', seal: sealNow, at: new Date(), by_name: 'A', by_entity_id: by, by_entity_name: 'Firm', open_since: new Date(), message_count: 0 } });
+  /* the owner is the record's own business (e1); the auditor and the adviser write from the firm (f1) */
+  const seat = (who) => (who === 'owner' ? Object.assign(ctxOf('owner'), { real: { identity_id: 'o1', name: 'Owner', entity_id: 'e1' } }) : ctxOf(who));
+  const override = (state, who, note) => core.set(stubDb(state), seat(who), { adopter: 'acc.audit', subject_id: 's1', kind: 'overridden', note });
+  await t('7a the owner overrides a hold the auditor firm raised, with a reason: one row written', async () => {
+    const state = row('on_hold', 'hold', 'f1');
+    const out = await override(state, 'owner', 'paper found');
+    assert.strictEqual(state.written, 1);
+    assert.strictEqual(out.unchanged, false);
+  });
+  await t('7b a reason is required (422) and nothing is written', async () => {
+    const state = row('on_hold', 'hold', 'f1');
+    await refusedWith(() => override(state, 'owner', '  '), 'MARK_WORDS_REQUIRED');
+    assert.ok(!state.written);
+  });
+  await t('7c refused 403, nothing written: a Query, a released hold, an unmarked entry, a hold the owner business raised itself, an entry already overridden', async () => {
+    for (const state of [row('query', 'open', 'f1'), row('checked', 'clear', 'f1'), {}, row('on_hold', 'hold', 'e1'), row('overridden', 'clear', 'e1')]) {
+      await refusedWith(() => override(state, 'owner', 'why'), 'MARK_NOT_ALLOWED');
+      assert.ok(!state.written);
+    }
+  });
+  await t('7d identity both ways: the auditor and the adviser cannot write overridden even on a hold; the owner still cannot write Checked or On hold', async () => {
+    const state = row('on_hold', 'hold', 'f1');
+    await refusedWith(() => override(state, 'auditor', 'why'), 'MARK_NOT_ALLOWED');
+    await refusedWith(() => override(state, 'adviser', 'why'), 'MARK_NOT_ALLOWED');
+    await refusedWith(() => core.set(stubDb(state), ctxOf('owner'), { adopter: 'acc.audit', subject_id: 's1', kind: 'checked' }), 'MARK_NOT_ALLOWED');
+    await refusedWith(() => core.set(stubDb(state), ctxOf('owner'), { adopter: 'acc.audit', subject_id: 's1', kind: 'on_hold' }), 'MARK_NOT_ALLOWED');
+    assert.ok(!state.written);
+  });
+  await t('7e after an override the auditor accepts (Checked) or raises again (On hold, Query); the old words work as before', async () => {
+    const state = row('overridden', 'clear', 'e1');
+    await core.set(stubDb(state), ctxOf('auditor'), { adopter: 'acc.audit', subject_id: 's1', kind: 'checked' });
+    await core.set(stubDb(state), ctxOf('auditor'), { adopter: 'acc.audit', subject_id: 's1', kind: 'on_hold', note: 'again' });
+    await core.set(stubDb(state), ctxOf('auditor'), { adopter: 'acc.audit', subject_id: 's1', kind: 'query', note: 'again?' });
+    assert.strictEqual(state.written, 3);
+  });
+  await t('7f the server answers may/why per word: set_kinds.overridden is ok only for the owner on a hold from another business', async () => {
+    const A2 = adopters.ADOPTERS['acc.audit'];
+    const ask = (who, state) => core.actionsOf(A2, seat(who), state.latest || null).set_kinds.overridden;
+    assert.strictEqual(ask('owner', row('on_hold', 'hold', 'f1')).ok, true);
+    assert.strictEqual(ask('owner', row('on_hold', 'hold', 'e1')).ok, false);
+    assert.strictEqual(ask('owner', row('query', 'open', 'f1')).ok, false);
+    assert.strictEqual(ask('owner', {}).ok, false);
+    assert.strictEqual(ask('auditor', row('on_hold', 'hold', 'f1')).ok, false);
+    assert.ok(ask('auditor', row('on_hold', 'hold', 'f1')).why, 'a refusal carries its sentence');
+    assert.strictEqual(core.actionsOf(adopters.ADOPTERS['acc.tax_invoice'], seat('owner'), null).set_kinds, undefined, 'an adopter with no per-word policy answers as before');
+  });
+  await t('7g the picker never offers overridden; the word still labels history and chips', () => {
+    assert.ok(!adopters.vocabularyOf(adopters.ADOPTERS['acc.audit']).some((word) => word.kind === 'overridden'));
+    assert.strictEqual(adopters.ADOPTERS['acc.audit'].vocabulary.overridden.label, 'Overridden');
+  });
+  await t('7h Overridden is NOT Checked: the checked count excludes it (counts_as_checked false), Checked still counts', () => {
+    const sql = core.coverageSql(adopters.ADOPTERS['acc.audit']).cleared;
+    assert.ok(sql.includes("l.kind NOT IN ('overridden')") && sql.includes("l.class = 'clear'"), sql);
+    assert.ok(!core.coverageSql(adopters.ADOPTERS['acc.tax_invoice']).cleared.includes('NOT IN'), 'an adopter with no such word counts as before');
+  });
+  await t('7i the adopter check refuses a setKind that names no word, no policy, an unknown precondition or no sentence', async () => {
+    await planted((entry) => { entry.setKind.nope = { forms: ['level:owner'], words: 'x' }; }, /does not have: nope/);
+    await planted((entry) => { entry.setKind.overridden.forms = []; }, /names no policy/);
+    await planted((entry) => { entry.setKind.overridden.needs.from = 'anyone'; }, /needs is not/);
+    await planted((entry) => { delete entry.setKind.overridden.words; }, /words is missing/);
+  });
+  await t('7j every write of an adopter with a per-word policy takes the subject lock first (the precondition is still true at the write)', async () => {
+    const state = row('on_hold', 'hold', 'f1'), seen = [];
+    const db = stubDb(state), inner = db.query;
+    db.query = async (sql, params) => { seen.push(String(sql)); return inner(sql, params); };
+    await core.set(db, seat('owner'), { adopter: 'acc.audit', subject_id: 's1', kind: 'overridden', note: 'why' });
+    const lock = seen.findIndex((sql) => /pg_advisory_xact_lock/.test(sql)), write = seen.findIndex((sql) => /review_mark_set/.test(sql));
+    assert.ok(lock >= 0 && lock < write, 'lock ' + lock + ' write ' + write);
   });
 
   console.log('\n' + pass + ' ok, ' + fail + ' failed');

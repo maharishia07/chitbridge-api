@@ -101,7 +101,7 @@ function rightStore(req, res, next) {
 /** the firm's person: the real caller (never the store's synthetic identity), the firm and the grant from the live look; `named` = a person's own sign-in (an actor of the firm), not the firm's owner sign-in */
 const firmActor = (req) => approval.firmActorOf(req); /* BB-P1-2: the ONE firm-person reader lives beside the proposing gate (lib/books-approval) */
 /** the caller of a queue or a read: the firm's person (tied to its grant) or the owner */
-const actorOf = (req) => (actingAdviser(req) ? firmActor(req) : ownerActor(req)); /* an auditor reads the whole store's record: no grant filter, as the owner */
+const actorOf = (req) => (actingAdviser(req) ? firmActor(req) : Object.assign(ownerActor(req), { owner: !actingAuditor(req) })); /* PPL-68: only the owner seat (not an auditor) reads a held pay run's body */ /* an auditor reads the whole store's record: no grant filter, as the owner */
 const ownerActor = (req) => ({ identity_id: req.identity.identity_id, name: req.identity.display_name });
 /** one handler: run `work`, answer its result (200), or the refusal in words */
 const door = (work) => async (req, res) => {

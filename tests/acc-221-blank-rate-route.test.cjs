@@ -13,7 +13,7 @@ const { SHOP, shopRow } = X;
 test.before(X.start);
 test.after(X.stop);
 const IN = { gstin: '33AAAAA0000A1Z5', name: 'Ponni Stores', country: 'IN' };
-const AU = { gstin: '51824753556', name: 'Milk Bar', country: 'AU' };
+const AU = { gstin: '12345679016', name: 'Milk Bar', country: 'AU' };
 const line = (over) => Object.assign({ name: 'Tea', qty: 2, price: 100, gst_rate: 18 }, over);
 
 for (const [cc, shop] of [['IN', IN], ['AU', AU]]) {

@@ -50,6 +50,7 @@ const GOV_H = { query: async (sql, params) => {
   if (/country-setup constituted/.test(t)) return { rows: [CONST], rowCount: 1 };
   /* FX-AU1: the re-seed is no longer swallowed by a savepoint — this governance half has no ledger, so books_setting is "not there" (42P01 → null) */
   if (/^(SAVEPOINT|RELEASE SAVEPOINT|ROLLBACK TO SAVEPOINT) /.test(t.trim())) return { rows: [], rowCount: 0 };
+  if (/^UPDATE books_setting/.test(t.trim())) return { rows: [], rowCount: 0 }; /* W6-25: the year follows the registration; a shop with no books setting row changes nothing */
   if (/FROM books_setting/.test(t)) throw Object.assign(new Error('relation "books_setting" does not exist'), { code: '42P01' });
   if (/FROM identities/.test(t)) return { rows: ID ? [ID] : [], rowCount: ID ? 1 : 0 };
   if (/FROM entity_governance/.test(t)) return { rows: GOV ? [GOV] : [], rowCount: GOV ? 1 : 0 };
@@ -120,7 +121,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   ok('…the EXISTS read is a read: the same two writes, in the same transaction; no products, chits or entries were touched (nothing exists to convert)', WRITES.join(',') === 'identities,entity_governance', WRITES.join(','));
   /* P1-7 CTRY-87 (b): a tax scheme SENT that we do not offer ("cash") is refused in words, never stored as "regular"; a scheme not sent behaves as before */
   WRITES = [];
-  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '51824753556', scheme: 'cash' }, timezone: 'Australia/Sydney' });
+  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '12345679016', scheme: 'cash' }, timezone: 'Australia/Sydney' });
   ok('P1-7: AU, scheme "cash" → 400 COUNTRY_SETUP_BAD in the pack words (GST basis · BAS · non-cash accrual), nothing written', r.status === 400 && r.body.code === 'COUNTRY_SETUP_BAD' && r.body.message === 'GST basis is not set here yet; the BAS is read on the non-cash (accrual) basis.' && WRITES.length === 0, JSON.stringify(r.body));
   r = await g('PUT', '/country-setup', { country: 'AE', currency: 'AED', fy_start_month: 1, tax: { registered: true, number: '100123456700003', scheme: ' Cash ' } });
   ok('P1-7: AE, scheme " Cash " → 400 in the UAE pack words (VAT basis · VAT return), nothing written', r.status === 400 && r.body.code === 'COUNTRY_SETUP_BAD' && /^VAT basis is not set here yet; the VAT return is read on the non-cash/.test(r.body.message) && WRITES.length === 0, JSON.stringify(r.body));
@@ -163,12 +164,12 @@ const call = (port, method, p, body) => new Promise((done) => {
   ok('PUT AU with a zone that is not Australian → 400 in the same words', r.status === 400 && r.body.code === 'COUNTRY_SETUP_ZONE', JSON.stringify(r.body));
   r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: false }, timezone: 'Europe/Mars' });
   ok('PUT with a zone Intl does not know → 400 in words (it must never reach identities.timezone, where it would blank every date)', r.status === 400 && /time zone/.test(r.body.message), JSON.stringify(r.body));
-  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '51 824 753 556' }, timezone: 'Australia/Perth', source: { timezone: 'picked' } });
+  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '12 345 679 016' }, timezone: 'Australia/Perth', source: { timezone: 'picked' } });
   ok('PUT AU with Australia/Perth → 200: the zone the owner picked is written to identities.timezone and said back with its source', r.status === 200 && ID.timezone === 'Australia/Perth' && r.body.timezone === 'Australia/Perth' && r.body.source.timezone === 'picked' && r.body.pack.id === 'AU', JSON.stringify(r.body));
   r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: false }, confirm_deregister: true });
   ok('a later re-save of the same country without a zone keeps the one chosen (never asks twice)', r.status === 200 && ID.timezone === 'Australia/Perth', JSON.stringify(r.body));
   /* SET-86: the contract is CLOSED, so an unknown top-level key is refused by name; a registered shop is not de-registered without the confirm; an omitted tax block changes nothing */
-  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '51 824 753 556' } });
+  r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax: { registered: true, number: '12 345 679 016' } });
   const heldTax = JSON.stringify([ID.gstn, GOV.tax_registration]);
   r = await g('PUT', '/country-setup', { country: 'AU', currency: 'AUD', fy_start_month: 7, tax_rate: 0 });
   ok('SET-86: an unknown top-level key (tax_rate) is refused by name (the CLOSED contract: 422 INVALID_INPUT, field tax_rate), nothing written', r.status === 422 && r.body.field === 'tax_rate' && /tax_rate/.test(JSON.stringify(r.body)) && JSON.stringify([ID.gstn, GOV.tax_registration]) === heldTax, JSON.stringify(r.body));
@@ -285,7 +286,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   const tillSrc = fs.readFileSync(path.join(API, 'routes', 'till.js'), 'utf8');
   ok('books.enable reads country-setup.profile (country · currency · fy_start_month from their one home) — never \'IN\' before the profile', /(require\('\.\/country-setup'\)|CS|countrySetup)\.profile\(h, entity(, \{ constitution: false \})?\)/.test(booksSrc) && /cs\.country && cs\.country\.code/.test(booksSrc) && /o\.currency \|\| own\.currency/.test(booksSrc));
   ok('gstClose and gstPay are the PACK\'s (W2-BOOKS): a fallback chart is refused NOT_FOR_COUNTRY with a sentence, the period and the words come from the pack — no \'IN\' decides the close', /if \(pack\.fallback\)\s*throw refuse\([^)]*'NOT_FOR_COUNTRY'\s*\)/.test(periodSrc) && !/function indiaOnly/.test(periodSrc) && !/toUpperCase\(\) !== 'IN'/.test(periodSrc) && /function closeSpan\(shop, body, pack\)/.test(periodSrc) && /payWords\(pack\)/.test(periodSrc));
-  ok('the till snapshot reads a state off the tax number only under a state-split pack (tax-lines.splitsByState — STD2), and bills in the pack\'s money (none → null, never INR)', /const stateSplit = require\('\.\.\/lib\/tax-lines'\)\.splitsByState\(country\)/.test(tillSrc) && /state_code:\s*String\(gstin \|\| ''\)\.slice\(0, 2\) && stateSplit/.test(tillSrc) && /* SEC3: lifted to the one reader */ /countrySetup\.shopMoney\(party\.currency, country\)/.test(tillSrc) && CS.shopMoney(null, 'IN') === 'INR' && CS.shopMoney(null, null) === null && /currency: shopMoney,/.test(tillSrc));
+  ok('the till snapshot reads a state off the tax number only under a state-split pack (tax-lines.splitsByState — STD2), and bills in the pack\'s money (none → null, never INR)', /const stateSplit = require\('\.\.\/lib\/tax-lines'\)\.splitsByState\(country\)/.test(tillSrc) && /state_code:\s*stateSplit \? require\('\.\.\/lib\/buyer-state'\)\.shopStateOf\(gstin\) : null/.test(tillSrc) && /* SEC3: lifted to the one reader */ /countrySetup\.shopMoney\(party\.currency, country\)/.test(tillSrc) && CS.shopMoney(null, 'IN') === 'INR' && CS.shopMoney(null, null) === null && /currency: shopMoney,/.test(tillSrc));
   ok('…and the setup\'s money and year count only when the profile row is THIS country\'s (a stub row of another country is not the shop\'s fact)', /String\(cs\.country\.code\)\.toUpperCase\(\) === country \? cs : \{\}/.test(booksSrc));
 
   gsrv.close(); bsrv.close();

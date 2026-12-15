@@ -319,6 +319,11 @@
    "junk_fuzz": true,
    "bfla_role_check": true
   },
+  "GET /api/books/dues/ids": {
+   "output_allowlist": true,
+   "role_matrix": true,
+   "bfla_role_check": true
+  },
   "GET /api/books/events": {
    "output_allowlist": true,
    "role_matrix": true,
@@ -1194,6 +1199,9 @@
    "output_allowlist": true,
    "junk_fuzz": true
   },
+  "GET /api/session/lock": {
+   "output_allowlist": true
+  },
   "GET /api/signin/devices": {
    "output_allowlist": true,
    "junk_fuzz": true,
@@ -2032,7 +2040,8 @@
    "junk_fuzz": true
   },
   "POST /api/chits/:chit_id/reprice": {
-   "junk_fuzz": true
+   "junk_fuzz": true,
+   "output_allowlist": true
   },
   "POST /api/chits/:chit_id/restore": {
    "junk_fuzz": true
@@ -2717,6 +2726,15 @@
    "output_allowlist": true,
    "junk_fuzz": true
   },
+  "POST /api/session/pin": {
+   "output_allowlist": true
+  },
+  "POST /api/session/pin/remove": {
+   "output_allowlist": true
+  },
+  "POST /api/session/unlock": {
+   "output_allowlist": true
+  },
   "POST /api/signin/ask": {
    "output_allowlist": true,
    "junk_fuzz": true
@@ -2728,6 +2746,12 @@
   "POST /api/signin/pin": {
    "output_allowlist": true,
    "junk_fuzz": true
+  },
+  "POST /api/signin/provider/choose": {
+   "output_allowlist": true
+  },
+  "POST /api/signin/provider/connect": {
+   "output_allowlist": true
   },
   "POST /api/signin/provider/handoff": {
    "output_allowlist": true
@@ -3063,6 +3087,9 @@
   "PUT /api/service/:chit_id": {
    "output_allowlist": true,
    "junk_fuzz": true
+  },
+  "PUT /api/session/pin": {
+   "output_allowlist": true
   },
   "PUT /api/testing/cmdb/:ci": {
    "junk_fuzz": true

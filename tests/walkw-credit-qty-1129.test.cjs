@@ -29,7 +29,7 @@ const refusal = async (c, state) => { try { await cap.holdUnderLock(c, state); r
 
 (async () => {
   console.log('\n== WALK W · W-F-03 a credit note cannot take back more of a line than the bill invoiced ==\n');
-  eq('pure: 6 against 4 with 1 already back → only 3 left, in words', Q.quantityRefusal(billLines, cn1Lines, note(6).line_items), 'The bill had 4 of WKW Coffee 250g and 1 already came back, so only 3 can be credited. This note credits 6.');
+  eq('pure: 6 against 4 with 1 already back → only 3 left, in words', Q.quantityRefusal(billLines, cn1Lines, note(6).line_items), 'The bill had 4 of WKW Coffee 250g and 1 already came back, so only 3 can be credited. This note credits 6. ' + Q.PRICE_ADJUSTMENT_WAY);
   eq('pure: 3 is exactly what is left → passes', Q.quantityRefusal(billLines, cn1Lines, note(3).line_items), null);
   eq('pure: a note line that matches no bill line is not judged', Q.quantityRefusal(billLines, [], [{ particulars: 'Something else', quantity: 99 }]), null);
   eq('pure: a product id beats the name', Q.quantityRefusal([{ product_id: 'P1', particulars: 'Tea', quantity: 2 }], [], [{ product_id: 'P1', particulars: 'Chai', quantity: 3 }]) !== null, true);

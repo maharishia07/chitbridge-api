@@ -58,7 +58,7 @@ const valOf = (q, col) => { const v = (/VALUES \(([^)]*)\)/.exec(q.sql) || [])[1
 const sentenceOf = (body) => String((body && (body.message || body.detail)) || '');
 
 /** the guard: the api files (lib, routes, middleware, server.js; vendored *.browser.js left out) that build a list of countries from the packs, outside the allowed readers */
-const READERS = ['lib/country-setup.js', 'lib/country-shown.js', 'lib/tax-shelf.js'];
+const READERS = ['lib/country-setup.js', 'lib/country-shown.js', 'lib/tax-shelf.js', 'lib/books-pl-class.js']; /* books-pl-class reads every pack and version for its P&L line labels (a statement-line set, never a country list shown to anyone) */
 const BUILDS_A_LIST = /regulation['")\]]*\)?\s*\.list\s*\(|\bCS\.countries\s*\(|country-setup['"]\)\.countries\s*\(/;
 function listBuilders(files) {
   return files.filter((f) => !/\.browser\.js$/.test(f.rel) && READERS.indexOf(f.rel) < 0 && BUILDS_A_LIST.test(f.text)).map((f) => f.rel);
@@ -80,16 +80,16 @@ function apiFiles() {
   console.log('\n══ REQ-COUNTRY-FIRST 5.1 · the SHOWN register ══\n');
   ok('COUNTRY_SHOWN is frozen', Object.isFrozen(G.COUNTRY_SHOWN));
   ok('AU, IN, AE are shown (Athi 30 Nov: "show AU, IN and AE at launch")', G.countryShown('AU') && G.countryShown('IN') && G.countryShown('AE') && G.countryShown('au'));
-  ok('NZ is NOT shown ("NZ once proven")', G.countryShown('NZ') === false && G.COUNTRY_SHOWN.NZ === false);
+  ok('NZ is shown (Athi 5 Dec 2026: open NZ on develop for the AU+NZ walk)', G.countryShown('NZ') === true && G.COUNTRY_SHOWN.NZ === true);
   ok('every other pack and every odd value is hidden: SG MY US JP FR ZZ "" null undefined constructor __proto__ toString',
     ['SG', 'MY', 'US', 'JP', 'FR', 'ZZ', '', null, undefined, 'constructor', '__proto__', 'toString'].every((c) => G.countryShown(c) === false));
-  ok('the shown set is exactly AE AU IN', JSON.stringify(Object.keys(G.COUNTRY_SHOWN).filter((c) => G.COUNTRY_SHOWN[c]).sort()) === '["AE","AU","IN"]');
+  ok('the shown set is exactly AE AU IN NZ', JSON.stringify(Object.keys(G.COUNTRY_SHOWN).filter((c) => G.COUNTRY_SHOWN[c]).sort()) === '["AE","AU","IN","NZ"]');
 
   console.log('\n══ the one list: registered ∩ shown ∩ envelope ══\n');
   process.env.INSTALLATION_KEY = 'platform-0';
   const at = await CS.atSignup();
   const codes = at.countries.map((c) => c.code).sort();
-  ok('atSignup offers exactly AE AU IN', JSON.stringify(codes) === '["AE","AU","IN"]', JSON.stringify(codes));
+  ok('atSignup offers exactly AE AU IN NZ', JSON.stringify(codes) === '["AE","AU","IN","NZ"]', JSON.stringify(codes));
   const hiddenPacks = regulation.list().map((p) => p.id).filter((c) => !G.countryShown(c));
   ok('the other registered packs exist and are hidden, not missing (' + hiddenPacks.join(' ') + ')', hiddenPacks.length > 0 && hiddenPacks.every((c) => codes.indexOf(c) < 0));
   ok('GET /constitutions reads the same list: offered(at) rows are atSignup\'s rows', CS.offered(at).map((c) => c.code).sort().join() === codes.join());
@@ -112,8 +112,8 @@ function apiFiles() {
   await refused('Narnia', 'NO_COUNTRY_PACK');
   SQL = [];
   const nz = await run({ user_id: 'shopper-nz', display_name: 'shop', email: 'nz@example.com', country: 'NZ' });
-  ok('register with NZ → 422 refused (NO_COUNTRY_PACK until engines #186 lands, COUNTRY_NOT_OFFERED after; never stored)',
-    nz.status === 422 && ['NO_COUNTRY_PACK', 'COUNTRY_NOT_OFFERED'].indexOf((nz.body || {}).code) >= 0 && !insertOf(), JSON.stringify(nz.body));
+  ok('register with NZ → accepted now that NZ is shown (Athi 5 Dec 2026), never the 422 refusal',
+    nz.status === 200 && !!insertOf(), JSON.stringify(nz.body));
 
   console.log('\n══ a shown country registers; the guess is only a suggestion ══\n');
   process.env.INSTALLATION_KEY = 'au-test';
@@ -127,6 +127,26 @@ function apiFiles() {
   SQL = [];
   r = await run({ user_id: 'shopper-nochoice', display_name: 'shop', email: 'nc@example.com', context: { country: 'SG', currency_code: 'SGD', timezone: 'Asia/Singapore' } });
   ok('no country chosen (the web step 2 will require one): the guess alone is not refused, so an old client keeps registering', r.status === 200 && !!insertOf());
+
+  console.log('\n== no door stores a country the gate refuses: the guess is judged too (Athi 5 Dec, F5: an SG guess registered an SG shop while SG was closed) ==\n');
+  const atNone = { installation: { country: null }, allowed: null, countries: CS.offered(await CS.atSignup()).filter((c) => c.code !== 'AU') };
+  const guessSG = { country: 'SG', currency_code: 'SGD', timezone: 'Asia/Singapore' };
+  ok('offerAtRegister: a hidden country that arrives only as the browser guess (no installation country) is NOT stored: null, Country setup asks', SHOWN.offerAtRegister(guessSG, undefined, atNone) === null);
+  ok('offerAtRegister: a shown guess (AE) still fills the blank', (SHOWN.offerAtRegister({ country: 'AE', timezone: 'Asia/Dubai' }, undefined, { installation: { country: null }, countries: [{ code: 'AE' }] }) || {}).country === 'AE');
+  ok('offerAtRegister: an installation country that is itself hidden or outside the envelope is not stored either', SHOWN.offerAtRegister(null, undefined, { installation: { country: 'SG' }, countries: [{ code: 'AU' }] }) === null);
+  ok('guessCountryFor (verify): refuses a hidden / pack-less guess, lets a shown one fill a blank', SHOWN.guessCountryFor('SG', atNone) === null && SHOWN.guessCountryFor('zz', atNone) === null && SHOWN.guessCountryFor('ae', { countries: [{ code: 'AE' }] }) === 'AE');
+  process.env.INSTALLATION_KEY = 'no-such-installation';
+  SQL = [];
+  r = await run({ user_id: 'shopper-guess-nz', display_name: 'shop', email: 'gnz@example.com', context: guessSG });
+  const gi = insertOf();
+  ok('register carrying only an SG guess (hidden) -> no SG shop: country, money and zone are not stored', r.status === 200 && !!gi && !gi.params.includes('SG') && !gi.params.includes('SGD'), gi && JSON.stringify(gi.params));
+  process.env.INSTALLATION_KEY = 'au-test';
+  const sourceOf = (f) => fs.readFileSync(path.join(API, f), 'utf8');
+  const ent = sourceOf('routes/entities.js'), sig = sourceOf('routes/signin.js');
+  ok('guard: POST /register runs countryGate before registerNew, and registerNew stores through offerAtRegister', /router\.post\('\/register',[^\n]*countryGate[^\n]*registerNew\);/.test(ent) && /country-shown'\)\.offerAtRegister\(/.test(ent));
+  ok('guard: verify fills a blank country only through guessBasics (guessCountryFor)', /country-shown'\)\.guessBasics\(/.test(sig));
+  const writers = apiFiles().filter((f) => !/\.browser\.js$/.test(f.rel) && /country\s*=\s*COALESCE\(country,/.test(f.text) && !/country-shown/.test(f.text)).map((f) => f.rel);
+  ok('guard: every file that fills identities.country from a request (COALESCE(country, ...)) reads the one gate (lib/country-shown)', writers.length === 0, JSON.stringify(writers));
 
   console.log('\n══ a shop already registered in a now-hidden country keeps working ══\n');
   ok('the SHOWN register is read by the sign-up list only: resolveEntityGovernance and country-setup status / profile / save never call countryShown (only lib/country-shown.js does, once)',
@@ -147,9 +167,9 @@ function apiFiles() {
   console.log('\n══ step 2 · Country setup reads the same list; a stored country is never re-judged ══\n');
   process.env.INSTALLATION_KEY = 'platform-0';
   const listed = (await SHOWN.setupCountries(null, {})).map((c) => c.code).sort();
-  ok('the setup step offers exactly AE AU IN for a shop with no country yet', JSON.stringify(listed) === '["AE","AU","IN"]', JSON.stringify(listed));
+  ok('the setup step offers exactly AE AU IN NZ for a shop with no country yet', JSON.stringify(listed) === '["AE","AU","IN","NZ"]', JSON.stringify(listed));
   const withOwn = (await SHOWN.setupCountries('SG', {})).map((c) => c.code).sort();
-  ok('a shop whose own stored country is hidden (SG) still sees it, besides the shown ones', JSON.stringify(withOwn) === '["AE","AU","IN","SG"]', JSON.stringify(withOwn));
+  ok('a shop whose own stored country is hidden (SG) still sees it, besides the shown ones', JSON.stringify(withOwn) === '["AE","AU","IN","NZ","SG"]', JSON.stringify(withOwn));
   ok("the gate's own read (constitution:false) keeps the plain pack list", (await SHOWN.setupCountries(null, { constitution: false })).length === regulation.list().length);
   const atNow = await CS.atSignup();
   const none = { country: { code: null } };

@@ -37,8 +37,8 @@ check('the books-actions queue reads its page size through limitOf: 25 unasked, 
   assert.ok(/const MAX_PAGE = 100;/.test(text));
 });
 check('the grant look log reads its row cap through limitOf(limit, 50, 200)', () => {
-  const text = fs.readFileSync(path.join(ROOT, 'lib/books-grant.js'), 'utf8');
-  assert.ok(/limitOf\(limit, 50, 200\)/.test(text), 'lib/books-grant.js looks() no longer reads limitOf');
+  const text = fs.readFileSync(path.join(ROOT, 'lib/books-grant-looks.js'), 'utf8'); /* the looks' own module (the 500-line cap moved it out of books-grant.js) */
+  assert.ok(/limitOf\(limit, 50, 200\)/.test(text), 'lib/books-grant-looks.js looksPage() no longer reads limitOf');
 });
 check('limitOf answers the same sizes the hand clamps did (asked, absent, junk, over the max)', () => {
   const { limitOf } = require('../lib/page-limit');

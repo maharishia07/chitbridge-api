@@ -403,7 +403,7 @@
    ]
   },
   "GET /api/books/cheques": {
-   "cases": 2,
+   "cases": 3,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -450,6 +450,14 @@
     422
    ]
   },
+  "GET /api/books/dues/ids": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/evidence/:id": {
    "cases": 3,
    "failed": 0,
@@ -467,6 +475,14 @@
    ]
   },
   "GET /api/books/fx-revalue": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "GET /api/books/health": {
    "cases": 2,
    "failed": 0,
    "missing_input_ok": true,
@@ -563,6 +579,14 @@
    ]
   },
   "GET /api/books/pl": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "GET /api/books/recurring": {
    "cases": 2,
    "failed": 0,
    "missing_input_ok": true,
@@ -1555,7 +1579,7 @@
    ]
   },
   "GET /api/tax/ledger": {
-   "cases": 2,
+   "cases": 3,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -4146,6 +4170,30 @@
     422
    ]
   },
+  "POST /api/session/pin": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/session/pin/remove": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/session/unlock": {
+   "cases": 3,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "POST /api/signin/ask": {
    "cases": 2,
    "failed": 0,
@@ -4164,6 +4212,22 @@
   },
   "POST /api/signin/pin": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    400
+   ]
+  },
+  "POST /api/signin/provider/choose": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    400
+   ]
+  },
+  "POST /api/signin/provider/connect": {
+   "cases": 3,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -4884,6 +4948,14 @@
   },
   "PUT /api/service/:chit_id": {
    "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "PUT /api/session/pin": {
+   "cases": 6,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [

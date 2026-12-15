@@ -57,13 +57,14 @@ it('⭐ nothing asked → nothing read: an empty question still answers empty wi
 
 it('⭐⭐ answerReadFailed sends 503 + words + code; anything else is left to the route', () => {
   const sent = {};
-  const res = { status(c) { sent.status = c; return this; }, json(b) { sent.body = b; return this; } };
+  const res = { status(c) { sent.status = c; return this; }, set() { return this; }, json(b) { sent.body = b; return this; } };
   const e = Object.assign(new Error('x'), { code: 'NETWORK_READ_FAILED' });
-  assert.strictEqual(membership.answerReadFailed(res, e), true);
+  assert.strictEqual(membership.answerReadFailed({ id: 'r1' }, res, e), true);
   assert.strictEqual(sent.status, 503);
   assert.strictEqual(sent.body.code, 'NETWORK_READ_FAILED');
+  assert.strictEqual(sent.body.request_id, 'r1', 'one problem shape, with the request id');
   assert.ok(sent.body.message && !/ECONNREFUSED/.test(sent.body.message), 'the DB text reached the client');
-  assert.strictEqual(membership.answerReadFailed(res, new Error('other')), false);
+  assert.strictEqual(membership.answerReadFailed({ id: 'r1' }, res, new Error('other')), false);
 });
 
 it('⭐ orElse: an optional part falls back on its own failure, but a failed member read still fails the answer', async () => {

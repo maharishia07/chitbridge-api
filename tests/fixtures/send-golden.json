@@ -210,14 +210,6 @@
     ]
    },
    {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
-    ]
-   },
-   {
     "via": "query",
     "sql": "SELECT installation_key, ctp_endpoint, region, active, hosted_locally, domain, label FROM installation",
     "params": null
@@ -1034,14 +1026,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -2383,14 +2367,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -12138,14 +12114,6 @@
     ]
    },
    {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
-    ]
-   },
-   {
     "via": "query",
     "sql": "SELECT identity_id, gstn, display_name, policy_flags, country, address, timezone FROM identities WHERE identity_id = ANY($1::uuid[])",
     "params": [
@@ -13860,7 +13828,11 @@
    "code": "NOT_FOUND",
    "detail": "\"~mayur.sup-0001\" cannot receive chits — that is a local record, not a ChitBridge business.",
    "hint": "Check the address or the name and try again.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   }
   },
   "calls": [
    {
@@ -13890,7 +13862,11 @@
    "code": "NOT_FOUND",
    "detail": "Recipient \"Nobody Known\" not found in the platform",
    "hint": "Check the address or the name and try again.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   }
   },
   "calls": [
    {
@@ -14191,14 +14167,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -15496,7 +15464,11 @@
    "code": "NOT_FOUND",
    "detail": "Draft not found",
    "hint": "Check the address or the name and try again.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   }
   },
   "calls": [
    {
@@ -15562,14 +15534,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -15669,14 +15633,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -15907,14 +15863,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -17340,14 +17288,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -18903,7 +18843,11 @@
    "code": "INTERNAL",
    "detail": "Something went wrong on our side.",
    "hint": "If it keeps happening, tell us the request id.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   }
   },
   "calls": [
    {
@@ -18969,14 +18913,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -20077,14 +20013,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {
@@ -22968,14 +22896,6 @@
     "sql": "SELECT d.definition_id, d.name, d.sub_kind, v.rules FROM definition d LEFT JOIN definition_version v ON v.definition_id = d.definition_id AND v.version = d.current_version WHERE d.entity_id = $1 AND d.kind = 'offer' AND d.status = 'live' ORDER BY d.name",
     "params": [
      "CUST"
-    ]
-   },
-   {
-    "via": "withEntity:CUST",
-    "sql": "SELECT COALESCE(cl.segment_override, CASE WHEN cl.customer_identity_id IN ( SELECT r.party_id FROM ( SELECT pi.party_id, COUNT(*) AS bills, RANK() OVER (ORDER BY SUM(pi.amount_minor) DESC) AS rk, COUNT(*) OVER () AS n FROM party_item pi WHERE pi.entity_id = $1 AND pi.side = 'receivable' AND pi.ref_kind = 'bill' AND pi.amount_minor > 0 AND COALESCE(pi.doc_date, pi.created_at::date) >= (CURRENT_DATE - INTERVAL '12 months') GROUP BY pi.party_id) r WHERE r.bills >= 3 AND r.rk <= CEIL(r.n * 10 / 100.0)) THEN 'high_value' WHEN cl.last_txn_at < NOW() - INTERVAL '90 days' THEN 'inactive' WHEN cl.txn_count >= 3 THEN 'regular' ELSE 'new' END) AS segment, cl.groups FROM customer_list cl WHERE cl.owner_entity_id = $1 AND cl.customer_identity_id = $2 LIMIT 1",
-    "params": [
-     "CUST",
-     "SHOP"
     ]
    },
    {

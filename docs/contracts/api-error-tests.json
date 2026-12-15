@@ -264,6 +264,7 @@
   422
  ],
  "GET /api/books-grants/log": [
+  400,
   401,
   403,
   422,
@@ -390,6 +391,13 @@
   500
  ],
  "GET /api/books/dues": [
+  400,
+  401,
+  403,
+  422,
+  500
+ ],
+ "GET /api/books/dues/ids": [
   400,
   401,
   403,
@@ -1464,6 +1472,11 @@
   404,
   500,
   503
+ ],
+ "GET /api/session/lock": [
+  401,
+  403,
+  500
  ],
  "GET /api/signin/devices": [
   401,
@@ -3865,6 +3878,27 @@
   500,
   503
  ],
+ "POST /api/session/pin": [
+  400,
+  401,
+  403,
+  409,
+  500
+ ],
+ "POST /api/session/pin/remove": [
+  400,
+  401,
+  403,
+  409,
+  500
+ ],
+ "POST /api/session/unlock": [
+  400,
+  401,
+  403,
+  409,
+  500
+ ],
  "POST /api/signin/ask": [
   400,
   500
@@ -3880,6 +3914,21 @@
   401,
   409,
   500
+ ],
+ "POST /api/signin/provider/choose": [
+  400,
+  401,
+  403,
+  404,
+  500,
+  503
+ ],
+ "POST /api/signin/provider/connect": [
+  400,
+  401,
+  403,
+  409,
+  503
  ],
  "POST /api/signin/provider/handoff": [
   400,
@@ -4489,6 +4538,13 @@
   422,
   500,
   503
+ ],
+ "PUT /api/session/pin": [
+  400,
+  401,
+  403,
+  409,
+  500
  ],
  "PUT /api/testing/cmdb/:ci": [
   400,

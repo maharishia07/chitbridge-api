@@ -38,7 +38,7 @@ const sendMoney = require('../lib/send-money');
     const chit = { chit_id: 'c0000000-0000-4000-8000-0000000000d1', created_at: '2026-11-08T05:00:00Z', purpose: 'credit_note', business_json: { invoice: note, against: { chit_id: 'c0000000-0000-4000-8000-000000000001', invoice_no: 'WB-INV-2' }, printed_as: 'WB-CN-1' } };
     const mine = K.classify({ chit, entry: { sells: true, buyer: { entity_id: R }, invoice: note }, setting: SET });
     assert.deepStrictEqual([mine.kind, mine.event.type, mine.event.party], ['post', 'return', R], JSON.stringify(mine));
-    const theirs = K.classify({ chit, entry: { sells: false, seller: { entity_id: D }, invoice: note }, setting: SET });
+    const theirs = K.classify({ chit, entry: { sells: false, seller: { entity_id: D }, invoice: note }, setting: SET, status: 'accepted' });
     assert.deepStrictEqual([theirs.kind, theirs.event.type, theirs.event.party], ['post', 'purchase_return', D]);
     const before = [await tbOf(D), await tbOf(R)];
     assert.ok((await B.postEntry(db, D, mine.event)).ok);

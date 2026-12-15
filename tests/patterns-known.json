@@ -180,6 +180,12 @@
    "verdict": "FINE",
    "where": "-",
    "why": "not an id a person reads as a thing: a country/pack code, a handle the person chose (user_id, bridge_id), a request id for support, an operator-only incident subject, or a typed value echoed back"
+  },
+  {
+   "fp": "PD lib/reg-au-v109.js :: if (over_(ground, previous) && over_(ground, likely)) return { ok: true, warn: true, code: 'cash_basis_limit',",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "the pack's own warning sentence names the ground the owner chose (adopted engine copy, engines v1.143.0, AU 1.0.9: a fixed ground id, not a record id); edited only in chitbridge-engines"
   }
  ],
  "rules": [

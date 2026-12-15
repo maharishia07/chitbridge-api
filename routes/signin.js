@@ -40,6 +40,7 @@ const { query, withTransaction, withEntity } = require('../db');
 const { tolerate: tolerateSecret } = require('../lib/identity-secret'); /* b874-tolerant credential view (as routes/actors.js) */
 const sessions = require('../lib/person-session');
 const identityAuth = require('../lib/identity-auth');
+const ACTOR_PIN = identityAuth.pinRule('actor'); // OWNER-LOCK L20: the one PIN length rule (an actor signs in with 4 digits), never a bare 4 in a route
 const signinLookup = require('../lib/signin-lookup'); // SEC-184: the one pre-binding reader of identities (ops.signin_candidates)
 const { boundRead } = require('../lib/bound-read'); // SEC-185: an identities row is read and written under its own binding
 const empCode = require('../lib/employee-code'); // SEC-106: the one issuer of a staff first code (a keyed hash is kept, never the code)
@@ -411,6 +412,7 @@ async function accountIdAfterRestart(req, row) {
   return row.identity_id;
 }
 
+/** ask — the code door: find who was typed and send them a first code, answering every caller alike (SEC-81) */
 async function ask(req, res, next) {
   try {
     const input = typedByAsk(req); // never empty here: askDoor refused that
@@ -427,16 +429,16 @@ async function ask(req, res, next) {
     const found = await identityAuth.findLoginIdentity(query, input, { shop: shopNamed(req) });
     if (found.ambiguous) return answer('AMBIGUOUS_NAME');
     if (found.identity && found.identity.identity_type === 'actor') {
-      const a = found.identity;
-      if (identityAuth.needsPin(a)) {
-        note(req, a, 'ask', 'pin');
+      const staff = found.identity;
+      if (identityAuth.needsPin(staff)) {
+        note(req, staff, 'ask', 'pin');
         return answer();
       }
       /* M14: an employee who signed in by a VERIFIED e-mail gets the code there — the one contact the shop proved is theirs */
       const toMail = found.via === 'contact' && input.includes('@') && !identityAuth.mobileOf(input);
-      const { otp, fresh } = await firstCodeFor(a, toMail);
-      note(req, a, 'ask', 'otp');
-      if (toMail && fresh) askMail(sendOtpEmail(input.toLowerCase(), a.display_name, otp));
+      const { otp, fresh } = await firstCodeFor(staff, toMail);
+      note(req, staff, 'ask', 'otp');
+      if (toMail && fresh) askMail(sendOtpEmail(input.toLowerCase(), staff.display_name, otp));
       return answer(null, otp);
     }
 
@@ -467,7 +469,7 @@ async function ask(req, res, next) {
     if (isEmail) {
       email = input.toLowerCase();
       display_name = sanitise(req.body.display_name || input);
-      const existing = (await signinLookup.candidates(query, 'email', email)).filter(identityAuth.isAccount); // SEC-130
+      const existing = (await signinLookup.candidates(query, 'email', email)).filter(identityAuth.isAccount).filter((person) => person.identity_type === 'entity'); // SEC-130; an employee or a customer on this e-mail was answered above by the contact lookup (a removed one is not found, so no code goes to its address)
       if (existing.length > 0) {
         identity_id = await accountIdAfterRestart(req, existing[0]);
         console.log(`Existing entity login: ${identity_id}`); /* N2: ids in the host log, never addresses */
@@ -518,12 +520,12 @@ const entityVerifyChecks = [
   body('user_id').optional().trim(),
   body('id').optional().trim(),
   body('otp').optional().trim().isLength({ min: 6, max: 64 }).withMessage('OTP must be 6 digits'), // SEC1: up to 64 — a tester code is 8+ (words kept: signin-parity golden)
-  body('pin').optional().trim().isLength({ min: 4, max: 4 }).isNumeric().withMessage('PIN must be 4 digits')
+  body('pin').optional().trim().isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric().withMessage('PIN must be 4 digits')
 ];
 const actorLoginChecks = [
   body('username').trim().notEmpty().withMessage('Username required'),
   body('otp').optional().trim(),
-  body('pin').optional().trim().isLength({ min: 4, max: 4 }).isNumeric()
+  body('pin').optional().trim().isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric()
 ];
 async function verifyChecks(req, res, next) {
   try {
@@ -600,6 +602,7 @@ async function accountsOfTypedId(req, res, secret) {
 const contactShaped = (typed) => typed.includes('@') || !!identityAuth.mobileOf(typed);
 const methodOf = (identity) => (identityAuth.needsPin(identity) ? 'pin' : 'otp');
 
+/** verify — the sign-in door: the typed code or PIN with the account, then a session token or the one refusal */
 async function verify(req, res) {
   if (actorLoginDoor(req)) return actorLogin(req, res);
   let identity = null;
@@ -659,11 +662,8 @@ async function verify(req, res) {
       try {
         const ctx = req.body.context && typeof req.body.context === 'object' ? req.body.context : null;
         if (ctx) {
-          const cc = /^[A-Za-z]{2}$/.test(String(ctx.country || '')) ? String(ctx.country).toUpperCase() : null;
-          const cur = require('../lib/country-setup').activeCurrency(ctx.currency_code); /* CUR-1b: the browser's guess is only ever an active ISO 4217 money */
-          /* ⚠️ an IANA zone, not free text — anything else is somebody's typing and would break every date we print */
-          const tz = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+){1,2}$/.test(String(ctx.timezone || '')) ? String(ctx.timezone) : null;
-          const langs = Array.isArray(ctx.languages) ? ctx.languages.filter((x) => /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(x))).slice(0, 3) : [];
+          const { cc, cur, tz } = await require('../lib/country-shown').guessBasics(ctx); /* ONE gate: a refused country guess takes its money and zone with it; the zone is an IANA name, never free text */
+          const langs = Array.isArray(ctx.languages) ? ctx.languages.filter((lang) => /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(String(lang))).slice(0, 3) : [];
           if (cc || cur || tz) {
             await boundRead(query, identity.identity_id, 
               `UPDATE identities
@@ -750,11 +750,11 @@ async function verify(req, res) {
           let installKey = require('../lib/country-setup').installationKey();
           /* …and THIS installation first when it serves the vertical — platform-0 also serves 'base', and created_at alone picked it on every spin */
           try {
-            const ir = await query(
+            const installationRow = await query(
               `SELECT installation_key FROM installation WHERE vertical_key = $1 AND active = true ORDER BY (installation_key = $2) DESC, created_at LIMIT 1`,
               [c.constitution_key, installKey]
             );
-            if (ir.rows[0]) installKey = ir.rows[0].installation_key;
+            if (installationRow.rows[0]) installKey = installationRow.rows[0].installation_key;
           } catch (e) {
             require('../lib/logger').warn('signin.verify: installation lookup failed — the shop is stamped on this installation', {
               installKey,
@@ -962,7 +962,7 @@ function checkLogin(req, res, next) {
 
 /* ── pin ─────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 const pinChecks = [
-  body('pin').isLength({ min: 4, max: 4 }).isNumeric().withMessage('PIN must be exactly 4 digits').bail().custom(identityAuth.notWeakPin),
+  body('pin').isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric().withMessage('PIN must be exactly 4 digits').bail().custom(identityAuth.notWeakPin),
   body('confirm_pin').custom((val, { req }) => {
     if (val !== req.body.pin) throw new Error('PINs do not match');
     return true;

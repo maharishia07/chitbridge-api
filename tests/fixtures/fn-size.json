@@ -1,6 +1,6 @@
 {
   "limit": 80,
-  "long_functions": 97,
+  "long_functions": 94,
   "worst_complexity": 101,
   "worst_at": "lib/tax-engine.browser.js determine_",
   "long": {
@@ -13,12 +13,6 @@
     "lib/bill-steps.js": [
       "facts",
       "lifecycle"
-    ],
-    "lib/books-pack.js": [
-      "build"
-    ],
-    "lib/books-tally.js": [
-      "build"
     ],
     "lib/capture.js": [
       "(anonymous)",
@@ -96,9 +90,6 @@
     "lib/stock-store.js": [
       "post"
     ],
-    "lib/tax-copy.js": [
-      "partiesFor"
-    ],
     "lib/visibility-cap.js": [
       "capOf"
     ],
@@ -119,9 +110,6 @@
     ],
     "routes/adopt.js": [
       "POST /:chit_id"
-    ],
-    "routes/books.js": [
-      "GET /cheques"
     ],
     "routes/catalogue.js": [
       "(anonymous)",

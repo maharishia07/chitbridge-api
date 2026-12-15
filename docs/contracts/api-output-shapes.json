@@ -2429,6 +2429,15 @@
               },
               "additionalProperties": false
             }
+          },
+          "total": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false
@@ -3056,6 +3065,15 @@
           "needs": {
             "type": "number"
           },
+          "needs_by_day": {},
+          "quiet": {
+            "type": "number"
+          },
+          "quiet_by_day": {},
+          "day_close": {},
+          "cost_hidden": {
+            "type": "boolean"
+          },
           "kind": {
             "type": "string"
           },
@@ -3309,6 +3327,12 @@
                     },
                     "kind": {
                       "type": "string"
+                    },
+                    "gstin": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "additionalProperties": false,
@@ -3359,12 +3383,25 @@
                 "type": "array",
                 "items": {
                   "type": "object",
-                  "required": ["code", "open_minor", "currency", "since"],
+                  "required": [
+                    "code",
+                    "open_minor",
+                    "currency",
+                    "since"
+                  ],
                   "properties": {
-                    "code": { "type": "string" },
-                    "open_minor": { "type": "number" },
-                    "currency": { "type": "string" },
-                    "since": { "type": "string" }
+                    "code": {
+                      "type": "string"
+                    },
+                    "open_minor": {
+                      "type": "number"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "since": {
+                      "type": "string"
+                    }
                   },
                   "additionalProperties": false
                 }
@@ -4042,6 +4079,12 @@
           "books_start": {},
           "may": {
             "type": "object"
+          },
+          "months_due": {
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -4467,6 +4510,27 @@
               }
             },
             "additionalProperties": false
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "cap_note": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -4789,7 +4853,20 @@
           },
           "since": {},
           "sales_by_day": {},
-          "drcr_by_day": {}, "entries_by_day": {}
+          "drcr_by_day": {},
+          "entries_by_day": {},
+          "needs": {
+            "type": "number"
+          },
+          "needs_by_day": {},
+          "quiet": {
+            "type": "number"
+          },
+          "quiet_by_day": {},
+          "day_close": {},
+          "nothing_waiting": {
+            "type": "boolean"
+          }
         },
         "additionalProperties": false
       },
@@ -4995,7 +5072,8 @@
           "payables": {},
           "follow_up_total": {},
           "needs": {},
-          "aged_totals": {}
+          "aged_totals": {},
+          "side_groups": {}
         },
         "additionalProperties": false
       },
@@ -5076,7 +5154,11 @@
           "may",
           "sources",
           "rule",
-          "rates"
+          "rates",
+          "more",
+          "next",
+          "page",
+          "limit"
         ],
         "properties": {
           "currency": {
@@ -5118,19 +5200,43 @@
             ],
             "properties": {
               "standard": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "tax_rate_rule": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "official_name": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "additionalProperties": false
           },
           "rates": {},
-          "suggestion": {}
+          "suggestion": {},
+          "more": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
         },
         "additionalProperties": false
       },
@@ -5792,6 +5898,12 @@
           },
           "limit": {
             "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -5929,10 +6041,29 @@
       "schema": {
         "type": "object",
         "required": [
-          "recurring"
+          "recurring",
+          "more",
+          "next",
+          "page",
+          "limit"
         ],
         "properties": {
-          "recurring": {}
+          "recurring": {},
+          "more": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
         },
         "additionalProperties": false
       },
@@ -6010,6 +6141,12 @@
           "refund_minor": {
             "type": "number"
           },
+          "payg_payable_minor": {
+            "type": "number"
+          },
+          "total_payable_minor": {
+            "type": "number"
+          },
           "net_minor": {
             "type": "number"
           },
@@ -6025,6 +6162,9 @@
           "emirates": {},
           "staggers": {
             "type": "object"
+          },
+          "period_choices": {
+            "type": "array"
           },
           "credit_waiting": {
             "type": "object"
@@ -6916,7 +7056,28 @@
               },
               "held": {},
               "received": {},
-              "sender": {}
+              "sender": {},
+              "reprice": {
+                "type": "object",
+                "required": [
+                  "ok"
+                ],
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "say": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false
           },
@@ -9090,6 +9251,9 @@
             },
             "additionalProperties": false
           },
+          "is_lead": {
+            "type": "boolean"
+          },
           "gstin": {
             "type": "object"
           },
@@ -9899,6 +10063,29 @@
               "reply"
             ],
             "properties": {
+              "set_kinds": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "why"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              },
               "set": {
                 "type": "object",
                 "required": [
@@ -10076,6 +10263,29 @@
                     "reply"
                   ],
                   "properties": {
+                    "set_kinds": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "ok",
+                          "why"
+                        ],
+                        "properties": {
+                          "ok": {
+                            "type": "boolean"
+                          },
+                          "why": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false,
+                        "x-closed-by": "recordings"
+                      }
+                    },
                     "set": {
                       "type": "object",
                       "required": [
@@ -10300,6 +10510,29 @@
                   "reply"
                 ],
                 "properties": {
+                  "set_kinds": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "required": [
+                        "ok",
+                        "why"
+                      ],
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "why": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false,
+                      "x-closed-by": "recordings"
+                    }
+                  },
                   "set": {
                     "type": "object",
                     "required": [
@@ -10443,6 +10676,29 @@
               "reply"
             ],
             "properties": {
+              "set_kinds": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "why"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              },
               "set": {
                 "type": "object",
                 "required": [
@@ -10955,6 +11211,31 @@
         "url": "/api/relationships/suppliers/dddddddd-dddd-4ddd-8ddd-dddddddddddd/catalogue"
       }
     },
+    "GET /api/session/lock": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "has_pin",
+          "pin_length",
+          "idle_minutes"
+        ],
+        "properties": {
+          "has_pin": {
+            "type": "boolean"
+          },
+          "pin_length": {
+            "type": "number"
+          },
+          "idle_minutes": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 2,
+      "open": []
+    },
     "GET /api/signin/devices": {
       "status": "200",
       "schema": {
@@ -11304,7 +11585,72 @@
               "tax_differs": {},
               "einvoice": {},
               "table13": {},
-              "payment": {}
+              "payment": {},
+              "typed_not_in_return": {
+                "type": "object",
+                "required": [
+                  "checked",
+                  "entries",
+                  "credit_notes",
+                  "tax_minor",
+                  "taxable_minor",
+                  "currency",
+                  "words"
+                ],
+                "properties": {
+                  "checked": {
+                    "type": "boolean"
+                  },
+                  "entries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "credit_notes": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "tax_minor": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "cgst": {
+                        "type": "number"
+                      },
+                      "sgst": {
+                        "type": "number"
+                      },
+                      "igst": {
+                        "type": "number"
+                      },
+                      "cess": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "taxable_minor": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "currency": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "words": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false,
             "x-closed-by": "recordings"
@@ -11864,7 +12210,6 @@
               "required": [
                 "chit_id",
                 "kind",
-                "invoice_day",
                 "month",
                 "words"
               ],
@@ -11874,6 +12219,9 @@
                 },
                 "kind": {
                   "type": "string"
+                },
+                "credit_note": {
+                  "type": "boolean"
                 },
                 "invoice_day": {
                   "type": "string"
@@ -11957,6 +12305,92 @@
               },
               "additionalProperties": false
             }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "cap_note": {
+            "type": "string"
+          },
+          "typed_not_in_return": {
+            "type": "object",
+            "required": [
+              "checked",
+              "entries",
+              "credit_notes",
+              "tax_minor",
+              "taxable_minor",
+              "currency",
+              "words"
+            ],
+            "properties": {
+              "checked": {
+                "type": "boolean"
+              },
+              "entries": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "credit_notes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tax_minor": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "cgst": {
+                    "type": "number"
+                  },
+                  "sgst": {
+                    "type": "number"
+                  },
+                  "igst": {
+                    "type": "number"
+                  },
+                  "cess": {
+                    "type": "number"
+                  }
+                }
+              },
+              "taxable_minor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "currency": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -17756,6 +18190,9 @@
           },
           "done": {
             "type": "boolean"
+          },
+          "missing": {
+            "type": "array"
           },
           "set_at": {
             "type": [
@@ -24140,10 +24577,16 @@
           },
           "rcm_minor": {
             "type": "object",
-            "required": [
-              "vat"
-            ],
             "properties": {
+              "cgst": {
+                "type": "number"
+              },
+              "sgst": {
+                "type": "number"
+              },
+              "igst": {
+                "type": "number"
+              },
               "vat": {
                 "type": "number"
               }
@@ -24153,10 +24596,16 @@
           },
           "cash_minor": {
             "type": "object",
-            "required": [
-              "vat"
-            ],
             "properties": {
+              "cgst": {
+                "type": "number"
+              },
+              "sgst": {
+                "type": "number"
+              },
+              "igst": {
+                "type": "number"
+              },
               "vat": {
                 "type": "number"
               }
@@ -24310,7 +24759,26 @@
           "paid_note": {
             "type": "string"
           },
-          "pack_mismatch": {}
+          "pack_mismatch": {},
+          "still_to_pay_rcm_minor": {
+            "type": "object",
+            "properties": {
+              "cgst": {
+                "type": "number"
+              },
+              "sgst": {
+                "type": "number"
+              },
+              "igst": {
+                "type": "number"
+              },
+              "vat": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "x-closed-by": "recordings"
+          }
         },
         "additionalProperties": false,
         "x-closed-by": "recordings"
@@ -25460,6 +25928,15 @@
           },
           "says": {
             "type": "string"
+          },
+          "corrected": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         },
         "additionalProperties": false
@@ -28382,6 +28859,29 @@
                   "reply"
                 ],
                 "properties": {
+                  "set_kinds": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "required": [
+                        "ok",
+                        "why"
+                      ],
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "why": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false,
+                      "x-closed-by": "recordings"
+                    }
+                  },
                   "set": {
                     "type": "object",
                     "required": [
@@ -28619,6 +29119,29 @@
                   "reply"
                 ],
                 "properties": {
+                  "set_kinds": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "required": [
+                        "ok",
+                        "why"
+                      ],
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "why": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false,
+                      "x-closed-by": "recordings"
+                    }
+                  },
                   "set": {
                     "type": "object",
                     "required": [
@@ -28733,6 +29256,29 @@
               "reply"
             ],
             "properties": {
+              "set_kinds": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "why"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "why": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "x-closed-by": "recordings"
+                }
+              },
               "set": {
                 "type": "object",
                 "required": [
@@ -29815,6 +30361,57 @@
           "note": "done"
         }
       }
+    },
+    "POST /api/session/pin": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 1,
+      "open": []
+    },
+    "POST /api/session/pin/remove": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 1,
+      "open": []
+    },
+    "POST /api/session/unlock": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 1,
+      "open": []
     },
     "POST /api/signin/ask": {
       "status": "200",
@@ -39186,7 +39783,9 @@
           "code",
           "opening_minor",
           "closing_minor",
-          "lines"
+          "lines",
+          "payee_entries",
+          "payee_count"
         ],
         "properties": {
           "currency": {
@@ -39210,7 +39809,16 @@
           "closing_minor": {
             "type": "number"
           },
-          "lines": {}
+          "lines": {},
+          "payee_entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "payee_count": {
+            "type": "number"
+          }
         },
         "additionalProperties": false
       },
@@ -39715,7 +40323,13 @@
             "type": "boolean"
           },
           "off": {},
-          "warnings": {}
+          "warnings": {},
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": false
       },
@@ -40179,7 +40793,13 @@
           },
           "needs": {},
           "code": {},
-          "duplicate": {}
+          "duplicate": {},
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": false
       },
@@ -42977,6 +43597,23 @@
         "body": {}
       }
     },
+    "PUT /api/session/pin": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observed": 1,
+      "open": []
+    },
     "PUT /api/testing/cmdb/:ci": {
       "status": "200",
       "schema": {
@@ -44815,6 +45452,9 @@
           },
           "done": {
             "type": "boolean"
+          },
+          "missing": {
+            "type": "array"
           },
           "set_at": {
             "type": "string"

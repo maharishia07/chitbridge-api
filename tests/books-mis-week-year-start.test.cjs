@@ -19,7 +19,7 @@ const call = (port, p) => new Promise((done) => {
 (async () => {
   if (!H.enginesSrc().dir) { console.log('SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }
   const X = H.load({ auth });
-  X.T.identities.push({ identity_id: SHOP, gstn: '51824753556', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+  X.T.identities.push({ identity_id: SHOP, gstn: '12345679016', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
   const express = require('express'), app = express(); app.use(express.json()); app.use('/api/books', require(path.join(H.API, 'routes', 'books')));
   const srv = app.listen(0), port = srv.address().port;
   const CLOCK = require(path.join(H.API, 'lib', 'shop-clock')); CLOCK.set('2026-06-30T02:00:00Z'); /* the books began in the year that ends 30 Jun */
@@ -58,7 +58,7 @@ const call = (port, p) => new Promise((done) => {
     ok('mtd, quarter and ytd never split', (await Promise.all(['mtd', 'quarter', 'ytd'].map((p) => call(port, '/api/books/overview?period=' + p)))).every((r) => r.status === 200 && r.body.year_split === undefined));
     /* books that began INSIDE the week: partial, and no change figure against a whole comparison */
     const SHOP2 = 'bbbbbbbb-5555-4111-8111-070307030704';
-    X.T.identities.push({ identity_id: SHOP2, gstn: '51824753557', display_name: 'Bondi Cafe', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+    X.T.identities.push({ identity_id: SHOP2, gstn: '12345679017', display_name: 'Bondi Cafe', country: 'AU', policy_flags: { gst_registration: 'regular' } });
     owner.identity_id = SHOP2; CLOCK.set('2026-07-03T02:00:00Z');
     await X.store.saveSetting(X.db, SHOP2, { enabled: false, country: 'AU', fy_start_month: 7, functional_currency: 'AUD' });
     await new Promise((done) => { const r = http.request({ host: '127.0.0.1', port, path: '/api/books/enable', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': 2 } }, (res) => { res.resume(); res.on('end', done); }); r.end('{}'); });

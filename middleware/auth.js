@@ -8,7 +8,7 @@ const { query } = require('../db'), { boundRead } = require('../lib/bound-read')
 const { businessEnded } = require('../lib/business-status'); // R2-03 — an erased or closed business opens no door
 const schema = require('../lib/schema'); // b173 — ask the DB what it has before naming a column
 const { holderOf } = require('../lib/holder'); // M04 — req.till, one shape for key / person / actor
-const { problem } = require('../lib/problem'); // API-4b — every refusal below is the one Problem body; the old keys ride on it, frozen
+const { problem, internalSpec } = require('../lib/problem'); // API-4b — every refusal below is the one Problem body; the old keys ride on it, frozen
 
 /**
  * refusedWith(req, res, status, code, legacy) — API-4b. A sign-in 401 or a scope 403 as application/problem+json (API-STANDARD S1) with the
@@ -370,11 +370,8 @@ const auth = async (req, res, next) => {
       /* E10: the code is added ONLY while a rotation is open — with JWT_SECRET_PREV unset the body is byte-for-byte what it was */
       return refusedWith(req, res, 401, 'TOKEN_INVALID', rotating() ? { error: 'Unauthorised', code: 'TOKEN_INVALID', message: 'Invalid token' } : { error: 'Unauthorised', message: 'Invalid token' });
     }
-    console.error('auth: non-JWT failure —', err.code || '', err.message);
-    return res.status(500).json({
-      error: 'Server error',
-      message: 'Could not verify your session. This is our fault, not your login.'
-    });
+    /* ERR middleware (6 Dec 2026): the one writer, a registered code, the real error in the log with the request id; the old keys and the 500 stay (S2) */
+    return problem(req, res, internalSpec(req, err, { error: 'Server error', message: 'Could not verify your session. This is our fault, not your login.' }, 'SESSION_CHECK_FAILED'));
   }
 };
 

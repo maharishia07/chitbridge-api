@@ -30,11 +30,13 @@ async function jOnce(path, { method = 'GET', token, body } = {}) {
 }
 /** W-28: the books switch on only when the pack's own answers are given. The ONE place a test answers them: a switch-on refused COUNTRY_SETUP_PENDING gets its missing
  *  answers from the shop's own profile (zone: the first the pack names; tax registration: not registered; each required ask: the pack's first takeable option) and is sent once more. */
+/** the answer a harness shop gives to a setup question: the first takeable option, except the tax basis, which is ACCRUAL (the books' default and what the older tests were written on; cash is chosen explicitly via o.particulars) */
+const takeable = (ask) => (ask.key === 'basis' ? 'accrual' : (ask.options.find((option) => !option.coming) || ask.options[0]).value);
 async function answerSetup(token, missing) {
   const profile = ok(await jOnce('/api/governance/country-setup', { token }), 'country profile').b;
   const owed = new Set((missing || []).map((item) => item.field));
   const particulars = Object.assign({}, profile.asked || {});
-  for (const ask of profile.asks || []) if (owed.has(ask.key)) particulars[ask.key] = (ask.options.find((option) => !option.coming) || ask.options[0]).value;
+  for (const ask of profile.asks || []) if (owed.has(ask.key)) particulars[ask.key] = takeable(ask);
   const tax = owed.has('tax_registration') ? Object.assign({}, profile.tax, { registered: false }) : profile.tax;
   const timezone = owed.has('timezone') ? (profile.zones || [])[0] : profile.timezone;
   const save = { country: profile.country.code, currency: profile.currency, fy_start_month: profile.fy_start_month, timezone, tax, particulars };
@@ -55,7 +57,8 @@ const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 /** the case runner: an expectation that fails is recorded with what was seen */
 async function kase(id, title, fn, gap) {
   const from = LOG.calls.length; LOG.state.current = id;   /* the requests this case sends ride on its result (calls: METHOD + path + status), for the SIT junit's endpoint rows */
-  try { const seen = await fn(); results.push({ id, title, pass: true, seen: seen || '', gap, calls: LOG.since(from) }); console.log('  ok   ' + id + ' ' + title); }
+  const before = results.length;   /* a case that called skip() for its OWN id is a skip: it is not also an ok, and it does not count as a pass (L1-SKIP-NOT-OK) */
+  try { const seen = await fn(); if (results.slice(before).some((r) => r.skip && r.id === id)) return; results.push({ id, title, pass: true, seen: seen || '', gap, calls: LOG.since(from) }); console.log('  ok   ' + id + ' ' + title); }
   catch (e) { results.push({ id, title, pass: false, seen: e.message, gap, calls: LOG.since(from) }); console.log('  FAIL ' + id + ' ' + title + (gap ? '  [gap: ' + gap + ']' : '') + '\n         ' + e.message); }
   finally { LOG.state.current = null; }
 }
@@ -145,21 +148,26 @@ async function freshShop(tag, label, opts) {
   /* W-28: the books switch on only when the pack's required asks are answered (AU: BAS period, GST basis): answer each with the pack's first takeable option unless the test says otherwise */
   const owed = (first.asks || []).filter((ask) => ask.required && !(first.asked || {})[ask.key]);
   if (owed.length) {
-    const particulars = Object.assign({}, ...owed.map((ask) => ({ [ask.key]: (ask.options.find((option) => !option.coming) || ask.options[0]).value })), o.particulars || {});
+    const particulars = Object.assign({}, ...owed.map((ask) => ({ [ask.key]: takeable(ask) })), o.particulars || {});
     ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body: Object.assign({}, body, { particulars }) }), 'country answers');
   }
   return shop;
 }
-/** a check the run cannot make yet (a later stage's ids): recorded as a skip, never a pass and never a red */
-function skip(id, title, why) { results.push({ id, title, pass: true, skip: true, seen: 'SKIP: ' + why, gap: undefined }); console.log('  skip ' + id + ' ' + title + ' (' + why + ')'); }
+/** a check the run cannot make yet (a later stage's ids): recorded as a skip, never a pass and never a red. opts.needed = true: the run proves nothing without it, so finish() turns the exit red */
+function skip(id, title, why, opts) { results.push({ id, title, pass: true, skip: true, needed: !!(opts && opts.needed), seen: 'SKIP: ' + why, gap: undefined }); console.log('  skip ' + id + ' ' + title + ' (' + why + ')'); }
 
-/** the closing line + optional JSON file (env var named by the caller) */
-function finish(label, jsonFile, extra) {
-  const skips = results.filter((r) => r.skip).length, pass = results.filter((r) => r.pass && !r.skip).length, fail = results.length - pass - skips;
-  console.log('\n── ' + results.length + ' cases · ' + pass + ' pass · ' + fail + ' fail (' + results.filter((r) => !r.pass && r.gap).length + ' of them known gaps)' + (skips ? ' · ' + skips + ' skip' : '') + ' ──');
-  if (jsonFile) require('fs').writeFileSync(jsonFile, JSON.stringify(Object.assign({ label, results }, extra || {}), null, 2));
-  /* a FAIL on a case without a `gap:` marker is a real red; known gaps are recorded, not red */
-  process.exitCode = results.some((r) => !r.pass && !r.gap) ? 1 : 0;
+/** the exit code a finished run earns: a FAIL without a `gap:` marker is red (known gaps are recorded, not red); a skip marked `needed` is red; a run in which EVERY case skipped proved nothing and is red; any other skip stays green, as before */
+function exitCodeOf(list) {
+  if (list.some((r) => !r.pass && !r.gap) || list.some((r) => r.skip && r.needed)) return 1;
+  return list.length > 0 && list.every((r) => r.skip) ? 1 : 0;
 }
 
-module.exports = { API, DB, TARGET, ENTITY_OTP, CUSTOMER_OTP, results, j, raw, ok, pause, kase, skip, expect, near, line, receipt, bill, billLine, creditNote, order, invoice, freshShop, finish };
+/** the closing line + optional JSON file (env var named by the caller); the line names the skipped cases (a needed one ends in !) */
+function finish(label, jsonFile, extra) {
+  const skipped = results.filter((r) => r.skip), skips = skipped.length, pass = results.filter((r) => r.pass && !r.skip).length, fail = results.length - pass - skips;
+  console.log('\n── ' + results.length + ' cases · ' + pass + ' pass · ' + fail + ' fail (' + results.filter((r) => !r.pass && r.gap).length + ' of them known gaps)' + (skips ? ' · ' + skips + ' skip (' + skipped.map((r) => r.id + (r.needed ? '!' : '')).join(' ') + ')' : '') + ' ──');
+  if (jsonFile) require('fs').writeFileSync(jsonFile, JSON.stringify(Object.assign({ label, results }, extra || {}), null, 2));
+  process.exitCode = exitCodeOf(results);
+}
+
+module.exports = { exitCodeOf, API, DB, TARGET, ENTITY_OTP, CUSTOMER_OTP, results, j, raw, ok, pause, kase, skip, expect, near, line, receipt, bill, billLine, creditNote, order, invoice, freshShop, finish };

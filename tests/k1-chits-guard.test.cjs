@@ -127,7 +127,7 @@ const ask = (server, method, url, body, signedIn = true) =>
     });
     req.end(data);
   });
-const PROBLEM_KEYS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id'];
+const PROBLEM_KEYS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'fix'];
 const oldKeys = (b) => JSON.stringify(Object.keys(b).filter((k) => !PROBLEM_KEYS.includes(k)));
 const fill = (template, id) => '/api/chits/' + template.replace(':c', id).replace(':r', id).replace(':s', id).replace(':d', id);
 

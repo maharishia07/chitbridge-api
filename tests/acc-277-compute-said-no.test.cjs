@@ -24,7 +24,7 @@ for (const url of ['/api/tax/compute', '/api/invoice/build']) {
     assert.equal(r.body.invoice.ValDtls.TotInvVal, 3000);
   });
   test(url + ' · AU shop with an ABN: 3,300 as before', async () => {
-    as('AU', '51824753556', 'regular');
+    as('AU', '12345679016', 'regular');
     const r = await X.call('POST', url, { lines: LINES, priceIncludesTax: false });
     assert.equal(r.body.invoice.ValDtls.TotInvVal, 3300);
   });

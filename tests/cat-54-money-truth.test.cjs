@@ -37,7 +37,7 @@ const skip = (name, why) => {
 
 const TL = require(path.join(H.API, 'lib', 'tax-lines'));
 const MONEY = require(path.join(H.API, 'lib', 'money'));
-const AU = { country: 'AU', abn: '51824753556', registered: true };
+const AU = { country: 'AU', abn: '12345679016', registered: true };
 const IN = { country: 'IN', gstn: '29AAAAA0000A1Z5', state: '29' };
 
 /** one invoice, as the till and the send path ask for it: lines + seller + the shop's price-includes-tax flag */

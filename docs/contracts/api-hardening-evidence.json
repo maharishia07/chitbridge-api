@@ -104,7 +104,6 @@
   },
   "POST /api/chits/:chit_id/reprice": {
    "strict_input": true,
-   "output_allowlist": true,
    "foreign_id_404": true
   },
   "POST /api/chits/:chit_id/costs": {
@@ -603,6 +602,12 @@
   "POST /api/signin/provider/handoff": {
    "strict_input": true
   },
+  "POST /api/signin/provider/choose": {
+   "strict_input": true
+  },
+  "POST /api/signin/provider/connect": {
+   "strict_input": true
+  },
   "GET /api/signin/provider/links": {
    "output_allowlist": true
   },
@@ -639,6 +644,21 @@
    "strict_input": true
   },
   "POST /api/signin/pin": {
+   "strict_input": true
+  },
+  "GET /api/session/lock": {
+   "output_allowlist": true
+  },
+  "POST /api/session/pin": {
+   "strict_input": true
+  },
+  "PUT /api/session/pin": {
+   "strict_input": true
+  },
+  "POST /api/session/pin/remove": {
+   "strict_input": true
+  },
+  "POST /api/session/unlock": {
    "strict_input": true
   },
   "GET /api/keys": {
@@ -1563,6 +1583,9 @@
   "POST /api/books/terms": {
    "strict_input": true
   },
+  "GET /api/books/health": {
+   "output_allowlist": true
+  },
   "POST /api/books/check": {
    "strict_input": true
   },
@@ -1573,6 +1596,9 @@
    "strict_input": true
   },
   "GET /api/books/dues": {
+   "output_allowlist": true
+  },
+  "GET /api/books/dues/ids": {
    "output_allowlist": true
   },
   "POST /api/books/payments/preview": {

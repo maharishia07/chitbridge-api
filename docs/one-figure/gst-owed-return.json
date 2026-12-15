@@ -1,0 +1,13 @@
+{
+  "figure": "gst-owed-return (what one BAS / VAT201 return owes: the return page, the Cash view's tax line, the Finance chips and the late-return chips)",
+  "owner": "lib/books-remit-heads.js",
+  "owner_fn": "basDue",
+  "forbidden": ["total_payable_minor"],
+  "allowed_elsewhere": ["lib/gst-returns.js", "lib/reg-au-v108.js", "lib/tax-engine.browser.js", "lib/books-box-rows.js"],
+  "covers": [
+    "A return's owed figure (GST 1A - 1B, plus PAYG withholding where the pack has it) is read from the form by basDue ONLY: books-cashflow-return (the Cash view's tax line and the earlier-return chips) and books-remit-heads.periodDue (the payment match) both call it.",
+    "gst-returns.js and reg-au-v108.js (with its browser twin tax-engine.browser.js) are the engine that BUILDS total_payable_minor on the form; books-box-rows.js only carries it onto the GET /returns answer the BAS page paints. No Home, overview, finance or CRM reader holds a second GST-owed figure: the overview (books-mis) and the Home cards show none.",
+    "The ledger's tax owed in all (books-period.gstPayableAt) has two callers, books-cashflow (which keeps min(return page figure, ledger)) and books-still-owed; the finw2-earlier-tax test carries both totals."
+  ],
+  "decided": "2026-12-06 ACC-469 (walk W6-31: the mock showed NZ$7,134 against NZ$7,166). Checked on origin/develop: the real app already reads one helper; this record turns that into a guard. A new screen that wants the owed figure calls basDue or the return page's payable_minor, never the form's total."
+}

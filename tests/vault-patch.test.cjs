@@ -51,7 +51,7 @@ const afterB = VP.applyVaultPatch(afterA, { sections: { 'identity|': { rows: { '
 t('A\'s legal name survives B\'s save', afterB.sections[0].rows[0].value, 'Austore One Pty Ltd');
 t('B\'s phone is in', afterB.sections[0].rows[1].value, '02 9111 1111');
 t('the untouched row and the banks are untouched', [afterB.sections[0].rows[2].value, afterB.sections.length], ['green', 3]);
-t('null removes a row; a new section lands last', VP.applyVaultPatch(VAULT, { sections: { 'identity|': { rows: { 'n:Shop colour': null } }, 'licence|': { type: 'licence', label: '', rows: { 't:abn': { name: 'ABN', tag: 'abn', value: '51 824 753 556' } } } } }).sections.map((s) => s.type + ':' + s.rows.length), ['identity:2', 'bank:1', 'bank:1', 'licence:1']);
+t('null removes a row; a new section lands last', VP.applyVaultPatch(VAULT, { sections: { 'identity|': { rows: { 'n:Shop colour': null } }, 'licence|': { type: 'licence', label: '', rows: { 't:abn': { name: 'ABN', tag: 'abn', value: '12 345 679 016' } } } } }).sections.map((s) => s.type + ':' + s.rows.length), ['identity:2', 'bank:1', 'bank:1', 'licence:1']);
 t('null removes a whole section', VP.applyVaultPatch(VAULT, { sections: { 'bank|Export receipts#2': null } }).sections.length, 2);
 
 /* ── the route over a stand-in db ── */

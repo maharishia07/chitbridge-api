@@ -18,7 +18,7 @@ const { j, ok, kase, expect, freshShop, finish } = H;
 
 const RUN = 'pd' + (Date.now() % 1e9).toString(36).padStart(6, '0');
 const FP = (RUN + '0'.repeat(24)).slice(0, 24).replace(/[^0-9a-f]/g, 'a');
-const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '51824753556', scheme: 'regular' } };
+const AU = { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' } };
 const DAY = shopDayAt(-1);
 let shop = null, customer = null, supplier = null;
 const call = (method, url, body) => j(url, { method, token: shop.token, body });

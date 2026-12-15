@@ -24,7 +24,7 @@ const setting = { enabled: true, country: 'AU', functional_currency: 'AUD' };
 
 console.log('\n== WALK-D D-F-11 · a supplier credit note waits for the supplier list ==\n');
 ok('the note totals A$4.80 with GST 0.44 (hand: 4.80 / 11)', invoice.ItemList[0].TotItemVal === 4.8 && invoice.ItemList[0].TaxAmt === 0.44, JSON.stringify(invoice.ItemList[0]));
-const buyer = hooks.classify({ chit, entry: { sells: false, seller: { entity_id: 's1' }, buyer: { entity_id: 'b1' }, invoice }, setting });
+const buyer = hooks.classify({ chit, entry: { sells: false, seller: { entity_id: 's1' }, buyer: { entity_id: 'b1' }, invoice }, setting, status: 'accepted' });
 ok('the buyer\'s verdict is a purchase_return that carries supplier_check', buyer.kind === 'post' && buyer.event.type === 'purchase_return' && buyer.supplier_check === true, JSON.stringify(buyer).slice(0, 300));
 ok('…for the supplier named on the note (party s1), the flag postChit reads', buyer.event.party === 's1');
 const seller = hooks.classify({ chit, entry: { sells: true, seller: { entity_id: 's1' }, buyer: { entity_id: 'b1' }, invoice }, setting });

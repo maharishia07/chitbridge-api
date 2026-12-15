@@ -109,14 +109,14 @@ const PARTIES = () => ({ pack: AU, chart: [], parties: [
   { party_id: 'p-ravi', party_no: 'P-00001', name: 'Ravi Stores', customer: true, supplier: false, legal_name: null, gstin: null },
   { party_id: 'p-kumar', party_no: 'P-00002', name: 'Kumar Traders', customer: false, supplier: true, legal_name: 'Kumar Traders Pty Ltd', gstin: null },
   { party_id: 'p-harbour', party_no: 'P-00003', name: 'Harbour Cafe', customer: true, supplier: false, legal_name: null, gstin: null }],
-  taxIds: [{ party_id: 'p-harbour', scheme: 'ABN', value: '51824753556' }], phones: [{ party_id: 'p-ravi', phone: '0412345678' }], listIds: [] });
+  taxIds: [{ party_id: 'p-harbour', scheme: 'ABN', value: '12345679016' }], phones: [{ party_id: 'p-ravi', phone: '0412345678' }], listIds: [] });
 t('⭐ Xero contacts as customers: a bad ABN is skipped with reg-au\'s sentence; a phone already on a party is a MERGE onto that party; a new one is added with ABN and phone; the file\'s own duplicate is skipped', () => {
   const pl = planAU('contacts', { source: 'xero', side: 'customer', rows: rowsOf('contacts', 'xero-contacts.csv'), world: PARTIES() });
-  const bad = byLine(pl, 4); assert.strictEqual(bad.action, 'skip'); assert.ok(/ABN 51 824 753 557: The ABN check digits do not match/.test(bad.why), bad.why);
+  const bad = byLine(pl, 4); assert.strictEqual(bad.action, 'skip'); assert.ok(/ABN 12 345 679 017: The ABN check digits do not match/.test(bad.why), bad.why);
   const bondi = byLine(pl, 2); assert.strictEqual(bondi.action, 'skip', bondi.why);   /* its ABN is Harbour Cafe's and its phone is Ravi's — two parties: merge them first */
   assert.ok(/belongs to Harbour Cafe and phone 0412345678 to Ravi Stores/.test(bondi.why), bondi.why);
-  const north = byLine(pl, 3); assert.strictEqual(north.action, 'add'); assert.deepStrictEqual([north.data.abn, north.data.phone, north.data.legal_name], ['53004085616', '0299991111', 'Northside Veterinary Pty Ltd']);
-  assert.ok(/New customer, ABN 53004085616, phone 0299991111/.test(north.why), north.why);
+  const north = byLine(pl, 3); assert.strictEqual(north.action, 'add'); assert.deepStrictEqual([north.data.abn, north.data.phone, north.data.legal_name], ['98765432122', '0299991111', 'Northside Veterinary Pty Ltd']);
+  assert.ok(/New customer, ABN 98765432122, phone 0299991111/.test(north.why), north.why);
   const ravi = byLine(pl, 5); assert.strictEqual(ravi.action, 'skip'); assert.ok(/Already here as P-00001 Ravi Stores — nothing new/.test(ravi.why), ravi.why);
   const dup = byLine(pl, 6); assert.strictEqual(dup.action, 'skip'); assert.ok(/already on line 2 of this file/.test(dup.why));
 });
@@ -250,6 +250,14 @@ t('dates and money: the readers refuse rather than guess', () => {
     assert.strictEqual(out.added, 8); assert.strictEqual(out.skipped, 4);
     const again = await MI.apply(X.db, SHOP, planAU('trial_balance', { source: 'xero', currency: 'AUD', as_at: '2026-07-01', rows: rowsOf('trial_balance', 'xero-tb.csv'), world: await MI.world(X.db, SHOP, 'trial_balance', setting) }), { world: w, setting, by: 'u1', as_at: '2026-07-01', currency: 'AUD' });
     assert.strictEqual(again.entry.duplicate, true); assert.strictEqual(again.added, 0);
+  });
+  await ta('W-44: a second trial balance (30 Sep) previews with ONE note naming the opening already held (1 Jul 2026), and no per-row sentence or sum', async () => {
+    const w = await MI.world(X.db, SHOP, 'trial_balance', setting);
+    const pl = planAU('trial_balance', { source: 'xero', currency: 'AUD', as_at: '2026-09-30', rows: rowsOf('trial_balance', 'xero-tb.csv'), world: w });
+    const notes = await MI.previewSuspense(X.db, SHOP, pl, { world: w, as_at: '2026-09-30', currency: 'AUD', by: 'u1' });
+    const held = notes.find((n) => n.startsWith('The books already hold opening balances: '));
+    assert.ok(held && held.includes('(1 Jul 2026)') && !held.includes(' - '), JSON.stringify(notes));
+    assert.ok(!pl.rows.some((r) => /already hold|would make/.test(r.why)), 'no sentence per row');
   });
   await ta('an unbalanced trial balance writes nothing: apply refuses with the sentence', async () => {
     const w = await MI.world(X.db, SHOP, 'trial_balance', setting);

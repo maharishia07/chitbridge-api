@@ -15,7 +15,7 @@ const db = require('../db');
 const schema = require('../lib/schema');
 
 const GSTIN = '33AAAAA0000A1Z9';
-const ABN = '51824753556';
+const ABN = '12345679016';
 let ID, GOV, SQLS;
 const h = {
   query: async (sql, params) => {

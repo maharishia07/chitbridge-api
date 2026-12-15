@@ -24,11 +24,11 @@ const noPack = require('../lib/no-pack-words');
 
 countrySetup.migrated = async () => true;
 const SELLERS = {
-  AU: { Country: 'AU', LglNm: 'S', RegType: 'regular', Gstin: '51824753556' },
+  AU: { Country: 'AU', LglNm: 'S', RegType: 'regular', Gstin: '12345679016' },
   AE: { Country: 'AE', LglNm: 'S', RegType: 'regular', Gstin: '100000000000003' },
   IN: { Country: 'IN', LglNm: 'S', State: '27', RegType: 'regular', Gstin: '27AAPFU0939F1ZV' }
 };
-const SHOPS = { AU: { country: 'AU', gstn: '51824753556' }, AE: { country: 'AE', gstn: '100000000000003' }, IN: { country: 'IN', gstn: '27AAPFU0939F1ZV' } };
+const SHOPS = { AU: { country: 'AU', gstn: '12345679016' }, AE: { country: 'AE', gstn: '100000000000003' }, IN: { country: 'IN', gstn: '27AAPFU0939F1ZV' } };
 const queryOf = (country) => async () => ({ rows: [Object.assign({ policy_flags: {}, tax_registration: { registered: true } }, SHOPS[country])] });
 /** Compose's line, exactly as ccMintedLine sends it (public/app.html): no item_id, no rate */
 const composeLine = () => ({ particulars: 'Brake pad set', unit: 'unit', quantity: 1, price: 100, total: 100, comment: '', ref: null });

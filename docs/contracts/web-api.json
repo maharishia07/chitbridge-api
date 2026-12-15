@@ -335,6 +335,10 @@
     "status": 404,
     "detail": "No group by that name.",
     "hint": "Check the address or the name and try again.",
+    "fix": {
+     "action": "refresh",
+     "label": "Reload the list"
+    },
     "request_id": null
    },
    "optional": []
@@ -358,6 +362,10 @@
     "status": 409,
     "detail": "There are open dues on this party.",
     "hint": "Settle the dues first, then remove them.",
+    "fix": {
+     "action": "open-blocker",
+     "label": "Open the dues"
+    },
     "request_id": null
    },
    "optional": []
@@ -494,7 +502,8 @@
       {
        "id": "22222222-2222-4222-8222-222222222222",
        "name": "Ravi",
-       "kind": "customer"
+       "kind": "customer",
+       "gstin": "33AAAAA0000A1Z5"
       }
      ],
      "open_items": [
@@ -543,6 +552,11 @@
     "code": "OWNER_ONLY",
     "detail": "Only the owner, the shop's accountant or bookkeeper, or the shop's auditor may read these figures.",
     "hint": "Ask the owner of the shop to do it.",
+    "fix": {
+     "action": "ask-owner",
+     "who": "owner",
+     "label": "Ask the owner for access"
+    },
     "request_id": null
    },
    "optional": []
@@ -917,6 +931,10 @@
     "currency": "INR",
     "asOf": "2027-04-10",
     "cheques": [],
+    "total": 0,
+    "page": 1,
+    "limit": 200,
+    "next": null,
     "pdc_reminders": [],
     "remind": {
      "on": true,
@@ -1262,6 +1280,7 @@
       },
       "why": null,
       "may_reverse": true,
+      "total_minor": 0,
       "posted_by": null
      }
     ],
@@ -1285,9 +1304,19 @@
     },
     "entries_by_day": {
      "2026-10-31": 0
-    }
+    },
+    "needs": 0,
+    "needs_by_day": {},
+    "quiet": 0,
+    "quiet_by_day": {},
+    "day_close": []
    },
    "optional": [
+    "needs",
+    "needs_by_day",
+    "quiet",
+    "quiet_by_day",
+    "day_close",
     "entries[].evidence.cite",
     "entries[].evidence.cite_status",
     "entries[].evidence.flag_why",
@@ -1296,7 +1325,9 @@
    "free": [
     "sales_by_day",
     "drcr_by_day",
-    "entries_by_day"
+    "entries_by_day",
+    "needs_by_day",
+    "quiet_by_day"
    ]
   },
   "GET /api/books/dues": {
@@ -1311,6 +1342,7 @@
       "party_id": "22222222-2222-4222-8222-222222222222",
       "side": "customer",
       "balance_minor": 118000,
+      "owes_now": true,
       "oldest_due": "2026-09-15",
       "disputed_minor": 0,
       "advance_minor": 0,
@@ -1339,6 +1371,7 @@
        "disputed": 0,
        "query": 0,
        "held": 0,
+       "overridden": 0,
        "no_tax_invoice": 0,
        "no_terms": 0,
        "overdue": 1,
@@ -1410,6 +1443,7 @@
        "bills": [
         {
          "ref": "c0000000-0000-4000-8000-00000000000b",
+         "bill_no": null,
          "date": "2026-09-06",
          "due_date": "2026-10-06",
          "open_minor": 59000,
@@ -1489,6 +1523,7 @@
       "disputed": 0,
       "query": 0,
       "held": 0,
+      "overridden": 0,
       "no_tax_invoice": 0,
       "no_terms": 0,
       "overdue": 1,
@@ -1500,10 +1535,29 @@
       "disputed": 0,
       "query": 0,
       "held": 0,
+      "overridden": 0,
       "no_tax_invoice": 0,
       "no_terms": 0,
       "overdue": 1,
       "overdue_minor": 59000
+     }
+    },
+    "side_groups": {
+     "rcv": {
+      "count": 1,
+      "total_minor": 118000
+     },
+     "cadv": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "adv": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "pay": {
+      "count": 1,
+      "total_minor": -59000
      }
     },
     "aged_totals": {
@@ -1720,6 +1774,7 @@
     "events[].bill",
     "events[].fields",
     "events[].fields[].default",
+    "events[].fields[].default_needs_supplier_number",
     "events[].fields[].group",
     "events[].fields[].label",
     "events[].fields[].options",
@@ -1769,7 +1824,11 @@
      "date": "2027-04-05",
      "source_ref": null,
      "days_earlier": 3
-    }
+    },
+    "more": false,
+    "next": null,
+    "page": 1,
+    "limit": 500
    },
    "optional": [
     "suggestion"
@@ -2099,6 +2158,15 @@
      "in_transit_minor": 0,
      "headline_includes": [],
      "headline_minor": 0,
+     "gst": {
+      "payable_minor": 9000,
+      "due_date": "2027-05-20",
+      "counted": false,
+      "estimated": true,
+      "why": "This is the total the books owe for tax; the return for the period itself could not be read, so the amount and its date are an estimate.",
+      "form": "GSTR-3B",
+      "short": "GST"
+     },
      "closing_minor": -3559000,
      "series": [
       {
@@ -2160,6 +2228,17 @@
     "code": "1300",
     "opening_minor": 118000,
     "closing_minor": 118000,
+    "payee_entries": [
+     {
+      "entry_id": "00000000-0000-4000-8000-000000000119",
+      "entry_no": "MJ/2026-27/000003",
+      "date": "2027-04-05",
+      "what": "Paid Rent",
+      "total_minor": 118000,
+      "reversed": false
+     }
+    ],
+    "payee_count": 1,
     "lines": [
      {
       "date": "2026-09-06",
@@ -2546,7 +2625,11 @@
       "created_by": "11111111-1111-4111-8111-111111111111",
       "due": true
      }
-    ]
+    ],
+    "more": false,
+    "next": null,
+    "page": 1,
+    "limit": 200
    },
    "optional": [],
    "free": [
@@ -2628,6 +2711,8 @@
     ],
     "payable_minor": 0,
     "refund_minor": 4000,
+    "payg_payable_minor": 0,
+    "total_payable_minor": 0,
     "net_minor": -4000,
     "notes": [
      "Basis: non-cash (accrual): GST in the period of the invoice or the payment, whichever comes first"
@@ -2651,6 +2736,11 @@
      "currency": "AUD",
      "items": [],
      "more": 0,
+     "unlinked_refunds": {
+      "currency": "AUD",
+      "count": 0,
+      "tax_minor": 0
+     },
      "lost": {
       "currency": "AUD",
       "count": 0,
@@ -2690,11 +2780,13 @@
     "credit_waiting",
     "emirates",
     "needs",
+    "payg_payable_minor",
     "period.closed",
     "period.due_rule",
     "period.part_to",
     "period.stagger",
     "period.state",
+    "period_choices",
     "periods[].closed",
     "periods[].due_rule",
     "periods[].part_to",
@@ -2702,6 +2794,7 @@
     "periods[].state",
     "stage.to",
     "staggers",
+    "total_payable_minor",
     "unsupported_input",
     "why"
    ],
@@ -2806,10 +2899,13 @@
       "dr_minor": 118000,
       "cr_minor": 0,
       "net_minor": 118000,
+      "direction": 1,
+      "moved": true,
       "prior_net_minor": 100000,
       "change_minor": 18000,
       "change_bp": 1800,
-      "change_over": false
+      "change_over": false,
+      "rise_good": 1
      }
     ],
     "over_rule": {
@@ -3122,6 +3218,7 @@
        "overdue": true,
        "overdue_days": 12
       },
+      "is_lead": false,
       "gstin": {
        "value": "33ABCDE1234F1Z5",
        "source": "shop",
@@ -3354,6 +3451,7 @@
      "overdue": true,
      "overdue_days": 12
     },
+    "is_lead": false,
     "gstin": {
      "value": "33ABCDE1234F1Z5",
      "source": "shop",
@@ -3461,6 +3559,7 @@
     },
     "bills": {
      "n": 1,
+     "on_account": 0,
      "last_at": "2026-09-01T00:00:01.000Z"
     },
     "migrated": true,
@@ -3485,6 +3584,7 @@
    },
    "optional": [
     "customer",
+    "is_lead",
     "lead",
     "may_trade.why",
     "supplier",
@@ -3514,6 +3614,10 @@
     "status": 404,
     "detail": "Not your party.",
     "hint": "Check the address or the name and try again.",
+    "fix": {
+     "action": "refresh",
+     "label": "Reload the list"
+    },
     "request_id": null
    },
    "optional": []
@@ -4388,6 +4492,10 @@
     "status": 422,
     "detail": "Set the shop country first. The books never open on a guess.",
     "hint": "Set the country in Country setup.",
+    "fix": {
+     "link": "/settings.html#/country",
+     "label": "Finish the setup"
+    },
     "request_id": null
    },
    "optional": []
@@ -4578,6 +4686,10 @@
     "code": "NOT_FOUND",
     "detail": "Chit not found or you do not have access",
     "hint": "Check the address or the name and try again.",
+    "fix": {
+     "action": "refresh",
+     "label": "Reload the list"
+    },
     "request_id": null
    },
    "optional": []
@@ -4771,6 +4883,10 @@
     "code": "ADVICE_EXISTS",
     "detail": "An advice is already recorded for this payment.",
     "hint": "Open the payment to see it.",
+    "fix": {
+     "action": "open-blocker",
+     "label": "Open the payment to see it"
+    },
     "request_id": null
    },
    "optional": []
@@ -4969,6 +5085,11 @@
     "status": 409,
     "detail": "That month is locked. Open it again (with a reason) to record this.",
     "hint": "Use a date in an open month, or ask the owner to unlock it.",
+    "fix": {
+     "action": "ask-owner",
+     "who": "owner",
+     "label": "Ask the owner for access"
+    },
     "request_id": null
    },
    "optional": []
@@ -5064,6 +5185,10 @@
     "code": "BOOKS_CONFLICT",
     "detail": "This snapshot already has their trial balance — start a new snapshot for a fresh file.",
     "hint": "Read the sentence shown, fix it and try again.",
+    "fix": {
+     "action": "fix-field",
+     "label": "Fix what the message names"
+    },
     "request_id": null
    },
    "optional": []
@@ -5173,6 +5298,10 @@
     "code": "ALREADY_REVERSED",
     "detail": "This entry was already reversed by MJ/2026-27/000008.",
     "hint": "Open the reversal to see it.",
+    "fix": {
+     "action": "open-blocker",
+     "label": "Open the reversal to see it"
+    },
     "request_id": null
    },
    "optional": []
@@ -5181,6 +5310,7 @@
    "status": 200,
    "example": {
     "kind": "expense",
+    "payee_id": null,
     "ok": true,
     "entry_id": "00000000-0000-4000-8000-000000000118",
     "entry_no": "MJ/2026-27/000002",
@@ -5191,7 +5321,10 @@
     "items": 0,
     "note": null
    },
-   "optional": []
+   "optional": [],
+   "also_optional": [
+    "payee_id"
+   ]
   },
   "POST /api/books/fx-rates": {
    "status": 201,
@@ -5287,6 +5420,11 @@
      "sgst_minor": 4500,
      "igst_minor": 0,
      "cess_minor": 0
+    },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
     },
     "still_to_pay_total_minor": 9000,
     "excess_paid_minor": {
@@ -5394,6 +5532,9 @@
      "gst_minor": 6000,
      "vat_minor": 4000
     },
+    "still_to_pay_rcm_minor": {
+     "vat": 2000
+    },
     "still_to_pay_total_minor": 6000,
     "excess_paid_minor": {
      "gst_minor": 0,
@@ -5435,7 +5576,8 @@
     "return_period.due_rule",
     "return_period.stagger",
     "still_to_pay_minor.gst_minor",
-    "still_to_pay_minor.vat_minor"
+    "still_to_pay_minor.vat_minor",
+    "still_to_pay_rcm_minor.vat"
    ]
   },
   "POST /api/books/gst/pay": {
@@ -5602,6 +5744,10 @@
     "code": "BOOKS_REFUSED",
     "detail": "The trial balance does not balance: debits A$15,230.50, credits A$12,000.00 — the difference is A$3,230.50. Export it again as at the move date, with every account.",
     "hint": "Fix what the sentence says and try again.",
+    "fix": {
+     "action": "fix-field",
+     "label": "Fix what the message names"
+    },
     "request_id": null
    },
    "optional": []
@@ -5978,6 +6124,10 @@
     "code": "ALREADY_PAID",
     "detail": "More than is owed by ₹3,820. ₹5,000 is more than the ₹1,180 open — ₹3,820 would be kept as an advance from Ravi Stores. Keep ₹3,820 as an advance?",
     "hint": "Check the list, then confirm if it is really a new one.",
+    "fix": {
+     "action": "open-blocker",
+     "label": "Open the item that blocks"
+    },
     "request_id": null
    },
    "optional": []
@@ -5994,6 +6144,11 @@
     "status": 409,
     "detail": "That month is locked. Open it again (with a reason) to record this.",
     "hint": "Use a date in an open month, or ask the owner to unlock it.",
+    "fix": {
+     "action": "ask-owner",
+     "who": "owner",
+     "label": "Ask the owner for access"
+    },
     "request_id": null
    },
    "optional": []
@@ -6046,6 +6201,7 @@
    "example": {
     "ok": true,
     "kind": "expense",
+    "payee_id": null,
     "voucher": {
      "series": "MJ",
      "type": "Payment"
@@ -6080,7 +6236,8 @@
     "lines[].party"
    ],
    "also_optional": [
-    "lines[].party"
+    "lines[].party",
+    "payee_id"
    ]
   },
   "POST /api/books/recurring": {
@@ -6117,6 +6274,7 @@
    "example": {
     "posted": {
      "kind": "expense",
+     "payee_id": null,
      "ok": true,
      "entry_id": "00000000-0000-4000-8000-000000000135",
      "entry_no": "MJ/2027-28/000002",
@@ -6150,6 +6308,9 @@
     "date": "2027-04-01"
    },
    "optional": [],
+   "also_optional": [
+    "posted.payee_id"
+   ],
    "free": [
     "template.event"
    ]
@@ -6204,6 +6365,10 @@
     "code": "YEAR_CLOSE_REFUSED",
     "detail": "Every month must be locked before the year closes — still open: 2026-04, 2026-05, 2026-06, 2026-07, 2026-08, 2026-11, 2026-12, 2027-01, 2027-02, 2027-03.",
     "hint": "Read the reasons shown and fix each one.",
+    "fix": {
+     "action": "fix-field",
+     "label": "Fix each reason shown"
+    },
     "request_id": null
    },
    "optional": [
@@ -6276,6 +6441,10 @@
     "status": 503,
     "detail": "Follow-ups and call notes arrive after the next update. Nothing was saved; write it down and add it after the update.",
     "hint": "Try again after the next update.",
+    "fix": {
+     "none": true,
+     "label": "Tell support the code"
+    },
     "request_id": null
    },
    "optional": []
@@ -6301,6 +6470,10 @@
     "status": 400,
     "detail": "Name the group: up to 40 letters, digits, spaces, - & /.",
     "hint": "Check the name and try again.",
+    "fix": {
+     "action": "fix-field",
+     "label": "Check the name and try again"
+    },
     "request_id": null
    },
    "optional": []
@@ -6316,6 +6489,10 @@
     "status": 503,
     "detail": "Lead stages arrive after the next update.",
     "hint": "Try again after the next update.",
+    "fix": {
+     "none": true,
+     "label": "Tell support the code"
+    },
     "request_id": null
    },
    "optional": []
@@ -6402,6 +6579,10 @@
     "status": 400,
     "detail": "Import up to 500 leads at a time. Split the file.",
     "hint": "Send fewer, or make a smaller group.",
+    "fix": {
+     "action": "fix-field",
+     "label": "Fix what the message names"
+    },
     "request_id": null
    },
    "optional": []
@@ -6473,6 +6654,10 @@
     "status": 400,
     "detail": "Pick what happened on the call.",
     "hint": "Tap one of the outcome buttons.",
+    "fix": {
+     "action": "fix-field",
+     "label": "Tap an outcome button"
+    },
     "request_id": null
    },
    "optional": []
@@ -6488,6 +6673,10 @@
     "status": 503,
     "detail": "Lead stages arrive after the next update.",
     "hint": "Try again after the next update.",
+    "fix": {
+     "none": true,
+     "label": "Tell support the code"
+    },
     "request_id": null
    },
    "optional": []
@@ -6515,6 +6704,10 @@
     "status": 404,
     "detail": "Not one of your leads.",
     "hint": "Check the address or the name and try again.",
+    "fix": {
+     "action": "refresh",
+     "label": "Reload the list"
+    },
     "request_id": null
    },
    "optional": []
@@ -6567,6 +6760,10 @@
     "status": 400,
     "detail": "That is not a segment or a group.",
     "hint": "Pick one from the list.",
+    "fix": {
+     "action": "fix-field",
+     "label": "Pick one from the list"
+    },
     "request_id": null
    },
    "optional": []

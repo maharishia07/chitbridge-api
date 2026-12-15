@@ -1,6 +1,6 @@
 /**
  * tests/tax01b-country-of-number.test.cjs — VERIFY-TAX-01 row 6 (batch 1128): a tax number is not India by default. Hand cases, offline.
- *   A  legacy AU row: country NULL, gstn = ABN 51824753556 (weighted sum 534 = 89 x 6)  -> countryOf null or AU, NEVER IN
+ *   A  legacy AU row: country NULL, gstn = ABN 12345679016 (weighted sum 534 = 89 x 6)  -> countryOf null or AU, NEVER IN
  *   B  country NULL, gstn = 27AAPFU0939F1ZV (a valid Maharashtra GSTIN)                    -> IN
  *   C  country NULL, gstn = 27AAPFU0939F1ZX (wrong check character), and '12345'           -> null
  *   D  country '12' (digits)                                                               -> null (a country is two letters)
@@ -14,7 +14,7 @@ const assert = require('assert');
 const profile = require('../lib/profile.js');
 let pass = 0, fail = 0;
 const it = (what, fn) => { try { fn(); pass++; console.log('  ok  ' + what); } catch (e) { fail++; console.log('  FAIL ' + what + '\n      ' + e.message); } };
-it('A  an ABN in gstn is never India', () => assert.notStrictEqual(profile.countryOf({ country: null, gstin: '51824753556' }), 'IN'));
+it('A  an ABN in gstn is never India', () => assert.notStrictEqual(profile.countryOf({ country: null, gstin: '12345679016' }), 'IN'));
 it('B  a valid GSTIN is India', () => assert.strictEqual(profile.countryOf({ country: null, gstin: '27AAPFU0939F1ZV' }), 'IN'));
 it('C  a bad check character or short number is no country', () => {
   assert.strictEqual(profile.countryOf({ gstin: '27AAPFU0939F1ZX' }), null);

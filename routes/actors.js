@@ -35,6 +35,7 @@ const actorEmail = async (id) => {
 };
 const devOtp = require('../lib/dev-otp'); // NEVER gate OTP exposure on process.env.DEV_OTP directly
 const identityAuth = require('../lib/identity-auth'); // [capability: sign-in] the one token issuer, entity or coassist
+const ACTOR_PIN = identityAuth.pinRule('actor'); // OWNER-LOCK L20: the one PIN length rule, never a bare 4 in a route
 const accessEvents = require('../lib/access-events'); // b172 — who changed whose access
 const schema = require('../lib/schema'); // b173 — deploy-before-migration column probe
 const access = require('../lib/access'); // b173 — the one place that knows what a level means (FX-L2C: the INSERT writes it)
@@ -725,8 +726,8 @@ router.put(
   '/change-pin',
   auth,
   [
-    body('current_pin').isLength({ min: 4, max: 4 }).isNumeric(),
-    body('new_pin').isLength({ min: 4, max: 4 }).isNumeric().bail().custom(identityAuth.notWeakPin),
+    body('current_pin').isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric(),
+    body('new_pin').isLength({ min: ACTOR_PIN.length, max: ACTOR_PIN.length }).isNumeric().bail().custom(identityAuth.notWeakPin),
     body('confirm_pin').custom((val, { req }) => {
       if (val !== req.body.new_pin) throw new Error('New PINs do not match');
       return true;
@@ -744,12 +745,12 @@ router.put(
       if (actor.rows.length === 0) {
         return problem(req, res, { status: 404, ...words.actorGone() });
       }
-      const a = actor.rows[0];
-      if (!a.pin_hash) {
+      const seat = actor.rows[0];
+      if (!seat.pin_hash) {
         return problem(req, res, { status: 400, ...words.noPinSet() });
       }
       // PPL-30: the sign-in door's own check (ONE PIN engine) — a locked person is turned away, a wrong PIN is counted and locks at MAX_PIN_ATTEMPTS (ASVS V2.2.1)
-      const check = await identityAuth.verifyCredential(db, { ...a, identity_id, identity_type: 'actor' }, { pin: req.body.current_pin });
+      const check = await identityAuth.verifyCredential(db, { ...seat, identity_id, identity_type: 'actor' }, { pin: req.body.current_pin });
       if (!check.ok) {
         return problem(req, res, { status: 400, ...(check.reason === 'PIN_LOCKED' ? words.pinLocked() : words.pinIncorrect()) });
       }
@@ -1529,7 +1530,7 @@ router.get('/:id/tasks', auth, ...checked('GET /:id/tasks'), async (req, res) =>
   try {
     const entity_id = req.identity.identity_id;
     const actor_id = req.params.id;
-    const pg = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const pg = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
 
     // Verify actor belongs to this entity
     const actor = await db(
@@ -1714,7 +1715,7 @@ router.get('/access-events', auth, ...checked('GET /access-events'), async (req,
   try {
     const entity_id = auth.entityOf(req);
     const subject = String(req.query.subject || '').trim();
-    const pg = PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX);
+    const pg = PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX);
     const params = [entity_id];
     let where = 'e.entity_id = $1';
     if (subject) {
@@ -1732,7 +1733,7 @@ router.get('/access-events', auth, ...checked('GET /access-events'), async (req,
      * statement, reads included. Fixing the write and leaving the read is indistinguishable, from the
      * outside, from not having fixed anything.
      */
-    const r = await withEntity(entity_id, (edb) =>
+    const eventRows = await withEntity(entity_id, (edb) =>
       edb.query(
         `SELECT e.event_id, e.subject_identity_id, s.display_name AS subject_name, s.actor_key,
                 e.action, e.before_value, e.after_value, e.reason, e.at,
@@ -1747,7 +1748,7 @@ router.get('/access-events', auth, ...checked('GET /access-events'), async (req,
       )
     );
 
-    const answer = PL.pageOut('events', r.rows, pg);
+    const answer = PL.pageOut('events', eventRows.rows, pg);
     /* S34: an event is the columns the statement above selects (access_events + the two identities it names: migrations/000_baseline_2026-10-21.sql), in its order; before_value and after_value
        stay the objects the trail wrote; LIMIT 200 under a 200-row page max, so the pager never cuts this list (no capped, no cap_note) */
     // prettier-ignore

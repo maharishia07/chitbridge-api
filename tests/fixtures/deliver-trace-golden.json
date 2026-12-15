@@ -552,7 +552,11 @@
    "code": "NOT_FOUND",
    "detail": "Chit not found or you do not have access",
    "hint": "Check the address or the name and try again.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   }
   },
   "calls": [
    {
@@ -626,7 +630,11 @@
    "code": "NOT_FOUND",
    "detail": "Chit not visible to you",
    "hint": "Check the address or the name and try again.",
-   "request_id": null
+   "request_id": null,
+   "fix": {
+    "action": "refresh",
+    "label": "Reload the list"
+   }
   },
   "calls": [
    {

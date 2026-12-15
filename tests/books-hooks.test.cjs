@@ -329,7 +329,7 @@ const S = { enabled: true, walkin_grain: 'day', country: 'IN', functional_curren
       [TB.check({ total: 11.000, taxable: 10, tax: 0, currency: 'KWD' }).code, TB.check({ total: 11.001, taxable: 10, tax: 0, currency: 'KWD' }).code], ['round_off', 'apart']);
 
     /* an AU shop: the supplier charged GST at my door — ONE head, `gst`, never India's three */
-    ROWS[SHOP] = { identity_id: SHOP, gstn: '51824753556', display_name: 'Bondi Grocer', country: 'AU', policy_flags: {} };
+    ROWS[SHOP] = { identity_id: SHOP, gstn: '12345679016', display_name: 'Bondi Grocer', country: 'AU', policy_flags: {} };
     const au = await RCV(rcpt('r10', rbj({ party: { name: 'Harbour Wholesale' }, their_bill: { no: 'HW-9', total: 110 } }), 'accepted', [{ particulars: 'Flour', quantity: 10, price: 10, total: 100, gst_rate: 10 }]),
       { party: '55555555-5555-4555-8555-555555555555' });
     const auIt = au.entry.invoice.ItemList[0];

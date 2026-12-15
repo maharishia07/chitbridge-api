@@ -91,7 +91,7 @@ const parts = (list) => ({ parts: list.map(([how, amount]) => ({ how, amount }))
   const e118 = X.T.entries.find((e) => e.source_ref === 'bill:p118');
   ok('IN · through postChit: ₹118 exact posts its walk-in entry', !p118.queued && !!e118, JSON.stringify(p118));
 
-  X.T.identities.push({ identity_id: AU_SHOP, gstn: '51824753556', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
+  X.T.identities.push({ identity_id: AU_SHOP, gstn: '12345679016', display_name: 'Bondi Grocer', country: 'AU', policy_flags: { gst_registration: 'regular' } });
   await X.store.saveSetting(X.db, AU_SHOP, { enabled: true, walkin_grain: 'bill', country: 'AU', functional_currency: 'AUD', fy_start_month: 7 });
   await X.B.enable(X.db, AU_SHOP, { by: AU_SHOP, today: '2026-10-17' }); K.forget(AU_SHOP);
   copyNow = copy('a2', 'AUD', [['Cash', 10.01]]); entryNow = { sells: true, invoice: invAu() };

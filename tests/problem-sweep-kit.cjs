@@ -9,7 +9,7 @@
 const fs = require('fs');
 const http = require('http');
 
-const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors'];
+const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
 const REQUIRED_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id'];
 const BODY_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
 const sameValue = (left, right) => JSON.stringify(left) === JSON.stringify(right);

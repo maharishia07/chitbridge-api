@@ -10,6 +10,9 @@
  * or stays here needs cb-capability's call; the money-no-arithmetic guard lists the same lines for cb-finance and cb-accounting. Keep this list small and shrinking.
  */
 const INFRA = [
+  'registration-grant-view.js', /* ACC-449: the key allow-list of what a firm seat reads of a client's registration under a books grant: named keys, no money, tax or rule (sibling of party-grant-view.js) */
+  'screen-lock-contract.js', 'pin-rules.js', /* OWNER-LOCK: the lock routes' contract and the PIN rules (weak PINs, one length per identity type): sign-in plumbing, no rule of the engines */
+  'signin-provider-ticket.js', /* SEC-112 P1b: the one-time connect or register ticket, a pending-store kind: no rule of the engines */
   'deprecation.js', 'sql-frag.js', 'emvco-qr.js', 'incoterms.js', /* batch 1119 (std10 + paramq): pure helpers that decide no money, tax or rule */
   'attachment-send.js',
   'bank-open.js',
@@ -26,14 +29,23 @@ const INFRA = [
   'books-lock-note.js',
   'books-stray-tax.js',
   'books-cashflow-return.js',
-  'books-cashflow-days.js', 'books-cashflow-recurring.js', 'books-cashflow-opening.js', /* split out of books-cashflow.js 2026-12-02, no behaviour change: the same class as it (infra) */
+  'books-cashflow-days.js', 'books-cashflow-recurring.js', 'books-cashflow-opening.js', 'books-cash-negative.js', /* split out of books-cashflow.js 2026-12-02, no behaviour change: the same class as it (infra) */
   'books-bill-bands.js',
   'books-manual-bill-tax.js',
   'books-period-taxed.js',
+  'books-pay-run.js', /* BAS W1 / W2: reads the lines of the period's pay runs for the pack's returns.payg; no figure, no rule */
+  'books-remit-heads.js', /* W-32: the ONE reader of what a BAS still owes (GST and the pack's remit heads) less what was paid naming the period; the heads and the form figures come from the pack and the return engine, this subtracts */
+  'books-pay-replay.js', /* split out of books-period.js 2026-12-05, no behaviour change: the words a pay-run replay reads; no figure, no rule */
+  'books-stock-value.js', /* split out of books-period.js 2026-12-05, no behaviour change: the stock valuation the year close carries (the same class as books-period, infra) */
   'books-credit-waits.js', /* a tax credit waits for the tax invoice: re-tags the return's rows, holds the set-off back and stores the claim ids; the pack holds every rule (creditWaits), no figure is worked out here */
+  'books-cash-ground.js', /* cash basis ground (CTRY-149): the declared ground, the own-turnover reading and the warnings; the pack's returns.basis.eligibility works the rule, nothing is decided here */
+  'books-cash-docs.js', /* cash basis: reads the period's documents and their payments (party_item allocations) for the pack's returns.basis; no figure, no rule */
+  'books-return-notes.js', /* split out of books-period.js, no behaviour change: the return answer's notes, the VAT201 pickers and the no-return refusal; words and the pack's own tables, no figure */
+  'books-return-tax-basis.js', /* cash basis: the shop's dated tax basis and the options handed to the return; the pack's returns.basis works every figure */
   'books-period-state.js',
   'books-period-lock.js',
   'books-needs.js',
+  'books-missed-close.js', /* W-21: the missed day close; asks books-hooks.waitingWalkIns day by day, decides no figure and no tax rule */
   'books-dues.js', /* MIS A2: the dues read moved out of routes/books.js GET /dues, unchanged: the route's class (infra) */
   'books-open-items.js',
   'books-other-side.js',
@@ -115,6 +127,7 @@ const INFRA = [
   'policy-signin.js', /* SEC-112: the three sign-in rule rows split out of lib/policy.js (FLAGS, CARD, a text coercer): rule data of the policy, the parent's class (infra) */
   'pay-out-gate.js', // AK-F-02: who may pay a supplier (seat gate) split out of routes/books.js — an Express gate, no rule of the engines
   'books-readers.js', /* SEC-161/STAFF-BOOKS: the two read gates split out of routes/books.js: the parent's class (infra), the reader test itself is the books gate */
+  'policy-pack-default.js', /* ACC-514: a policy flag's default for a shop's country (the pack's yes/no or starting tax rate) split out of lib/policy.js: rule data of the policy, the parent's class (infra); the number lives in the pack */
   'policy-books.js', /* SHOPBK-B: the books_owner_approves rule row split out of lib/policy.js (FLAGS row, CARD row): rule data of the policy, the parent's class (infra) */
   'books-bank-body.js', /* BB-P1-2: the ONE test of the bank page's own event body, split out of middleware/books-grant.js (infra: a request-shape check, no rule of the engines) */
   'books-approval.js', /* SHOPBK-B: who presses post for the shop's own Bookkeeper: reads the one flag and hands the entry to the ONE queue (books-action); no posting rule of its own */
@@ -126,8 +139,12 @@ const INFRA = [
   'home-waiting.js', /* SHOPBK-B: the Home card's waiting counts and words for the books, split out of home-facts.js: reads one count and words it, no rule of its own */
   'books-debit-check.js', /* B6-14 (20 Nov): a debit note names a booked bill and not more than it owes: reads the party rows, holds no posting rule (INFRA) */
   'books-event-guard.js', /* R12a/R4 (20 Nov): a reused client_ref with another body is refused, a look-alike is warned; reads the previewed journal, holds no posting rule (INFRA) */
+  'books-journal-head.js', /* moved out of books.js (14 Dec, FIN-128): the header columns of a posted entry, copied from the composed posting; pure, no rule of its own (INFRA) */
   'books-balance-rows.js', /* moved out of books.js (20 Nov): the monthly balance rows of a journal's lines, pure grouping, no posting rule of its own (INFRA) */
   'books-store-kind.js', /* moved out of books-store.js (29 Nov, ACC-290): the BAS reader of 0% sales lines by the line's stated kind, a read, no posting rule */
+  'books-store-page.js', /* moved out of books-store.js (14 Dec 2026): the page maximum, the keyset filter and the ?page=N cursor lookup as SQL: reads, no posting rule */
+  'books-cheques-list.js', /* moved out of routes/books.js (14 Dec 2026): the cheque list's rows for one page; the receivables engine decides each next step, no posting rule */
+  'tax-ledger-page.js', /* ACC-291 (14 Dec 2026): one page of the tax ledger's rows, after the month is summed; slices a list, no tax rule */
   'books-store-locks.js', /* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
   'practice-switch-audit.js', /* H-h1 (20 Nov): the access_events row of a moved practice switch, no posting or tax rule (INFRA) */
   'signin-ask-cap.js', /* gorilla 20 Nov: the per-account send cap on the sign-in code request, a limiter, no rule of the books (INFRA) */
@@ -145,10 +162,16 @@ const PENDING = [
 /* ENGINE: adopted from chitbridge-engines, written only by tools/adopt.cjs; reg-timing (the filing dates of a country's returns) arrives with the engines release that carries engines #150, as a need of tax-packs */
 INFRA.push('books-card-clearing.js'); /* batch auditor-1129b (cb-capability): the FIFO age of card takings not yet settled, a reading aid on the Bank home, no rule */
 const ENGINE = ['reg-timing.js', 'books-carry-help.js', 'books-month-advice.js', 'books-payment-advice.js'];   /* the three books parts: split out of books.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
+ENGINE.push('reg-au-v109.js'); /* engines v1.143.0: AU pack 1.0.9 (cash-basis eligibility, warn only), adopted */
+ENGINE.push('money-line-total.js'); /* engines v1.145.0 (CT-1211): the one line total, adopted; lib/line-total.js calls it */
+ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */
 ENGINE.push('tax-credit-rule.js'); /* batch auditor-1129b (cb-capability): the one tax-credit decision, GST Act s 29-70(1)(c), s 29-80(1), reg 29-80.01 */
+INFRA.push('payee-memo.js'); /* FIN-128: keeps the party a bank line booked straight to an account paid or came from, beside the entry, and reads it back for the party's page; no tax rule, no figure, no journal line */
+INFRA.push('place-of-supply-tag.js'); /* L1-INV-POS: keeps the place an entry was posted under and whether it was assumed, in the entry's own transaction, and reads it back; no tax rule, no figure */
 INFRA.push('books-closing.js'); /* ONE-FIGURE RC5: an account's closing read ONE way (opening + the range's sums through MoneyOps) for the Ledger page and the bank sign-off: a read, no rule of the engines */
 INFRA.push('books-cheque-return.js'); /* BB-P1-1: the day a person gives a reversal and the 'bounced' status row of a returned cheque, made by the receivables engine; split out of books.js (the parent's class), no rule of its own */
 PENDING.push('books-suspense.js'); /* suspense lane: park and clear rules (a clear is at most what is left, the right direction, never into a cash or bank ledger) plus the aged list: a decision for cb-capability whether the rules move to the posting engine; keep this list shrinking */
+INFRA.push('books-grant-looks.js'); /* ACC-176: one page of who looked at the books, split out of books-grant.js (size limit); no rule, no figure */
 const L1129 = require('./engine-manifest-1129'); INFRA.push(...L1129.INFRA); PENDING.push(...L1129.PENDING); /* batch 1129's lib files */
 module.exports = { INFRA, PENDING, ENGINE };

@@ -50,7 +50,7 @@ router.get('/messages', auth, ...checked('GET /messages'), async (req, res) => {
      */
     if (req.query.count === '1' || req.query.count === 'true') return res.json({ count: await countUnreadMessages(req, scope) });
     const rows = await listMessageRows(req, all, scope);
-    const answer = pageLimit.pageOut('messages', rows, pageLimit.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX));
+    const answer = pageLimit.pageOut('messages', rows, pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX));
     /* S34: a message is the columns listMessageRows selects (chit_messages: migrations/000_baseline_2026-10-21.sql, read_at and kept through to_jsonb), then the pager's keys (capped and cap_note only when it cut the list) */
     // prettier-ignore
     res.json({ count: rows.length, messages: answer.messages.map((x) => ({ message_id: x.message_id, chit_id: x.chit_id, line_id: x.line_id, sender_display_name: x.sender_display_name, sender_entity_id: x.sender_entity_id, message_text: x.message_text, created_at: x.created_at, msg_type: x.msg_type, read_at: x.read_at, kept: x.kept, manual_subject: x.manual_subject, auto_subject: x.auto_subject, subject_type: x.subject_type, subject_id: x.subject_id, mark_entry_no: x.mark_entry_no, track: x.track, particulars: x.particulars, chit_status: x.chit_status })), total: answer.total, page: answer.page, limit: answer.limit, capped: answer.capped, cap_note: answer.cap_note });
@@ -82,7 +82,7 @@ function actorScope(req) {
 /** step 2 of GET /messages: the badge count of unread external messages, scoped the same way as the list. */
 async function countUnreadMessages(req, { params, actorCond }) {
   /* ⚠️ THE SAME ACTOR SCOPE AS THE LIST: a badge counting what the actor cannot open would leak HOW MANY customer conversations the business has. */
-  const c = await withEntity(entityIdOf(req), (db) =>
+  const counted = await withEntity(entityIdOf(req), (db) =>
     db.query(
       `SELECT count(*)::int AS n FROM chit_messages m
           WHERE m.thread_type = 'external'
@@ -93,7 +93,7 @@ async function countUnreadMessages(req, { params, actorCond }) {
       params
     )
   );
-  return (c.rows[0] && c.rows[0].n) || 0;
+  return (counted.rows[0] && counted.rows[0].n) || 0;
 }
 /** step 3 of GET /messages: the external messages that still want this caller, newest first, at most 200. */
 async function listMessageRows(req, all, { params, actorCond }) {

@@ -83,8 +83,8 @@ const call = (port, method, p, body) => new Promise((done) => {
 
   let r = await q('GET', '/returns');
   ok('GET /returns (AU) → 200, the pack\'s own words: BAS · Business activity statement · ATO · prepared, not lodged', r.status === 200 && r.body.form === 'BAS' && r.body.short === 'BAS' && r.body.authority === 'ATO' && r.body.prepared === 'Prepared, not lodged' && r.body.currency === 'AUD', JSON.stringify(r.body).slice(0, 300));
-  eq('the period table is the pack\'s: two financial years of quarters, due the 28th (Q4 due 28 July next year)', r.body.periods.map((p) => p.period + '→' + p.due),
-    ['2025-Q1→2025-10-28', '2025-Q2→2026-02-28', '2026-Q3→2026-04-28', '2026-Q4→2026-07-28', '2026-Q1→2026-10-28', '2026-Q2→2027-02-28', '2027-Q3→2027-04-28', '2027-Q4→2027-07-28']);
+  eq('the period table is the pack\'s: from the books start (W-51: nothing before it is listed), the financial year of the start and the next, due the 28th (Q4 due 28 July next year)', r.body.periods.map((p) => p.period + '→' + p.due),
+    ['2026-Q1→2026-10-28', '2026-Q2→2027-02-28', '2027-Q3→2027-04-28', '2027-Q4→2027-07-28']);
   ok('the chosen period defaults to the latest that has ended: 2026-Q1 (Jul–Sep 2026), ended; Q2 is not', r.body.period.period === '2026-Q1' && r.body.period.ended === true && r.body.periods.find((p) => p.period === '2026-Q2').ended === false, JSON.stringify(r.body.period));
   eq('Simpler BAS by default: G1 · 1A · 1B · 9, then W1 and W2 greyed (W4-09)', r.body.boxes.map((b) => b.code), ['G1', '1A', '1B', '9', 'W1', 'W2']);
   eq('1A = GST on the quarter\'s sales (10 + 20 = 30.00) · 1B = GST on its purchases (50.00) · 9 = −20.00 → a refund; October is not in it', [box(r, '1A').amount_minor, box(r, '1B').amount_minor, box(r, '9').amount_minor, r.body.payable_minor, r.body.refund_minor, r.body.net_minor], [3000, 5000, -2000, 0, 2000, -2000]);
@@ -113,7 +113,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   r = await q('GET', '/returns?period=2026-Q2');
   eq('a period asked by name: Q2 holds the October day only (1A 40.00), not yet ended', [r.body.period.period, r.body.period.ended, box(r, '1A').amount_minor, box(r, '1B').amount_minor], ['2026-Q2', false, 4000, 0]);
   r = await q('GET', '/returns?frequency=monthly&period=2026-07');
-  eq('monthly BAS: July alone (1A 10.00), due the 21st of August, twenty-four months listed', [r.body.period.period, r.body.period.due, box(r, '1A').amount_minor, r.body.periods.length, r.body.asked.frequency], ['2026-07', '2026-08-21', 1000, 24, 'monthly']);
+  eq('monthly BAS: July alone (1A 10.00), due the 21st of August, the twelve months of the financial year the books start in', [r.body.period.period, r.body.period.due, box(r, '1A').amount_minor, r.body.periods.length, r.body.asked.frequency], ['2026-07', '2026-08-21', 1000, 12, 'monthly']);
   r = await q('GET', '/returns?period=2031-Q9');
   ok('an unknown period name falls back to the latest ended, never a 500', r.status === 200 && r.body.period.period === '2026-Q1');
   WHO = STAFF; r = await q('GET', '/returns'); WHO = owner(AU, 'Bondi Grocer');
@@ -155,7 +155,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   r = await q('GET', '/returns');
   ok('GET /returns (AE) without the FTA stagger → 200 and `needs: stagger` with the pack\'s sentence; no period, no box — nothing is guessed', r.status === 200 && r.body.needs === 'stagger' && /FTA assigns the Tax Period/.test(r.body.why) && r.body.periods.length === 0 && r.body.boxes.length === 0 && r.body.form === 'VAT201' && r.body.short === 'VAT return' && r.body.authority === 'FTA', JSON.stringify(r.body).slice(0, 300));
   r = await q('GET', '/returns?stagger=1&emirate=Dubai');
-  ok('with stagger 1 and the Emirate: 200, the latest ended period is Feb–Apr 2026, due 28 May; eight periods over two years', r.status === 200 && r.body.period.period === '2026-02/2026-04' && r.body.period.due === '2026-05-28' && r.body.periods.length === 8 && r.body.asked.stagger === 1 && r.body.asked.emirate === 'Dubai', JSON.stringify(r.body.period));
+  ok('with stagger 1 and the Emirate: 200, the latest ended period is Feb–Apr 2026, due 28 May; four periods from the books start (March 2026: nothing before it is listed)', r.status === 200 && r.body.period.period === '2026-02/2026-04' && r.body.period.due === '2026-05-28' && r.body.periods.length === 4 && r.body.asked.stagger === 1 && r.body.asked.emirate === 'Dubai', JSON.stringify(r.body.period));
   eq('fifteen boxes, in the form\'s order', r.body.boxes.map((b) => b.code), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15']);
   eq('Box 1 = the period\'s standard-rated sales 100.00, VAT 5.00, under Dubai · Box 9 = expenses 400.00, VAT 20.00 · Box 14 = 5.00 − 20.00 = −15.00 → refund; May is not in it',
     [box(r, 1).amount_minor, box(r, 1).tax_minor, box(r, 1).note, box(r, 9).amount_minor, box(r, 9).tax_minor, box(r, 12).tax_minor, box(r, 13).tax_minor, box(r, 14).tax_minor, r.body.refund_minor, r.body.payable_minor],
@@ -169,7 +169,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   r = await q('GET', '/returns?stagger=1&emirate=Doha');
   ok('a bad Emirate is refused in the pack\'s words (422)', r.status === 422 && /one of Abu Dhabi, Dubai/.test(r.body.message), JSON.stringify(r.body));
   r = await q('GET', '/returns?stagger=monthly');
-  ok('a monthly stagger: twenty-four months, May 2026 the latest ended (3.00 of output VAT)', r.status === 200 && r.body.periods.length === 24 && r.body.period.period === '2026-05' && box(r, 1).tax_minor === 300, JSON.stringify(r.body.period));
+  ok('a monthly stagger: the ten months from the books start (March 2026), May 2026 the latest ended (3.00 of output VAT)', r.status === 200 && r.body.periods.length === 10 && r.body.period.period === '2026-05' && box(r, 1).tax_minor === 300, JSON.stringify(r.body.period));
 
   /* ⭐ ACC-410 (walk AE 27 Nov): the VAT period and the Emirate are the SHOP's setup answers (entity_governance.tax_registration.asked), read by the return for ANY seat. A shop that holds none answers
      `needs: stagger` to every seat (nothing is guessed); a shop that holds Dubai + stagger 1 answers the same boxes to the owner and to the shop's auditor, with no stagger or Emirate sent. Hand figures: Box 1 10000/500 · Box 9 40000/2000 · Box 14 −1500 (refund 1500). */
@@ -216,7 +216,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   r = await q('GET', '/returns?frequency=6-monthly');
   ok('NZ 6-monthly → 200 with needs balance_month and the code RETURN_PERIOD_NEEDS_BALANCE_MONTH on the wire', r.status === 200 && r.body.needs === 'balance_month' && r.body.needs_code === 'RETURN_PERIOD_NEEDS_BALANCE_MONTH', JSON.stringify(r.body).slice(0, 300));
   r = await q('GET', '/returns?frequency=2-monthly&stagger=A');
-  ok('NZ 2-monthly A → 200, periods ending Jan, Mar, May, Jul, Sep, Nov, no needs_code', r.status === 200 && !r.body.needs && r.body.needs_code === undefined && (r.body.periods || []).some((p) => String(p.end).slice(5, 7) === '03'), JSON.stringify(r.body).slice(0, 300));
+  ok('NZ 2-monthly A → 200, periods ending Jan, Mar, May, Jul, Sep, Nov, no needs_code', r.status === 200 && !r.body.needs && r.body.needs_code === undefined && (r.body.periods || []).length > 0 && (r.body.periods || []).every((p) => ['01', '03', '05', '07', '09', '11'].includes(String(p.end).slice(5, 7))), JSON.stringify(r.body).slice(0, 300));
   WHO = owner(AU, 'Bondi Grocer');
   srv.close();
   console.log('\n' + pass + ' passed, ' + fail + ' failed\n');

@@ -52,7 +52,8 @@ BEGIN
 
   SELECT array_agg(c.table_name::text ORDER BY c.table_name) INTO pending
     FROM information_schema.columns c
-   WHERE c.table_schema = 'public' AND c.column_name = 'entity_id' AND c.table_name <> 'identities';
+   WHERE c.table_schema = 'public' AND c.column_name = 'entity_id' AND c.table_name <> 'identities'
+     AND c.table_name <> 'pay_run_line'; /* PPL-52: payroll records are kept 7 years; their ONLY delete path is ops.f_pay_run_line_purge() (b935), never a test-data purge */
 
   /* ── children WITHOUT an entity_id, reached through a single-column foreign key to a tenant table ── */
   FOR fk IN
