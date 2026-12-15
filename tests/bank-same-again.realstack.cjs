@@ -76,7 +76,6 @@ async function asAdviser(who, M, method, route, body) {
 }
 const day = shopToday('Australia/Sydney'); /* the shops below are AU / Australia/Sydney: a bare shopToday call reads Asia/Kolkata, whose day lags Sydney's from 13:00Z to 18:30Z, and the same-again window then judged the hand receipt not 'today' (develop red 15 Dec 13:00Z) */
 ||||||| 0f841ae6d
-const day = a bare shopToday call;
 const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
 const HAND = 'hand-' + RUN, LINE = 'bank:' + FP + '-1', LINE2 = 'bank:' + FP + '-2';
 
