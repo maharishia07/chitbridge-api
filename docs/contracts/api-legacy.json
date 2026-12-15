@@ -6641,26 +6641,34 @@
      "scenario": "bad-id",
      "status": 422,
      "body_keys": {
-      "code": "RECLASS_OFF",
-      "error": "Moving a ledger to another group is not switched on yet.",
-      "message": "Moving a ledger to another group is not switched on yet.",
-      "type": "https://chitbridge.com/problems/reclass_off",
-      "title": "Reclass off",
+      "error": "Say why the ledger is moving.",
+      "message": "Say why the ledger is moving.",
+      "type": "https://chitbridge.com/problems/books_refused",
+      "title": "Ledger refused",
       "status": 422,
-      "detail": "Moving a ledger to another group is not switched on yet.",
-      "hint": "Check what was sent and try again.",
-      "request_id": "req-test"
+      "code": "BOOKS_REFUSED",
+      "detail": "Say why the ledger is moving.",
+      "hint": "Fix what the sentence says and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix what the sentence says"
+      }
      },
      "fixture": {
-      "code": "RECLASS_OFF",
-      "error": "Moving a ledger to another group is not switched on yet.",
-      "message": "Moving a ledger to another group is not switched on yet.",
-      "type": "https://chitbridge.com/problems/reclass_off",
-      "title": "Reclass off",
+      "error": "Say why the ledger is moving.",
+      "message": "Say why the ledger is moving.",
+      "type": "https://chitbridge.com/problems/books_refused",
+      "title": "Ledger refused",
       "status": 422,
-      "detail": "Moving a ledger to another group is not switched on yet.",
-      "hint": "Check what was sent and try again.",
-      "request_id": "req-test"
+      "code": "BOOKS_REFUSED",
+      "detail": "Say why the ledger is moving.",
+      "hint": "Fix what the sentence says and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix what the sentence says"
+      }
      }
     },
     {
@@ -6701,26 +6709,34 @@
      "scenario": "nothing-found",
      "status": 422,
      "body_keys": {
-      "code": "RECLASS_OFF",
-      "error": "Moving a ledger to another group is not switched on yet.",
-      "message": "Moving a ledger to another group is not switched on yet.",
-      "type": "https://chitbridge.com/problems/reclass_off",
-      "title": "Reclass off",
+      "error": "Say why the ledger is moving.",
+      "message": "Say why the ledger is moving.",
+      "type": "https://chitbridge.com/problems/books_refused",
+      "title": "Ledger refused",
       "status": 422,
-      "detail": "Moving a ledger to another group is not switched on yet.",
-      "hint": "Check what was sent and try again.",
-      "request_id": "req-test"
+      "code": "BOOKS_REFUSED",
+      "detail": "Say why the ledger is moving.",
+      "hint": "Fix what the sentence says and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix what the sentence says"
+      }
      },
      "fixture": {
-      "code": "RECLASS_OFF",
-      "error": "Moving a ledger to another group is not switched on yet.",
-      "message": "Moving a ledger to another group is not switched on yet.",
-      "type": "https://chitbridge.com/problems/reclass_off",
-      "title": "Reclass off",
+      "error": "Say why the ledger is moving.",
+      "message": "Say why the ledger is moving.",
+      "type": "https://chitbridge.com/problems/books_refused",
+      "title": "Ledger refused",
       "status": 422,
-      "detail": "Moving a ledger to another group is not switched on yet.",
-      "hint": "Check what was sent and try again.",
-      "request_id": "req-test"
+      "code": "BOOKS_REFUSED",
+      "detail": "Say why the ledger is moving.",
+      "hint": "Fix what the sentence says and try again.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Fix what the sentence says"
+      }
      }
     }
    ]
