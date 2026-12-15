@@ -7,6 +7,7 @@
 -- WHAT IT IS. One row per class change of one ledger. The ledger_account row is NEVER updated (a closed month and a lodged return keep the old class). A change applies from effective_from,
 --    the FIRST DAY OF THE MONTH AFTER it was made. The five class columns of the new group ride on the row; virtual_code is the 4-digit code the reports give the ledger's new-class months
 --    (the engine wants a code inside the new group's range). A second change is another row; moving back is a row that names the first group again. Insert-only: nothing is edited or deleted.
+-- SAME SHOP: a foreign key check bypasses RLS, so the ONLY writer (lib/books-reclass.js) reads both ledgers from THIS shop's chart (store.accounts under withEntity) before it inserts; tests/books-reclass.test.cjs refuses an account of another shop.
 -- OWNER: lib/books-reclass.js (the only writer) · lib/books-class-as-at.js (the ONE reader) · tests/books-reclass.test.cjs · cb-db for the gate (DB-79).
 -- ROLL BACK (nothing else reads it): DROP TABLE IF EXISTS ledger_reclass;
 -- CHECK (read-only, every row must read ok = true):
@@ -33,11 +34,15 @@ CREATE TABLE IF NOT EXISTS ledger_reclass (
   made_at        timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT ledger_reclass_nature CHECK (nature IN ('asset', 'liability', 'equity', 'income', 'expense')),
   CONSTRAINT ledger_reclass_code CHECK (virtual_code ~ '^[0-9]{4}$'),
-  CONSTRAINT ledger_reclass_why CHECK (length(btrim(why)) > 0));
+  CONSTRAINT ledger_reclass_why CHECK (length(btrim(why)) > 0),
+  CONSTRAINT ledger_reclass_first_of_month CHECK (extract(day FROM effective_from) = 1),
+  CONSTRAINT ledger_reclass_other_group CHECK (account_id <> to_parent_id));
 -- WHY: the one reader takes every link of a shop at once, and a ledger's links in date order
 CREATE INDEX IF NOT EXISTS ledger_reclass_account_idx ON ledger_reclass (entity_id, account_id, effective_from);
 -- a code is given out once per shop (the engine refuses a clash)
 CREATE UNIQUE INDEX IF NOT EXISTS ledger_reclass_code_uq ON ledger_reclass (entity_id, virtual_code);
+-- the FK on account_id needs an index that LEADS with it (rule R8; ledger_reclass_account_idx leads with entity_id)
+CREATE INDEX IF NOT EXISTS ix_fk_ledger_reclass_account ON ledger_reclass (account_id);
 -- the FK on to_parent_id is read by the join to the group (rule R8: its own index)
 CREATE INDEX IF NOT EXISTS ix_fk_ledger_reclass_parent ON ledger_reclass (to_parent_id);
 

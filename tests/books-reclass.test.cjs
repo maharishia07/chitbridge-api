@@ -42,6 +42,7 @@ const SHOP = 'bbbbbbbb-6666-4111-8111-161216121612';
   ok('a group is refused', /group cannot be moved/.test((await refused({ account_id: assets.account_id })).message));
   ok('the group it is already in is refused', /already in that group/.test((await refused({ to_group_id: assets.account_id })).message));
   ok('a statement change not said is refused with its code', (await refused({ statement_change: false })).code === 'RECLASS_STATEMENT_CHANGE');
+  ok('a ledger or group of ANOTHER shop is refused (both are read from this shop only)', /no such ledger/i.test((await refused({ account_id: '00000000-0000-4000-8000-0000000000ff' })).message) && /Pick the group/.test((await refused({ to_group_id: '00000000-0000-4000-8000-0000000000ff' })).message));
   ok('a reason is needed', /why/i.test((await refused({ why: ' ' })).message));
   const readAll = async () => {
     const pl = (a, b) => X.B.profitAndLoss(X.db, SHOP, a, b);
