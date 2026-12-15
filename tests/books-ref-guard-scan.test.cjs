@@ -24,7 +24,7 @@ const EXEMPT = {
 /** the lib doors a route may hand its ref to instead of guardOf: the payments door compares the stored payment (books-event-guard.refuseOtherPayment) */
 const GUARDED_IN_LIB = /recordPayment\(/;
 /** postOwn doors keyed by the shop's own natural key (not a client_ref), the only ones that may pass `natural` */
-const NATURAL = ['runDepreciation', 'gstClose', 'holdSurplus', 'gstPay'];
+const NATURAL = ['runDepreciation', 'closeOne', 'holdSurplus', 'gstPay']; /* closeOne: the one close (gstClose and the sweep both call it) */
 function routeBlocks(text) {
   const code = strip(text), re = /^(router\.(post|put|patch|delete)|route)\(\s*(?:'(post|put|patch|delete)',\s*)?'([^']+)'/gm, idx = [];
   let m; while ((m = re.exec(code))) idx.push({ at: m.index, key: (m[2] || m[3]) + ' ' + m[4] });
