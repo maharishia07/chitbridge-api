@@ -75,7 +75,7 @@ const thrown = (fn) => { try { fn(); } catch (e) { return e; } return null; };
         return { owed_before_payments_total_minor: cumulative[span.period.period], still_to_pay_total_minor: cumulative[span.period.period], entry_no: 'E-' + span.period.period };
       },
       withEntity: async (e, fn) => { const snap = state.closed.slice(); try { return await fn({}); } catch (x) { state.closed = snap; throw x; } },
-      gstPayableAt: async () => ({ payable_minor: 0 }),
+      ledgerOwedOn: async () => ({ payable_minor: 0 }),
       raiseUnreadClose: async () => {}
     };
     return { state, deps };
