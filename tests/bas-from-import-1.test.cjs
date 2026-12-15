@@ -72,6 +72,13 @@ const run = async (cash, lines, extra) => {
   eq([got.out.moved_in.waiting.count, got.out.moved_in.waiting.net_minor, got.out.moved_in.waiting.tax_minor], [1, 30000, 3000], 'waiting carried: 1 entry, sale 300.00, GST 30.00');
   eq(got.out.moved_in.words.some((text) => /waiting for payment/.test(text)), true, 'the words say it');
 
+  // an invoice that opened a bill (a party_item the cash reader, books-cash-docs, reads as a document with its payments) is left exactly as it is: never taken out twice
+  const asDocument = LINES.map((line) => (line.entry_id === 'E7' ? Object.assign({}, line, { is_document: true }) : line));
+  eq(MovedIn.classify(asDocument.filter((line) => line.entry_id === 'E7'), kit, true).kind, 'document', 'cash: an entry that opened a bill is the cash reader\'s document');
+  eq(MovedIn.classify(asDocument.filter((line) => line.entry_id === 'E7'), kit, false).kind, 'output', 'accrual: the same entry counts on its own date');
+  got = await run(true, asDocument);
+  eq([got.labels['1A'], got.labels['1B'], got.labels.G1, got.out.moved_in.waiting.count], [3500, 2900, 38500, 0], 'cash + document: left to the cash reader (1A 35.00 here: the reader is not in this unit), nothing counted as waiting');
+
   got = await run(false, LINES, [{ code: '2200', role: 'gst_collected', name: 'app', dr_minor: 0, cr_minor: 4000 }, { code: '2210', role: 'gst_paid', name: 'app', dr_minor: 700, cr_minor: 0 }]);
   eq([got.labels['1A'], got.labels['1B']], [7500, 3600], 'mixed shop: app GST 40.00 + 7.00 kept, moved-in read once (1A 75.00, 1B 36.00)');
 
