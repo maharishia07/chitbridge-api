@@ -125,6 +125,16 @@ t('a type no map knows is still SKIPPED and said, never guessed', () => {
   assert.ok(/No home/.test(r.why));
 });
 
+t('the row carries the reference an answer is bound to: their code, else their name (add row and held row)', () => {
+  const coded = plan([['416', 'Depreciation - Plant', 'Depreciation', ''], ['715', 'Accumulated Depreciation - Plant', 'Depreciation', '']]);
+  assert.strictEqual(at(coded, 2).data.ref, '416');
+  assert.strictEqual(at(coded, 3).data.ref, '715');
+  const bare = plan([['', 'Accumulated Depreciation - Plant', 'Depreciation', '']]);
+  assert.strictEqual(at(bare, 2).data.ref, 'Accumulated Depreciation - Plant');
+  const answered = plan([['', 'Accumulated Depreciation - Plant', 'Depreciation', '']], [{ line: 2, ref: at(bare, 2).data.ref, action: 'group', value: 'non_current_assets' }]);
+  assert.strictEqual(at(answered, 2).action, 'add');
+});
+
 console.log('\nGST control account by name (the QuickBooks AU real export: "GST Liabilities Payable")');
 t('QuickBooks "GST Liabilities Payable" is shown as a merge into the GST ledger (role gst_collected), so a cash shop\'s BAS reads it', () => {
   const r = at(plan([['', 'GST Liabilities Payable', 'Current liabilities', '']], [], 'qbo'), 2);
