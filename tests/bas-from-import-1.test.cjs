@@ -44,9 +44,11 @@ const plainRows = (extra) => {
 };
 const handleOf = (cash) => ({ query: async () => ({ rows: [{ tax_registration: { asked: cash ? { basis: 'cash' } : {} } }] }) });
 const CTX = { pack: AU, chart: [] };
+/** the BAS labels as { code: minor } (the engine answers { label, minor, roles } per code) */
+const minorsOf = (labels) => Object.fromEntries(Object.keys(labels).map((code) => [code, labels[code].minor]));
 const run = async (cash, lines, extra) => {
   const real = Store.movedInLines; Store.movedInLines = async () => lines;
-  try { const rows = plainRows(extra); const out = await MovedIn.relabel(handleOf(cash), 'shop', CTX, '2026-10-01', '2026-12-31', rows); return { rows, out, labels: AU.returns.bas({ period: '2026-Q2', simpler: false }, rows).labels }; } finally { Store.movedInLines = real; }
+  try { const rows = plainRows(extra); const out = await MovedIn.relabel(handleOf(cash), 'shop', CTX, '2026-10-01', '2026-12-31', rows); return { rows, out, labels: minorsOf(AU.returns.bas({ period: '2026-Q2', simpler: false }, rows).labels) }; } finally { Store.movedInLines = real; }
 };
 (async () => {
   eq([Ledger.isMovedIn('movein-gl:xero:3071'), Ledger.isMovedIn('chit:9'), Ledger.isMovedIn(null)], [true, false, false], 'isMovedIn: one predicate');
