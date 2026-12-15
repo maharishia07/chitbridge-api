@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/books-au-release-a.test.cjs - AU release A (15 Dec 2026): the three small readers, each rule alone, each refusal path, and the fail-closed sweep. Hand figures (AUD, minor units):
  *   overpay: owed 8900 - 8900 passes, 8901 refuses with "You owe A$89.00. This is A$0.01 more."; owed 0 refuses 1 with "A$0.00"; two heads are each named; credit refuses in words; a pack that says nothing reads allow.
