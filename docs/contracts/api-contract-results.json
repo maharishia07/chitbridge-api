@@ -2178,14 +2178,6 @@
     422
    ]
   },
-  "POST /api/books/accounts/:id/reclass": {
-   "cases": 4,
-   "failed": 0,
-   "missing_input_ok": true,
-   "statuses": [
-    422
-   ]
-  },
   "POST /api/books/accruals": {
    "cases": 2,
    "failed": 0,
