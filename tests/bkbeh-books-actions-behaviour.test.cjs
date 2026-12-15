@@ -182,6 +182,15 @@ const closing = (store) => store.steps.filter((one) => ['accepted', 'returned', 
   a = await play('POST', at('/api/books-actions/:id/accept', ACTION_ID), { body_hash: HASH, total_minor: 1000, currency: 'INR' }, OWNER);
   check('accepting with no review is allowed and the record SAYS it was not reviewed', a.status === 200 && closing(store)[0] && closing(store)[0].reason === 'accepted without a review', [a.status, closing(store)]);
 
+  /* SEAT-ACCEPT-TEST-1 (15 Dec, press-circle walk): a co-assist (bookkeeper) presses Accept on a held, reviewed entry: refused through problem(), nothing written, the entry read back unchanged */
+  store = table();
+  store.add({});
+  store.add({ step: 'reviewed', role: 'checker', actor_identity_id: STAFF.identity_id, actor_name: 'Firm colleague' });
+  a = await play('POST', at('/api/books-actions/:id/accept', ACTION_ID), { body_hash: HASH, total_minor: 1000, currency: 'INR' }, STAFF);
+  refused('a co-assist pressing Accept on a held entry is 403 ACTION_NOT_FOR_YOU; nothing posted, nothing closed', a, 403, 'ACTION_NOT_FOR_YOU', () => store.posted.length === 0 && closing(store).length === 0);
+  a = await play('GET', at('/api/books-actions/:id', ACTION_ID), undefined, OWNER);
+  check('the entry read back after the refused Accept is unchanged: still waiting for the owner (waiting_accept), no entry, two steps', a.status === 200 && a.json.state === 'waiting_accept' && a.json.entry_id === null && store.steps.length === 2, [a.status, a.json && a.json.state, store.steps.length]);
+
   /* money refusals: nothing posted, nothing closed */
   const fresh = () => { store = table(); store.add({}); };
   fresh();
