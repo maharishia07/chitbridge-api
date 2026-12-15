@@ -6134,6 +6134,72 @@
               "null"
             ]
           },
+          "moved_in": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "waiting": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "undecided": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "no_tax_line": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "settled_n": {
+                "type": "number"
+              },
+              "needs_answer": {
+                "type": "boolean"
+              },
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
           "boxes": {},
           "payable_minor": {
             "type": "number"
