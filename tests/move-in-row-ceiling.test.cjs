@@ -9,6 +9,7 @@
  */
 const assert = require('assert');
 const MI = require('../lib/move-in');
+const HR = require('../lib/move-in-header-row');
 
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('  ok    ' + name); } catch (e) { fail++; console.log('  FAIL  ' + name + '\n        ' + String(e.stack || e.message).split('\n').slice(0, 3).join('\n        ')); } };
@@ -31,6 +32,15 @@ t('headings on row 3: the pre-parse bound uses the kind\'s own ceiling (4,500 pa
   const body = 'Shop,,,\n,,,\nDate,Account,Debit,Credit\n' + ledgerCsv(4500).split('\n').slice(1).join('\n');
   assert.ok(MI.readFile({ csv: body, kind: 'general_ledger', header_row: 3 }).rows.length >= 4500);
   assert.throws(() => MI.readFile({ csv: body, kind: 'accounts', header_row: 3 }), (e) => /2000/.test(e.message));
+});
+t('headingsOf: blank names are lettered, repeated names numbered, trailing blanks dropped', () => {
+  assert.deepStrictEqual(HR.headingsOf(['Date', '', 'Date', 'Debit', '', '']), ['Date', 'Column B', 'Date (2)', 'Debit']);
+  assert.deepStrictEqual(HR.headingsOf([]), []);
+});
+t('rowsUnder: rows keyed by heading, a missing cell is "", an all-blank row is dropped (nothing guessed)', () => {
+  const rows = HR.rowsUnder([{ c0: '2026-01-01', c1: 'Sales' }, { c0: ' ', c1: '' }, { c0: '2026-01-02' }], ['Date', 'Account'], ['c0', 'c1']);
+  assert.deepStrictEqual(rows, [{ Date: '2026-01-01', Account: 'Sales' }, { Date: '2026-01-02', Account: '' }]);
+  assert.deepStrictEqual(HR.rowsUnder([], ['Date'], ['c0']), []);
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
