@@ -322,6 +322,7 @@ const GUARDS_PART = [
   'sec-75-order-freeze.test.cjs', // ⭐ SEC-75: POST /:bridge_id/order/confirm through the real router, commerce AND payload pipeline, b50 AND pre-b50: the freeze reads the shop's default schema through the ONE definer with the shop id, and the copies carry it
   'sec-184-signin-lookup.test.cjs', // ⭐⭐ SEC-184 A: the SECURITY DEFINER sign-in lookup (b857) — function text, fallback with one warning, every pre-binding caller through it, role must not bypass RLS, break check per fix
   'move-in-country-gate.test.cjs', // move-in W1: books from another country are refused whole (an unknown country never gets India's rules); unmatched codes / units held; X-1; the proof
+  'move-in-row-ceiling.test.cjs', // move-in: a year of journals is one file (6,000 rows); every other kind keeps 2,000
   'move-in-meter.test.cjs', // move-in W1.6: items written inside the move-in are metered only after it commits; a rolled-back one meters nothing
   'move-in-added-via.test.cjs', // QM-1: the move-in writes only an added_via the migrations' CHECKs allow (read from the .sql); a 23514 is a 422 sentence
   'move-in-bulk.test.cjs', // CON-164 (1136): a contacts file lands as a set of statements (count does not grow with rows), a name held is left per row, a handle clash refuses the file
