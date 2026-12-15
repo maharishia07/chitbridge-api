@@ -374,17 +374,9 @@ function create() {
     },
     async entryDebitsByRole(db, e, entryId) {
       const rows = T.lines.filter((l) => l.entry_id === entryId && l.dr_minor > 0), by = {};
-      rows.forEach((l) => { const role = (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; by[role] = by[role] || { role, dr_minor: 0, currency: l.currency }; by[role].dr_minor += l.dr_minor; });
-      return Object.values(by);
+      rows.forEach((l) => { const role = (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; by[role] = by[role] || { role, dr_minor: 0, currency: l.currency }; by[role].dr_minor += l.dr_minor; }); return Object.values(by);
     },
-    /* BANK-TICK-SAME-AGAIN-1: the ledger a receipt (debit side) or a payment out (credit side) went to, as the SQL reads it: the line on the mode's role first, then the largest, then the lowest line_no → { account_id, code } | null */
-    async entrySettleAccount(db, e, entryId, dir, role) {
-      const side = dir === 'out' ? 'cr_minor' : 'dr_minor';
-      const accountOf = (l) => T.accounts.find((a) => a.account_id === l.account_id) || {};
-      const rows = T.lines.filter((l) => l.entity_id === e && l.entry_id === entryId && l[side] > 0);
-      const ranked = rows.slice().sort((x, y) => ((accountOf(y).role === (role || null)) - (accountOf(x).role === (role || null))) || (y[side] - x[side]) || (x.line_no - y.line_no));
-      return ranked.length ? { account_id: ranked[0].account_id, code: accountOf(ranked[0]).code } : null;
-    },
+    async entrySettleAccount(db, e, entryId, dir, role) { return require('./books-memory-settle.cjs')(T, e, entryId, dir, role); }, /* BANK-TICK-SAME-AGAIN-1: the SQL twin's meaning, kept in its own file */
     /* ACC-336: b849 tax_period and b854 tax_close "ran" in the stand-in (T.noTaxColumns turns them off for the column-absent case) */
     async taxColumnsReady() { return { period: !T.noTaxColumns, close: !T.noTaxColumns }; },
     async taxPaymentsNaming(db, e, taxPeriod, roles) {
