@@ -2496,6 +2496,22 @@
    ]
   },
   {
+   "code": "BOOKS_CLOSE_CHANGED",
+   "status": "200",
+   "title": "Figures changed",
+   "shopkeeper": "The figures changed since you looked, so nothing was closed.",
+   "hint": "Check the new figures, then confirm again.",
+   "fix": {
+    "action": "retry",
+    "label": "Confirm again"
+   },
+   "owner_area": "books",
+   "since": "2026-12-15",
+   "raised_by": [
+    "POST /api/books/gst/close"
+   ]
+  },
+  {
    "code": "BOOKS_CLOSE_ORDER",
    "status": "200",
    "title": "Earlier periods first",
