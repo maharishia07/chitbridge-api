@@ -11,11 +11,11 @@ const ROOT = path.join(__dirname, '..');
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 const books = fs.readFileSync(path.join(ROOT, 'lib', 'books.js'), 'utf8');
-ok('books.js builds engine rows through the reader only (no direct E.balanceOf( outside the context)', (books.match(/E\.balanceOf\(/g) || []).length === 1 && /rowOf: \(item\) => R\.balanceRow\(links, E\.balanceOf\(/.test(books));
-ok('books.js builds engine lines through the reader only (no direct E.lineOf( outside the context, none as a bare map callback)', (books.match(/E\.lineOf\b/g) || []).length === 1 && /lineOf: \(row\) => R\.lineRow\(links, E\.lineOf\(row\)\)/.test(books));
+ok('books.js builds engine rows through the reader only (no direct E.balanceOf( outside the context)', (books.match(/E\.balanceOf\(/g) || []).length === 1 && /rowOf: \(item\) => classAt\.balanceRow\(links, E\.balanceOf\(/.test(books));
+ok('books.js builds engine lines through the reader only (no direct E.lineOf( outside the context, none as a bare map callback)', (books.match(/E\.lineOf\b/g) || []).length === 1 && /lineOf: \(row\) => classAt\.lineRow\(links, E\.lineOf\(row\)\)/.test(books));
 ok('lineRows takes its lines through the context (ctx.lineOf)', /const lineRows = async \([^)]*ctx\) => .*\.map\(ctx\.lineOf\)/.test(books));
-ok('the carry key carries the link stamp', /R\.stamp\(ledgerContext\.links\)/.test(books));
-ok('a real ledger is never given a reserved code (freeCodeUnder adds the reserved block)', /R\.reservedCodes\(pack\.country, key\.code\)/.test(books));
+ok('the carry key carries the link stamp', /classAt\.stamp\(ledgerContext\.links\)/.test(books));
+ok('a real ledger is never given a reserved code (freeCodeUnder adds the reserved block)', /classAt\.reservedCodes\(pack\.country, key\.code\)/.test(books));
 const found = {};
 const scan = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.js')).forEach((f) => {
   if (/^(tax-engine\.browser|reg-|books-class-as-at)/.test(f)) return;

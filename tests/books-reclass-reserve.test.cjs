@@ -31,5 +31,22 @@ ok('allocation goes from the top of the range down', R.allocate('AU', some, []) 
 ok('a full block answers null (the write path refuses in words)', R.allocate('AU', some, block) === null);
 ok('a group with no block takes nothing', R.reservedCodes('AU', 'no_such_group').length === 0 && R.allocate('AU', 'no_such_group', []) === null);
 ok('an unknown country has no block', R.reservedCodes('ZZ', some).length === 0);
+if (process.argv.includes('--write')) writeTable();
 console.log((fail ? 'FAILED ' : '') + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exitCode = 1;
+
+/** --write regenerates lib/books-class-reserve.json: per country and group, the top of the range that no pack row uses in ANY version (run once; a pack bump never edits it) */
+function writeTable() {
+  const BLOCK_WANTED = 20, BLOCK_MINIMUM = 5, table = {};
+  for (const pack of packs) {
+    const versions = (Array.isArray(pack.previous) ? pack.previous : []).concat([pack]);
+    const packCodes = new Set(versions.flatMap((version) => [].concat(version.ledgers || [], version.expense_classes || [], version.income_classes || [], version.retired || []).map((row) => Number(row.code))));
+    for (const group of pack.groups || []) {
+      if (!group.range) continue;
+      const [rangeStart, rangeEnd] = group.range, block = [];
+      for (let code = rangeEnd; code >= rangeStart && block.length < BLOCK_WANTED && !packCodes.has(code); code--) block.push(String(code));
+      if (block.length >= BLOCK_MINIMUM) (table[pack.country] = table[pack.country] || {})[group.code] = { range: [rangeStart, rangeEnd], block };
+    }
+  }
+  require('fs').writeFileSync(require('path').join(__dirname, '..', 'lib', 'books-class-reserve.json'), JSON.stringify(table, null, 1) + '\n');
+}
