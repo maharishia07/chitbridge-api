@@ -54653,6 +54653,8 @@
     "chit_header",
     "identities",
     "journal_entry",
+    "journal_line",
+    "ledger_account",
     "party_item"
    ],
    "writes": [
@@ -55067,7 +55069,9 @@
    "reads": [
     "books_payment",
     "chit_header",
-    "journal_entry"
+    "journal_entry",
+    "journal_line",
+    "ledger_account"
    ],
    "writes": [],
    "money": true,
