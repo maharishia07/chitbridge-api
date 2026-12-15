@@ -71,6 +71,15 @@ ok('product code: no NEW `new Date().toISOString().slice(0, 10)` (the UTC day) â
   grew.map((f) => f + ' has ' + found[f] + ', baseline ' + (PRODUCT_UTC_BASELINE[f] || 0)).join('; '));
 const shrunk = Object.keys(PRODUCT_UTC_BASELINE).filter((f) => (found[f] || 0) < PRODUCT_UTC_BASELINE[f]);
 ok('the product baseline holds no fixed line (lower or delete its number)', !shrunk.length, shrunk.join(', '));
+/* ONE ZONE PER SHOP (15 Dec 2026, develop red 13:00Z-18:30Z): shopToday() with no zone is Asia/Kolkata's day, but the AU test shops are Australia/Sydney, whose day turns at 13:00Z. A realstack
+ * whose shops are ALL Australia/Sydney (and no other country) may not ask for the shop's day without a zone. Files with several countries (onep6-g3-parity) must name the zone per shop and are
+ * listed here, shrink only (fix the file, delete its line). */
+const NO_ZONE = /\b(shopToday|shopDayAt)\(\s*(-?\d+\s*)?\)/;
+const MULTI_ZONE_OK = ['onep6-g3-parity.realstack.cjs'];
+const sydneyOnly = (text) => /timezone: 'Australia\/Sydney'/.test(text) && !/timezone: '(?!Australia\/Sydney)/.test(text) && !/(?<![_\w])country: '(?!AU')[A-Z]{2}'/.test(text);
+const noZone = files.filter((f) => /\.realstack\.cjs$/.test(f) && MULTI_ZONE_OK.indexOf(path.basename(f)) < 0).filter((f) => { const text = fs.readFileSync(f, 'utf8'); return sydneyOnly(text) && text.split('\n').some((l) => !/^\s*(\/\/|\*|\/\*)/.test(l) && NO_ZONE.test(l)); });
+ok('realstack: an Australia/Sydney shop asks for its day WITH its zone (shopToday(\'Australia/Sydney\')), never the Kolkata default', !noZone.length, noZone.map((f) => path.basename(f)).join(', ') + ' â€” pass the shop\'s zone');
+ok('the no-zone pattern bites: shopToday() and shopDayAt(-1) are caught, a zone argument is not', NO_ZONE.test('const day = shopToday();') && NO_ZONE.test('shopDayAt(-1)') && !NO_ZONE.test("shopToday('Australia/Sydney')") && !NO_ZONE.test("shopDayAt(-1, 'Australia/Sydney')"), 'the pattern is wrong');
 ok('shop-day.cjs: shopToday follows the shop zone, not UTC (18:30Z is already the next day in Kolkata; Sydney too)', (() => {
   const S = require('./lib/shop-day.cjs'), real = Date.now;
   try {
@@ -78,5 +87,5 @@ ok('shop-day.cjs: shopToday follows the shop zone, not UTC (18:30Z is already th
     return S.shopToday() === '2026-11-18' && S.shopDayAt(-1) === '2026-11-17' && S.shopToday('UTC') === '2026-11-17' && S.shopToday('Australia/Sydney') === '2026-11-18';
   } finally { Date.now = real; }
 })(), 'shopToday read the UTC day or the wrong zone');
-console.log(fail ? '\n' + fail + ' failed' : '\nrealstack shop-day: ' + (files.length + 3) + ' checks, none failed');
+console.log(fail ? '\n' + fail + ' failed' : '\nrealstack shop-day: ' + (files.length + 5) + ' checks, none failed');
 process.exitCode = fail ? 1 : 0;
