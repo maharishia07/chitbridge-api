@@ -1516,7 +1516,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).
 - errors: 3 code(s) [ALREADY_PAID, LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 422, 500 · money y (derived)
 - effect: offline idempotent · round trips 1 (wire 3; share cap-bank-post.js 1/2, cap-books.js 1/43) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_payment, chit_header, identities, journal_entry, party_item · writes (derived): books_payment, state_log · callers: cap-bank-post.js, cap-books.js · actions: -
+- reads (derived): books_payment, chit_header, identities, journal_entry, journal_line, ledger_account, party_item · writes (derived): books_payment, state_log · callers: cap-bank-post.js, cap-books.js · actions: -
 
 **POST /api/books/payments/:id/confirm** · books · cb-accounting · meets standard
 - does: A payment id and the chosen allocations in -> we post the settlement of those bills once, a repeat answers the first -> the allocated items (editors).
@@ -1534,7 +1534,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A party, amount and mode in -> we work out how the payment would settle the open bills, posting nothing -> a preview with the proposed split and warnings.
 - errors: 2 code(s) [LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 1 (wire 3; share cap-books.js 1/43, cap-finance-pay.js 1/5) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_payment, chit_header, journal_entry · writes (derived): - · callers: cap-books.js, cap-finance-pay.js · actions: -
+- reads (derived): books_payment, chit_header, journal_entry, journal_line, ledger_account · writes (derived): - · callers: cap-books.js, cap-finance-pay.js · actions: -
 
 **POST /api/books/periods/:fy/:p/:act** · books · cb-accounting · meets standard
 - does: A year, a month and lock or unlock in -> we lock (soft or hard) or reopen that month with a reason -> the month's status (owner only).
