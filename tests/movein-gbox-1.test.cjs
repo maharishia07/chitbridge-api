@@ -4,7 +4,7 @@
 // Hand case (AU, all A$, one GST input ledger 2210 role gst_paid, imported ledgers carry NO role):
 //   G1 contractor     Dr 6100 1,000.00 · Dr GST 100.00 · Cr bank                  read: G11 +1,000.00, 1B +100.00
 //   G2 refund         Dr bank 55.00 · Cr 6100 50.00 · Cr GST 5.00                  read: G11 -50.00 (a credit nets), 1B -5.00
-//   G3 wages          Dr 6200 500.00 · Cr bank (no GST line)                       out (never G11)
+//   G3 wages          Dr 6200 500.00 · Cr bank · a GST line at 0.00 (QuickBooks payroll) out (a zero GST line is no GST line: never G11)
 //   G4 depreciation   Dr 6300 80.00 · Cr 1590 accumulated depreciation 80.00       out (no GST line)
 //   G5 equipment      Dr 1500 2,000.00 (group non_current_assets) · Dr GST 200.00  read: G10 +2,000.00, its GST tagged capital
 //   G6 stock          Dr 1400 300.00 (group current_assets) · Dr GST 30.00         base in neither G10 nor G11 (counted: asset_unread), its GST in 1B
@@ -28,7 +28,7 @@ const L = (entry, key, dr, cr) => ({ entry_id: entry, code: A[key][0], name: A[k
 const LINES = [
   L('G1', 'contractor', 1000, 0), L('G1', 'gst', 100, 0), L('G1', 'bank', 0, 1100),
   L('G2', 'bank', 55, 0), L('G2', 'contractor', 0, 50), L('G2', 'gst', 0, 5),
-  L('G3', 'wages', 500, 0), L('G3', 'bank', 0, 500),
+  L('G3', 'wages', 500, 0), L('G3', 'gst', 0, 0), L('G3', 'bank', 0, 500),
   L('G4', 'deprec', 80, 0), L('G4', 'accdep', 0, 80),
   L('G5', 'equip', 2000, 0), L('G5', 'gst', 200, 0), L('G5', 'bank', 0, 2200),
   L('G6', 'stock', 300, 0), L('G6', 'gst', 30, 0), L('G6', 'bank', 0, 330),
