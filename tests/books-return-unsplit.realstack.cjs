@@ -43,13 +43,13 @@ async function shopWithInvoice(tag, basis) {
   const pg = new Client({ connectionString: DB });
   await pg.connect();
   try {
-    await kase('G1-CASH-UNPAID', 'cash basis, one unpaid invoice of A$110.00: G1 0.00, no lines under it, and the notes say the breakdown does not add up to box G1', async () => {
+    await kase('G1-CASH-UNPAID', 'cash basis, one unpaid invoice of A$110.00: G1 0.00 ties to its empty lines: no lines, no count, NO note (a box that is 0 says nothing)', async () => {
       const w = await shopWithInvoice('a', 'cash');
       const answer = await w.read(), g1 = boxOf(answer, 'G1');
       expect(g1 && Number(g1.amount_minor) === 0, 'G1 ' + JSON.stringify(g1 && g1.amount_minor) + ', hand 0');
-      expect((g1.accounts || []).length === 0 && g1.accounts_n === null, 'G1 must list no ledger: ' + JSON.stringify(g1.accounts));
-      expect(noteAbout(answer, 'G1'), 'no note about the missing breakdown in ' + JSON.stringify(answer.notes));
-      return 'G1 0 · no lines · note: ' + noteAbout(answer, 'G1');
+      expect((g1.accounts || []).length === 0 && g1.accounts_n === 0 && g1.split_ok === true, 'G1 0 ties to no lines: ' + JSON.stringify(g1));
+      (answer.boxes || []).forEach((b) => expect(!noteAbout(answer, b.code), 'box ' + b.code + ' is 0 and must carry no note: ' + JSON.stringify(answer.notes)));
+      return 'G1 0 · no lines · no note';
     });
     await kase('G1-CASH-PART', 'cash basis, A$20.00 of the A$110.00 received: G1 2000; its lines add up to 2000, or there are none and the note says so', async () => {
       const w = await shopWithInvoice('b', 'cash');
