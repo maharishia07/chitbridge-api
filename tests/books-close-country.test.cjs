@@ -92,7 +92,7 @@ const call = (port, method, p, body, headers) => new Promise((done) => {
   r = await q('POST', '/gst/pay', { period: '2026-Q1', amounts: { gst_minor: 7000 }, bank: 'bank' });
   ok('a payment without the reference: 400 with the PACK\'s question (the ATO payment reference number)', r.status === 400 && /ATO payment reference number/.test(r.body.message) && !/challan/i.test(r.body.message), JSON.stringify(r.body));
   r = await q('POST', '/gst/pay', { period: '2026-Q1', amounts: { gst_minor: 700000 }, bank: 'bank', payment_ref: 'PRN-551234' });
-  ok('more than the tax owed is refused in words (GST owed 70, paid 7000)', r.status === 422 && /more than the tax owed/.test(r.body.message) && /GST owed 70/.test(r.body.message), JSON.stringify(r.body));
+  ok('more than the tax owed is refused in words (AU 1.0.10 returns.overpay: "You owe A$70.00. This is A$6,930.00 more.")', r.status === 422 && r.body.code === 'BOOKS_PAYMENT_OVER' && /You owe A\$70\.00/.test(r.body.message) && /A\$6,930\.00 more/.test(r.body.message), JSON.stringify(r.body));
   r = await q('POST', '/gst/pay', { period: '2026-Q1', amounts: { gst_minor: 7000 }, bank: 'bank', payment_ref: 'PRN-551234', date: '2026-10-15' });
   ok('the payment posts: 200 · payment_ref · paid_minor {gst: 7000} · an entry number', r.status === 200 && r.body.ok === true && r.body.payment_ref === 'PRN-551234' && r.body.paid_minor.gst === 7000 && r.body.entry_no, JSON.stringify(r.body));
   ok('…and names no challan (payment_ref is the one key for a BAS shop)', !('challan_no' in r.body), JSON.stringify(r.body));

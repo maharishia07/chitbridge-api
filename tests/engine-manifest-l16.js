@@ -163,15 +163,19 @@ const PENDING = [
 INFRA.push('books-card-clearing.js'); /* batch auditor-1129b (cb-capability): the FIFO age of card takings not yet settled, a reading aid on the Bank home, no rule */
 const ENGINE = ['reg-timing.js', 'books-carry-help.js', 'books-month-advice.js', 'books-payment-advice.js'];   /* the three books parts: split out of books.js (ENGINE_OTHER), the parent's class, behaviour unchanged */
 ENGINE.push('reg-au-v109.js'); /* engines v1.143.0: AU pack 1.0.9 (cash-basis eligibility, warn only), adopted */
+ENGINE.push('reg-au-v1010.js'); /* engines v1.150.0: AU pack 1.0.10 (overpay refused, ledger code through the cash merge, close in order), adopted */
+ENGINE.push('reg-au-movein2.js', 'reg-au-v1011.js'); /* engines v1.151.0: AU pack 1.0.11 (move-in map: Depreciation as an expense, the class as a switch), adopted */
 ENGINE.push('money-line-total.js'); /* engines v1.145.0 (CT-1211): the one line total, adopted; lib/line-total.js calls it */
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */
+ENGINE.push('move-in-sides.js'); /* CON-206: which list a moved-in contact is on, read from the open files; decides a list, posts nothing (kept here: engine-manifest.js may not grow) */
 ENGINE.push('tax-credit-rule.js'); /* batch auditor-1129b (cb-capability): the one tax-credit decision, GST Act s 29-70(1)(c), s 29-80(1), reg 29-80.01 */
 INFRA.push('payee-memo.js'); /* FIN-128: keeps the party a bank line booked straight to an account paid or came from, beside the entry, and reads it back for the party's page; no tax rule, no figure, no journal line */
 INFRA.push('place-of-supply-tag.js'); /* L1-INV-POS: keeps the place an entry was posted under and whether it was assumed, in the entry's own transaction, and reads it back; no tax rule, no figure */
 INFRA.push('books-closing.js'); /* ONE-FIGURE RC5: an account's closing read ONE way (opening + the range's sums through MoneyOps) for the Ledger page and the bank sign-off: a read, no rule of the engines */
 INFRA.push('books-cheque-return.js'); /* BB-P1-1: the day a person gives a reversal and the 'bounced' status row of a returned cheque, made by the receivables engine; split out of books.js (the parent's class), no rule of its own */
 PENDING.push('books-suspense.js'); /* suspense lane: park and clear rules (a clear is at most what is left, the right direction, never into a cash or bank ledger) plus the aged list: a decision for cb-capability whether the rules move to the posting engine; keep this list shrinking */
+INFRA.push('bank-rec-marks.js'); /* BNK-new-4: the repeat-mark check (a read; the INSERT stays in bank-rec-log.js), split out of bank-rec-log.js (size limit); no rule, no figure */
 INFRA.push('books-grant-looks.js'); /* ACC-176: one page of who looked at the books, split out of books-grant.js (size limit); no rule, no figure */
 const L1129 = require('./engine-manifest-1129'); INFRA.push(...L1129.INFRA); PENDING.push(...L1129.PENDING); /* batch 1129's lib files */
 module.exports = { INFRA, PENDING, ENGINE };

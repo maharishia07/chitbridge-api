@@ -1,0 +1,6 @@
+ContactName,InvoiceNumber,InvoiceDate,DueDate,Total,InvoiceAmountPaid,InvoiceAmountDue
+Northside Vet,INV-1001,20 Oct 2026,19 Nov 2026,3520.00,0.00,3520.00
+Northside Vet,CN-0003,05 Nov 2026,05 Nov 2026,-220.00,0.00,-220.00
+Bondi Pet Supplies,INV-1002,28 Oct 2026,27 Nov 2026,2700.00,500.00,2200.00
+Bondi Pet Supplies,INV-1004,24 Nov 2026,24 Dec 2026,1100.00,0.00,1100.00
+Total,,,,,,

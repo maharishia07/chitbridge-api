@@ -1547,6 +1547,10 @@
       "count": 1,
       "total_minor": 118000
      },
+     "cadv": {
+      "count": 0,
+      "total_minor": 0
+     },
      "adv": {
       "count": 0,
       "total_minor": 0
@@ -2732,6 +2736,11 @@
      "currency": "AUD",
      "items": [],
      "more": 0,
+     "unlinked_refunds": {
+      "currency": "AUD",
+      "count": 0,
+      "tax_minor": 0
+     },
      "lost": {
       "currency": "AUD",
       "count": 0,
@@ -2770,6 +2779,7 @@
     "asked.stagger",
     "credit_waiting",
     "emirates",
+    "moved_in",
     "needs",
     "payg_payable_minor",
     "period.closed",

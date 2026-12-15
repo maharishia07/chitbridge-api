@@ -110,7 +110,7 @@ function create() {
       });
       return Array.from(out.values());
     },
-    async taxOfEntriesWith(db, e, from, to, taxRole, roles) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let net = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => { const ls = T.lines.filter((l) => l.entry_id === h.entry_id); if (ls.some((l) => roles.indexOf(role(l)) >= 0)) ls.filter((l) => role(l) === taxRole).forEach((l) => { net += Number(l.dr_minor || 0) - Number(l.cr_minor || 0); }); }); return { net_minor: net }; },
+    async taxOfEntriesWith(db, e, from, to, taxRole, roles) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let net = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => { const ls = T.lines.filter((l) => l.entry_id === h.entry_id); if (ls.some((l) => roles.indexOf(role(l)) >= 0)) ls.filter((l) => role(l) === taxRole).forEach((l) => { net += Number(l.dr_minor || 0) - Number(l.cr_minor || 0); }); }); return { net_minor: net }; }, async movedInLines(db, e, from, to, prefix) { return require('./books-memory-movedin.cjs').movedInLines(T, e, from, to, prefix); },
     async taxOfEvents(db, e, from, to, taxRole, events) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let dr = 0, cr = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening && events.indexOf(x.event_type) >= 0).forEach((h) => { T.lines.filter((l) => l.entry_id === h.entry_id && role(l) === taxRole).forEach((l) => { dr += Number(l.dr_minor || 0); cr += Number(l.cr_minor || 0); }); }); return { dr_minor: dr, cr_minor: cr }; },
     async zeroRateSales(db, e, from, to, role, currency) {
       const day = (x) => String(x.posting_date).slice(0, 10);
@@ -146,7 +146,7 @@ function create() {
       }
       return out;
     },
-    async markedRows(db, e, table, field, ids) { return T.changes.filter((c) => c.entity_id === e && c.table_name === table && c.field === field && (ids || []).indexOf(String(c.row_id)) >= 0).map((c) => String(c.row_id)); }, async creditClaims(db, e) { const out = new Map(); T.changes.filter((c) => c.entity_id === e && c.table_name === 'tax_close' && c.field === 'credit_claimed').forEach((c) => { let ids = []; try { ids = (JSON.parse(c.new) || {}).ids || []; } catch (err) { ids = []; } out.set(String(c.row_id).replace(/^gstclose:/, ''), new Set(ids.map(String))); }); return out; },
+    async markedRows(db, e, table, field, ids) { return T.changes.filter((c) => c.entity_id === e && c.table_name === table && c.field === field && (ids || []).indexOf(String(c.row_id)) >= 0).map((c) => String(c.row_id)); }, async returnLinks(db, e, refs, table) { const out = new Map(); if (!refs || !refs.length) return out; T.changes.filter((c) => c.entity_id === e && c.table_name === (table || 'purchase_return') && c.field === 'against_bill' && refs.indexOf(String(c.row_id)) >= 0).forEach((c) => out.set(String(c.row_id), String(c.new))); return out; }, /* as the real store: the bill each supplier return named when it landed on account, the later row wins */ async creditClaims(db, e) { const out = new Map(); T.changes.filter((c) => c.entity_id === e && c.table_name === 'tax_close' && c.field === 'credit_claimed').forEach((c) => { let ids = []; try { ids = (JSON.parse(c.new) || {}).ids || []; } catch (err) { ids = []; } out.set(String(c.row_id).replace(/^gstclose:/, ''), new Set(ids.map(String))); }); return out; },
     async postedSources(db, e, refs) { return T.entries.filter((x) => x.entity_id === e && x.source_ref && (refs || []).indexOf(x.source_ref) >= 0).map((x) => x.source_ref); },
     async entry(db, e, eid) {
       const h = T.entries.find((x) => x.entity_id === e && x.entry_id === eid); if (!h) return null;
@@ -374,9 +374,9 @@ function create() {
     },
     async entryDebitsByRole(db, e, entryId) {
       const rows = T.lines.filter((l) => l.entry_id === entryId && l.dr_minor > 0), by = {};
-      rows.forEach((l) => { const role = (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; by[role] = by[role] || { role, dr_minor: 0, currency: l.currency }; by[role].dr_minor += l.dr_minor; });
-      return Object.values(by);
+      rows.forEach((l) => { const role = (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; by[role] = by[role] || { role, dr_minor: 0, currency: l.currency }; by[role].dr_minor += l.dr_minor; }); return Object.values(by);
     },
+    async entrySettleAccount(db, e, entryId, dir, role) { return require('./books-memory-settle.cjs')(T, e, entryId, dir, role); }, /* BANK-TICK-SAME-AGAIN-1: the SQL twin's meaning, kept in its own file */
     /* ACC-336: b849 tax_period and b854 tax_close "ran" in the stand-in (T.noTaxColumns turns them off for the column-absent case) */
     async taxColumnsReady() { return { period: !T.noTaxColumns, close: !T.noTaxColumns }; },
     async taxPaymentsNaming(db, e, taxPeriod, roles) {
@@ -397,6 +397,12 @@ function create() {
     async taxCloseOf(db, e, ref, closeColumn) {
       const h = T.entries.find((x) => x.entity_id === e && x.source_ref === ref);
       return h ? { entry_id: h.entry_id, entry_no: h.entry_no, created_at: h.created_at, tax_close: closeColumn ? clone(h.tax_close || null) : null } : null;
+    },
+    async paymentAllocations(db, e, payment_id) { /* the real read: net of taken-back allocations (lib/books-allocation-sql) */
+      const live = T.items.filter((x) => x.entity_id === e && String(x.payment_id) === String(payment_id) && x.ref_kind === 'allocation' && x.against_ref !== x.ref && !T.items.some((r) => r.entity_id === e && r.ref_kind === 'reversal' && r.reverses_kind === 'allocation' && String(r.reverses) === String(x.item_id)));
+      const by = new Map();
+      live.forEach((x) => by.set(x.against_ref, { amount: (by.get(x.against_ref) || { amount: 0 }).amount + Math.abs(Number(x.amount_minor)), currency: x.currency }));
+      return [...by.keys()].sort().map((ref) => [ref, by.get(ref).amount, String(by.get(ref).currency)]);
     },
     async paymentsOfChit(db, e, chit) { const key = 'chitpay:' + chit; return T.payments.filter((x) => x.entity_id === e && (x.client_ref === key || String(x.client_ref || '').indexOf(key + ':') === 0)).map((p) => ({ payment_id: p.payment_id, amount_minor: p.amount_minor, currency: p.currency, client_ref: p.client_ref })); },
     async paymentByRef(db, e, ref) { const p = T.payments.find((x) => x.entity_id === e && x.client_ref === String(ref)); return p ? { payment_id: p.payment_id, mode: p.mode } : null; },
