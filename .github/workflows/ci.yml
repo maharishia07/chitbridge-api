@@ -475,7 +475,7 @@ jobs:
           repository: maharishia07/chitbridge-web
           ref: ${{ github.base_ref || github.ref_name }}   # the web half of BANK-TICK-SAME-AGAIN-1 is on develop (web #1211/#1213); the page test loads its public/app files
           path: .side/chitbridge-web
-      - name: BANK SAME AGAIN PAGE (15 Dec) · the Bank sheet's own code (bank-preview, cap-bank-post) on the real books: the question, Same money, A second payment, the sign-off figure; real Postgres as cb_app
+      - name: BANK SAME AGAIN PAGE (15 Dec) · the Bank sheet's own code (bank-preview, cap-bank-post) on the real books · the question, Same money, A second payment, the sign-off figure; real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
           TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
