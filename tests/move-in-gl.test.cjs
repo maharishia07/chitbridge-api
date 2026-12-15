@@ -102,7 +102,7 @@ await ta('faults are HELD with a code and say why: unbalanced · unknown ledger 
     const text = 'Date,Journal Number,Source,Reference,Account,Debit,Credit\n2026-01-05,201,MANJOURNAL,F,Advertising (400),3.00,\n2026-01-05,201,MANJOURNAL,F,Sales (200),,3.00\n';
     const { out } = await run('general_ledger', text);
     assert.strictEqual(out.added + out.held, 1, JSON.stringify(out.rows));
-    if (out.held) assert.strictEqual(out.rows.find((r) => r.code).code, 'refused');
+    if (out.held) assert.ok(['refused', 'before_start'].includes(out.rows.find((r) => r.code).code), 'the books refuse it or the plan holds it before the books start');
     const posted = X.T.entries ? X.T.entries.filter((e) => /journal 201/.test(e.narration || '')) : [];
     posted.forEach((e) => assert.strictEqual(String(e.posting_date || e.date).slice(0, 10), '2026-01-05', 'never moved'));
   });

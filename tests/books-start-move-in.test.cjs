@@ -29,8 +29,9 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   const API = H.API;
   /* the twins of store.keepLiveFrom / store.emptyFacts (lib/books-store-start.js; the SQL is not run here): T.chits (posting chits, created_at), T.entries, T.periods, T.signoffs (period_from) */
   X.T.chits = []; X.T.signoffs = [];
-  X.store.keepLiveFrom = async (db, entity, ts) => { const row = X.T.setting.get(String(entity)); if (row && !row.live_from) row.live_from = new Date(ts).toISOString(); };
-  X.store.emptyFacts = async (db, entity, fromTs, toTs, newDay, oldDay) => {
+  const startSql = require(path.join(API, 'lib', 'books-store-start'));
+  startSql.startFacts.keepLiveFrom = async (db, entity, ts) => { const row = X.T.setting.get(String(entity)); if (row && !row.live_from) row.live_from = new Date(ts).toISOString(); };
+  startSql.startFacts.emptyFacts = async (db, entity, fromTs, toTs, newDay, oldDay) => {
     const mine = X.T.entries.filter((x) => x.entity_id === entity), dayOf = (x) => String(x.posting_date).slice(0, 10);
     return { chits: X.T.chits.filter((c) => c.created_at >= fromTs && c.created_at < toTs).length, entries_in_window: mine.filter((x) => dayOf(x) >= newDay && dayOf(x) < oldDay).length, opening: mine.filter((x) => Number(x.period) === 0).length,
       closed: X.T.periods.filter((x) => x.entity_id === entity && Number(x.period) >= 1 && x.status !== 'open').length, signed_off: X.T.signoffs.filter((x) => x.period_from < oldDay).length };
@@ -147,11 +148,13 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   ok("the lowering sits on the OWNER-gated import door only (the firm's dry-run seat reaches preview, never the write)", /router\.post\('\/move-in\/import', auth, owner, on,/.test(route) && (route.match(/moveInLower\(req\)/g) || []).length === 1);
   ok('readers: the sign-off grid, the month marks, the To do and the firm row read the floor', /liveStartOf\(handle, entity, await B\.settingOf/.test(route) && /floorOf\(require\('\.\.\/lib\/books-start'\)\.startDay/.test(route)
     && /floorOf\(require\('\.\/books-start'\)\.switchedOnDay/.test(fs.readFileSync(path.join(API, 'lib', 'books-todo.js'), 'utf8')) && /'live_from' AS live_from/.test(fs.readFileSync(path.join(API, 'lib', 'books-practice.js'), 'utf8')) && /'live_from' AS live_from/.test(fs.readFileSync(path.join(API, 'lib', 'books-store.js'), 'utf8')));
+  const periodsDoor = route.slice(route.indexOf("router.get('/periods'"), route.indexOf("router.get('/periods'") + 9000).split("router.", 2).slice(0, 2).join('router.');
+  const strayYear = periodsDoor.split('\n').filter((line) => !/^\s*\/[*/]/.test(line) && /(^|[^.\w'])fy\b(?!:)/.test(line.replace(/req\.query\.fy/g, '')));
+  ok('GET /periods: no stray fy after the rename (it threw ReferenceError: fy is not defined and answered 500)', strayYear.length === 0, strayYear.join(' | ').slice(0, 300));
   const unconfirmed = await refusalOf(() => require(path.join(API, 'lib', 'books-movein')).moveInLower({ body: { kind: 'general_ledger', source: 'xero', csv: 'Date,Journal Number,Account,Debit,Credit\n2025-08-15,J1,Cash,10,\n2025-08-15,J1,Sales,,10\n', books_start: '2025-07-01' }, books: lived(), identity: { identity_id: SHOP } }));
   ok('the import without the confirm sentence is refused BOOKS_START_UNCONFIRMED (nothing lowered)', unconfirmed && unconfirmed.code === 'BOOKS_START_UNCONFIRMED', unconfirmed && unconfirmed.message);
 
   /* 8 - lib/books-store-start.js: the one purpose filter and the facts (unit per rule · refusal path · fail-closed) */
-  const startSql = require(path.join(API, 'lib', 'books-store-start'));
   const storeSource = fs.readFileSync(path.join(API, 'lib', 'books-store.js'), 'utf8');
   ok('books-store-start: the sweep and the start gate read ONE chit-purpose filter (POSTING_CHIT_SQL), never a second copy', storeSource.includes('AND ${POSTING_CHIT_SQL}') && !storeSource.includes("h.purpose IN ('invoice'") && /payment_received/.test(startSql.POSTING_CHIT_SQL));
   ok('books-store-start: keepLiveFrom writes once (COALESCE) and emptyFacts reads chits, entries, opening, closed months and sign-offs', /COALESCE\(live_from/.test(fs.readFileSync(path.join(API, 'lib', 'books-store-start.js'), 'utf8')) && typeof startSql.startFacts.emptyFacts === 'function');
