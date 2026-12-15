@@ -186,6 +186,30 @@
    "verdict": "FINE",
    "where": "-",
    "why": "the pack's own warning sentence names the ground the owner chose (adopted engine copy, engines v1.143.0, AU 1.0.9: a fixed ground id, not a record id); edited only in chitbridge-engines"
+  },
+  {
+   "fp": "PA lib/reg-au-v1010.js :: dr_minor: Number(line.cr_minor || 0)",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "the 1.0.10 cash reader takes a credit document's posted lines back WITH their ledger code; the 1.0.6 merge it sits beside is a released version that may never change (pack-freeze, v106 byte pin), so the same negation exists once per released version (adopted engine copies, chitbridge-engines v1.150.0, AU 1.0.6 / 1.0.10); edited only in chitbridge-engines"
+  },
+  {
+   "fp": "PA lib/reg-au-v106.js :: dr_minor: Number(line.cr_minor || 0)",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "the 1.0.10 cash reader takes a credit document's posted lines back WITH their ledger code; the 1.0.6 merge it sits beside is a released version that may never change (pack-freeze, v106 byte pin), so the same negation exists once per released version (adopted engine copies, chitbridge-engines v1.150.0, AU 1.0.6 / 1.0.10); edited only in chitbridge-engines"
+  },
+  {
+   "fp": "PA lib/reg-au-v1010.js :: cr_minor: Number(line.dr_minor || 0)",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "the 1.0.10 cash reader takes a credit document's posted lines back WITH their ledger code; the 1.0.6 merge it sits beside is a released version that may never change (pack-freeze, v106 byte pin), so the same negation exists once per released version (adopted engine copies, chitbridge-engines v1.150.0, AU 1.0.6 / 1.0.10); edited only in chitbridge-engines"
+  },
+  {
+   "fp": "PA lib/reg-au-v106.js :: cr_minor: Number(line.dr_minor || 0)",
+   "verdict": "FINE",
+   "where": "-",
+   "why": "the 1.0.10 cash reader takes a credit document's posted lines back WITH their ledger code; the 1.0.6 merge it sits beside is a released version that may never change (pack-freeze, v106 byte pin), so the same negation exists once per released version (adopted engine copies, chitbridge-engines v1.150.0, AU 1.0.6 / 1.0.10); edited only in chitbridge-engines"
   }
  ],
  "rules": [

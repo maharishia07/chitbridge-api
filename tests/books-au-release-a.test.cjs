@@ -111,14 +111,14 @@ const thrown = (fn) => { try { fn(); } catch (e) { return e; } return null; };
   });
   await it('confirmed: both close oldest first, each with its own amount and its own entry', async () => {
     const { state, deps } = rig(['2026-10']);
-    const out = await Order.closeInOrder(deps, 'e', shop, { period: '2026-11', sweep: true, through: '2026-11' }, 'by', target);
+    const out = await Order.closeInOrder(deps, 'e', shop, { period: '2026-11', sweep: true, through: '2026-11', previewed: [{ period: '2026-10', amount_minor: 10000 }, { period: '2026-11', amount_minor: 10000 }] }, 'by', target);
     assert.deepStrictEqual(state.closed, ['2026-10', '2026-11']);
     assert.deepStrictEqual(out.closed.map((c) => [c.period, c.amount_minor, c.entry_no]), [['2026-10', 10000, 'E-2026-10'], ['2026-11', 10000, 'E-2026-11']]);
   });
   await it('fail closed: a refusal in the second close rolls the first back', async () => {
     const { state, deps } = rig(['2026-10'], '2026-11');
     let caught = null;
-    try { await Order.closeInOrder(deps, 'e', shop, { period: '2026-11', sweep: true, through: '2026-11' }, 'by', target); } catch (e) { caught = e; }
+    try { await Order.closeInOrder(deps, 'e', shop, { period: '2026-11', sweep: true, through: '2026-11', previewed: [{ period: '2026-10', amount_minor: 10000 }, { period: '2026-11', amount_minor: 10000 }] }, 'by', target); } catch (e) { caught = e; }
     assert.ok(caught && /refused: 2026-11/.test(caught.message));
     assert.deepStrictEqual(state.closed, [], 'October stayed closed');
   });
