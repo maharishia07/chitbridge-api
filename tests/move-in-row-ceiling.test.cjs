@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/move-in-row-ceiling.test.cjs — MOVEIN-JOURNALS-SCREEN-1 (c): a year of journals (3,000-4,500 lines) is ONE file; every other kind keeps the 2,000-row ceiling.
  *   · general_ledger takes 4,500 rows, refuses 6,001 with its own ceiling named in the sentence
@@ -32,4 +33,4 @@ t('headings on row 3: the pre-parse bound uses the kind\'s own ceiling (4,500 pa
   assert.throws(() => MI.readFile({ csv: body, kind: 'accounts', header_row: 3 }), (e) => /2000/.test(e.message));
 });
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
