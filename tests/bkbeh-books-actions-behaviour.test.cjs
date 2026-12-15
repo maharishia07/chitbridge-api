@@ -187,7 +187,7 @@ const closing = (store) => store.steps.filter((one) => ['accepted', 'returned', 
   store.add({});
   store.add({ step: 'reviewed', role: 'checker', actor_identity_id: STAFF.identity_id, actor_name: 'Firm colleague' });
   a = await play('POST', at('/api/books-actions/:id/accept', ACTION_ID), { body_hash: HASH, total_minor: 1000, currency: 'INR' }, STAFF);
-  refused('a co-assist pressing Accept on a held entry is 403 ACTION_NOT_FOR_YOU; nothing posted, nothing closed', a, 403, 'ACTION_NOT_FOR_YOU', () => store.posted.length === 0 && closing(store).length === 0);
+  refused('a co-assist pressing Accept on a held entry is 403 OWNER_ONLY (the accept door is the owner's own; the co-assist's other doors say ACTION_NOT_FOR_YOU); nothing posted, nothing closed', a, 403, 'OWNER_ONLY', () => store.posted.length === 0 && closing(store).length === 0);
   a = await play('GET', at('/api/books-actions/:id', ACTION_ID), undefined, OWNER);
   check('the entry read back after the refused Accept is unchanged: still waiting for the owner (waiting_accept), no entry, two steps', a.status === 200 && a.json.state === 'waiting_accept' && a.json.entry_id === null && store.steps.length === 2, [a.status, a.json && a.json.state, store.steps.length]);
 
