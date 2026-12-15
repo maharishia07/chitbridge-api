@@ -41,12 +41,13 @@ const plainRows = () => {
   LINES.forEach((line) => { const row = by.get(line.code) || { code: line.code, role: line.role, name: line.name, dr_minor: 0, cr_minor: 0 }; row.dr_minor += line.dr_minor; row.cr_minor += line.cr_minor; by.set(line.code, row); });
   return Array.from(by.values());
 };
-const handle = { query: async () => ({ rows: [{ tax_registration: { asked: {} } }] }) };
+const handleOf = (cash) => ({ query: async () => ({ rows: [{ tax_registration: { asked: cash ? { basis: 'cash' } : {} } }] }) });
+const handle = handleOf(false);
 const minorsOf = (labels) => Object.fromEntries(Object.keys(labels).map((code) => [code, labels[code].minor]));
-const run = async (pack, period, start) => {
+const run = async (pack, period, start, cash) => {
   const real = Store.movedInLines; Store.movedInLines = async () => LINES;
   try {
-    const rows = plainRows(), out = await MovedIn.relabel(handle, 'shop', { pack, chart: [] }, start, start.slice(0, 4) + '-12-31', rows);
+    const rows = plainRows(), out = await MovedIn.relabel(cash ? handleOf(true) : handle, 'shop', { pack, chart: [] }, start, start.slice(0, 4) + '-12-31', rows);
     return { rows, out, labels: minorsOf(pack.returns.bas({ period, simpler: false }, rows).labels) };
   } finally { Store.movedInLines = real; }
 };
@@ -60,10 +61,10 @@ const run = async (pack, period, start) => {
   // both directions: what never enters
   const codesOf = (role) => exclusive.rows.filter((row) => row.role === role).map((row) => row.code).sort();
   eq([codesOf('purchases_other'), codesOf('ppe_other')], [['6100'], ['1500']], 'only the ledgers that carry a GST line are put back: wages 6200, depreciation 6300 and the stock ledger 1400 are not rows');
-  eq(exclusive.rows.filter((row) => ['purchases_other', 'ppe_other'].includes(row.role) && row.code === '6100' && row.role === 'ppe_other').length, 0, 'no ledger code is read into both G10 and G11');
+  eq(codesOf('purchases_other').filter((code) => codesOf('ppe_other').includes(code)), [], 'no ledger code is read into both G10 and G11');
   // the Ledger page's reconciling view sums every row of a code: the debit shows ONCE (the plain role-less row gave its line up)
   const sumOf = (code) => exclusive.rows.filter((row) => row.code === code).reduce((sum, row) => sum + row.dr_minor - row.cr_minor, 0);
-  eq([sumOf('6100'), sumOf('1500')], [100000 - 5000 + 4000 - 4000 + 4000, 240000].map((value, at) => (at ? value : 99000)), 'one row per ledger sums to its movement (6100: 1,000 - 50 + 40 = 990.00 with the mixed 40.00 left in its plain row; 1500: 2,400.00)');
+  eq([sumOf('6100'), sumOf('1500')], [99000, 240000], 'one row per ledger sums to its movement (6100: 1,000 - 50 + 40 = 990.00 with the mixed 40.00 left in its plain row; 1500: 2,400.00)');
   // the expense tie: one total over every moved-in expense line against its three carried parts
   const tie = exclusive.out.moved_in.expense;
   eq([tie.total_minor, tie.read_minor, tie.not_read_minor, tie.other_minor, tie.ties], [167000, 105000, 4000, 58000, true], 'expense: 1,670.00 = read 1,050.00 + not read 40.00 + other 580.00');
@@ -76,6 +77,13 @@ const run = async (pack, period, start) => {
   eq([off.out.moved_in.expense.read_minor, off.out.moved_in.expense.ties], [0, true], 'row off: nothing read, and the tie still holds');
   const before = await run(AU, '2025-Q4', '2025-04-01');
   eq([before.labels.G11, before.labels.G10], [10000, 0], 'a period before the row (Apr-Jun 2025) is read as before');
+  // the sentence a period before the row carries, once, in words
+  eq(before.out.moved_in.words.filter((text) => /from 2025-07-01 on/.test(text)).length, 1, 'before the row: one plain sentence says moved-in purchases read from 2025-07-01 on');
+  eq(exclusive.out.moved_in.words.some((text) => /from 2025-07-01 on/.test(text)), false, 'inside the row: no such sentence');
+  // the cash basis: an entry paid directly (no debtors or creditors line) is read exactly as on accrual; nothing here is a document or a waiting bill
+  const cash = await run(AU, '2025-Q2', '2025-10-01', true);
+  eq([cash.labels.G11, cash.labels.G10, cash.labels['1B']], [exclusive.labels.G11, exclusive.labels.G10, exclusive.labels['1B']], 'cash basis: directly paid moved-in purchases read the same G11, G10 and 1B (no row carries a credit-wait role)');
+  eq(exclusive.rows.filter((row) => ['purchases_other', 'ppe_other'].includes(row.role)).every((row) => row.account_role === undefined && row.adj === undefined), true, 'the new rows carry no account_role and no adjustment tag: the credit-wait re-tag cannot touch them');
   // the classifier: an imported fixed asset is capital only under the row
   const kit = MovedIn.kitOf(AU);
   eq(MovedIn.classify(LINES.filter((line) => line.entry_id === 'G5'), kit, false), { kind: 'input', capital: false }, 'row off for the kit: an imported asset is a plain asset');
