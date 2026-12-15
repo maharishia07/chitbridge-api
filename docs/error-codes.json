@@ -2496,6 +2496,22 @@
    ]
   },
   {
+   "code": "BOOKS_CLOSE_ORDER",
+   "status": "200",
+   "title": "Earlier periods first",
+   "shopkeeper": "Earlier tax periods are still open; they close first, oldest first.",
+   "hint": "Check the list, then confirm to close them all.",
+   "fix": {
+    "action": "retry",
+    "label": "Confirm and close"
+   },
+   "owner_area": "books",
+   "since": "2026-12-15",
+   "raised_by": [
+    "POST /api/books/gst/close"
+   ]
+  },
+  {
    "code": "BOOKS_CONFLICT",
    "status": "409",
    "title": "Ledger cannot take that",
@@ -3552,10 +3568,26 @@
    "owner_area": "books",
    "since": "2026-11-28",
    "raised_by": [
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
     "GET /api/books/gst/lodged",
+    "GET /api/books/overview",
+    "GET /api/books/returns",
     "GET /api/books/todo",
-    "POST /api/books/gst/close"
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
    ]
   },
   {
@@ -3690,6 +3722,22 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
+   ]
+  },
+  {
+   "code": "BOOKS_PAYMENT_OVER",
+   "status": "422",
+   "title": "Payment above what is owed",
+   "shopkeeper": "That is more than this period owes.",
+   "hint": "Pay what is owed, or correct the amount.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Correct the amount"
+   },
+   "owner_area": "books",
+   "since": "2026-12-15",
+   "raised_by": [
+    "POST /api/books/gst/pay"
    ]
   },
   {
@@ -3837,6 +3885,22 @@
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void",
     "PUT /api/governance/country-setup"
+   ]
+  },
+  {
+   "code": "BOOKS_RULE_MISSING",
+   "status": "422",
+   "title": "No rule for that day",
+   "shopkeeper": "No rule says what to do on that day, so nothing was done.",
+   "hint": "Ask support to add the rule for that date.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "books",
+   "since": "2026-12-15",
+   "raised_by": [
+    "POST /api/books/gst/pay"
    ]
   },
   {

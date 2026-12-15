@@ -20,12 +20,24 @@ const shop = { country: 'AU', currency: 'AUD' };
 const thrown = (fn) => { try { fn(); } catch (e) { return e; } return null; };
 
 (async () => {
-  await it('overpayOf reads the pack: refuse, credit; nothing or unknown reads allow', () => {
-    assert.strictEqual(Overpay.overpayOf({ returns: { overpay: 'refuse' } }), 'refuse');
-    assert.strictEqual(Overpay.overpayOf({ returns: { overpay: 'credit' } }), 'credit');
-    assert.strictEqual(Overpay.overpayOf({ returns: {} }), 'allow');
-    assert.strictEqual(Overpay.overpayOf({ returns: { overpay: 'maybe' } }), 'allow');
-    assert.strictEqual(Overpay.overpayOf(null), 'allow');
+  const row = (from, to, value) => ({ key: 'returns.overpay', from, to, value, level: 'refuse', source: 'policy', verified_on: null });
+  await it('overpayOf reads the dated row that holds on the payment day: the day before from, on from, on to, the day after', () => {
+    const pack = { returns: { overpay: [row('2026-12-15', '2027-06-30', 'refuse')] } };
+    assert.throws(() => Overpay.overpayOf(pack, '2026-12-14', refuse), (e) => e.code === 'BOOKS_RULE_MISSING' && /2026-12-14/.test(e.message));
+    assert.strictEqual(Overpay.overpayOf(pack, '2026-12-15', refuse), 'refuse');
+    assert.strictEqual(Overpay.overpayOf(pack, '2027-06-30', refuse), 'refuse');
+    assert.throws(() => Overpay.overpayOf(pack, '2027-07-01', refuse), (e) => e.code === 'BOOKS_RULE_MISSING');
+  });
+  await it('an open start and end holds on every day; the later row wins the day it starts (no gap, no overlap is the pack test)', () => {
+    const pack = { returns: { overpay: [row(null, '2026-12-31', 'allow'), row('2027-01-01', null, 'credit')] } };
+    assert.strictEqual(Overpay.overpayOf(pack, '2020-01-01', refuse), 'allow');
+    assert.strictEqual(Overpay.overpayOf(pack, '2026-12-31', refuse), 'allow');
+    assert.strictEqual(Overpay.overpayOf(pack, '2027-01-01', refuse), 'credit');
+  });
+  await it('a pack with no list reads allow; an unknown value reads allow (never refuse by accident)', () => {
+    assert.strictEqual(Overpay.overpayOf({ returns: {} }, '2026-12-15', refuse), 'allow');
+    assert.strictEqual(Overpay.overpayOf(null, '2026-12-15', refuse), 'allow');
+    assert.strictEqual(Overpay.overpayOf({ returns: { overpay: [row(null, null, 'maybe')] } }, '2026-12-15', refuse), 'allow');
   });
   await it('exactly what is owed passes; one cent more is refused in words', () => {
     const owed = { heads: { gst_minor: 8900 } };
@@ -69,11 +81,13 @@ const thrown = (fn) => { try { fn(); } catch (e) { return e; } return null; };
     return { state, deps };
   };
   const target = { period: { period: '2026-11' }, label: '2026-11', start: '2026-11-01', end: '2026-11-30' };
-  await it('inOrder is true only where the pack says true', () => {
-    assert.strictEqual(Order.inOrder({ returns: { closeInOrder: true } }), true);
-    assert.strictEqual(Order.inOrder({ returns: { closeInOrder: 'yes' } }), false);
-    assert.strictEqual(Order.inOrder({ returns: {} }), false);
-    assert.strictEqual(Order.inOrder(null), false);
+  const orderRow = (from, to, value) => ({ key: 'returns.closeInOrder', from, to, value, level: 'override', source: 'policy', verified_on: null });
+  await it('inOrder is true only where a dated row holds on the period start and says true', () => {
+    assert.strictEqual(Order.inOrder({ returns: { closeInOrder: [orderRow(null, null, true)] } }, '2026-10-01'), true);
+    assert.strictEqual(Order.inOrder({ returns: { closeInOrder: [orderRow('2026-11-01', null, true)] } }, '2026-10-01'), false);
+    assert.strictEqual(Order.inOrder({ returns: { closeInOrder: [orderRow(null, null, 'yes')] } }, '2026-10-01'), false);
+    assert.strictEqual(Order.inOrder({ returns: {} }, '2026-10-01'), false);
+    assert.strictEqual(Order.inOrder(null, '2026-10-01'), false);
   });
   await it('nothing earlier open: the one close, no list', async () => {
     const { state, deps } = rig([]);
