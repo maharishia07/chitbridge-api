@@ -18,7 +18,7 @@ of file each thing is; this says what already does the job.
 | 165 | `item` | `bank-band.js` |  |
 | 160 | `money` | `bill-privacy.js` | the api's line money: |
 | 157 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 148 | `list` | `cap-flag.js` |  |
+| 149 | `list` | `cap-flag.js` |  |
 | 143 | `entry` | `books-store.js` |  |
 | 140 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 129 | `pack` | `books-store-packs.js` |  |
@@ -33,7 +33,7 @@ of file each thing is; this says what already does the job.
 | 110 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 110 | `again` | `signin-ui.js` |  |
 | 103 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
-| 99 | `read` | `books-grant-asks.js` |  |
+| 100 | `read` | `books-grant-asks.js` |  |
 | 99 | `count` | `money-check.js` | the count /health reads |
 | 96 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 95 | `sentence` | `books-overpay.js` | one head's sentence: |
@@ -172,12 +172,12 @@ of file each thing is; this says what already does the job.
 | 35 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 35 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 35 | `allowed` | `trips.js` | let _idsFrom = null, |
+| 34 | `done` | `attach-ui.js` |  |
 | 34 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 34 | `post` | `books-manual.js` | POST /events — |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `governance` | `home-facts.js` |  |
 | 34 | `heads` | `tax-lines.js` | The heads, summed. |
-| 33 | `done` | `attach-ui.js` |  |
 | 33 | `figures` | `bank-demo.js` |  |
 | 33 | `chip` | `screen-id.js` | var S = { app: |
 | 33 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
