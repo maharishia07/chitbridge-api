@@ -43,7 +43,7 @@
     "pack-kit": "1.136.0",
     "reg-in": "1.144.0",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.150.0-au1215test",
+    "reg-au": "1.150.0",
     "reg-au-v104": "1.128.0",
     "reg-ae-law": "1.116.0",
     "reg-ae": "1.116.0",
@@ -67,14 +67,14 @@
     "reg-nz-data": "1.116.0",
     "reg-nz": "1.136.0",
     "reg-au-v105": "1.128.0",
-    "reg-au-v106": "1.150.0-au1215test",
+    "reg-au-v106": "1.150.0",
     "reg-au-v107": "1.128.0",
     "posting-pay-run": "1.139.0",
     "reg-au-v108": "1.136.0",
     "reg-au-v109": "1.143.0",
     "reg-nz-movein": "1.136.0",
     "money-line-total": "1.145.0",
-    "reg-au-v1010": "1.150.0-au1215test"
+    "reg-au-v1010": "1.150.0"
   },
   "adopt": {
     "money": [
