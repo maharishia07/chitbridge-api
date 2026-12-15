@@ -96,4 +96,4 @@ t('GV-15 enterprise unlimited: 1000th entity still allowed', () =>
   assert.strictEqual(checkCount(planFor(V01, 'enterprise'), 'max_entities', 1000).ok, true));
 
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
