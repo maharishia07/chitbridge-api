@@ -14,7 +14,7 @@ const HR = require('../lib/move-in-header-row');
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('  ok    ' + name); } catch (e) { fail++; console.log('  FAIL  ' + name + '\n        ' + String(e.stack || e.message).split('\n').slice(0, 3).join('\n        ')); } };
 const ledgerCsv = (n) => 'Date,Account,Debit,Credit\n' + Array.from({ length: n }, (_, i) => '2026-01-01,Sales,' + (i % 2 ? '' : '1.00') + ',' + (i % 2 ? '1.00' : '')).join('\n');
-const cellsOf = (kind, csv) => { const parsed = MI.readFile({ csv, kind }); return MI.cells(kind, parsed, MI.guess(kind, parsed.headers).guess.filter((g) => g.field).map((g) => ({ incoming: g.incoming, field: g.field }))); };
+const cellsOf = (kind, csv) => { const parsed = MI.readFile({ csv }, kind); return MI.cells(kind, parsed, MI.guess(kind, parsed.headers).guess.filter((g) => g.field).map((g) => ({ incoming: g.incoming, field: g.field }))); };
 
 t('the ceilings: 6,000 for the general ledger, 2,000 for every other kind', () => {
   assert.strictEqual(MI.maxRowsOf('general_ledger'), 6000);
@@ -30,8 +30,8 @@ t('the old ceiling still holds for another kind (2,001 trial balance rows)', () 
 });
 t('headings on row 3: the pre-parse bound uses the kind\'s own ceiling (4,500 passes for journals, refused for accounts)', () => {
   const body = 'Shop,,,\n,,,\nDate,Account,Debit,Credit\n' + ledgerCsv(4500).split('\n').slice(1).join('\n');
-  assert.ok(MI.readFile({ csv: body, kind: 'general_ledger', header_row: 3 }).rows.length >= 4500);
-  assert.throws(() => MI.readFile({ csv: body, kind: 'accounts', header_row: 3 }), (e) => /2000/.test(e.message));
+  assert.ok(MI.readFile({ csv: body, header_row: 3 }, 'general_ledger').rows.length >= 4500);
+  assert.throws(() => MI.readFile({ csv: body, header_row: 3 }, 'accounts'), (e) => /2000/.test(e.message));
 });
 t('headingsOf: blank names are lettered, repeated names numbered, trailing blanks dropped', () => {
   assert.deepStrictEqual(HR.headingsOf(['Date', '', 'Date', 'Debit', '', '']), ['Date', 'Column B', 'Date (2)', 'Debit']);
