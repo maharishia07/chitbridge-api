@@ -17,7 +17,7 @@
  *   node tests/api-problem-books.test.cjs --freeze F         merge a capture F into docs/contracts/api-legacy.json (the frozen answers)
  */
 'use strict';
-const path = require('path');
+const path = require('path'); process.env.CB_RECLASS = 'on'; /* the reclass route answers its own refusals (the flag is off by default in production) */
 const fs = require('fs');
 const http = require('http');
 const crypto = require('crypto');
