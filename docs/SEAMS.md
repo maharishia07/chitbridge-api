@@ -9,14 +9,14 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 260 | `rows` | `crm.js` | still in them: |
-| 257 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 235 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 261 | `rows` | `crm.js` | still in them: |
+| 258 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 236 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 225 | `words` | `variant.browser.js` |  |
 | 186 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
 | 164 | `item` | `bank-band.js` |  |
-| 158 | `money` | `bill-privacy.js` | the api's line money: |
+| 159 | `money` | `bill-privacy.js` | the api's line money: |
 | 157 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 147 | `list` | `cap-flag.js` |  |
 | 143 | `entry` | `books-store.js` |  |
@@ -29,14 +29,14 @@ of file each thing is; this says what already does the job.
 | 118 | `next` | `dayopen.js` | the next thing to do — |
 | 117 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
-| 111 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 112 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 110 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 109 | `again` | `signin-ui.js` |  |
 | 103 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 99 | `read` | `books-grant-asks.js` |  |
 | 99 | `count` | `money-check.js` | the count /health reads |
-| 94 | `sentence` | `books-overpay.js` | one head's sentence: |
-| 94 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
+| 95 | `sentence` | `books-overpay.js` | one head's sentence: |
+| 95 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 94 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 94 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 92 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
@@ -79,8 +79,8 @@ of file each thing is; this says what already does the job.
 | 65 | `live` | `receivables.js` | the allocations that still count: |
 | 64 | `name` | `role-names.js` | the one word for the role |
 | 64 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 61 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 60 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
-| 60 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 58 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 58 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 57 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
@@ -163,6 +163,7 @@ of file each thing is; this says what already does the job.
 | 35 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 35 | `value` | `books-doc.js` |  |
 | 35 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
+| 35 | `plan` | `books-missed-years.js` |  |
 | 35 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 35 | `chart` | `fx-rates.js` |  |
 | 35 | `group` | `identity.js` | again in a different costume. |
@@ -172,7 +173,6 @@ of file each thing is; this says what already does the job.
 | 35 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 34 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 34 | `post` | `books-manual.js` | POST /events — |
-| 34 | `plan` | `books-missed-years.js` |  |
 | 34 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 34 | `governance` | `home-facts.js` |  |
 | 34 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
@@ -191,13 +191,13 @@ of file each thing is; this says what already does the job.
 | 31 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 31 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 31 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
+| 31 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 31 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 30 | `side` | `books-grant-reports.js` |  |
 | 30 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 30 | `account` | `cap-settings.js` |  |
 | 30 | `shows` | `edition.js` |  |
 | 30 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
-| 30 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 30 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 30 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
 | 29 | `cblog` | `core.js` | const __cblog = []; |
