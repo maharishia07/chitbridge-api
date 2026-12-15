@@ -72,7 +72,7 @@ of file each thing is; this says what already does the job.
 | 69 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 69 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 68 | `note` | `dbwatch.js` |  |
-| 65 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
+| 66 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 65 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 65 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 65 | `live` | `receivables.js` | the allocations that still count: |
@@ -121,16 +121,16 @@ of file each thing is; this says what already does the job.
 | 45 | `says` | `adopt.js` |  |
 | 44 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
-| 42 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
+| 43 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 42 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 42 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
+| 41 | `modal` | `app.html` |  |
 | 41 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 41 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
 | 41 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 41 | `note` | `device-id.js` | note(where, problem) — |
 | 41 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 41 | `guess` | `move-in.js` | `table` (optional, PR1): |
-| 40 | `modal` | `app.html` |  |
 | 40 | `shown` | `country-compare.js` | one side's value for the line: |
 | 40 | `head` | `list-ctl.js` |  |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
