@@ -67,8 +67,15 @@ const { check, world } = lab;
   /* BA-F-07 figures that do not add (the walk's own: bank 404,975, books 111,111, difference 0) */
   a = await play('POST', '/api/books/bank/statements', Object.assign({}, STMT, { closing_bank_minor: 404975, closing_books_minor: 111111, difference_minor: 0 }));
   check('BA-F-07 bank 4,049.75 / books 1,111.11 / difference 0 is refused 409 BANK_FIGURES_DONT_ADD in words, nothing stored', a.status === 409 && a.json.code === 'BANK_FIGURES_DONT_ADD' && /do not add up/.test(a.text) && stored() === 0, [a.status, a.text.slice(0, 260)]);
-  a = await play('POST', '/api/books/bank/statements', Object.assign({}, STMT, { closing_bank_minor: 404975, closing_books_minor: 111111, exceptions_minor: 293864, difference_minor: 0 }));
-  check('BA-F-07 the same bank and books with 2,938.64 of listed items add up: stored, tied', a.status === 201 && stored() === 1 && tiedStored() === true, [a.status, a.text.slice(0, 200)]);
+  /* BNK-new-4 (Athi 14 Dec 08:45): a gap is signed only when the page lists its items and the server proves them. The stand-in db holds no journal entries, so the verifier outstandingOf is the one scripted seam: one real, unreversed, unmarked cheque of 2,938.64 on the bank account (its own SQL runs in the real-Postgres net test). */
+  const SIGNOFF = lib('bank-rec-signoff'), realOutstanding = SIGNOFF.outstandingOf, CHEQUE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  SIGNOFF.outstandingOf = async () => [{ entry_id: CHEQUE, entry_no: 'JV-9', net_minor: -293864, posting_date: '2026-04-20', created_at: '2026-04-20T10:00:00Z', reversed: false, marked: false }];
+  const GAP = Object.assign({}, STMT, { closing_bank_minor: 404975, closing_books_minor: 111111, exceptions_minor: 293864, difference_minor: 0 });
+  a = await play('POST', '/api/books/bank/statements', Object.assign({}, GAP, { timing_items: [{ entry_id: CHEQUE }] }));
+  check('BA-F-07 the same bank and books with 2,938.64 of listed items (the cheque listed, proven) add up: stored, tied', a.status === 201 && stored() === 1 && tiedStored() === true, [a.status, a.text.slice(0, 200)]);
+  a = await play('POST', '/api/books/bank/statements', GAP);
+  check('BNK-new-4 the same gap with no list is refused 409 BANK_SIGNOFF_NET_UNPROVEN in words, nothing stored', a.status === 409 && a.json.code === 'BANK_SIGNOFF_NET_UNPROVEN' && /Update this page/.test(a.text) && stored() === 0, [a.status, a.text.slice(0, 200)]);
+  SIGNOFF.outstandingOf = realOutstanding;
   a = await play('POST', '/api/books/bank/statements', Object.assign({}, STMT, { closing_bank_minor: 111111, closing_books_minor: 111111, difference_minor: 0 }));
   check('BA-F-07 equal figures, no items, difference 0: stored, tied', a.status === 201 && stored() === 1 && tiedStored() === true, [a.status, a.text.slice(0, 160)]);
   /* ONE-FIGURE sign-off (28 Nov, walk A06): the compensating pair. Bank 1,111.11 = books 1,111.11, difference 0 would sign off; two statement lines still unmatched must refuse it */

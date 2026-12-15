@@ -208,6 +208,8 @@ jobs:
           node tools/generated-guard.cjs --base "origin/$CB_BASE_BRANCH"
       - name: Twin checkouts fall back to the PR base branch, then main (tools/twin-ref.sh; tests/twin-ref-guard.test.cjs)
         run: node tests/twin-ref-guard.test.cjs
+      - name: The allocation-reversed SQL text, one place (lib/books-allocation-sql.js; tests/books-allocation-sql.test.cjs)
+        run: node tests/books-allocation-sql.test.cjs
 
   develop-regen:
     # CIFIX (29 Nov, class 1): the generated files (docs/SEAMS.md, SEAT-MATRIX.md, API-REGISTER.md, api-register.json, api-ratchet.json, the contract results) and the sign-offs layout are
@@ -440,6 +442,54 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-daybook-entries-day.realstack.cjs
+      - name: G1 LINES (15 Dec) · a return box lists ledger lines only when they add up to it, else none and a note; cash unpaid, cash part paid, accrual; real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-return-unsplit.realstack.cjs
+      - name: AU RELEASE A (15 Dec) - overpay refused in words by the pack, G1 lines add up on cash, close oldest first with confirm, a closed paid month says Paid on - real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/au-release-a.realstack.cjs
+      - name: BANK LINE ONCE (14 Dec) · one bank line, one live payment - a changed answer is 409 in words, a reversed line is refused, over-allocation refused, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-line-ref-once.realstack.cjs
+      - name: BANK LINE MONEY IN (14 Dec) · a customer bill paid through a bank line - GST 1A 1.82 on 20.00 of 150.00, the same press, a changed answer, kept on account then settled in Dues, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-line-money-in.realstack.cjs
+      - name: BANK SAME AGAIN (15 Dec) · the same money received twice (Receive, then the bank line) is asked about, never answered for the person; real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-same-again.realstack.cjs
+      - uses: actions/checkout@v4
+        with:
+          repository: maharishia07/chitbridge-web
+          ref: ${{ github.base_ref || github.ref_name }}   # the web half of BANK-TICK-SAME-AGAIN-1 is on develop (web #1211/#1213); the page test loads its public/app files
+          path: .side/chitbridge-web
+      - name: BANK SAME AGAIN PAGE (15 Dec) · the Bank sheet's own code (bank-preview, cap-bank-post) on the real books · the question, Same money, A second payment, the sign-off figure; real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+          CB_WEB_REPO: .side/chitbridge-web
+        run: node tests/bank-same-again-page.realstack.cjs
       - name: DAYBOOK ONE READER (10 Dec) · total_minor, posted_by, needs / quiet per day on real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
@@ -475,6 +525,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-card-unsettled.realstack.cjs
+      - name: SWITCH-ON-SILENT-1 · the switch's own rule on real Postgres as cb_app - a shop stamped at sign-up with tax unanswered is refused with the list; answered it switches on; books ON with a question newly unanswered is not locked out; books OFF again is refused
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/sw1-switch-answers.realstack.cjs
       - name: FIN-146 · the four quadrants of a payment (customer in, customer refund, supplier out, supplier refund) on real Postgres as cb_app - hand figures written before the run, the row sign + on account + balance + the control account moved
         env:
           API_BASE: http://127.0.0.1:3000
@@ -555,6 +610,13 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/books-ledger-months.realstack.cjs
+      - name: ACC-CASH-WAIT-1 · AU CASH basis, a purchase over A$82.50 with no tax invoice waits for it in the BAS and in the close (two carried totals), the invoice later is claimed in the period that holds today, a month closed before the fix is not claimed twice, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/books-cash-credit-wait.realstack.cjs
       - name: Overdue sums (#1729, SPEC-FIGURES 7d) · GET /api/books/dues follow-up total and needs line equal the old bodies over the same rows, AU and IN shops, real Postgres as cb_app, RLS on
         env:
           API_BASE: http://127.0.0.1:3000
@@ -562,6 +624,20 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/overdue-sums.realstack.cjs
+      - name: Dues credit side (DUES-CREDIT-SIDE-1) · a customer who paid ahead is under Customers paid ahead, not To collect; the Overview tile says the same; a credit of exactly 0 and a customer-and-supplier with a negative net, real Postgres as cb_app, RLS on
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/dues-credit-side.realstack.cjs
+      - name: Due date, five readers (crm-finance P1-1) · one supplier debt carries ONE due date and no "no terms" on Dues, Payables and Cash; CRM and Home may not contradict; real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/due-five-readers.realstack.cjs
       - name: DRIFT per-day sales (#1462) · GET /api/books/daybook sales_by_day (json_object_agg subquery) on real Postgres as cb_app, RLS on - hand case, the seeded month against an owner-role statement, shop B gets nothing of shop A, timed against a budget
         env:
           API_BASE: http://127.0.0.1:3000

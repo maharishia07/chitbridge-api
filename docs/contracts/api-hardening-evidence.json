@@ -104,7 +104,6 @@
   },
   "POST /api/chits/:chit_id/reprice": {
    "strict_input": true,
-   "output_allowlist": true,
    "foreign_id_404": true
   },
   "POST /api/chits/:chit_id/costs": {

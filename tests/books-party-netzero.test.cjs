@@ -32,6 +32,10 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', t
   eq('the lines: Dr 6030 30000 · Dr 2210 3000 · Cr 1500 33000 (no supplier ledger)', lines, [['6030', 30000, 0, null], ['2210', 3000, 0, null], ['1500', 0, 33000, null]]);
   const mine = T.items.filter((i) => String(i.party_id) === SUPP);
   eq('party_item: none (a plain expense opens no bill and no advance for the supplier)', mine.length, 0);
+  /* FIN-128: the supplier is kept as a MEMO beside the entry (no party item above, no ledger line): one change-log row, and the replay answers the stored payee without adding a second */
+  const memoRows = () => T.changes.filter((c) => c.table_name === 'journal_entry' && c.field === 'payee' && String(c.row_id) === String(r.body.entry_id));
+  eq('FIN-128: ONE payee memo on the entry, the supplier, no money', [memoRows().length, memoRows().length && JSON.parse(memoRows()[0].new)], [1, { v: 1, party_id: SUPP }]);
+  eq('FIN-128: the answer carries payee_id, the replay the STORED one, and still ONE memo', [r.body.payee_id, again.body.payee_id, memoRows().length], [SUPP, SUPP, 1]);
   const creditors = (await X.store.accounts(X.db, SHOP)).find((a) => a.role === 'creditors');
   eq('openItems(creditors) = none', (await X.store.openItems(X.db, SHOP, creditors.account_id, '2026-10-10')).filter((i) => String(i.party_id) === SUPP).length, 0);
   const dues = await q('GET', '/dues?side=supplier&asOf=2026-10-10');

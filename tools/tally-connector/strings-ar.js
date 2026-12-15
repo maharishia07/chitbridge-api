@@ -874,7 +874,7 @@
     'CMP061.label': 'شارة الأحرف الأولى',
     'Initials badge': 'شارة الأحرف الأولى',
     'CMP064.label': 'أيقونة الحالة',
-    'CMP065.label': 'شريط كشف الحساب البنكي',
+    'CMP065.label': 'شريط كشف الحساب البنكي', 'CMP069.label': 'صف في قائمة',
     'CMP055.required': 'مطلوب',
     'Required': 'مطلوب',
     'CMP055.badnumber': 'هذا ليس رقمًا. اكتب أرقامًا فقط، مثل 1234.5',
@@ -1048,7 +1048,7 @@
 /* The worklist screen — the busiest surface, and the least covered because app.html runs --safe. */
 (function () {
   if (typeof CBSTR === 'undefined') return;
-  var m = CBSTR.ar || (CBSTR.ar = {});
+  var target = CBSTR.ar || (CBSTR.ar = {});
   var pack = {
     'Mark paid': 'وضع علامة مدفوع',
     'Show QR': 'عرض رمز QR',
@@ -1089,7 +1089,7 @@
     'Search chits, party, item': 'ابحث في السندات والأطراف والأصناف',
     'Search my orders': 'ابحث في طلباتي'
   };
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) m[k] = pack[k];
+  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) target[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
   } catch (_) {}
@@ -1098,7 +1098,7 @@
 /* The Tax month's left-out bills line (api #1180); the plural category is the gettext key (msgid, a separator, then the plural category). */
 (function () {
   if (typeof CBSTR === 'undefined') return;
-  var m = CBSTR.ar || (CBSTR.ar = {});
+  var target = CBSTR.ar || (CBSTR.ar = {});
   var pack = {
     '{count} bill could not be read and is left out of this month\u0005one': '{count} فاتورة تعذرت قراءتها وتم استبعادها من هذا الشهر',
     '{count} bill could not be read and is left out of this month\u0005other': '{count} فواتير تعذرت قراءتها وتم استبعادها من هذا الشهر',
@@ -1329,7 +1329,7 @@
     '{a} unexplained': '{a} غير مفسَّر',
     '{n} older statements kept': '{n} كشوف أقدم محفوظة',
     'Status icon': 'أيقونة الحالة',
-    'Bank statement band': 'شريط كشف الحساب البنكي',
+    'Bank statement band': 'شريط كشف الحساب البنكي', 'List row': 'صف في قائمة',
     /* BG-F-09 (walk BG, 21 Nov): the words the bill sheet, the bill header strip, the menu and the VAT return page said in English at 390 in Arabic. Labels only, like the rest of this pack. */
     'VAT summary': 'ملخص ضريبة القيمة المضافة',
     'Rate': 'النسبة',
@@ -1363,7 +1363,7 @@
     'Match': 'المطابقة',
     'Online': 'متصل'
   };
-  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) m[k] = pack[k];
+  for (var k in pack) if (Object.prototype.hasOwnProperty.call(pack, k)) target[k] = pack[k];
   try {
     if (typeof renderApp === 'function') renderApp();
   } catch (failure) {

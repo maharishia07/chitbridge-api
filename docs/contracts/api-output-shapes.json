@@ -4510,6 +4510,27 @@
               }
             },
             "additionalProperties": false
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "cap_note": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -6113,6 +6134,72 @@
               "null"
             ]
           },
+          "moved_in": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "waiting": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "undecided": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "no_tax_line": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "settled_n": {
+                "type": "number"
+              },
+              "needs_answer": {
+                "type": "boolean"
+              },
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
           "boxes": {},
           "payable_minor": {
             "type": "number"
@@ -7035,7 +7122,28 @@
               },
               "held": {},
               "received": {},
-              "sender": {}
+              "sender": {},
+              "reprice": {
+                "type": "object",
+                "required": [
+                  "ok"
+                ],
+                "properties": {
+                  "ok": {
+                    "type": "boolean"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "say": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false
           },
@@ -12374,6 +12482,27 @@
               },
               "additionalProperties": false
             }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "cap_note": {
+            "type": "string"
           },
           "typed_not_in_return": {
             "type": "object",
@@ -18349,6 +18478,9 @@
           },
           "done": {
             "type": "boolean"
+          },
+          "missing": {
+            "type": "array"
           },
           "set_at": {
             "type": [
@@ -39939,7 +40071,9 @@
           "code",
           "opening_minor",
           "closing_minor",
-          "lines"
+          "lines",
+          "payee_entries",
+          "payee_count"
         ],
         "properties": {
           "currency": {
@@ -39963,7 +40097,16 @@
           "closing_minor": {
             "type": "number"
           },
-          "lines": {}
+          "lines": {},
+          "payee_entries": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "payee_count": {
+            "type": "number"
+          }
         },
         "additionalProperties": false
       },
@@ -40468,7 +40611,13 @@
             "type": "boolean"
           },
           "off": {},
-          "warnings": {}
+          "warnings": {},
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": false
       },
@@ -40932,7 +41081,13 @@
           },
           "needs": {},
           "code": {},
-          "duplicate": {}
+          "duplicate": {},
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": false
       },
@@ -45585,6 +45740,9 @@
           },
           "done": {
             "type": "boolean"
+          },
+          "missing": {
+            "type": "array"
           },
           "set_at": {
             "type": "string"
@@ -54096,6 +54254,58 @@
                 },
                 "at": {
                   "type": "string"
+                },
+                "timing_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "timing_items": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "entry_id",
+                      "entry_no",
+                      "posting_date",
+                      "net_minor"
+                    ],
+                    "properties": {
+                      "entry_id": {
+                        "type": "string"
+                      },
+                      "entry_no": {
+                        "type": "string"
+                      },
+                      "posting_date": {
+                        "type": "string"
+                      },
+                      "net_minor": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "timing_source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "page_list",
+                    null
+                  ]
+                },
+                "timing_words": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
@@ -54276,6 +54486,58 @@
                     }
                   },
                   "additionalProperties": false
+                },
+                "timing_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "timing_items": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "entry_id",
+                      "entry_no",
+                      "posting_date",
+                      "net_minor"
+                    ],
+                    "properties": {
+                      "entry_id": {
+                        "type": "string"
+                      },
+                      "entry_no": {
+                        "type": "string"
+                      },
+                      "posting_date": {
+                        "type": "string"
+                      },
+                      "net_minor": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "timing_source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "page_list",
+                    null
+                  ]
+                },
+                "timing_words": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
@@ -54494,6 +54756,58 @@
                     }
                   },
                   "additionalProperties": false
+                },
+                "timing_minor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "timing_items": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "entry_id",
+                      "entry_no",
+                      "posting_date",
+                      "net_minor"
+                    ],
+                    "properties": {
+                      "entry_id": {
+                        "type": "string"
+                      },
+                      "entry_no": {
+                        "type": "string"
+                      },
+                      "posting_date": {
+                        "type": "string"
+                      },
+                      "net_minor": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "timing_source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "page_list",
+                    null
+                  ]
+                },
+                "timing_words": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,

@@ -3,7 +3,7 @@
 /**
  * tests/books-lib-units.test.cjs — READ-GUARD §7 unit evidence for the small books / sign-in / people modules of the 20 Nov batch that had none: one unit per rule, the refusal path and the fail-closed case, offline.
  * OWNS      books-input (strict input: text amounts, long narration and ref refused, never cut) · books-reversal-date (a reversal ahead of the shop's day is refused) · books-debit-check (a note against no booked bill is refused) ·
- *           books-event-guard (the same ref with another journal is refused, the same journal replays) · books-balance-rows · books-line-rate · tax-unissued · books-doc-kinds · books-store-locks · books-year-reopen (no reason, not closed: refused) ·
+ *           books-event-guard (the same ref with another journal is refused, the same journal replays) · books-balance-rows · books-line-rate · books-journal-head · tax-unissued · books-doc-kinds · books-store-locks · books-year-reopen (no reason, not closed: refused) ·
  *           practice-switch-audit (only a moved switch leaves a row) · signin-ask-cap (one budget per account, no account typed = not capped) · no-store-signed-in (signed-in answers are never cached)
  * CALLED BY scripts/guards.cjs
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -96,6 +96,16 @@ const refusedWith = (fn, status) => { try { fn(); } catch (e) { return !status |
     assert.strictEqual(kinds.CREDIT_KIND.payment_received, 'payment');
     assert.strictEqual(kinds.CREDIT_KIND.write_off, 'write_off');
     assert.strictEqual(kinds.BILL_KIND.no_such_event, undefined);
+  });
+
+  const head = require('../lib/books-journal-head');
+  await t('books-journal-head: the header copies what was composed (dates, source, rule, narration, totals, tax period), the posting narration wins, and nothing is invented', () => {
+    const made = head.journalHead({ type: 'expense', source_ref: 'ev:expense:r1', by: 'u1', narration: 'event words', tax_period: '2026-11' }, { rule: 'v1', currency: 'INR', totals: { dr_minor: 11800 }, narration: 'posted words' }, '2026-11-02', { date: '2026-11-03' });
+    assert.deepStrictEqual([made.posting_date, made.doc_date, made.event_type, made.rule_version, made.currency, made.total_minor, made.created_by, made.tax_period, made.tax_close], ['2026-11-03', '2026-11-02', 'expense', 'v1', 'INR', 11800, 'u1', '2026-11', null]);
+    assert.strictEqual(made.narration, 'posted words');
+    assert.strictEqual(made.reverses_entry_id, null);
+    assert.strictEqual(made.is_opening, false);
+    assert.strictEqual(head.journalHead({ type: 'x' }, { rule: 'v1', currency: 'INR', totals: { dr_minor: 0 }, is_opening: true }, null, { date: 'd' }).narration, null);
   });
 
   const locks = require('../lib/books-store-locks');

@@ -110,7 +110,7 @@ function create() {
       });
       return Array.from(out.values());
     },
-    async taxOfEntriesWith(db, e, from, to, taxRole, roles) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let net = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => { const ls = T.lines.filter((l) => l.entry_id === h.entry_id); if (ls.some((l) => roles.indexOf(role(l)) >= 0)) ls.filter((l) => role(l) === taxRole).forEach((l) => { net += Number(l.dr_minor || 0) - Number(l.cr_minor || 0); }); }); return { net_minor: net }; },
+    async taxOfEntriesWith(db, e, from, to, taxRole, roles) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let net = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => { const ls = T.lines.filter((l) => l.entry_id === h.entry_id); if (ls.some((l) => roles.indexOf(role(l)) >= 0)) ls.filter((l) => role(l) === taxRole).forEach((l) => { net += Number(l.dr_minor || 0) - Number(l.cr_minor || 0); }); }); return { net_minor: net }; }, async movedInLines(db, e, from, to, prefix) { return require('./books-memory-movedin.cjs').movedInLines(T, e, from, to, prefix); },
     async taxOfEvents(db, e, from, to, taxRole, events) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let dr = 0, cr = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening && events.indexOf(x.event_type) >= 0).forEach((h) => { T.lines.filter((l) => l.entry_id === h.entry_id && role(l) === taxRole).forEach((l) => { dr += Number(l.dr_minor || 0); cr += Number(l.cr_minor || 0); }); }); return { dr_minor: dr, cr_minor: cr }; },
     async zeroRateSales(db, e, from, to, role, currency) {
       const day = (x) => String(x.posting_date).slice(0, 10);
@@ -146,7 +146,7 @@ function create() {
       }
       return out;
     },
-    async markedRows(db, e, table, field, ids) { return T.changes.filter((c) => c.entity_id === e && c.table_name === table && c.field === field && (ids || []).indexOf(String(c.row_id)) >= 0).map((c) => String(c.row_id)); }, async creditClaims(db, e) { const out = new Map(); T.changes.filter((c) => c.entity_id === e && c.table_name === 'tax_close' && c.field === 'credit_claimed').forEach((c) => { let ids = []; try { ids = (JSON.parse(c.new) || {}).ids || []; } catch (err) { ids = []; } out.set(String(c.row_id).replace(/^gstclose:/, ''), new Set(ids.map(String))); }); return out; },
+    async markedRows(db, e, table, field, ids) { return T.changes.filter((c) => c.entity_id === e && c.table_name === table && c.field === field && (ids || []).indexOf(String(c.row_id)) >= 0).map((c) => String(c.row_id)); }, async returnLinks(db, e, refs, table) { const out = new Map(); if (!refs || !refs.length) return out; T.changes.filter((c) => c.entity_id === e && c.table_name === (table || 'purchase_return') && c.field === 'against_bill' && refs.indexOf(String(c.row_id)) >= 0).forEach((c) => out.set(String(c.row_id), String(c.new))); return out; }, /* as the real store: the bill each supplier return named when it landed on account, the later row wins */ async creditClaims(db, e) { const out = new Map(); T.changes.filter((c) => c.entity_id === e && c.table_name === 'tax_close' && c.field === 'credit_claimed').forEach((c) => { let ids = []; try { ids = (JSON.parse(c.new) || {}).ids || []; } catch (err) { ids = []; } out.set(String(c.row_id).replace(/^gstclose:/, ''), new Set(ids.map(String))); }); return out; },
     async postedSources(db, e, refs) { return T.entries.filter((x) => x.entity_id === e && x.source_ref && (refs || []).indexOf(x.source_ref) >= 0).map((x) => x.source_ref); },
     async entry(db, e, eid) {
       const h = T.entries.find((x) => x.entity_id === e && x.entry_id === eid); if (!h) return null;
@@ -166,9 +166,9 @@ function create() {
       const lim = Math.min(S.PAGE_MAX, Math.max(1, Math.floor(Number(pg.limit) || S.PAGE_DEFAULT)));
       const rows = await S.entryLines(db, e, from, to, account_id, party_id, Object.assign({}, pg, { limit: lim, entries: null }));
       const ids = []; rows.forEach((l) => { if (ids[ids.length - 1] !== l.entry_id) ids.push(l.entry_id); });
-      if (ids.length <= lim) return { rows, next: null, limit: lim };
+      if (ids.length <= lim) return { rows, next: null, limit: lim, after: pg.after || null };
       const keep = rows.filter((l) => l.entry_id !== ids[lim]), last = keep[keep.length - 1];
-      return { rows: keep, next: last ? { date: last.posting_date, no: last.entry_no } : null, limit: lim };
+      return { rows: keep, next: last ? { date: last.posting_date, no: last.entry_no } : null, limit: lim, after: pg.after || null };
     },
     async pageSums(db, e, from, to, account_id, party_id, after, noOpening) {
       const all = (await allLines(e, from, to, account_id, party_id)).filter((l) => !(noOpening && Number(l.period) === 0));
@@ -374,9 +374,9 @@ function create() {
     },
     async entryDebitsByRole(db, e, entryId) {
       const rows = T.lines.filter((l) => l.entry_id === entryId && l.dr_minor > 0), by = {};
-      rows.forEach((l) => { const role = (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; by[role] = by[role] || { role, dr_minor: 0, currency: l.currency }; by[role].dr_minor += l.dr_minor; });
-      return Object.values(by);
+      rows.forEach((l) => { const role = (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; by[role] = by[role] || { role, dr_minor: 0, currency: l.currency }; by[role].dr_minor += l.dr_minor; }); return Object.values(by);
     },
+    async entrySettleAccount(db, e, entryId, dir, role) { return require('./books-memory-settle.cjs')(T, e, entryId, dir, role); }, /* BANK-TICK-SAME-AGAIN-1: the SQL twin's meaning, kept in its own file */
     /* ACC-336: b849 tax_period and b854 tax_close "ran" in the stand-in (T.noTaxColumns turns them off for the column-absent case) */
     async taxColumnsReady() { return { period: !T.noTaxColumns, close: !T.noTaxColumns }; },
     async taxPaymentsNaming(db, e, taxPeriod, roles) {
@@ -398,16 +398,16 @@ function create() {
       const h = T.entries.find((x) => x.entity_id === e && x.source_ref === ref);
       return h ? { entry_id: h.entry_id, entry_no: h.entry_no, created_at: h.created_at, tax_close: closeColumn ? clone(h.tax_close || null) : null } : null;
     },
+    async paymentAllocations(db, e, payment_id) { /* the real read: net of taken-back allocations (lib/books-allocation-sql) */
+      const live = T.items.filter((x) => x.entity_id === e && String(x.payment_id) === String(payment_id) && x.ref_kind === 'allocation' && x.against_ref !== x.ref && !T.items.some((r) => r.entity_id === e && r.ref_kind === 'reversal' && r.reverses_kind === 'allocation' && String(r.reverses) === String(x.item_id)));
+      const by = new Map();
+      live.forEach((x) => by.set(x.against_ref, { amount: (by.get(x.against_ref) || { amount: 0 }).amount + Math.abs(Number(x.amount_minor)), currency: x.currency }));
+      return [...by.keys()].sort().map((ref) => [ref, by.get(ref).amount, String(by.get(ref).currency)]);
+    },
     async paymentsOfChit(db, e, chit) { const key = 'chitpay:' + chit; return T.payments.filter((x) => x.entity_id === e && (x.client_ref === key || String(x.client_ref || '').indexOf(key + ':') === 0)).map((p) => ({ payment_id: p.payment_id, amount_minor: p.amount_minor, currency: p.currency, client_ref: p.client_ref })); },
     async paymentByRef(db, e, ref) { const p = T.payments.find((x) => x.entity_id === e && x.client_ref === String(ref)); return p ? { payment_id: p.payment_id, mode: p.mode } : null; },
-    async cheques(db, e, all, limit) {
-      const steps = ['received', 'deposited', 'cleared', 'bounced'];
-      return clone(T.payments.filter((p) => p.entity_id === e && p.mode === 'cheque')).map((p) => {
-        const st = T.items.filter((i) => i.payment_id === p.payment_id && i.ref_kind === 'status' && steps.indexOf(i.status) >= 0).slice(-1)[0];
-        return Object.assign(p, { status: st ? st.status : null });
-      }).filter((p) => all || !p.status || p.status === 'received' || p.status === 'deposited')
-        .sort((a, b) => String(b.received_at).localeCompare(String(a.received_at))).slice(0, limit || 200);
-    },
+    async cheques(db, e, all, limit) { return (await this.chequesPage(db, e, all, limit, null, 0)).rows; },
+    async chequesPage(db, e, all, limit, partyId, offset) { return require('./books-memory-cheques.cjs').chequesPageOf(T, e, { all, limit, partyId, offset }); },
     async payment(db, e, pid) { const p = T.payments.find((x) => x.entity_id === e && x.payment_id === pid); return p ? clone(p) : null; },
     /* M-F-05: ONE open row per bill — the key is the chit, else the source_ref; a second park renews the open row (event, why), keeps tries and place */
     async queue(db, e, o) {
@@ -550,7 +550,7 @@ const fakeDb = {
     if ((t.includes('country-setup') || /^SELECT tax_registration FROM entity_governance/.test(t.trim())) && t.includes('FROM entity_governance')) return { rows: [] }; /* AE-F-03 heldAnswersInto reads tax_registration too: in memory none is held, so a value sent is the only one */
     if (/^\s*(SAVEPOINT|RELEASE|ROLLBACK)/i.test(t) || /FROM identities WHERE identity_id = \$1$/.test(t.trim())) return { rows: [] };
     if (/FROM journal_entry WHERE entity_id = \$1 AND created_at >/.test(t)) return { rows: (fakeDb.T ? fakeDb.T.entries : []).filter((x) => x.entity_id === v[0]).slice().reverse().slice(0, 25).map((x) => ({ entry_id: x.entry_id, entry_no: x.entry_no, source_ref: x.source_ref || null })) }; /* R4 (lib/books-event-guard.recent): in memory every entry is 'recent' */
-    if (/to_regclass\(/.test(t)) return { rows: [{ i: false, f: false }] }; /* "is table X there?" (lib/crm-followups.migrated — F3's promise dates ask it): in memory the CRM tables are NOT; the reader takes that answer and goes on */
+    if (/^SELECT l\.row_id AS entry_id, j\.entry_no/.test(t.trim()) || /^SELECT customer_identity_id AS party_id, to_jsonb\(cl\)->>'merged_into'/.test(t.trim())) return { rows: [] }; /* FIN-128 lib/payee-memo statementKeys / familyOf: no payee memo and no merge in memory (the real reads are proved by tests/payee-memo.test.cjs on its own handle) */ if (/to_regclass\(/.test(t)) return { rows: [{ i: false, f: false }] }; /* "is table X there?" (lib/crm-followups.migrated — F3's promise dates ask it): in memory the CRM tables are NOT; the reader takes that answer and goes on */
     if (/FROM cb_attachment WHERE chit_id = ANY/.test(t)) return { rows: [] }; /* the evidence behind a books row (lib/books-evidence.attach): no file is held in memory */
     /* the repeating entries (b281, lib/books-recurring): in memory the table is NOT there unless a test hands R.use() its own store — the reader takes 42P01 as "not migrated" */
     if (/FROM recurring_entry/.test(t)) { const e = new Error('relation "recurring_entry" does not exist'); e.code = '42P01'; throw e; } if (t.includes('/* cash-days */') && fakeDb.T) { const [e, from, to] = v, by = {}; for (const l of fakeDb.T.lines) { const h = fakeDb.T.entries.find((x) => x.entry_id === l.entry_id), a = fakeDb.T.accounts.find((x) => x.account_id === l.account_id), d = String(h.posting_date).slice(0, 10); if (l.entity_id === e && d >= from && d <= to && a.role === 'cash') by[d] = (by[d] || 0) + Number(l.dr_minor || 0) - Number(l.cr_minor || 0); } return { rows: Object.keys(by).sort().map((day) => ({ day, net_minor: String(by[day]) })) }; } if (t.includes('/* ledger-months */') && fakeDb.T) return require('./ledger-months-memory.cjs')(fakeDb.T, t, v); /* ACC-381 */

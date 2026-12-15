@@ -23,8 +23,8 @@ ok('no return list: the lump as before, no new keys', c.earlier.payable_minor ==
 /* FW-34: the Finance card's money lines carry their own door */
 const HF = require('../lib/home-facts-finance');
 const lines = HF.chequeLines({ toCollect: 35000, toPay: 3403050, remind: { on: true } }, { dueList: [], late: [], next: null, held: [] }, 'AUD', { plural: (n, w) => n + ' ' + w, toNumber: Number });
-const payLine = lines.find((x) => /^To pay/.test(x.text)), colLine = lines.find((x) => /^To collect/.test(x.text));
-ok('FW-34: To pay A$34,030.50 opens Payables', payLine && payLine.money.amount === 34030.5 && payLine.act.href === '/finance.html#/payables', JSON.stringify(payLine));
-ok('FW-34: To collect A$350.00 opens Collections', colLine && colLine.money.amount === 350 && colLine.act.href === '/finance.html#/collections', JSON.stringify(colLine));
+const payLine = lines.find((x) => /^You owe suppliers/.test(x.text)), colLine = lines.find((x) => /^Customers owe you/.test(x.text));
+ok('FW-34: You owe suppliers A$34,030.50 net opens Payables', payLine && payLine.money.amount === 34030.5 && payLine.act.href === '/finance.html#/payables', JSON.stringify(payLine));
+ok('FW-34: Customers owe you A$350.00 net opens Collections', colLine && colLine.money.amount === 350 && colLine.act.href === '/finance.html#/collections', JSON.stringify(colLine));
 console.log(fail ? fail + ' FAILED' : 'all ok');
 process.exitCode = fail ? 1 : 0;

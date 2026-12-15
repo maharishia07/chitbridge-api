@@ -1,0 +1,5 @@
+Date,Transaction Type,Num,Customer,Due Date,Amount,Open Balance
+20/10/2026,Invoice,INV-1001,Northside Vet,19/11/2026,"$3,520.00","$3,520.00"
+05/11/2026,Credit Memo,CN-0003,Northside Vet,05/11/2026,-$220.00,-$220.00
+28/10/2026,Invoice,INV-1002,Bondi Pet Supplies,27/11/2026,"$2,700.00","$2,200.00"
+24/11/2026,Invoice,INV-1004,Bondi Pet Supplies,24/12/2026,"$1,100.00","$1,100.00"

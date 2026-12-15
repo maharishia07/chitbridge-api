@@ -39,6 +39,12 @@ const SELLER = 'a0000000-0000-4000-8000-000000000501', BUYER = 'b0000000-0000-40
   const greyed = RS.forWithdrawn(open, header, parties, BUYER);
   ok('the chit read greys accept and complete with why withdrawn_by_sender and the 409\'s own words', [greyed.accept, greyed.complete].every((a) => a.ok === false && a.why === 'withdrawn_by_sender' && a.say === bill.message), JSON.stringify(greyed));
   ok('reject stays open (it confirms the withdrawal)', greyed.reject.ok === true);
+  /* ACC-323: a withdrawn copy offers nothing to price: reprice is not ok whether the invoice is issued or not (the issued verdict keeps its own code and words) */
+  const repriceOpen = RS.forWithdrawn({ ...open, reprice: { ok: true } }, header, parties, BUYER).reprice;
+  const repriceIssued = { ok: false, why: 'invoice_issued', code: 'INVOICE_MONEY_LOCKED', say: 'x' };
+  ok('withdrawn, not issued: reprice is greyed with the sender-withdrew words', repriceOpen.ok === false && repriceOpen.why === 'withdrawn_by_sender' && repriceOpen.say === bill.message, JSON.stringify(repriceOpen));
+  ok('withdrawn and issued: reprice stays not ok, with the issued code', RS.forWithdrawn({ ...open, reprice: repriceIssued }, header, parties, BUYER).reprice.code === 'INVOICE_MONEY_LOCKED');
+  ok('not withdrawn: reprice is untouched', RS.forWithdrawn({ ...open, reprice: { ok: true } }, header, [{ entity_id: SELLER, current_status: 'delivered' }], BUYER).reprice.ok === true);
   ok('the input answer is not mutated', open.accept.ok === true);
   ok('not withdrawn: the answer is returned as it came', RS.forWithdrawn(open, header, [{ entity_id: SELLER, current_status: 'delivered' }], BUYER) === open);
 
@@ -50,7 +56,7 @@ const SELLER = 'a0000000-0000-4000-8000-000000000501', BUYER = 'b0000000-0000-40
   ok('the recipient\'s current_status is never written', !sqls.some((sql) => /SET current_status/.test(sql)));
 
   const route = require(path.join(API, 'tools', 'chits-files.cjs')).read(API);
-  ok('pin: GET /:chit_id wraps its actions in forWithdrawn with the one reader', /railStatus\.forWithdrawn\(/.test(route) && /data\.header\.rows\[0\], bundle\.participants,\s+entity_id/.test(route));
+  ok('pin: GET /:chit_id builds its actions in chitActionsOf, which wraps them (reprice too) in forWithdrawn with the one reader', /actions: chitActionsOf\(req, entity_id, data\.header\.rows\[0\], bundle, _doc\)/.test(route) && /railStatus\.forWithdrawn\(invoiceIssued\.withReprice\([^\n]*header, bundle\.participants, entity_id/.test(route));
   const chitMove = fs.readFileSync(path.join(API, 'lib', 'chit-move.js'), 'utf8'); /* pinned on purpose: this exact function lives in the move file */
   ok('pin: the 409 is built by the same builder, with the sender\'s name', /railStatus\.withdrawnBySenderSaid\(_pre\.sender_name, _pre\.purpose\)/.test(chitMove));
   console.log('\n   ' + pass + ' passed, ' + fail + ' failed');

@@ -2041,6 +2041,38 @@
    ]
   },
   {
+   "code": "BANK_SIGNOFF_NET_UNPROVEN",
+   "status": "409",
+   "title": "The listed items are not proven",
+   "shopkeeper": "The items listed are not all in your books, or do not add up to the amount sent, so nothing was signed off or saved.",
+   "hint": "Update this page if it asks you to, then match or add the lines under Needs you on the Bank page and sign off again.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Check the items you listed"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-14",
+   "raised_by": [
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements",
+    "POST /api/books/check",
+    "POST /api/books/enable",
+    "POST /api/books/outbox/retry",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
    "code": "BANK_SIGNOFF_NOT_LATEST",
    "status": "409",
    "title": "A later month is still signed",
@@ -2493,6 +2525,38 @@
    "raised_by": [
     "POST /api/books/events",
     "POST /api/books/events/batch"
+   ]
+  },
+  {
+   "code": "BOOKS_CLOSE_CHANGED",
+   "status": "200",
+   "title": "Figures changed",
+   "shopkeeper": "The figures changed since you looked, so nothing was closed.",
+   "hint": "Check the new figures, then confirm again.",
+   "fix": {
+    "action": "retry",
+    "label": "Confirm again"
+   },
+   "owner_area": "books",
+   "since": "2026-12-15",
+   "raised_by": [
+    "POST /api/books/gst/close"
+   ]
+  },
+  {
+   "code": "BOOKS_CLOSE_ORDER",
+   "status": "200",
+   "title": "Earlier periods first",
+   "shopkeeper": "Earlier tax periods are still open; they close first, oldest first.",
+   "hint": "Check the list, then confirm to close them all.",
+   "fix": {
+    "action": "retry",
+    "label": "Confirm and close"
+   },
+   "owner_area": "books",
+   "since": "2026-12-15",
+   "raised_by": [
+    "POST /api/books/gst/close"
    ]
   },
   {
@@ -3552,10 +3616,26 @@
    "owner_area": "books",
    "since": "2026-11-28",
    "raised_by": [
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
     "GET /api/books/gst/lodged",
+    "GET /api/books/overview",
+    "GET /api/books/returns",
     "GET /api/books/todo",
-    "POST /api/books/gst/close"
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
    ]
   },
   {
@@ -3690,6 +3770,22 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
+   ]
+  },
+  {
+   "code": "BOOKS_PAYMENT_OVER",
+   "status": "422",
+   "title": "Payment above what is owed",
+   "shopkeeper": "That is more than this period owes.",
+   "hint": "Pay what is owed, or correct the amount.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Correct the amount"
+   },
+   "owner_area": "books",
+   "since": "2026-12-15",
+   "raised_by": [
+    "POST /api/books/gst/pay"
    ]
   },
   {
@@ -3837,6 +3933,22 @@
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void",
     "PUT /api/governance/country-setup"
+   ]
+  },
+  {
+   "code": "BOOKS_RULE_MISSING",
+   "status": "422",
+   "title": "No rule for that day",
+   "shopkeeper": "No rule says what to do on that day, so nothing was done.",
+   "hint": "Ask support to add the rule for that date.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "books",
+   "since": "2026-12-15",
+   "raised_by": [
+    "POST /api/books/gst/pay"
    ]
   },
   {
@@ -5301,6 +5413,7 @@
     "GET /api/books/pl",
     "GET /api/books/suspense/items",
     "GET /api/books/trial-balance",
+    "GET /api/chits/:chit_id",
     "PATCH /api/products/:id",
     "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/reprice",
@@ -7691,7 +7804,7 @@
    "status": "409",
    "title": "Reference already used",
    "shopkeeper": "That reference is already in the books with different details, so nothing was posted this time.",
-   "hint": "Open the earlier record and check it first. Change it only if it is wrong.",
+   "hint": "Open the earlier record and check it first. Change it only if it is wrong. A bank line already added and then reversed cannot be added again from the bank page yet: record the payment under Receivables or Payables.",
    "fix": {
     "action": "open-blocker",
     "label": "Check the earlier record"
@@ -10058,7 +10171,9 @@
    "owner_area": "accounting",
    "since": "2026-11-07",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend"
+    "GET /api/chits/:chit_id",
+    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/reprice"
    ]
   },
   {
