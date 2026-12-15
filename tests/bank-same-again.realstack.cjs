@@ -29,13 +29,18 @@ const fakeAuth = async (req, res, next) => {
   if (req.identity) return next();
   let who;
   try { who = JSON.parse(String(req.headers['x-test-as'] || '')); } catch (_) { return res.status(401).json({ error: 'no test identity' }); }
+  if (who.identity_type === 'actor' && /^[0-9a-f-]{36}$/i.test(String(who.identity_id))) {
+    const row = (await query('SELECT break_status, access_level, whole_entity, can_see_costs FROM identities WHERE identity_id = $1', [who.identity_id])).rows[0];
+    if (!row || ['removed', 'deactivated'].includes(row.break_status)) return res.status(401).json({ code: 'ACCESS_REVOKED' });
+    Object.assign(who, { access_level: row.access_level, whole_entity: row.whole_entity === true, can_see_costs: row.can_see_costs === true });
+  }
   req.identity = who;
   return next();
 };
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 22;
+const EXPECTED = 26;
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const RUN = 'sa' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -53,6 +58,22 @@ async function call(who, method, route, body) {
   try { out = await res.json(); } catch (_) { out = null; }
   return { status: res.status, body: out };
 }
+/* the adviser path, as tests/bank-split-card.realstack.cjs: a firm P joined to a member shop, a grant, and a person of the firm who calls with the member's id and the adviser role */
+async function join(parent, member) {
+  const asked = await net.requestConnect({ parentId: parent.node.id, childId: member.node.id }, parent.node);
+  await net.approve({ edgeId: asked.id }, member.node);
+}
+async function person(biz, tag, level) {
+  const { rows: [row] } = await query("INSERT INTO identities (bridge_id, display_name, identity_type, parent_entity_id, country, currency_code, user_id, access_level, whole_entity, can_see_costs, hat) VALUES ($1, $2, 'actor', $3, 'AU', 'AUD', $4, $5, true, true, 'act') RETURNING identity_id, display_name", [biz.bridgeId + tag, 'Person ' + tag + ' ' + RUN, biz.id, (biz.bridgeId + tag).toLowerCase(), level]);
+  return { identity_id: row.identity_id, identity_type: 'actor', parent_entity_id: biz.id, bridge_id: biz.bridgeId, display_name: row.display_name };
+}
+async function asAdviser(who, M, method, route, body) {
+  const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': 'sa-' + crypto.randomUUID(), 'x-books-for': M.id, 'x-books-role': 'adviser' };
+  const res = await fetch(base + '/api/books' + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  let out = null;
+  try { out = await res.json(); } catch (_) { out = null; }
+  return { status: res.status, body: out };
+}
 const day = shopToday();
 const FP = (RUN.replace(/[^0-9a-f]/g, 'a') + 'a'.repeat(24)).slice(0, 24);
 const HAND = 'hand-' + RUN, LINE = 'bank:' + FP + '-1', LINE2 = 'bank:' + FP + '-2';
@@ -63,6 +84,7 @@ async function main() {
   const app = express();
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
+  app.use('/api/books-grants', require(path.join(API, 'routes', 'books-grants.js')));
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
@@ -136,6 +158,25 @@ async function main() {
       const bankClose = await closingOf(own2, bank2.code), cashClose = await closingOf(own2, cash2.code);
       ok('8 (' + mode + ') books bank ' + bankWant / 100 + ' and cash ' + cashWant / 100 + ' against a statement of 500.00: difference ' + (50000 - bankClose) / 100, bankClose === bankWant && cashClose === cashWant, JSON.stringify([bankClose, cashClose]));
     }
+    /* 9 THE ADVISER PATH: a person of a firm, with a grant that lets them post, meets the same question as the owner. Hand receipt of 500.00 by the adviser, then the bank line of 500.00 by the adviser: 409 ALREADY_PAID with the same_again warning (mode bank); acknowledged: 200 and TWO rows. */
+    const P = await business('p'), M3 = await business('a'), C3 = await business('ca');
+    await join(P, M3);
+    const A = await person(P, 'x', 'editor');
+    await withEntity(M3.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M3.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'cash' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M3.id));
+    await withEntity(M3.id, (h) => h.query("INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, nickname, added_via) VALUES ($1, $2, 'entity', $3, 'manual')", [M3.id, C3.id, 'Customer A']));
+    const own3 = ownerOf(M3);
+    await call(own3, 'POST', '/api/books/enable', {});
+    const granted = await call(own3, 'POST', '/api/books-grants', { grantee: P.id, purpose: 'bank reconciliation', consent: true, preset: 'adviser', posting: 'adviser_posts' });
+    ok('9 the grant (adviser, adviser_posts) is given', granted.status === 201, JSON.stringify([granted.status, granted.body]));
+    const rows3 = () => withEntity(M3.id, (h) => h.query('SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND party_id = $2', [M3.id, C3.id])).then((r) => r.rows[0].n);
+    const recv3 = (body) => asAdviser(A, M3, 'POST', '/payments', Object.assign({ party_id: C3.id, direction: 'in', amount_minor: 50000, mode: 'bank', received_at: day, allocate: 'none' }, body));
+    const h3 = await recv3({ reference: 'ah-' + RUN, client_ref: 'ah-' + RUN });
+    ok('9 the adviser\'s hand receipt of 500.00 posts', h3.status === 200 && h3.body.payment && h3.body.payment.duplicate === false, JSON.stringify([h3.status, h3.body]));
+    const l3 = await recv3({ reference: 'bank:' + FP + '-9', client_ref: 'bank:' + FP + '-9' });
+    const w3 = l3.body && Array.isArray(l3.body.warnings) ? l3.body.warnings.find((w) => w.code === 'same_again') : null;
+    ok('9 the adviser\'s bank line is asked the same way: 409 ALREADY_PAID, same_again, mode bank, nothing written', l3.status === 409 && l3.body.code === 'ALREADY_PAID' && !!w3 && w3.mode === 'bank' && (await rows3()) === 1, JSON.stringify([l3.status, l3.body]));
+    const k3 = await recv3({ reference: 'bank:' + FP + '-9', client_ref: 'bank:' + FP + '-9', acknowledge: [{ code: 'same_again' }] });
+    ok('9 acknowledged by the adviser: 200 and TWO rows', k3.status === 200 && k3.body.payment && k3.body.payment.duplicate === false && (await rows3()) === 2, JSON.stringify([k3.status, k3.body]));
   } finally {
     server.close();
   }
