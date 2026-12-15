@@ -170,8 +170,9 @@ async function main() {
     ok('9 the grant (adviser, adviser_posts) is given', granted.status === 201, JSON.stringify([granted.status, granted.body]));
     const rows3 = () => withEntity(M3.id, (h) => h.query('SELECT count(*)::int AS n FROM books_payment WHERE entity_id = $1 AND party_id = $2', [M3.id, C3.id])).then((r) => r.rows[0].n);
     const recv3 = (body) => asAdviser(A, M3, 'POST', '/payments', Object.assign({ party_id: C3.id, direction: 'in', amount_minor: 50000, mode: 'bank', received_at: day, allocate: 'none' }, body));
-    const h3 = await recv3({ reference: 'ah-' + RUN, client_ref: 'ah-' + RUN });
-    ok('9 the adviser\'s hand receipt of 500.00 posts', h3.status === 200 && h3.body.payment && h3.body.payment.duplicate === false, JSON.stringify([h3.status, h3.body]));
+    /* Receive by hand is the OWNER's screen: the adviser grant lists only the bank line's payment (GRANT_ROUTE_NOT_LISTED for a hand receipt, found 15 Dec), so the owner types the hand receipt and the adviser works the statement */
+    const h3 = await call(own3, 'POST', '/api/books/payments', { party_id: C3.id, direction: 'in', amount_minor: 50000, mode: 'bank', received_at: day, allocate: 'none', reference: 'ah-' + RUN, client_ref: 'ah-' + RUN });
+    ok('9 the owner\'s hand receipt of 500.00 posts', h3.status === 200 && h3.body.payment && h3.body.payment.duplicate === false, JSON.stringify([h3.status, h3.body]));
     const l3 = await recv3({ reference: 'bank:' + FP + '-9', client_ref: 'bank:' + FP + '-9' });
     const w3 = l3.body && Array.isArray(l3.body.warnings) ? l3.body.warnings.find((w) => w.code === 'same_again') : null;
     ok('9 the adviser\'s bank line is asked the same way: 409 ALREADY_PAID, same_again, mode bank, nothing written', l3.status === 409 && l3.body.code === 'ALREADY_PAID' && !!w3 && w3.mode === 'bank' && (await rows3()) === 1, JSON.stringify([l3.status, l3.body]));
