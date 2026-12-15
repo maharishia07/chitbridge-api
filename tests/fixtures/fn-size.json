@@ -111,9 +111,6 @@
     "routes/adopt.js": [
       "POST /:chit_id"
     ],
-    "routes/books.js": [
-      "GET /cheques"
-    ],
     "routes/catalogue.js": [
       "(anonymous)",
       "POST /:bridge_id/order/confirm",

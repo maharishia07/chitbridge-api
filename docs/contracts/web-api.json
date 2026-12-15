@@ -931,6 +931,10 @@
     "currency": "INR",
     "asOf": "2027-04-10",
     "cheques": [],
+    "total": 0,
+    "page": 1,
+    "limit": 200,
+    "next": null,
     "pdc_reminders": [],
     "remind": {
      "on": true,
@@ -1542,6 +1546,10 @@
      "rcv": {
       "count": 1,
       "total_minor": 118000
+     },
+     "cadv": {
+      "count": 0,
+      "total_minor": 0
      },
      "adv": {
       "count": 0,
@@ -2220,6 +2228,17 @@
     "code": "1300",
     "opening_minor": 118000,
     "closing_minor": 118000,
+    "payee_entries": [
+     {
+      "entry_id": "00000000-0000-4000-8000-000000000119",
+      "entry_no": "MJ/2026-27/000003",
+      "date": "2027-04-05",
+      "what": "Paid Rent",
+      "total_minor": 118000,
+      "reversed": false
+     }
+    ],
+    "payee_count": 1,
     "lines": [
      {
       "date": "2026-09-06",
@@ -2717,6 +2736,11 @@
      "currency": "AUD",
      "items": [],
      "more": 0,
+     "unlinked_refunds": {
+      "currency": "AUD",
+      "count": 0,
+      "tax_minor": 0
+     },
      "lost": {
       "currency": "AUD",
       "count": 0,
@@ -3535,6 +3559,7 @@
     },
     "bills": {
      "n": 1,
+     "on_account": 0,
      "last_at": "2026-09-01T00:00:01.000Z"
     },
     "migrated": true,
@@ -5285,6 +5310,7 @@
    "status": 200,
    "example": {
     "kind": "expense",
+    "payee_id": null,
     "ok": true,
     "entry_id": "00000000-0000-4000-8000-000000000118",
     "entry_no": "MJ/2026-27/000002",
@@ -5295,7 +5321,10 @@
     "items": 0,
     "note": null
    },
-   "optional": []
+   "optional": [],
+   "also_optional": [
+    "payee_id"
+   ]
   },
   "POST /api/books/fx-rates": {
    "status": 201,
@@ -6172,6 +6201,7 @@
    "example": {
     "ok": true,
     "kind": "expense",
+    "payee_id": null,
     "voucher": {
      "series": "MJ",
      "type": "Payment"
@@ -6206,7 +6236,8 @@
     "lines[].party"
    ],
    "also_optional": [
-    "lines[].party"
+    "lines[].party",
+    "payee_id"
    ]
   },
   "POST /api/books/recurring": {
@@ -6243,6 +6274,7 @@
    "example": {
     "posted": {
      "kind": "expense",
+     "payee_id": null,
      "ok": true,
      "entry_id": "00000000-0000-4000-8000-000000000135",
      "entry_no": "MJ/2027-28/000002",
@@ -6276,6 +6308,9 @@
     "date": "2027-04-01"
    },
    "optional": [],
+   "also_optional": [
+    "posted.payee_id"
+   ],
    "free": [
     "template.event"
    ]

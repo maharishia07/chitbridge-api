@@ -34,7 +34,7 @@ const cv = require('../lib/catalogue-view');
   });
   await it('M5: an engine throw after the line pass leaves lines and total as they came in', async () => {
     stub('lib/catalogue-view.js', Object.assign({}, cv, { liveOffers: async () => [{ id: 'o1', label: '10%', kind: 'percent_off', percent: 10, scope: 'line', status: 'live' }] }));
-    stub('lib/customer-groups.js', { groupsOf: async () => [], offersFor: (all) => all });
+    stub('lib/customer-groups.js', { groupsOf: async () => [], groupsFor: async () => [], offersFor: (all) => all });
     const real = require('../lib/offers-engine');
     const eng = real.CBOffers; const orig = eng.perLine;
     eng.perLine = () => ({ 0: { off: 40, offer_id: 'o1', label: '10%' } });

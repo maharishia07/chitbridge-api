@@ -46,7 +46,7 @@ const arrayEnd = guardsText.indexOf('\n];', arrayStart);
 const guardsNames = new Set();
 (guardsText.slice(arrayStart, arrayEnd).match(/^\s*'([^']+\.test\.(?:js|cjs))'/gm) || []).forEach((line) => guardsNames.add(line.match(/'([^']+)'/)[1]));
 
-const files = fs.readdirSync(TESTS).filter((name) => /\.test\.(js|cjs)$/.test(name));
+const files = fs.readdirSync(TESTS).filter((name) => /(\.test\.(js|cjs)|^test_[^/]*\.js)$/.test(name)); /* test_*.js too: tests/test_governance.js ran nowhere because its name escaped this list (15 Dec 2026) */
 const reaches = (name) => (guardsNames.has(name) ? 'GUARDS' : ciText.includes(name) ? 'ci.yml' : proofText.includes(name) ? 'deploy/proof.sh' : null);
 const unreached = files.filter((name) => !reaches(name));
 

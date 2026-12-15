@@ -328,14 +328,14 @@ router.get('/terms', auth, noKey, on, ...checked('GET /terms'), async (req, res)
 router.post('/terms', auth, owner, on, ...checked('POST /terms'), async (req, res) => {
   try {
     const e = ctx(req),
-      T = require('../lib/finance-terms'),
-      b = req.body || {},
-      pid = b.party_id ? String(b.party_id) : null,
-      side = b.side === 'supplier' ? 'supplier' : 'customer';
+      terms = require('../lib/finance-terms'),
+      body = req.body || {},
+      pid = body.party_id ? String(body.party_id) : null,
+      side = body.side === 'supplier' ? 'supplier' : 'customer';
     if (pid && !UUID.test(pid)) return notAnId(req, res); /* FIN-86 */
-    if (!(await T.migrated()))
+    if (!(await terms.migrated()))
       return problem(req, res, { status: 503, code: 'TERMS_NOT_MIGRATED', detail: SAID.termsNotMigrated, legacy: { error: SAID.termsNotMigrated, message: SAID.termsNotMigrated } });
-    const out = await withEntity(e, (h) => (pid ? T.saveParty(h, e, pid, side, b, byOf(req)) : T.saveShop(h, e, b, byOf(req))));
+    const out = await withEntity(e, (handle) => (pid ? terms.saveParty(handle, e, pid, side, body, byOf(req)) : terms.saveShop(handle, e, body, byOf(req))));
     res.json({ ok: true, terms: out });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
@@ -500,7 +500,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
       const pageRead = pg && !pg.entries ? await S.entryPage(h, e, from, to, account.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
-      const sums = pageRead ? await S.pageSums(h, e, from, to, account.account_id, party, pg.after, !!lo.period0) : null;
+      const sums = pageRead ? await S.pageSums(h, e, from, to, account.account_id, party, pageRead.after, !!lo.period0) : null;
       const rows = (pageRead ? pageRead.rows : await S.entryLines(h, e, from, to, account.account_id, party, null, { others: true })).filter(
         (item) => !(lo.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
@@ -606,11 +606,11 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
         code: st.code,
         opening_minor: st.opening_minor,
         closing_minor: st.closing_minor,
-        lines: st.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf }))
+        lines: st.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf })), ...(await require('../lib/payee-memo').statementKeys(h, e, id, from, to)) /* FIN-128: the payee memos, beside the lines, no money moved */
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    res.json(await forBooksDoor(req, e, 'statement', { currency: curOf(req), party_id: id, from, to, code: out.code, opening_minor: out.opening_minor, closing_minor: out.closing_minor, lines: out.lines }, { roles: out.roles }));
+    res.json(await forBooksDoor(req, e, 'statement', { currency: curOf(req), party_id: id, from, to, code: out.code, opening_minor: out.opening_minor, closing_minor: out.closing_minor, lines: out.lines, payee_entries: out.payee_entries, payee_count: out.payee_count }, { roles: out.roles }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1082,10 +1082,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
  * A cheque posts only when it CLEARS (C3) — until then it is a status row, and there is nothing to propose.
  */
 /** the bills a payment body names: { against_ref, amount_minor } with the money rounded to the shop's currency; null when the body names none */
-const allocationsOf = (body, currency) =>
-  Array.isArray(body.allocations)
-    ? body.allocations.filter((item) => item && typeof item === 'object').map((item) => ({ against_ref: String(item.against_ref || ''), amount_minor: moneyOps.roundMinor(item.amount_minor, currency) }))
-    : null;
+const allocationsOf = (body, currency) => require('../lib/books-input').billsOf(body.allocations, currency);
 // @does A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).
 router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...checked('POST /payments'), require('../lib/books-approval').paymentGate, async (req, res) => {
   try {
@@ -1095,9 +1092,8 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
     if (q.refuse) return refuseQuote(req, res, q.refuse);
     const { party, direction, amount_minor, cur, mode, allocate } = q;
     const date = dateQ(b.received_at || b.date, today(req));
-    const chq = b.cheque && typeof b.cheque === 'object' ? b.cheque : {};
+    const { chq, acknowledged } = require('../lib/books-input').payExtras(b); /* the cheque object, and the acknowledged codes (a code, or { code, over_minor } — books.acknowledgements reads both) */
     const client_ref = clientRef(b.client_ref);
-    const acknowledged = Array.isArray(b.acknowledge) ? b.acknowledge : []; /* a code, or { code, over_minor } — books.acknowledgements reads both */
     const allocations = allocationsOf(b, curOf(req));
     /* ⭐ the payment row and its entry are ONE transaction (B.recordPayment) — a refusal leaves nothing half-recorded */
     const out = await withEntity(e, async (h) => {
@@ -1196,12 +1192,12 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
       return { rows, names, books, me: await meName(req, handle, entity) };
     });
     const rail = require('../lib/rail'),
-      lvl = rail.byLevel(levelOf(req), 'ask');
+      askBlock = rail.byLevel(levelOf(req), 'ask');
     const parties = [...out.names.values()]
       .filter((item) => item.on_rail)
       .map((item) => ({ party_id: item.party_id, name: item.nickname || item.name || null }));
     /* ⚠️ `rail_chits`, never `chits`: the web's api() collapses a `chits` array and would drop parties / may (core.js unwrap) */
-    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: lvl ? { ok: false, why: lvl, say: R.say(lvl) } : { ok: true } } });
+    res.json({ currency: curOf(req), from, to, me: out.me, rail_chits: require('../lib/bank-open').railChitsOf(req, out.rows), parties, books: out.books, may: { ask: askBlock ? { ok: false, why: askBlock, say: R.say(askBlock) } : { ok: true } } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1537,92 +1533,30 @@ router.get('/cheques', auth, moneyReader, on, ...checked('GET /cheques'), async 
   try {
     const e = ctx(req),
       all = textOf(req.query.all, { trim: false }) === '1',
-      T = require('../lib/finance-terms'),
-      may = isOwner(req);
-    const mig = await T.migrated();
-    const out = await withEntity(e, async (h) => {
-      const rows = await S.cheques(h, e, all, 200);
-      const remind = T.pdcRemind(mig ? await T.shopTerms(h, e) : {});
-      const pids = Array.from(new Set(rows.map((item) => String(item.party_id))));
-      const names = await partyNames(h, e, pids),
-        chart = await S.accounts(h, e),
-        R = booksEngines.receivables(),
-        kept = new Map(),
-        day = today(req);
-      /* PERF1: every listed party's items on each control account in ONE read per account (≤ 2) — it was one read per party inside the loop (N+1) */
-      for (const role of ['debtors', 'creditors']) {
-        const a = chart.find((x) => x.role === role),
-          ids = Array.from(new Set(rows.filter((item) => (item.direction === 'in') === (role === 'debtors')).map((item) => String(item.party_id))));
-        if (!a || !ids.length) continue;
-        ids.forEach((pid) => kept.set(pid + '|' + a.account_id, []));
-        (await S.items(h, e, ids, a.account_id)).forEach((item) => {
-          const k = String(item.party_id) + '|' + a.account_id;
-          if (kept.has(k)) kept.get(k).push(booksEngines.itemOf(item));
-        });
-      }
-      const list = [];
-      /* the engine's credit shape ({ id, amount, cheque: { no, date, status } }) from the same rows; the amount back from the row by id, so no second rounding */
-      const byId = new Map(rows.map((item) => [String(item.payment_id), item]));
-      const pdc = (
-        R.pdcReminders(
-          rows
-            .filter((item) => item.direction === 'in')
-            .map((item) => ({
-              id: String(item.payment_id),
-              amount: Number(item.amount_minor),
-              cheque: { no: item.cheque_no || null, date: booksEngines.ymd(item.cheque_date), status: item.status || 'received' }
-            })),
-          day,
-          { on: remind.on, lead_days: remind.lead_days }
-        ) || []
-      ).map((item) => {
-        const c = byId.get(String(item.credit)) || {};
-        return { payment_id: item.credit, cheque_no: item.no, cheque_date: item.date, amount_minor: Number(c.amount_minor || 0), state: item.state };
-      });
-      for (const c of rows) {
-        const a = chart.find((x) => x.role === (c.direction === 'in' ? 'debtors' : 'creditors'));
-        const k = c.party_id + '|' + (a ? a.account_id : '');
-        if (!kept.has(k)) kept.set(k, []);
-        const next = ['deposited', 'cleared', 'bounced'].filter((to) => {
-          try {
-            R.itemsOfCheque(kept.get(k), 'pay:' + c.payment_id, to, day);
-            return true;
-          } catch (notNext) {
-            logger.fellBack('books cheques: not a next step for this cheque — not offered', notNext, 'debug');
-            return false;
-          }
-        });
-        const p = names.get(String(c.party_id)) || {};
-        list.push({
-          payment_id: c.payment_id,
-          party_id: c.party_id,
-          party_no: p.party_no || null,
-          name: p.nickname || p.name || null,
-          direction: c.direction,
-          amount_minor: Number(c.amount_minor),
-          currency: c.currency,
-          reference: c.reference || null,
-          cheque_no: c.cheque_no || null,
-          cheque_bank: c.cheque_bank || null,
-          cheque_date: booksEngines.ymd(c.cheque_date),
-          received_at: booksEngines.ymd(c.received_at),
-          status: c.status || 'received',
-          next
-        });
-      }
-      return { list, pdc, remind, day };
+      terms = require('../lib/finance-terms'),
+      ownerMay = isOwner(req),
+      paging = pageLimit.firstPageOf(req.query, 200, 200); /* nothing asked = ONE page of 200 (the server maximum), as the list always was; the answer says total, page, limit, next */
+    const migrated = await terms.migrated();
+    const out = await withEntity(e, async (handle) => {
+      const read = await S.chequesPage(handle, e, all, paging.limit, null, paging.offset),
+        rows = read.rows;
+      const remind = terms.pdcRemind(migrated ? await terms.shopTerms(handle, e) : {});
+      const { list, pdc } = await require('../lib/books-cheques-list').chequeListOf(handle, e, rows, { remind, day: today(req) }); /* the rows of the page: names, the engine's next steps, the post-dated reminders */
+      return { list, pdc, remind, day: today(req), total: read.total };
     });
     res.json(await forBooksDoor(req, e, 'cheques', {
       currency: curOf(req),
       asOf: out.day,
       cheques: out.list,
+      ...pageLimit.pageOut('cheques', out.list, paging, out.total), /* total · page · limit (+ capped when ?limit was past the maximum) beside the list; `next` is the ?page= that follows */
+      next: paging.offset + out.list.length < out.total ? paging.page + 1 : null,
       pdc_reminders: out.pdc,
       remind: {
         on: out.remind.on,
         lead_days: out.remind.lead_days,
         from: out.remind.from,
-        may_set: may,
-        why_not: may ? null : 'Only the owner may set the reminder.'
+        may_set: ownerMay,
+        why_not: ownerMay ? null : 'Only the owner may set the reminder.'
       }
     }));
   } catch (err) {
@@ -1705,7 +1639,7 @@ router.get('/events', auth, noKey, on, ...checked('GET /events'), async (req, re
 router.post('/preview', auth, noKey, on, ...checked('POST /preview'), async (req, res) => {
   try {
     const out = await manualBook().preview(ctx(req), req.books, req.body || {}, { owner: isOwner(req) || isInHouseAccountant(req) /* W25: the same seats POST /events lets post, so the first step tells the truth */, by: byOf(req) });
-    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate });
+    res.json({ ok: out.ok, kind: out.kind, voucher: out.voucher, date: out.date, lines: out.lines, balanced: out.balanced, totals: out.totals, credit: out.credit, bill: out.bill, place_of_supply: out.place_of_supply, payee_id: out.payee_id, flags: out.flags, refusals: out.refusals, code: out.code, needs: out.needs || null, duplicate: out.duplicate });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1716,7 +1650,7 @@ router.post('/events', auth, noKey, ownerOrAccountant, on, ...checked('POST /eve
   try {
     const out = await manualBook().post(ctx(req), req.books, req.body || {}, byOf(req));
     const kept = await require('../lib/books-tax-invoice-mark').recordHeld(req, [{ word: (req.body || {}).tax_invoice, out }]); /* W-42: the owner's word that the tax invoice is held is kept (who, when); said in the note when it is not */
-    res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
+    res.json({ kind: out.kind, ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, place_of_supply: out.place_of_supply, payee_id: out.payee_id, note: kept.said ? [out.note, kept.said].filter(Boolean).join(' ') : out.note, warnings: out.warnings });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
