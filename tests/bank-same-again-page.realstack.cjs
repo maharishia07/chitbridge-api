@@ -7,6 +7,7 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  * HAND-COMPUTED (AUD, minor units): customer C owes nothing; the bank statement has ONE line, 500.00 in from C.
  *   A  a hand receipt of 500.00 to the BANK; the line is posted by the page: the books ask (nothing added, asking 1, no second row), onBank true. "Same money": nothing posted, books bank 500.00 = the statement, difference 0, ONE payment row.
  *   B  the same, then "A second payment": the page resends with the seen code and the same client_ref: ONE more row, TWO in all, books bank 1,000.00.
+ *   K  the engine ties the line to the KNOWN customer (needs you): the page draws "Use this party", the press (resolveLine) takes it, the books ask for the BANK hand receipt of 500.00, "Same money" posts nothing, ONE row (BANK-KNOWN-PARTY-1, web #1223).
  *   C  a hand receipt of 500.00 as CASH: the page is asked, onBank false, "Same money" is refused, the line stays open; books bank 0.00, cash 500.00 (the difference of 500.00 stays and is shown).
  * Sign-in is a stand-in as tests/bank-same-again.realstack.cjs. Throwaway database only. Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/bank-same-again-page.realstack.cjs
  * CARD      16-finance/bank-reconciliation-and-bank-rail
@@ -35,7 +36,7 @@ const fakeAuth = async (req, res, next) => {
 fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.identity_id;
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = 13;
+const EXPECTED = 19;
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 900) : '')); } };
 const RUN = 'sp' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -63,6 +64,12 @@ async function main() {
   const pub = (rel) => path.join(WEB, rel);
   require(pub('app/shop-time.js'));
   const PRE = require(pub('app/bank-preview.js')), POST = require(pub('app/cap-bank-post.js'));
+  /* the page's own party box for one line (bank-preview-ui-parts.js), painted with stand-in globals for the browser's esc / tx */
+  globalThis.esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  globalThis.tx = (s) => s;
+  globalThis.CBBankPreview = { looksLike: () => '', sentenceOf: () => '', dateText: (d) => d, NEEDS_WORDS: {}, STATE_WORDS: {}, asWritten: () => 'Customer C' };
+  const PARTS = require(pub('app/bank-preview-ui-parts.js'));
+  const partyBoxOf = (ctl, item) => { const ctx = { cfg: { controller: () => ctl, currency: 'AUD' }, escapeHtml: globalThis.esc, dataKey: (k) => k, amountText: String, tag: (a, b) => b }; PARTS.build(ctx); return ctx.partyBox(item); };
   const closingOf = async (who, code) => {
     const b = (await call(who, 'GET', '/api/books/ledger/' + code)).body || {};
     return Number(b.closing_minor != null ? b.closing_minor : (b.balance_minor != null ? b.balance_minor : (b.closing && b.closing.balance_minor)));
@@ -73,7 +80,7 @@ async function main() {
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
-    for (const [tag, mode] of [['b', 'bank'], ['c', 'cash']]) {
+    for (const [tag, mode, known] of [['b', 'bank'], ['c', 'cash'], ['k', 'bank', true]]) {
       const M = await business(tag), C = await business('c' + tag);
       await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'AU', particulars: { period: 'quarterly', basis: 'cash' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
       await withEntity(M.id, (h) => h.query("INSERT INTO customer_list (owner_entity_id, customer_identity_id, customer_type, nickname, added_via) VALUES ($1, $2, 'entity', $3, 'manual')", [M.id, C.id, 'Customer C']));
@@ -94,6 +101,8 @@ async function main() {
         if (r.status >= 300) { const failure = new Error((r.body && (r.body.message || r.body.error)) || 'refused'); failure.status = r.status; failure.data = r.body; throw failure; }
         return r.body;
       };
+      let resolvedKnown = false; /* the KNOWN-party line: the engine already tied the line to the customer, so it needs you until the page's "Use this party" press (resolveLine) */
+      const knownParty = { status: 'existing', id: C.id, name: 'Customer C', kind: 'customer' };
       const engine = {
         recon: {
           parse: () => ({ ok: true, lines: LINES, warnings: [], skipped: [], opening_minor: 0, closing_minor: 0 }),
@@ -101,10 +110,10 @@ async function main() {
           nearMatches: () => ({}),
           suggest: (line) => ({ event: { type: 'payment_received', date: line.date, amount: line.credit_minor / 100, party: C.id }, amount_minor: line.credit_minor, open_bills: [] })
         },
-        entry: { resolve: () => ({ ok: true }) },
+        entry: { resolve: (line) => (known ? ((resolvedKnown = true), { ok: true, event: { type: 'payment_received', date: line.date, amount: line.credit_minor / 100, party: C.id }, amount_minor: line.credit_minor, open_bills: [] }) : { ok: true }) },
         project: {
           refsOf: () => REFS,
-          project: (lines) => ({ ok: true, currency: 'AUD', lines: lines.map((l, i) => ({ i, state: 'proposed', ready: true, blockers: [], ref: REFS[i], entry: { lines: [] }, party: null, tax: null })), ledger: [], brs: null, totals: { entries: 1, in: money(50000), out: money(0), tax: money(0), from: day, to: day }, counts: { lines: 1, in_books: 0, proposed: 1, ready: 1, needs_you: 0 }, parties_to_create: [] })
+          project: (lines) => ({ ok: true, currency: 'AUD', lines: lines.map((l, i) => ({ i, state: known && !resolvedKnown ? 'needs_you' : 'proposed', ready: !known || resolvedKnown, blockers: [], ref: REFS[i], entry: { lines: [] }, party: known ? knownParty : null, tax: null })), ledger: [], brs: null, totals: { entries: 1, in: money(50000), out: money(0), tax: money(0), from: day, to: day }, counts: { lines: 1, in_books: 0, proposed: 1, ready: 1, needs_you: 0 }, parties_to_create: [] })
         }
       };
       const open = () => {
@@ -113,11 +122,18 @@ async function main() {
         return ctl;
       };
       const ctl = open();
+      if (known) {
+        const keyK = ctl.view().items[0].key;
+        ok('k the line needs you and the page draws the "Use this party" door for the known customer', ctl.view().items[0].state === 'needs_you' && /data-act="resolve"[^>]*>Use this party</.test(partyBoxOf(ctl, ctl.view().items[0])), partyBoxOf(ctl, ctl.view().items[0]));
+        ok('k the press (resolveLine, the same act) takes the line as the known customer', ctl.resolveLine(keyK).ok === true && ctl.view().items[0].state !== 'needs_you', JSON.stringify(ctl.view().items[0].state));
+      }
       const done = await ctl.postReady();
       const key = ctl.view().items[0].key, asked = ctl.view().results[key];
       ok(tag + ' the page is asked: nothing added, asking 1, no second row', done.added === 0 && done.asking === 1 && (await rowsOf()) === 1, JSON.stringify([done, await rowsOf()]));
       ok(tag + ' the question says ' + (mode === 'bank' ? 'the hand receipt IS on this bank ledger (onBank true)' : 'the hand receipt is NOT on the bank (onBank false)'), asked && asked.needs === 'same_again' && asked.onBank === (mode === 'bank'), JSON.stringify(asked));
-      if (mode === 'bank') {
+      if (known) {
+        ok('k "Same money" posts nothing and names the entry, ONE row', ctl.sameMoney(key).ok === true && (await rowsOf()) === 1 && /Already recorded as/.test(String(ctl.view().results[key].why)), JSON.stringify(ctl.view().results[key]));
+      } else if (mode === 'bank') {
         ok('b "Same money" posts nothing and names the entry', ctl.sameMoney(key).ok === true && (await rowsOf()) === 1 && /Already recorded as/.test(String(ctl.view().results[key].why)), JSON.stringify(ctl.view().results[key]));
         ok('b the sign-off: books bank 500.00 against a statement of 500.00, difference 0', (await closingOf(own, bankA.code)) === 50000, String(await closingOf(own, bankA.code)));
         const again = open();
