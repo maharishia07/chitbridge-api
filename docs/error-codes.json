@@ -3077,7 +3077,6 @@
    "since": "2026-11-14",
    "raised_by": [
     "GET /api/books-grants",
-    "GET /api/books-grants/log",
     "GET /api/books-grants/practice",
     "GET /api/books/daybook",
     "GET /api/flags",
@@ -4315,6 +4314,7 @@
     "POST /api/books/backfill",
     "POST /api/books/check",
     "POST /api/books/enable",
+    "POST /api/books/gst/close",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -5301,6 +5301,7 @@
     "GET /api/books/pl",
     "GET /api/books/suspense/items",
     "GET /api/books/trial-balance",
+    "GET /api/chits/:chit_id",
     "PATCH /api/products/:id",
     "POST /api/chits/:chit_id/amend",
     "POST /api/chits/:chit_id/reprice",
@@ -5927,6 +5928,7 @@
     "POST /api/books/backfill",
     "POST /api/books/check",
     "POST /api/books/enable",
+    "POST /api/books/gst/close",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -6184,6 +6186,7 @@
     "POST /api/books/backfill",
     "POST /api/books/check",
     "POST /api/books/enable",
+    "POST /api/books/gst/close",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -6285,6 +6288,7 @@
     "POST /api/books/backfill",
     "POST /api/books/check",
     "POST /api/books/enable",
+    "POST /api/books/gst/close",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -6396,6 +6400,7 @@
     "POST /api/books/backfill",
     "POST /api/books/check",
     "POST /api/books/enable",
+    "POST /api/books/gst/close",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -6436,6 +6441,7 @@
     "POST /api/books/backfill",
     "POST /api/books/check",
     "POST /api/books/enable",
+    "POST /api/books/gst/close",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -6620,6 +6626,7 @@
    "owner_area": "books",
    "since": "2026-11-17",
    "raised_by": [
+    "GET /api/books-grants/log",
     "GET /api/books/bank/statement-files"
    ]
   },
@@ -7684,11 +7691,11 @@
    "code": "EVENT_REF_REUSED",
    "status": "409",
    "title": "Reference already used",
-   "shopkeeper": "That reference was already used for a different entry, so nothing was posted.",
-   "hint": "Send a new reference for a new entry.",
+   "shopkeeper": "That reference is already in the books with different details, so nothing was posted this time.",
+   "hint": "Open the earlier record and check it first. Change it only if it is wrong. A bank line already added and then reversed cannot be added again from the bank page yet: record the payment under Receivables or Payables.",
    "fix": {
-    "action": "fix-field",
-    "label": "Send a new reference"
+    "action": "open-blocker",
+    "label": "Check the earlier record"
    },
    "owner_area": "accounting",
    "since": "2026-11-20",
@@ -9428,6 +9435,7 @@
     "GET /api/relationships/suppliers/availability",
     "GET /api/repeat",
     "GET /api/repeat/:id",
+    "GET /api/session/lock",
     "GET /api/signin/devices",
     "GET /api/signin/provider/links",
     "GET /api/signin/sessions",
@@ -9707,6 +9715,9 @@
     "POST /api/repeat/:id/skip",
     "POST /api/repeat/sweep",
     "POST /api/schemas/create-default",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/ask",
     "POST /api/signin/logout",
     "POST /api/signin/pin",
@@ -9790,6 +9801,7 @@
     "PUT /api/products/:id/availability",
     "PUT /api/products/:id/status",
     "PUT /api/quick-keys/screen-config/default",
+    "PUT /api/session/pin",
     "PUT /api/testing/cmdb/:ci"
    ]
   },
@@ -10030,7 +10042,9 @@
    "owner_area": "accounting",
    "since": "2026-11-07",
    "raised_by": [
-    "POST /api/chits/:chit_id/amend"
+    "GET /api/chits/:chit_id",
+    "POST /api/chits/:chit_id/amend",
+    "POST /api/chits/:chit_id/reprice"
    ]
   },
   {
@@ -11755,6 +11769,7 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch",
+    "POST /api/books/gst/close",
     "POST /api/books/outbox/retry",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
@@ -12656,6 +12671,7 @@
     "GET /api/repeat",
     "GET /api/repeat/:id",
     "GET /api/service/:chit_id",
+    "GET /api/session/lock",
     "GET /api/signin/devices",
     "GET /api/signin/sessions",
     "GET /api/simulator/content",
@@ -12955,6 +12971,9 @@
     "POST /api/service/:chit_id/pause/:pause_id/end",
     "POST /api/service/:chit_id/resolve",
     "POST /api/service/:chit_id/respond",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/ask",
     "POST /api/signin/logout",
     "POST /api/signin/pin",
@@ -13036,6 +13055,7 @@
     "PUT /api/products/:id/status",
     "PUT /api/quick-keys/screen-config/default",
     "PUT /api/service/:chit_id",
+    "PUT /api/session/pin",
     "PUT /api/testing/cmdb/:ci"
    ]
   },
@@ -13131,6 +13151,9 @@
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/signin/provider/:key/callback",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/ask",
     "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
@@ -13138,7 +13161,8 @@
     "POST /api/signin/provider/handoff",
     "POST /api/signin/provider/link/finish",
     "POST /api/signin/provider/link/start",
-    "POST /api/signin/verify"
+    "POST /api/signin/verify",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -13801,6 +13825,20 @@
    ]
   },
   {
+   "code": "NO_PIN",
+   "status": "409",
+   "title": "No lock PIN yet",
+   "shopkeeper": "There is no lock PIN yet. Set one in Settings, Security.",
+   "hint": "Set a lock PIN in Settings, Security.",
+   "owner_area": "screen-lock",
+   "since": "2026-12-11",
+   "raised_by": [
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
+    "PUT /api/session/pin"
+   ]
+  },
+  {
    "code": "NO_PIN_SET",
    "status": "400",
    "title": "No PIN set",
@@ -14193,10 +14231,12 @@
     "POST /api/connectors/ingest",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/identity/documents/:scheme/verify",
+    "POST /api/session/pin/remove",
     "POST /api/signin/provider/link/start",
     "POST /api/signin/verify",
     "PUT /api/actors/change-pin",
-    "PUT /api/identity/documents/:scheme"
+    "PUT /api/identity/documents/:scheme",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14216,10 +14256,12 @@
     "POST /api/connectors/:actorId/regenerate-key",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/identity/documents/:scheme/verify",
+    "POST /api/session/pin/remove",
     "POST /api/signin/provider/link/start",
     "POST /api/signin/verify",
     "PUT /api/actors/change-pin",
-    "PUT /api/identity/documents/:scheme"
+    "PUT /api/identity/documents/:scheme",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14232,9 +14274,11 @@
    "since": "2026-11-07",
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
+    "POST /api/session/pin/remove",
     "POST /api/signin/provider/link/start",
     "POST /api/signin/verify",
-    "PUT /api/actors/change-pin"
+    "PUT /api/actors/change-pin",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14256,10 +14300,12 @@
     "POST /api/connectors/ingest",
     "POST /api/identity/documents/:scheme/code",
     "POST /api/identity/documents/:scheme/verify",
+    "POST /api/session/pin/remove",
     "POST /api/signin/provider/link/start",
     "POST /api/signin/verify",
     "PUT /api/actors/change-pin",
-    "PUT /api/identity/documents/:scheme"
+    "PUT /api/identity/documents/:scheme",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14356,6 +14402,7 @@
     "GET /api/entities/policy",
     "GET /api/keys",
     "GET /api/network-design/availability",
+    "GET /api/session/lock",
     "GET /api/signin/sessions",
     "PATCH /api/actors/:id",
     "PATCH /api/books-grants/:id",
@@ -14431,6 +14478,9 @@
     "POST /api/network-offers/catalogue/price",
     "POST /api/network-offers/catalogue/publish",
     "POST /api/relationships/suppliers",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/sessions/revoke",
     "POST /api/till/enrol",
     "POST /api/till/pair",
@@ -14449,7 +14499,8 @@
     "PUT /api/governance/country-setup",
     "PUT /api/governance/profile/vault",
     "PUT /api/network-design",
-    "PUT /api/network-offers/policy"
+    "PUT /api/network-offers/policy",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14569,6 +14620,32 @@
    },
    "owner_area": "books",
    "since": "2026-12-05",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
+   "code": "PARTY_STATE_MISSING",
+   "status": "422",
+   "title": "Choose the state",
+   "shopkeeper": "We do not know this customer's state, so we cannot tell whether the tax is CGST and SGST or IGST.",
+   "hint": "Choose the customer's state and save the invoice again; it is kept on the customer, so you are asked once.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Choose the customer's state"
+   },
+   "owner_area": "books",
+   "since": "2026-12-11",
    "raised_by": [
     "PATCH /api/books/recurring/:id",
     "POST /api/books-actions",
@@ -14886,6 +14963,18 @@
    ]
   },
   {
+   "code": "PIN_HELD",
+   "status": "409",
+   "title": "Lock PIN already set",
+   "shopkeeper": "A lock PIN is already set. Change it with your current PIN.",
+   "hint": "Use Change PIN with your current PIN.",
+   "owner_area": "screen-lock",
+   "since": "2026-12-11",
+   "raised_by": [
+    "POST /api/session/pin"
+   ]
+  },
+  {
    "code": "PIN_INCORRECT",
    "status": "400",
    "title": "Current PIN is wrong",
@@ -14917,11 +15006,14 @@
     "PATCH /api/actors/:id",
     "POST /api/actors",
     "POST /api/actors/:id/otp",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/provider/link/start",
     "POST /api/signin/verify",
     "PUT /api/actors/:id/status",
     "PUT /api/actors/break",
-    "PUT /api/actors/change-pin"
+    "PUT /api/actors/change-pin",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -14934,9 +15026,30 @@
    "since": "2026-11-07",
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/provider/link/start",
     "POST /api/signin/verify",
-    "PUT /api/actors/change-pin"
+    "PUT /api/actors/change-pin",
+    "PUT /api/session/pin"
+   ]
+  },
+  {
+   "code": "PIN_WRONG",
+   "status": "400",
+   "title": "Lock PIN is wrong",
+   "shopkeeper": "That PIN is not right.",
+   "hint": "Type the lock PIN again; the tries left are said.",
+   "owner_area": "screen-lock",
+   "since": "2026-12-11",
+   "raised_by": [
+    "DELETE /api/signin/provider/links/:link_id",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
+    "POST /api/signin/provider/link/start",
+    "POST /api/signin/verify",
+    "PUT /api/actors/change-pin",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -15711,9 +15824,12 @@
     "POST /api/products/import",
     "POST /api/products/import/preflight",
     "POST /api/products/lists/adopt",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/handoff",
-    "POST /api/till/catalogue"
+    "POST /api/till/catalogue",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -18687,12 +18803,14 @@
     "POST /api/service/:chit_id/pause/:pause_id/end",
     "POST /api/service/:chit_id/resolve",
     "POST /api/service/:chit_id/respond",
+    "POST /api/session/pin",
     "POST /api/signin/ask",
     "POST /api/signin/logout",
     "POST /api/signin/renew",
     "POST /api/signin/sessions/revoke",
     "POST /api/signin/verify",
-    "PUT /api/service/:chit_id"
+    "PUT /api/service/:chit_id",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -18744,6 +18862,7 @@
     "POST /api/identity/documents/:scheme/verify",
     "POST /api/integrations/profile",
     "POST /api/network-design/reissue",
+    "POST /api/session/pin/remove",
     "POST /api/signin/ask",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/connect",
@@ -18755,7 +18874,8 @@
     "PUT /api/actors/:id/status",
     "PUT /api/actors/change-pin",
     "PUT /api/governance/profile/vault",
-    "PUT /api/identity/documents/:scheme"
+    "PUT /api/identity/documents/:scheme",
+    "PUT /api/session/pin"
    ]
   },
   {
@@ -18922,6 +19042,9 @@
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/signin/provider/:key/callback",
+    "POST /api/session/pin",
+    "POST /api/session/pin/remove",
+    "POST /api/session/unlock",
     "POST /api/signin/ask",
     "POST /api/signin/pin",
     "POST /api/signin/provider/choose",
@@ -18929,7 +19052,8 @@
     "POST /api/signin/provider/handoff",
     "POST /api/signin/provider/link/finish",
     "POST /api/signin/provider/link/start",
-    "POST /api/signin/verify"
+    "POST /api/signin/verify",
+    "PUT /api/session/pin"
    ]
   },
   {

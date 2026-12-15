@@ -57,6 +57,30 @@ const { RUN, newShop, sale, same } = require('./lib/books-realdb.cjs');
       expect(got.payable === 9500, 'gstPayableAt is ' + got.payable + ', hand-computed 9500 (output 10000 less input credit 500)');
       expect(got.still === got.payable, 'gstStillToPay ' + got.still + ' vs gstPayableAt ' + got.payable);
     });
+    await kase('LM-5', 'ACC-515 AU CASH shop, 30 Sep 2026, hand case: D A$1,100.00 invoiced 10 Sep paid 15 Sep (GST 100.00 attributed in Sep), E A$1,100.00 invoiced 20 Sep paid 12 Oct (GST 100.00 NOT attributed in Sep) -> cash still to pay 10000, the plain ledger balance is 20000; the FALLBACK (close forced unreadable) equals the close figure; an engine that cannot answer refuses, never reads the ledger', async () => {
+      const cash = await freshShop(RUN + 'c', 'Still owed cash', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, particulars: { basis: 'cash' } });
+      ok(await j('/api/books/enable', { method: 'POST', token: cash.token }), 'books on (cash)');
+      const cust = ok(await j('/api/relationships/customers', { method: 'POST', token: cash.token, body: { name: 'Cash customer ' + RUN } }), 'customer').b.customer.customer_identity_id;
+      const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + tag;
+      for (const [tag, day] of [['0051', '2026-09-10'], ['0052', '2026-09-20']]) {
+        const sold = await Books.postEntry(null, cash.entity, { type: 'sale_bill', date: day, currency: 'AUD', party: cust, source_chit_id: chit(tag), by_rate: [{ rate: 10, taxable: 1000, gst: 100 }], paid: {}, round_off: 0, source_ref: 'bill:' + RUN + ':c' + tag });
+        expect(sold && !sold.refused && !sold.error, 'sale not posted: ' + JSON.stringify(sold).slice(0, 300));
+      }
+      const pay = (when, ref) => j('/api/books/payments', { method: 'POST', token: cash.token, body: { party_id: cust, direction: 'in', amount_minor: 110000, currency: 'AUD', mode: 'bank', allocate: 'oldest_first', received_at: when, client_ref: RUN + ref, acknowledge: true } });
+      ok(await pay('2026-09-15', 'p1'), 'D paid 15 Sep'); ok(await pay('2026-10-12', 'p2'), 'E paid 12 Oct');
+      const { withEntity } = require('../db'), Period = require('../lib/books-period'), StillOwed = require('../lib/books-still-owed'), TaxBasis = require('../lib/books-return-tax-basis');
+      const shop = { country: 'AU', currency: 'AUD' }, pack = Books.packOf(shop), month = { fy: '2026-27', period: 3, start: '2026-09-01', end: '2026-09-30' };
+      const read = (fallback) => withEntity(cash.entity, async (handle) => {
+        const real = Period.gstStillOwed;
+        if (fallback) Period.gstStillOwed = async () => { throw new Error('forced: the close cannot be read'); };
+        try { return await StillOwed.gstStillToPay(handle, cash.entity, shop, pack, month, '2026-09-30'); } finally { Period.gstStillOwed = real; }
+      });
+      const viaClose = await read(false), viaFallback = await read(true);
+      expect(viaClose === 10000 && viaFallback === 10000, 'close ' + viaClose + ' fallback ' + viaFallback + ', hand 10000 (ledger balance would be 20000)');
+      expect(viaFallback === viaClose, 'two carried totals: fallback ' + viaFallback + ' vs close ' + viaClose);
+      const refused = await withEntity(cash.entity, async (handle) => { const real = require('../lib/books-cash-docs').cashInputs; require('../lib/books-cash-docs').cashInputs = async () => ({ documents: [], allocations: [] }); const failing = Object.assign({}, pack, { returns: Object.assign({}, pack.returns, { basis: Object.assign({}, pack.returns.basis, { pending: () => ({ ok: false, why: 'forced engine refusal' }) }) }) }); try { return await TaxBasis.pendingFor(handle, cash.entity, failing, [{ head: 'gst', output: 'gst_collected', input: 'gst_paid' }], '2026-09-30'); } finally { require('../lib/books-cash-docs').cashInputs = real; } });
+      expect(refused && refused.refusal === 'forced engine refusal', 'an engine that cannot answer on a cash shop gives a refusal, not null: ' + JSON.stringify(refused));
+    });
   } finally { await pg.end(); }
   finish('books-ledger-months', process.env.LM_JSON);
 })().catch((e) => { console.error('FAIL ' + (e && e.stack || e)); process.exit(1); });

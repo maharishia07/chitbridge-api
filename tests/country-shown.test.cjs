@@ -58,7 +58,7 @@ const valOf = (q, col) => { const v = (/VALUES \(([^)]*)\)/.exec(q.sql) || [])[1
 const sentenceOf = (body) => String((body && (body.message || body.detail)) || '');
 
 /** the guard: the api files (lib, routes, middleware, server.js; vendored *.browser.js left out) that build a list of countries from the packs, outside the allowed readers */
-const READERS = ['lib/country-setup.js', 'lib/country-shown.js', 'lib/tax-shelf.js'];
+const READERS = ['lib/country-setup.js', 'lib/country-shown.js', 'lib/tax-shelf.js', 'lib/books-pl-class.js']; /* books-pl-class reads every pack and version for its P&L line labels (a statement-line set, never a country list shown to anyone) */
 const BUILDS_A_LIST = /regulation['")\]]*\)?\s*\.list\s*\(|\bCS\.countries\s*\(|country-setup['"]\)\.countries\s*\(/;
 function listBuilders(files) {
   return files.filter((f) => !/\.browser\.js$/.test(f.rel) && READERS.indexOf(f.rel) < 0 && BUILDS_A_LIST.test(f.text)).map((f) => f.rel);

@@ -26,6 +26,9 @@ eq('rise_good by nature on its normal side: asset +1, income +1, expense -1, lia
 eq('a contra is neutral: sales returns (a debit balance in income) 0, accumulated depreciation (a credit balance in assets) 0, a debit balance in a liability 0', [Tb.riseGoodOf('income', 232273), Tb.riseGoodOf('asset', -90000), Tb.riseGoodOf('liability', 100)], [0, 0, 0]);
 eq('a cost with a credit balance (a refund) is neutral too; a nil balance takes its nature', [Tb.riseGoodOf('expense', -100), Tb.riseGoodOf('income', 0), Tb.riseGoodOf('expense', 0)], [0, 1, -1]);
 eq('a nature the table does not hold is neutral, never guessed', [Tb.riseGoodOf('mystery', 5), Tb.riseGoodOf(undefined, 5), Tb.riseGoodOf('constructor', 5)], [0, 0, 0]);
+/* 13 Dec: each line says its own side (direction) and whether it moved (moved), once, on the server (sideKeysOf); the web's tb-change.js sideOf was the first reader. A nil balance takes the side it sat on at the earlier day. */
+eq('sideKeysOf: debit side +1, credit side -1, a nil balance takes the earlier day side (prior -500 -> -1, +5 -> +1), nothing at all -> 0', [{ debit_minor: 900, credit_minor: 100 }, { debit_minor: 100, credit_minor: 900 }, { debit_minor: 0, credit_minor: 0, prior_net_minor: -500 }, { debit_minor: 70, credit_minor: 70, prior_net_minor: 5 }, { debit_minor: 0, credit_minor: 0 }].map((item) => Tb.sideKeysOf(item).direction), [1, -1, -1, 1, 0]);
+eq('sideKeysOf: moved is change_minor not nil; absent, null and 0 are not moved', [{ change_minor: -1595000 }, { change_minor: 1 }, { change_minor: 0 }, { change_minor: null }, {}].map((item) => Tb.sideKeysOf(item).moved), [true, true, false, false, false]);
 eq('compare kinds: absent = last_year; a word not listed = null', [Tb.compareKindOf(undefined), Tb.compareKindOf('none'), Tb.compareKindOf('trend12'), Tb.compareKindOf('weekly')], ['last_year', 'none', 'trend12', null]);
 
 (async () => {
@@ -81,7 +84,11 @@ eq('compare kinds: absent = last_year; a word not listed = null', [Tb.compareKin
   const month = await call(port, '/api/books/trial-balance?compare=month_before&asOf=' + asOf);
   const cashMonth = by(month.body, 'cash');
   eq('month_before: compare names 2026-08-20; cash now +1,375,000 vs +1,320,000 + T2 (1,650,000) = +2,970,000', [month.body.compare, cashMonth.net_minor, cashMonth.prior_net_minor], [{ how: 'month', as_at: '2026-08-20' }, 1375000, 2970000]);
+  /* hand: cash 1,375,000 now against 2,970,000 a month before -> a debit balance that moved (-1,595,000); sales is a credit balance that moved */
+  eq('direction and moved on the month_before rows: cash +1 moved, sales -1 moved', [cashMonth.direction, cashMonth.moved, by(month.body, 'sales').direction, by(month.body, 'sales').moved], [1, true, -1, true]);
+  ok('every row: moved = its change_minor is not nil, and direction follows the sign of net_minor when the balance is not nil', month.body.rows.every((r) => r.moved === (Number(r.change_minor || 0) !== 0) && (r.net_minor === 0 || r.direction === Math.sign(r.net_minor))), JSON.stringify(month.body.rows.map((r) => [r.code, r.direction, r.moved, r.net_minor, r.change_minor])));
   const none = await call(port, '/api/books/trial-balance?compare=none&asOf=' + asOf);
+  ok('none: no earlier day was read, so no row moved, and every row still says its side', none.body.rows.every((r) => r.moved === false && [1, -1, 0].includes(r.direction)), JSON.stringify(none.body.rows.slice(0, 3)));
   ok('none: no earlier read, compare null, no prior keys', none.body.compare === null && none.body.rows.every((r) => !('prior_net_minor' in r)), JSON.stringify(none.body.compare));
   const bad = await call(port, '/api/books/trial-balance?compare=weekly&asOf=' + asOf);
   ok('an unknown compare is refused in words with its code', bad.status === 400 && bad.body.code === 'COMPARE_UNKNOWN', JSON.stringify([bad.status, bad.body.code]));

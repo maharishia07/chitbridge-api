@@ -931,6 +931,10 @@
     "currency": "INR",
     "asOf": "2027-04-10",
     "cheques": [],
+    "total": 0,
+    "page": 1,
+    "limit": 200,
+    "next": null,
     "pdc_reminders": [],
     "remind": {
      "on": true,
@@ -1338,6 +1342,7 @@
       "party_id": "22222222-2222-4222-8222-222222222222",
       "side": "customer",
       "balance_minor": 118000,
+      "owes_now": true,
       "oldest_due": "2026-09-15",
       "disputed_minor": 0,
       "advance_minor": 0,
@@ -1438,6 +1443,7 @@
        "bills": [
         {
          "ref": "c0000000-0000-4000-8000-00000000000b",
+         "bill_no": null,
          "date": "2026-09-06",
          "due_date": "2026-10-06",
          "open_minor": 59000,
@@ -1534,6 +1540,24 @@
       "no_terms": 0,
       "overdue": 1,
       "overdue_minor": 59000
+     }
+    },
+    "side_groups": {
+     "rcv": {
+      "count": 1,
+      "total_minor": 118000
+     },
+     "cadv": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "adv": {
+      "count": 0,
+      "total_minor": 0
+     },
+     "pay": {
+      "count": 1,
+      "total_minor": -59000
      }
     },
     "aged_totals": {
@@ -1750,6 +1774,7 @@
     "events[].bill",
     "events[].fields",
     "events[].fields[].default",
+    "events[].fields[].default_needs_supplier_number",
     "events[].fields[].group",
     "events[].fields[].label",
     "events[].fields[].options",
@@ -2203,6 +2228,17 @@
     "code": "1300",
     "opening_minor": 118000,
     "closing_minor": 118000,
+    "payee_entries": [
+     {
+      "entry_id": "00000000-0000-4000-8000-000000000119",
+      "entry_no": "MJ/2026-27/000003",
+      "date": "2027-04-05",
+      "what": "Paid Rent",
+      "total_minor": 118000,
+      "reversed": false
+     }
+    ],
+    "payee_count": 1,
     "lines": [
      {
       "date": "2026-09-06",
@@ -2700,6 +2736,11 @@
      "currency": "AUD",
      "items": [],
      "more": 0,
+     "unlinked_refunds": {
+      "currency": "AUD",
+      "count": 0,
+      "tax_minor": 0
+     },
      "lost": {
       "currency": "AUD",
       "count": 0,
@@ -2858,6 +2899,8 @@
       "dr_minor": 118000,
       "cr_minor": 0,
       "net_minor": 118000,
+      "direction": 1,
+      "moved": true,
       "prior_net_minor": 100000,
       "change_minor": 18000,
       "change_bp": 1800,
@@ -3516,6 +3559,7 @@
     },
     "bills": {
      "n": 1,
+     "on_account": 0,
      "last_at": "2026-09-01T00:00:01.000Z"
     },
     "migrated": true,
@@ -5266,6 +5310,7 @@
    "status": 200,
    "example": {
     "kind": "expense",
+    "payee_id": null,
     "ok": true,
     "entry_id": "00000000-0000-4000-8000-000000000118",
     "entry_no": "MJ/2026-27/000002",
@@ -5276,7 +5321,10 @@
     "items": 0,
     "note": null
    },
-   "optional": []
+   "optional": [],
+   "also_optional": [
+    "payee_id"
+   ]
   },
   "POST /api/books/fx-rates": {
    "status": 201,
@@ -5372,6 +5420,11 @@
      "sgst_minor": 4500,
      "igst_minor": 0,
      "cess_minor": 0
+    },
+    "still_to_pay_rcm_minor": {
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
     },
     "still_to_pay_total_minor": 9000,
     "excess_paid_minor": {
@@ -5479,6 +5532,9 @@
      "gst_minor": 6000,
      "vat_minor": 4000
     },
+    "still_to_pay_rcm_minor": {
+     "vat": 2000
+    },
     "still_to_pay_total_minor": 6000,
     "excess_paid_minor": {
      "gst_minor": 0,
@@ -5520,7 +5576,8 @@
     "return_period.due_rule",
     "return_period.stagger",
     "still_to_pay_minor.gst_minor",
-    "still_to_pay_minor.vat_minor"
+    "still_to_pay_minor.vat_minor",
+    "still_to_pay_rcm_minor.vat"
    ]
   },
   "POST /api/books/gst/pay": {
@@ -6144,6 +6201,7 @@
    "example": {
     "ok": true,
     "kind": "expense",
+    "payee_id": null,
     "voucher": {
      "series": "MJ",
      "type": "Payment"
@@ -6178,7 +6236,8 @@
     "lines[].party"
    ],
    "also_optional": [
-    "lines[].party"
+    "lines[].party",
+    "payee_id"
    ]
   },
   "POST /api/books/recurring": {
@@ -6215,6 +6274,7 @@
    "example": {
     "posted": {
      "kind": "expense",
+     "payee_id": null,
      "ok": true,
      "entry_id": "00000000-0000-4000-8000-000000000135",
      "entry_no": "MJ/2027-28/000002",
@@ -6248,6 +6308,9 @@
     "date": "2027-04-01"
    },
    "optional": [],
+   "also_optional": [
+    "posted.payee_id"
+   ],
    "free": [
     "template.event"
    ]

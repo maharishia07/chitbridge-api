@@ -1,7 +1,7 @@
 {
   "$comment": "The engines this platform ADOPTS from chitbridge-engines â€” ONE PIN PER ENGINE, so a rollout moves one engine at a time. Change a pin, then run: node ../chitbridge-engines/tools/adopt.cjs . â€” never edit an adopted file.",
   "pins": {
-    "money": "1.110.0",
+    "money": "1.149.0",
     "tax-packs": "1.111.4",
     "tax-slab": "1.112.0",
     "tax": "1.111.4",
@@ -41,7 +41,7 @@
     "rail": "1.106.0",
     "workflow": "1.33.0",
     "pack-kit": "1.136.0",
-    "reg-in": "1.112.1",
+    "reg-in": "1.144.0",
     "reg-au-movein": "1.98.0",
     "reg-au": "1.143.0",
     "reg-au-v104": "1.128.0",
@@ -72,7 +72,8 @@
     "posting-pay-run": "1.139.0",
     "reg-au-v108": "1.136.0",
     "reg-au-v109": "1.143.0",
-    "reg-nz-movein": "1.136.0"
+    "reg-nz-movein": "1.136.0",
+    "money-line-total": "1.145.0"
   },
   "adopt": {
     "money": [
@@ -295,6 +296,9 @@
     ],
     "reg-nz-movein": [
       "lib/reg-nz-movein.js"
+    ],
+    "money-line-total": [
+      "lib/money-line-total.js"
     ]
   },
   "bundles": {
@@ -328,7 +332,7 @@
     ]
   },
   "sha256": {
-    "money": "0137a6afb47b46ceca304c687a3d3fc20fd60652719d02887abd9f2128219d39",
+    "money": "193c3de190eed8f145fb6d1105033b394a2ca894cb3508d3b88d8f5265750a9b",
     "tax-packs": "21c940119e567b2f5ede6b4369fd2ac2ee19524902f0ffcb296f2bdd590e399b",
     "tax-slab": "387e3756a90d9ec79fcfeb0477afc1699c6a2be7c08fc4aa47d37fa598906fd9",
     "tax": "98542ba9d5e13213a3061ee409ef1b42f090af5b2cd53521a26e3b7592463daa",
@@ -368,7 +372,7 @@
     "rail": "ca9c8686b54971f0709e28b3d62dc6d36b7e9aa0c429518e02f34140d3d63aa4",
     "workflow": "f8c7a43048bc1b8453a1c2ec43b6eed7f619feee4c67eaba046c6cea370f0a5b",
     "pack-kit": "d1fe18781e2f31894c1c7cb9d0a959c0c7f968a899870399ba9ccbd0e03756a8",
-    "reg-in": "f17a738ddc7ca1b0c5a2fffeff8399a1b91b1a36a30ec826c05b6ce073c26ac4",
+    "reg-in": "24793f5c025f8dee4d2a64dc9c8d838ae6510cdf3ba14c15dd43aadb8a1fcf02",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
     "reg-au": "5654596943291144df20b9b603638955417a590cf3360807217fe21cbf4c710b",
     "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
@@ -399,6 +403,7 @@
     "posting-pay-run": "d291a59bf0ced52ead862bf8e92850aa51e5a4dfdc10eb1514f7510ae52b648f",
     "reg-au-v108": "811c909a58486c47f4bb2d58c07740d368a4b9cb089b1892c87387a01d9ff8cc",
     "reg-au-v109": "a0836955306c65452ecff9e9cb15cbc53527026068da2cdbb7a50a24db11097e",
-    "reg-nz-movein": "1e41fc8b3a6934edf79bfb79ac647ba09fac7a9da05a939e7ba9b05298c79600"
+    "reg-nz-movein": "1e41fc8b3a6934edf79bfb79ac647ba09fac7a9da05a939e7ba9b05298c79600",
+    "money-line-total": "0772b201af558909e89504149b2c25fe32333643df09c2cc2f0aad1138cd1ddf"
   }
 }

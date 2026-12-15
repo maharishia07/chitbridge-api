@@ -359,7 +359,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | ERR | 500 | Something went wrong | Something went wrong on our side. Try again in a moment. | If it keeps happening, tell us the request id. | - | network | 2026-10-23 |
 | EVENTS_NOT_SIGNED_IN | 401 | Not signed in to live updates | Sign in to get live updates. | Sign in, then try again. | - | events | 2026-10-23 |
 | EVENTS_TICKET_REFUSED | 401 | Live updates link expired | The live-updates link has run out. Reload the page to connect again. | Reload the page. | - | events | 2026-10-23 |
-| EVENT_REF_REUSED | 409 | Reference already used | That reference was already used for a different entry, so nothing was posted. | Send a new reference for a new entry. | action:fix-field ~ Send a new reference | accounting | 2026-11-20 |
+| EVENT_REF_REUSED | 409 | Reference already used | That reference is already in the books with different details, so nothing was posted this time. | Open the earlier record and check it first. Change it only if it is wrong. A bank line already added and then reversed cannot be added again from the bank page yet: record the payment under Receivables or Payables. | action:open-blocker ~ Check the earlier record | accounting | 2026-11-20 |
 | EXISTS | 409 | Already asked or connected | You have already asked, or are already connected. | Open the connection to see where it stands. | - | network | 2026-10-23 |
 | FILE_EMPTY | 400 | File is empty | The file is empty. | Pick the statement file again. | action:fix-field ~ Pick the statement file again | books | 2026-11-17 |
 | FILE_NAME_NEEDED | 400 | File name needed | Give the file a name of 1 to 200 characters. | Name the file and send it again. | action:fix-field ~ Name the file | books | 2026-11-17 |
@@ -642,6 +642,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PARENT_NOT_FOUND | 404 | Network not found | We could not find that network. | Check its handle and try again. | - | network | 2026-10-23 |
 | PARTY_CONTACT_NOT_YOURS | 403 | Their contact, not yours | That is their own ChitBridge business, so their phone and e-mail are theirs to change. | Ask them to change it on their side. | none | relationships | 2026-10-25 |
 | PARTY_ON_RAIL | 422 | Send it instead | This customer is connected to you on ChitBridge, so the invoice is sent to them, not typed in. | Send the invoice to them, so they get it as a bill and both books agree. | action:fix-field ~ Send the invoice to them | books | 2026-12-05 |
+| PARTY_STATE_MISSING | 422 | Choose the state | We do not know this customer's state, so we cannot tell whether the tax is CGST and SGST or IGST. | Choose the customer's state and save the invoice again; it is kept on the customer, so you are asked once. | action:fix-field ~ Choose the customer's state | books | 2026-12-11 |
 | PAYMENT_ABOVE_QUOTE | 422 | DEPRECATED 2026-10-29 (FIN-53): Above the quoted amount | No longer answered: money above what a bill owes is the books' one question (409 ALREADY_PAID, "More than is owed"), confirmed once as an advance. | Nothing to do; an old client reading this code should ask the 409's warnings instead. | - | chits | 2026-10-23 |
 | PAYMENT_TENDER_ON_BILL | 422 | The tender is on the bill | This bill carries its own payment, so it cannot be marked paid here. | Record money received later at the counter, against the bill. | - | chits | 2026-10-23 |
 | PENETRATION_STORE_MISSING | 503 | Reach figures not ready | Penetration figures arrive after the next update. No penetration figures are shown meanwhile. | Try again after the next update. | - | assist | 2026-11-07 |
@@ -659,6 +660,9 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | PIN_ALREADY_SET | 409 | PIN already set | This person already has a PIN, so it cannot be set again this way. | Change it with the current PIN, or ask the owner to reset it. | - | signin | 2026-11-21 |
 | PIN_INCORRECT | 400 | Current PIN is wrong | The current PIN is not right. | Try again with your current PIN. | - | actors | 2026-10-23 |
 | PIN_LOCKED | 400 | PIN is locked | Your PIN is locked after too many wrong tries. | Ask your owner to reset it. | - | actors | 2026-11-06 |
+| NO_PIN | 409 | No lock PIN yet | There is no lock PIN yet. Set one in Settings, Security. | Set a lock PIN in Settings, Security. | - | screen-lock | 2026-12-11 |
+| PIN_HELD | 409 | Lock PIN already set | A lock PIN is already set. Change it with your current PIN. | Use Change PIN with your current PIN. | - | screen-lock | 2026-12-11 |
+| PIN_WRONG | 400 | Lock PIN is wrong | That PIN is not right. | Type the lock PIN again; the tries left are said. | - | screen-lock | 2026-12-11 |
 | PIN_REQUIRED | 400 | PIN needed | Enter your 4 digit PIN to sign in. | Type your PIN and sign in again. | - | signin | 2026-11-07 |
 | PLATFORM_BOUND | varies | Set by the platform | The platform sets this for every shop. | It cannot be changed here. | - | entities | 2026-10-22 |
 | POLICY_NOT_VALID | 400 | Policy not known | The policy must be opt_in or opt_out. | Pick one of the two. | - | network-offers | 2026-10-23 |

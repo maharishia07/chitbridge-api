@@ -511,11 +511,11 @@
     },
     "GET /api/books/events": {
       "file": "books.js",
-      "trips": 1,
+      "trips": 2,
       "wire": 3,
       "fired": true,
       "status": 422,
-      "basis": "live from sit-in 2026-11-06"
+      "basis": "live from sit-in 2026-11-06; ACC-514 11 Dec: +1 trip, the shop row (default-tax-rate.shopDefaultOf, one identities read for the starting tax), by reading the code - to be measured on sit-au"
     },
     "GET /api/books/fx-rates": {
       "file": "books.js",
@@ -2137,6 +2137,50 @@
       "fired": true,
       "status": 200,
       "registered_only": true
+    },
+    "GET /api/session/lock": {
+      "file": "screen-lock.js",
+      "trips": 2,
+      "wire": 2,
+      "fired": true,
+      "status": 200,
+      "registered_only": true
+    },
+    "POST /api/session/pin": {
+      "file": "screen-lock.js",
+      "trips": 6,
+      "wire": 6,
+      "fired": true,
+      "status": 400,
+      "registered_only": true,
+      "floor_is_cost": "ceiling read from the handler (row read, one update, one audit row, the session close): 6 statements at most; the stub answers a 4xx floor, so a live measure on sit-in is still to take"
+    },
+    "POST /api/session/pin/remove": {
+      "file": "screen-lock.js",
+      "trips": 6,
+      "wire": 6,
+      "fired": true,
+      "status": 409,
+      "registered_only": true,
+      "floor_is_cost": "ceiling read from the handler (row read, one update, one audit row, the session close): 6 statements at most; the stub answers a 4xx floor, so a live measure on sit-in is still to take"
+    },
+    "POST /api/session/unlock": {
+      "file": "screen-lock.js",
+      "trips": 6,
+      "wire": 6,
+      "fired": true,
+      "status": 409,
+      "registered_only": true,
+      "floor_is_cost": "ceiling read from the handler (row read, one update, one audit row, the session close): 6 statements at most; the stub answers a 4xx floor, so a live measure on sit-in is still to take"
+    },
+    "PUT /api/session/pin": {
+      "file": "screen-lock.js",
+      "trips": 6,
+      "wire": 6,
+      "fired": true,
+      "status": 409,
+      "registered_only": true,
+      "floor_is_cost": "ceiling read from the handler (row read, one update, one audit row, the session close): 6 statements at most; the stub answers a 4xx floor, so a live measure on sit-in is still to take"
     },
     "GET /api/signin/sessions": {
       "file": "signin.js",

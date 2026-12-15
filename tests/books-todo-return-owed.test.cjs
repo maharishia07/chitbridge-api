@@ -50,6 +50,8 @@ const rowOf = (country, pack) => owedLine.returnOwedLine({}, 'e1', { country }, 
   const periodText = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-period.js'), 'utf8'), stillText = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-still-owed.js'), 'utf8').split('\n').filter((l) => !/^\s*(\*|\/\*|\/\/)/.test(l)).join('\n');
   const readsBasis = (name) => { const at = periodText.indexOf('async function ' + name); return at >= 0 && periodText.slice(at, periodText.indexOf('\nasync function ', at + 20)).includes('pendingFor('); };
   ok('basis: the fallback of gstStillToPay asks gstPayableAt and the close (closeFigures) asks pendingFor too, so cash and accrual shops agree on both paths; no gstBalances or netOf in the still-owed file', readsBasis('gstPayableAt') && readsBasis('closeFigures') && /gstPayableAt/.test(stillText) && !/gstBalances|netOf|pendingFor/.test(stillText));
+  /* ACC-515: the fallback reads the balance ONLY through gstPayableAt (the cash basis's unattributed GST comes off via pendingFor, as in the close), never a Store ledger read, and names a refusal in the log */
+  ok('ACC-515: the fallback asks gstPayableAt, reads no ledger balance of its own, and logs the refusal words (at.why)', /periods\.gstPayableAt\(/.test(stillText) && !/Store\.(balances|balancesAt|ledger)/.test(stillText) && /at\.why/.test(stillText));
   console.log('\n' + (fail ? '  FAILED ' + fail : '  passed ' + pass) + ' · ' + (pass + fail) + ' checks\n');
   process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.error(e); process.exit(1); });

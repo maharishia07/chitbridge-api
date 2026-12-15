@@ -16,7 +16,7 @@ const stub = (rel, exports) => {
 };
 const OFFER = { id: 'o1', label: '10% Drinks', kind: 'percent_off', percent: 10, scope: 'line', applies_to: { category: 'Drinks' }, status: 'live' };
 stub('lib/catalogue-view.js', { liveOffers: async () => [OFFER] });
-stub('lib/customer-groups.js', { groupsOf: async () => [], offersFor: (all) => all });
+stub('lib/customer-groups.js', { groupsOf: async () => [], groupsFor: async () => [], offersFor: (all) => all });
 const { applyLiveOffers } = require('../lib/offers-live');
 const entity = { identity_id: 'e1', currency_code: 'INR' };
 const line = (d, extra) => Object.assign({ item_id: 'i1', sku: 'S1', price: 60, quantity: 3, total: 180, kind: 'finish', d }, extra || {});

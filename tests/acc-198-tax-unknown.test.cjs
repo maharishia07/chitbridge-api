@@ -55,7 +55,7 @@ const IN_UNREG = '11111111-3333-4111-8111-198198198198', IN_REG = '11111111-4444
   ROWS[IN_SHOP] = { country: 'IN', currency_code: 'INR', gstn: null, timezone: 'Asia/Kolkata', policy_flags: {} };
   GOV[IN_SHOP] = null;
   const prof = await CS.profile(X.db, IN_SHOP, { constitution: false }).catch((e) => ({ tax: 'threw: ' + e.message }));
-  eq('country-setup · a freshShop with no tax: the step reads registered null, never false', prof.tax, { registered: null, number: null, scheme: null });
+  eq('country-setup · a freshShop with no tax: the step reads registered null, never false', prof.tax, { registered: null, number: null, scheme: null, input_credit: null }); /* FIN-116: unknown stays unknown here too (null, never false) */
   eq('country-setup · registrationOfShop(freshShop) → unknown', await Promise.resolve(CS.registrationOfShop ? CS.registrationOfShop(IN_SHOP) : 'no reader').catch((e) => 'threw: ' + e.message), 'unknown');
 
   /* ── 2. tax-shelf ── */

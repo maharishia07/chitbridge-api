@@ -12,6 +12,7 @@
 const { frag, pick } = require('../lib/sql-frag'); /* a built SQL fragment is marked; a value is a $n parameter */
 const express = require('express');
 const cbLog = require('../lib/logger');
+const lineTotal = require('../lib/line-total');
 const { waiting } = require('../lib/not-migrated');
 const router = express.Router();
 const { safeErr } = require('../lib/respond');
@@ -194,8 +195,6 @@ router.param('raida_id', junkIdGuard(RAIDA_GONE));
 router.param('subject_id', junkIdGuard(SUBJECT_GONE));
 router.param('dispute_id', junkIdGuard(DISPUTE_GONE));
 
-
-
 // Run a b50/b51/b52 definer inside withEntity(caller); before the delivery layer is applied, run the legacy
 // direct-SQL fallback instead (fallback(db) receives the tx client). Keeps every crossing feature working
 // before/after the migration; once the fns exist the definer path wins, so writes cross safely + audited.
@@ -215,7 +214,6 @@ async function folderColReady() {
   }
   return _folderColReady;
 }
-
 
 // Connection check removed — existence check only
 // Sender can send to any entity that exists in the system
@@ -448,6 +446,7 @@ const SEND_STEPS = [
   sendSeller,
   sendCreditReason /* AR-F-02: after sendBody, sendFanOut and sendSeller have set purpose, is_draft, business_json and counterBill (it sat before them and judged an empty state) */,
   sendLineRates,
+  lineTotal.sendLineTotals /* CT-1211: every line's total is the server's, before the offers read it */,
   sendOffers,
   sendReceiptLines,
   sendOversell,
@@ -1768,7 +1767,6 @@ function businessJsonToCarry(sendState) {
 }
 /** does this invoice carry the engine's total? (the one test before a chit's header is mapped off it) */
 const hasInvoiceTotal = (invoice) => !!invoice && typeof invoice === 'object' && !!invoice.ValDtls && Number.isFinite(Number(invoice.ValDtls.TotInvVal));
-
 
 /**
  * ⭐⭐⭐ THE MONEY MUST ADD UP, OR THE SALE STOPS (Athi, 2026-10-30: "stop, ask to verify, over rule flag can be set, but it has to be addressed").
@@ -3206,7 +3204,7 @@ async function sendAnswer(sendState, req, res) {
     /* ⭐ ACC-286: present only when a counter credit note was NOT judged against its bill (bill not found, no total, or two bills with that number): { code, why } */
     credit_cap: sendState.creditCap,
     /* ⭐ RAIL-81: present only when a line carried a price or quantity under a name the engine does not read - those keys, and the sentence · ⭐ OPS-6: stock_not_posted, only when a receipt line moved no stock */
-    ...lineShape.answerOf(sendState.ignored), ...stockNotPostedOf(sendState), ...noPackAnswerOf(sendState) /* ⭐ XC2-1119: tax_checked:false + notice, only for a seller with no pack */
+    ...lineShape.answerOf(sendState.ignored), ...lineTotal.answerOf(sendState.corrected), ...stockNotPostedOf(sendState), ...noPackAnswerOf(sendState) /* ⭐ XC2-1119: tax_checked:false + notice, only for a seller with no pack */
   }));
   /**
    * ⭐⭐ THE COUNTER'S PLACE IN ITS SERIES, KEPT IN THE CLOUD (2026-09-17). Athi: *"the system should be updated
@@ -3447,12 +3445,12 @@ router.get('/sent', auth, queryDay('date_from', 'date_to'), filtersReadable, ...
     where = chitFilters(req, where, params);
     const countWhere = where,
       countParams = params.slice();
-    const ks = keysetOf(req, params, 'ch');
-    if (ks.where) where += ks.where;
-    const offset = ks.where ? 0 : (page - 1) * limit;
+    const keysetPage = keysetOf(req, params, 'ch');
+    if (keysetPage.where) where += keysetPage.where;
+    const offset = keysetPage.where ? 0 : (page - 1) * limit;
     // B1 RLS: caller reads only its own entity_id rows -> run inside withEntity(me).
     const { countResult, result, roles } = await withEntity(entity_id, async (db) => {
-      const nestedCountResult = page === 1 && !ks.where ? await db.query(`SELECT COUNT(*) ${frag(joinFrom)} WHERE ${frag(countWhere)}`, countParams) : null;
+      const nestedCountResult = page === 1 && !keysetPage.where ? await db.query(`SELECT COUNT(*) ${frag(joinFrom)} WHERE ${frag(countWhere)}`, countParams) : null;
 
       const limIdx = params.length + 1,
         offIdx = params.length + 2;
@@ -3715,7 +3713,7 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
      * show exactly that folder. Same query, one parameter apart.
      */
     if (await folderColReady()) {
-      const fid = textOf(req.query.folder_id);
+      const folderId = textOf(req.query.folder_id);
       /**
        * ⚠️ AN ASSIGNMENT FILTER IS A QUESTION ABOUT WORK, NOT ABOUT FILING (fixed 2026-08-13).
        *
@@ -3734,10 +3732,10 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
        */
       const asksAssignment =
         req.query.assignment === 'unassigned' || req.query.assignment === 'assigned' || (req.query.assigned_to && req.query.assigned_to !== 'all');
-      if (/^[0-9a-f-]{36}$/i.test(fid)) {
+      if (/^[0-9a-f-]{36}$/i.test(folderId)) {
         paramCount++;
         whereClause += ` AND cs.folder_id = $${paramCount}::uuid`;
-        params.push(fid);
+        params.push(folderId);
       } else if (!asksAssignment) whereClause += ` AND cs.folder_id IS NULL`;
     }
     /**
@@ -3764,14 +3762,14 @@ router.get('/inbox', auth, queryDay('date_from', 'date_to'), filtersReadable, ..
     /* the count is of the same rows, before the keyset narrows them — and only on the first page (the pager keeps it: app.html pgNext) */
     const countWhere = whereClause,
       countParams = params.slice();
-    const ks = keysetOf(req, params, 'ch');
-    if (ks.where) whereClause += ks.where;
-    const offset = ks.where ? 0 : (page - 1) * limit;
+    const keysetPage = keysetOf(req, params, 'ch');
+    if (keysetPage.where) whereClause += keysetPage.where;
+    const offset = keysetPage.where ? 0 : (page - 1) * limit;
     paramCount = params.length;
     // B1 RLS: caller reads only its own entity_id rows -> run inside withEntity(me).
     const { countResult, result, roles } = await withEntity(entity_id, async (db) => {
       const nestedCountResult =
-        page === 1 && !ks.where
+        page === 1 && !keysetPage.where
           ? await db.query(
               `SELECT COUNT(*) FROM chit_status cs
         JOIN chit_header ch ON ch.chit_id = cs.chit_id AND ch.entity_id = cs.entity_id AND ch.direction = cs.direction
@@ -3890,8 +3888,8 @@ router.get('/pulse', auth, async (req, res) => {
         [viewerId]
       )
     );
-    const x = pulseRow.rows[0] || {};
-    const list = ['h', 's', 'c'].map((item) => (x[item] ? new Date(x[item]).getTime() : 0)).join('.') + '.' + (x.n || 0);
+    const marks = pulseRow.rows[0] || {};
+    const list = ['h', 's', 'c'].map((item) => (marks[item] ? new Date(marks[item]).getTime() : 0)).join('.') + '.' + (marks.n || 0);
     res.json({ w: list });
   } catch (e) {
     /**
@@ -3945,6 +3943,20 @@ async function withFreshSupplierWait(bundle, entity_id, chit_id) {
 /** S34: what `make` builds from a map that holds something, else undefined (the key then drops out of the answer) */
 const whenFilled = (map, make) => (map && map.size ? make(map) : undefined);
 
+/** creditedOnRequest(req, entity_id, chit_id) → how much of this bill is already credited, read only on ?with=credit (RW1-27); null when not asked or when the read failed (logged, the sheet carries on without it) */
+async function creditedOnRequest(req, entity_id, chit_id) {
+  if (!textOf(req.query.with).split(',').includes('credit')) return null;
+  return withEntity(entity_id, (db) => creditCap.creditedOf(db, entity_id, chit_id)).catch((e) => { cbLog.fellBack('chits GET /:chit_id: credited read failed, carried on without it', e); return null; });
+}
+/**
+ * chitActionsOf(req, entity_id, header, bundle, doc) → the `actions` of GET /chits/:id: the rail's verdict per action over the facts of MY copy (R01), the bill's Accept
+ * (forBill), a withdrawn chit's greying (forWithdrawn), and `reprice` (ACC-323: the reprice door's own verdict, lib/invoice-issued withReprice over the facts read in the same statement)
+ */
+function chitActionsOf(req, entity_id, header, bundle, doc) {
+  const sender = !!(header && String(header.sender_entity_id) === String(entity_id));
+  const verdicts = railActions.forBill(doc, bundle.books_wait, railActions.actions({ held: true, received: bundle.my_received || null, sender }, railActions.meOf(req)));
+  return railStatus.forWithdrawn(invoiceIssued.withReprice(verdicts, bundle.issued_facts, bundle.reprice_cost), header, bundle.participants, entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder; reprice rides inside it */);
+}
 /** AE-F-19: a books wait that names the supplier is read again against the live supplier list, on the bundle itself */
 async function withFreshWait(bundle, entity_id, chit_id) {
   if (bundle && bundle.books_wait && bundle.books_wait.wait === 'supplier') bundle.books_wait = await require('../lib/supplier-list').freshWait(entity_id, chit_id, bundle.books_wait);
@@ -3997,12 +4009,12 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
   /* ⚠️ THE CLOCK STARTS AT THE TOP. It used to start after the main read, so ~2.8s of a 9s request sat in an
      'unaccounted' bucket — the largest single slice, invisible because the first mark measured nothing. */
   const _wantTiming = textOf(req.query.timing, { trim: false }) === '1';
-  const _T = {};
-  let _t0 = Date.now();
+  const stageMs = {};
+  let stageStart = Date.now();
   const _mark = (k) => {
     if (_wantTiming) {
-      _T[k] = Date.now() - _t0;
-      _t0 = Date.now();
+      stageMs[k] = Date.now() - stageStart;
+      stageStart = Date.now();
     }
   };
   try {
@@ -4012,32 +4024,16 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
 
     // B1 RLS: everything here is the caller's OWN copy -> withEntity(me).
     const data = await withEntity(entity_id, async (db) => {
-      /**
-       * ⭐ ONE READ OF chit_header, NOT TWO. This asked for `role, created_by_actor_id` and then, forty lines
-       * later, asked the SAME TABLE for `*` with the SAME WHERE — two round trips for one row, ~270ms of them
-       * on the Railway→Supabase hop. `*` already contains both columns, so the participation check reads the
-       * header it was going to read anyway.
-       *
-       * ⚠️ The ORDER still matters and is preserved: participation and draft-privacy are decided before the
-       * mark-read write below, so an actor who may not see a draft never marks it read.
-       */
-      const header = await db.query(
-        `SELECT * FROM chit_header
-         WHERE chit_id = $1 AND entity_id = $2`,
-        [chit_id, entity_id]
-      );
-      const participation = header;
-      if (participation.rows.length === 0) return { notFound: true };
-      // Draft privacy: a draft is the author's PRIVATE WIP — another actor of the SAME entity must not read it,
-      // even by direct id. The drafts LIST is author-scoped (created_by_actor_id); the detail read must be too.
-      const _draft = participation.rows.find((item) => item.role === 'Draft');
+      /* ⭐ ONE READ OF chit_header, NOT TWO (participation and the header are the same row: one round trip saved). ⚠️ The ORDER matters: participation and draft privacy are decided BEFORE the mark-read write, so an actor who may not see a draft never marks it read. */
+      const header = await db.query('SELECT * FROM chit_header WHERE chit_id = $1 AND entity_id = $2', [chit_id, entity_id]);
+      if (header.rows.length === 0) return { notFound: true };
+      /* Draft privacy: a draft is the author's PRIVATE WIP; another actor of the SAME entity must not read it, even by direct id (the drafts LIST is author-scoped, the detail read must be too) */
+      const _draft = header.rows.find((item) => item.role === 'Draft');
       if (_draft && _draft.created_by_actor_id !== req.identity.identity_id) return { notFound: true };
 
       await markRead(db, req, chit_id);
 
-      // (the header was read above — the participation check and this are the same row)
-
-      // Get my detail — line items if still present
+      /* my detail - line items if still present */
       const detail = await db.query(
         `SELECT detail_type, line_item_count, total_value, currency_code,
                 line_items, payload_delivered_at, payload_deleted_at
@@ -4146,6 +4142,8 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
         -- in the same statement, so the actions answer costs no round trip. The same row PUT /status reads and moves.
         (SELECT cs.current_status FROM chit_status cs
           WHERE cs.chit_id = $2 AND cs.entity_id = $1 AND cs.direction = 'received' LIMIT 1)            AS my_received,
+        -- ACC-323: the issued-invoice facts of MY copy (lib/invoice-issued, the reprice door's own reader) - a scalar, no round trip; actions.reprice is said from it
+        ${invoiceIssued.FACTS_SCALAR}                                                                     AS issued_facts,
         -- ⭐ STD1: what the books wait on for THIS chit (books_outbox, b273: todo · name · why · candidates) — a scalar, no round trip;
         -- the bill's Accept verdict below is composed from it (the server's may/why), never from a list the page happens to hold.
         ${require('../lib/books-store').waitOfChitSql('$1', '$2')}                                        AS books_wait, ${orderBilledSql(data.header.rows[0])} AS order_billed`;
@@ -4153,17 +4151,18 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
     let bundle = null;
     try {
       bundle = await withEntity(entity_id, async (db) => {
-        const r = await db.query(ONE_SHOT, [entity_id, chit_id]);
-        const g = r.rows[0] || {};
+        const oneShot = await db.query(ONE_SHOT, [entity_id, chit_id]);
+        const oneShotRow = oneShot.rows[0] || {};
         return {
-          participants: g.participants || [],
-          amd: await amend.list(entity_id, chit_id, db, g.amendments || []),
-          rows: _lines0 ? await amend.readLines(entity_id, chit_id, db, g.lines || []) : null,
-          assigned: _lines0 ? await assign.current(entity_id, chit_id, db, g.assignments || []) : null,
-          prog: _lines0 ? await deliverline.progress(entity_id, chit_id, db, g.deliveries || []) : null,
-          my_received: g.my_received || null,
-          books_wait: g.books_wait || null,
-          order_billed: g.order_billed /* W36: orderBilledSql */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], g.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
+          participants: oneShotRow.participants || [],
+          amd: await amend.list(entity_id, chit_id, db, oneShotRow.amendments || []),
+          rows: _lines0 ? await amend.readLines(entity_id, chit_id, db, oneShotRow.lines || []) : null,
+          assigned: _lines0 ? await assign.current(entity_id, chit_id, db, oneShotRow.assignments || []) : null,
+          prog: _lines0 ? await deliverline.progress(entity_id, chit_id, db, oneShotRow.deliveries || []) : null,
+          my_received: oneShotRow.my_received || null,
+          books_wait: oneShotRow.books_wait || null,
+          issued_facts: oneShotRow.issued_facts || null,
+          order_billed: oneShotRow.order_billed /* W36: orderBilledSql */, ...(await costView.bundleExtras(db, blind, entity_id, data.header.rows[0], oneShotRow.deliveries)) /* RAIL-146: a blind actor's party role and the delivery rows (his own adds); {} for everyone else */,
           /**
            * ⭐ THE ATTACHMENT LIST RIDES ALONG — it cost a whole transaction of its own, measured at 1074ms,
            * for a four-column SELECT. See lib/storage.listForChit: it takes a `db` now precisely so a caller
@@ -4240,7 +4239,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
        whole point of an amendment is that both readings stay on the record.
        Deliberately AFTER the main read and outside its transaction — a chit must open whether or not b137 is
        applied, so list() answers `migrated:false` rather than throwing. */
-    const amd = bundle.amd;
+    const amendmentBundle = bundle.amd;
     /* ⚠️ SORTED BY THE STATED ORDER, not by array position. Lines minted before this carry no `seq`, so they sort
        as 0 and keep their existing sequence — the fix is additive and cannot reshuffle an old chit. */
     const _lines = _lines0;
@@ -4260,21 +4259,21 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
      */
     let _red = { private: false, state_log: data.log.rows, participants: bundle.participants };
     try {
-      const _h = data.header.rows[0];
-      if (_h && billPrivacy.isBill(_h, entity_id)) {
+      const billHeader = data.header.rows[0];
+      if (billHeader && billPrivacy.isBill(billHeader, entity_id)) {
         const mine = await billPrivacy.mineSet(
           entity_id,
           data.log.rows.map((item) => item.action_by_identity_id)
         );
-        _red = billPrivacy.redactRead({ header: _h, me: entity_id, state_log: data.log.rows, participants: bundle.participants, mine });
+        _red = billPrivacy.redactRead({ header: billHeader, me: entity_id, state_log: data.log.rows, participants: bundle.participants, mine });
         if (_lines0) {
-          const dl = await withEntity(entity_id, (db) =>
+          const deliveryRows = await withEntity(entity_id, (db) =>
             db.query(
               deliverline.PROGRESS_SQL('l.chit_id = $2 AND (d.delivery_id IS NULL OR d.recorded_by_entity_id = $1)'),
               [entity_id, chit_id]
             )
           ).catch(cbLog.orElse('chits GET /:chit_id: failed — answered with nothing', null));
-          _prog = dl ? await deliverline.progress(entity_id, chit_id, null, dl.rows) : null;
+          _prog = deliveryRows ? await deliverline.progress(entity_id, chit_id, null, deliveryRows.rows) : null;
         }
       }
     } catch (e) {
@@ -4286,7 +4285,7 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
     const _live = _rows
       ? _rows.map((row, i) => {
           const orig = _byId.get(row.line_id) || (_lines || [])[i] || row;
-          const chain = (amd.amendments || []).filter((item) => item.line_id === row.line_id).sort((x, y) => x.seq - y.seq);
+          const chain = (amendmentBundle.amendments || []).filter((item) => item.line_id === row.line_id).sort((x, y) => x.seq - y.seq);
           return {
             index: i,
             line_id: row.line_id,
@@ -4305,14 +4304,15 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
             versions: chain.length
           };
         })
-      : amend.liveSet(_lines, amd.amendments);
+      : amend.liveSet(_lines, amendmentBundle.amendments);
     carryPricedFacts(_lines, _live);
     _mark('assemble');
     const _doc = FOLDER_INV.docOf(data.header.rows[0], entity_id);
     /* RW1-27: a bill of mine says how much of it is already credited, so the sheet can grey "Credit note" with the reason (null when not judged: the button stays, the cap judges at send) */
-    const _credit = textOf(req.query.with).split(',').includes('credit') ? await withEntity(entity_id, (db) => creditCap.creditedOf(db, entity_id, chit_id)).catch((e) => { cbLog.fellBack('chits GET /:chit_id: credited read failed, carried on without it', e); return null; }) : null; /* only on ?with=credit: the chit sheet's Credit note button asks, every other open of a chit stays at its round-trip budget (w4ctr) */
+    bundle.reprice_cost = costWrite.repriceVerdict(blind, data.header.rows[0], entity_id, bundle.party); /* ACC-323: the door's cost-blind step, said where `blind` is known; chitActionsOf reads it as a fact of the bundle */
+    const _credit = await creditedOnRequest(req, entity_id, chit_id); /* only on ?with=credit: the chit sheet's Credit note button asks, every other open of a chit stays at its round-trip budget (w4ctr) */
     res.json(cutForGrant(req, costView.chitAnswer({ /* RAIL-146 LAST: a cost-blind co-assist reads a COPY of this answer with the cost gone, see lib/cost-view; the actions and docOf above read the real header */
-      _timing: _wantTiming ? _T : undefined /* S34: only on ?timing=1 */,
+      _timing: _wantTiming ? stageMs : undefined /* S34: only on ?timing=1 */,
       ...ctpReturn.markOf(await unconfirmedOf(entity_id, chit_id)), // RAIL-106: ctp_unconfirmed — a change of mine the party on another installation has not confirmed yet
       header: costView.headerWithCurrency(data.header.rows[0]),
       detail: detailWithPickedTotal(data.detail.rows[0], data.header.rows[0]), bill_total: moneyCheck.billTotalWire(data.header.rows[0]) /* ACC-348a: the key the lists carry, from the full header */,
@@ -4320,25 +4320,14 @@ router.get('/:chit_id', require('../middleware/books-grant'), auth, sourceLinked
       state_log: _red.state_log,
       bill_private: _red.private ? true : undefined,
       attachments,
-      amendments: amd.amendments,
+      amendments: amendmentBundle.amendments,
       /* ⚠️ THE UI GATES THE ✎ ON THIS. Without it the pen renders on every line before b138 is applied, and the
          only way to discover that is to tap it and get a 503 — an affordance that exists solely to fail. */
-      amendments_migrated: amd.migrated !== false,
+      amendments_migrated: amendmentBundle.migrated !== false,
       /* ⭐⭐ R01 — MAY I DO X ON THIS COPY, answered by the rail engine (lib/rail.js) over the facts of MY copy: one verdict per
          action, { ok:true } or { ok:false, why } with why from the vocabulary of the engine. The writing routes ask the same
          engine before they write, so a ✓ here is never refused there. A host paints this; it never computes it. */
-      actions: railStatus.forWithdrawn(
-        railActions.forBill(
-          _doc,
-          bundle.books_wait,
-          railActions.actions(
-            { held: true, received: bundle.my_received || null, sender: !!(data.header.rows[0] && String(data.header.rows[0].sender_entity_id) === String(entity_id)) },
-            railActions.meOf(req)
-          )
-        ),
-        data.header.rows[0], bundle.participants,
-        entity_id /* RAIL-new-1: the sender withdrew it, said by the one builder */
-      ),
+      actions: chitActionsOf(req, entity_id, data.header.rows[0], bundle, _doc),
       /* ⭐ STD1: WHAT DOCUMENT THIS COPY IS, said by the server (lib/folder-inventory docOf — the Bills folders' own classification), so the popup
          never guesses whether it holds a bill; and what the books wait on for it (books_wait: todo · name · why · candidates, or null) */
       doc: _doc,
@@ -4778,17 +4767,17 @@ router.get('/:chit_id/use', auth, ...checked('GET /:chit_id/use'), async (req, r
     if (!copy) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found' }, 'NOT_FOUND') });
     if (!taxCopy.billReceived(copy, entity_id))
       return problem(req, res, { status: 409, ...said({ error: 'Not a bill', message: 'Only a bill you received says what its goods are for' }, 'CHIT_NOT_A_BILL') });
-    const eff = await require('../lib/bill-use').forCopy(entity_id, copy);
+    const billUse = await require('../lib/bill-use').forCopy(entity_id, copy);
     /* S34: bill · lines · uses are always there; asset_class and put_to_use only when the buyer chose them (lib/bill-use effective) */
     res.json({
       chit_id: req.params.chit_id,
       status: copy.current_status,
       changeable: railActions.BUCKETS.open.includes(String(copy.current_status || '')),
-      bill: eff.bill,
-      lines: eff.lines,
-      uses: eff.uses,
-      asset_class: eff.asset_class,
-      put_to_use: eff.put_to_use
+      bill: billUse.bill,
+      lines: billUse.lines,
+      uses: billUse.uses,
+      asset_class: billUse.asset_class,
+      put_to_use: billUse.put_to_use
     });
   } catch (err) {
     problem(req, res, failed(err, req, 'Failed'));
@@ -4814,9 +4803,9 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
     /* ⭐ SEC4 — the server decides, not the page's grey: the level first (no read, nothing written for a viewer), then "I hold a copy",
        through the rail's words (lib/rail-actions canDeliver). A copy read that FAILS is logged and left to the delivery definer's own
        participant gate, as before — only a read that answers "no copy" refuses here (404, the answer an id in the URL always got). */
-    const _me = railActions.meOf(req);
-    const _lv = railActions.canDeliver({ held: true }, _me);
-    if (!_lv.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(_lv)));
+    const viewer = railActions.meOf(req);
+    const levelVerdict = railActions.canDeliver({ held: true }, viewer);
+    if (!levelVerdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(levelVerdict)));
     let _mineCopy = null,
       _copyRead = true;
     try {
@@ -4826,8 +4815,8 @@ router.post('/:chit_id/deliver-lines', auth, ...checked('POST /:chit_id/deliver-
       log.warn('deliver.copy-unread', { chit_id, entity_id, err: e && e.message, then: 'the delivery definer checks the participant' });
     }
     if (_copyRead) {
-      const _v = railActions.canDeliver({ held: !!_mineCopy }, _me);
-      if (!_v.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(_v)));
+      const deliverVerdict = railActions.canDeliver({ held: !!_mineCopy }, viewer);
+      if (!deliverVerdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(deliverVerdict)));
     }
     const useSaid = await deliverUse(req, entity_id, chit_id);
     /* ⭐⭐ ON A BILL, GOODS-IN IS MY OWN STEP (lib/bill-privacy): recorded on my copy only, and its line is written at my bill
@@ -5006,8 +4995,8 @@ router.post('/:chit_id/assign-lines', auth, ...checked('POST /:chit_id/assign-li
        party to — RLS would keep the row mine and harmless, but it would still be a record of someone else's job. */
     const held = await holdsCopy(entity_id, chit_id);
     /* ⭐ R01 — the engine decides: I hold a copy (and the level, which the hat gate already answered). DRIFT 9b: seat-abilities.assignOn is that verdict for every door — a SENT paper is assignable as a received one */
-    const _v = seatAbilities.assignOn(held, railActions.meOf(req));
-    if (!_v.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(_v)));
+    const assignVerdict = seatAbilities.assignOn(held, railActions.meOf(req));
+    if (!assignVerdict.ok) return problem(req, res, railSaid(railActions.ownCopyRefusalOf(assignVerdict)));
 
     const out = await assign.assign(entity_id, chit_id, req.body.edits || req.body, {
       actor_id: req.identity.identity_id,
@@ -5238,7 +5227,7 @@ function overlayPicks(found, shortlist) {
 router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalogue-overlay'), async (req, res) => {
   try {
     const entity_id = entityId(req);
-    const q = textOf(req.query.q);
+    const searchText = textOf(req.query.q);
     const cat = await itemmatch.loadCatalogue(entity_id);
     /* No catalogue is a normal state, not an error — the farmer sending "milk 10 l" has none, and the amend box
        must still work as free text. Saying so explicitly stops the UI inventing an empty picker. */
@@ -5284,15 +5273,15 @@ router.get('/:chit_id/catalogue-overlay', auth, ...checked('GET /:chit_id/catalo
         })
         .filter(Boolean);
 
-    const m = q ? itemmatch.match(q, req.query.comment || '', cat) : null;
-    const nq = itemmatch.norm(q), picks = overlayPicks(m, shortlist);
+    const m = searchText ? itemmatch.match(searchText, req.query.comment || '', cat) : null;
+    const normalizedQuery = itemmatch.norm(searchText), picks = overlayPicks(m, shortlist);
     const items = (
-      nq
+      normalizedQuery
         ? cat.items.filter(
             (item) =>
-              itemmatch.norm(item.name).includes(nq) ||
-              nq.includes(itemmatch.norm(item.name)) ||
-              item.synonyms.some((entry) => entry.includes(nq) || nq.includes(entry))
+              itemmatch.norm(item.name).includes(normalizedQuery) ||
+              normalizedQuery.includes(itemmatch.norm(item.name)) ||
+              item.synonyms.some((entry) => entry.includes(normalizedQuery) || normalizedQuery.includes(entry))
           )
         : cat.items
     )
@@ -5504,22 +5493,22 @@ router.post(
 router.delete('/:chit_id/payment', auth, payOnce, ...checked('DELETE /:chit_id/payment'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const r = await withEntity(entity_id, (db) => clearPaymentMark(db, req, entity_id));
-    if (r.voided) return problem(req, res, { status: 409, ...said({ error: 'This bill was withdrawn', message: 'This bill is ' + (r.voided === 'rejected' ? 'rejected' : 'withdrawn') + ', so its payment mark is not changed here.' }, 'CHIT_VOIDED') });
-    if (r.parts) return problem(req, res, { status: 422, ...said({ error: 'The tender is on the bill', message: 'This bill carries its own tender — it is not cleared here; a refund is a credit note.' }, 'PAYMENT_TENDER_ON_BILL') });
-    if (!r.rows.length) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
+    const clearResult = await withEntity(entity_id, (db) => clearPaymentMark(db, req, entity_id));
+    if (clearResult.voided) return problem(req, res, { status: 409, ...said({ error: 'This bill was withdrawn', message: 'This bill is ' + (clearResult.voided === 'rejected' ? 'rejected' : 'withdrawn') + ', so its payment mark is not changed here.' }, 'CHIT_VOIDED') });
+    if (clearResult.parts) return problem(req, res, { status: 422, ...said({ error: 'The tender is on the bill', message: 'This bill carries its own tender — it is not cleared here; a refund is a credit note.' }, 'PAYMENT_TENDER_ON_BILL') });
+    if (!clearResult.rows.length) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
     /* the books' record is not undone by clearing the mark (drift D1): name the entry, so the owner reverses it there — never silently */
     let books = null;
     try {
-      const S = require('../lib/books-store');
+      const booksStore = require('../lib/books-store');
       books = await withEntity(entity_id, async (db) => {
         /* H2: every press the chit recorded (chitpay:<chit> and chitpay:<chit>:<ref>), each named by its entry */
-        const mine = await S.paymentsOfChit(db, entity_id, req.params.chit_id);
+        const mine = await booksStore.paymentsOfChit(db, entity_id, req.params.chit_id);
         if (!mine.length) return null;
         const named = [];
         for (const p of mine) {
-          const en = await S.entryBySource(db, entity_id, 'pay:' + p.payment_id);
-          named.push({ payment_id: p.payment_id, entry_no: en ? en.entry_no : null });
+          const bookEntry = await booksStore.entryBySource(db, entity_id, 'pay:' + p.payment_id);
+          named.push({ payment_id: p.payment_id, entry_no: bookEntry ? bookEntry.entry_no : null });
         }
         const entryNumbers = named.map((x) => x.entry_no).filter(Boolean);
         return {
@@ -5555,13 +5544,13 @@ router.post('/:chit_id/books-request', auth, ...checked('POST /:chit_id/books-re
     if (req.api_key) return problem(req, res, { status: 403, ...said({ error: 'Forbidden', message: 'Sign in to send a chit to the books.' }, 'CHIT_NOT_PERMITTED') });
     const entity_id = entityId(req);
     const reqRec = { at: new Date().toISOString(), by: req.identity.identity_id };
-    const r = await withEntity(entity_id, (db) =>
+    const requestResult = await withEntity(entity_id, (db) =>
       db.query(
         `UPDATE chit_header SET business_json = COALESCE(business_json, '{}'::jsonb) || jsonb_build_object('books_request', $1::jsonb) WHERE chit_id = $2 AND entity_id = $3 RETURNING chit_id`,
         [JSON.stringify(reqRec), req.params.chit_id, entity_id]
       )
     );
-    if (!r.rows.length) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
+    if (!requestResult.rows.length) return problem(req, res, { status: 404, ...said({ error: 'Not found' }, 'NOT_FOUND') });
     try {
       require('../lib/events').emit([entity_id], { kind: 'books', id: req.params.chit_id });
     } catch (e) {
@@ -5762,9 +5751,9 @@ router.post(
      */
     /* ⭐ R01 — THE ENGINE DECIDES (lib/rail.js): the level first, before any read (as this route always did), then the copy.
        The words below are the ones this route always said; the engine's refusal word rides along as `why`. */
-    const _me = railActions.meOf(req);
+    const viewer = railActions.meOf(req);
     const _act = thread_type === 'external' ? 'message_external' : 'message_internal';
-    const _lvl = railActions.can({ held: true }, _me, _act); // the copy is not read yet — this verdict is the level's alone
+    const _lvl = railActions.can({ held: true }, viewer, _act); // the copy is not read yet — this verdict is the level's alone
     if (!_lvl.ok) {
       return problem(req, res, railSaid(railActions.refusalOf(_lvl, 403, {
         error: 'Not permitted',
@@ -5772,7 +5761,7 @@ router.post(
           _lvl.why === 'read_only'
             ? 'Your access is view-only. You can read this conversation but not post to it.'
             : 'Your access is comment-only. You can reply internally, but not to the other party.',
-        access_level: _me.level
+        access_level: viewer.level
       })));
     }
 
@@ -5781,9 +5770,9 @@ router.post(
       const held = await withEntity(entity_id, (db) =>
         db.query(`SELECT entity_id FROM chit_status WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id])
       );
-      const _v = railActions.can({ held: held.rows.length > 0 }, _me, _act);
-      if (!_v.ok) {
-        return refuseUnlessHeld(req, res, held.rows.length > 0, railSaid(railActions.refusalOf(_v, 403, { error: 'Forbidden', message: 'Not a participant on this chit' })));
+      const actVerdict = railActions.can({ held: held.rows.length > 0 }, viewer, _act);
+      if (!actVerdict.ok) {
+        return refuseUnlessHeld(req, res, held.rows.length > 0, railSaid(railActions.refusalOf(actVerdict, 403, { error: 'Forbidden', message: 'Not a participant on this chit' })));
       }
 
       // D4: dispute-tagged message — stays filterable in the thread even after the dispute resolves.
@@ -6125,18 +6114,18 @@ router.post(
       await ctpReturn.ensureShadows(entity_id, chit_id); // RAIL-106: a party on another installation is a participant here (its shadow row), so the roster below can hold it
 
       // C2 (Athi): raising on an already-CLOSED chit is allowed but flagged with a warning (bring back to Act if needed).
-      const _cs = access.rows[0].current_status;
+      const currentStatus = access.rows[0].current_status;
       const closedWarning =
-        _cs === 'completed' || _cs === 'cancelled'
-          ? `This chit is already ${_cs} — the dispute is raised anyway. Bring it back to Act if it needs work.`
+        currentStatus === 'completed' || currentStatus === 'cancelled'
+          ? `This chit is already ${currentStatus} — the dispute is raised anyway. Bring it back to Act if it needs work.`
           : null;
       // B3 (Athi): dispute records + messages carry the ENTITY's name; the acting actor stays as provenance in the timeline.
       let entityName = display_name;
       if (req.identity.parent_entity_id) {
-        const _e = await boundRead(query, entity_id, 'SELECT display_name FROM identities WHERE identity_id = $1', [entity_id]).catch(
+        const nameRead = await boundRead(query, entity_id, 'SELECT display_name FROM identities WHERE identity_id = $1', [entity_id]).catch(
           cbLog.orElse('chits POST /:chit_id/disputes: the read failed — answered with none', { rows: [] })
         );
-        if (_e.rows[0] && _e.rows[0].display_name) entityName = _e.rows[0].display_name;
+        if (nameRead.rows[0] && nameRead.rows[0].display_name) entityName = nameRead.rows[0].display_name;
       }
 
       // 2. can't target yourself
@@ -6292,7 +6281,7 @@ router.get('/:chit_id/disputes', auth, ...checked('GET /:chit_id/disputes'), asy
 
   try {
     // B1 RLS: participant access check on own copy -> withEntity(me). T3: the chit's recipients ride the same transaction (who a dispute may name).
-    const own = await withEntity(entity_id, async (db) => {
+    const ownCopy = await withEntity(entity_id, async (db) => {
       const access = await db.query(`SELECT entity_id FROM chit_status WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
       if (access.rows.length === 0) return null;
       // B3.10 + D4 — scoped: per-copy (b68): RLS returns MY OWN dispute copies for this chit
@@ -6300,13 +6289,13 @@ router.get('/:chit_id/disputes', auth, ...checked('GET /:chit_id/disputes'), asy
       const hdr = await db.query(`SELECT all_recipients FROM chit_header WHERE chit_id = $1 AND entity_id = $2 LIMIT 1`, [chit_id, entity_id]);
       return { rows: result.rows, recipients: (hdr.rows[0] && hdr.rows[0].all_recipients) || [] };
     });
-    if (!own) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') }); /* S35 */
+    if (!ownCopy) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') }); /* S35 */
     const me = railActions.meOf(req);
     // evidence_snapshot is PII — expose presence only; roster surfaced as participants
-    const disputes = await finishDisputes(own.rows, entity_id, me);
+    const disputes = await finishDisputes(ownCopy.rows, entity_id, me);
     /* T3: who a new dispute may name — everyone on the chit but me, once each (the raise route ticks these as participant_entity_ids) */
     const seen = {},
-      raise_parties = (Array.isArray(own.recipients) ? own.recipients : [])
+      raise_parties = (Array.isArray(ownCopy.recipients) ? ownCopy.recipients : [])
         .filter((item) => item && item.entity_id && item.entity_id !== entity_id && !seen[item.entity_id] && (seen[item.entity_id] = 1))
         .map((item) => ({ entity_id: item.entity_id, display_name: item.display_name || null, role: item.role || null }));
     res.json({
@@ -6338,19 +6327,19 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
   const entity_id = entityId(req);
   try {
     // B1 RLS: own-copy reads (status/header/detail) -> withEntity(me).
-    const rls = await withEntity(entity_id, async (db) => {
+    const readResult = await withEntity(entity_id, async (db) => {
       const access = await db.query(`SELECT 1 FROM chit_status WHERE chit_id=$1 AND entity_id=$2`, [chit_id, entity_id]);
       if (access.rows.length === 0) return null;
       const nestedHdr = await db.query(`SELECT auto_subject, schema_version FROM chit_header WHERE chit_id=$1 AND entity_id=$2`, [chit_id, entity_id]);
       const nestedDet = await db.query(`SELECT line_items FROM chit_detail WHERE chit_id=$1 AND entity_id=$2`, [chit_id, entity_id]);
-      return { hdr: nestedHdr, det: nestedDet };
+      return { chitHeader: nestedHdr, chitDetail: nestedDet };
     });
-    if (!rls) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') }); /* S35: as GET /:chit_id/messages */
-    const { hdr, det } = rls;
+    if (!readResult) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or you do not have access' }, 'NOT_FOUND') }); /* S35: as GET /:chit_id/messages */
+    const { chitHeader, chitDetail } = readResult;
     let itemLabel = null;
     try {
-      const raw = det.rows[0]?.line_items;
-      const li = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : [];
+      const rawLines = chitDetail.rows[0]?.line_items;
+      const li = rawLines ? (typeof rawLines === 'string' ? JSON.parse(rawLines) : rawLines) : [];
       if (Array.isArray(li) && li.length) {
         itemLabel =
           li
@@ -6394,7 +6383,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
       coordinate: {
         party: x.target_display_name || 'all parties',
         line_item: itemLabel,
-        schema_version: hdr.rows[0]?.schema_version ?? null
+        schema_version: chitHeader.rows[0]?.schema_version ?? null
       },
       // route → how it is handled
       routing: { scope: x.scope, mode: x.mode, answerable: x.answerable },
@@ -6402,7 +6391,7 @@ router.get('/:chit_id/diagnosis', auth, ...checked('GET /:chit_id/diagnosis'), a
       proof: { evidence_captured: x.has_evidence, arose_from: x.via }
     }));
 
-    res.json({ chit_id, chit_subject: hdr.rows[0]?.auto_subject || null, diagnoses, count: diagnoses.length });
+    res.json({ chit_id, chit_subject: chitHeader.rows[0]?.auto_subject || null, diagnoses, count: diagnoses.length });
   } catch (err) {
     if (err.message.includes('chit_disputes')) return res.json({ chit_id, chit_subject: null, diagnoses: [], count: 0 });
     console.error('Diagnosis error:', err.message);
@@ -6442,15 +6431,15 @@ router.put(
 
       const d = dispute.rows[0];
       /* T3-DISPUTES-ASSIST: the SAME verdict GET answers as actions.resolve (lib/dispute-may) — the status codes and words unchanged, `why` added */
-      const may = disputeMay.resolve(railActions.can({ held: true }, railActions.meOf(req), 'dispute'), {
+      const mayRaise = disputeMay.resolve(railActions.can({ held: true }, railActions.meOf(req), 'dispute'), {
         open: d.status === 'open',
         raisedByMe: d.raised_by_entity_id === entity_id
       });
-      if (!may.ok && may.why === 'already_resolved') return problem(req, res, { status: 400, ...said({ error: 'Dispute already resolved', why: may.why }, 'DISPUTE_ALREADY_RESOLVED') });
-      if (!may.ok && may.why === 'not_raiser') {
-        return problem(req, res, { status: 403, ...said({ error: 'Forbidden', message: 'Only the entity that raised the dispute can resolve it', why: may.why }, 'CHIT_NOT_PERMITTED') });
+      if (!mayRaise.ok && mayRaise.why === 'already_resolved') return problem(req, res, { status: 400, ...said({ error: 'Dispute already resolved', why: mayRaise.why }, 'DISPUTE_ALREADY_RESOLVED') });
+      if (!mayRaise.ok && mayRaise.why === 'not_raiser') {
+        return problem(req, res, { status: 403, ...said({ error: 'Forbidden', message: 'Only the entity that raised the dispute can resolve it', why: mayRaise.why }, 'CHIT_NOT_PERMITTED') });
       }
-      if (!may.ok) return problem(req, res, { status: 403, ...said({ error: 'Not permitted', message: may.say, why: may.why }, 'CHIT_NOT_PERMITTED') });
+      if (!mayRaise.ok) return problem(req, res, { status: 403, ...said({ error: 'Not permitted', message: mayRaise.say, why: mayRaise.why }, 'CHIT_NOT_PERMITTED') });
 
       /* ⭐ N02 / I2 — the body's target_entity_id becomes the notice list below, so it must be a PARTY on this dispute's roster.
          The definer only checks chit membership; an unchecked id would hand an outsider "Dispute resolved — <category>: <note>". */
@@ -6760,13 +6749,13 @@ router.post('/:chit_id/archive', auth, ...checked('POST /:chit_id/archive'), asy
     await withEntity(entity_id, async (db) => {
       const verdict = railActions.canHousekeep('archive', { open_disputes: await disputeMay.openOn(db, chit_id, entity_id) });
       if (!verdict.ok) return problem(req, res, railSaid(railActions.housekeepRefusalOf(verdict)));
-      const r = await db.query(
+      const archiveResult = await db.query(
         `UPDATE chit_status SET archived_at = NOW(), updated_at = NOW()
           WHERE chit_id = $1 AND entity_id = $2 AND deleted_at IS NULL AND archived_at IS NULL
           RETURNING chit_id`,
         [chit_id, entity_id]
       );
-      if (r.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or already archived' }, 'NOT_FOUND') });
+      if (archiveResult.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or already archived' }, 'NOT_FOUND') });
       res.json({ message: 'Chit archived', chit_id });
     });
   } catch (err) {
@@ -6798,13 +6787,13 @@ router.post('/:chit_id/unread', auth, ...checked('POST /:chit_id/unread'), async
   try {
     const entity_id = entityId(req);
     // B1 RLS: caller acts only on its own copy -> withEntity(me).
-    const r = await withEntity(entity_id, (db) =>
+    const unreadResult = await withEntity(entity_id, (db) =>
       db.query(`UPDATE chit_status SET read_at = NULL, updated_at = NOW() WHERE chit_id = $1 AND entity_id = $2 RETURNING chit_id`, [
         req.params.chit_id,
         entity_id
       ])
     );
-    if (r.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found' }, 'NOT_FOUND') });
+    if (unreadResult.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found' }, 'NOT_FOUND') });
     res.json({ message: 'Marked unread', chit_id: req.params.chit_id });
   } catch (err) {
     problem(req, res, failed(err, req, 'Mark-unread failed'));
@@ -6817,7 +6806,7 @@ router.post('/:chit_id/unarchive', auth, ...checked('POST /:chit_id/unarchive'),
   try {
     const entity_id = entityId(req);
     // B1 RLS: caller acts only on its own copy -> withEntity(me).
-    const r = await withEntity(entity_id, (db) =>
+    const unarchiveResult = await withEntity(entity_id, (db) =>
       db.query(
         `UPDATE chit_status SET archived_at = NULL, updated_at = NOW()
         WHERE chit_id = $1 AND entity_id = $2 AND archived_at IS NOT NULL
@@ -6825,7 +6814,7 @@ router.post('/:chit_id/unarchive', auth, ...checked('POST /:chit_id/unarchive'),
         [req.params.chit_id, entity_id]
       )
     );
-    if (r.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or not archived' }, 'NOT_FOUND') });
+    if (unarchiveResult.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found or not archived' }, 'NOT_FOUND') });
     res.json({ message: 'Chit restored', chit_id: req.params.chit_id });
   } catch (err) {
     problem(req, res, failed(err, req, 'Unarchive failed'));
@@ -6843,13 +6832,13 @@ router.post('/:chit_id/restore', auth, ...checked('POST /:chit_id/restore'), asy
     const action_by_name = req.identity.display_name;
     // B1 RLS: caller restores only its own copy -> withEntity(me).
     await withEntity(entity_id, async (db) => {
-      const r = await db.query(
+      const restoreResult = await db.query(
         `UPDATE chit_status SET deleted_at = NULL, updated_at = NOW()
         WHERE chit_id = $1 AND entity_id = $2 AND deleted_at IS NOT NULL
         RETURNING chit_id`,
         [chit_id, entity_id]
       );
-      if (r.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found in Trash' }, 'NOT_FOUND') });
+      if (restoreResult.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Chit not found in Trash' }, 'NOT_FOUND') });
       await db.query(
         `INSERT INTO state_log (chit_id, entity_id, action, action_by_identity_id, action_by_display_name, detail)
        VALUES ($1, $2, 'restored', $3, $4, $5)`,
@@ -6871,12 +6860,12 @@ router.delete('/:chit_id/purge', auth, ...checked('DELETE /:chit_id/purge'), asy
     const entity_id = entityId(req);
     // B1 RLS: caller purges only its own draft copy -> withEntity(me) (was withTransaction).
     await withEntity(entity_id, async (db) => {
-      const chk = await db.query(`SELECT role, created_by_actor_id FROM chit_header WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
-      if (chk.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Draft not found' }, 'NOT_FOUND') });
+      const roleRead = await db.query(`SELECT role, created_by_actor_id FROM chit_header WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
+      if (roleRead.rows.length === 0) return problem(req, res, { status: 404, ...said({ error: 'Not found', message: 'Draft not found' }, 'NOT_FOUND') });
       /* W2-RAIL R2: the same draft rule the trash door now enforces (canHousekeep: a sent/received copy → 409 co_held_record) */
-      const verdict = railActions.canHousekeep('purge', { role: chk.rows[0].role, open_disputes: await disputeMay.openOn(db, chit_id, entity_id) });
+      const verdict = railActions.canHousekeep('purge', { role: roleRead.rows[0].role, open_disputes: await disputeMay.openOn(db, chit_id, entity_id) });
       if (!verdict.ok) return problem(req, res, railSaid(railActions.housekeepRefusalOf(verdict)));
-      if (chk.rows[0].created_by_actor_id !== req.identity.identity_id)
+      if (roleRead.rows[0].created_by_actor_id !== req.identity.identity_id)
         return problem(req, res, { status: 403, ...said({ error: 'Forbidden', message: 'You can only delete drafts you created.' }, 'CHIT_NOT_PERMITTED') });
       await db.query(`DELETE FROM chit_messages WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]); // per-entity: my own copies only
       await db.query(`DELETE FROM state_log  WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id]);
@@ -6990,17 +6979,17 @@ router.put('/:chit_id/void', auth, ...checked('PUT /:chit_id/void'), trimmedBody
     const entity_id = entityId(req);
     const reason = sanitise(req.body.reason);
 
-    // B1 RLS: sender check on own copy -> withEntity(me).
-    const own = await withEntity(entity_id, (db) =>
+    // B1 RLS: sender check on own copy -> withEntity(viewer).
+    const ownCopy = await withEntity(entity_id, (db) =>
       db.query(`SELECT sender_entity_id FROM chit_header WHERE chit_id = $1 AND entity_id = $2`, [chit_id, entity_id])
     );
-    const notYours = voidRefusal(own.rows[0], entity_id);
+    const notYours = voidRefusal(ownCopy.rows[0], entity_id);
     if (notYours) return problem(req, res, notYours);
 
     // Void = the sender withdraws ITS OWN copy and REQUESTS cancellation from the recipients — never a cross-entity
     // write. Each recipient acts on its own copy at its own will (it sees the flagged message below).
-    const me = railActions.meOf(req);
-    const gate = await withEntity(entity_id, (db) => withdrawOwnCopies(db, req, entity_id, chit_id, me, reason));
+    const viewer = railActions.meOf(req);
+    const gate = await withEntity(entity_id, (db) => withdrawOwnCopies(db, req, entity_id, chit_id, viewer, reason));
     if (gate.refused) {
       return problem(req, res, withdrawRefusalSpec(gate.refused));
     }
