@@ -125,14 +125,14 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
       return 'September owed 10000';
     });
 
-    await kase('G1-UNPAID', 'cash: one unpaid A$110.00 invoice: G1 0, no lines under it, and the note says the breakdown is not shown (the old words stand: a box lists no zero ledgers)', async () => {
+    await kase('G1-UNPAID', 'cash: one unpaid A$110.00 invoice: G1 0 ties to its empty lines: no lines, no count, NO note (16 Dec: a box that is 0 says nothing)', async () => {
       const shop = await newShop('g', 'cash');
       await sale(shop, '2026-10-05', 100, 10, false, 'g');
       const answer = await ret(shop, await keyOf(shop, '2026-10-15')), g1 = (answer.boxes || []).find((b) => b.code === 'G1');
       expect(boxOf(answer, 'G1') === 0, 'G1 ' + boxOf(answer, 'G1') + ', hand 0');
-      expect((g1.accounts || []).length === 0 && g1.accounts_n === null, 'G1 must list no ledger: ' + JSON.stringify(g1.accounts));
-      expect(!!noteAbout(answer, 'G1'), 'no note about the missing breakdown in ' + JSON.stringify(answer.notes));
-      return 'G1 0, no lines, note';
+      expect((g1.accounts || []).length === 0 && g1.accounts_n === 0 && g1.split_ok === true, 'G1 must list no ledger and tie: ' + JSON.stringify(g1));
+      expect(!noteAbout(answer, 'G1') && !noteAbout(answer, '9'), 'a box that is 0 carries no note: ' + JSON.stringify(answer.notes));
+      return 'G1 0, no lines, no note';
     });
     await kase('G1-PART', 'cash: A$20.00 of the A$110.00 received: G1 2000 = Sales 1818 + GST 182, the lines add up, no note', async () => {
       const shop = await newShop('h', 'cash');
