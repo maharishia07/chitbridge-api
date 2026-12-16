@@ -61,4 +61,10 @@ t('the GET carries tax_id_registers from the pack (AU false · IN true), read th
   const { numberRegisters } = require('../lib/tax-facts');
   assert.strictEqual(numberRegisters('AU'), false); assert.strictEqual(numberRegisters('IN'), true); assert.strictEqual(numberRegisters('AE'), true);
 });
+t('ABN-HOME: the one compare lives in lib/tax-number-home (every door reads it)', () => {
+  const home = require('../lib/tax-number-home');
+  assert.strictEqual(typeof home.sendsOtherNumber, 'function'); assert.strictEqual(typeof home.vaultOverwritesNumber, 'function');
+  for (const door of ['routes/entities.js', 'routes/governance.js', 'routes/integrations.js', 'routes/till.js'])
+    assert.ok(/tax-number-home/.test(require('fs').readFileSync(require('path').join(__dirname, '..', door), 'utf8')), door + ' reads the one compare');
+});
 console.log('\n' + pass + ' checks');
