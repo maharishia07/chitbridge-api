@@ -1,5 +1,6 @@
 'use strict';
 // @type: unit
+// @guard
 /**
  * tests/bank-answers.test.cjs - bank flow row 41a (16 Dec 2026): the answers the books hold for a bank account, as the Bank page reads them.
  * HAND FIGURES  made-up: "Bank statement 3 Nov 2026: HARBOUR FUEL 4411" (stored by the Bank sheet) and a plain "HARBOUR FUEL 9021" read the SAME narration words once the lead is gone: two entries in 6350 (n 1 + n 1 = 2, last 2026-11-03).
@@ -35,5 +36,11 @@ t('an empty narration gives no row, and no tax kind is carried', () => {
 t('the read is one shop and one bank account, unreversed, on active expense or income ledgers only', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'bank-answers.js'), 'utf8');
   for (const part of ['en.entity_id = $1', 'bl.account_id = $2', 'postedFromBankLineSql', 'reverses_entry_id IS NULL', "nature IN ('expense', 'income')", 'NOT pa.is_group', 'active IS NOT FALSE']) assert.ok(src.includes(part), part);
+});
+t('refusal path: a missing or non-bank account is refused (the books refusal answers), and the read fails closed with no rows', () => {
+  const route = fs.readFileSync(path.join(__dirname, '..', 'lib', 'bank-answers-route.js'), 'utf8');
+  assert.ok(route.includes('bankAccountOf(handle, e, req.query.account, true)'), 'a bank ledger only');
+  assert.ok(route.includes('deps.refusalOf(err, req)'), 'a refusal is the books problem answer, never an empty list');
+  assert.deepStrictEqual(A.rowsOf(null), []);
 });
 console.log(pass + ' passed');
