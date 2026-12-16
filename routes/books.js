@@ -526,7 +526,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         to,
         opening_minor: open,
         lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, entity, from, to, account.account_id, party, !!ledgerOpening.period0)),
-        closing_minor: await require('../lib/books-closing').closingOf(h, entity, account, party, from, to, { currency: curOf(req), ledgerOpening, sums: sums || undefined }) /* RC5: the ONE closing */
+        closing_minor: await require('../lib/books-closing').closingOf(h, entity, account, party, from, to, { currency: curOf(req), lo: ledgerOpening, sums: sums || undefined }) /* RC5: the ONE closing */
       };
       await require('../lib/books-narration').saidAll(h, entity, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, entity, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
       markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
