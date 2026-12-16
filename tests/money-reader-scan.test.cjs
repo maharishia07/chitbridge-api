@@ -39,6 +39,7 @@ const ALLOWED = [
   { file: 'lib/tax.js', any: true, why: 'the engine (vendored tax pack): it PRODUCES TotInvVal and money.total, the one calculation' },
   { file: 'lib/tax-engine.browser.js', any: true, why: 'the same engine, browser build: produces the figures' },
   { file: 'lib/tax-lines.js', has: 'values.TotInvVal', why: 'maps the engine\'s invoice answer into the money block (a producer step, no second figure)' },
+  { file: 'lib/offrail-itc.js', has: 'TotInvVal: money(sum.total)', why: 'writer (dated 2026-12-16, IN-new-5 PR 1, critic ruling): the synthetic invoice of a typed sale carries the total of its own posted lines (slab taxable + posted tax heads, summed by books-money-ops.sumMinor) so GSTR-1 reads one invoice value; it reads no stored copy of a bill total; same kind as the tax-copy.js TotInvVal: paid writer' },
   { file: 'lib/tax-copy.js', has: 'TotInvVal: paid', why: 'a counter note builds its own invoice ValDtls from the paid figure (writer)' },
   { file: 'lib/send-money.js', any: true, why: 'writer: pairs the engine figures into the chit (pair table, stamps) at send, ACC-206 A' },
   { file: 'lib/chit-proposal.js', has: 'priced2.block.total', why: 'writer: the change order stores the engine block total (ACC-206 A)' },
