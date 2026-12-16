@@ -138,6 +138,7 @@ const INFRA = [
   'books-pay-side.js', /* B6-12 (20 Nov): which control a payment touches by the party's role; the customer refund is the engine's manual Dr Debtors event: no posting rule of its own (INFRA) */
   'home-waiting.js', /* SHOPBK-B: the Home card's waiting counts and words for the books, split out of home-facts.js: reads one count and words it, no rule of its own */
   'books-debit-check.js', /* B6-14 (20 Nov): a debit note names a booked bill and not more than it owes: reads the party rows, holds no posting rule (INFRA) */
+  'books-refund-cap.js', /* FIN-new-3b (13 Dec): a bank refund names its sale and may not take the refunds past the sale's own gross: reads the refunds recorded on the sale (the change log) and refuses in words, the sibling of books-debit-check (a debit note not more than it owes); the refund's own split, tax and posting stay in the engines: no posting rule of its own (INFRA) */
   'books-event-guard.js', /* R12a/R4 (20 Nov): a reused client_ref with another body is refused, a look-alike is warned; reads the previewed journal, holds no posting rule (INFRA) */
   'books-journal-head.js', /* moved out of books.js (14 Dec, FIN-128): the header columns of a posted entry, copied from the composed posting; pure, no rule of its own (INFRA) */
   'books-balance-rows.js', /* moved out of books.js (20 Nov): the monthly balance rows of a journal's lines, pure grouping, no posting rule of its own (INFRA) */
@@ -172,6 +173,7 @@ ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack memb
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */
 ENGINE.push('move-in-sides.js'); /* CON-206: which list a moved-in contact is on, read from the open files; decides a list, posts nothing (kept here: engine-manifest.js may not grow) */
 ENGINE.push('tax-credit-rule.js'); /* batch auditor-1129b (cb-capability): the one tax-credit decision, GST Act s 29-70(1)(c), s 29-80(1), reg 29-80.01 */
+INFRA.push('books-sale-read.js'); /* FIN-new-4: the batch reads of a sale's own day and invoice, one query each; no rule, no figure */
 INFRA.push('payee-memo.js'); /* FIN-128: keeps the party a bank line booked straight to an account paid or came from, beside the entry, and reads it back for the party's page; no tax rule, no figure, no journal line */
 INFRA.push('place-of-supply-tag.js'); /* L1-INV-POS: keeps the place an entry was posted under and whether it was assumed, in the entry's own transaction, and reads it back; no tax rule, no figure */
 INFRA.push('books-closing.js'); /* ONE-FIGURE RC5: an account's closing read ONE way (opening + the range's sums through MoneyOps) for the Ledger page and the bank sign-off: a read, no rule of the engines */

@@ -134,18 +134,22 @@ function create() {
       const mine = T.entries.filter((x) => x.entity_id === e && x.source_ref && x.source_ref.indexOf('chit:' + chit_id) === 0 && !x.reverses_entry_id);
       return mine.filter((x) => !T.entries.some((y) => y.entity_id === e && y.reverses_entry_id === x.entry_id)).map((x) => x.entry_id);
     },
-    async inputTaxOfChits(db, e, chitIds, roles, from, to) {
-      const out = {}, day = (x) => String(x.posting_date).slice(0, 10);
+    /* by === 'entry': a KEYED sale_invoice has no chit, its entry id is the key (the real store's keyOf) */
+    async inputTaxOfChits(db, e, chitIds, roles, from, to, by) {
+      const out = {}, day = (x) => String(x.posting_date).slice(0, 10), keyed = by === 'entry';
       const chitOf = (x) => { const m = /^chit:([0-9a-f-]{36})/.exec(x.source_ref || ''); return m ? m[1] : null; };
+      const keyOf = (x) => (!keyed ? chitOf(x) : String(x.source_ref || '').startsWith('ev:sale_invoice:') ? x.entry_id : null);
       const live = (x) => !x.reverses_entry_id && !T.entries.some((r) => r.entity_id === e && r.reverses_entry_id === x.entry_id && day(r) < to);
-      for (const x of T.entries.filter((y) => y.entity_id === e && chitIds.map(String).indexOf(chitOf(y)) >= 0 && day(y) >= from && day(y) < to && live(y))) {
+      for (const x of T.entries.filter((y) => y.entity_id === e && chitIds.map(String).indexOf(keyOf(y)) >= 0 && day(y) >= from && day(y) < to && live(y))) {
         for (const l of T.lines.filter((z) => z.entry_id === x.entry_id)) {
           const a = T.accounts.find((acc) => acc.account_id === l.account_id);
-          if (a && roles.indexOf(a.role) >= 0) { const m = (out[chitOf(x)] = out[chitOf(x)] || {}); m[a.role] = (m[a.role] || 0) + Number(l.dr_minor || 0) - Number(l.cr_minor || 0); }
+          if (a && roles.indexOf(a.role) >= 0) { const m = (out[keyOf(x)] = out[keyOf(x)] || {}); m[a.role] = (m[a.role] || 0) + Number(l.dr_minor || 0) - Number(l.cr_minor || 0); }
         }
       }
       return out;
     },
+    /* the day an entry posted (YYYY-MM-DD), null for no such entry — the real store's entryDayOf */
+    async entryDayOf(db, e, entryId) { const h = T.entries.find((x) => x.entity_id === e && x.entry_id === entryId); return h ? ymd(h.posting_date) : null; },
     async markedRows(db, e, table, field, ids) { return T.changes.filter((c) => c.entity_id === e && c.table_name === table && c.field === field && (ids || []).indexOf(String(c.row_id)) >= 0).map((c) => String(c.row_id)); }, async returnLinks(db, e, refs, table) { const out = new Map(); if (!refs || !refs.length) return out; T.changes.filter((c) => c.entity_id === e && c.table_name === (table || 'purchase_return') && c.field === 'against_bill' && refs.indexOf(String(c.row_id)) >= 0).forEach((c) => out.set(String(c.row_id), String(c.new))); return out; }, /* as the real store: the bill each supplier return named when it landed on account, the later row wins */ async creditClaims(db, e) { const out = new Map(); T.changes.filter((c) => c.entity_id === e && c.table_name === 'tax_close' && c.field === 'credit_claimed').forEach((c) => { let ids = []; try { ids = (JSON.parse(c.new) || {}).ids || []; } catch (err) { ids = []; } out.set(String(c.row_id).replace(/^gstclose:/, ''), new Set(ids.map(String))); }); return out; },
     async postedSources(db, e, refs) { return T.entries.filter((x) => x.entity_id === e && x.source_ref && (refs || []).indexOf(x.source_ref) >= 0).map((x) => x.source_ref); },
     async entry(db, e, eid) {
@@ -554,27 +558,20 @@ const fakeDb = {
     if (/FROM cb_attachment WHERE chit_id = ANY/.test(t)) return { rows: [] }; /* the evidence behind a books row (lib/books-evidence.attach): no file is held in memory */
     /* the repeating entries (b281, lib/books-recurring): in memory the table is NOT there unless a test hands R.use() its own store — the reader takes 42P01 as "not migrated" */
     if (/FROM recurring_entry/.test(t)) { const e = new Error('relation "recurring_entry" does not exist'); e.code = '42P01'; throw e; } if (t.includes('/* cash-days */') && fakeDb.T) { const [e, from, to] = v, by = {}; for (const l of fakeDb.T.lines) { const h = fakeDb.T.entries.find((x) => x.entry_id === l.entry_id), a = fakeDb.T.accounts.find((x) => x.account_id === l.account_id), d = String(h.posting_date).slice(0, 10); if (l.entity_id === e && d >= from && d <= to && a.role === 'cash') by[d] = (by[d] || 0) + Number(l.dr_minor || 0) - Number(l.cr_minor || 0); } return { rows: Object.keys(by).sort().map((day) => ({ day, net_minor: String(by[day]) })) }; } if (t.includes('/* ledger-months */') && fakeDb.T) return require('./ledger-months-memory.cjs')(fakeDb.T, t, v); /* ACC-381 */
-    /* FIN-R1: the shop's default terms and every customer's own (lib/finance-terms.customerTerms) — T.shopTerms · T.parties[].terms */
+    /* FIN-R1 terms, R1-03 live bill and AZ-F-03 entry numbers: tests/support/books-memory-reads.cjs */
     const T = fakeDb.T || { parties: [] };
-    if (/^SELECT terms FROM books_setting/.test(t.trim())) return { rows: [{ terms: T.shopTerms || null }] };
-    if (/FROM customer_list WHERE owner_entity_id = \$1$/.test(t.trim()) && /customer_identity_id AS party_id/.test(t)) {
-      return { rows: T.parties.filter((p) => p.customer && p.owner === (v || [])[0]).map((p) => ({ party_id: p.party_id, credit_days: p.credit_days == null ? null : p.credit_days,
-        credit_limit_minor: p.credit_limit_minor == null ? null : String(p.credit_limit_minor), terms: p.terms || null })) };
-    }
-    /* R1-03 (lib/books-live-bill liveBillEntries): which of the asked entries are a live bill (sale_bill / purchase_bill, source chit:<id>, not reversed). The chit's own status is NOT modelled here: the real read is proved on Postgres (tests/r103-reverse-live-bill.realstack.cjs) */
-    if (/^SELECT x.entry_id FROM journal_entry x/.test(t.trim())) {
-      const asked = (v || [])[1] || [], mine = (T.entries || []).filter((h) => h.entity_id === (v || [])[0] && asked.indexOf(h.entry_id) >= 0);
-      const live = (h) => (h.event_type === 'sale_bill' || h.event_type === 'purchase_bill') && /^chit:[0-9a-f-]{36}(:asset|:use)?$/.test(String(h.source_ref)) && !(T.entries || []).some((r) => r.reverses_entry_id === h.entry_id);
-      return { rows: mine.filter(live).map((h) => ({ entry_id: h.entry_id })) };
-    }
-    /* AZ-F-03 (lib/books-bill-ref): the entry numbers of some entries; the rail bills' own numbers (books-store.billNos): no chit is held in memory */
-    if (/^SELECT entry_id, entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = ANY/.test(t.trim())) return { rows: (T.entries || []).filter((x) => x.entity_id === v[0] && v[1].indexOf(x.entry_id) >= 0).map((x) => ({ entry_id: x.entry_id, entry_no: x.entry_no })) };
+    { const reads = require('./books-memory-reads.cjs').answer(T, t, v); if (reads) return reads; }
     if (/^SELECT h\.chit_id, COALESCE\(h\.business_json/.test(t.trim()) || /tax_registration->>'registered_on'/.test(t) || /^SELECT (pg_advisory_xact_lock\(|entry_no FROM journal_entry WHERE entity_id = \$1 AND entry_id = \$2|x\.entry_id AS entry_id FROM journal_entry x)/.test(t.trim())) return { rows: [] }; /* + SET-87 registrationDayOf: no registration day held in memory, none guessed · + SUSPENSE (lib/books-suspense reverseGuard · parksWithClears): the lock and the park reads have no memory shape (no suspense postings are modelled; proved on Postgres) */
     /* F3 (year close asks the asset register): no register is migrated in the memory store — the same answer Postgres gives before b280 (42P01), which books-assets.exists reads as "no assets" */
     if (/FROM fixed_asset WHERE entity_id = \$1 LIMIT 1/.test(t)) throw Object.assign(new Error('relation "fixed_asset" does not exist'), { code: '42P01' });
     { const off = require('./books-offrail-memory.cjs').answer(fakeDb.T, t, v); if (off) return off; } /* V-F-07: lib/offrail-itc's read */ { const sup = require('./books-supplier-memory.cjs').answer(T, t, v); if (sup) return sup; } /* ACC-412: the supplier terms read */
     { const chit = require('./books-chit-memory.cjs').answer(t); if (chit) return chit; } if (/^SELECT row_id, new FROM books_change_log WHERE entity_id = \$1 AND table_name = \$2 AND field = \$3/.test(t.trim())) return { rows: (T.changes || []).filter((c) => c.entity_id === v[0] && c.table_name === v[1] && c.field === v[2] && v[3].indexOf(String(c.row_id)) >= 0).map((c) => ({ row_id: c.row_id, new: c.new })) }; /* lib/place-of-supply-tag tagsOf: the place kept with an entry */ /* 1129: no chit is held in memory, so a chit_header read finds no row */
     if ((t.includes('SUM(l.dr_minor - l.cr_minor)::bigint AS net_minor') && t.includes('l.account_id = ANY(')) || (/FROM journal_entry h/.test(t) && /h\.reverses_entry_id/.test(t) && /event_type = \$5/.test(t))) return { rows: [] }; /* W-56 (books-card-clearing.openCard): no card takings are posted in memory, so none are open · BAS W1 / W2 (lib/books-pay-run.payRunLines): no pay run is posted in memory; the real read is proved on Postgres */
+    /* FIN refund cap (lib/books-refund-cap refundedOnSale): the refunds recorded against a sale (change-log rows), each once, a refund whose entry was reversed counts nothing */
+    if (/FROM books_change_log l/.test(t) && /l\.table_name = \$2/.test(t) && (v || [])[1] === 'bank_sales_return') {
+      const seen = new Set(), reversed = (src) => (T.entries || []).some((h) => h.source_ref === src && (T.entries || []).some((r) => r.reverses_entry_id === h.entry_id));
+      return { rows: (T.changes || []).filter((c) => c.table_name === 'bank_sales_return' && c.field === 'refunded' && (Array.isArray(v[3]) ? v[3].indexOf(c.row_id) >= 0 : c.row_id === v[3]) && c.old !== v[4] && !reversed(c.old) && !seen.has(c.old) && seen.add(c.old)).map((c) => ({ sale_ref: c.row_id, source_ref: c.old, minor: c.new })) };
+    }
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };
