@@ -1,3 +1,4 @@
+// @guard
 // OWNS: guard (Athi walk 16 Dec row 8) that a deliberate 4xx refusal keeps its own words and a 5xx never shows internals. No DB, no server.
 // 1. lib/respond.refusalWords: 4xx + sentence -> the sentence; 5xx, no status, no sentence -> SAFE_SENTENCE (never SQL).
 // 2. governance-contract: the PUT /country-setup refusal returns its own words; a 500 returns SAFE_SENTENCE with no internals.
@@ -44,5 +45,5 @@ for (const f of fs.readdirSync(dir).filter((n) => /-contract\.js$/.test(n))) {
     if (/detail:\s*SAFE_SENTENCE/.test(line)) fails.push(f + ':' + (i + 1) + " a refusal's words are swapped for SAFE_SENTENCE: use respond.refusalWords");
   });
 }
-if (fails.length) { console.error('FAIL api-refusal-words-guard:\n - ' + fails.join('\n - ')); process.exit(1); }
+if (fails.length) { console.error('FAIL api-refusal-words-guard:\n - ' + fails.join('\n - ')); process.exitCode = 1; return; }
 console.log('PASS api-refusal-words-guard');
