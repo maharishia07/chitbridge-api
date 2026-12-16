@@ -44,6 +44,7 @@ t('roleOfName: plural, "&" and brackets tolerant', () => {
   assert.strictEqual(MI.roleOfName('PAYG Withholdings Payable'), 'payg_withholding_payable');
   assert.strictEqual(MI.roleOfName('Bank charges and fees'), 'bank_charges');
   assert.strictEqual(MI.roleOfName('Bank Fees & Charges'), 'bank_charges');
+  assert.strictEqual(MI.roleOfName('Bank Fees'), null); /* a bare Bank Fees stays the person's choice: the AU pack has two fee ledgers (acc-231) */
   assert.strictEqual(MI.roleOfName('Accounts Receivable (A/R)'), 'debtors');
   assert.strictEqual(MI.roleOfName('Trade Debtor'), 'debtors');
   assert.strictEqual(MI.roleOfName('Motor vehicle expenses'), null);
