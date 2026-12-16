@@ -47,7 +47,7 @@ check('a money compare of two reads is CMPMONEY', () => assert.deepStrictEqual(k
 check('two dates in a window are DATEWIN', () => assert.deepStrictEqual(kinds('const inside = row.from <= row.to;'), ['DATEWIN NOT-MONEY']));
 check('a .filter(...).length is a COUNT', () => assert.deepStrictEqual(kinds('const open = rows.filter((row) => row.open).length;'), ['COUNT NOT-MONEY']));
 check('a reduce with no strict money name (qty only, or none) is NOT-MONEY, with a money name it stays STD-FIX', () => {
-  assert.deepStrictEqual(kinds('const units = rows.reduce((sum, row) => sum + row.qty, 0);'), ['REDUCE NOT-MONEY']);
+  assert.deepStrictEqual(kinds('const units = rows.reduce((sum, row) => sum + row.qty, 0);'), ['REDUCE NOT-MONEY', 'ARITH NOT-MONEY']);
   assert.deepStrictEqual(kinds('const owed = rows.reduce((sum, row) => sum + row.due_minor, 0);'), ['REDUCE STD-FIX', 'ARITH STD-FIX']);
 });
 check('a file headed ADOPTED or vendored is a COPY and lands in perCopy, never in own money', () => {
