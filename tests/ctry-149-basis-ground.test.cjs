@@ -187,6 +187,13 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     assert.deepStrictEqual(second, [{ from: '2026-12-10', ground: 'receipts_method' }, { from: '2027-01-05', ground: 'small_business_entity' }]);
     assert.deepStrictEqual(CG.historyWith({ basis_ground_history: second }, 'small_business_entity', '2027-02-01'), second, 'the same ground again adds no row');
   });
+  await t('P1-CLOSE-1217 realbooks row 4: a shop whose books are NOT on yet saves its cash ground (no turnover is read, the pack is the setup country\'s); with no ground it warns as before', async () => {
+    const off = { query: async () => ({ rows: [] }) }; /* no books_setting row: settingOf answers { enabled:false } with no country (the shop whose books are off) */
+    const asked = { basis: 'cash', basis_ground: 'small_business_entity' };
+    assert.deepStrictEqual(await CG.setupWarnings(off, 'e1', fake, asked), [], 'books off + a ground: no NO_COUNTRY, no limit warning (no sales to read)');
+    const missing = await CG.setupWarnings(off, 'e1', fake, { basis: 'cash' });
+    assert.strictEqual(missing.length, 1); assert.strictEqual(missing[0].code, 'cash_basis_ground_missing');
+  });
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })();
