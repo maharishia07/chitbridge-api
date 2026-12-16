@@ -15,7 +15,7 @@ const stub = (rel, exports) => { const p = require.resolve(path.join(API, rel));
 const seen = [];
 stub('lib/schema', { hasColumn: async () => true });
 stub('db', { withEntity: async (owner, fn) => fn({ query: async (sql, args) => { seen.push({ sql, args }); return { rows: [] }; } }) });
-const Books = require('../lib/offer-books.js'), { salesRoleSql } = require('../lib/books-pl-class.js');
+const Books = require('../lib/offer-books.js'), { salesLedgerSql } = require('../lib/books-store-sql.js');
 const flat = (sql) => sql.replace(/\b[a-z]\d?\.(role|posting_date)/g, '$1').replace(/\s+/g, ' ');
 let n = 0, failed = 0;
 const t = async (name, fn) => { try { await fn(); n++; console.log('  ok  ' + name); } catch (e) { failed++; console.log('  FAIL ' + name + '\n       ' + e.message); } };
@@ -24,10 +24,10 @@ const t = async (name, fn) => { try { await fn(); n++; console.log('  ok  ' + na
   console.log('\n-- offer.sales tie-out (offline) --');
   await Books.salesByOffer('OWNER', '2026-09-05', '2026-12-04');
   const offerSql = seen[0].sql, salesSql = fs.readFileSync(path.join(API, 'lib', 'books-day-sales.js'), 'utf8');
-  await t('the same sales-role rule as Sales income (salesRoleSql), so a tagged non-sales line is never counted', () => {
-    const role = flat(salesRoleSql('a.role'));
-    assert.ok(flat(offerSql).includes(role), 'offer.sales reads the one rule');
-    assert.ok(flat(salesSql).includes('${salesRoleSql('), 'the Sales income reader reads it too');
+  await t('the same Sales-ledger rule as Sales income (salesLedgerSql: the role, or a role-less income ledger of the Sales group), so a tagged non-sales line is never counted', () => {
+    const rule = flat(salesLedgerSql('a', '$1'));
+    assert.ok(flat(offerSql).includes(rule), 'offer.sales reads the one rule');
+    assert.ok(flat(salesSql).includes('${salesLedgerSql('), 'the Sales income reader reads it too');
   });
   await t('the same window, both ends: posting_date >= from AND <= to, and both are bound', () => {
     for (const bound of ['posting_date >= $2::date', 'posting_date <= $3::date']) assert.ok(flat(offerSql).includes(bound), 'offer.sales: ' + bound);
