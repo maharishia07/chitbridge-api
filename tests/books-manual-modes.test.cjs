@@ -37,6 +37,7 @@ const { ok, eq, done } = counter();
     console.log('\n   ── ' + country + ' ──');
     const want = packModes(country);
     await X.store.saveSetting(X.db, SHOP, { enabled: false, country });
+    X.db.answerSetup('IN'); /* the rig's identity is the Indian shop whatever the pack asked for: its setup (the filing period, IN pack 1.1.4) is answered before each switch-on */
     ok(country + ': the ledger is on', (await q('POST', '/enable', {})).body.ok === true);
 
     const grid = (await q('GET', '/events')).body;
