@@ -63,6 +63,8 @@ const run = async (pack, period, start, cash, moved, posted) => {
   const exp = [{ label: 'Cost of sales', accounts: [{ code: '5000', name: 'Cost of sales', role: null, amount_minor: 70000 }, { code: '6000', name: 'Rent', role: null, amount_minor: 40000 }] }];
   const g = Period.grossOf(taggedFlat(inc, codes), taggedFlat(exp, codes), 'AUD');
   eq([g.sales_minor, g.cost_of_sales_minor, g.gross_profit_minor], [890000, 70000, 820000], 'gross profit: sales 8,900.00 (Sales 600 + Gross Receipts 8,300) less cost 700.00 = 8,200.00; interest and rent left out');
-  eq(Period.grossOf(taggedFlat(inc, { sales: new Set(), cost: new Set() }), taggedFlat(exp, codes), 'AUD'), null, 'no Sales-class ledger: no gross profit');
+  const bare = Period.grossOf(taggedFlat(inc, { sales: new Set(), cost: new Set() }), taggedFlat(exp, { sales: new Set(), cost: new Set() }), 'AUD');
+  eq([bare.sales_minor, bare.cost_of_sales_minor, bare.gross_profit_minor], [60000, 0, 60000], 'untagged (the bug): by role alone sales 600.00 only, the 8,300.00 and the cost are missed');
+  eq(Period.grossOf(taggedFlat([inc[0] && { accounts: [{ code: '4900', role: null, amount_minor: 5 }] }], codes), [], 'AUD'), null, 'no Sales-class ledger at all: no gross profit');
   console.log('biz-new-45: ' + n + ' checks passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
