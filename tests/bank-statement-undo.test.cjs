@@ -54,7 +54,7 @@ const saidAsync = async (fn) => { try { await fn(); } catch (err) { return err; 
   assert.ok(before && before.code === 'BOOKS_NOT_MIGRATED' && before.status === 503, 'before b942: 503 in words');
   /* the door: a bad id is a 404 in words; a refusal of the box keeps its own status and code; an unknown failure goes to the books' general mapping; nothing runs before b942 */
   const mounted = {};
-  const router = { post: (route, ...chain) => { mounted.route = route; mounted.handler = chain[chain.length - 1]; } };
+  const router = { post: (route, ...chain) => { mounted.route = route; mounted.handler = chain[chain.length - 1]; }, get: (route, ...chain) => { mounted.dryRoute = route; mounted.dry = chain[chain.length - 1]; } };
   const answers = [];
   const deps = {
     auth: 0, noKey: 0, editor: 0, bankWriter: 0, on: 0, declaresStatuses: () => 0, checked: () => [],
@@ -67,5 +67,10 @@ const saidAsync = async (fn) => { try { await fn(); } catch (err) { return err; 
   assert.strictEqual(answers[0].status, 404, 'a bad id is 404');
   await mounted.handler({ params: { file_id: ID }, body: { entry_ids: [ID], reason: 'Wrong file' } }, {});
   assert.deepStrictEqual([answers[1].status, answers[1].code], [503, 'BOOKS_NOT_MIGRATED'], 'before b942 the door says so in words');
+  assert.strictEqual(mounted.dryRoute, '/bank/statements/:file_id/undo', 'the dry run is the GET of the same path');
+  await mounted.dry({ params: { file_id: 'nope' } }, {});
+  assert.strictEqual(answers[2].status, 404, 'the dry run: a bad id is 404');
+  await mounted.dry({ params: { file_id: ID } }, { json: (out) => answers.push({ never: out }) });
+  assert.deepStrictEqual([answers[3].status, answers[3].code], [503, 'BOOKS_NOT_MIGRATED'], 'the dry run before b942: 503 in words');
   console.log('bank-statement-undo ok');
 })().catch((err) => { console.error('bank-statement-undo FAILED', err); process.exitCode = 1; });

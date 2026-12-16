@@ -45,7 +45,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = MODE === 'before' ? 4 : 29; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = MODE === 'before' ? 4 : 37; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bu' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -139,6 +139,11 @@ async function main() {
     ok('1 each carries file A as its link', (await linkOf(M, A1.entry_id)) === A && (await linkOf(M, A3.entry_id)) === A);
     ok('1 books are 50000 + 10000 - 2500 + 4000 = 61500', (await bankNow(M)) === 61500, String(await bankNow(M)));
     const countBefore = await liveCount(M);
+    const dry = await call(ownerOf(M), 'GET', '/api/books/bank/statements/' + A + '/undo');
+    const dryIds = dry.body && dry.body.live ? dry.body.live.map((x) => x.entry_id).sort() : [];
+    ok('1 dry run: 200, may true, the three entries with date, total and narration', dry.status === 200 && dry.body.may === true && dry.body.live.length === 3 && dry.body.live.every((x) => x.date === today && x.narration && Number.isInteger(x.total_minor)), JSON.stringify(dry.body));
+    ok('1 dry run totals are 10000, 2500 and 4000', dry.body && dry.body.live.map((x) => x.total_minor).sort((a, b) => a - b).join() === '2500,4000,10000', JSON.stringify(dry.body));
+    ok('1 dry run wrote nothing (same entries, no event)', (await liveCount(M)) === countBefore && (await reversalsOf(M)) === 0);
     const noReason = await undo(M, A, [A1.entry_id, A2.entry_id, A3.entry_id], '');
     ok('1 no reason: 422 UNDO_REASON_REQUIRED, nothing posted', noReason.status === 422 && codeOf(noReason) === 'UNDO_REASON_REQUIRED' && (await liveCount(M)) === countBefore, JSON.stringify(noReason));
     const short = await undo(M, A, [A1.entry_id, A2.entry_id], 'Wrong file');
@@ -147,6 +152,9 @@ async function main() {
     ok('1 a list that adds the hand-typed P: 409 UNDO_LIST_CHANGED, P untouched', withP.status === 409 && codeOf(withP) === 'UNDO_LIST_CHANGED' && (await bankNow(M)) === 61500, JSON.stringify(withP));
     const gone = await undo(M, A, [A1.entry_id, A2.entry_id, A3.entry_id]);
     ok('1 the full list: 200, three reversals', gone.status === 200 && gone.body && gone.body.ok === true && gone.body.reversed.length === 3, JSON.stringify(gone.body));
+    ok('1 the dry run list equals what the POST took back', JSON.stringify(dryIds) === JSON.stringify([A1.entry_id, A2.entry_id, A3.entry_id].sort()) && gone.body.reversed.map((x) => x.entry_no).sort().join() === dry.body.live.map((x) => x.entry_no).sort().join(), JSON.stringify([dry.body, gone.body]));
+    const dryAfter = await call(ownerOf(M), 'GET', '/api/books/bank/statements/' + A + '/undo');
+    ok('1 the dry run after the undo: nothing left, may false UNDO_NOTHING_LEFT', dryAfter.status === 200 && dryAfter.body.live.length === 0 && dryAfter.body.may === false && dryAfter.body.why.code === 'UNDO_NOTHING_LEFT', JSON.stringify(dryAfter.body));
     ok('1 the newest entry was taken back first (A3 before A1)', gone.body && gone.body.reversed.map((x) => x.entry_no).join() === [A3, A2, A1].map((x) => x.entry_no).join(), JSON.stringify(gone.body));
     ok('1 books are back to 50000 (hand figure)', (await bankNow(M)) === 50000, String(await bankNow(M)));
     ok('1 exactly three reversal entries; nothing deleted (entries = before + 3)', (await reversalsOf(M)) === 3 && (await liveCount(M)) === countBefore + 3);
@@ -172,6 +180,11 @@ async function main() {
     const before = await liveCount(M);
     const wrong = await post(M, 'W', 1200, 0, foreign);
     ok('4 an entry typed with ANOTHER shop\'s statement id: 422 STATEMENT_NOT_FOUND in words, nothing posted', wrong.status === 422 && codeOf(wrong) === 'STATEMENT_NOT_FOUND' && (await liveCount(M)) === before, JSON.stringify(wrong.body));
+    const U = await post(N, 'U', 1100, 0, null);
+    const dryN = await call(ownerOf(N), 'GET', '/api/books/bank/statements/' + foreign + '/undo');
+    ok('4 dry run of a file with no linked entry: an unlinked bank entry is listed as before_undo, may false', dryN.status === 200 && dryN.body.live.length === 0 && dryN.body.may === false && dryN.body.not_linked.some((x) => x.entry_no === U.entry_no && x.why === 'before_undo'), JSON.stringify(dryN.body));
+    const dryStranger = await call(ownerOf(N), 'GET', '/api/books/bank/statements/' + A + '/undo');
+    ok('4 dry run of another shop\'s file: 404', dryStranger.status === 404, JSON.stringify(dryStranger.body));
     const stranger = await undo(N, A, [A1.entry_id]);
     ok('4 another shop cannot undo this shop\'s file: 404', stranger.status === 404, JSON.stringify(stranger.body));
 
@@ -182,6 +195,8 @@ async function main() {
     ok('2 G1 posts under file H; books 8000', G1.status === 200 && (await bankNow(G)) === 8000, JSON.stringify(G1.body));
     const sign = await call(ownerOf(G), 'POST', '/api/books/bank/statements', { account: G.A.bank.code, period_from: today, period_to: today, opening_minor: 0, closing_bank_minor: 8000, closing_books_minor: 8000, difference_minor: 0, exceptions_minor: 0, unmatched_lines: 0, currency: 'AUD', file_hash: crypto.randomBytes(8).toString('hex') });
     ok('2 the month signs off at 8000', sign.status === 201, JSON.stringify(sign.body));
+    const dryG = await call(ownerOf(G), 'GET', '/api/books/bank/statements/' + H + '/undo');
+    ok('2 dry run of a signed month: the entry is listed, may false UNDO_MONTH_SIGNED', dryG.status === 200 && dryG.body.live.length === 1 && dryG.body.may === false && dryG.body.why.code === 'UNDO_MONTH_SIGNED', JSON.stringify(dryG.body));
     const refused = await undo(G, H, [G1.entry_id]);
     ok('2 undo of a signed month: 409 UNDO_MONTH_SIGNED, books still 8000, no reversal', refused.status === 409 && codeOf(refused) === 'UNDO_MONTH_SIGNED' && (await bankNow(G)) === 8000 && (await reversalsOf(G)) === 0, JSON.stringify(refused.body));
     const seq = sign.body && sign.body.statement && sign.body.statement.seq;

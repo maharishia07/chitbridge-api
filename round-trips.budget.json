@@ -5643,6 +5643,13 @@
         "since": "2026-11-14"
       }
     },
+    "GET /api/books/bank/statements/:file_id/undo": {
+      "file": "books.js",
+      "trips": 14,
+      "wire": null,
+      "fired": false,
+      "why": "hand count by reading the path (ONE transaction, read-only): the b942 and statement-box probes (cached), the file row, the live entries, the unlinked list, the signed-month check for the file and ONE for every entry day, one lock test per month (the year read), the held-approval probe and read, the reverse guards (bills, loans, parks), the settled read; no lock, no write; live measure on a SIT box pending"
+    },
     "POST /api/books/bank/statements/:seq/reopen": {
       "file": "books.js",
       "trips": 1,
