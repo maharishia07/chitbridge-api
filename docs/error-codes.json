@@ -3534,7 +3534,8 @@
    "since": "2026-11-21",
    "raised_by": [
     "POST /api/books/backfill",
-    "POST /api/books/enable"
+    "POST /api/books/enable",
+    "POST /api/books/move-in/import"
    ]
   },
   {
@@ -3982,6 +3983,152 @@
    "since": "2026-11-17",
    "raised_by": [
     "GET /api/books/daybook"
+   ]
+  },
+  {
+   "code": "BOOKS_START_CHITS",
+   "status": "422",
+   "title": "Bills in those years",
+   "shopkeeper": "Moving your start back would post bills you already have a second time.",
+   "hint": "Move the older years in from the opening balances instead.",
+   "fix": {
+    "none": true,
+    "label": ""
+   },
+   "owner_area": "books",
+   "since": "2026-12-16",
+   "raised_by": [
+    "POST /api/books/backfill",
+    "POST /api/books/enable",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
+   ]
+  },
+  {
+   "code": "BOOKS_START_CLOSED",
+   "status": "422",
+   "title": "A month is closed",
+   "shopkeeper": "A month or a return period is already closed, so the start cannot move back past it.",
+   "hint": "Open it again first, then move your earlier years in.",
+   "fix": {
+    "none": true,
+    "label": ""
+   },
+   "owner_area": "books",
+   "since": "2026-12-16",
+   "raised_by": [
+    "POST /api/books/backfill",
+    "POST /api/books/enable",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
+   ]
+  },
+  {
+   "code": "BOOKS_START_ENTRIES",
+   "status": "422",
+   "title": "Entries in those years",
+   "shopkeeper": "Your books already hold entries in the years you want to move in.",
+   "hint": "Move in only the years your books do not hold.",
+   "fix": {
+    "none": true,
+    "label": ""
+   },
+   "owner_area": "books",
+   "since": "2026-12-16",
+   "raised_by": [
+    "POST /api/books/backfill",
+    "POST /api/books/enable",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
+   ]
+  },
+  {
+   "code": "BOOKS_START_NOT_MIGRATED",
+   "status": "422",
+   "title": "Start change pending",
+   "shopkeeper": "Moving the start back arrives after the next update. Nothing was changed.",
+   "hint": "Try again after the next update.",
+   "fix": {
+    "none": true,
+    "label": ""
+   },
+   "owner_area": "books",
+   "since": "2026-12-16",
+   "raised_by": [
+    "POST /api/books/move-in/import"
+   ]
+  },
+  {
+   "code": "BOOKS_START_OPENING",
+   "status": "422",
+   "title": "Opening balance held",
+   "shopkeeper": "Your books already hold an opening balance.",
+   "hint": "Reverse the opening first, then move your earlier years in.",
+   "fix": {
+    "none": true,
+    "label": ""
+   },
+   "owner_area": "books",
+   "since": "2026-12-16",
+   "raised_by": [
+    "POST /api/books/backfill",
+    "POST /api/books/enable",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
+   ]
+  },
+  {
+   "code": "BOOKS_START_SIGNED",
+   "status": "422",
+   "title": "Bank statement signed off",
+   "shopkeeper": "A bank statement is already signed off before that day.",
+   "hint": "Move in only the years your books do not hold.",
+   "fix": {
+    "none": true,
+    "label": ""
+   },
+   "owner_area": "books",
+   "since": "2026-12-16",
+   "raised_by": [
+    "POST /api/books/backfill",
+    "POST /api/books/enable",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
+   ]
+  },
+  {
+   "code": "BOOKS_START_TOO_EARLY",
+   "status": "422",
+   "title": "Too many years back",
+   "shopkeeper": "Your books can start at most 3 financial years before the year you opened in.",
+   "hint": "Anything older goes in as an opening balance.",
+   "fix": {
+    "none": true,
+    "label": ""
+   },
+   "owner_area": "books",
+   "since": "2026-12-16",
+   "raised_by": [
+    "POST /api/books/backfill",
+    "POST /api/books/enable",
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
+   ]
+  },
+  {
+   "code": "BOOKS_START_UNCONFIRMED",
+   "status": "422",
+   "title": "Confirm the new start",
+   "shopkeeper": "This moves your books' first day back and cannot be raised later.",
+   "hint": "Confirm it to go on.",
+   "fix": {
+    "none": true,
+    "label": ""
+   },
+   "owner_area": "books",
+   "since": "2026-12-16",
+   "raised_by": [
+    "POST /api/books/move-in/import"
    ]
   },
   {

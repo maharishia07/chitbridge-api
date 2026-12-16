@@ -1,0 +1,11 @@
+-- b938_books_setting_live_from.sql — MOVEIN-PAST-YEAR-1 (16 Dec 2026, lane lanePastStart1216; owner cb-accounting, critic GO WITH CHANGES 16 Dec).
+-- When the owner moves in earlier financial years, books_setting.enabled_at is lowered ("books start on"). live_from keeps the day the shop's OWN books really began (the
+-- enabled_at before the first lowering), so every period before it is "handled outside": no return owed, no sign-off gap, no "lock these months" to-do, no bank lines offered on top of the imported journals.
+--
+-- NOT RUN anywhere · Athi's deployer lane runs it (SIT first). Safe to repeat. One nullable column on an existing table; no row is rewritten; RLS of books_setting is unchanged (one entity policy).
+-- The api is correct BEFORE and AFTER: every read is to_jsonb(s) -> 'live_from' (null when the column is absent) and the lowering refuses in words (BOOKS_START_NOT_MIGRATED) until it exists.
+-- LOOKED AT: grep live_from lib/ migrations/ on origin/develop: nothing of this name.
+-- OWNER: lib/books-backfill.js lowerForMoveIn (the only writer, set once: COALESCE) · lib/books-start.js liveFloorDay (the one reader).
+-- ROLL BACK: ALTER TABLE books_setting DROP COLUMN IF EXISTS live_from; then RESTART the api (schema.hasColumn keeps a found column).
+-- CHECK: SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'books_setting' AND column_name = 'live_from') AS ok;
+ALTER TABLE books_setting ADD COLUMN IF NOT EXISTS live_from timestamptz NULL;
