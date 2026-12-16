@@ -111,8 +111,11 @@ function deepNames(node, out) {
   eachChild(node, (child) => deepNames(child, out));
   return out;
 }
-/** shape N (NOT money): a shown count, a date window, or arithmetic / reduce / compare / round with no strict money name anywhere under it */
-const isNotMoney = (node, kind) => kind === 'COUNT' || kind === 'DATEWIN' || !deepNames(node).some(isStrictMoneyName);
+/** shape N (NOT money): a shown count, a date window, a sign / zero test, or arithmetic / reduce / compare / round with no strict money name anywhere under it */
+/** a sign / zero test (`x_minor > 0`, `=== 0`, `<= 0`): a comparison of a figure with the literal 0 is a judgement of presence or sign, not arithmetic on money */
+const isZeroLiteral = (node) => !!node && node.type === 'Literal' && node.value === 0;
+const isSignTest = (node, kind) => kind === 'CMPMONEY' && node.type === 'BinaryExpression' && (isZeroLiteral(node.left) || isZeroLiteral(node.right));
+const isNotMoney = (node, kind) => kind === 'COUNT' || kind === 'DATEWIN' || isSignTest(node, kind) || !deepNames(node).some(isStrictMoneyName);
 /** a file whose first 800 characters say ADOPTED or vendored is a COPY of the engines or the till (checked in its source repo), never our own code */
 const COPY_HEAD = /ADOPTED|vendored/;
 const isCopyFile = (raw) => COPY_HEAD.test(String(raw).slice(0, 800));

@@ -61,6 +61,10 @@ check('a file headed ADOPTED or vendored is a COPY and lands in perCopy, never i
     assert.deepStrictEqual({ ...result.perFile }, {});
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+check('a sign or zero test of a figure (> 0, === 0) is NOT-MONEY, a compare of two figures stays STD-FIX', () => {
+  assert.deepStrictEqual(kinds('if (row.owed_minor > 0 && row.paid_minor === 0) {}'), ['CMPMONEY NOT-MONEY', 'CMPMONEY NOT-MONEY']);
+  assert.deepStrictEqual(kinds('const same = left.total_minor === right.total_minor;'), ['CMPMONEY STD-FIX']);
+});
 check('toFixed on money is ROUND', () => assert.deepStrictEqual(kinds('const text = row.amount_minor.toFixed(2);'), ['ROUND STD-FIX']));
 
 check('a sum-ok line is exempt and counted', () => {
