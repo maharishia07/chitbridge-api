@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/msc-hand-1216-trial-balance.test.cjs — MSC hand sweep 16 Dec 2026: the trial-balance plan adds and takes away through the books' money door (lib/books-money-ops), AUD passed in.
