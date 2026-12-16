@@ -77,8 +77,8 @@ t('⭐ Xero: BANK → Bank Accounts (add, code kept); Sales is a merge on 4000; 
   const inv = byLine(pl, 11); assert.strictEqual(inv.action, 'add'); assert.strictEqual(inv.data.group_name, 'Inventory');   /* INVENTORY → the Inventory group; the pack's "Inventory on hand" is another name */
   const cogs = byLine(pl, 6); assert.strictEqual(cogs.action, 'add'); assert.strictEqual(cogs.data.group_name, 'Cost of Sales');
   const rent = byLine(pl, 9); assert.strictEqual(rent.action, 'merge'); assert.strictEqual(rent.data.code, '6010');
-  const trk = byLine(pl, 16); assert.strictEqual(trk.action, 'skip'); assert.ok(/No home for Xero type "MYSTERYTYPE"/.test(trk.why), trk.why);
-  assert.deepStrictEqual(pl.counts, { add: 6, merge: 8, skip: 1, hold: 0 });
+  const trk = byLine(pl, 16); assert.strictEqual(trk.action, 'hold'); assert.strictEqual(trk.code, 'group'); assert.ok(/Xero type "MYSTERYTYPE" is not one we know/.test(trk.why), trk.why);
+  assert.deepStrictEqual(pl.counts, { add: 6, merge: 8, skip: 0, hold: 1 });
   assert.ok(/default tax GST on Income = Taxable supply 10% — not kept/.test(sales.data.note), sales.data.note);
 });
 t('⭐ a COLLISION: their code already held by another ledger is a clash, skipped and named; the same ledger again is "already moved in"', () => {
@@ -99,7 +99,7 @@ t('QBO Account List: A/R and A/P types ARE the control ledgers; Bank → add; No
   assert.strictEqual(byLine(pl, 3).data.code, '1300'); assert.strictEqual(byLine(pl, 5).data.code, '2100');
   assert.strictEqual(byLine(pl, 4).action, 'add'); assert.strictEqual(byLine(pl, 4).data.group_name, 'Current Assets');   /* "Other Current Assets" — the report's plural (engines v1.38.1) */
   assert.strictEqual(byLine(pl, 6).action, 'merge'); assert.strictEqual(byLine(pl, 6).data.code, '2200'); /* AU 1.0.11 move-in + 15 Dec 2026: QuickBooks' own GST control account, by name (NAME_ROLES) */
-  assert.strictEqual(byLine(pl, 11).action, 'skip'); assert.ok(/No home for QuickBooks type "Non-Posting"/.test(byLine(pl, 11).why));
+  assert.strictEqual(byLine(pl, 11).action, 'hold'); assert.ok(/QuickBooks type "Non-Posting" is not one we know/.test(byLine(pl, 11).why));
   const pl2 = planAU('accounts', { source: 'qbo', rows: rowsOf('accounts', 'qbo-accounts.csv').concat([{ line: 99, name: 'Advertising', type: 'Expenses' }]), world: WORLD() });
   assert.ok(/already on line 9 of this file/.test(byLine(pl2, 99).why));
 });

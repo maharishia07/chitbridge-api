@@ -119,10 +119,33 @@ t('display type names real exports write land on a group (no "No home" skip): Xe
   const pq = plan(qbo, [], 'qbo');
   for (let n = 2; n <= 6; n++) assert.ok(at(pq, n).action !== 'skip' || !/No home/.test(at(pq, n).why || ''), 'qbo line ' + n);
 });
-t('a type no map knows is still SKIPPED and said, never guessed', () => {
+t('MOVEIN-TYPE-NAMES-1: a type no map knows is ASKED (held with the chart groups), never skipped or guessed; a blank type stays a skip', () => {
+  for (const src of ['xero', 'qbo']) {
+    const r = at(plan([['1', 'A', 'Mystery type', '']], [], src), 2);
+    assert.strictEqual(r.action, 'hold', src);
+    assert.strictEqual(r.code, 'group');
+    assert.ok(r.data.choices.length >= 8 && r.data.choices.every((c) => c.chosen === false), 'options, none chosen');
+  }
+  assert.strictEqual(at(plan([['1', 'A', '', '']]), 2).action, 'skip');
+});
+t('the unknown-type options never offer a control or system home (debtors, creditors, GST, retained earnings, suspense, overdraft): mutation = drop the control filter', () => {
   const r = at(plan([['1', 'A', 'Mystery type', '']]), 2);
-  assert.strictEqual(r.action, 'skip');
-  assert.ok(/No home/.test(r.why));
+  const offered = r.data.choices.map((c) => c.group);
+  for (const g of ['trade_debtors', 'trade_creditors', 'gst_and_statutory', 'retained_earnings', 'suspense', 'bank_overdraft']) assert.ok(!offered.includes(g), g);
+  for (const g of ['current_assets', 'non_current_assets', 'operating_expenses', 'sales', 'equity']) assert.ok(offered.includes(g), g);
+});
+t('a pick lands the unknown type under the chosen group; a pick outside the offer, or on a stale ref, is refused', () => {
+  const lines = [['77', 'Widget reserve', 'Mystery type', '']];
+  const landed = at(plan(lines, [{ line: 2, ref: '77', action: 'group', value: 'non_current_liabilities' }]), 2);
+  assert.strictEqual(landed.action, 'add');
+  assert.strictEqual(landed.data.group_code, at(plan([['77', 'Widget reserve', 'Non-current Liability', '']]), 2).data.group_code);
+  assert.throws(() => plan(lines, [{ line: 2, ref: '77', action: 'group', value: 'trade_debtors' }]), /not one of the classes offered/);
+  assert.throws(() => plan(lines, [{ line: 2, ref: '99', action: 'group', value: 'sales' }]), /the file changed/);
+});
+t('MOVEIN-DEPRECIATN-1 stays: Xero DEPRECIATN lands with operating expenses, not fixed assets', () => {
+  const p = plan([['416', 'Depreciation - Plant', 'DEPRECIATN', ''], ['417', 'Depreciation - Vehicles', 'Depreciation', '']]);
+  const exp = at(plan([['418', 'Rent', 'Expense', '']]), 2).data.group_code;
+  for (const n of [2, 3]) assert.strictEqual(at(p, n).data.group_code, exp);
 });
 
 t('the row carries the reference an answer is bound to: their code, else their name (add row and held row)', () => {
