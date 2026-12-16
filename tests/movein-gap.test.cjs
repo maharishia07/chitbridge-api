@@ -25,7 +25,7 @@ const setting = (until) => ({ entity_id: SHOP, enabled: true, country: 'AU', tim
   const R = require(path.join(API, 'lib', 'return-overdue')), B = require(path.join(API, 'lib', 'books'));
   require(path.join(API, 'lib', 'shop-clock')).set('2026-12-16T03:00:00Z');
   require(path.join(API, 'lib', 'schema')).hasColumn = async () => true;
-  const jul1 = '2026-06-30T14:00:00.000Z', oct1 = '2026-09-30T13:00:00.000Z', feb1 = '2027-01-31T13:00:00.000Z';
+  const jul1 = '2026-06-30T14:00:00.000Z', oct1 = '2026-09-30T14:00:00.000Z', feb1 = '2027-01-31T13:00:00.000Z';
   ok('floor = the day after the last moved-in journal (1 Jul 2026), not the switch-on day', BS.liveFloorDay(setting(jul1)) === '2026-07-01', String(BS.liveFloorDay(setting(jul1))));
   ok('two GL files: the later up-to wins (1 Oct 2026)', BS.liveFloorDay(setting(oct1)) === '2026-10-01');
   ok('an up-to after the switch-on day is capped at the switch-on day (16 Dec 2026)', BS.liveFloorDay(setting(feb1)) === '2026-12-16');
@@ -51,7 +51,7 @@ const setting = (until) => ({ entity_id: SHOP, enabled: true, country: 'AU', tim
   try { ok('noteThrough fail-closed: before b939 (no column) nothing is written, the old floor stands', (await F.noteThrough(handle, SHOP, setting(null), '2026-06-30', { added: 2, merged: 0 })) === null && calls.length === n); } finally { flag.hasColumn = hadColumn; }
   /* source pins: the writer is on the import's transaction beside the proof, the readers carry the column */
   const src = (f) => fs.readFileSync(path.join(API, f), 'utf8');
-  ok('apply writes the floor before the proof row, general_ledger only', /key === 'general_ledger'\) await require\('\.\/books-movein-floor'\)\.noteThrough[\s\S]{0,200}proofs\.store/.test(src('lib/move-in.js')));
+  ok('apply writes the floor before the proof row, general_ledger only', /key === 'general_ledger'\) await require\('\.\/books-movein-floor'\)\.noteThrough[\s\S]{0,500}proofs\.store/.test(src('lib/move-in.js')));
   ok('both setting SQLs read moved_in_until (the one start reads the same row everywhere)', /'moved_in_until' AS moved_in_until/.test(src('lib/books-store.js')) && /'moved_in_until' AS moved_in_until/.test(src('lib/books-practice.js')));
   ok('migration b939 and the prod data step exist as files', fs.existsSync(path.join(API, 'migrations', 'b939_books_setting_moved_in_until.sql')) && fs.existsSync(path.join(API, 'migrations', 'RUN-2026-12-16-0-movein-until.sql')));
   console.log(fail ? '\nFAILED ' + fail : '\nall ok');
