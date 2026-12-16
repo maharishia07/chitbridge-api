@@ -390,17 +390,17 @@ const tagOf = (hit) => (hit.zone === 'copy' ? ' COPY' : hit.cls === 'N' ? ' NOT-
 /** the command line: list, json, write the baseline, or the default report; always exit 0 */
 function main(argv) {
   const result = scanAll(ROOT, SUBS), by = countByClass(result.all);
-  const own = result.all.filter((hit) => hit.zone !== 'copy' && hit.cls !== 'N');
+  const ownHits = result.all.filter((hit) => hit.zone !== 'copy' && hit.cls !== 'N');
   if (argv.includes('--list')) {
     result.all.forEach((hit) => console.log(hit.file + ':' + hit.line + '  [' + hit.kind + '] [' + hit.std + tagOf(hit) + ']  ' + hit.text.slice(0, 110)));
   } else if (argv.includes('--json')) {
-    console.log(JSON.stringify({ repo: 'api', hits: result.all.length, bare_money: own.filter((hit) => hit.std === 'STD-FIX').length, through_money: own.filter((hit) => hit.std === 'STD-OK').length, not_money: sumCounts(result.perNot), copy: sumCounts(result.perCopy), files: Object.keys(result.perFile).length, parsed: result.parsed, exempt_sum_ok: result.skipped.exempt, in_helper: result.skipped.helper, in_sort: result.skipped.sort, by }));
+    console.log(JSON.stringify({ repo: 'api', hits: result.all.length, bare_money: ownHits.filter((hit) => hit.std === 'STD-FIX').length, through_money: ownHits.filter((hit) => hit.std === 'STD-OK').length, not_money: sumCounts(result.perNot), copy: sumCounts(result.perCopy), files: Object.keys(result.perFile).length, parsed: result.parsed, exempt_sum_ok: result.skipped.exempt, in_helper: result.skipped.helper, in_sort: result.skipped.sort, by }));
   } else if (argv.includes('--write') || argv.includes('--init')) {
     writeBaseline(result, argv.includes('--init'));
   } else {
     const old = readBaselineFile(), fresh = [];
     SECTIONS.forEach(([key, from]) => compare(result[from], old[key] || {}).fresh.forEach((line) => fresh.push('[' + key + '] ' + line)));
-    console.log('money-std-report (api, report only): ' + result.all.length + ' site(s) = own money ' + own.length + ' in ' + Object.keys(result.perFile).length + ' of ' + result.parsed + ' files + not money ' + sumCounts(result.perNot) + ' + copy ' + sumCounts(result.perCopy) + '; exempt (sum-ok) ' + result.skipped.exempt + '; ' + JSON.stringify(by));
+    console.log('money-std-report (api, report only): ' + result.all.length + ' site(s) = own money ' + ownHits.length + ' in ' + Object.keys(result.perFile).length + ' of ' + result.parsed + ' files + not money ' + sumCounts(result.perNot) + ' + copy ' + sumCounts(result.perCopy) + '; exempt (sum-ok) ' + result.skipped.exempt + '; ' + JSON.stringify(by));
     fresh.forEach((line) => console.log('  ABOVE BASELINE  ' + line));
   }
   process.exit(0);
