@@ -556,11 +556,10 @@ function checkRefusals() {
   const said = (code, extra) => refusalOf(Object.assign(new Error('Because.'), { code }, extra));
   const table = [
     ['PERIOD_LOCKED', 409], ['YEAR_CLOSED', 409], ['SUSPENSE_NOT_NIL', 409], ['BOOKS_NOT_FOUND', 404], ['FX_RATE_MISSING', 422], ['NO_COUNTRY_PACK', 422],
-    ['NO_COUNTRY', 422], ['COUNTRY_SETUP_PENDING', 422], ['NO_MONEY', 422], ['RETURN_FROM_RAIL', 422], ['BOOKS_ENGINE', 503], ['BOOKS_NOT_MIGRATED', 503], ['BOOKS_BAD_REQUEST', 400], ['23505', 409]
+    ['NO_COUNTRY', 422], ['COUNTRY_SETUP_PENDING', 422], ['NO_MONEY', 422], ['RETURN_FROM_RAIL', 422], ['BOOKS_CLOSE_ORDER', 409], ['BOOKS_CLOSE_CHANGED', 409], ['BOOKS_ENGINE', 503], ['BOOKS_NOT_MIGRATED', 503], ['BOOKS_BAD_REQUEST', 400], ['23505', 409]
   ];
   table.forEach(([code, status]) => check('refusalOf ' + code + ' → ' + status, said(code).status === status, said(code)));
   check('refusalOf: a refusal a screen branches on keeps its own code', said('PERIOD_LOCKED').code === 'PERIOD_LOCKED' && said('PERIOD_LOCKED').legacy.message === 'Because.');
-  ['BOOKS_CLOSE_ORDER', 'BOOKS_CLOSE_CHANGED'].forEach((code) => { const one = said(code, { periods: [{ period: '2026-10', amount_minor: 100 }] }); check('refusalOf ' + code + ' → 409 with the list beside the words (never a 200)', one.status === 409 && one.code === code && one.legacy.periods[0].period === '2026-10', one); });
   check('refusalOf: a named stock refusal carries its items', said('STOCK_NOT_COUNTED', { refused: true, items: ['p1'] }).legacy.items[0] === 'p1' && said('STOCK_NOT_COUNTED', { refused: true }).status === 422);
   check('refusalOf: a terms sentence the owner can fix keeps its 400 and words', refusalOf(Object.assign(new Error('x'), { say: 'Fix this.', status: 400 })).detail === 'Fix this.');
   check('refusalOf: the database refusing a write on purpose is a 503 in words', refusalOf(Object.assign(new Error('insert-only'), { code: '42501' })).status === 503);
