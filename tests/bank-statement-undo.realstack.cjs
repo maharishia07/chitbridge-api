@@ -45,7 +45,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = MODE === 'before' ? 4 : 42; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = MODE === 'before' ? 4 : 46; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bu' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -187,6 +187,21 @@ async function main() {
     ok('5 the dry run lists the event entry', evDry.status === 200 && evDry.body.live.length === 1 && evDry.body.live[0].entry_id === evPost.body.entry_id && evDry.body.may === true, JSON.stringify(evDry.body));
     const evUndo = await undo(M, EV, [evPost.body.entry_id]);
     ok('5 undo takes the event entry back: 200, books 50000 again', evUndo.status === 200 && evUndo.body.reversed.length === 1 && (await bankNow(M)) === 50000, JSON.stringify(evUndo.body) + ' ' + (await bankNow(M)));
+
+    /* 6 - the batch door (what the web's bank page posts through): an expense and a contra in one POST /events/batch, both linked */
+    const BT = await fileOf(M, 'batch.csv', today, today);
+    const fpOf = () => (RUN.replace(/[^0-9a-f]/g, 'a') + crypto.randomBytes(12).toString('hex')).slice(0, 24);
+    const refX = 'bank:' + fpOf() + '-91', refC = 'bank:' + fpOf() + '-92';
+    const batch = await call(ownerOf(M), 'POST', '/api/books/events/batch', { events: [
+      { kind: 'expense', class: 'rent', how: 'bank', date: today, amount_minor: 900, narration: 'undo batch expense', client_ref: refX, statement_file_id: BT },
+      { kind: 'contra', from: 'bank', to: 'cash', date: today, amount_minor: 700, narration: 'undo batch contra', client_ref: refC, statement_file_id: BT }] });
+    ok('6 the two-line batch posts both lines', batch.status === 200 && batch.body && batch.body.posted === 2, JSON.stringify(batch.body));
+    const linked = (await withEntity(M.id, (h) => h.query("SELECT source_ref, file_id FROM journal_entry WHERE entity_id = $1 AND (source_ref LIKE '%' || $2 OR source_ref LIKE '%' || $3) AND reverses_entry_id IS NULL ORDER BY source_ref", [M.id, refX, refC]))).rows;
+    ok('6 BOTH entries (ev:expense:bank:... and contra:bank:...) store file_id = the batch file', linked.length === 2 && linked.every((row) => row.file_id === BT), JSON.stringify(linked));
+    ok('6 books are 50000 - 900 - 700 = 48400', (await bankNow(M)) === 48400, String(await bankNow(M)));
+    const batchIds = (await withEntity(M.id, (h) => h.query('SELECT entry_id::text AS entry_id FROM journal_entry WHERE entity_id = $1 AND file_id = $2', [M.id, BT]))).rows.map((row) => row.entry_id);
+    const batchUndo = await undo(M, BT, batchIds);
+    ok('6 undo takes both back: 200, two reversals, books 50000', batchUndo.status === 200 && batchUndo.body.reversed.length === 2 && (await bankNow(M)) === 50000, JSON.stringify(batchUndo.body) + ' ' + (await bankNow(M)));
 
     /* a file of another shop is never linked */
     const foreign = await fileOf(N, 'n.csv', today, today);
