@@ -33,7 +33,7 @@ S.yearRows = async () => monthRows.map((r) => Object.assign({}, r));
 S.ledgerLines = async (db, e, from, to) => { lineReads++; return LINES.filter((l) => l.posting_date >= from && l.posting_date <= to).map((l) => Object.assign({}, l)); };
 S.years = async () => ['2026-27'];
 SCHEMA.hasTable = async () => false;
-const ctxOf = () => ({ s: setting, chart: [], pack, years: ['2026-27'], cache: {} });
+const ctxOf = () => ({ s: setting, chart: [], pack, years: ['2026-27'], cache: {}, rowOf: (item) => E.balanceOf(item, S.ZERO), lineOf: E.lineOf, links: require(path.join(__dirname, '..', 'lib', 'books-class-as-at.js')).indexOf([]) });
 
 /** the P&L of a span, as profitAndLoss reads it WITH its lines (the way every month was read before) */
 async function fromLines(from, to) {
@@ -67,7 +67,7 @@ async function fromLines(from, to) {
 
   console.log('══ a Ledger asked for its newest lines (order=desc) ══');
   const route = require('fs').readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  ok('the ledger route hands order=desc on to the page (it is not forced oldest first)', /Object\.assign\(\{ noOpening: !!lo\.period0 \}, pg\), \{ others: true \}/.test(route) && !/desc: false/.test(route));
+  ok('the ledger route hands order=desc on to the page (it is not forced oldest first)', /Object\.assign\(\{ noOpening: !!(?:lo|ledgerOpening)\.period0 \}, pg\), \{ others: true \}/.test(route) && !/desc: false/.test(route));
   /* the lines moved to lib/books-ledger-lines.js (13 Dec): the two answers are read, not the source text. Hand: opening 1,000.00; Dr 250.00 -> 1,250.00; Cr 400.00 -> 850.00 */
   const { linesOf } = require(path.join(__dirname, '..', 'lib', 'books-ledger-lines.js'));
   const rowOf = (no, dr, cr) => ({ posting_date: '2026-04-0' + no, doc_date: '2026-04-0' + no, narration: 'row ' + no, entry_no: 'JV/' + no, entry_id: 'e' + no, event_type: 'journal', entry_lines: [], dr_minor: dr, cr_minor: cr });

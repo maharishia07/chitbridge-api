@@ -47,7 +47,7 @@ function rig(opt) {
   S.carryRead = async (db, e, fy, key) => { calls.carryRead++; return o.noTable ? null : kept.get(fy + '|' + key) || null; };
   S.carryWrite = async (db, e, fy, key, carry) => { calls.carryWrite++; if (!o.noTable) kept.set(fy + '|' + key, JSON.parse(JSON.stringify(carry))); return true; };
   SCHEMA.hasTable = async (name) => (name === 'year_carry' ? !o.noTable : true);
-  return { kept, calls, ctx: () => ({ s: setting, chart: [], pack, years: held.slice(), cache: {} }) };
+  return { kept, calls, ctx: () => ({ s: setting, chart: [], pack, years: held.slice(), cache: {}, rowOf: (item) => E.balanceOf(item, S.ZERO), lineOf: E.lineOf, links: require(path.join(__dirname, '..', 'lib', 'books-class-as-at.js')).indexOf([]) }) };
 }
 
 (async () => {

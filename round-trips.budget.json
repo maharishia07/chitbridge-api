@@ -2890,6 +2890,13 @@
       "fired": true,
       "status": 422
     },
+    "POST /api/books/accounts/:id/reclass": {
+      "file": "books.js",
+      "trips": 1,
+      "wire": 3,
+      "fired": true,
+      "status": 422
+    },
     "POST /api/books/accruals": {
       "file": "books.js",
       "trips": 4,

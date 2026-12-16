@@ -19,6 +19,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `POST /outbox/retry` | Try the waiting posts again; { forward: true } is the owner press that posts a locked-month day close or bank sign-off into the first open month | yes | - | - | - | - | - | auth > owner > on |
 | `GET /accounts` | The shop's chart of accounts | yes | yes | yes | yes | reads | reads | auth > on |
 | `POST /accounts` | Add a ledger to the chart under a group | yes | - | - | - | - | - | auth > owner > on |
+| `POST /accounts/:id/reclass` | Count a ledger in another group from the first day of next month; earlier months and lodged returns keep the old class (owner; dark until CB_RECLASS is on) | yes | - | - | - | - | - | auth > owner > on |
 | `GET /daybook` | The day book: every entry of a date range, newest page first | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `GET /evidence/:id` | One document file behind an entry of the books (the owner, or a firm under a live read-only grant); not cached | yes | yes | - | - | reads | - | auth > moneyReader > on |
 | `GET /ledger/:account` | One ledger over a range (the account is its code, its role or its id) | yes | yes | - | - | reads | reads | auth > moneyReader > on |
@@ -115,4 +116,4 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /fx-revalue` | What revaluing the foreign balances at month end would post | yes | - | - | - | - | - | auth > noKey > on > owner |
 | `POST /fx-revalue` | Post the revaluation and its reversal (owner); idempotent | yes | - | - | - | - | - | auth > noKey > on > owner |
 
-108 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
+109 routes. The adviser and auditor columns are the contract's declared seats (lib/role-matrix.js), proved live by tools/role-matrix-live.cjs; the first four are computed here.
