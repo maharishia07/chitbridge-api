@@ -6,7 +6,9 @@
  * FLOW      the SQL text + params ([shop, roles, from, to, chitIds]) + the memory tables T ──▶ { rows: [{ role, minor, back }] } or null when the text is not that query
  */
 const ASKED = /^SELECT a\.role, COALESCE\(SUM\(l\.dr_minor - l\.cr_minor\) FILTER/;
+const TYPED = /^SELECT x\.entry_id, a\.role, \(a\.role = ANY\(/;
 function answer(T, text, params) {
+  if (TYPED.test(String(text).trim())) return { rows: [] }; /* IN-new-5 (typedRows, read by typed-period-gate): the in-memory shop holds no typed (no-chit) sales or bank income */
   if (!ASKED.test(String(text).trim())) return null;
   const tables = T || { entries: [], lines: [], accounts: [] };
   const day = (entry) => String(entry.posting_date || '').slice(0, 10);
