@@ -125,7 +125,6 @@
 "api-problem-simulator.test.cjs",
 "api-problem-small.test.cjs",
 "api-problem-storefront.test.cjs",
-"api-problem-supplies.test.cjs",
 "api-problem-testing.test.cjs",
 "api-problem-till-price.test.cjs",
 "api-problem-till.test.cjs",
