@@ -12,6 +12,7 @@ const assert = require('assert');
 const { channelOf } = require('../lib/cash-roles');
 const { channelRows } = require('../lib/cash-channels');
 const MI = require('../lib/move-in');
+const Names = require('../lib/move-in-names');
 let pass = 0, fail = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log('  PASS  ' + name); } catch (e) { fail++; console.log('  FAIL  ' + name + '\n        ' + e.message); } };
 const kinds = { cash: 'cash_on_hand', bank: 'bank_accounts' }; /* the AU pack's chart.kinds (lib/reg-au.js CHART) */
@@ -46,6 +47,19 @@ t('roleOfName: plural, "&" and brackets tolerant', () => {
   assert.strictEqual(MI.roleOfName('Accounts Receivable (A/R)'), 'debtors');
   assert.strictEqual(MI.roleOfName('Trade Debtor'), 'debtors');
   assert.strictEqual(MI.roleOfName('Motor vehicle expenses'), null);
+});
+t('move-in-names: an unknown or blank name is refused (null, never a guess), so the shop stays closed to a wrong merge', () => {
+  assert.strictEqual(Names.roleOfName(''), null);
+  assert.strictEqual(Names.roleOfName(null), null);
+  assert.strictEqual(Names.roleOfName('Petty cash'), null);
+  assert.strictEqual(Names.ledgerOfAccount({ bySource: new Map(), byName: new Map(), byRole: new Map() }, 'X1', 'Nothing'), null);
+});
+t('ledgerOfAccount: their code first, then the name, then the role ledger the name says it is', () => {
+  const ledger = (code) => ({ code });
+  const chart = { bySource: new Map([['A1', ledger('1')]]), byName: new Map([['rent', ledger('2')]]), byRole: new Map([['bank_charges', ledger('3')]]) };
+  assert.strictEqual(Names.ledgerOfAccount(chart, 'a1', 'Rent').code, '1');
+  assert.strictEqual(Names.ledgerOfAccount(chart, '', 'Rent').code, '2');
+  assert.strictEqual(Names.ledgerOfAccount(chart, '', 'Bank Fees & Charges').code, '3');
 });
 t('roleOfName: Trade Payables is NOT a control name here (a control needs contacts; held for cb-connect + cb-finance)', () => {
   assert.strictEqual(MI.roleOfName('Trade Payables'), null);
