@@ -44,4 +44,4 @@ t('the Day book entry: a flagged line counts as Sales (Cr less Dr), an unflagged
   const line = (account_sales, cr) => ({ entry_id: 'e1', entry_no: 'J1', posting_date: '2026-11-01', event_type: 'manual', code: '4002', account_name: 'x', account_role: null, account_sales, party_id: null, dr_minor: 0, cr_minor: cr, counter_id: null, tax_rate: null });
   assert.strictEqual(Daybook.entriesOf([line(true, 64950), line(false, 1200)], new Map(), null)[0].sales_minor, 64950);
 });
-console.log('\n  ' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
+console.log('\n  ' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
