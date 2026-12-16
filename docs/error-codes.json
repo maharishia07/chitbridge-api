@@ -244,7 +244,8 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ACTION_NOT_FOR_YOU",
@@ -944,7 +945,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/payment"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ALREADY_REVERSED",
@@ -1650,7 +1652,8 @@
     "POST /api/crm/leads/import",
     "POST /api/crm/parties/:id/outcome",
     "POST /api/crm/parties/:id/stage"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BAD_LINE",
@@ -1959,7 +1962,8 @@
    "since": "2026-11-29",
    "raised_by": [
     "POST /api/books/preview"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "BANK_SIGNOFF_ALREADY_REOPENED",
@@ -3201,7 +3205,8 @@
    "raised_by": [
     "PATCH /api/books-grants/:id",
     "POST /api/books-grants"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_GRANT_POSTING_NEEDED",
@@ -3234,7 +3239,8 @@
    "since": "2026-11-14",
    "raised_by": [
     "POST /api/books-grants"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_GRANT_PURPOSE_INVALID",
@@ -3523,7 +3529,8 @@
    "since": "2026-11-28",
    "raised_by": [
     "POST /api/books/setting"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_OFF",
@@ -3542,7 +3549,8 @@
     "POST /api/books/backfill",
     "POST /api/books/enable",
     "POST /api/books/move-in/import"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_OWNER_APPROVES_OFF",
@@ -4222,7 +4230,8 @@
    "since": "2026-12-10",
    "raised_by": [
     "GET /api/books/pl"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "B_CAPABILITY",
@@ -6213,7 +6222,8 @@
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CTP_ENVELOPE_REFUSED",
@@ -6471,7 +6481,8 @@
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CTP_PEER_KEY_UNREADABLE",
@@ -6573,7 +6584,8 @@
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CTP_SEARCH_TOO_SHORT",
@@ -7271,7 +7283,8 @@
     "POST /api/books/preview",
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "DEBIT_NOTE_TOO_BIG",
@@ -7336,7 +7349,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "DEFINITIONS_NOT_MIGRATED",
@@ -7624,7 +7638,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/folders/inventory/:code"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "DUES_UNKNOWN",
@@ -10163,7 +10178,8 @@
     "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "INVALID_KEY_REQUEST",
@@ -10463,7 +10479,8 @@
     "POST /api/integrations/:actor_id/approve",
     "POST /api/integrations/books/skip",
     "PUT /api/integrations/streams"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "KEY_CANNOT_MANAGE_KEYS",
@@ -11130,7 +11147,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/recurring/:id/post"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "MARKS_CURSOR_INVALID",
@@ -11681,7 +11699,8 @@
     "PUT /api/connections/:id/respond",
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "MKT_NOT_MIGRATED",
@@ -12066,7 +12085,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "MONEY_NOT_COMPUTED",
@@ -13862,7 +13882,8 @@
     "POST /api/network-design/build",
     "POST /api/tax/compute",
     "PUT /api/governance/country-setup"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "NO_DEVICE",
@@ -14057,7 +14078,8 @@
     "POST /api/chits/send",
     "POST /api/till/price",
     "PUT /api/governance/country-setup"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "NO_NETWORK_KEY",
@@ -14098,7 +14120,8 @@
    "raised_by": [
     "GET /api/channels/outbound",
     "POST /api/crm/segments/:key/send"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "NO_PIN",
@@ -14381,7 +14404,8 @@
    "raised_by": [
     "GET /api/crm/segments",
     "GET /api/privacy/me"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "OPENING_NOT_BALANCED",
@@ -14602,7 +14626,8 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "OVERDUE",
@@ -14619,7 +14644,8 @@
    "raised_by": [
     "GET /api/crm/segments",
     "POST /api/crm/segments/:key/send"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "OVER_LIMIT",
@@ -15458,7 +15484,8 @@
    "since": "2026-11-14",
    "raised_by": [
     "GET /api/books/bank/log"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "PREVIEW_TOTAL_DIFFERS",
@@ -17667,7 +17694,8 @@
     "POST /api/books/payments/:id/propose",
     "POST /api/books/payments/preview",
     "POST /api/books/preview"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "SIGN_IN_FOR_MARKS",
@@ -19511,7 +19539,8 @@
     "PUT /api/connections/:id/respond",
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "YEAR_CLOSED",
