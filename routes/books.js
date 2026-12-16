@@ -453,6 +453,19 @@ router.post('/accounts', auth, owner, on, ...checked('POST /accounts'), async (r
   }
 });
 
+/** POST /accounts/:id/reclass { to_group_id, why, statement_change? } → { ok, effective_from, code, words } — a ledger counts as another group from the FIRST DAY OF THE NEXT MONTH; earlier months and lodged returns keep the old class (MOVEIN-RECLASS-1). DARK: RECLASS_OFF unless CB_RECLASS=on. */
+// @does A ledger, a group and a reason in -> we count the ledger in that group from next month, leaving earlier months as they were -> the day it starts and what stays the same (owner only).
+router.post('/accounts/:id/reclass', auth, owner, on, ...checked('POST /accounts/:id/reclass'), async (req, res) => {
+  try {
+    const entity = ctx(req),
+      body = req.body || {};
+    const done = await withEntity(entity, (handle) => require('../lib/books-reclass').reclass(handle, entity, { account_id: req.params.id, to_group_id: body.to_group_id, why: body.why, statement_change: body.statement_change === true, by: byOf(req) }));
+    res.json(done);
+  } catch (err) {
+    problem(req, res, refusalOf(err, req));
+  }
+});
+
 /** GET /daybook?from&to → { currency, country (the shop's ISO code), entries: [{ entry_no, posting_date, source_chit_id, source: { chit_id, ref, kind, counter, by, count, how, how_ref, split, doc_at, recorded_at } | null, narration, no_narration, recorded_at, made_by, bank_line,
  *  lines: [{ code, name, party_id, party_name, dr_minor, cr_minor, counter, rate }] }] } — `source` is sourceOf(), read in the same query as the lines */
 // @does A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.
@@ -483,26 +496,26 @@ router.get('/daybook', auth, moneyReader, on, ...checked('GET /daybook'), async 
 // @does An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.
 router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:account'), async (req, res) => {
   try {
-    const e = ctx(req),
+    const entity = ctx(req),
       to = dateQ(req.query.to, today(req)),
       from = dateQ(req.query.from, fyStart(req, to)),
       pg = pageQ(req.query);
     const party = UUID.test(textOf(req.query.party, { trim: false })) ? String(req.query.party) : null;
     let markSide = null; /* MARK & QUERY: the marks of these lines' entries, in this same transaction */
-    const out = await withEntity(e, async (h) => {
+    const out = await withEntity(entity, async (h) => {
       const key = String(req.params.account);
-      const chart = await S.accounts(h, e);
+      const chart = await S.accounts(h, entity);
       const account = require('../lib/bank-rec-log').accountIn(chart, key); /* the one reader of an account key: its code, its role or its id */
       if (!account) return null;
-      const lo = await B.ledgerOf(h, e, account, party, from, to),
-        open = lo.opening_minor,
+      const ledgerOpening = await B.ledgerOf(h, entity, account, party, from, to),
+        open = ledgerOpening.opening_minor,
         taxRoles = OtherSide.taxRolesOf(B.packOf(req.books)); /* W15-89b: the pack's own tax ledgers stay out of "the other side" */
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
-      const pageRead = pg && !pg.entries ? await S.entryPage(h, e, from, to, account.account_id, party, Object.assign({ noOpening: !!lo.period0 }, pg), { others: true }) : null;
-      const sums = pageRead ? await S.pageSums(h, e, from, to, account.account_id, party, pageRead.after, !!lo.period0) : null;
-      const rows = (pageRead ? pageRead.rows : await S.entryLines(h, e, from, to, account.account_id, party, null, { others: true })).filter(
-        (item) => !(lo.period0 && Number(item.period) === 0)
+      const pageRead = pg && !pg.entries ? await S.entryPage(h, entity, from, to, account.account_id, party, Object.assign({ noOpening: !!ledgerOpening.period0 }, pg), { others: true }) : null;
+      const sums = pageRead ? await S.pageSums(h, entity, from, to, account.account_id, party, pageRead.after, !!ledgerOpening.period0) : null;
+      const rows = (pageRead ? pageRead.rows : await S.entryLines(h, entity, from, to, account.account_id, party, null, { others: true })).filter(
+        (item) => !(ledgerOpening.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = sums ? open + sums.before_dr - sums.before_cr : open;
       const { lines, run } = LedgerLines.linesOf(rows, first, { pg, taxRoles }); /* the ledger's lines and the running balance after the last (lib/books-ledger-lines) */
@@ -512,14 +525,14 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         from,
         to,
         opening_minor: open,
-        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, e, from, to, account.account_id, party, !!lo.period0)),
-        closing_minor: await require('../lib/books-closing').closingOf(h, e, account, party, from, to, { currency: curOf(req), lo, sums: sums || undefined }) /* RC5: the ONE closing */
+        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, entity, from, to, account.account_id, party, !!ledgerOpening.period0)),
+        closing_minor: await require('../lib/books-closing').closingOf(h, entity, account, party, from, to, { currency: curOf(req), lo: ledgerOpening, sums: sums || undefined }) /* RC5: the ONE closing */
       };
-      await require('../lib/books-narration').saidAll(h, e, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, e, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
+      await require('../lib/books-narration').saidAll(h, entity, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, entity, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
       markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
       if (markSide) for (const item of lines) item.mark = markSide.byId[String(item.entry_id)] || null;
-      Object.assign(base, await require('../lib/books-parties-check').keysOf(h, e, { req, account, party, asOf: to, base, lines, currency: curOf(req) })); /* 13 Dec: "parties agree", said by the server */
-      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, e, account, { from, to, t: sums, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(h, e, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
+      Object.assign(base, await require('../lib/books-parties-check').keysOf(h, entity, { req, account, party, asOf: to, base, lines, currency: curOf(req) })); /* 13 Dec: "parties agree", said by the server */
+      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, entity, account, { from, to, t: sums, run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(h, entity, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
       base.chart_account = account; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
       return sums
         ? Object.assign(base, {
@@ -534,7 +547,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such ledger.');
     /* every root key named (the page keys are undefined on an unpaged read and leave the JSON): the output allow-list reads them here */
-    res.json(await forBooksDoor(req, e, 'ledger', { currency: curOf(req), account: out.account, party: out.party, from: out.from, to: out.to, opening_minor: out.opening_minor, lines: out.lines, months: out.months, closing_minor: out.closing_minor, return_reading: out.return_reading, parties_check: out.parties_check, page_opening_minor: out.page_opening_minor, total: out.total, page: out.page, limit: out.limit, next: out.next, totals: out.totals, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined }, { account: out.chart_account }));
+    res.json(await forBooksDoor(req, entity, 'ledger', { currency: curOf(req), account: out.account, party: out.party, from: out.from, to: out.to, opening_minor: out.opening_minor, lines: out.lines, months: out.months, closing_minor: out.closing_minor, return_reading: out.return_reading, parties_check: out.parties_check, page_opening_minor: out.page_opening_minor, total: out.total, page: out.page, limit: out.limit, next: out.next, totals: out.totals, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined }, { account: out.chart_account }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

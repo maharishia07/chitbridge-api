@@ -2074,6 +2074,13 @@
   422,
   500
  ],
+ "POST /api/books/accounts/:id/reclass": [
+  401,
+  403,
+  404,
+  422,
+  500
+ ],
  "POST /api/books/accruals": [
   400,
   401,

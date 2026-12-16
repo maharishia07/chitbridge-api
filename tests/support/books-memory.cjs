@@ -8,7 +8,7 @@ let uid = 0; const id = () => '00000000-0000-4000-8000-' + String(++uid).padStar
 const clone = (x) => JSON.parse(JSON.stringify(x)), ymd = (v) => (v ? String(v).slice(0, 10) : null);
 const { todoOf, nameOf, openRowsOf } = require('./books-memory-outbox.cjs'); /* the outbox reads of the twin: the real store's TODO / NAME / OPEN_ROWS SQL */
 function create() {
-  const T = { loanLocks: new Map(), setting: new Map(), accounts: [], periods: [], counters: new Map(), entries: [], lines: [], balances: new Map(), items: [], payments: [],
+  const T = { reclass: [], loanLocks: new Map(), setting: new Map(), accounts: [], periods: [], counters: new Map(), entries: [], lines: [], balances: new Map(), items: [], payments: [],
               outbox: [], changes: [], parties: [], packs: [], chits: [], disputes: [], identities: [], compare: [], fxRates: [], fxReady: true, fxLines: true };
   fakeDb.T = T;   /* the terms reads (finance-terms.customerTerms) answer from THIS store's parties + T.shopTerms */
   let itemSeq = 0, lineSeq = 0, clock = Date.parse('2026-09-29T10:00:00Z');
@@ -267,7 +267,7 @@ function create() {
       }
     },
     /* CS2: a never-posted ledger is RE-CHARTED in place (no DELETE on the setup tables): parked, the new pack laid over the codes that exist, the year's periods re-labelled by number */
-    async parkChart(db, e) { T.accounts.forEach((a) => { if (a.entity_id === e) { a.role = null; a.active = false; } }); },
+    async reclassLinks(db, e) { return clone(T.reclass.filter((x) => x.entity_id === e).map((x) => Object.assign({}, x, { code: (T.accounts.find((a) => a.account_id === x.account_id) || {}).code }))).sort((a, b) => a.effective_from.localeCompare(b.effective_from) || a.made_at.localeCompare(b.made_at)); }, async insertReclass(db, e, l) { const r = Object.assign({ reclass_id: id(), entity_id: e, made_at: now(), made_by: l.by || null }, clone(l)); delete r.by; T.reclass.push(r); return r.reclass_id; }, async parkChart(db, e) { T.accounts.forEach((a) => { if (a.entity_id === e) { a.role = null; a.active = false; } }); },
     async rechart(db, e, rows, o) {
       const byCode = new Map(T.accounts.filter((a) => a.entity_id === e).map((a) => [String(a.code), a]));
       (rows || []).forEach((r) => { const a = byCode.get(String(r.code)); if (!a) return; const p = r.parent_code ? byCode.get(String(r.parent_code)) : null;
@@ -319,7 +319,7 @@ function create() {
     async itemOwners(db, e, account, refs) { const seen = new Set(), out = []; T.items.filter((i) => i.entity_id === e && i.account_id === account && i.ref === i.against_ref && (refs || []).indexOf(i.ref) >= 0)
       .forEach((i) => { const k = i.ref + '|' + i.party_id; if (!seen.has(k)) { seen.add(k); out.push({ ref: i.ref, party_id: i.party_id }); } }); return out; },
     async itemTotals(db, e, account) { const m = {}; T.items.filter((i) => i.entity_id === e && i.account_id === account).forEach((i) => { m[i.party_id] = (m[i.party_id] || 0) + i.amount_minor; }); return Object.keys(m).map((k) => ({ party_id: k, total_minor: m[k] })); },
-    async accountNet(db, e, account) { let n = 0; T.balances.forEach((b) => { if (b.entity_id === e && b.account_id === account && b.party_key === ZERO) n += b.dr_minor - b.cr_minor; }); return n; },
+    async accountNet(db, e, account) { let n = 0; T.balances.forEach((b) => { if (b.entity_id === e && b.account_id === account && b.party_key === ZERO) n += b.dr_minor - b.cr_minor; }); return n; }, async salesLedgerCodes(db, e) { const own = T.accounts.filter((a) => a.entity_id === e), isSales = (a) => require('../../lib/books-pl-class').isSalesRole(a.role), groups = new Set(own.filter((a) => isSales(a) && a.parent_id).map((a) => a.parent_id)); return new Set(own.filter((a) => isSales(a) || (!a.role && !a.is_group && a.nature === 'income' && a.parent_id && groups.has(a.parent_id))).map((a) => String(a.code))); }, /* the twin of the group rule (salesLedgerSql); the real SQL is held to it by the Sales-group file in CI */
     async insertPayment(db, e, p) {
       const seen = p.client_ref ? T.payments.find((x) => x.entity_id === e && x.client_ref === p.client_ref) : null;
       if (seen) return { payment_id: seen.payment_id, duplicate: true };

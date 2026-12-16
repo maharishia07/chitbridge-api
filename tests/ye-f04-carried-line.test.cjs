@@ -11,6 +11,7 @@ const path = require('path');
 const B = require(path.join(__dirname, '..', 'lib', 'books.js'));
 const S = require(path.join(__dirname, '..', 'lib', 'books-store.js'));
 const E = require(path.join(__dirname, '..', 'lib', 'books-engines.js'));
+const classAt = require(path.join(__dirname, '..', 'lib', 'books-class-as-at.js'));
 const SCHEMA = require(path.join(__dirname, '..', 'lib', 'schema.js'));
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
@@ -19,7 +20,7 @@ const setting = { country: 'IN', fy_start_month: 4, functional_currency: 'INR' }
 const pack = E.packWith(B.packOf(setting), []);
 const YEARS = ['2021-22', '2022-23', '2023-24', '2024-25', '2025-26', '2026-27'];
 const rowsOf = (year) => { const n = YEARS.indexOf(year) + 1, z = '00000000-0000-0000-0000-000000000000'; return [{ fiscal_year: year, period: 1, code: '1400', party_key: z, dr_minor: 100000 * n, cr_minor: 0 }, { fiscal_year: year, period: 1, code: '4000', party_key: z, dr_minor: 0, cr_minor: 100000 * n }]; };
-const ctx = () => ({ s: setting, chart: [], pack, years: YEARS.slice(), cache: {} });
+const ctx = () => ({ s: setting, chart: [], pack, years: YEARS.slice(), cache: {}, rowOf: (item) => E.balanceOf(item, S.ZERO), lineOf: E.lineOf, links: classAt.indexOf([]) });
 S.yearRows = async (db, e, fy) => [].concat(...[].concat(fy).map(rowsOf));
 S.yearStamps = async () => [];
 S.carryRead = async () => null; S.carryWrite = async () => true;

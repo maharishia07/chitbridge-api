@@ -13621,6 +13621,45 @@
         "body": {}
       }
     },
+    "POST /api/books/accounts/:id/reclass": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok",
+          "effective_from",
+          "code",
+          "words"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "effective_from": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/books/accounts/33333333-3333-4333-8333-333333333333/reclass",
+        "body": {
+          "to_group_id": "55555555-5555-4555-8555-555555555555",
+          "why": "it was depreciation",
+          "statement_change": true
+        }
+      }
+    },
     "POST /api/books/assets/:id/method": {
       "status": "200",
       "schema": {

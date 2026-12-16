@@ -584,6 +584,11 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/practice-profit-tile.realstack.cjs
+      - name: SALES GROUP (walk 16 Dec) · a role-less income ledger in the Sales group is Sales in the practice year on year, the month sums, the Day book and the Sales codes; other income, an expense and a group head are not (real Postgres as cb_app)
+        env:
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/sales-group-roles.realstack.cjs
       - name: FIRM LIST (#1659) · the set-based practice marks read (ONE message, several clients) on real Postgres as cb_app, RLS on - each client's row = that client read alone, A never carries B; the slice time is printed
         env:
           TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
