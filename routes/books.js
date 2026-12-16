@@ -1272,6 +1272,8 @@ router.post('/bank/statements', auth, noKey, editor, bankWriter, on, declaresSta
 });
 // @does A bank account, a sign-off number and a reason in -> we record that the sign-off was re-opened (who, when, why), the sign-off itself kept -> the re-open.
 require('../lib/bank-rec-reopen-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, bankAccountOf, refusalOf, problem }); /* router.post('/bank/statements/:seq/reopen') is mounted here from its own file (this one may not grow); the register reads the card from this line */
+// @does A kept statement's id, the list of its entries the person saw and a reason in -> we reverse exactly those entries in one go (nothing deleted) -> the reversals.
+require('../lib/bank-statement-undo-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/statements/:file_id/undo') is mounted from its own file (this one may not grow) */
 /** GET /bank/log?account&from&to[&marks_limit=0..5000&marks_before=<seq>] → (marks: the newest marks_limit, oldest first, marks_next = the cursor of the next older page or null) { currency, account: { account_id, code, name }, marks (oldest first), statements (newest first), posted: [{ ref, entry_no, posting_date, made_at, made_by }] (the bank lines already posted, both ref forms), exceptions: [{ code: POSTED_NOT_ACCEPTED, entry_no, amount_minor, currency, … }] } — any login with the Ledger on. One transaction. */
 // @does A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.
 router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req, res) => {
@@ -1691,6 +1693,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
       by: byOf(req),
       against_ref: entryBody.against_ref ? String(entryBody.against_ref).slice(0, 120) : null
     };
+    Object.assign(event, require('../lib/bank-statement-undo').fileIdOf(entryBody)); /* b942: the statement file this journal was posted from */
     /* R12a, GOR-03: the same client_ref with ANOTHER journal is 409 EVENT_REF_REUSED naming the entry_no (the one compare, books-event-guard.onSeen, under the ref's lock); the same journal replays */
     const door = require('../lib/books-suspense').doorFor(entity, req.books, entryBody, event, require('../lib/books-event-guard').guardOf(entity, event)); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await B.postEntry(null, entity, event, door.opts);
     /* the writer's answer, key for key (a replay has duplicate and no doc_date; a switched-off ledger has off): named so the allow-list reads them */
