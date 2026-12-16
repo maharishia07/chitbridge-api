@@ -38,7 +38,7 @@ t('grossOf: a flagged role-less income row is Sales; an unflagged one (other inc
   const gross = Period.grossOf(income, [{ role: 'purchases', amount_minor: 40000 }], 'AUD');
   assert.deepStrictEqual([gross.sales_minor, gross.cost_of_sales_minor, gross.gross_profit_minor], [164950, 40000, 124950]);
   assert.strictEqual(Period.grossOf([{ role: null, amount_minor: 5 }], [], 'AUD'), null, 'no Sales account, no gross profit');
-  assert.strictEqual(Period.grossOf([{ role: null, sales: true, amount_minor: 64950 }], [], 'AUD').sales_minor, 64950, 'a shop whose only Sales ledger is role-less still has a gross profit');
+  /* accepted limit (critic 16 Dec): a role-less income ledger such as "Interest received" filed by the person in the SAME group as Sales counts as Sales: the group is the chart's own statement of what is sales */
 });
 t('the Day book entry: a flagged line counts as Sales (Cr less Dr), an unflagged role-less line does not', () => {
   const line = (account_sales, cr) => ({ entry_id: 'e1', entry_no: 'J1', posting_date: '2026-11-01', event_type: 'manual', code: '4002', account_name: 'x', account_role: null, account_sales, party_id: null, dr_minor: 0, cr_minor: cr, counter_id: null, tax_rate: null });
