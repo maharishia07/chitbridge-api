@@ -1281,7 +1281,8 @@
       "why": null,
       "may_reverse": true,
       "total_minor": 0,
-      "posted_by": null
+      "posted_by": null,
+      "balanced": true
      }
     ],
     "count": 5,
