@@ -1,0 +1,32 @@
+# Critique · MOVEIN-RECLASS-1 (slice A) — 16 Dec 2026, laneReclass1216, BEFORE code
+Plan: docs master PM/MOVEIN-RECLASS-1.md (critic-revised). Decision: Athi 16 Dec, "yes to all three", item 3.
+
+(a) Assumptions checked against the code
+- TRUE the engine classifies by the PACK's account code, not by the stored nature/sch3_line columns: lib/books-engines.js shopAccounts() maps a role-less ledger to its parent group's pack key; engines chart.js withAccounts() makes it a pack ledger (4-digit code, inside the group's range, unique code, unique name).
+- TRUE every statement (TB, P&L, BS, P&L by month, MIS, Home cards) comes from E.ledger() over { pack, balances, lines } built in lib/books.js ledgerCtx / yearBalances / asAtInput / profitAndLoss, with the carry forward year to year (carriedIn, carryKeyOf).
+- TRUE cb_app has no DELETE on ledger_account and journal rows are insert-only (books-store.js ~1856).
+- FALSE (plan wording) "a ledger's class is five columns the reports read": the engine path never reads them; only SQL readers do (books-store-sql accountMonthRowsSql -> practice page, ~20 others by role).
+
+(b) Shape (the ONE reader)
+1. Table ledger_reclass (b940, insert-only, RLS by entity): account_id, effective_from (first day of a pack month), to_parent_id, nature, role, sch3_line, saft_grouping (the five columns, copied from the chosen group), virtual_code (4 digits, free, inside the new group's range), by, why, made_at. Ordered; a second move is another link (reversal = move back).
+2. lib/books-class-as-at.js: classAsAt(ledger, links, date) + segmentsOf(chart, links) -> the chart the engine sees: each moved ledger becomes the original row (old class, kept for months before effective_from) plus a segment row (code = virtual_code, name "<name> (from <date>)", parent = new group). remapRow(row, links): a balance row or line dated on/after effective_from takes the segment's code; period 0 and earlier months keep the original. ledgerCtx / yearBalances / asAtInput / lineRows all call it (one place).
+3. Effective date = first day of the month AFTER the move, by the pack's calendar (account_balance is monthly). So no closed/locked or lodged month can change: a move never reaches back. Refuse when the effective month is already locked (hard) in the shop, with words.
+4. Carry key (carryKeyOf packKey) gains the reclass stamp (count + last made_at) so a kept carry never serves the old class.
+5. Write path books-reclass.reclass(): owner only (same gate as POST /accounts; rechart is owner-only today, the country correction), reason in words, groups offered = the pack's own groups of the SAME statement unless the person says "this was an expense/asset" (choices from move-in-class); a ledger with a role (bank, sales, tax...) is REFUSED (its role is how posting finds it; plan said role is a class column, but moving a role ledger would orphan posting) — words say so.
+6. BAS/GST: returns key on tax_code of the posted line (MOVEIN-GBOX-1, laneGbox1216), not on the group; remap never touches tax_code; tested: a reclass leaves every BAS box identical.
+7. Guard: tests/class-as-at-one-reader.test.cjs fails if lib/ code outside the allowed list reads ledger_account.nature / sch3_line / saft_grouping / parent_id to CLASSIFY a statement amount (allow-list of owners; baseline ratchet for the SQL readers not yet moved = slice B).
+
+(c) Simpler way? An in-place UPDATE of the five columns (rechart does it) restates every closed month and every lodged return: refused by Athi's rule. A real second ledger_account row per move would let SQL readers work unchanged but changes the chart count, account list, codes and imports: heavier. Chosen: virtual segment, reports only.
+
+(d) Risks: money (a month's class moving between P&L and BS: hostile fixtures: moved twice; move across fiscal-year boundary; move within the last open month; role ledger refused; TB total unchanged; BAS unchanged); engine clash rules (4-digit code, unique name, range); the SQL readers (practice page, account_balance joins) still read the live row = they disagree until slice B -> ratchet + named list, slice B must land before the screen shows the act; engines are serial: NO engines change made; migration number b940 (b938-939 left for others).
+SIZE L -> slices: A = migration + reader + write path + route + engine-path integration + guard + stored tests both directions; B = the SQL readers + web act (cb-ux-locale) + box business run.
+(e) VERDICT: BUILD WITH CHANGES (the five above) pending cb-critic re-review.
+
+## cb-critic re-review (16 Dec 2026, goldfish): CHANGE. Six required changes, all adopted
+1. Period 0: rule by the fiscal year's START date against effective_from; a stored period-0 row of a year starting on/after effective_from takes the segment code; a year containing the move keeps the original; engine-made carry rows are never remapped (no double remap). Test: move in month 1 of a year, and mid-year.
+2. Virtual codes live in no ledger_account row, so nextCode / freeCodeUnder / POST /accounts / move-in can hand out the same code and withAccounts 409s EVERY report. The allocator and every chart reader must see virtual codes as taken; allocate from the TOP of the range down; guard for pack bumps; hostile fixture with a full range; segment names unique and length-capped.
+3. carryKeyOf packKey (and carryOut) gains the reclass stamp. Test: reverse a move, the carry changes.
+4. Say the consequence in words: the old balance stays on the original row in the old class for good; only postings from the next month change class. Offer a separate dated correcting journal as a choice. The plan's "Profit 59,527 becomes 43,903" example is wrong under Athi's rule and goes.
+5. Account ledger screens list both parts (remap carries party); SAF-T / Schedule exports are slice B with a ratchet baseline; also refuse any ledger a rule or setting names by code (bank-rule targets, default accounts), not only a role.
+6. Slice A ships the write route DARK (capability flag off by default; tests call the lib); no web act. Slice B (SQL readers, exports, web act) lands before the flag turns on. Guard fails on an engines pin bump that adds a ledger inside a virtual code's range.
+VERDICT: BUILD WITH CHANGES (the six above). Re-review not needed if all six are met and the hostile fixtures are stored: moved twice, across a fiscal-year boundary, role ledger refused, full range, reversal.
