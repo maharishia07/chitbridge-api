@@ -146,6 +146,7 @@ const INFRA = [
   'books-store-page.js', /* moved out of books-store.js (14 Dec 2026): the page maximum, the keyset filter and the ?page=N cursor lookup as SQL: reads, no posting rule */
   'books-cheques-list.js', /* moved out of routes/books.js (14 Dec 2026): the cheque list's rows for one page; the receivables engine decides each next step, no posting rule */
   'tax-ledger-page.js', /* ACC-291 (14 Dec 2026): one page of the tax ledger's rows, after the month is summed; slices a list, no tax rule */
+  'books-movein-floor.js', /* MOVEIN-GAP-1 (16 Dec 2026): keeps the day after the last moved-in journal (one UPDATE, GREATEST); no posting or tax rule (INFRA) */
   'books-store-start.js', /* MOVEIN-PAST-YEAR-1 (16 Dec 2026): the SQL of a move-in's start day (facts of the window, live_from kept once) and the chit-purpose filter; no posting or tax rule (INFRA) */
   'books-store-locks.js', /* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
   'practice-switch-audit.js', /* H-h1 (20 Nov): the access_events row of a moved practice switch, no posting or tax rule (INFRA) */
