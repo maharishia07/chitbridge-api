@@ -43,9 +43,9 @@ test('AU, nothing answered: zone, tax registration, BAS period and GST basis are
   shop('AU', 'AUD', null);
   assert.deepEqual(await fields(), ['timezone', 'tax_registration', 'period', 'basis']);
 });
-test('IN, setup saved but no tax answer: ONLY the registration is missing (one zone, one basis, no period choice)', async () => {
+test('IN, setup saved but no tax answer: the registration and the filing period are missing (one zone, one basis; pack 1.1.4 asks monthly or quarterly)', async () => {
   shop('IN', 'INR', 'Asia/Kolkata');
-  assert.deepEqual(await fields(), ['tax_registration']);
+  assert.deepEqual(await fields(), ['tax_registration', 'period']);
 });
 test('AE, no tax answer and no VAT period: both are asked', async () => {
   shop('AE', 'AED', 'Asia/Dubai');
@@ -85,7 +85,7 @@ test('W-06 · AU offers the BAS period and the GST basis from its pack; cash is 
   assert.deepEqual(A.mergeAsked({}, { basis: 'cash' }, pack).asked, { basis: 'cash' });
   assert.throws(() => A.mergeAsked({}, { basis: 'weekly' }, pack), (e) => e.status === 400 && /one of/.test(e.message));
   assert.deepEqual(A.mergeAsked({}, { period: 'monthly', basis: 'accrual' }, pack).asked, { period: 'monthly', basis: 'accrual' });
-  assert.deepEqual(A.asksOf(regulation.packFor('IN')), [], 'India offers one basis and no period choice: it asks nothing');
+  assert.deepEqual(A.asksOf(regulation.packFor('IN')).map((a) => a.key), ['period'], 'India offers one basis and, from pack 1.1.4, the filing period: it asks that');
 });
 test('a held BAS frequency is the return query { frequency }; an AE stagger stays { stagger }', () => {
   assert.deepEqual(A.returnQueryOf({ period: 'monthly' }, {}, regulation.packFor('AU')), { frequency: 'monthly' });
@@ -99,7 +99,7 @@ test('the route asks the rule: POST /enable calls requireAnswers after the gate'
 
 test('W-41 · a refused setup answer names its field and carries its words (the one renderer), never the generic 400', () => {
   const pack = regulation.packFor('IN');
-  assert.throws(() => A.mergeAsked({}, { period: 'monthly' }, pack), (e) => e.status === 400 && e.say === e.message && e.field === 'particulars.period');
+  assert.throws(() => A.mergeAsked({}, { period: 'weekly' }, pack), (e) => e.status === 400 && e.say === e.message && e.field === 'particulars.period'); /* India takes monthly or quarterly now (pack 1.1.4) */
   const au = regulation.packFor('AU');
   assert.throws(() => A.mergeAsked({}, { basis: 'weekly' }, au), (e) => e.field === 'particulars.basis' && /one of/.test(e.say));
   const { countrySetupFault } = require('../lib/governance-contract');

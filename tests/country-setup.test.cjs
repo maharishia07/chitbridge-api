@@ -195,7 +195,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   /* ── B · the BOOKS routes refuse a pack-less entity with the sentence (through the real router, the in-memory rig) ── */
   const H = require(path.join(API, 'tests', 'support', 'books-harness.cjs'));
   const X = H.load({ auth: authStub });
-  const M = require(path.join(API, 'tests', 'support', 'books-memory.cjs'));
+  const M = require(path.join(API, 'tests', 'support', 'books-memory.cjs')); M.fakeDb.govRow = null; /* the rig's default India shop has answered its setup (IN pack 1.1.4); this part tests the shops that have not */
   let GOVROW = null;   /* the rig's entity_governance answer: null = no mark */
   const q0 = M.fakeDb.query; M.fakeDb.query = async (t) => (String(t).includes('country-setup') && String(t).includes('FROM entity_governance')) ? { rows: GOVROW ? [GOVROW] : [] } : q0(t);
   require.cache[require.resolve(path.join(API, 'lib', 'storage-object'))] = { exports: { available: async () => false } };
