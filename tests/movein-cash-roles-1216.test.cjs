@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/movein-cash-roles-1216.test.cjs — walk 16 Dec 2026 rows 1, 22 and the control-name misses (real Xero + QuickBooks books moved in).
  *  · the cash position counts a shop's own / moved-in bank and cash ledgers (role null, in the pack's bank / cash GROUP) through cash-roles.channelOf, both directions:
