@@ -9,7 +9,7 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 265 | `rows` | `crm.js` | still in them: |
+| 266 | `rows` | `crm.js` | still in them: |
 | 263 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 238 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 230 | `words` | `variant.browser.js` |  |
@@ -21,8 +21,8 @@ of file each thing is; this says what already does the job.
 | 150 | `list` | `cap-flag.js` |  |
 | 148 | `entry` | `books-store.js` |  |
 | 144 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 131 | `pack` | `books-store-packs.js` |  |
 | 130 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
-| 130 | `pack` | `books-store-packs.js` |  |
 | 130 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 125 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 122 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
@@ -40,14 +40,14 @@ of file each thing is; this says what already does the job.
 | 96 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 95 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 94 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
-| 92 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
+| 93 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 92 | `items` | `books-store.js` | PERF1: |
 | 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
 | 90 | `host` | `cap-books-where.js` | the report's own body |
+| 89 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 89 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
-| 88 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 88 | `account` | `home-facts.js` | OMITTED: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 86 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
@@ -59,10 +59,10 @@ of file each thing is; this says what already does the job.
 | 79 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 77 | `facts` | `bill-steps.js` | MY state_log — |
 | 77 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
+| 77 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 76 | `body` | `books-acting.js` | a write's body: |
 | 76 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 76 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
-| 76 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 75 | `shape` | `books-practice.js` | a client's practice row: |
 | 74 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 73 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
@@ -80,11 +80,11 @@ of file each thing is; this says what already does the job.
 | 65 | `live` | `receivables.js` | the allocations that still count: |
 | 64 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 63 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
-| 61 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
+| 62 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 60 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
+| 59 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 59 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 58 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
-| 58 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 57 | `rate` | `convert.js` | A rate, with its evidence. |
 | 56 | `shell` | `pick.js` |  |
 | 56 | `status` | `books-backfill.js` | read: |
@@ -190,11 +190,11 @@ of file each thing is; this says what already does the job.
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 32 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
+| 32 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 31 | `side` | `books-grant-reports.js` |  |
 | 31 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 31 | `shows` | `edition.js` |  |
 | 31 | `currency` | `ui-money.js` | the currency a money field uses: |
-| 31 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 30 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 30 | `account` | `cap-settings.js` |  |
 | 30 | `cblog` | `core.js` | const __cblog = []; |
