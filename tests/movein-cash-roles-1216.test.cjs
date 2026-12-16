@@ -71,5 +71,13 @@ t('suggestFrom_: depreciation never lands on Motor vehicle expenses, an expense 
   assert.strictEqual((MI.suggestFrom_('Motor Vehicle Expenses', list) || {}).name, 'Motor vehicle expenses');
   assert.strictEqual(MI.suggestFrom_('Motor Vehicle Expenses', [{ name: 'Depreciation' }, { name: 'Fuel' }]), null);
 });
+t('practice cash SQL (walk row 32): all three reads count a role-less ledger of the cash / bank group, by the group parent, and never name a card or UPI role', () => {
+  const Sql = require('../lib/books-store-sql');
+  const text = Sql.roleNetSql('$1::uuid', ['cash', 'bank'], '$4::date');
+  assert.strictEqual(text.split('.role IS NULL AND').length - 1, 3, 'the period sum, the lines after the day and the later years each read the group');
+  assert.ok(/parent_id IN \(SELECT m\.parent_id FROM ledger_account m WHERE m\.entity_id = \$1::uuid/.test(text));
+  assert.ok(!/card|upi/.test(text), 'a settlement ledger has a role, so role wins and it is never counted as bank');
+  assert.ok(/la\.parent_id/.test(Sql.accountMonthRowsSql('$1::uuid')), 'the month rows carry the ledger parent');
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
