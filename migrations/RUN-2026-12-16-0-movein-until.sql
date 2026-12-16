@@ -1,4 +1,4 @@
--- DATA-2026-12-16-movein-until.sql — MOVEIN-GAP-1: correct shops ALREADY moved in. ATHI RUNS THIS on prod AFTER b939_books_setting_moved_in_until.sql; the lane never runs it.
+-- RUN-2026-12-16-0-movein-until.sql — MOVEIN-GAP-1: correct shops ALREADY moved in. ATHI RUNS THIS on prod AFTER b939_books_setting_moved_in_until.sql; the lane never runs it.
 -- For every shop whose start was lowered by a move-in (live_from set): moved_in_until = the shop-day AFTER the latest "journals up to and including" it gave (move_in_import.as_at, kind general_ledger).
 -- Idempotent (GREATEST, only ever later). A shop with no general-ledger import row keeps its floor. Zone: identities.timezone, else UTC.
 -- PREVIEW FIRST: run the SELECT, read each entity's old and new floor, then the UPDATE.

@@ -53,7 +53,7 @@ const setting = (until) => ({ entity_id: SHOP, enabled: true, country: 'AU', tim
   const src = (f) => fs.readFileSync(path.join(API, f), 'utf8');
   ok('apply writes the floor before the proof row, general_ledger only', /key === 'general_ledger'\) await require\('\.\/books-movein-floor'\)\.noteThrough[\s\S]{0,200}proofs\.store/.test(src('lib/move-in.js')));
   ok('both setting SQLs read moved_in_until (the one start reads the same row everywhere)', /'moved_in_until' AS moved_in_until/.test(src('lib/books-store.js')) && /'moved_in_until' AS moved_in_until/.test(src('lib/books-practice.js')));
-  ok('migration b939 and the prod data step exist as files', fs.existsSync(path.join(API, 'migrations', 'b939_books_setting_moved_in_until.sql')) && fs.existsSync(path.join(API, 'migrations', 'DATA-2026-12-16-movein-until.sql')));
+  ok('migration b939 and the prod data step exist as files', fs.existsSync(path.join(API, 'migrations', 'b939_books_setting_moved_in_until.sql')) && fs.existsSync(path.join(API, 'migrations', 'RUN-2026-12-16-0-movein-until.sql')));
   console.log(fail ? '\nFAILED ' + fail : '\nall ok');
   process.exitCode = fail ? 1 : 0;
 })();
