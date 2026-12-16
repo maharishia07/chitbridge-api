@@ -87,7 +87,7 @@ const refusedWith = (fn, status) => { try { fn(); } catch (e) { return !status |
     const rules = require('../lib/pack-words').returnRulesFor('IN');
     assert.strictEqual(rules.rate_check_tolerance_minor, 2);
     assert.ok(/Table 13/.test(rules.emptyIssuedTableWords) && /GSTR-1/.test(rules.emptyIssuedTableWords) && /documents issued/.test(rules.emptyIssuedTableWords) && /No number has been made up/.test(rules.emptyIssuedTableWords));
-    assert.ok(/not 18% of this amount/.test(rules.rateCheckWords(18)) && /our own check, not the GST portal's/.test(rules.rateCheckWords(18)) && /exact tax, with paise/.test(rules.rateCheckWords(18)));
+    assert.ok(/not 18% of this amount/.test(rules.rateCheckWords(18)) && /our own check, not the tax portal's/.test(rules.rateCheckWords(18)) && /exact tax, with paise/.test(rules.rateCheckWords(18)));
     assert.strictEqual(require('../lib/pack-words').returnRulesFor('AU'), null);
   });
   const kinds = require('../lib/books-doc-kinds');
