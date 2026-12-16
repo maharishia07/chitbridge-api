@@ -705,11 +705,16 @@ async function verify(req, res) {
               });
             }
           }
-          const audit = await query(
+          /**
+           * ⚠️ NO `RETURNING`, NO FOLLOW-UP UPDATE (p1-db-1216 row 5). cb_app may only APPEND to this table (b265: one INSERT policy, no SELECT/UPDATE policy). Under forced RLS an
+           * `INSERT … RETURNING` needs a SELECT policy and the old `UPDATE … SET country_source` an UPDATE policy: both were refused (42501) and the whole row was lost. The accepted
+           * country's source (b383) now travels IN the insert; the table stays append-only.
+           */
+          await query(
             `INSERT INTO signup_context
                (identity_id, claimed_country, claimed_currency, claimed_timezone, claimed_locale,
-                claimed_languages, device, ip, user_agent, agreed_at)
-             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10) RETURNING signup_context_id`,
+                claimed_languages, device, ip, user_agent, agreed_at, country_source)
+             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, $11)`,
             [
               identity.identity_id,
               cc,
@@ -720,18 +725,14 @@ async function verify(req, res) {
               JSON.stringify(ctx.device && typeof ctx.device === 'object' ? ctx.device : {}),
               ip,
               String(req.headers['user-agent'] || '').slice(0, 400) || null,
-              agreed
+              agreed,
+              accepted ? accepted.source : null
             ]
           );
-          /* GOV-SPIN: the accepted country's source code onto THIS audit row (b383) — named only once the column exists */
-          const row = audit && audit.rows && audit.rows[0];
-          if (accepted && row && (await require('../lib/schema').hasColumn('signup_context', 'country_source'))) {
-            await query(`UPDATE signup_context SET country_source = $2 WHERE signup_context_id = $1`, [row.signup_context_id, accepted.source]);
-          }
         }
       } catch (e) {
         /* ⚠️ STILL LOUD ON FAILURE: the sign-in continues, but a capture that drops what it captured says so */
-        console.log('[signup-context] NOT STORED for ' + (identity && identity.identity_id) + ': ' + (e && e.message));
+        require('../lib/logger').error('signup-context NOT STORED — the sign-up evidence row was lost', { identity_id: identity && identity.identity_id, code: e && e.code, why: String(e && e.message) });
       }
 
       // AUTO-MINT the governance stamp onto the CHOSEN vertical (else the default). BEST-EFFORT — can never fail verification.
