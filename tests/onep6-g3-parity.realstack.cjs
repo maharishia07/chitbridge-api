@@ -41,7 +41,7 @@ const FIRM = { country: 'AU', currency: 'AUD' };
 const SHOPS = [
   { code: 'AU', country: 'AU', currency: 'AUD', setup: { country: 'AU', particulars: { period: 'quarterly', basis: 'accrual' }, currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: true, number: '12345679016', scheme: 'regular' }, source: { tax: 'typed' } } },
   { code: 'AE', country: 'AE', currency: 'AED', setup: { country: 'AE', particulars: { period: '4' }, currency: 'AED', fy_start_month: 1, timezone: 'Asia/Dubai', tax: { registered: false } } },
-  { code: 'IN', country: 'IN', currency: 'INR', setup: { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } } }
+  { code: 'IN', country: 'IN', currency: 'INR', setup: { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } } }
 ];
 const SEATS = ['adviser', 'auditor'];
 const NO_ROW = '00000000-0000-4000-8000-000000000000'; /* a path id that names no row: every seat must be answered the same way the owner is */

@@ -66,7 +66,7 @@ async function main() {
   try {
     const gone = (await query(`SELECT count(*)::int AS n FROM pg_proc WHERE proname = 'mark_notices' AND pronargs = 3`)).rows[0].n;
     ok('0 the scratch database really lacks b877 (no three-parameter mark_notices)', gone === 0, gone);
-    await withEntity(C.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, C.id, { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, C.id));
+    await withEntity(C.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, C.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, C.id));
     await call(cOwner, 'POST', '/api/books/enable', { body: {} });
     const gA = await call(cOwner, 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'audit of the books', consent: true } });
     const gV = await call(cOwner, 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'adviser of the books', consent: true, preset: 'adviser', posting: 'owner_approves' } });

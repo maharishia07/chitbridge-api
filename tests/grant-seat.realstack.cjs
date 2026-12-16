@@ -77,7 +77,7 @@ async function main() {
   base = 'http://127.0.0.1:' + server.address().port;
   try {
     const owner = ownerToken(M); const owner2 = ownerToken(M2);
-    for (const client of [M, M2]) await withEntity(client.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, client.id, { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, client.id));
+    for (const client of [M, M2]) await withEntity(client.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, client.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, client.id));
     const enabled = await call(owner, 'POST', '/api/books/enable', { body: {} });
     const enabled2 = await call(owner2, 'POST', '/api/books/enable', { body: {} });
     const adv = await call(owner, 'POST', '/api/books-grants', { body: { grantee: F1.id, preset: 'adviser', posting: 'owner_approves', purpose: 'accountant of the books', consent: true } });

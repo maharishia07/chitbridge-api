@@ -85,7 +85,7 @@ async function main() {
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   base = 'http://127.0.0.1:' + server.address().port;
   try {
-    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'IN', particulars: {}, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: true, number: SHOP_GSTIN, scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
+    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: true, number: SHOP_GSTIN, scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
     const on = await call(ownerOf(M), 'POST', '/api/books/enable', {});
     ok('setup: the ledger is on for a registered India shop', on.status === 200, JSON.stringify(on));
     const own = (method, route, b) => call(ownerOf(M), method, route, b);
