@@ -36,3 +36,4 @@ const off = planOf([line(1, asset, '1334.56', ''), line(2, income, '', '1334.55'
 assert.deepStrictEqual(off.totals, { dr_minor: 133456, cr_minor: 133455 });
 assert.ok(/does not balance/.test(off.refusal) && /0\.01/.test(off.refusal), off.refusal);
 console.log('PASS msc-hand-1216-trial-balance');
+console.log('4 checks');
