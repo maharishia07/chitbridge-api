@@ -35943,11 +35943,11 @@
      "status": 400,
      "body_keys": {
       "error": "Gather failed",
-      "message": "Something went wrong — please try again."
+      "message": "standard_key and doc_key required"
      },
      "fixture": {
       "error": "Gather failed",
-      "message": "Something went wrong — please try again."
+      "message": "standard_key and doc_key required"
      }
     },
     {
@@ -35955,11 +35955,11 @@
      "status": 400,
      "body_keys": {
       "error": "Gather failed",
-      "message": "Something went wrong — please try again."
+      "message": "standard_key and doc_key required"
      },
      "fixture": {
       "error": "Gather failed",
-      "message": "Something went wrong — please try again."
+      "message": "standard_key and doc_key required"
      }
     },
     {
@@ -35983,11 +35983,11 @@
      "status": 400,
      "body_keys": {
       "error": "Gather failed",
-      "message": "Something went wrong — please try again."
+      "message": "standard_key and doc_key required"
      },
      "fixture": {
       "error": "Gather failed",
-      "message": "Something went wrong — please try again."
+      "message": "standard_key and doc_key required"
      }
     },
     {
