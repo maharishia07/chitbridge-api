@@ -69,7 +69,7 @@ const run = async (pack, period, start, cash) => {
   const tie = exclusive.out.moved_in.expense;
   eq([tie.total_minor, tie.read_minor, tie.not_read_minor, tie.other_minor, tie.ties], [167000, 105000, 4000, 58000, true], 'expense: 1,670.00 = read 1,050.00 + not read 40.00 + other 580.00');
   eq([exclusive.out.moved_in.asset_unread.count, exclusive.out.moved_in.asset_unread.net_minor, exclusive.out.moved_in.asset_unread.tax_minor], [2, 34000, -7400], 'unread, said in words: the stock (300.00) and the mixed entry\'s expense (40.00), their GST 74.00');
-  eq(exclusive.out.moved_in.words.some((text) => /G10 nor G11/.test(text)), true, 'the words say it');
+  eq(exclusive.out.moved_in.words.some((text) => /no purchase box/.test(text)), true, 'the words say it');
   // the pack row off (1.0.11, or a period before the row): read as before, nothing put back, nothing tagged capital
   const old = AU.previous.find((pack) => pack.version === '1.0.11');
   const off = await run(old, '2025-Q2', '2025-10-01');
