@@ -829,14 +829,19 @@ async function visibilityCapFor(entityId) {
   return visibilityCap.capOf({ plan, planMenu, paramsOverride });
 }
 
-/** CTR-182: the tax_id field to write: none when the number is only the stored one echoed back, so the column is skipped and a different case can never rewrite it */
-const taxIdToWrite = (stored, sent) => (taxIdDoor.taxIdDiffers(stored && stored.gstn, sent) ? { tax_id: sent } : {});
-
 /** CTR-182: does this PATCH send a tax number that differs from the shop's stored one? (one read, only on the path of a person who is not the owner) */
 async function sendsOtherTaxId(req) {
   if (!req.body || !req.body.gstn) return false;
   const stored = await query('SELECT gstn FROM identities WHERE identity_id = $1', [auth.entityOf(req)]);
   return taxIdDoor.taxIdDiffers(stored.rows[0] && stored.rows[0].gstn, req.body.gstn);
+}
+
+/** ABN-HOME (Athi 16 Dec 2026): the business/tax number has ONE home, Country setup. Is the number sent here a DIFFERENT one from the stored? (as the pack writes both; the stored one echoed back is a no-op, so an older screen that sends the whole form still saves) */
+async function sendsOtherNumberHere(shop, sent) {
+  const P = require('../lib/profile');
+  const c = await boundRead(query, shop, 'SELECT country, gstn FROM identities WHERE identity_id = $1', [shop]);
+  const country = c.rows[0] && c.rows[0].country;
+  return P.taxIdNormal(country, sent) !== P.taxIdNormal(country, (c.rows[0] && c.rows[0].gstn) || '');
 }
 
 // @does Shop details to change (owner or an editor, and only the owner may change the tax number) -> we validate and save them, saying which rule failed -> the saved profile.
@@ -1006,12 +1011,7 @@ router.patch(
          shop's pack first (the country read only when a number was sent). */
       const P = require('../lib/profile');
       const idFields = {};
-      if (req.body.gstn) {
-        const c = await boundRead(query, id, 'SELECT country, gstn FROM identities WHERE identity_id = $1', [id]);
-        const bad = P.taxIdRefusal(c.rows[0] && c.rows[0].country, req.body.gstn);
-        if (bad) return problem(req, res, { status: 400, ...contract.words.taxNumberRefused(bad) });
-        Object.assign(idFields, taxIdToWrite(c.rows[0], req.body.gstn));
-      }
+      if (req.body.gstn && (await sendsOtherNumberHere(id, req.body.gstn))) return problem(req, res, { status: 422, ...contract.words.taxNumberAtCountrySetup() }); /* ABN-HOME */
       if (req.body.address) idFields.address = req.body.address;
       const idSql = P.shopIdentitySql(idFields, 10);
       const locked = await writeProfileRow({ shop: id, body: req.body, userId, handler, currency: _cur, idSql });

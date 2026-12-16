@@ -90,10 +90,12 @@ function whole(number) { return { vault: { sections: [{ type: 'identity', label:
         const r = await run(door, door.change, who);
         ok(door.name + ' — ' + label + ' changing the GSTIN is refused 403 in plain words, nothing written', refused(r) && world.writes.length === 0, JSON.stringify(r) + ' writes=' + world.writes.length);
       }
+      /* ABN-HOME (16 Dec 2026): PATCH /entities/profile no longer writes the number — the door is passed, then the one-home refusal answers 422 */
+      const homeless = door.url === '/api/entities/profile';
       const mgr = await run(door, door.change, MANAGER);
-      ok(door.name + ' — a manager changing the GSTIN passes the door and reaches the write', mgr.status !== 403 && world.writes.length > 0, JSON.stringify(mgr) + ' writes=' + world.writes.length);
+      ok(door.name + ' — a manager changing the GSTIN passes the door and ' + (homeless ? 'is told it is set in Country setup (422), nothing written' : 'reaches the write'), homeless ? mgr.status === 422 && mgr.body.code === 'TAX_NUMBER_AT_COUNTRY_SETUP' && world.writes.length === 0 : mgr.status !== 403 && world.writes.length > 0, JSON.stringify(mgr) + ' writes=' + world.writes.length);
       const owner = await run(door, door.change, OWNER);
-      ok(door.name + ' — the owner changing the GSTIN passes the door and reaches the write', owner.status !== 403 && world.writes.length > 0, JSON.stringify(owner) + ' writes=' + world.writes.length);
+      ok(door.name + ' — the owner changing the GSTIN passes the door and ' + (homeless ? 'is told it is set in Country setup (422), nothing written' : 'reaches the write'), homeless ? owner.status === 422 && owner.body.code === 'TAX_NUMBER_AT_COUNTRY_SETUP' && world.writes.length === 0 : owner.status !== 403 && world.writes.length > 0, JSON.stringify(owner) + ' writes=' + world.writes.length);
       {
         const keyed = await run(door, door.change, OWNER, ['till', 'connector']);
         ok(door.name + ' — a till/connector KEY keeps its right (a key is not a person)', keyed.status !== 403, JSON.stringify(keyed));
@@ -116,7 +118,7 @@ function whole(number) { return { vault: { sections: [{ type: 'identity', label:
     const lower = await run(DOORS[1], { gstn: STORED.toLowerCase(), display_name: 'Kaveri Mess' }, OWNER);
     ok('PATCH /api/entities/profile — the stored number sent back in lower case writes no gstn column', lower.status === 200 && world.sqls.length > 0 && world.sqls.every((s) => !/gstn\s*=/.test(s)), JSON.stringify(lower) + ' ' + world.sqls.join('|').slice(0, 200));
     const changed = await run(DOORS[1], { gstn: NEW_ONE }, OWNER);
-    ok('PATCH /api/entities/profile — a different number from the owner does write the gstn column', changed.status === 200 && world.sqls.some((s) => /gstn\s*=/.test(s)), JSON.stringify(changed));
+    ok('PATCH /api/entities/profile — ABN-HOME: a different number from the owner is refused 422 TAX_NUMBER_AT_COUNTRY_SETUP and no gstn column is written', changed.status === 422 && changed.body.code === 'TAX_NUMBER_AT_COUNTRY_SETUP' && !world.sqls.some((s) => /gstn\s*=/.test(s)), JSON.stringify(changed));
     const badVault = await run(DOORS[2], { vault: 'not a vault', version: [] }, CLERK);
     ok('PUT /api/governance/profile/vault — a malformed body gets its own 400/409 words before the tax-number gate', badVault.status !== 403, JSON.stringify(badVault));
     /* the door itself (lib/tax-id-door): one predicate per role, one comparison, one sentence, and it fails closed */
