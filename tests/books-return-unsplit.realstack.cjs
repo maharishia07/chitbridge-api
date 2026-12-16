@@ -22,7 +22,7 @@ const AU = (basis) => ({ country: 'AU', currency: 'AUD', fy_start_month: 7, time
 let n = 0;
 const chit = (tag) => '00000000-0000-4000-8000-' + String(Date.now() % 1e8).padStart(8, '0') + tag;
 const boxOf = (answer, code) => (answer.boxes || []).find((b) => String(b.code) === code);
-const noteAbout = (answer, code) => (answer.notes || []).map(String).find((x) => /breakdown by account does not add up to box/.test(x) && x.includes('box ' + code + ','));
+const noteAbout = (answer, code) => (answer.notes || []).map(String).find((x) => { const hit = x.match(/breakdown by account does not add up to boxes? (.+?), so it is not shown/); return !!hit && hit[1].split(/, | and /).indexOf(String(code)) >= 0; }); /* ONE sentence names every box whose lines were hidden (P1-CLOSE-1217) */
 
 /** a fresh AU shop on `basis` with one A$110.00 invoice on a customer (dated 5 Oct), and its October return reader */
 async function shopWithInvoice(tag, basis) {

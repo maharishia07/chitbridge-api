@@ -13,7 +13,7 @@
  * CARD      14-accounting/README
  */
 const assert = require('assert');
-const { withRowLedgers, returnAnswer } = require('../lib/books-box-rows');
+const { withRowLedgers, returnAnswer, unsplitNote } = require('../lib/books-box-rows');
 
 let fail = 0;
 const ok = (name, check) => {
@@ -68,4 +68,10 @@ ok('fail-closed: no chart and no name → the code stands as the name', () => {
   assert.deepStrictEqual(withRowLedgers([], ROLES, [taxed()], undefined), [{ code: '4290', name: '4290' }]);
 });
 
+ok('P1-CLOSE-1217 (rewalk N2): the boxes shown without their lines get ONE plain sentence naming every box, not the same sentence once per box', () => {
+  assert.strictEqual(unsplitNote(['G1']), 'The breakdown by account does not add up to box G1, so it is not shown. The amount in each box is not changed by this.');
+  const many = unsplitNote(['G1', '9']);
+  assert.ok(/to boxes G1 and 9, so it is not shown/.test(many), many);
+  assert.strictEqual(unsplitNote(['G1', 'G2', '9']).split('does not add up').length, 2, 'one sentence for three boxes');
+});
 process.exitCode = fail ? 1 : 0;
