@@ -144,8 +144,8 @@ t('a pick lands the unknown type under the chosen group; a pick outside the offe
 });
 t('MOVEIN-DEPRECIATN-1 stays: Xero DEPRECIATN lands with operating expenses, not fixed assets', () => {
   const p = plan([['416', 'Zed charge A', 'DEPRECIATN', ''], ['417', 'Zed charge B', 'Depreciation', '']]);
-  const exp = at(plan([['418', 'Rent', 'Expense', '']]), 2).data.group_code;
-  for (const n of [2, 3]) assert.strictEqual(at(p, n).data.group_code, exp);
+  const exp = AU.groups.find((g) => g.code === 'operating_expenses').name;
+  for (const n of [2, 3]) assert.strictEqual(at(p, n).data.group_name, exp);
 });
 
 t('the row carries the reference an answer is bound to: their code, else their name (add row and held row)', () => {
