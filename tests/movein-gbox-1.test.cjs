@@ -19,10 +19,11 @@ const MovedIn = require('../lib/books-movedin-tax');
 const AU = require('../lib/reg-au');
 let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
+const GROUP = (key) => require('../lib/books-engines').groupCode(AU.groups.find((item) => item.code === key)); // the code a real AU chart holds the group under (G1000), never the pack's key
 const A = {
   bank: ['1100', 'Bank', 'bank', 'asset', null], gst: ['2210', 'GST paid', 'gst_paid', 'liability', null], contractor: ['6100', 'Contractor Expenses', null, 'expense', null], wages: ['6200', 'Wages', null, 'expense', null],
-  deprec: ['6300', 'Depreciation', null, 'expense', null], accdep: ['1590', 'Accumulated depreciation', null, 'asset', 'non_current_assets'], equip: ['1500', 'Equipment', null, 'asset', 'non_current_assets'],
-  stock: ['1400', 'Stock', null, 'asset', 'current_assets'], purch: ['5000', 'Purchases', 'purchases', 'expense', null]
+  deprec: ['6300', 'Depreciation', null, 'expense', null], accdep: ['1590', 'Accumulated depreciation', null, 'asset', GROUP('non_current_assets')], equip: ['1500', 'Equipment', null, 'asset', GROUP('non_current_assets')],
+  stock: ['1400', 'Stock', null, 'asset', GROUP('current_assets')], purch: ['5000', 'Purchases', 'purchases', 'expense', null]
 };
 const L = (entry, key, dr, cr) => ({ entry_id: entry, code: A[key][0], name: A[key][1], role: A[key][2], nature: A[key][3], group_code: A[key][4], dr_minor: Math.round(dr * 100), cr_minor: Math.round(cr * 100), is_money: key === 'bank' });
 const LINES = [
@@ -87,7 +88,7 @@ const run = async (pack, period, start, cash) => {
   // the classifier: an imported fixed asset is capital only under the row
   const kit = MovedIn.kitOf(AU);
   eq(MovedIn.classify(LINES.filter((line) => line.entry_id === 'G5'), kit, false), { kind: 'input', capital: false }, 'row off for the kit: an imported asset is a plain asset');
-  kit.capitalGroup = 'non_current_assets';
+  kit.capitalGroup = GROUP('non_current_assets');
   eq(MovedIn.classify(LINES.filter((line) => line.entry_id === 'G5'), kit, false), { kind: 'input', capital: true }, 'row on: the group the pack names makes it capital');
   console.log('movein-gbox-1: ' + n + ' checks passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
