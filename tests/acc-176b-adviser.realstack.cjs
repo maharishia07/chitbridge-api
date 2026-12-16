@@ -98,7 +98,7 @@ const stepsOf = (M) => count(M, 'SELECT count(*)::int AS n FROM books_action_ste
 const day = shopToday();
 
 async function ledgerOn(M) {
-  await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
+  await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
   const on = await call(ownerOf(M), 'POST', '/api/books/enable', { body: {} });
   ok('the ledger of ' + M.tag + ' is switched on through the real gates', on.status === 200, JSON.stringify(on));
 }

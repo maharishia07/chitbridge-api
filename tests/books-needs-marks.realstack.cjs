@@ -87,7 +87,7 @@ async function main() {
   base = 'http://127.0.0.1:' + server.address().port;
   const owner = ownerOf(M1), stranger = ownerOf(M3);
   try {
-    for (const shop of [M1, M3]) await withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
+    for (const shop of [M1, M3]) await withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
     ok('0 the ledgers are on', (await call(owner, 'POST', '/api/books/enable', { body: {} })).status === 200 && (await call(stranger, 'POST', '/api/books/enable', { body: {} })).status === 200);
     const gP = await call(owner, 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'audit of the books', consent: true } });
     const gQ = await call(owner, 'POST', '/api/books-grants', { body: { grantee: Q.id, purpose: 'a second firm audit', consent: true } });

@@ -67,7 +67,7 @@ async function call(who, method, route, o) {
   base = 'http://127.0.0.1:' + server.address().port;
   try {
     const asEdge = await net.requestConnect({ parentId: P.node.id, childId: M.node.id }, P.node); await net.approve({ edgeId: asEdge.id }, M.node);
-    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
+    await withEntity(M.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, M.id));
     const enabled = await call(ownerOf(M), 'POST', '/api/books/enable', { body: {} });
     ok('the client switches its real ledger on', enabled.status === 200, JSON.stringify(enabled.body));
     const given = await call(ownerOf(M), 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'audit of the books', consent: true } });
