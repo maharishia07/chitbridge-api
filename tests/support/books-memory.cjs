@@ -319,6 +319,11 @@ function create() {
     async itemOwners(db, e, account, refs) { const seen = new Set(), out = []; T.items.filter((i) => i.entity_id === e && i.account_id === account && i.ref === i.against_ref && (refs || []).indexOf(i.ref) >= 0)
       .forEach((i) => { const k = i.ref + '|' + i.party_id; if (!seen.has(k)) { seen.add(k); out.push({ ref: i.ref, party_id: i.party_id }); } }); return out; },
     async itemTotals(db, e, account) { const m = {}; T.items.filter((i) => i.entity_id === e && i.account_id === account).forEach((i) => { m[i.party_id] = (m[i.party_id] || 0) + i.amount_minor; }); return Object.keys(m).map((k) => ({ party_id: k, total_minor: m[k] })); },
+    /* the twin of salesLedgerCodes (the group rule: a Sales role, or a role-less income ledger, not a group head, under the parent of a Sales-role ledger; held to the real SQL by tests/sales-group-roles.realstack.cjs) */
+    async salesLedgerCodes(db, e) {
+      const own = T.accounts.filter((a) => a.entity_id === e), isSales = (a) => require('../../lib/books-pl-class').isSalesRole(a.role), groups = new Set(own.filter((a) => isSales(a) && a.parent_id).map((a) => a.parent_id));
+      return new Set(own.filter((a) => isSales(a) || (!a.role && !a.is_group && a.nature === 'income' && a.parent_id && groups.has(a.parent_id))).map((a) => String(a.code)));
+    },
     async accountNet(db, e, account) { let n = 0; T.balances.forEach((b) => { if (b.entity_id === e && b.account_id === account && b.party_key === ZERO) n += b.dr_minor - b.cr_minor; }); return n; },
     async insertPayment(db, e, p) {
       const seen = p.client_ref ? T.payments.find((x) => x.entity_id === e && x.client_ref === p.client_ref) : null;
