@@ -44,8 +44,11 @@ const setting = (until) => ({ entity_id: SHOP, enabled: true, country: 'AU', tim
   const kept = await F.noteThrough(handle, SHOP, setting(null), '2026-06-30', { added: 3, merged: 0 });
   ok('noteThrough: keeps the start of the day AFTER 2026-06-30 in the shop zone (GREATEST)', kept === '2026-06-30T14:00:00.000Z' && /GREATEST/.test(calls[0][0]) && calls[0][1][1] === kept, String(kept));
   const n = calls.length;
-  ok('noteThrough: all journals held (added 0 merged 0) -> nothing written', (await F.noteThrough(handle, SHOP, setting(null), '2026-06-30', { added: 0, merged: 0 })) === null && calls.length === n);
+  ok('noteThrough refusal-path: all journals held (added 0 merged 0) -> nothing written', (await F.noteThrough(handle, SHOP, setting(null), '2026-06-30', { added: 0, merged: 0 })) === null && calls.length === n);
   ok('noteThrough: start not lowered (no live_from) or no date -> nothing written', (await F.noteThrough(handle, SHOP, Object.assign(setting(null), { live_from: null }), '2026-06-30', { added: 2, merged: 0 })) === null && (await F.noteThrough(handle, SHOP, setting(null), null, { added: 2, merged: 0 })) === null && calls.length === n);
+  const flag = require(path.join(API, 'lib', 'schema')), hadColumn = flag.hasColumn;
+  flag.hasColumn = async () => false;
+  try { ok('noteThrough fail-closed: before b939 (no column) nothing is written, the old floor stands', (await F.noteThrough(handle, SHOP, setting(null), '2026-06-30', { added: 2, merged: 0 })) === null && calls.length === n); } finally { flag.hasColumn = hadColumn; }
   /* source pins: the writer is on the import's transaction beside the proof, the readers carry the column */
   const src = (f) => fs.readFileSync(path.join(API, f), 'utf8');
   ok('apply writes the floor before the proof row, general_ledger only', /key === 'general_ledger'\) await require\('\.\/books-movein-floor'\)\.noteThrough[\s\S]{0,200}proofs\.store/.test(src('lib/move-in.js')));
