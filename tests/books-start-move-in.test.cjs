@@ -167,7 +167,7 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   const table = [{ period: 'Q1', end: '2026-09-30' }, { period: 'Q2', end: '2026-12-31' }, { period: 'Q4', end: '2026-06-30' }];
   ok('markOutside: handled_outside only on the periods wholly before the floor, and the rest untouched', JSON.stringify(BS.markOutside(table, movedIn).map((item) => !!item.handled_outside)) === '[true,false,true]' && BS.markOutside(table, lived()).every((item) => !item.handled_outside));
   const words = BS.outsideWords(movedIn);
-  ok('outsideWords: one plain sentence naming the live day in words (never ISO); none when nothing was moved in', /^Handled outside ChitBridge/.test(words) && /10 Dec 2026/.test(words) && !/\d{4}-\d{2}-\d{2}/.test(words) && BS.outsideWords(lived()) === null);
+  ok('outsideWords: one plain sentence, never naming the product; none when nothing was moved in', words === 'These periods were kept and lodged before you moved here. Their figures are shown for reference.' && !/ChitBridge/.test(words) && !/\d{4}-\d{2}-\d{2}/.test(words) && BS.outsideWords(lived()) === null);
   const yearPast = require(path.join(API, 'lib', 'books-year-past'));
   const outsideYear = yearPast.outsideYear(movedIn, '2025-26', [{ period: 1, status: 'open' }], [], '2026-27');
   ok('outsideYear: no refusal, no warning, nothing to close, the sentence why', outsideYear.refusals.length === 0 && outsideYear.warnings.length === 0 && outsideYear.can_close === false && outsideYear.closed === false && outsideYear.handled_outside === words);
