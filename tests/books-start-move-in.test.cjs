@@ -50,7 +50,7 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   const gate = (day, facts, s) => BF.startGate(s || setting, day, TODAY, { facts: Object.assign({}, clean, facts), current: TODAY });
   ok('the cap day itself is allowed', gate('2023-07-01') === '2023-07-01');
   let e = await refusalOf(() => gate('2023-06-30'));
-  ok('one day past the cap is refused in words with BOOKS_START_TOO_EARLY', e && e.refused && e.code === 'BOOKS_START_TOO_EARLY' && /3 financial years/.test(e.message) && /2023-07-01/.test(e.message), e && e.message);
+  ok('one day past the cap is refused in words with BOOKS_START_TOO_EARLY', e && e.refused && e.code === 'BOOKS_START_TOO_EARLY' && /3 financial years/.test(e.message) && /1 Jul 2023/.test(e.message) && !/\d{4}-\d{2}-\d{2}/.test(e.message), e && e.message);
   /* 2 - every refusal, both directions (a clean window passes above and below) */
   for (const [key, code, words] of [['chits', 'BOOKS_START_CHITS', /second time/], ['entries_in_window', 'BOOKS_START_ENTRIES', /already hold/], ['opening', 'BOOKS_START_OPENING', /Reverse the opening first/], ['closed', 'BOOKS_START_CLOSED', /closed/], ['signed_off', 'BOOKS_START_SIGNED', /signed off/]]) {
     e = await refusalOf(() => gate('2025-07-01', { [key]: 2 }));
@@ -159,6 +159,24 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   ok('books-store-start: the sweep and the start gate read ONE chit-purpose filter (POSTING_CHIT_SQL), never a second copy', storeSource.includes('AND ${POSTING_CHIT_SQL}') && !storeSource.includes("h.purpose IN ('invoice'") && /payment_received/.test(startSql.POSTING_CHIT_SQL));
   ok('books-store-start: keepLiveFrom writes once (COALESCE) and emptyFacts reads chits, entries, opening, closed months and sign-offs', /COALESCE\(live_from/.test(fs.readFileSync(path.join(API, 'lib', 'books-store-start.js'), 'utf8')) && typeof startSql.startFacts.emptyFacts === 'function');
   ok('books-store-start: fail-closed, a start gate that cannot read its facts refuses (BOOKS_START_NOT_MIGRATED before b938, never a silent move)', e && e.code === 'BOOKS_START_NOT_MIGRATED');
+
+
+  /* 9 - MOVEIN-PAST-YEAR-2: HANDLED OUTSIDE, the one reader (Athi 16 Dec, D1) and the preview's one start day in words (D2, D3) */
+  const movedIn = lived({ enabled_at: '2025-07-01T00:00:00.000Z', live_from: LIVE });
+  ok('isOutside: a period ended before the live day is outside; the live quarter and a later one are not; no floor = nothing is outside', BS.isOutside('2026-06-30', movedIn) === true && BS.isOutside('2026-12-09', movedIn) === true && BS.isOutside('2026-12-31', movedIn) === false && BS.isOutside('2026-06-30', lived()) === false);
+  const table = [{ period: 'Q1', end: '2026-09-30' }, { period: 'Q2', end: '2026-12-31' }, { period: 'Q4', end: '2026-06-30' }];
+  ok('markOutside: handled_outside only on the periods wholly before the floor, and the rest untouched', JSON.stringify(BS.markOutside(table, movedIn).map((item) => !!item.handled_outside)) === '[true,false,true]' && BS.markOutside(table, lived()).every((item) => !item.handled_outside));
+  const words = BS.outsideWords(movedIn);
+  ok('outsideWords: one plain sentence naming the live day in words (never ISO); none when nothing was moved in', /^Handled outside ChitBridge/.test(words) && /10 Dec 2026/.test(words) && !/\d{4}-\d{2}-\d{2}/.test(words) && BS.outsideWords(lived()) === null);
+  const yearPast = require(path.join(API, 'lib', 'books-year-past'));
+  const outsideYear = yearPast.outsideYear(movedIn, '2025-26', [{ period: 1, status: 'open' }], [], '2026-27');
+  ok('outsideYear: no refusal, no warning, nothing to close, the sentence why', outsideYear.refusals.length === 0 && outsideYear.warnings.length === 0 && outsideYear.can_close === false && outsideYear.closed === false && outsideYear.handled_outside === words);
+  const openRows = [{ fiscal_year: '2025-26', period: 1, status: 'open' }];
+  ok('year order: an older year handled outside is never "open" for the next close; without the reader it still is', yearPast.orderRefusal(openRows, '2026-27', {}, '2026-12-10', null, null, () => true) === null && yearPast.orderRefusal(openRows, '2026-27', {}, '2026-12-10', null, null) !== null);
+  ok('D2: the preview names ONE start day (the ledger first day a held journal names), in words, from the same reader', probe.answer.current === '2026-07-01' && probe.answer.to === asked && /from 1 Jul 2026 to 1 Jul 2025/.test(probe.answer.sentence) && !/\d{4}-\d{2}-\d{2}/.test(probe.answer.sentence), probe.answer.sentence);
+  ok('D2/D3: the held journal says the same day, in words', /before your books start \(1 Jul 2026\)/.test(JSON.stringify(planned.rows[0])) && /15 Aug 2025/.test(JSON.stringify(planned.rows[0])), JSON.stringify(planned.rows[0]));
+  const routeText = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8'), periodText = fs.readFileSync(path.join(API, 'lib', 'books-period.js'), 'utf8');
+  ok('the BAS list shows the moved-in periods from the DATA start (owedDataFromOf) and marks them; the year status carries the sentence', /owedDataFromOf\(handle, entity, shop, monthRows\)/.test(periodText) && /markOutside\(/.test(periodText) && /handled_outside: st\.handled_outside/.test(routeText));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;

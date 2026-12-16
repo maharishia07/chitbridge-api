@@ -6225,6 +6225,9 @@
             "type": "string"
           },
           "needs_answer": {},
+          "outside_words": {
+            "type": "string"
+          },
           "emirates": {},
           "staggers": {
             "type": "object"
@@ -40016,6 +40019,9 @@
           },
           "months": {},
           "next": {
+            "type": "string"
+          },
+          "handled_outside": {
             "type": "string"
           },
           "closed_with": {
