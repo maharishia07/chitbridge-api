@@ -44,7 +44,7 @@ const { WORD, fyStart, sourceOf, traceOf, momentOf, pageQ, cursorOf, partyNames,
 const { withEntity } = require('../db');
 const { clientRef } = require('../lib/books-input'); /* the one client_ref reader: over 80 characters is 422, never cut */
 const B = require('../lib/books'), statementNotes = require('../lib/books-statement-notes'), statementLine = require('../lib/books-statement-line');
-const { flat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
+const { flat, taggedFlat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
 const booksEngines = require('../lib/books-engines'); const moneyOps = require('../lib/books-money-ops');
 const S = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
 const Evidence = require('../lib/books-evidence'); /* the source document and the files held on it, per row (one read per page) */
@@ -763,7 +763,7 @@ async function plReads(handle, e, req, { from, to, prior, colAsk }) {
   const beforeBooks = !!prior && require('../lib/books-start').isBefore(prior.to, await require('../lib/books-start').startOf(handle, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
   let priorPl = null;
   if (prior && !beforeBooks) priorPl = await B.profitAndLoss(handle, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
-  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(handle, e) };
+  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(handle, e), classCodes: await S.ledgerClassCodes(handle, e) /* BIZ-new-4: the Sales / cost-of-sales ledger codes, as the Overview reads them */ };
 }
 /** GET /pl?from&to | ?preset&step&compare → { currency, income, expense, profit_minor, profit_share_bp, by_line (each head and ledger: prior_minor, change_bp, share_bp), period, presets, compare } (inside one financial year; ACC-357: the same range last year beside it) */
 // @does A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.
@@ -834,7 +834,7 @@ function plAnswerOf({ currency, from, to, shopDay, out, picked, prior, compareKi
     total_income_minor: profitLoss.total_income_minor,
     total_expense_minor: profitLoss.total_expenses_minor,
     profit_minor: profitLoss.profit_minor,
-    gross_profit: reportPeriod.grossOf(flat(profitLoss.income), flat(profitLoss.expenses), currency) /* W18: sales less the cost of sales by account role; null when the period has no sales account */,
+    gross_profit: reportPeriod.grossOf(taggedFlat(profitLoss.income, out.classCodes), taggedFlat(profitLoss.expenses, out.classCodes), currency) /* W18: sales less the cost of sales by account role; null when the period has no sales account */,
     profit_share_bp: reportPeriod.shareOf(profitLoss.profit_minor, profitLoss.total_income_minor, currency),
     total_income_share_bp: reportPeriod.shareOf(profitLoss.total_income_minor, profitLoss.total_income_minor, currency),
     total_expense_share_bp: reportPeriod.shareOf(profitLoss.total_expenses_minor, profitLoss.total_income_minor, currency),

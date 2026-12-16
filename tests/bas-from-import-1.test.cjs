@@ -47,7 +47,7 @@ const CTX = { pack: AU, chart: [] };
 /** the BAS labels as { code: minor } (the engine answers { label, minor, roles } per code) */
 const minorsOf = (labels) => Object.fromEntries(Object.keys(labels).map((code) => [code, labels[code].minor]));
 const run = async (cash, lines, extra) => {
-  const real = Store.movedInLines; Store.movedInLines = async () => lines;
+  const real = Store.movedInLines; Store.movedInLines = async () => lines; Store.postedPurchaseLines = async () => [];
   try { const rows = plainRows(extra); const out = await MovedIn.relabel(handleOf(cash), 'shop', CTX, '2026-10-01', '2026-12-31', rows); return { rows, out, labels: minorsOf(AU.returns.bas({ period: '2026-Q2', simpler: false }, rows).labels) }; } finally { Store.movedInLines = real; }
 };
 (async () => {
@@ -88,14 +88,14 @@ const run = async (cash, lines, extra) => {
   eq([got.labels['1A'], got.labels['1B']], [7500, 3600], 'mixed shop: app GST 40.00 + 7.00 kept, moved-in read once (1A 75.00, 1B 36.00)');
 
   const rows = plainRows(), frozen = JSON.stringify(rows), real = Store.movedInLines;
-  Store.movedInLines = async () => [];
+  Store.movedInLines = async () => []; Store.postedPurchaseLines = async () => [];
   const none = await MovedIn.relabel(handleOf(false), 'shop', CTX, '2026-10-01', '2026-12-31', rows);
   Store.movedInLines = real;
   eq([none, JSON.stringify(rows)], [null, frozen], 'a shop with nothing moved in is read exactly as before');
   // refusal-path: a pack that is not single-head (India reads documents, not these rows) is never read here, the store is not asked
   const IN = require('../lib/reg-in');
   let asked = 0;
-  Store.movedInLines = async () => { asked++; return LINES; };
+  Store.movedInLines = async () => { asked++; return LINES; }; Store.postedPurchaseLines = async () => [];
   const inRows = plainRows(), inFrozen = JSON.stringify(inRows);
   eq([await MovedIn.relabel(handleOf(false), 'shop', { pack: IN, chart: [] }, '2026-10-01', '2026-12-31', inRows), asked, JSON.stringify(inRows)], [null, 0, inFrozen], 'refusal-path: a multi-head pack is left alone and the store is not asked');
   Store.movedInLines = real;

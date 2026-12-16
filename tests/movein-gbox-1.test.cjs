@@ -46,7 +46,7 @@ const handleOf = (cash) => ({ query: async () => ({ rows: [{ tax_registration: {
 const handle = handleOf(false);
 const minorsOf = (labels) => Object.fromEntries(Object.keys(labels).map((code) => [code, labels[code].minor]));
 const run = async (pack, period, start, cash) => {
-  const real = Store.movedInLines; Store.movedInLines = async () => LINES;
+  const real = Store.movedInLines; Store.movedInLines = async () => LINES; Store.postedPurchaseLines = async () => [];
   try {
     const rows = plainRows(), out = await MovedIn.relabel(cash ? handleOf(true) : handle, 'shop', { pack, chart: [] }, start, start.slice(0, 4) + '-12-31', rows);
     return { rows, out, labels: minorsOf(pack.returns.bas({ period, simpler: false }, rows).labels) };
