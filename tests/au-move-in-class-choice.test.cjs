@@ -143,7 +143,7 @@ t('a pick lands the unknown type under the chosen group; a pick outside the offe
   assert.throws(() => plan(lines, [{ line: 2, ref: '99', action: 'group', value: 'sales' }]), /the file changed/);
 });
 t('MOVEIN-DEPRECIATN-1 stays: Xero DEPRECIATN lands with operating expenses, not fixed assets', () => {
-  const p = plan([['416', 'Depreciation - Plant', 'DEPRECIATN', ''], ['417', 'Depreciation - Vehicles', 'Depreciation', '']]);
+  const p = plan([['416', 'Zed charge A', 'DEPRECIATN', ''], ['417', 'Zed charge B', 'Depreciation', '']]);
   const exp = at(plan([['418', 'Rent', 'Expense', '']]), 2).data.group_code;
   for (const n of [2, 3]) assert.strictEqual(at(p, n).data.group_code, exp);
 });
