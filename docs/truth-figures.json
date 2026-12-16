@@ -514,7 +514,7 @@
      "route": "GET /api/books/overview",
      "sign": "owed_positive",
      "asat": "param:asOf",
-     "sign_note": "to_collect.minor positive: the To collect head of the Dues side_groups (Dues.sideGroups decides who is in it); a customer paid ahead is in the cadv head, not here",
+     "sign_note": "to_collect.minor positive: Home's figure, books-dues.controlTotals to_collect_minor (the debtors control net, a customer paid ahead netted in, the not-named ledgers inside); the Overview reads it, no longer the party-list head (BIZ-new-2, 16 Dec)",
      "compare_keys": [
       "customers.total"
      ],
@@ -826,14 +826,14 @@
      "route": "GET /api/books/overview",
      "sign": "owed_positive",
      "asat": "param:asOf",
-     "sign_note": "to_pay.minor positive: the To pay head of the Dues side_groups (Dues.sideGroups in lib/books-dues.js decides the side and the sign: a supplier we owe, or a both-sides party whose net is negative), negated here; a supplier paid ahead is not in it",
+     "sign_note": "to_pay.minor positive: Home's figure, books-dues.controlTotals to_pay_minor (the creditors control net, credit as a positive, the not-named ledgers inside); the Overview reads it, no longer the party-list head (BIZ-new-2, 16 Dec)",
      "compare_keys": [
       "payables.total"
      ],
      "sign_field": "overview.to_pay.minor",
      "sign_pin": {
       "file": "lib/books-mis.js",
-      "snippet": "moneyOps.diffMinor(0, heads.pay.total_minor"
+      "snippet": "minor: control.to_pay_minor"
      }
     },
     {

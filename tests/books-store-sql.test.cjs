@@ -69,7 +69,7 @@ const CALLS = {
   /* SUPPLY KIND: the catalogue's 0% slabs and items with no kind, one trip */
   zeroRateKindless: [E],
   /* walk 16 Dec · the codes of the Sales ledgers by the group rule (the P&L gross profit asks it) */
-  salesLedgerCodes: [E],
+  ledgerClassCodes: [E],
   /* ACC-206 B · the sales let through unbalanced, unresolved */
   moneyOverrides: [E, 50], moneyOverrideState: [E, U],
   /* fin-92 LC-8 · the loan entries that have repayments, in ONE read for a page (loanRefSql is the pure fragment it joins on: checked below, it runs no statement) */
