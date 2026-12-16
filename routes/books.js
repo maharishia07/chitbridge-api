@@ -1376,14 +1376,14 @@ router.patch('/payments/:id', auth, noKey, onceOnly, on, ...checked('PATCH /paym
   try {
     const e = ctx(req),
       id = String(req.params.id),
-      b = req.body || {};
+      payload = req.body || {};
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    const chit = b.advice_chit_id != null ? String(b.advice_chit_id) : null;
+    const chit = payload.advice_chit_id != null ? String(payload.advice_chit_id) : null;
     if (chit && !UUID.test(chit)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Which advice chit?', 'Which advice chit?');
     let shared = null;
-    if (b.advice_shared_at === true) shared = CLOCK.now().toISOString();
-    else if (b.advice_shared_at != null) {
-      const t = Date.parse(String(b.advice_shared_at));
+    if (payload.advice_shared_at === true) shared = CLOCK.now().toISOString();
+    else if (payload.advice_shared_at != null) {
+      const t = Date.parse(String(payload.advice_shared_at));
       if (!Number.isFinite(t)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'When was it shared?', 'When was it shared?');
       shared = new Date(t).toISOString();
     }

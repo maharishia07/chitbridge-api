@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/bank-statement-undo.test.cjs - the rules of lib/bank-statement-undo.js that need no database (the rows are proved by tests/bank-statement-undo.realstack.cjs).
  * OWNS      the proof of: the posting id is an id or nothing · the list and reason are required and checked · the list must be exactly the file's live set · nothing is linked before b942 or for a non-bank entry · 503 before b942
@@ -51,5 +52,20 @@ const saidAsync = async (fn) => { try { await fn(); } catch (err) { return err; 
   columnThere = false;
   const before = await saidAsync(() => Undo.undo(noQuery, 'e', ID, { entry_ids: [ID], reason: 'Wrong file' }, null, {}));
   assert.ok(before && before.code === 'BOOKS_NOT_MIGRATED' && before.status === 503, 'before b942: 503 in words');
+  /* the door: a bad id is a 404 in words; a refusal of the box keeps its own status and code; an unknown failure goes to the books' general mapping; nothing runs before b942 */
+  const mounted = {};
+  const router = { post: (route, ...chain) => { mounted.route = route; mounted.handler = chain[chain.length - 1]; } };
+  const answers = [];
+  const deps = {
+    auth: 0, noKey: 0, editor: 0, bankWriter: 0, on: 0, declaresStatuses: () => 0, checked: () => [],
+    ctx: () => 'shop', byOf: () => 'person', actingOf: () => null, withEntity: async (shop, work) => work(noQuery),
+    refusalOf: (err) => ({ status: 500, code: 'OTHER', detail: String(err.message) }), problem: (req, res, body) => answers.push(body)
+  };
+  require('../lib/bank-statement-undo-route')(router, deps);
+  assert.strictEqual(mounted.route, '/bank/statements/:file_id/undo');
+  await mounted.handler({ params: { file_id: 'nope' }, body: {} }, {});
+  assert.strictEqual(answers[0].status, 404, 'a bad id is 404');
+  await mounted.handler({ params: { file_id: ID }, body: { entry_ids: [ID], reason: 'Wrong file' } }, {});
+  assert.deepStrictEqual([answers[1].status, answers[1].code], [503, 'BOOKS_NOT_MIGRATED'], 'before b942 the door says so in words');
   console.log('bank-statement-undo ok');
-})().catch((err) => { console.error('bank-statement-undo FAILED', err); process.exit(1); });
+})().catch((err) => { console.error('bank-statement-undo FAILED', err); process.exitCode = 1; });
