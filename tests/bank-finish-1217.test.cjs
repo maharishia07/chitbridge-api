@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // @type: unit
+// @guard
 /**
  * tests/bank-finish-1217.test.cjs — bank flow v2 finish (17 Dec 2026), api half: the layout kept per account (b943) and control g (lines parked in Suspense block the sign-off).
  * HAND FIGURES  layout: two files of one account, the older with preset 'cba', the newer with columns date 0, narration 1, debit 2, credit 3 → the account's layout is the NEWER one.
@@ -49,18 +50,18 @@ t('layout: the migration file adds one nullable jsonb column and nothing else', 
 const money = (minor) => (minor / 100).toFixed(2);
 const item = (date, amount) => ({ ref: 'bank:x', entry_no: 'E' + amount, date, amount_minor: amount, side: 'cr', days_open: 5 });
 t('suspense: one 50.00 line parked on 12 Oct blocks the October sign-off with the words and the code', () => {
-  const refusal = SO.suspenseRefusal({ items: [item('2026-10-12', 5000)] }, '2026-10-01', '2026-10-31', money);
+  const refusal = SO.suspenseRefusal({ items: [item('2026-10-12', 5000)] }, '2026-10-01', '2026-10-31', money, 'AUD');
   assert.strictEqual(refusal.code, 'BANK_SIGNOFF_SUSPENSE');
   assert.strictEqual(refusal.status, 409);
   assert.ok(/1 line is parked in Suspense for this month \(50\.00, oldest 2026-10-12\)/.test(refusal.message), refusal.message);
 });
 t('suspense: two lines are counted and summed (50.00 + 30.00 = 80.00)', () => {
-  const refusal = SO.suspenseRefusal({ items: [item('2026-10-02', 5000), item('2026-10-20', 3000)] }, '2026-10-01', '2026-10-31', money);
+  const refusal = SO.suspenseRefusal({ items: [item('2026-10-02', 5000), item('2026-10-20', 3000)] }, '2026-10-01', '2026-10-31', money, 'AUD');
   assert.ok(/2 lines are parked in Suspense for this month \(80\.00, oldest 2026-10-02\)/.test(refusal.message), refusal.message);
 });
 t('suspense: an item parked in September (20.00) does not block October; nothing parked passes', () => {
-  assert.strictEqual(SO.suspenseRefusal({ items: [item('2026-09-28', 2000)] }, '2026-10-01', '2026-10-31', money), null);
-  assert.strictEqual(SO.suspenseRefusal(null, '2026-10-01', '2026-10-31', money), null);
+  assert.strictEqual(SO.suspenseRefusal({ items: [item('2026-09-28', 2000)] }, '2026-10-01', '2026-10-31', money, 'AUD'), null);
+  assert.strictEqual(SO.suspenseRefusal(null, '2026-10-01', '2026-10-31', money, 'AUD'), null);
 });
 t('suspense: appendStatement calls the guard after the books figure (undo the call and this fails)', () => {
   const log = fs.readFileSync(path.join(API, 'lib', 'bank-rec-log.js'), 'utf8');
@@ -68,4 +69,4 @@ t('suspense: appendStatement calls the guard after the books figure (undo the ca
   assert.ok(at > 0 && log.indexOf('await Signoff.suspenseMustBeCleared(db, e, account, from, to, currency);') > at);
 });
 console.log(fail ? fail + ' FAILED' : 'all ok');
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
