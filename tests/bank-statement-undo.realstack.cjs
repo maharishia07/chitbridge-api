@@ -45,7 +45,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = MODE === 'before' ? 4 : 37; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = MODE === 'before' ? 4 : 42; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bu' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -174,6 +174,19 @@ async function main() {
     ok('3 books are 54600 - 3700 = 50900 (Y1 and P remain)', (await bankNow(M)) === 50900, String(await bankNow(M)));
     const y = await undo(M, F2, [Y1.entry_id]);
     ok('3 F2 still undoes on its own: 200, books 50000', y.status === 200 && (await bankNow(M)) === 50000, JSON.stringify(y.body) + ' ' + (await bankNow(M)));
+
+    /* 5 - the events door stores the link too (POST /events, source ev:<kind>:bank:...), and the undo takes it back */
+    const EV = await fileOf(M, 'ev.csv', today, today);
+    line++;
+    const evFp = (RUN.replace(/[^0-9a-f]/g, 'a') + crypto.randomBytes(12).toString('hex')).slice(0, 24);
+    const evPost = await call(ownerOf(M), 'POST', '/api/books/events', { kind: 'expense', class: 'rent', how: 'bank', date: today, amount_minor: 1800, narration: 'undo event', client_ref: 'bank:' + evFp + '-' + line, statement_file_id: EV });
+    ok('5 an expense posted through POST /events with statement_file_id posts', evPost.status === 200 && !!evPost.body.entry_id, JSON.stringify(evPost.body));
+    ok('5 its journal_entry.file_id is stored (the source_ref is ev:expense:bank:...)', (await linkOf(M, evPost.body.entry_id)) === EV);
+    ok('5 books are 50000 - 1800 = 48200', (await bankNow(M)) === 48200, String(await bankNow(M)));
+    const evDry = await call(ownerOf(M), 'GET', '/api/books/bank/statements/' + EV + '/undo');
+    ok('5 the dry run lists the event entry', evDry.status === 200 && evDry.body.live.length === 1 && evDry.body.live[0].entry_id === evPost.body.entry_id && evDry.body.may === true, JSON.stringify(evDry.body));
+    const evUndo = await undo(M, EV, [evPost.body.entry_id]);
+    ok('5 undo takes the event entry back: 200, books 50000 again', evUndo.status === 200 && evUndo.body.reversed.length === 1 && (await bankNow(M)) === 50000, JSON.stringify(evUndo.body) + ' ' + (await bankNow(M)));
 
     /* a file of another shop is never linked */
     const foreign = await fileOf(N, 'n.csv', today, today);
