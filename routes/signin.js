@@ -705,11 +705,7 @@ async function verify(req, res) {
               });
             }
           }
-          /**
-           * ⚠️ NO `RETURNING`, NO FOLLOW-UP UPDATE (p1-db-1216 row 5). cb_app may only APPEND to this table (b265: one INSERT policy, no SELECT/UPDATE policy). Under forced RLS an
-           * `INSERT … RETURNING` needs a SELECT policy and the old `UPDATE … SET country_source` an UPDATE policy: both were refused (42501) and the whole row was lost. The accepted
-           * country's source (b383) now travels IN the insert; the table stays append-only.
-           */
+          /* ⚠️ NO `RETURNING`, NO later UPDATE: cb_app only APPENDS here (b265, one INSERT policy), so under forced RLS both were refused (42501) and the row was lost; country_source (b383) rides in the INSERT */
           await query(
             `INSERT INTO signup_context
                (identity_id, claimed_country, claimed_currency, claimed_timezone, claimed_locale,
