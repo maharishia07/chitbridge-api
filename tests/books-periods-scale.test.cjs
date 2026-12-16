@@ -33,7 +33,7 @@ S.yearRows = async () => monthRows.map((r) => Object.assign({}, r));
 S.ledgerLines = async (db, e, from, to) => { lineReads++; return LINES.filter((l) => l.posting_date >= from && l.posting_date <= to).map((l) => Object.assign({}, l)); };
 S.years = async () => ['2026-27'];
 SCHEMA.hasTable = async () => false;
-const ctxOf = () => ({ s: setting, chart: [], pack, years: ['2026-27'], cache: {} });
+const ctxOf = () => ({ s: setting, chart: [], pack, years: ['2026-27'], cache: {}, rowOf: (item) => E.balanceOf(item, S.ZERO), lineOf: E.lineOf, links: require(path.join(__dirname, '..', 'lib', 'books-class-as-at.js')).indexOf([]) });
 
 /** the P&L of a span, as profitAndLoss reads it WITH its lines (the way every month was read before) */
 async function fromLines(from, to) {
