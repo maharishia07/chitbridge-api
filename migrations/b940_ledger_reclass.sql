@@ -1,6 +1,6 @@
 -- b940_ledger_reclass.sql — a ledger's class change AFTER move-in (MOVEIN-RECLASS-1, books, 16 Dec 2026; decision: Athi 16 Dec "yes to all three", item 3).
 --
--- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat (IF NOT EXISTS / DROP POLICY IF EXISTS). It touches no row of any existing table.
+-- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat for indexes and the policy (IF NOT EXISTS / DROP POLICY IF EXISTS); the table is created once. It touches no row of any existing table.
 --    The api is correct BEFORE and AFTER this file runs: until it runs, "Move to group" is refused in words (schema.hasTable decides, never a 500) and every report reads the chart as it always did.
 -- NUMBER. api develop ends at b937 (checked 16 Dec 2026); b938-b939 left to other rounds → b940. Rename before landing if another round took it.
 -- LOOKED AT (DISCIPLINES 4a): ledger_account (baseline 4113), b935 (the insert-only + RLS pattern), books-store.rechart (the only UPDATE of the five class columns: it re-lays a NEVER-POSTED chart and is not used here).
@@ -18,7 +18,7 @@
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 
-CREATE TABLE IF NOT EXISTS ledger_reclass (
+CREATE TABLE ledger_reclass (
   reclass_id     uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
   entity_id      uuid        NOT NULL,
   account_id     uuid        NOT NULL REFERENCES ledger_account (account_id),
