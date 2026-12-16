@@ -2535,7 +2535,7 @@
   },
   {
    "code": "BOOKS_CLOSE_CHANGED",
-   "status": "200",
+   "status": "409",
    "title": "Figures changed",
    "shopkeeper": "The figures changed since you looked, so nothing was closed.",
    "hint": "Check the new figures, then confirm again.",
@@ -2551,7 +2551,7 @@
   },
   {
    "code": "BOOKS_CLOSE_ORDER",
-   "status": "200",
+   "status": "409",
    "title": "Earlier periods first",
    "shopkeeper": "Earlier tax periods are still open; they close first, oldest first.",
    "hint": "Check the list, then confirm to close them all.",
