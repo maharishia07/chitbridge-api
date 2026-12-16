@@ -311,6 +311,7 @@
 "ctp-arrival-copy.test.cjs",
 "ctp-collision.test.cjs",
 "ctp-door.test.cjs",
+"ctp-internal-wire.test.cjs",
 "ctp-keys.test.cjs",
 "ctp-query.test.cjs",
 "ctp-repair.test.cjs",
