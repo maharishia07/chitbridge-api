@@ -1,0 +1,60 @@
+/**
+ * tests/movein-cash-roles-1216.test.cjs — walk 16 Dec 2026 rows 1, 22 and the control-name misses (real Xero + QuickBooks books moved in).
+ *  · the cash position counts a shop's own / moved-in bank and cash ledgers (role null, in the pack's bank / cash GROUP) through cash-roles.channelOf, both directions:
+ *    in the bank group → counted; a card ledger in the bank group stays transit; a loan ledger outside → not counted; no kinds → roles only
+ *  · the move-in names a control or fee ledger by ONE reader (move-in.roleOfName): plural / "&" tolerant; Trade Payables stays apart (a control needs its contacts: held for cb-connect + cb-finance)
+ *  · a depreciation name is never suggested onto an expense ledger, nor an expense onto Depreciation
+ * Pure; no database. Run: node tests/movein-cash-roles-1216.test.cjs
+ */
+'use strict';
+const assert = require('assert');
+const { channelOf } = require('../lib/cash-roles');
+const { channelRows } = require('../lib/cash-channels');
+const MI = require('../lib/move-in');
+let pass = 0, fail = 0;
+const t = (name, fn) => { try { fn(); pass++; console.log('  PASS  ' + name); } catch (e) { fail++; console.log('  FAIL  ' + name + '\n        ' + e.message); } };
+const kinds = { cash: 'cash_on_hand', bank: 'bank_accounts' }; /* the AU pack's chart.kinds (lib/reg-au.js CHART) */
+const row = (code, role, group, net) => ({ code, role, name: 'L' + code, group, net_minor: net });
+
+t('channelOf: a role-less ledger in the bank group is bank, in the cash group is cash, elsewhere null', () => {
+  assert.strictEqual(channelOf(row('1501', null, kinds.bank, 1), kinds), 'bank');
+  assert.strictEqual(channelOf(row('1401', null, kinds.cash, 1), kinds), 'cash');
+  assert.strictEqual(channelOf(row('2500', null, 'loans', 1), kinds), null);
+  assert.strictEqual(channelOf(row('1501', null, kinds.bank, 1)), null);
+});
+t('channelOf: a role keeps its channel; a card ledger in the bank group is NOT bank', () => {
+  assert.strictEqual(channelOf(row('1520', 'card', kinds.bank, 1), kinds), 'card');
+  assert.strictEqual(channelOf(row('1300', 'debtors', kinds.bank, 1), kinds), null);
+});
+t('channelRows: moved-in banks add to the bank row (the role ledger names it); the card row stays its own; a loan is not cash', () => {
+  const accounts = { a: row('1500', 'bank', kinds.bank, 100), b: row('1501', null, kinds.bank, 250), c: row('1502', null, kinds.bank, 3825), d: row('1520', 'card', kinds.bank, 7), e: row('2031', null, 'loans', 99) };
+  const rows = channelRows(accounts, 'AUD', kinds);
+  assert.deepStrictEqual(rows.map((r) => [r.role, r.code, r.balance_minor]), [['bank', '1500', 4175], ['card', '1520', 7]]);
+});
+t('channelRows: the shop with ONLY moved-in banks shows them, not 0', () => {
+  const rows = channelRows({ b: row('1501', null, kinds.bank, 250) }, 'AUD', kinds);
+  assert.deepStrictEqual(rows.map((r) => [r.role, r.balance_minor]), [['bank', 250]]);
+});
+t('channelRows: without kinds only roles count (old callers unchanged)', () => {
+  assert.deepStrictEqual(channelRows({ b: row('1501', null, kinds.bank, 250) }, 'AUD'), []);
+});
+t('roleOfName: plural, "&" and brackets tolerant', () => {
+  assert.strictEqual(MI.roleOfName('PAYG Withholdings Payable'), 'payg_withholding_payable');
+  assert.strictEqual(MI.roleOfName('Bank charges and fees'), 'bank_charges');
+  assert.strictEqual(MI.roleOfName('Bank Fees & Charges'), 'bank_charges');
+  assert.strictEqual(MI.roleOfName('Accounts Receivable (A/R)'), 'debtors');
+  assert.strictEqual(MI.roleOfName('Trade Debtor'), 'debtors');
+  assert.strictEqual(MI.roleOfName('Motor vehicle expenses'), null);
+});
+t('roleOfName: Trade Payables is NOT a control name here (a control needs contacts; held for cb-connect + cb-finance)', () => {
+  assert.strictEqual(MI.roleOfName('Trade Payables'), null);
+});
+t('suggestFrom_: depreciation never lands on Motor vehicle expenses, an expense never on Depreciation', () => {
+  const list = [{ name: 'Motor vehicle expenses' }, { name: 'Depreciation' }, { name: 'Fuel' }];
+  assert.notStrictEqual((MI.suggestFrom_('Depreciation - Motor Vehicles', list) || {}).name, 'Motor vehicle expenses');
+  assert.notStrictEqual((MI.suggestFrom_('Depreciation', [{ name: 'Motor vehicle expenses' }]) || {}).name, 'Motor vehicle expenses');
+  assert.strictEqual((MI.suggestFrom_('Motor Vehicle Expenses', list) || {}).name, 'Motor vehicle expenses');
+  assert.strictEqual(MI.suggestFrom_('Motor Vehicle Expenses', [{ name: 'Depreciation' }, { name: 'Fuel' }]), null);
+});
+console.log('\n' + pass + ' passed, ' + fail + ' failed');
+process.exitCode = fail ? 1 : 0;
