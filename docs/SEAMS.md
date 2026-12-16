@@ -81,7 +81,7 @@ of file each thing is; this says what already does the job.
 | 64 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 63 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 61 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
-| 61 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
+| 60 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 59 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 58 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 58 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
@@ -136,6 +136,7 @@ of file each thing is; this says what already does the job.
 | 40 | `shown` | `country-compare.js` | one side's value for the line: |
 | 40 | `head` | `list-ctl.js` |  |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
+| 40 | `group` | `identity.js` | again in a different costume. |
 | 40 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `start` | `app.html` |  |
@@ -144,7 +145,6 @@ of file each thing is; this says what already does the job.
 | 39 | `control` | `period-pick.js` | the control: |
 | 39 | `panel` | `sides.js` |  |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
-| 39 | `group` | `identity.js` | again in a different costume. |
 | 39 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 38 | `form` | `accounts-shell-unsaved.js` |  |
 | 38 | `bkDate` | `cap-books.js` |  |
