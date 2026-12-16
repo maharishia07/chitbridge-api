@@ -2,7 +2,7 @@
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first. Safe to repeat (IF NOT EXISTS). One nullable column; no row is touched.
 -- The api is correct BEFORE and AFTER this file runs: before it, a file is kept without its layout (lib/bank-statement-file.js checks schema.hasColumn) and the account list says layout null.
--- WHAT IT DOES. bank_statement_file.layout jsonb: { preset?: text, columns?: { date, description, debit, credit, amount, balance ...: column number or header word } }, the layout the owner read THIS file with.
+-- WHAT IT DOES. bank_statement_file.layout jsonb: { preset?: text, columns?: { date, narration, debit, credit, amount, balance ...: column number or header word } }, the layout the owner read THIS file with.
 --    The table is insert-only, so a layout is never edited: the account's layout is its NEWEST file's (api layoutsOf). Own migration by decision (16 Dec); it does not widen b872.
 -- OWNER: lib/bank-statement-file.js. RLS: unchanged (the table keeps its rls_entity policy and its grants; a column adds none).
 -- ROLL BACK: ALTER TABLE bank_statement_file DROP COLUMN IF EXISTS layout;

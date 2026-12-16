@@ -2,7 +2,7 @@
 // @type: unit
 /**
  * tests/bank-finish-1217.test.cjs — bank flow v2 finish (17 Dec 2026), api half: the layout kept per account (b943) and control g (lines parked in Suspense block the sign-off).
- * HAND FIGURES  layout: two files of one account, the older with preset 'cba', the newer with columns date 0, description 1, debit 2, credit 3 → the account's layout is the NEWER one.
+ * HAND FIGURES  layout: two files of one account, the older with preset 'cba', the newer with columns date 0, narration 1, debit 2, credit 3 → the account's layout is the NEWER one.
  *               Suspense: October 2026 sign-off (1 to 31 Oct); a park of 50.00 (5000) dated 12 Oct blocks; a park of 20.00 dated 28 Sep (an older month) does not; after the clear (no item) it passes.
  * OWNS      the offline checks of layoutOf / layoutsOf (lib/bank-statement-file.js) and suspenseRefusal (lib/bank-rec-signoff.js) and the wiring of the last into appendStatement.   CALLED BY scripts/guards.cjs.   CARD  16-finance/bank-reconciliation-and-bank-rail
  */
@@ -18,15 +18,16 @@ const t = (name, fn) => { try { fn(); console.log('  ok   ' + name); } catch (e)
 const refusedWith = (fn, code) => { try { fn(); } catch (e) { assert.strictEqual(e.code, code); return; } assert.fail('not refused: ' + code); };
 
 t('layout: a preset and a column map are kept as given', () => {
-  assert.deepStrictEqual(BSF.layoutOf({ layout: { preset: 'cba', columns: { date: 0, description: 1, debit: 2, credit: 3 } } }), { preset: 'cba', columns: { date: 0, description: 1, debit: 2, credit: 3 } });
+  assert.deepStrictEqual(BSF.layoutOf({ layout: { preset: 'cba', columns: { date: 0, narration: 1, debit: 2, credit: 3 } } }), { preset: 'cba', columns: { date: 0, narration: 1, debit: 2, credit: 3 } });
   assert.strictEqual(BSF.layoutOf({}), null);
   assert.strictEqual(BSF.layoutOf({ layout: {} }), null);
 });
-t('layout: an unknown key, a field not in the list, a column over 99 and 13 columns are refused in words', () => {
+t('layout: an unknown key, a field not in the list, a column over 99 and an over-long preset are refused in words', () => {
   refusedWith(() => BSF.layoutOf({ layout: { script: 'x' } }), 'LAYOUT_INVALID');
   refusedWith(() => BSF.layoutOf({ layout: { columns: { password: 1 } } }), 'LAYOUT_INVALID');
   refusedWith(() => BSF.layoutOf({ layout: { columns: { date: 100 } } }), 'LAYOUT_INVALID');
-  const many = {}; ['date', 'description', 'debit', 'credit', 'amount', 'balance', 'reference', 'type', 'account', 'currency', 'payee', 'code'].forEach((k) => { many[k] = 1; });
+  const many = {}; ['date', 'value_date', 'narration', 'ref', 'cheque_no', 'debit', 'credit', 'amount', 'drcr', 'balance'].forEach((k) => { many[k] = 1; });
+  assert.strictEqual(Object.keys(many).length, 10);
   assert.ok(BSF.layoutOf({ layout: { columns: many } }));
   refusedWith(() => BSF.layoutOf({ layout: { preset: 'a'.repeat(41) } }), 'LAYOUT_INVALID');
 });
