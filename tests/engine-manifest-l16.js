@@ -174,6 +174,7 @@ ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGIN
 ENGINE.push('move-in-sides.js'); /* CON-206: which list a moved-in contact is on, read from the open files; decides a list, posts nothing (kept here: engine-manifest.js may not grow) */
 ENGINE.push('tax-credit-rule.js'); /* batch auditor-1129b (cb-capability): the one tax-credit decision, GST Act s 29-70(1)(c), s 29-80(1), reg 29-80.01 */
 INFRA.push('payee-memo.js'); /* FIN-128: keeps the party a bank line booked straight to an account paid or came from, beside the entry, and reads it back for the party's page; no tax rule, no figure, no journal line */
+INFRA.push('typed-period-gate.js'); /* IN-new-5 (14 Dec 2026): the one refusal the tax close runs until the filing period is said; reads the held answer and the month's typed rows, no tax rule, no figure */
 INFRA.push('place-of-supply-tag.js'); /* L1-INV-POS: keeps the place an entry was posted under and whether it was assumed, in the entry's own transaction, and reads it back; no tax rule, no figure */
 INFRA.push('books-closing.js'); /* ONE-FIGURE RC5: an account's closing read ONE way (opening + the range's sums through MoneyOps) for the Ledger page and the bank sign-off: a read, no rule of the engines */
 INFRA.push('books-cheque-return.js'); /* BB-P1-1: the day a person gives a reversal and the 'bounced' status row of a returned cheque, made by the receivables engine; split out of books.js (the parent's class), no rule of its own */
