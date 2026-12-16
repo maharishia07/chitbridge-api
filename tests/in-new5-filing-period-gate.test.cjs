@@ -71,7 +71,7 @@ const run = async (w, country, month) => { try { await w.gate.refuseUntilPeriodS
   console.log('\n== the code is a register row and is raised by the lodge door ==\n');
   const reg = JSON.parse(fs.readFileSync(path.join(API, 'docs', 'error-codes.json'), 'utf8')).codes.find((c) => c.code === 'FILING_PERIOD_NOT_SAID');
   ok('registered, 422, the same sentence', reg && reg.status === '422' && reg.shopkeeper.indexOf(WORDS) === 0, JSON.stringify(reg));
-  ok('gstClose calls the gate before it writes (the call sits before refuseBeforeBooks and the post)', (() => { const s = fs.readFileSync(path.join(API, 'lib', 'books-period.js'), 'utf8'); const g = s.indexOf('refuseUntilPeriodSaid'); return g > 0 && g < s.indexOf('postOwn(handle, entity, Object.assign({}, setOff.event'); })());
+  ok('gstClose calls the gate before it writes (the call sits before refuseBeforeBooks and the post)', (() => { const s = fs.readFileSync(path.join(API, 'lib', 'books-period.js'), 'utf8'); const g = s.indexOf('refuseUntilPeriodSaid'); return g > 0 && g < s.indexOf('await postSetOff('); })());
 
   console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
   process.exitCode = fail ? 1 : 0;
