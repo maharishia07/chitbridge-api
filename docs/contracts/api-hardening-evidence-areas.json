@@ -3095,6 +3095,8 @@
    "junk_fuzz": true
   },
   "POST /api/books/accounts/:id/reclass": {
+   "output_allowlist": true,
+   "output_allowlist_basis": "recordings",
    "foreign_id_404": true
   }
  },
