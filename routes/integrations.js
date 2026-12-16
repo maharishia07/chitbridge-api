@@ -1029,6 +1029,7 @@ router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PRO
       .map(([k, val]) => ({ key: k, value: val, source, as_of, rung: 'copied' }));
     if (!incoming.length)
       return problem(req, res, { status: 400, code: 'INTEGRATION_BAD_REQUEST', detail: PROFILE_FIELDS_SAID(), legacy: { error: 'validation', message: PROFILE_FIELDS_SAID() } });
+    if (await P.sendsOtherNumber(entity_id, b.fields && b.fields.gstin, { fillEmpty: true })) return problem(req, res, { status: 422, ...require('../lib/entities-contract').words.taxNumberAtCountrySetup() }); /* ABN-HOME: a first number fills, a different one is Country setup's */
     const current = await P.profileValues(entity_id);
     const m = PM.merge(current, incoming);
     /* the checks raise what they can: a GSTIN with a good check digit becomes 'checked', and so on — before it is written */

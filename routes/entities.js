@@ -836,14 +836,6 @@ async function sendsOtherTaxId(req) {
   return taxIdDoor.taxIdDiffers(stored.rows[0] && stored.rows[0].gstn, req.body.gstn);
 }
 
-/** ABN-HOME (Athi 16 Dec 2026): the business/tax number has ONE home, Country setup. Is the number sent here a DIFFERENT one from the stored? (as the pack writes both; the stored one echoed back is a no-op, so an older screen that sends the whole form still saves) */
-async function sendsOtherNumberHere(shop, sent) {
-  const P = require('../lib/profile');
-  const c = await boundRead(query, shop, 'SELECT country, gstn FROM identities WHERE identity_id = $1', [shop]);
-  const country = c.rows[0] && c.rows[0].country;
-  return P.taxIdNormal(country, sent) !== P.taxIdNormal(country, (c.rows[0] && c.rows[0].gstn) || '');
-}
-
 // @does Shop details to change (owner or an editor, and only the owner may change the tax number) -> we validate and save them, saying which rule failed -> the saved profile.
 router.patch(
   '/profile',
@@ -1011,7 +1003,7 @@ router.patch(
          shop's pack first (the country read only when a number was sent). */
       const P = require('../lib/profile');
       const idFields = {};
-      if (req.body.gstn && (await sendsOtherNumberHere(id, req.body.gstn))) return problem(req, res, { status: 422, ...contract.words.taxNumberAtCountrySetup() }); /* ABN-HOME */
+      if (req.body.gstn && (await P.sendsOtherNumber(id, req.body.gstn))) return problem(req, res, { status: 422, ...contract.words.taxNumberAtCountrySetup() }); /* ABN-HOME */
       if (req.body.address) idFields.address = req.body.address;
       const idSql = P.shopIdentitySql(idFields, 10);
       const locked = await writeProfileRow({ shop: id, body: req.body, userId, handler, currency: _cur, idSql });

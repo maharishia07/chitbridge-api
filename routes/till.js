@@ -3181,6 +3181,7 @@ router.post('/shop', auth, auth.requireScope('till'), ...checked('POST /shop'), 
 
     /* ⭐ CTR-182: the tax number is the owner's — a person under the owner is refused FIRST (before the number is even checked), nothing written; a till key keeps its right */
     if (taxIdDoor.taxIdDiffers(before.gstin, body.gstin) && !taxIdDoor.mayChangeTaxId(req)) return problem(req, res, taxIdDoor.refusal());
+    if (await cbProfile.sendsOtherNumber(entity_id, body.gstin, { fillEmpty: true })) return problem(req, res, { status: 422, ...require('../lib/entities-contract').words.taxNumberAtCountrySetup() }); /* ABN-HOME: a first number fills, a different one is Country setup's */
     const refusal = checkSentShop(body, before);
     if (refusal) return problem(req, res, { status: 400, ...refusal });
 

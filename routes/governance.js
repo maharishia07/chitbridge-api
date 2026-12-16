@@ -434,6 +434,7 @@ router.put('/profile/vault', auth, writeGate, ...checked('PUT /profile/vault'), 
   try {
     const entity_id = auth.entityOf(req);
     const b = req.body || {};
+    if (await require('../lib/profile').vaultOverwritesNumber(entity_id, b)) return problem(req, res, { status: 422, ...require('../lib/entities-contract').words.taxNumberAtCountrySetup() }); /* ABN-HOME: a first number fills, a different one is Country setup's */
     const written = await writeVaultBody(entity_id, b);
     if (written.refusal) return problem(req, res, said({ status: 409, code: 'VAULT_VERSION_REQUIRED' }, written.refusal, written.refusal, { code: 'VAULT_VERSION_REQUIRED' }));
     const saved = written.saved;
