@@ -537,7 +537,7 @@ router.post('/ai-draft', auth, ...checked('POST /ai-draft'), async (req, res) =>
   } catch (err) {
     // 4xx are intentional, client-safe reasons (gate 402/429 · unknown skill 400) → show them;
     // 5xx keep the generic message (no internal/DB text leaks).
-    problem(req, res, thrownAs(err, req, 'AI draft failed', true));
+    problem(req, res, thrownAs(err, req, 'AI draft failed'));
   }
 });
 // per-entity AI spend (metering / charge-back)
@@ -637,7 +637,7 @@ router.post('/compliance', auth, writeGate, ...checked('POST /compliance'), asyn
     // prettier-ignore
     res.json({ message: String(b.evidence_ref || '').trim() ? 'Clearance gathered' : 'Recorded with no evidence, so it does not count as met until you add some', total: sum.total, met: sum.met, pending: sum.pending, expiring: sum.expiring, expired: sum.expired, ready: sum.ready, percent: sum.percent, verified: sum.verified, attested: sum.attested, documented: sum.documented });
   } catch (err) {
-    problem(req, res, thrownAs(err, req, 'Gather failed', !!err && err.code === 'STANDARD_UNKNOWN')); /* AR-F-06: only the unknown-standard sentence is shown (the frozen legacy bodies of the other refusals stay) */
+    problem(req, res, thrownAs(err, req, 'Gather failed')); /* a 4xx shows the library's own words (respond.refusalWords) */
   }
 });
 

@@ -382,14 +382,20 @@ async function checkRoutes(port, scenarios, recording) {
 
 /** lib/governance-contract.js as a unit: the words of a thrown refusal and of a fault, as the routes always said them */
 function checkWords() {
-  const { thrownAs, faultOf } = require(path.join(HERE, 'lib', 'governance-contract.js'));
+  const { thrownAs, faultOf, countrySetupFault } = require(path.join(HERE, 'lib', 'governance-contract.js'));
   const request = { id: 'r1' };
   const fault = faultOf(new Error(SECRET_SQL), request, 'Readiness failed');
   check('faultOf: a 500 keeps { error, message } and says nothing of its cause', fault.status === 500 && fault.code === 'INTERNAL' && fault.legacy.error === 'Readiness failed' && !JSON.stringify(fault).includes('SELECT secret'), fault);
   const gated = thrownAs(Object.assign(new Error('Over the limit.'), { status: 429 }), request, 'AI draft failed', true);
   check('thrownAs: a 4xx the library chose keeps its status, and (shown) its sentence', gated.status === 429 && gated.legacy.message === 'Over the limit.' && gated.detail === 'Over the limit.', gated);
   const hidden = thrownAs(Object.assign(new Error('Because.'), { status: 400, code: 'BAD_THING' }), request, 'Save profile failed');
-  check('thrownAs: a 4xx the route never showed keeps the generic message and the library\'s own code', hidden.status === 400 && hidden.code === 'BAD_THING' && hidden.legacy.message !== 'Because.', hidden);
+  check('thrownAs: a 4xx keeps the library\'s own words and code (walk 16 Dec row 8)', hidden.status === 400 && hidden.code === 'BAD_THING' && hidden.legacy.message === 'Because.' && hidden.detail === 'Because.', hidden);
+  const refusedSetup = countrySetupFault(Object.assign(new Error('Pick the shop\'s time zone in Australia.'), { status: 400, code: 'COUNTRY_SETUP_ZONE' }), request, 'Country setup could not be saved', 422);
+  check('countrySetupFault: a 4xx with words and no say still answers its own words', refusedSetup.status === 400 && refusedSetup.legacy.message.startsWith('Pick the shop') && refusedSetup.detail === refusedSetup.legacy.message, refusedSetup);
+  const secret = countrySetupFault(new Error(SECRET_SQL), request, 'Country setup could not be saved', 422);
+  check('countrySetupFault: a 500 answers SAFE_SENTENCE and carries no SQL', secret.status === 500 && secret.legacy.message === 'Something went wrong — please try again.' && !JSON.stringify(secret).includes('SELECT secret'), secret);
+  const sqlWith4xxless = thrownAs(Object.assign(new Error(SECRET_SQL), { code: '42P01' }), request, 'Save profile failed');
+  check('thrownAs: a database error (a code, no status) is a 500 with no SQL', sqlWith4xxless.status === 500 && !JSON.stringify(sqlWith4xxless).includes('SELECT secret'), sqlWith4xxless);
   const server = thrownAs(Object.assign(new Error(SECRET_SQL), { status: 503 }), request, 'AI draft failed', true);
   check('thrownAs: a 5xx never shows the library\'s sentence', server.status === 503 && !JSON.stringify(server).includes('SELECT secret'), server);
   const plain = thrownAs(new Error('boom'), request, 'Verify failed');
