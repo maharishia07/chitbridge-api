@@ -101,5 +101,17 @@ t('journal routing: a line naming a known contact goes to the control (with that
   assert.strictEqual(Names.controlFor(chartIx, unnamed, 'Contact 0099', parties).code, '2412');
   assert.strictEqual(Names.controlFor(chartIx, other, 'Contact 0012', parties).code, '2999');
 });
+t('walk 16 Dec round 4: moved-in ledgers carry no currency of their own (null): the not-named sum uses the shop currency, never refuses ("An amount needs its currency")', async () => {
+  const Store = require('../lib/books-store'), real = { accounts: Store.accounts, accountNet: Store.accountNet };
+  const rows = [Object.assign({}, control, { currency: null }), Object.assign({}, unnamed, { currency: null })];
+  const groupRow = { account_id: 'g1', code: 'G2100', name: 'Trade Creditors', role: null, parent_id: null, currency: null, is_group: true, tally_group: 'Trade Creditors' };
+  Store.accounts = async () => rows.concat(groupRow);
+  Store.accountNet = async (h, e, id) => ({ c: -25000, u: -100000 })[id] || 0;
+  try {
+    const totals = await require('../lib/books-dues').controlTotals({}, 'e1', 'AUD');
+    assert.strictEqual(totals.to_pay_minor, 125000);
+    assert.strictEqual(totals.unnamed_to_pay_minor, 100000);
+  } finally { Object.assign(Store, real); }
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
