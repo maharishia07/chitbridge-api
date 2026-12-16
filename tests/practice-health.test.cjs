@@ -110,5 +110,42 @@ t('REP-66b H: first sale last year 1 Oct (92 days after 1 Jul) is short_last_yea
 t('REP-66b I: two currencies are all null, state mixed', () => { const r = yoy(1, 1, null, null, 2); assert.strictEqual(r.sales_yoy_state, 'mixed'); assert.strictEqual(r.sales_ytd_minor, null); assert.strictEqual(r.sales_yoy_pct, null); });
 t('REP-66b the statement also reads sales_through and sales_first from the same two bounded ranges', () => assert.ok(P.YOY_STATEMENT.includes('AS sales_through') && P.YOY_STATEMENT.includes('AS sales_first') && H.RULE.yoy_stale_days === 31));
 });
+console.log('\nWalk 16 Dec row 11 · health is read to the last month with entries (made-up figures)');
+const SHOP = { sales_trend_pct: -28, sales_trend_months: 3, profit_quarter_minor: 5000 };
+t('a moved-in year ending Jun 2026, seen 16 Dec: books to 30 Jun 2026, behind, no verdict, words say so', () => {
+  const f = P.figuresOf({ last_entry_month: '2026-06-01', currencies: 1, sales_trend_pct: null, sales_trend_months: 0 }, '2026-12-16', true);
+  assert.strictEqual(f.books_to, '2026-06-30'); assert.strictEqual(f.books_behind, true);
+  const v = H.statusOf(f);
+  assert.deepStrictEqual([v.status, v.words, v.codes, v.reasons], ['none', 'Books not up to date', ['books_behind'], ['books to 30 Jun 2026']]);
+});
+t('stale books never get a verdict from figures even when they would say Needs help', () => {
+  assert.strictEqual(H.statusOf(Object.assign({}, SHOP, { books_to: '2026-06-30', books_behind: true })).status, 'none');
+  assert.strictEqual(H.statusOf(Object.assign({}, SHOP, { books_to: '2026-06-30', books_behind: false })).status, 'help');
+});
+t('the same books seen 20 Jul 2026 are not behind; two whole months is the line (Oct books seen 16 Dec are not behind, Sep are)', () => {
+  assert.strictEqual(H.booksToOf('2026-06-01', '2026-07-20').books_behind, false);
+  assert.strictEqual(H.booksToOf('2026-10-01', '2026-12-16').books_behind, false);
+  assert.strictEqual(H.booksToOf('2026-09-01', '2026-12-16').books_behind, true);
+  assert.strictEqual(H.booksToOf('2025-12-01', '2026-02-01').books_behind, false, 'across the year end');
+  assert.strictEqual(H.booksToOf('2025-12-01', '2026-03-01').books_behind, true);
+});
+t('a future-dated or current-month last entry is live; no entries at all stays Not enough books yet', () => {
+  assert.strictEqual(H.booksToOf('2026-12-01', '2026-12-16').books_behind, false);
+  assert.strictEqual(H.booksToOf('2027-02-01', '2026-12-16').books_behind, false);
+  assert.deepStrictEqual(H.booksToOf(null, '2026-12-16'), { books_to: null, books_behind: false });
+  assert.strictEqual(H.statusOf({ books_to: null, books_behind: false }).words, undefined);
+  assert.strictEqual(H.WORDS.none, 'Not enough books yet');
+});
+t('the threshold lives in RULE, the one home', () => assert.strictEqual(H.RULE.books_behind_months, 2));
+t('the statement: ONE last-entry month, ONE anchor, health windows read it, quarter and checks stay on today', () => {
+  const sql = P.statement(['cash'], true);
+  assert.strictEqual((sql.match(/le AS \(SELECT max/g) || []).length, 1); assert.strictEqual((sql.match(/anc AS \(/g) || []).length, 1);
+  const win = sql.slice(sql.indexOf('m AS (SELECT fp.start_date'), sql.indexOf('SELECT $1::uuid AS entity_id'));
+  assert.ok(!/\$2::date - interval|date_trunc\('month', \$2::date\) - interval|to_char\(\$2::date/.test(win), 'm, sm, d still anchored on today');
+  assert.ok(/AS last_entry_month/.test(sql));
+  assert.ok(/qs AS \(SELECT min\(f.start_date\) AS d FROM fiscal_period f, cur/.test(sql) && /entries_of/.test(sql), 'quarter_start (checks) stays on today');
+  assert.strictEqual((sql.match(/EXISTS \(SELECT 1 FROM journal_entry j/g) || []).length, 2, 'first and last month share one predicate text');
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
