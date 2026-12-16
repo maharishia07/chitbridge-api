@@ -20,5 +20,5 @@ check('118000 Dr against 100000 Cr: not balanced', () => {
 check('lines that name no currency: balanced is null, nothing is claimed', () => {
   assert.strictEqual(D.entriesOf([line('e3', '1010', 5, 0), line('e3', '5100', 0, 5)], new Map(), null)[0].balanced, null);
 });
-if (fail) process.exit(1);
+if (fail) process.exitCode = 1;
 console.log('msc-daybook-entry-balanced: all passed');
