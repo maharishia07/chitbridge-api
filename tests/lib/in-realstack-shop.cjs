@@ -48,7 +48,7 @@ function rig(prefix) {
     return { tag, bridgeId, id: identity.identity_id, name: identity.display_name, node: await net.nodeOf(identity.identity_id, { ensure: true }) };
   }
   /** a registered regular India shop, GSTIN `number`, FY from April */
-  const registered = (shop, number) => withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, { country: 'IN', particulars: {}, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: true, number, scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
+  const registered = (shop, number) => withEntity(shop.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, shop.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, timezone: 'Asia/Kolkata', tax: { registered: true, number, scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
   async function call(who, method, route, body) {
     const headers = { 'content-type': 'application/json', 'x-test-as': JSON.stringify(who), 'idempotency-key': prefix + '-' + crypto.randomUUID() };
     const res = await fetch(state.base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
