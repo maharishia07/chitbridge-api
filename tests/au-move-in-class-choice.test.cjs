@@ -58,8 +58,8 @@ const at = (pl, n) => pl.rows.find((r) => r.line === n);
 const groupOf = (row) => row.data && row.data.group_code;
 
 console.log('\nMOVEIN-DEPRECIATN-1 / TYPE-NAMES-1 · the class is a default the person can flip');
-t('the adopted pack is AU 1.0.11 and carries the choices', () => {
-  assert.strictEqual(AU.version, '1.0.11');
+t('the adopted pack is AU 1.0.11 or later and carries the choices', () => {
+  assert.ok(['1.0.11', '1.0.12'].includes(AU.version), 'the pack is 1.0.11 or 1.0.12 (1.0.12 keeps the 1.0.11 map)');
   assert.strictEqual(typeof AU.moveIn.choicesFor, 'function');
 });
 t('Xero Depreciation lands as an EXPENSE (operating_expenses) and the row carries the switch with expense chosen', () => {
