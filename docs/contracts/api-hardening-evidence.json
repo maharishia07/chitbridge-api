@@ -1595,6 +1595,9 @@
   "POST /api/books/accounts": {
    "strict_input": true
   },
+  "POST /api/books/accounts/:id/reclass": {
+   "strict_input": true
+  },
   "GET /api/books/dues": {
    "output_allowlist": true
   },
