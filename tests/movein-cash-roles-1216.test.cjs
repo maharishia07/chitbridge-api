@@ -79,5 +79,27 @@ t('practice cash SQL (walk row 32): all three reads count a role-less ledger of 
   assert.ok(!/card|upi/.test(text), 'a settlement ledger has a role, so role wins and it is never counted as bank');
   assert.ok(/la\.parent_id/.test(Sql.accountMonthRowsSql('$1::uuid')), 'the month rows carry the ledger parent');
 });
+/* made-up chart: control 2100 (role creditors) and the unnamed ledger 2412 "Trade Payables" in the same group g1; 2999 is an unrelated ledger of that group */
+const control = { account_id: 'c', code: '2100', name: 'Suppliers', role: 'creditors', parent_id: 'g1', currency: 'AUD' };
+const unnamed = { account_id: 'u', code: '2412', name: 'Trade Payables', role: null, parent_id: 'g1', currency: 'AUD' };
+const other = { account_id: 'o', code: '2999', name: 'Accrued expenses', role: null, parent_id: 'g1', currency: 'AUD' };
+const chartIx = { byRole: new Map([['creditors', control]]), groupRows: new Map([['trade_creditors', { account_id: 'g1' }]]) };
+t('payables names: Trade Payables belongs under the control group, an unrelated name in that group is NOT the unnamed ledger (explicit marker: name AND group)', () => {
+  assert.strictEqual(Names.tradeGroupKey(chartIx, 'Trade Payables'), 'trade_creditors');
+  assert.strictEqual(Names.tradeGroupKey(chartIx, 'Rent'), null);
+  assert.strictEqual(Names.isUnnamedOf(chartIx, unnamed, 'creditors'), true);
+  assert.strictEqual(Names.isUnnamedOf(chartIx, other, 'creditors'), false);
+  assert.strictEqual(Names.isUnnamedOf(chartIx, Object.assign({}, unnamed, { parent_id: 'g9' }), 'creditors'), false);
+  const found = require('../lib/books-unnamed-owed').unnamedLedgersOf([control, unnamed, other]);
+  assert.deepStrictEqual(found.creditors.map((row) => row.code), ['2412']);
+  assert.deepStrictEqual(found.debtors, []);
+});
+t('journal routing: a line naming a known contact goes to the control (with that party), a line naming none or an unknown one stays on its own ledger and is never held', () => {
+  const parties = { creditors: new Map([['contact 0012', { party_id: 'p1' }]]) };
+  assert.strictEqual(Names.controlFor(chartIx, unnamed, 'Contact 0012', parties).code, '2100');
+  assert.strictEqual(Names.controlFor(chartIx, unnamed, '', parties).code, '2412');
+  assert.strictEqual(Names.controlFor(chartIx, unnamed, 'Contact 0099', parties).code, '2412');
+  assert.strictEqual(Names.controlFor(chartIx, other, 'Contact 0012', parties).code, '2999');
+});
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
