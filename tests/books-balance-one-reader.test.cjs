@@ -60,7 +60,7 @@ const { ok, eq, done } = counter();
   ok('MUTATION: the all-years cash (no day bound, SPECBAL G2 as it was) is caught', allYears !== real && !readsTheOne(allYears));
   ok('no day, no clause: roleNetSql without a day is the plain month-row sum (the old text) and names no journal_line', !/journal_line/.test(Sql.roleNetSql('$1::uuid', ['cash'])) && /journal_line/.test(Sql.roleNetSql('$1::uuid', ['cash'], '$4::date')) && /fp.start_date > \$4::date/.test(Sql.roleNetSql('$1::uuid', ['cash'], '$4::date')));
   ok('the statement takes the client day, never the viewer day, for cash (no $2 inside the cash term)', !/\$2/.test(cashOf(real).slice(cashOf(real).lastIndexOf('SELECT ('))));
-  ok('the roles are quoted in ALL THREE sums (a quote in a role is doubled)', (Sql.roleNetSql('$1', ["o'x"], '$2').match(/IN \('o''x'\)/g) || []).length === 3);
+  ok('the roles are quoted in ALL THREE sums (a quote in a role is doubled)', (Sql.roleNetSql('$1', ["o'x"], '$2').match(/IN \('o''x'\)/g) || []).length === 6); /* 16 Dec (walk row 32): each of the three sums names the roles twice, the role ledger itself and its group's role-less ledgers (inRolesSql) */
   const src = (f) => fs.readFileSync(path.join(API, f), 'utf8');
   ok('books-practice spells no cash sum of its own (no account_balance, no sum(dr - cr) of the cash roles)', !/FROM account_balance/.test(src('lib/books-practice.js')));
 
