@@ -24,6 +24,7 @@ const MODE = process.env.UNDO_SCHEMA === 'before' ? 'before' : 'after';
 const ADMIN = process.env.ADMIN_DATABASE_URL || process.env.CB_OWNER_DB_URL || '';
 if (!hostOk(ADMIN)) { console.error('REFUSED: needs ADMIN_DATABASE_URL (postgres role, the same throwaway db) to set the schema'); process.exit(3); }
 process.env.NODE_ENV = 'test';
+process.env.CB_TRIPS = '1'; /* the round trips of the happy path are read off X-DB-Trips, the header a live server sends (lib/trips.js) */
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'bankundo_test_secret_at_least_32_chars_pad';
 const path = require('path');
 const crypto = require('crypto');
@@ -45,7 +46,7 @@ fakeAuth.entityOf = (req) => req.identity.parent_entity_id || req.identity.ident
 require.cache[authPath] = { id: authPath, filename: authPath, loaded: true, exports: fakeAuth };
 
 const net = require(path.join(API, 'src', 'services', 'network'));
-const EXPECTED = MODE === 'before' ? 4 : 46; /* the checks below, counted: fewer ran = a failure */
+const EXPECTED = MODE === 'before' ? 4 : 47; /* the checks below, counted: fewer ran = a failure */
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 700) : '')); } };
 const RUN = 'bu' + (Date.now() % 1e10).toString(36).padStart(6, '0');
@@ -74,7 +75,7 @@ async function call(who, method, route, body) {
   const res = await fetch(base + route, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   let parsed = null;
   try { parsed = await res.json(); } catch (_) { parsed = null; }
-  return { status: res.status, body: parsed };
+  return { status: res.status, body: parsed, trips: Number(res.headers.get('x-db-trips')) };
 }
 async function shopOf(tag) {
   const M = await business(tag);
@@ -112,6 +113,7 @@ const codeOf = (r) => r.body && (r.body.code || (r.body.legacy && r.body.legacy.
 async function main() {
   await setSchema();
   const app = express();
+  app.use(require(path.join(API, 'lib', 'trips.js')).middleware());
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js'))); /* the batch door is its own router in server.js */
@@ -153,6 +155,8 @@ async function main() {
     ok('1 a list that adds the hand-typed P: 409 UNDO_LIST_CHANGED, P untouched', withP.status === 409 && codeOf(withP) === 'UNDO_LIST_CHANGED' && (await bankNow(M)) === 61500, JSON.stringify(withP));
     const gone = await undo(M, A, [A1.entry_id, A2.entry_id, A3.entry_id]);
     ok('1 the full list: 200, three reversals', gone.status === 200 && gone.body && gone.body.ok === true && gone.body.reversed.length === 3, JSON.stringify(gone.body));
+    console.log('  TRIPS happy path: GET undo ' + dry.trips + ' · POST undo ' + gone.trips + ' (three entries)');
+    ok('1 the round trips of the happy path are measured (X-DB-Trips on both)', dry.trips > 0 && gone.trips > 0, JSON.stringify([dry.trips, gone.trips]));
     ok('1 the dry run list equals what the POST took back', JSON.stringify(dryIds) === JSON.stringify([A1.entry_id, A2.entry_id, A3.entry_id].sort()) && gone.body.reversed.map((x) => x.entry_no).sort().join() === dry.body.live.map((x) => x.entry_no).sort().join(), JSON.stringify([dry.body, gone.body]));
     const dryAfter = await call(ownerOf(M), 'GET', '/api/books/bank/statements/' + A + '/undo');
     ok('1 the dry run after the undo: nothing left, may false UNDO_NOTHING_LEFT', dryAfter.status === 200 && dryAfter.body.live.length === 0 && dryAfter.body.may === false && dryAfter.body.why.code === 'UNDO_NOTHING_LEFT', JSON.stringify(dryAfter.body));
