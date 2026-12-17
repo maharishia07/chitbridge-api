@@ -1,5 +1,5 @@
 -- RUN-2026-12-17-b944-firm-invite.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Byte-for-byte b944_firm_invite.sql after the DB-79 gate (17 Dec); if b944 changes, regenerate this file from it.
--- BEFORE the api that sends invitations lands. Also needs on production (not set yet): the api env variable FIRM_INVITE_HMAC_KEY = a new random secret of 32+ characters (until it is set the api falls back to JWT_SECRET, and rotating that resets the caps).
+-- BEFORE the api that sends invitations lands. Also needs on production (not set yet): the api env variable FIRM_INVITE_HMAC_KEY = a new random secret of 32+ characters (until it is set, sending an invitation answers 503 INVITE_NOT_MIGRATED in words; there is no fallback to JWT_SECRET).
 -- Check afterwards: run the CHECK block in the header below; every row must read ok = true (5 rows).
 
 -- b944_firm_invite.sql — the e-mail invitations a business sent to a firm that is not on ChitBridge yet (walk realbooks 16 Dec 2026 row 13; decision: Athi 17 Dec "yes, add the invitations table").
