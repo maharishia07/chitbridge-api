@@ -51,7 +51,7 @@ t('costOfSalesLedgerSql: a cost role, or a role-less EXPENSE ledger that is not 
   assert.ok(lib('books-practice.js').includes('costOfSalesLedgerSql(') && !lib('books-practice.js').includes('costOfSalesRolesSql('), 'the practice cogs');
 });
 t('the Day book entry: a flagged line counts as Sales (Cr less Dr), an unflagged role-less line does not', () => {
-  const line = (account_sales, cr) => ({ entry_id: 'e1', entry_no: 'J1', posting_date: '2026-11-01', event_type: 'manual', code: '4002', account_name: 'x', account_role: null, account_sales, party_id: null, dr_minor: 0, cr_minor: cr, counter_id: null, tax_rate: null });
+  const line = (account_sales, cr) => ({ entry_id: 'e1', entry_no: 'J1', posting_date: '2026-11-01', event_type: 'manual', code: '4002', account_name: 'x', account_role: null, account_sales, party_id: null, dr_minor: 0, cr_minor: cr, counter_id: null, tax_rate: null, currency: 'AUD' });
   assert.strictEqual(Daybook.entriesOf([line(true, 64950), line(false, 1200)], new Map(), null)[0].sales_minor, 64950);
 });
 console.log('\n  ' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
