@@ -12,6 +12,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 |---|---|---|---|---|---|---|---|
 | ACCESS_REVOKED | 401 | Access revoked | Your access has been removed. | Ask your admin to give it back. | - | auth | 2026-10-31 |
 | ACCOUNT_NEEDED | 400 | Bank account needed | Pick the bank account this statement is for before it is kept. | Choose the account from the list and send the statement again. | action:fix-field ~ Pick the bank account | books | 2026-11-17 |
+| ACCOUNT_NOT_THIS_BOOK | 422 | Statement is for another account | This statement is for a different bank account than this book holds. Nothing was kept. | Check you opened the right client, then add the statement from this client's own bank. | action:open-blocker ~ Open the right client | books | 2026-12-17 |
 | ACCOUNT_SWITCHED_OFF | 403 | Account switched off | This account is switched off, so you cannot sign in. Ask the owner of the business to switch it back on. | Ask the owner to switch the account back on. | - | people | 2026-11-19 |
 | ACTION_ACCESS_ENDED | 409 | Access ended | The access this was prepared under has ended. You can return it. | Return it. | - | network | 2026-11-14 |
 | ACTION_ALERT_NOT_RECORDED | 503 | Could not tell the owner | We could not record this for the owner, so nothing was posted. | Try again. | none ~ Tell support the code | network | 2026-11-15 |
