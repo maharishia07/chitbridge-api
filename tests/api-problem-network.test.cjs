@@ -30,6 +30,7 @@ const ALLOW = require('./lib/allowlist-world.cjs');
 
 const HERE = path.join(__dirname, '..');
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+process.env.FIRM_INVITE_HMAC_KEY = process.env.FIRM_INVITE_HMAC_KEY || 'api_problem_network_hmac_key_at_least_32_chars';
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = '';
 const MOUNTS = ['/api/network', '/api/network-design', '/api/connections'];
