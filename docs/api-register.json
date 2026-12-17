@@ -5,8 +5,8 @@
   "routes": 718,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 718,
+  "partial": 1,
+  "meets": 717,
   "columns": {
    "strict_input": {
     "applies": 371,
@@ -50123,7 +50123,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1308,
-   "hash": "027a4cc8ec1fa42c",
+   "hash": "2c2a9389fc00fdf1",
    "does": "A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.",
    "errors": {
     "count": 3,
@@ -50242,10 +50242,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-14 MERGE RE-SIGN at 027a4cc8ec1fa42c (head 92a668532, merge of develop #1839 and #1843 into the MSC-006 branch; hash moved from both sides' signatures; register 13/13): read the merged route text and contract row. The row (seats, summary, gates, inline 400/403/404/409/413/415/422/503, body keys, required account, answer keys file/overlaps/words) is the one on develop, untouched by this branch; the handler is develop's text with the branch's local rename e to entity at its uses (ctx, bankAccountOf, bankStatementFile.add), no leftover e, no doubled line, the refusals through problem() and statementBody unchanged. Develop's own change in this file for the route was readability renames, kept; nothing of either side lost; no new key, status or code. The three other bank statement-files rows (GET list, GET file, and the POST marks neighbours) took develop's line and the register shows them unmoved. | prior: cb-api 2026-12-14 MSC-006 RE-SIGN at b0b73e04833aecc5 (hash moved by the file's helper change only, register 13/13 true): diff read: the handler's local e renamed entity (bankAccountOf, curOf and bankStatementFile.add follow); no body, answer, status or code change. stage2 | prior: cb-api 2026-12-13 RE-SIGN (l1/finance-dues-nets-1213, commit cf278be49; read by diff, tests and hash tool NOT run: express missing in this worktree, so the hash field is still the old 058fbc9268300a8e and must be refreshed in CI): the catch folded four identical ifs (409/413/415/503, each problem(req,res,{status:N,...statementBody(box)})) into one if (box && [409,413,415,503].includes(box.status)) return problem(req,res,{status:box.status,...statementBody(box)}); statementBody has no status key so spread order is moot; same four statuses, same body, any other status still falls to statementFail; behaviour-neutral fold, no new status or code, 13 machine columns unchanged true | prior: cb-api 2026-12-02 PR#1618 bank-api-1202 RE-SIGN at 058fbc9268300a8e (diff 45841c9a4 read: books-contract body lists, output shapes, bank-rec-signoff closingSourceOf, bank-statement-file closingOf; 13 machine columns true): closing_minor optional whole number in the closed body list, 400 CLOSING_INVALID (registered) otherwise; stored, not returned. EARLIER SIGN-OFF: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: WALK U 1129 (d4a9e9039, U-F-01/02/03): a bank reconciliation write needs the books seat (owner, in-house accountant, adviser grant, never a Cashier or API key), else the registered 403 OWNER_ONLY in BANK_WRITE_WORDS; the 403 is declared; handler body otherwise unchanged.",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "2c2a9389fc00fdf1"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-bank-statements.js"
    ],

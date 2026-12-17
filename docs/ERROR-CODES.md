@@ -495,6 +495,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | LABEL_TOO_LONG | 400 | Account label too long | The account label can be at most 40 characters, such as ..1234. | Shorten the label and send it again. | action:fix-field ~ Shorten the label | books | 2026-11-17 |
 | LAB_CHIT_LIVE_SHOP | 409 | Lab chit on a live shop | A practice chit cannot be sent from a live shop. | Send it from a practice shop, or make a real chit. | - | chits | 2026-10-23 |
 | LAST_WAY_IN | 409 | Only way to sign in | This is your only way to sign in. Set a PIN first, then disconnect it. | Set a PIN first. | - | auth | 2026-11-22 |
+| LAYOUT_INVALID | 400 | Statement layout not understood | The statement layout could not be kept, so the file was not kept. | Choose the bank again or map the columns, then keep the file. | action:fix-field ~ Map the columns | finance | 2026-12-17 |
 | LEADS_NOT_MIGRATED | 503 | Leads not migrated | Lead stages are not set up here yet. | Try again after the next update. | none ~ Tell support the code | crm | 2026-10-22 |
 | LEASE_COUNTER_BUSY | 503 | Invoice numbers busy | The invoice numbers are busy for a moment. Nothing was taken. | Try again in a few seconds. | - | till | 2026-11-13 |
 | LEASE_NOT_FOR_COUNTRY | 409 | No block of numbers for this shop | This shop's invoice numbers are not issued by blocks, so no block was given. | Keep numbering invoices as the counter does today. | - | till | 2026-11-13 |
