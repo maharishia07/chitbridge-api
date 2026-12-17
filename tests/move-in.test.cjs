@@ -245,7 +245,9 @@ t('dates and money: the readers refuse rather than guess', () => {
     const out = await MI.apply(X.db, SHOP, pl, { world: w, setting, by: 'u1', as_at: '2026-07-01', currency: 'AUD' });
     assert.ok(out.entry && out.entry.entry_no, JSON.stringify(out.entry));
     assert.ok(previewed[0].startsWith('Suspense will hold A$5,700.00 debit.') && previewed[0].includes('Unknown Ledger A$3,500.00 debit (not moved in)'), String(previewed[0]));
-    assert.ok(out.notes[0].startsWith('Suspense holds A$5,700.00 debit.') && out.notes[0].replace('holds', 'will hold') === previewed[0], out.notes[0]);
+    const said = out.notes.find((n) => n.startsWith('Suspense holds')); /* MOVEIN-BAS-1217 (E): the rolled-profit-and-loss note rides first */
+    assert.ok(said.startsWith('Suspense holds A$5,700.00 debit.') && said.replace('holds', 'will hold') === previewed[0], said);
+    assert.ok(out.notes.some((n) => /rolled into Retained earnings/.test(n)), out.notes.join(' | '));
     /* posted: bank 15230.50 + inventory 8000 + drawings 1000 + COGS 7000 + advertising 1500 = 32730.50 Dr; GST (by the name their system gives the control, codes not kept before b302) 730.50 + retained 25700 + sales 12000 = 38430.50 Cr
        → Suspense carries the 5700 difference: the 2200 net the AR/AP rows would have added (4400 Dr − 2200 Cr) plus the unknown ledger's 3500 Dr */
     assert.strictEqual(out.entry.suspense_minor, -(3843050 - 3273050), 'suspense = the credit side\'s excess, in cents: ' + out.entry.suspense_minor);
