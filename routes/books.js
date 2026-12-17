@@ -11,6 +11,7 @@ const CLOCK = require('../lib/shop-clock');
 const { NOT_A_UUID_WORDS } = require('../lib/knownerr'); const { declaresStatuses } = require('../lib/contract-kit');
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { schemaValidate } = require('../middleware/validate'); // S9: the request is checked against the route's own schema
+const { readsInput } = require('../lib/contract-kit'); /* the one test of whether a route takes input the validator reads */
 const { refusalOf, SAID, operationFor, pathsOf } = require('../lib/books-contract'); // the contract (each route's operation) and the ledger's refusal mapper
 const logger = require('../lib/logger');
 /**
@@ -57,7 +58,7 @@ const ctx = (req) => auth.entityOf(req);
 /** the schema check of one route (its own operation in lib/books-contract.js), as a list to spread after the gates: a route that takes no input has none */
 function checked(route) {
   const operation = operationFor(route);
-  return operation.parameters || operation.requestBody ? [schemaValidate(operation)] : [];
+  return readsInput(operation) ? [schemaValidate(operation)] : [];
 }
 const { isOwner, isInHouseAccountant, roleGate } = require('../lib/owner'); const booksMay = require('../lib/books-may'); /* REQ-ACTION-GRANT: one predicate per action, read by the gate and by GET /api/books/may */ /* one owner test — the folder inventory's switch reads it too */
 const byOf = (req) => (req.identity && req.identity.identity_id) || null; const suspenseCaveat = (h, e, req, asAt, accountId) => require('../lib/books-suspense').caveatAsAt(h, e, asAt, (minor) => require('../lib/money-words').moneyWords(minor, curOf(req)), accountId, curOf(req)); /* the sign-off's caveat: what sat in Suspense as at the period end, read from the ledger, never stored */

@@ -92,6 +92,10 @@ const t = async (name, fn) => { try { looks = 0; await fn(); pass++; console.log
     assert.ok(headerOnly.length >= 5, 'found ' + headerOnly.length + ' header-only reads');
     headerOnly.forEach((key) => assert.ok(books.checked(key.replace('/api/books', '')).length <= 1, key + ' has a validator chain'));
   });
+  await t('the books router asks the one kit test, not its own copy of it', async () => {
+    const source = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8');
+    assert.ok(/readsInput\(operation\)/.test(source) && !/operation\.parameters \|\|/.test(source), 'routes/books.js must use contract-kit readsInput');
+  });
   await t('the code is in the register (one error shape)', async () => {
     assert.ok(registry.has('STORE_MISMATCH'));
   });
