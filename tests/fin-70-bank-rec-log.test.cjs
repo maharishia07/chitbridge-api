@@ -19,6 +19,7 @@ process.env.DATABASE_URL = '';
 
 const schema = require(path.join(HERE, 'lib', 'schema'));
 const BRL = require(path.join(HERE, 'lib', 'bank-rec-log'));
+require(path.join(HERE, 'lib', 'books-suspense')).caveatAsAt = async () => null; /* control g (bank flow v2): this fake book parks nothing in Suspense, so the sign-off's gate reads nothing */
 
 let passed = 0;
 let failed = 0;

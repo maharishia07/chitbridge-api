@@ -18,6 +18,7 @@ process.env.DATABASE_URL = '';
 const path = require('path'), assert = require('assert');
 const lib = (n) => require(path.join(__dirname, '..', 'lib', n + '.js'));
 const BRL = lib('bank-rec-log'), B = lib('books'), schema = lib('schema'), store = lib('books-store');
+lib('books-suspense').caveatAsAt = async () => null; /* control g (bank flow v2): this fake book parks nothing in Suspense, so the sign-off's gate reads nothing */
 const E = { SHOP: '11111111-1111-4111-8111-111111111111', ACC: '22222222-2222-4222-8222-222222222222' };
 const ACCOUNT = { account_id: E.ACC, code: '1510', name: 'Bank', role: 'bank', is_group: false };
 const SETTING = { entity_id: E.SHOP, enabled: true, walkin_grain: 'day', fy_start_month: 1, functional_currency: 'AUD', country: 'AU', pack_version: '1', timezone: 'Australia/Sydney' };
