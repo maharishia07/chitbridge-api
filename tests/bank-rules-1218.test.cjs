@@ -116,6 +116,22 @@ require.cache[require.resolve('../lib/books-store')] = Object.assign(new Module(
       assert.deepStrictEqual(await Rules.read(db, E1, {}), { kept: false, rules: [], total: 0, page: 1, limit: 200 });
     } finally { schema.hasColumn = was; }
   });
+  await t('the doors: GET is gated by auth, noKey, on and the cost-blind stop; POST by auth, noKey, editor, bankWriter and on; a refusal is the books problem answer, never an empty list', async () => {
+    const mounted = {}, steps = [];
+    const router = { get: (path, ...fns) => { mounted['GET ' + path] = fns; }, post: (path, ...fns) => { mounted['POST ' + path] = fns; } };
+    const gate = (name) => { const fn = () => {}; fn.gate = name; return fn; };
+    const deps = { auth: gate('auth'), noKey: gate('noKey'), editor: gate('editor'), bankWriter: gate('bankWriter'), on: gate('on'), declaresStatuses: () => gate('statuses'), checked: () => [gate('checked')],
+      costBlindStops: async () => true, ctx: () => E1, byOf: () => 'i', actingOf: () => null, withEntity: async (e, fn) => fn(fakeDb()), refusalOf: (err) => ({ refused: err.message }), problem: (req, res, answer) => { steps.push(answer); } };
+    require('../lib/bank-rules-route')(router, deps);
+    const gates = (key) => mounted[key].filter((fn) => fn.gate).map((fn) => fn.gate).join(',');
+    assert.strictEqual(gates('GET /bank/rules'), 'auth,noKey,on,statuses,checked');
+    assert.strictEqual(gates('POST /bank/rules'), 'auth,noKey,editor,bankWriter,on,statuses,checked');
+    const sent = [], res = { json: (x) => sent.push(x), status: () => ({ json: (x) => sent.push(x) }) };
+    await mounted['GET /bank/rules'].slice(-1)[0]({ query: {} }, res);
+    assert.strictEqual(sent.length, 0, 'a cost-blind seat is stopped before any read (fail closed)');
+    await mounted['POST /bank/rules'].slice(-1)[0]({ body: { rules: [] } }, res);
+    assert.deepStrictEqual(steps.map((x) => Boolean(x.refused)), [true], 'a bad body is the books refusal answer');
+  });
   console.log(pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
