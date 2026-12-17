@@ -479,7 +479,7 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-statement-undo-before.realstack.cjs
-      - name: FIRM SEAT WRONG STATEMENT (17 Dec) · an accountant loads one client's statement into another client's book - refused 422 for every seat, the vault's number on the server, one audit row in the book's own history, real Postgres as cb_app (needs b945)
+      - name: FIRM SEAT WRONG STATEMENT (17 Dec) · an accountant loads one client's statement into another client's book - refused 422 for every seat, the vault's number on the server, one audit row in the book's own history, real Postgres as cb_app (needs b946)
         env:
           API_BASE: http://127.0.0.1:3000
           TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41

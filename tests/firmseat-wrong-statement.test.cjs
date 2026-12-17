@@ -33,7 +33,7 @@ const ACCOUNT = { account_id: '44444444-4444-4444-8444-444444444444', code: '102
 const NUMBER_A = '000001' + '12345671111', NUMBER_B = '000002' + '87654322222'; /* made up */
 const vaultOf = (number) => ({ sections: number ? [{ type: 'bank', label: 'Bank', rows: [{ name: 'Account no.', value: number, tag: 'account_no', rung: 'declared' }] }] : [] });
 const VAULTS = { [BOOK_A]: vaultOf(NUMBER_A), [BOOK_B]: vaultOf(NUMBER_B) };
-profile.getVault = async (entity) => VAULTS[entity] || { sections: [] };
+profile.getVaultStrict = async (entity) => VAULTS[entity] || { sections: [] };
 const TEXT_A = '<OFX><BANKACCTFROM><ACCTID>' + NUMBER_A + '</ACCTID></BANKACCTFROM><STMTTRN><TRNAMT>10.00</TRNAMT></STMTTRN></OFX>';
 const TEXT_PLAIN = 'Date,Description,Debit,Credit\r\n2026-10-01,Opening,,100.00\r\n';
 const hex = (text) => crypto.createHash('sha256').update(Buffer.from(text, 'utf8')).digest('hex');
@@ -138,15 +138,31 @@ const refused = (err) => err.statementBox === true && err.code === 'ACCOUNT_NOT_
     assert.strictEqual(Held.masked(Held.tailOf('12345671111')), '****1111');
   });
 
-  await t('FAIL CLOSED: a vault that cannot be read is no keep (the door throws, nothing is stored)', async () => {
-    const was = profile.getVault;
-    profile.getVault = async () => { throw new Error('vault down'); };
+  await t('FAIL CLOSED: a vault that cannot be read is no keep (the door refuses 503 BANK_ACCOUNT_CHECK_UNAVAILABLE, nothing is stored)', async () => {
+    const was = profile.getVaultStrict;
+    profile.getVaultStrict = async () => { throw new Error('vault down'); };
     try {
       const shop = fakeShop();
-      await assert.rejects(BSF.add(shop.withEntity, BOOK_B, ACCOUNT, 'AUD', body(TEXT_A), seat()), /vault down/);
+      await assert.rejects(BSF.add(shop.withEntity, BOOK_B, ACCOUNT, 'AUD', body(TEXT_A), seat()), (err) => err.statementBox === true && err.code === 'BANK_ACCOUNT_CHECK_UNAVAILABLE' && err.status === 503 && /Nothing was saved/.test(err.said));
+      assert.strictEqual(shop.audit.length, 0);
       assert.strictEqual(shop.inserted.length, 0);
       assert.strictEqual(shop.put.length, 0);
-    } finally { profile.getVault = was; }
+    } finally { profile.getVaultStrict = was; }
+  });
+
+  await t('a held vault with no key, or a wrong key, is unreadable (strict); a missing vault is just empty', async () => {
+    const vc = require(path.join(API, 'lib', 'vaultcrypto.js'));
+    const was = process.env.VAULT_ENC_KEY;
+    try {
+      process.env.VAULT_ENC_KEY = '1f'.repeat(32);
+      const sealed = vc.encryptVault({ sections: [] });
+      assert.deepStrictEqual(vc.decryptVaultStrict(sealed), { sections: [] });
+      assert.deepStrictEqual(vc.decryptVaultStrict(null), {});
+      process.env.VAULT_ENC_KEY = '2e'.repeat(32);
+      assert.throws(() => vc.decryptVaultStrict(sealed));
+      delete process.env.VAULT_ENC_KEY;
+      assert.throws(() => vc.decryptVaultStrict(sealed), (e) => e.code === 'VAULT_ENC_UNCONFIGURED');
+    } finally { if (was === undefined) delete process.env.VAULT_ENC_KEY; else process.env.VAULT_ENC_KEY = was; }
   });
 
   console.log(fail ? '\n' + fail + ' FAILED' : '\nall ok');

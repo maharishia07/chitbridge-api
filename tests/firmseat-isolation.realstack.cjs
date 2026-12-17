@@ -7,7 +7,7 @@ const { shopToday } = require('./lib/shop-day.cjs'); /* the shop's own day, neve
  *   1 the accountant loads S-A into B (X-Books-For B): 422 ACCOUNT_NOT_THIS_BOOK, words name B and ****1111/****2222 and never A; the statements box of B stays empty.
  *   2 the same from the OWNER of B (no firm): the same 422 (every seat).   3 B's access history holds one bank_statement_refused row per refusal (2), by the person, masked, no full number, no file name; A's holds none.
  *   4 the accountant loads S-A into A: 201, kept (the right book still works).   5 the owner of A loading it again: ALREADY_IN_BOX 409 (not a wrong-account refusal).   6 no journal entry in A or B.
- * Migrations b872, b866 and b945 must be applied. Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/firmseat-isolation.realstack.cjs   (a SIT box's throwaway database only; the guard below refuses anything else)
+ * Migrations b872, b866 and b946 must be applied. Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/firmseat-isolation.realstack.cjs   (a SIT box's throwaway database only; the guard below refuses anything else)
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
 const url = process.env.DATABASE_URL || '';

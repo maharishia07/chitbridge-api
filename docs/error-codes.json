@@ -1888,6 +1888,22 @@
    ]
   },
   {
+   "code": "BANK_ACCOUNT_CHECK_UNAVAILABLE",
+   "status": "503",
+   "title": "Bank account check unavailable",
+   "shopkeeper": "We could not check this statement against the book's bank account. Nothing was saved. Try again shortly.",
+   "hint": "Try again in a moment.",
+   "fix": {
+    "none": true,
+    "label": "Try again"
+   },
+   "owner_area": "books",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
+  },
+  {
    "code": "BANK_FIGURES_DONT_ADD",
    "status": "409",
    "title": "Bank figures do not add up",
@@ -19646,6 +19662,7 @@
     "POST /api/actors",
     "POST /api/actors/:id/otp",
     "POST /api/books-actions",
+    "POST /api/books/bank/statement-files",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",

@@ -1,4 +1,4 @@
--- b945_access_events_bank_statement_refused.sql — a bank statement refused because its account is none of the book's own bank accounts leaves an access_events row (REQ-FIRM-SEAT-WRONG-DOCUMENT slice 1, 17 Dec 2026; ISO 27001 A.8.15).
+-- b946_access_events_bank_statement_refused.sql — a bank statement refused because its account is none of the book's own bank accounts leaves an access_events row (REQ-FIRM-SEAT-WRONG-DOCUMENT slice 1, 17 Dec 2026; ISO 27001 A.8.15).
 --
 -- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first, AFTER b886. Safe to repeat (DROP ... IF EXISTS first, then ADD). Run it BEFORE the code deploys, or the row is refused and counted as audit_lost; the refusal itself still stands.
 -- Every value allowed before stays allowed; the list is b886's plus 'bank_statement_refused'. Touches no rows.
