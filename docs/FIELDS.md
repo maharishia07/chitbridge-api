@@ -2084,3 +2084,10 @@ Additive: every old key and the default first page stay. One pager (lib/page-lim
 | `closed_state` (GET /returns) | `{ closed: true, paid_minor, paid_on, still_to_pay_minor }`; `paid_*` and `still_to_pay_minor` null when the payments cannot be read | Derived · lib/books-closed-state from the period's own close record (the payments NAMING the period, the close's still-to-pay). Only for a period closed by its own close; open, months-locked and year-closed periods have none. Mark as lodged (Release B) adds its fields to this one object. |
 | `code` `BOOKS_PAYMENT_OVER` (422 of POST /gst/pay) | `You owe A$89.00. This is A$0.01 more.` | the payment is above what the period owes, the amounts from the close's own figure |
 | `code` `BOOKS_RULE_MISSING` (422 of POST /gst/pay) | words naming the day | the pack's returns.overpay list has no row for the payment's date |
+
+
+## The day-book entry's `source.way` (17 Dec 2026, VAL-new-2)
+
+| Route | Key | Meaning |
+|---|---|---|
+| `GET /api/books/daybook` · `/ledger/:account` · `/party/:id/statement` (each entry's `source`) | `source.way` | string, one of `rail_bill · counter_bill · typed_sale · bank_sale · typed_purchase · credit_note · later_reversal · move_in · manual_journal · bank_line · payment · other_entry` · how the entry came into the books, derived per read from the entry's own columns (lib/books-daybook-way.wayOf, first rule wins); `source` is no longer null: an entry with no chit has `chit_id` null and its own `way`; `source.kind` keeps its old words |

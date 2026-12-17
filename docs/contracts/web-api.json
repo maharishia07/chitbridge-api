@@ -1244,6 +1244,7 @@
        "chit_id": null,
        "ref": null,
        "kind": "bill",
+       "way": "typed_sale",
        "counter": null,
        "by": null,
        "count": null,
@@ -1927,6 +1928,7 @@
        "chit_id": "bill1",
        "ref": null,
        "kind": "chit",
+       "way": "rail_bill",
        "counter": null,
        "by": null
       }
@@ -1972,6 +1974,7 @@
        "chit_id": null,
        "ref": null,
        "kind": "bill",
+       "way": "typed_sale",
        "counter": null,
        "by": null,
        "count": null,
@@ -2250,6 +2253,7 @@
        "chit_id": null,
        "ref": null,
        "kind": "purchase",
+       "way": "typed_purchase",
        "counter": null,
        "by": null,
        "count": null,
