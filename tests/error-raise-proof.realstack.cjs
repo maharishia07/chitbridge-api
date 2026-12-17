@@ -49,7 +49,10 @@ async function adminRun(sql, args) {
   const { Client } = require('pg');
   const client = new Client({ connectionString: ADMIN });
   await client.connect();
-  try { return await client.query(sql, args); } finally { await client.end(); }
+  try {
+    if (/^UPDATE journal_entry/.test(sql)) await client.query('SET session_replication_role = replica'); /* the books are insert-only: the seeded chit link is written on the throwaway database with the triggers off */
+    return await client.query(sql, args);
+  } finally { await client.end(); }
 }
 async function business(tag) {
   const bridgeId = 'CB' + RUN + tag;
@@ -99,6 +102,7 @@ function proves(code, status, r) {
 
 async function main() {
   const app = express();
+  app.use((req, _res, next) => { req.id = 'proof-' + crypto.randomUUID(); next(); }); /* the request id server.js stamps on every request */
   app.use(express.json());
   app.use('/api/books', require(path.join(API, 'routes', 'books.js')));
   app.use('/api/books', require(path.join(API, 'routes', 'books-events-batch.js')));
