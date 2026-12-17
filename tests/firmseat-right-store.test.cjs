@@ -86,6 +86,12 @@ const t = async (name, fn) => { try { looks = 0; await fn(); pass++; console.log
     assert.strictEqual(rs.mismatch({ headers: {}, body: { store_id: BOOK_B } }, BOOK_B, true), false);
     assert.strictEqual(rs.refusal().status, 409);
   });
+  await t('a header-only GET gets no validator chain (the firm headers are documentation, not input)', async () => {
+    const books = require(path.join(API, 'lib', 'books-contract.js'));
+    const headerOnly = Object.keys(books.OPERATIONS).filter((key) => key.startsWith('GET ') && !books.OPERATIONS[key].requestBody && (books.OPERATIONS[key].parameters || []).length > 0 && books.OPERATIONS[key].parameters.every((param) => param.in === 'header'));
+    assert.ok(headerOnly.length >= 5, 'found ' + headerOnly.length + ' header-only reads');
+    headerOnly.forEach((key) => assert.ok(books.checked(key.replace('/api/books', '')).length <= 1, key + ' has a validator chain'));
+  });
   await t('the code is in the register (one error shape)', async () => {
     assert.ok(registry.has('STORE_MISMATCH'));
   });
