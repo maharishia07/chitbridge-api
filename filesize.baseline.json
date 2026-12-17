@@ -31,7 +31,7 @@
     "lib/identity-auth.js": 746,
     "lib/itemmatch.js": 510,
     "lib/mint.js": 534,
-    "lib/move-in.js": 2027,
+    "lib/move-in.js": 2021,
     "lib/network-build-run.js": 646,
     "lib/network-build.js": 559,
     "lib/network-catalogue.js": 611,
