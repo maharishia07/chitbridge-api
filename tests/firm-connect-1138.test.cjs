@@ -57,6 +57,7 @@ if (wanted) {
 process.env.NODE_ENV = 'test';
 process.env.LOG_LEVEL = 'error';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'firm_connect_test_secret_at_least_32_chars_pad';
+process.env.FIRM_INVITE_HMAC_KEY = process.env.FIRM_INVITE_HMAC_KEY || 'firm_connect_hmac_test_key_at_least_32_chars_pad';
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 300) : '')); } };
 const rejects = async (promise) => { try { await promise; return null; } catch (e) { return e; } };

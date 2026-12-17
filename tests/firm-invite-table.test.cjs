@@ -10,6 +10,7 @@
  */
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'firm_invite_test_secret_at_least_32_chars_pad';
+process.env.FIRM_INVITE_HMAC_KEY = 'firm_invite_hmac_test_key_at_least_32_chars_pad';
 const path = require('path');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
@@ -21,6 +22,7 @@ const MUTANTS = {
   list_cancelled: ['lib/firm-invite.js', 'AND delivered AND cancelled_at IS NULL', 'AND delivered'],
   foreign_row: ['lib/firm-invite.js', 'AND entity_id = $2 AND cancelled_at IS NULL', 'AND cancelled_at IS NULL'],
   no_purge: ['lib/firm-invite.js', 'ops.firm_invite_purge() AS purged', '0 AS purged'],
+  jwt_fallback: ['lib/firm-invite.js', 'process.env.FIRM_INVITE_HMAC_KEY; /*', '(process.env.FIRM_INVITE_HMAC_KEY || process.env.JWT_SECRET); /*'],
   plain_address: ['lib/firm-invite.js', "update(String(email).trim().toLowerCase()).digest('hex')", 'update(String(email).trim().toLowerCase()).digest("hex").replace(/^.*$/, String(email))']
 };
 let source = fs.readFileSync(LIB, 'utf8');
@@ -98,6 +100,15 @@ async function main() {
   ok('17 before b944 the list is empty, not an error', (await freshLib().waitingInvites(A, { deps: { query: gone.query } })).invites.length === 0);
   ok('18 no in-process cap is left in the module (the table is the only memory)', !/new Map\(|byBusiness|byAddress/.test(source.replace(/\/\*[\s\S]*?\*\//g, '')));
   ok('19 the migration forces RLS, grants cb_app no INSERT or DELETE, and fixes the purge cut-off inside', (() => { const sql = fs.readFileSync(path.join(API, 'migrations', 'b944_firm_invite.sql'), 'utf8'); return /FORCE ROW LEVEL SECURITY/.test(sql) && !/GRANT[^;]*(INSERT|DELETE)[^;]*TO cb_app/.test(sql.replace(/--.*$/gm, '')) && /interval '8 days'/.test(sql) && /firm_invite_purge\(\)/.test(sql); })());
+  ok('20 the table is revoked from cb_app and cb_backup before the grants (the baseline default privileges would give INSERT and a backup read)', (() => { const sql = fs.readFileSync(path.join(API, 'migrations', 'b944_firm_invite.sql'), 'utf8').replace(/--.*$/gm, ''); return /REVOKE ALL ON firm_invite FROM PUBLIC, cb_app, cb_backup/.test(sql) && !/GRANT[^;]*cb_backup/.test(sql); })());
+  // the cap's key is its OWN secret: rotating the sign-in secret must never reset the caps (Athi 17 Dec), so no JWT_SECRET fallback
+  const keep = process.env.FIRM_INVITE_HMAC_KEY;
+  const fresh = fakeInviteDb();
+  const attempt = async (key) => { if (key === undefined) delete process.env.FIRM_INVITE_HMAC_KEY; else process.env.FIRM_INVITE_HMAC_KEY = key; return rejects(freshLib().sendFirmInvite({ entityId: A, email: 'k@example.com', deps: depsOf(fresh, true) })); };
+  const noKey = await attempt(undefined), shortKey = await attempt('too-short-31-characters-xxxxxxx');
+  process.env.FIRM_INVITE_HMAC_KEY = keep;
+  ok('21 no invitation key (the sign-in secret IS set): 503 INVITE_NOT_MIGRATED, no row made', noKey && noKey.status === 503 && noKey.code === 'INVITE_NOT_MIGRATED' && fresh.rows.length === 0 && !!process.env.JWT_SECRET, noKey && noKey.code);
+  ok('22 a key shorter than 32 characters is the same 503, no row made', shortKey && shortKey.code === 'INVITE_NOT_MIGRATED' && fresh.rows.length === 0, shortKey && shortKey.code);
   console.log('\nfirm-invite-table: ' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 }

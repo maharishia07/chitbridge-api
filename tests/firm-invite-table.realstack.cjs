@@ -18,6 +18,7 @@ if (roleOf(url) !== 'cb_app' || !roleOf(ADMIN)) { console.error('REFUSED: needs 
 process.env.NODE_ENV = 'test';
 process.env.LOG_LEVEL = 'error';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'firm_invite_table_secret_at_least_32_chars_pad';
+process.env.FIRM_INVITE_HMAC_KEY = process.env.FIRM_INVITE_HMAC_KEY || 'firm_invite_hmac_test_key_at_least_32_chars_pad';
 const path = require('path');
 const fs = require('fs');
 const API = path.join(__dirname, '..');
