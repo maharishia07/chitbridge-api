@@ -1420,17 +1420,17 @@ router.patch('/payments/:id', auth, noKey, onceOnly, on, ...checked('PATCH /paym
     }
     if (!chit && !shared) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Nothing to change.', 'Nothing to change — advice_chit_id or advice_shared_at.');
     const out = await withEntity(e, async (h) => {
-      const p = await S.payment(h, e, id);
-      if (!p) return { status: 404, error: 'Not found', words: 'No such payment.' };
+      const payment = await S.payment(h, e, id);
+      if (!payment) return { status: 404, error: 'Not found', words: 'No such payment.' };
       const ready = await S.adviceReady(h, e);
       if (!ready) return { status: 503, code: 'BOOKS_NOT_MIGRATED', words: B.adviceMay({ level: 'editor', ready: false }).send_advice.say };
-      const a = await B.adviceFor(h, e, p, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready });
-      const v = chit ? a.may.send_advice : a.may.share_advice;
+      const advice = await B.adviceFor(h, e, payment, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready });
+      const verdict = chit ? advice.may.send_advice : advice.may.share_advice;
       /* the same chit again is a replay (200), not a refusal; a DIFFERENT chit on a payment that sent one is the §4.3 409 */
-      if (chit && v.why === 'already_sent' && a.advice.chit_id && a.advice.chit_id !== chit)
-        return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: a.advice.chit_id };
-      if (!v.ok && !(chit && v.why === 'already_sent' && a.advice.chit_id === chit))
-        return { status: /^(read_only|comment_only)$/.test(v.why) ? 403 : 409, code: v.why.toUpperCase(), why: v.why, words: v.say };
+      if (chit && verdict.why === 'already_sent' && advice.advice.chit_id && advice.advice.chit_id !== chit)
+        return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: advice.advice.chit_id };
+      if (!verdict.ok && !(chit && verdict.why === 'already_sent' && advice.advice.chit_id === chit))
+        return { status: /^(read_only|comment_only)$/.test(verdict.why) ? 403 : 409, code: verdict.why.toUpperCase(), why: verdict.why, words: verdict.say };
       const r = await S.setAdvice(h, e, id, { advice_chit_id: chit, advice_shared_at: shared });
       if (!r) return { status: 404, error: 'Not found', words: 'No such payment.' };
       if (r.conflict) return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: r.advice_chit_id };
