@@ -43,12 +43,13 @@ const plainRows = (extra) => {
   return Array.from(by.values()).concat(extra || []);
 };
 const handleOf = (cash) => ({ query: async () => ({ rows: [{ tax_registration: { asked: cash ? { basis: 'cash' } : {} } }] }) });
-const CTX = { pack: AU, chart: [] };
+let PACK = AU; /* the pack under test: 1.0.12 as released, then the current one (1.0.13) for the same hand case */
+const CTX = { get pack() { return PACK; }, chart: [] };
 /** the BAS labels as { code: minor } (the engine answers { label, minor, roles } per code) */
 const minorsOf = (labels) => Object.fromEntries(Object.keys(labels).map((code) => [code, labels[code].minor]));
 const run = async (cash, lines, extra) => {
   const real = Store.movedInLines; Store.movedInLines = async () => lines; Store.postedPurchaseLines = async () => [];
-  try { const rows = plainRows(extra); const out = await MovedIn.relabel(handleOf(cash), 'shop', CTX, '2026-10-01', '2026-12-31', rows); return { rows, out, labels: minorsOf(AU.returns.bas({ period: '2026-Q2', simpler: false }, rows).labels) }; } finally { Store.movedInLines = real; }
+  try { const rows = plainRows(extra); const out = await MovedIn.relabel(handleOf(cash), 'shop', CTX, '2026-10-01', '2026-12-31', rows); return { rows, out, labels: minorsOf(PACK.returns.bas({ period: '2026-Q2', simpler: false }, rows).labels) }; } finally { Store.movedInLines = real; }
 };
 (async () => {
   eq([Ledger.isMovedIn('movein-gl:xero:3071'), Ledger.isMovedIn('chit:9'), Ledger.isMovedIn(null)], [true, false, false], 'isMovedIn: one predicate');
@@ -71,6 +72,14 @@ const run = async (cash, lines, extra) => {
   const gstNet = (rows) => rows.filter((row) => row.code === '2200').reduce((sum, row) => sum + row.cr_minor - row.dr_minor, 0);
   eq(gstNet(got.rows), gstNet(plainRows()) + 1500 - 600, 'tie: plain + tagged GST rows = the ledger movement less the settlement (-15.00) and the held entry (+6.00)');
   eq(got.labels['1A'] - got.labels['1B'], gstNet(got.rows), 'tie: 1A - 1B = the GST rows net');
+
+  /* the CURRENT pack (AU 1.0.13) reads the same hand case: G11 is inclusive in every period, the GST lines count as before, nothing is held that was not */
+  PACK = require('../lib/reg-au');
+  eq(PACK.version, '1.0.13', 'the current pack is AU 1.0.13');
+  const now = await run(false, LINES);
+  eq([now.labels['1A'], now.labels['1B'], now.labels.G1, now.labels.G11], [3500, 2900, 38500, 21900], 'AU 1.0.13 accrual: 1A 35.00, 1B 29.00, G1 385.00, G11 219.00 (as 1.0.12)');
+  eq([now.out.moved_in.no_tax_line.count, now.out.moved_in.undecided.count, now.out.moved_in.settled_n], [1, 1, 1], 'AU 1.0.13: the same held counts');
+  PACK = AU;
 
   got = await run(true, LINES);
   eq([got.labels['1A'], got.labels['1B'], got.labels.G1], [500, 2900, 5500], 'cash: the invoice waits: 1A 5.00, 1B 29.00, G1 55.00');

@@ -52,6 +52,10 @@ const call = (port, method, p, body) => new Promise((done) => {
     const drill = side === 'cr' ? -rr.return_minor : rr.return_minor;
     ok(label + ': the return\'s reading of the ledger = the box\'s drill amount (' + drill + ')', drill === figure, 'reading ' + drill + ' box ' + figure);
     ok(label + ': ledger movement - the labelled left-out line = the return\'s figure', (kind === 'plain' ? rr.tie_ok === true : rr.tie_ok === null) && rr.ledger_minor - rr.left_out_minor === rr.return_minor, JSON.stringify(rr));
+    if (kind === 'relabelled') {
+      const sumRows = rr.rows.reduce((total, row) => total + row.dr_minor - row.cr_minor, 0);
+      ok(label + ': a relabelled reading shows more than one row (' + rr.rows.length + ') and the rows sum to the return (' + sumRows + ')', rr.rows.length > 1 && sumRows === rr.return_minor, JSON.stringify(rr.rows));
+    }
     return rr;
   };
   /* AU: a sale, a purchase, then the quarter's own set-off */
