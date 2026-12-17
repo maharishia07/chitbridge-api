@@ -5,8 +5,8 @@
   "routes": 718,
   "no_does": 1,
   "not_started": 0,
-  "partial": 1,
-  "meets": 717,
+  "partial": 0,
+  "meets": 718,
   "columns": {
    "strict_input": {
     "applies": 371,
@@ -25920,7 +25920,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 560,
+   "line": 559,
    "hash": "cf1d3b18bbcc525b",
    "does": "Nothing in -> we list the AI drafting skills and where each applies, from the skills table -> the list so screens can show Draft with AI.",
    "errors": {
@@ -26041,7 +26041,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 545,
+   "line": 544,
    "hash": "328373386394ebd9",
    "does": "Nothing in -> we total this shop's AI calls, tokens and spend against its credit and budget -> the usage summary.",
    "errors": {
@@ -27557,7 +27557,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 579,
+   "line": 578,
    "hash": "f85d7225ec8248f0",
    "does": "A counterparty bridge id or user id in -> we read that party's shareable readiness passport, status and validity only, if it is you or lists you -> the passport.",
    "errors": {
@@ -27817,7 +27817,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 740,
+   "line": 739,
    "hash": "2b55f80c5cd4cab5",
    "does": "A supplier handle in -> we find the latest time your shop accepted that supplier's readiness -> the acceptance or none.",
    "errors": {
@@ -50123,7 +50123,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1308,
-   "hash": "2c2a9389fc00fdf1",
+   "hash": "027a4cc8ec1fa42c",
    "does": "A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.",
    "errors": {
     "count": 3,
@@ -50242,11 +50242,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "2c2a9389fc00fdf1"
+    "signed_off_by_date": "cb-api 2026-12-14 MERGE RE-SIGN at 027a4cc8ec1fa42c (head 92a668532, merge of develop #1839 and #1843 into the MSC-006 branch; hash moved from both sides' signatures; register 13/13): read the merged route text and contract row. The row (seats, summary, gates, inline 400/403/404/409/413/415/422/503, body keys, required account, answer keys file/overlaps/words) is the one on develop, untouched by this branch; the handler is develop's text with the branch's local rename e to entity at its uses (ctx, bankAccountOf, bankStatementFile.add), no leftover e, no doubled line, the refusals through problem() and statementBody unchanged. Develop's own change in this file for the route was readability renames, kept; nothing of either side lost; no new key, status or code. The three other bank statement-files rows (GET list, GET file, and the POST marks neighbours) took develop's line and the register shows them unmoved. | prior: cb-api 2026-12-14 MSC-006 RE-SIGN at b0b73e04833aecc5 (hash moved by the file's helper change only, register 13/13 true): diff read: the handler's local e renamed entity (bankAccountOf, curOf and bankStatementFile.add follow); no body, answer, status or code change. stage2 | prior: cb-api 2026-12-13 RE-SIGN (l1/finance-dues-nets-1213, commit cf278be49; read by diff, tests and hash tool NOT run: express missing in this worktree, so the hash field is still the old 058fbc9268300a8e and must be refreshed in CI): the catch folded four identical ifs (409/413/415/503, each problem(req,res,{status:N,...statementBody(box)})) into one if (box && [409,413,415,503].includes(box.status)) return problem(req,res,{status:box.status,...statementBody(box)}); statementBody has no status key so spread order is moot; same four statuses, same body, any other status still falls to statementFail; behaviour-neutral fold, no new status or code, 13 machine columns unchanged true | prior: cb-api 2026-12-02 PR#1618 bank-api-1202 RE-SIGN at 058fbc9268300a8e (diff 45841c9a4 read: books-contract body lists, output shapes, bank-rec-signoff closingSourceOf, bank-statement-file closingOf; 13 machine columns true): closing_minor optional whole number in the closed body list, 400 CLOSING_INVALID (registered) otherwise; stored, not returned. EARLIER SIGN-OFF: cb-api 2026-11-25 batch 1129 re-sign (sign1129a), diff origin/main (5c0762fbe)...5e3ece977 read per route (own handler, validation chain, operation, contract), 13 machine columns true, stage2: WALK U 1129 (d4a9e9039, U-F-01/02/03): a bank reconciliation write needs the books seat (owner, in-house accountant, adviser grant, never a Cashier or API key), else the registered 403 OWNER_ONLY in BANK_WRITE_WORDS; the 403 is declared; handler body otherwise unchanged.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-statements.js"
    ],
@@ -71316,7 +71315,7 @@
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
    "line": 529,
-   "hash": "48f1a51c8f99929d",
+   "hash": "8a82397e7f09fbcb",
    "does": "A skill or document type and context in -> we invoke the AI to draft a clearance document, metered to your shop -> a draft to confirm.",
    "errors": {
     "count": 0,
@@ -71415,7 +71414,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 batch 1124 sit/api-2026-11-21: handler unchanged; hash moved through lib/ai.js: no-key 503 now code AI_NOT_CONNECTED (registered in ERROR-CODES, in AI_REFUSALS; no caller matches the old GOV_NOT_AVAILABLE) and connector-state note on provider failure; 13 columns true",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1884 stage2: diff origin/develop...11bd2e722 read. A 4xx the library chose now shows its own words through the one rule respond.refusalWords (integer status 400-499 plus a sentence; no status, a 5xx or no sentence stays SAFE_SENTENCE), /ai-draft answers the same statuses and codes as before (gate 402/429, unknown skill 400, no key 503 AI_NOT_CONNECTED), the 5xx still never shows the library text; frozen legacy bodies re-written in api-legacy.json; guard tests/api-refusal-words-guard.test.cjs plus api-problem-governance cover 4xx words and 5xx no-leak; raw-error-text count 0; 13 columns true on the register row; walk 16 Dec row 8 by Athi",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -71583,8 +71582,8 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 622,
-   "hash": "6fa8504de14802cb",
+   "line": 621,
+   "hash": "5079c5f8b94ce7ad",
    "does": "A standard and document details in -> we record a clearance your shop gathered, never accepting a verified stamp from you -> the stored clearance (owner or editor).",
    "errors": {
     "count": 0,
@@ -71683,7 +71682,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: hash moved by walk AR 09acd8917 / 6dd53b65e (AR-F-06, narrowed to the clearance door): an unknown standard is refused in words (STANDARD_UNKNOWN, nothing recorded), no evidence is recorded as pending and never counted as met, the message says so; the frozen legacy bodies of every other refusal stay; the verification stamp is still never accepted from the client.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1884 stage2: diff origin/develop...11bd2e722 read. The 4xx the compliance libraries throw (refuseUnknown STANDARD_UNKNOWN and the required-field refusal) now show their own words via respond.refusalWords instead of the generic sentence; statuses and codes unchanged (401, 403, 422, 500), a 5xx still answers SAFE_SENTENCE; legacy rows re-frozen; stored guard test red when the swap is put back; raw-error-text 0; 13 columns true. Behaviour owner cb-settings, requested by Athi walk 16 Dec row 8",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -72248,7 +72247,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 698,
+   "line": 697,
    "hash": "beb8b155a6d4c9d6",
    "does": "A supplier handle in -> we record that your shop accepted that supplier's readiness, if switched on -> the acceptance (owner or editor).",
    "errors": {
@@ -72391,7 +72390,7 @@
    "owner_area": "governance",
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
-   "line": 648,
+   "line": 647,
    "hash": "c8a4f2851052edab",
    "does": "A registry id type and value in -> we check the id with a provider if connected, else record it as a format-checked claim -> the verdict (owner or editor).",
    "errors": {
