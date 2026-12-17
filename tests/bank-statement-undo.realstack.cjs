@@ -10,7 +10,7 @@
  *   undo A (list = A1,A2,A3) -> THREE reversals, bank 50000 again, the sales ledger net 0 (14000 Cr - 14000 Dr), the expense ledger net 0, P untouched.
  *   a second undo of A -> 409 UNDO_NOTHING_LEFT, nothing posted. A list naming A1 and A2 only (A3 missing) -> 409 UNDO_LIST_CHANGED, nothing posted.
  *   overlapping files F1 (X1 bank Dr 3000 · X2 bank Dr 700) and F2 (Y1 bank Dr 900): books 50000 + 3700 + 900 = 54600; undo F1 -> 50900 (only Y1 and P remain); a list for F1 that names Y1 -> UNDO_LIST_CHANGED.
- *   an entry typed with the id of ANOTHER shop's file -> 422 STATEMENT_NOT_FOUND in words, nothing posted.
+ *   an entry typed with the id of ANOTHER shop's file -> 404 STATEMENT_NOT_FOUND in words, nothing posted.
  *   shop G: G1 (file H) bank Dr 8000, the month signed off at 8000 -> undo refused 409 UNDO_MONTH_SIGNED, books still 8000; re-open the sign-off, undo -> books 0.
  *   before b942 (UNDO_SCHEMA=before: the column is dropped in the THROWAWAY database only) -> 503 BOOKS_NOT_MIGRATED, nothing posted.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> ADMIN_DATABASE_URL=postgres://postgres:...@<same host>/<same db> [UNDO_SCHEMA=before] node tests/bank-statement-undo.realstack.cjs
@@ -212,7 +212,7 @@ async function main() {
     const foreign = await fileOf(N, 'n.csv', today, today);
     const before = await liveCount(M);
     const wrong = await post(M, 'W', 1200, 0, foreign);
-    ok('4 an entry typed with ANOTHER shop\'s statement id: 422 STATEMENT_NOT_FOUND in words, nothing posted', wrong.status === 422 && codeOf(wrong) === 'STATEMENT_NOT_FOUND' && (await liveCount(M)) === before, JSON.stringify(wrong.body));
+    ok('4 an entry typed with ANOTHER shop\'s statement id: 404 STATEMENT_NOT_FOUND in words, nothing posted', wrong.status === 404 && codeOf(wrong) === 'STATEMENT_NOT_FOUND' && (await liveCount(M)) === before, JSON.stringify(wrong.body));
     const U = await post(N, 'U', 1100, 0, null);
     const dryN = await call(ownerOf(N), 'GET', '/api/books/bank/statements/' + foreign + '/undo');
     ok('4 dry run of a file with no linked entry: an unlinked bank entry is listed as before_undo, may false', dryN.status === 200 && dryN.body.live.length === 0 && dryN.body.may === false && dryN.body.not_linked.some((x) => x.entry_no === U.entry_no && x.why === 'before_undo'), JSON.stringify(dryN.body));
