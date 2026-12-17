@@ -41,11 +41,11 @@ t('a tax answer that is not an object is read as nothing said', () => assert.str
 
 /* ABN-HOME (Athi, 16 Dec 2026): the business number has ONE home, Country setup. A pack whose number is identity, not registration (taxId.registers false: the AU ABN)
    keeps a typed number WITHOUT making the shop registered; a GSTIN (registers true) is still the registration itself. Made-up ABN that passes the checksum. */
-const ABN = '51824753556';
+const ABN = '12345679016';
 const merge = require('../lib/country-setup-merge').boundTo({ refuse_: (code, message, status) => Object.assign(new Error(message), { code, status }), registeredOf: (a) => (a === true ? true : a === false ? false : null), registrationOf: () => 'unknown' });
-t('AU: an ABN sent with no answer to "registered?" is kept, and registered stays null (never forced)', () => { const out = clean.cleanTax('AU', { number: '51 824 753 556' }); assert.strictEqual(out.number, ABN); assert.strictEqual(out.registered, null); });
+t('AU: an ABN sent with no answer to "registered?" is kept, and registered stays null (never forced)', () => { const out = clean.cleanTax('AU', { number: '12 345 679 016' }); assert.strictEqual(out.number, ABN); assert.strictEqual(out.registered, null); });
 t('AU: an ABN sent with registered false is kept, registered stays false', () => { const out = clean.cleanTax('AU', { registered: false, number: ABN }); assert.strictEqual(out.number, ABN); assert.strictEqual(out.registered, false); });
-t('AU: a kept ABN with a wrong checksum is refused whether registered is null or false', () => { for (const reg of [null, false]) refused(() => clean.cleanTax('AU', { registered: reg, number: '51824753557' }), /check digits/); });
+t('AU: a kept ABN with a wrong checksum is refused whether registered is null or false', () => { for (const reg of [null, false]) refused(() => clean.cleanTax('AU', { registered: reg, number: '12345679017' }), /check digits/); });
 t('IN: a GSTIN with registered false is still dropped (the number IS the registration); a GSTIN with no answer is still refused', () => {
   assert.strictEqual(clean.cleanTax('IN', { registered: false, number: '27AAPFU0939F1ZV' }).number, '');
   refused(() => clean.cleanTax('IN', { number: '27AAPFU0939F1ZV' }), /registered for tax/);

@@ -90,7 +90,7 @@ function installStubs() {
   const db = { query: async (sql) => rowsFor(sql), withTransaction: async (run) => run(client), withEntity: async (id, run) => run(client), readBatch: async () => [{ rows: [], rowCount: 0 }] };
   mock('db', db);
   mock('db/index', db);
-  mock('lib/policy', {
+  mock('lib/policy', Object.assign({}, require(path.join(API, 'lib', 'policy')), { /* the real module's other exports stay: lib/entities-contract (the 422 words of the home gate) reads them when it loads */
     get: async () => {
       if (world.policyFails) throw new Error(SECRET_SQL);
       return Object.assign({}, world.flags);
@@ -100,7 +100,7 @@ function installStubs() {
       if (world.policyRefuses) throw Object.assign(new Error('Unknown or invalid policy flag: stream_owner'), { status: 400 });
       return patch;
     }
-  });
+  }));
   mock('lib/api-keys', { listOf: async () => [], setEnrol: async () => ({}), mint: async () => ({ key: 'k', name: 'n', last4: '0000' }) });
   mock('lib/profile', {
     taxIdNormal: require(path.join(API, 'lib', 'profile')).taxIdNormal,
@@ -198,7 +198,7 @@ const SCENARIOS = [
   { id: 'profile-no-token', route: 'POST /api/integrations/profile', status: 401, setup: { realAuth: true }, body: {}, inherited: true },
   { id: 'profile-wrong-scope', route: 'POST /api/integrations/profile', status: 403, setup: { asKey: true, scopes: ['offers'] }, body: {}, inherited: true },
   { id: 'profile-no-fields', route: 'POST /api/integrations/profile', status: 400, body: { fields: { colour: 'red' } } },
-  { id: 'profile-other-number', route: 'POST /api/integrations/profile', status: 422, setup: { heldGstn: '27ZZZCQ4821K1ZJ' }, body: { fields: { gstin: '29ABCDE1234F1Z5' } } }, /* ABN-HOME: the number has one home, Country setup */
+  { id: 'profile-other-number', route: 'POST /api/integrations/profile', status: 422, setup: { heldGstn: '27ZZZCQ4821K1ZJ' }, body: { fields: { gstin: '29ABCDE1234F1Z5' } }, fresh: true }, /* ABN-HOME: the number has one home, Country setup */
   { id: 'profile-fails', route: 'POST /api/integrations/profile', status: 500, setup: { profileFails: true }, body: { fields: { gstin: '29ABCDE1234F1Z5' } } }
 ];
 
