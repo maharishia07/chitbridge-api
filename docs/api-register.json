@@ -12198,7 +12198,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2476,
-   "hash": "ce96b7ea8e43afba",
+   "hash": "19ca01b2bf4b9037",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -12304,7 +12304,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1891 bdb10320d stage2 (re-sign, chain moved): diff origin/develop...bdb10320d read. The closed moved_in shape in api-output-shapes.json now names by_hand {count, input_tax_minor, output_tax_minor} (lib/books-movedin-tax.js handFigures, money via MoneyOps sums), asset_unread {count, net_minor, tax_minor} (heldFigures) and expense {total_minor, read_minor, not_read_minor, other_minor, ties} (expenseOf): each key list equals the code that builds it (summaryOf line 270), and the last two were already emitted and were being dropped by the closed shape; no key removed; FIELDS.md moved_in row updated; the by_hand sentence carries a count only; BAS box sentence unsplitNote and the settingOf no-country guard change words and a null read, not statuses; 13 columns true on the regenerated register; raw-error-text 0",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1895 bb71c71a1 stage2 (re-sign, hash moved): diff origin/develop...bb71c71a1 read. New optional top-level block reconciliation { currency, basis, period, books_net_minor, lines[{code,label,amount_minor,cite}], bas_net_minor, unexplained_minor, ties } on a ledger return that carries a net (lib/books-return-bridge.js bridgeOf; none on the India GSTR rail); every figure is a carried total or the difference of two existing readers (pendingFor, holdBackAt, waitingAt), money through MoneyOps, unexplained_minor shown and ties false rather than forced to zero, no return figure moves; the key is in the returns key list, FIELDS.md and the web-api example; 13 columns true on the regenerated register; raw-error-text 0. Follow-up, not a block: the api-output-shapes row declares reconciliation as a bare open object, to close from a recorded scene with tools/api-allowlist.cjs rather than by hand",
     "lifecycle": "stable"
    },
    "status": "meets standard",
