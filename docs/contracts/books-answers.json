@@ -518,6 +518,23 @@
       "tax_minor": 0
      }
     },
+    "reconciliation": {
+     "currency": "AUD",
+     "basis": "accrual",
+     "period": "2026-Q1",
+     "books_net_minor": 7000,
+     "lines": [
+      {
+       "code": "credit_waiting",
+       "label": "Tax on purchases that wait for a tax invoice",
+       "amount_minor": 0,
+       "cite": "GST Act 1999 s.29-10(3)"
+      }
+     ],
+     "bas_net_minor": 7000,
+     "unexplained_minor": 0,
+     "ties": true
+    },
     "payg_payable_minor": 0,
     "total_payable_minor": 7000
    }
