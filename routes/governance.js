@@ -430,11 +430,11 @@ async function writeVaultBody(entity_id, body) {
  *   Who may: the owner or an editor (SEC-71: lib/access writeGate — a viewer/commenter gets 403 read_only/comment_only WITH the rail's sentence). Trips: 1 read + 1 conditional write (+ the mirror's).
  */
 // @does Vault sections and the version you read in -> we save your business vault, refusing a stale version or a tax id change not confirmed -> the saved vault (owner or editor).
-router.put('/profile/vault', auth, writeGate, ...checked('PUT /profile/vault'), taxIdDoor.gate((req) => require('../lib/profile').vaultChangesTaxId(auth.entityOf(req), req.body || {})) /* CTR-182: the Business identity tax number is the owner's */,  async (req, res) => {
+router.put('/profile/vault', auth, writeGate, ...checked('PUT /profile/vault'), taxIdDoor.gate((req) => require('../lib/profile').vaultChangesTaxId(auth.entityOf(req), req.body || {})) /* CTR-182: the Business identity tax number is the owner's */, taxIdDoor.homeGate((req) => require('../lib/tax-number-home').vaultOverwritesNumber(auth.entityOf(req), req.body || {})) /* ABN-HOME */,  async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const b = req.body || {};
-    const written = await writeVaultBody(entity_id, b);
+    const posted = req.body || {};
+    const written = await writeVaultBody(entity_id, posted);
     if (written.refusal) return problem(req, res, said({ status: 409, code: 'VAULT_VERSION_REQUIRED' }, written.refusal, written.refusal, { code: 'VAULT_VERSION_REQUIRED' }));
     const saved = written.saved;
     /* ⭐ the Business identity rows are the counter's bill header (trade name, address, phone) — so open counters hear it */
@@ -529,15 +529,14 @@ router.put('/country-setup', auth, ownerGate, ...checked('PUT /country-setup'), 
 router.post('/ai-draft', auth, ...checked('POST /ai-draft'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const b = req.body || {};
-    const drafted = await require('../lib/ai').invokeSkill(entity_id, b.skill_id || b.doc_type, b.context || {});
+    const body = req.body || {};
+    const drafted = await require('../lib/ai').invokeSkill(entity_id, body.skill_id || body.doc_type, body.context || {});
     /* S34: the draft's keys, all named (lib/ai.js invokeSkill: `data` only for a form-fill skill, `truncated` only when the reply was cut) */
     // prettier-ignore
     res.json({ skill: drafted.skill, kind: drafted.kind, gate: drafted.gate, draft: drafted.draft, data: drafted.data, model: drafted.model, truncated: drafted.truncated, usage: drafted.usage, note: drafted.note });
   } catch (err) {
-    // 4xx are intentional, client-safe reasons (gate 402/429 · unknown skill 400) → show them;
-    // 5xx keep the generic message (no internal/DB text leaks).
-    problem(req, res, thrownAs(err, req, 'AI draft failed', true));
+    // a 4xx is an intentional, client-safe reason (gate 402/429 · unknown skill 400): its words show; a 5xx keeps the generic sentence
+    problem(req, res, thrownAs(err, req, 'AI draft failed'));
   }
 });
 // per-entity AI spend (metering / charge-back)
@@ -622,22 +621,22 @@ router.get('/readiness/:bridge_id', auth, ...checked('GET /readiness/:bridge_id'
 router.post('/compliance', auth, writeGate, ...checked('POST /compliance'), async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const b = req.body || {};
+    const body = req.body || {};
     // T1 (reviewer 2026-07-13): a self-gathered document is at most `documented`/`declared`; the verification stamp is the PLATFORM's own attestation, NEVER accepted from the client here — only /verify may set it. Stripped.
-    await require('../lib/clearance-gather').refuseUnknown(entity_id, b); // AR-F-06: an unknown standard is refused in words, nothing recorded
+    await require('../lib/clearance-gather').refuseUnknown(entity_id, body); // AR-F-06: an unknown standard is refused in words, nothing recorded
     await require('../lib/readiness').gatherDocument(entity_id, {
-      standard_key: b.standard_key,
-      doc_key: b.doc_key,
-      evidence_ref: b.evidence_ref,
-      valid_until: b.valid_until,
-      status: require('../lib/clearance-gather').statusOf(b.evidence_ref, b.status) // AR-F-06: no evidence is recorded as pending, never counted as met
+      standard_key: body.standard_key,
+      doc_key: body.doc_key,
+      evidence_ref: body.evidence_ref,
+      valid_until: body.valid_until,
+      status: require('../lib/clearance-gather').statusOf(body.evidence_ref, body.status) // AR-F-06: no evidence is recorded as pending, never counted as met
     });
     const sum = (await require('../lib/readiness').resolveReadiness(entity_id)).summary;
     /* S34: the summary's ten keys, all named (lib/readiness.js summarize) */
     // prettier-ignore
-    res.json({ message: String(b.evidence_ref || '').trim() ? 'Clearance gathered' : 'Recorded with no evidence, so it does not count as met until you add some', total: sum.total, met: sum.met, pending: sum.pending, expiring: sum.expiring, expired: sum.expired, ready: sum.ready, percent: sum.percent, verified: sum.verified, attested: sum.attested, documented: sum.documented });
+    res.json({ message: String(body.evidence_ref || '').trim() ? 'Clearance gathered' : 'Recorded with no evidence, so it does not count as met until you add some', total: sum.total, met: sum.met, pending: sum.pending, expiring: sum.expiring, expired: sum.expired, ready: sum.ready, percent: sum.percent, verified: sum.verified, attested: sum.attested, documented: sum.documented });
   } catch (err) {
-    problem(req, res, thrownAs(err, req, 'Gather failed', !!err && err.code === 'STANDARD_UNKNOWN')); /* AR-F-06: only the unknown-standard sentence is shown (the frozen legacy bodies of the other refusals stay) */
+    problem(req, res, thrownAs(err, req, 'Gather failed')); /* a 4xx shows the library's own words (respond.refusalWords) */
   }
 });
 
