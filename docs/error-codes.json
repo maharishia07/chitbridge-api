@@ -18701,8 +18701,7 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/payment"
-   ],
-   "mark": "api-only"
+   ]
   },
   {
    "code": "SWITCHED_OFF",
@@ -20181,8 +20180,7 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/payment"
-   ],
-   "mark": "api-only"
+   ]
   },
   {
    "code": "YEAR_CLOSE_REFUSED",
