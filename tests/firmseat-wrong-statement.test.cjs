@@ -24,7 +24,6 @@ const t = async (name, fn) => {
 const BSF = require(path.join(API, 'lib', 'bank-statement-file.js'));
 const storage = require(path.join(API, 'lib', 'storage.js'));
 const schema = require(path.join(API, 'lib', 'schema.js'));
-const profile = require(path.join(API, 'lib', 'profile.js'));
 const Held = require(path.join(API, 'lib', 'bank-account-held.js'));
 
 const BOOK_A = '33333333-3333-4333-8333-33333333333a';
@@ -33,7 +32,7 @@ const ACCOUNT = { account_id: '44444444-4444-4444-8444-444444444444', code: '102
 const NUMBER_A = '000001' + '12345671111', NUMBER_B = '000002' + '87654322222'; /* made up */
 const vaultOf = (number) => ({ sections: number ? [{ type: 'bank', label: 'Bank', rows: [{ name: 'Account no.', value: number, tag: 'account_no', rung: 'declared' }] }] : [] });
 const VAULTS = { [BOOK_A]: vaultOf(NUMBER_A), [BOOK_B]: vaultOf(NUMBER_B) };
-profile.getVaultStrict = async (entity) => VAULTS[entity] || { sections: [] };
+Held.vaultOf = async (entity) => VAULTS[entity] || { sections: [] };
 const TEXT_A = '<OFX><BANKACCTFROM><ACCTID>' + NUMBER_A + '</ACCTID></BANKACCTFROM><STMTTRN><TRNAMT>10.00</TRNAMT></STMTTRN></OFX>';
 const TEXT_PLAIN = 'Date,Description,Debit,Credit\r\n2026-10-01,Opening,,100.00\r\n';
 const hex = (text) => crypto.createHash('sha256').update(Buffer.from(text, 'utf8')).digest('hex');
@@ -139,15 +138,15 @@ const refused = (err) => err.statementBox === true && err.code === 'ACCOUNT_NOT_
   });
 
   await t('FAIL CLOSED: a vault that cannot be read is no keep (the door refuses 503 BANK_ACCOUNT_CHECK_UNAVAILABLE, nothing is stored)', async () => {
-    const was = profile.getVaultStrict;
-    profile.getVaultStrict = async () => { throw new Error('vault down'); };
+    const was = Held.vaultOf;
+    Held.vaultOf = async () => { throw new Error('vault down'); };
     try {
       const shop = fakeShop();
       await assert.rejects(BSF.add(shop.withEntity, BOOK_B, ACCOUNT, 'AUD', body(TEXT_A), seat()), (err) => err.statementBox === true && err.code === 'BANK_ACCOUNT_CHECK_UNAVAILABLE' && err.status === 503 && /Nothing was saved/.test(err.said));
       assert.strictEqual(shop.audit.length, 0);
       assert.strictEqual(shop.inserted.length, 0);
       assert.strictEqual(shop.put.length, 0);
-    } finally { profile.getVaultStrict = was; }
+    } finally { Held.vaultOf = was; }
   });
 
   await t('a held vault with no key, or a wrong key, is unreadable (strict); a missing vault is just empty', async () => {
