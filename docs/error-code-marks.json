@@ -341,6 +341,10 @@
   "BANK_ACCOUNT_CHECK_UNAVAILABLE": {
    "mark": "api-only",
    "why": "lib/bank-account-held.js refusalFor: raised only when the shop vault cannot be read (a failed read, or a held vault with no key or a wrong key); a healthy SIT box reads it, so a run cannot provoke it"
+  },
+  "FX_RATE_MISSING": {
+   "mark": "not-an-error",
+   "why": "lib/forms.js shopRate: a rate_say note { code: FX_RATE_MISSING, note } inside the 200 order-form answer when no rate of the day is held; never a refusal"
   }
  },
  "why_lint_max": 13

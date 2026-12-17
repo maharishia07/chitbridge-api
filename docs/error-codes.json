@@ -8945,7 +8945,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "FX_RATE_OF_DAY",
