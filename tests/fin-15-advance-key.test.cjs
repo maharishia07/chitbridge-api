@@ -38,7 +38,7 @@ t('a receipt a bill took is no advance: 500,000 receipt against 600,000 of bills
 const supplier = rowOf('creditors', 's1', [bill('s1', 'S1', 400000, 'payable'), paid('s1', 'SP1', -1000000, 'payable')]);
 t('supplier: paid ahead is 1,000,000 - 400,000 = 600,000', supplier.advance_minor, 600000);
 const merged = Object.assign({}, customer, { needs: { a: 0 }, buckets: {} });
-Rows.mergeSides(merged, Object.assign({}, supplier, { needs: { a: 0 }, buckets: {} }), null, false);
+Rows.mergeSides(merged, Object.assign({}, supplier, { needs: { a: 0 }, buckets: {} }), null, false, 'INR');
 t('both sides: the two advances add (700,000 + 600,000), as the balances net', [merged.side, merged.advance_minor], ['both', 1300000]);
 t('cost-blind: a customer row keeps the figure (sell-side money)', View.blindDuesRow(customer).advance_minor, 700000);
 t('cost-blind: a supplier row and a both-sides row answer null, the key stays', [View.blindDuesRow(supplier).advance_minor, View.blindDuesRow(merged).advance_minor], [null, null]);
