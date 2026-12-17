@@ -1,3 +1,4 @@
+// @guard
 'use strict';
 /**
  * tests/firm-invite-table.test.cjs — the e-mail invitations are kept in a TABLE (b944), proved over a stand-in table that follows the migration's rules.
@@ -27,7 +28,7 @@ const mutated = process.env.FIRM_INVITE_MUTATE;
 if (mutated) {
   const [file, from, to] = MUTANTS[mutated];
   if (file === 'lib/firm-invite.js') {
-    if (!source.includes(from)) { console.error('mutant anchor moved: ' + mutated); process.exit(2); }
+    if (!source.includes(from)) throw new Error('mutant anchor moved: ' + mutated);
     source = source.replace(from, to);
   }
 }
@@ -96,7 +97,7 @@ async function main() {
   ok('18 no in-process cap is left in the module (the table is the only memory)', !/new Map\(|byBusiness|byAddress/.test(source.replace(/\/\*[\s\S]*?\*\//g, '')));
   ok('19 the migration forces RLS, grants cb_app no INSERT or DELETE, and fixes the purge cut-off inside', (() => { const sql = fs.readFileSync(path.join(API, 'migrations', 'b944_firm_invite.sql'), 'utf8'); return /FORCE ROW LEVEL SECURITY/.test(sql) && !/GRANT[^;]*(INSERT|DELETE)[^;]*TO cb_app/.test(sql.replace(/--.*$/gm, '')) && /interval '8 days'/.test(sql) && /firm_invite_purge\(\)/.test(sql); })());
   console.log('\nfirm-invite-table: ' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 }
 
 if (process.argv.includes('--mutants')) {
@@ -107,8 +108,8 @@ if (process.argv.includes('--mutants')) {
     if (!killed) escaped++;
     console.log((killed ? '  killed   ' : '  ESCAPED  ') + name + (run.status === 2 ? '  (anchor moved)' : ''));
   }
-  process.exit(escaped ? 1 : 0);
+  process.exitCode = escaped ? 1 : 0;
 } else {
-  main().catch((e) => { console.error(e); process.exit(2); });
+  main().catch((e) => { console.error(e); process.exitCode = 2; });
 }
 void DAY_MS;

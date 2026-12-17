@@ -270,7 +270,7 @@ function _told(edge) {
         }
       })
     )
-    .catch(() => {});
+    .catch((err) => require('../../lib/logger').fellBack('network: the shop-changed read failed — the shop sees the change on its next read', err));
   return edge;
 }
 router.openapi = { paths: contract.network.pathsOf(), schemas: {} };
