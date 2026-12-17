@@ -9,9 +9,9 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 273 | `rows` | `crm.js` | still in them: |
+| 275 | `rows` | `crm.js` | still in them: |
 | 265 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 240 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 241 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 235 | `words` | `variant.browser.js` |  |
 | 192 | `answer` | `availability.js` | from March; then nearest. |
 | 175 | `item` | `bank-band.js` |  |
@@ -28,9 +28,9 @@ of file each thing is; this says what already does the job.
 | 129 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 126 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 120 | `next` | `dayopen.js` | the next thing to do — |
+| 116 | `again` | `signin-ui.js` |  |
 | 116 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
-| 115 | `again` | `signin-ui.js` |  |
 | 114 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 108 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 104 | `read` | `books-grant-asks.js` |  |
@@ -53,15 +53,15 @@ of file each thing is; this says what already does the job.
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 87 | `named` | `bank-rec-log.js` | W15-71: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
+| 83 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 83 | `failed` | `service.js` | what every catch answers: |
 | 82 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
-| 82 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 81 | `record` | `access-events.js` |  |
 | 80 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 79 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
+| 79 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 78 | `body` | `books-acting.js` | a write's body: |
 | 78 | `facts` | `bill-steps.js` | MY state_log — |
-| 78 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 77 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 77 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 76 | `shape` | `books-practice.js` | a client's practice row: |
@@ -171,6 +171,7 @@ of file each thing is; this says what already does the job.
 | 36 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 36 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 36 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
+| 36 | `chart` | `fx-rates.js` |  |
 | 36 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 36 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 35 | `kept` | `cb-lock.js` | a kept value, or null |
@@ -179,7 +180,6 @@ of file each thing is; this says what already does the job.
 | 35 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
 | 35 | `post` | `books-manual.js` | POST /events — |
 | 35 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
-| 35 | `chart` | `fx-rates.js` |  |
 | 35 | `governance` | `home-facts.js` |  |
 | 35 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 35 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |

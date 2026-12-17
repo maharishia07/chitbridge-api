@@ -66,8 +66,8 @@ const chart2 = applied(base, pl), own = (c) => chart2.find((x) => x.source_code 
 const lines = [['', 'Cash on hand', '1000.00', ''], ['610', 'Accounts Receivable', '300.00', ''], ['611', 'Accounts Receivables', '', '75.00'], ['860', 'Rounding', '', '5.00'], ['', 'Retained earnings', '', '1220.00']];
 const tb = tbPlan(lines.slice(), chart2), opened = (p) => p.rows.filter((r) => r.action === 'add').map((r) => [r.data.name, r.data.dr_minor, r.data.cr_minor]);
 eq(tb.refusal, null, 'D: the made-up file balances (Dr 1,300.00 = Cr 1,300.00)');
-eq(opened(tb).filter((r) => /Rounding|Receivables/.test(r[0])), [[own('611').name, 0, 7500], [own('860').name, 0, 500]], 'D: 860 opens 5.00 credit on its own ledger, 611 opens 75.00 credit');
-eq(tb.control.debtors_minor, 30000, 'D: 610 (the control) stays held, 300.00, for the bill-wise file');
+eq(opened(tb).filter((r) => /Rounding|Accounts Receivables/.test(r[0])), [[own('611').name, 0, 7500], [own('860').name, 0, 500]], 'D: 860 opens 5.00 credit on its own ledger, 611 opens 75.00 credit');
+eq(opened(tb).filter((r) => r[0] === 'Trade Receivables'), [['Trade Receivables', 30000, 0]], 'D: 610 (the control) opens its 300.00 on the owed-not-named ledger (MOVEIN-OPENING-CTRL-1217), none held in Suspense');
 eq(tb.rows.filter((r) => r.action === 'skip' && /profit-and-loss/.test(r.why || '')).length, 0, 'D: nothing of theirs is rolled into retained earnings as profit and loss');
 const byName = tbPlan(lines.map((l) => ['', l[1], l[2], l[3]]), chart2);
 eq(opened(byName).filter((r) => /Rounding/.test(r[0])), [[own('860').name, 0, 500]], 'D: the same file with NO codes finds their Rounding, not ours, by its plain name');

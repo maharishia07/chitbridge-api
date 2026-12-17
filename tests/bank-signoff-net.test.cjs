@@ -64,6 +64,7 @@ const db = { async query(sql, args) {
   if (/^\s*INSERT INTO bank_rec_log/.test(sql)) { rows.push({ args, sql }); return { rows: [{ seq: String(rows.length), kind: 'statement', period_to: args[4], tied: true }] }; }
   if (/FROM bank_rec_log\s+WHERE[\s\S]*period_to < \$3/.test(sql)) return { rows: SIGNED.filter((row) => row.period_to < args[2]).sort((x, y) => (x.period_to < y.period_to ? 1 : -1)).slice(0, 1) }; /* previousOf: strictly earlier, newest first */
   if (/FROM bank_rec_log WHERE .* file_hash = \$3/.test(sql)) return { rows: [] };
+  if (/FROM bank_statement_file/.test(sql)) return { rows: [] }; /* no statement file is kept in this fake shop: the closing check cannot tell (errcode-bank-1217: it now asks whatever the request says) */
   if (/FROM identities/.test(sql)) return { rows: [] };
   if (/FROM information_schema|pg_/.test(sql)) return { rows: [] };
   throw new Error('unexpected: ' + sql.slice(0, 90));
