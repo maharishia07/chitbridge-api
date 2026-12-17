@@ -1003,7 +1003,7 @@ router.patch(
          shop's pack first (the country read only when a number was sent). */
       const P = require('../lib/profile');
       const idFields = {};
-      if (req.body.gstn && (await require('../lib/tax-number-home').sendsOtherNumber(id, req.body.gstn))) return problem(req, res, { status: 422, ...contract.words.taxNumberAtCountrySetup() }); /* ABN-HOME */
+      if (req.body.gstn && (await require('../lib/tax-number-home').sendsOtherNumber(id, req.body.gstn, { fillEmpty: true }))) return problem(req, res, { status: 422, ...contract.words.taxNumberAtCountrySetup() }); /* ABN-HOME */
       if (req.body.address) idFields.address = req.body.address;
       const idSql = P.shopIdentitySql(idFields, 10);
       const locked = await writeProfileRow({ shop: id, body: req.body, userId, handler, currency: _cur, idSql });
