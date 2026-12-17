@@ -61,8 +61,8 @@ const call = (port, method, p, body) => new Promise((done) => {
   ok('Q2 FY27: the answer says GST-inclusive', (r.body.notes || []).some((n) => /GST-inclusive/.test(n)) && !(r.body.notes || []).some((n) => /^GST-exclusive/.test(n)), JSON.stringify(r.body.notes)); /* wave5: the basis line (RW2-04) may now NAME the earlier, exclusive periods; the answer's own basis must not be exclusive */
   ok('Q2 FY27: the ledgers behind G10 and G11 add to the box (split_ok)', box(r, 'G10').split_ok === true && box(r, 'G11').split_ok === true, JSON.stringify([box(r, 'G10').split_ok, box(r, 'G11').split_ok]));
   r = await q('GET', '/returns?period=2026-Q1&simpler=0');
-  ok('Q1 FY27 (Jul-Sep 2026, a return already shown): G10 stays 1,000.00 exclusive, G11 200.00', box(r, 'G10').amount_minor === 100000 && box(r, 'G11').amount_minor === 20000, JSON.stringify([box(r, 'G10'), box(r, 'G11')]));
-  ok('Q1 FY27 still says GST-exclusive', (r.body.notes || []).some((n) => /GST-exclusive/.test(n)), JSON.stringify(r.body.notes));
+  ok('Q1 FY27 (Jul-Sep 2026): from AU 1.0.13 G10 and G11 are inclusive in every period: G10 1,100.00, G11 220.00 (the 1 Oct 2026 exclusive row is withdrawn)', box(r, 'G10').amount_minor === 110000 && box(r, 'G11').amount_minor === 22000, JSON.stringify([box(r, 'G10'), box(r, 'G11')]));
+  ok('Q1 FY27 says GST-inclusive too', (r.body.notes || []).some((n) => /GST-inclusive/.test(n)), JSON.stringify(r.body.notes));
   srv.close();
   console.log(pass + ' checks, ' + fail + ' not met');
   process.exit(fail ? 1 : 0);
