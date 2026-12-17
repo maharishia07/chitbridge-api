@@ -6192,6 +6192,57 @@
                 },
                 "additionalProperties": false
               },
+              "asset_unread": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "by_hand": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "input_tax_minor": {
+                    "type": "number"
+                  },
+                  "output_tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "expense": {
+                "type": "object",
+                "properties": {
+                  "total_minor": {
+                    "type": "number"
+                  },
+                  "read_minor": {
+                    "type": "number"
+                  },
+                  "not_read_minor": {
+                    "type": "number"
+                  },
+                  "other_minor": {
+                    "type": "number"
+                  },
+                  "ties": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "settled_n": {
                 "type": "number"
               },

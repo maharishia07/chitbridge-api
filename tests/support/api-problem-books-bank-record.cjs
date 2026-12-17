@@ -21,6 +21,10 @@ const BANK_MARK_KEY = (key) => require(path.join(HERE, 'lib', 'bank-rec-log')).m
 const BANK_REOPEN_BODY = { account: '1510', reason: 'Signed before rule 4 with a 75.00 difference' };
 const BANK_REOPEN_URL = MOUNT + '/bank/statements/2/reopen';
 const BANK_REOPEN_REFUSES = (reason, code, status, more) => ({ brl: { accountIn: () => BANK_ACCOUNT }, reopen: { reopen: async () => { throw Object.assign(require(path.join(HERE, 'lib', 'bank-rec-signoff')).refuse(reason, code, status), more || {}); } } });
+const UNDO_URL = MOUNT + '/bank/statements/' + PARTY + '/undo';
+const UNDO_BODY = { entry_ids: [PARTY], reason: 'Wrong file' };
+const UNDO_READY = { schema: { hasTable: async () => true, hasColumn: async () => true } };
+const UNDO_REFUSES = (code, status) => ({ undo: { undo: async () => { throw require(path.join(HERE, 'lib', 'bank-statement-file')).refuse('The entries of this statement changed since you looked, so nothing was undone.', code, status); } } });
 const BANK_RECORD = [
   X('bank-marks-added', 'POST /api/books/bank/marks', 201, { body: { account: '1510', file_hash: 'abc123', marks: [{ act: 'accept', key: BANK_MARK.line_key, how: 'ledger', ledger: ['JV-1#0'] }] }, patch: { brl: { accountIn: () => BANK_ACCOUNT, appendMarks: async () => [BANK_MARK] } } }),
   X('bank-statement-signed', 'POST /api/books/bank/statements', 201, { body: { account: '1510', period_from: '2026-09-01', period_to: DAY, opening_minor: 100000, closing_bank_minor: 150000, closing_books_minor: 150000, difference_minor: 0, currency: 'INR', file_hash: 'abc123' }, patch: { brl: { accountIn: () => BANK_ACCOUNT, appendStatement: async () => BANK_STATEMENT } } }),
@@ -40,6 +44,17 @@ const BANK_RECORD = [
   X('bank-reopen-reason-missing', 'POST /api/books/bank/statements/:seq/reopen', 422, { url: BANK_REOPEN_URL, body: { account: '1510', reason: 'x' }, patch: { brl: { accountIn: () => BANK_ACCOUNT }, reopen: { reopen: async (db, e, account, seq, reason) => BANK_REOPEN_REASON(reason) } } }), /* the real reasonOf (3 to 500 characters) runs first in the write, before the stand-in database is asked */
   X('bank-reopen-before-migration', 'POST /api/books/bank/statements/:seq/reopen', 503, { url: BANK_REOPEN_URL, body: BANK_REOPEN_BODY, patch: { brl: { accountIn: () => BANK_ACCOUNT } } }), /* the real lib: no table in the stand-in database */
   X('bank-marks-reserved-key', 'POST /api/books/bank/marks', 422, { body: { account: '1510', marks: [{ act: 'note', key: 'reopen:2', text: 'x' }] }, patch: { brl: { accountIn: () => BANK_ACCOUNT, appendMarks: async (db, e, account, body) => BANK_MARK_KEY(body.marks[0].key) } } }), /* the real key test of lib/bank-rec-log (the prefix reopen: is the re-open door's own), run in front of the stand-in database */
+  /* Undo this statement (b942): the door answered in every status it declares; the rules run in tests/bank-statement-undo.realstack.cjs on a real database. inWorlds: the box's table and column exist, so an unknown or another shop's id reaches the real read and is the one 404 */
+  X('undo-statement-done', 'POST /api/books/bank/statements/:file_id/undo', 200, { url: UNDO_URL, body: UNDO_BODY, inWorlds: UNDO_READY, patch: { undo: { undo: async () => ({ ok: true, file_id: PARTY, reversed: [{ entry_no: 'JV-1', reversed_by: 'JV-2' }], words: 'Undone: 1 entry of oct.csv reversed. Nothing was deleted; each reversal is dated on the day of the entry it takes back.' }) } } }),
+  X('undo-statement-unknown', 'POST /api/books/bank/statements/:file_id/undo', 404, { url: UNDO_URL, body: UNDO_BODY, patch: UNDO_READY }),
+  X('undo-statement-list-changed', 'POST /api/books/bank/statements/:file_id/undo', 409, { url: UNDO_URL, body: UNDO_BODY, patch: UNDO_REFUSES('UNDO_LIST_CHANGED', 409) }),
+  X('undo-statement-reason-missing', 'POST /api/books/bank/statements/:file_id/undo', 422, { url: UNDO_URL, body: { entry_ids: [PARTY], reason: 'x' }, patch: { undo: { undo: async (db, e, id, input) => require(path.join(HERE, 'lib', 'bank-statement-undo')).inputOf(input) } } }), /* the real inputOf runs first, as the real undo does */
+  X('undo-statement-before-migration', 'POST /api/books/bank/statements/:file_id/undo', 503, { url: UNDO_URL, body: UNDO_BODY }), /* the real lib: no column in the stand-in database */
+  X('undo-dry-run-read', 'GET /api/books/bank/statements/:file_id/undo', 200, { url: UNDO_URL, inWorlds: UNDO_READY, patch: { undo: { dryRun: async () => ({ live: [{ entry_id: PARTY, entry_no: 'JV-1', date: DAY, total_minor: 2500, narration: 'Bank charge' }], not_linked: [{ entry_no: 'JV-3', why: 'before_undo' }], may: true, why: null }) } } }),
+  X('undo-dry-run-unknown', 'GET /api/books/bank/statements/:file_id/undo', 404, { url: UNDO_URL, patch: UNDO_READY }),
+  X('undo-statement-fails', 'POST /api/books/bank/statements/:file_id/undo', 500, { url: UNDO_URL, body: UNDO_BODY, patch: { undo: { undo: async () => { throw new Error('relation "x" does not exist -- SELECT secret FROM vault'); } } } }), /* a fault nobody named answers 500 INTERNAL and says nothing of its cause */
+  X('undo-dry-run-fails', 'GET /api/books/bank/statements/:file_id/undo', 500, { url: UNDO_URL, patch: { undo: { dryRun: async () => { throw new Error('relation "x" does not exist -- SELECT secret FROM vault'); } } } }),
+  X('undo-dry-run-before-migration', 'GET /api/books/bank/statements/:file_id/undo', 503, { url: UNDO_URL }),
   X('bank-log-date-not-a-day', 'GET /api/books/bank/log', 400, { url: MOUNT + '/bank/log?account=1510&from=not-a-day', patch: { brl: { accountIn: () => BANK_ACCOUNT } } })
 ];
 return { BANK_ACCOUNT, BANK_RECORD };
