@@ -3472,7 +3472,8 @@
                 "account_id",
                 "code",
                 "name",
-                "label"
+                "label",
+                "layout"
               ],
               "properties": {
                 "account_id": {
@@ -3486,6 +3487,12 @@
                 },
                 "label": {
                   "type": "string"
+                },
+                "layout": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
