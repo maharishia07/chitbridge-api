@@ -33,6 +33,7 @@
   "GET /api/books/bank/rail",
   "GET /api/books/bank/statement-files",
   "GET /api/books/bank/statement-files/:id/file",
+  "GET /api/books/bank/statements/:file_id/undo",
   "GET /api/books/bs",
   "GET /api/books/cashflow",
   "GET /api/books/cheques",
@@ -613,6 +614,19 @@
    },
    "100": {
     "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
+  "GET /api/books/bank/statements/:file_id/undo": {
+   "0": {
+    "trips": 3
+   },
+   "10": {
+    "trips": 3
+   },
+   "100": {
+    "trips": 3
    },
    "grows": false,
    "exercised": false

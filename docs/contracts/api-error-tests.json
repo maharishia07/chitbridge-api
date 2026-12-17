@@ -338,6 +338,13 @@
   500,
   503
  ],
+ "GET /api/books/bank/statements/:file_id/undo": [
+  401,
+  403,
+  404,
+  500,
+  503
+ ],
  "GET /api/books/bs": [
   400,
   401,
@@ -2154,6 +2161,15 @@
  ],
  "POST /api/books/bank/statements": [
   400,
+  401,
+  403,
+  404,
+  409,
+  422,
+  500,
+  503
+ ],
+ "POST /api/books/bank/statements/:file_id/undo": [
   401,
   403,
   404,
