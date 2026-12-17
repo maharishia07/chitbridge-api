@@ -1,7 +1,7 @@
 // @guard
 'use strict';
 /**
- * tests/g11-gst-free-1217.test.cjs — G11 counts GST-free and input-taxed purchases, on ROLE-LESS (moved-in or imported) ledgers too (AU pack 1.0.14, Athi 17 Dec 2026: "follow your recommendation on both G11 questions";
+ * tests/g11-gst-free-1217.test.cjs — G11 counts GST-free and input-taxed purchases, on ROLE-LESS (moved-in or imported) ledgers too (AU pack 1.0.13, Athi 17 Dec 2026: "follow your recommendation on both G11 questions";
  * spec docs/country/AU-G11-GST-FREE-PURCHASES-2026-12-17.md). Each line is decided by its tax code: the line's own `tax_rate` (journal_line.tax_rate: a rate = taxable, '0' = stated with no GST = GST-free or input-taxed,
  * null = no code). GST-free / input-taxed COUNT; no code = HELD and ASKED, never guessed. G10 / G11 are GST-INCLUSIVE for every period (the 1 Oct 2026 exclusive row is withdrawn).
  * HAND (AU, A$, period 2026-Q1 = Jul-Sep 2026; imported ledgers carry NO role; GST paid ledger 2210 role gst_paid):
@@ -19,12 +19,12 @@
  *   INCLUSIVE (every period): G11 = 1,330.00 + 95.00 = 1,425.00 · the same figure for 2025-Q2 (no exclusive row any more)
  *   EXPENSE TIE (carried totals, moved-in lines): all expense lines 1,000 - 50 + 500 + 200 + 300 + 120 = 2,070.00 = read 1,250.00 (C1, R1, F1) + not read 0 + other 820.00 (W1 500, M1 200, U1 120)
  * It goes red when: the tax_rate read is lost · wages with a 0.00 GST line count · an uncoded line is guessed · the excluded-group or asset line enters · the basis stays exclusive · the posted reader asks only for GST lines.
- * The pack under test is the adopted lib/reg-au (AU 1.0.14). Before the coordinator adopts engines 1.0.14 this file only says so and exits 0; set CB_G11_ENGINES=<engines>/src to run it against the engines checkout.
+ * The pack under test is the adopted lib/reg-au (AU 1.0.13). Engines 1.0.13 (v1.156.0) is adopted; CB_G11_ENGINES=<engines>/src runs it against another engines checkout.
  */
 const assert = require('assert'), path = require('path');
 const Store = require('../lib/books-store'), MovedIn = require('../lib/books-movedin-tax');
 const AU = process.env.CB_G11_ENGINES ? require(path.resolve(process.env.CB_G11_ENGINES, 'reg-au')) : require('../lib/reg-au');
-if (AU.version < '1.0.14') { console.log('g11-gst-free-1217: DORMANT, AU ' + AU.version + ' is adopted (needs engines 1.0.14); set CB_G11_ENGINES to run'); process.exit(0); }
+if (AU.version < '1.0.13') { console.log('g11-gst-free-1217: DORMANT, AU ' + AU.version + ' is adopted (needs engines 1.0.13); set CB_G11_ENGINES to run'); process.exit(0); }
 let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
 const GROUP = (key) => require('../lib/books-engines').groupCode(AU.groups.find((item) => item.code === key));

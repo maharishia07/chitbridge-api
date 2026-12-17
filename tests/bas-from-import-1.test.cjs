@@ -18,7 +18,7 @@ const assert = require('assert');
 const Store = require('../lib/books-store');
 const MovedIn = require('../lib/books-movedin-tax');
 const Ledger = require('../lib/move-in-ledger');
-const AU = require('../lib/reg-au');
+const AU = require('../lib/reg-au').previous.find((pack) => pack.version === '1.0.12') /* AU 1.0.12 as released: the gst_line row, exclusive before 1 Oct 2026; 1.0.13 reads GST-free by code (g11-gst-free-1217.test.cjs) */;
 let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
 const A = { bank: ['1100', 'bank', 'asset'], sales: ['4000', 'sales', 'income'], purch: ['5000', 'purchases', 'expense'], gst: ['2200', 'gst_collected', 'liability'], payg: ['2220', 'payg_withholding_payable', 'liability'], stock: ['1400', 'inventory', 'asset'], debt: ['1300', 'debtors', 'asset'] };

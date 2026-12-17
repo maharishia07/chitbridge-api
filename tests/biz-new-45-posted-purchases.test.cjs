@@ -13,7 +13,7 @@
  * It goes red when: readPostedPurchases is unwired · the creditors skip is lost · a GST row is put back a second time · the gross-profit rows are tagged by a second helper.
  */
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const Store = require('../lib/books-store'), MovedIn = require('../lib/books-movedin-tax'), AU = require('../lib/reg-au');
+const Store = require('../lib/books-store'), MovedIn = require('../lib/books-movedin-tax'), AU = require('../lib/reg-au').previous.find((pack) => pack.version === '1.0.12') /* AU 1.0.12 as released: the gst_line row, exclusive before 1 Oct 2026; 1.0.13 reads GST-free by code (g11-gst-free-1217.test.cjs) */;
 let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
 const GROUP = (key) => require('../lib/books-engines').groupCode(AU.groups.find((item) => item.code === key));
