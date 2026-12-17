@@ -51,7 +51,7 @@ test('the UAE pack asks its Emirate, its VAT period and its zone, in its own wor
   assert.ok(keys.includes('region') && keys.includes('period') && keys.includes('zone'), keys.join());
   assert.equal(A.asksOf(regulation.packFor('AE')).find((a) => a.key === 'region').label, 'Emirate');
   assert.equal(A.asksOf(regulation.packFor('AE')).find((a) => a.key === 'region').options.length, 7);
-  assert.deepEqual(A.asksOf(regulation.packFor('IN')), []);
+  assert.deepEqual(A.asksOf(regulation.packFor('IN')).map((a) => a.key), ['period']); /* IN pack 1.1.4: monthly or quarterly is asked */
 });
 test('saved once at setup, read back by the profile, the tax answer untouched', async () => {
   const out = await save(base({ particulars: { region: 'Dubai', period: '4', zone: 'no' } }));

@@ -1,4 +1,5 @@
 {
+ "lib/bank-answers.js": 1,
  "lib/books-engines.js": 3,
  "lib/books-pl-class.js": 1,
  "lib/books-practice.js": 4,
@@ -8,6 +9,7 @@
  "lib/books-tb-series.js": 1,
  "lib/dues-view.js": 1,
  "lib/ledger.js": 2,
+ "lib/move-in.js": 1,
  "lib/posting.js": 1,
  "routes/books.js": 1
 }

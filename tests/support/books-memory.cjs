@@ -111,6 +111,7 @@ function create() {
       return Array.from(out.values());
     },
     async taxOfEntriesWith(db, e, from, to, taxRole, roles) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let net = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => { const ls = T.lines.filter((l) => l.entry_id === h.entry_id); if (ls.some((l) => roles.indexOf(role(l)) >= 0)) ls.filter((l) => role(l) === taxRole).forEach((l) => { net += Number(l.dr_minor || 0) - Number(l.cr_minor || 0); }); }); return { net_minor: net }; }, async movedInLines(db, e, from, to, prefix) { return require('./books-memory-movedin.cjs').movedInLines(T, e, from, to, prefix); },
+    async postedPurchaseLines(db, e, from, to, prefix, inputRole, moneyRoles) { return require('./books-memory-movedin.cjs').postedPurchaseLines(T, e, from, to, prefix, inputRole, moneyRoles); },
     async taxOfEvents(db, e, from, to, taxRole, events) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let dr = 0, cr = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening && events.indexOf(x.event_type) >= 0).forEach((h) => { T.lines.filter((l) => l.entry_id === h.entry_id && role(l) === taxRole).forEach((l) => { dr += Number(l.dr_minor || 0); cr += Number(l.cr_minor || 0); }); }); return { dr_minor: dr, cr_minor: cr }; },
     async zeroRateSales(db, e, from, to, role, currency) {
       const day = (x) => String(x.posting_date).slice(0, 10);
@@ -575,4 +576,4 @@ const fakeDb = {
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };
-module.exports = { create, fakeDb, ZERO, ymd };
+require('./answered-setup.cjs')(fakeDb, 'IN'); /* the stand-in India shop has answered its setup, the filing period (IN pack 1.1.4) included; a test that wants it unanswered sets fakeDb.govRow = null */ module.exports = { create, fakeDb, ZERO, ymd };
