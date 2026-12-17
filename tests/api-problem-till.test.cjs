@@ -346,7 +346,7 @@ const EXTRAS = [
   X('shop-no-country', 'POST /api/till/shop', 400, { body: { gstin: '29AAAAA0000A1Z5' } }),
   X('shop-bad-gstin-in', 'POST /api/till/shop', 400, { body: { gstin: 'not a gstin' }, patch: [PARTY('IN')] }),
   X('shop-bad-gstin-checksum', 'POST /api/till/shop', 400, { body: { gstin: '29AAAAA0000A1Z0' }, patch: [PARTY('IN')] }),
-  X('shop-bad-tax-id-abroad', 'POST /api/till/shop', 400, { body: { gstin: '1' }, patch: [PARTY('AU')] }),
+  X('shop-bad-tax-id-abroad', 'POST /api/till/shop', 400, { body: { gstin: '1' }, patch: [PARTY('AU')] }), X('shop-other-number', 'POST /api/till/shop', 422, { fresh: true, body: { gstin: '29AAAAA0000A1Z5' }, patch: [PARTY('IN'), ['lib/tax-number-home.js', 'sendsOtherNumber', async () => true]] }),
   X('shop-write-breaks', 'POST /api/till/shop', 500, { body: { phone: '9876543210' }, patch: [['lib/profile.js', 'applyProfileMap', throwsLater]] }),
   X('catalogue-not-empty', 'POST /api/till/catalogue', 409, { body: { blueprint: 'veg' }, patch: [['lib/catalogue-write.js', 'countItems', async () => 3]] }),
   X('catalogue-no-valid-rows', 'POST /api/till/catalogue', 400, { body: { products: [{ colour: 'red' }] } }),
@@ -544,7 +544,7 @@ async function checkRoutes(port, scenarios, recording) {
     kit.checkProblemBody(check, label, answer);
     if (answer.json && answer.json.code) check(label + ': its code ' + answer.json.code + ' is registered with a shopkeeper sentence', registered.has(answer.json.code), answer.json.code);
     if (answer.status >= 500) check(label + ': a 5xx says nothing of its cause', !/party_secret|SELECT|vault|relation/.test(answer.text), answer.text);
-    else kit.checkLegacy(check, label, answer, kit.frozenOf(LEGACY_FILE, scenario.route, scenario.id));
+    else if (!scenario.fresh) kit.checkLegacy(check, label, answer, kit.frozenOf(LEGACY_FILE, scenario.route, scenario.id));
     if (scenario.said) check(label + ': ' + scenario.expect + ' "' + scenario.said + '"', answer.status === scenario.expect && answer.json && answer.json.message === scenario.said, answer.json);
   }
   return tested;

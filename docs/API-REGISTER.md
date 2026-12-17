@@ -176,19 +176,19 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/definitions | definitions | routes/definitions.js:84 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | no |
 | GET | /api/definitions/:id | definitions | routes/definitions.js:226 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/entities/constitutions | entities | routes/entities.js:242 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
-| GET | /api/entities/entitlements | entities | routes/entities.js:2315 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/entities/entitlements | entities | routes/entities.js:2307 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/entities/header | entities | routes/entities.js:360 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/entities/me | entities | routes/entities.js:389 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/entities/me/can-see-costs | entities | routes/entities.js:732 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/entities/mis | entities | routes/entities.js:1630 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/entities/mis | entities | routes/entities.js:1622 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/entities/policy | entities | routes/entities.js:329 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/entities/populations | entities | routes/entities.js:1513 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/entities/routing | entities | routes/entities.js:1375 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/entities/routing/preview | entities | routes/entities.js:1358 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/entities/populations | entities | routes/entities.js:1505 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/entities/routing | entities | routes/entities.js:1367 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/entities/routing/preview | entities | routes/entities.js:1350 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/entities/search | entities | routes/entities.js:277 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/entities/search/places | entities | routes/entities.js:295 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/entities/sides | entities | routes/entities.js:377 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/entities/usage | entities | routes/entities.js:1177 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/entities/usage | entities | routes/entities.js:1169 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/events/stats | events | routes/events.js:45 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/events/stream | events | routes/events.js:32 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | yes | yes | no | yes |
 | GET | /api/facts/:card | facts | routes/facts.js:47 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
@@ -212,8 +212,8 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/forms/:key | forms | routes/forms.js:41 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/forms/instances/:id | forms | routes/forms.js:77 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/forms/instances/all | forms | routes/forms.js:68 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/governance/ai-skills | governance | routes/governance.js:560 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/governance/ai-usage | governance | routes/governance.js:545 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/governance/ai-skills | governance | routes/governance.js:559 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/governance/ai-usage | governance | routes/governance.js:544 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/governance/boilerplate/:key | governance | routes/governance.js:207 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/governance/commerce-standards | governance | routes/governance.js:352 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/governance/country-setup | governance | routes/governance.js:486 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
@@ -225,9 +225,9 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | GET | /api/governance/profile/path | governance | routes/governance.js:464 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/governance/profile/readiness | governance | routes/governance.js:453 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/governance/readiness | governance | routes/governance.js:281 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/governance/readiness/:bridge_id | governance | routes/governance.js:579 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/governance/readiness/:bridge_id | governance | routes/governance.js:578 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/governance/source/:key | governance | routes/governance.js:266 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
-| GET | /api/governance/supplier-acceptance/:handle | governance | routes/governance.js:740 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
+| GET | /api/governance/supplier-acceptance/:handle | governance | routes/governance.js:739 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/governance/track-record | governance | routes/governance.js:315 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/governance/vault-schema | governance | routes/governance.js:403 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | yes |
 | GET | /api/identity/documents | identity-docs | routes/identity-docs.js:141 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | yes | no | no |
@@ -350,11 +350,11 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | PATCH | /api/counters/:id | counters | routes/counters.js:107 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/crm/followups | crm | routes/crm.js:434 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | yes | yes | yes | no | yes | no | yes |
 | PATCH | /api/crm/followups/:id | crm | routes/crm.js:418 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
-| PATCH | /api/entities/:id/erase | entities | routes/entities.js:1146 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
+| PATCH | /api/entities/:id/erase | entities | routes/entities.js:1138 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/entities/me/exposure | entities | routes/entities.js:704 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/entities/me/prefs/:kind | entities | routes/entities.js:697 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/entities/policy | entities | routes/entities.js:341 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
-| PATCH | /api/entities/profile | entities | routes/entities.js:843 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
+| PATCH | /api/entities/profile | entities | routes/entities.js:840 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/folders/:id | folders | routes/folders.js:278 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/folders/rules/:rule_id | folders | routes/folders.js:553 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PATCH | /api/products/:id | products | routes/products.js:1612 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | no | no | yes |
@@ -533,7 +533,7 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/definitions | definitions | routes/definitions.js:271 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/definitions/freeze | definitions | routes/definitions.js:524 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/entities/me/preview-token | entities | routes/entities.js:749 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | no | yes | no | yes | no | yes |
-| POST | /api/entities/populations | entities | routes/entities.js:1603 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/entities/populations | entities | routes/entities.js:1595 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/entities/register | entities | routes/entities.js:229 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
 | POST | /api/entities/verify | entities | routes/entities.js:231 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
 | POST | /api/events/ticket | events | routes/events.js:26 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
@@ -556,13 +556,13 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | POST | /api/forms/instances/:id/sign | forms | routes/forms.js:86 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/governance/ai-draft | governance | routes/governance.js:529 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | no | yes | no | yes | no | yes |
 | POST | /api/governance/boilerplate/:key/adopt | governance | routes/governance.js:222 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/governance/compliance | governance | routes/governance.js:622 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/governance/compliance | governance | routes/governance.js:621 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/governance/conformance | governance | routes/governance.js:193 | yes | yes | yes | yes | yes | yes | yes | exempt | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/governance/entities | governance | routes/governance.js:96 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/governance/entities/:id/reattest | governance | routes/governance.js:145 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/governance/source | governance | routes/governance.js:247 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/governance/supplier-acceptance | governance | routes/governance.js:698 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| POST | /api/governance/verify | governance | routes/governance.js:648 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/governance/supplier-acceptance | governance | routes/governance.js:697 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
+| POST | /api/governance/verify | governance | routes/governance.js:647 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/identity/documents/:scheme/code | identity-docs | routes/identity-docs.js:418 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/identity/documents/:scheme/verify | identity-docs | routes/identity-docs.js:438 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
 | POST | /api/integrations/:actor_id/approve | integrations | routes/integrations.js:593 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | yes | no | yes | yes | no | yes | no | yes |
@@ -720,8 +720,8 @@ The REPORTED columns (CAP-17 slice 1, columns 14 role_matrix (every route asked 
 | PUT | /api/chits/:chit_id/void | chits | routes/chits.js:6976 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
 | PUT | /api/connections/:id/respond | connections | routes/connections.js:120 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
 | PUT | /api/definitions/:id | definitions | routes/definitions.js:348 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | yes | no | yes |
-| PUT | /api/entities/populations/:code/desk | entities | routes/entities.js:1569 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
-| PUT | /api/entities/routing | entities | routes/entities.js:1486 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
+| PUT | /api/entities/populations/:code/desk | entities | routes/entities.js:1561 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
+| PUT | /api/entities/routing | entities | routes/entities.js:1478 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PUT | /api/folders/inventory/:code | folders | routes/folders.js:153 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
 | PUT | /api/governance/country-setup | governance | routes/governance.js:500 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | yes | no | no | yes |
 | PUT | /api/governance/profile | governance | routes/governance.js:380 | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | meets standard | yes | yes | no | no | yes | yes | no | no | no | yes |
@@ -2939,7 +2939,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **PATCH /api/entities/profile** · entities · cb-network · meets standard
 - does: Shop details to change (owner or an editor, and only the owner may change the tax number) -> we validate and save them, saying which rule failed -> the saved profile.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 409, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 409, 422, 500 · money n (derived)
 - effect: offline queueable · round trips 1 (wire 1; share app.html 1/109, cap-admin.js 1/119, cap-country.js 1/13) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): entity_schemas, identities · callers: app.html, cap-admin.js, cap-country.js, cap-network.js, cap-shop.js, core.js · actions: -
 
@@ -3575,7 +3575,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/integrations/profile** · integrations · cb-connect · meets standard
 - does: Shop profile fields read from their system, sent with a connector key -> we keep them with their source, refusing a different tax number -> the profile now held.
-- errors: 1 code(s) [INTEGRATION_BAD_REQUEST] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 1 code(s) [INTEGRATION_BAD_REQUEST] · statuses 400, 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 11 (wire null) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): identities · callers: - · actions: -
 
@@ -5139,7 +5139,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **POST /api/till/shop** · till · cb-counter · meets standard
 - does: Shop name, address, phone, e-mail or tax number in, a counter key or a shop sign-in -> we save only those listed fields and say what changed, refusing others with the reason -> the shop's details.
-- errors: 0 code(s) [-] · statuses 400, 401, 403, 500 · money n (derived)
+- errors: 0 code(s) [-] · statuses 400, 401, 403, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 2 (wire 5; share till.html 2/136) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): identities · writes (derived): identities · callers: till.html · actions: -
 

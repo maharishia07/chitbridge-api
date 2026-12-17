@@ -38,4 +38,45 @@ t('not registered, no number: clean, and the scheme is none', () => {
   assert.strictEqual(out.number, '');
 });
 t('a tax answer that is not an object is read as nothing said', () => assert.strictEqual(clean.cleanTax('IN', 'yes').registered, null));
+
+/* ABN-HOME (Athi, 16 Dec 2026): the business number has ONE home, Country setup. A pack whose number is identity, not registration (taxId.registers false: the AU ABN)
+   keeps a typed number WITHOUT making the shop registered; a GSTIN (registers true) is still the registration itself. Made-up ABN that passes the checksum. */
+const ABN = '12345679016';
+const merge = require('../lib/country-setup-merge').boundTo({ refuse_: (code, message, status) => Object.assign(new Error(message), { code, status }), registeredOf: (a) => (a === true ? true : a === false ? false : null), registrationOf: () => 'unknown' });
+t('AU: an ABN sent with no answer to "registered?" is kept, and registered stays null (never forced)', () => { const out = clean.cleanTax('AU', { number: '12 345 679 016' }); assert.strictEqual(out.number, ABN); assert.strictEqual(out.registered, null); });
+t('AU: an ABN sent with registered false is kept, registered stays false', () => { const out = clean.cleanTax('AU', { registered: false, number: ABN }); assert.strictEqual(out.number, ABN); assert.strictEqual(out.registered, false); });
+t('AU: a kept ABN with a wrong checksum is refused whether registered is null or false', () => { for (const reg of [null, false]) refused(() => clean.cleanTax('AU', { registered: reg, number: '12345679017' }), /check digits/); });
+t('IN: a GSTIN with registered false is still dropped (the number IS the registration); a GSTIN with no answer is still refused', () => {
+  assert.strictEqual(clean.cleanTax('IN', { registered: false, number: '27AAPFU0939F1ZV' }).number, '');
+  refused(() => clean.cleanTax('IN', { number: '27AAPFU0939F1ZV' }), /registered for tax/);
+});
+t('AU merge: "not registered" with a typed ABN stores the ABN; a null number keeps the held one; IN drops it', () => {
+  assert.strictEqual(merge.mergeTax_({ tax: {} }, { tax: { registered: false, number: ABN } }, 'AU').tax.number, ABN);
+  assert.strictEqual(merge.mergeTax_({ tax: { number: ABN } }, { tax: { registered: false, number: null } }, 'AU').tax.number, ABN);
+  assert.strictEqual(merge.mergeTax_({ tax: {} }, { tax: { registered: false, number: '27AAPFU0939F1ZV' } }, 'IN').tax.number, null);
+});
+/* ABN-HOME (cb-country): a number held under ANOTHER country is no number of the new one; ONE helper (heldNumberOf_) answers it for all three paths */
+const TRN = '100123456700003'; /* made-up 15-digit UAE number */
+const heldAE = { country: { code: 'AE' }, tax: { registered: true, number: TRN, scheme: 'regular' } };
+t('country change AE to AU, "not registered": the held TRN is not carried', () => assert.strictEqual(merge.mergeTax_(heldAE, { tax: { registered: false } }, 'AU').tax.number, null));
+t('country change AE to AU, registered with no number sent: the held TRN is not carried', () => assert.strictEqual(merge.mergeTax_(heldAE, { tax: { registered: true } }, 'AU').tax.number, null));
+t('country change AE to AU, no tax key: the held TRN is not carried into the new pack', () => assert.strictEqual(merge.mergeTax_(heldAE, {}, 'AU').tax.number, null));
+t('country change AE to AU: a typed made-up ABN is kept', () => assert.strictEqual(merge.mergeTax_(heldAE, { tax: { registered: false, number: ABN } }, 'AU').tax.number, ABN));
+t('same country: the held number is still carried when none is sent', () => {
+  assert.strictEqual(merge.mergeTax_({ country: { code: 'AU' }, tax: { number: ABN } }, { tax: { registered: false } }, 'AU').tax.number, ABN);
+  assert.strictEqual(merge.mergeTax_({ country: { code: 'AE' }, tax: { registered: true, number: TRN } }, { tax: { scheme: 'regular' } }, 'AE').tax.number, TRN);
+});
+t('the change log records a cleared or replaced business number (gstn row)', () => assert.ok(/\['gstn', \(current\.tax \|\| \{\}\)\.number, draft\.tax\.number\]/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'country-setup.js'), 'utf8'))));
+t('the GET carries tax_id_registers from the pack (AU false · IN true), read through the one reader', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'country-setup.js'), 'utf8');
+  assert.ok(/tax_id_registers: numberRegisters\(held\.country\)/.test(src));
+  const { numberRegisters } = require('../lib/tax-facts');
+  assert.strictEqual(numberRegisters('AU'), false); assert.strictEqual(numberRegisters('IN'), true); assert.strictEqual(numberRegisters('AE'), true);
+});
+t('ABN-HOME: the one compare lives in lib/tax-number-home (every door reads it)', () => {
+  const home = require('../lib/tax-number-home');
+  assert.strictEqual(typeof home.sendsOtherNumber, 'function'); assert.strictEqual(typeof home.vaultOverwritesNumber, 'function');
+  for (const door of ['routes/entities.js', 'routes/governance.js', 'routes/integrations.js', 'routes/till.js'])
+    assert.ok(/tax-number-home/.test(require('fs').readFileSync(require('path').join(__dirname, '..', door), 'utf8')), door + ' reads the one compare');
+});
 console.log('\n' + pass + ' checks');
