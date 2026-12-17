@@ -244,7 +244,8 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ACTION_NOT_FOR_YOU",
@@ -944,7 +945,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/payment"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ALREADY_REVERSED",
@@ -1650,7 +1652,8 @@
     "POST /api/crm/leads/import",
     "POST /api/crm/parties/:id/outcome",
     "POST /api/crm/parties/:id/stage"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BAD_LINE",
@@ -1959,7 +1962,8 @@
    "since": "2026-11-29",
    "raised_by": [
     "POST /api/books/preview"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "BANK_SIGNOFF_ALREADY_REOPENED",
@@ -2531,7 +2535,7 @@
   },
   {
    "code": "BOOKS_CLOSE_CHANGED",
-   "status": "200",
+   "status": "409",
    "title": "Figures changed",
    "shopkeeper": "The figures changed since you looked, so nothing was closed.",
    "hint": "Check the new figures, then confirm again.",
@@ -2547,7 +2551,7 @@
   },
   {
    "code": "BOOKS_CLOSE_ORDER",
-   "status": "200",
+   "status": "409",
    "title": "Earlier periods first",
    "shopkeeper": "Earlier tax periods are still open; they close first, oldest first.",
    "hint": "Check the list, then confirm to close them all.",
@@ -3201,7 +3205,8 @@
    "raised_by": [
     "PATCH /api/books-grants/:id",
     "POST /api/books-grants"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_GRANT_POSTING_NEEDED",
@@ -3234,7 +3239,8 @@
    "since": "2026-11-14",
    "raised_by": [
     "POST /api/books-grants"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_GRANT_PURPOSE_INVALID",
@@ -3523,7 +3529,8 @@
    "since": "2026-11-28",
    "raised_by": [
     "POST /api/books/setting"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_OFF",
@@ -3542,7 +3549,8 @@
     "POST /api/books/backfill",
     "POST /api/books/enable",
     "POST /api/books/move-in/import"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_OWNER_APPROVES_OFF",
@@ -4222,7 +4230,8 @@
    "since": "2026-12-10",
    "raised_by": [
     "GET /api/books/pl"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "B_CAPABILITY",
@@ -6213,7 +6222,8 @@
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CTP_ENVELOPE_REFUSED",
@@ -6471,7 +6481,8 @@
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CTP_PEER_KEY_UNREADABLE",
@@ -6573,7 +6584,8 @@
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CTP_SEARCH_TOO_SHORT",
@@ -6756,7 +6768,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -7271,7 +7286,8 @@
     "POST /api/books/preview",
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "DEBIT_NOTE_TOO_BIG",
@@ -7336,7 +7352,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "DEFINITIONS_NOT_MIGRATED",
@@ -7624,7 +7641,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/folders/inventory/:code"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "DUES_UNKNOWN",
@@ -7772,7 +7790,10 @@
    "since": "2026-10-23",
    "raised_by": [
     "PATCH /api/entities/me/prefs/:kind",
-    "PATCH /api/entities/policy"
+    "PATCH /api/entities/policy",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -7784,7 +7805,10 @@
    "owner_area": "entities",
    "since": "2026-10-23",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -7809,7 +7833,10 @@
    "since": "2026-10-23",
    "raised_by": [
     "PATCH /api/entities/me/prefs/:kind",
-    "PATCH /api/entities/policy"
+    "PATCH /api/entities/policy",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -7833,7 +7860,10 @@
    "owner_area": "entities",
    "since": "2026-10-23",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -10163,7 +10193,8 @@
     "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "INVALID_KEY_REQUEST",
@@ -10463,7 +10494,8 @@
     "POST /api/integrations/:actor_id/approve",
     "POST /api/integrations/books/skip",
     "PUT /api/integrations/streams"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "KEY_CANNOT_MANAGE_KEYS",
@@ -11130,7 +11162,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/recurring/:id/post"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "MARKS_CURSOR_INVALID",
@@ -11681,7 +11714,8 @@
     "PUT /api/connections/:id/respond",
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "MKT_NOT_MIGRATED",
@@ -12066,7 +12100,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "MONEY_NOT_COMPUTED",
@@ -13398,7 +13433,10 @@
     "GET /api/events/stats",
     "PATCH /api/entities/me/prefs/:kind",
     "POST /api/entities/populations",
-    "PUT /api/entities/populations/:code/desk"
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/entities/populations/:code/desk",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -13862,7 +13900,8 @@
     "POST /api/network-design/build",
     "POST /api/tax/compute",
     "PUT /api/governance/country-setup"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "NO_DEVICE",
@@ -14057,7 +14096,8 @@
     "POST /api/chits/send",
     "POST /api/till/price",
     "PUT /api/governance/country-setup"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "NO_NETWORK_KEY",
@@ -14098,7 +14138,8 @@
    "raised_by": [
     "GET /api/channels/outbound",
     "POST /api/crm/segments/:key/send"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "NO_PIN",
@@ -14145,7 +14186,10 @@
     "GET /api/events/stats",
     "PATCH /api/entities/me/prefs/:kind",
     "POST /api/entities/populations",
-    "PUT /api/entities/populations/:code/desk"
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/entities/populations/:code/desk",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -14381,7 +14425,8 @@
    "raised_by": [
     "GET /api/crm/segments",
     "GET /api/privacy/me"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "OPENING_NOT_BALANCED",
@@ -14602,7 +14647,8 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "OVERDUE",
@@ -14619,7 +14665,8 @@
    "raised_by": [
     "GET /api/crm/segments",
     "POST /api/crm/segments/:key/send"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "OVER_LIMIT",
@@ -15458,7 +15505,8 @@
    "since": "2026-11-14",
    "raised_by": [
     "GET /api/books/bank/log"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "PREVIEW_TOTAL_DIFFERS",
@@ -17667,7 +17715,8 @@
     "POST /api/books/payments/:id/propose",
     "POST /api/books/payments/preview",
     "POST /api/books/preview"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "SIGN_IN_FOR_MARKS",
@@ -18505,7 +18554,6 @@
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
     "PATCH /api/books/recurring/:id",
-    "PATCH /api/entities/profile",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/check",
@@ -18574,6 +18622,23 @@
    "since": "2026-11-21",
    "raised_by": [
     "POST /api/chits/send"
+   ]
+  },
+  {
+   "code": "TAX_NUMBER_AT_COUNTRY_SETUP",
+   "status": "422",
+   "title": "Tax number is set in Country setup",
+   "shopkeeper": "The business number is set in Country setup, not on this screen.",
+   "hint": "Open Country setup and change it there.",
+   "owner_area": "entities",
+   "since": "2026-12-16",
+   "raised_by": [
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/governance/conformance",
+    "POST /api/governance/verify",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19101,7 +19166,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19113,7 +19181,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19125,7 +19196,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19137,7 +19211,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19297,7 +19374,10 @@
    "owner_area": "entities",
    "since": "2026-10-23",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19309,7 +19389,10 @@
    "owner_area": "entities",
    "since": "2026-11-07",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19511,7 +19594,8 @@
     "PUT /api/connections/:id/respond",
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "YEAR_CLOSED",

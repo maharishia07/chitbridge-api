@@ -57,12 +57,13 @@ const mock = (relative, exported) => {
 const SHOP = { identity_id: 'e1', identity_type: 'entity', owner_scope: 'entity' };
 const CHIT = '11111111-2222-3333-4444-555555555555';
 const SECRET_SQL = 'relation "identities" does not exist -- SELECT secret FROM vault';
-const FRESH = { heldKit: false, realAuth: false, who: SHOP, asKey: false, scopes: ['connector'], dbFails: false, fsFails: false, packFails: false, policyFails: false, policyRefuses: false, profileFails: false, country: null, actor: null, kitRows: [], chits: [], since: null, handle: false, stockRows: [], flags: {}, profileValues: {} };
+const FRESH = { heldKit: false, realAuth: false, who: SHOP, asKey: false, scopes: ['connector'], dbFails: false, fsFails: false, packFails: false, policyFails: false, policyRefuses: false, profileFails: false, heldGstn: '', country: null, actor: null, kitRows: [], chits: [], since: null, handle: false, stockRows: [], flags: {}, profileValues: {} };
 const world = Object.assign({}, FRESH);
 
 /** the rows a statement gets: the shop's country, the connector actor to approve, and nothing for every update (so a chit is "not found") */
 function rowsFor(sql) {
   if (world.dbFails) throw new Error(SECRET_SQL);
+  if (/SELECT country, gstn FROM identities/.test(sql)) return { rows: [{ country: 'IN', gstn: world.heldGstn }], rowCount: 1 }; /* ABN-HOME: the number Country setup holds */
   if (/SELECT country FROM identities/.test(sql)) return { rows: world.country ? [{ country: world.country }] : [], rowCount: 1 };
   if (/MIN\(created_at\) AS t FROM identities/.test(sql)) return { rows: [{ t: world.since }], rowCount: 1 };
   if (/connector_type IS NOT NULL AND status = 'active'/.test(sql)) {
@@ -89,7 +90,7 @@ function installStubs() {
   const db = { query: async (sql) => rowsFor(sql), withTransaction: async (run) => run(client), withEntity: async (id, run) => run(client), readBatch: async () => [{ rows: [], rowCount: 0 }] };
   mock('db', db);
   mock('db/index', db);
-  mock('lib/policy', {
+  mock('lib/policy', Object.assign({}, require(path.join(API, 'lib', 'policy')), { /* the real module's other exports stay: lib/entities-contract (the 422 words of the home gate) reads them when it loads */
     get: async () => {
       if (world.policyFails) throw new Error(SECRET_SQL);
       return Object.assign({}, world.flags);
@@ -99,9 +100,10 @@ function installStubs() {
       if (world.policyRefuses) throw Object.assign(new Error('Unknown or invalid policy flag: stream_owner'), { status: 400 });
       return patch;
     }
-  });
+  }));
   mock('lib/api-keys', { listOf: async () => [], setEnrol: async () => ({}), mint: async () => ({ key: 'k', name: 'n', last4: '0000' }) });
   mock('lib/profile', {
+    taxIdNormal: require(path.join(API, 'lib', 'profile')).taxIdNormal,
     profileValues: async () => {
       if (world.profileFails) throw new Error(SECRET_SQL);
       return world.profileValues;
@@ -196,6 +198,7 @@ const SCENARIOS = [
   { id: 'profile-no-token', route: 'POST /api/integrations/profile', status: 401, setup: { realAuth: true }, body: {}, inherited: true },
   { id: 'profile-wrong-scope', route: 'POST /api/integrations/profile', status: 403, setup: { asKey: true, scopes: ['offers'] }, body: {}, inherited: true },
   { id: 'profile-no-fields', route: 'POST /api/integrations/profile', status: 400, body: { fields: { colour: 'red' } } },
+  { id: 'profile-other-number', route: 'POST /api/integrations/profile', status: 422, setup: { heldGstn: '27ZZZCQ4821K1ZJ' }, body: { fields: { gstin: '29ABCDE1234F1Z5' } }, fresh: true }, /* ABN-HOME: the number has one home, Country setup */
   { id: 'profile-fails', route: 'POST /api/integrations/profile', status: 500, setup: { profileFails: true }, body: { fields: { gstin: '29ABCDE1234F1Z5' } } }
 ];
 
