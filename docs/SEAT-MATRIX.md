@@ -102,7 +102,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `GET /depreciation/schedule` | The depreciation to a day per asset and class, posting nothing | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /depreciation/run` | Post the depreciation to a day (a month end; the year end when left out) from the register | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /closing-stock` | Post the closing stock, by hand or valued from the stock ledger | yes | - | - | - | - | - | (contract) owner > on |
-| `POST /gst/close` | Close the GST month: utilise the credit and show what is payable; a pack that closes in order asks first (needs_confirm), then sweep:true with through:<period> closes the earlier open periods oldest first | yes | - | - | - | - | - | (contract) owner > on |
+| `POST /gst/close` | Close the GST month: utilise the credit and show what is payable; a pack that closes in order asks first (409 BOOKS_CLOSE_ORDER with the list), then sweep:true with through:<period> closes the earlier open periods oldest first | yes | - | - | - | - | - | (contract) owner > on |
 | `POST /gst/pay` | Record the GST payment for a month | yes | - | - | - | - | - | (contract) owner > on |
 | `GET /returns` | The shop's own tax return read from the books for one period | yes | yes | - | - | reads | reads | auth > moneyReader > on |
 | `POST /loans` | Take a loan | yes | - | - | - | - | - | (contract) owner > on |

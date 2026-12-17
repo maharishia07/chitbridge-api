@@ -24,12 +24,12 @@ of file each thing is; this says what already does the job.
 | 130 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 130 | `pack` | `books-store-packs.js` |  |
 | 130 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
-| 127 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 123 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 128 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
+| 124 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 123 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 118 | `next` | `dayopen.js` | the next thing to do — |
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
-| 114 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 115 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 113 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 113 | `again` | `signin-ui.js` |  |
 | 107 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
@@ -57,10 +57,10 @@ of file each thing is; this says what already does the job.
 | 80 | `record` | `access-events.js` |  |
 | 80 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 79 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
+| 77 | `body` | `books-acting.js` | a write's body: |
 | 77 | `facts` | `bill-steps.js` | MY state_log — |
 | 77 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 77 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
-| 76 | `body` | `books-acting.js` | a write's body: |
 | 76 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 76 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 75 | `shape` | `books-practice.js` | a client's practice row: |
@@ -187,13 +187,13 @@ of file each thing is; this says what already does the job.
 | 33 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 33 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 32 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
+| 32 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 32 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 32 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 32 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 31 | `side` | `books-grant-reports.js` |  |
-| 31 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 31 | `shows` | `edition.js` |  |
 | 31 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 31 | `currency` | `ui-money.js` | the currency a money field uses: |
