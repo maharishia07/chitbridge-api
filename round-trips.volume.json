@@ -29,6 +29,7 @@
   "GET /api/books/assets/:id/missed-years",
   "GET /api/books/attention",
   "GET /api/books/backfill",
+  "GET /api/books/bank/answers",
   "GET /api/books/bank/log",
   "GET /api/books/bank/rail",
   "GET /api/books/bank/statement-files",
@@ -554,6 +555,19 @@
    "exercised": false
   },
   "GET /api/books/backfill": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
+  "GET /api/books/bank/answers": {
    "0": {
     "trips": 1
    },
