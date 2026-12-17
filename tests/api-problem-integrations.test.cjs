@@ -198,7 +198,7 @@ const SCENARIOS = [
   { id: 'profile-no-token', route: 'POST /api/integrations/profile', status: 401, setup: { realAuth: true }, body: {}, inherited: true },
   { id: 'profile-wrong-scope', route: 'POST /api/integrations/profile', status: 403, setup: { asKey: true, scopes: ['offers'] }, body: {}, inherited: true },
   { id: 'profile-no-fields', route: 'POST /api/integrations/profile', status: 400, body: { fields: { colour: 'red' } } },
-  { id: 'profile-other-number', route: 'POST /api/integrations/profile', status: 422, setup: { heldGstn: '27AAPFU0939F1ZV' }, body: { fields: { gstin: '29ABCDE1234F1Z5' } } }, /* ABN-HOME: the number has one home, Country setup */
+  { id: 'profile-other-number', route: 'POST /api/integrations/profile', status: 422, setup: { heldGstn: '27ZZZCQ4821K1ZJ' }, body: { fields: { gstin: '29ABCDE1234F1Z5' } } }, /* ABN-HOME: the number has one home, Country setup */
   { id: 'profile-fails', route: 'POST /api/integrations/profile', status: 500, setup: { profileFails: true }, body: { fields: { gstin: '29ABCDE1234F1Z5' } } }
 ];
 
