@@ -159,21 +159,22 @@ t('⭐ Xero trial balance: "Sales (200)" finds the ledger by THEIR code; amounts
   const pl = planAU('trial_balance', { source: 'xero', currency: 'AUD', as_at: '2026-07-01', rows: rowsOf('trial_balance', 'xero-tb.csv'), world: MOVED() });
   assert.strictEqual(pl.refusal, null, pl.refusal);
   const bank = byLine(pl, 2); assert.strictEqual(bank.action, 'add'); assert.deepStrictEqual([bank.data.code, bank.data.dr_minor, bank.data.cr_minor], ['1510', 1523050, 0]);
-  const ar = byLine(pl, 3); assert.strictEqual(ar.action, 'skip'); assert.ok(/Customers balance A\$4,400\.00 arrives bill-wise from the open invoices file/.test(ar.why), ar.why);
-  const ap = byLine(pl, 5); assert.ok(/Suppliers balance A\$2,200\.00 arrives bill-wise/.test(ap.why), ap.why);
+  /* MOVEIN-OPENING-CTRL-1217: a control line has no party in a trial balance, so it opens on the side's "owed, not named" ledger (made at apply), never in Suspense */
+  const ar = byLine(pl, 3); assert.strictEqual(ar.action, 'add'); assert.deepStrictEqual([ar.data.name, ar.data.unnamed_new, ar.data.dr_minor, ar.data.cr_minor], ['Trade Receivables', true, 440000, 0]);
+  const ap = byLine(pl, 5); assert.deepStrictEqual([ap.data.name, ap.data.dr_minor, ap.data.cr_minor], ['Trade Payables', 0, 220000]);
   const gst = byLine(pl, 6); assert.deepStrictEqual([gst.data.code, gst.data.cr_minor], ['2200', 73050]);
   /* MOVEIN-BAS-1217 (E): the profit-and-loss line Sales (200) is the year's result, not an opening line: it rolls into Retained Earnings (960 = 3900), 25,700.00 + 12,000.00 */
   const sales = byLine(pl, 9); assert.deepStrictEqual([sales.action, sales.data.rolled_minor], ['skip', -1200000]); assert.ok(/rolls into Retained earnings/.test(sales.why), sales.why);
   const retained = byLine(pl, 8); assert.deepStrictEqual([retained.data.code, retained.data.cr_minor], ['3900', 3770000]);
   const unk = byLine(pl, 12); assert.strictEqual(unk.action, 'skip'); assert.ok(/No ledger named "Unknown Ledger" \(Xero code 777\)/.test(unk.why), unk.why);
   assert.strictEqual(byLine(pl, 13).action, 'skip'); assert.ok(/total row/i.test(byLine(pl, 13).why));
-  assert.deepStrictEqual(pl.totals, { dr_minor: 4063050, cr_minor: 4063050 }); assert.deepStrictEqual(pl.control, { debtors_minor: 440000, creditors_minor: -220000 });
+  assert.deepStrictEqual(pl.totals, { dr_minor: 4063050, cr_minor: 4063050 }); assert.deepStrictEqual(pl.control, { debtors_minor: 0, creditors_minor: 0 });
   /* AI-F-03: the plan no longer sums Suspense itself (6,600.00 was wrong: it added the two controls); the figure comes from the engine, the unknown ledger is listed with its amount */
   assert.deepStrictEqual(pl.notes.filter((n) => !/rolled into Retained/.test(n)), [], 'the pure plan says no Suspense figure');
   assert.deepStrictEqual(unk.data, { unmoved_minor: 350000 });
-  const said = MI.suspenseNote(-570000, pl, 'AUD', false)[0];
-  assert.strictEqual(said, 'Suspense will hold A$5,700.00 debit. A$2,200.00 debit of it clears when the open invoices and bills are moved in. This stays until you move it: Unknown Ledger A$3,500.00 debit (not moved in). Add the ledger under Shop ledgers, then move the amount from Suspense to it with a journal.');
-  assert.ok(MI.suspenseNote(-570000, pl, "AUD", true)[0].startsWith("Suspense holds A$5,700.00 debit."));
+  const said = MI.suspenseNote(-350000, pl, 'AUD', false)[0];
+  assert.strictEqual(said, 'Suspense will hold A$3,500.00 debit. This stays until you move it: Unknown Ledger A$3,500.00 debit (not moved in). Add the ledger under Shop ledgers, then move the amount from Suspense to it with a journal.');
+  assert.ok(MI.suspenseNote(-350000, pl, "AUD", true)[0].startsWith("Suspense holds A$3,500.00 debit."));
 });
 t('⭐ an UNBALANCED trial balance is refused with the sentence (and the rows still say what they would have done)', () => {
   const pl = planAU('trial_balance', { source: 'xero', currency: 'AUD', rows: rowsOf('trial_balance', 'xero-tb-unbalanced.csv'), world: MOVED() });
@@ -245,14 +246,14 @@ t('dates and money: the readers refuse rather than guess', () => {
     const previewed = await MI.previewSuspense(X.db, SHOP, pl, { world: w, as_at: '2026-07-01', currency: 'AUD', by: 'u1' });
     const out = await MI.apply(X.db, SHOP, pl, { world: w, setting, by: 'u1', as_at: '2026-07-01', currency: 'AUD' });
     assert.ok(out.entry && out.entry.entry_no, JSON.stringify(out.entry));
-    assert.ok(previewed[0].startsWith('Suspense will hold A$5,700.00 debit.') && previewed[0].includes('Unknown Ledger A$3,500.00 debit (not moved in)'), String(previewed[0]));
+    assert.ok(previewed[0].startsWith('Suspense will hold A$3,500.00 debit.') && previewed[0].includes('Unknown Ledger A$3,500.00 debit (not moved in)'), String(previewed[0]));
     const said = out.notes.find((n) => n.startsWith('Suspense holds')); /* MOVEIN-BAS-1217 (E): the rolled-profit-and-loss note rides first */
-    assert.ok(said.startsWith('Suspense holds A$5,700.00 debit.') && said.replace('holds', 'will hold') === previewed[0], said);
+    assert.ok(said.startsWith('Suspense holds A$3,500.00 debit.') && said.replace('holds', 'will hold') === previewed[0], said);
     assert.ok(out.notes.some((n) => /rolled into Retained earnings/.test(n)), out.notes.join(' | '));
     /* posted: bank 15230.50 + inventory 8000 + drawings 1000 + COGS 7000 + advertising 1500 = 32730.50 Dr; GST (by the name their system gives the control, codes not kept before b302) 730.50 + retained 25700 + sales 12000 = 38430.50 Cr
        → Suspense carries the 5700 difference: the 2200 net the AR/AP rows would have added (4400 Dr − 2200 Cr) plus the unknown ledger's 3500 Dr */
-    assert.strictEqual(out.entry.suspense_minor, -(3843050 - 3273050), 'suspense = the credit side\'s excess, in cents: ' + out.entry.suspense_minor);
-    assert.strictEqual(out.added, 5); assert.strictEqual(out.skipped, 7); /* 8 added and 4 skipped before MOVEIN-BAS-1217 (E): Sales, Cost of Goods Sold and Advertising now roll into Retained Earnings instead of opening as lines */
+    assert.strictEqual(out.entry.suspense_minor, -350000, 'MOVEIN-OPENING-CTRL-1217: only the unknown ledger 3,500.00 is left (the 4,400.00 Dr / 2,200.00 Cr control lines opened on Trade Receivables / Trade Payables); suspense = the credit side\'s excess, in cents: ' + out.entry.suspense_minor);
+    assert.strictEqual(out.added, 7); assert.strictEqual(out.skipped, 5); /* 8 added and 4 skipped before MOVEIN-BAS-1217 (E): Sales, Cost of Goods Sold and Advertising now roll into Retained Earnings instead of opening as lines */
     const again = await MI.apply(X.db, SHOP, planAU('trial_balance', { source: 'xero', currency: 'AUD', as_at: '2026-07-01', rows: rowsOf('trial_balance', 'xero-tb.csv'), world: await MI.world(X.db, SHOP, 'trial_balance', setting) }), { world: w, setting, by: 'u1', as_at: '2026-07-01', currency: 'AUD' });
     assert.strictEqual(again.entry.duplicate, true); assert.strictEqual(again.added, 0);
   });
@@ -278,6 +279,10 @@ t('dates and money: the readers refuse rather than guess', () => {
     const items = X.T.items.filter((i) => i.entity_id === SHOP || i.owner === SHOP || true);
     assert.ok(items.some((i) => i.against_ref === 'INV-0041' && i.kind === 'opening_balance' && i.due_date === '2026-07-15' && i.amount_minor === 330000), 'a bill-wise party item with its due date: ' + JSON.stringify(items.slice(0, 2)));
     assert.ok(items.some((i) => i.against_ref === 'CN-0002' && i.amount_minor === -22000), 'the credit note is a negative item');
+    /* MOVEIN-OPENING-CTRL-1217: the named invoices (3,300.00 + 1,100.00 - 220.00 = 4,180.00) moved OUT of Trade Receivables (4,400.00 from the trial balance): 220.00 stays there, Customers + Trade Receivables = the 4,400.00 their trial balance shows, nothing counted twice, Suspense still only the unknown ledger */
+    const tb = (await X.B.trialBalance(X.db, SHOP, '2026-07-01')).rows, net = (name) => { const r = tb.find((x) => x.name === name || x.code === name); return r ? (r.debit_minor || 0) - (r.credit_minor || 0) : 0; };
+    assert.strictEqual(net('Trade Receivables'), 22000, 'the not-named balance left: ' + JSON.stringify(tb.filter((x) => /Trade|Customers|Suspense/.test(x.name))));
+    assert.strictEqual(net('Trade Receivables') + tb.filter((x) => x.role === 'debtors' || /^Customers/.test(x.name)).reduce((m, r) => m + (r.debit_minor || 0) - (r.credit_minor || 0), 0), 440000, 'control + not-named = their 4,400.00');
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
