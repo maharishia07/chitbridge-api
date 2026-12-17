@@ -19702,7 +19702,6 @@
     "POST /api/actors",
     "POST /api/actors/:id/otp",
     "POST /api/books-actions",
-    "POST /api/books/bank/statement-files",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
