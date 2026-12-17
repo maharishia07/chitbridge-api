@@ -9,9 +9,9 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 273 | `rows` | `crm.js` | still in them: |
+| 274 | `rows` | `crm.js` | still in them: |
 | 265 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 240 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 241 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 235 | `words` | `variant.browser.js` |  |
 | 192 | `answer` | `availability.js` | from March; then nearest. |
 | 175 | `item` | `bank-band.js` |  |

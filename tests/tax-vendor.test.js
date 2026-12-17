@@ -94,7 +94,8 @@ it('the rate a product carries is resolved the same on both sides', () => {
    determine() above still agreed, and Country Lab drew a chart without 4260 fx_gain_loss. So the packs themselves are compared:
    every registered country, every member (a function by its source), and the tax packs. */
 const regulation = require('../lib/regulation.js'), taxPacks = require('../lib/tax-packs.js');
-const canon = (o) => JSON.stringify(o, (k, v) => (typeof v === 'function' ? 'fn:' + String(v) : v));
+/* a pack's `previous` copies are left out of the one string (each held every older version again, so the text doubled with every pack version and overflowed at AU 1.0.14); they are compared one by one below */
+const canon = (o) => JSON.stringify(o, (k, v) => (k === 'previous' && Array.isArray(v) ? v.map((old) => old.version) : typeof v === 'function' ? 'fn:' + String(v) : v));
 
 it('the web registers the same country packs as the server, each member equal (the chart, its ledgers, pack.fx …)', () => {
   const web = W.CBRegulation;
@@ -105,6 +106,10 @@ it('the web registers the same country packs as the server, each member equal (t
     const a = regulation.packFor(p.id), b = web.packFor(p.id);
     const differ = Object.keys(Object.assign({}, a, b)).filter((k) => canon(a[k]) !== canon(b[k]));
     assert.deepStrictEqual(differ, [], p.id + ': the web pack differs from the server\'s in ' + differ.join(', ') + ' — the two pin different reg-* releases (engines.lock.json)');
+    (a.previous || []).forEach((old, at) => {
+      const was = Object.assign({}, old, { previous: null }), there = Object.assign({}, (b.previous || [])[at], { previous: null });
+      assert.strictEqual(canon(was), canon(there), p.id + ' ' + old.version + ': a released version differs between the web and the server');
+    });
   }
 });
 
