@@ -46,11 +46,11 @@ of file each thing is; this says what already does the job.
 | 91 | `host` | `cap-books-where.js` | the report's own body |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
-| 90 | `account` | `home-facts.js` | OMITTED: |
 | 89 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 89 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 89 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
+| 89 | `account` | `home-facts.js` | OMITTED: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 84 | `named` | `bank-rec-log.js` | W15-71: |
 | 82 | `failed` | `service.js` | what every catch answers: |
@@ -58,13 +58,13 @@ of file each thing is; this says what already does the job.
 | 80 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 79 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 78 | `body` | `books-acting.js` | a write's body: |
+| 78 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 77 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 77 | `facts` | `bill-steps.js` | MY state_log — |
 | 77 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
-| 77 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 76 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
+| 76 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 76 | `shape` | `books-practice.js` | a client's practice row: |
-| 75 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 74 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
 | 73 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 73 | `view` | `books-payables.js` | group: |
