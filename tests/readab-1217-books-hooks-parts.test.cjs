@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/readab-1217-books-hooks-parts.test.cjs — the unit evidence (DISCIPLINES §7) for the two part files split out of lib/books-hooks.js:
  * lib/books-hooks-receipt.js (a counter receipt's own waits) and lib/books-hooks-reverse.js (taking a posting back).
