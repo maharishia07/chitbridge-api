@@ -24,6 +24,7 @@ const BSF = require(path.join(API, 'lib', 'bank-statement-file.js'));
 const storage = require(path.join(API, 'lib', 'storage.js'));
 const schema = require(path.join(API, 'lib', 'schema.js'));
 const profile = require(path.join(API, 'lib', 'profile.js'));
+const Held = require(path.join(API, 'lib', 'bank-account-held.js'));
 
 const BOOK_A = '33333333-3333-4333-8333-33333333333a';
 const BOOK_B = '33333333-3333-4333-8333-33333333333b';
@@ -127,6 +128,24 @@ const refused = (err) => err.statementBox === true && err.code === 'ACCOUNT_NOT_
     const wrapped = async (entity, fn) => fn({ query: async (sql, params) => { if (/INSERT INTO access_events/.test(sql)) throw Object.assign(new Error('42P01'), { code: '42P01' }); return { rows: [{ display_name: 'Wattle Plumbing' }] }; } });
     await assert.rejects(BSF.add(wrapped, BOOK_B, ACCOUNT, 'AUD', body(TEXT_A), seat()), refused);
     void was;
+  });
+
+  await t('the vault reader: only a bank section's account-tagged rows count, each last four once, never a full number', async () => {
+    const vault = { sections: [{ type: 'bank', rows: [{ tag: 'account_no', value: '062-000 1111' }, { tag: 'account_no', value: '9991111' }, { tag: 'ifsc', value: 'ABCD0001234' }, { value: 'untagged 5555' }] }, { type: 'identity', rows: [{ tag: 'account_no', value: '7777' }] }] };
+    assert.deepStrictEqual(Held.heldOf(vault), [{ tail: '1111' }]);
+    assert.deepStrictEqual(Held.heldOf(null), []);
+    assert.strictEqual(Held.masked(Held.tailOf('12345671111')), '****1111');
+  });
+
+  await t('FAIL CLOSED: a vault that cannot be read is no keep (the door throws, nothing is stored)', async () => {
+    const was = profile.getVault;
+    profile.getVault = async () => { throw new Error('vault down'); };
+    try {
+      const shop = fakeShop();
+      await assert.rejects(BSF.add(shop.withEntity, BOOK_B, ACCOUNT, 'AUD', body(TEXT_A), seat()), /vault down/);
+      assert.strictEqual(shop.inserted.length, 0);
+      assert.strictEqual(shop.put.length, 0);
+    } finally { profile.getVault = was; }
   });
 
   console.log(fail ? '\n' + fail + ' FAILED' : '\nall ok');
