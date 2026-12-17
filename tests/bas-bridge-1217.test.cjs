@@ -5,6 +5,8 @@
  * HAND (AUD, shop cfausasd-shop, entries read BEFORE the return): Q1 books 94,932 collected - 83,511 paid = 114.21 (11,421 minor). On cash: GST on 23,000 of receipts 2,091 + walk-in 71,500 = 735.91 collected;
  *   bills unpaid 74,256 and three direct expenses 9,255 with no tax invoice held, so 1B = 0 → BAS 735.91.   Q1: 11,421 - 21,341 (sales unpaid) + 74,256 (bills unpaid) + 9,255 (credit waiting) = 73,591.
  *   Q2: books 4,047 - 191 = 38.56 (3,856); sales unpaid falls 21,341 → 21,127 (+214), bills unpaid-or-waiting falls 83,511 → 74,969 (-8,542), waiting unchanged (0): 3,856 + 214 - 8,542 = -4,472.
+ * Q2 ALLOCATIONS (read from the party statements: payments clear the OLDEST invoice first): 44,520 paid 19,400 of the 20 Aug invoice and 25,120 of the 4 Sep invoice, so the 24 Oct invoice stays unpaid. Engine share = round half up of GST x paid / gross, cumulative per document
+ *   (reg-au-v106.js share_): 20 Aug 3,855 x 42,400/42,400 less 2,091 = 1,764; 4 Sep 19,364 x 25,120/213,000 = 2,283.6 -> 2,284; 29 Sep 213 (1,300+600+440 = all of 2,340) = 213; 1A = 4,261, 1B 8,733, BAS -4,472. Pending end of Q2 = 17,080 + 4,047 = 21,127.
  * A wrong BAS figure must show as unexplained (ties false), never be forced to tie.
  * MIN unit-per-rule · MIN refusal-path · MIN fail-closed
  * OWNER cb-accounting · CALLS lib/books-return-bridge.js (booksNetOf · bridgeOf) · lib/books-credit-waits.js (waitingAt) · lib/books-return-tax-basis.js
