@@ -31,10 +31,9 @@ t('the SQL reads the tax line on the bound pack roles, groups by the rate, and s
   assert.ok(!/ILIKE|LIKE '%(gst|tax|vat)/i.test(sql), 'never by an account name');
   assert.ok(/\) = 1/.test(sql) && /oa\.nature IN \('expense', 'income'\)/.test(sql));
 });
-t('the route hands the roles from the shop pack, and the books router passes packOf', () => {
-  const route = fs.readFileSync(path.join(__dirname, '..', 'lib', 'bank-answers-route.js'), 'utf8'), books = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  assert.ok(/Answers\.answersRead\(handle, e, account, OtherSide\.taxRolesOf\(deps\.packOf\(req\)\)\)/.test(route));
-  assert.ok(/bank-answers-route'\)\(router, \{[^}]*packOf: \(req\) => B\.packOf\(req\.books\)/.test(books));
+t('the route hands the roles from the shop pack (the books lib\'s one packOf)', () => {
+  const route = fs.readFileSync(path.join(__dirname, '..', 'lib', 'bank-answers-route.js'), 'utf8');
+  assert.ok(/Answers\.answersRead\(handle, e, account, OtherSide\.taxRolesOf\(require\('\.\/books'\)\.packOf\(req\.books\)\)\)/.test(route));
 });
 t('Undo line then add again: the derived reference -1005 is the SAME line (place 5), and the feed names live entries only', () => {
   const R = require('../lib/bank-source-ref'), fp = '0123456789abcdef01234567';
@@ -52,4 +51,4 @@ t('Undo line then add again: the derived reference -1005 is the SAME line (place
   await A.answersRead({ query: async (sql, params) => { seen = params; return { rows: [] }; } }, 'e1', { account_id: 'a1' });
   assert.deepStrictEqual(seen[2], []);
   pass++; console.log('  ok  answersRead binds the entity, the account and the roles (an empty list when the pack has none)');
-})().then(() => console.log(pass + ' passed'), (failure) => { console.error(failure); process.exit(1); });
+})().then(() => console.log(pass + ' passed'), (failure) => { console.error(failure); process.exitCode = 1; });
