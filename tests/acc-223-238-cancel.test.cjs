@@ -429,7 +429,7 @@ const COUNTRY = {
   /* ── one path: no second reversal beside takeBackRefused ── */
   {
     const fs = require('fs');
-    const hooks = fs.readFileSync(path.join(H.API, 'lib', 'books-hooks.js'), 'utf8'), move = fs.readFileSync(path.join(H.API, 'lib', 'chit-move.js'), 'utf8');
+    const hooks = ['books-hooks.js', 'books-hooks-reverse.js'].map((part) => fs.readFileSync(path.join(H.API, 'lib', part), 'utf8')).join('\n'), move = fs.readFileSync(path.join(H.API, 'lib', 'chit-move.js'), 'utf8');
     ok('ONE PATH · chit-move reaches the books only through takeBackCancelled (no chitWithdrawn*, no reverseEntry, no ref lookup of its own)', /takeBackCancelled\(entity_id, chit_id, by\.id\)/.test(move) && !/chitWithdrawn|reverseEntry|entryBySource|unreversedForChit/.test(move));
     ok('ONE PATH · takeBackCancelled reverses through takeBackRefused → reverseIfPosted (one lookup: unreversedForChit)', /takeBackRefused\(entity, chit_id, \{ current_status: 'cancelled' \}/.test(hooks) && (hooks.match(/unreversedForChit\(/g) || []).length === 1);
   }

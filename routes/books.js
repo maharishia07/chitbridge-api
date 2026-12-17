@@ -503,37 +503,37 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
       pg = pageQ(req.query);
     const party = UUID.test(textOf(req.query.party, { trim: false })) ? String(req.query.party) : null;
     let markSide = null; /* MARK & QUERY: the marks of these lines' entries, in this same transaction */
-    const out = await withEntity(entity, async (db) => {
+    const out = await withEntity(entity, async (h) => {
       const key = String(req.params.account);
-      const chart = await S.accounts(db, entity);
+      const chart = await S.accounts(h, entity);
       const account = require('../lib/bank-rec-log').accountIn(chart, key); /* the one reader of an account key: its code, its role or its id */
       if (!account) return null;
-      const ledgerOpening = await B.ledgerOf(db, entity, account, party, from, to),
+      const ledgerOpening = await B.ledgerOf(h, entity, account, party, from, to),
         open = ledgerOpening.opening_minor,
         taxRoles = OtherSide.taxRolesOf(B.packOf(req.books)); /* W15-89b: the pack's own tax ledgers stay out of "the other side" */
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
-      const pageRead = pg && !pg.entries ? await S.entryPage(db, entity, from, to, account.account_id, party, Object.assign({ noOpening: !!ledgerOpening.period0 }, pg), { others: true }) : null;
-      const sums = pageRead ? await S.pageSums(db, entity, from, to, account.account_id, party, pageRead.after, !!ledgerOpening.period0) : null;
-      const rows = (pageRead ? pageRead.rows : await S.entryLines(db, entity, from, to, account.account_id, party, null, { others: true })).filter(
+      const pageRead = pg && !pg.entries ? await S.entryPage(h, entity, from, to, account.account_id, party, Object.assign({ noOpening: !!ledgerOpening.period0 }, pg), { others: true }) : null;
+      const sums = pageRead ? await S.pageSums(h, entity, from, to, account.account_id, party, pageRead.after, !!ledgerOpening.period0) : null;
+      const rows = (pageRead ? pageRead.rows : await S.entryLines(h, entity, from, to, account.account_id, party, null, { others: true })).filter(
         (item) => !(ledgerOpening.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = sums ? open + sums.before_dr - sums.before_cr : open;
-      const { lines, run: runningBalance } = LedgerLines.linesOf(rows, first, { pg, taxRoles }); /* the ledger's lines and the running balance after the last (lib/books-ledger-lines) */
+      const { lines, run } = LedgerLines.linesOf(rows, first, { pg, taxRoles }); /* the ledger's lines and the running balance after the last (lib/books-ledger-lines) */
       const base = {
         account: { code: account.code, name: account.name, nature: account.nature },
         party,
         from,
         to,
         opening_minor: open,
-        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(db, entity, from, to, account.account_id, party, !!ledgerOpening.period0)),
-        closing_minor: await require('../lib/books-closing').closingOf(db, entity, account, party, from, to, { currency: curOf(req), lo: ledgerOpening, sums: sums || undefined }) /* RC5: the ONE closing */
+        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, entity, from, to, account.account_id, party, !!ledgerOpening.period0)),
+        closing_minor: await require('../lib/books-closing').closingOf(h, entity, account, party, from, to, { currency: curOf(req), lo: ledgerOpening, sums: sums || undefined }) /* RC5: the ONE closing */
       };
-      await require('../lib/books-narration').saidAll(db, entity, lines, 'what'); await Evidence.attach(db, await require('../lib/bank-rec-log').ledgerItems(db, entity, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
-      markSide = await marksIn(db, req, 'acc.audit', lines.map((item) => item.entry_id));
+      await require('../lib/books-narration').saidAll(h, entity, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, entity, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
+      markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
       if (markSide) for (const item of lines) item.mark = markSide.byId[String(item.entry_id)] || null;
-      Object.assign(base, await require('../lib/books-parties-check').keysOf(db, entity, { req, account, party, asOf: to, base, lines, currency: curOf(req) })); /* 13 Dec: "parties agree", said by the server */
-      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, db, entity, account, { from, to, t: sums, run: runningBalance, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(db, entity, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
+      Object.assign(base, await require('../lib/books-parties-check').keysOf(h, entity, { req, account, party, asOf: to, base, lines, currency: curOf(req) })); /* 13 Dec: "parties agree", said by the server */
+      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, entity, account, { from, to, t: sums, run: run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(h, entity, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
       base.chart_account = account; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
       return sums
         ? Object.assign(base, {
@@ -587,26 +587,26 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const to = dateQ(req.query.to, today(req)),
       from = dateQ(req.query.from, fyStart(req, to));
-    const out = await withEntity(e, async (db) => {
-      if (!(await B.knownParty(db, e, id))) return null;
-      const statement = await B.partyStatement(db, e, id, null, from, to); /* RC12: the one assembler */
-      const meta = new Map((await S.ledgerLines(db, e, from, to, id)).map((item) => [String(item.entry_id), item]));
+    const out = await withEntity(e, async (h) => {
+      if (!(await B.knownParty(h, e, id))) return null;
+      const st = await B.partyStatement(h, e, id, null, from, to); /* RC12: the one assembler */
+      const meta = new Map((await S.ledgerLines(h, e, from, to, id)).map((item) => [String(item.entry_id), item]));
       /* where each entry came from (its bill, how it was paid, the counter, who rang it) - the same `source` the day book and a ledger carry, so a party's own ledger reads like theirs */
       const lookup = new Map();
-      (await S.entryLines(db, e, from, to, null, id)).forEach((item) => {
+      (await S.entryLines(h, e, from, to, null, id)).forEach((item) => {
         if (!lookup.has(String(item.entry_id))) lookup.set(String(item.entry_id), item);
       });
       const payIdOf = (m) => (/^pay:/.test(String(m.source_ref || '')) ? String(m.source_ref).slice(4) : null);
-      const said = await require('../lib/books-narration').namesOf(db, e, statement.rows.map((item) => item.narration)); /* R8 #18: words, never an id */ const anyPay = statement.rows.some((item) => payIdOf(meta.get(String(item.entry_id)) || {}));
-      const byRef = anyPay ? booksEngines.receivables().outstanding(await B.partyItems(db, e, id, null)).by_ref : null;
+      const said = await require('../lib/books-narration').namesOf(h, e, st.rows.map((item) => item.narration)); /* R8 #18: words, never an id */ const anyPay = st.rows.some((item) => payIdOf(meta.get(String(item.entry_id)) || {}));
+      const byRef = anyPay ? booksEngines.receivables().outstanding(await B.partyItems(h, e, id, null)).by_ref : null;
       /* M30: the advice columns of the payments on this statement (one read) and where their chits stand on my copy (one read) — only once b285 is in */
-      const payIds = statement.rows.map((item) => payIdOf(meta.get(String(item.entry_id)) || {})).filter(Boolean);
-      const advReady = payIds.length ? await S.adviceReady(db, e) : false;
-      const adviceByPayment = new Map(advReady ? (await S.paymentsAdvice(db, e, payIds)).map((x) => [String(x.payment_id), x]) : []);
+      const payIds = st.rows.map((item) => payIdOf(meta.get(String(item.entry_id)) || {})).filter(Boolean);
+      const advReady = payIds.length ? await S.adviceReady(h, e) : false;
+      const adviceByPayment = new Map(advReady ? (await S.paymentsAdvice(h, e, payIds)).map((x) => [String(x.payment_id), x]) : []);
       const advChits = Array.from(adviceByPayment.values())
         .map((x) => x.advice_chit_id)
         .filter(Boolean);
-      const advCs = advChits.length ? await S.adviceStates(db, e, advChits) : {};
+      const advCs = advChits.length ? await S.adviceStates(h, e, advChits) : {};
       const adviceOf = (pid) => {
         const x = adviceByPayment.get(String(pid)) || {};
         return {
@@ -616,11 +616,11 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
         };
       };
       return {
-        roles: await S.partyOn(db, e, id),
-        code: statement.code,
-        opening_minor: statement.opening_minor,
-        closing_minor: statement.closing_minor,
-        lines: statement.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf })), ...(await require('../lib/payee-memo').statementKeys(db, e, id, from, to)) /* FIN-128: the payee memos, beside the lines, no money moved */
+        roles: await S.partyOn(h, e, id),
+        code: st.code,
+        opening_minor: st.opening_minor,
+        closing_minor: st.closing_minor,
+        lines: st.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf })), ...(await require('../lib/payee-memo').statementKeys(h, e, id, from, to)) /* FIN-128: the payee memos, beside the lines, no money moved */
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
@@ -895,8 +895,8 @@ router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res)
     /* ACC-357 (W15-119): "as at" a shopDay, or a kind (today · month end · year end) stepped with ‹ ›; the prior month and the prior year beside it, in ONE view (beyond QuickBooks, which cannot) */
     const picked = req.query.kind ? reportPeriod.asAtOf({ kind: req.query.kind, step: req.query.step }, shopDay, fyMonth) : null;
     const asOf = picked ? picked.as_at : dateQ(req.query.asOf, shopDay);
-    const out = await withEntity(e, async (db) => {
-      const chart = await S.accounts(db, e),
+    const out = await withEntity(e, async (h) => {
+      const chart = await S.accounts(h, e),
         nature = new Map(chart.map((item) => [String(item.code), item.nature])),
         byCode = new Map(chart.map((item) => [String(item.code), item])),
         notes = statementNotes.netOfByRole((B.packOf(req.books).presentation || {}).taxNetting, chart);
@@ -907,7 +907,7 @@ router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res)
         return item && item.code ? { code: String(item.code), name: item.name } : null;
       };
       const at = async (day0) => {
-        const bs = await B.balanceSheet(db, e, day0, B.entityBasisOf(req.books)); /* undefined until the entity-type decision is taken → Schedule III */
+        const bs = await B.balanceSheet(h, e, day0, B.entityBasisOf(req.books)); /* undefined until the entity-type decision is taken → Schedule III */
         const left = flat(bs.liabilities),
           liabilities = statementNotes.withNetOf(left.filter((item) => item.code && nature.get(String(item.code)) !== 'equity'), notes),
           equity = left.filter((item) => !item.code || nature.get(String(item.code)) === 'equity');
@@ -916,7 +916,7 @@ router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res)
       const now = await at(asOf);
       const earlier = {};
       const startLib = require('../lib/books-start'),
-        begin = await startLib.startOf(db, e, req.books),
+        begin = await startLib.startOf(h, e, req.books),
         days = { month: reportPeriod.monthsBefore(asOf, 1), year: reportPeriod.yearBefore(asOf) };
       for (const [key, day1] of Object.entries(days)) earlier[key] = startLib.isBefore(day1, begin) ? null : await at(day1).then((x) => Object.assign(x, { as_at: day1 })).catch(logger.orElse('Balance sheet: an earlier shopDay could not be read — its column is left out', null));
       const liabilities = bsTagged(now.liabilities, earlier, headOf, curOf(req)),
@@ -965,7 +965,7 @@ router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res)
 /** the body's payment mode when it is one the shop's country pack takes (lower-cased), a cheque included — a payment records one — else null (ACC-300: P().modesOf, the one list) */
 function knownMode(body, shop) {
   const given = String(body.mode || '').toLowerCase();
-  return Period().modesOf(shop, { cheque: true }).indexOf(given) >= 0 ? given : null;
+  return P().modesOf(shop, { cheque: true }).indexOf(given) >= 0 ? given : null;
 }
 /** how the body wants the money spread: 'none' · 'oldest_first', else null (the books decide) */
 function allocateOf(body) {
@@ -986,7 +986,7 @@ function paymentQuestion(req, needMode, fxRate) {
   if (!(amount_minor > 0)) return { refuse: { status: 400, words: 'How much?' } };
   const direction = directionOf(body); if (!direction) return { refuse: { status: 400, words: 'Is this money in or out?' } };
   const mode = knownMode(body, req.books);
-  if (needMode && !mode) return { refuse: { status: 400, words: 'Paid how — ' + Period().modeList(Period().modesOf(req.books, { cheque: true })) + '?' } };
+  if (needMode && !mode) return { refuse: { status: 400, words: 'Paid how — ' + P().modeList(P().modesOf(req.books, { cheque: true })) + '?' } };
   const allocate = allocateOf(body), allocations = spreadOf(body);
   return { party, direction, amount_minor, cur: paidIn.currency, ledger: currency, mode, allocate, allocations, country: req.books && req.books.country };
 }
@@ -1069,14 +1069,14 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
     const e = ctx(req),
       question = paymentQuestion(req, false);
     if (question.refuse) return refuseQuote(req, res, question.refuse);
-    const out = await withEntity(e, async (db) => {
-      const partyRow = await partyOf(db, e, question.party),
+    const out = await withEntity(e, async (h) => {
+      const partyRow = await partyOf(h, e, question.party),
         name = partyRow.name;
-      const prop = await B.proposeFor(db, e, { party: question.party, direction: question.direction, amount_minor: question.amount_minor, currency: question.cur });
+      const prop = await B.proposeFor(h, e, { party: question.party, direction: question.direction, amount_minor: question.amount_minor, currency: question.cur });
       /* W15-95 / W15-96: `checks: true` (the bill list under a party, the Pay confirm) adds each open bill's own amount, its mark and its evidence flag — the Day book's own sources */
-      const marking = (req.body || {}).checks === true ? await require('../lib/bill-checks').attach(db, e, req, prop, { pack: B.packOf(req.books), cur: curOf(req) }) : null;
+      const marking = (req.body || {}).checks === true ? await require('../lib/bill-checks').attach(h, e, req, prop, { pack: B.packOf(req.books), cur: curOf(req) }) : null;
       const warnings = await B.duplicateWarnings(
-        db,
+        h,
         e,
         { party: question.party, direction: question.direction, amount_minor: question.amount_minor, allocate: question.allocate, allocations: question.allocations, country: question.country },
         prop,
@@ -1094,7 +1094,7 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
         why: prop.why,
         warnings,
         words: B.previewWords(prop, name, question.direction),
-        side: await B.paySide(db, e, question.party, question.direction), /* FIN-146b: record-time side, the same reader recordPayment asks */
+        side: await B.paySide(h, e, question.party, question.direction), /* FIN-146b: record-time side, the same reader recordPayment asks */
         mark_actions: marking ? marking.mark_actions : undefined,
         checks: marking ? true : undefined /* says the rows below carry the bill checks, so a caller never mistakes an older answer for "every bill paid" */
       };
@@ -1134,11 +1134,11 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
     const client_ref = clientRef(body.client_ref);
     const allocations = allocationsOf(body, curOf(req));
     /* ⭐ the payment row and its entry are ONE transaction (B.recordPayment) — a refusal leaves nothing half-recorded */
-    const out = await withEntity(e, async (db) => {
-      const partyRow = await partyOf(db, e, party), name = partyRow.name;
-      await require('../lib/bank-pay-needs').askIfBankLine(db, e, { bank_line: body.bank_line, direction, allocations, party, amount_minor, currency: curOf(req) }); /* BB-P1-3: a bank line to a party with no account and no bill is asked, never posted on account */
+    const out = await withEntity(e, async (h) => {
+      const partyRow = await partyOf(h, e, party), name = partyRow.name;
+      await require('../lib/bank-pay-needs').askIfBankLine(h, e, { bank_line: body.bank_line, direction, allocations, party, amount_minor, currency: curOf(req) }); /* BB-P1-3: a bank line to a party with no account and no bill is asked, never posted on account */
       /* the duplicate rule runs INSIDE recordPayment (p.warn), after its gates (a replay answers first; a stranger or a bad date is a 422) */
-      const rec = await B.recordPayment(db, e, {
+      const rec = await B.recordPayment(h, e, {
         party_id: party,
         direction,
         amount_minor,
@@ -1158,9 +1158,9 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
         allocate,
         warn: { acknowledge: acknowledged, country: question.country, name }
       });
-      if (!rec.payment.duplicate) rec.outcome = await outcomeFor(db, e, question, rec, name);
-      rec.advice = await adviceOf(req, db, e, { question: question, rec, payer: partyRow, date, reference: body.reference });
-      rec.side = await B.paySide(db, e, party, direction, { payment_id: rec.payment.payment_id }); return rec; /* FIN-146b: the one side reader; the answer below names its own keys, so this never reaches the body */
+      if (!rec.payment.duplicate) rec.outcome = await outcomeFor(h, e, question, rec, name);
+      rec.advice = await adviceOf(req, h, e, { question: question, rec, payer: partyRow, date, reference: body.reference });
+      rec.side = await B.paySide(h, e, party, direction, { payment_id: rec.payment.payment_id }); return rec; /* FIN-146b: the one side reader; the answer below names its own keys, so this never reaches the body */
     });
     /* a bill settled here is a step of R-1400 (lib/bill-privacy) — after the commit, best effort, as /confirm does for "Choose the bills" */
     if (out.allocation && out.allocation.settled && out.allocation.settled.length) {
@@ -1473,10 +1473,10 @@ router.post('/payments/:id/propose', auth, noKey, editor, payOut('stored'), on, 
     const e = ctx(req),
       id = String(req.params.id);
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const out = await withEntity(e, async (db) => {
-      const payment = await S.payment(db, e, id);
+    const out = await withEntity(e, async (h) => {
+      const payment = await S.payment(h, e, id);
       if (!payment) return null;
-      const prop = await B.proposeFor(db, e, {
+      const prop = await B.proposeFor(h, e, {
         party: payment.party_id,
         direction: payment.direction,
         amount_minor: payment.amount_minor,
@@ -1491,7 +1491,7 @@ router.post('/payments/:id/propose', auth, noKey, editor, payOut('stored'), on, 
         skipped: prop.skipped,
         why: prop.why,
         direction: payment.direction,
-        side: await B.paySide(db, e, payment.party_id, payment.direction, { payment_id: id })
+        side: await B.paySide(h, e, payment.party_id, payment.direction, { payment_id: id })
       };
     });
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
@@ -1544,10 +1544,10 @@ router.post('/payments/:id/confirm', auth, noKey, editor, payOut('stored'), once
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const read = confirmPairs(Array.isArray((req.body || {}).allocations) ? req.body.allocations : []);
     if (read.words) return refuse(req, res, 422, 'BOOKS_REFUSED', read.words);
-    const out = await withEntity(e, async (db) => {
-      const payment = await S.payment(db, e, id);
+    const out = await withEntity(e, async (h) => {
+      const payment = await S.payment(h, e, id);
       if (!payment) return null;
-      return B.postEntry(db, e, {
+      return B.postEntry(h, e, {
         type: 'allocation',
         party: payment.party_id,
         side: payment.direction === 'in' ? 'customer' : 'supplier',
@@ -2052,7 +2052,7 @@ async function compareFetch(req, entity, id, pack) {
     if (hasPart('ret') && pack.id !== 'IN') {
       const returnPart = parts.find((item) => item.part === 'ret'),
         full = (returnPart.rows || []).some((item) => /^G(2|3|10|11)\b/i.test(String(item.name)));
-      ours.ret = await partOrRefusal(() => Period().taxReturn(entity, req.books, { on: to, simpler: full ? '0' : undefined }, db));
+      ours.ret = await partOrRefusal(() => P().taxReturn(entity, req.books, { on: to, simpler: full ? '0' : undefined }, db));
     }
     return { parts, chart, lines, ours, from, to };
   });
@@ -2168,19 +2168,19 @@ router.get('/year/:fy/status', auth, moneyReader, on, ...checked('GET /year/:fy/
   try {
     if (!/^\d{4}(-\d{2})?$/.test(req.params.fy)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const e = ctx(req);
-    const { st: yearState, closedEvent } = await withEntity(e, async (h) => {
+    const { st, closedEvent } = await withEntity(e, async (h) => {
       const state = await B.yearState(h, e, req.params.fy, { warn: true, req });
       return { st: state, closedEvent: state.closed ? await S.yearCloseEvent(h, e, state.fiscal_year) : null };
     });
     res.json({
-      fiscal_year: yearState.fiscal_year,
-      closed: yearState.closed,
-      ...(yearState.closed ? { closed_with: require('../lib/books-year-past').closedWith(closedEvent, yearState.rows, yearState.carry, req.reads_money, curOf(req)) } : {}), /* YE-F-06: the closed year's evidence */ returns_lodged: yearState.returns_lodged === true, reclosing: yearState.reclosing === true && !yearState.closed,
-      can_close: yearState.can_close && !yearState.closed, can_close_if_lodged: yearState.can_close_if_lodged && !yearState.closed,
-      refusals: yearState.closed ? [] : yearState.refusals,
-      warnings: yearState.closed ? [] : yearState.warnings || [],
-      months: yearState.months, ...(yearState.handled_outside ? { handled_outside: yearState.handled_outside } : {}), /* MOVEIN-PAST-YEAR-2: the one sentence why */
-      next: yearState.next
+      fiscal_year: st.fiscal_year,
+      closed: st.closed,
+      ...(st.closed ? { closed_with: require('../lib/books-year-past').closedWith(closedEvent, st.rows, st.carry, req.reads_money, curOf(req)) } : {}), /* YE-F-06: the closed year's evidence */ returns_lodged: st.returns_lodged === true, reclosing: st.reclosing === true && !st.closed,
+      can_close: st.can_close && !st.closed, can_close_if_lodged: st.can_close_if_lodged && !st.closed,
+      refusals: st.closed ? [] : st.refusals,
+      warnings: st.closed ? [] : st.warnings || [],
+      months: st.months, ...(st.handled_outside ? { handled_outside: st.handled_outside } : {}), /* MOVEIN-PAST-YEAR-2: the one sentence why */
+      next: st.next
     });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2201,7 +2201,7 @@ router.get('/periods', auth, periodsReader, on, ...checked('GET /periods'), asyn
       const monthlyPl = await B.profitAndLossMonths(handle, e, withSales.map((x) => { const month = byMonth.get(x.fiscal_year + '|' + x.period); return { from: booksEngines.ymd(month.start_date), to: booksEngines.ymd(month.end_date) }; })); /* ONE read of the lines for every month, the P&L engine once per month */
       withSales.forEach((item, n) => { item.sales_minor = Number(monthlyPl[n].total_income_minor || 0); item.profit_minor = Number(monthlyPl[n].profit_minor || 0); /* C-F-01: income less expenses, before tax, from the same P&L read: a month of rent and fees is a loss, not "no income" */ });
       const marks = req.query.marks ? await require('../db').trySavepoint(handle, () => require('../lib/books-period-choices').checkedByMonth(handle, e, all, figures), null) : null; /* a read that fails inside the transaction is rolled back to its savepoint: the picker then names no count. ?marks=1: each month's checked n of m (review-mark's rule, one read) */
-      return { rows: all, figures, setting: books, taxStates: await Period().returnStatesFor(handle, e, books, all), trail: await S.lockTrail(handle, e, yearAsked), marks };
+      return { rows: all, figures, setting: books, taxStates: await P().returnStatesFor(handle, e, books, all), trail: await S.lockTrail(handle, e, yearAsked), marks };
     });
     /* the dates as dates ('YYYY-MM-DD'), never a Date through JSON — that is the day before, east of UTC */
     const dated = rows.map((item) => Object.assign({}, item, { start_date: booksEngines.ymd(item.start_date), end_date: booksEngines.ymd(item.end_date) }));
@@ -2441,7 +2441,7 @@ module.exports = router;
 /* ── the period-end routes (engines v1.14–v1.16; lib/books-period.js builds each event THROUGH THE ENGINE) ─────────────
    Owner-only, switch on, idempotent (client_ref, or the entry's natural key), refused in a locked month (PERIOD_LOCKED, 409).
    The asset ones answer 503 BOOKS_NOT_MIGRATED until b280 (DRAFT) is run. */
-const Period = () => require('../lib/books-period');
+const P = () => require('../lib/books-period');
 const route = (method, p, fn, gates) =>
   router[method](p, auth, owner, ...(gates || []), on, ...checked(method.toUpperCase() + ' ' + p), async (req, res) => {
     try {
@@ -2454,7 +2454,7 @@ const route = (method, p, fn, gates) =>
 // @does An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).
 router.get('/assets', auth, owner, on, ...checked('GET /assets'), async (req, res) => {
   try {
-    const assetBook = await Period().listAssets(ctx(req), req.books, dateQ(req.query.asOf, today(req)));
+    const assetBook = await P().listAssets(ctx(req), req.books, dateQ(req.query.asOf, today(req)));
     res.json({ currency: assetBook.currency, asOf: assetBook.asOf, assets: assetBook.assets, net_block: assetBook.net_block, total_wdv_minor: assetBook.total_wdv_minor });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2462,37 +2462,37 @@ router.get('/assets', auth, owner, on, ...checked('GET /assets'), async (req, re
 });
 /** POST /assets { name, class, cost | bill, date, put_to_use?, how | party_id, client_ref } → the purchase entry (MJ) and the register row · { existing: true, name, class, cost, accumulated?, date (before the books began), put_to_use? } → an opening entry and the row */
 // @does An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).
-route('post', '/assets', (req, e, setting, body, by) => Period().addAsset(e, setting, body, by));
+route('post', '/assets', (req, e, setting, body, by) => P().addAsset(e, setting, body, by));
 const assetIdOf = (req) => { /* the asset id of the path, or a plain 404 for something that is not an id */ if (!UUID.test(String(req.params.id))) throw Object.assign(new Error('Not found'), { code: 'BOOKS_NOT_FOUND' }); return String(req.params.id); };
 // @does An asset id in -> we work out each missed year from the method the person chose, oldest first -> the years and what each would charge (nothing posted).
-router.get('/assets/:id/missed-years', auth, owner, on, ...checked('GET /assets/:id/missed-years'), async (req, res) => { try { res.json(await Period().previewMissedYears(ctx(req), req.books, assetIdOf(req))); } catch (err) { problem(req, res, refusalOf(err, req)); } });
+router.get('/assets/:id/missed-years', auth, owner, on, ...checked('GET /assets/:id/missed-years'), async (req, res) => { try { res.json(await P().previewMissedYears(ctx(req), req.books, assetIdOf(req))); } catch (err) { problem(req, res, refusalOf(err, req)); } });
 // @does An asset id and the years the preview showed in -> we post each missed year as its own entry and add it to the register -> the entries (owner or accountant seat only).
-route('post', '/assets/:id/missed-years', (req, shopId, setting, body, by) => Period().postMissedYears(shopId, setting, assetIdOf(req), body, by));
+route('post', '/assets/:id/missed-years', (req, shopId, setting, body, by) => P().postMissedYears(shopId, setting, assetIdOf(req), body, by));
 // @does An asset id and a method in -> we keep the person's choice on that asset while nothing is posted for it -> the asset and its method (owner or accountant seat only).
-route('post', '/assets/:id/method', (req, shopId, setting, body) => Period().setAssetMethod(shopId, setting, assetIdOf(req), body));
+route('post', '/assets/:id/method', (req, shopId, setting, body) => P().setAssetMethod(shopId, setting, assetIdOf(req), body));
 /** POST /assets/:id/dispose { date, proceeds?, into?, client_ref } */
 // @does An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).
-route('post', '/assets/:id/dispose', (req, shopId, setting, body, by) => Period().disposeAsset(shopId, setting, assetIdOf(req), body, by));
+route('post', '/assets/:id/dispose', (req, shopId, setting, body, by) => P().disposeAsset(shopId, setting, assetIdOf(req), body, by));
 /** GET /depreciation/schedule?fy&through → { currency, fy, through, entity_basis, basis_assumed, basis_rule, assets: [{ asset_id, name, asset_class, put_to_use, cost_minor, rate_pct, ytd_minor, posted_minor, due_minor, wdv_after_minor }], by_class: [{ class, due_minor }], total_due_minor } — the depreciation to a day, posting nothing */
 // @does A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).
 router.get('/depreciation/schedule', auth, owner, on, ...checked('GET /depreciation/schedule'), async (req, res) => {
   try {
-    res.json(await Period().depreciationSchedule(ctx(req), req.books, { fy: req.query.fy, through: req.query.through }));
+    res.json(await P().depreciationSchedule(ctx(req), req.books, { fy: req.query.fy, through: req.query.through }));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
 });
 /** POST /depreciation/run { fy, through? } → one entry dated `through` (a month end; the year end when left out) with what the earlier runs of the year have not charged; says which entity basis it used */
 // @does A financial year and an optional day in -> we post the depreciation to that day from the register in one entry, once per day -> the entry (owner only).
-route('post', '/depreciation/run', (req, e, setting, body, by) => Period().runDepreciation(e, setting, body, by));
+route('post', '/depreciation/run', (req, e, setting, body, by) => P().runDepreciation(e, setting, body, by));
 /** POST /closing-stock { date, value_minor?, nrv_minor?, method: 'manual' | 'automatic' (valued from the stock ledger — T1-INV) } */
 // @does A date and a stock value, typed or valued from the stock ledger, in -> we post the closing stock entry -> the entry (owner only).
-route('post', '/closing-stock', (req, e, setting, body, by) => Period().closingStock(e, setting, body, by));
+route('post', '/closing-stock', (req, e, setting, body, by) => P().closingStock(e, setting, body, by));
 /** POST /gst/close { fy, period } → { utilised, payable_minor, carried_minor, pay_total_minor, entry_no } · POST /gst/pay { fy, period, amounts, bank, challan_no } */
 // @does A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).
-route('post', '/gst/close', (req, e, setting, body, by) => Period().gstClose(e, setting, body, by));
+route('post', '/gst/close', (req, e, setting, body, by) => P().gstClose(e, setting, body, by));
 // @does A period, the amounts, the bank and a challan number in -> we post the tax payment once per attempt -> the entry (owner only).
-route('post', '/gst/pay', (req, e, setting, body, by) => Period().gstPay(e, setting, body, by), [onceOnly]); /* FIN-63: a tax payment is a money write — one key per attempt */
+route('post', '/gst/pay', (req, e, setting, body, by) => P().gstPay(e, setting, body, by), [onceOnly]); /* FIN-63: a tax payment is a money write — one key per attempt */
 /** AC-F-02: a document a locked month moved into (or out of) the period of this return, said in the entry's own words → the note lines (none when the form has no period span) */
 async function movedByLockNotes(owner, form) {
   const span = form && ((form.periods || []).find((item) => item.period === form.period) || (form.period && form.period.start ? form.period : null));
@@ -2516,7 +2516,7 @@ function returnFromRailAnswer(err) {
 // @does The shop's own return for one period read from its posted books, with the tax credit waiting for a tax invoice when the country pack holds one -> the return answer.
 router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async (req, res) => {
   try {
-    const form = await Period().taxReturn(ctx(req), req.books, req.query || {});
+    const form = await P().taxReturn(ctx(req), req.books, req.query || {});
     const movedNotes = await movedByLockNotes(ctx(req), form); /* AC-F-02 */
     if (movedNotes.length) form.notes = (form.notes || []).concat(movedNotes);
     res.json(require('../lib/books-box-rows').returnReply(form)); /* the pack's return, every key it can carry named (S34) */
@@ -2529,7 +2529,7 @@ router.get('/returns', auth, moneyReader, on, ...checked('GET /returns'), async 
 // @does Optionally a page and a limit in -> we read each loan's opening and what is still owed from the posted journal -> the loans, a page at a time.
 router.get('/loans', auth, moneyReader, on, ...checked('GET /loans'), async (req, res) => {
   try {
-    res.json(await Period().listLoans(ctx(req), req.books, req.query));
+    res.json(await P().listLoans(ctx(req), req.books, req.query));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2538,24 +2538,24 @@ router.get('/loans', auth, moneyReader, on, ...checked('GET /loans'), async (req
 // @does Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.
 router.get('/gst/lodged', auth, moneyReader, on, ...checked('GET /gst/lodged'), async (req, res) => {
   try {
-    res.json(await Period().lodgedPeriods(ctx(req), req.books));
+    res.json(await P().lodgedPeriods(ctx(req), req.books));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
 });
 /** POST /loans { ref, lender, amount, into, rate?, kind? } · POST /loans/:ref/emi { principal, interest, from?, date, client_ref } */
 // @does A lender, an amount and the account it landed in -> we post the loan taken -> the entry (owner only).
-route('post', '/loans', (req, e, setting, body, by) => Period().takeLoan(e, setting, body, by));
+route('post', '/loans', (req, e, setting, body, by) => P().takeLoan(e, setting, body, by));
 // @does A loan reference with principal, interest and a date in -> we post the instalment split between them -> the entry (owner only).
-route('post', '/loans/:ref/emi', (req, e, setting, body, by) => Period().loanEmi(e, setting, String(req.params.ref).slice(0, 60), body, by));
+route('post', '/loans/:ref/emi', (req, e, setting, body, by) => P().loanEmi(e, setting, String(req.params.ref).slice(0, 60), body, by));
 /** POST /accruals { ref, kind, class, amount, date } → reverses_on · POST /accruals/:ref/reverse (due from reverses_on) */
 // @does A reference, kind, class, amount and date in -> we post an accrual and schedule its reversal -> the entry (owner only).
-route('post', '/accruals', (req, e, setting, body, by) => Period().accrue(e, setting, body, by));
+route('post', '/accruals', (req, e, setting, body, by) => P().accrue(e, setting, body, by));
 // @does An accrual reference in -> we post the reversal of that accrual -> the entry (owner only).
-route('post', '/accruals/:ref/reverse', (req, e, setting, body, by) => Period().reverseAccrual(e, setting, String(req.params.ref).slice(0, 60), body, by));
+route('post', '/accruals/:ref/reverse', (req, e, setting, body, by) => P().reverseAccrual(e, setting, String(req.params.ref).slice(0, 60), body, by));
 /** POST /contra { from, to, amount, date, client_ref } — cash ↔ bank ↔ UPI */
 // @does A from account, a to account, an amount and a date in -> we post the transfer between cash, bank and UPI -> the entry (owner only).
-route('post', '/contra', (req, e, setting, body, by) => Period().contra(e, setting, body, by));
+route('post', '/contra', (req, e, setting, body, by) => P().contra(e, setting, body, by));
 
 /* ── FX1 · EXCHANGE RATES AND FOREIGN BALANCES (lib/fx-rates; b391 fx_rate, b392 journal_line txn_currency). A rate is evidence the OWNER types or imports —
    never fetched, never assumed. Everyone who may read the books may read the rates (an auditor checks them); only the owner adds one or revalues. ── */
