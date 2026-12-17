@@ -57,7 +57,7 @@ t('AU merge: "not registered" with a typed ABN stores the ABN; a null number kee
 });
 t('the GET carries tax_id_registers from the pack (AU false · IN true), read through the one reader', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'country-setup.js'), 'utf8');
-  assert.ok(/tax_id_registers: numberRegisters(held.country)/.test(src));
+  assert.ok(/tax_id_registers: numberRegisters\(held\.country\)/.test(src));
   const { numberRegisters } = require('../lib/tax-facts');
   assert.strictEqual(numberRegisters('AU'), false); assert.strictEqual(numberRegisters('IN'), true); assert.strictEqual(numberRegisters('AE'), true);
 });
