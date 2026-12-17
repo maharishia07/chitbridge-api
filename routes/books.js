@@ -1722,7 +1722,7 @@ router.post('/entries', auth, ownerOrAccountant, on, ...checked('POST /entries')
       by: byOf(req),
       against_ref: entryBody.against_ref ? String(entryBody.against_ref).slice(0, 120) : null
     };
-    try { Object.assign(event, require('../lib/bank-statement-undo').fileIdOf(entryBody)); } catch (bad) { return refuse(req, res, 400, 'STATEMENT_ID_INVALID', bad.message); } /* b942: the statement file this journal was posted from; a bad id is the 400, it answered 500 INTERNAL */
+    Object.assign(event, require('../lib/bank-statement-undo').fileIdOf(entryBody)); /* b942: the statement file this journal was posted from */
     /* R12a, GOR-03: the same client_ref with ANOTHER journal is 409 EVENT_REF_REUSED naming the entry_no (the one compare, books-event-guard.onSeen, under the ref's lock); the same journal replays */
     const door = require('../lib/books-suspense').doorFor(entity, req.books, entryBody, event, require('../lib/books-event-guard').guardOf(entity, event)); /* SUSPENSE: clears_suspense links a clear to its park; a free-hand 2900 line is refused */ const out = await B.postEntry(null, entity, event, door.opts);
     /* the writer's answer, key for key (a replay has duplicate and no doc_date; a switched-off ledger has off): named so the allow-list reads them */
