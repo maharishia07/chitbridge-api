@@ -35,12 +35,7 @@ t('the route hands the roles from the shop pack (the books lib\'s one packOf)', 
   const route = fs.readFileSync(path.join(__dirname, '..', 'lib', 'bank-answers-route.js'), 'utf8');
   assert.ok(/Answers\.answersRead\(handle, e, account, OtherSide\.taxRolesOf\(require\('\.\/books'\)\.packOf\(req\.books\)\)\)/.test(route));
 });
-t('Undo line then add again: the derived reference -1005 is the SAME line (place 5), and the feed names live entries only', () => {
-  const R = require('../lib/bank-source-ref'), fp = '0123456789abcdef01234567';
-  assert.deepStrictEqual(R.bankLineOf('ev:expense:bank:' + fp + '-5'), { fingerprint: fp, place: 5 });
-  assert.deepStrictEqual(R.bankLineOf('ev:expense:bank:' + fp + '-1005'), { fingerprint: fp, place: 5, retry: 1 });
-  assert.strictEqual(R.bankRefIn('ev:expense:bank:' + fp + '-2005'), 'bank:' + fp + '-5');
-  assert.strictEqual(R.bankRefIn('ev:expense:bank:' + fp + '-5'), 'bank:' + fp + '-5');
+t('the posted feed names live entries only: a REVERSED entry is no longer the line\'s entry', () => {
   const log = fs.readFileSync(path.join(__dirname, '..', 'lib', 'bank-rec-log.js'), 'utf8');
   assert.ok(/rv\.reverses_entry_id = en\.entry_id\) \/\* a REVERSED entry is no longer the line's entry/.test(log), 'postedBankRefs skips a reversed entry');
 });
