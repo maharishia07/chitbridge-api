@@ -31,12 +31,12 @@ of file each thing is; this says what already does the job.
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 113 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 113 | `again` | `signin-ui.js` |  |
-| 112 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 113 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 107 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 102 | `read` | `books-grant-asks.js` |  |
 | 100 | `count` | `money-check.js` | the count /health reads |
+| 97 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 97 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
-| 96 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 96 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 95 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
