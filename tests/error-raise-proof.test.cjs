@@ -64,6 +64,8 @@ const PROOFS = [
   ['TOO_MANY_TO_SELECT', 'books', () => require(path.join(ROOT, 'lib', 'list-controls.js')).idsOf('x', new Array(5001).fill({ id: 1 }))], /* more ids than ID_LIST_MAX: lib/list-controls.js idsOf */
   ['BOOKS_RULE_MISSING', 'books', () => require(path.join(ROOT, 'lib', 'books-overpay.js')).overpayOf({ returns: { overpay: [{ from: '2030-01-01', value: 'allow' }] } }, '2026-12-01', require(path.join(ROOT, 'lib', 'books-period.js')).refuse)], /* no overpay rule on the payment's day: lib/books-overpay.js overpayOf */
   ['INTERNAL', 'rest', () => { throw new Error('boom'); }], /* any failure no route names: the 500 INTERNAL answer carries no message (S8): lib/problem.js fromError */
+  ['BOOKS_NOT_ON', 'books', () => require(path.join(ROOT, 'lib', 'books-pack-pin.js')).restamp({}, 'e', { enabled: false }, {})], /* a restamp on a shop whose books are off: lib/books-pack-pin.js requireRestampReady */
+  ['CREDIT_CLAIMS_TOO_MANY', 'books', () => require(path.join(ROOT, 'lib', 'books-credit-waits.js')).recordClose({}, 'e', 'u', 'src', '2026-07', { entries: new Array(5001).fill(0).map((_, at) => ({ id: at, claimed_in: '2026-07', state: 'claimed' })) })], /* a close that claims more than MAX_CLAIMED purchases: lib/books-credit-waits.js record */
   ['BOOKS_GRANT_PRESET_INVALID', 'words', () => require(path.join(ROOT, 'lib', 'books-grant.js')).give('g', 'b', { grantee: 'x', preset: 'zz' })] /* a preset that is neither auditor nor adviser: lib/books-grant.js give */
 ];
 
