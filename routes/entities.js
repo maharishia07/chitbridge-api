@@ -2173,7 +2173,7 @@ router.get('/mis', auth, ...checked('GET /mis'), async (req, res) => {
       ).rows[0].n
     );
 
-    const asObj = (r, k, v) => r.rows.reduce((total, x) => ((total[x[k]] = x[v]), total), {});
+    const asObj = (r, k, v) => r.rows.reduce((byKey, x) => ((byKey[x[k]] = x[v]), byKey), {});
 
     res.json({
       at: new Date().toISOString(),
@@ -2183,9 +2183,9 @@ router.get('/mis', auth, ...checked('GET /mis'), async (req, res) => {
       /* ⭐ the screen draws one button per row. Adding a population must not need a front-end release. */
       populations: popRows.length ? popRows.map((item) => item.code) : ['real', 'test'],
       headline: {
-        identities: kinds.rows.reduce((total, x) => total + x.n, 0),
+        identities: kinds.rows.reduce((running, x) => running + x.n, 0),
         customers: (kinds.rows.find((x) => x.k === 'customer') || {}).n || 0,
-        active_30d: kinds.rows.reduce((total, x) => total + (x.k === 'customer' ? x.active_30d : 0), 0)
+        active_30d: kinds.rows.reduce((running, x) => running + (x.k === 'customer' ? x.active_30d : 0), 0)
       },
       by_kind: kinds.rows,
       by_vertical: asObj(verticals, 'v', 'n'),

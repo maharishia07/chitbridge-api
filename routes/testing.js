@@ -2038,9 +2038,9 @@ router.get('/requirements', auth, ...checked('GET /requirements'), async (req, r
        for a worklist — the oldest High is exactly the row that must not sink. Within a priority, oldest first. */
     /* ⭐ the counts travel with the list so a filter can say what it is hiding rather than just showing less.
        `total` is the pager's: the rows this filter holds. Every state together is the sum of `counts`. */
-    const counts = REQ_STATES.reduce((total, item) => {
-      total[item] = 0;
-      return total;
+    const counts = REQ_STATES.reduce((tally, item) => {
+      tally[item] = 0;
+      return tally;
     }, {});
     byState.forEach((x) => {
       if (x.state in counts) counts[x.state] = x.n;
@@ -2049,7 +2049,7 @@ router.get('/requirements', auth, ...checked('GET /requirements'), async (req, r
       requirements: all,
       count: all.length,
       counts,
-      open: REQ_OPEN.reduce((total, item) => total + counts[item], 0),
+      open: REQ_OPEN.reduce((running, item) => running + counts[item], 0),
       total: result.total,
       page: result.page,
       limit: result.limit
@@ -2412,14 +2412,14 @@ router.get('/incidents', auth, ...checked('GET /incidents'), async (req, res) =>
     });
     /* ⚠️ SEVERITY FIRST, THEN OLDEST (INC_SEV, in the ORDER BY above). Newest-first is right for a log and wrong for
        a board: the oldest Sev-1 is precisely the row that must never sink, and it is the one a date sort buries. */
-    const counts = INC_STATES.reduce((total, item) => {
-      total[item] = 0;
-      return total;
+    const counts = INC_STATES.reduce((tally, item) => {
+      tally[item] = 0;
+      return tally;
     }, {});
     /* ⭐ the count a release gate actually asks for, computed here so no caller has to know the rule */
-    const bySev = INC_SEV.reduce((total, item) => {
-      total[item] = 0;
-      return total;
+    const bySev = INC_SEV.reduce((tally, item) => {
+      tally[item] = 0;
+      return tally;
     }, {});
     bySS.forEach((x) => {
       if (x.state in counts) counts[x.state] += x.n;
@@ -2430,7 +2430,7 @@ router.get('/incidents', auth, ...checked('GET /incidents'), async (req, res) =>
       incidents: all,
       count: all.length,
       counts,
-      open: INC_OPEN.reduce((total, item) => total + counts[item], 0),
+      open: INC_OPEN.reduce((running, item) => running + counts[item], 0),
       open_by_severity: bySev,
       total: result.total,
       page: result.page,

@@ -95,7 +95,7 @@ router.get('/:id/trace', auth, ...checked('GET /:id/trace'), async (req, res) =>
         dir,
         start: id,
         reachable_count: nodeArr.length,
-        depth_max: nodeArr.reduce((total, item) => Math.max(total, item.depth), 0),
+        depth_max: nodeArr.reduce((deepest, item) => Math.max(deepest, item.depth), 0),
         flagged,
         terminals: terminals.map((item) => ({ chit_id: item.chit_id, product: item.product })),
         nodes: nodeArr,
@@ -245,7 +245,7 @@ function traceBalance(nodeArr, kidsOf) {
       n.balance = { status: 'unknown' };
       continue;
     }
-    const out = kids.reduce((total, item) => total + item.base_qty, 0);
+    const out = kids.reduce((running, item) => running + item.base_qty, 0);
     const delta = out - n.base_qty;
     const red = delta > 1e-9;
     if (red) flagged++;
@@ -357,7 +357,7 @@ router.get('/trace/by-batch', auth, ...checked('GET /trace/by-batch'), async (re
           : 'No lot was recorded on any line, so this is every movement of a product with that name — not a lot-level recall.',
       start: (nodeArr[0] && nodeArr[0].chit_id) || null,
       reachable_count: nodeArr.length,
-      depth_max: nodeArr.reduce((total, item) => Math.max(total, item.depth), 0),
+      depth_max: nodeArr.reduce((deepest, item) => Math.max(deepest, item.depth), 0),
       flagged,
       terminals: terminals.map((item) => ({ chit_id: item.chit_id, product: item.product })),
       nodes: nodeArr,
