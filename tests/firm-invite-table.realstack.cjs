@@ -90,6 +90,17 @@ async function main() {
   for (let n = 0; n < 20 - today; n++) await send(A, address('fill' + n));
   const flood = await rejects(send(A, address('overflow')));
   ok('13 the 21st invitation of one business in a day is INVITE_LIMIT (business words)', flood && flood.code === 'INVITE_LIMIT' && /today/.test(flood.message), flood && flood.message);
+  // gate DB-79 (17 Dec): grants left by the baseline's default privileges, the definer's own checks, the business-cap race
+  const grants = (await adminRun("SELECT has_table_privilege('cb_backup', 'firm_invite', 'SELECT') AS backup_read, has_table_privilege('cb_app', 'firm_invite', 'INSERT') AS app_insert")).rows[0];
+  ok('14 cb_backup cannot read the table (the hashes stay out of backups) and cb_app holds no INSERT grant', !grants.backup_read && !grants.app_insert, JSON.stringify(grants));
+  const hash = 'b'.repeat(64);
+  const otherShop = await code(query.as(A.id, 'SELECT * FROM ops.firm_invite_claim($1, $2, $3, 20, 1)', [B.id, hash, 'b***@x.y']));
+  const noCap = await code(query.as(A.id, 'SELECT * FROM ops.firm_invite_claim($1, $2, $3, NULL, NULL)', [A.id, hash, 'b***@x.y']));
+  ok('15 the claim door refuses a business this session is not bound to (42501) and a NULL cap (22004)', otherShop === '42501' && noCap === '22004', otherShop + ' ' + noCap);
+  const C = await business('c');
+  await adminRun("INSERT INTO firm_invite (entity_id, address_hash, address_hint) SELECT $1, md5(n::text || $2) || md5($2 || n::text), 'f***@x.y' FROM generate_series(1, 19) n", [C.id, RUN]);
+  const race = await Promise.all([send(C, address('r1')), send(C, address('r2'))].map((p) => p.then((r) => (r.invite_id ? 'sent' : 'odd'), (e) => e.code)));
+  ok('16 two sends AT ONCE by one business with 19 of 20 used (different addresses): exactly one passes (the business lock)', race.filter((r) => r === 'sent').length === 1 && race.filter((r) => r === 'INVITE_LIMIT').length === 1, JSON.stringify(race));
   console.log('\nfirm-invite-table realstack: ' + pass + ' passed, ' + fail + ' failed');
 }
 
