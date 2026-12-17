@@ -111,7 +111,8 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   const zero = [row('z1', 'sales', '0', 50000, { party_id: P_NONE }), row('z1', 'debtors', null, -50000, { party_id: P_NONE })];
   const inter = [row('i1', 'sales', '18', 100000, { party_id: P_NONE }), row('i1', 'output_igst', '18', 18000, { party_id: P_NONE })];
   const foreign = sale('f1', '18', 100000, 9000, { party_id: P_NONE, foreign_money: true });
-  const bankIncome = [row('b1', 'sundry_income', '18', 150000, { kind: 'other_income' }), row('b1', 'output_cgst', '18', 13500, { kind: 'other_income' }), row('b1', 'output_sgst', '18', 13500, { kind: 'other_income' })];
+  /* PR 1 named a bank income (other_income) here as 'another kind'. PR 2 COUNTS bank income with a rate (Athi 14 Dec, rule 2; the live case below), so this fixture keeps its PR 1 meaning, 'another kind stays named', with the kind that is still named: a bank SALE (its India door is shut until it has its own reader). Same lines, same figures (1,500.00 + 135.00 + 135.00). */
+  const bankIncome = [row('b1', 'sundry_income', '18', 150000, { kind: 'bank_sale' }), row('b1', 'output_cgst', '18', 13500, { kind: 'bank_sale' }), row('b1', 'output_sgst', '18', 13500, { kind: 'bank_sale' })];
   const left = (await ledgerOf([].concat(noRate, zero, inter, foreign, bankIncome), withS)).led.ledger;
   const n = left.typed_not_in_return;
   ok('named, never counted: a no-rate line, a pure 0% sale, IGST with no place, foreign money, another kind = 5 entries', n && n.entries === 5 && n.no_tax_entries === 1 && left.output.taxable === 0 && !('typed_in_return' in left), JSON.stringify([n, left.output]));
@@ -172,6 +173,82 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   /* the whitelist: only the four typed doors; a chit-born entry is never selected (the double-count guard) */
   const re = new RegExp(require('fs').readFileSync(path.join(API, 'lib', 'offrail-itc.js'), 'utf8').match(/TYPED_OUTPUT = '([^']+)'/)[1]);
   ok('a chit, a counter bill, a late counter bill, a bill and a journal are never read as typed sales', ['chit:1', 'walkin:C1:2026-12-20', 'walkin-late:1', 'bill:1', 'reverse:1', 'ev:journal:x', 'gstclose:x'].every((ref) => !re.test(ref)) && re.test('ev:sale_invoice:x'));
+
+  /* ───────── PR 2: bank income with GST (other_income, no buyer, no number) is in the return ───────── */
+  /* the live case, laptop2 14 Dec (all 18% inside, shop state 29): income and posted heads in minor units. A bank income entry as the books post it: the income line AND the tax lines carry the rate the door asked for; the bank (Dr) line carries none */
+  const income = (entry, rate, net, cgst, sgst, igst, extra) => {
+    const heads = [['output_cgst', cgst], ['output_sgst', sgst], ['output_igst', igst]].filter((pair) => pair[1] > 0);
+    const gross = net + heads.reduce((total, pair) => total + pair[1], 0);
+    return [row(entry, 'sundry_income', rate, net, Object.assign({ kind: 'other_income' }, extra))].concat(heads.map((pair) => row(entry, pair[0], rate, pair[1], Object.assign({ kind: 'other_income' }, extra))), [row(entry, 'bank', null, -gross, Object.assign({ kind: 'other_income' }, extra))]);
+  };
+  const credits = [].concat(income('c1', '18', 100000, 9000, 9000, 0), income('c2', '18', 100000, 0, 0, 18000), income('c3', '18', 84830, 7635, 7635, 0), income('c4', '18', 84831, 0, 0, 15269));
+  const tags = [{ entry: 'c1', state: '29' }, { entry: 'c2', state: '27' }, { entry: 'c3', state: '29' }, { entry: 'c4', state: '27' }];
+  const live = await ledgerOf(credits, { parties: PARTIES, taxIds: TAXIDS, tags });
+  const liveG1 = T.gstr1(live.led.ledger, live.led.me, live.led.bounds.period), liveG3 = T.gstr3b(live.led.ledger, live.led.me, live.led.bounds.period);
+  const liveOut = live.led.ledger.output;
+  ok('LIVE CASE the ledger output carries the posted heads to the paisa: taxable 3,696.61, CGST 166.35, SGST 166.35, IGST 332.69', liveOut.taxable === 3696.61 && liveOut.cgst === 166.35 && liveOut.sgst === 166.35 && liveOut.igst === 332.69, JSON.stringify(liveOut));
+  const lo = liveG3.sup_details && liveG3.sup_details.osup_det;
+  ok('LIVE CASE GSTR-3B 3.1(a) is 3,696.61 / IGST 332.69 / CGST 166.35 / SGST 166.35 (it read 0)', lo && lo.txval === 3696.61 && lo.iamt === 332.69 && lo.camt === 166.35 && lo.samt === 166.35, JSON.stringify(lo));
+  const cs = (liveG1.b2cs || []).slice().sort((first, second) => String(first.pos).localeCompare(String(second.pos)));
+  ok('LIVE CASE GSTR-1 B2CS groups by place and rate from the POSTED figures: pos 27 rt 18 taxable 1,848.31 IGST 332.69 · pos 29 rt 18 taxable 1,848.30 CGST 166.35 SGST 166.35 (rows 3 and 4 are not re-split)', cs.length === 2 && cs[0].pos === '27' && cs[0].rt === 18 && cs[0].txval === 1848.31 && cs[0].iamt === 332.69 && cs[1].pos === '29' && cs[1].txval === 1848.3 && cs[1].camt === 166.35 && cs[1].samt === 166.35, JSON.stringify(liveG1.b2cs));
+  ok('LIVE CASE a bank receipt is no issued invoice: Table 13 is empty, no invoice is counted, no warning quotes an internal id, and none of it is in B2B or B2CL', JSON.stringify(liveG1.doc_issue) === JSON.stringify({ doc_det: [] }) && liveG1._cb.summary.invoices === 0 && !/unissued|unnumbered|typed-|JV\//.test(JSON.stringify([liveG1._cb.warnings, liveG1.doc_issue, liveG1.b2b, liveG1.b2cl])) && !(liveG1.b2b || []).length && !(liveG1.b2cl || []).length, JSON.stringify([liveG1.doc_issue, liveG1._cb.summary, liveG1._cb.warnings]));
+  const liveIn = live.led.ledger.typed_in_return, liveNot = live.led.ledger.typed_not_in_return;
+  ok('LIVE CASE nothing is left out: typed_in_return 4 entries, no notice (books = return, per head)', liveIn && liveIn.entries === 4 && liveIn.tax_minor.cgst === 16635 && liveIn.tax_minor.sgst === 16635 && liveIn.tax_minor.igst === 33269 && liveIn.taxable_minor === 369661 && !liveNot, JSON.stringify([liveIn, liveNot]));
+
+  /* named, each for its own reason */
+  const unrated = income('n1', null, 100000, 9000, 9000, 0);
+  const big = income('n2', '18', 20000000, 0, 0, 3600000);
+  const noFigure = income('n3', '18', 100000, 9000, 9000, 0).map((line) => (line.role === 'output_sgst' ? Object.assign({}, line, { minor: null }) : line));
+  const left3 = (await ledgerOf([].concat(credits, unrated, big, noFigure), { parties: PARTIES, taxIds: TAXIDS, tags: tags.concat([{ entry: 'n1', state: '29' }, { entry: 'n2', state: '27' }, { entry: 'n3', state: '29' }]) })).led.ledger;
+  const leftNot = left3.typed_not_in_return, leftG1 = T.gstr1(left3, live.led.me, live.led.bounds.period);
+  ok('an income saved with NO rate is named with its own reason (no_rate_entries 1) and is not in the return', leftNot && leftNot.no_rate_entries === 1 && /no tax rate/i.test(leftNot.words) /* the notice's own words for the reason (tax-copy-words REASONS no_rate_entries: 'money in with tax but no tax rate on it'); the earlier pattern guessed other words */ && left3.output.cgst === 166.35, JSON.stringify(leftNot));
+  ok('an inter-state income over the B2CL limit has no invoice number to list: named (large_unnumbered_entries 1), never in B2CL, never numbered by us', leftNot && leftNot.large_unnumbered_entries === 1 && !(leftG1.b2cl || []).length && left3.output.igst === 332.69, JSON.stringify([leftNot, leftG1.b2cl]));
+  ok('a line with a MISSING amount is not read as 0: the entry is named (no_figure_entries 1) and not counted', leftNot && leftNot.no_figure_entries === 1 && leftNot.entries === 3 && left3.output.sgst === 166.35, JSON.stringify(leftNot));
+  ok('the words for an unnumbered large sale say its tax is STILL OWED and not in this return', left3.typed_not_in_return && /still owed/.test(left3.typed_not_in_return.words) && /pay too little/.test(left3.typed_not_in_return.words), JSON.stringify(left3.typed_not_in_return && left3.typed_not_in_return.words));
+  ok('the three named entries add up: entries 3, and no_rate + large + no_figure = 3 (no entry is in neither list nor in two)', leftNot && leftNot.no_rate_entries + leftNot.large_unnumbered_entries + leftNot.no_figure_entries === leftNot.entries, JSON.stringify(leftNot));
+
+  /* a reversal: the same month nets, a later month names both sides' difference */
+  const reversal = (entry, of, rows) => rows.map((line) => Object.assign({}, line, { entry_id: entry, reverses: of, minor: String(-Number(line.minor)) }));
+  const sameMonth = (await ledgerOf(credits.concat(reversal('r1', 'c1', income('c1', '18', 100000, 9000, 9000, 0))), { parties: PARTIES, taxIds: TAXIDS, tags })).led.ledger;
+  ok('a bank income and its reversal in the SAME month are netted: neither is in the return nor named; the other three stay (CGST 76.35, IGST 332.69)', sameMonth.output.cgst === 76.35 && sameMonth.output.igst === 332.69, JSON.stringify([sameMonth.output, sameMonth.typed_not_in_return]));
+  const sameIn = sameMonth.typed_in_return;
+  ok('after the same-month reversal 3 entries are counted and nothing is named', sameIn && sameIn.entries === 3 && !sameMonth.typed_not_in_return, JSON.stringify([sameIn, sameMonth.typed_not_in_return]));
+
+  /* ───────── B2CL BOUNDARY: our comparison and the engine's own sorter must give the SAME answer (a drift shows here) ─────────
+   * An inter-state bank income with no buyer number is "large" when its total (income + tax) is MORE than the engine's limit for the month (lib/gst-returns B2CL_LIMITS, read in typed-sales.b2clLimitOf: never a number typed in our code):
+   * 2,50,000 up to July 2024, 1,00,000 from August 2024. Each case is built once and sorted twice: by typed-sales.documentsOf (demoted = large) and by the engine's gstr1 through tax-lines (a B2CL row = large). Minor units; the total is the net plus the IGST. */
+  const offrail = require(path.join(API, 'lib', 'offrail-itc'));
+  const boundary = [['2026-12', '2026-12-10', 10000000, false, 'Rs 1,00,000.00 in December 2026 is not large'], ['2026-12', '2026-12-10', 10000001, true, 'Rs 1,00,000.01 is large'], ['2024-07', '2024-07-31', 25000000, false, 'July 2024: Rs 2,50,000.00 is not large'], ['2024-07', '2024-07-31', 25000001, true, 'July 2024: Rs 2,50,000.01 is large'],
+    ['2024-07', '2024-07-31', 10000001, false, '31 July 2024: Rs 1,00,000.01 is still under the old limit'], ['2024-08', '2024-08-01', 10000001, true, '1 August 2024: the same Rs 1,00,000.01 is large'], ['2024-08', '2024-08-01', 10000000, false, '1 August 2024: Rs 1,00,000.00 is not large']];
+  for (const [bMonth, bDay, bTotal, large, why] of boundary) {
+    const igst = 1000000, net = bTotal - igst;
+    const bRows = income('bd', '18', net, 0, 0, igst, { day: bDay });
+    const bEntry = lib.entriesFromRows(bRows.map((r) => Object.assign({}, r, { minor: Number(r.minor) })), wanted)[0];
+    const bMe = live.led.me, bCtx = { me: bMe, currency: 'INR', month: bMonth };
+    const bBuild = (e, b, p) => offrail.typedSaleRow(e, bCtx, b, p);
+    const ours = lib.documentsOf([bEntry], Object.assign({ buyers: new Map(), tags: new Map([[String(bEntry.id), { state: '27' }]]), rowOf: bBuild }, bCtx));
+    const ourLarge = ours.demoted.length === 1 && ours.rows.length === 0;
+    const theRow = Object.assign({ side: 'output' }, bBuild(bEntry, {}, '27')); /* side: the ledger's own label of an outward invoice, which the engine's document reader asks for */
+    const engine = T.gstr1({ rows: [theRow] }, bMe, bMonth.slice(5, 7) + bMonth.slice(0, 4));
+    const engineLarge = Array.isArray(engine.b2cl) && engine.b2cl.length > 0;
+    ok('B2CL boundary, ' + why + ': we say ' + (large ? 'large' : 'not large') + ' and so does the engine', ourLarge === large && engineLarge === large, JSON.stringify({ ourLarge, engineLarge, b2cl: engine.b2cl, ok: engine.ok, why: engine.why }));
+  }
+  ok('the limit is the engine table\'s, not typed in our code: no 100000 or 250000 literal in typed-sales.js', !/\b(100000|250000|1,00,000|2,50,000)\b/.test(require('fs').readFileSync(path.join(API, 'lib', 'typed-sales.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')), '');
+
+
+  /* ───────── HAND EXAMPLE: the file's invoice count is LOWER than the documents the engine read (December 2026, shop and buyers in state 29) ─────────
+     The books hold SIX typed entries. FOUR are counted: INV-1 (B2B, 10,000.00 + CGST 900 + SGST 900) and INV-2 (B2CS, 2,000.00 + 180 + 180) are issued, numbered invoices; c1 (bank income 1,000.00 + 90 + 90, state 29) and
+     c2 (bank income 1,000.00 + IGST 180, state 27) are bank receipts: counted in the tax, but NO issued invoice. TWO are not counted and named: c5 (500.00 + 45 + 45) carries no tax rate; c6 (200,000.00 + IGST 36,000, state 27) is an inter-State
+     bank income over the Rs 1 lakh large-sale limit, and Table 5 lists each sale by its invoice number, which a bank receipt has none of.
+     Hand figures: taxable 10,000 + 2,000 + 1,000 + 1,000 = 14,000.00 · CGST 900 + 180 + 90 = 1,170.00 · SGST 1,170.00 · IGST 180.00 · tax 2,520.00.
+     Invoice count: the engine read 4 documents (INV-1, INV-2, c1, c2); 2 are bank receipts, so the file says 2 invoices (INV-1 to INV-2), and Table 13 lists the 2 issued ones only. */
+  const hxRows = [].concat(S1, S2, income('c1', '18', 100000, 9000, 9000, 0), income('c2', '18', 100000, 0, 0, 18000), income('c5', null, 50000, 4500, 4500, 0), income('c6', '18', 20000000, 0, 0, 3600000));
+  const hxLed = (await ledgerOf(hxRows, { parties: PARTIES, taxIds: TAXIDS, tags: [{ entry: 'c1', state: '29' }, { entry: 'c2', state: '27' }, { entry: 'c5', state: '29' }, { entry: 'c6', state: '27' }] })).led;
+  const hxG1 = T.gstr1(hxLed.ledger, hxLed.me, hxLed.bounds.period);
+  const hxOut = hxLed.ledger.output, hxIn = hxLed.ledger.typed_in_return, hxNot = hxLed.ledger.typed_not_in_return;
+  ok('HAND EXAMPLE 6 typed entries: 4 counted, 2 named (the return counts 14,000.00 taxable, CGST 1,170.00, SGST 1,170.00, IGST 180.00)', hxIn && hxIn.entries === 4 && hxNot && hxNot.entries === 2 && hxOut.taxable === 14000 && hxOut.cgst === 1170 && hxOut.sgst === 1170 && hxOut.igst === 180, JSON.stringify([hxIn, hxNot, hxOut]));
+  ok('HAND EXAMPLE the 2 not counted, each with its own reason: 1 with no tax rate (CGST 45.00 + SGST 45.00), 1 inter-State over the large-sale limit (IGST 36,000.00)', hxNot.no_rate_entries === 1 && hxNot.large_unnumbered_entries === 1 && hxNot.tax_minor.cgst === 4500 && hxNot.tax_minor.sgst === 4500 && hxNot.tax_minor.igst === 3600000, JSON.stringify(hxNot));
+  ok('HAND EXAMPLE the file says 2 invoices, not 4: the 2 bank receipts are counted in the tax and are no issued invoice; Table 13 lists INV-1 to INV-2 (2 documents)', hxG1._cb.summary.invoices === 2 && hxG1._cb.summary.taxable === 14000 && hxG1._cb.summary.tax === 2520 && JSON.stringify(hxG1.doc_issue.doc_det[0].docs[0]).indexOf('"totnum":2') > 0, JSON.stringify([hxG1._cb.summary, hxG1.doc_issue]));
   console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
   process.exitCode = fail ? 1 : 0;
 })();

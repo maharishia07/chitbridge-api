@@ -140,6 +140,9 @@ const INFRA = [
   'books-debit-check.js', /* B6-14 (20 Nov): a debit note names a booked bill and not more than it owes: reads the party rows, holds no posting rule (INFRA) */
   'books-refund-cap.js', /* FIN-new-3b (13 Dec): a bank refund names its sale and may not take the refunds past the sale's own gross: reads the refunds recorded on the sale (the change log) and refuses in words, the sibling of books-debit-check (a debit note not more than it owes); the refund's own split, tax and posting stay in the engines: no posting rule of its own (INFRA) */
   'books-event-guard.js', /* R12a/R4 (20 Nov): a reused client_ref with another body is refused, a look-alike is warned; reads the previewed journal, holds no posting rule (INFRA) */
+  'books-doc-kinds.js', /* moved out of books.js (14 Dec, IN-new-5 PR 2): which party document an event type makes, data only (INFRA) */
+  'tax-unissued.js', /* IN-new-5 PR 2: the marker id and two filters for bank receipts counted in a return that are no issued invoice; hides a count and a sentence, no figure (INFRA) */
+  'books-line-rate.js', /* IN-new-5 PR 2: the rate a posted journal line carries, the owner's stated rate put on a bank income's income line; copies, works out nothing (INFRA) */
   'books-journal-head.js', /* moved out of books.js (14 Dec, FIN-128): the header columns of a posted entry, copied from the composed posting; pure, no rule of its own (INFRA) */
   'books-balance-rows.js', /* moved out of books.js (20 Nov): the monthly balance rows of a journal's lines, pure grouping, no posting rule of its own (INFRA) */
   'books-store-kind.js', /* moved out of books-store.js (29 Nov, ACC-290): the BAS reader of 0% sales lines by the line's stated kind, a read, no posting rule */

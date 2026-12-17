@@ -9,16 +9,16 @@
  *   A  typed invoice TYP-A to a customer WITH a GSTIN (kind sale_invoice, 8 Oct, gross 11,800.00 included)
  *   B  typed invoice TYP-B to a customer with NO GSTIN (kind sale_invoice, 9 Oct, gross 2,360.00 included)
  *   C  a bank sale with GST (kind bank_sale, 12 Oct, net 3,000.00, tax 540.00 as heads 270.00 + 270.00): the door REFUSES it in India (books-bank-tax.js :287); PR 1 does not open it (Athi Q3: only with the reader that counts it)
- *   D  bank income with GST (kind other_income, 14 Oct, net 1,500.00, tax 270.00 as heads 135.00 + 135.00): NOT counted in PR 1 (no rate on the entry), NAMED
+ *   D  bank income with GST sent WITHOUT a rate (kind other_income, 14 Oct, net 1,500.00, tax 270.00 as heads 135.00 + 135.00): PR 2 (Athi 14 Dec, rule 2): the door ASKS the rate and posts nothing (counted with its rate: tests/in-bank-income-return.realstack.cjs)
  *   E  a credit note against A, in a LATER month (the entry's own reversal door, 5 Nov, the whole of A): NOT counted in PR 1, NAMED in November; October keeps A as it was filed
  * HAND FIGURES (taxable = gross x 100 / 118, tax = gross - taxable, split in two equal halves; rupees)
  *   doc        taxable    CGST     SGST   in the return
  *   0 chit      1,000.00    90.00    90.00  B2CS (walk-in)                                  3.1(a) 1,000 / 90 / 90
  *   A          10,000.00   900.00   900.00  B2B under the customer's GSTIN, inv value 11,800 3.1(a) +10,000 / 900 / 900
  *   B           2,000.00   180.00   180.00  B2CS (no GSTIN, within the state)               3.1(a) +2,000 / 180 / 180
- *   D           1,500.00   135.00   135.00  NOT in the return; NAMED (CGST 135.00, SGST 135.00)
+ *   D           (refused: no rate, nothing posted)
  *   E (CN on A) -10,000   -900.00  -900.00  NOT in November's return; NAMED (credit note, net -900.00 per head)
- * OCTOBER  books output CGST/SGST = 90 + 900 + 180 + 135 = 1,305.00 each; 3.1(a) = 13,000 / 1,170 / 1,170; notice names D: 135.00 per head (13500 minor), 1 entry, taxable null.
+ * OCTOBER  books output CGST/SGST = 90 + 900 + 180 + 90 + 45 = 1,305.00 each (D posts nothing); 3.1(a) = 13,000 / 1,170 / 1,170; the notice names the entries with no number (F, G).
  * NOVEMBER books movement = -900.00 each (E); 3.1(a) = 0; notice names the credit note: 1 entry, 1 credit note, -900.00 per head (-90000 minor).
  * THE CHECK WITHOUT HAND FIGURES (per month, per head, minor units): books output tax = GSTR-3B 3.1(a) output + what typed_not_in_return names (net). The books side is the OUTPUT-TAX LEDGER ACCOUNTS (journal_line on the output_* roles), split
  *   by the LITERAL source_ref prefix written here (chit:/walkin:/walkin-late:/bill: · the four typed kinds · everything else), NEVER through lib/offrail-itc; "everything else" must be 0 in this fixture and is printed, so a new kind shows red.
@@ -149,10 +149,9 @@ async function main() {
     if (cPosted) named(C, 270);
     else ok('C: the bank sale with GST is still refused in India (Athi Q3: opened only with the reader that counts it), in words, and moved nothing', near(C.books.cgst, 0) && near(C.g1.camt, 0) && !!(C.said.body && (C.said.body.detail || C.said.body.message || C.said.body.error)), JSON.stringify(C.said.body));
 
-    /* D bank income with output GST: NOT counted (no rate on the entry), NAMED */
-    const Dd = await measure('D bank income with GST (other_income, 14 Oct)', OCT, () => own('POST', '/api/books/events', { kind: 'other_income', class: 'sundry_income', date: '2026-10-14', amount: 1500, into: 'bank', output_tax_minor: 27000, output_tax_heads_minor: { cgst: 13500, sgst: 13500 }, place_of_supply: '29', client_ref: 'ts-income-' + RUN, narration: 'Bank statement: sundry receipt' }));
-    ok('setup: the bank income posts (200)', Dd.said.status === 200, JSON.stringify([Dd.said.status, Dd.said.body]));
-    named(Dd, 135);
+    /* D bank income with output GST and NO rate: the door asks the rate and posts nothing (IN-new-5 PR 2, rule 2) */
+    const Dd = await measure('D bank income with GST, no rate (other_income, 14 Oct)', OCT, () => own('POST', '/api/books/events', { kind: 'other_income', class: 'sundry_income', date: '2026-10-14', amount: 1500, into: 'bank', output_tax_minor: 27000, output_tax_heads_minor: { cgst: 13500, sgst: 13500 }, place_of_supply: '29', client_ref: 'ts-income-' + RUN, narration: 'Bank statement: sundry receipt' }));
+    ok('D: the door asks the GST rate in words (400) and posts nothing: books and returns do not move', Dd.said.status === 400 && /rate/i.test(JSON.stringify(Dd.said.body)) && near(Dd.books.cgst, 0) && near(Dd.g1.camt, 0) && near(Dd.g3.camt, 0), JSON.stringify([Dd.said.status, Dd.said.body, Dd.books]));
 
     /* F and G: typed sale invoices with NO invoice number (doc_no left out): NAMED with their own reason, never numbered by us; absent from GSTR-1 (B2B, B2CS, Table 13) and 3.1(a), and still inside the identity books = return + named */
     const noNumberBody = (id, ref, date, gross) => ({ kind: 'sale_invoice', customer: id, date, price_includes_tax: true, lines: [{ name: 'Goods ' + ref, qty: 1, unit_price: gross, gst_rate: 18 }], client_ref: ref + ':' + RUN });
@@ -175,13 +174,15 @@ async function main() {
     const oct = await snap(OCT), nov = await snap(NOV);
     console.log('  OCTOBER books (minor) ' + JSON.stringify(oct.books) + ' | 3.1(a) ' + show(oct.b3) + ' | ledger ' + JSON.stringify(oct.ledger) + ' | GSTR-1 outward ' + show(oct.outward));
     console.log('  NOVEMBER books (minor) ' + JSON.stringify(nov.books) + ' | 3.1(a) ' + show(nov.b3) + ' | ledger ' + JSON.stringify(nov.ledger));
-    const octTax = 90 + 900 + 180 + 135 + 90 + 45 + (cPosted ? 270 : 0);
+    const octTax = 90 + 900 + 180 + 90 + 45 + (cPosted ? 270 : 0);
     ok('OCTOBER the books: output CGST and SGST are each ' + octTax + ' (the hand figure)', totalOf(oct.books, 'cgst') === octTax * 100 && totalOf(oct.books, 'sgst') === octTax * 100 && totalOf(oct.books, 'igst') === 0, JSON.stringify(oct.books));
     ok('OCTOBER 3.1(a) = control + A + B: 13,000.00 taxable, CGST 1,170.00, SGST 1,170.00 (the chit once, each typed sale once)', near(oct.b3.txval, 13000) && near(oct.b3.camt, 1170) && near(oct.b3.samt, 1170), JSON.stringify(oct.b3));
     ok('OCTOBER the ledger output equals 3.1(a) (CGST 1,170.00)', near(oct.ledger.cgst, 1170) && near(oct.ledger.sgst, 1170), JSON.stringify(oct.ledger));
     ok('OCTOBER the return says what it counts: typed_in_return 2 invoices, taxable 1,200,000 minor, CGST and SGST 108,000 minor each; the one to a registered buyer carries no HSN', oct.counted && oct.counted.entries === 2 && oct.counted.taxable_minor === 1200000 && oct.counted.tax_minor.cgst === 108000 && oct.counted.tax_minor.sgst === 108000 && oct.counted.b2b_no_hsn === 1, JSON.stringify(oct.counted));
-    const wantEntries = (cPosted ? 2 : 1) + 2, wantMinor = (cPosted ? 40500 : 13500) + 13500;
-    ok('OCTOBER typed_not_in_return names only what is still left out: the bank income' + (cPosted ? ' and the bank sale' : '') + ' (' + wantEntries + ' entries, ' + wantMinor + ' minor per head, taxable null)', oct.notice && oct.notice.checked === true && oct.notice.entries === wantEntries && oct.notice.credit_notes === 0 && oct.notice.no_number_entries === 2 && /no invoice number/.test(oct.notice.words) && /reverse/i.test(oct.notice.words) && oct.notice.tax_minor.cgst === wantMinor && oct.notice.tax_minor.sgst === wantMinor && oct.notice.taxable_minor === null, JSON.stringify(oct.notice));
+    /* taxable_minor is the sum of the named entries' POSTED sales lines (typed-sales.js addSalesRow: the line's own amount, recorded, never worked back from the tax): F 1,000.00 + G 500.00 = 150000. It was null in PR 1 only because the rate-less bank income D was named too and holds no rated sales line; in PR 2 the door refuses D, so every named entry has one. A bank sale posted (never in India) has none: then null. */
+    const wantTaxable = cPosted ? null : 150000;
+    const wantEntries = (cPosted ? 1 : 0) + 2, wantMinor = (cPosted ? 27000 : 0) + 13500;
+    ok('OCTOBER typed_not_in_return names only what is still left out: the two with no number' + (cPosted ? ' and the bank sale' : '') + ' (' + wantEntries + ' entries, ' + wantMinor + ' minor per head, taxable ' + wantTaxable + ')', oct.notice && oct.notice.checked === true && oct.notice.entries === wantEntries && oct.notice.credit_notes === 0 && oct.notice.no_number_entries === 2 && /no invoice number/.test(oct.notice.words) && /reverse/i.test(oct.notice.words) && oct.notice.tax_minor.cgst === wantMinor && oct.notice.tax_minor.sgst === wantMinor && oct.notice.taxable_minor === wantTaxable, JSON.stringify(oct.notice));
     ok('NOVEMBER 3.1(a) is 0 (the credit note is NOT counted by PR 1) and the notice names it: 1 entry, 1 credit note, -90000 minor per head', near(nov.b3.camt, 0) && nov.notice && nov.notice.entries === 1 && nov.notice.credit_notes === 1 && nov.notice.tax_minor.cgst === -90000 && nov.notice.tax_minor.sgst === -90000 && /stays in the month it was posted/.test(nov.notice.words), JSON.stringify([nov.b3, nov.notice]));
 
     /* THE CHECK WITHOUT HAND FIGURES: per month, per head, in minor units: books output tax = GSTR-3B output + what the notice names (net) */
