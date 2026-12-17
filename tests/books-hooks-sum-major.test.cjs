@@ -20,7 +20,8 @@ for (const currency of ['INR', 'AUD', 'JPY', 'KWD', null]) {
 }
 assert.strictEqual(hooks.sumMajor([0.1, 0.2], 'INR'), 0.3);
 assert.strictEqual(hooks.sumMajor([], 'INR'), 0);
-assert.strictEqual(hooks.sumMajor([1.5, 2.5], 'XYZ'), 4); /* an unlisted code is not refused: it keeps the 2-decimal sum */
+const codeOf = (run) => { try { run(); return 'none'; } catch (error) { return error.code; } };
+assert.strictEqual(codeOf(() => hooks.sumMajor([1.5, 2.5], 'XYZ')), codeOf(() => hooks.roundMoney(4, 'XYZ'))); /* an unlisted code is refused as before, by the same code */
 const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-hooks.js'), 'utf8');
 assert(!/waitingMinor/.test(source), 'waitingMinor held major units: it is waitingMajor');
 assert(!/roundMoney\(Object\.keys\([^)]*\)\.reduce/.test(source), 'a mode map is added through sumMajor, not reduce');
