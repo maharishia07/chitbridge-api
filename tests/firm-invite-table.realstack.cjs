@@ -56,7 +56,8 @@ const visibleRows = async (who) => (await query.as(who.id, 'SELECT invite_id FRO
 const code = async (promise) => { const e = await rejects(promise); return e ? e.code : null; };
 
 async function main() {
-  await adminRun(fs.readFileSync(path.join(API, 'migrations', 'b944_firm_invite.sql'), 'utf8')); /* safe to repeat */
+  const made = (await adminRun("SELECT to_regclass('public.firm_invite') AS t")).rows[0].t;
+  if (!made) await adminRun(fs.readFileSync(path.join(API, 'migrations', 'b944_firm_invite.sql'), 'utf8')); /* b944 stops at CREATE TABLE when run twice: apply it only to a database without the table */
   const A = await business('a'), B = await business('b');
   const first = await send(A, address('p'));
   const mine = await waiting(A);
