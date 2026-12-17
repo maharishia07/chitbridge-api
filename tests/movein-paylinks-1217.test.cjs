@@ -77,7 +77,8 @@ const docs = [
 ];
 const timeline = [{ from: '1900-01-01', basis: 'cash' }];
 const boxes = (start, end, allocations) => {
-  const read = AU.returns.basis.read([], { start, end, timeline, documents: docs.map((doc) => Object.assign({}, doc, { gross_minor: doc.lines.find((l) => l.role === 'debtors').dr_minor, posted: doc.date >= start && doc.date <= end ? doc.posted : [] })), allocations });
+  const held = [].concat(...docs.filter((doc) => doc.date >= start && doc.date <= end).map((doc) => doc.posted)); /* the host's door: a period holds the posted rows of the invoices dated in it, the engine replaces them by the paid share */
+  const read = AU.returns.basis.read(held, { start, end, timeline, documents: docs.map((doc) => Object.assign({}, doc, { gross_minor: doc.lines.find((l) => l.role === 'debtors').dr_minor, posted: doc.date >= start && doc.date <= end ? doc.posted : [] })), allocations });
   assert.strictEqual(read.ok, true);
   const labels = AU.returns.bas({ period: start < '2026-10-01' ? '2026-Q1' : '2026-Q2', simpler: false }, read.rows).labels;
   return [Number(labels['1A'].minor), Number(labels.G1.minor)];
