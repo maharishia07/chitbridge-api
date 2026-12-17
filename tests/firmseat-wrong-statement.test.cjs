@@ -33,6 +33,7 @@ const NUMBER_A = '000001' + '12345671111', NUMBER_B = '000002' + '87654322222'; 
 const vaultOf = (number) => ({ sections: number ? [{ type: 'bank', label: 'Bank', rows: [{ name: 'Account no.', value: number, tag: 'account_no', rung: 'declared' }] }] : [] });
 const VAULTS = { [BOOK_A]: vaultOf(NUMBER_A), [BOOK_B]: vaultOf(NUMBER_B) };
 Held.vaultOf = async (entity) => VAULTS[entity] || { sections: [] };
+Held.nameRead = async (entity) => ({ rows: [{ display_name: entity === BOOK_B ? 'Wattle Plumbing' : 'Bluegum Bakery' }] });
 const TEXT_A = '<OFX><BANKACCTFROM><ACCTID>' + NUMBER_A + '</ACCTID></BANKACCTFROM><STMTTRN><TRNAMT>10.00</TRNAMT></STMTTRN></OFX>';
 const TEXT_PLAIN = 'Date,Description,Debit,Credit\r\n2026-10-01,Opening,,100.00\r\n';
 const hex = (text) => crypto.createHash('sha256').update(Buffer.from(text, 'utf8')).digest('hex');
@@ -47,7 +48,6 @@ function fakeShop() {
       if (/INSERT INTO access_events/.test(sql)) { audit.push(params); return { rows: [] }; }
       if (/INSERT INTO bank_statement_file_event/.test(sql)) return { rows: [] };
       if (/INSERT INTO bank_statement_file /.test(sql)) { const row = { id: '66666666-6666-4666-8666-666666666666', account_id: params[1], period_from: params[3], period_to: params[4], currency: params[5], name: params[8], size: params[9], mime: params[10] }; inserted.push(row); return { rows: [row] }; }
-      if (/SELECT display_name FROM identities/.test(sql)) return { rows: [{ display_name: params[0] === BOOK_B ? 'Wattle Plumbing' : 'Bluegum Bakery' }] };
       return { rows: [] };
     }
   };
