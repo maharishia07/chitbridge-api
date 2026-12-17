@@ -17,6 +17,7 @@
 const reqctx = require('../lib/reqctx');
 const grants = require('../lib/books-grant');
 const { problem } = require('../lib/problem');
+const storeRight = require('../lib/right-store');
 
 const HEADER = 'x-books-for';
 /** which of the member's two grants the request asks to work under: it picks the ROW, never what the row allows (that comes from the grant); absent means the auditor's, which can only read */
@@ -378,8 +379,12 @@ function firmWriteRefusal(req) {
   return walkInAdd(req) ? { code: 'BOOKS_FOR_NOT_HERE', words: registrationView.NO_CUSTOMER_WORDS } : null;
 }
 
+/** a write (any method but GET/HEAD) whose page says it is open on another store than the client X-Books-For names: the stale tab, the client switched under an open page (item 3). A write that carries no store id passes: the grant row decides the store, the id only proves the page is not stale */
+const staleWrite = (req) => req.method !== 'GET' && req.method !== 'HEAD' && storeRight.mismatch(req, req.headers[HEADER], false);
+
 /** the refusals that need no look at the grant → { code, words } | null: a seat that may not open a client's books, a Reports seat past its three reports, the adviser's import (the owner's until slice 3). Also resolves the role the request works under (req.books_role). */
 async function refusalBeforeLook(req) {
+  if (staleWrite(req)) return storeRight.refusal(); /* a write that carries another client's id than the one it names: nothing is looked at, nothing is stored */
   if (!mayUseGrant(req)) return { code: 'BOOKS_GRANT_NOT_FOR_YOU', words: notForYouWords() };
   if (seatRefuses(req)) return { code: 'BOOKS_GRANT_NOT_FOR_YOU', words: REPORTS_ONLY_WORDS };
   req.books_role = await resolveRole(req);
@@ -388,7 +393,7 @@ async function refusalBeforeLook(req) {
 /** a request that names a member: who may, the look, then the synthetic identity: an auditor runs READ ONLY for the rest of the request, an adviser in one normal transaction stamped with the grant */
 async function actOn(req, res, next) {
   const early = await refusalBeforeLook(req);
-  if (early) return refuse(req, res, 403, early.code, early.words);
+  if (early) return refuse(req, res, early.status || 403, early.code, early.words || early.detail);
   if (isMarks(req) && markWriteDoor(req)) return markWrite(req, res, next);
   if (isMarks(req) && !markReadDoor(req)) return refuse(req, res, 403, 'MARK_WRITE_NOT_LISTED', 'This part of the books is not open to an auditor.');
   const verdict = await decide(req);

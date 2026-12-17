@@ -1560,6 +1560,7 @@ The member (the owner of the books) gives its network parent read-only access, e
 | grant rows (all four writes and reads) | `grant_id` · `grantor_entity` · `grantee_entity` | uuids · the access, the business that owns the books, the business that reads them. |
 | `POST /api/books-grants` body · `GET /api/books-grants/consent` query · grant rows | `preset` | text · `auditor` (reads, never writes: the default) or `adviser` (ACC-176b: the firm's team acts for the owner, migration b866). A store holds each as its own grant with its own end date and revoke. |
 | a books request (header, not a body key) | `X-Books-Role` | `auditor` (default) or `adviser` · picks WHICH of the member's grants the request works under; what the grant allows comes from the grant row, never from this header. |
+| a books WRITE (header, not a body key) | `X-Books-Store` | the client id the page says it is open on. A firm write whose id is not the client `X-Books-For` names is refused `409 STORE_MISMATCH` before any look; none carried = the grant row decides. One reader: lib/right-store.js (REQ-FIRM-SEAT-WRONG-DOCUMENT item 3). |
 | grant rows | `can_see_costs` | boolean · whether costs and margins are readable. |
 | grant rows | `purpose` | text · the member's words for why. |
 | grant rows | `granted_at` · `expires_at` · `revoked_at` | timestamps · when given, when it ends by itself, when it was ended (`null` while open). |
