@@ -818,13 +818,17 @@ const duesRoute = (idsOnly) => async (req, res) => {
 router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), duesRoute(false));
 // @does The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.
 router.get('/dues/ids', auth, moneyReader, onDues, ...checked('GET /dues/ids'), (req, res) => duesRoute(true)(req, res).catch((err) => problem(req, res, refusalOf(err, req)))); /* duesRoute answers its own refusals; this net keeps the one error shape visible on the route */
+/** one side's lines of the P&L, each with its change against the comparison range (moved out of plAnswerOf unchanged: the figures are the books' own) */
+function plCompareOf(reportPeriod, { priorPl, profitLoss, currency }, lines, side) {
+  return reportPeriod.compareLines(lines, priorPl && (side === 'income' ? priorPl.income : priorPl.expenses), profitLoss.total_income_minor, priorPl ? priorPl.total_income_minor : null, currency);
+}
 /** the profit-and-loss answer's body: the period's figures, each line's change against the comparison range, and the page's presets (the figures are the books' own, never added here) */
 function plAnswerOf({ currency, from, to, shopDay, out, picked, prior, compareKind }) {
   const reportPeriod = require('../lib/books-report-period');
   const profitLoss = out.now,
     /* F-66: a comparison range that holds no income and no expense (before the books began) is NO comparison — never a "Last year A$0.00" with a change of the whole figure, like the trial balance and the balance sheet */
     priorPl = reportPeriod.withFigures(out.was);
-  const withCompare = (lines, side) => reportPeriod.compareLines(lines, priorPl && (side === 'income' ? priorPl.income : priorPl.expenses), profitLoss.total_income_minor, priorPl ? priorPl.total_income_minor : null, currency);
+  const withCompare = (lines, side) => plCompareOf(reportPeriod, { priorPl, profitLoss, currency }, lines, side);
   return {
     currency,
     from,
