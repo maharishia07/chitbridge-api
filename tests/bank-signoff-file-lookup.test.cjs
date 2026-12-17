@@ -32,7 +32,8 @@ let keptClosing = 90000;
 const rows = [];
 const db = { async query(sql, args) {
   if (/^\s*INSERT INTO bank_rec_log/.test(sql)) { rows.push({ args, sql }); return { rows: [{ seq: String(rows.length), kind: 'statement', period_to: args[4], tied: true }] }; }
-  if (/FROM bank_statement_file WHERE .*sha256 = \$3/.test(sql)) return { rows: args[2] === FULL ? [{ closing_minor: keptClosing }] : [] }; /* the kept file is keyed by the full hash only */
+  if (/FROM bank_statement_file WHERE .*sha256 = \$3/.test(sql)) return { rows: args[2] === FULL ? [{ closing_minor: keptClosing }] : [] }; /* the full hash */
+  if (/FROM bank_statement_file WHERE .*sha256 LIKE \$3/.test(sql)) return { rows: FULL.startsWith(args[2]) ? [{ closing_minor: keptClosing }] : [] }; /* its start, as the page's 16-char file_hash */
   if (/FROM bank_rec_log WHERE .* file_hash = \$3/.test(sql)) return { rows: [] };
   if (/FROM identities/.test(sql)) return { rows: [] };
   if (/FROM information_schema|pg_/.test(sql)) return { rows: [] };
@@ -48,7 +49,8 @@ const run = async (name, fn) => { checks++; try { await fn(); console.log('  ok 
     let got = null; try { await sign({ file_sha256: FULL }); } catch (error) { got = error; }
     assert.ok(got, 'should have been refused: BANK_SIGNOFF_CLOSING_DIFFERS'); assert.strictEqual(got.code, 'BANK_SIGNOFF_CLOSING_DIFFERS'); assert.strictEqual(got.status, 409);
   });
-  await run('2 an older page (16-char file_hash only): still signs, source not recorded as file', async () => { rows.length = 0; await sign({}); assert.ok(!rows[0].args.includes('file'), 'closing_source is not file'); });
+  await run('2 a page that sends only the 16-char file_hash (every page so far): the kept file is found by its start, a different closing is refused', async () => { let got = null; try { await sign({}); } catch (error) { got = error; } assert.ok(got && got.code === 'BANK_SIGNOFF_CLOSING_DIFFERS', 'refused'); });
+  await run('2b the 16-char hash names no kept file: signs, source not recorded as file', async () => { rows.length = 0; await sign({ file_hash: '0123456789abcdef' }); assert.ok(!rows[0].args.includes('file'), 'closing_source is not file'); });
   await run('3 kept closing equals the signed one: signs and records closing_source file', async () => { keptClosing = 100000; rows.length = 0; await sign({ file_sha256: FULL}); assert.ok(rows[0].args.includes('file'), 'closing_source file is in the INSERT: ' + JSON.stringify(rows[0].args).slice(0, 200)); });
   console.log('bank-signoff-file-lookup: ' + (checks - fails.length) + ' green, ' + fails.length + ' red [' + fails.join(' ') + '] · ' + checks + ' checks');
   process.exitCode = fails.length ? 1 : 0;
