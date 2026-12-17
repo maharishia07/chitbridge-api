@@ -29,10 +29,10 @@ B.ledgerCtx = async () => ({ s: SETTING, pack: B.packOf(SETTING), chart: [ACCOUN
 B.trialBalance = async () => ({ rows: [{ code: '1510', debit_minor: 2121250, credit_minor: 0 }] });
 lib('books-closing').closingAsAt = async () => 2121250;
 store.periods = async (db, e, fy) => [{ fiscal_year: fy, period: 0, status: 'open' }];
-const rows = []; let keptClosing = { closing_minor: 2149100 }, fileReads = 0; const lookups = [], FULL = (c) => c.repeat(64);
+const rows = []; let keptClosing = { closing_minor: 2149100 }, fileReads = 0; let twoFiles = false; const lookups = [], FULL = (c) => c.repeat(64);
 const db = { async query(sql, args) {
   if (/^\s*INSERT INTO bank_rec_log/.test(sql)) { rows.push({ args, sql }); return { rows: [{ seq: String(rows.length), kind: 'statement', period_to: args[4], tied: true }] }; }
-  if (/FROM bank_statement_file WHERE entity_id = \$1 AND account_id = \$2 AND sha256 (=|LIKE) \$3/.test(sql)) { fileReads++; lookups.push(sql); return { rows: keptClosing ? [keptClosing] : [] }; }
+  if (/FROM bank_statement_file WHERE entity_id = \$1 AND account_id = \$2 AND sha256 (=|LIKE) \$3/.test(sql)) { fileReads++; lookups.push(sql); if (twoFiles && /LIKE/.test(sql)) return { rows: [{ closing_minor: 2149100 }, { closing_minor: 2121250 }] }; return { rows: keptClosing ? [keptClosing] : [] }; }
   if (/FROM bank_rec_log WHERE .* file_hash = \$3/.test(sql)) return { rows: [] };
   if (/FROM identities/.test(sql)) return { rows: [] };
   if (/FROM information_schema|pg_/.test(sql)) return { rows: [] };
@@ -95,6 +95,11 @@ let n = 0; const ok = async (what, fn) => { await fn(); n++; console.log('  ok  
     keptClosing = { closing_minor: 2149100 }; const before = rows.length;
     await sign({ file_hash: 'f12', file_sha256: FULL('f'), closing_typed: true });
     assert.strictEqual(rows.length, before + 1);
+  });
+  await ok('13 a short hash that two kept files share: cannot tell, so no check and no refusal, source not recorded', async () => {
+    twoFiles = true; const before = rows.length;
+    try { await sign({ file_hash: 'abcdef0123456789', closing_typed: false }); } finally { twoFiles = false; }
+    assert.strictEqual(rows.length, before + 1); assert.ok(!/closing_source/.test(rows[rows.length - 1].sql.split('VALUES')[0]));
   });
   await ok('8 statement file: closing_minor is a whole number, absent is null never 0', () => {
     const base = { account: 'x', period_from: '2026-10-01', period_to: '2026-10-31', currency: 'AUD', sha256: require('crypto').createHash('sha256').update('a,b\n', 'utf8').digest('hex'), name: 'oct.csv', text: 'a,b\n' };

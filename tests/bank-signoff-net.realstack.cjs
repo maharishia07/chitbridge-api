@@ -249,8 +249,16 @@ async function main() {
       const r = await signed(G, await body(G, AG, D, D, [], 0, { file_hash: sha(text2).slice(0, 16), file_sha256: sha(text2), closing_typed: false }));
       expect(r.status === 201 && r.body.statement.closing_source === 'file', 'signs as file: ' + r.status + JSON.stringify(r.body).slice(0, 300));
     });
-    await kase('G3', 'the older page (no file_sha256, the 16-char file_hash): signs as today, closing_source not recorded', async () => {
-      const r = await signed(G, await body(G, AG, D, D, [], 0, { file_hash: sha(text1).slice(0, 16), closing_typed: false }));
+    /* errcode-bank-1217 (errcap 17 Dec): what every page sends today, the 16-char file_hash and no closing_typed, must meet the kept file by its start */
+    await kase('G3', 'the page as it is (the 16-char file_hash only, no closing_typed): the kept file closes at 900.00, 1,000.00 signed: refused 409 BANK_SIGNOFF_CLOSING_DIFFERS', async () => {
+      const r = await signed(G, await body(G, AG, D, D, [], 0, { file_hash: sha(text1).slice(0, 16) }));
+      expect(refusedWith(r, 'BANK_SIGNOFF_CLOSING_DIFFERS') && r.status === 409, 'refused: ' + r.status + JSON.stringify(r.body).slice(0, 300));
+    });
+    const text3 = 'Date,Description,Amount,Balance\n' + D + ',deposit,1000.00,1000.00\n' + D + ',fee,0.00,1000.00\n';
+    const k3 = await keep(text3, 100000);
+    expect(k3.status === 201, 'third statement file kept: ' + k3.status + JSON.stringify(k3.body).slice(0, 200));
+    await kase('G4', 'the page as it is, the kept file closes at the signed 1,000.00: signs, closing_source not recorded (the request did not say)', async () => {
+      const r = await signed(G, await body(G, AG, D, D, [], 0, { file_hash: sha(text3).slice(0, 16) }));
       expect(r.status === 201 && r.body.statement.closing_source == null, 'signs, no source: ' + r.status + JSON.stringify(r.body).slice(0, 300));
     });
     if (MODE === 'after') {
