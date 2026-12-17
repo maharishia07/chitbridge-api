@@ -576,4 +576,4 @@ const fakeDb = {
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };
-module.exports = { create, fakeDb, ZERO, ymd };
+require('./answered-setup.cjs')(fakeDb, 'IN'); /* the stand-in India shop has answered its setup, the filing period (IN pack 1.1.4) included; a test that wants it unanswered sets fakeDb.govRow = null */ module.exports = { create, fakeDb, ZERO, ymd };

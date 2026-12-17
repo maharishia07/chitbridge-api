@@ -1,44 +1,43 @@
 'use strict';
 /**
- * tests/in-typed-sales-gstr1.realstack.cjs - IN-new-5 (RED PROOF, nothing fixed) on a REAL Postgres as cb_app (RLS on), through the real doors: does a sale typed into the books reach GSTR-1, GSTR-3B 3.1(a) and /api/tax/ledger?
- * Reading, not running, says no: both returns are built from CHITS (lib/tax-copy.js ledgerFor: copiesFor + the off-rail PURCHASES of lib/offrail-itc.js); `sale_invoice` appears nowhere in tax-copy, tax-lines, tax-return-docs or routes/tax.js.
- * A registered India shop (regular, GSTIN of state 29, same state as every customer: CGST + SGST, 18% included), ALL in October 2026, each amount different so every figure traces:
+ * tests/in-typed-sales-gstr1.realstack.cjs - IN-new-5 PR 1 on a REAL Postgres as cb_app (RLS on), through the real doors: a sale typed into the books is COUNTED in GSTR-1, GSTR-3B 3.1(a) and /api/tax/ledger; what PR 1 does not count is NAMED.
+ * (Written red first, 14 Dec: sit-au at 5ccc0016a showed 20 pass / 15 fail, every typed document missing. The interim then named them; PR 1 counts the sale invoices.)
+ * THE PROOF'S MONTH IS BEFORE THE SHIPPED ONE: lib/typed-sales.COUNTED_FROM ships as the first month whose GSTR-1 is not yet due; this file runs in October 2026, so it sets the one constant to '2026-10' for its own process
+ * (the app runs in this process: R.serve). It is the same constant the guard test reads; nothing else is changed.
+ * A registered India shop (regular, GSTIN of state 29, same state as every customer: CGST + SGST, 18% included), each amount different so every figure traces:
  *   0 CONTROL  an ordinary counter sale as a CHIT (POST /api/chits/send, billed 20 Oct, one line gross 1,180.00 at 18%, walk-in)
  *   A  typed invoice TYP-A to a customer WITH a GSTIN (kind sale_invoice, 8 Oct, gross 11,800.00 included)
  *   B  typed invoice TYP-B to a customer with NO GSTIN (kind sale_invoice, 9 Oct, gross 2,360.00 included)
- *   C  a bank sale with GST (kind bank_sale, 12 Oct, net 3,000.00, tax 540.00 as heads 270.00 + 270.00)
- *   D  bank income with GST (kind other_income class sundry_income, 14 Oct, net 1,500.00, tax 270.00 as heads 135.00 + 135.00)
- *   E  a credit note against A (the entry's own reversal door, 28 Oct: the whole of A)
+ *   C  a bank sale with GST (kind bank_sale, 12 Oct, net 3,000.00, tax 540.00 as heads 270.00 + 270.00): the door REFUSES it in India (books-bank-tax.js :287); PR 1 does not open it (Athi Q3: only with the reader that counts it)
+ *   D  bank income with GST (kind other_income, 14 Oct, net 1,500.00, tax 270.00 as heads 135.00 + 135.00): NOT counted in PR 1 (no rate on the entry), NAMED
+ *   E  a credit note against A, in a LATER month (the entry's own reversal door, 5 Nov, the whole of A): NOT counted in PR 1, NAMED in November; October keeps A as it was filed
  * HAND FIGURES (taxable = gross x 100 / 118, tax = gross - taxable, split in two equal halves; rupees)
- *   doc      taxable    CGST     SGST    books output GST (Cr)            GSTR-1 where it belongs                      3B 3.1(a) adds
- *   0 chit    1,000.00    90.00    90.00  Cr output_cgst 90 / output_sgst 90   B2CS (walk-in, state 29, 18%)               txval 1,000  camt 90  samt 90      (a counter bill posts only when its DAY is closed: the test sends the day summary after the bill; setup STOPS the run unless the books moved by exactly 90 / 90)
- *   A        10,000.00   900.00   900.00  Cr 900 / 900                          B2B under the customer's GSTIN, inv value 11,800   txval 10,000 camt 900 samt 900
- *   B         2,000.00   180.00   180.00  Cr 180 / 180                          B2CS (no GSTIN, within the state, under the B2CL limit)  txval 2,000 camt 180 samt 180
- *   C         3,000.00   270.00   270.00  Cr 270 / 270  IF THE DOOR POSTS IT    NOT SURE which section (a day's takings: B2CS likely): only presence and amount are asserted   3,000 / 270 / 270
- *             GUESS: the door REFUSES it in India (books-bank-in-income-output.test.cjs:98 asserts bank_sale stays single-head and refuses heads). Then it is not a document; the refusal's words are printed.
- *   D         1,500.00   135.00   135.00  Cr 135 / 135                          NOT SURE which section (no invoice, no buyer): only presence and amount are asserted   1,500 / 135 / 135
- *   E (CN on A) -10,000 -900 -900  Dr 900 / 900 (net of A: 0)                    CDNR under the customer's GSTIN: note value 11,800 (taxable 10,000, 900 / 900)    3.1(a) LESS txval 10,000 camt 900 samt 900 (GUESS: the engine nets a credit note out of 3.1(a))
- *   HSN table: one row per HSN/rate of the outward documents; typed lines carry no HSN, so the row (if any) is read, not asserted. DOCUMENTS issued (doc_issue): the chit's number only; the typed numbers TYP-A/TYP-B are not asserted (SURE only that a typed document is not a chit).
- * BOOKS FINAL (if C is refused): Output CGST = 90 + 900 + 180 + 135 - 900 = 405.00; Output SGST the same 405.00; Output IGST 0. If C posts: 675.00 each.
- * RETURN FINAL (what the returns SHOULD say, the same as the books): 3.1(a) camt = samt = the books' output CGST/SGST; ledger.output.cgst/sgst the same.
- * EXPECTED RED (reading the code): every typed document (A, B, C-if-posted, D) is MISSING from GSTR-1, 3.1(a) and the ledger; the credit note E too (its original never counted: nothing to net). 0 (the chit) is IN and counted ONCE. The books' figures are GREEN.
- * HOW EACH DOCUMENT IS MEASURED: the three returns for October are read BEFORE and AFTER each door; the difference is that document's contribution (no section guessing; the sections that moved are printed).
- * WHAT THE SHOP IS TOLD: ledger.not_in_books / dropped / reversed / expense_no_tax, the GSTR-1 _cb (warnings, not_in_books) and the GSTR-3B _cb (warnings, note) are printed; the assertion is that SOME answer names the typed documents (by number or amount) or says that the books hold sales the return does not.
- * GUESSES TO WATCH ON THE FIRST RUN: the chit door under the stand-in sign-in (POST /api/chits/send may want more than x-test-as) · chit prices included or added · the credit note door (reverse is the only customer credit door found for a typed invoice) · bank_sale refused in India ·
- *   the shape of ledger.output (rupees by head assumed) · 3B netting a credit note · the customer door's GSTIN check (a PAN-shaped number with a true check character).
+ *   doc        taxable    CGST     SGST   in the return
+ *   0 chit      1,000.00    90.00    90.00  B2CS (walk-in)                                  3.1(a) 1,000 / 90 / 90
+ *   A          10,000.00   900.00   900.00  B2B under the customer's GSTIN, inv value 11,800 3.1(a) +10,000 / 900 / 900
+ *   B           2,000.00   180.00   180.00  B2CS (no GSTIN, within the state)               3.1(a) +2,000 / 180 / 180
+ *   D           1,500.00   135.00   135.00  NOT in the return; NAMED (CGST 135.00, SGST 135.00)
+ *   E (CN on A) -10,000   -900.00  -900.00  NOT in November's return; NAMED (credit note, net -900.00 per head)
+ * OCTOBER  books output CGST/SGST = 90 + 900 + 180 + 135 = 1,305.00 each; 3.1(a) = 13,000 / 1,170 / 1,170; notice names D: 135.00 per head (13500 minor), 1 entry, taxable null.
+ * NOVEMBER books movement = -900.00 each (E); 3.1(a) = 0; notice names the credit note: 1 entry, 1 credit note, -900.00 per head (-90000 minor).
+ * THE CHECK WITHOUT HAND FIGURES (per month, per head, minor units): books output tax = GSTR-3B 3.1(a) output + what typed_not_in_return names (net). The books side is the OUTPUT-TAX LEDGER ACCOUNTS (journal_line on the output_* roles), split
+ *   by the LITERAL source_ref prefix written here (chit:/walkin:/walkin-late:/bill: · the four typed kinds · everything else), NEVER through lib/offrail-itc; "everything else" must be 0 in this fixture and is printed, so a new kind shows red.
+ * NOT COVERED BY PR 1 (expected NAMED, said here): bank income (D) and bank sales (C), a credit note of an earlier month's sale (E), a typed 0% sale (named, no tax), a typed line with no rate, a sale with IGST and no known place, foreign-currency lines.
  * Throwaway database only. NOT RUN on the laptop (hook): run on a booked SIT box.
  * Run: DATABASE_URL=postgres://cb_app:...@<db host>/<throwaway db> node tests/in-typed-sales-gstr1.realstack.cjs
  * CARD      14-accounting/gst-returns
  */
 const S = require('./lib/in-realstack-shop.cjs');
+const path = require('path');
+require(path.join(__dirname, '..', 'lib', 'typed-sales')).COUNTED_FROM = '2026-10'; // this proof runs in October 2026 (before the shipped month): the same constant, set for this process
 const R = S.rig('ts');
 const { RUN, ok } = R;
 const SHOP_GSTIN = S.gstin('29', 'AABCH4400A'), BUYER_GSTIN = S.gstin('29', 'AAKCC1234D');
-const MONTH = '2026-10';
+const OCT = '2026-10', NOV = '2026-11';
 const near = (a, b) => Math.abs(Number(a) - Number(b)) < 0.005;
-const money = (n) => (Math.round(Number(n) * 100) / 100).toFixed(2);
+const HEADS = ['cgst', 'sgst', 'igst', 'cess'];
 
-/** every object under a node that holds a `txval` and no deeper one: the rows of any GSTR section, whatever its nesting (b2b inv.itms.itm_det, b2cs rows, cdnr nt.itms.itm_det, hsn.data rows) */
+/** every object under a node that holds a `txval` and no deeper one: the rows of any GSTR section, whatever its nesting */
 function leaves(node, out) {
   const found = out || [];
   if (Array.isArray(node)) node.forEach((x) => leaves(x, found));
@@ -50,20 +49,24 @@ function leaves(node, out) {
   return found;
 }
 const sumOf = (node) => leaves(node).reduce((t, r) => ({ txval: t.txval + (r.txval || 0), camt: t.camt + (r.camt || 0), samt: t.samt + (r.samt || 0), iamt: t.iamt + (r.iamt || 0) }), { txval: 0, camt: 0, samt: 0, iamt: 0 });
-const OUTWARD = ['b2b', 'b2cl', 'b2cs'], NOTES = ['cdnr', 'cdnur'];
+const OUTWARD = ['b2b', 'b2cl', 'b2cs'];
 const together = (json, names) => names.reduce((t, name) => { const s = sumOf(json && json[name]); return { txval: t.txval + s.txval, camt: t.camt + s.camt, samt: t.samt + s.samt, iamt: t.iamt + s.iamt }; }, { txval: 0, camt: 0, samt: 0, iamt: 0 });
-const minus = (after, before) => ({ txval: after.txval - before.txval, camt: after.camt - before.camt, samt: after.samt - before.samt });
-const showFig = (f) => f.txval + ' / ' + f.camt + ' / ' + f.samt;
+const monthDays = (month) => ({ from: month + '-01', to: month === OCT ? '2026-11-01' : '2026-12-01' });
 
-async function booksOutput(M) {
+/** the books' output tax of [from, to) per head and per source bucket, in MINOR units, straight from the journal lines of the output-tax accounts (never through offrail-itc) */
+async function booksOutput(M, month) {
+  const { from, to } = monthDays(month);
   const r = await S.withEntity(M.id, (h) => h.query(
-    `SELECT a.role, COALESCE(SUM(l.cr_minor - l.dr_minor), 0)::bigint AS minor
+    `SELECT CASE WHEN e.source_ref ~ '^(chit|walkin|walkin-late|bill):' THEN 'chit' WHEN e.source_ref ~ '^ev:(sale_invoice|other_income|bank_sale|bank_sales_return):' OR o.source_ref ~ '^ev:(sale_invoice|other_income|bank_sale|bank_sales_return):' THEN 'typed' ELSE 'other' END AS bucket,
+            a.role, COALESCE(SUM(l.cr_minor - l.dr_minor), 0)::bigint AS minor
        FROM journal_entry e JOIN journal_line l ON l.entry_id = e.entry_id AND l.entity_id = e.entity_id JOIN ledger_account a ON a.account_id = l.account_id AND a.entity_id = l.entity_id
-      WHERE e.entity_id = $1 AND a.role IN ('output_cgst', 'output_sgst', 'output_igst') AND to_char(e.posting_date, 'YYYY-MM-DD') <= '2026-10-31' GROUP BY a.role`, [M.id]));
-  const by = {};
-  r.rows.forEach((row) => { by[row.role] = Number(row.minor) / 100; });
-  return { cgst: by.output_cgst || 0, sgst: by.output_sgst || 0, igst: by.output_igst || 0 };
+       LEFT JOIN journal_entry o ON o.entity_id = e.entity_id AND o.entry_id = e.reverses_entry_id
+      WHERE e.entity_id = $1 AND a.role IN ('output_cgst', 'output_sgst', 'output_igst', 'output_cess') AND to_char(e.posting_date, 'YYYY-MM-DD') >= $2 AND to_char(e.posting_date, 'YYYY-MM-DD') < $3 GROUP BY 1, 2`, [M.id, from, to]));
+  const out = { chit: { cgst: 0, sgst: 0, igst: 0, cess: 0 }, typed: { cgst: 0, sgst: 0, igst: 0, cess: 0 }, other: { cgst: 0, sgst: 0, igst: 0, cess: 0 } };
+  r.rows.forEach((row) => { out[row.bucket][String(row.role).replace('output_', '')] = Number(row.minor); });
+  return out;
 }
+const totalOf = (out, head) => out.chit[head] + out.typed[head] + out.other[head];
 
 async function main() {
   const M = await R.business('m');
@@ -73,65 +76,52 @@ async function main() {
     const own = (method, route, b) => R.call(S.ownerOf(M), method, route, b);
     ok('setup: the ledger is on for a registered India shop', (await own('POST', '/api/books/enable', {})).status === 200);
 
-    const snap = async () => {
-      const [one, three, led, books] = await Promise.all([own('GET', '/api/tax/gstr?month=' + MONTH + '&form=gstr1'), own('GET', '/api/tax/gstr?month=' + MONTH + '&form=gstr3b'), own('GET', '/api/tax/ledger?month=' + MONTH), booksOutput(M)]);
+    const snap = async (month) => {
+      const [one, three, led, books] = await Promise.all([own('GET', '/api/tax/gstr?month=' + month + '&form=gstr1'), own('GET', '/api/tax/gstr?month=' + month + '&form=gstr3b'), own('GET', '/api/tax/ledger?month=' + month), booksOutput(M, month)]);
       const out = (led.body && led.body.output) || {};
-      return { one, three, led, books,
-        outward: together(one.body, OUTWARD), notes: together(one.body, NOTES), hsn: sumOf(one.body && one.body.hsn), b3: sumOf(three.body && three.body.sup_details && three.body.sup_details.osup_det),
-        ledger: { cgst: Number(out.cgst || 0), sgst: Number(out.sgst || 0), igst: Number(out.igst || 0) },
-        sections: Object.keys(one.body || {}).filter((k) => ['b2b', 'b2cl', 'b2cs', 'cdnr', 'cdnur'].includes(k)).map((k) => [k, sumOf(one.body[k]).txval]) };
+      return { one, three, led, books, month, outward: together(one.body, OUTWARD), b3: sumOf(three.body && three.body.sup_details && three.body.sup_details.osup_det),
+        ledger: { cgst: Number(out.cgst || 0), sgst: Number(out.sgst || 0) }, notice: (led.body && led.body.typed_not_in_return) || null, counted: (led.body && led.body.typed_in_return) || null };
     };
-    const first = await snap();
+    const first = await snap(OCT);
     ok('setup: GSTR-1, GSTR-3B and the ledger answer 200 for an empty October', first.one.status === 200 && first.three.status === 200 && first.led.status === 200, JSON.stringify([first.one.status, first.three.status, first.led.status, first.one.body]));
 
-    /* one document: its door, then before/after of the books and the three returns */
-    const measure = async (name, hand, door) => {
-      const before = await snap(), said = await door();
-      let after = await snap();
-      for (let tries = 0; tries < 12 && name.startsWith('0') && near(after.books.cgst, before.books.cgst); tries++) { await new Promise((r) => setTimeout(r, 500)); after = await snap(); } /* the chit's entry is written a moment after the send */
-      return { name, hand, said, before, after, books: { cgst: after.books.cgst - before.books.cgst, sgst: after.books.sgst - before.books.sgst },
-        g1: minus(after.outward, before.outward), cn: minus(after.notes, before.notes), g3: minus(after.b3, before.b3), led: { cgst: after.ledger.cgst - before.ledger.cgst, sgst: after.ledger.sgst - before.ledger.sgst },
-        moved: after.sections.filter(([k, v]) => v !== ((before.sections.find(([bk]) => bk === k) || [0, 0])[1])).map(([k]) => k) };
+    /* one document: its door, then before/after of the books and the three returns of ITS month */
+    const measure = async (name, month, door) => {
+      const before = await snap(month), said = await door();
+      let after = await snap(month);
+      for (let tries = 0; tries < 12 && name.startsWith('0') && totalOf(after.books, 'cgst') === totalOf(before.books, 'cgst'); tries++) { await new Promise((r) => setTimeout(r, 500)); after = await snap(month); } /* the chit's entry is written a moment after the send */
+      return { name, said, before, after, books: { cgst: (totalOf(after.books, 'cgst') - totalOf(before.books, 'cgst')) / 100, sgst: (totalOf(after.books, 'sgst') - totalOf(before.books, 'sgst')) / 100 },
+        g1: { txval: after.outward.txval - before.outward.txval, camt: after.outward.camt - before.outward.camt, samt: after.outward.samt - before.outward.samt },
+        g3: { txval: after.b3.txval - before.b3.txval, camt: after.b3.camt - before.b3.camt, samt: after.b3.samt - before.b3.samt }, led: { cgst: after.ledger.cgst - before.ledger.cgst, sgst: after.ledger.sgst - before.ledger.sgst } };
     };
-    const verdict = (m, want, kind) => {
-      const got = kind === 'cn' ? m.cn : m.g1, g3want = want.g3 || want.g1;
-      const g1ok = near(got.txval, want.g1.txval) && near(got.camt, want.g1.camt) && near(got.samt, want.g1.samt);
-      const g3ok = near(m.g3.txval, g3want.txval) && near(m.g3.camt, g3want.camt) && near(m.g3.samt, g3want.samt);
-      const ledOk = near(m.led.cgst, want.led.cgst) && near(m.led.sgst, want.led.sgst);
-      return { g1ok, g3ok, ledOk, text: (g1ok && g3ok && ledOk) ? 'in the return' : (!got.txval && !m.g3.txval && !m.led.cgst) ? 'missing' : 'in the return, but not as expected' };
+    const show = (f) => f.txval + ' / ' + f.camt + ' / ' + f.samt;
+    /** the document is COUNTED: the books carry its tax and GSTR-1, 3.1(a) and the ledger carry the same */
+    const counted = (m, txval, tax) => {
+      ok(m.name + ': the books carry exactly its output GST (Cr CGST ' + tax + ', SGST ' + tax + ')', near(m.books.cgst, tax) && near(m.books.sgst, tax), JSON.stringify(m.books));
+      ok(m.name + ': GSTR-1 outward (B2B/B2CL/B2CS) carries it (' + txval + ' / ' + tax + ' / ' + tax + ')', near(m.g1.txval, txval) && near(m.g1.camt, tax) && near(m.g1.samt, tax), JSON.stringify(m.g1));
+      ok(m.name + ': GSTR-3B 3.1(a) carries it (' + txval + ' / ' + tax + ' / ' + tax + ')', near(m.g3.txval, txval) && near(m.g3.camt, tax) && near(m.g3.samt, tax), JSON.stringify(m.g3));
+      ok(m.name + ': /api/tax/ledger output carries it (CGST ' + tax + ', SGST ' + tax + ')', near(m.led.cgst, tax) && near(m.led.sgst, tax), JSON.stringify(m.led));
     };
-    const line = (m, want, v, kind) => console.log('  DOC ' + m.name + ' | ' + m.hand + '\n      books Cr CGST/SGST exp ' + want.books.cgst + ' / ' + want.books.sgst + ' got ' + money(m.books.cgst) + ' / ' + money(m.books.sgst)
-      + '\n      GSTR-1 ' + (kind === 'cn' ? 'credit notes' : 'outward') + ' txval/cgst/sgst exp ' + showFig(want.g1) + ' got ' + showFig(kind === 'cn' ? m.cn : m.g1) + ' (sections moved: ' + (m.moved.join(', ') || 'none') + ')'
-      + '\n      GSTR-3B 3.1(a) exp ' + showFig(want.g3 || want.g1) + ' got ' + showFig(m.g3) + '\n      ledger output cgst/sgst exp ' + want.led.cgst + ' / ' + want.led.sgst + ' got ' + money(m.led.cgst) + ' / ' + money(m.led.sgst) + '\n      => ' + v.text.toUpperCase());
-    const check = (m, want, kind) => {
-      const v = verdict(m, want, kind);
-      line(m, want, v, kind);
-      ok(m.name + ': the books carry exactly its output GST (Cr CGST ' + want.books.cgst + ', SGST ' + want.books.sgst + ')', near(m.books.cgst, want.books.cgst) && near(m.books.sgst, want.books.sgst), JSON.stringify(m.books));
-      ok(m.name + ': GSTR-1 ' + (kind === 'cn' ? 'credit notes (CDNR/CDNUR)' : 'outward (B2B/B2CL/B2CS)') + ' carry it (' + showFig(want.g1) + ')', v.g1ok, JSON.stringify(kind === 'cn' ? m.cn : m.g1));
-      ok(m.name + ': GSTR-3B 3.1(a) carries it (' + showFig(want.g3 || want.g1) + ')', v.g3ok, JSON.stringify(m.g3));
-      ok(m.name + ': /api/tax/ledger output carries it (CGST ' + want.led.cgst + ', SGST ' + want.led.sgst + ')', v.ledOk, JSON.stringify(m.led));
-      return v;
+    /** the document is NAMED, not counted: the books carry it, the three returns do not move */
+    const named = (m, tax) => {
+      ok(m.name + ': the books carry its output GST (Cr CGST ' + tax + ', SGST ' + tax + ')', near(m.books.cgst, tax) && near(m.books.sgst, tax), JSON.stringify(m.books));
+      ok(m.name + ': GSTR-1, 3.1(a) and the ledger are NOT moved by it (PR 1 does not count this kind)', near(m.g1.camt, 0) && near(m.g3.camt, 0) && near(m.led.cgst, 0), JSON.stringify([m.g1, m.g3, m.led]));
     };
-    const fig = (txval, tax) => ({ txval, camt: tax, samt: tax });
-    const D = (txval, tax) => ({ g1: fig(txval, tax), g3: fig(txval, tax), led: { cgst: tax, sgst: tax }, books: { cgst: tax, sgst: tax } });
 
     /* 0 CONTROL: a counter sale as a chit, billed in October */
     const chitBody = { recipients: [{ self: true, name: 'self' }], purpose: 'order', subject: 'Counter sale ' + RUN, manual_subject: 'Counter sale ' + RUN, client_ref: 'ts-chit-' + RUN,
       business_json: { customer: { name: 'Walk-in' }, till: { id: 'C1', name: 'Counter 1', host: 'browser' }, bill_no: 'TS-C-' + RUN, billed_at: '2026-10-20T06:30:00.000Z', payment: { mode: 'cash', paid: 1180, change: 0, parts: [{ how: 'cash', amount: 1180 }] }, slip: 'cash' },
       line_items: [{ particulars: 'Control item', quantity: 1, unit: 'nos', price: 1180, total: 1180, gst_rate: 18 }] };
-    /* a counter (walk-in) bill reaches the books only when its DAY is closed (lib/books-hooks.js postWalkinChit :1887 answers "waiting: day close" and logs books.walkin-waiting-day-close): the counter's day-summary chit
-       (business_json.summary { period: 'day', key, till }) is what posts that day (daySummaryVerdict :749, postDayChit :1859). The first run sent the bill alone, so the books never moved. The door is the till's own: bill, then day close. */
+    /* a counter (walk-in) bill reaches the books only when its DAY is closed: the counter's day-summary chit (business_json.summary { period: 'day', key, till }) posts that day. The door is the till's own: bill, then day close. */
     const daySummary = { recipients: [{ self: true, name: 'self' }], purpose: 'general', subject: 'Day summary 2026-10-20 ' + RUN, manual_subject: 'Day summary 2026-10-20 ' + RUN, client_ref: 'ts-day-' + RUN,
       business_json: { summary: { period: 'day', key: '2026-10-20', till: { id: 'C1', name: 'Counter 1' }, summarised_at: '2026-10-20T16:00:00.000Z', totals: { bills: 1, count: 1, total: 1180 } } }, line_items: [] };
     let closed = null;
-    const control = await measure('0 CONTROL chit sale (1,180.00, 20 Oct, day closed)', 'hand: taxable 1,000 + 90 + 90 (18% included)', async () => { const sent = await own('POST', '/api/chits/send', chitBody); closed = await own('POST', '/api/chits/send', daySummary); return sent; });
+    const control = await measure('0 CONTROL chit sale (1,180.00, 20 Oct, day closed)', OCT, async () => { const sent = await own('POST', '/api/chits/send', chitBody); closed = await own('POST', '/api/chits/send', daySummary); return sent; });
     ok('setup: the counter bill and its day summary are sent (200 each)', control.said.status === 200 && closed && closed.status === 200, JSON.stringify([control.said.status, closed && closed.status, closed && closed.body]).slice(0, 500));
     const alive = near(control.books.cgst, 90) && near(control.books.sgst, 90);
     ok('setup: the control moved the books by exactly 1,000.00 taxable, CGST 90.00, SGST 90.00 (a dead control stops the run here)', alive, JSON.stringify([control.books, closed && closed.body]).slice(0, 500));
     if (!alive) { console.log('  STOP: the control sale did not reach the books, so no return figure below proves anything'); return R.finish(); }
-    const cWant = D(1000, 90);
-    check(control, cWant, 'out');
-    ok('0 CONTROL: counted ONCE (GSTR-1 outward is 1,000.00 / 90.00 / 90.00, once, not twice)', near(control.g1.txval, 1000) && near(control.g1.camt, 90) && near(control.g1.samt, 90), JSON.stringify([control.g1, control.books]));
+    counted(control, 1000, 90);
 
     /* the two customers, through the real door */
     const withGstin = await own('POST', '/api/relationships/customers', { name: 'Kaveri Traders ' + RUN, gstin: BUYER_GSTIN });
@@ -140,61 +130,80 @@ async function main() {
     ok('setup: the two customers are added (200, an id each)', idOf(withGstin) && idOf(withoutGstin), JSON.stringify([withGstin.status, withGstin.body, withoutGstin.status, withoutGstin.body]));
     const invoice = (id, ref, date, gross) => ({ kind: 'sale_invoice', customer: id, doc_no: ref, date, price_includes_tax: true, lines: [{ name: 'Goods ' + ref, qty: 1, unit_price: gross, gst_rate: 18 }], client_ref: ref + ':' + RUN });
 
-    /* A typed invoice, customer with a GSTIN */
+    /* A typed invoice, customer with a GSTIN: COUNTED, B2B under the buyer's number, numbered TYP-A */
     let entryA = null;
-    const A = await measure('A typed invoice TYP-A (customer with GSTIN, 8 Oct)', 'hand: taxable 10,000 + 900 + 900, B2B', async () => { const r = await own('POST', '/api/books/events', invoice(idOf(withGstin), 'TYP-A', '2026-10-08', 11800)); entryA = r.body && r.body.entry_id; return r; });
+    const A = await measure('A typed invoice TYP-A (customer with GSTIN, 8 Oct)', OCT, async () => { const r = await own('POST', '/api/books/events', invoice(idOf(withGstin), 'TYP-A', '2026-10-08', 11800)); entryA = r.body && r.body.entry_id; return r; });
     ok('setup: TYP-A posts (200, an entry)', A.said.status === 200 && entryA, JSON.stringify([A.said.status, A.said.body]));
-    check(A, D(10000, 900), 'out');
+    counted(A, 10000, 900);
+    const afterA = await snap(OCT), b2bText = JSON.stringify(afterA.one.body && afterA.one.body.b2b);
+    ok('A is B2B under the buyer GSTIN with its own number TYP-A (not a made-up one)', b2bText.includes(BUYER_GSTIN) && b2bText.includes('TYP-A'), b2bText);
 
-    /* B typed invoice, customer with no GSTIN */
-    const B = await measure('B typed invoice TYP-B (customer with NO GSTIN, 9 Oct)', 'hand: taxable 2,000 + 180 + 180, B2CS', () => own('POST', '/api/books/events', invoice(idOf(withoutGstin), 'TYP-B', '2026-10-09', 2360)));
+    /* B typed invoice, customer with no GSTIN: COUNTED, B2CS */
+    const B = await measure('B typed invoice TYP-B (customer with NO GSTIN, 9 Oct)', OCT, () => own('POST', '/api/books/events', invoice(idOf(withoutGstin), 'TYP-B', '2026-10-09', 2360)));
     ok('setup: TYP-B posts (200)', B.said.status === 200, JSON.stringify([B.said.status, B.said.body]));
-    check(B, D(2000, 180), 'out');
+    counted(B, 2000, 180);
 
-    /* C bank sale with GST: the door may refuse it in India (said) */
-    const C = await measure('C bank sale with GST (12 Oct)', 'hand: taxable 3,000 + 270 + 270 (section NOT SURE: only presence and amount)', () => own('POST', '/api/books/events', { kind: 'bank_sale', date: '2026-10-12', amount: 3000, into: 'bank', tax_rate: 18, output_tax_minor: 54000, output_tax_heads_minor: { cgst: 27000, sgst: 27000 }, place_of_supply: '29', client_ref: 'ts-bank-sale-' + RUN, narration: 'Card takings, typed' }));
-    if (C.said.status === 200) check(C, D(3000, 270), 'out');
-    else {
-      console.log('  DOC ' + C.name + ' | the door REFUSED it (' + C.said.status + '): ' + JSON.stringify(C.said.body).slice(0, 300) + '\n      => NO DOCUMENT (a bank sale with GST cannot be recorded in India from here; not a return gap, a door gap)');
-      ok('C: a refused bank sale moved nothing in the books or the returns, and said why in words', near(C.books.cgst, 0) && near(C.g1.txval, 0) && !!(C.said.body && (C.said.body.detail || C.said.body.message || C.said.body.error)), JSON.stringify(C.said.body));
-    }
+    /* C bank sale with GST: the door refuses it in India and PR 1 does not open it */
+    const C = await measure('C bank sale with GST (12 Oct)', OCT, () => own('POST', '/api/books/events', { kind: 'bank_sale', date: '2026-10-12', amount: 3000, into: 'bank', tax_rate: 18, output_tax_minor: 54000, output_tax_heads_minor: { cgst: 27000, sgst: 27000 }, place_of_supply: '29', client_ref: 'ts-bank-sale-' + RUN, narration: 'Card takings, typed' }));
+    const cPosted = C.said.status === 200;
+    if (cPosted) named(C, 270);
+    else ok('C: the bank sale with GST is still refused in India (Athi Q3: opened only with the reader that counts it), in words, and moved nothing', near(C.books.cgst, 0) && near(C.g1.camt, 0) && !!(C.said.body && (C.said.body.detail || C.said.body.message || C.said.body.error)), JSON.stringify(C.said.body));
 
-    /* D bank income with output GST */
-    const Dd = await measure('D bank income with GST (other_income, 14 Oct)', 'hand: taxable 1,500 + 135 + 135 (section NOT SURE: only presence and amount)', () => own('POST', '/api/books/events', { kind: 'other_income', class: 'sundry_income', date: '2026-10-14', amount: 1500, into: 'bank', output_tax_minor: 27000, output_tax_heads_minor: { cgst: 13500, sgst: 13500 }, place_of_supply: '29', client_ref: 'ts-income-' + RUN, narration: 'Bank statement: sundry receipt' }));
+    /* D bank income with output GST: NOT counted (no rate on the entry), NAMED */
+    const Dd = await measure('D bank income with GST (other_income, 14 Oct)', OCT, () => own('POST', '/api/books/events', { kind: 'other_income', class: 'sundry_income', date: '2026-10-14', amount: 1500, into: 'bank', output_tax_minor: 27000, output_tax_heads_minor: { cgst: 13500, sgst: 13500 }, place_of_supply: '29', client_ref: 'ts-income-' + RUN, narration: 'Bank statement: sundry receipt' }));
     ok('setup: the bank income posts (200)', Dd.said.status === 200, JSON.stringify([Dd.said.status, Dd.said.body]));
-    check(Dd, D(1500, 135), 'out');
+    named(Dd, 135);
 
-    /* E credit note against A: the entry's own reversal, dated in October */
-    const E = await measure('E credit note against TYP-A (reverse door, 28 Oct)', 'hand: note taxable 10,000 + 900 + 900, CDNR; 3.1(a) less the same', () => own('POST', '/api/books/entries/' + entryA + '/reverse', { reason: 'Credit note: goods returned', date: '2026-10-28' }));
+    /* F and G: typed sale invoices with NO invoice number (doc_no left out): NAMED with their own reason, never numbered by us; absent from GSTR-1 (B2B, B2CS, Table 13) and 3.1(a), and still inside the identity books = return + named */
+    const noNumberBody = (id, ref, date, gross) => ({ kind: 'sale_invoice', customer: id, date, price_includes_tax: true, lines: [{ name: 'Goods ' + ref, qty: 1, unit_price: gross, gst_rate: 18 }], client_ref: ref + ':' + RUN });
+    const docsBefore = JSON.stringify((await snap(OCT)).one.body && (await snap(OCT)).one.body.doc_issue);
+    const F = await measure('F typed invoice with NO number (customer with GSTIN, 15 Oct)', OCT, () => own('POST', '/api/books/events', noNumberBody(idOf(withGstin), 'NONUM-F', '2026-10-15', 1180)));
+    ok('setup: F posts (200)', F.said.status === 200, JSON.stringify([F.said.status, F.said.body]));
+    named(F, 90);
+    const G = await measure('G typed invoice with NO number (customer with no GSTIN, 16 Oct)', OCT, () => own('POST', '/api/books/events', noNumberBody(idOf(withoutGstin), 'NONUM-G', '2026-10-16', 590)));
+    ok('setup: G posts (200)', G.said.status === 200, JSON.stringify([G.said.status, G.said.body]));
+    named(G, 45);
+    const afterFG = await snap(OCT), oneText = JSON.stringify(afterFG.one.body);
+    ok('F and G: no made-up number reaches GSTR-1 (no ev:, no T000, no JV/, no typed-, no NONUM) and Table 13 (doc_issue) is exactly what it was before them', !/ev:sale_invoice|"T0000|JV\/|typed-|NONUM/.test(oneText) && JSON.stringify(afterFG.one.body && afterFG.one.body.doc_issue) === docsBefore, oneText.slice(0, 400));
+
+    /* E credit note against A in a LATER month: November. NOT counted; October keeps A */
+    const E = await measure('E credit note against TYP-A (reverse door, 5 Nov: a later month)', NOV, () => own('POST', '/api/books/entries/' + entryA + '/reverse', { reason: 'Credit note: goods returned', date: '2026-11-05' }));
     ok('setup: the credit note posts (200)', E.said.status === 200 && E.said.body && E.said.body.ok !== false, JSON.stringify([E.said.status, E.said.body]));
-    check(E, { g1: fig(10000, 900), g3: fig(-10000, -900), led: { cgst: -900, sgst: -900 }, books: { cgst: -900, sgst: -900 } }, 'cn');
+    ok('E: the books carry the credit note in November (Dr CGST 900, SGST 900) and the returns of November do not move (PR 1 does not count credit notes)', near(E.books.cgst, -900) && near(E.books.sgst, -900) && near(E.g3.camt, 0) && near(E.led.cgst, 0), JSON.stringify([E.books, E.g3, E.led]));
 
-    /* the month, whole */
-    const end = await snap();
-    const posted = C.said.status === 200;
-    const finalTax = 90 + 900 + 180 + 135 - 900 + (posted ? 270 : 0);
-    console.log('  FINAL books output CGST/SGST ' + money(end.books.cgst) + ' / ' + money(end.books.sgst) + ' (hand ' + finalTax + ' = 90 control + 900 A + 180 B + 135 D - 900 credit note' + (posted ? ' + 270 C' : '') + ') | 3.1(a) ' + showFig(end.b3) + ' | ledger ' + JSON.stringify(end.ledger) + ' | GSTR-1 outward ' + showFig(end.outward) + ' notes ' + showFig(end.notes) + ' hsn ' + showFig(end.hsn));
-    ok('FINAL the books: output CGST and SGST are each ' + finalTax + ' (the hand figure; the control 90 is proved at setup)', near(end.books.cgst, finalTax) && near(end.books.sgst, finalTax) && near(end.books.igst, 0), JSON.stringify(end.books));
-    ok('FINAL the return equals the books: 3.1(a) camt/samt = the books output CGST/SGST', near(end.b3.camt, end.books.cgst) && near(end.b3.samt, end.books.sgst), JSON.stringify([end.b3, end.books]));
-    ok('FINAL the ledger equals the books: output cgst/sgst', near(end.ledger.cgst, end.books.cgst) && near(end.ledger.sgst, end.books.sgst), JSON.stringify([end.ledger, end.books]));
+    /* the two months, whole */
+    const oct = await snap(OCT), nov = await snap(NOV);
+    console.log('  OCTOBER books (minor) ' + JSON.stringify(oct.books) + ' | 3.1(a) ' + show(oct.b3) + ' | ledger ' + JSON.stringify(oct.ledger) + ' | GSTR-1 outward ' + show(oct.outward));
+    console.log('  NOVEMBER books (minor) ' + JSON.stringify(nov.books) + ' | 3.1(a) ' + show(nov.b3) + ' | ledger ' + JSON.stringify(nov.ledger));
+    const octTax = 90 + 900 + 180 + 135 + 90 + 45 + (cPosted ? 270 : 0);
+    ok('OCTOBER the books: output CGST and SGST are each ' + octTax + ' (the hand figure)', totalOf(oct.books, 'cgst') === octTax * 100 && totalOf(oct.books, 'sgst') === octTax * 100 && totalOf(oct.books, 'igst') === 0, JSON.stringify(oct.books));
+    ok('OCTOBER 3.1(a) = control + A + B: 13,000.00 taxable, CGST 1,170.00, SGST 1,170.00 (the chit once, each typed sale once)', near(oct.b3.txval, 13000) && near(oct.b3.camt, 1170) && near(oct.b3.samt, 1170), JSON.stringify(oct.b3));
+    ok('OCTOBER the ledger output equals 3.1(a) (CGST 1,170.00)', near(oct.ledger.cgst, 1170) && near(oct.ledger.sgst, 1170), JSON.stringify(oct.ledger));
+    ok('OCTOBER the return says what it counts: typed_in_return 2 invoices, taxable 1,200,000 minor, CGST and SGST 108,000 minor each; the one to a registered buyer carries no HSN', oct.counted && oct.counted.entries === 2 && oct.counted.taxable_minor === 1200000 && oct.counted.tax_minor.cgst === 108000 && oct.counted.tax_minor.sgst === 108000 && oct.counted.b2b_no_hsn === 1, JSON.stringify(oct.counted));
+    const wantEntries = (cPosted ? 2 : 1) + 2, wantMinor = (cPosted ? 40500 : 13500) + 13500;
+    ok('OCTOBER typed_not_in_return names only what is still left out: the bank income' + (cPosted ? ' and the bank sale' : '') + ' (' + wantEntries + ' entries, ' + wantMinor + ' minor per head, taxable null)', oct.notice && oct.notice.checked === true && oct.notice.entries === wantEntries && oct.notice.credit_notes === 0 && oct.notice.no_number_entries === 2 && /no invoice number/.test(oct.notice.words) && /reverse/i.test(oct.notice.words) && oct.notice.tax_minor.cgst === wantMinor && oct.notice.tax_minor.sgst === wantMinor && oct.notice.taxable_minor === null, JSON.stringify(oct.notice));
+    ok('NOVEMBER 3.1(a) is 0 (the credit note is NOT counted by PR 1) and the notice names it: 1 entry, 1 credit note, -90000 minor per head', near(nov.b3.camt, 0) && nov.notice && nov.notice.entries === 1 && nov.notice.credit_notes === 1 && nov.notice.tax_minor.cgst === -90000 && nov.notice.tax_minor.sgst === -90000 && /stays in the month it was posted/.test(nov.notice.words), JSON.stringify([nov.b3, nov.notice]));
 
-    /* what the shop is told */
-    const told = { ledger_not_in_books: end.led.body && end.led.body.not_in_books, ledger_dropped: end.led.body && end.led.body.dropped_why, ledger_reversed: end.led.body && end.led.body.reversed, expense_no_tax: end.led.body && end.led.body.expense_no_tax,
-      g1_warnings: end.one.body && end.one.body._cb && end.one.body._cb.warnings, g1_not_in_books: end.one.body && end.one.body._cb && end.one.body._cb.not_in_books, g3_warnings: end.three.body && end.three.body._cb && end.three.body._cb.warnings, g3_not_in_books: end.three.body && end.three.body._cb && end.three.body._cb.not_in_books, g3_note: end.three.body && end.three.body._cb && end.three.body._cb.note };
-    const inCb = (body) => (body && body._cb && body._cb.typed_not_in_return) || null;
-    Object.assign(told, { led_notice: (end.led.body && end.led.body.typed_not_in_return) || null, g1_notice: inCb(end.one.body), g3_notice: inCb(end.three.body) });
-    console.log('  TOLD ' + JSON.stringify(told, null, 1).slice(0, 2500));
-    /* IN-NEW-5 INTERIM: the key `typed_not_in_return`, on all three answers. October holds A (sale) + E (its same-month reversal) + B + D (+ C if it posted): ALL named (a sale and its reversal count, net 0); the control chit is not typed and is not named.
-       Hand: tax per head = 900 - 900 + 180 + 135 = 315.00 (+ 270.00 if C), so 31500 minor; the books hold 405.00 and the return 90.00 per head: 315.00 is exactly the gap. taxable is null (D holds no rate). */
-    const wantEntries = posted ? 5 : 4, wantMinor = posted ? 58500 : 31500;
-    ['led_notice', 'g1_notice', 'g3_notice'].forEach((name) => {
-      const got = told[name];
-      ok('TOLD ' + name + ': typed_not_in_return names ' + wantEntries + ' entries, 1 credit note, CGST and SGST ' + wantMinor + ' minor each, taxable null, October 2026', got && got.checked === true && got.entries === wantEntries && got.credit_notes === 1 && got.tax_minor.cgst === wantMinor && got.tax_minor.sgst === wantMinor && got.taxable_minor === null && /October 2026/.test(got.words), JSON.stringify(got));
+    /* THE CHECK WITHOUT HAND FIGURES: per month, per head, in minor units: books output tax = GSTR-3B output + what the notice names (net) */
+    const reconcile = (snapOf) => ['cgst', 'sgst'].map((head) => {
+      const booksMinor = totalOf(snapOf.books, head), returnMinor = Math.round(snapOf.b3[head === 'cgst' ? 'camt' : 'samt'] * 100), namedMinor = snapOf.notice && snapOf.notice.tax_minor ? snapOf.notice.tax_minor[head] : 0;
+      return { head, books: booksMinor, returned: returnMinor, named: namedMinor, gap: booksMinor - returnMinor - namedMinor };
     });
-    ok('TOLD the notice moved no figure: 3.1(a) CGST is still the control chit\'s 90.00 beside the books\' ' + money(end.books.cgst * 100) + ' (the gap named is ' + wantMinor / 100 + ' per head)', near(end.b3.camt, 90) && near(end.books.cgst - end.b3.camt, wantMinor / 100), JSON.stringify([end.b3, end.books]));
-    const words = JSON.stringify(told).toLowerCase();
-    const names = ['typ-a', 'typ-b', 'sale_invoice', 'typed', 'keyed', 'sundry', '11800', '11,800', '2360', '2,360'].some((w) => words.includes(w)) || /(sales?|invoices?)[^"]{0,60}(not (in|counted)|left out|missing)/.test(words);
-    ok('TOLD: some answer names the typed sales the return leaves out (by number, amount or in words), so the shop is not told a short month is whole', names, 'nothing in not_in_books, dropped, warnings or the note names a typed sale; the 3B note says "off-rail purchases are not here" and is silent on sales');
+    [oct, nov].forEach((snapOf) => {
+      const rows = reconcile(snapOf);
+      console.log('  CHECK ' + snapOf.month + ' books = 3.1(a) + named (minor): ' + JSON.stringify(rows) + ' | books by bucket ' + JSON.stringify(snapOf.books));
+      ok(snapOf.month + ': books output tax = GSTR-3B output + what the notice names, for every head (gap 0)', rows.every((row) => row.gap === 0), JSON.stringify(rows));
+      ok(snapOf.month + ': the books side holds NOTHING in "everything else" (no new source kind hides in the figure)', HEADS.every((head) => snapOf.books.other[head] === 0), JSON.stringify(snapOf.books.other));
+    });
+    ok('OCTOBER the chit bucket equals the control chit\'s own figure (CGST 9000 minor)', oct.books.chit.cgst === 9000 && oct.books.chit.sgst === 9000, JSON.stringify(oct.books.chit));
+
+    /* what the shop is told, printed whole for the first run */
+    const told = { oct_notice: oct.notice, oct_counted: oct.counted, nov_notice: nov.notice, g1_cb_warnings: oct.one.body && oct.one.body._cb && oct.one.body._cb.warnings, g1_cb_not_in_books: oct.one.body && oct.one.body._cb && oct.one.body._cb.not_in_books, g3_note: oct.three.body && oct.three.body._cb && oct.three.body._cb.note };
+    console.log('  TOLD ' + JSON.stringify(told, null, 1).slice(0, 2500));
+    ['GSTR-1', 'GSTR-3B'].forEach((form, at) => {
+      const cb = (at ? oct.three : oct.one).body && (at ? oct.three : oct.one).body._cb;
+      ok(form + ' _cb carries the same typed_in_return and typed_not_in_return as the ledger', cb && cb.typed_in_return && cb.typed_in_return.entries === 2 && cb.typed_not_in_return && cb.typed_not_in_return.entries === wantEntries, JSON.stringify([cb && cb.typed_in_return, cb && cb.typed_not_in_return]));
+    });
   } finally { server.close(); }
   R.finish();
 }

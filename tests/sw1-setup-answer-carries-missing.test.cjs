@@ -55,9 +55,9 @@ test('AU answered: the list is empty and the switch is not refused', async () =>
   assert.deepEqual(shown, []);
   assert.deepEqual(refusal, []);
 });
-test('IN asks the tax registration only; NZ and AE the same rule from their own packs', async () => {
+test('IN asks the tax registration and the filing period (pack 1.1.4); NZ and AE the same rule from their own packs', async () => {
   stamped('IN', 'INR', 'Asia/Kolkata');
-  assert.deepEqual(fieldsOf((await bothLists()).shown), ['tax_registration']);
+  assert.deepEqual(fieldsOf((await bothLists()).shown), ['tax_registration', 'period']);
   CS._reset();
   stamped('AE', 'AED', 'Asia/Dubai');
   const ae = await bothLists();
