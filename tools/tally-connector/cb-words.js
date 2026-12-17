@@ -376,7 +376,7 @@ var CONFIRM_BACKDROP_GRACE_MS = 600;
  * that history.back() lets exactly one popstate through to nobody, and it clears itself after one second.
  */
 var cbOwnBackUntil = 0;
-if (typeof window !== 'undefined')
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function')
   window.addEventListener('popstate', function (event) {
     if (Date.now() > cbOwnBackUntil) return;
     cbOwnBackUntil = 0;
