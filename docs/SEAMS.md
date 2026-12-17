@@ -10,23 +10,23 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 269 | `rows` | `crm.js` | still in them: |
-| 264 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 265 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 238 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 232 | `words` | `variant.browser.js` |  |
 | 190 | `answer` | `availability.js` | from March; then nearest. |
 | 173 | `item` | `bank-band.js` |  |
 | 173 | `withEntity` | `books-hooks.js` |  |
-| 166 | `money` | `bill-privacy.js` | the api's line money: |
+| 167 | `money` | `bill-privacy.js` | the api's line money: |
 | 157 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 153 | `list` | `cap-flag.js` |  |
+| 154 | `list` | `cap-flag.js` |  |
 | 150 | `entry` | `books-store.js` |  |
-| 145 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 146 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 131 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 131 | `pack` | `books-store-packs.js` |  |
 | 131 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 130 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 128 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
-| 125 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
+| 129 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 126 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 118 | `next` | `dayopen.js` | the next thing to do — |
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 115 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
@@ -72,8 +72,8 @@ of file each thing is; this says what already does the job.
 | 72 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 71 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 70 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
+| 70 | `name` | `role-names.js` | the one word for the role |
 | 70 | `note` | `dbwatch.js` |  |
-| 69 | `name` | `role-names.js` | the one word for the role |
 | 69 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 68 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 68 | `statement` | `books-practice.js` | SPECBAL G2: |
@@ -82,14 +82,14 @@ of file each thing is; this says what already does the job.
 | 63 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 63 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 61 | `money` | `cart.js` |  |
-| 60 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
+| 61 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 60 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 59 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
+| 58 | `entries` | `books-store.js` |  |
 | 58 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 58 | `rate` | `convert.js` | A rate, with its evidence. |
 | 57 | `closeModal` | `app.html` |  |
 | 57 | `sentence` | `one-person.js` |  |
-| 57 | `entries` | `books-store.js` |  |
 | 56 | `shell` | `pick.js` |  |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `status` | `books-backfill.js` | read: |
@@ -98,6 +98,7 @@ of file each thing is; this says what already does the job.
 | 55 | `mine` | `crm.js` | `opt.removedOk`: |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `state` | `bank-waiting.js` |  |
+| 54 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
 | 54 | `hold` | `orders.js` |  |
 | 54 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 53 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
@@ -173,6 +174,7 @@ of file each thing is; this says what already does the job.
 | 35 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 35 | `chip` | `screen-id.js` | var S = { app: |
 | 35 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
+| 35 | `post` | `books-manual.js` | POST /events — |
 | 35 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 35 | `chart` | `fx-rates.js` |  |
 | 35 | `governance` | `home-facts.js` |  |
@@ -183,7 +185,6 @@ of file each thing is; this says what already does the job.
 | 35 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 34 | `later` | `focus-pop.js` | var observer = null, queued = false; |
 | 34 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
-| 34 | `post` | `books-manual.js` | POST /events — |
 | 34 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 34 | `heads` | `tax-lines.js` | The heads, summed. |
 | 33 | `figures` | `bank-demo.js` |  |
@@ -208,4 +209,3 @@ of file each thing is; this says what already does the job.
 | 29 | `tabs` | `books-actions-view.js` |  |
 | 29 | `refusalOf` | `bill-number-taken.js` | the refusal thrown as data: |
 | 29 | `pick` | `scalecode.js` | pull out the digits one letter marks, as a string, in order |
-| 28 | `pick` | `assign-bar.js` | open the person popover (ui.dialog, the library popup) → done({ id·null, note }) on a press; nothing when it i |
