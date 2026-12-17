@@ -13370,7 +13370,6 @@
    "raised_by": [
     "GET /api/governance/boilerplate/:key",
     "GET /api/network-design/availability",
-    "PATCH /api/entities/:id/erase",
     "POST /api/connections/request",
     "POST /api/governance/boilerplate/:key/adopt",
     "POST /api/governance/conformance",
@@ -13394,11 +13393,8 @@
    "owner_area": "platformroot",
    "since": "2026-10-22",
    "raised_by": [
-    "GET /api/entities/populations",
     "GET /api/events/stats",
-    "PATCH /api/entities/me/prefs/:kind",
-    "POST /api/entities/populations",
-    "PUT /api/entities/populations/:code/desk"
+    "PATCH /api/entities/me/prefs/:kind"
    ]
   },
   {
@@ -14141,11 +14137,8 @@
    "owner_area": "platformroot",
    "since": "2026-10-22",
    "raised_by": [
-    "GET /api/entities/populations",
     "GET /api/events/stats",
-    "PATCH /api/entities/me/prefs/:kind",
-    "POST /api/entities/populations",
-    "PUT /api/entities/populations/:code/desk"
+    "PATCH /api/entities/me/prefs/:kind"
    ]
   },
   {
@@ -18505,7 +18498,6 @@
     "GET /api/relationships/customers",
     "GET /api/relationships/suppliers",
     "PATCH /api/books/recurring/:id",
-    "PATCH /api/entities/profile",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/check",
@@ -18574,6 +18566,18 @@
    "since": "2026-11-21",
    "raised_by": [
     "POST /api/chits/send"
+   ]
+  },
+  {
+   "code": "TAX_NUMBER_AT_COUNTRY_SETUP",
+   "status": "422",
+   "title": "Tax number is set in Country setup",
+   "shopkeeper": "The business number is set in Country setup, not on this screen.",
+   "hint": "Open Country setup and change it there.",
+   "owner_area": "entities",
+   "since": "2026-12-16",
+   "raised_by": [
+    "PATCH /api/entities/me/prefs/:kind"
    ]
   },
   {
