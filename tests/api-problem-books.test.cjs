@@ -41,7 +41,6 @@ const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
 const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
 const REQUIRED_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id'];
-
 let passed = 0;
 let failed = 0;
 const check = (label, condition, info) => {
@@ -408,11 +407,11 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
 
 /* FIN-63: every call is its own attempt (a fresh Idempotency-Key: the money doors require one); `noKey` leaves it off to see the refusal */
 let attempts = 0;
-function send(port, method, urlPath, body, noKey) {
+function send(port, method, urlPath, body, noKey, extraHeaders) {
   return new Promise((resolve) => {
     const data = body === undefined ? null : JSON.stringify(body);
     const once = noKey ? {} : { 'idempotency-key': 'attempt-' + ++attempts };
-    const options = { port, path: urlPath, method, headers: Object.assign(once, data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {}) };
+    const options = { port, path: urlPath, method, headers: Object.assign(once, extraHeaders || {}, data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {}) };
     const request = http.request(options, (response) => {
       let text = '';
       response.on('data', (part) => (text += part));
@@ -445,6 +444,7 @@ function scenariosOf(routes) {
       if (needsId) return;
       generic.push({ id: one.id, route, url: urlOf(routes[route], one.badId), body: BODY_METHODS.includes(method) ? {} : undefined, setup: one.setup });
     });
+    if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' }, expect: 409 }); /* the stale-page world: a firm write whose page says client A while X-Books-For names B is 409 STORE_MISMATCH on every books write door */
   });
   const extras = EXTRAS.map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true }));
   return generic.concat(extras.filter((one) => routes[one.route]));
@@ -467,7 +467,7 @@ async function runScenario(port, scenario) {
   if (scenario.who === 'auditor') world.who = OWNER;
   const restore = applyPatch(scenario.patch);
   const method = scenario.route.split(' ')[0];
-  const answer = await send(port, method, scenario.url, scenario.body === undefined && BODY_METHODS.includes(method) ? {} : scenario.body, scenario.noKey);
+  const answer = await send(port, method, scenario.url, scenario.body === undefined && BODY_METHODS.includes(method) ? {} : scenario.body, scenario.noKey, scenario.headers);
   restore();
   return answer;
 }
@@ -528,7 +528,7 @@ async function checkRoutes(port, scenarios, recording) {
     if (inherited(scenario, answer)) continue;
     checkProblemBody(label, answer);
     if (answer.status >= 500) check(label + ': a 5xx says nothing of its cause', !/books_entry|SELECT|vault|relation/.test(answer.text), answer.text);
-    else checkLegacy(label, answer, legacyOf(scenario.route, scenario.id));
+    else if (scenario.id !== 'stale-page') checkLegacy(label, answer, legacyOf(scenario.route, scenario.id)); /* new: no answer was frozen before the sweep; its body is held to the Problem fields above */
   }
   return tested;
 }

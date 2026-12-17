@@ -9,6 +9,7 @@
  "lib/books-tb-series.js": 1,
  "lib/dues-view.js": 1,
  "lib/ledger.js": 2,
+ "lib/move-in.js": 1,
  "lib/posting.js": 1,
  "routes/books.js": 1
 }

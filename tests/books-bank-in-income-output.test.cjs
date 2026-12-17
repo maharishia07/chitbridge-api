@@ -37,7 +37,7 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
   const entryOf = (ref) => T.entries.find((e) => e.source_ref === ref);
   const linesOf = (e) => T.lines.filter((l) => l.entry_id === e.entry_id).sort((a, b) => a.line_no - b.line_no).map((l) => [l.code, l.dr_minor, l.cr_minor]);
   const before = () => T.entries.length;
-  const income = (extra) => Object.assign({ kind: 'other_income', class: 'sundry_income', date: D, amount: 1000, narration: 'Bank statement: sundry receipt', into: 'bank', output_tax_minor: 18000, output_tax_heads_minor: { cgst: 9000, sgst: 9000 }, place_of_supply: '27' }, extra);
+  const income = (extra) => Object.assign({ kind: 'other_income', class: 'sundry_income', date: D, tax_rate: 18, amount: 1000, narration: 'Bank statement: sundry receipt', into: 'bank', output_tax_minor: 18000, output_tax_heads_minor: { cgst: 9000, sgst: 9000 }, place_of_supply: '27' }, extra);
   const sums = (e) => { const ls = linesOf(e); return { dr: ls.reduce((a, l) => a + l[1], 0), cr: ls.reduce((a, l) => a + l[2], 0), crs: ls.filter((l) => l[2] > 0).map((l) => l[2]).sort((a, b) => b - a) }; };
 
   /* ── 1,180.00 inside the state: 1,000.00 + CGST 90.00 + SGST 90.00 ── */
@@ -83,6 +83,11 @@ const AU_SHOP = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', time
   ok('a bank line first assumed, then resent NAMING the same state (27): the same journal replays (duplicate), the answer is the STORED tag (shop, assumed true), one entry', renamed.status === 200 && renamed.body.duplicate === true && JSON.stringify(renamed.body.place_of_supply) === JSON.stringify({ state: '27', source: 'shop', assumed: true }) && T.entries.filter((e) => e.source_ref === 'ev:other_income:in-noplace').length === 1, JSON.stringify(renamed.body));
   const stray = await q('POST', '/events', income({ client_ref: 'in-stray', place_of_supply: undefined, assumed: false }));
   ok('a top-level assumed key is no field of the request contract: refused 422 (the closed body, S33), nothing posted', stray.status === 422 && !entryOf('ev:other_income:in-stray'), JSON.stringify(stray.body));
+  await refused('IN-new-5: a bank income with tax and no rate is ASKED its rate, nothing is saved', income({ client_ref: 'in-no-rate', tax_rate: undefined }), [400]);
+  await refused('IN-new-5: a rate that is no number, nothing, or over 100 is asked again', income({ client_ref: 'in-bad-rate', tax_rate: 'eighteen' }), [400]);
+  await refused('IN-new-5: a rate that does not fit the heads (5% stated, 18% of the net posted) is refused, nothing posted', income({ client_ref: 'in-wrong-rate', tax_rate: 5 }), [400]);
+  await refused('IN-new-5: a tax_rate WITHOUT heads or tax stays refused (never ignored)', { kind: 'other_income', class: 'sundry_income', date: D, amount: 1000, into: 'bank', tax_rate: 18, client_ref: 'in-rate-noheads' }, [400, 422]);
+  await refused('IN-new-5: a tax_rate with output_tax_minor but NO heads stays refused', income({ client_ref: 'in-rate-notheads', output_tax_heads_minor: undefined }), [400, 422]);
   await refused('heads that do not add to output_tax_minor', income({ client_ref: 'in-sum', output_tax_heads_minor: { cgst: 9000, sgst: 8000 } }), [422]);
   await refused('an odd total with equal halves cannot sum (17999 vs 9000 + 9000)', income({ client_ref: 'in-odd', output_tax_minor: 17999 }), [422]);
   await refused('CGST + SGST sent for a sale in another state', income({ client_ref: 'in-wrong-inter', place_of_supply: '29' }), [422]);
