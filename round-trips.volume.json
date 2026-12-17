@@ -5,7 +5,7 @@
   10,
   100
  ],
- "measured_on": "2026-11-30",
+ "measured_on": "2026-12-17",
  "unmeasured": [
   "GET /api/catalogue/:bridge_id",
   "GET /api/chits/:chit_id/disputes",
@@ -29,6 +29,7 @@
   "GET /api/books/assets/:id/missed-years",
   "GET /api/books/attention",
   "GET /api/books/backfill",
+  "GET /api/books/bank/answers",
   "GET /api/books/bank/log",
   "GET /api/books/bank/rail",
   "GET /api/books/bank/statement-files",
@@ -67,6 +68,7 @@
   "GET /api/books/pl",
   "GET /api/books/recurring",
   "GET /api/books/returns",
+  "GET /api/books/suspense/items",
   "GET /api/books/terms",
   "GET /api/books/todo",
   "GET /api/books/trial-balance",
@@ -553,6 +555,19 @@
    "exercised": false
   },
   "GET /api/books/backfill": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
+  "GET /api/books/bank/answers": {
    "0": {
     "trips": 1
    },
@@ -1792,10 +1807,10 @@
     "trips": 1
    },
    "10": {
-    "trips": 3
+    "trips": 2
    },
    "100": {
-    "trips": 3
+    "trips": 2
    },
    "grows": false,
    "exercised": false
@@ -1818,10 +1833,10 @@
     "trips": 1
    },
    "10": {
-    "trips": 3
+    "trips": 2
    },
    "100": {
-    "trips": 3
+    "trips": 2
    },
    "grows": false,
    "exercised": false
@@ -1844,10 +1859,10 @@
     "trips": 3
    },
    "10": {
-    "trips": 5
+    "trips": 4
    },
    "100": {
-    "trips": 5
+    "trips": 4
    },
    "grows": false,
    "exercised": true
@@ -2914,6 +2929,19 @@
    },
    "100": {
     "trips": 0
+   },
+   "grows": false,
+   "exercised": true
+  },
+  "GET /api/network/firm-invites": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
    },
    "grows": false,
    "exercised": true

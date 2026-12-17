@@ -354,6 +354,14 @@
     422
    ]
   },
+  "GET /api/books/bank/answers": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/bank/log": {
    "cases": 3,
    "failed": 0,
@@ -1404,6 +1412,14 @@
   },
   "GET /api/network/entities/lookup": {
    "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    400
+   ]
+  },
+  "GET /api/network/firm-invites": {
+   "cases": 1,
    "failed": 0,
    "missing_input_ok": true,
    "statuses": [
@@ -3851,6 +3867,14 @@
    ]
   },
   "POST /api/network/firm-invites": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    400
+   ]
+  },
+  "POST /api/network/firm-invites/:id/cancel": {
    "cases": 4,
    "failed": 0,
    "missing_input_ok": true,

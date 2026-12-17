@@ -3245,6 +3245,23 @@
     "pass": true
    },
    "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 429"
+   }
+  },
+  "GET /api/network/firm-invites": {
+   "output_allowlist": {
+    "pass": true
+   }
+  },
+  "POST /api/network/firm-invites/:id/cancel": {
+   "strict_input": {
+    "pass": true
+   },
+   "output_allowlist": {
+    "pass": true
+   },
+   "foreign_id_404": {
     "pass": true
    }
   },
@@ -4430,6 +4447,12 @@
    "foreign_id_404": {
     "pass": false,
     "why": "not reached: the caller's own id answered 404 too"
+   }
+  },
+  "GET /api/books/bank/answers": {
+   "output_allowlist": {
+    "pass": false,
+    "why": "not reached: answered 404"
    }
   },
   "GET /api/books/bank/log": {

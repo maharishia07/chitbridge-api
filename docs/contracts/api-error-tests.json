@@ -306,6 +306,14 @@
   404,
   500
  ],
+ "GET /api/books/bank/answers": [
+  401,
+  403,
+  404,
+  422,
+  500,
+  503
+ ],
  "GET /api/books/bank/log": [
   400,
   401,
@@ -1331,6 +1339,11 @@
  "GET /api/network/entities/lookup": [
   400,
   401,
+  500
+ ],
+ "GET /api/network/firm-invites": [
+  401,
+  403,
   500
  ],
  "GET /api/network/place": [
@@ -3605,6 +3618,14 @@
   400,
   401,
   403,
+  500,
+  503
+ ],
+ "POST /api/network/firm-invites/:id/cancel": [
+  400,
+  401,
+  403,
+  404,
   500,
   503
  ],
