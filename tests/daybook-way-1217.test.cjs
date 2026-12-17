@@ -33,7 +33,11 @@ t('a walk-in day is a counter bill', () => assert.strictEqual(wayOf(row({ event_
 t('every word wayOf gives is in WAYS (the list FIELDS.md names)', () => CASES.forEach(([, line]) => assert.ok(WAYS.includes(wayOf(line, false)))));
 t('source is never null: an entry with no chit carries its way and a null chit_id', () => {
   const source = sourceOf(row({ event_type: 'manual', recorded_at: '2026-12-17T04:00:00Z' }));
-  assert.ok(source); assert.strictEqual(source.chit_id, null); assert.strictEqual(source.way, 'manual_journal'); assert.strictEqual(source.kind, 'manual');
+  assert.ok(source); assert.strictEqual(source.chit_id, null); assert.strictEqual(source.way, 'manual_journal'); assert.strictEqual(source.kind, null);
+});
+t('a chitless source reads as before to every screen: kind, by, counter, how all null (a typed receipt is not "Received", no "rung by")', () => {
+  const source = sourceOf(row({ event_type: 'payment_received', counter_id: 'C2', by_name: 'Athi', src_mode: 'upi' }));
+  assert.strictEqual(source.way, 'payment'); ['kind', 'by', 'counter', 'how', 'chit_id'].forEach((key) => assert.strictEqual(source[key], null, key));
 });
 t('source.kind keeps its old words beside the way (a counter bill stays kind bill)', () => {
   const source = sourceOf(row({ source_chit_id: 'c', src_chit_id: 'c', src_till: 'C1' }));
