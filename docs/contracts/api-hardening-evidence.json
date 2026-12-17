@@ -1575,8 +1575,7 @@
    "output_allowlist": true
   },
   "POST /api/books/enable": {
-   "strict_input": true,
-   "output_allowlist": true
+   "strict_input": true
   },
   "POST /api/books/backfill": {
    "strict_input": true
