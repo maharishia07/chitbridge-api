@@ -373,6 +373,18 @@
   "ATTACHMENT_NOT_ENTRY_SEAT": {
    "mark": "api-only",
    "why": "lib/books-evidence-attach.js:53 (mayAttach) refuses a seat the route has already let through; every seat that reaches it is refused earlier: a viewer answers 403 READ_ONLY and an auditor grant 403 GRANT_READ_ONLY on POST /api/books/evidence (probed on sit-au 17 Dec, cases 42 and 43); an api key is stopped by noKey. A second line of defence, not a state a caller can reach"
+  },
+  "FILING_PERIOD_NOT_SAID": {
+   "mark": "not-an-error",
+   "why": "lib/typed-period-gate.js:20 builds a gap object that lib/offrail-itc.js:217 puts in the return answer as its filing_period key: words inside a 200 answer that ask the owner to say monthly or quarterly, never an error response"
+  },
+  "BOOKS_PACK_VERSION_MISMATCH": {
+   "mark": "not-an-error",
+   "why": "lib/books-pack-pin.js:103 lodgedCheck returns a receipt that the read attaches to its 200 answer (the figures stand as carried and the owner is told); it is never thrown or answered as an error"
+  },
+  "BOOKS_CONSTITUTED": {
+   "mark": "api-only",
+   "why": "lib/books.js:1529 reseedUnposted refuses a ledger with entries, but its only caller (lib/country-setup.js:596 on PUT country-setup) runs after lib/country-setup.js:431 has refused a country change on a constituted shop (the constitution read at :156 counts journal_entry rows), so a ledger with entries never reaches it"
   }
  },
  "why_lint_max": 13
