@@ -63,6 +63,7 @@ const PROOFS = [
   ['DEBIT_NOTE_NO_TOTAL', 'books', () => require(path.join(ROOT, 'lib', 'books-debit-check.js')).holds('e', { against_ref: 'x', total_minor: NaN })], /* a debit note with no total: lib/books-debit-check.js holds */
   ['TOO_MANY_TO_SELECT', 'books', () => require(path.join(ROOT, 'lib', 'list-controls.js')).idsOf('x', new Array(5001).fill({ id: 1 }))], /* more ids than ID_LIST_MAX: lib/list-controls.js idsOf */
   ['BOOKS_RULE_MISSING', 'books', () => require(path.join(ROOT, 'lib', 'books-overpay.js')).overpayOf({ returns: { overpay: [{ from: '2030-01-01', value: 'allow' }] } }, '2026-12-01', require(path.join(ROOT, 'lib', 'books-period.js')).refuse)], /* no overpay rule on the payment's day: lib/books-overpay.js overpayOf */
+  ['INTERNAL', 'rest', () => { throw new Error('boom'); }], /* any failure no route names: the 500 INTERNAL answer carries no message (S8): lib/problem.js fromError */
   ['BOOKS_GRANT_PRESET_INVALID', 'words', () => require(path.join(ROOT, 'lib', 'books-grant.js')).give('g', 'b', { grantee: 'x', preset: 'zz' })] /* a preset that is neither auditor nor adviser: lib/books-grant.js give */
 ];
 
