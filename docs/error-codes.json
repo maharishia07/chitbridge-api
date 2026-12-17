@@ -841,7 +841,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -2361,7 +2360,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -2594,7 +2592,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -2752,7 +2749,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cheques",
     "GET /api/books/compare",
@@ -3300,7 +3296,6 @@
     "DELETE /api/books/recurring/:id",
     "GET /api/books/assets/:id/missed-years",
     "GET /api/books/bank/log",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
@@ -3405,7 +3400,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -3688,7 +3682,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cheques",
     "GET /api/books/compare",
@@ -3844,7 +3837,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -5766,7 +5758,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -6979,7 +6970,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -7323,7 +7313,6 @@
    "since": "2026-11-20",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
@@ -7902,7 +7891,6 @@
    "since": "2026-11-18",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
@@ -7968,7 +7956,6 @@
    "owner_area": "books",
    "since": "2026-11-14",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -8800,7 +8787,6 @@
    "since": "2026-10-22",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
@@ -9592,7 +9578,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -11688,7 +11673,6 @@
     "DELETE /api/keys/:jti",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/opening",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -11785,7 +11769,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
@@ -12838,7 +12821,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -13657,7 +13639,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -13812,7 +13793,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -14028,7 +14008,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -15091,7 +15070,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -18053,7 +18031,6 @@
    "since": "2026-12-17",
    "raised_by": [
     "GET /api/books/assets/:id/missed-years",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/daybook",
     "GET /api/books/todo",
     "GET /api/books/year/:fy/status",
@@ -18408,7 +18385,6 @@
    "owner_area": "books",
    "since": "2026-11-29",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -18443,7 +18419,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -19237,7 +19212,6 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:file_id/undo"
    ]
   },
@@ -19254,7 +19228,6 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:file_id/undo"
    ]
   },
@@ -19271,7 +19244,6 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:file_id/undo"
    ]
   },
@@ -19288,7 +19260,6 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:file_id/undo"
    ]
   },
@@ -19305,7 +19276,6 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:file_id/undo"
    ]
   },
@@ -19322,7 +19292,6 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:file_id/undo"
    ]
   },
@@ -19339,7 +19308,6 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:file_id/undo"
    ]
   },
@@ -19356,7 +19324,6 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:file_id/undo"
    ]
   },
@@ -19373,7 +19340,6 @@
    "owner_area": "finance",
    "since": "2026-12-17",
    "raised_by": [
-    "GET /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:file_id/undo"
    ]
   },
@@ -19393,7 +19359,6 @@
     "DELETE /api/keys/:jti",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/opening",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -19831,7 +19796,6 @@
     "DELETE /api/keys/:jti",
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/opening",
     "GET /api/capture/consolidate",
     "GET /api/catalogue/:bridge_id",
@@ -19926,7 +19890,6 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
-    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
