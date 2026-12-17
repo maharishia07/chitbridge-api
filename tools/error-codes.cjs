@@ -24,7 +24,7 @@ const ROOT = path.resolve(__dirname, '..');
 const MD_FILE = path.join(ROOT, 'docs', 'ERROR-CODES.md');
 const JSON_FILE = path.join(ROOT, 'docs', 'error-codes.json');
 const MARKS_FILE = path.join(ROOT, 'docs', 'error-code-marks.json');
-const MARK_KINDS = ['api-only', 'middleware', 'dead'];
+const MARK_KINDS = ['api-only', 'middleware', 'dead', 'not-an-error']; /* not-an-error: a word inside a 200 answer (a warning, a gate outcome), never a refusal */
 const CIRCLE_CODE = /^(BANK|BOOKS?|BAS|LEDGER|RECON|PARTY|PARTIES|CRM|COLLECTION|PAYABLE|FINANCE|GST|PERIOD|VOUCHER|JOURNAL)/; /* the auditor circle, as toolset/coverage/error-capture.cjs names it */
 const COLUMNS = ['code', 'status', 'title', 'shopkeeper', 'hint', 'fix', 'owner_area', 'since'];
 const LEGACY_COLUMNS = COLUMNS.filter((name) => name !== 'fix'); /* the header before the error round */
@@ -228,7 +228,7 @@ const fixKey = (row) => {
 /** a row is in the auditor circle by its code or by a route that raises it */
 const inCircle = (row, routes) => CIRCLE_CODE.test(row.code) || (routes[row.code] || []).some((key) => CIRCLE_ROUTE.test(key));
 
-/** docs/error-code-marks.json: { marks: { CODE: { mark, why } }, unraised_unmarked_max } - why a code has no route or no screen (api-only | middleware | dead) */
+/** docs/error-code-marks.json: { marks: { CODE: { mark, why } }, unraised_unmarked_max } - why a code has no route or no screen (api-only | middleware | dead | not-an-error) */
 function marksOf(root) {
   const file = root ? path.join(root, 'docs', 'error-code-marks.json') : MARKS_FILE;
   return Object.assign({ marks: {}, unraised_unmarked_max: 0 }, fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});

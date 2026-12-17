@@ -177,6 +177,122 @@
   "cash_basis_limit": {
    "mark": "api-only",
    "why": "A warning (200) the AU pack 1.0.9 eligibility() returns; lib/books-cash-ground.js carries it on the basis_ground ask of the PUT /api/governance/country-setup answer. The code literal lives in the engines pack, so no route scan finds it."
+  },
+  "BY_UNKNOWN": {
+   "mark": "api-only",
+   "why": "lib/books-pl-columns.js:73 sits behind the schema enum on ?by=: INVALID_INPUT answers first (probed 14 Dec)"
+  },
+  "MONEY_NOT_A_NUMBER": {
+   "mark": "api-only",
+   "why": "lib/books-money-ops.js: every money door types the field in its schema (INVALID_INPUT first); only an internal caller reaches it"
+  },
+  "BAD_KIND": {
+   "mark": "api-only",
+   "why": "lib/memberships.js:55: the only caller passes the literal lead_stage, no request can name another kind"
+  },
+  "DEBIT_NOTE_NO_TOTAL": {
+   "mark": "api-only",
+   "why": "lib/books-debit-check.js:25: the total comes from the lines, which the event schema types as numbers; a NaN total cannot be sent"
+  },
+  "DEBIT_NOTE_TOO_BIG": {
+   "mark": "api-only",
+   "why": "lib/books.js:709: the note is capped to the open part first (unpaid3), so the confirm only fails under a race with another posting"
+  },
+  "CTP_DRAFT": {
+   "mark": "api-only",
+   "why": "lib/mint.js:265: needs a draft with copies for ANOTHER installation (a two-installation SIT pair); one box has one installation"
+  },
+  "CTP_PEER_INACTIVE": {
+   "mark": "api-only",
+   "why": "lib/mint.js:332: needs a peer installation that is switched off; no second installation on a SIT box"
+  },
+  "CTP_REFUSED": {
+   "mark": "api-only",
+   "why": "lib/mint.js:369: needs a peer installation that answers a refusal; no second installation on a SIT box"
+  },
+  "POSTED_NOT_ACCEPTED": {
+   "mark": "not-an-error",
+   "why": "lib/bank-rec-log.js:219: a word inside the 200 /bank/log exceptions list, never a refusal"
+  },
+  "OK": {
+   "mark": "not-an-error",
+   "why": "a count key of the segment-send dry run, not an error"
+  },
+  "DSP": {
+   "mark": "not-an-error",
+   "why": "lib/folder-inventory.js:98: a folder code (Disputes), not an error code"
+  },
+  "OVERDUE": {
+   "mark": "not-an-error",
+   "why": "lib/marketing-results.js:51: a gate outcome inside the send result list, not a refusal"
+  },
+  "NO_PHONE": {
+   "mark": "not-an-error",
+   "why": "lib/marketing-results.js:51: a gate outcome inside the send result list, not a refusal"
+  },
+  "BOOKS_GRANT_PRESET_INVALID": {
+   "mark": "api-only",
+   "why": "lib/books-grant.js:105 sits behind the route schema enum on preset: INVALID_INPUT answers first (probed 17 Dec, case 169)"
+  },
+  "BOOKS_GRANT_POSTING_INVALID": {
+   "mark": "api-only",
+   "why": "lib/books-grant.js:132 sits behind the route schema enum on posting: INVALID_INPUT answers first (probed 17 Dec, case 170)"
+  },
+  "MISSING_FIELD": {
+   "mark": "api-only",
+   "why": "middleware/validate.js:102: a field-level code inside the errors[] list of a 422 INVALID_INPUT, never the top-level answer; the log line carries the top-level code only (probed 17 Dec, case 173)"
+  },
+  "WRONG_VALUE": {
+   "mark": "api-only",
+   "why": "middleware/validate.js:114: a field-level code inside the errors[] list of a 422 INVALID_INPUT, never the top-level answer (probed 17 Dec, case 174)"
+  },
+  "NO_COUNTRY_PACK": {
+   "mark": "api-only",
+   "why": "lib/books-action.js:184: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, cases 188-190)"
+  },
+  "NO_MONEY": {
+   "mark": "api-only",
+   "why": "lib/books-store.js:49: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, case 188)"
+  },
+  "KEY_CANNOT_DECIDE": {
+   "mark": "api-only",
+   "why": "routes/integrations.js:784: a key is refused KEY_NOT_SCOPED by the key gate before the handler (probed 17 Dec, case 181)"
+  },
+  "SIGN_IN_FOR_LEDGER": {
+   "mark": "api-only",
+   "why": "routes/books.js:125: no key scope reaches /api/books, so KEY_NOT_SCOPED answers first"
+  },
+  "BOOKS_OFF": {
+   "mark": "api-only",
+   "why": "the books route gate answers 404 LEDGER_OFF before lib/books-backfill.js:151 can say BOOKS_OFF"
+  },
+  "BOOKS_NOT_ON": {
+   "mark": "api-only",
+   "why": "the books route gate answers 404 LEDGER_OFF first"
+  },
+  "ALREADY_RECORDED": {
+   "mark": "api-only",
+   "why": "a unique-key race (23505) between two simultaneous posts; no single request raises it"
+  },
+  "ACTION_NOT_ALLOWED": {
+   "mark": "api-only",
+   "why": "lib/books-action.js:164: a database permission error (42501 / 23514) on the approval list; only a database not migrated for it raises it"
+  },
+  "INVALID_JSON": {
+   "mark": "api-only",
+   "why": "the app api() always sends valid JSON, so no screen can raise it; only a hand-made request does"
+  },
+  "BANK_MONTH_SIGNED": {
+   "mark": "not-an-error",
+   "why": "a warning inside a 200 (bank page), never a refusal"
+  },
+  "OUTSIDE_MONTH_BEING_WORKED": {
+   "mark": "not-an-error",
+   "why": "a warning inside a 200, never a refusal"
+  },
+  "LOOKS_LIKE_EARLIER": {
+   "mark": "not-an-error",
+   "why": "a warning inside a 200, never a refusal"
   }
  },
  "why_lint_max": 13
