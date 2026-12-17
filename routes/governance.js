@@ -430,11 +430,11 @@ async function writeVaultBody(entity_id, body) {
  *   Who may: the owner or an editor (SEC-71: lib/access writeGate — a viewer/commenter gets 403 read_only/comment_only WITH the rail's sentence). Trips: 1 read + 1 conditional write (+ the mirror's).
  */
 // @does Vault sections and the version you read in -> we save your business vault, refusing a stale version or a tax id change not confirmed -> the saved vault (owner or editor).
-router.put('/profile/vault', auth, writeGate, ...checked('PUT /profile/vault'), taxIdDoor.gate((req) => require('../lib/profile').vaultChangesTaxId(auth.entityOf(req), req.body || {})) /* CTR-182: the Business identity tax number is the owner's */,  async (req, res) => {
+router.put('/profile/vault', auth, writeGate, ...checked('PUT /profile/vault'), taxIdDoor.gate((req) => require('../lib/profile').vaultChangesTaxId(auth.entityOf(req), req.body || {})) /* CTR-182: the Business identity tax number is the owner's */, taxIdDoor.homeGate((req) => require('../lib/tax-number-home').vaultOverwritesNumber(auth.entityOf(req), req.body || {})) /* ABN-HOME */,  async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const b = req.body || {};
-    const written = await writeVaultBody(entity_id, b);
+    const posted = req.body || {};
+    const written = await writeVaultBody(entity_id, posted);
     if (written.refusal) return problem(req, res, said({ status: 409, code: 'VAULT_VERSION_REQUIRED' }, written.refusal, written.refusal, { code: 'VAULT_VERSION_REQUIRED' }));
     const saved = written.saved;
     /* ⭐ the Business identity rows are the counter's bill header (trade name, address, phone) — so open counters hear it */
