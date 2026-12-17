@@ -2549,7 +2549,7 @@ function rewardHeld(holder, prog, balance) {
     points: balance.points,
     negative: balance.negative,
     worth: balance.worth,
-    expiring: gone.length ? gone.reduce((total, entry) => total + Math.abs(entry.points), 0) : 0,
+    expiring: gone.length ? gone.reduce((running, entry) => running + Math.abs(entry.points), 0) : 0,
     entries: balance.entries
   };
 }

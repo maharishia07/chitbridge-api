@@ -17,13 +17,13 @@ const dr = (date, n) => ({ date, dr_minor: n, cr_minor: 0 }), cr = (date, n) => 
 
 (async () => {
   console.log('\n── the fold (belowZeroOf) ──');
-  ok('never negative → null', NZ.belowZeroOf(1000, [cr('2026-11-02', 400), dr('2026-11-03', 100)], '2026-04-01') === null);
-  const dip = NZ.belowZeroOf(0, [dr('2026-11-01', 100), cr('2026-11-02', 250), dr('2026-11-04', 500)], '2026-04-01');
+  ok('never negative → null', NZ.belowZeroOf(1000, [cr('2026-11-02', 400), dr('2026-11-03', 100)], '2026-04-01', 'INR') === null);
+  const dip = NZ.belowZeroOf(0, [dr('2026-11-01', 100), cr('2026-11-02', 250), dr('2026-11-04', 500)], '2026-04-01', 'INR');
   ok('dip then recovery: first day, that day\'s close, lowest, and the closing', dip && dip.date === '2026-11-02' && dip.balance_minor === -150 && dip.lowest_minor === -150 && dip.closing_minor === 350 && !dip.carried, JSON.stringify(dip));
-  ok('out then in on the SAME day closes at zero → no row (the day\'s close is the grain)', NZ.belowZeroOf(0, [cr('2026-11-02', 300), dr('2026-11-02', 300)], '2026-04-01') === null);
-  const carried = NZ.belowZeroOf(-500, [dr('2026-05-01', 100)], '2026-04-01');
+  ok('out then in on the SAME day closes at zero → no row (the day\'s close is the grain)', NZ.belowZeroOf(0, [cr('2026-11-02', 300), dr('2026-11-02', 300)], '2026-04-01', 'INR') === null);
+  const carried = NZ.belowZeroOf(-500, [dr('2026-05-01', 100)], '2026-04-01', 'INR');
   ok('already below zero at the year\'s start → the year\'s first day, carried', carried && carried.date === '2026-04-01' && carried.carried === true && carried.lowest_minor === -500, JSON.stringify(carried));
-  ok('a deeper later day moves lowest, not the first day', (() => { const r = NZ.belowZeroOf(0, [cr('2026-11-02', 100), cr('2026-11-05', 400)], '2026-04-01'); return r.date === '2026-11-02' && r.lowest_minor === -500 && r.lowest_date === '2026-11-05'; })());
+  ok('a deeper later day moves lowest, not the first day', (() => { const r = NZ.belowZeroOf(0, [cr('2026-11-02', 100), cr('2026-11-05', 400)], '2026-04-01', 'INR'); return r.date === '2026-11-02' && r.lowest_minor === -500 && r.lowest_date === '2026-11-05'; })());
 
   console.log('\n── the row through todo() ──');
   if (!H.enginesSrc().dir) { console.log('   SKIP: ' + H.enginesSrc().why); process.exitCode = 1; return; }

@@ -84,7 +84,7 @@ const throws = (fn) => { try { fn(); return null; } catch (e) { return e; } };
   t('daybook: a plain cash bill reads as paid in cash', daybook.sourceOf({ source_chit_id: 'c', src_chit_id: 'c', src_mode: 'cash', event_type: 'sale_bill' }).how === 'Cash');
   const place = daybook.pagePlace(null, { paged: null }, {}, null);
   t('daybook: an unpaged read says no place', Object.keys(place).length === 0);
-  const entries = daybook.entriesOf([{ entry_id: 'e1', entry_no: 'JV-1', posting_date: '2026-04-01', doc_date: '2026-04-01', event_type: 'sale_bill', code: '1100', account_name: 'Cash', dr_minor: '500', cr_minor: '0' }, { entry_id: 'e1', code: '4000', account_name: 'Sales', dr_minor: '0', cr_minor: '500' }], new Map(), null);
+  const entries = daybook.entriesOf([{ entry_id: 'e1', entry_no: 'JV-1', posting_date: '2026-04-01', doc_date: '2026-04-01', event_type: 'sale_bill', code: '1100', account_name: 'Cash', currency: 'INR', dr_minor: '500', cr_minor: '0' }, { entry_id: 'e1', code: '4000', account_name: 'Sales', currency: 'INR', dr_minor: '0', cr_minor: '500' }], new Map(), null);
   t('daybook: lines of one entry stay together, in order', entries.length === 1 && entries[0].lines.length === 2 && entries[0].lines[1].cr_minor === 500);
 
   // ── crm-timeline-rows: a blind reader's cost side is hidden
