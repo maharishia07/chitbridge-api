@@ -41,8 +41,8 @@ of file each thing is; this says what already does the job.
 | 98 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 97 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
+| 93 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 93 | `items` | `books-store.js` | PERF1: |
-| 92 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 92 | `host` | `cap-books-where.js` | the report's own body |
 | 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
@@ -53,8 +53,8 @@ of file each thing is; this says what already does the job.
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 87 | `named` | `bank-rec-log.js` | W15-71: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
+| 83 | `failed` | `service.js` | what every catch answers: |
 | 82 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
-| 82 | `failed` | `service.js` | what every catch answers: |
 | 81 | `record` | `access-events.js` |  |
 | 80 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 79 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
@@ -70,9 +70,9 @@ of file each thing is; this says what already does the job.
 | 73 | `view` | `books-payables.js` | group: |
 | 72 | `lines` | `cart.js` |  |
 | 72 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
+| 71 | `name` | `role-names.js` | the one word for the role |
 | 71 | `write` | `junitresults.js` | control characters are not legal XML at all — |
 | 70 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
-| 70 | `name` | `role-names.js` | the one word for the role |
 | 70 | `note` | `dbwatch.js` |  |
 | 69 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 68 | `statement` | `books-practice.js` | SPECBAL G2: |
@@ -90,9 +90,9 @@ of file each thing is; this says what already does the job.
 | 59 | `entries` | `books-store.js` |  |
 | 57 | `closeModal` | `app.html` |  |
 | 57 | `sentence` | `one-person.js` |  |
+| 57 | `shell` | `pick.js` |  |
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 56 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
-| 56 | `shell` | `pick.js` |  |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `status` | `books-backfill.js` | read: |
 | 56 | `rules` | `docnumber.js` | the rule set for a country — |
@@ -100,9 +100,9 @@ of file each thing is; this says what already does the job.
 | 55 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 55 | `mine` | `crm.js` | `opt.removedOk`: |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
+| 54 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 54 | `column` | `books-source-gen.js` | the extra insert column of a re-post (generation above 0 only); pushes its value → { columns, marks } |
 | 54 | `hold` | `orders.js` |  |
-| 53 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 53 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 52 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
@@ -190,9 +190,9 @@ of file each thing is; this says what already does the job.
 | 34 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 34 | `heads` | `tax-lines.js` | The heads, summed. |
 | 33 | `figures` | `bank-demo.js` |  |
+| 33 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 32 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 32 | `side` | `books-grant-reports.js` |  |
-| 32 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 32 | `check` | `network-app.js` |  |
 | 32 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
