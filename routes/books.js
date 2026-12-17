@@ -360,7 +360,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
     const pack = B.packOf(req.books),
       packs = booksEngines.packs(),
-      fy = packs.fiscalYearOf(today(req), pack);
+      fiscalYear = packs.fiscalYearOf(today(req), pack);
     res.json({
       enabled: true,
       currency: curOf(req),
@@ -368,7 +368,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       walkin_grain: req.books.walkin_grain,
       last_check: req.books.last_check || null,
       engines: booksEngines.status(),
-      year: { fiscal_year: fy, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
+      year: { fiscal_year: fiscalYear, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
     });
@@ -818,6 +818,26 @@ const duesRoute = (idsOnly) => async (req, res) => {
 router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), duesRoute(false));
 // @does The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.
 router.get('/dues/ids', auth, moneyReader, onDues, ...checked('GET /dues/ids'), (req, res) => duesRoute(true)(req, res).catch((err) => problem(req, res, refusalOf(err, req)))); /* duesRoute answers its own refusals; this net keeps the one error shape visible on the route */
+/** the P&L answer's comparison block: the comparison range's totals and each change in basis points, money and over-the-rule (moved out of plAnswerOf unchanged: the figures are the books' own) */
+function plCompareBlockOf(reportPeriod, { priorPl, profitLoss, currency, compareKind, prior }) {
+  return {
+    how: compareKind,
+    from: prior.from,
+    to: prior.to,
+    total_income_minor: priorPl.total_income_minor,
+    total_expense_minor: priorPl.total_expenses_minor,
+    profit_minor: priorPl.profit_minor,
+    income_change_bp: reportPeriod.changeOf(profitLoss.total_income_minor, priorPl.total_income_minor, currency),
+    expense_change_bp: reportPeriod.changeOf(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency),
+    profit_change_bp: reportPeriod.changeOf(profitLoss.profit_minor, priorPl.profit_minor, currency),
+    income_change_minor: moneyOps.diffMinor(profitLoss.total_income_minor, priorPl.total_income_minor, currency),
+    expense_change_minor: moneyOps.diffMinor(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency),
+    profit_change_minor: moneyOps.diffMinor(profitLoss.profit_minor, priorPl.profit_minor, currency),
+    income_change_over: reportPeriod.overThreshold(profitLoss.total_income_minor, priorPl.total_income_minor, currency),
+    expense_change_over: reportPeriod.overThreshold(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency),
+    profit_change_over: reportPeriod.overThreshold(profitLoss.profit_minor, priorPl.profit_minor, currency)
+  };
+}
 /** one side's lines of the P&L, each with its change against the comparison range (moved out of plAnswerOf unchanged: the figures are the books' own) */
 function plCompareOf(reportPeriod, { priorPl, profitLoss, currency }, lines, side) {
   return reportPeriod.compareLines(lines, priorPl && (side === 'income' ? priorPl.income : priorPl.expenses), profitLoss.total_income_minor, priorPl ? priorPl.total_income_minor : null, currency);
@@ -847,7 +867,7 @@ function plAnswerOf({ currency, from, to, shopDay, out, picked, prior, compareKi
     period: Object.assign({ preset: picked ? picked.preset : 'custom', step: picked ? picked.step : 0, can_next: picked ? picked.can_next : false }, { from, to }, reportPeriod.throughOf(to, shopDay)) /* F-67: a range that runs past today says the day it is read to (the year box heads "1 Jul – 30 Jun" otherwise: the year to come) */,
     presets: reportPeriod.PRESETS.map(([id, label]) => ({ id, label })),
     compare_before_books: out.beforeBooks /* PATTERN-A: the comparison range ends before the books start: the page says so instead of a $0 column */,
-    compare: priorPl ? { how: compareKind, from: prior.from, to: prior.to, total_income_minor: priorPl.total_income_minor, total_expense_minor: priorPl.total_expenses_minor, profit_minor: priorPl.profit_minor, income_change_bp: reportPeriod.changeOf(profitLoss.total_income_minor, priorPl.total_income_minor, currency), expense_change_bp: reportPeriod.changeOf(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency), profit_change_bp: reportPeriod.changeOf(profitLoss.profit_minor, priorPl.profit_minor, currency), income_change_minor: moneyOps.diffMinor(profitLoss.total_income_minor, priorPl.total_income_minor, currency), expense_change_minor: moneyOps.diffMinor(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency), profit_change_minor: moneyOps.diffMinor(profitLoss.profit_minor, priorPl.profit_minor, currency), income_change_over: reportPeriod.overThreshold(profitLoss.total_income_minor, priorPl.total_income_minor, currency), expense_change_over: reportPeriod.overThreshold(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency), profit_change_over: reportPeriod.overThreshold(profitLoss.profit_minor, priorPl.profit_minor, currency) } : null
+    compare: priorPl ? plCompareBlockOf(reportPeriod, { priorPl, profitLoss, currency, compareKind, prior }) : null
   };
 }
 /** GET /bs: a head's subtotal per figure, summed here from the very ledgers it lists (the page never adds) */
