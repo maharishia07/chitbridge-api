@@ -64,6 +64,7 @@ const CALLS = {
   statedExportLines: [E, '2026-07-01', '2026-09-30', ['gst_collected'], 'sales'],
   taxOfEntriesWith: [E, '2026-04-01', '2026-04-30', 'gst_paid', ['ppe_plant']],
   taxOfEvents: [E, '2026-04-01', '2026-04-30', 'gst_paid', ['credit_note']],   /* ACC-417 */
+  entryLinesOfEvents: [E, '2026-04-01', '2026-04-30', ['purchase_bill', 'purchase_return']],   /* returns-speed-1217: the credit-waits read */
   /* ACC-290 A · the 0% lines on the plain sales ledger (no supply kind named) */
   zeroRateSales: [E, '2026-07-01', '2026-09-30', 'sales', 'AUD'],
   /* SUPPLY KIND: the catalogue's 0% slabs and items with no kind, one trip */

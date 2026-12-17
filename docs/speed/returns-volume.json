@@ -1,0 +1,21 @@
+{
+  "route": "GET /api/books/returns",
+  "what": "returns-speed-1217: a made-up AU shop (GST, 107 invented entries a month cloned across 41 months, 2023-07 to 2026-11) on one 8 GB test box (sit-grund, load average 12 to 15 on 2 vCPU while measured; times are wall clock and move with that load, the statements and buffers do not). Base = origin/develop c8d73ed23 with the statement and request timeouts off; after = this branch. Same shop, same box, back to back. Figures compared byte for byte on the 25,398-line shop: 7 of 7 request bodies identical.",
+  "levels": [
+    {
+      "lines": 25398,
+      "entries": 8881,
+      "before": { "list_s": 7.4, "month_s": { "2023-07": 3.8, "2025-01": 22.4, "2026-06": 32.5, "2026-10": 32.9 }, "quarter_2026_Q1_s": 56.9 },
+      "after": { "list_s": 6.3, "month_s": { "2023-07": 3.2, "2025-01": 3.4, "2026-06": 2.5, "2026-10": 2.8 }, "quarter_2026_Q1_s": 4.6 }
+    },
+    {
+      "lines": 175950,
+      "entries": 61525,
+      "before": { "list_s": 23.5, "month_s": { "2023-07": 9.9, "2026-06": 226.2 }, "with_default_15s_statement_timeout": "HTTP 500 after 17 to 21 s on every month past 2024 (code 57014, canceling statement due to statement timeout, on the credit-waits lines read)", "node_cpu_s_for_3_requests": 22.1, "db_statement_s_for_3_requests": 245.2, "statements_for_3_requests": 324 },
+      "after": { "list_s": 7.1, "month_s": { "2023-07": 1.9, "2026-06": 12.1 }, "node_cpu_s_for_3_requests": 2.9, "db_statement_s_for_3_requests": 15.9, "statements_for_3_requests": 274 }
+    }
+  ],
+  "lines_statement_buffers_at_175950_lines": { "before_entryLines": 1401760, "after_entryLinesOfEvents": 8145 },
+  "statements_per_request": { "lines_read": 1, "lines_read_before": 3 },
+  "targets_not_yet_met": "list under 3 s and one month under 1 s at 170,000 lines: not met on this loaded box (list 7.1 s, month 1.9 to 12.1 s). What is left per request: the purchases' lines of the whole history up to the period end (about 42,000 lines here, read once, then 15,000 entries run through the tax-invoice rule in node), taxOfEvents, postedPurchaseLines, zeroRateSales, heldAmong and firstFileDays, one trip each."
+}

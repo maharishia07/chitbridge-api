@@ -36,7 +36,7 @@ function create() {
       }).filter((l) => l.posting_date >= from && l.posting_date <= to).sort((x, y) => x.posting_date.localeCompare(y.posting_date) || x.entry_no.localeCompare(y.entry_no) || x.line_no - y.line_no);
   }
   const S = {
-    TODO_SQL: "'record'", NAME_SQL: 'NULL', waitOfChitSql: () => 'NULL',   /* STD1: the SQL fragments (no database here) */
+    TODO_SQL: "'record'", REVERSALS_SQL: 'NULL', NAME_SQL: 'NULL', waitOfChitSql: () => 'NULL',   /* STD1: the SQL fragments (no database here) */
     ZERO, BILL_EVENTS: ['sale_bill', 'credit_given'], T, PAGE_MAX: 500, PAGE_DEFAULT: 100,
     async setting(db, e) { const s = T.setting.get(String(e)); return s ? clone(s) : null; },
     async saveSetting(db, e, s) { const cur = T.setting.get(String(e)) || {}; T.setting.set(String(e), Object.assign({}, cur, { entity_id: e, enabled: !!s.enabled, walkin_grain: s.walkin_grain || 'day',
@@ -167,6 +167,8 @@ function create() {
       const keep = ids.slice(0, Number(pg.limit || S.PAGE_DEFAULT) + 1);
       return all.filter((l) => keep.indexOf(l.entry_id) >= 0);
     },
+    /* returns-speed-1217: the lines of entries of given event types (the credit-waits read) — the same rows and order as entryLines, only those entries */
+    async entryLinesOfEvents(db, e, from, to, events) { return (await allLines(e, from, to, null, null)).filter((l) => (events || []).indexOf(l.event_type) >= 0); },
     async entryPage(db, e, from, to, account_id, party_id, pg) {
       const lim = Math.min(S.PAGE_MAX, Math.max(1, Math.floor(Number(pg.limit) || S.PAGE_DEFAULT)));
       const rows = await S.entryLines(db, e, from, to, account_id, party_id, Object.assign({}, pg, { limit: lim, entries: null }));
