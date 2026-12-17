@@ -44,7 +44,7 @@ const { WORD, fyStart, sourceOf, traceOf, momentOf, pageQ, cursorOf, partyNames,
 const { withEntity } = require('../db');
 const { clientRef } = require('../lib/books-input'); /* the one client_ref reader: over 80 characters is 422, never cut */
 const B = require('../lib/books'), statementNotes = require('../lib/books-statement-notes'), statementLine = require('../lib/books-statement-line');
-const { flat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
+const { flat, taggedFlat, sched3, bsTagged } = require('../lib/books-bs-shape'); /* the P&L and balance sheet shapes */
 const booksEngines = require('../lib/books-engines'); const moneyOps = require('../lib/books-money-ops');
 const S = require('../lib/books-store'), LiveBill = require('../lib/books-live-bill'), LedgerMonths = require('../lib/ledger-months');
 const Evidence = require('../lib/books-evidence'); /* the source document and the files held on it, per row (one read per page) */
@@ -763,7 +763,7 @@ async function plReads(handle, e, req, { from, to, prior, colAsk }) {
   const beforeBooks = !!prior && require('../lib/books-start').isBefore(prior.to, await require('../lib/books-start').startOf(handle, e, req.books)); /* PATTERN-A: a comparison range wholly before the books start is "before your books", not a $0 column */
   let priorPl = null;
   if (prior && !beforeBooks) priorPl = await B.profitAndLoss(handle, e, prior.from, prior.to).catch(logger.orElse('P&L: the comparison range could not be read — the page shows no comparison', null)); /* a range that leaves the financial year, or years before the books began: no comparison, said */
-  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(handle, e) };
+  return { now, was: priorPl, beforeBooks, columns: await colAsk.read(handle, e), classCodes: await S.ledgerClassCodes(handle, e) /* BIZ-new-4: the Sales / cost-of-sales ledger codes, as the Overview reads them */ };
 }
 /** GET /pl?from&to | ?preset&step&compare → { currency, income, expense, profit_minor, profit_share_bp, by_line (each head and ledger: prior_minor, change_bp, share_bp), period, presets, compare } (inside one financial year; ACC-357: the same range last year beside it) */
 // @does A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.
@@ -818,13 +818,37 @@ const duesRoute = (idsOnly) => async (req, res) => {
 router.get('/dues', auth, moneyReader, onDues, ...checked('GET /dues'), duesRoute(false));
 // @does The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.
 router.get('/dues/ids', auth, moneyReader, onDues, ...checked('GET /dues/ids'), (req, res) => duesRoute(true)(req, res).catch((err) => problem(req, res, refusalOf(err, req)))); /* duesRoute answers its own refusals; this net keeps the one error shape visible on the route */
+/** the P&L answer's comparison block: the comparison range's totals and each change in basis points, money and over-the-rule (moved out of plAnswerOf unchanged: the figures are the books' own) */
+function plCompareBlockOf(reportPeriod, { priorPl, profitLoss, currency, compareKind, prior }) {
+  return {
+    how: compareKind,
+    from: prior.from,
+    to: prior.to,
+    total_income_minor: priorPl.total_income_minor,
+    total_expense_minor: priorPl.total_expenses_minor,
+    profit_minor: priorPl.profit_minor,
+    income_change_bp: reportPeriod.changeOf(profitLoss.total_income_minor, priorPl.total_income_minor, currency),
+    expense_change_bp: reportPeriod.changeOf(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency),
+    profit_change_bp: reportPeriod.changeOf(profitLoss.profit_minor, priorPl.profit_minor, currency),
+    income_change_minor: moneyOps.diffMinor(profitLoss.total_income_minor, priorPl.total_income_minor, currency),
+    expense_change_minor: moneyOps.diffMinor(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency),
+    profit_change_minor: moneyOps.diffMinor(profitLoss.profit_minor, priorPl.profit_minor, currency),
+    income_change_over: reportPeriod.overThreshold(profitLoss.total_income_minor, priorPl.total_income_minor, currency),
+    expense_change_over: reportPeriod.overThreshold(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency),
+    profit_change_over: reportPeriod.overThreshold(profitLoss.profit_minor, priorPl.profit_minor, currency)
+  };
+}
+/** one side's lines of the P&L, each with its change against the comparison range (moved out of plAnswerOf unchanged: the figures are the books' own) */
+function plCompareOf(reportPeriod, { priorPl, profitLoss, currency }, lines, side) {
+  return reportPeriod.compareLines(lines, priorPl && (side === 'income' ? priorPl.income : priorPl.expenses), profitLoss.total_income_minor, priorPl ? priorPl.total_income_minor : null, currency);
+}
 /** the profit-and-loss answer's body: the period's figures, each line's change against the comparison range, and the page's presets (the figures are the books' own, never added here) */
 function plAnswerOf({ currency, from, to, shopDay, out, picked, prior, compareKind }) {
   const reportPeriod = require('../lib/books-report-period');
   const profitLoss = out.now,
     /* F-66: a comparison range that holds no income and no expense (before the books began) is NO comparison — never a "Last year A$0.00" with a change of the whole figure, like the trial balance and the balance sheet */
     priorPl = reportPeriod.withFigures(out.was);
-  const withCompare = (lines, side) => reportPeriod.compareLines(lines, priorPl && (side === 'income' ? priorPl.income : priorPl.expenses), profitLoss.total_income_minor, priorPl ? priorPl.total_income_minor : null, currency);
+  const withCompare = (lines, side) => plCompareOf(reportPeriod, { priorPl, profitLoss, currency }, lines, side);
   return {
     currency,
     from,
@@ -834,7 +858,7 @@ function plAnswerOf({ currency, from, to, shopDay, out, picked, prior, compareKi
     total_income_minor: profitLoss.total_income_minor,
     total_expense_minor: profitLoss.total_expenses_minor,
     profit_minor: profitLoss.profit_minor,
-    gross_profit: reportPeriod.grossOf(flat(profitLoss.income), flat(profitLoss.expenses), currency) /* W18: sales less the cost of sales by account role; null when the period has no sales account */,
+    gross_profit: reportPeriod.grossOf(taggedFlat(profitLoss.income, out.classCodes), taggedFlat(profitLoss.expenses, out.classCodes), currency) /* W18: sales less the cost of sales by account role; null when the period has no sales account */,
     profit_share_bp: reportPeriod.shareOf(profitLoss.profit_minor, profitLoss.total_income_minor, currency),
     total_income_share_bp: reportPeriod.shareOf(profitLoss.total_income_minor, profitLoss.total_income_minor, currency),
     total_expense_share_bp: reportPeriod.shareOf(profitLoss.total_expenses_minor, profitLoss.total_income_minor, currency),
@@ -843,7 +867,7 @@ function plAnswerOf({ currency, from, to, shopDay, out, picked, prior, compareKi
     period: Object.assign({ preset: picked ? picked.preset : 'custom', step: picked ? picked.step : 0, can_next: picked ? picked.can_next : false }, { from, to }, reportPeriod.throughOf(to, shopDay)) /* F-67: a range that runs past today says the day it is read to (the year box heads "1 Jul – 30 Jun" otherwise: the year to come) */,
     presets: reportPeriod.PRESETS.map(([id, label]) => ({ id, label })),
     compare_before_books: out.beforeBooks /* PATTERN-A: the comparison range ends before the books start: the page says so instead of a $0 column */,
-    compare: priorPl ? { how: compareKind, from: prior.from, to: prior.to, total_income_minor: priorPl.total_income_minor, total_expense_minor: priorPl.total_expenses_minor, profit_minor: priorPl.profit_minor, income_change_bp: reportPeriod.changeOf(profitLoss.total_income_minor, priorPl.total_income_minor, currency), expense_change_bp: reportPeriod.changeOf(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency), profit_change_bp: reportPeriod.changeOf(profitLoss.profit_minor, priorPl.profit_minor, currency), income_change_minor: moneyOps.diffMinor(profitLoss.total_income_minor, priorPl.total_income_minor, currency), expense_change_minor: moneyOps.diffMinor(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency), profit_change_minor: moneyOps.diffMinor(profitLoss.profit_minor, priorPl.profit_minor, currency), income_change_over: reportPeriod.overThreshold(profitLoss.total_income_minor, priorPl.total_income_minor, currency), expense_change_over: reportPeriod.overThreshold(profitLoss.total_expenses_minor, priorPl.total_expenses_minor, currency), profit_change_over: reportPeriod.overThreshold(profitLoss.profit_minor, priorPl.profit_minor, currency) } : null
+    compare: priorPl ? plCompareBlockOf(reportPeriod, { priorPl, profitLoss, currency, compareKind, prior }) : null
   };
 }
 /** GET /bs: a head's subtotal per figure, summed here from the very ledgers it lists (the page never adds) */
@@ -2090,10 +2114,10 @@ router.post('/periods/:fy/:p/:act', auth, owner, on, ...checked('POST /periods/:
   try {
     const { fy, p, act } = req.params;
     if (!/^\d{4}(-\d{2})?$/.test(fy) || !/^\d{1,2}$/.test(p) || ['lock', 'unlock'].indexOf(act) < 0) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const b = req.body || {};
-    const status = act === 'unlock' ? 'open' : b.hard === true ? 'hard_locked' : 'soft_locked';
-    const r = await B.setPeriod(null, ctx(req), fy, Number(p), status, byOf(req), b.reason, { amendTax: act === 'unlock' && b.amend_tax === true });
-    res.json({ ok: true, period: { fiscal_year: r.fiscal_year, period: r.period, status: r.status } });
+    const body = req.body || {};
+    const status = act === 'unlock' ? 'open' : body.hard === true ? 'hard_locked' : 'soft_locked';
+    const updated = await B.setPeriod(null, ctx(req), fy, Number(p), status, byOf(req), body.reason, { amendTax: act === 'unlock' && body.amend_tax === true });
+    res.json({ ok: true, period: { fiscal_year: updated.fiscal_year, period: updated.period, status: updated.status } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
