@@ -316,6 +316,9 @@
     ],
     "reg-au-v1012": [
       "lib/reg-au-v1012.js"
+    ],
+    "reg-au-v1013": [
+      "lib/reg-au-v1013.js"
     ]
   },
   "bundles": {
