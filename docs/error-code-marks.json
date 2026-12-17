@@ -333,6 +333,14 @@
   "TARGET_CANNOT_HOLD": {
    "mark": "not-an-error",
    "why": "lib/assign-holds.js skipsOf and moveFollowups: a skipped[] item code inside the 200 answer of a bulk hand-on (the follow-up could not move to that seat), never a refusal of the call"
+  },
+  "UNDO_APPROVAL_HELD": {
+   "mark": "api-only",
+   "why": "lib/bank-statement-undo.js heldFor looks for a prepared action whose body names the statement file, but no door writes statement_file_id into an action body (the action body is normalised to ref, date, lines, currency, narration; probed on sit-root 17 Dec), so no request can make the hold"
+  },
+  "BANK_ACCOUNT_CHECK_UNAVAILABLE": {
+   "mark": "api-only",
+   "why": "lib/bank-account-held.js refusalFor: raised only when the shop vault cannot be read (a failed read, or a held vault with no key or a wrong key); a healthy SIT box reads it, so a run cannot provoke it"
   }
  },
  "why_lint_max": 13
