@@ -10686,6 +10686,22 @@
    ]
   },
   {
+   "code": "LAYOUT_INVALID",
+   "status": "400",
+   "title": "Statement layout not understood",
+   "shopkeeper": "The statement layout could not be kept, so the file was not kept.",
+   "hint": "Choose the bank again or map the columns, then keep the file.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Map the columns"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
+  },
+  {
    "code": "LEADS_NOT_MIGRATED",
    "status": "503",
    "title": "Leads not migrated",
