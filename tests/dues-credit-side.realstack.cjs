@@ -66,9 +66,9 @@ const DAY = shopDayAt(-1, 'Australia/Sydney');
     const sum = seen.reduce((t, party) => t + Number(party.balance_minor || 0), 0);
     expect(sum === total && total === 22200, 'rows add to ' + sum + ', total_minor ' + total + ', the hand figure is 22200');
   });
-  await kase('CS-4', 'the Overview tile says the same To collect as the Dues head: 23100 over 2 parties, not the net 22200', async () => {
+  await kase('CS-4', 'the Overview tile says the same To collect as Home (books-dues.controlTotals, BIZ-new-2): the books net 22200, counted over the 2 parties who owe', async () => {
     const view = (await j('/api/books/overview?period=ytd', { token: shop.token })).b, tile = view && view.to_collect;
-    expect(tile && tile.minor === 23100 && tile.parties === 2, 'overview to_collect is ' + JSON.stringify(tile) + ', the Dues To collect head is 2 parties, 23100');
+    expect(tile && tile.minor === 22200 && tile.parties === 2, 'overview to_collect is ' + JSON.stringify(tile) + ', Home reads the debtors control net 22200 (22000 + 1100 - 900 paid ahead), the party count stays the 2 who owe');
   });
   /* a second fresh shop: a credit of exactly 0 and a party on BOTH lists (hand figures, A$ minor units): Z a sale of 11.00 paid in full 11.00 = 0, no row; B a sale of 11.00 to it and a purchase of 20.00 from the SAME party = net -900 */
   const two = await freshShop(RUN + 'c2', 'Dues credit side two', { country: 'AU', currency: 'AUD', fy_start_month: 7, timezone: 'Australia/Sydney', tax: { registered: false } });

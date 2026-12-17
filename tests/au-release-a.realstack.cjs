@@ -29,7 +29,7 @@ const PNG = (seed) => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 
 const said = (r) => JSON.stringify([r.status, r.b]).slice(0, 500);
 const books = (token, path, o) => j('/api/books' + path, Object.assign({ token }, o || {}));
 const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => String(b.code) === code); return row ? Number(row.amount_minor) : null; };
-const noteAbout = (answer, code) => (answer.notes || []).map(String).find((x) => /breakdown by account does not add up to box/.test(x) && x.includes('box ' + code + ','));
+const noteAbout = (answer, code) => (answer.notes || []).map(String).find((x) => { const hit = x.match(/breakdown by account does not add up to boxes? (.+?), so it is not shown/); return !!hit && hit[1].split(/, | and /).indexOf(String(code)) >= 0; }); /* ONE sentence names every box whose lines were hidden (P1-CLOSE-1217) */
 
 /** a fresh AU shop on `basis` with books on and a customer */
 async function newShop(tag, basis) {
@@ -55,6 +55,8 @@ const keyOf = async (shop, day) => { const t = ok(await books(shop.token, '/retu
 const ret = async (shop, key) => ok(await books(shop.token, '/returns?frequency=monthly&period=' + encodeURIComponent(key)), 'return ' + key).b;
 const pay = (shop, key, minor, challan, date) => j('/api/books/gst/pay', { method: 'POST', token: shop.token, body: { period: key, frequency: 'monthly', amounts: { gst_minor: minor }, bank: 'bank', challan_no: challan, date: date || '2026-11-05' } });
 const closeBody = (key, extra) => Object.assign({ period: key, frequency: 'monthly' }, extra || {});
+/** a close that is refused with a list to confirm: 409, the code, the periods beside the words (BOOKS_CLOSE_ORDER / BOOKS_CLOSE_CHANGED) */
+const asksList = (r, code, why) => { expect(r.status === 409 && r.b.code === code && Array.isArray(r.b.periods) && r.b.needs_confirm === undefined, why + ': ' + said(r)); return r.b; };
 const close = (shop, key, extra) => j('/api/books/gst/close', { method: 'POST', token: shop.token, body: closeBody(key, extra) });
 const wording = (r) => JSON.stringify(r.b || {});
 /** the confirm of a list, carrying the figures the person saw (the page sends the list's own periods and amounts) */
@@ -163,16 +165,16 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
     };
     await kase('CS-1', 'cash, October and November open: closing November asks first with [OCT 10000, NOV 10000] oldest first and posts nothing', async () => {
       const shop = await twoMonths('j');
-      const asked = ok(await close(shop, shop.nov), 'close November');
+      const asked = { b: asksList(await close(shop, shop.nov), 'BOOKS_CLOSE_ORDER', 'close November') };
       const list = (asked.b.periods || []).map((p) => [p.period, Number(p.amount_minor)]);
-      expect(asked.b.needs_confirm === true && JSON.stringify(list) === JSON.stringify([[shop.oct, 10000], [shop.nov, 10000]]), 'answer ' + said(asked));
+      expect(JSON.stringify(list) === JSON.stringify([[shop.oct, 10000], [shop.nov, 10000]]), 'answer ' + said(asked));
       const state = (await ret(shop, shop.oct)).periods.find((p) => p.period === shop.oct);
       expect(!state.closed && (await closes(pg, shop)) === 0, 'something closed: ' + JSON.stringify(state));
       return 'asked, nothing closed';
     });
     await kase('CS-2', 'confirm { sweep, through }: both months closed, amounts equal the preview, owed 20000, a second confirm changes nothing', async () => {
       const shop = await twoMonths('k');
-      const asked2 = ok(await close(shop, shop.nov), 'ask').b; expect(asked2.needs_confirm === true && Array.isArray(asked2.periods), 'no list: ' + JSON.stringify(asked2).slice(0, 300));
+      const asked2 = asksList(await close(shop, shop.nov), 'BOOKS_CLOSE_ORDER', 'ask');
       const preview = asked2.periods;
       const done = ok(await confirm(shop, shop.nov, preview), 'confirm');
       const answers = done.b.closed || [];
@@ -196,7 +198,7 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
       await sale(shop, '2026-11-05', 1000, 100, true, 'ln');
       shop.oct = await keyOf(shop, '2026-10-15');
       shop.nov = await keyOf(shop, '2026-11-15');
-      const asked3 = ok(await close(shop, shop.nov), 'ask').b; expect(asked3.needs_confirm === true && Array.isArray(asked3.periods), 'no list: ' + JSON.stringify(asked3).slice(0, 300));
+      const asked3 = asksList(await close(shop, shop.nov), 'BOOKS_CLOSE_ORDER', 'ask');
       const preview = asked3.periods.map((p) => [p.period, Number(p.amount_minor)]);
       expect(JSON.stringify(preview) === JSON.stringify([[shop.oct, 0], [shop.nov, 5000]]), 'preview ' + JSON.stringify(preview));
       const done = ok(await confirm(shop, shop.nov, asked3.periods), 'confirm').b.closed || [];
@@ -214,8 +216,7 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
     await kase('CS-5', 'the press and the confirm use the SAME client_ref (as the page does): the press writes nothing under it, the confirm closes both months', async () => {
       const shop = await twoMonths('o');
       const clientRef = 'gstclose-' + shop.nov;
-      const asked = ok(await close(shop, shop.nov, { client_ref: clientRef }), 'press').b;
-      expect(asked.needs_confirm === true, 'no list: ' + JSON.stringify(asked).slice(0, 200));
+      const asked = asksList(await close(shop, shop.nov, { client_ref: clientRef }), 'BOOKS_CLOSE_ORDER', 'press');
       expect((await closes(pg, shop)) === 0, 'the press wrote a close');
       expect((await ret(shop, shop.nov)).periods.every((p) => !p.closed), 'the press closed a month');
       const done = ok(await confirm(shop, shop.nov, asked.periods, { client_ref: clientRef }), 'confirm').b;
@@ -229,11 +230,10 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
 
     await kase('CS-6', 'an entry is posted between the list and the confirm: the confirm with the OLD figures is refused (BOOKS_CLOSE_CHANGED) with the new list and closes nothing; with the new figures it closes at them', async () => {
       const shop = await twoMonths('r');
-      const asked = ok(await close(shop, shop.nov), 'press').b;
+      const asked = asksList(await close(shop, shop.nov), 'BOOKS_CLOSE_ORDER', 'press');
       expect(JSON.stringify(asked.periods.map((p) => [p.period, Number(p.amount_minor)])) === JSON.stringify([[shop.oct, 10000], [shop.nov, 10000]]), 'list ' + JSON.stringify(asked.periods));
       await sale(shop, '2026-10-20', 1000, 100, true, 'rlate'); /* October now owes 20000 */
-      const stale = ok(await confirm(shop, shop.nov, asked.periods), 'confirm with the old figures').b;
-      expect(stale.needs_confirm === true && stale.code === 'BOOKS_CLOSE_CHANGED' && stale.ok === false, 'answer ' + JSON.stringify(stale).slice(0, 300));
+      const stale = asksList(await confirm(shop, shop.nov, asked.periods), 'BOOKS_CLOSE_CHANGED', 'confirm with the old figures');
       expect(JSON.stringify(stale.periods.map((p) => [p.period, Number(p.amount_minor)])) === JSON.stringify([[shop.oct, 20000], [shop.nov, 10000]]), 'new list ' + JSON.stringify(stale.periods));
       expect((await ret(shop, shop.nov)).periods.every((p) => !p.closed) && (await closes(pg, shop)) === 0, 'the refused confirm closed something');
       const fresh = ok(await confirm(shop, shop.nov, stale.periods), 'confirm with the new figures').b;
@@ -242,9 +242,8 @@ const closes = async (pg, shop) => Number((await pg.query("SELECT COUNT(*)::int 
     });
     await kase('CS-7', 'a confirm that sends no figures is refused the same way and closes nothing', async () => {
       const shop = await twoMonths('s');
-      ok(await close(shop, shop.nov), 'press');
-      const bare = ok(await close(shop, shop.nov, { sweep: true, through: shop.nov }), 'confirm without figures').b;
-      expect(bare.code === 'BOOKS_CLOSE_CHANGED' && bare.needs_confirm === true, 'answer ' + JSON.stringify(bare).slice(0, 300));
+      asksList(await close(shop, shop.nov), 'BOOKS_CLOSE_ORDER', 'press');
+      asksList(await close(shop, shop.nov, { sweep: true, through: shop.nov }), 'BOOKS_CLOSE_CHANGED', 'confirm without figures');
       expect((await ret(shop, shop.nov)).periods.every((p) => !p.closed), 'it closed something');
       return 'refused';
     });

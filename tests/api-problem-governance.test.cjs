@@ -389,7 +389,7 @@ function checkWords() {
   const gated = thrownAs(Object.assign(new Error('Over the limit.'), { status: 429 }), request, 'AI draft failed', true);
   check('thrownAs: a 4xx the library chose keeps its status, and (shown) its sentence', gated.status === 429 && gated.legacy.message === 'Over the limit.' && gated.detail === 'Over the limit.', gated);
   const hidden = thrownAs(Object.assign(new Error('Because.'), { status: 400, code: 'BAD_THING' }), request, 'Save profile failed');
-  check('thrownAs: a 4xx the route never showed keeps the generic message and the library\'s own code', hidden.status === 400 && hidden.code === 'BAD_THING' && hidden.legacy.message !== 'Because.', hidden);
+  check('thrownAs: a 4xx keeps the library\'s own words and code (walk 16 Dec row 8)', hidden.status === 400 && hidden.code === 'BAD_THING' && hidden.legacy.message === 'Because.' && hidden.detail === 'Because.', hidden);
   const server = thrownAs(Object.assign(new Error(SECRET_SQL), { status: 503 }), request, 'AI draft failed', true);
   check('thrownAs: a 5xx never shows the library\'s sentence', server.status === 503 && !JSON.stringify(server).includes('SELECT secret'), server);
   const plain = thrownAs(new Error('boom'), request, 'Verify failed');

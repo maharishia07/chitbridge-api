@@ -204,7 +204,7 @@ const CHECKS = [
     for (let n = 0; n < SHOPS; n++) {
       const shop = await freshShop(RUN + 's' + n, 'Gorilla Price ' + n);
       /* a registered shop charges GST, so the rate door has a shelf to read */
-      ok(await j('/api/entities/profile', { method: 'PATCH', token: shop.token, body: { gstn: '27AAPFU0939F1ZV' } }), 'GSTIN');
+      ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body: { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '27AAPFU0939F1ZV', scheme: 'regular' } } }) /* ABN-HOME: the number's one home is Country setup */, 'GSTIN');
       const slab = ok(await j('/api/definitions', { method: 'POST', token: shop.token, body: { kind: 'tax', name: 'GST 5 ' + RUN, status: 'live', rules: { rate: 5 } } }), '5% slab').b.definition.definition_id;
       /* the shop's TILL KEY: the counter's own caller, which may price but not set a rate */
       const key = ok(await j('/api/keys', { method: 'POST', token: shop.token, body: { name: 'Gorilla till ' + RUN, scopes: ['till'], days: 1 } }), 'till key').b.key;

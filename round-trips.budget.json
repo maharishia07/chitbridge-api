@@ -5643,6 +5643,15 @@
         "since": "2026-11-14"
       }
     },
+    "GET /api/books/bank/statements/:file_id/undo": {
+      "file": "books.js",
+      "trips": 5,
+      "wire": 5,
+      "fired": true,
+      "status": 422,
+      "registered_only": true,
+      "floor_is_cost": "measured on the happy path (three entries, real Postgres, X-DB-Trips) by the undo integration run in CI on 2026-12-17: 5 trips; the stub answers a 4xx floor"
+    },
     "POST /api/books/bank/statements/:seq/reopen": {
       "file": "books.js",
       "trips": 1,
@@ -5661,6 +5670,18 @@
       "fired": true,
       "status": 422,
       "basis": "walks P-F-02 / S2-F-07 hand count by reading the code path (no run: the books setting and country gate, lib/books-backfill status() reads the setting once, the count of bills before the start in one transaction); no loop over rows. The offline stub reaches a 422 floor; live measure pending on sit-in"
+    },
+    "GET /api/books/bank/answers": {
+      "file": "books.js",
+      "trips": 3,
+      "wire": null,
+      "fired": true,
+      "status": 422,
+      "basis": "bank flow row 41a hand count by reading the code path (no run): the chart read for the bank account, then ONE grouped read of the entries (one transaction); no loop over rows. The offline stub reaches a 422 floor; live measure on sit-in pending",
+      "awaiting_client": {
+        "pr": "bank flow row 41a web: the Bank page pre-selects an account from the answers the books hold",
+        "since": "2026-12-16"
+      }
     },
     "GET /api/books/bank/log": {
       "file": "books.js",
@@ -5961,15 +5982,41 @@
     },
     "POST /api/network/firm-invites": {
       "file": "network.js",
-      "trips": 1,
-      "wire": 1,
+      "trips": 2,
+      "wire": 2,
       "fired": true,
       "status": 200,
-      "basis": "static read 2026-11-28: one identities read for the inviter then the mail send; the offline stub cannot reach 200 (schema 400), firm-connect-1138",
+      "basis": "static read 2026-12-17: trip 1 = ops.firm_invite_claim + the inviter read (one statement); then the mail; trip 2 = mark delivered + purge (one statement). Was 1 (in-memory caps); firm-invite-table-1217",
       "registered_only": true,
       "awaiting_client": {
         "pr": "web firm-connect-1138 (the Network card in Who can see my books)",
         "since": "2026-11-28"
+      }
+    },
+    "GET /api/network/firm-invites": {
+      "file": "network.js",
+      "trips": 1,
+      "wire": 1,
+      "fired": true,
+      "status": 200,
+      "basis": "static read 2026-12-17: one read of this business's waiting invitations (lib/firm-invite waitingInvites), firm-invite-table-1217",
+      "registered_only": true,
+      "awaiting_client": {
+        "pr": "web firm-invite-table-1217 (Client Network, sent invitations)",
+        "since": "2026-12-17"
+      }
+    },
+    "POST /api/network/firm-invites/:id/cancel": {
+      "file": "network.js",
+      "trips": 1,
+      "wire": 1,
+      "fired": true,
+      "status": 200,
+      "basis": "static read 2026-12-17: one UPDATE ... RETURNING bound to the business (lib/firm-invite cancelInvite), firm-invite-table-1217",
+      "registered_only": true,
+      "awaiting_client": {
+        "pr": "web firm-invite-table-1217 (Client Network, sent invitations)",
+        "since": "2026-12-17"
       }
     },
     "GET /api/books/may": {
@@ -5996,6 +6043,15 @@
         "pr": "web #884: the Suspense ledger shows its aged list (books-suspense-list.js)",
         "since": "2026-11-29"
       }
+    },
+    "POST /api/books/bank/statements/:file_id/undo": {
+      "file": "books.js",
+      "trips": 3,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "registered_only": true,
+      "floor_is_cost": "max(offline stub, live): the offline stub counts 3 statements on the 4xx floor, the CI integration run measured 2 on the happy path (a three-entry statement undone in one transaction, X-DB-Trips); the ceiling is the larger"
     }
   }
 }

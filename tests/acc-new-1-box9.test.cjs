@@ -96,7 +96,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   DAY = '2026-11-10';
   r = await q('GET', '/returns?simpler=0&period=2026-Q1');
   ok('AU G11 answers (full BAS)', r.status === 200 && box(r, 'G11').code === 'G11', JSON.stringify(r.body).slice(0, 200));
-  eq('AU G11 is unchanged: it still reads the whole purchase account (100.00 taxed + 50.00 untaxed = 150.00)', box(r, 'G11').amount_minor, 15000);
+  eq('AU G11 still reads the whole purchase account: 100.00 taxed + 50.00 untaxed = 150.00, GST-inclusive from AU 1.0.13 in every period (+ 1B 10.00 = 160.00)', box(r, 'G11').amount_minor, 16000);
   ok('AU pack declares no taxedOnly member', require(path.join(H.API, 'lib', 'country')).packFor('AU').returns.taxedOnly === undefined && Array.isArray(require(path.join(H.API, 'lib', 'country')).packFor('AE').returns.taxedOnly));
   srv.close();
   console.log('\n' + pass + ' ok, ' + fail + ' failed');

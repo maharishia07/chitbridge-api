@@ -191,6 +191,23 @@ router.post(
   checked('POST /firm-invites'),
   h((req) => require('../../lib/firm-invite').sendFirmInvite({ entityId: auth.entityOf(req), email: req.body.email }))
 );
+// @does Nothing in (business owner only) -> we list the e-mail invitations this business sent that still wait (delivered, not cancelled, under 7 days), the address only as a masked hint -> { invites: [{ invite_id, hint, sent_at }] }.
+router.get(
+  '/firm-invites',
+  auth,
+  ownerDecides,
+  checked('GET /firm-invites'),
+  h((req) => require('../../lib/firm-invite').waitingInvites(auth.entityOf(req)))
+);
+// @does An invitation id in the address (business owner only) -> we take that invitation off this business's list (the row stays and still counts toward the caps; the e-mail is not recalled) -> { cancelled, message }; another business's id answers 404.
+router.post(
+  '/firm-invites/:id/cancel',
+  auth,
+  ownerAsks,
+  gateWrite,
+  checked('POST /firm-invites/:id/cancel'),
+  h((req) => require('../../lib/firm-invite').cancelInvite({ entityId: auth.entityOf(req), inviteId: req.params.id }))
+);
 // @does A connection id in the address (business owner only) -> we approve that requested connection -> the connection now live.
 router.post(
   '/connections/:id/approve',
@@ -254,7 +271,7 @@ function _told(edge) {
         }
       })
     )
-    .catch(() => {});
+    .catch((err) => require('../../lib/logger').fellBack('network: the shop-changed read failed — the shop sees the change on its next read', err));
   return edge;
 }
 router.openapi = { paths: contract.network.pathsOf(), schemas: {} };

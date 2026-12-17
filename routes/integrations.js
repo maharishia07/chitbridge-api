@@ -1017,14 +1017,14 @@ async function sendsOtherTaxId(req) {
   return taxIdDoor.taxIdDiffers(current.gstin && current.gstin.value, sent);
 }
 // @does Shop profile fields read from their system, sent with a connector key -> we keep them with their source, refusing a different tax number -> the profile now held.
-router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PROFILE_OPERATION, KIT_REFUSAL(PROFILE_FIELDS_SAID())), ...filterFor('/profile', 'POST'), taxIdDoor.gate(sendsOtherTaxId) /* CTR-182: the tax number is the owner's; a connector key is not a person */, async (req, res) => {
+router.post('/profile', auth, auth.requireScope('connector'), schemaValidate(PROFILE_OPERATION, KIT_REFUSAL(PROFILE_FIELDS_SAID())), ...filterFor('/profile', 'POST'), taxIdDoor.gate(sendsOtherTaxId), taxIdDoor.homeGate((req) => require('../lib/tax-number-home').sendsOtherNumber(auth.entityOf(req), req.body && req.body.fields && req.body.fields.gstin, { fillEmpty: true })) /* ABN-HOME */ /* CTR-182: the tax number is the owner's; a connector key is not a person */, async (req, res) => {
   try {
     const entity_id = auth.entityOf(req);
-    const b = req.body || {};
+    const posted = req.body || {};
     const P = require('../lib/profile');
-    const source = String(b.source || 'connector').slice(0, 40),
-      as_of = b.as_of && !isNaN(Date.parse(b.as_of)) ? new Date(b.as_of).toISOString() : new Date().toISOString();
-    const incoming = Object.entries(b.fields || {})
+    const source = String(posted.source || 'connector').slice(0, 40),
+      as_of = posted.as_of && !isNaN(Date.parse(posted.as_of)) ? new Date(posted.as_of).toISOString() : new Date().toISOString();
+    const incoming = Object.entries(posted.fields || {})
       .filter(([k]) => PM.FIELDS.some((item) => item.key === k))
       .map(([k, val]) => ({ key: k, value: val, source, as_of, rung: 'copied' }));
     if (!incoming.length)

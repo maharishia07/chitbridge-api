@@ -3472,7 +3472,8 @@
                 "account_id",
                 "code",
                 "name",
-                "label"
+                "label",
+                "layout"
               ],
               "properties": {
                 "account_id": {
@@ -3486,6 +3487,12 @@
                 },
                 "label": {
                   "type": "string"
+                },
+                "layout": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
                 }
               },
               "additionalProperties": false,
@@ -6185,6 +6192,57 @@
                 },
                 "additionalProperties": false
               },
+              "asset_unread": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "net_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "by_hand": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "number"
+                  },
+                  "input_tax_minor": {
+                    "type": "number"
+                  },
+                  "output_tax_minor": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "expense": {
+                "type": "object",
+                "properties": {
+                  "total_minor": {
+                    "type": "number"
+                  },
+                  "read_minor": {
+                    "type": "number"
+                  },
+                  "not_read_minor": {
+                    "type": "number"
+                  },
+                  "other_minor": {
+                    "type": "number"
+                  },
+                  "ties": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
               "settled_n": {
                 "type": "number"
               },
@@ -6236,6 +6294,9 @@
             "type": "array"
           },
           "credit_waiting": {
+            "type": "object"
+          },
+          "reconciliation": {
             "type": "object"
           },
           "unsupported_input": {
@@ -30313,6 +30374,9 @@
           },
           "message": {
             "type": "string"
+          },
+          "invite_id": {
+            "type": "string"
           }
         },
         "additionalProperties": false,
@@ -30326,6 +30390,76 @@
         "body": {
           "email": "firm@example.com"
         }
+      }
+    },
+    "GET /api/network/firm-invites": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "invites"
+        ],
+        "properties": {
+          "invites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "invite_id",
+                "hint",
+                "sent_at"
+              ],
+              "properties": {
+                "invite_id": {
+                  "type": "string"
+                },
+                "hint": {
+                  "type": "string"
+                },
+                "sent_at": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/network/firm-invites"
+      }
+    },
+    "POST /api/network/firm-invites/:id/cancel": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "cancelled",
+          "message"
+        ],
+        "properties": {
+          "cancelled": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/network/firm-invites/9b2f3c1e-0000-4000-8000-00000000a001/cancel",
+        "body": {}
       }
     },
     "POST /api/offers/evaluate": {

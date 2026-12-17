@@ -31,7 +31,7 @@ t('every SQL reader of Sales reads salesLedgerSql, none keeps its own role test'
     assert.ok(!text.includes('salesRoleSql('), file + ' keeps its own salesRoleSql');
   }
   assert.ok(lib('books-store.js').includes("AS account_sales"), 'the Day book lines carry the flag');
-  assert.ok(lib('books-mis.js').includes('salesLedgerCodes'), 'the P&L gross profit reads the same codes');
+  assert.ok(lib('books-mis.js').includes('ledgerClassCodes'), 'the P&L gross profit reads the same codes');
 });
 t('grossOf: a flagged role-less income row is Sales; an unflagged one (other income) is not; no flag = the role rule as before', () => {
   const income = [{ role: 'sales', amount_minor: 100000 }, { role: null, sales: true, amount_minor: 64950 }, { role: null, sales: false, amount_minor: 1200 }];
@@ -39,6 +39,16 @@ t('grossOf: a flagged role-less income row is Sales; an unflagged one (other inc
   assert.deepStrictEqual([gross.sales_minor, gross.cost_of_sales_minor, gross.gross_profit_minor], [164950, 40000, 124950]);
   assert.strictEqual(Period.grossOf([{ role: null, amount_minor: 5 }], [], 'AUD'), null, 'no Sales account, no gross profit');
   /* accepted limit (critic 16 Dec): a role-less income ledger such as "Interest received" filed by the person in the SAME group as Sales counts as Sales: the group is the chart's own statement of what is sales */
+});
+t('grossOf cost of sales (BIZ-new-3): a flagged role-less expense is cost; an unflagged one (rent) is not. Hand: sales 100000, purchases 30000 + freight 5000 (no role, cost group) = 35000, rent 9000 left out', () => {
+  const gross = Period.grossOf([{ role: 'sales', amount_minor: 100000 }], [{ role: 'purchases', amount_minor: 30000 }, { role: null, cost: true, amount_minor: 5000 }, { role: null, cost: false, amount_minor: 9000 }], 'AUD');
+  assert.deepStrictEqual([gross.sales_minor, gross.cost_of_sales_minor, gross.gross_profit_minor], [100000, 35000, 65000]);
+});
+t('costOfSalesLedgerSql: a cost role, or a role-less EXPENSE ledger that is not a group head, in the group of one; the practice cogs and the P&L gross read it', () => {
+  const text = Sql.costOfSalesLedgerSql('la', '$1');
+  assert.ok(text.startsWith("(la.role IN ('purchases'") && text.includes('la.is_group IS NOT TRUE') && text.includes("la.nature <> 'income'"), text);
+  assert.ok(text.includes("m.role IN ('purchases'"), 'the group is read through a cost-role ledger');
+  assert.ok(lib('books-practice.js').includes('costOfSalesLedgerSql(') && !lib('books-practice.js').includes('costOfSalesRolesSql('), 'the practice cogs');
 });
 t('the Day book entry: a flagged line counts as Sales (Cr less Dr), an unflagged role-less line does not', () => {
   const line = (account_sales, cr) => ({ entry_id: 'e1', entry_no: 'J1', posting_date: '2026-11-01', event_type: 'manual', code: '4002', account_name: 'x', account_role: null, account_sales, party_id: null, dr_minor: 0, cr_minor: cr, counter_id: null, tax_rate: null });

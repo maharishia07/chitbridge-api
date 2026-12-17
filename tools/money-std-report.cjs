@@ -4,7 +4,7 @@
  * tools/money-std-report.cjs - REPORT-ONLY money-standard scan of the api: counts the sites that do bare arithmetic on money (CUR-1 + SPEC-FIGURES)
  * ID        none (a tool)
  * OWNER     cb-platform
- * OWNS      the api side of the money-standard count: every site under lib/ routes/ middleware/ src/ classed STD-OK, STD-FIX or EXEMPT, and the per-file baseline (tools/money-std.baseline.json) that may only fall
+ * OWNS      the api side of the money-standard count (16 Dec: split like the web scan into own money / NOT money / ADOPTED-vendored COPY): every site under lib/ routes/ middleware/ src/ classed STD-OK, STD-FIX or EXEMPT, and the per-file baseline (tools/money-std.baseline.json) that may only fall
  * FLOW      lib/ routes/ middleware/ src/ files -> acorn parse -> one hit per money site (REDUCE, ROUND, ARITH, CMPMONEY, COUNT, DATEWIN) -> class -> counts -> compare with the baseline -> print, never fail
  * CARD      qa/guards
  * CALLED BY CI job guards (report-only step, continue-on-error) · by hand: node tools/money-std-report.cjs · the docs measure reads --json · tests/money-std-report.test.cjs
@@ -101,6 +101,24 @@ function operandIs(node, pred) {
   const rule = node && OPERAND_RULES[node.type];
   return rule ? rule(node, pred) : false;
 }
+/** MONEY-STD split (same rule as the web scan, SWAP-PLAN findings 4 + 5): a name is STRICTLY money when it is _minor or a money token other than qty */
+const isStrictMoneyName = (name) => /_minor$/i.test(name) || wordsOf(name).some((word) => word !== 'qty' && MONEY_TOKENS.has(word));
+/** every name read anywhere under a node, nested functions included (the reduce callback is where the money token sits) */
+function deepNames(node, out) {
+  out = out || [];
+  if (!node || typeof node.type !== 'string') return out;
+  if (node.type === 'Identifier') out.push(node.name);
+  eachChild(node, (child) => deepNames(child, out));
+  return out;
+}
+/** shape N (NOT money): a shown count, a date window, a sign / zero test, or arithmetic / reduce / compare / round with no strict money name anywhere under it */
+/** a sign / zero test (`x_minor > 0`, `=== 0`, `<= 0`): a comparison of a figure with the literal 0 is a judgement of presence or sign, not arithmetic on money */
+const isZeroLiteral = (node) => !!node && node.type === 'Literal' && node.value === 0;
+const isSignTest = (node, kind) => kind === 'CMPMONEY' && node.type === 'BinaryExpression' && (isZeroLiteral(node.left) || isZeroLiteral(node.right));
+const isNotMoney = (node, kind) => kind === 'COUNT' || kind === 'DATEWIN' || isSignTest(node, kind) || !deepNames(node).some(isStrictMoneyName);
+/** a file whose first 800 characters say ADOPTED or vendored is a COPY of the engines or the till (checked in its source repo), never our own code */
+const COPY_HEAD = /ADOPTED|vendored/;
+const isCopyFile = (raw) => COPY_HEAD.test(String(raw).slice(0, 800));
 const moneyIn = (node) => operandIs(node, isMoneyName);
 const dateIn = (node) => operandIs(node, isDateName) || (!!node && node.type === 'NewExpression' && node.callee.name === 'Date');
 const isUnitLit = (node) => !!node && isLiteral(node) && [100, 1000, 0.01, 0.001].includes(node.value);
@@ -245,7 +263,8 @@ function scanJs(code) {
     const line = node.loc.start.line;
     if (exempt.has(line)) { skipped.exempt++; return; }
     const through = ctx.through || THROUGH.test(code.slice(node.start, node.end));
-    hits.push({ line, kind, std: through ? 'STD-OK' : 'STD-FIX', text: (lines[line - 1] || '').trim().slice(0, 140) });
+    const notMoney = isNotMoney(node, kind);
+    hits.push({ line, kind, cls: notMoney ? 'N' : 'M', std: notMoney ? 'NOT-MONEY' : through ? 'STD-OK' : 'STD-FIX', text: (lines[line - 1] || '').trim().slice(0, 140) });
   };
   walk(parsed.ast, {}, record);
   return { hits, skipped };
@@ -280,13 +299,13 @@ function addSkipped(total, part) {
 }
 /** every hit of one file: a .js file as it is, a .html page through its scripts */
 function scanFile(relPath, source) {
-  const hits = [], skipped = newSkipped();
+  const hits = [], skipped = newSkipped(), zone = isCopyFile(source) ? 'copy' : 'own';
   let errors = 0;
   const feed = (code, fixedLine) => {
     const result = scanJs(code);
     if (!result.hits) { errors++; return; }
     addSkipped(skipped, result.skipped);
-    result.hits.forEach((hit) => hits.push(fixedLine ? Object.assign(hit, { line: fixedLine }) : hit));
+    result.hits.forEach((hit) => hits.push(Object.assign(hit, { zone }, fixedLine ? { line: fixedLine } : {})));
   };
   if (/\.html$/.test(relPath)) pageScripts(source).forEach((script) => feed(script.code, script.line)); else feed(source);
   return { hits, errors, skipped };
@@ -314,15 +333,19 @@ function files(root, subs) {
 }
 /** scan every file: all hits, hits per file, parse errors, files parsed, skipped counts */
 function scanAll(root, subs) {
-  const all = [], perFile = Object.create(null), skipped = newSkipped();
+  const all = [], perFile = Object.create(null), perNot = Object.create(null), perCopy = Object.create(null), skipped = newSkipped();
   let errors = 0, parsed = 0;
   files(root, subs).forEach((file) => {
     const result = scanFile(file, fs.readFileSync(path.join(root, file), 'utf8'));
     errors += result.errors; parsed++;
     addSkipped(skipped, result.skipped);
-    result.hits.forEach((hit) => { all.push({ file, ...hit }); perFile[file] = (perFile[file] || 0) + 1; });
+    result.hits.forEach((hit) => {
+      const bucket = hit.zone === 'copy' ? perCopy : hit.cls === 'N' ? perNot : perFile;
+      all.push({ file, ...hit });
+      bucket[file] = (bucket[file] || 0) + 1;
+    });
   });
-  return { all, perFile, errors, parsed, skipped };
+  return { all, perFile, perNot, perCopy, errors, parsed, skipped };
 }
 /** the ratchet: counts per file, may only fall */
 function compare(perFile, known) {
@@ -338,39 +361,50 @@ function compare(perFile, known) {
 const sumCounts = (counts) => Object.keys(counts).reduce((sum, file) => sum + counts[file], 0); // sum-ok: a tool total over per-file hit counts
 
 // ---- command line --------------------------------------------------------------------------------------------------------------------------------------
-function readBaseline() {
+/** the three ratchet sections of the baseline: own MONEY (files), NOT money (notmoney_files: counts, date windows, no strict money name), adopted / vendored COPY (copy_files). Each may only fall. */
+const SECTIONS = [['files', 'perFile'], ['notmoney_files', 'perNot'], ['copy_files', 'perCopy']];
+function readBaselineFile() {
   if (!fs.existsSync(BASE)) return {}; // no baseline yet: every file counts as new
-  try { return JSON.parse(fs.readFileSync(BASE, 'utf8')).files; } catch (readError) { console.log('money-std-report: baseline unreadable (' + readError.message + '), counting every file as new'); return {}; }
+  try { return JSON.parse(fs.readFileSync(BASE, 'utf8')); } catch (readError) { console.log('money-std-report: baseline unreadable (' + readError.message + '), counting every file as new'); return {}; }
 }
-/** write the per-file baseline: from scratch (--init), or keeping the lower count of old and now (--write) */
-function writeBaseline(perFile, fromScratch) {
-  const known = readBaseline(), next = {};
+const readBaseline = () => readBaselineFile().files || {};
+/** the per-file counts of one section, from scratch (--init), or keeping the lower count of old and now (--write) */
+function nextSection(perFile, known, fromScratch) {
+  const next = {};
   Object.keys(perFile).forEach((file) => { next[file] = fromScratch || !(file in known) ? perFile[file] : Math.min(known[file], perFile[file]); });
-  const note = 'api money-standard hits per file (report only, tools/money-std-report.cjs). Dated ' + DATED + '. Counts may only fall.';
-  fs.writeFileSync(BASE, JSON.stringify({ _: note, dated: DATED, total: sumCounts(next), files: next }, null, 1) + '\n');
-  console.log('baseline written: ' + Object.keys(next).length + ' file(s), ' + sumCounts(next) + ' hit(s)');
+  return next;
+}
+function writeBaseline(result, fromScratch) {
+  const old = readBaselineFile(), out = { _: 'api money-standard hits per file (report only, tools/money-std-report.cjs). Dated ' + DATED + '. files = own money; notmoney_files = counts, date windows, no strict money name; copy_files = ADOPTED / vendored copies (checked in their source repo). Counts may only fall.', dated: DATED };
+  SECTIONS.forEach(([key, from]) => { out[key] = nextSection(result[from], old[key] || {}, fromScratch); });
+  out.total = sumCounts(out.files); out.total_notmoney = sumCounts(out.notmoney_files); out.total_copy = sumCounts(out.copy_files);
+  fs.writeFileSync(BASE, JSON.stringify(out, null, 1) + '\n');
+  console.log('baseline written: own money ' + out.total + ' in ' + Object.keys(out.files).length + ' file(s); not money ' + out.total_notmoney + '; copy ' + out.total_copy);
 }
 function countByClass(all) {
   const by = {};
-  all.forEach((hit) => { const key = hit.std + ' ' + hit.kind; by[key] = (by[key] || 0) + 1; });
+  all.forEach((hit) => { if (hit.zone === 'copy') return; const key = hit.std + ' ' + hit.kind; by[key] = (by[key] || 0) + 1; });
   return by;
 }
+const tagOf = (hit) => (hit.zone === 'copy' ? ' COPY' : hit.cls === 'N' ? ' NOT-MONEY' : '');
 /** the command line: list, json, write the baseline, or the default report; always exit 0 */
 function main(argv) {
   const result = scanAll(ROOT, SUBS), by = countByClass(result.all);
+  const ownHits = result.all.filter((hit) => hit.zone !== 'copy' && hit.cls !== 'N');
   if (argv.includes('--list')) {
-    result.all.forEach((hit) => console.log(hit.file + ':' + hit.line + '  [' + hit.kind + '] [' + hit.std + ']  ' + hit.text.slice(0, 110)));
+    result.all.forEach((hit) => console.log(hit.file + ':' + hit.line + '  [' + hit.kind + '] [' + hit.std + tagOf(hit) + ']  ' + hit.text.slice(0, 110)));
   } else if (argv.includes('--json')) {
-    console.log(JSON.stringify({ repo: 'api', hits: result.all.length, files: Object.keys(result.perFile).length, parsed: result.parsed, exempt_sum_ok: result.skipped.exempt, in_helper: result.skipped.helper, in_sort: result.skipped.sort, by }));
+    console.log(JSON.stringify({ repo: 'api', hits: result.all.length, bare_money: ownHits.filter((hit) => hit.std === 'STD-FIX').length, through_money: ownHits.filter((hit) => hit.std === 'STD-OK').length, not_money: sumCounts(result.perNot), copy: sumCounts(result.perCopy), files: Object.keys(result.perFile).length, parsed: result.parsed, exempt_sum_ok: result.skipped.exempt, in_helper: result.skipped.helper, in_sort: result.skipped.sort, by }));
   } else if (argv.includes('--write') || argv.includes('--init')) {
-    writeBaseline(result.perFile, argv.includes('--init'));
+    writeBaseline(result, argv.includes('--init'));
   } else {
-    const verdict = compare(result.perFile, readBaseline());
-    console.log('money-std-report (api, report only): ' + result.all.length + ' site(s) in ' + Object.keys(result.perFile).length + ' of ' + result.parsed + ' files; exempt (sum-ok) ' + result.skipped.exempt + '; ' + JSON.stringify(by));
-    verdict.fresh.forEach((line) => console.log('  ABOVE BASELINE  ' + line));
+    const old = readBaselineFile(), fresh = [];
+    SECTIONS.forEach(([key, from]) => compare(result[from], old[key] || {}).fresh.forEach((line) => fresh.push('[' + key + '] ' + line)));
+    console.log('money-std-report (api, report only): ' + result.all.length + ' site(s) = own money ' + ownHits.length + ' in ' + Object.keys(result.perFile).length + ' of ' + result.parsed + ' files + not money ' + sumCounts(result.perNot) + ' + copy ' + sumCounts(result.perCopy) + '; exempt (sum-ok) ' + result.skipped.exempt + '; ' + JSON.stringify(by));
+    fresh.forEach((line) => console.log('  ABOVE BASELINE  ' + line));
   }
   process.exit(0);
 }
 
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { scanJs, scanAll, compare };
+module.exports = { scanJs, scanAll, compare, isCopyFile };

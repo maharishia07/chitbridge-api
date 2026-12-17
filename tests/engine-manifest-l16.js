@@ -146,6 +146,7 @@ const INFRA = [
   'books-store-page.js', /* moved out of books-store.js (14 Dec 2026): the page maximum, the keyset filter and the ?page=N cursor lookup as SQL: reads, no posting rule */
   'books-cheques-list.js', /* moved out of routes/books.js (14 Dec 2026): the cheque list's rows for one page; the receivables engine decides each next step, no posting rule */
   'tax-ledger-page.js', /* ACC-291 (14 Dec 2026): one page of the tax ledger's rows, after the month is summed; slices a list, no tax rule */
+  'books-movein-floor.js', /* MOVEIN-GAP-1 (16 Dec 2026): keeps the day after the last moved-in journal (one UPDATE, GREATEST); no posting or tax rule (INFRA) */
   'books-store-start.js', /* MOVEIN-PAST-YEAR-1 (16 Dec 2026): the SQL of a move-in's start day (facts of the window, live_from kept once) and the chit-purpose filter; no posting or tax rule (INFRA) */
   'books-store-locks.js', /* moved out of books-store.js (20 Nov): hasTrading read, fx-rate and source_ref advisory locks, no posting rule (INFRA) */
   'practice-switch-audit.js', /* H-h1 (20 Nov): the access_events row of a moved practice switch, no posting or tax rule (INFRA) */
@@ -169,6 +170,7 @@ ENGINE.push('reg-au-v1010.js'); /* engines v1.150.0: AU pack 1.0.10 (overpay ref
 ENGINE.push('reg-au-movein2.js', 'reg-au-v1011.js'); /* engines v1.151.0: AU pack 1.0.11 (move-in map: Depreciation as an expense, the class as a switch), adopted */
 ENGINE.push('reg-au-v1012.js'); /* engines v1.153.0: AU pack 1.0.12 (the BAS reads moved-in purchases: purchases_other G11, ppe_other G10), adopted */
 ENGINE.push('reg-in-filing.js'); /* engines v1.152.0: IN pack 1.1.4 (the filing period is asked, monthly or quarterly; the dated quarterly limit row), adopted */
+ENGINE.push('reg-au-v1013.js'); /* engines v1.156.0: AU pack 1.0.13 (G10 / G11 GST-free and input-taxed purchases, inclusive in every period), adopted */
 ENGINE.push('money-line-total.js'); /* engines v1.145.0 (CT-1211): the one line total, adopted; lib/line-total.js calls it */
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */
