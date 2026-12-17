@@ -1344,7 +1344,11 @@ router.post('/bank/statement-files', auth, noKey, editor, bankWriter, on, ...che
     res.status(201).json(await bankStatementFile.add(withEntity, entity, account, curOf(req), body, stampOfReq(req)));
   } catch (err) {
     const box = bankStatementFile.verdictOf(err); /* the box's own refusals that are not a bad question, each with its status named here: the same file twice, a file over 6 MB, a type that is no statement, the box not ready or the file not kept */
-    if (box && [409, 413, 415, 503].includes(box.status)) return problem(req, res, { status: box.status, ...statementBody(box) });
+    if (!box) return statementFail(req, res, err);
+    if (box.status === 409) return problem(req, res, { status: 409, ...statementBody(box) });
+    if (box.status === 413) return problem(req, res, { status: 413, ...statementBody(box) });
+    if (box.status === 415) return problem(req, res, { status: 415, ...statementBody(box) });
+    if (box.status === 503) return problem(req, res, { status: 503, ...statementBody(box) });
     statementFail(req, res, err);
   }
 });
