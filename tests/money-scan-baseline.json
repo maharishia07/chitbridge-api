@@ -10,7 +10,7 @@
  "lib/books-cashflow-opening.js": 2,
  "lib/books-dues.js": 1,
  "lib/books-engines.js": 4,
- "lib/books-hooks.js": 21,
+ "lib/books-hooks.js": 4,
  "lib/books-manual.js": 1,
  "lib/books-nightly.js": 2,
  "lib/books-payables.js": 1,
