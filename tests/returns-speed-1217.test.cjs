@@ -7,7 +7,7 @@
  *   3. the keeping ends with the work: a read after it asks the database again (a write must be seen), and periodFigures is asked once inside the keeping, every time outside it.
  * VOLUME BASELINE: docs/speed/returns-volume.json holds the measured seconds and statements at 25,000 and 175,000 lines; this test pins the statements per request (the number that does not move with the box's load).
  * Mutation: with linesUpTo back on Store.entryLines, check 1 fails; with taxReturn's withKeptReads removed, check 2's statement count in the wire (tests/books-credit-waits-wire.test.cjs) is unchanged but check 3's memo is unused.
- * OWNER cb-speed · CALLS lib/books-credit-waits.linesUpTo · lib/books-kept-reads · lib/books-store.periodFigures
+ * OWNER cb-speed · CALLS lib/books-credit-waits.linesUpTo · lib/books-kept-reads · lib/books-start.startOf
  */
 'use strict';
 const path = require('path');
@@ -47,12 +47,13 @@ const db = { query: async (text, params) => { seen.push({ text, params: params |
   await Waits.linesUpTo(db, E, '2023-07-01', '2026-06-30');
   await Waits.linesUpTo(db, E, '2023-07-01', '2026-06-30');
   ok('outside the keeping every ask reads the database (a read after a write sees the write)', seen.length === 2, 'statements ' + seen.length);
+  const Start = require(path.join(__dirname, '..', 'lib', 'books-start.js')), months = [{ fiscal_year: '2026-27', period: 1, start_date: '2026-07-01', end_date: '2026-07-31', status: 'open' }];
   seen.length = 0;
-  await Kept.withKeptReads(db, async () => { await S.periodFigures(db, E, null); await S.periodFigures(db, E, null); await S.periodFigures(db, E, '2026-27'); });
-  ok('kept reads: periodFigures once per question (every year, then 2026-27)', seen.length === 2, 'statements ' + seen.length);
+  await Kept.withKeptReads(db, async () => { await Start.startOf(db, E, {}, months); await Start.startOf(db, E, {}, months); await Start.startOf(db, E, {}, months); });
+  ok('kept reads: the books start asks periodFigures once however many places ask', seen.filter((x) => /FROM journal_entry/.test(x.text)).length === 1, 'statements ' + seen.length);
   seen.length = 0;
-  await S.periodFigures(db, E, null); await S.periodFigures(db, E, null);
-  ok('periodFigures outside the keeping asks every time', seen.length === 2, 'statements ' + seen.length);
+  await Start.startOf(db, E, {}, months); await Start.startOf(db, E, {}, months);
+  ok('outside the keeping the books start asks every time', seen.filter((x) => /FROM journal_entry/.test(x.text)).length === 2, 'statements ' + seen.length);
   ok('the keeping is gone after the work (no Map held for the handle)', Kept.of(db) === undefined);
 
   /* 4 · the taxReturn route keeps its reads, and the baseline file exists with the measured rows */
@@ -63,5 +64,5 @@ const db = { query: async (text, params) => { seen.push({ text, params: params |
   ok('the baseline pins the lines statements per request at 1', base.statements_per_request.lines_read === 1);
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
