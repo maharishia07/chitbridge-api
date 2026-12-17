@@ -463,6 +463,21 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-line-ref-once.realstack.cjs
+      - name: BANK LINE AGAIN (17 Dec) · Undo line then add again - a fresh entry under the SAME reference (b947), a non-bank reference stays once, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/bank-line-readd.realstack.cjs
+      - name: B947 RE-RUN (17 Dec) · the source_gen migration run again on a database that has it is a no-op, real Postgres
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          CB_OWNER_DB_URL: postgres://postgres:postgres@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/b947-rerun.realstack.cjs
       - name: BANK STATEMENT UNDO (17 Dec) · undo a kept statement - exactly its own entries reversed, a signed month and a changed list refused, 503 before b942, real Postgres as cb_app
         env:
           API_BASE: http://127.0.0.1:3000
