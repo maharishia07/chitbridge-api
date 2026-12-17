@@ -41,7 +41,7 @@
     "rail": "1.106.0",
     "workflow": "1.33.0",
     "pack-kit": "1.136.0",
-    "reg-in": "1.144.0",
+    "reg-in": "1.152.0",
     "reg-au-movein": "1.98.0",
     "reg-au": "1.156.0",
     "reg-au-v104": "1.128.0",
@@ -78,7 +78,8 @@
     "reg-au-movein2": "1.151.0",
     "reg-au-v1011": "1.151.0",
     "reg-au-v1012": "1.153.0",
-    "reg-au-v1013": "1.156.0"
+    "reg-au-v1013": "1.156.0",
+    "reg-in-filing": "1.152.0"
   },
   "adopt": {
     "money": [
@@ -319,6 +320,9 @@
     ],
     "reg-au-v1013": [
       "lib/reg-au-v1013.js"
+    ],
+    "reg-in-filing": [
+      "lib/reg-in-filing.js"
     ]
   },
   "bundles": {
@@ -326,6 +330,7 @@
       "pack-kit",
       "reg-in-bank",
       "reg-in-movein",
+      "reg-in-filing",
       "reg-in",
       "reg-au-movein",
       "reg-au-adjust",
@@ -397,7 +402,7 @@
     "rail": "ca9c8686b54971f0709e28b3d62dc6d36b7e9aa0c429518e02f34140d3d63aa4",
     "workflow": "f8c7a43048bc1b8453a1c2ec43b6eed7f619feee4c67eaba046c6cea370f0a5b",
     "pack-kit": "d1fe18781e2f31894c1c7cb9d0a959c0c7f968a899870399ba9ccbd0e03756a8",
-    "reg-in": "24793f5c025f8dee4d2a64dc9c8d838ae6510cdf3ba14c15dd43aadb8a1fcf02",
+    "reg-in": "67ac1a43d88b5e88c8257499330b69fc3f53e9dac86c8c7ccff8d2b65d658e54",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
     "reg-au": "01813a76dbee5ab0a07bbe0c17b62ab61278323941409160e12422f077f6e68f",
     "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
@@ -434,6 +439,7 @@
     "reg-au-movein2": "11948daafd5a3ef948c024535ea38aff87bc0a8643962db8319e6dac9004945b",
     "reg-au-v1011": "1621c02be36cea036f8b8eceaf23d28c08bbe1ed4ae8682467262aac18ee3943",
     "reg-au-v1012": "07c8260840f56645b04933d1a89b3e52c861f2b777ba891e2effd3c3eeaad219",
-    "reg-au-v1013": "998dc82897915bfb8506204ef5f81dae8a029ec43c1adce105338c35ec7dedc4"
+    "reg-au-v1013": "998dc82897915bfb8506204ef5f81dae8a029ec43c1adce105338c35ec7dedc4",
+    "reg-in-filing": "2b151906b44ff62a22b9efa8e47a644782cd73ad1afe24ad3fb7a5f94a55f288"
   }
 }

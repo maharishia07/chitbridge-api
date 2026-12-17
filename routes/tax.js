@@ -66,7 +66,7 @@ router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
       provisional: ledger.provisional,
       prior_period: T.priorPeriodOf(ledger), // ACC-224: late bills of an earlier month the books hold in this one, each with its words
       reversed: T.reversedOf(ledger), // ACC-270: bills reversed this month after an earlier month held them, with words
-      not_in_books: T.notInBooksOf(ledger), ...T.typedNotInReturnOf(ledger), // ACC-270: counter bills the books hold no entry for, with words · IN-NEW-5: typed sales the books hold and this return leaves out (key omitted when none)
+      not_in_books: T.notInBooksOf(ledger), ...T.typedKeysOf(ledger), // ACC-270: counter bills the books hold no entry for, with words · IN-NEW-5: typed sales the books hold and this return leaves out (key omitted when none)
       expense_no_tax: T.expenseNoTaxOf(ledger), // ACC-269: till expenses with no ITC claimed (GST not stated / not in the books), with words
       dropped: dropped, // ACC-266 C5: copies that could not be read just now — non-empty means the month above is SHORT
       dropped_why: droppedWhy || [], // ACC-302: the words for each (the same words the GSTR 422 shows)
@@ -210,8 +210,8 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
     const entity_id = auth.entityOf(req);
     const shop = await S.askedShopOf(entity_id, body); /* ACC-272: a shop that never said its registration is asked (409), not priced at no tax */
     const seller = S.party(body.seller, shop.party);
-    const st = regulation.status(seller.Country);
-    if (/^NO_COUNTRY/.test(st.code)) return refuse(req, res, 422, st.code, countryWords(st.code, st.why, st.country)); /* CTRY-94: a country with no pack is refused in the engine's words, not taxed as India */
+    const regulationStatus = regulation.status(seller.Country);
+    if (/^NO_COUNTRY/.test(regulationStatus.code)) return refuse(req, res, 422, regulationStatus.code, countryWords(regulationStatus.code, regulationStatus.why, regulationStatus.country)); /* CTRY-94: a country with no pack is refused in the engine's words, not taxed as India */
     const needShelf = lines.some((item) => item.gst_rate == null || item.listPrice == null);
     const sh = needShelf ? await S.shelfOf(entity_id) : null;
     const priced = [];
@@ -245,7 +245,7 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
       scheme: body.scheme, isExport: T.exportStatedOf(body) /* R6-01: the ONE reader, as invoiceFor's callers use it */
     });
     /* no pack = no currency said: never the default pack's INR for a country we do not keep (regulation.lookup would fall back) */
-    const currency = st.pack ? T.currencyOf(seller) : null;
+    const currency = regulationStatus.pack ? T.currencyOf(seller) : null;
     res.json({
       engine: 'chitbridge-tax',
       version: 1,
@@ -254,7 +254,7 @@ router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /comput
       price_includes_tax: { value: inclusive, source: said !== undefined ? 'caller' : 'shop' },
       priced,
       currency,
-      pack: { id: st.pack, version: st.version, code: st.code, why: st.why },
+      pack: { id: regulationStatus.pack, version: regulationStatus.version, code: regulationStatus.code, why: regulationStatus.why },
       money: tax.moneyOf(det, currency),
       invoice: det,
       heads: T.heads(det)

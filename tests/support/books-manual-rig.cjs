@@ -37,7 +37,7 @@ async function rig(shopRow, shopDay, invoicesHeld) {
   const srv = app.listen(0); const port = srv.address().port;
   const q = (m, p, b) => call(port, m, '/api/books' + p, b);
   await X.store.saveSetting(X.db, SHOP, shopRow ? { enabled: false, country: shopRow.country } : { enabled: false });
-  if (shopRow) X.db.answerSetup(shopRow.country); /* W-28: a non-India shop has answered its setup before the switch */
+  X.db.answerSetup(shopRow ? shopRow.country : 'IN'); /* W-28: the shop has answered its setup before the switch (India too: pack 1.1.4 asks the filing period) */
   const en = await q('POST', '/enable', {});
   X.db.govRow = null; require(path.join(H.API, 'lib', 'country-setup'))._reset();
   if (!en.body.ok) throw new Error('could not enable the ledger: ' + JSON.stringify(en.body));

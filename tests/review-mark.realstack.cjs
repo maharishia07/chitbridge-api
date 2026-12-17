@@ -105,7 +105,7 @@ async function main() {
   base = 'http://127.0.0.1:' + server.address().port;
   const owner = ownerOf(M1), stranger = ownerOf(M3);
   try {
-    await withEntity(M1.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M1.id, { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, M1.id));
+    await withEntity(M1.id, (h) => require(path.join(API, 'lib', 'country-setup.js')).save(h, M1.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, M1.id));
     const on = await call(owner, 'POST', '/api/books/enable', { body: {} });
     ok('0 the ledger of M1 is on through the real gates', on.status === 200, JSON.stringify(on));
     const gA = await call(owner, 'POST', '/api/books-grants', { body: { grantee: P.id, purpose: 'audit of the books', consent: true } });

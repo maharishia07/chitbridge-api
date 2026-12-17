@@ -84,7 +84,7 @@ async function seed() {
   const shop = await business('m');
   const asked = await networkService.requestConnect({ parentId: firm.node.id, childId: shop.node.id }, firm.node);
   await networkService.approve({ edgeId: asked.id }, shop.node);
-  await withEntity(shop.id, (handle) => require(path.join(API, 'lib', 'country-setup.js')).save(handle, shop.id, { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
+  await withEntity(shop.id, (handle) => require(path.join(API, 'lib', 'country-setup.js')).save(handle, shop.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
   const tokens = {
     owner: ownerToken(shop),
     viewer: await person(shop, 'v', 'viewer', false, false),

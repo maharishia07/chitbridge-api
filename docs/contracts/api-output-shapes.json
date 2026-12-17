@@ -11722,6 +11722,11 @@
                   "checked",
                   "entries",
                   "credit_notes",
+                  "no_number_entries",
+                  "no_rate_entries",
+                  "large_unnumbered_entries",
+                  "no_figure_entries",
+                  "no_tax_entries",
                   "tax_minor",
                   "taxable_minor",
                   "currency",
@@ -11738,6 +11743,36 @@
                     ]
                   },
                   "credit_notes": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "no_number_entries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "no_rate_entries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "large_unnumbered_entries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "no_figure_entries": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "no_tax_entries": {
                     "type": [
                       "number",
                       "null"
@@ -11776,6 +11811,82 @@
                     ]
                   },
                   "words": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "typed_in_return": {
+                "type": "object",
+                "required": [
+                  "entries",
+                  "taxable_minor",
+                  "tax_minor",
+                  "b2b_no_hsn",
+                  "currency",
+                  "words"
+                ],
+                "properties": {
+                  "entries": {
+                    "type": "number"
+                  },
+                  "taxable_minor": {
+                    "type": "number"
+                  },
+                  "tax_minor": {
+                    "type": "object",
+                    "required": [
+                      "cgst",
+                      "sgst",
+                      "igst",
+                      "cess"
+                    ],
+                    "properties": {
+                      "cgst": {
+                        "type": "number"
+                      },
+                      "sgst": {
+                        "type": "number"
+                      },
+                      "igst": {
+                        "type": "number"
+                      },
+                      "cess": {
+                        "type": "number"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "b2b_no_hsn": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "words": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "filing_period": {
+                "type": "object",
+                "required": [
+                  "needs",
+                  "code",
+                  "why"
+                ],
+                "properties": {
+                  "needs": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "why": {
                     "type": "string"
                   }
                 },
@@ -12463,6 +12574,11 @@
               "checked",
               "entries",
               "credit_notes",
+              "no_number_entries",
+              "no_rate_entries",
+              "large_unnumbered_entries",
+              "no_figure_entries",
+              "no_tax_entries",
               "tax_minor",
               "taxable_minor",
               "currency",
@@ -12479,6 +12595,36 @@
                 ]
               },
               "credit_notes": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "no_number_entries": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "no_rate_entries": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "large_unnumbered_entries": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "no_figure_entries": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "no_tax_entries": {
                 "type": [
                   "number",
                   "null"
@@ -12517,6 +12663,82 @@
                 ]
               },
               "words": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "typed_in_return": {
+            "type": "object",
+            "required": [
+              "entries",
+              "taxable_minor",
+              "tax_minor",
+              "b2b_no_hsn",
+              "currency",
+              "words"
+            ],
+            "properties": {
+              "entries": {
+                "type": "number"
+              },
+              "taxable_minor": {
+                "type": "number"
+              },
+              "tax_minor": {
+                "type": "object",
+                "required": [
+                  "cgst",
+                  "sgst",
+                  "igst",
+                  "cess"
+                ],
+                "properties": {
+                  "cgst": {
+                    "type": "number"
+                  },
+                  "sgst": {
+                    "type": "number"
+                  },
+                  "igst": {
+                    "type": "number"
+                  },
+                  "cess": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "b2b_no_hsn": {
+                "type": "number"
+              },
+              "currency": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "words": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "filing_period": {
+            "type": "object",
+            "required": [
+              "needs",
+              "code",
+              "why"
+            ],
+            "properties": {
+              "needs": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "why": {
                 "type": "string"
               }
             },

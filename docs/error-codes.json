@@ -8241,6 +8241,27 @@
    ]
   },
   {
+   "code": "FILING_PERIOD_NOT_SAID",
+   "status": "422",
+   "title": "Filing period not said",
+   "shopkeeper": "Say first whether you file GST every month or every quarter. Nothing was filed.",
+   "hint": "Typed sales and bank income count from December 2026, so the return needs this answer first.",
+   "fix": {
+    "link": "/settings.html#/country",
+    "label": "Say how often you file"
+   },
+   "owner_area": "books",
+   "since": "2026-12-14",
+   "raised_by": [
+    "GET /api/books/compare/:id",
+    "GET /api/books/compare/:id/csv",
+    "GET /api/tax/gstr",
+    "GET /api/tax/ledger",
+    "POST /api/books/gst/close",
+    "POST /api/books/packs"
+   ]
+  },
+  {
    "code": "FILTER_INVALID",
    "status": "400",
    "title": "Invalid filter",
