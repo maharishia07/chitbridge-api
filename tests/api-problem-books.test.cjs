@@ -453,7 +453,7 @@ function scenariosOf(routes) {
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
 function applyPatch(patch) {
   const lib = (name) => require(path.join(HERE, 'lib', name));
-  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense') };
+  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense') };
   const undo = [];
   Object.keys(patch || {}).forEach((which) => Object.keys(patch[which]).forEach((name) => {
     undo.push([modules[which], name, modules[which][name]]);
@@ -604,7 +604,7 @@ const closedByRecordings = (route) => ((require(path.join(HERE, 'lib', 'output-a
  */
 async function checkForeignIds(port, routes, recording) {
   const proved = {};
-  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account|seq)\b/.test(route));
+  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account|seq|file_id)\b/.test(route));
   for (const route of idRoutes) {
     const outcome = await foreignIdOutcome(port, routes, recording, route);
     if (route === 'POST ' + MOUNT + '/parties/:id/dispute') check('a dispute of a party that is not the shop writes no party_item row (unknown id and another shop id)', outcome.held && !outcome.wrote, outcome);

@@ -29,7 +29,7 @@ const PNG = (seed) => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 
 const said = (r) => JSON.stringify([r.status, r.b]).slice(0, 500);
 const books = (token, path, o) => j('/api/books' + path, Object.assign({ token }, o || {}));
 const boxOf = (answer, code) => { const row = (answer.boxes || []).find((b) => String(b.code) === code); return row ? Number(row.amount_minor) : null; };
-const noteAbout = (answer, code) => (answer.notes || []).map(String).find((x) => /breakdown by account does not add up to box/.test(x) && x.includes('box ' + code + ','));
+const noteAbout = (answer, code) => (answer.notes || []).map(String).find((x) => { const hit = x.match(/breakdown by account does not add up to boxes? (.+?), so it is not shown/); return !!hit && hit[1].split(/, | and /).indexOf(String(code)) >= 0; }); /* ONE sentence names every box whose lines were hidden (P1-CLOSE-1217) */
 
 /** a fresh AU shop on `basis` with books on and a customer */
 async function newShop(tag, basis) {

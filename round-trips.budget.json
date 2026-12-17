@@ -5643,6 +5643,15 @@
         "since": "2026-11-14"
       }
     },
+    "GET /api/books/bank/statements/:file_id/undo": {
+      "file": "books.js",
+      "trips": 5,
+      "wire": 5,
+      "fired": true,
+      "status": 422,
+      "registered_only": true,
+      "floor_is_cost": "measured on the happy path (three entries, real Postgres, X-DB-Trips) by the undo integration run in CI on 2026-12-17: 5 trips; the stub answers a 4xx floor"
+    },
     "POST /api/books/bank/statements/:seq/reopen": {
       "file": "books.js",
       "trips": 1,
@@ -6008,6 +6017,15 @@
         "pr": "web #884: the Suspense ledger shows its aged list (books-suspense-list.js)",
         "since": "2026-11-29"
       }
+    },
+    "POST /api/books/bank/statements/:file_id/undo": {
+      "file": "books.js",
+      "trips": 3,
+      "wire": 3,
+      "fired": true,
+      "status": 422,
+      "registered_only": true,
+      "floor_is_cost": "max(offline stub, live): the offline stub counts 3 statements on the 4xx floor, the CI integration run measured 2 on the happy path (a three-entry statement undone in one transaction, X-DB-Trips); the ceiling is the larger"
     }
   }
 }
