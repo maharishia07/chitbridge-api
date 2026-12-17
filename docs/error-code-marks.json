@@ -369,6 +369,10 @@
   "DUES_UNKNOWN": {
    "mark": "api-only",
    "why": "lib/crm.js:485 answers it when lib/crm-party-money.js moneyIn returns unknown, which happens only when the books dues read itself fails inside its savepoint (a database error); nothing a caller sends decides that read, so no request can reach it"
+  },
+  "ATTACHMENT_NOT_ENTRY_SEAT": {
+   "mark": "api-only",
+   "why": "lib/books-evidence-attach.js:53 (mayAttach) refuses a seat the route has already let through; every seat that reaches it is refused earlier: a viewer answers 403 READ_ONLY and an auditor grant 403 GRANT_READ_ONLY on POST /api/books/evidence (probed on sit-au 17 Dec, cases 42 and 43); an api key is stopped by noKey. A second line of defence, not a state a caller can reach"
   }
  },
  "why_lint_max": 13

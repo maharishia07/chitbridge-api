@@ -1410,7 +1410,8 @@
    "since": "2026-11-20",
    "raised_by": [
     "POST /api/books/evidence"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ATTACHMENT_TYPE_NOT_ALLOWED",
