@@ -71785,6 +71785,40 @@
       "request_id": "req-test",
       "field": "period_from"
      }
+    },
+    {
+     "scenario": "bank-statement-suspense",
+     "status": 409,
+     "body_keys": {
+      "code": "BANK_SIGNOFF_SUSPENSE",
+      "error": "1 line is parked in Suspense for this month (50.00, oldest 2026-09-12), so it cannot be signed off. Say what it is on the Bank page (Needs you), then sign off.",
+      "message": "1 line is parked in Suspense for this month (50.00, oldest 2026-09-12), so it cannot be signed off. Say what it is on the Bank page (Needs you), then sign off.",
+      "type": "https://chitbridge.com/problems/bank_signoff_suspense",
+      "title": "Lines parked in Suspense",
+      "status": 409,
+      "detail": "1 line is parked in Suspense for this month (50.00, oldest 2026-09-12), so it cannot be signed off. Say what it is on the Bank page (Needs you), then sign off.",
+      "hint": "Say what each parked line is under Needs you on the Bank page, then sign off.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Settle the parked lines"
+      }
+     },
+     "fixture": {
+      "code": "BANK_SIGNOFF_SUSPENSE",
+      "error": "1 line is parked in Suspense for this month (50.00, oldest 2026-09-12), so it cannot be signed off. Say what it is on the Bank page (Needs you), then sign off.",
+      "message": "1 line is parked in Suspense for this month (50.00, oldest 2026-09-12), so it cannot be signed off. Say what it is on the Bank page (Needs you), then sign off.",
+      "type": "https://chitbridge.com/problems/bank_signoff_suspense",
+      "title": "Lines parked in Suspense",
+      "status": 409,
+      "detail": "1 line is parked in Suspense for this month (50.00, oldest 2026-09-12), so it cannot be signed off. Say what it is on the Bank page (Needs you), then sign off.",
+      "hint": "Say what each parked line is under Needs you on the Bank page, then sign off.",
+      "request_id": "req-test",
+      "fix": {
+       "action": "fix-field",
+       "label": "Settle the parked lines"
+      }
+     }
     }
    ]
   },
