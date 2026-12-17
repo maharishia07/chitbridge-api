@@ -29,6 +29,7 @@
   "GET /api/books/assets/:id/missed-years",
   "GET /api/books/attention",
   "GET /api/books/backfill",
+  "GET /api/books/bank/answers",
   "GET /api/books/bank/log",
   "GET /api/books/bank/rail",
   "GET /api/books/bank/statement-files",
@@ -139,6 +140,19 @@
    "backlog": "NET-98",
    "trips": 706,
    "why": "live cost grows with the departments or stores (18 to 20 trips each); the stub cannot reach it"
+  },
+  "GET /api/books/bank/answers": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
   },
   "POST /api/catalogue/network-store/:networkId/order": {
    "backlog": "NET-98",
