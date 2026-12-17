@@ -1,10 +1,11 @@
 -- RUN-2026-12-17-b944-firm-invite.sql — for Athi: paste into the Supabase SQL editor AS postgres, SIT first. Byte-for-byte b944_firm_invite.sql after the DB-79 gate (17 Dec); if b944 changes, regenerate this file from it.
 -- BEFORE the api that sends invitations lands. Also needs on production (not set yet): the api env variable FIRM_INVITE_HMAC_KEY = a new random secret of 32+ characters (until it is set, sending an invitation answers 503 INVITE_NOT_MIGRATED in words; there is no fallback to JWT_SECRET).
 -- Check afterwards: run the CHECK block in the header below; every row must read ok = true (5 rows).
+-- schema-lint: allow R8 byte-for-byte copy of b944_firm_invite.sql: replayed after it the lint sees its indexes twice; Athi runs ONE of the two on a database, never both
 
 -- b944_firm_invite.sql — the e-mail invitations a business sent to a firm that is not on ChitBridge yet (walk realbooks 16 Dec 2026 row 13; decision: Athi 17 Dec "yes, add the invitations table").
 --
--- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first (gate DB-79, cb-db). Safe to repeat for indexes, policy and functions (IF NOT EXISTS / DROP POLICY IF EXISTS / CREATE OR REPLACE); the table is created once.
+-- ⚠️ NOT RUN anywhere · Athi runs it (Supabase SQL editor, AS postgres), SIT first (gate DB-79, cb-db). Safe to repeat for indexes, policy and functions (IF NOT EXISTS / DROP POLICY IF EXISTS / CREATE OR REPLACE); the table is created once (a second run stops at CREATE TABLE and rolls back: run it once).
 --    It touches no row of any existing table. Run it BEFORE the api that sends invitations lands: until then the send answers in words (503, "arrives after the next update") and the list is empty; nothing else changes.
 -- NUMBER. api develop ends at b941 (checked 17 Dec 2026); b942 and b943 are held by other rounds → b944. Rename before landing if another round took it.
 -- LOOKED AT (DISCIPLINES 4a): lib/firm-invite.js (the two in-process Maps this replaces), b940 (the RLS + grants pattern), b941 (the ops.* SECURITY DEFINER pattern), lib/platform-count.js (the one door for a number that spans shops).
@@ -39,7 +40,7 @@ $owner$;
 
 CREATE SCHEMA IF NOT EXISTS ops;
 
-CREATE TABLE IF NOT EXISTS firm_invite (
+CREATE TABLE firm_invite (
   invite_id    uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
   entity_id    uuid        NOT NULL REFERENCES identities (identity_id) ON DELETE CASCADE, -- the INVITING business
   address_hash text        NOT NULL,                 -- HMAC-SHA256 hex of the lower-cased address: the cap's key; the address itself is never kept
