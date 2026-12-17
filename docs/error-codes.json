@@ -4155,7 +4155,8 @@
    "since": "2026-12-16",
    "raised_by": [
     "POST /api/books/move-in/import"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_START_OPENING",
@@ -7749,7 +7750,8 @@
    "raised_by": [
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "DUPLICATE_PARTY",
