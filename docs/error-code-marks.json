@@ -345,6 +345,10 @@
   "FX_RATE_MISSING": {
    "mark": "not-an-error",
    "why": "lib/forms.js shopRate: a rate_say note { code: FX_RATE_MISSING, note } inside the 200 order-form answer when no rate of the day is held; never a refusal"
+  },
+  "SUSPENSE_NOT_NIL": {
+   "mark": "dead",
+   "why": "no raise site: only listed in lib/books-contract.js LOCKS and a comment in lib/books-suspense.js. The year close with a parked bank line answers 422 YEAR_CLOSE_REFUSED with refusal name suspense_not_nil (lib/period.js:233), driven and painted on sit-au 17 Dec (run r6k/r6m); that code is registered and captured"
   }
  },
  "why_lint_max": 13
