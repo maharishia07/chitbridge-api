@@ -12,6 +12,7 @@ for (const name of files) {
   const text = fs.readFileSync(tmp, 'utf8');
   const count = text ? text.split('\n').length - 1 : 0;
   calls += count; all += text;
+  if (process.env.CLASSIFY_SHOW && name.indexOf(process.env.CLASSIFY_SHOW) === 0) console.log(text.slice(0, 6000));
   console.log(crypto.createHash('sha256').update(text).digest('hex').slice(0, 10), String(count).padStart(4), 'exit', run.status, name);
 }
 fs.rmSync(tmp, { force: true });
