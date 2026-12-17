@@ -28,8 +28,7 @@ const MUTANTS = {
   visit_boundary: ['lib/books-visits.js', '> gapMs) open.push', '> gapMs * 2) open.push'],
   bell_owner: ['lib/connect-asks.js', 'if (!mayAnswer) return', 'if (false) return'],
   bell_one_rule: ['lib/connect-asks.js', 'JOIN cb_edge e ON ${FIRM_EDGE_ON} WHERE me.bridge_id', "JOIN cb_edge e ON e.state = 'requested' WHERE me.bridge_id"],
-  firms_only: ['lib/connect-asks.js', "AND e.type = '${FIRM_TYPE}'", ''],
-  invite_address_cap: ['lib/firm-invite.js', 'if (counts.address >= limits.perAddressWeek)', 'if (false)']
+  firms_only: ['lib/connect-asks.js', "AND e.type = '${FIRM_TYPE}'", '']
 };
 if (process.argv.includes('--mutants')) {
   let escaped = 0;
@@ -58,6 +57,7 @@ if (wanted) {
 process.env.NODE_ENV = 'test';
 process.env.LOG_LEVEL = 'error';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'firm_connect_test_secret_at_least_32_chars_pad';
+process.env.FIRM_INVITE_HMAC_KEY = process.env.FIRM_INVITE_HMAC_KEY || 'firm_connect_hmac_test_key_at_least_32_chars_pad';
 let pass = 0, fail = 0;
 const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ok   ' + what); } else { fail++; console.log('  FAIL ' + what + (info ? '\n         ' + String(info).slice(0, 300) : '')); } };
 const rejects = async (promise) => { try { await promise; return null; } catch (e) { return e; } };
@@ -114,9 +114,10 @@ async function capsTests() {
 }
 
 async function inviteTests() {
-  invite.reset();
+  const { fakeInviteDb } = require('./lib/firm-invite-fake-db.cjs');
+  const store = fakeInviteDb();
   const sent = [];
-  const deps = (delivered) => ({ query: async () => ({ rows: [{ name: 'Rao <b>Stores</b>', user_id: 'rao-stores', bridge_id: 'CBRAO1' }] }), sendEmail: async (to, subject, html) => { sent.push({ to, subject, html }); return { delivered }; } });
+  const deps = (delivered) => ({ query: store.query, sendEmail: async (to, subject, html) => { sent.push({ to, subject, html }); return { delivered }; } });
   const first = await invite.sendFirmInvite({ entityId: 'owner1', email: 'partner@example.com', deps: deps(true) });
   ok('invite: delivered says sent: true', first.sent === true && first.delivered === true);
   ok('invite: the e-mail names the shop, its sign-in name and what to do, from a fixed template', /rao-stores/.test(sent[0].html) && /Rao/.test(sent[0].html) && /ask .* to connect/i.test(sent[0].html) && /Nothing is shared/.test(sent[0].html));
@@ -132,7 +133,7 @@ async function inviteTests() {
   const twentyFirst = await rejects(invite.sendFirmInvite({ entityId: 'busy', email: 'b99@example.com', deps: deps(true) }));
   ok('invite: 20 a day pass, the 21st from one business is 429', last === null && twentyFirst && twentyFirst.code === 'INVITE_LIMIT');
   const source = require('fs').readFileSync(path.join(API, 'lib', 'firm-invite.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  ok('invite: nothing connects and nothing is written (no INSERT, no edge in the module)', !/INSERT|cb_edge/i.test(source));
+  ok('invite: nothing connects (no edge in the module); the table is proved in firm-invite-table.test.cjs', !/cb_edge/i.test(source));
 }
 
 async function costsTests() {

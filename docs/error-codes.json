@@ -10287,6 +10287,46 @@
    ]
   },
   {
+   "code": "INVITE_NOT_FOUND",
+   "status": "404",
+   "title": "Invitation not found",
+   "shopkeeper": "That invitation is not waiting any more.",
+   "hint": "Look at the list again.",
+   "owner_area": "network",
+   "since": "2026-12-17",
+   "raised_by": [
+    "GET /api/network-design/availability",
+    "POST /api/connections/request",
+    "POST /api/network-design/build",
+    "POST /api/network-design/reissue",
+    "POST /api/network-design/validate",
+    "PUT /api/connections/:id/respond",
+    "PUT /api/network-design"
+   ]
+  },
+  {
+   "code": "INVITE_NOT_MIGRATED",
+   "status": "503",
+   "title": "Invitations not ready",
+   "shopkeeper": "Invitations by e-mail arrive after the next update. Tell them your sign-in name yourself.",
+   "hint": "Try again after the update.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "network",
+   "since": "2026-12-17",
+   "raised_by": [
+    "GET /api/network-design/availability",
+    "POST /api/connections/request",
+    "POST /api/network-design/build",
+    "POST /api/network-design/reissue",
+    "POST /api/network-design/validate",
+    "PUT /api/connections/:id/respond",
+    "PUT /api/network-design"
+   ]
+  },
+  {
    "code": "INVOICE_BAD_REQUEST",
    "status": "400",
    "title": "Invoice needs lines",

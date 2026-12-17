@@ -80852,6 +80852,78 @@
     }
    ]
   },
+  "GET /api/network/firm-invites": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Forbidden",
+      "code": "OWNER_ONLY",
+      "may": false,
+      "why": "Only the business owner can decide on a connection. Sign in as the business itself.",
+      "message": "Only the business owner can decide on a connection. Sign in as the business itself.",
+      "hint": "Ask the owner of the shop to do it."
+     },
+     "fixture": {
+      "error": "Forbidden",
+      "code": "OWNER_ONLY",
+      "may": false,
+      "why": "Only the business owner can decide on a connection. Sign in as the business itself.",
+      "message": "Only the business owner can decide on a connection. Sign in as the business itself.",
+      "hint": "Ask the owner of the shop to do it."
+     }
+    }
+   ]
+  },
+  "POST /api/network/firm-invites/:id/cancel": {
+   "answers": [
+    {
+     "scenario": "staff-asks",
+     "status": 403,
+     "body_keys": {
+      "error": "Forbidden",
+      "code": "OWNER_ONLY",
+      "may": false,
+      "why": "Only the business owner can ask to connect. Sign in as the business itself.",
+      "message": "Only the business owner can ask to connect. Sign in as the business itself.",
+      "hint": "Ask the owner of the shop to do it."
+     },
+     "fixture": {
+      "error": "Forbidden",
+      "code": "OWNER_ONLY",
+      "may": false,
+      "why": "Only the business owner can ask to connect. Sign in as the business itself.",
+      "message": "Only the business owner can ask to connect. Sign in as the business itself.",
+      "hint": "Ask the owner of the shop to do it."
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 404,
+     "body_keys": {
+      "error": "not found",
+      "code": "NOT_FOUND"
+     },
+     "fixture": {
+      "error": "not found",
+      "code": "NOT_FOUND"
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 404,
+     "body_keys": {
+      "error": "That invitation is not waiting any more.",
+      "code": "INVITE_NOT_FOUND"
+     },
+     "fixture": {
+      "error": "That invitation is not waiting any more.",
+      "code": "INVITE_NOT_FOUND"
+     }
+    }
+   ]
+  },
   "GET /api/books/bank/statements/:file_id/undo": {
    "answers": [
     {

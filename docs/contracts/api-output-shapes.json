@@ -30194,6 +30194,9 @@
           },
           "message": {
             "type": "string"
+          },
+          "invite_id": {
+            "type": "string"
           }
         },
         "additionalProperties": false,
@@ -30207,6 +30210,76 @@
         "body": {
           "email": "firm@example.com"
         }
+      }
+    },
+    "GET /api/network/firm-invites": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "invites"
+        ],
+        "properties": {
+          "invites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "invite_id",
+                "hint",
+                "sent_at"
+              ],
+              "properties": {
+                "invite_id": {
+                  "type": "string"
+                },
+                "hint": {
+                  "type": "string"
+                },
+                "sent_at": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "x-closed-by": "recordings"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 2,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/network/firm-invites"
+      }
+    },
+    "POST /api/network/firm-invites/:id/cancel": {
+      "status": "200",
+      "schema": {
+        "type": "object",
+        "required": [
+          "cancelled",
+          "message"
+        ],
+        "properties": {
+          "cancelled": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "x-closed-by": "recordings"
+      },
+      "observed": 1,
+      "open": [],
+      "closed_by": "recordings",
+      "example": {
+        "url": "/api/network/firm-invites/9b2f3c1e-0000-4000-8000-00000000a001/cancel",
+        "body": {}
       }
     },
     "POST /api/offers/evaluate": {

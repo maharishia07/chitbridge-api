@@ -1341,6 +1341,11 @@
   401,
   500
  ],
+ "GET /api/network/firm-invites": [
+  401,
+  403,
+  500
+ ],
  "GET /api/network/place": [
   400,
   401,
@@ -3613,6 +3618,14 @@
   400,
   401,
   403,
+  500,
+  503
+ ],
+ "POST /api/network/firm-invites/:id/cancel": [
+  400,
+  401,
+  403,
+  404,
   500,
   503
  ],
