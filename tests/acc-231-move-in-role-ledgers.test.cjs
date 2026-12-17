@@ -107,13 +107,13 @@ t('D: our own Suspense ledger is still found by its role: a control-style accoun
   assert.deepStrictEqual(pl.rows.map((r) => r.action), ['merge', 'merge']);
 });
 const tbPlan = (lines) => {
-  const head = ['Account Code', 'Account', 'Account Type', 'Debit', 'Credit'], fields = { 'Account Code': 'code', Account: 'account', 'Account Type': 'type', Debit: 'debit', Credit: 'credit' };
+  const head = ['Account Code', 'Account', 'Debit', 'Credit'], fields = { 'Account Code': 'code', Account: 'account', Debit: 'debit', Credit: 'credit' };
   const rows = lines.map((l) => Object.fromEntries(head.map((h, i) => [h, l[i]])));
   const cells = MI.cells('trial_balance', { headers: head, rows }, head.map((h) => ({ incoming: h, field: fields[h] })));
   return MI.plan('trial_balance', { source: 'xero', currency: 'AUD', country: 'AU', source_country: 'AU', rows: cells, world: { pack: AU, chart: chartFromPack(AU) } });
 };
 t('E: the income and expense lines of an opening trial balance ROLL into Retained earnings once, they are not opened as lines; the file still balances', () => {
-  const pl = tbPlan([['', 'Sales', 'Revenue', '', '1000.00'], ['', 'Purchases', 'Expense', '400.00', ''], ['', 'Retained earnings', 'Equity', '', '100.00'], ['', 'Cash on hand', 'Current Asset', '700.00', '']]);
+  const pl = tbPlan([['', 'Sales', '', '1000.00'], ['', 'Purchases', '400.00', ''], ['', 'Retained earnings', '', '100.00'], ['', 'Cash on hand', '700.00', '']]);
   const kept = pl.rows.filter((r) => r.action === 'add').map((r) => [r.data.code, r.data.dr_minor, r.data.cr_minor]);
   assert.deepStrictEqual(kept.filter((k) => k[0] === '3900'), [['3900', 0, 70000]], 'the result 600.00 credit joined the file\'s own 100.00 credit');
   assert.ok(!kept.some((k) => k[0] === '4000' || k[0] === '5000'), 'no income or expense line is opened');
@@ -124,7 +124,7 @@ t('E: the income and expense lines of an opening trial balance ROLL into Retaine
   assert.strictEqual(dr, cr, 'the lines that ARE opened balance (Dr ' + dr + ' = Cr ' + cr + ')');
 });
 t('E: a file with no profit and loss lines is read exactly as before (no extra row, no note)', () => {
-  const pl = tbPlan([['', 'Cash on hand', 'Current Asset', '700.00', ''], ['', 'Retained earnings', 'Equity', '', '700.00']]);
+  const pl = tbPlan([['', 'Cash on hand', '700.00', ''], ['', 'Retained earnings', '', '700.00']]);
   assert.strictEqual(pl.rows.length, 2);
   assert.deepStrictEqual(pl.notes, []);
 });

@@ -161,12 +161,14 @@ t('⭐ Xero trial balance: "Sales (200)" finds the ledger by THEIR code; amounts
   const ar = byLine(pl, 3); assert.strictEqual(ar.action, 'skip'); assert.ok(/Customers balance A\$4,400\.00 arrives bill-wise from the open invoices file/.test(ar.why), ar.why);
   const ap = byLine(pl, 5); assert.ok(/Suppliers balance A\$2,200\.00 arrives bill-wise/.test(ap.why), ap.why);
   const gst = byLine(pl, 6); assert.deepStrictEqual([gst.data.code, gst.data.cr_minor], ['2200', 73050]);
-  const sales = byLine(pl, 9); assert.deepStrictEqual([sales.data.code, sales.data.cr_minor], ['4000', 1200000]);
+  /* MOVEIN-BAS-1217 (E): the profit-and-loss line Sales (200) is the year's result, not an opening line: it rolls into Retained Earnings (960 = 3900), 25,700.00 + 12,000.00 */
+  const sales = byLine(pl, 9); assert.deepStrictEqual([sales.action, sales.data.rolled_minor], ['skip', -1200000]); assert.ok(/rolls into Retained earnings/.test(sales.why), sales.why);
+  const retained = byLine(pl, 8); assert.deepStrictEqual([retained.data.code, retained.data.cr_minor], ['3900', 3770000]);
   const unk = byLine(pl, 12); assert.strictEqual(unk.action, 'skip'); assert.ok(/No ledger named "Unknown Ledger" \(Xero code 777\)/.test(unk.why), unk.why);
   assert.strictEqual(byLine(pl, 13).action, 'skip'); assert.ok(/total row/i.test(byLine(pl, 13).why));
   assert.deepStrictEqual(pl.totals, { dr_minor: 4063050, cr_minor: 4063050 }); assert.deepStrictEqual(pl.control, { debtors_minor: 440000, creditors_minor: -220000 });
   /* AI-F-03: the plan no longer sums Suspense itself (6,600.00 was wrong: it added the two controls); the figure comes from the engine, the unknown ledger is listed with its amount */
-  assert.deepStrictEqual(pl.notes, [], 'the pure plan says no Suspense figure');
+  assert.deepStrictEqual(pl.notes.filter((n) => !/rolled into Retained/.test(n)), [], 'the pure plan says no Suspense figure');
   assert.deepStrictEqual(unk.data, { unmoved_minor: 350000 });
   const said = MI.suspenseNote(-570000, pl, 'AUD', false)[0];
   assert.strictEqual(said, 'Suspense will hold A$5,700.00 debit. A$2,200.00 debit of it clears when the open invoices and bills are moved in. This stays until you move it: Unknown Ledger A$3,500.00 debit (not moved in). Add the ledger under Shop ledgers, then move the amount from Suspense to it with a journal.');
@@ -183,7 +185,7 @@ t('QBO trial balance: ledgers by NAME (no code column); "Owner\'s Equity" lands 
   assert.strictEqual(pl.refusal, null);
   assert.deepStrictEqual([byLine(pl, 2).action, byLine(pl, 2).data.code], ['add', '1511']);
   assert.strictEqual(byLine(pl, 7).action, 'skip'); assert.ok(/No ledger named "Owner's Equity"/.test(byLine(pl, 7).why));
-  assert.strictEqual(byLine(pl, 11).data.code, '6010');   /* Rent is a pack ledger: by name */
+  assert.deepStrictEqual([byLine(pl, 11).action, byLine(pl, 11).data.rolled_minor], ['skip', 350000]);   /* Rent is a pack ledger by name, an expense: its result rolls into Retained earnings (MOVEIN-BAS-1217 E) */
   assert.strictEqual(byLine(pl, 12).action, 'skip');
 });
 t('⭐ open invoices (Xero aged receivables): one bill-wise row per open document on Customers 1300, the party by name, "15 Jul 2026" and "30/07/2026" read as dates, a credit note is a credit, nothing owed and an unknown party are skipped, the file\'s own duplicate too', () => {
