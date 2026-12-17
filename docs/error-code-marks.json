@@ -345,6 +345,14 @@
   "FX_RATE_MISSING": {
    "mark": "not-an-error",
    "why": "lib/forms.js shopRate: a rate_say note { code: FX_RATE_MISSING, note } inside the 200 order-form answer when no rate of the day is held; never a refusal"
+  },
+  "YEAR_CLOSED": {
+   "mark": "api-only",
+   "why": "YEAR_CLOSED: needs a financial year that ended after the books began and was closed (lib/period.js:159 / lib/ledger.js:1164 through POST /year/:fy/close); a shop switched on in 2026 has no ended year of its own (a move-in start is refused to close: handled_outside, probed on sit-grund 17 Dec), so no SIT clock before 1 July 2027 can reach it"
+  },
+  "SUSPENSE_NOT_NIL": {
+   "mark": "api-only",
+   "why": "SUSPENSE_NOT_NIL: needs a financial year that ended after the books began and was closed (lib/period.js:159 / lib/ledger.js:1164 through POST /year/:fy/close); a shop switched on in 2026 has no ended year of its own (a move-in start is refused to close: handled_outside, probed on sit-grund 17 Dec), so no SIT clock before 1 July 2027 can reach it"
   }
  },
  "why_lint_max": 13
