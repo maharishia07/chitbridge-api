@@ -7773,6 +7773,7 @@
     "POST /api/books/check",
     "POST /api/books/enable",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
@@ -12353,7 +12354,8 @@
    "owner_area": "connect",
    "since": "2026-11-27",
    "raised_by": [
-    "POST /api/books/move-in/import"
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
    ]
   },
   {
@@ -14629,7 +14631,6 @@
    "since": "2026-11-17",
    "raised_by": [
     "POST /api/books/assets",
-    "POST /api/books/move-in/import",
     "POST /api/books/opening",
     "POST /api/books/opening/replace"
    ]
@@ -14648,7 +14649,6 @@
    "since": "2026-11-17",
    "raised_by": [
     "POST /api/books/assets",
-    "POST /api/books/move-in/import",
     "POST /api/books/opening",
     "POST /api/books/opening/preview",
     "POST /api/books/opening/replace"
@@ -15112,6 +15112,7 @@
     "POST /api/books/check",
     "POST /api/books/enable",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
@@ -17542,6 +17543,7 @@
     "PATCH /api/products/:id",
     "POST /api/adopt/:chit_id",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/combo-templates/:id/push",
     "POST /api/products",
     "POST /api/products/:id/schedule",
@@ -18516,6 +18518,7 @@
     "GET /api/products",
     "PATCH /api/products/:id",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/chits/send",
     "POST /api/definitions",

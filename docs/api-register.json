@@ -53996,10 +53996,7 @@
     ]
    },
    "reads": [],
-   "writes": [
-    "customer_list",
-    "supplier_list"
-   ],
+   "writes": [],
    "money": false,
    "actions": [],
    "derived": [
