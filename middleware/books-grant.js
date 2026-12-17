@@ -42,6 +42,7 @@ const GRANT_HELD_BACK = {
   '/evidence/:id': 'a file download: the adviser grant only (FILE_READS)',
   '/bank/statement-files/:id/file': 'a file download: the adviser grant only (FILE_READS)',
   '/bank/statements/:file_id/undo': 'the dry run of Undo this statement (b942): the step before an owner or accountant action, so it is held back as the action is; an auditor or an adviser has no undo',
+  '/bank/answers': 'the cost and income ledgers the bank lines were put in, counted by their statement words: the Bank page of the owner or an adviser firm; no auditor read until a consent sentence names it (bank flow row 41a)',
   '/bank/rail': 'returns payment_advice and the party list (held until cb-country agrees)',
   '/backfill': 'owner only: where the books start and how many bills sit before it is the owners call alone (the start day is on /status); walks P-F-02 / S2-F-07',
   '/status': 'owner only today; an auditor reads the ledger switch only after its gate is widened (the register line moves with it)',
