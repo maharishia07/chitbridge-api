@@ -9,7 +9,7 @@ let all = '', calls = 0;
 for (const name of files) {
   fs.writeFileSync(tmp, '');
   const run = spawnSync(process.execPath, ['-r', path.join(__dirname, 'classify-recorder.cjs'), path.join(dir, name)], { env: Object.assign({}, process.env, { CLASSIFY_RECORD: tmp }), encoding: 'utf8', timeout: 240000, windowsHide: true });
-  const text = fs.readFileSync(tmp, 'utf8');
+  const text = fs.readFileSync(tmp, 'utf8').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, 'UUID').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, 'ISO').replace(/\b\d{13}\b/g, 'EPOCH'); /* ids and clocks differ between runs, money does not */
   const count = text ? text.split('\n').length - 1 : 0;
   calls += count; all += text;
   if (process.env.CLASSIFY_SHOW && name.indexOf(process.env.CLASSIFY_SHOW) === 0) console.log(text.slice(0, 6000));
