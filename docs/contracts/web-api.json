@@ -2756,7 +2756,7 @@
      "lines": [
       {
        "code": "sales_not_yet_paid",
-       "label": "GST on sales invoiced but not yet paid",
+       "label": "Tax on sales invoiced but not yet paid",
        "amount_minor": -300,
        "cite": "s 29-5(2)(a)-(c) GST Act 1999"
       }
