@@ -392,7 +392,7 @@ async function refusalBeforeLook(req) {
 /** a request that names a member: who may, the look, then the synthetic identity: an auditor runs READ ONLY for the rest of the request, an adviser in one normal transaction stamped with the grant */
 async function actOn(req, res, next) {
   const early = await refusalBeforeLook(req);
-  if (early) return refuse(req, res, early.status || 403, early.code, early.words || early.detail);
+  if (early) return refuse(req, res, 403, early.code, early.words);
   if (isMarks(req) && markWriteDoor(req)) return markWrite(req, res, next);
   if (isMarks(req) && !markReadDoor(req)) return refuse(req, res, 403, 'MARK_WRITE_NOT_LISTED', 'This part of the books is not open to an auditor.');
   const verdict = await decide(req);
