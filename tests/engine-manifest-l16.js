@@ -169,6 +169,7 @@ ENGINE.push('reg-au-v109.js'); /* engines v1.143.0: AU pack 1.0.9 (cash-basis el
 ENGINE.push('reg-au-v1010.js'); /* engines v1.150.0: AU pack 1.0.10 (overpay refused, ledger code through the cash merge, close in order), adopted */
 ENGINE.push('reg-au-movein2.js', 'reg-au-v1011.js'); /* engines v1.151.0: AU pack 1.0.11 (move-in map: Depreciation as an expense, the class as a switch), adopted */
 ENGINE.push('reg-au-v1012.js'); /* engines v1.153.0: AU pack 1.0.12 (the BAS reads moved-in purchases: purchases_other G11, ppe_other G10), adopted */
+ENGINE.push('reg-au-v1013.js'); /* engines v1.156.0: AU pack 1.0.13 (G10 / G11 GST-free and input-taxed purchases, inclusive in every period), adopted */
 ENGINE.push('money-line-total.js'); /* engines v1.145.0 (CT-1211): the one line total, adopted; lib/line-total.js calls it */
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */

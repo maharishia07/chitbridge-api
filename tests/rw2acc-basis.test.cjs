@@ -9,7 +9,7 @@ const assert = require('assert');
 const E = require('../lib/books-engines');
 const returns = require('../lib/gst-returns');
 const basis = require('../lib/books-return-basis');
-const au = E.packs().packFor('AU'),
+const au = E.packs().packFor('AU').previous.find((pack) => pack.version === '1.0.12'), /* AU 1.0.12 as released: the two-row basis (exclusive before 1 Oct 2026); 1.0.13 reads inclusive in every period (au-g10-inclusive) */
   ae = E.packs().packFor('AE');
 const ledger = [
   { code: '4000', role: 'sales', cr_minor: 1000000, dr_minor: 0 },
