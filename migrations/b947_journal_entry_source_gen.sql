@@ -8,7 +8,7 @@
 --    is reversed posts again as generation = the number of entries the reference already has. Everything else (invoices, chits, closes, payments) still answers a repeat with the first entry, as before.
 --    A race of two re-adds meets the same index: one wins, the other reads the winner (duplicate: true), as for the first post.
 -- BEFORE THE MIGRATION RUNS the api is correct: lib/books-source-gen.ready() reads the schema, the re-add answers "reversed: true" as it did, and the page says in words that the line could not be added again.
--- RE-RUN is a no-op (the index swap only runs while the index is not yet the three-column one). LOCK. lock_timeout 5s: a busy table fails the run instead of queueing every write behind it. Building the new index scans journal_entry once; run it in a quiet minute (CREATE UNIQUE INDEX without CONCURRENTLY, so it can sit inside the one transaction below).
+-- RE-RUN is safe: the same end state; a re-run rebuilds the index once (plain IF [NOT] EXISTS statements, no DO block). LOCK. lock_timeout 5s: a busy table fails the run instead of queueing every write behind it. Building the new index scans journal_entry once; run it in a quiet minute (CREATE UNIQUE INDEX without CONCURRENTLY, so it can sit inside the one transaction below).
 -- ROLL BACK (only while no generation above 0 exists: check the first query below): BEGIN; DROP INDEX journal_entry_src_uq; CREATE UNIQUE INDEX journal_entry_src_uq ON journal_entry (entity_id, source_ref) WHERE source_ref IS NOT NULL; ALTER TABLE journal_entry DROP COLUMN source_gen; COMMIT;
 -- CHECK (read-only, every row must read ok = true):
 --    SELECT 'column exists, not null, default 0' AS what, (SELECT count(*) FROM information_schema.columns WHERE table_name = 'journal_entry' AND column_name = 'source_gen' AND is_nullable = 'NO' AND column_default = '0') = 1 AS ok
@@ -17,10 +17,7 @@
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 ALTER TABLE journal_entry ADD COLUMN IF NOT EXISTS source_gen integer NOT NULL DEFAULT 0;
-DO $ BEGIN
- IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='journal_entry_src_uq' AND indexdef LIKE '%(entity_id, source_ref, source_gen)%') THEN
-  CREATE UNIQUE INDEX IF NOT EXISTS journal_entry_src_gen_uq ON journal_entry USING btree (entity_id, source_ref, source_gen) WHERE (source_ref IS NOT NULL);
-  DROP INDEX IF EXISTS journal_entry_src_uq;
-  ALTER INDEX journal_entry_src_gen_uq RENAME TO journal_entry_src_uq;
- END IF; END $;
+CREATE UNIQUE INDEX IF NOT EXISTS journal_entry_src_gen_uq ON journal_entry USING btree (entity_id, source_ref, source_gen) WHERE (source_ref IS NOT NULL);
+DROP INDEX IF EXISTS journal_entry_src_uq;
+ALTER INDEX IF EXISTS journal_entry_src_gen_uq RENAME TO journal_entry_src_uq;
 COMMIT;
