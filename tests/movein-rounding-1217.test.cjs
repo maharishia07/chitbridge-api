@@ -10,6 +10,7 @@
  *   D  trial balance at 30 Jun: Dr bank 1,000.00 · Dr 610 300.00 · Cr 611 75.00 · Cr 860 5.00 · Cr Retained earnings 1,220.00 (Dr 1,300.00 = Cr 1,300.00):
  *        860 opens 5.00 CREDIT on its own ledger (not rolled into retained earnings) · 611 opens 75.00 CREDIT · 610 is the control: 300.00 held for the bill-wise file · the same file by NAME only lands the same way
  *   E  every merge is said: "Xero 610 "Accounts Receivable" → your 1500 …"
+ * MIN fail-closed: a type that is not the ledger's kind is refused the merge (tested A, D).
  * It goes red when: the merge goes back to name only (A) · the second receivable is skipped (C) · a TB line finds our Rounding by name (D).
  */
 const assert = require('assert');
