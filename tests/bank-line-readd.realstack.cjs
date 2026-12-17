@@ -65,7 +65,7 @@ async function main() {
   const REF = 'bank:' + FP + '-1', SRC = 'ev:expense:' + REF;
   const rows = () => withEntity(E, (h) => h.query('SELECT entry_id, entry_no, source_gen, (SELECT count(*) FROM journal_entry r WHERE r.entity_id = j.entity_id AND r.reverses_entry_id = j.entry_id)::int AS back FROM journal_entry j WHERE j.entity_id = $1 AND j.source_ref = $2 ORDER BY created_at', [E, SRC])).then((r) => r.rows);
   const live = async () => (await rows()).filter((r) => !r.back);
-  const post = (ref, minor) => call(own, 'POST', '/api/books/events', { kind: 'expense', class: 'rent', date: day, amount_minor: minor, narration: 'Rent from the bank', client_ref: ref });
+  const post = (ref, minor) => call(own, 'POST', '/api/books/events', { kind: 'expense', class: 'rent', date: day, amount_minor: minor, paid_from: 'bank', narration: 'Rent from the bank', client_ref: ref });
   const add = () => post(REF, 12000);
   const reverse = (id, why) => call(own, 'POST', '/api/books/entries/' + id + '/reverse', { reason: why });
   try {
