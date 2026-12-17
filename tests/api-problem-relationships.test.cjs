@@ -87,6 +87,10 @@ function checkWords() {
   check('partyRefusal: a 409 is Conflict', conflict.status === 409 && conflict.legacy.error === 'Conflict', conflict);
   const invalid = words.partyRefusal(Object.assign(new Error('State code looks wrong.'), { status: 400 }));
   check('partyRefusal: any other status is validation', invalid.status === 400 && invalid.legacy.error === 'validation' && invalid.legacy.message === 'State code looks wrong.', invalid);
+  const theirs = words.partyRefusal(Object.assign(new Error('That is their own ChitBridge business.'), { status: 403, code: 'PARTY_CONTACT_NOT_YOURS' }));
+  check('partyRefusal: a contact that is not yours keeps its own code PARTY_CONTACT_NOT_YOURS (403), not REL_PARTY_INVALID', theirs.status === 403 && theirs.code === 'PARTY_CONTACT_NOT_YOURS', theirs);
+  const plain = words.partyRefusal(Object.assign(new Error('State code looks wrong.'), { status: 400, code: '22P02' }));
+  check('partyRefusal: a database error code is never taken as the answer code', plain.code === 'REL_PARTY_INVALID', plain);
   const race = words.partyRefusal(Object.assign(new Error(SECRET_SQL), { code: '23505' }));
   check('partyRefusal: a unique violation is the duplicate sentence, never the database text', race.status === 409 && race.code === 'DUPLICATE_PARTY' && !JSON.stringify(race).includes('vault'), race);
   check('partyRefusal: anything else is not a refusal (the route answers its own 500)', words.partyRefusal(new Error(SECRET_SQL)) === null);

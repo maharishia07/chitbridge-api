@@ -244,7 +244,8 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ACTION_NOT_FOR_YOU",
@@ -896,6 +897,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -944,7 +946,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/payment"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ALREADY_REVERSED",
@@ -1650,7 +1653,8 @@
     "POST /api/crm/leads/import",
     "POST /api/crm/parties/:id/outcome",
     "POST /api/crm/parties/:id/stage"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BAD_LINE",
@@ -1959,7 +1963,8 @@
    "since": "2026-11-29",
    "raised_by": [
     "POST /api/books/preview"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "BANK_SIGNOFF_ALREADY_REOPENED",
@@ -2101,6 +2106,38 @@
    },
    "owner_area": "finance",
    "since": "2026-11-28",
+   "raised_by": [
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements",
+    "POST /api/books/check",
+    "POST /api/books/enable",
+    "POST /api/books/outbox/retry",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "BANK_SIGNOFF_SUSPENSE",
+   "status": "409",
+   "title": "Lines parked in Suspense",
+   "shopkeeper": "Some lines of this month are parked in Suspense, so the month was not signed off.",
+   "hint": "Say what each parked line is under Needs you on the Bank page, then sign off.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Settle the parked lines"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
    "raised_by": [
     "GET /api/books/daybook",
     "GET /api/books/todo",
@@ -2415,6 +2452,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -2531,7 +2569,7 @@
   },
   {
    "code": "BOOKS_CLOSE_CHANGED",
-   "status": "200",
+   "status": "409",
    "title": "Figures changed",
    "shopkeeper": "The figures changed since you looked, so nothing was closed.",
    "hint": "Check the new figures, then confirm again.",
@@ -2547,7 +2585,7 @@
   },
   {
    "code": "BOOKS_CLOSE_ORDER",
-   "status": "200",
+   "status": "409",
    "title": "Earlier periods first",
    "shopkeeper": "Earlier tax periods are still open; they close first, oldest first.",
    "hint": "Check the list, then confirm to close them all.",
@@ -2644,6 +2682,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -2803,6 +2842,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -3201,7 +3241,8 @@
    "raised_by": [
     "PATCH /api/books-grants/:id",
     "POST /api/books-grants"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_GRANT_POSTING_NEEDED",
@@ -3234,7 +3275,8 @@
    "since": "2026-11-14",
    "raised_by": [
     "POST /api/books-grants"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_GRANT_PURPOSE_INVALID",
@@ -3308,6 +3350,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -3447,6 +3490,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -3523,7 +3567,8 @@
    "since": "2026-11-28",
    "raised_by": [
     "POST /api/books/setting"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_OFF",
@@ -3542,7 +3587,8 @@
     "POST /api/books/backfill",
     "POST /api/books/enable",
     "POST /api/books/move-in/import"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_OWNER_APPROVES_OFF",
@@ -3724,6 +3770,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -3884,6 +3931,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -4222,7 +4270,8 @@
    "since": "2026-12-10",
    "raised_by": [
     "GET /api/books/pl"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "B_CAPABILITY",
@@ -5807,6 +5856,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -6213,7 +6263,8 @@
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CTP_ENVELOPE_REFUSED",
@@ -6471,7 +6522,8 @@
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CTP_PEER_KEY_UNREADABLE",
@@ -6573,7 +6625,8 @@
     "POST /api/testing/requirements",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CTP_SEARCH_TOO_SHORT",
@@ -7011,6 +7064,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -7274,7 +7328,8 @@
     "POST /api/books/preview",
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "DEBIT_NOTE_TOO_BIG",
@@ -7304,6 +7359,7 @@
     "POST /api/books/assets/:id/method",
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -7339,7 +7395,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "DEFINITIONS_NOT_MIGRATED",
@@ -7627,7 +7684,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/folders/inventory/:code"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "DUES_UNKNOWN",
@@ -7879,6 +7937,7 @@
     "POST /api/books/assets/:id/method",
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -7931,6 +7990,7 @@
    "raised_by": [
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
@@ -8774,6 +8834,7 @@
     "POST /api/books/assets/:id/method",
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
     "POST /api/books/closing-stock",
@@ -9812,6 +9873,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -10178,7 +10240,8 @@
     "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "INVALID_KEY_REQUEST",
@@ -10478,7 +10541,8 @@
     "POST /api/integrations/:actor_id/approve",
     "POST /api/integrations/books/skip",
     "PUT /api/integrations/streams"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "KEY_CANNOT_MANAGE_KEYS",
@@ -10666,6 +10730,22 @@
    "since": "2026-11-22",
    "raised_by": [
     "DELETE /api/signin/provider/links/:link_id"
+   ]
+  },
+  {
+   "code": "LAYOUT_INVALID",
+   "status": "400",
+   "title": "Statement layout not understood",
+   "shopkeeper": "The statement layout could not be kept, so the file was not kept.",
+   "hint": "Choose the bank again or map the columns, then keep the file.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Map the columns"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
    ]
   },
   {
@@ -10858,6 +10938,7 @@
     "GET /api/books/bank/rail",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
+    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/bs",
     "GET /api/books/cashflow",
     "GET /api/books/cheques",
@@ -10913,6 +10994,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -11145,7 +11227,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch",
     "POST /api/books/recurring/:id/post"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "MARKS_CURSOR_INVALID",
@@ -11658,6 +11741,7 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/counters/:id",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/evidence",
     "POST /api/books/money-check/resolve",
@@ -11696,7 +11780,8 @@
     "PUT /api/connections/:id/respond",
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "MKT_NOT_MIGRATED",
@@ -11781,6 +11866,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -12081,7 +12167,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "MONEY_NOT_COMPUTED",
@@ -13051,6 +13138,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -13666,6 +13754,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -13818,6 +13907,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -13880,7 +13970,8 @@
     "POST /api/network-design/build",
     "POST /api/tax/compute",
     "PUT /api/governance/country-setup"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "NO_DEVICE",
@@ -14023,6 +14114,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -14075,7 +14167,8 @@
     "POST /api/chits/send",
     "POST /api/till/price",
     "PUT /api/governance/country-setup"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "NO_NETWORK_KEY",
@@ -14116,7 +14209,8 @@
    "raised_by": [
     "GET /api/channels/outbound",
     "POST /api/crm/segments/:key/send"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "NO_PIN",
@@ -14402,7 +14496,8 @@
    "raised_by": [
     "GET /api/crm/segments",
     "GET /api/privacy/me"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "OPENING_NOT_BALANCED",
@@ -14623,7 +14718,8 @@
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
     "POST /api/books/events/batch"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "OVERDUE",
@@ -14640,7 +14736,8 @@
    "raised_by": [
     "GET /api/crm/segments",
     "POST /api/crm/segments/:key/send"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "OVER_LIMIT",
@@ -14678,6 +14775,7 @@
     "GET /api/books/assets/:id/missed-years",
     "GET /api/books/backfill",
     "GET /api/books/bank/statement-files",
+    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/depreciation/schedule",
     "GET /api/books/dues",
     "GET /api/books/dues/ids",
@@ -14723,6 +14821,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/closing-stock",
@@ -15075,6 +15174,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -15479,7 +15579,8 @@
    "since": "2026-11-14",
    "raised_by": [
     "GET /api/books/bank/log"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "PREVIEW_TOTAL_DIFFERS",
@@ -17655,6 +17756,7 @@
     "GET /api/books/bank/log",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
+    "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/compare",
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
@@ -17673,6 +17775,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/compare/preflight",
     "POST /api/books/compare/snapshots",
@@ -17688,7 +17791,8 @@
     "POST /api/books/payments/:id/propose",
     "POST /api/books/payments/preview",
     "POST /api/books/preview"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "SIGN_IN_FOR_MARKS",
@@ -17933,6 +18037,98 @@
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
+   ]
+  },
+  {
+   "code": "STATEMENT_ID_INVALID",
+   "status": "400",
+   "title": "Statement not recognised",
+   "shopkeeper": "That statement could not be found, so nothing was posted.",
+   "hint": "Keep the statement again from the Bank page, then post its lines.",
+   "fix": {
+    "link": "/accounts.html#bank",
+    "label": "Open the Bank page"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
+   "code": "STATEMENT_NOT_FOUND",
+   "status": "404",
+   "title": "Statement not found",
+   "shopkeeper": "That statement is not one of this business's kept statements, so nothing was posted.",
+   "hint": "Keep the statement again from the Bank page, then post its lines.",
+   "fix": {
+    "link": "/accounts.html#bank",
+    "label": "Open the Bank page"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "GET /api/books/assets/:id/missed-years",
+    "GET /api/books/daybook",
+    "GET /api/books/todo",
+    "GET /api/books/year/:fy/status",
+    "GET /api/chits/:chit_id",
+    "GET /health",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/accruals",
+    "POST /api/books/accruals/:ref/reverse",
+    "POST /api/books/assets",
+    "POST /api/books/assets/:id/dispose",
+    "POST /api/books/assets/:id/method",
+    "POST /api/books/assets/:id/missed-years",
+    "POST /api/books/backfill",
+    "POST /api/books/bank/statements/:file_id/undo",
+    "POST /api/books/check",
+    "POST /api/books/cheques/:id/status",
+    "POST /api/books/closing-stock",
+    "POST /api/books/contra",
+    "POST /api/books/depreciation/run",
+    "POST /api/books/enable",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/fx-revalue",
+    "POST /api/books/gst/close",
+    "POST /api/books/gst/pay",
+    "POST /api/books/loans",
+    "POST /api/books/loans/:ref/emi",
+    "POST /api/books/move-in/import",
+    "POST /api/books/opening",
+    "POST /api/books/opening/replace",
+    "POST /api/books/outbox/retry",
+    "POST /api/books/parties/:id/dispute",
+    "POST /api/books/payments",
+    "POST /api/books/payments/:id/confirm",
+    "POST /api/books/recurring/:id/post",
+    "POST /api/books/write-off",
+    "POST /api/books/year/:fy/close",
+    "POST /api/chits/:chit_id/deliver-lines",
+    "POST /api/chits/:chit_id/payment",
+    "POST /api/chits/send",
+    "POST /api/ctp/deliver",
+    "POST /api/relationships/suppliers",
+    "POST /api/repeat/:id/accept",
+    "POST /api/repeat/:id/decline",
+    "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
+    "PUT /api/chits/:chit_id/status",
+    "PUT /api/chits/:chit_id/void"
    ]
   },
   {
@@ -18239,6 +18435,7 @@
    "raised_by": [
     "POST /api/books-actions",
     "POST /api/books-actions/:id/accept",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/entries",
     "POST /api/books/entries/:id/reverse",
     "POST /api/books/events",
@@ -18326,6 +18523,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
@@ -19050,6 +19248,150 @@
    "raised_by": []
   },
   {
+   "code": "UNDO_APPROVAL_HELD",
+   "status": "409",
+   "title": "Waiting for approval",
+   "shopkeeper": "One of these entries has a reversal waiting for approval, so nothing was undone.",
+   "hint": "Settle the waiting approval first, then undo the statement.",
+   "fix": {
+    "action": "open-blocker",
+    "label": "Open the waiting approval"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statements/:file_id/undo"
+   ]
+  },
+  {
+   "code": "UNDO_ENTRY_FROM_CHIT",
+   "status": "409",
+   "title": "Entry came from a bill",
+   "shopkeeper": "One of these entries came from a bill sent to the other side, so nothing was undone.",
+   "hint": "Reverse it from the bill, then undo the statement.",
+   "fix": {
+    "action": "open-blocker",
+    "label": "Open the bill"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statements/:file_id/undo"
+   ]
+  },
+  {
+   "code": "UNDO_ENTRY_SETTLED",
+   "status": "409",
+   "title": "Entry already paid",
+   "shopkeeper": "One of these entries has been paid or settled since, so nothing was undone.",
+   "hint": "Take back the payment first, then undo the statement.",
+   "fix": {
+    "action": "open-blocker",
+    "label": "Open the payment"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statements/:file_id/undo"
+   ]
+  },
+  {
+   "code": "UNDO_LIST_CHANGED",
+   "status": "409",
+   "title": "List has changed",
+   "shopkeeper": "The entries of this statement changed since you looked, so nothing was undone.",
+   "hint": "Open the statement again and check the list.",
+   "fix": {
+    "action": "open-blocker",
+    "label": "Open the statement again"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statements/:file_id/undo"
+   ]
+  },
+  {
+   "code": "UNDO_LIST_NEEDED",
+   "status": "422",
+   "title": "List needed",
+   "shopkeeper": "Say which entries to undo, so nothing was undone.",
+   "hint": "Open the statement and send the list you saw.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Check the list"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statements/:file_id/undo"
+   ]
+  },
+  {
+   "code": "UNDO_MONTH_SIGNED",
+   "status": "409",
+   "title": "Month signed off",
+   "shopkeeper": "One of these entries falls in a month that is signed off or locked, so nothing was undone.",
+   "hint": "Re-open the sign-off from the Bank page, then undo the statement.",
+   "fix": {
+    "link": "/accounts.html#bank",
+    "label": "Open the Bank page"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statements/:file_id/undo"
+   ]
+  },
+  {
+   "code": "UNDO_NOTHING_LEFT",
+   "status": "409",
+   "title": "Nothing left to undo",
+   "shopkeeper": "Nothing of this statement is left to undo. It was already undone.",
+   "hint": "Check the day book.",
+   "fix": {
+    "link": "/accounts.html#bank",
+    "label": "Open the Bank page"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statements/:file_id/undo"
+   ]
+  },
+  {
+   "code": "UNDO_REASON_REQUIRED",
+   "status": "422",
+   "title": "Reason needed",
+   "shopkeeper": "Say in a few words why you are undoing this, so nothing was undone.",
+   "hint": "Write the reason.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Write the reason"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statements/:file_id/undo"
+   ]
+  },
+  {
+   "code": "UNDO_REVERSAL_FAILED",
+   "status": "409",
+   "title": "Could not reverse an entry",
+   "shopkeeper": "One entry could not be reversed, so none of them were.",
+   "hint": "Read the message, fix that entry, then try again.",
+   "fix": {
+    "none": true,
+    "label": "Tell support the code"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statements/:file_id/undo"
+   ]
+  },
+  {
    "code": "UNKNOWN_FIELD",
    "status": "400",
    "title": "Field not known here",
@@ -19089,6 +19431,7 @@
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/evidence",
     "POST /api/books/money-check/resolve",
@@ -19528,6 +19871,7 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/counters/:id",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/evidence",
     "POST /api/books/money-check/resolve",
@@ -19566,7 +19910,8 @@
     "PUT /api/connections/:id/respond",
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "YEAR_CLOSED",
@@ -19649,6 +19994,7 @@
     "POST /api/books/bank/marks",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
+    "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/check",
     "POST /api/books/cheques/:id/status",
