@@ -102,6 +102,7 @@
   "lib/reward-store.js": 1,
   "lib/send-money.js": 3,
   "lib/services.js": 10,
+  "lib/sla.js": 4,
   "lib/stock-store.js": 4,
   "lib/supply-kind.js": 1,
   "lib/supply-store.js": 1,
@@ -242,7 +243,6 @@
   "lib/repeat-supply.js": 1,
   "lib/select.js": 1,
   "lib/sides.js": 1,
-  "lib/sla.js": 2,
   "lib/stock-from-chit.js": 5,
   "lib/stock-oversell.js": 1,
   "lib/stock-store.js": 5,
@@ -314,7 +314,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 450,
- "total_notmoney": 353,
+ "total": 454,
+ "total_notmoney": 351,
  "total_copy": 766
 }
