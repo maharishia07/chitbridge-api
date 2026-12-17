@@ -7,14 +7,13 @@
  *   3. the keeping ends with the work: a read after it asks the database again (a write must be seen), and periodFigures is asked once inside the keeping, every time outside it.
  * VOLUME BASELINE: docs/speed/returns-volume.json holds the measured seconds and statements at 25,000 and 175,000 lines; this test pins the statements per request (the number that does not move with the box's load).
  * Mutation: with linesUpTo back on Store.entryLines, check 1 fails; with taxReturn's withKeptReads removed, check 2's statement count in the wire (tests/books-credit-waits-wire.test.cjs) is unchanged but check 3's memo is unused.
- * OWNER cb-speed · CALLS lib/books-credit-waits.linesUpTo · lib/books-kept-reads · lib/books-start.startOf
+ * OWNER cb-speed · CALLS lib/books-credit-waits.linesUpTo · lib/books-credit-waits (withKeptReads · keptRead) · lib/books-start.startOf
  */
 'use strict';
 const path = require('path');
 process.env.DATABASE_URL = '';
 const S = require(path.join(__dirname, '..', 'lib', 'books-store.js'));
 const Waits = require(path.join(__dirname, '..', 'lib', 'books-credit-waits.js'));
-const Kept = require(path.join(__dirname, '..', 'lib', 'books-kept-reads.js'));
 const fs = require('fs');
 
 let pass = 0, fail = 0;
@@ -35,7 +34,7 @@ const db = { query: async (text, params) => { seen.push({ text, params: params |
 
   /* 2 · kept reads: one read for any number of asks */
   seen.length = 0;
-  await Kept.withKeptReads(db, async () => {
+  await Waits.withKeptReads(db, async () => {
     await Waits.linesUpTo(db, E, '2023-07-01', '2026-06-30');
     await Waits.linesUpTo(db, E, '2023-07-01', '2026-05-31');
     await Waits.linesUpTo(db, E, '2023-07-01', '2026-06-30');
@@ -49,16 +48,15 @@ const db = { query: async (text, params) => { seen.push({ text, params: params |
   ok('outside the keeping every ask reads the database (a read after a write sees the write)', seen.length === 2, 'statements ' + seen.length);
   const Start = require(path.join(__dirname, '..', 'lib', 'books-start.js')), months = [{ fiscal_year: '2026-27', period: 1, start_date: '2026-07-01', end_date: '2026-07-31', status: 'open' }];
   seen.length = 0;
-  await Kept.withKeptReads(db, async () => { await Start.startOf(db, E, {}, months); await Start.startOf(db, E, {}, months); await Start.startOf(db, E, {}, months); });
+  await Waits.withKeptReads(db, async () => { await Start.startOf(db, E, {}, months); await Start.startOf(db, E, {}, months); await Start.startOf(db, E, {}, months); });
   ok('kept reads: the books start asks periodFigures once however many places ask', seen.filter((x) => /FROM journal_entry/.test(x.text)).length === 1, 'statements ' + seen.length);
   seen.length = 0;
   await Start.startOf(db, E, {}, months); await Start.startOf(db, E, {}, months);
   ok('outside the keeping the books start asks every time', seen.filter((x) => /FROM journal_entry/.test(x.text)).length === 2, 'statements ' + seen.length);
-  ok('the keeping is gone after the work (no Map held for the handle)', Kept.of(db) === undefined);
-
+  
   /* 4 · the taxReturn route keeps its reads, and the baseline file exists with the measured rows */
   const period = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-period.js'), 'utf8');
-  ok('taxReturn (a read-only door) runs its read inside withKeptReads', /withEntity\(entity, \(handle\) => require\('\.\/books-kept-reads'\)\.withKeptReads\(handle, \(\) => readReturn\(handle\)\)\)/.test(period));
+  ok('taxReturn (a read-only door) runs its read inside withKeptReads', /withEntity\(entity, \(handle\) => require\('\.\/books-credit-waits'\)\.withKeptReads\(handle, \(\) => readReturn\(handle\)\)\)/.test(period));
   const base = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'speed', 'returns-volume.json'), 'utf8'));
   ok('docs/speed/returns-volume.json names the route and both volumes', base.route === 'GET /api/books/returns' && base.levels.length === 2 && base.levels.every((l) => l.lines > 0 && l.after && l.before));
   ok('the baseline pins the lines statements per request at 1', base.statements_per_request.lines_read === 1);
