@@ -35,7 +35,7 @@ of file each thing is; this says what already does the job.
 | 107 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 102 | `read` | `books-grant-asks.js` |  |
 | 100 | `count` | `money-check.js` | the count /health reads |
-| 97 | `sentence` | `books-overpay.js` | one head's sentence: |
+| 98 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 97 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 96 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 95 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
@@ -153,11 +153,11 @@ of file each thing is; this says what already does the job.
 | 39 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 38 | `more` | `lab-kit.js` | idKey: |
 | 38 | `plan` | `books-missed-years.js` |  |
+| 38 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 38 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 37 | `done` | `attach-ui.js` |  |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
-| 37 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
 | 37 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 36 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |

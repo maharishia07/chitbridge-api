@@ -12198,7 +12198,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2476,
-   "hash": "a7c16b2e2581e6e8",
+   "hash": "ce96b7ea8e43afba",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -12304,7 +12304,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1891 bdb10320d stage2 (re-sign, chain moved): diff origin/develop...bdb10320d read. The closed moved_in shape in api-output-shapes.json now names by_hand {count, input_tax_minor, output_tax_minor} (lib/books-movedin-tax.js handFigures, money via MoneyOps sums), asset_unread {count, net_minor, tax_minor} (heldFigures) and expense {total_minor, read_minor, not_read_minor, other_minor, ties} (expenseOf): each key list equals the code that builds it (summaryOf line 270), and the last two were already emitted and were being dropped by the closed shape; no key removed; FIELDS.md moved_in row updated; the by_hand sentence carries a count only; BAS box sentence unsplitNote and the settingOf no-country guard change words and a null read, not statuses; 13 columns true on the regenerated register; raw-error-text 0",
     "lifecycle": "stable"
    },
    "status": "meets standard",
