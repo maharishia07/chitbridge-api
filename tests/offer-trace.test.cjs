@@ -19,7 +19,7 @@ const t = async (name, fn) => { try { await fn(); n++; console.log('  ok  ' + na
 const OFFER = '8f1c2b3a-4d5e-4f60-8a7b-9c0d1e2f3a4b', OTHER = '11111111-2222-4333-8444-555555555555';
 
 const world = { column: true, rows: [], seen: [] };
-stub('lib/schema', { hasColumn: async (table, col) => (col === 'offer_id' ? world.column : col !== 'txn_currency'), hasTable: async () => true }); /* the fx columns are absent here (12 plain values); offer_id follows world.column */
+stub('lib/schema', { hasColumn: async (table, col) => (col === 'offer_id' ? world.column : col !== 'txn_currency' && col !== 'tax_code'), hasTable: async () => true }); /* the fx columns are absent here (12 plain values); offer_id follows world.column; tax_code (b945) is absent too */
 stub('db', { query: async () => ({ rows: [] }), withEntity: async (o, fn) => fn({ query: async (sql, args) => { world.seen.push({ sql, args }); return { rows: world.rows }; } }) });
 const Hooks = require('../lib/books-hooks.js'), Store = require('../lib/books-store.js'), Books = require('../lib/offer-books.js');
 
