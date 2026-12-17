@@ -6,6 +6,7 @@
  * HAND FIGURES  made-up: line bank:0123456789abcdef01234567-5 posted as entry MJ/1, reversed by MJ/2. Added again: the event is generation 1 (one entry already under the reference), same source_ref.
  *               Posted, reversed, posted again (gen 1) and reversed again: the third try is generation 2. A line never reversed: a repeat is a replay (duplicate, no new entry).
  *               An INVOICE reference (chit:<id>) whose entry was reversed is NOT posted again (a cancelled bill must not come back); before b947 has run nothing posts again either.
+ * Fail-closed: before b947 has run the column is unavailable, so a repeat is refused as a replay (reversed: true) and nothing posts again.
  * CARD      16-finance/bank-reconciliation-and-bank-rail
  */
 const assert = require('assert'), fs = require('fs'), path = require('path');
