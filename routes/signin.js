@@ -83,14 +83,14 @@ const me = (req) => req.identity.identity_id;
 router.post('/renew', auth, personOnly, ...contract.checked('POST /renew', schemaOptions), async (req, res) => {
   try {
     const shop = shopOf(req);
-    let s;
+    let renewedSession;
     if (req.session) {
-      s = await sessions.renew(withTransaction, shop, req.session.device_id, req.session.jti, me(req));
+      renewedSession = await sessions.renew(withTransaction, shop, req.session.device_id, req.session.jti, me(req));
     } else {
       /* a legacy token: becomes a listed session on the device the request names — or stays as it is */
       const device_id = sessions.deviceIdOf(req.headers['x-device-id']);
       if (!device_id) return problem(req, res, Object.assign({ status: 400 }, said('NO_DEVICE', 'Refused', 'Send X-Device-Id to renew.', true)));
-      s = await sessions.open(withTransaction, shop, {
+      renewedSession = await sessions.open(withTransaction, shop, {
         device_id,
         surface: (req.body && req.body.surface) || 'web',
         by: me(req),
@@ -98,8 +98,8 @@ router.post('/renew', auth, personOnly, ...contract.checked('POST /renew', schem
         ua: String(req.headers['user-agent'] || '').slice(0, 160) || null
       });
     }
-    const token = identityAuth.signToken(claimsOf(req), s);
-    res.json({ token, jti: s.jti, exp: s.exp, device_id: s.device_id, surface: s.surface });
+    const token = identityAuth.signToken(claimsOf(req), renewedSession);
+    res.json({ token, jti: renewedSession.jti, exp: renewedSession.exp, device_id: renewedSession.device_id, surface: renewedSession.surface });
   } catch (e) {
     fail(req, res, e);
   }
@@ -154,16 +154,16 @@ router.get('/devices', auth, personOnly, ownerOnly, ...contract.checked('GET /de
     const devices = await sessions.devicesOf(query, shopOf(req));
     const nowSeconds = Math.floor(Date.now() / 1000);
     res.json({
-      devices: Object.entries(devices).map(([device_id, d]) => ({
+      devices: Object.entries(devices).map(([device_id, entry]) => ({
         device_id,
-        label: d.label || null,
-        kind: d.kind || null,
-        by: d.by || null,
-        first_seen: d.first_seen || null,
-        seen: d.seen || null,
-        revoked_at: d.revoked_at || null,
-        till_prefix: (d.till && d.till.prefix) || null,
-        sessions: (d.sessions || []).filter((item) => item && Number(item.exp) > nowSeconds).length
+        label: entry.label || null,
+        kind: entry.kind || null,
+        by: entry.by || null,
+        first_seen: entry.first_seen || null,
+        seen: entry.seen || null,
+        revoked_at: entry.revoked_at || null,
+        till_prefix: (entry.till && entry.till.prefix) || null,
+        sessions: (entry.sessions || []).filter((item) => item && Number(item.exp) > nowSeconds).length
       }))
     });
   } catch (e) {
@@ -684,7 +684,7 @@ async function verify(req, res) {
           }
           /* ⚠️ AN UNPARSEABLE IP IS NULL, NOT AN ERROR — a proxy chain can hand over anything */
           const rawIp = require('../lib/client-ip').clientIp(req); /* M8: the trusted-proxy rule (req.ip), never the caller-typed left end of X-Forwarded-For */
-          const ip = /^[0-9a-fA-F:.]{3,45}$/.test(rawIp) ? rawIp : null;
+          const signupIp = /^[0-9a-fA-F:.]{3,45}$/.test(rawIp) ? rawIp : null;
           const agreed = typeof req.body.agreed_at === 'string' && !isNaN(Date.parse(req.body.agreed_at)) ? req.body.agreed_at : null;
           /**
            * ⭐ GOV-SPIN: THE COUNTRY THE REGISTRANT ACCEPTED with reg-agree (the register panel sends `country_source` only then). The server
@@ -705,11 +705,12 @@ async function verify(req, res) {
               });
             }
           }
-          const audit = await query(
+          /* ⚠️ NO `RETURNING`, NO later UPDATE: cb_app only APPENDS here (b265, one INSERT policy), so under forced RLS both were refused (42501) and the row was lost; country_source (b383) rides in the INSERT */
+          await query(
             `INSERT INTO signup_context
                (identity_id, claimed_country, claimed_currency, claimed_timezone, claimed_locale,
-                claimed_languages, device, ip, user_agent, agreed_at)
-             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10) RETURNING signup_context_id`,
+                claimed_languages, device, ip, user_agent, agreed_at, country_source)
+             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, $10, $11)`,
             [
               identity.identity_id,
               cc,
@@ -718,20 +719,16 @@ async function verify(req, res) {
               typeof ctx.locale === 'string' ? ctx.locale.slice(0, 40) : null,
               JSON.stringify(langs),
               JSON.stringify(ctx.device && typeof ctx.device === 'object' ? ctx.device : {}),
-              ip,
+              signupIp,
               String(req.headers['user-agent'] || '').slice(0, 400) || null,
-              agreed
+              agreed,
+              accepted ? accepted.source : null
             ]
           );
-          /* GOV-SPIN: the accepted country's source code onto THIS audit row (b383) — named only once the column exists */
-          const row = audit && audit.rows && audit.rows[0];
-          if (accepted && row && (await require('../lib/schema').hasColumn('signup_context', 'country_source'))) {
-            await query(`UPDATE signup_context SET country_source = $2 WHERE signup_context_id = $1`, [row.signup_context_id, accepted.source]);
-          }
         }
       } catch (e) {
         /* ⚠️ STILL LOUD ON FAILURE: the sign-in continues, but a capture that drops what it captured says so */
-        console.log('[signup-context] NOT STORED for ' + (identity && identity.identity_id) + ': ' + (e && e.message));
+        require('../lib/logger').error('signup-context NOT STORED — the sign-up evidence row was lost', { identity_id: identity && identity.identity_id, code: e && e.code, why: String(e && e.message) });
       }
 
       // AUTO-MINT the governance stamp onto the CHOSEN vertical (else the default). BEST-EFFORT — can never fail verification.

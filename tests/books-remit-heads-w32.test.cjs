@@ -25,9 +25,12 @@ it('remitHeadsOf: AU 1.0.8 names PAYG with its ledger; a pack without remitHeads
 });
 it('withRemitOwed: the ledger credit on the remit head joins the cash position figure; no remit head, or nothing owed, leaves the answer as it was', () => {
   const owed = (net) => ({ byRole: { payg_withholding_payable: { net_minor: net } } });
-  assert.deepStrictEqual(R.withRemitOwed({ payable_minor: 10000 }, AU108, owed(-100000)), { payable_minor: 110000, remit_minor: { payg_withholding: 100000 } });
-  assert.deepStrictEqual(R.withRemitOwed({ payable_minor: 10000 }, AU108, owed(5000)), { payable_minor: 10000 });
-  assert.deepStrictEqual(R.withRemitOwed({ payable_minor: 10000 }, AU107, owed(-100000)), { payable_minor: 10000 });
+  assert.deepStrictEqual(R.withRemitOwed({ payable_minor: 10000 }, AU108, owed(-100000), 'AUD'), { payable_minor: 110000, remit_minor: { payg_withholding: 100000 } });
+  assert.deepStrictEqual(R.withRemitOwed({ payable_minor: 10000 }, AU108, owed(5000), 'AUD'), { payable_minor: 10000 });
+  assert.deepStrictEqual(R.withRemitOwed({ payable_minor: 10000 }, AU107, owed(-100000), 'AUD'), { payable_minor: 10000 });
+});
+it('withRemitOwed: a missing currency is refused, never defaulted (MSC hand sweep 16 Dec)', () => {
+  assert.throws(() => R.withRemitOwed({ payable_minor: 10000 }, AU108, { byRole: { payg_withholding_payable: { net_minor: -100000 } } }), (error) => /CURRENCY/.test(error.code || error.message));
 });
 it('paidRemitOf reads the PAYG debit of a stored payment; none for a pack without the head', () => {
   const rows = [{ role: 'gst_collected', dr_minor: 110000 }, { role: 'payg_withholding_payable', dr_minor: 100000 }];

@@ -1020,6 +1020,8 @@ jobs:
         run: node tests/pay-run-line-fresh-db.test.cjs
       - name: b936 · the held pay run's body on the fresh database - redacted when the action closes, purged past retention, update and delete refused, a no-flag and a widened-stub mutant caught (PPL-68)
         run: node tests/books-action-pay-run-body-fresh-db.test.cjs
+      - name: b941 + sign-up evidence - the ops count doors exist on the fresh database and cb_app may only append signup_context (p1-db-1216)
+        run: node tests/p1-db-1216-fresh-db.test.cjs
       - name: the runner refuses a role that cannot see the ledger (K-DB)
         run: node tests/migrate-ledger-visible.test.cjs
       - name: the monthly test_result routine (summarise, purge) inside one rolled-back transaction (K-DB, DB-8)
