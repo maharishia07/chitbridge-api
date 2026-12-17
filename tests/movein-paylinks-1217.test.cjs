@@ -87,4 +87,16 @@ const allocations = by('add').map((row) => ({ doc: row.data.against_ref, on: row
 eq(boxes('2026-07-01', '2026-09-30', allocations), [20273, 278000], 'Jul-Sep with the links: 1A 202.73 and G1 2,780.00');
 eq(boxes('2026-10-01', '2026-12-31', allocations), [12727, 140000], 'Oct-Dec with the links: 1A 127.27 (200.00 - 72.73) and G1 1,400.00');
 eq(boxes('2026-07-01', '2026-09-30', []), [0, 0], 'with NO links (as moved in) the same quarter reads nothing: the gap');
-console.log('movein-paylinks-1217: ' + n + ' checks passed');
+/* the write: each link is ONE allocation through the books' door (stubbed here), a refusal holds that row only */
+(async () => {
+  const Books = require('../lib/books'), real = Books.postEntry, calls = [], queries = [];
+  Books.postEntry = async (handle, entity, event) => { calls.push([event.type, event.credit_ref, event.allocations[0].against_ref, event.allocations[0].amount_minor]); if (event.credit_ref === 'Q5') throw new Error('refused by the books'); return { ok: true }; };
+  try {
+    const out = { added: 0, skipped: 0, held: 0, rows: [], notes: [] };
+    await Links.applyLinks({ query: async (text) => queries.push(text) }, 'shop', { rows: plan.rows.filter((row) => row.action !== 'hold') }, { currency: 'AUD' }, out);
+    eq(calls, [['allocation', 'Q1', 'J1', 110000], ['allocation', 'Q1', 'J2', 55000], ['allocation', 'Q2', 'J3', 80000], ['allocation', 'Q3', 'J3', 140000], ['allocation', 'Q5', 'INV-9', 33000]], 'the write: one allocation per link, payment to invoice, in file order');
+    eq([out.added, out.skipped, out.held], [4, 1, 1], 'a refused link is held on its own (the savepoint rolled back), the rest stand');
+    eq(queries.filter((text) => /^ROLLBACK TO SAVEPOINT/.test(text)).length, 1, 'only the refused link rolled back');
+  } finally { Books.postEntry = real; }
+  console.log('movein-paylinks-1217: ' + n + ' checks passed');
+})().catch((error) => { console.error(error); process.exitCode = 1; });
