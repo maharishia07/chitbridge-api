@@ -6756,7 +6756,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -7772,7 +7775,10 @@
    "since": "2026-10-23",
    "raised_by": [
     "PATCH /api/entities/me/prefs/:kind",
-    "PATCH /api/entities/policy"
+    "PATCH /api/entities/policy",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -7784,7 +7790,10 @@
    "owner_area": "entities",
    "since": "2026-10-23",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -7809,7 +7818,10 @@
    "since": "2026-10-23",
    "raised_by": [
     "PATCH /api/entities/me/prefs/:kind",
-    "PATCH /api/entities/policy"
+    "PATCH /api/entities/policy",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -7833,7 +7845,10 @@
    "owner_area": "entities",
    "since": "2026-10-23",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -13370,6 +13385,7 @@
    "raised_by": [
     "GET /api/governance/boilerplate/:key",
     "GET /api/network-design/availability",
+    "PATCH /api/entities/:id/erase",
     "POST /api/connections/request",
     "POST /api/governance/boilerplate/:key/adopt",
     "POST /api/governance/conformance",
@@ -13393,8 +13409,14 @@
    "owner_area": "platformroot",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/entities/populations",
     "GET /api/events/stats",
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/entities/populations",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/entities/populations/:code/desk",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -14137,8 +14159,14 @@
    "owner_area": "platformroot",
    "since": "2026-10-22",
    "raised_by": [
+    "GET /api/entities/populations",
     "GET /api/events/stats",
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/entities/populations",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/entities/populations/:code/desk",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -18577,7 +18605,12 @@
    "owner_area": "entities",
    "since": "2026-12-16",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/governance/conformance",
+    "POST /api/governance/verify",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19105,7 +19138,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19117,7 +19153,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19129,7 +19168,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19141,7 +19183,10 @@
    "owner_area": "entities",
    "since": "2026-10-22",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19301,7 +19346,10 @@
    "owner_area": "entities",
    "since": "2026-10-23",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
@@ -19313,7 +19361,10 @@
    "owner_area": "entities",
    "since": "2026-11-07",
    "raised_by": [
-    "PATCH /api/entities/me/prefs/:kind"
+    "PATCH /api/entities/me/prefs/:kind",
+    "POST /api/integrations/profile",
+    "POST /api/till/shop",
+    "PUT /api/governance/profile/vault"
    ]
   },
   {
