@@ -251,7 +251,7 @@ t('dates and money: the readers refuse rather than guess', () => {
     /* posted: bank 15230.50 + inventory 8000 + drawings 1000 + COGS 7000 + advertising 1500 = 32730.50 Dr; GST (by the name their system gives the control, codes not kept before b302) 730.50 + retained 25700 + sales 12000 = 38430.50 Cr
        → Suspense carries the 5700 difference: the 2200 net the AR/AP rows would have added (4400 Dr − 2200 Cr) plus the unknown ledger's 3500 Dr */
     assert.strictEqual(out.entry.suspense_minor, -(3843050 - 3273050), 'suspense = the credit side\'s excess, in cents: ' + out.entry.suspense_minor);
-    assert.strictEqual(out.added, 8); assert.strictEqual(out.skipped, 4);
+    assert.strictEqual(out.added, 5); assert.strictEqual(out.skipped, 7); /* 8 added and 4 skipped before MOVEIN-BAS-1217 (E): Sales, Cost of Goods Sold and Advertising now roll into Retained Earnings instead of opening as lines */
     const again = await MI.apply(X.db, SHOP, planAU('trial_balance', { source: 'xero', currency: 'AUD', as_at: '2026-07-01', rows: rowsOf('trial_balance', 'xero-tb.csv'), world: await MI.world(X.db, SHOP, 'trial_balance', setting) }), { world: w, setting, by: 'u1', as_at: '2026-07-01', currency: 'AUD' });
     assert.strictEqual(again.entry.duplicate, true); assert.strictEqual(again.added, 0);
   });
