@@ -2549,8 +2549,7 @@
     "POST /api/repeat/:id/skip",
     "POST /api/repeat/sweep",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -2775,8 +2774,7 @@
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -3442,8 +3440,7 @@
     "POST /api/repeat/:id/run",
     "POST /api/repeat/:id/skip",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -3587,7 +3584,6 @@
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void",
     "PUT /api/governance/country-setup"
    ],
    "mark": "api-only"
@@ -3864,8 +3860,7 @@
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -7441,8 +7436,7 @@
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/status"
    ],
    "mark": "api-only"
   },
@@ -8021,8 +8015,7 @@
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {
@@ -8945,8 +8938,7 @@
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/status"
    ],
    "mark": "not-an-error"
   },
@@ -12034,8 +12026,7 @@
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/status"
    ],
    "mark": "api-only"
   },
@@ -18259,8 +18250,7 @@
     "POST /api/repeat/:id/accept",
     "POST /api/repeat/:id/decline",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
-    "PUT /api/chits/:chit_id/status",
-    "PUT /api/chits/:chit_id/void"
+    "PUT /api/chits/:chit_id/status"
    ]
   },
   {

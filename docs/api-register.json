@@ -260,7 +260,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2387,
+   "line": 2390,
    "hash": "48317024a9f077ed",
    "does": "A template id in -> we stop it, deleting nothing that it posted -> the stopped template (owner only).",
    "errors": {
@@ -6651,7 +6651,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2442,
+   "line": 2445,
    "hash": "40a78ef89353350a",
    "does": "An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).",
    "errors": {
@@ -6786,7 +6786,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2455,
+   "line": 2458,
    "hash": "710786410e0c5e88",
    "does": "An asset id in -> we work out each missed year from the method the person chose, oldest first -> the years and what each would charge (nothing posted).",
    "errors": {
@@ -8561,7 +8561,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2082,
+   "line": 2085,
    "hash": "45a4c1ac3c8bbd03",
    "does": "A snapshot id in -> we compare each line of the old package's report with our books and name the cause of each difference -> the comparison.",
    "errors": {
@@ -8697,7 +8697,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2092,
+   "line": 2095,
    "hash": "9fc6b6fa40bb366e",
    "does": "A snapshot id in -> we make the same comparison as above -> a CSV file for the auditor.",
    "errors": {
@@ -8966,7 +8966,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2465,
+   "line": 2468,
    "hash": "36c8cfc646ecf7ee",
    "does": "A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).",
    "errors": {
@@ -9639,7 +9639,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2573,
+   "line": 2576,
    "hash": "6763d7a2d80570f1",
    "does": "Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.",
    "errors": {
@@ -9773,8 +9773,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2630,
-   "hash": "4f1694ab73dd23d5",
+   "line": 2633,
+   "hash": "2ba352db353fec95",
    "does": "A year and month in -> we work out the gain or loss on foreign balances without posting -> the revaluation preview (owner only).",
    "errors": {
     "count": 3,
@@ -9881,7 +9881,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-18 PR#1914 44a6374e4 stage2 re-sign (after the lane restored PATCH /payments/:id and the module aliases): diff origin/develop...head read; hash parts: only own/all/raw moved, contract identical; pure local renames (b to body, g to guessed, fy/p to fiscalYear/part); POST /compare/snapshots also the existingSnapshotHead/newSnapshotHead extraction, read line by line against develop: same order, statuses, codes and sentences; 13/13 columns true; raw-error-text 0. The other 15 moved routes keep their hash from the earlier sign-off (body unchanged since read); the 16 that no longer move carry develop's own sign-off again.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -9910,7 +9910,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2526,
+   "line": 2529,
    "hash": "f87e45878bbb53d2",
    "does": "Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.",
    "errors": {
@@ -10180,7 +10180,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 498,
-   "hash": "9f7c8e3ad895b2f0",
+   "hash": "094998b12e22e8ae",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -10293,7 +10293,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10328,7 +10328,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2517,
+   "line": 2520,
    "hash": "09ec767e31e0dcb5",
    "does": "Optionally a page and a limit in -> we read each loan's opening and what is still owed from the posted journal -> the loans, a page at a time.",
    "errors": {
@@ -11106,7 +11106,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2226,
+   "line": 2229,
    "hash": "08a5194dd3aa3848",
    "does": "Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).",
    "errors": {
@@ -11238,8 +11238,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2266,
-   "hash": "8dbd6ede6552359b",
+   "line": 2269,
+   "hash": "38e41fdb73a46fcd",
    "does": "A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).",
    "errors": {
     "count": 2,
@@ -11343,7 +11343,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11372,8 +11372,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2296,
-   "hash": "960ba91f2d66373c",
+   "line": 2299,
+   "hash": "3fdcc62113fccf23",
    "does": "A pack id in -> we fetch the stored zip of that pack -> the zip file to download (owner only).",
    "errors": {
     "count": 3,
@@ -11480,7 +11480,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11636,7 +11636,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 583,
-   "hash": "dfdd01ed29d8220c",
+   "hash": "f357c1f12fbcca7d",
    "does": "A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.",
    "errors": {
     "count": 1,
@@ -11749,7 +11749,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11917,7 +11917,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2177,
+   "line": 2180,
    "hash": "f2690bee1e6961d7",
    "does": "Optionally a year in -> we read each month's lock state, figures (sales_minor is ex-tax, the P&L's income, since 15 Nov 2026), tax return state and change trail -> the periods.",
    "errors": {
@@ -12197,7 +12197,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2353,
+   "line": 2356,
    "hash": "12fd2234c2d4b25e",
    "does": "Nothing in -> we list the recurring entries with their next date and whether one is due -> the list (owner only).",
    "errors": {
@@ -12331,7 +12331,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2504,
+   "line": 2507,
    "hash": "13cf83a8ac02a60b",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
@@ -12865,7 +12865,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2419,
+   "line": 2422,
    "hash": "17bcd459551cd3f1",
    "does": "Nothing in -> we read what needs doing in the books and the action for each -> a list of to-do kinds with counts.",
    "errors": {
@@ -13140,7 +13140,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2154,
+   "line": 2157,
    "hash": "0558c06fc32321bc",
    "does": "A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.",
    "errors": {
@@ -43371,7 +43371,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2376,
+   "line": 2379,
    "hash": "7cac3037ecddfd4f",
    "does": "A template id and the fields to change in -> we change only those fields -> the template (owner only).",
    "errors": {
@@ -49444,7 +49444,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2540,
+   "line": 2543,
    "hash": "4b77f6537373f014",
    "does": "A reference, kind, class, amount and date in -> we post an accrual and schedule its reversal -> the entry (owner only).",
    "errors": {
@@ -49581,7 +49581,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2542,
+   "line": 2545,
    "hash": "dea27b0283694576",
    "does": "An accrual reference in -> we post the reversal of that accrual -> the entry (owner only).",
    "errors": {
@@ -49718,7 +49718,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2452,
+   "line": 2455,
    "hash": "3248ef8ac035d7c2",
    "does": "An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).",
    "errors": {
@@ -49855,7 +49855,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2462,
+   "line": 2465,
    "hash": "34035361fbb42a78",
    "does": "An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).",
    "errors": {
@@ -49992,7 +49992,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2459,
+   "line": 2462,
    "hash": "f6170adc63b21ae0",
    "does": "An asset id and a method in -> we keep the person's choice on that asset while nothing is posted for it -> the asset and its method (owner or accountant seat only).",
    "errors": {
@@ -50125,7 +50125,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2457,
+   "line": 2460,
    "hash": "417e21b9a258872c",
    "does": "An asset id and the years the preview showed in -> we post each missed year as its own entry and add it to the register -> the entries (owner or accountant seat only).",
    "errors": {
@@ -51238,7 +51238,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1618,
-   "hash": "0925313c897fac6a",
+   "hash": "fc6b95ce118ac586",
    "does": "A cheque id and deposited, cleared or bounced in -> we move the cheque on in order and post it when it clears -> the new status (editors).",
    "errors": {
     "count": 1,
@@ -51349,7 +51349,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -51378,7 +51378,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2477,
+   "line": 2480,
    "hash": "c6e1def2cc203310",
    "does": "A date and a stock value, typed or valued from the stock ledger, in -> we post the closing stock entry -> the entry (owner only).",
    "errors": {
@@ -51516,7 +51516,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1923,
-   "hash": "2607efa7d9f29b4d",
+   "hash": "50d19f9f764fc4c8",
    "does": "A report file (CSV, Excel or Tally XML) from the old package in -> we read its columns and guess the fields -> the headers and guesses.",
    "errors": {
     "count": 3,
@@ -51623,7 +51623,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-18 PR#1914 44a6374e4 stage2 re-sign (after the lane restored PATCH /payments/:id and the module aliases): diff origin/develop...head read; hash parts: only own/all/raw moved, contract identical; pure local renames (b to body, g to guessed, fy/p to fiscalYear/part); POST /compare/snapshots also the existingSnapshotHead/newSnapshotHead extraction, read line by line against develop: same order, statuses, codes and sentences; 13/13 columns true; raw-error-text 0. The other 15 moved routes keep their hash from the earlier sign-off (body unchanged since read); the 16 that no longer move carry develop's own sign-off again.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -51653,7 +51653,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1941,
-   "hash": "872a922dd301be38",
+   "hash": "3fc45bfe479dc017",
    "does": "A report file with its label, part and period in -> we store it as a snapshot part for the parallel run, insert-only -> the snapshot id and its lines.",
    "errors": {
     "count": 3,
@@ -51764,7 +51764,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-18 PR#1914 44a6374e4 stage2 re-sign (after the lane restored PATCH /payments/:id and the module aliases): diff origin/develop...head read; hash parts: only own/all/raw moved, contract identical; pure local renames (b to body, g to guessed, fy/p to fiscalYear/part); POST /compare/snapshots also the existingSnapshotHead/newSnapshotHead extraction, read line by line against develop: same order, statuses, codes and sentences; 13/13 columns true; raw-error-text 0. The other 15 moved routes keep their hash from the earlier sign-off (body unchanged since read); the 16 that no longer move carry develop's own sign-off again.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -51793,7 +51793,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2545,
+   "line": 2548,
    "hash": "fceedf7daaa210c4",
    "does": "A from account, a to account, an amount and a date in -> we post the transfer between cash, bank and UPI -> the entry (owner only).",
    "errors": {
@@ -51926,7 +51926,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2474,
+   "line": 2477,
    "hash": "12113e28d8010046",
    "does": "A financial year and an optional day in -> we post the depreciation to that day from the register in one entry, once per day -> the entry (owner only).",
    "errors": {
@@ -52892,7 +52892,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2601,
+   "line": 2604,
    "hash": "c956c904463abc10",
    "does": "A date, a currency and a rate in -> we add the rate, insert-only, so a correction is a newer row -> the rate (owner only).",
    "errors": {
@@ -53029,7 +53029,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2611,
+   "line": 2614,
    "hash": "d950fd9060e4c7a9",
    "does": "A CSV of rates in -> we add the good rows and list the refused ones with why -> the count added, the refused lines and the rates (owner only).",
    "errors": {
@@ -53166,7 +53166,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2658,
+   "line": 2661,
    "hash": "0a33c9731f288a93",
    "does": "A year and month in -> we post the revaluation of foreign balances and its reversal once -> the entry numbers and the gain (owner only).",
    "errors": {
@@ -53305,7 +53305,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2480,
+   "line": 2483,
    "hash": "7844717f8bfa49ab",
    "does": "A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).",
    "errors": {
@@ -53442,7 +53442,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2482,
+   "line": 2485,
    "hash": "7db7da5c2dfbe30e",
    "does": "A period, the amounts, the bank and a challan number in -> we post the tax payment once per attempt -> the entry (owner only).",
    "errors": {
@@ -53579,7 +53579,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2535,
+   "line": 2538,
    "hash": "2dac5963d514b9de",
    "does": "A lender, an amount and the account it landed in -> we post the loan taken -> the entry (owner only).",
    "errors": {
@@ -53712,7 +53712,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2537,
+   "line": 2540,
    "hash": "60ec7a2e983f10cd",
    "does": "A loan reference with principal, interest and a date in -> we post the instalment split between them -> the entry (owner only).",
    "errors": {
@@ -54118,7 +54118,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1813,
-   "hash": "996465e80b2fd80f",
+   "hash": "08df9bc9c0addd4b",
    "does": "A customer, supplier or item file from another package in -> we read its columns and guess which field each is -> the headers, guesses and sample rows (owner only).",
    "errors": {
     "count": 2,
@@ -54224,7 +54224,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-18 PR#1914 44a6374e4 stage2 re-sign (after the lane restored PATCH /payments/:id and the module aliases): diff origin/develop...head read; hash parts: only own/all/raw moved, contract identical; pure local renames (b to body, g to guessed, fy/p to fiscalYear/part); POST /compare/snapshots also the existingSnapshotHead/newSnapshotHead extraction, read line by line against develop: same order, statuses, codes and sentences; 13/13 columns true; raw-error-text 0. The other 15 moved routes keep their hash from the earlier sign-off (body unchanged since read); the 16 that no longer move carry develop's own sign-off again.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -54391,7 +54391,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1789,
-   "hash": "b04488f25e6f80e3",
+   "hash": "ddd3f547bac221fa",
    "does": "Opening balance rows in -> we post the opening entry, with any difference going to Suspense -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -54505,7 +54505,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -54944,7 +54944,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2249,
+   "line": 2252,
    "hash": "84144ee1a50fa6bd",
    "does": "A pack kind, year and period in -> we build the accountant's pack and store its file -> the pack id, checksum and manifest (owner only).",
    "errors": {
@@ -55080,8 +55080,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2327,
-   "hash": "54970c56f6be17a0",
+   "line": 2330,
+   "hash": "2242e4756dc65afb",
    "does": "A pack id in -> we record that the owner downloaded and confirmed the pack, and log it -> the pack (owner only).",
    "errors": {
     "count": 3,
@@ -55190,7 +55190,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55220,7 +55220,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1642,
-   "hash": "17fce0abe44056b0",
+   "hash": "bdae245b4d60e418",
    "does": "A party, a bill and disputed true or false in -> we mark or release that bill as disputed so it takes no payment -> the updated bill state (editors).",
    "errors": {
     "count": 1,
@@ -55331,7 +55331,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55361,7 +55361,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1125,
-   "hash": "68cdf4b6e494e700",
+   "hash": "05640b36f6fc7953",
    "does": "A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).",
    "errors": {
     "count": 3,
@@ -55479,7 +55479,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55511,7 +55511,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1530,
-   "hash": "4444b481df508d89",
+   "hash": "c8692b169e529165",
    "does": "A payment id and the chosen allocations in -> we post the settlement of those bills once, a repeat answers the first -> the allocated items (editors).",
    "errors": {
     "count": 2,
@@ -55624,7 +55624,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55650,7 +55650,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1461,
-   "hash": "d6693cd6fddeb761",
+   "hash": "ec22eeb50fde3c2d",
    "does": "A payment id in -> we propose which open bills it should settle, oldest first -> the proposed lines and the amount left on account (editors).",
    "errors": {
     "count": 2,
@@ -55760,7 +55760,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55786,7 +55786,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1067,
-   "hash": "468b1eee0992482a",
+   "hash": "ecd05b1b6aea3936",
    "does": "A party, amount and mode in -> we work out how the payment would settle the open bills, posting nothing -> a preview with the proposed split and warnings.",
    "errors": {
     "count": 2,
@@ -55898,7 +55898,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -55929,8 +55929,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2115,
-   "hash": "12df64f0908d0074",
+   "line": 2118,
+   "hash": "3e3b985aeb29883a",
    "does": "A year, a month and lock or unlock in -> we lock (soft or hard) or reopen that month with a reason -> the month's status (owner only).",
    "errors": {
     "count": 2,
@@ -56039,7 +56039,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -56064,7 +56064,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2106,
+   "line": 2109,
    "hash": "d9a12dc1fbd207c9",
    "does": "A hard-locked month and a reason in -> we open it again if it is the last locked month, and log it -> the month (owner only).",
    "errors": {
@@ -56338,7 +56338,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2365,
+   "line": 2368,
    "hash": "8e287e58aee4d6fe",
    "does": "A name, an event, a frequency and a next date in -> we save a recurring entry template -> the template (owner only).",
    "errors": {
@@ -56474,7 +56474,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2398,
+   "line": 2401,
    "hash": "48a38a80e8aa8fee",
    "does": "A template id in -> we post the due day as a journal entry once and move the template on -> what was posted (owner only).",
    "errors": {
@@ -56610,7 +56610,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2408,
+   "line": 2411,
    "hash": "1aecb118e51173d4",
    "does": "A template id in -> we skip the due day without posting and move the template on -> the skipped day (owner only).",
    "errors": {
@@ -57028,7 +57028,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1752,
-   "hash": "8be435a09e4522c3",
+   "hash": "978eab4f5626d6d3",
    "does": "A customer and an amount in -> we post a bad-debt write-off once per client_ref -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -57139,7 +57139,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -57164,8 +57164,8 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2129,
-   "hash": "b044046fd7d79213",
+   "line": 2132,
+   "hash": "461ac07e30cd7b10",
    "does": "A financial year in -> we close the year, carry the opening balances forward and lock it, or refuse with plain reasons -> the result (owner only).",
    "errors": {
     "count": 4,
@@ -57279,7 +57279,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1914 f841b6fba stage2 re-sign: diff origin/develop...head read; hash parts dumped at base and head: only own/all/raw moved on these 35 routes, chain and op (the contract) identical; 12 proven local-rename by tools/api-resign-moves, 23 read by hand: module aliases RC/PR/FXR/MI to Recurring/ParallelRun/FxRates/MoveIn bound to the same require, local renames (b to body, t to sharedAtMs, fy to fiscalYear), and two extractions read line by line (PATCH /payments/:id setAdviceOf/adviceRefusal/saveAdvice; POST /compare/snapshots existingSnapshotHead/newSnapshotHead): same order, same statuses, codes and sentences; status literals, problem()/refuse() calls, throws and quoted codes counted equal before and after in routes/books.js and lib/books-hooks*.js; 13/13 columns true; raw-error-text 0.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -57308,7 +57308,7 @@
    "owner_area": "books",
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
-   "line": 2145,
+   "line": 2148,
    "hash": "732fa1aab6261e79",
    "does": "A closed year and a reason in -> we open that year again if it is the newest closed one, and log it -> the year (owner only).",
    "errors": {

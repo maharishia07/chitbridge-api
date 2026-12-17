@@ -11,15 +11,15 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 275 | `rows` | `crm.js` | still in them: |
 | 265 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 242 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 243 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 235 | `words` | `variant.browser.js` |  |
-| 192 | `answer` | `availability.js` | from March; then nearest. |
+| 193 | `answer` | `availability.js` | from March; then nearest. |
 | 175 | `item` | `bank-band.js` |  |
-| 173 | `withEntity` | `books-hooks.js` |  |
-| 168 | `money` | `bill-privacy.js` | the api's line money: |
+| 174 | `withEntity` | `books-hooks.js` |  |
+| 170 | `money` | `bill-privacy.js` | the api's line money: |
 | 157 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 155 | `list` | `cap-flag.js` |  |
-| 152 | `entry` | `books-store.js` |  |
+| 154 | `entry` | `books-store.js` |  |
 | 149 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 135 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 133 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
@@ -57,13 +57,13 @@ of file each thing is; this says what already does the job.
 | 83 | `failed` | `service.js` | what every catch answers: |
 | 82 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 81 | `record` | `access-events.js` |  |
+| 80 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 80 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
-| 79 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 79 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 78 | `body` | `books-acting.js` | a write's body: |
+| 78 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 78 | `facts` | `bill-steps.js` | MY state_log — |
 | 77 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
-| 77 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 76 | `shape` | `books-practice.js` | a client's practice row: |
 | 74 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 74 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
@@ -162,27 +162,27 @@ of file each thing is; this says what already does the job.
 | 38 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 38 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
+| 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `value` | `books-doc.js` |  |
 | 37 | `account` | `cap-settings.js` |  |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 37 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
-| 37 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 36 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 36 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 36 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
+| 36 | `post` | `books-manual.js` | POST /events — |
 | 36 | `chart` | `fx-rates.js` |  |
 | 36 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 36 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
+| 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 35 | `kept` | `cb-lock.js` | a kept value, or null |
 | 35 | `chip` | `screen-id.js` | var S = { app: |
 | 35 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 35 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
-| 35 | `post` | `books-manual.js` | POST /events — |
 | 35 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 35 | `governance` | `home-facts.js` |  |
 | 35 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
-| 35 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 35 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 35 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 34 | `later` | `focus-pop.js` | var observer = null, queued = false; |
