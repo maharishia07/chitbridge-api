@@ -11,11 +11,11 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 269 | `rows` | `crm.js` | still in them: |
 | 264 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 237 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 238 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 232 | `words` | `variant.browser.js` |  |
 | 190 | `answer` | `availability.js` | from March; then nearest. |
-| 172 | `item` | `bank-band.js` |  |
-| 172 | `withEntity` | `books-hooks.js` |  |
+| 173 | `item` | `bank-band.js` |  |
+| 173 | `withEntity` | `books-hooks.js` |  |
 | 166 | `money` | `bill-privacy.js` | the api's line money: |
 | 157 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 153 | `list` | `cap-flag.js` |  |
@@ -25,13 +25,13 @@ of file each thing is; this says what already does the job.
 | 131 | `pack` | `books-store-packs.js` |  |
 | 131 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 130 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 126 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 128 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 125 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 118 | `next` | `dayopen.js` | the next thing to do — |
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 115 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 114 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 114 | `again` | `signin-ui.js` |  |
-| 113 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 108 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 104 | `read` | `books-grant-asks.js` |  |
 | 103 | `count` | `money-check.js` | the count /health reads |
@@ -39,18 +39,18 @@ of file each thing is; this says what already does the job.
 | 98 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 96 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 96 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
-| 95 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
+| 96 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
+| 92 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 92 | `host` | `cap-books-where.js` | the report's own body |
 | 92 | `items` | `books-store.js` | PERF1: |
 | 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
-| 91 | `host` | `cap-books-where.js` | the report's own body |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
+| 90 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
-| 89 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 90 | `account` | `home-facts.js` | OMITTED: |
 | 89 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
-| 89 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 89 | `account` | `home-facts.js` | OMITTED: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 84 | `named` | `bank-rec-log.js` | W15-71: |
 | 82 | `failed` | `service.js` | what every catch answers: |
@@ -71,12 +71,12 @@ of file each thing is; this says what already does the job.
 | 72 | `lines` | `cart.js` |  |
 | 72 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 71 | `write` | `junitresults.js` | control characters are not legal XML at all — |
+| 70 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 70 | `note` | `dbwatch.js` |  |
-| 69 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 69 | `name` | `role-names.js` | the one word for the role |
 | 69 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 68 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
-| 67 | `statement` | `books-practice.js` | SPECBAL G2: |
+| 68 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 67 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 66 | `live` | `receivables.js` | the allocations that still count: |
 | 63 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
@@ -87,9 +87,9 @@ of file each thing is; this says what already does the job.
 | 59 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 58 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 58 | `rate` | `convert.js` | A rate, with its evidence. |
+| 57 | `closeModal` | `app.html` |  |
 | 57 | `sentence` | `one-person.js` |  |
 | 57 | `entries` | `books-store.js` |  |
-| 56 | `closeModal` | `app.html` |  |
 | 56 | `shell` | `pick.js` |  |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `status` | `books-backfill.js` | read: |
@@ -108,7 +108,7 @@ of file each thing is; this says what already does the job.
 | 52 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 51 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 51 | `order` | `cap-iddocs.js` | var LIST = null; |
-| 49 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
+| 50 | `paint` | `attach-ui.js` | atts = o.atts ·· null; |
 | 48 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 47 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 47 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
@@ -128,15 +128,16 @@ of file each thing is; this says what already does the job.
 | 43 | `next` | `cap-stock.js` | the next level: |
 | 43 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 43 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
+| 42 | `modal` | `app.html` |  |
 | 42 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
 | 42 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
-| 41 | `modal` | `app.html` |  |
 | 41 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 41 | `parts` | `country-compare.js` | the parts of one row of one country; [] for an unknown row |
 | 41 | `shown` | `country-compare.js` | one side's value for the line: |
 | 41 | `note` | `device-id.js` | note(where, problem) — |
 | 41 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 41 | `guess` | `move-in.js` | `table` (optional, PR1): |
+| 40 | `held` | `books-grant-api.js` |  |
 | 40 | `bkDate` | `cap-books.js` |  |
 | 40 | `head` | `list-ctl.js` |  |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
@@ -146,17 +147,16 @@ of file each thing is; this says what already does the job.
 | 39 | `start` | `app.html` |  |
 | 39 | `form` | `accounts-shell-unsaved.js` |  |
 | 39 | `done` | `attach-ui.js` |  |
-| 39 | `held` | `books-grant-api.js` |  |
 | 39 | `step` | `cart.js` |  |
 | 39 | `more` | `lab-kit.js` | idKey: |
 | 39 | `control` | `period-pick.js` | the control: |
 | 39 | `panel` | `sides.js` |  |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
+| 39 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 39 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 38 | `plan` | `books-missed-years.js` |  |
 | 38 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
-| 38 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 37 | `value` | `books-doc.js` |  |
 | 37 | `account` | `cap-settings.js` |  |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
@@ -182,11 +182,11 @@ of file each thing is; this says what already does the job.
 | 35 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
 | 35 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 34 | `later` | `focus-pop.js` | var observer = null, queued = false; |
+| 34 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 34 | `post` | `books-manual.js` | POST /events — |
 | 34 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 34 | `heads` | `tax-lines.js` | The heads, summed. |
 | 33 | `figures` | `bank-demo.js` |  |
-| 33 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 33 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 32 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 32 | `side` | `books-grant-reports.js` |  |
@@ -198,10 +198,10 @@ of file each thing is; this says what already does the job.
 | 31 | `shows` | `edition.js` |  |
 | 31 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 31 | `currency` | `ui-money.js` | the currency a money field uses: |
+| 31 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 30 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 30 | `cblog` | `core.js` | const __cblog = []; |
 | 30 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
-| 30 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 30 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
 | 30 | `recorded` | `stock-below-zero.js` | is this movement (the unique key: |
 | 30 | `copies` | `work-rows.js` | receipt, an expense, is left out by the SAME list the inbox uses), one per chit (a note to self holds two copi |
