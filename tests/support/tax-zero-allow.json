@@ -64,14 +64,20 @@
   {
    "file": "lib/books-hooks.js",
    "kind": "catch",
-   "text": "catch (e) { if (!options.retry) await park(entity, { job: 'chit', chit",
-   "reason": "SAFE: the failure is recorded in words and the chit waits / retries (parked), it is not read as 0"
+   "text": "catch (e) { return await parkFailedPost(entity, chit_id, e, options); }",
+   "reason": "SAFE: the failure goes to parkFailedPost, which records it in words and parks the chit (not on a retry) and answers queued; moved out of the catch body, behaviour unchanged"
   },
   {
    "file": "lib/books-hooks.js",
    "kind": "catch",
-   "text": "catch (e) { failureWords = String((e && e.message) || e); rowEvent = {",
-   "reason": "SAFE: the failure is recorded in words and the chit waits / retries (parked), it is not read as 0"
+   "text": "catch (e) { return { ok: false, failureWords: String((e && e.message) || e), rowEvent: { todo: '",
+   "reason": "SAFE: the failure is recorded in words (failureWords) and the parked row keeps waiting / retrying with todo record; it is not read as 0; moved into retryOneRow, behaviour unchanged"
+  },
+  {
+   "file": "lib/books-hooks.js",
+   "kind": "catch",
+   "text": "catch (e) { return unreadSwitchAnswer(entity, e, cached); }",
+   "reason": "SAFE: a failed switch read goes to unreadSwitchAnswer, which counts and logs it, caches nothing and keeps the last known answer; moved out of the catch body, behaviour unchanged"
   },
   {
    "file": "lib/books-return-split.js",
