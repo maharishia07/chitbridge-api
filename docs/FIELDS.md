@@ -1751,6 +1751,7 @@ l16 Statements box: a bank statement filed against an account and a period, inse
 | `bank_statement_file.by_firm` | text | firm name |
 | `bank_statement_file.grant_id` | uuid | the grant it was filed under |
 | `bank_statement_file.created_at` | timestamp with time zone NOT NULL | server clock |
+| `bank_statement_file.layout` | jsonb | b943: the layout this file was read with, `{ preset?, columns? }` (nullable, under 2000 bytes); the account's layout is its newest file's (api `layoutsOf`), listed as `layout` per account on GET /bank/statement-files |
 
 ### `pay_run_line` · b935 · owner area: People (cb-people)
 
