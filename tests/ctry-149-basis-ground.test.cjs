@@ -73,7 +73,7 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     assert.throws(() => asks.mergeAsked({}, { basis: 'cash', basis_ground: 'small_business_entity' }, real), (e) => e.code === 'COUNTRY_SETUP_BAD');
   });
   await t('the REAL adopted AU pack (engines v1.143.0, 1.0.9) carries the member: the ask, the limit boundary and the missing-ground warning come from the pack itself', () => {
-    assert.ok(['1.0.9', '1.0.10', '1.0.11', '1.0.12', '1.0.13'].includes(adopted.version), 'the adopted AU pack carries the 1.0.9 member from 1.0.9 on (1.0.10 to 1.0.13 keep it)');
+    assert.ok(['1.0.9', '1.0.10', '1.0.11', '1.0.12', '1.0.13', '1.0.14'].includes(adopted.version), 'the adopted AU pack carries the 1.0.9 member from 1.0.9 on (1.0.10 to 1.0.13 keep it)');
     assert.deepStrictEqual(asks.asksOf(adopted, 'cash').find((q) => q.key === 'basis_ground').options.map((o) => o.value), ['small_business_entity', 'no_business_under_2m', 'receipts_method', 'commissioner_kind']);
     assert.ok(!keysOf(adopted, 'accrual').includes('basis_ground'));
     const limit = 1000000000;

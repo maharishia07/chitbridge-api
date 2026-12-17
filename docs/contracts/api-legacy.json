@@ -7700,6 +7700,40 @@
   "POST /api/books/entries": {
    "answers": [
     {
+     "scenario": "entry-statement-id-bad",
+     "status": 400,
+     "body_keys": {
+      "code": "STATEMENT_ID_INVALID",
+      "error": "Which statement is this from? The statement id is not an id.",
+      "message": "Which statement is this from? The statement id is not an id.",
+      "type": "https://chitbridge.com/problems/statement_id_invalid",
+      "title": "Statement not recognised",
+      "status": 400,
+      "detail": "Which statement is this from? The statement id is not an id.",
+      "hint": "Keep the statement again from the Bank page, then post its lines.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/accounts.html#bank",
+       "label": "Open the Bank page"
+      }
+     },
+     "fixture": {
+      "code": "STATEMENT_ID_INVALID",
+      "error": "Which statement is this from? The statement id is not an id.",
+      "message": "Which statement is this from? The statement id is not an id.",
+      "type": "https://chitbridge.com/problems/statement_id_invalid",
+      "title": "Statement not recognised",
+      "status": 400,
+      "detail": "Which statement is this from? The statement id is not an id.",
+      "hint": "Keep the statement again from the Bank page, then post its lines.",
+      "request_id": "req-test",
+      "fix": {
+       "link": "/accounts.html#bank",
+       "label": "Open the Bank page"
+      }
+     }
+    },
+    {
      "scenario": "key-asks",
      "status": 403,
      "body_keys": {
