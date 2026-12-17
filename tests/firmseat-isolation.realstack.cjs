@@ -15,6 +15,7 @@ const ALLOWED_HOSTS = /^(localhost|127\.0\.0\.1|db|sit-[a-z]+(\.[a-z0-9.-]+)?)$/
 const parts = /^postgres(?:ql)?:\/\/([^:@/]+):[^@]*@([^:/]+)/.exec(url);
 if (!parts || parts[1] !== 'cb_app' || !ALLOWED_HOSTS.test(parts[2])) { console.error('REFUSED: needs DATABASE_URL as cb_app on localhost, the compose db or a SIT host'); process.exit(3); }
 process.env.NODE_ENV = 'test';
+process.env.VAULT_ENC_KEY = process.env.VAULT_ENC_KEY || '1f'.repeat(32); /* a made-up key for the throwaway database: the vault is sealed, saveVault fails closed without one */
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'firmseat_isolation_secret_at_least_32_chars_pad';
 const path = require('path');
 const crypto = require('crypto');
