@@ -500,7 +500,7 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
     const entity = ctx(req),
       to = dateQ(req.query.to, today(req)),
       from = dateQ(req.query.from, fyStart(req, to)),
-      pg = pageQ(req.query);
+      paging = pageQ(req.query);
     const party = UUID.test(textOf(req.query.party, { trim: false })) ? String(req.query.party) : null;
     let markSide = null; /* MARK & QUERY: the marks of these lines' entries, in this same transaction */
     const out = await withEntity(entity, async (h) => {
@@ -513,13 +513,13 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
         taxRoles = OtherSide.taxRolesOf(B.packOf(req.books)); /* W15-89b: the pack's own tax ledgers stay out of "the other side" */
       /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
          the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
-      const pageRead = pg && !pg.entries ? await S.entryPage(h, entity, from, to, account.account_id, party, Object.assign({ noOpening: !!ledgerOpening.period0 }, pg), { others: true }) : null;
+      const pageRead = paging && !paging.entries ? await S.entryPage(h, entity, from, to, account.account_id, party, Object.assign({ noOpening: !!ledgerOpening.period0 }, paging), { others: true }) : null;
       const sums = pageRead ? await S.pageSums(h, entity, from, to, account.account_id, party, pageRead.after, !!ledgerOpening.period0) : null;
       const rows = (pageRead ? pageRead.rows : await S.entryLines(h, entity, from, to, account.account_id, party, null, { others: true })).filter(
         (item) => !(ledgerOpening.period0 && Number(item.period) === 0)
       ); /* period 0 is IN the opening (WX-R2R) */
       const first = sums ? open + sums.before_dr - sums.before_cr : open;
-      const { lines, run } = LedgerLines.linesOf(rows, first, { pg, taxRoles }); /* the ledger's lines and the running balance after the last (lib/books-ledger-lines) */
+      const { lines, run } = LedgerLines.linesOf(rows, first, { pg: paging, taxRoles }); /* the ledger's lines and the running balance after the last (lib/books-ledger-lines) */
       const base = {
         account: { code: account.code, name: account.name, nature: account.nature },
         party,
@@ -537,9 +537,9 @@ router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:a
       base.chart_account = account; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
       return sums
         ? Object.assign(base, {
-            page_opening_minor: pg.desc ? undefined : first,
+            page_opening_minor: paging.desc ? undefined : first,
             total: sums.entries,
-            page: pg.page,
+            page: paging.page,
             limit: pageRead.limit,
             next: cursorOf(pageRead.next),
             totals: { dr_minor: sums.dr, cr_minor: sums.cr }
@@ -1344,10 +1344,7 @@ router.post('/bank/statement-files', auth, noKey, editor, bankWriter, on, ...che
     res.status(201).json(await bankStatementFile.add(withEntity, entity, account, curOf(req), body, stampOfReq(req)));
   } catch (err) {
     const box = bankStatementFile.verdictOf(err); /* the box's own refusals that are not a bad question, each with its status named here: the same file twice, a file over 6 MB, a type that is no statement, the box not ready or the file not kept */
-    if (box && box.status === 409) return problem(req, res, { status: 409, ...statementBody(box) });
-    if (box && box.status === 413) return problem(req, res, { status: 413, ...statementBody(box) });
-    if (box && box.status === 415) return problem(req, res, { status: 415, ...statementBody(box) });
-    if (box && box.status === 503) return problem(req, res, { status: 503, ...statementBody(box) });
+    if (box && [409, 413, 415, 503].includes(box.status)) return problem(req, res, { status: box.status, ...statementBody(box) });
     statementFail(req, res, err);
   }
 });
