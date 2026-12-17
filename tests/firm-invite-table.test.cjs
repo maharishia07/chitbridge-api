@@ -65,6 +65,8 @@ async function main() {
   ok('5 the list shows the invitation: invite_id, hint, sent_at and nothing else', listed.invites.length === 1 && Object.keys(listed.invites[0]).sort().join() === 'hint,invite_id,sent_at', JSON.stringify(listed));
   const foreign = await rejects(lib.cancelInvite({ entityId: B, inviteId: row.invite_id, deps: { query: db.query } }));
   ok('6 another business cancelling this id gets 404 INVITE_NOT_FOUND and the row is untouched', foreign && foreign.status === 404 && foreign.code === 'INVITE_NOT_FOUND' && !row.cancelled_at);
+  const unknown = await rejects(lib.cancelInvite({ entityId: B, inviteId: '33333333-3333-4333-8333-333333333333', deps: { query: db.query } }));
+  ok('6b another business\'s id and an id that exists nowhere answer the SAME 404 (status, code, words): no existence oracle', unknown && foreign && unknown.status === foreign.status && unknown.code === foreign.code && unknown.message === foreign.message);
   const junk = await rejects(lib.cancelInvite({ entityId: A, inviteId: 'not-an-id', deps: { query: db.query } }));
   ok('7 an id that is not an id is 404, never a database error', junk && junk.status === 404);
   const done = await lib.cancelInvite({ entityId: A, inviteId: row.invite_id, now: db.clock.now, deps: { query: db.query } });

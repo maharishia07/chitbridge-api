@@ -17,6 +17,7 @@ const AT = '2026-10-01T00:00:00.000Z';
 const ROOT_NODE = { key: 'r', name: 'Shop A', root: true, owned: true, parent_key: null, holds: [] };
 const CHILD_NODE = { key: 'a', name: 'Clothing', owned: true, parent_key: 'r', holds: ['catalogue'] };
 const DESIGN = { nodes: [ROOT_NODE, CHILD_NODE] };
+const INVITE = '9b2f3c1e-0000-4000-8000-00000000a001';
 const NUL = '\u0000'; /* written as the escape, never the raw byte */
 
 /** the tools a scene is built from: the harness's own stand-ins and the rows of the network world */
@@ -75,6 +76,11 @@ function extras(tools) {
     /* firm-connect-1138: the owner's list of asks and the invitation to a firm not on ChitBridge yet (mail dormant offline: sent false, said in words, still a 200) */
     N('asks-listed', 'GET ' + at('/asks'), 200, { setup: world() }),
     N('firm-invite-not-delivered', 'POST ' + at('/firm-invites'), 200, { body: { email: 'firm@example.com' }, setup: world() }),
+    N('firm-invites-listed', 'GET ' + at('/firm-invites'), 200, { setup: world({}, { sqlRows: firstOf(answering(/FROM firm_invite/, [{ invite_id: INVITE, hint: 'j***@firm.example', sent_at: AT }]), memory().answer) }) }),
+    N('firm-invites-none-waiting', 'GET ' + at('/firm-invites'), 200, { setup: world() }),
+    N('firm-invite-cancel-made', 'POST ' + at('/firm-invites/:id/cancel'), 200, { url: at('/firm-invites/' + INVITE + '/cancel'), body: {}, setup: world({}, { sqlRows: firstOf(answering(/UPDATE firm_invite SET cancelled_at/, [{ invite_id: INVITE }]), memory().answer) }) }),
+    N('firm-invite-cancel-foreign-or-unknown', 'POST ' + at('/firm-invites/:id/cancel'), 404, { url: at('/firm-invites/' + INVITE + '/cancel'), body: {}, setup: world() }),
+    N('firm-invite-cancel-unknown-key-refused', 'POST ' + at('/firm-invites/:id/cancel'), 400, { url: at('/firm-invites/' + INVITE + '/cancel'), body: { colour: 'red' }, setup: world() }),
     N('firm-invite-db-fails', 'POST ' + at('/firm-invites'), 500, { body: { email: 'firm2@example.com' }, setup: failing }),
     N('firm-invite-bad-address', 'POST ' + at('/firm-invites'), 400, { body: { email: 'not-an-address' }, setup: world() }),
     N('firm-invite-extra-key', 'POST ' + at('/firm-invites'), 400, { body: { email: 'firm@example.com', note: 'hello' }, setup: world() }),

@@ -196,6 +196,7 @@ router.get(
   '/firm-invites',
   auth,
   ownerDecides,
+  checked('GET /firm-invites'),
   h((req) => require('../../lib/firm-invite').waitingInvites(auth.entityOf(req)))
 );
 // @does An invitation id in the address (business owner only) -> we take that invitation off this business's list (the row stays and still counts toward the caps; the e-mail is not recalled) -> { cancelled, message }; another business's id answers 404.
