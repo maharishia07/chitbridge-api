@@ -7,7 +7,7 @@ const path = require('path');
 const hooks = require('../lib/books-hooks');
 let seed = 12345;
 const next = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed; };
-const grid = (currency) => { const d = { INR: 2, JPY: 0, KWD: 3, null: 2 }[String(currency)]; return (next() % 2000001 - 1000000) / Math.pow(10, d); };
+const grid = (currency) => { const d = { INR: 2, AUD: 2, JPY: 0, KWD: 3, null: 2 }[String(currency)]; return (next() % 2000001 - 1000000) / Math.pow(10, d); };
 let checked = 0;
 for (const currency of ['INR', 'AUD', 'JPY', 'KWD', null]) {
   for (let i = 0; i < 4000; i++) {
