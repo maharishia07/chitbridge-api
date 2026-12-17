@@ -38,12 +38,12 @@ const run = async (lines) => {
 (async () => {
   const mixed = (await run(HAND.concat(NOT))).moved_in;
   eq([mixed.by_hand.count, mixed.by_hand.input_tax_minor, mixed.by_hand.output_tax_minor], [3, 5000, 500], 'the three between-ledger journals: input 50.00, output 5.00; the card spend, the invoice and the bank spend are not counted');
-  const said = mixed.words.filter((text) => /carry GST with no bank, debtors or creditors line/.test(text));
+  const said = mixed.words.filter((text) => /carry tax with no bank, debtors or creditors line/.test(text));
   eq(said.length, 1, 'ONE sentence, with the count and no amounts');
-  assert.ok(/^3 moved-in journals carry GST/.test(said[0]) && !/\d\.\d\d/.test(said[0]), said[0]); n++;
+  assert.ok(/^3 moved-in journals carry tax/.test(said[0]) && !/\d\.\d\d/.test(said[0]), said[0]); n++;
   eq(mixed.needs_answer, false, 'the sentence asks nothing: those entries are already counted in the boxes');
   const none = (await run(NOT)).moved_in;
   eq([none.by_hand.count, none.by_hand.input_tax_minor, none.by_hand.output_tax_minor], [0, 0, 0], 'only card, invoice and bank journals: nothing counted');
-  eq(none.words.some((text) => /carry GST with no bank/.test(text)), false, 'and no sentence');
+  eq(none.words.some((text) => /carry tax with no bank/.test(text)), false, 'and no sentence');
   console.log('movein-by-hand-1217: ' + n + ' checks passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
