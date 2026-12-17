@@ -178,6 +178,7 @@ ENGINE.push('money-line-total.js'); /* engines v1.145.0 (CT-1211): the one line 
 ENGINE.push('reg-au-v108.js', 'reg-nz-movein.js'); /* engines v1.136.0 pack members (AU 1.0.8 remitHeads, NZ 1.0.2 move-in), adopted */
 ENGINE.push('books-sale-waits.js'); /* split out of books-hooks.js (1 Dec, ENGINE_OTHER): when a sale waits for a tax answer, the parent's class; the rule itself is tax-shelf's */
 ENGINE.push('move-in-sides.js'); /* CON-206: which list a moved-in contact is on, read from the open files; decides a list, posts nothing (kept here: engine-manifest.js may not grow) */
+ENGINE.push('move-in-pay-links.js'); /* MOVEIN-PAYLINKS-1217: which payment paid which moved-in invoice, from their report; posts allocations through the books' door, computes no tax */
 ENGINE.push('tax-credit-rule.js'); /* batch auditor-1129b (cb-capability): the one tax-credit decision, GST Act s 29-70(1)(c), s 29-80(1), reg 29-80.01 */
 INFRA.push('books-sale-read.js'); /* FIN-new-4: the batch reads of a sale's own day and invoice, one query each; no rule, no figure */
 INFRA.push('payee-memo.js'); /* FIN-128: keeps the party a bank line booked straight to an account paid or came from, beside the entry, and reads it back for the party's page; no tax rule, no figure, no journal line */
