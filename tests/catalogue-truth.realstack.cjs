@@ -55,7 +55,7 @@ const productId = async (shop, item_data) => ok(await j('/api/products', { metho
   let gst = null;
   const gstFixture = () => gst || (gst = (async () => {
     const shop = await freshShop(RUN + 'b', 'Catalogue GST');
-    ok(await j('/api/entities/profile', { method: 'PATCH', token: shop.token, body: { gstn: FAKE_GSTIN } }), 'gstin');
+    ok(await j('/api/governance/country-setup', { method: 'PUT', token: shop.token, body: { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: FAKE_GSTIN, scheme: 'regular' } } }) /* ABN-HOME: the number's one home is Country setup */, 'gstin');
     const own = { name: 'GST ' + SLAB_OWN_RATE + '% ' + RUN }, inherited = { name: 'GST ' + SLAB_CATEGORY_RATE + '% ' + RUN };
     own.id = await definition(shop, { kind: 'tax', name: own.name, status: 'live', rules: { rate: SLAB_OWN_RATE } });
     inherited.id = await definition(shop, { kind: 'tax', name: inherited.name, status: 'live', rules: { rate: SLAB_CATEGORY_RATE } });

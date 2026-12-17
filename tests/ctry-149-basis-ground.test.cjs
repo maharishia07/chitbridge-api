@@ -73,7 +73,7 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     assert.throws(() => asks.mergeAsked({}, { basis: 'cash', basis_ground: 'small_business_entity' }, real), (e) => e.code === 'COUNTRY_SETUP_BAD');
   });
   await t('the REAL adopted AU pack (engines v1.143.0, 1.0.9) carries the member: the ask, the limit boundary and the missing-ground warning come from the pack itself', () => {
-    assert.ok(['1.0.9', '1.0.10', '1.0.11', '1.0.12'].includes(adopted.version), 'the adopted AU pack carries the 1.0.9 member from 1.0.9 on (1.0.10 to 1.0.12 keep it)');
+    assert.ok(['1.0.9', '1.0.10', '1.0.11', '1.0.12', '1.0.13'].includes(adopted.version), 'the adopted AU pack carries the 1.0.9 member from 1.0.9 on (1.0.10 to 1.0.13 keep it)');
     assert.deepStrictEqual(asks.asksOf(adopted, 'cash').find((q) => q.key === 'basis_ground').options.map((o) => o.value), ['small_business_entity', 'no_business_under_2m', 'receipts_method', 'commissioner_kind']);
     assert.ok(!keysOf(adopted, 'accrual').includes('basis_ground'));
     const limit = 1000000000;
@@ -186,6 +186,13 @@ const keysOf = (pack, basis) => asks.asksOf(pack, basis).map((q) => q.key);
     const second = CG.historyWith({ basis_ground_history: first }, 'small_business_entity', '2027-01-05');
     assert.deepStrictEqual(second, [{ from: '2026-12-10', ground: 'receipts_method' }, { from: '2027-01-05', ground: 'small_business_entity' }]);
     assert.deepStrictEqual(CG.historyWith({ basis_ground_history: second }, 'small_business_entity', '2027-02-01'), second, 'the same ground again adds no row');
+  });
+  await t('P1-CLOSE-1217 realbooks row 4: a shop whose books are NOT on yet saves its cash ground (no turnover is read, the pack is the setup country\'s); with no ground it warns as before', async () => {
+    const off = { query: async () => ({ rows: [] }) }; /* no books_setting row: settingOf answers { enabled:false } with no country (the shop whose books are off) */
+    const asked = { basis: 'cash', basis_ground: 'small_business_entity' };
+    assert.deepStrictEqual(await CG.setupWarnings(off, 'e1', fake, asked), [], 'books off + a ground: no NO_COUNTRY, no limit warning (no sales to read)');
+    const missing = await CG.setupWarnings(off, 'e1', fake, { basis: 'cash' });
+    assert.strictEqual(missing.length, 1); assert.strictEqual(missing[0].code, 'cash_basis_ground_missing');
   });
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;

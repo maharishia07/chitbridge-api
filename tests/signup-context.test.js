@@ -35,7 +35,8 @@ function migrationColumns() {
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith('--'))
     .map((l) => (l.split(/\s+/)[0] || '').replace(/[(),]/g, ''))
-    .filter((c) => /^[a-z_]+$/.test(c));
+    .filter((c) => /^[a-z_]+$/.test(c))
+    .concat(['country_source']);   /* b383 added it; the baseline carries it */
 }
 
 /** the columns the route's INSERT names */
@@ -89,7 +90,7 @@ it('⚠️⚠️⚠️ the whole capture sits inside a try/catch that lets the s
   const catchAt = ROUTE.indexOf('} catch', at);
   assert.ok(tryAt > 0 && catchAt > at, 'the INSERT is not wrapped — a bad audit row would refuse a sign-in');
   const handler = ROUTE.slice(catchAt, catchAt + 400);
-  assert.ok(handler.indexOf('console.log') > 0, 'a failed capture says nothing at all');
+  assert.ok(handler.indexOf("logger').error") > 0, 'a failed capture says nothing in the log at all');
   assert.ok(handler.indexOf('NOT STORED') > 0,
     'a failed capture no longer names itself — a silent drop is the thing this was built to avoid');
   assert.ok(handler.indexOf('throw') < 0, 'the catch rethrows, so a failed audit row still refuses the sign-in');
@@ -101,6 +102,16 @@ it('⚠️ a malformed IP is stored as NULL rather than refused — a proxy can 
 it('⚠️ an agreed_at that is not a date is NULL, not a string the column will reject', () => {
   assert.ok(ROUTE.indexOf('Date.parse(req.body.agreed_at)') > 0,
     'agreed_at is taken on trust from the browser');
+});
+
+console.log('— cb_app may only APPEND (b265): the INSERT must not need to read or update (p1-db-1216 row 5) —');
+/** under forced RLS, RETURNING needs a SELECT policy and an UPDATE needs an UPDATE policy; this table has neither on purpose, so either one loses the row (42501) */
+it('⭐ the INSERT has no RETURNING and nothing UPDATEs signup_context afterwards', () => {
+  const at = ROUTE.indexOf('INSERT INTO signup_context');
+  const stmt = ROUTE.slice(at, ROUTE.indexOf('`', at));
+  assert.ok(!/RETURNING/i.test(stmt), 'the INSERT has RETURNING: cb_app has no SELECT policy on signup_context, so RLS refuses the whole insert');
+  assert.ok(!/UPDATE\s+signup_context/i.test(ROUTE), 'a follow-up UPDATE on signup_context: cb_app has no UPDATE policy, so it changes 0 rows');
+  assert.ok(insertColumns().indexOf('country_source') >= 0, 'the accepted country source is no longer written in the INSERT');
 });
 
 console.log('— what is stored, and what is not —');

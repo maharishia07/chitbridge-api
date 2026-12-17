@@ -12,7 +12,7 @@ const { splitAdjustments } = require('../lib/books-period-taxed');
 let checks = 0;
 const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); checks++; console.log('   ok   ' + name); };
 const handle = (byRole) => ({ query: async (sql, params) => ({ rows: [byRole[params[3]] || { dr_minor: 0, cr_minor: 0 }] }) });
-const pack = (events) => ({ taxLedgers: { gst: { output: 'gst_collected', input: 'gst_paid' } }, returns: events ? { adjustments: { events } } : {} });
+const pack = (events) => ({ currency: 'AUD', taxLedgers: { gst: { output: 'gst_collected', input: 'gst_paid' } }, returns: events ? { adjustments: { events } } : {} });
 const EV = ['return', 'credit_note', 'purchase_return', 'write_off'];
 const sum = (rows, role) => rows.filter((r) => r.role === role).reduce((a, r) => a + r.dr_minor - r.cr_minor, 0);
 (async () => {

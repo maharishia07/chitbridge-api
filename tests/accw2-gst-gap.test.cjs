@@ -53,3 +53,12 @@ assert.strictEqual(gap.gapOf(ae, rows(3895000), boxes(386000), 'AEDX'), null, 'A
 assert.strictEqual(gap.gapOf(Object.assign({}, au, { taxHeads: ['cgst', 'sgst'] }), rows(3895000), boxes(386000), 'AUD'), null);
 assert.strictEqual(gap.gapOf(Object.assign({}, au, { tax: Object.assign({}, au.tax, { standard_rate: null }) }), rows(3895000), boxes(386000), 'AUD'), null);
 console.log('accw2-gst-gap: 15 passed');
+
+/* MSC hand sweep 16 Dec: the net of a role goes through the books' money door; a row (the cash reader's, the pack's shape) that has NO movement column refuses, it is not read as 0.
+   Same figures as above through the door: taxable 38,950.00 less a 100.00 return = 38,850.00 -> 3,885.00 expected; 3,860.00 collected -> 25.00 short. */
+m = mark(rows(3895000, 10000), boxes(386000));
+assert.strictEqual(gap.gapOf(au, rows(3895000, 10000), boxes(386000), 'AUD').gap_minor, 2500);
+assert.strictEqual(gap.gapOf(au, rows(3895000, 10000), boxes(386000), 'AUD').taxable_minor, 3885000);
+assert.throws(() => gap.gapOf(au, [{ code: '4000', role: 'sales', cr_minor: 3895000 }], boxes(386000), 'AUD'), (error) => error.code === 'MONEY_AMOUNT_INVALID', 'a missing dr_minor column refuses');
+assert.strictEqual(gap.gapOf(au, [{ code: '4000', role: 'sales', cr_minor: 3895000, dr_minor: '' }], boxes(386000), 'AUD').gap_minor, 3500, 'a blank cell reads 0');
+console.log('PASS msc-hand gst-gap');

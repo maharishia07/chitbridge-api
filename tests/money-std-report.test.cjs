@@ -14,7 +14,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { scanJs, scanAll, compare } = require('../tools/money-std-report.cjs');
+const { scanJs, scanAll, compare, isCopyFile } = require('../tools/money-std-report.cjs');
 
 let checked = 0;
 function check(label, run) {
@@ -44,8 +44,27 @@ check('two literals are not arithmetic', () => assert.deepStrictEqual(kinds('con
 check('a scale by 100 is not a hit', () => assert.deepStrictEqual(kinds('const major = row.amount_minor / 100;'), []));
 check('a presence check is not a money compare', () => assert.deepStrictEqual(kinds("if (row.amount_minor !== undefined || typeof row.total_minor === 'number') {}"), []));
 check('a money compare of two reads is CMPMONEY', () => assert.deepStrictEqual(kinds('const same = left.total_minor === right.total_minor;'), ['CMPMONEY STD-FIX']));
-check('two dates in a window are DATEWIN', () => assert.deepStrictEqual(kinds('const inside = row.from <= row.to;'), ['DATEWIN STD-FIX']));
-check('a .filter(...).length is a COUNT', () => assert.deepStrictEqual(kinds('const open = rows.filter((row) => row.open).length;'), ['COUNT STD-FIX']));
+check('two dates in a window are DATEWIN', () => assert.deepStrictEqual(kinds('const inside = row.from <= row.to;'), ['DATEWIN NOT-MONEY']));
+check('a .filter(...).length is a COUNT', () => assert.deepStrictEqual(kinds('const open = rows.filter((row) => row.open).length;'), ['COUNT NOT-MONEY']));
+check('a reduce with no strict money name (qty only, or none) is NOT-MONEY, with a money name it stays STD-FIX', () => {
+  assert.deepStrictEqual(kinds('const units = rows.reduce((sum, row) => sum + row.qty, 0);'), ['REDUCE NOT-MONEY', 'ARITH NOT-MONEY']);
+  assert.deepStrictEqual(kinds('const owed = rows.reduce((sum, row) => sum + row.due_minor, 0);'), ['REDUCE STD-FIX', 'ARITH STD-FIX']);
+});
+check('a file headed ADOPTED or vendored is a COPY and lands in perCopy, never in own money', () => {
+  assert.ok(isCopyFile('/* ADOPTED from chitbridge-engines v1 */\nvar a = 1;') && isCopyFile('// vendored from the till') && !isCopyFile('var own = 1;'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'money-std-'));
+  try {
+    fs.mkdirSync(path.join(root, 'lib'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'lib', 'cp.js'), '/* ADOPTED from chitbridge-engines */\nlet total = 0; total += row.amount_minor;\n');
+    const result = scanAll(root, ['lib']);
+    assert.deepStrictEqual({ ...result.perCopy }, { 'lib/cp.js': 1 });
+    assert.deepStrictEqual({ ...result.perFile }, {});
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+check('a sign or zero test of a figure (> 0, === 0) is NOT-MONEY, a compare of two figures stays STD-FIX', () => {
+  assert.deepStrictEqual(kinds('if (row.owed_minor > 0 && row.paid_minor === 0) {}'), ['CMPMONEY NOT-MONEY', 'CMPMONEY NOT-MONEY']);
+  assert.deepStrictEqual(kinds('const same = left.total_minor === right.total_minor;'), ['CMPMONEY STD-FIX']);
+});
 check('toFixed on money is ROUND', () => assert.deepStrictEqual(kinds('const text = row.amount_minor.toFixed(2);'), ['ROUND STD-FIX']));
 
 check('a sum-ok line is exempt and counted', () => {

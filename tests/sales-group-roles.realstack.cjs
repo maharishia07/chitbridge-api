@@ -25,6 +25,8 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + n
     await acct('SALESG', null, 'income', null, true); await acct('OTHG', null, 'income', null, true);
     await acct('SAL', 'sales', 'income', 'SALESG'); await acct('CASH', 'cash', 'asset', null);
     await acct('INS', null, 'income', 'OTHG');
+    await acct('COGG', null, 'expense', null, true); await acct('EXPG', null, 'expense', null, true); await acct('PUR', 'purchases', 'expense', 'COGG'); /* the cost-of-sales group (BIZ-new-3) and an ordinary expense group */
+    if (withRoleLess) { await acct('DIRECT', null, 'expense', 'COGG'); await acct('RENT', null, 'expense', 'EXPG'); await acct('COGINC', null, 'income', 'COGG'); }
     if (withRoleLess) { await acct('GR', null, 'income', 'SALESG'); await acct('FEE', null, 'expense', 'SALESG'); await acct('OLD', null, 'income', null); await acct('SUBG', null, 'income', 'SALESG', true); }
     let n = 0;
     const entry = async (day, lines) => {
@@ -48,8 +50,12 @@ const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + n
     ok('moved-in shop: sales this year 164950 and last year 30000 (the group rule; by role alone 100000 and 0)', JSON.stringify(await yoy(A.E)) === '[164950,30000]', JSON.stringify(await yoy(A.E)));
     ok('Xero-like shop (no role-less Sales ledger, other income apart): 100000 and 0, as before', JSON.stringify(await yoy(X.E)) === '[100000,0]', JSON.stringify(await yoy(X.E)));
     await c.query("SELECT set_config('app.current_entity', $1, false)", [A.E]);
-    const codes = await S.salesLedgerCodes(c, A.E);
+    const codes = (await S.ledgerClassCodes(c, A.E)).sales;
     ok('the Sales codes: SAL and GR only (not the other-income INS, the expense FEE, the parentless OLD, the sub-group head SUBG)', [...codes].sort().join() === 'GR,SAL', [...codes].join());
+    const cost = (await S.ledgerClassCodes(c, A.E)).cost, costX = (await (async () => { await c.query("SELECT set_config('app.current_entity', $1, false)", [X.E]); return S.ledgerClassCodes(c, X.E); })()).cost;
+    ok('the cost-of-sales codes: PUR (role) and DIRECT (role-less expense in its group) only, not RENT (another group) and not COGINC (income)', [...cost].sort().join() === 'DIRECT,PUR', [...cost].join());
+    ok('Xero-like shop: cost codes PUR only, as before', [...costX].join() === 'PUR', [...costX].join());
+    await c.query("SELECT set_config('app.current_entity', $1, false)", [A.E]);
     const months = (await c.query(`SELECT COALESCE(sum(CASE WHEN ${Sql.salesLedgerSql('ab', '$1::uuid')} THEN ab.cr_minor - ab.dr_minor ELSE 0 END), 0)::bigint AS sales FROM (${S.accountMonthRowsSql('$1::uuid')}) ab`, [A.E])).rows[0];
     ok('the practice month sum (the same predicate over the month rows): 100000 + 64950 = 164950', Number(months.sales) === 164950, JSON.stringify(months));
     const day = (await c.query(`SELECT 1 AS one ${DaySales.COLUMN}`, [A.E, '2025-01-01', '2026-12-31'])).rows[0];

@@ -23,5 +23,5 @@ ok('golden: sales 1000.00, purchases 600.00, returns 50.00 = gross profit 450.00
 ok('the P&L figures and the practice percent tie: 45 either way', R.marginPctOf(incomeSide.sales_minor, incomeSide.cost_of_sales_minor) === 45 && R.marginPctOf(expenseSide.sales_minor, expenseSide.cost_of_sales_minor) === 45);
 // the practice statement reads the ONE class table (the role->class rule and its scan belong to pl-class-one-owner) and the ONE margin rule
 const practice = fs.readFileSync(path.join(API, 'lib', 'books-practice.js'), 'utf8');
-ok('the practice statement is built from the one class table and has no own percent', practice.includes('salesLedgerSql(') && practice.includes('plClass.costOfSalesRolesSql(') && !practice.includes("LIKE 'sales") && !practice.includes('round((100.0 * (s - c)') && practice.includes('ReportRoles.marginPctOf('));
+ok('the practice statement is built from the one class table and has no own percent', practice.includes('salesLedgerSql(') && practice.includes('costOfSalesLedgerSql(') && !practice.includes("LIKE 'sales") && !practice.includes('round((100.0 * (s - c)') && practice.includes('ReportRoles.marginPctOf('));
 
