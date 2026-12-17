@@ -7470,7 +7470,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1337,
-   "hash": "3ef4824b7acf3012",
+   "hash": "6cc6c4a6a4f5c08c",
    "does": "A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.",
    "errors": {
     "count": 3,
@@ -7582,7 +7582,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1893 3ebbf91f0 stage2 (re-sign): diff 4fbed8fe7..3ebbf91f0 read; all 13 columns true on the regenerated register. moved because the closed accounts[] shape now names the nullable object layout (api-output-shapes.json, required list and property), the key lib/bank-statement-file.js layoutsOf already emitted and the closed shape would have dropped; FIELDS.md row exists; no key removed; read-only; 13 columns true",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -50260,7 +50260,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1311,
-   "hash": "c02b505a7ddf1022",
+   "hash": "bf3d9041c21f1ff1",
    "does": "A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.",
    "errors": {
     "count": 3,
@@ -50379,7 +50379,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1893 d3892becf stage2 (re-sign): diff 4fbed8fe7..d3892becf read incl. the develop merge (both conflicts keep both sides: layoutOf, layoutsOf, recordEvent exported; layout body key kept beside the two undo routes); all 13 columns true on the regenerated register. the moved hash is the develop merge (shared books REFUSALS list gained BOOKS_CLOSE_ORDER and BOOKS_CLOSE_CHANGED) and the contract edits; the keep with the optional layout key, its 400 LAYOUT_INVALID and the b943 guard are as signed before; BANK_SIGNOFF_SUSPENSE has a scene (api-problem-books-bank-record bank-statement-suspense, 409) and frozen answers in api-legacy.json for POST /bank/statements",
     "lifecycle": "stable"
    },
    "status": "meets standard",
