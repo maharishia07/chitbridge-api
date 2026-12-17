@@ -1410,7 +1410,8 @@
    "since": "2026-11-20",
    "raised_by": [
     "POST /api/books/evidence"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ATTACHMENT_TYPE_NOT_ALLOWED",
@@ -2791,7 +2792,8 @@
    "since": "2026-11-17",
    "raised_by": [
     "PUT /api/governance/country-setup"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_ENGINE",
@@ -3725,7 +3727,8 @@
     "POST /api/books/preview",
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "BOOKS_PACK_VERSION_UNKNOWN",
@@ -8258,7 +8261,8 @@
     "GET /api/tax/ledger",
     "POST /api/books/gst/close",
     "POST /api/books/packs"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "FILTER_INVALID",
