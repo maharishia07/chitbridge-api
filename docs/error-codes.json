@@ -17018,7 +17018,7 @@
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ],
-   "mark": "middleware"
+   "mark": "api-only"
   },
   {
    "code": "REQUEST_TIMEOUT",

@@ -147,8 +147,8 @@
    "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
   },
   "REQUEST_NOT_READABLE": {
-   "mark": "middleware",
-   "why": "raised for every route by the body parser error (lib/knownerr.js requestNotReadable, answered by the server.js final handler); no one route owns it and no screen sends a bad charset"
+   "mark": "api-only",
+   "why": "lib/knownerr.js:62 answers a body the parser cannot read (charset or encoding it does not accept, a length that does not add up, a request cut off in flight). The web page sets its own JSON/utf-8 headers in api() so it never sends them, and a cut-off request has no page left to paint the answer; driven from the api on sit-au 17 Dec (415)"
   },
   "SESSION_CHECK_FAILED": {
    "mark": "middleware",
