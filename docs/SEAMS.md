@@ -19,7 +19,7 @@ of file each thing is; this says what already does the job.
 | 168 | `money` | `bill-privacy.js` | the api's line money: |
 | 157 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 155 | `list` | `cap-flag.js` |  |
-| 151 | `entry` | `books-store.js` |  |
+| 152 | `entry` | `books-store.js` |  |
 | 149 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 135 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 133 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
@@ -35,11 +35,11 @@ of file each thing is; this says what already does the job.
 | 108 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 104 | `read` | `books-grant-asks.js` |  |
 | 104 | `count` | `money-check.js` | the count /health reads |
+| 100 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 99 | `sentence` | `books-overpay.js` | one head's sentence: |
-| 99 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 98 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
+| 98 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 98 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
-| 97 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 94 | `items` | `books-store.js` | PERF1: |
 | 93 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
