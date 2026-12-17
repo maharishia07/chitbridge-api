@@ -93,4 +93,4 @@ const X = H.load();
   eq(net(rows, (r) => r.name === 'Trade Payables'), 0, 'D: the not-named ledger is emptied, never turned into a debit');
   eq(net(rows, isCtl), -250000, 'D: the control holds both bills');
   console.log(n + ' checks passed');
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.error(e); process.exitCode = 1; });
