@@ -360,7 +360,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
     const pack = B.packOf(req.books),
       packs = booksEngines.packs(),
-      fy = packs.fiscalYearOf(today(req), pack);
+      fiscalYear = packs.fiscalYearOf(today(req), pack);
     res.json({
       enabled: true,
       currency: curOf(req),
@@ -368,7 +368,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       walkin_grain: req.books.walkin_grain,
       last_check: req.books.last_check || null,
       engines: booksEngines.status(),
-      year: { fiscal_year: fy, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
+      year: { fiscal_year: fiscalYear, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
     });
@@ -1219,8 +1219,8 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
    Writes are the editor's (a viewer, the auditor, cannot); the read is any login with the Ledger on (the ACC-176 guest actor reads at viewer level). Before b864: 503 in words, the page keeps its marks on the device. ── */
 const BANK_LOG = require('../lib/bank-rec-log');
 /** the bank ledger a body or query names (code, role or id) inside this transaction, or the 404 */
-async function bankAccountOf(handle, e, key, write) {
-  const chart = await S.accounts(handle, e),
+async function bankAccountOf(handle, entity, key, write) {
+  const chart = await S.accounts(handle, entity),
     account = BANK_LOG.accountIn(chart, key);
   if (!account) throw Object.assign(new Error('That bank account was not found.'), { code: 'BOOKS_NOT_FOUND' });
   return write ? BANK_LOG.bankOnly(chart, account) : account; /* BA-F-07: a mark or a sign-off only on a bank ledger */
@@ -1275,6 +1275,8 @@ require('../lib/bank-rec-reopen-route')(router, { auth, noKey, editor, bankWrite
 // @does A kept statement's id, the list of its entries the person saw and a reason in -> we reverse exactly those entries in one go (nothing deleted) -> the reversals.
 require('../lib/bank-statement-undo-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/statements/:file_id/undo') is mounted from its own file (this one may not grow) */
 // router.get('/bank/statements/:file_id/undo') is mounted by the line above, from the same file (its dry run)
+// @does A bank account in -> we read the cost and income ledgers this shop's bank-posted lines were put in, counted by their statement words -> the answers the Bank page's guesses start from.
+require('../lib/bank-answers-route')(router, { auth, noKey, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, bankAccountOf, refusalOf, problem }); /* router.get('/bank/answers') is mounted here from its own file (this one may not grow); the register reads the card from this line */
 /** GET /bank/log?account&from&to[&marks_limit=0..5000&marks_before=<seq>] → (marks: the newest marks_limit, oldest first, marks_next = the cursor of the next older page or null) { currency, account: { account_id, code, name }, marks (oldest first), statements (newest first), posted: [{ ref, entry_no, posting_date, made_at, made_by }] (the bank lines already posted, both ref forms), exceptions: [{ code: POSTED_NOT_ACCEPTED, entry_no, amount_minor, currency, … }] } — any login with the Ledger on. One transaction. */
 // @does A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.
 router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req, res) => {

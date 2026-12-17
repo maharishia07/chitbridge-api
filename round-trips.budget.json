@@ -5671,6 +5671,18 @@
       "status": 422,
       "basis": "walks P-F-02 / S2-F-07 hand count by reading the code path (no run: the books setting and country gate, lib/books-backfill status() reads the setting once, the count of bills before the start in one transaction); no loop over rows. The offline stub reaches a 422 floor; live measure pending on sit-in"
     },
+    "GET /api/books/bank/answers": {
+      "file": "books.js",
+      "trips": 3,
+      "wire": null,
+      "fired": true,
+      "status": 422,
+      "basis": "bank flow row 41a hand count by reading the code path (no run): the chart read for the bank account, then ONE grouped read of the entries (one transaction); no loop over rows. The offline stub reaches a 422 floor; live measure on sit-in pending",
+      "awaiting_client": {
+        "pr": "bank flow row 41a web: the Bank page pre-selects an account from the answers the books hold",
+        "since": "2026-12-16"
+      }
+    },
     "GET /api/books/bank/log": {
       "file": "books.js",
       "trips": 6,
