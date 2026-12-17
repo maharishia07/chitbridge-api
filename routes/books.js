@@ -360,7 +360,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
     const pack = B.packOf(req.books),
       packs = booksEngines.packs(),
-      fy = packs.fiscalYearOf(today(req), pack);
+      fiscalYear = packs.fiscalYearOf(today(req), pack);
     res.json({
       enabled: true,
       currency: curOf(req),
@@ -368,7 +368,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       walkin_grain: req.books.walkin_grain,
       last_check: req.books.last_check || null,
       engines: booksEngines.status(),
-      year: { fiscal_year: fy, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
+      year: { fiscal_year: fiscalYear, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
     });
