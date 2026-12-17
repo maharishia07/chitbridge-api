@@ -317,6 +317,10 @@
   "CREDIT_CLAIMS_TOO_MANY": {
    "mark": "api-only",
    "why": "lib/books-credit-waits.js:311: needs more purchases waiting for their tax invoice in one close than MAX_CLAIMED; thousands of rows, not worth a seed"
+  },
+  "RETURN_FROM_RAIL": {
+   "mark": "not-an-error",
+   "why": "GET /returns: a deliberate coded 200 (an India shop reads its return from the rail; TOUR-FIX1, pinned by books-returns.test.cjs:199), never a refusal"
   }
  },
  "why_lint_max": 13
