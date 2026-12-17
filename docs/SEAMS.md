@@ -20,7 +20,7 @@ of file each thing is; this says what already does the job.
 | 157 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 155 | `list` | `cap-flag.js` |  |
 | 151 | `entry` | `books-store.js` |  |
-| 148 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 149 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 135 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 133 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 132 | `pack` | `books-store-packs.js` |  |
@@ -28,9 +28,9 @@ of file each thing is; this says what already does the job.
 | 129 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 126 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 120 | `next` | `dayopen.js` | the next thing to do — |
+| 116 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 115 | `again` | `signin-ui.js` |  |
-| 115 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 114 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 108 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 104 | `read` | `books-grant-asks.js` |  |
@@ -56,8 +56,8 @@ of file each thing is; this says what already does the job.
 | 83 | `failed` | `service.js` | what every catch answers: |
 | 82 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 81 | `record` | `access-events.js` |  |
+| 80 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 80 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
-| 79 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 78 | `body` | `books-acting.js` | a write's body: |
 | 78 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 77 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
@@ -82,8 +82,8 @@ of file each thing is; this says what already does the job.
 | 64 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 63 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 62 | `money` | `cart.js` |  |
+| 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 61 | `rate` | `convert.js` | A rate, with its evidence. |
-| 61 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 60 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 60 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 60 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
