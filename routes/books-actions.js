@@ -18,6 +18,7 @@ const ledger = require('../lib/books');
 const countrySetup = require('../lib/country-setup');
 const actions = require('../lib/books-action');
 const contract = require('../lib/books-actions-contract');
+const storeRight = require('../lib/right-store'); /* the ONE stale-page test (also the front of every firm write in middleware/books-grant) */
 const approval = require('../lib/books-approval'); /* SHOPBK-B: the shop's own Bookkeeper's held entries, the same queue */
 /* S36: the accept POSTS to the ledger, so it is a money write: one Idempotency-Key per attempt, a replay answers the FIRST answer (never a 409 on a post that succeeded) */
 const onceOnly = require('../middleware/idempotency').requireKey();
@@ -94,9 +95,8 @@ function ownerOnly(req, res, next) {
 }
 /** the open page's store must be the store the request is scoped to (the grant's, or the owner's own): a stale tab of another store is refused and nothing is stored */
 function rightStore(req, res, next) {
-  const carried = String((req.body && req.body.store_id) || '').toLowerCase();
-  if (carried === String(storeOf(req)).toLowerCase()) return next();
-  return problem(req, res, { status: 409, code: 'STORE_MISMATCH', detail: 'This page is open on another store than the one you are working in. Nothing was saved. Open the store again.', legacy: { error: 'This page is open on another store than the one you are working in. Nothing was saved. Open the store again.', message: 'This page is open on another store than the one you are working in. Nothing was saved. Open the store again.' } });
+  if (!storeRight.mismatch(req, storeOf(req), true)) return next();
+  return problem(req, res, storeRight.refusal());
 }
 /** the firm's person: the real caller (never the store's synthetic identity), the firm and the grant from the live look; `named` = a person's own sign-in (an actor of the firm), not the firm's owner sign-in */
 const firmActor = (req) => approval.firmActorOf(req); /* BB-P1-2: the ONE firm-person reader lives beside the proposing gate (lib/books-approval) */

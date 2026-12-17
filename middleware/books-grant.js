@@ -17,6 +17,7 @@
 const reqctx = require('../lib/reqctx');
 const grants = require('../lib/books-grant');
 const { problem } = require('../lib/problem');
+const storeRight = require('../lib/right-store');
 
 const HEADER = 'x-books-for';
 /** which of the member's two grants the request asks to work under: it picks the ROW, never what the row allows (that comes from the grant); absent means the auditor's, which can only read */
@@ -378,6 +379,9 @@ function firmWriteRefusal(req) {
   return walkInAdd(req) ? { code: 'BOOKS_FOR_NOT_HERE', words: registrationView.NO_CUSTOMER_WORDS } : null;
 }
 
+/** a write (any method but GET/HEAD) whose page says it is open on another store than the client X-Books-For names: the stale tab, the client switched under an open page (item 3). A write that carries no store id passes: the grant row decides the store, the id only proves the page is not stale */
+const staleWrite = (req) => !!req.headers[HEADER] && req.method !== 'GET' && req.method !== 'HEAD' && storeRight.mismatch(req, req.headers[HEADER], false);
+
 /** the refusals that need no look at the grant → { code, words } | null: a seat that may not open a client's books, a Reports seat past its three reports, the adviser's import (the owner's until slice 3). Also resolves the role the request works under (req.books_role). */
 async function refusalBeforeLook(req) {
   if (!mayUseGrant(req)) return { code: 'BOOKS_GRANT_NOT_FOR_YOU', words: notForYouWords() };
@@ -409,13 +413,15 @@ async function actOn(req, res, next) {
  * runs the hat gate over the synthetic identity), then the grant decides.
  */
 function frontOf(auth) {
-  return (req, res, next) => {
+  const front = (req, res, next) => {
     if (!req.headers[HEADER] || req.acting_for_grant) return next();
     auth(req, res, (err) => {
       if (err) return next(err);
       actOn(req, res, next).catch((failure) => answerFailure(req, res, failure));
     });
   };
+  const gate = (req, res, next) => (staleWrite(req) ? problem(req, res, storeRight.refusal()) : front(req, res, next)); /* a stale page is refused first: nothing is signed in, looked at or stored */
+  return Object.assign(gate, { addsStatuses: [409] }); /* the register reads a status a gate writes */
 }
 
 /** a request that names a client's books (X-Books-For) is for the books screens only: anywhere else the header would be ignored and the firm would act as ITSELF under a client banner, so it is refused, nothing done (ACC-176b) */
