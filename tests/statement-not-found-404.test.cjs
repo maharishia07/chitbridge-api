@@ -14,7 +14,7 @@ const FILE = '00000000-0000-4000-8000-000000000001';
   let thrown = null;
   const db = { async query(sql) { if (/FROM bank_statement_file/.test(sql)) return { rows: [] }; throw new Error('unexpected: ' + sql.slice(0, 60)); } };
   require('../lib/schema').hasColumn = async () => true;
-  try { await Undo.fileColumn(db, 'e1', { file_id: FILE, source_ref: 'bank:abcdef0123456789abcdef01-1' }, []); } catch (error) { thrown = error; }
+  try { await Undo.fileColumn(db, 'e1', { file_id: FILE, source_ref: 'manual:bank:abc:1' }, []); } catch (error) { thrown = error; }
   assert.ok(thrown && thrown.code === 'STATEMENT_NOT_FOUND', 'the raise site is unchanged: ' + (thrown && thrown.message));
   const answer = Contract.refusalOf(thrown, { id: 'r1' });
   assert.strictEqual(answer.status, 404, 'answers 404, not 422');
