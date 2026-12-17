@@ -28,10 +28,10 @@ t('the same words answered into two ledgers stay two rows (the device judges the
   ]);
   assert.strictEqual(rows.length, 3);
 });
-t('an empty narration gives no row, and no tax kind is carried', () => {
+t('an empty narration gives no row, and a row with no tax line carries no rate (bank P1: the rate is the tax line of the same entries, never a kind guessed)', () => {
   const rows = A.rowsOf([{ narration: 'Bank statement 3 Nov 2026: ', account_code: '6350', side: 'out', n: 1 }]);
   assert.strictEqual(rows.length, 0);
-  assert.ok(!/tax/i.test(JSON.stringify(A.rowsOf([{ narration: 'X', account_code: '6350', side: 'out', n: 1, last_date: '2026-11-01' }]))));
+  assert.strictEqual(A.rowsOf([{ narration: 'X', account_code: '6350', side: 'out', n: 1, last_date: '2026-11-01' }])[0].tax_rate, null);
 });
 t('the read is one shop and one bank account, unreversed, on active expense or income ledgers only', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'bank-answers.js'), 'utf8');
