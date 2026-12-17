@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 // @type: unit
 /**
  * tests/firmseat-wrong-statement.test.cjs — REQ-FIRM-SEAT-WRONG-DOCUMENT slice 1 (T6/T7): an accountant who works many clients' books cannot load client A's bank statement into client B's book.
@@ -130,7 +131,7 @@ const refused = (err) => err.statementBox === true && err.code === 'ACCOUNT_NOT_
     void was;
   });
 
-  await t('the vault reader: only a bank section's account-tagged rows count, each last four once, never a full number', async () => {
+  await t('the vault reader: only the account-tagged rows of a bank section count, each last four once, never a full number', async () => {
     const vault = { sections: [{ type: 'bank', rows: [{ tag: 'account_no', value: '062-000 1111' }, { tag: 'account_no', value: '9991111' }, { tag: 'ifsc', value: 'ABCD0001234' }, { value: 'untagged 5555' }] }, { type: 'identity', rows: [{ tag: 'account_no', value: '7777' }] }] };
     assert.deepStrictEqual(Held.heldOf(vault), [{ tail: '1111' }]);
     assert.deepStrictEqual(Held.heldOf(null), []);
@@ -149,5 +150,5 @@ const refused = (err) => err.statementBox === true && err.code === 'ACCOUNT_NOT_
   });
 
   console.log(fail ? '\n' + fail + ' FAILED' : '\nall ok');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
