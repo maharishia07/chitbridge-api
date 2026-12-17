@@ -13,7 +13,7 @@
  * It goes red when: readPostedPurchases is unwired · the creditors skip is lost · a GST row is put back a second time · the gross-profit rows are tagged by a second helper.
  */
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const Store = require('../lib/books-store'), MovedIn = require('../lib/books-movedin-tax'), AU = require('../lib/reg-au');
+const Store = require('../lib/books-store'), MovedIn = require('../lib/books-movedin-tax'), AU = require('../lib/reg-au').previous.find((pack) => pack.version === '1.0.12') /* AU 1.0.12 as released: the gst_line row, exclusive before 1 Oct 2026; 1.0.13 reads GST-free by code (g11-gst-free-1217.test.cjs) */;
 let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
 const GROUP = (key) => require('../lib/books-engines').groupCode(AU.groups.find((item) => item.code === key));
@@ -52,6 +52,11 @@ const run = async (pack, period, start, cash, moved, posted) => {
   eq([only.out, only.labels.G11], [null, 70000], 'no moved-in entry: no moved_in block, the posted purchases are still read (G11 400 + 300)');
   const before = await run(AU, '2025-Q2', '2025-04-01', false, [], POSTED);
   eq([before.asked, before.labels.G11], [0, 0], 'a period before the pack row (Apr-Jun 2025): the posted reader is not asked, read as before');
+  /* the CURRENT pack (AU 1.0.13) stays guarded: N1 alone (rent 400.00 + GST 40.00) reads G11 400.00 GST-exclusive under 1.0.12 and 440.00 GST-inclusive under 1.0.13; G10 0; 1B 40.00 */
+  const CURRENT = require('../lib/reg-au'), N1 = POSTED.filter((line) => line.entry_id === 'N1');
+  const old = await run(AU, '2026-Q1', '2026-07-01', false, [], N1), now = await run(CURRENT, '2026-Q1', '2026-07-01', false, [], N1);
+  eq([CURRENT.version, old.labels.G11, old.labels.G10, old.labels['1B']], ['1.0.13', 40000, 0, 4000], 'AU 1.0.12 as released: G11 400.00 exclusive, G10 0, 1B 40.00');
+  eq([now.labels.G11, now.labels.G10, now.labels['1B']], [44000, 0, 4000], 'AU 1.0.13: G11 440.00 inclusive (400.00 + 40.00), G10 0, 1B 40.00');
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-movedin-tax.js'), 'utf8');
   assert.ok(/readPostedPurchases\(state, posted, cash\)/.test(src) && /putPurchasesBack\(\{ \.\.\.state/.test(src), 'the posted reader runs the ONE purchase reader'); n++;
   // BIZ-new-4: the P&L route and the Overview tag the gross-profit rows through ONE helper

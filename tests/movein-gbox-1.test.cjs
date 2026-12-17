@@ -16,7 +16,7 @@
 const assert = require('assert');
 const Store = require('../lib/books-store');
 const MovedIn = require('../lib/books-movedin-tax');
-const AU = require('../lib/reg-au');
+const AU = require('../lib/reg-au').previous.find((pack) => pack.version === '1.0.12') /* AU 1.0.12 as released: the gst_line row, exclusive before 1 Oct 2026; 1.0.13 reads GST-free by code (g11-gst-free-1217.test.cjs) */;
 let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
 const GROUP = (key) => require('../lib/books-engines').groupCode(AU.groups.find((item) => item.code === key)); // the code a real AU chart holds the group under (G1000), never the pack's key

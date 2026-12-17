@@ -66,7 +66,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   r = await q('GET', '/returns?period=2026-Q2');
   ok('Q2 (Oct-Dec): 1A = 20.00, the basis line is there too', box(r, '1A').amount_minor === 2000 && r.body.notes[0] === BASIS, JSON.stringify([box(r, '1A'), r.body.notes]));
   r = await q('GET', '/returns?period=2026-Q1&simpler=0');
-  ok('the full BAS (G2 G3 G10 G11) says the basis first, then the G10 / G11 basis', r.body.notes[0] === BASIS && r.body.notes.some((n) => /GST-exclusive/.test(n)), JSON.stringify(r.body.notes));
+  ok('the full BAS (G2 G3 G10 G11) says the basis first, then the G10 / G11 basis', r.body.notes[0] === BASIS && r.body.notes.some((n) => /GST-inclusive/.test(n)), JSON.stringify(r.body.notes)); /* AU 1.0.13: G10 / G11 are GST-inclusive in every period */
 
   WHO = owner(AE, 'Deira Stores');
   await X.store.saveSetting(X.db, AE, { enabled: false, country: 'AE' });
