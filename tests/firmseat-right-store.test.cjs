@@ -5,6 +5,7 @@
  *
  * OWNS      the proof that the stale-page test (lib/right-store) sits in front of every write a firm seat makes into a client's books: statement files, marks, sign-off, events, payments, undo, re-open, evidence.
  *           Refused 409 STORE_MISMATCH in the one error shape, BEFORE the grant look (no look, no transaction, no write). The same request carrying B's id (or no id) still reaches the look.
+ * Run: node tests/firmseat-right-store.test.cjs · MIN unit-per-rule · refusal-path · fail-closed (a stale page is refused, never passed on; where the id is required, none carried is refused too)
  * CALLED BY CI (unit). No database; the grant store is stubbed and counts the looks. CARD 04-network/ACC-176-AUDITOR-GRANT
  */
 'use strict';
@@ -68,13 +69,24 @@ const t = async (name, fn) => { try { looks = 0; await fn(); pass++; console.log
     await drive('POST', '/bank/statement-files', {});
     assert.strictEqual(looks, 1);
   });
+  await t('the owner on their own books (no X-Books-For) carrying a store_id is not this door', async () => {
+    const out = await drive('POST', '/events', { 'x-books-for': '' }, { store_id: BOOK_A });
+    assert.ok(!out.status || out.status !== 409);
+  });
   await t('a READ with a stale id is not this door (GET passes to the look)', async () => {
     await drive('GET', '/bank/log', { 'x-books-store': BOOK_A });
     assert.strictEqual(looks, 1);
+  });
+  await t('fail closed: where the id is required (books-actions), none carried is refused; a wrong one is refused; the right one passes', async () => {
+    const rs = require(path.join(API, 'lib', 'right-store.js'));
+    assert.strictEqual(rs.mismatch({ headers: {}, body: {} }, BOOK_B, true), true);
+    assert.strictEqual(rs.mismatch({ headers: {}, body: { store_id: BOOK_A } }, BOOK_B, true), true);
+    assert.strictEqual(rs.mismatch({ headers: {}, body: { store_id: BOOK_B } }, BOOK_B, true), false);
+    assert.strictEqual(rs.refusal().status, 409);
   });
   await t('the code is in the register (one error shape)', async () => {
     assert.ok(registry.has('STORE_MISMATCH'));
   });
   console.log(`\n${pass} passed, ${fail} failed`);
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
