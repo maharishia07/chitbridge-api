@@ -51,11 +51,13 @@ const t = async (name, fn) => { try { looks = 0; await fn(); pass++; console.log
       assert.strictEqual(looks, 0, 'no look, so no log row and no transaction');
     });
   }
-  await t('the body store_id counts too (books-actions carries it there)', async () => {
-    const out = await drive('POST', '/events', {}, { store_id: BOOK_A });
-    assert.strictEqual(out.status, 409);
-    assert.strictEqual(out.body.code, 'STORE_MISMATCH');
-    assert.strictEqual(looks, 0);
+  await t('a body store_id is NOT this door on a books write (only books-actions carries one): it reaches the look', async () => {
+    await drive('POST', '/events', {}, { store_id: BOOK_A });
+    assert.strictEqual(looks, 1);
+  });
+  await t('no books contract but books-actions names a store_id body key (so the body fallback can never refuse another meaning)', async () => {
+    const holders = ['books-contract', 'books-grants-contract', 'books-may-contract', 'books-actions-contract'].filter((name) => /["']store_id["']/.test(JSON.stringify(require(path.join(API, 'lib', name + '.js')).OPERATIONS || {}, (k, v) => (typeof v === 'function' ? undefined : v))));
+    assert.deepStrictEqual(holders, ['books-actions-contract']);
   });
   await t('case and spaces in the id do not slip past', async () => {
     const out = await drive('POST', '/bank/marks', { 'x-books-store': ' ' + BOOK_A.toUpperCase() + ' ' });

@@ -420,7 +420,8 @@ function frontOf(auth) {
       actOn(req, res, next).catch((failure) => answerFailure(req, res, failure));
     });
   };
-  return (req, res, next) => (staleWrite(req) ? problem(req, res, storeRight.refusal()) : front(req, res, next)); /* a stale page is refused first: nothing is signed in, looked at or stored */
+  const gate = (req, res, next) => (staleWrite(req) ? problem(req, res, storeRight.refusal()) : front(req, res, next)); /* a stale page is refused first: nothing is signed in, looked at or stored */
+  return Object.assign(gate, { addsStatuses: [409] }); /* the register reads a status a gate writes */
 }
 
 /** a request that names a client's books (X-Books-For) is for the books screens only: anywhere else the header would be ignored and the firm would act as ITSELF under a client banner, so it is refused, nothing done (ACC-176b) */
