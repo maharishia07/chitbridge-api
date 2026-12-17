@@ -35962,7 +35962,7 @@
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
    "line": 152,
-   "hash": "ae9e177433a85913",
+   "hash": "1da81ec58979310f",
    "does": "Nothing in -> we list every device signed in to the shop with who used it and how many live sessions it holds -> the device list (owner only).",
    "errors": {
     "count": 0,
@@ -36061,7 +36061,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-03 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "signed_off_by_date": "cb-api 2026-12-16 PR#1882 RE-SIGN (hash ae9e177433a85913 -> 1da81ec58979310f): read git diff origin/develop...HEAD of routes/signin.js for this route. The only change in the handler is the arrow parameter d renamed entry, used at every place inside the one map; same keys, same values, same statuses and codes, validation chain and OpenAPI operation unchanged; 13 machine columns true on the head register, stage2. The tool left it to a person only because the rename sits in an arrow parameter.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -83000,7 +83000,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 1007,
+   "line": 1004,
    "hash": "662e39b351cedc07",
    "does": "A mobile, e-mail or User ID typed at sign-in, no sign-in needed -> we find the account and send the first code (a new e-mail is not registered here but at /api/entities/register) -> a plain answer that never reveals who exists.",
    "errors": {
@@ -83258,7 +83258,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 1011,
+   "line": 1008,
    "hash": "28d6e47cf43821c0",
    "does": "A new 4-digit PIN and its repeat in -> we save it for the signed-in co-assist so later sign-ins use it, refusing owners -> a confirmation.",
    "errors": {
@@ -84039,7 +84039,7 @@
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
    "line": 83,
-   "hash": "46c497ea4cc3c2bd",
+   "hash": "838cbfa4abb47c30",
    "does": "A signed-in token and device id in -> we give the session a fresh expiry, opening a listed session for an old token -> a new token and its expiry.",
    "errors": {
     "count": 0,
@@ -84137,7 +84137,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-21 PR#1394 batch 1128 re-sign, diff origin/main...HEAD read per route (handler, chain, operation), 13 machine columns true, stage2: the old token iat starts the absolute-life clock; SESSION_EXPIRED 401 (registered, declared) also on absolute life; same keys.",
+    "signed_off_by_date": "cb-api 2026-12-16 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -84299,7 +84299,7 @@
    "owner_area": "signin",
    "owner_agent": "cb-security",
    "file": "routes/signin.js",
-   "line": 1009,
+   "line": 1006,
    "hash": "6642f0a8121dcc9c",
    "does": "The code or PIN typed with the account id, no sign-in needed -> we check it, open the shop's account if first time and start a session -> a session token or a refusal.",
    "errors": {
