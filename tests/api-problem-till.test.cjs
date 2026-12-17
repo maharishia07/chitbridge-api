@@ -346,8 +346,7 @@ const EXTRAS = [
   X('shop-no-country', 'POST /api/till/shop', 400, { body: { gstin: '29AAAAA0000A1Z5' } }),
   X('shop-bad-gstin-in', 'POST /api/till/shop', 400, { body: { gstin: 'not a gstin' }, patch: [PARTY('IN')] }),
   X('shop-bad-gstin-checksum', 'POST /api/till/shop', 400, { body: { gstin: '29AAAAA0000A1Z0' }, patch: [PARTY('IN')] }),
-  X('shop-bad-tax-id-abroad', 'POST /api/till/shop', 400, { body: { gstin: '1' }, patch: [PARTY('AU')] }),
-  X('shop-other-number', 'POST /api/till/shop', 422, { body: { gstin: '29AAAAA0000A1Z5' }, patch: [PARTY('IN'), ['lib/tax-number-home.js', 'sendsOtherNumber', async () => true]] }), /* ABN-HOME: the number has one home, Country setup */
+  X('shop-bad-tax-id-abroad', 'POST /api/till/shop', 400, { body: { gstin: '1' }, patch: [PARTY('AU')] }), X('shop-other-number', 'POST /api/till/shop', 422, { body: { gstin: '29AAAAA0000A1Z5' }, patch: [PARTY('IN'), ['lib/tax-number-home.js', 'sendsOtherNumber', async () => true]] }),
   X('shop-write-breaks', 'POST /api/till/shop', 500, { body: { phone: '9876543210' }, patch: [['lib/profile.js', 'applyProfileMap', throwsLater]] }),
   X('catalogue-not-empty', 'POST /api/till/catalogue', 409, { body: { blueprint: 'veg' }, patch: [['lib/catalogue-write.js', 'countItems', async () => 3]] }),
   X('catalogue-no-valid-rows', 'POST /api/till/catalogue', 400, { body: { products: [{ colour: 'red' }] } }),
