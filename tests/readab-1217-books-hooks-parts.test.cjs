@@ -71,8 +71,8 @@ const ENTITY = '11111111-1111-1111-1111-111111111111';
   check('with the books unread a withdrawn chit answers off, not a guess', off && off.off === true);
 
   console.log(fail ? 'FAIL ' + fail + ' (' + pass + ' passed)' : 'PASS ' + pass + ' checks');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })().catch((error) => {
   console.log('CRASH ' + (error && error.stack));
-  process.exit(1);
+  process.exitCode = 1;
 });
