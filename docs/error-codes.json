@@ -1901,7 +1901,8 @@
    "since": "2026-12-17",
    "raised_by": [
     "POST /api/books/bank/statement-files"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BANK_FIGURES_DONT_ADD",
@@ -4154,7 +4155,8 @@
    "since": "2026-12-16",
    "raised_by": [
     "POST /api/books/move-in/import"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_START_OPENING",
@@ -7748,7 +7750,8 @@
    "raised_by": [
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "DUPLICATE_PARTY",
@@ -8944,7 +8947,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "FX_RATE_OF_DAY",
@@ -12032,7 +12036,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "MONEY_CURRENCY_MISMATCH",
@@ -12122,7 +12127,8 @@
     "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "MONEY_CURRENCY_UNKNOWN",
@@ -15811,7 +15817,8 @@
     "POST /api/till/reward/claim",
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
-   ]
+   ],
+   "mark": "dead"
   },
   {
    "code": "PRICE_MOVED",
@@ -17011,7 +17018,7 @@
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ],
-   "mark": "middleware"
+   "mark": "api-only"
   },
   {
    "code": "REQUEST_TIMEOUT",
@@ -18699,7 +18706,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/payment"
-   ]
+   ],
+   "mark": "dead"
   },
   {
    "code": "SWITCHED_OFF",
@@ -19390,7 +19398,8 @@
    "since": "2026-12-17",
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "UNDO_ENTRY_FROM_CHIT",
