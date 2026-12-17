@@ -1051,8 +1051,8 @@
    "junk_fuzz": true
   },
   "GET /api/network/asks": {
-   "bfla_role_check": true,
-   "output_allowlist": true
+   "output_allowlist": true,
+   "bfla_role_check": true
   },
   "GET /api/network/entities/:id/connections": {
    "junk_fuzz": true,
@@ -1070,7 +1070,8 @@
    "output_allowlist": true
   },
   "GET /api/network/firm-invites": {
-   "output_allowlist": true
+   "output_allowlist": true,
+   "bfla_role_check": true
   },
   "GET /api/network/place": {
    "output_allowlist_basis": "recordings",
@@ -2507,43 +2508,43 @@
   "POST /api/network/connections": {
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true,
-   "bfla_role_check": true,
-   "output_allowlist": true
+   "output_allowlist": true,
+   "bfla_role_check": true
   },
   "POST /api/network/connections/:id/approve": {
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true,
-   "bfla_role_check": true,
    "output_allowlist": true,
-   "foreign_id_404": true
+   "foreign_id_404": true,
+   "bfla_role_check": true
   },
   "POST /api/network/connections/:id/decline": {
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true,
-   "bfla_role_check": true,
    "output_allowlist": true,
-   "foreign_id_404": true
+   "foreign_id_404": true,
+   "bfla_role_check": true
   },
   "POST /api/network/connections/:id/disconnect": {
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true,
-   "bfla_role_check": true,
    "output_allowlist": true,
-   "foreign_id_404": true
+   "foreign_id_404": true,
+   "bfla_role_check": true
   },
   "POST /api/network/connections/:id/resume": {
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true,
-   "bfla_role_check": true,
    "output_allowlist": true,
-   "foreign_id_404": true
+   "foreign_id_404": true,
+   "bfla_role_check": true
   },
   "POST /api/network/connections/:id/suspend": {
    "output_allowlist_basis": "recordings",
    "junk_fuzz": true,
-   "bfla_role_check": true,
    "output_allowlist": true,
-   "foreign_id_404": true
+   "foreign_id_404": true,
+   "bfla_role_check": true
   },
   "POST /api/network/entities": {
    "output_allowlist_basis": "recordings",
@@ -2557,11 +2558,12 @@
    "foreign_id_404": true
   },
   "POST /api/network/firm-invites": {
-   "bfla_role_check": true,
-   "output_allowlist": true
+   "output_allowlist": true,
+   "bfla_role_check": true
   },
   "POST /api/network/firm-invites/:id/cancel": {
-   "output_allowlist": true
+   "output_allowlist": true,
+   "bfla_role_check": true
   },
   "POST /api/notifications/dismiss": {
    "junk_fuzz": true,
