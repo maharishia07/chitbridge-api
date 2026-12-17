@@ -72,5 +72,5 @@ const saidAsync = async (fn) => { try { await fn(); } catch (err) { return err; 
   assert.strictEqual(answers[2].status, 404, 'the dry run: a bad id is 404');
   await mounted.dry({ params: { file_id: ID } }, { json: (out) => answers.push({ never: out }) });
   assert.deepStrictEqual([answers[3].status, answers[3].code], [503, 'BOOKS_NOT_MIGRATED'], 'the dry run before b942: 503 in words');
-  console.log('bank-statement-undo ok');
+  console.log('bank-statement-undo ok · 26 checks');
 })().catch((err) => { console.error('bank-statement-undo FAILED', err); process.exitCode = 1; });

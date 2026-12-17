@@ -5646,9 +5646,11 @@
     "GET /api/books/bank/statements/:file_id/undo": {
       "file": "books.js",
       "trips": 14,
-      "wire": null,
-      "fired": false,
-      "why": "hand count by reading the path (ONE transaction, read-only): the b942 and statement-box probes (cached), the file row, the live entries, the unlinked list, the signed-month check for the file and ONE for every entry day, one lock test per month (the year read), the held-approval probe and read, the reverse guards (bills, loans, parks), the settled read; no lock, no write; live measure on a SIT box pending"
+      "wire": 14,
+      "fired": true,
+      "status": 422,
+      "registered_only": true,
+      "floor_is_cost": "hand count by reading the path (ONE transaction, read-only): the file row, the live entries, the unlinked list, the signed-month checks, the held-approval probe, the reverse guards, the settled read; the stub answers a 4xx floor; the CI realstack run prints the measured happy path (TRIPS line)"
     },
     "POST /api/books/bank/statements/:seq/reopen": {
       "file": "books.js",
@@ -6003,6 +6005,15 @@
         "pr": "web #884: the Suspense ledger shows its aged list (books-suspense-list.js)",
         "since": "2026-11-29"
       }
+    },
+    "POST /api/books/bank/statements/:file_id/undo": {
+      "file": "books.js",
+      "trips": 40,
+      "wire": 40,
+      "fired": true,
+      "status": 422,
+      "registered_only": true,
+      "floor_is_cost": "hand ceiling by reading the path for a three-entry statement (the lock, the live set, the pre-flight reads, then about 8 statements per reversal, one event row); the stub answers a 4xx floor; the CI realstack run prints the measured happy path (TRIPS line)"
     }
   }
 }

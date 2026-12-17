@@ -51,6 +51,8 @@ const BANK_RECORD = [
   X('undo-statement-before-migration', 'POST /api/books/bank/statements/:file_id/undo', 503, { url: UNDO_URL, body: UNDO_BODY }), /* the real lib: no column in the stand-in database */
   X('undo-dry-run-read', 'GET /api/books/bank/statements/:file_id/undo', 200, { url: UNDO_URL, inWorlds: UNDO_READY, patch: { undo: { dryRun: async () => ({ live: [{ entry_id: PARTY, entry_no: 'JV-1', date: DAY, total_minor: 2500, narration: 'Bank charge' }], not_linked: [{ entry_no: 'JV-3', why: 'before_undo' }], may: true, why: null }) } } }),
   X('undo-dry-run-unknown', 'GET /api/books/bank/statements/:file_id/undo', 404, { url: UNDO_URL, inWorlds: UNDO_READY }),
+  X('undo-statement-fails', 'POST /api/books/bank/statements/:file_id/undo', 500, { url: UNDO_URL, body: UNDO_BODY, patch: { undo: { undo: async () => { throw new Error('relation "x" does not exist -- SELECT secret FROM vault'); } } } }), /* a fault nobody named answers 500 INTERNAL and says nothing of its cause */
+  X('undo-dry-run-fails', 'GET /api/books/bank/statements/:file_id/undo', 500, { url: UNDO_URL, patch: { undo: { dryRun: async () => { throw new Error('relation "x" does not exist -- SELECT secret FROM vault'); } } } }),
   X('undo-dry-run-before-migration', 'GET /api/books/bank/statements/:file_id/undo', 503, { url: UNDO_URL }),
   X('bank-log-date-not-a-day', 'GET /api/books/bank/log', 400, { url: MOUNT + '/bank/log?account=1510&from=not-a-day', patch: { brl: { accountIn: () => BANK_ACCOUNT } } })
 ];

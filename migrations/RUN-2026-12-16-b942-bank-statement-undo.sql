@@ -23,7 +23,7 @@ ALTER TABLE journal_entry ADD COLUMN IF NOT EXISTS file_id uuid;
 ALTER TABLE journal_entry DROP CONSTRAINT IF EXISTS journal_entry_file_id_fkey;
 ALTER TABLE journal_entry ADD CONSTRAINT journal_entry_file_id_fkey FOREIGN KEY (file_id) REFERENCES bank_statement_file (id);
 -- WHY: the undo reads "every live entry of this file" by (entity_id, file_id); most entries have none, so the index holds only the linked ones
-CREATE INDEX IF NOT EXISTS journal_entry_file_idx ON journal_entry (entity_id, file_id) WHERE file_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS journal_entry_file_idx ON journal_entry (file_id, entity_id) WHERE file_id IS NOT NULL;
 COMMENT ON COLUMN journal_entry.file_id IS 'b942: the kept bank statement file this entry was posted from (null for every entry made before b942 and for entries not posted from a file); an undo of the file reverses exactly these';
 
 ALTER TABLE bank_statement_file_event DROP CONSTRAINT IF EXISTS bank_statement_file_event_event_check;

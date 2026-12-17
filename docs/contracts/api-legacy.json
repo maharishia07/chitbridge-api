@@ -80601,6 +80601,28 @@
       "hint": "The owner can switch it on.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "No such statement.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "No such statement.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test"
+     }
     }
    ]
   },
@@ -80712,6 +80734,102 @@
       "detail": "This shop has not switched the ledger on.",
       "hint": "The owner can switch it on.",
       "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "bad-id",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "entry_ids",
+      "errors": [
+       {
+        "field": "entry_ids",
+        "code": "MISSING_FIELD",
+        "detail": "entry_ids is needed."
+       },
+       {
+        "field": "reason",
+        "code": "MISSING_FIELD",
+        "detail": "reason is needed."
+       }
+      ]
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "entry_ids",
+      "errors": [
+       {
+        "field": "entry_ids",
+        "code": "MISSING_FIELD",
+        "detail": "entry_ids is needed."
+       },
+       {
+        "field": "reason",
+        "code": "MISSING_FIELD",
+        "detail": "reason is needed."
+       }
+      ]
+     }
+    },
+    {
+     "scenario": "nothing-found",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "entry_ids",
+      "errors": [
+       {
+        "field": "entry_ids",
+        "code": "MISSING_FIELD",
+        "detail": "entry_ids is needed."
+       },
+       {
+        "field": "reason",
+        "code": "MISSING_FIELD",
+        "detail": "reason is needed."
+       }
+      ]
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/invalid_input",
+      "title": "Input not valid",
+      "status": 422,
+      "code": "INVALID_INPUT",
+      "detail": "Some of what was sent is missing or not valid.",
+      "hint": "Fix the fields listed and send it again.",
+      "request_id": "req-test",
+      "field": "entry_ids",
+      "errors": [
+       {
+        "field": "entry_ids",
+        "code": "MISSING_FIELD",
+        "detail": "entry_ids is needed."
+       },
+       {
+        "field": "reason",
+        "code": "MISSING_FIELD",
+        "detail": "reason is needed."
+       }
+      ]
      }
     }
    ]
