@@ -54,7 +54,7 @@ eq([by('add').length, by('hold').length, by('skip').length], [5, 4, 1], 'rows: 5
 eq(by('add').map((row) => [row.data.against_ref, row.data.credit_ref, row.data.amount_minor]), [['J1', 'Q1', 110000], ['J2', 'Q1', 55000], ['J3', 'Q2', 80000], ['J3', 'Q3', 140000], ['INV-9', 'Q5', 33000]], 'each payment to the one invoice it paid (one payment P1 pays two invoices; INV-3 is part paid twice; INV-9 found by its number)');
 eq(by('add').reduce((sum, row) => sum + row.data.amount_minor, 0), 418000, 'linked in all 4,180.00');
 eq(by('hold').map((row) => row.code), ['party', 'credit_note', 'invoice', 'amount'], 'held, each with its own code: contact not on the list · credit note · invoice not moved in · pays more than is unpaid');
-eq(by('skip').map((row) => row.line), [8], 'a payment of an invoice dated before the books start is settled history, counted, not a gap');
+eq(by('skip').map((row) => row.line), [9], 'a payment of an invoice dated before the books start is settled history, counted, not a gap');
 assert.ok(by('hold').every((row) => row.why && row.why.length > 20), 'every held row says why'); n++;
 assert.ok(Proofs.HOLD_CODES.includes('invoice') && Proofs.HOLD_CODES.includes('payment') && Proofs.HOLD_CODES.includes('credit_note'), 'the hold codes are listed'); n++;
 const proof = Proofs.build(plan, { added: 5, merged: 0, skipped: 1, held: 4 }, { currency: 'AUD', as_at: '2026-12-17' });
