@@ -134,6 +134,10 @@ const journal = (no, expense, amount, code, bankCode) => `2026-08-${String(10 + 
     assert.ok(!/tax_code/.test(before.sql) && before.args.length === 24, 'the api runs on a database without b945');
     } finally { require.cache[storeKey] = rigStore; }
   });
+  await ta('T14 a reversal keeps the line\'s tax_code (the swapped lines carry it)', () => {
+    const swapped = require('../lib/books-reversal-date').swappedLines({ lines: [{ account_id: 'a1', dr_minor: '500', cr_minor: '0', tax_code: 'gst_free', tax_rate: '0' }] }, { byId: new Map() });
+    same([swapped[0].tax_code, swapped[0].cr_minor, swapped[0].tax_rate], ['gst_free', 500, '0']);
+  });
   await ta('fail-closed stamp helper: a code that does not look like a code is dropped; each named line is used once, by ledger code and amounts', () => {
     const lines = [{ code: '400', dr_minor: 100, cr_minor: 0 }, { code: '400', dr_minor: 100, cr_minor: 0 }];
     Stamp.within([{ code: '400', dr_minor: 100, cr_minor: 0, tax_code: 'gst_free' }, { code: '400', dr_minor: 100, cr_minor: 0, tax_code: 'bad code!' }], () => Stamp.stamp(lines));
