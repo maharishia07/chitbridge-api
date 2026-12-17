@@ -1393,44 +1393,6 @@ router.get('/bank/statement-files/:id/file', auth, noKey, on, ...checked('GET /b
     statementFail(req, res, err);
   }
 });
-/** PATCH /payments/:id inside its transaction: link or unlink the advice → { status, … } the route answers with (a refusal in words, or 200 and the advice's state) */
-async function setAdviceOf(db, req, { entity: e, id, chit, shared }) {
-  const payment = await S.payment(db, e, id);
-  if (!payment) return { status: 404, error: 'Not found', words: 'No such payment.' };
-  const ready = await S.adviceReady(db, e);
-  if (!ready) return { status: 503, code: 'BOOKS_NOT_MIGRATED', words: B.adviceMay({ level: 'editor', ready: false }).send_advice.say };
-  const advice = await B.adviceFor(db, e, payment, { level: levelOf(req), me: await meName(req, db, e), names: await partyNames(db, e), ready });
-  const refused = adviceRefusal(advice, chit ? advice.may.send_advice : advice.may.share_advice, chit);
-  if (refused) return refused;
-  return await saveAdvice(db, e, id, { chit, shared });
-}
-/** the §4.3 refusals of a link: a DIFFERENT chit on a payment that sent one (409), or what the read paints as not allowed; null when it may go on (the same chit again is a replay, 200) */
-function adviceRefusal(advice, mayShare, chit) {
-  if (chit && mayShare.why === 'already_sent' && advice.advice.chit_id && advice.advice.chit_id !== chit)
-    return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: advice.advice.chit_id };
-  if (!mayShare.ok && !(chit && mayShare.why === 'already_sent' && advice.advice.chit_id === chit))
-    return { status: /^(read_only|comment_only)$/.test(mayShare.why) ? 403 : 409, code: mayShare.why.toUpperCase(), why: mayShare.why, words: mayShare.say };
-  return null;
-}
-/** the advice written on the payment → the 200 answer with its state, or the 404 / 409 the store found */
-async function saveAdvice(db, e, id, { chit, shared }) {
-  const saved = await S.setAdvice(db, e, id, { advice_chit_id: chit, advice_shared_at: shared });
-  if (!saved) return { status: 404, error: 'Not found', words: 'No such payment.' };
-  if (saved.conflict) return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: saved.advice_chit_id };
-  const adviceState = saved.advice_chit_id ? (await S.adviceStates(db, e, [saved.advice_chit_id]))[saved.advice_chit_id] : null;
-  return {
-    status: 200,
-    body: {
-      ok: true,
-      payment_id: id,
-      advice: {
-        chit_id: saved.advice_chit_id || null,
-        state: B.adviceState(saved, adviceState),
-        shared_at: saved.advice_shared_at ? new Date(saved.advice_shared_at).toISOString() : null
-      }
-    }
-  };
-}
 /**
  * PATCH /payments/:id { advice_chit_id? | advice_shared_at?: true | ISO } (M30, SPEC §4.3) — a merge-patch of the NAMED fields only, after the chit was sent
  *   (advice_chit_id) or the words were shared off-rail (advice_shared_at). → { ok, payment_id, advice: { chit_id, state, shared_at } }
@@ -1450,12 +1412,40 @@ router.patch('/payments/:id', auth, noKey, onceOnly, on, ...checked('PATCH /paym
     let shared = null;
     if (payload.advice_shared_at === true) shared = CLOCK.now().toISOString();
     else if (payload.advice_shared_at != null) {
-      const sharedAtMs = Date.parse(String(payload.advice_shared_at));
-      if (!Number.isFinite(sharedAtMs)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'When was it shared?', 'When was it shared?');
-      shared = new Date(sharedAtMs).toISOString();
+      const t = Date.parse(String(payload.advice_shared_at));
+      if (!Number.isFinite(t)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'When was it shared?', 'When was it shared?');
+      shared = new Date(t).toISOString();
     }
     if (!chit && !shared) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Nothing to change.', 'Nothing to change — advice_chit_id or advice_shared_at.');
-    const out = await withEntity(e, (db) => setAdviceOf(db, req, { entity: e, id, chit, shared }));
+    const out = await withEntity(e, async (h) => {
+      const p = await S.payment(h, e, id);
+      if (!p) return { status: 404, error: 'Not found', words: 'No such payment.' };
+      const ready = await S.adviceReady(h, e);
+      if (!ready) return { status: 503, code: 'BOOKS_NOT_MIGRATED', words: B.adviceMay({ level: 'editor', ready: false }).send_advice.say };
+      const a = await B.adviceFor(h, e, p, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready });
+      const v = chit ? a.may.send_advice : a.may.share_advice;
+      /* the same chit again is a replay (200), not a refusal; a DIFFERENT chit on a payment that sent one is the §4.3 409 */
+      if (chit && v.why === 'already_sent' && a.advice.chit_id && a.advice.chit_id !== chit)
+        return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: a.advice.chit_id };
+      if (!v.ok && !(chit && v.why === 'already_sent' && a.advice.chit_id === chit))
+        return { status: /^(read_only|comment_only)$/.test(v.why) ? 403 : 409, code: v.why.toUpperCase(), why: v.why, words: v.say };
+      const r = await S.setAdvice(h, e, id, { advice_chit_id: chit, advice_shared_at: shared });
+      if (!r) return { status: 404, error: 'Not found', words: 'No such payment.' };
+      if (r.conflict) return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: r.advice_chit_id };
+      const cs = r.advice_chit_id ? (await S.adviceStates(h, e, [r.advice_chit_id]))[r.advice_chit_id] : null;
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          payment_id: id,
+          advice: {
+            chit_id: r.advice_chit_id || null,
+            state: B.adviceState(r, cs),
+            shared_at: r.advice_shared_at ? new Date(r.advice_shared_at).toISOString() : null
+          }
+        }
+      };
+    });
     if (out.status !== 200) {
       /* the old body, key for key: error, message, and the code, why and advice_chit_id only when there is one */
       const legacy = Object.assign({ error: out.error || out.words, message: out.words }, out.why ? { why: out.why } : {}, out.advice_chit_id ? { advice_chit_id: out.advice_chit_id } : {});
@@ -1816,14 +1806,14 @@ router.post('/opening', auth, ownerOrAccountant, openingGate, on, ...checked('PO
   }
 });
 /* ── MOVE IN FROM XERO / QUICKBOOKS (IM1) — three doors, owner only, the ledger on: the columns guessed, the dry run, the import (lib/move-in) ── */
-const MoveIn = require('../lib/move-in');
+const MI = require('../lib/move-in');
 const { moveInBody, moveInPlan, moveInReady, moveInLower } = require('../lib/books-movein'); // the move-in doors' shared reads and the plan
 /** POST /move-in/preflight { kind, source, csv | xlsx, sheet?, header_row? } → { kind, source, headers, fields, guess: [{ incoming, field, how, confidence, why }], missing, ready, rows_total, sample, sheet, sheets, header_row } — reads nothing of the shop; nothing is written */
 // @does A customer, supplier or item file from another package in -> we read its columns and guess which field each is -> the headers, guesses and sample rows (owner only).
 router.post('/move-in/preflight', auth, owner, on, ...checked('POST /move-in/preflight'), async (req, res) => {
   try {
     const { kind, source, parsed } = moveInBody(req);
-    const guessed = MoveIn.guess(kind, parsed.headers);
+    const guessed = MI.guess(kind, parsed.headers);
     res.json({
       kind,
       source,
@@ -1837,7 +1827,7 @@ router.post('/move-in/preflight', auth, owner, on, ...checked('POST /move-in/pre
       sheet: parsed.sheet || null,
       sheets: parsed.sheets || null,
       header_row: parsed.headerRow || 1,
-      header_hint: MoveIn.headerHint(kind, req.body, parsed) /* AP-F-03: { row, why } when the headings sit under title rows, else null */
+      header_hint: MI.headerHint(kind, req.body, parsed) /* AP-F-03: { row, why } when the headings sit under title rows, else null */
     });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1851,7 +1841,7 @@ router.post('/move-in/preview', auth, owner, on, ...checked('POST /move-in/previ
     const { m: moveMeta, pl: movePlan } = await withEntity(e, async (h) => {
       const done = await moveInPlan(req, h);
       /* AI-F-03: what Suspense will hold is the posting engine's own dry run, never the plan's sum (lib/move-in previewSuspense) */
-      const said = await MoveIn.previewSuspense(h, e, done.pl, { world: done.w, as_at: done.m.as_at, currency: curOf(req), client_ref: done.m.client_ref, by: byOf(req) });
+      const said = await MI.previewSuspense(h, e, done.pl, { world: done.w, as_at: done.m.as_at, currency: curOf(req), client_ref: done.m.client_ref, by: byOf(req) });
       done.pl.notes = (done.pl.notes || []).concat(said);
       return done;
     });
@@ -1871,10 +1861,10 @@ router.post('/move-in/import', auth, owner, on, ...checked('POST /move-in/import
     const startMoved = await moveInLower(req); /* MOVEIN-PAST-YEAR-1: "books start on", on its OWN transaction before the journals' */
     const out = await withEntity(entity, async (handle) => {
       const { m: meta, pl: planned, w: world } = await moveInPlan(req, handle);
-      const result = await MoveIn.apply(handle, entity, planned, { world, setting: req.books, by: byOf(req), as_at: meta.as_at, currency: curOf(req), client_ref: meta.client_ref });
+      const result = await MI.apply(handle, entity, planned, { world, setting: req.books, by: byOf(req), as_at: meta.as_at, currency: curOf(req), client_ref: meta.client_ref });
       return Object.assign({ side: meta.side, as_at: meta.as_at }, result, startMoved);
     });
-    MoveIn.afterCommit(entity, out); /* committed: only now the items are metered (a refusal above threw, so a rolled-back move-in meters nothing) */
+    MI.afterCommit(entity, out); /* committed: only now the items are metered (a refusal above threw, so a rolled-back move-in meters nothing) */
     res.json(out);
   } catch (failure) {
     problem(req, res, refusalOf(failure, req));
@@ -1887,14 +1877,14 @@ router.get('/move-in/imports', auth, owner, on, ...checked('GET /move-in/imports
   try {
     const e = ctx(req);
     const proofs = await withEntity(e, (conn) => require('../lib/move-in-proof').list(conn, e));
-    res.json({ ready: proofs.ready, why: proofs.why, imports: proofs.imports, sources: MoveIn.sourcesFor(req.books && req.books.country) });
+    res.json({ ready: proofs.ready, why: proofs.why, imports: proofs.imports, sources: MI.sourcesFor(req.books && req.books.country) });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
 });
 /* ── PARALLEL RUN (PR1) — an auditor's Tally / Xero / QBO period beside ours, line by line (lib/parallel-run). Their figures are a SNAPSHOT: read from export
    files, kept insert-only (b309 books_compare_part), NEVER posted. Who may: the money readers (moneyReader: the owner, the shop's accountant or bookkeeper, a live grant, the shop's auditor); the server answers may + why, the screen greys with the sentence. ── */
-const ParallelRun = require('../lib/parallel-run');
+const PR = require('../lib/parallel-run');
 const COMPARE_NOT_READY = waiting('The books comparison', false, 'It was not run and nothing was posted.');
 /** the shop's auditor: a whole-entity login whose identity row says can_see_costs (lib/access + lib/cost, read from the DB — never the preset's own flag). ONE test for compare and the returns. */
 async function auditorMay(req, e) {
@@ -1920,8 +1910,8 @@ router.get('/compare', auth, noKey, on, moneyReader, ...checked('GET /compare'),
       ready: out.ready,
       why: out.ready ? null : COMPARE_NOT_READY,
       may: { load: { may: out.ready, why: out.ready ? null : COMPARE_NOT_READY } },
-      parts: ParallelRun.PARTS.map((item) => ({ part: item, label: ParallelRun.PART_WORD[item] })),
-      sources: ParallelRun.SOURCES.map((item) => ({ source: item, label: ParallelRun.SOURCE_WORD[item] })),
+      parts: PR.PARTS.map((item) => ({ part: item, label: PR.PART_WORD[item] })),
+      sources: PR.SOURCES.map((item) => ({ source: item, label: PR.SOURCE_WORD[item] })),
       snapshots: out.snapshots
     });
   } catch (err) {
@@ -1933,13 +1923,13 @@ router.get('/compare', auth, noKey, on, moneyReader, ...checked('GET /compare'),
 router.post('/compare/preflight', auth, noKey, on, moneyReader, ...checked('POST /compare/preflight'), async (req, res) => {
   try {
     const body = req.body || {},
-      part = ParallelRun.partOf(body.part),
-      source = ParallelRun.sourceOf(body.source);
+      part = PR.partOf(body.part),
+      source = PR.sourceOf(body.source);
     if (body.xml && source !== 'tally')
-      throw Object.assign(new Error('Only a Tally export comes as XML — export ' + ParallelRun.SOURCE_WORD[source] + "'s report as CSV or Excel."), {
+      throw Object.assign(new Error('Only a Tally export comes as XML — export ' + PR.SOURCE_WORD[source] + "'s report as CSV or Excel."), {
         code: 'BOOKS_BAD_REQUEST'
       });
-    const guessed = ParallelRun.preflight(body, part, curOf(req)); /* a Tally XML carries no sheet, sheets or header_row (undefined, as before) */
+    const guessed = PR.preflight(body, part, curOf(req)); /* a Tally XML carries no sheet, sheets or header_row (undefined, as before) */
     res.json({ part, source, format: guessed.format, headers: guessed.headers, fields: guessed.fields, guess: guessed.guess, missing: guessed.missing, ready: guessed.ready, rows_total: guessed.rows_total, sample: guessed.sample, sheet: guessed.sheet, sheets: guessed.sheets, header_row: guessed.header_row });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -1952,20 +1942,20 @@ router.post('/compare/snapshots', auth, noKey, on, moneyReader, ...checked('POST
   try {
     const body = req.body || {},
       e = ctx(req),
-      part = ParallelRun.partOf(body.part),
+      part = PR.partOf(body.part),
       currency = curOf(req);
     const out = await withEntity(e, async (db) => {
       if (!(await S.compareReady())) throw notMigrated();
       const head = body.snapshot_id ? await existingSnapshotHead(db, e, body, part) : newSnapshotHead(req, body);
       if (body.xml && head.source !== 'tally') throw Object.assign(new Error('Only a Tally export comes as XML.'), { code: 'BOOKS_BAD_REQUEST' });
-      const parallelRead = ParallelRun.read(body, part, currency);
+      const parallelRead = PR.read(body, part, currency);
       if (!parallelRead.rows.length) throw Object.assign(new Error('Nothing to compare in that file — every row was skipped or blank.'), { refused: true });
       const id = await S.insertComparePart(
         db,
         e,
         Object.assign({}, head, { part, currency: currency, file_name: body.file_name ? String(body.file_name).slice(0, 120) : null, rows: parallelRead.rows, by: byOf(req) })
       );
-      if (!id) throw Object.assign(new Error('This snapshot already has their ' + ParallelRun.PART_WORD[part].toLowerCase() + '.'), { status: 409 });
+      if (!id) throw Object.assign(new Error('This snapshot already has their ' + PR.PART_WORD[part].toLowerCase() + '.'), { status: 409 });
       return Object.assign({}, head, { part, rows: parallelRead.rows.length, skipped: parallelRead.skipped });
     });
     res.json({ snapshot_id: out.snapshot_id, label: out.label, source: out.source, period_from: out.period_from, period_to: out.period_to, part: out.part, rows: out.rows, skipped: out.skipped });
@@ -1983,7 +1973,7 @@ async function existingSnapshotHead(db, e, body, part) {
     throw x;
   }
   if (have.some((item) => item.part === part))
-    throw Object.assign(new Error('This snapshot already has their ' + ParallelRun.PART_WORD[part].toLowerCase() + ' — start a new snapshot for a fresh file.'), {
+    throw Object.assign(new Error('This snapshot already has their ' + PR.PART_WORD[part].toLowerCase() + ' — start a new snapshot for a fresh file.'), {
       status: 409
     });
   return {
@@ -2005,7 +1995,7 @@ function newSnapshotHead(req, body) {
     .replace(/\s+/g, ' ')
     .slice(0, 80);
   if (!label) throw Object.assign(new Error('Give the snapshot a name.'), { code: 'BOOKS_BAD_REQUEST' });
-  return { snapshot_id: require('crypto').randomUUID(), label, source: ParallelRun.sourceOf(body.source), period_from: from || fyStart(req, to), period_to: to };
+  return { snapshot_id: require('crypto').randomUUID(), label, source: PR.sourceOf(body.source), period_from: from || fyStart(req, to), period_to: to };
 }
 /** India's own GSTR-3B for the month of `to`, read from the rail (lib/tax-copy ledgerFor); a month it cannot read whole comes back as a refused Error that the compare says on that part, never a short month compared */
 async function indiaReturnFromRail(entity, to) {
@@ -2014,7 +2004,7 @@ async function indiaReturnFromRail(entity, to) {
       taxLines = require('../lib/tax-lines'),
       ledgerCopy = await taxCopy.ledgerFor(entity, to.slice(0, 7), { carriedItc: true });
     if ((ledgerCopy.dropped || []).length) throw new Error('ACC-266 C5: ' + ledgerCopy.dropped.length + ' bill(s) could not be read — a short month is not compared');
-    return Object.assign(ParallelRun.gstr3bBoxes(taxLines.gstr3b(ledgerCopy.ledger, ledgerCopy.me, ledgerCopy.bounds.period)), { short: 'GSTR-3B' });
+    return Object.assign(PR.gstr3bBoxes(taxLines.gstr3b(ledgerCopy.ledger, ledgerCopy.me, ledgerCopy.bounds.period)), { short: 'GSTR-3B' });
   } catch (err) {
     const unread = new Error('Our GSTR-3B for ' + to.slice(0, 7) + ' could not be read from the rail.');
     unread.refused = true;
@@ -2071,7 +2061,7 @@ async function compareRead(req) {
     currency = curOf(req);
   const fetched = await compareFetch(req, e, id, pack);
   if (fetched.parts.some((item) => item.part === 'ret') && pack.id === 'IN') fetched.ours.ret = await indiaReturnFromRail(e, fetched.to);
-  const comparison = ParallelRun.compare({ parts: fetched.parts, chart: fetched.chart, ours: fetched.ours, lines: fetched.lines, currency: currency, from: fetched.from, to: fetched.to });
+  const comparison = PR.compare({ parts: fetched.parts, chart: fetched.chart, ours: fetched.ours, lines: fetched.lines, currency: currency, from: fetched.from, to: fetched.to });
   const firstPart = fetched.parts[0];
   return Object.assign(
     {
@@ -2080,7 +2070,7 @@ async function compareRead(req) {
         snapshot_id: firstPart.snapshot_id,
         label: firstPart.label,
         source: firstPart.source,
-        source_word: ParallelRun.SOURCE_WORD[firstPart.source],
+        source_word: PR.SOURCE_WORD[firstPart.source],
         period_from: fetched.from,
         period_to: fetched.to,
         parts: fetched.parts.map((item) => item.part)
@@ -2108,7 +2098,7 @@ router.get('/compare/:id/csv', auth, noKey, on, moneyReader, ...checked('GET /co
     const compared = await compareRead(req);
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="parallel-run-' + compared.snapshot.period_to + '.csv"');
-    res.send(ParallelRun.csv(compared, compared.currency));
+    res.send(PR.csv(compared, compared.currency));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2358,7 +2348,7 @@ router.post('/packs/:id/ack', auth, owner, on, ...checked('POST /packs/:id/ack')
 });
 
 /* ── recurring entries (b281, DRAFT) and the To-do ─────────────────────────────────────────────────────────── */
-const Recurring = () => require('../lib/books-recurring');
+const RC = () => require('../lib/books-recurring');
 const RECURRING_PAGE = 200,
   RECURRING_PAGE_MAX = 500; /* PG-3: a shop's templates are a handful; the page is the ceiling, `more` says when it was reached */
 /** GET /recurring?page=&limit= → { recurring: [{ recurring_id, name, event, frequency, next_on, end_on, auto, active, last_done_on, due }], more, next, page, limit } · ONE page (default 200, at most 500; PG-3): follow `next` while `more` · 503 BOOKS_NOT_MIGRATED until b281 runs */
@@ -2366,7 +2356,7 @@ const RECURRING_PAGE = 200,
 router.get('/recurring', auth, owner, on, ...checked('GET /recurring'), async (req, res) => {
   try {
     const paging = pageLimit.firstPageOf(req.query, RECURRING_PAGE, RECURRING_PAGE_MAX),
-      asked = await Recurring().list(ctx(req), { limit: paging.limit + 1, offset: paging.offset }); /* one row more than the page says whether another follows (the till's peek) */
+      asked = await RC().list(ctx(req), { limit: paging.limit + 1, offset: paging.offset }); /* one row more than the page says whether another follows (the till's peek) */
     const page = pageLimit.peek(asked, paging.limit, () => paging.page + 1);
     res.json({ recurring: page.rows, more: page.more, next: page.next, page: paging.page, limit: paging.limit });
   } catch (err) {
@@ -2377,7 +2367,7 @@ router.get('/recurring', auth, owner, on, ...checked('GET /recurring'), async (r
 // @does A name, an event, a frequency and a next date in -> we save a recurring entry template -> the template (owner only).
 router.post('/recurring', auth, owner, on, ...checked('POST /recurring'), async (req, res) => {
   try {
-    const template = await Recurring().create(ctx(req), req.books, req.body || {}, byOf(req));
+    const template = await RC().create(ctx(req), req.books, req.body || {}, byOf(req));
     /* entity first: the web contract reads it on the row (docs/contracts/web-api.json); absent when the store's COLS do not select it */
     res.json({ entity: template.entity, recurring_id: template.recurring_id, name: template.name, event: template.event, frequency: template.frequency, next_on: template.next_on, anchor_day: template.anchor_day, end_on: template.end_on, auto: template.auto, active: template.active, last_done_on: template.last_done_on, created_by: template.created_by, created_at: template.created_at, updated_at: template.updated_at, due: template.due });
   } catch (err) {
@@ -2389,7 +2379,7 @@ router.post('/recurring', auth, owner, on, ...checked('POST /recurring'), async 
 router.patch('/recurring/:id', auth, owner, on, ...checked('PATCH /recurring/:id'), async (req, res) => {
   try {
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const template = await Recurring().patch(ctx(req), req.books, String(req.params.id), req.body || {}, byOf(req));
+    const template = await RC().patch(ctx(req), req.books, String(req.params.id), req.body || {}, byOf(req));
     res.json({ entity: template.entity, recurring_id: template.recurring_id, name: template.name, event: template.event, frequency: template.frequency, next_on: template.next_on, anchor_day: template.anchor_day, end_on: template.end_on, auto: template.auto, active: template.active, last_done_on: template.last_done_on, created_by: template.created_by, created_at: template.created_at, updated_at: template.updated_at, due: template.due });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2400,7 +2390,7 @@ router.patch('/recurring/:id', auth, owner, on, ...checked('PATCH /recurring/:id
 router.delete('/recurring/:id', auth, owner, on, ...checked('DELETE /recurring/:id'), async (req, res) => {
   try {
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const template = await Recurring().stop(ctx(req), String(req.params.id));
+    const template = await RC().stop(ctx(req), String(req.params.id));
     res.json({ entity: template.entity, recurring_id: template.recurring_id, name: template.name, event: template.event, frequency: template.frequency, next_on: template.next_on, anchor_day: template.anchor_day, end_on: template.end_on, auto: template.auto, active: template.active, last_done_on: template.last_done_on, created_by: template.created_by, created_at: template.created_at, updated_at: template.updated_at, due: template.due, stopped: template.stopped });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2411,7 +2401,7 @@ router.delete('/recurring/:id', auth, owner, on, ...checked('DELETE /recurring/:
 router.post('/recurring/:id/post', auth, owner, on, ...checked('POST /recurring/:id/post'), async (req, res) => {
   try {
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const out = await Recurring().accept(ctx(req), req.books, String(req.params.id), byOf(req));
+    const out = await RC().accept(ctx(req), req.books, String(req.params.id), byOf(req));
     res.json({ posted: out.posted, template: out.template, date: out.date });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2421,7 +2411,7 @@ router.post('/recurring/:id/post', auth, owner, on, ...checked('POST /recurring/
 router.post('/recurring/:id/skip', auth, owner, on, ...checked('POST /recurring/:id/skip'), async (req, res) => {
   try {
     if (!UUID.test(String(req.params.id))) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const out = await Recurring().skip(ctx(req), String(req.params.id));
+    const out = await RC().skip(ctx(req), String(req.params.id));
     res.json({ skipped: out.skipped, template: out.template });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2559,20 +2549,20 @@ route('post', '/contra', (req, e, setting, body, by) => P().contra(e, setting, b
 
 /* ── FX1 · EXCHANGE RATES AND FOREIGN BALANCES (lib/fx-rates; b391 fx_rate, b392 journal_line txn_currency). A rate is evidence the OWNER types or imports —
    never fetched, never assumed. Everyone who may read the books may read the rates (an auditor checks them); only the owner adds one or revalues. ── */
-const FxRates = require('../lib/fx-rates');
-const FX_NOT_READY = FxRates.WAITS.rates;
+const FXR = require('../lib/fx-rates');
+const FX_NOT_READY = FXR.WAITS.rates;
 const FX_PAGE = 500,
   FX_PAGE_MAX = 500; /* PG-3: the same 500 rows a read always answered, now a page with `more` */
 /** the rates of ONE page, newest first: the statement reads one row more than the page, so `more` says whether another follows (the till's peek) */
 async function fxPageOf(entity, query, paging, ready) {
   if (!ready) return pageLimit.peek([], paging.limit);
-  const asked = await withEntity(entity, (handle) => FxRates.list(handle, entity, { from: query.from, limit: paging.limit + 1, offset: paging.offset }));
+  const asked = await withEntity(entity, (handle) => FXR.list(handle, entity, { from: query.from, limit: paging.limit + 1, offset: paging.offset }));
   return pageLimit.peek(asked, paging.limit, () => paging.page + 1);
 }
 /** ⭐ ACC-377 (d): ?from=AUD&suggest_for=2026-11-01 — a day with no rate gets the newest earlier one (within 7 days) as a SUGGESTION the owner confirms by adding it; never applied by itself */
 async function fxSuggestionOf(entity, req, ready) {
   if (!ready || !req.query.from || !req.query.suggest_for) return null;
-  return withEntity(entity, (handle) => FxRates.suggest(handle, entity, textOf(req.query.from).toUpperCase(), curOf(req), textOf(req.query.suggest_for)));
+  return withEntity(entity, (handle) => FXR.suggest(handle, entity, textOf(req.query.from).toUpperCase(), curOf(req), textOf(req.query.suggest_for)));
 }
 /** the country pack's FX rule as the screen reads it: the standard, the tax-rate rule and the official source's name (null where the pack names none) */
 const { fxRuleOf } = require('../lib/screen-words'); /* W-50: the one door; a research note in a pack never reaches the rule line */
@@ -2586,7 +2576,7 @@ function fxMay(req, ready) {
 router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req, res) => {
   try {
     const e = ctx(req),
-      ready = await FxRates.ready(),
+      ready = await FXR.ready(),
       packFx = B.packOf(req.books).fx || {};
     const paging = pageLimit.firstPageOf(req.query, FX_PAGE, FX_PAGE_MAX),
       page = await fxPageOf(e, req.query, paging, ready);
@@ -2597,7 +2587,7 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
       ready,
       why: ready ? null : FX_NOT_READY,
       may: { add: fxMay(req, ready) },
-      sources: FxRates.SOURCES,
+      sources: FXR.SOURCES,
       rule: fxRuleOf(packFx),
       rates: page.rows,
       more: page.more,
@@ -2614,7 +2604,7 @@ router.get('/fx-rates', auth, noKey, on, ...checked('GET /fx-rates'), async (req
 router.post('/fx-rates', auth, noKey, on, ownerOrAccountant, ...checked('POST /fx-rates'), async (req, res) => {
   try {
     const e = ctx(req);
-    res.status(201).json({ rate: await withEntity(e, (h) => FxRates.add(h, e, req.books, req.body || {}, byOf(req))) });
+    res.status(201).json({ rate: await withEntity(e, (h) => FXR.add(h, e, req.books, req.body || {}, byOf(req))) });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -2625,7 +2615,7 @@ router.post('/fx-rates/import', auth, noKey, on, ownerOrAccountant, ...checked('
   try {
     const e = ctx(req),
       b = req.body || {};
-    const out = await withEntity(e, (h) => FxRates.importCsv(h, e, req.books, b.csv, b.file_name ? String(b.file_name).slice(0, 120) : null, byOf(req)));
+    const out = await withEntity(e, (h) => FXR.importCsv(h, e, req.books, b.csv, b.file_name ? String(b.file_name).slice(0, 120) : null, byOf(req)));
     res.json({ added: out.added, refused: out.refused, rates: out.rates });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
@@ -2644,9 +2634,9 @@ router.get('/fx-revalue', auth, noKey, on, owner, ...checked('GET /fx-revalue'),
   try {
     const e = ctx(req),
       { fy: fiscalYear, p: part } = fxPeriod(req.query || {});
-    const revaluation = await withEntity(e, (h) => FxRates.revaluation(h, e, req.books, fiscalYear, part));
+    const revaluation = await withEntity(e, (h) => FXR.revaluation(h, e, req.books, fiscalYear, part));
     const whyNot = !revaluation.ready
-      ? FxRates.WAITS.balancesView
+      ? FXR.WAITS.balancesView
       : revaluation.posted
         ? 'Revalued — ' + revaluation.posted.entry_no + '.'
         : revaluation.missing[0] || (revaluation.event ? null : 'Nothing to revalue.');
@@ -2672,7 +2662,7 @@ router.post('/fx-revalue', auth, noKey, on, owner, ...checked('POST /fx-revalue'
   try {
     const e = ctx(req),
       { fy, p } = fxPeriod(req.body || {});
-    const out = await withEntity(e, (h) => FxRates.revalue(h, e, req.books, fy, p, byOf(req)));
+    const out = await withEntity(e, (h) => FXR.revalue(h, e, req.books, fy, p, byOf(req)));
     res.json({ ok: out.ok, duplicate: out.duplicate, entry_no: out.entry_no, reversal_no: out.reversal_no, gain_minor: out.gain_minor, date: out.date, reverses_on: out.reverses_on }); /* a month already revalued answers duplicate, no reversal or dates */
   } catch (err) {
     problem(req, res, refusalOf(err, req));
