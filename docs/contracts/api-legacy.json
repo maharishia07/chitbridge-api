@@ -80623,6 +80623,28 @@
       "hint": "Check the address or the name and try again.",
       "request_id": "req-test"
      }
+    },
+    {
+     "scenario": "undo-dry-run-unknown",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "No such statement in this shop.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "No such statement in this shop.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test"
+     }
     }
    ]
   },
@@ -80830,6 +80852,72 @@
         "detail": "reason is needed."
        }
       ]
+     }
+    },
+    {
+     "scenario": "undo-statement-unknown",
+     "status": 404,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "No such statement in this shop.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/not_found",
+      "title": "Not found",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "detail": "No such statement in this shop.",
+      "hint": "Check the address or the name and try again.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "undo-statement-list-changed",
+     "status": 409,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/undo_list_changed",
+      "title": "List has changed",
+      "status": 409,
+      "code": "UNDO_LIST_CHANGED",
+      "detail": "The entries of this statement changed since you looked, so nothing was undone.",
+      "hint": "Open the statement again and check the list.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/undo_list_changed",
+      "title": "List has changed",
+      "status": 409,
+      "code": "UNDO_LIST_CHANGED",
+      "detail": "The entries of this statement changed since you looked, so nothing was undone.",
+      "hint": "Open the statement again and check the list.",
+      "request_id": "req-test"
+     }
+    },
+    {
+     "scenario": "undo-statement-reason-missing",
+     "status": 422,
+     "body_keys": {
+      "type": "https://chitbridge.com/problems/undo_reason_required",
+      "title": "Reason needed",
+      "status": 422,
+      "code": "UNDO_REASON_REQUIRED",
+      "detail": "Say why the statement is being undone (at least 3 characters). The reason is kept with the reversals.",
+      "hint": "Write the reason.",
+      "request_id": "req-test"
+     },
+     "fixture": {
+      "type": "https://chitbridge.com/problems/undo_reason_required",
+      "title": "Reason needed",
+      "status": 422,
+      "code": "UNDO_REASON_REQUIRED",
+      "detail": "Say why the statement is being undone (at least 3 characters). The reason is kept with the reversals.",
+      "hint": "Write the reason.",
+      "request_id": "req-test"
      }
     }
    ]
