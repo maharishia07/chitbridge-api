@@ -293,6 +293,30 @@
   "LOOKS_LIKE_EARLIER": {
    "mark": "not-an-error",
    "why": "a warning inside a 200, never a refusal"
+  },
+  "TOO_MANY_TO_SELECT": {
+   "mark": "api-only",
+   "why": "needs more than 5,001 parties in one shop; no SIT shop holds that many, so no run can raise it"
+  },
+  "BOOKS_RULE_MISSING": {
+   "mark": "api-only",
+   "why": "lib/books-overpay.js:28: the AU pack rows are open-ended, so no day lacks a rule; only a pack with a gap raises it"
+  },
+  "PACK_NO_FILE": {
+   "mark": "api-only",
+   "why": "routes/books.js:2257: only a pack built while storage was not connected; a box with storage keeps the file, so a run cannot raise it"
+  },
+  "RETURN_PERIOD_UNKNOWN": {
+   "mark": "api-only",
+   "why": "lib/books-period.js:1616: only a country pack with period choices raises it; AU and NZ answer 200 for any query"
+  },
+  "RETURN_PERIOD_NEEDS_BALANCE_MONTH": {
+   "mark": "api-only",
+   "why": "lib/books-period.js:43: only a 6-monthly NZ shop with no stored balance month raises it; no SIT shop is in that state"
+  },
+  "CREDIT_CLAIMS_TOO_MANY": {
+   "mark": "api-only",
+   "why": "lib/books-credit-waits.js:311: needs more purchases waiting for their tax invoice in one close than MAX_CLAIMED; thousands of rows, not worth a seed"
   }
  },
  "why_lint_max": 13
