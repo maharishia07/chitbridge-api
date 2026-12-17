@@ -12,7 +12,7 @@ const practice = require('../lib/books-practice');
 let passed = 0;
 const ok = (name, fn) => { fn(); passed++; console.log('  ok   ' + name); };
 ok('P2-13: a line carries the party number beside the name; no party → null', () => {
-  const line = { entry_id: 'e1', entry_no: 'SV/1', code: '1300', account_name: 'Customers', party_id: 'p1', dr_minor: 1000, cr_minor: 0, posting_date: '2026-07-20', event_type: 'sale_bill' };
+  const line = { entry_id: 'e1', entry_no: 'SV/1', code: '1300', account_name: 'Customers', party_id: 'p1', currency: 'AUD', dr_minor: 1000, cr_minor: 0, posting_date: '2026-07-20', event_type: 'sale_bill' };
   const names = new Map([['p1', { name: 'Harbour Cafe Pty Ltd', party_no: 'P-00001' }]]);
   const [entry] = day.entriesOf([line], names, null);
   assert.strictEqual(entry.lines[0].party_no, 'P-00001');

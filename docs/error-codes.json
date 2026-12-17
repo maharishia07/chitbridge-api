@@ -4047,7 +4047,8 @@
    "since": "2026-12-15",
    "raised_by": [
     "POST /api/books/gst/pay"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_SIGNOFF_SELF_PREPARED",
@@ -6014,7 +6015,8 @@
    "since": "2026-12-04",
    "raised_by": [
     "POST /api/books/gst/close"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CREDIT_NOTE_BEFORE_BILL",
@@ -7771,6 +7773,7 @@
     "POST /api/books/check",
     "POST /api/books/enable",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
@@ -12351,7 +12354,8 @@
    "owner_area": "connect",
    "since": "2026-11-27",
    "raised_by": [
-    "POST /api/books/move-in/import"
+    "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview"
    ]
   },
   {
@@ -14627,7 +14631,6 @@
    "since": "2026-11-17",
    "raised_by": [
     "POST /api/books/assets",
-    "POST /api/books/move-in/import",
     "POST /api/books/opening",
     "POST /api/books/opening/replace"
    ]
@@ -14646,7 +14649,6 @@
    "since": "2026-11-17",
    "raised_by": [
     "POST /api/books/assets",
-    "POST /api/books/move-in/import",
     "POST /api/books/opening",
     "POST /api/books/opening/preview",
     "POST /api/books/opening/replace"
@@ -15030,7 +15032,8 @@
    "raised_by": [
     "GET /api/books/packs/:id/file",
     "POST /api/books/packs/:id/ack"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "PAGE_UNKNOWN",
@@ -15109,6 +15112,7 @@
     "POST /api/books/check",
     "POST /api/books/enable",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/books/outbox/retry",
     "POST /api/chits/:chit_id/deliver-lines",
     "POST /api/chits/send",
@@ -17086,7 +17090,8 @@
     "POST /api/books/preview",
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "RETURN_PERIOD_NEEDS_BALANCE_MONTH",
@@ -17130,7 +17135,8 @@
     "POST /api/books/setting",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "RETURN_PERIOD_UNKNOWN",
@@ -17174,7 +17180,8 @@
     "POST /api/books/setting",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ROLLUP_PENDING",
@@ -17536,6 +17543,7 @@
     "PATCH /api/products/:id",
     "POST /api/adopt/:chit_id",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/combo-templates/:id/push",
     "POST /api/products",
     "POST /api/products/:id/schedule",
@@ -18510,6 +18518,7 @@
     "GET /api/products",
     "PATCH /api/products/:id",
     "POST /api/books/move-in/import",
+    "POST /api/books/move-in/preview",
     "POST /api/catalogue/:bridge_id/order/confirm",
     "POST /api/chits/send",
     "POST /api/definitions",
@@ -18761,7 +18770,8 @@
    "raised_by": [
     "PATCH /api/crm/followups",
     "POST /api/chits/hand-over-all"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "TASKS_TO_ROUTE",
@@ -19353,7 +19363,8 @@
    "raised_by": [
     "GET /api/books/dues",
     "GET /api/books/dues/ids"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "UNCLAIMED",
@@ -19395,7 +19406,8 @@
    "since": "2026-12-17",
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "UNDO_ENTRY_SETTLED",
@@ -19507,7 +19519,8 @@
    "since": "2026-12-17",
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "UNKNOWN_FIELD",
