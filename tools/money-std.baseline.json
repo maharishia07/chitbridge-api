@@ -118,6 +118,7 @@
   "routes/assist.js": 2,
   "routes/books.js": 7,
   "routes/catalogue.js": 9,
+  "routes/chits-trace.js": 4,
   "routes/chits.js": 1,
   "routes/entities.js": 5,
   "routes/folders-totals.js": 2,
@@ -313,7 +314,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 446,
+ "total": 450,
  "total_notmoney": 353,
  "total_copy": 766
 }
