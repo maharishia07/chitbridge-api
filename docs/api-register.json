@@ -5,8 +5,8 @@
   "routes": 723,
   "no_does": 2,
   "not_started": 0,
-  "partial": 112,
-  "meets": 611,
+  "partial": 0,
+  "meets": 723,
   "columns": {
    "strict_input": {
     "applies": 373,
@@ -261,7 +261,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2385,
-   "hash": "48317024a9f077ed",
+   "hash": "e366f6344e9d6913",
    "does": "A template id in -> we stop it, deleting nothing that it posted -> the stopped template (owner only).",
    "errors": {
     "count": 2,
@@ -269,7 +269,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -314,7 +313,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -367,11 +365,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "48317024a9f077ed"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -6514,7 +6511,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 400,
-   "hash": "af54c370a5382339",
+   "hash": "a57b0b25da475197",
    "does": "Nothing in -> we read the shop's chart of accounts, leaving out parked rows of a corrected country -> the accounts with code, name, group and nature.",
    "errors": {
     "count": 1,
@@ -6545,7 +6542,7 @@
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
-    "status_codes": false,
+    "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
@@ -6615,11 +6612,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "af54c370a5382339"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-sheet.js",
     "cap-bank.js",
@@ -6654,7 +6650,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2440,
-   "hash": "40a78ef89353350a",
+   "hash": "4ed9f235464a50e0",
    "does": "An as-at date in -> we read the fixed-asset register with depreciation and written-down value -> the assets and the net block per class (owner only).",
    "errors": {
     "count": 2,
@@ -6759,11 +6755,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "40a78ef89353350a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -6790,7 +6785,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2453,
-   "hash": "710786410e0c5e88",
+   "hash": "98dd0c425b8fa0d3",
    "does": "An asset id in -> we work out each missed year from the method the person chose, oldest first -> the years and what each would charge (nothing posted).",
    "errors": {
     "count": 2,
@@ -6895,11 +6890,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "710786410e0c5e88"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -6922,7 +6916,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 670,
-   "hash": "5eed30c18535abdf",
+   "hash": "24f4367161a4e4f3",
    "does": "A date range (and one kind) in -> we count the entries with no tax invoice, no file, no source and the open queries, or list those behind one -> the counts, or a page of entries.",
    "errors": {
     "count": 2,
@@ -7027,11 +7021,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "5eed30c18535abdf"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -7054,7 +7047,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 256,
-   "hash": "b6605dbaabc4fe31",
+   "hash": "b8d8b89d8499c330",
    "does": "Nothing in -> we read the start day and how many bills before it are in the opening balances -> the start day and the words the Books screen says.",
    "errors": {
     "count": 2,
@@ -7085,7 +7078,7 @@
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
-    "status_codes": false,
+    "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
@@ -7157,11 +7150,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "b6605dbaabc4fe31"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -7184,7 +7176,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1303,
-   "hash": "abb01141bf5e47e8",
+   "hash": "4c29f1247cc4300d",
    "does": "A bank account in -> we read the cost and income ledgers this shop's bank-posted lines were put in, counted by their statement words -> the answers the Bank page's guesses start from.",
    "errors": {
     "count": 2,
@@ -7290,11 +7282,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "abb01141bf5e47e8"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1896 fe7d5275d stage2: diff origin/develop...fe7d5275d read; 13 columns true on the regenerated register. New read: seat OWNER_ADVISER_READS, the cost-blind stop mirrors GET /bank/log (costBlindStops), adviser read added to ADVISER_BANK_READS in middleware/books-grant.js, auditor not listed so denied; the account is resolved through bankAccountOf of this shop only (entity-scoped read in withEntity), 404 NOT_FOUND / 422 / 503 in the one error shape with an error-tests row (422 included, with scene) and frozen legacy answers inserted only (+326/-0 in api-legacy.json); closed answer { account, answers[{narration, account_code, account_name, side, n, last_date}] } in api-output-shapes.json; paged-read-routes row; 3 trips in round-trips.budget.json; statement words are the shop own bank text, no error text relayed; raw-error-text 0",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -7317,7 +7308,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1306,
-   "hash": "dca92e31ad0963c1",
+   "hash": "537883912413ce25",
    "does": "A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.",
    "errors": {
     "count": 3,
@@ -7435,11 +7426,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "dca92e31ad0963c1"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-home.js",
     "cap-bank-store.js"
@@ -7468,7 +7458,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1216,
-   "hash": "5f5eb836698254f3",
+   "hash": "f86ec880ff6de294",
    "does": "A date range of 400 days or fewer in -> we read the money chits on the rail for that range, to be matched against a bank statement -> the chits by day.",
    "errors": {
     "count": 1,
@@ -7580,11 +7570,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "5f5eb836698254f3"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank.js",
     "cap-books.js"
@@ -7613,7 +7602,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1363,
-   "hash": "6383bed4cdacf10e",
+   "hash": "6cc6c4a6a4f5c08c",
    "does": "A list of bank accounts and a run of months in -> we say which statement files are kept for each account and month, and which months are missing -> the account by month list.",
    "errors": {
     "count": 3,
@@ -7725,11 +7714,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "6383bed4cdacf10e"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1893 3ebbf91f0 stage2 (re-sign): diff 4fbed8fe7..3ebbf91f0 read; all 13 columns true on the regenerated register. moved because the closed accounts[] shape now names the nullable object layout (api-output-shapes.json, required list and property), the key lib/bank-statement-file.js layoutsOf already emitted and the closed shape would have dropped; FIELDS.md row exists; no key removed; read-only; 13 columns true",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-statements.js"
    ],
@@ -7756,7 +7744,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1379,
-   "hash": "4aaf8d7b54d35c65",
+   "hash": "f0eaee5cf1b93dab",
    "does": "A kept statement's id in -> we serve its bytes and record who opened it -> the file.",
    "errors": {
     "count": 3,
@@ -7865,11 +7853,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "4aaf8d7b54d35c65"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-statements.js"
    ],
@@ -7896,7 +7883,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1301,
-   "hash": "4b6903d3695b225a",
+   "hash": "0bd9197166fc14b9",
    "does": "",
    "errors": {
     "count": 3,
@@ -8005,11 +7992,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "4b6903d3695b225a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1890 c2d0cbc6d stage2: diff origin/develop...c2d0cbc6d read; 13 columns read from CI api-standard on 1c4e28cde (platform log: partial 6, every hardening column failing 0) plus the committed code. read-only dry run, same rules as the POST, nothing locked or written; a non-uuid or foreign statement id answers 404 NOT_FOUND / STATEMENT_NOT_FOUND from the entity-scoped lookup; 503 BOOKS_NOT_MIGRATED before b942 in words (declaresStatuses 503); typed answer; middleware/books-grant.js holds the dry run back from an auditor or adviser as the POST is (seat EDITOR_NO_GRANT), the right call for the step before an owner/accountant action; trips 5 measured in CI on the happy path; every code registered; raw-error-text 0",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -8032,7 +8018,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 887,
-   "hash": "9686d9fd03ccacf0",
+   "hash": "76acab7818ed7f13",
    "does": "An as-at date in -> we read assets, liabilities and equity -> the balance sheet and whether it balances.",
    "errors": {
     "count": 2,
@@ -8138,11 +8124,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "9686d9fd03ccacf0"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
@@ -8171,7 +8156,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 695,
-   "hash": "18236625a531ce7a",
+   "hash": "101f6b05ca6528ad",
    "does": "A horizon in days and a date in -> we read the cash held and what falls due in and out -> the cash position (owner only).",
    "errors": {
     "count": 2,
@@ -8275,11 +8260,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "18236625a531ce7a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-finance-cash.js"
    ],
@@ -8306,7 +8290,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1574,
-   "hash": "9978439d2f0eaaea",
+   "hash": "4fcc20ab304743fd",
    "does": "Optionally all in -> we read the cheques received and issued with their status and reminders for post-dated ones -> the cheque list.",
    "errors": {
     "count": 1,
@@ -8412,11 +8396,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "9978439d2f0eaaea"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -8443,7 +8426,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1899,
-   "hash": "518b6766f32d277c",
+   "hash": "08b8f29672e8c2b9",
    "does": "Nothing in -> we list the parallel-run snapshots loaded from the old package -> the snapshots and whether the caller may load more.",
    "errors": {
     "count": 2,
@@ -8476,7 +8459,7 @@
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
-    "status_codes": false,
+    "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
@@ -8547,11 +8530,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "518b6766f32d277c"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-compare.js"
    ],
@@ -8578,7 +8560,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2080,
-   "hash": "45a4c1ac3c8bbd03",
+   "hash": "1bab26af5595b30d",
    "does": "A snapshot id in -> we compare each line of the old package's report with our books and name the cause of each difference -> the comparison.",
    "errors": {
     "count": 3,
@@ -8684,11 +8666,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "45a4c1ac3c8bbd03"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-compare.js"
    ],
@@ -8715,7 +8696,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2090,
-   "hash": "9fc6b6fa40bb366e",
+   "hash": "136dfc55f08ee02d",
    "does": "A snapshot id in -> we make the same comparison as above -> a CSV file for the auditor.",
    "errors": {
     "count": 3,
@@ -8820,11 +8801,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "9fc6b6fa40bb366e"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -8847,7 +8827,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 472,
-   "hash": "7fd5808a8d25bfce",
+   "hash": "73d20ecba6831ae8",
    "does": "A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.",
    "errors": {
     "count": 1,
@@ -8953,11 +8933,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "7fd5808a8d25bfce"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
@@ -8986,7 +8965,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2463,
-   "hash": "36c8cfc646ecf7ee",
+   "hash": "8fb6df42710077f8",
    "does": "A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).",
    "errors": {
     "count": 2,
@@ -9091,11 +9070,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "36c8cfc646ecf7ee"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -9118,7 +9096,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 818,
-   "hash": "a6e3244dbb9fd5ee",
+   "hash": "eb5d82991925c6c0",
    "does": "Customer or supplier side, optionally the finance view, a search and a sort in -> we read who owes what by age (limits and interest for the owner only) -> one page of the dues list.",
    "errors": {
     "count": 1,
@@ -9223,11 +9201,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "a6e3244dbb9fd5ee"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js",
@@ -9260,7 +9237,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 820,
-   "hash": "d87392c6fbdeebaa",
+   "hash": "1caebe0f30397953",
    "does": "The same side, finance view and search in -> we read the same dues and hand out the party ids of everyone matching, at most 5,000 -> the ids and their count.",
    "errors": {
     "count": 1,
@@ -9365,11 +9342,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "d87392c6fbdeebaa"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -9392,7 +9368,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1668,
-   "hash": "29f234717de5e255",
+   "hash": "1d0cdafa7992641b",
    "does": "Nothing in -> we list the kinds of manual entry the shop can post and their fields -> the grid of events.",
    "errors": {
     "count": 2,
@@ -9423,7 +9399,7 @@
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
-    "status_codes": false,
+    "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
@@ -9494,11 +9470,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "29f234717de5e255"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-entry.js",
     "cap-period.js"
@@ -9527,7 +9502,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 561,
-   "hash": "4aba3736a5dd2270",
+   "hash": "7a80e0afd5be9e6e",
    "does": "A file id in -> we serve it when it is a document file behind an entry of these books (read only, logged as a look under a grant) -> the file bytes.",
    "errors": {
     "count": 1,
@@ -9633,11 +9608,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "4aba3736a5dd2270"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-evidence.js"
    ],
@@ -9664,7 +9638,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2571,
-   "hash": "6763d7a2d80570f1",
+   "hash": "89d40e02de122feb",
    "does": "Optionally a currency in -> we read the exchange rates the owner typed or imported -> the rates and whether the caller may add one.",
    "errors": {
     "count": 2,
@@ -9768,11 +9742,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "6763d7a2d80570f1"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-fx.js"
    ],
@@ -9799,7 +9772,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2628,
-   "hash": "4f1694ab73dd23d5",
+   "hash": "8d2af09ce2a3671d",
    "does": "A year and month in -> we work out the gain or loss on foreign balances without posting -> the revaluation preview (owner only).",
    "errors": {
     "count": 3,
@@ -9906,11 +9879,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "4f1694ab73dd23d5"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-fx.js"
    ],
@@ -9937,7 +9909,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2524,
-   "hash": "e1563fc9b3950cfc",
+   "hash": "2df7599d39847148",
    "does": "Nothing in -> we read the stored tax close of each period of a year declared lodged -> the period, the net it carried and the close date.",
    "errors": {
     "count": 1,
@@ -9967,7 +9939,7 @@
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
-    "status_codes": false,
+    "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
@@ -10039,11 +10011,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "e1563fc9b3950cfc"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -10066,7 +10037,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 351,
-   "hash": "44a5de86ffee36cb",
+   "hash": "52ad0b643d8b364f",
    "does": "Nothing in -> we read the health of the books: postings still waiting to reach the ledger, the to-do counts and the year's checks -> one health summary.",
    "errors": {
     "count": 1,
@@ -10167,11 +10138,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "44a5de86ffee36cb"
+    "signed_off_by_date": "cb-api 2026-12-17 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "accounts.html",
     "app.html",
@@ -10208,7 +10178,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 497,
-   "hash": "9f7c8e3ad895b2f0",
+   "hash": "2dfc2f0c31032e9a",
    "does": "An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.",
    "errors": {
     "count": 1,
@@ -10321,11 +10291,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "9f7c8e3ad895b2f0"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-bank.js",
@@ -10358,7 +10327,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2515,
-   "hash": "09ec767e31e0dcb5",
+   "hash": "6c6448a69aeafd50",
    "does": "Optionally a page and a limit in -> we read each loan's opening and what is still owed from the posted journal -> the loans, a page at a time.",
    "errors": {
     "count": 1,
@@ -10462,11 +10431,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "09ec767e31e0dcb5"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -10616,7 +10584,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1874,
-   "hash": "5b2bb7d255736b2a",
+   "hash": "52b664860759126d",
    "does": "Nothing in -> we read the latest 20 move-in imports with their match proof -> the list of imports (owner only).",
    "errors": {
     "count": 2,
@@ -10647,7 +10615,7 @@
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
-    "status_codes": false,
+    "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
@@ -10718,11 +10686,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "5b2bb7d255736b2a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -10745,7 +10712,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-opening.js",
    "line": 57,
-   "hash": "8c8e5d427c9b71d7",
+   "hash": "806f3d00f6b36e61",
    "does": "Optionally a day in -> we read every live opening line of that day with its ledger, party, bill, who entered it and when -> the saved opening.",
    "errors": {
     "count": 0,
@@ -10848,11 +10815,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "8c8e5d427c9b71d7"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-opening.js"
    ],
@@ -10879,7 +10845,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-opening.js",
    "line": 67,
-   "hash": "b538f510c016e04e",
+   "hash": "ca3ced8acd57bea1",
    "does": "Nothing in -> we read each year's opening and carry from the year close, the carried-out total set beside the next opening -> the year strip (read only).",
    "errors": {
     "count": 0,
@@ -10978,11 +10944,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "b538f510c016e04e"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-opening.js"
    ],
@@ -11009,7 +10974,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 716,
-   "hash": "241c48d55dabb89f",
+   "hash": "c30c5abcd1290687",
    "does": "A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.",
    "errors": {
     "count": 1,
@@ -11114,11 +11079,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "241c48d55dabb89f"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -11141,7 +11105,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2224,
-   "hash": "325c26960e285268",
+   "hash": "07d15375e3dec02a",
    "does": "Nothing in -> we list the accountant packs built for this shop -> the packs (owner only).",
    "errors": {
     "count": 2,
@@ -11172,7 +11136,7 @@
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
-    "status_codes": false,
+    "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
@@ -11243,11 +11207,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "325c26960e285268"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -11274,7 +11237,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2264,
-   "hash": "8dbd6ede6552359b",
+   "hash": "926be3025c19c11c",
    "does": "A pack id in -> we read its manifest and whether it has a file and was confirmed -> the pack (owner only).",
    "errors": {
     "count": 2,
@@ -11378,11 +11341,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "8dbd6ede6552359b"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -11409,7 +11371,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2294,
-   "hash": "960ba91f2d66373c",
+   "hash": "e77d20e428be8b39",
    "does": "A pack id in -> we fetch the stored zip of that pack -> the zip file to download (owner only).",
    "errors": {
     "count": 3,
@@ -11516,11 +11478,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "960ba91f2d66373c"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -11543,7 +11504,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 649,
-   "hash": "451c5e89b603626a",
+   "hash": "3672a8ffc00b9708",
    "does": "A party, a side and a filter in -> we read that party's bills with what is still owed, their age, mark and evidence flag -> one page of bills and the counts.",
    "errors": {
     "count": 1,
@@ -11647,11 +11608,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "451c5e89b603626a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -11674,7 +11634,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 582,
-   "hash": "dfdd01ed29d8220c",
+   "hash": "d19179b165075a9f",
    "does": "A customer or supplier and a date range in -> we read what they were billed and paid, with the advice state of each payment -> their statement.",
    "errors": {
     "count": 1,
@@ -11787,11 +11747,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "dfdd01ed29d8220c"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -11818,7 +11777,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1188,
-   "hash": "707ea62ebddd31f3",
+   "hash": "bffc36afaa0b64e3",
    "does": "A payment id in -> we read whether a payment advice was sent to the other party and what may be done next -> the advice state.",
    "errors": {
     "count": 2,
@@ -11927,11 +11886,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "707ea62ebddd31f3"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "rail-advice.js"
    ],
@@ -11958,7 +11916,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2175,
-   "hash": "f2690bee1e6961d7",
+   "hash": "1d301a5498900349",
    "does": "Optionally a year in -> we read each month's lock state, figures (sales_minor is ex-tax, the P&L's income, since 15 Nov 2026), tax return state and change trail -> the periods.",
    "errors": {
     "count": 1,
@@ -12066,11 +12024,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "f2690bee1e6961d7"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js",
@@ -12101,7 +12058,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 770,
-   "hash": "0a53f011835c9619",
+   "hash": "b3a80a1afe609f23",
    "does": "A date range in -> we read the income and expense accounts for the period -> the profit and loss with the profit.",
    "errors": {
     "count": 2,
@@ -12207,11 +12164,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0a53f011835c9619"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
@@ -12240,7 +12196,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2351,
-   "hash": "12fd2234c2d4b25e",
+   "hash": "f8e94dc14663fd35",
    "does": "Nothing in -> we list the recurring entries with their next date and whether one is due -> the list (owner only).",
    "errors": {
     "count": 2,
@@ -12344,11 +12300,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "12fd2234c2d4b25e"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -12375,7 +12330,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2502,
-   "hash": "13cf83a8ac02a60b",
+   "hash": "19ca01b2bf4b9037",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -12481,11 +12436,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "13cf83a8ac02a60b"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1895 bb71c71a1 stage2 (re-sign, hash moved): diff origin/develop...bb71c71a1 read. New optional top-level block reconciliation { currency, basis, period, books_net_minor, lines[{code,label,amount_minor,cite}], bas_net_minor, unexplained_minor, ties } on a ledger return that carries a net (lib/books-return-bridge.js bridgeOf; none on the India GSTR rail); every figure is a carried total or the difference of two existing readers (pendingFor, holdBackAt, waitingAt), money through MoneyOps, unexplained_minor shown and ties false rather than forced to zero, no return figure moves; the key is in the returns key list, FIELDS.md and the web-api example; 13 columns true on the regenerated register; raw-error-text 0. Follow-up, not a block: the api-output-shapes row declares reconciliation as a bare open object, to close from a recorded scene with tools/api-allowlist.cjs rather than by hand",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -12512,7 +12466,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 226,
-   "hash": "2e5fd65f5263d389",
+   "hash": "43832ad66edce0b3",
    "does": "Nothing in -> we read whether the shop's books are switched on and whether its country allows them -> the switch state, walk-in grain and country verdict (owner only).",
    "errors": {
     "count": 1,
@@ -12541,7 +12495,7 @@
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
-    "status_codes": false,
+    "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
@@ -12611,11 +12565,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "2e5fd65f5263d389"
+    "signed_off_by_date": "cb-api 2026-12-04 RE-SIGN PR#1689 (independent, not the builder): hash moved c6229ee1cba5c053 to 4c3bd267a7037610 by a local rename only (r, s to opened, setting); diff read, same answer keys and statuses, no behaviour change. 13 machine columns true on a fresh register at the new hash. Prior: cb-api 2026-12-03 PR#1629 PATTERN-A stage2 RE-SIGN at c6229ee1cba5c053: diff origin/develop...HEAD read for this route: rename CS to countrySetup only, same call, no behaviour change; read-only keys, no status or code change, 13 machine columns true | prior: cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...6 | cb-api 2026-12-06 PR#1741 RE-SIGN (stage2, 13 machine columns true): diff origin/develop...HEAD read for routes/books.js; handler change is the rename of the module alias E to booksEngines (same require('../lib/books-engines'), every E. call now booksEngines., no E. left in the file), no statuses, codes, request keys, response keys, validation chain or OpenAPI operation changed. Behaviour unchanged. Not a hash refresh: tool api-resign-moves could not prove it only because its token compare sees the new name.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-admin.js"
    ],
@@ -12642,7 +12595,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-suspense.js",
    "line": 23,
-   "hash": "d3356002ca05d492",
+   "hash": "7400dc670bd1d41b",
    "does": "A day in -> we read the Suspense ledger's postings and link each clear to its park -> the aged items and their total (which must equal the 2900 balance).",
    "errors": {
     "count": 1,
@@ -12748,11 +12701,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "d3356002ca05d492"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -12775,7 +12727,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 287,
-   "hash": "7af25a01ce00ba42",
+   "hash": "d4e5e4bf4ddf38bd",
    "does": "Optional party and side in -> we read the credit limit, interest and early-pay terms of one customer or supplier, else the shop default -> those terms.",
    "errors": {
     "count": 3,
@@ -12880,11 +12832,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "7af25a01ce00ba42"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-crm-record.js",
     "cap-finance-terms.js"
@@ -12913,7 +12864,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2417,
-   "hash": "a2858c0ab3d49f37",
+   "hash": "30e2fd72e3eaf191",
    "does": "Nothing in -> we read what needs doing in the books and the action for each -> a list of to-do kinds with counts.",
    "errors": {
     "count": 2,
@@ -12944,7 +12895,7 @@
     "error_shape": true,
     "codes_registered": true,
     "error_tests": true,
-    "status_codes": false,
+    "status_codes": true,
     "strict_input": true,
     "output_allowlist": true,
     "foreign_id_404": true,
@@ -13015,11 +12966,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "a2858c0ab3d49f37"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "accounts.html",
     "cap-period.js"
@@ -13048,7 +12998,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 732,
-   "hash": "c7a0feef2686bfe1",
+   "hash": "8ca480e6a786e24f",
    "does": "An as-at date in -> we read every account's debit and credit total -> the trial balance and whether it balances.",
    "errors": {
     "count": 2,
@@ -13157,11 +13107,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "c7a0feef2686bfe1"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "books-grant-api.js",
     "cap-books.js"
@@ -13190,7 +13139,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2152,
-   "hash": "0558c06fc32321bc",
+   "hash": "0ed0e9b7ab4ab8ac",
    "does": "A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.",
    "errors": {
     "count": 1,
@@ -13297,11 +13246,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0558c06fc32321bc"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -43273,7 +43221,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1402,
-   "hash": "b00586113b1e3ca6",
+   "hash": "9d3661d219d5bdba",
    "does": "A payment id and an advice chit in -> we link or unlink the advice that went with that payment -> the payment's advice state.",
    "errors": {
     "count": 4,
@@ -43392,11 +43340,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "b00586113b1e3ca6"
+    "signed_off_by_date": "cb-api 2026-12-17 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "rail-advice.js"
    ],
@@ -43423,7 +43370,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2374,
-   "hash": "7cac3037ecddfd4f",
+   "hash": "2dec7e7d1d1d8d18",
    "does": "A template id and the fields to change in -> we change only those fields -> the template (owner only).",
    "errors": {
     "count": 2,
@@ -43431,7 +43378,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -43476,7 +43422,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -43527,11 +43472,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "7cac3037ecddfd4f"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -48244,10 +48188,10 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 128,
-   "hash": "b4ed292ae720a172",
+   "hash": "14feb80c2993dca1",
    "does": "A store, a kind, a body and a reference in -> we PREPARE the action, nothing is posted (the firm's team, or the shop's own Bookkeeper when the owner approves) -> the action waiting for review or for the owner's OK.",
    "errors": {
-    "count": 5,
+    "count": 6,
     "statuses": [
      401,
      403,
@@ -48262,7 +48206,8 @@
      "ACTION_KIND_NOT_FOR_AUDITOR",
      "BOOKS_OWNER_APPROVES_OFF",
      "LEDGER_OFF",
-     "SIGN_IN_FOR_LEDGER"
+     "SIGN_IN_FOR_LEDGER",
+     "STORE_MISMATCH"
     ]
    },
    "reads": [],
@@ -48356,7 +48301,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 91f0470bb stage2 (re-sign, hash moved): diff origin/develop...91f0470bb read. rightStore in routes/books-actions.js now calls lib/right-store.js (the one stale-page test): the carried store id (header X-Books-Store, else body.store_id) is REQUIRED on this door as before and a mismatch answers the same 409 STORE_MISMATCH in the one error shape with the same single sentence (no other client named, nothing stored), the code is registered in ERROR-CODES with a shopkeeper sentence, and the door already declared 409; the only change is that the header is read too; 13 columns true on the regenerated register; raw-error-text 0. ",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-03 PR#1635 head 1eaaab36f acc375-aje: diff origin/develop...HEAD of routes/books-actions.js read; auditor under a live auditor grant may PROPOSE a journal only (auditorProposes gate; any other kind 422 ACTION_KIND_NOT_FOR_AUDITOR, registered with its shopkeeper sentence), preparer stamped auditor:true; review, accept and post stay firm/owner; existing kinds, adviser and bookkeeper doors unchanged; 13 machine columns true on the regenerated row; cb-security passed, 14 of 14 hand-computed IN checks on sit-in",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48386,10 +48331,10 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 137,
-   "hash": "bb45c64011f84629",
+   "hash": "6de8ed14ad8d4b05",
    "does": "An action id, the body hash and the confirmed total in -> the owner accepts and the existing writer posts once -> the action and the entry numbered.",
    "errors": {
-    "count": 3,
+    "count": 4,
     "statuses": [
      401,
      403,
@@ -48402,7 +48347,8 @@
     "codes": [
      "LEDGER_OFF",
      "OWNER_ONLY",
-     "SIGN_IN_FOR_LEDGER"
+     "SIGN_IN_FOR_LEDGER",
+     "STORE_MISMATCH"
     ]
    },
    "reads": [],
@@ -48496,7 +48442,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 91f0470bb stage2 (re-sign, hash moved): diff origin/develop...91f0470bb read. rightStore in routes/books-actions.js now calls lib/right-store.js (the one stale-page test): the carried store id (header X-Books-Store, else body.store_id) is REQUIRED on this door as before and a mismatch answers the same 409 STORE_MISMATCH in the one error shape with the same single sentence (no other client named, nothing stored), the code is registered in ERROR-CODES with a shopkeeper sentence, and the door already declared 409; the only change is that the header is read too; 13 columns true on the regenerated register; raw-error-text 0. ",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). NEW route (ACC-176b maker-checker): strict body with store_id, closed answer, refusals through problem() with registered sentences; accept is a money write behind onceOnly; an adviser writes only a step, never the books. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48526,10 +48472,10 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 132,
-   "hash": "03754badda00a302",
+   "hash": "a73d432e769c87eb",
    "does": "An action id, the body hash and a reason in -> we end the round, nothing is posted (a colleague of the firm or the owner) -> the action returned.",
    "errors": {
-    "count": 3,
+    "count": 4,
     "statuses": [
      401,
      403,
@@ -48542,7 +48488,8 @@
     "codes": [
      "ACTION_NOT_FOR_YOU",
      "LEDGER_OFF",
-     "SIGN_IN_FOR_LEDGER"
+     "SIGN_IN_FOR_LEDGER",
+     "STORE_MISMATCH"
     ]
    },
    "reads": [],
@@ -48636,7 +48583,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 91f0470bb stage2 (re-sign, hash moved): diff origin/develop...91f0470bb read. rightStore in routes/books-actions.js now calls lib/right-store.js (the one stale-page test): the carried store id (header X-Books-Store, else body.store_id) is REQUIRED on this door as before and a mismatch answers the same 409 STORE_MISMATCH in the one error shape with the same single sentence (no other client named, nothing stored), the code is registered in ERROR-CODES with a shopkeeper sentence, and the door already declared 409; the only change is that the header is read too; 13 columns true on the regenerated register; raw-error-text 0. ",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). NEW route (ACC-176b maker-checker): strict body with store_id, closed answer, refusals through problem() with registered sentences; accept is a money write behind onceOnly; an adviser writes only a step, never the books. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48666,10 +48613,10 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-actions.js",
    "line": 130,
-   "hash": "5aa9ce7740030e64",
+   "hash": "16150ea11b6d4d93",
    "does": "An action id and the body hash shown in -> a DIFFERENT person of the firm reviews that very body -> the action waiting for the owner to accept.",
    "errors": {
-    "count": 3,
+    "count": 4,
     "statuses": [
      401,
      403,
@@ -48682,7 +48629,8 @@
     "codes": [
      "ACTION_FIRM_ONLY",
      "LEDGER_OFF",
-     "SIGN_IN_FOR_LEDGER"
+     "SIGN_IN_FOR_LEDGER",
+     "STORE_MISMATCH"
     ]
    },
    "reads": [],
@@ -48776,7 +48724,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 91f0470bb stage2 (re-sign, hash moved): diff origin/develop...91f0470bb read. rightStore in routes/books-actions.js now calls lib/right-store.js (the one stale-page test): the carried store id (header X-Books-Store, else body.store_id) is REQUIRED on this door as before and a mismatch answers the same 409 STORE_MISMATCH in the one error shape with the same single sentence (no other client named, nothing stored), the code is registered in ERROR-CODES with a shopkeeper sentence, and the door already declared 409; the only change is that the header is read too; 13 columns true on the regenerated register; raw-error-text 0. ",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-16 l16/integ2c-sign-api over apifix 604cd17f: diff origin/main...604cd17f read (handler, validation chain, called lib). NEW route (ACC-176b maker-checker): strict body with store_id, closed answer, refusals through problem() with registered sentences; accept is a money write behind onceOnly; an adviser writes only a step, never the books. 13 machine columns true.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -49219,7 +49167,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 430,
-   "hash": "a21df2da6961ddf1",
+   "hash": "2400b8ef839665e5",
    "does": "A name and a parent account in -> we add a new account to the chart and log it -> the new account (owner only).",
    "errors": {
     "count": 2,
@@ -49227,7 +49175,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -49277,7 +49224,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -49330,11 +49276,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "a21df2da6961ddf1"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-sheet.js",
     "cap-books.js",
@@ -49365,7 +49310,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 458,
-   "hash": "51ec4b748a2d0bd8",
+   "hash": "724c561170eb3f39",
    "does": "A ledger, a group and a reason in -> we count the ledger in that group from next month, leaving earlier months as they were -> the day it starts and what stays the same (owner only).",
    "errors": {
     "count": 2,
@@ -49373,7 +49318,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -49418,7 +49362,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -49472,11 +49415,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "beta",
-    "stale_since": "51ec4b748a2d0bd8"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "beta"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -49499,7 +49441,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2538,
-   "hash": "4b77f6537373f014",
+   "hash": "dceada78078f8b95",
    "does": "A reference, kind, class, amount and date in -> we post an accrual and schedule its reversal -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -49507,7 +49449,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -49552,7 +49493,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -49606,11 +49546,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "4b77f6537373f014"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -49637,7 +49576,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2540,
-   "hash": "dea27b0283694576",
+   "hash": "87ae32754911296d",
    "does": "An accrual reference in -> we post the reversal of that accrual -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -49645,7 +49584,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -49690,7 +49628,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -49744,11 +49681,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "dea27b0283694576"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -49775,7 +49711,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2450,
-   "hash": "3248ef8ac035d7c2",
+   "hash": "7261b3317a6a7964",
    "does": "An asset's name, class, cost and date in -> we post the purchase and add it to the register -> the entry and register row (owner only).",
    "errors": {
     "count": 2,
@@ -49783,7 +49719,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -49828,7 +49763,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -49882,11 +49816,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "3248ef8ac035d7c2"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -49913,7 +49846,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2460,
-   "hash": "34035361fbb42a78",
+   "hash": "1ba6c6c55ef822c5",
    "does": "An asset id with a date and proceeds in -> we post the disposal and close its register row -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -49921,7 +49854,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -49966,7 +49898,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -50020,11 +49951,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "34035361fbb42a78"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -50051,7 +49981,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2457,
-   "hash": "f6170adc63b21ae0",
+   "hash": "7d2501a2c08eca23",
    "does": "An asset id and a method in -> we keep the person's choice on that asset while nothing is posted for it -> the asset and its method (owner or accountant seat only).",
    "errors": {
     "count": 2,
@@ -50059,7 +49989,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -50104,7 +50033,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -50158,11 +50086,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "f6170adc63b21ae0"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -50185,7 +50112,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2455,
-   "hash": "417e21b9a258872c",
+   "hash": "824ed242b929fea4",
    "does": "An asset id and the years the preview showed in -> we post each missed year as its own entry and add it to the register -> the entries (owner or accountant seat only).",
    "errors": {
     "count": 2,
@@ -50193,7 +50120,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -50238,7 +50164,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -50292,11 +50217,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "417e21b9a258872c"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -50319,7 +50243,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 250,
-   "hash": "4d2520216eef95d0",
+   "hash": "cb8960e6658e1d78",
    "does": "A start date in -> we post every bill from that day through the one posting path, once, and say how many were posted, wait, or sit in the opening balances -> the counts and the words (owner only, safe to press again).",
    "errors": {
     "count": 2,
@@ -50327,7 +50251,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -50372,7 +50295,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -50426,11 +50348,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "4d2520216eef95d0"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -50453,7 +50374,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1254,
-   "hash": "748b012beea54b80",
+   "hash": "d331e57ebdd8f740",
    "does": "A bank account and marks (accept, undo, note, attach) in -> we append them to that account's reconciliation log -> the saved marks (editors).",
    "errors": {
     "count": 3,
@@ -50461,7 +50382,6 @@
      401,
      403,
      404,
-     409,
      422,
      500,
      503
@@ -50513,7 +50433,6 @@
     401,
     403,
     404,
-    409,
     422,
     500,
     503
@@ -50567,11 +50486,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "748b012beea54b80"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-store.js"
    ],
@@ -50598,7 +50516,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1337,
-   "hash": "629d6545b201fd1a",
+   "hash": "bf3d9041c21f1ff1",
    "does": "A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.",
    "errors": {
     "count": 3,
@@ -50717,11 +50635,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "629d6545b201fd1a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1893 d3892becf stage2 (re-sign): diff 4fbed8fe7..d3892becf read incl. the develop merge (both conflicts keep both sides: layoutOf, layoutsOf, recordEvent exported; layout body key kept beside the two undo routes); all 13 columns true on the regenerated register. the moved hash is the develop merge (shared books REFUSALS list gained BOOKS_CLOSE_ORDER and BOOKS_CLOSE_CHANGED) and the contract edits; the keep with the optional layout key, its 400 LAYOUT_INVALID and the b943 guard are as signed before; BANK_SIGNOFF_SUSPENSE has a scene (api-problem-books-bank-record bank-statement-suspense, 409) and frozen answers in api-legacy.json for POST /bank/statements",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-statements.js"
    ],
@@ -50748,7 +50665,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1285,
-   "hash": "dfb4506c565d29f3",
+   "hash": "7c8c52cedcecbbb7",
    "does": "A bank account with its period, opening and closing balances in -> we store the reconciled statement in the log -> the saved statement (editors).",
    "errors": {
     "count": 3,
@@ -50863,11 +50780,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "dfb4506c565d29f3"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-store.js"
    ],
@@ -50894,7 +50810,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1300,
-   "hash": "1a5fcc07ca29d1b1",
+   "hash": "df00ac7734cbfce3",
    "does": "A kept statement's id, the list of its entries the person saw and a reason in -> we reverse exactly those entries in one go (nothing deleted) -> the reversals.",
    "errors": {
     "count": 3,
@@ -51005,11 +50921,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "1a5fcc07ca29d1b1"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1890 c2d0cbc6d stage2: diff origin/develop...c2d0cbc6d read; 13 columns read from CI api-standard on 1c4e28cde (platform log: partial 6, every hardening column failing 0) plus the committed code. reverses exactly the entries the person saw, in one transaction, nothing deleted; refused with registered 4xx codes in words (UNDO_LIST_NEEDED, UNDO_LIST_CHANGED, UNDO_MONTH_SIGNED, UNDO_ENTRY_SETTLED, UNDO_APPROVAL_HELD, UNDO_ENTRY_FROM_CHIT, UNDO_NOTHING_LEFT, UNDO_REASON_REQUIRED, UNDO_REVERSAL_FAILED); closed typed body, foreign statement id 404, 503 before b942; owner or accountant only, no grant; trips 2 in round-trips.budget.json measured in CI; 13 columns true; behaviour owner cb-finance",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -51032,7 +50947,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1298,
-   "hash": "f82e038b9d50e2f0",
+   "hash": "0419262318ca2f02",
    "does": "A bank account, a sign-off number and a reason in -> we record that the sign-off was re-opened (who, when, why), the sign-off itself kept -> the re-open.",
    "errors": {
     "count": 3,
@@ -51144,11 +51059,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "f82e038b9d50e2f0"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -51171,7 +51085,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 380,
-   "hash": "0b296e26687ec119",
+   "hash": "59213bb9ded0a0f2",
    "does": "Nothing in -> we run the books' self-check for this shop now -> what it found (owner only).",
    "errors": {
     "count": 2,
@@ -51179,7 +51093,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -51224,7 +51137,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -51278,11 +51190,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0b296e26687ec119"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -51305,7 +51216,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1616,
-   "hash": "0925313c897fac6a",
+   "hash": "65d762e64e95e188",
    "does": "A cheque id and deposited, cleared or bounced in -> we move the cheque on in order and post it when it clears -> the new status (editors).",
    "errors": {
     "count": 1,
@@ -51314,7 +51225,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -51363,7 +51273,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -51416,11 +51325,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0925313c897fac6a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -51447,7 +51355,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2475,
-   "hash": "c6e1def2cc203310",
+   "hash": "5faf08d1ff7f4463",
    "does": "A date and a stock value, typed or valued from the stock ledger, in -> we post the closing stock entry -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -51455,7 +51363,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -51500,7 +51407,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -51554,11 +51460,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "c6e1def2cc203310"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -51585,7 +51490,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1921,
-   "hash": "2607efa7d9f29b4d",
+   "hash": "0fe7133d8e642b25",
    "does": "A report file (CSV, Excel or Tally XML) from the old package in -> we read its columns and guess the fields -> the headers and guesses.",
    "errors": {
     "count": 3,
@@ -51593,7 +51498,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -51639,7 +51543,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -51692,11 +51595,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "2607efa7d9f29b4d"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-compare.js"
    ],
@@ -51723,7 +51625,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1939,
-   "hash": "872a922dd301be38",
+   "hash": "961df8304317fc33",
    "does": "A report file with its label, part and period in -> we store it as a snapshot part for the parallel run, insert-only -> the snapshot id and its lines.",
    "errors": {
     "count": 3,
@@ -51834,11 +51736,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "872a922dd301be38"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-compare.js"
    ],
@@ -51865,7 +51766,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2543,
-   "hash": "fceedf7daaa210c4",
+   "hash": "5b007f0f9a8745c6",
    "does": "A from account, a to account, an amount and a date in -> we post the transfer between cash, bank and UPI -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -51873,7 +51774,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -51918,7 +51818,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -51972,11 +51871,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "fceedf7daaa210c4"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -51999,7 +51897,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2472,
-   "hash": "12113e28d8010046",
+   "hash": "b664da4f600d9d67",
    "does": "A financial year and an optional day in -> we post the depreciation to that day from the register in one entry, once per day -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -52007,7 +51905,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -52052,7 +51949,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -52106,11 +52002,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "12113e28d8010046"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -52137,14 +52032,13 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 236,
-   "hash": "f62db24b33de3ded",
+   "hash": "7d9555a8ee44e374",
    "does": "Optional walk-in grain in -> we check the country allows books, switch the shop's books on and lay the chart of accounts -> the opened setting (owner only).",
    "errors": {
     "count": 1,
     "statuses": [
      401,
      403,
-     409,
      422,
      500
     ],
@@ -52193,7 +52087,6 @@
    "declared": [
     401,
     403,
-    409,
     422,
     500
    ],
@@ -52246,11 +52139,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "f62db24b33de3ded"
+    "signed_off_by_date": "cb-api 2026-12-07 PR#1755 RE-SIGN #3 at 7d9555a8ee44e374 (head 4657b9799; route hash unmoved: register --check reads 710 of 710 meet; the change is in the libs the route calls): diff 84ce920e8..4657b9799 of lib/country-setup.js, lib/books-fy-month.js, lib/books.js read. The save now writes setup_source through stampedSource: fy_country only when the month differs from the country pack's own (a chosen year), so a stored month equal to the pack's saves without the stamp; same single UPDATE and the same INSERT fallback with the same value, same transaction; fy_country is still internal (setupSourceOf_ strips it, the only reader that puts setup_source in an answer), so the `source` object, every key, status and error code of the route are unchanged. enablePackOf: pack0 now carries the month this country's books hold, else the registration month stamped for this country, else the pack's (no pinned line moves), then the caller's month, else pack0's; answer keys (ok, accounts_added, fiscal_year, parties_numbered) and the 422 in words when no year or money is stated are unchanged. Pinned by tests/acc468-fy-start-one-helper.test.cjs and acc468-fy-start-guard.test.cjs. 13 machine columns re-read true. Business rule (which month a year starts in) is cb-accounting's, not judged here. stage2 | prior: cb-api 2026-12-07 PR#1755 RE-SIGN #2 at 7d9555a8ee44e374 (head 6ab36cb07; route hash unmoved: register --check reads ok, 710 of 710; the change is in the libs the route calls): diff dd7ed43b7..6ab36cb07 of lib/country-setup.js, lib/books-fy-month.js, lib/books.js, lib/books-practice.js read. writeGovernance_ still stamps setup_source.fy_country (internal jsonb key, no input or column); setupSourceOf_ is now one line (Object.fromEntries minus fy_country) with the same result, and is still the only reader that puts setup_source in an answer, so the `source` object is unchanged; unused yearStartOf removed (no caller left); profile() now sets fyAnswered with Object.defineProperty, non-enumerable like heldFlag, so no new key reaches the answer, the contract or JSON; enable() lays only a month stamped for this shop's country (stampedMonthOf), otherwise the pack's, which is the CS2 behaviour before the stamp, and the answer keys (ok, accounts_added, fiscal_year, parties_numbered) and the 422 in words when no year is stated are unchanged. Statuses and codes unchanged, the save is the same transaction and statements. Pinned by tests/acc468-fy-start-one-helper.test.cjs. 13 machine columns re-read true. Business rule (which month a year starts in) is cb-accounting's, not judged here. stage2 | prior: cb-api 2026-12-04 PR#1713 stage2 RE-SIGN at 7d9555a8ee44e374 (route file untouched; head bcf46b003): diff read (lib/country-asks.js, lib/country-setup.js requireAnswers path via asksForShop). An unregistered shop is no longer refused 422 COUNTRY_SETUP_PENDING on the return period; registered or unknown shops still are. Status set and codes unchanged (401,403,422,500; OWNER_ONLY), body and answer schemas unchanged. 13 columns true. Approved by cb-country and cb-accounting.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "accounts-shell.js"
    ],
@@ -52277,7 +52169,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1703,
-   "hash": "0b511c1a7dd5a59e",
+   "hash": "d7139e2078ae9820",
    "does": "Typed journal lines in -> we post them as a manual journal entry -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -52387,11 +52279,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0b511c1a7dd5a59e"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1890 c2d0cbc6d stage2: diff origin/develop...c2d0cbc6d read; 13 columns read from CI api-standard on 1c4e28cde (platform log: partial 6, every hardening column failing 0) plus the committed code. moved hash: new optional body key statement_file_id (uuid else 400 STATEMENT_ID_INVALID, a file not of this shop 404 STATEMENT_NOT_FOUND, written to journal_entry.file_id only when b942 exists and only for an entry that names a bank line; entity-scoped by the lookup); nothing else of the route changes; 13 columns true on CI",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -52418,7 +52309,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1736,
-   "hash": "38607f4609472226",
+   "hash": "c56d6c4bfc8a3b51",
    "does": "An entry id and a reason in -> we post its reversal and reopen the bills it settled, refusing a second reversal -> the reversal entry (the owner and the shop's Bookkeeper; held for the owner's OK when the shop asked).",
    "errors": {
     "count": 3,
@@ -52525,11 +52416,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "38607f4609472226"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-entry.js"
    ],
@@ -52556,7 +52446,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1691,
-   "hash": "7032e92d57ebab2d",
+   "hash": "e1c3a03552484dbe",
    "does": "A manual event with its fields and a client_ref in -> we post it once as a journal entry -> the entry number (owner only).",
    "errors": {
     "count": 3,
@@ -52564,7 +52454,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -52610,7 +52499,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -52663,11 +52551,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "7032e92d57ebab2d"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1890 c2d0cbc6d stage2: diff origin/develop...c2d0cbc6d read; 13 columns read from CI api-standard on 1c4e28cde (platform log: partial 6, every hardening column failing 0) plus the committed code. moved hash: the same optional statement_file_id rides the engine event (Object.assign(event, fileIdOf(entryBody))) with the same validation, 404 and b942 guard; the batch door keeps the link per item; answers unchanged; 13 columns true on CI",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-post.js",
     "cap-entry.js"
@@ -52696,7 +52583,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-events-batch.js",
    "line": 25,
-   "hash": "b9a01c67a69671f6",
+   "hash": "d90ce1bb75257bce",
    "does": "A list of up to 100 events in -> we post each one through the one event writer -> one result per line (owner or accountant).",
    "errors": {
     "count": 1,
@@ -52704,7 +52591,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -52748,7 +52634,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -52802,11 +52687,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "b9a01c67a69671f6"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -52829,7 +52713,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-evidence.js",
    "line": 30,
-   "hash": "bd292e025623f78c",
+   "hash": "d7cc80acf99517cb",
    "does": "An entry id and a file in -> we check the seat, the type by its bytes and that the entry is in these books -> the file kept beside the entry (add-only).",
    "errors": {
     "count": 1,
@@ -52838,7 +52722,6 @@
      401,
      403,
      404,
-     409,
      413,
      415,
      422,
@@ -52886,7 +52769,6 @@
     401,
     403,
     404,
-    409,
     413,
     415,
     422,
@@ -52943,11 +52825,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "bd292e025623f78c"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -52970,7 +52851,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2599,
-   "hash": "c956c904463abc10",
+   "hash": "c28de2aa4df963c2",
    "does": "A date, a currency and a rate in -> we add the rate, insert-only, so a correction is a newer row -> the rate (owner only).",
    "errors": {
     "count": 3,
@@ -52978,7 +52859,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -53024,7 +52904,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -53077,11 +52956,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "c956c904463abc10"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-fx.js"
    ],
@@ -53108,7 +52986,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2609,
-   "hash": "d950fd9060e4c7a9",
+   "hash": "bdea5e55838d9a0e",
    "does": "A CSV of rates in -> we add the good rows and list the refused ones with why -> the count added, the refused lines and the rates (owner only).",
    "errors": {
     "count": 3,
@@ -53116,7 +52994,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -53162,7 +53039,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -53215,11 +53091,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "d950fd9060e4c7a9"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-fx.js"
    ],
@@ -53246,7 +53121,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2656,
-   "hash": "0a33c9731f288a93",
+   "hash": "30a0779ce77d5b5c",
    "does": "A year and month in -> we post the revaluation of foreign balances and its reversal once -> the entry numbers and the gain (owner only).",
    "errors": {
     "count": 3,
@@ -53255,7 +53130,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -53302,7 +53176,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -53355,11 +53228,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0a33c9731f288a93"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-fx.js"
    ],
@@ -53386,7 +53258,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2478,
-   "hash": "7844717f8bfa49ab",
+   "hash": "0c6b55aaee91dfb2",
    "does": "A year and tax period in -> we set the month's input tax against output tax and post what is payable or carried -> the amounts and entry number (owner only).",
    "errors": {
     "count": 2,
@@ -53394,7 +53266,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -53439,7 +53310,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -53493,11 +53363,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "7844717f8bfa49ab"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff read incl. lib/books-close-order.js and books-contract.js RULES: the earlier-periods-open ask and the figures-changed answer were a 200 body {ok:false,needs_confirm:true,code} and are now 409 problem with code BOOKS_CLOSE_ORDER / BOOKS_CLOSE_CHANGED and periods beside the words, nothing posted; web cap-period.js perGstClose does not read needs_confirm (grepped), the realstack cases CS-1..CS-6 assert 409 + code + periods and no needs_confirm key; both codes in ERROR-CODES with status 409; 13 columns true; behaviour owner cb-accounting, web caller to check",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -53524,7 +53393,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2480,
-   "hash": "7db7da5c2dfbe30e",
+   "hash": "8b7b34c176e4445a",
    "does": "A period, the amounts, the bank and a challan number in -> we post the tax payment once per attempt -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -53631,11 +53500,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "7db7da5c2dfbe30e"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -53662,7 +53530,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2533,
-   "hash": "2dac5963d514b9de",
+   "hash": "fa8f9b6649314d7d",
    "does": "A lender, an amount and the account it landed in -> we post the loan taken -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -53670,7 +53538,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -53715,7 +53582,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -53769,11 +53635,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "2dac5963d514b9de"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -53796,7 +53661,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2535,
-   "hash": "60ec7a2e983f10cd",
+   "hash": "422328b3edab32eb",
    "does": "A loan reference with principal, interest and a date in -> we post the instalment split between them -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -53804,7 +53669,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -53849,7 +53713,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -53903,11 +53766,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "60ec7a2e983f10cd"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -53930,7 +53792,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-money.js",
    "line": 25,
-   "hash": "8b5eac16443a5748",
+   "hash": "ee879f181e1919c2",
    "does": "A sale's chit id and how it was settled in -> we mark the money check resolved as right or answered by a credit note or corrected bill -> the outcome (owner or editor).",
    "errors": {
     "count": 1,
@@ -53939,7 +53801,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -53984,7 +53845,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -54037,11 +53897,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "8b5eac16443a5748"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -54064,7 +53923,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1854,
-   "hash": "d5a2842b1b7ef0ac",
+   "hash": "12e8284855445f8e",
    "does": "The same file with confirm true in -> we add and merge the parties or items in one transaction and keep a match proof -> the counts and the proof (owner only).",
    "errors": {
     "count": 2,
@@ -54073,7 +53932,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -54122,7 +53980,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -54176,11 +54033,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "d5a2842b1b7ef0ac"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-move-in.js"
    ],
@@ -54207,7 +54063,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1811,
-   "hash": "996465e80b2fd80f",
+   "hash": "85d6a42493934ee5",
    "does": "A customer, supplier or item file from another package in -> we read its columns and guess which field each is -> the headers, guesses and sample rows (owner only).",
    "errors": {
     "count": 2,
@@ -54215,7 +54071,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -54260,7 +54115,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -54313,11 +54167,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "996465e80b2fd80f"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-move-in.js"
    ],
@@ -54344,7 +54197,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1836,
-   "hash": "464c0a434f5d20d3",
+   "hash": "412289ac5c7896ac",
    "does": "The file and the owner's column choices in -> we plan the move-in without writing anything -> what would be added, merged, skipped or held (owner only).",
    "errors": {
     "count": 2,
@@ -54352,7 +54205,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -54397,7 +54249,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -54451,11 +54302,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "464c0a434f5d20d3"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-move-in.js"
    ],
@@ -54482,7 +54332,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1787,
-   "hash": "b04488f25e6f80e3",
+   "hash": "e7c6b76a665a9937",
    "does": "Opening balance rows in -> we post the opening entry, with any difference going to Suspense -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -54491,7 +54341,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -54543,7 +54392,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -54596,11 +54444,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "b04488f25e6f80e3"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-opening.js"
    ],
@@ -54627,7 +54474,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-opening.js",
    "line": 36,
-   "hash": "9ac03319ffbd83a9",
+   "hash": "5844fd8d9eb76d3d",
    "does": "Opening rows and a date in -> we ask the posting engine what it would post, its Difference and what would refuse, writing nothing -> the figures and the refusals (owner only).",
    "errors": {
     "count": 1,
@@ -54636,7 +54483,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -54681,7 +54527,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -54734,11 +54579,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "9ac03319ffbd83a9"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-opening.js"
    ],
@@ -54765,7 +54609,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books-opening.js",
    "line": 46,
-   "hash": "2882bf2bb35eade7",
+   "hash": "cba120903d487d5c",
    "does": "A day, new rows and a reason in -> we reverse that day's opening entries and post the new rows in one transaction, logging each line old to new -> the new entry (owner only).",
    "errors": {
     "count": 1,
@@ -54872,11 +54716,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "2882bf2bb35eade7"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-opening.js"
    ],
@@ -54903,7 +54746,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 388,
-   "hash": "21d6c3315c6bcf54",
+   "hash": "eb4b0c6d40183edd",
    "does": "Nothing in -> we try again every posting that was waiting to reach the books -> how many were tried, posted and still waiting (owner only).",
    "errors": {
     "count": 2,
@@ -54911,7 +54754,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -54956,7 +54798,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -55009,11 +54850,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "21d6c3315c6bcf54"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -55040,7 +54880,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2247,
-   "hash": "84144ee1a50fa6bd",
+   "hash": "d1724d2c87640bd0",
    "does": "A pack kind, year and period in -> we build the accountant's pack and store its file -> the pack id, checksum and manifest (owner only).",
    "errors": {
     "count": 2,
@@ -55048,7 +54888,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -55093,7 +54932,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -55146,11 +54984,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "84144ee1a50fa6bd"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -55177,7 +55014,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2325,
-   "hash": "54970c56f6be17a0",
+   "hash": "6106c8708cf03285",
    "does": "A pack id in -> we record that the owner downloaded and confirmed the pack, and log it -> the pack (owner only).",
    "errors": {
     "count": 3,
@@ -55286,11 +55123,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "54970c56f6be17a0"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js"
    ],
@@ -55317,7 +55153,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1640,
-   "hash": "17fce0abe44056b0",
+   "hash": "ef76d13a3e9850d0",
    "does": "A party, a bill and disputed true or false in -> we mark or release that bill as disputed so it takes no payment -> the updated bill state (editors).",
    "errors": {
     "count": 1,
@@ -55326,7 +55162,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -55375,7 +55210,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -55428,11 +55262,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "17fce0abe44056b0"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-finance-pay.js"
    ],
@@ -55459,7 +55292,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1124,
-   "hash": "68cdf4b6e494e700",
+   "hash": "bc8a56d4a812653d",
    "does": "A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).",
    "errors": {
     "count": 3,
@@ -55467,7 +55300,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -55524,7 +55356,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -55577,11 +55408,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "68cdf4b6e494e700"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-bank-post.js",
     "cap-books.js"
@@ -55610,7 +55440,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1528,
-   "hash": "4444b481df508d89",
+   "hash": "bdaa24513c3ef817",
    "does": "A payment id and the chosen allocations in -> we post the settlement of those bills once, a repeat answers the first -> the allocated items (editors).",
    "errors": {
     "count": 2,
@@ -55618,7 +55448,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -55670,7 +55499,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -55723,11 +55551,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "4444b481df508d89"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "idempotent",
    "round_trips": {
@@ -55750,7 +55577,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1459,
-   "hash": "d6693cd6fddeb761",
+   "hash": "833c3eb53c1aa46a",
    "does": "A payment id in -> we propose which open bills it should settle, oldest first -> the proposed lines and the amount left on account (editors).",
    "errors": {
     "count": 2,
@@ -55758,7 +55585,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -55807,7 +55633,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -55860,11 +55685,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "d6693cd6fddeb761"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -55887,7 +55711,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1066,
-   "hash": "468b1eee0992482a",
+   "hash": "598ef170d44dbca8",
    "does": "A party, amount and mode in -> we work out how the payment would settle the open bills, posting nothing -> a preview with the proposed split and warnings.",
    "errors": {
     "count": 2,
@@ -55895,7 +55719,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -55946,7 +55769,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -55999,11 +55821,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "468b1eee0992482a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-books.js",
     "cap-finance-pay.js"
@@ -56032,7 +55853,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2113,
-   "hash": "12df64f0908d0074",
+   "hash": "fe7d3b38ccd0d2e0",
    "does": "A year, a month and lock or unlock in -> we lock (soft or hard) or reopen that month with a reason -> the month's status (owner only).",
    "errors": {
     "count": 2,
@@ -56040,7 +55861,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -56090,7 +55910,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -56141,11 +55960,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "12df64f0908d0074"
+    "signed_off_by_date": "cb-api 2026-12-17 PR#1894 head 41df54cee re-sign: diff read by eye (merge-base..head, routes/books.js lines 2112-2120): only const b -> body and const r -> updated, same expressions, same B.setPeriod call, same status choice, same response body and codes; validation chain and OpenAPI operation byte-equal; tool proved local-rename; 13 machine columns true, stage2; human checklist items unchanged (compat, lifecycle, names, sentence)",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -56168,7 +55986,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2104,
-   "hash": "d9a12dc1fbd207c9",
+   "hash": "635a2b604b7800be",
    "does": "A hard-locked month and a reason in -> we open it again if it is the last locked month, and log it -> the month (owner only).",
    "errors": {
     "count": 2,
@@ -56176,7 +55994,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -56227,7 +56044,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -56280,11 +56096,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "d9a12dc1fbd207c9"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -56307,7 +56122,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1681,
-   "hash": "e7f1f2eb517354be",
+   "hash": "c3d741dedc41d264",
    "does": "A manual event and its fields in -> we compose the journal as it would post, posting nothing -> the lines, totals and whether it balances.",
    "errors": {
     "count": 2,
@@ -56315,7 +56130,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -56360,7 +56174,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -56413,11 +56226,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "e7f1f2eb517354be"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1890 c2d0cbc6d stage2: diff origin/develop...c2d0cbc6d read; 13 columns read from CI api-standard on 1c4e28cde (platform log: partial 6, every hardening column failing 0) plus the committed code. moved hash: the preview body accepts the same optional statement_file_id on the shared body list (contract chain only); the preview writes nothing; answers unchanged; 13 columns true on CI",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-entry.js"
    ],
@@ -56444,7 +56256,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2363,
-   "hash": "8e287e58aee4d6fe",
+   "hash": "8a31dc42f6b2d3ae",
    "does": "A name, an event, a frequency and a next date in -> we save a recurring entry template -> the template (owner only).",
    "errors": {
     "count": 2,
@@ -56452,7 +56264,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -56497,7 +56308,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -56550,11 +56360,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "8e287e58aee4d6fe"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -56581,7 +56390,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2396,
-   "hash": "48a38a80e8aa8fee",
+   "hash": "34ea36967b3a2608",
    "does": "A template id in -> we post the due day as a journal entry once and move the template on -> what was posted (owner only).",
    "errors": {
     "count": 2,
@@ -56589,7 +56398,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -56634,7 +56442,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -56687,11 +56494,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "48a38a80e8aa8fee"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -56718,7 +56524,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2406,
-   "hash": "1aecb118e51173d4",
+   "hash": "b9435ef027beffeb",
    "does": "A template id in -> we skip the due day without posting and move the template on -> the skipped day (owner only).",
    "errors": {
     "count": 2,
@@ -56726,7 +56532,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -56771,7 +56576,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -56824,11 +56628,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "1aecb118e51173d4"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -56855,7 +56658,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 262,
-   "hash": "bb214bc8d072a14f",
+   "hash": "e78437c36dc7b901",
    "does": "Walk-in grain and on or off in -> we save the shop's books setting and log the change -> the saved setting (owner only).",
    "errors": {
     "count": 2,
@@ -56863,7 +56666,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -56911,7 +56713,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -56964,11 +56765,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "bb214bc8d072a14f"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "accounts-shell.js"
    ],
@@ -56995,7 +56795,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 328,
-   "hash": "afe1eb2a4aa99f5d",
+   "hash": "f6452765803e90a1",
    "does": "A party or the shop default with credit limit, interest and early-pay terms in -> we save the terms and log each changed key -> the saved terms (owner only).",
    "errors": {
     "count": 4,
@@ -57003,7 +56803,6 @@
      401,
      403,
      404,
-     409,
      422,
      500,
      503
@@ -57051,7 +56850,6 @@
     401,
     403,
     404,
-    409,
     422,
     500,
     503
@@ -57105,11 +56903,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "afe1eb2a4aa99f5d"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-finance-cheques.js",
     "cap-finance-terms.js"
@@ -57138,7 +56935,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1750,
-   "hash": "8be435a09e4522c3",
+   "hash": "4646a56d46ec68c5",
    "does": "A customer and an amount in -> we post a bad-debt write-off once per client_ref -> the entry (owner only).",
    "errors": {
     "count": 2,
@@ -57249,11 +57046,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "8be435a09e4522c3"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -57276,7 +57072,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2127,
-   "hash": "b044046fd7d79213",
+   "hash": "f861b2e3db939356",
    "does": "A financial year in -> we close the year, carry the opening balances forward and lock it, or refuse with plain reasons -> the result (owner only).",
    "errors": {
     "count": 4,
@@ -57284,7 +57080,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -57337,7 +57132,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -57390,11 +57184,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "b044046fd7d79213"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-period.js"
    ],
@@ -57421,7 +57214,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2143,
-   "hash": "732fa1aab6261e79",
+   "hash": "202e96f447b52ab5",
    "does": "A closed year and a reason in -> we open that year again if it is the newest closed one, and log it -> the year (owner only).",
    "errors": {
     "count": 2,
@@ -57429,7 +57222,6 @@
      401,
      403,
      404,
-     409,
      422,
      500
     ],
@@ -57474,7 +57266,6 @@
     401,
     403,
     404,
-    409,
     422,
     500
    ],
@@ -57527,11 +57318,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "732fa1aab6261e79"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#error-marks-1217 stage2 on head c208c4703: diff origin/develop...c208c4703 read; hash parts dumped at base and head: only the shared REFUSALS text moved (books-contract 409 list gains BOOKS_CLOSE_ORDER | BOOKS_CLOSE_CHANGED), the handler text and validation words of this route are unchanged, no status or answer of this route changes; both codes registered with a shopkeeper sentence; 13 columns true on the register row",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
