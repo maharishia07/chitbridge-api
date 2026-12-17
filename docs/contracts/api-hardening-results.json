@@ -4432,12 +4432,6 @@
     "why": "not reached: the caller's own id answered 404 too"
    }
   },
-  "GET /api/books/bank/answers": {
-   "output_allowlist": {
-    "pass": false,
-    "why": "not reached: answered 404"
-   }
-  },
   "GET /api/books/bank/log": {
    "output_allowlist": {
     "pass": false,

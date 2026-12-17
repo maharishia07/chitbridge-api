@@ -1219,8 +1219,8 @@ router.get('/bank/rail', auth, moneyReader, on, ...checked('GET /bank/rail'), as
    Writes are the editor's (a viewer, the auditor, cannot); the read is any login with the Ledger on (the ACC-176 guest actor reads at viewer level). Before b864: 503 in words, the page keeps its marks on the device. ── */
 const BANK_LOG = require('../lib/bank-rec-log');
 /** the bank ledger a body or query names (code, role or id) inside this transaction, or the 404 */
-async function bankAccountOf(handle, e, key, write) {
-  const chart = await S.accounts(handle, e),
+async function bankAccountOf(handle, entity, key, write) {
+  const chart = await S.accounts(handle, entity),
     account = BANK_LOG.accountIn(chart, key);
   if (!account) throw Object.assign(new Error('That bank account was not found.'), { code: 'BOOKS_NOT_FOUND' });
   return write ? BANK_LOG.bankOnly(chart, account) : account; /* BA-F-07: a mark or a sign-off only on a bank ledger */
