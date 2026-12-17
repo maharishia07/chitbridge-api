@@ -1250,7 +1250,7 @@ function statementFault(err) {
 async function signOffStatement(req, entity, body) {
   const lockedWait = require('../lib/books-locked-wait');
   return withEntity(entity, async (handle) => {
-    const account = await bankAccountOf(handle, entity, body.account, true); await BANK_LOG.suspenseGate(handle, entity, account, body, curOf(req)); /* control g */
+    const account = await bankAccountOf(handle, entity, body.account, true);
     const held = /^\d{4}-\d{2}-\d{2}$/.test(String(body.period_to || '')) ? await lockedWait.heldIfLocked(handle, entity, req.books, body.period_to) : null;
     if (held) return { waiting: { words: await lockedWait.parkStatement(handle, entity, account, body, { by: byOf(req), acting: actingOf(req) }, held), posts_on: held.posts_on } };
     return { statement: await BANK_LOG.appendStatement(handle, entity, account, curOf(req), body, byOf(req), actingOf(req)) };

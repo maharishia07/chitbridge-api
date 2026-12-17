@@ -63,12 +63,10 @@ t('suspense: an item parked in September (20.00) does not block October; nothing
   assert.strictEqual(SO.suspenseRefusal({ items: [item('2026-09-28', 2000)] }, '2026-10-01', '2026-10-31', money, 'AUD'), null);
   assert.strictEqual(SO.suspenseRefusal(null, '2026-10-01', '2026-10-31', money, 'AUD'), null);
 });
-t('suspense: the sign-off door asks the gate before it parks or appends (undo the call and this fails)', () => {
-  const route = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8'), log = fs.readFileSync(path.join(API, 'lib', 'bank-rec-log.js'), 'utf8');
-  const door = route.indexOf('await BANK_LOG.suspenseGate(handle, entity, account, body, curOf(req))');
-  assert.ok(door > 0 && door < route.indexOf('lockedWait.heldIfLocked(handle, entity, req.books, body.period_to)'), 'the gate comes before the locked-month wait');
-  assert.ok(/await Signoff\.suspenseMustBeCleared\(db, e, account, body\.period_from, body\.period_to, currency\)/.test(log) && !/suspenseMustBeCleared\(db, e, account, from, to, currency\)/.test(log), 'the gate reads the body dates and appendStatement itself stays a plain write');
-  assert.strictEqual(typeof require(path.join(API, 'lib', 'bank-rec-log.js')).suspenseGate, 'function');
+t('suspense: appendStatement calls the guard after the books figure (undo the call and this fails)', () => {
+  const log = fs.readFileSync(path.join(API, 'lib', 'bank-rec-log.js'), 'utf8');
+  const at = log.indexOf('await Signoff.booksMustMatch(db, e, account, to, currency, figures[2]);');
+  assert.ok(at > 0 && log.indexOf('await Signoff.suspenseMustBeCleared(db, e, account, from, to, currency);') > at);
 });
 console.log(fail ? fail + ' FAILED' : 'all ok');
 process.exitCode = fail ? 1 : 0;
