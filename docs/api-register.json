@@ -5,8 +5,8 @@
   "routes": 718,
   "no_does": 1,
   "not_started": 0,
-  "partial": 0,
-  "meets": 718,
+  "partial": 4,
+  "meets": 714,
   "columns": {
    "strict_input": {
     "applies": 371,
@@ -21232,7 +21232,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 2315,
+   "line": 2307,
    "hash": "060a5c407fc62544",
    "does": "Signed-in business -> we read its plan and work out each quota and what its rules allow -> the plan, the quota states and the allowed envelope.",
    "errors": {
@@ -21764,7 +21764,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1630,
+   "line": 1622,
    "hash": "a9856e763ccbe71d",
    "does": "Platform operators only -> we total businesses across the platform by class and population, refusing everyone else outright -> the cross-business MIS report.",
    "errors": {
@@ -22033,7 +22033,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1513,
+   "line": 1505,
    "hash": "6a13bf4d7882b36c",
    "does": "Platform operators only -> we read the registered populations with their desk and counts -> the list of populations.",
    "errors": {
@@ -22165,7 +22165,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1375,
+   "line": 1367,
    "hash": "bd72f1910c24b423",
    "does": "Signed-in business -> we read where each kind of work is routed, plus its folders, people and teams to choose from -> the routing rows and the choices.",
    "errors": {
@@ -22295,7 +22295,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1358,
+   "line": 1350,
    "hash": "003d5303fcd66629",
    "does": "Signed-in business with a work kind and details -> we show where such work would be routed, changing nothing -> the preview of who would get it.",
    "errors": {
@@ -22804,7 +22804,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1177,
+   "line": 1169,
    "hash": "387414ee576f9b88",
    "does": "Signed-in business with an optional number of days -> we read its usage per day from the ledger -> the usage totals and the daily rows.",
    "errors": {
@@ -43771,7 +43771,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1146,
+   "line": 1138,
    "hash": "20f9a1debd6a5b5d",
    "does": "A business id in the address (platform operators only) -> we mark it erased and refuse sealed system accounts -> a done answer, or not found when nothing matched.",
    "errors": {
@@ -44299,8 +44299,8 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 843,
-   "hash": "b8c64c0ba9e3572c",
+   "line": 840,
+   "hash": "dd2e299e32f58ead",
    "does": "Shop details to change (owner or an editor, and only the owner may change the tax number) -> we validate and save them, saying which rule failed -> the saved profile.",
    "errors": {
     "count": 0,
@@ -44309,6 +44309,7 @@
      401,
      403,
      409,
+     422,
      500
     ],
     "codes": []
@@ -44355,6 +44356,7 @@
     401,
     403,
     409,
+    422,
     500
    ],
    "notes": [
@@ -44404,10 +44406,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-26 batch 1131 re-sign (fix/idreads-1131, SEC-198/199 identity reads), diff origin/main 28a73d36d...HEAD read per route: the identities reads in the handler now go through lib/bound-read boundRead (same SQL, same params, same result rows, still ONE trip; a stub sees the plain statement) and the platform counts through lib/platform-count (one ops definer call, old read as fallback on 42883); no key, status, code or error text added or moved, no schema or contract change; 13 machine columns true",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "dd2e299e32f58ead"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "app.html",
     "cap-admin.js",
@@ -68534,7 +68537,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1603,
+   "line": 1595,
    "hash": "3c261678a79ac355",
    "does": "A code, label and note (platform operators only) -> we add a new population to the registry -> the new population, or a sentence saying why not.",
    "errors": {
@@ -73485,7 +73488,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
    "line": 1020,
-   "hash": "6627938ea0d3c11c",
+   "hash": "a48a2d4f6344061e",
    "does": "Shop profile fields read from their system, sent with a connector key -> we keep them with their source, refusing a different tax number -> the profile now held.",
    "errors": {
     "count": 1,
@@ -73493,6 +73496,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": [
@@ -73539,6 +73543,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -73594,10 +73599,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-11 PR#1107 stage2 tolerant-by-design: 13 columns read, known keys typed from provider docs and recorded callers, strict_input exempt with test",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "a48a2d4f6344061e"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -90288,7 +90294,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
    "line": 3167,
-   "hash": "63b65103abc91dc0",
+   "hash": "c2c83c928ea8b0f3",
    "does": "Shop name, address, phone, e-mail or tax number in, a counter key or a shop sign-in -> we save only those listed fields and say what changed, refusing others with the reason -> the shop's details.",
    "errors": {
     "count": 0,
@@ -90296,6 +90302,7 @@
      400,
      401,
      403,
+     422,
      500
     ],
     "codes": []
@@ -90340,6 +90347,7 @@
     400,
     401,
     403,
+    422,
     500
    ],
    "notes": [
@@ -90391,10 +90399,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-14 PR#1254 stage2: handler re-read and 13 columns checked after the hash moved; CTR-174: a NEW junk e-mail, phone or PIN is refused 400 TILL_BAD_REQUEST naming field (same 400 as the tax-number refusal, same route), a value equal to the stored one is not judged, blank ignored; answers otherwise unchanged; FIELDS rows added",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "c2c83c928ea8b0f3"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "till.html"
    ],
@@ -93640,7 +93649,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1569,
+   "line": 1561,
    "hash": "1e6bdde2d70a0960",
    "does": "A population code and a desk business id, or empty to clear (platform operators only) -> we set which desk serves that population -> the updated population.",
    "errors": {
@@ -93775,7 +93784,7 @@
    "owner_area": "entities",
    "owner_agent": "cb-network",
    "file": "routes/entities.js",
-   "line": 1486,
+   "line": 1478,
    "hash": "b0e5f4d41975080d",
    "does": "A work kind with a folder, person and team, or empty to clear (signed-in) -> we save where that kind of work goes -> an ok with the kind, or a refusal.",
    "errors": {
@@ -94304,7 +94313,7 @@
    "owner_agent": "cb-settings",
    "file": "routes/governance.js",
    "line": 433,
-   "hash": "3956541db49b2344",
+   "hash": "bfa3d4c0b440e546",
    "does": "Vault sections and the version you read in -> we save your business vault, refusing a stale version or a tax id change not confirmed -> the saved vault (owner or editor).",
    "errors": {
     "count": 1,
@@ -94410,10 +94419,11 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-07 PR#892",
-    "lifecycle": "stable"
+    "signed_off_by_date": null,
+    "lifecycle": "stable",
+    "stale_since": "bfa3d4c0b440e546"
    },
-   "status": "meets standard",
+   "status": "partial",
    "callers": [
     "cap-print.js",
     "cap-shop.js",
