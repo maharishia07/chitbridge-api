@@ -47,6 +47,22 @@
    ]
   },
   {
+   "code": "ACCOUNT_NOT_THIS_BOOK",
+   "status": "422",
+   "title": "Statement is for another account",
+   "shopkeeper": "This statement is for a different bank account than this book holds. Nothing was kept.",
+   "hint": "Check you opened the right client, then add the statement from this client's own bank.",
+   "fix": {
+    "action": "open-blocker",
+    "label": "Open the right client"
+   },
+   "owner_area": "books",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
+   ]
+  },
+  {
    "code": "ACCOUNT_SWITCHED_OFF",
    "status": "403",
    "title": "Account switched off",
@@ -1869,6 +1885,22 @@
     "POST /api/network-design/validate",
     "PUT /api/connections/:id/respond",
     "PUT /api/network-design"
+   ]
+  },
+  {
+   "code": "BANK_ACCOUNT_CHECK_UNAVAILABLE",
+   "status": "503",
+   "title": "Bank account check unavailable",
+   "shopkeeper": "We could not check this statement against the book's bank account. Nothing was saved. Try again shortly.",
+   "hint": "Try again in a moment.",
+   "fix": {
+    "none": true,
+    "label": "Try again"
+   },
+   "owner_area": "books",
+   "since": "2026-12-17",
+   "raised_by": [
+    "POST /api/books/bank/statement-files"
    ]
   },
   {

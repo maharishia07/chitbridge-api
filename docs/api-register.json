@@ -50516,7 +50516,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1337,
-   "hash": "bf3d9041c21f1ff1",
+   "hash": "cdfb7930406860fd",
    "does": "A bank account, its period, the file's text and its sha256 in -> we keep the file against that account and period (duplicate refused, overlap flagged) -> the kept file.",
    "errors": {
     "count": 3,
@@ -50635,7 +50635,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1893 d3892becf stage2 (re-sign): diff 4fbed8fe7..d3892becf read incl. the develop merge (both conflicts keep both sides: layoutOf, layoutsOf, recordEvent exported; layout body key kept beside the two undo routes); all 13 columns true on the regenerated register. the moved hash is the develop merge (shared books REFUSALS list gained BOOKS_CLOSE_ORDER and BOOKS_CLOSE_CHANGED) and the contract edits; the keep with the optional layout key, its 400 LAYOUT_INVALID and the b943 guard are as signed before; BANK_SIGNOFF_SUSPENSE has a scene (api-problem-books-bank-record bank-statement-suspense, 409) and frozen answers in api-legacy.json for POST /bank/statements",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1900 fffaa65d8 stage2 (re-sign): diff origin/develop...fffaa65d8 read. New body key statement_account (in BODY_KEYS and the contract body list; the page sends the tail it read, else the OFX ACCTID in the text); a statement whose last four match none of the vault accounts is refused 422 ACCOUNT_NOT_THIS_BOOK for every seat (owner, accountant, staff) in words that carry only masked tails of THIS book and the statement (****1234) and the book name, never the other client or a full number; no number held means no refusal; a vault that is held but cannot be opened (no key, wrong key, damaged: decryptVaultStrict) or a failed read is refused 503 BANK_ACCOUNT_CHECK_UNAVAILABLE and nothing is kept; both codes registered with a shopkeeper sentence, 422 and 503 are in the declared statuses; audit row in access_events (action bank_statement_refused, masked tails only, never the file name, a lost row never turns the refusal into a keep) needs b946 which is not run anywhere yet (Athi runs it before deploy, else audit_lost counts); the 5xx text is not relayed; tests firmseat-wrong-statement.test.cjs and the realstack file; 13 columns true on the regenerated register; raw-error-text 0. Behaviour owner cb-finance. Gap not blocking the route: docs/error-codes.json is out of step with the ERROR-CODES.md table (a duplicate raised_by line POST /api/books/bank/statement-files, run node tools/error-codes.cjs --write)",
     "lifecycle": "stable"
    },
    "status": "meets standard",
