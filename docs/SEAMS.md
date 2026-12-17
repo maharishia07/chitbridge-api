@@ -9,11 +9,11 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 267 | `rows` | `crm.js` | still in them: |
+| 268 | `rows` | `crm.js` | still in them: |
 | 263 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 238 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 232 | `words` | `variant.browser.js` |  |
-| 189 | `answer` | `availability.js` | from March; then nearest. |
+| 190 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `withEntity` | `books-hooks.js` |  |
 | 171 | `item` | `bank-band.js` |  |
 | 164 | `money` | `bill-privacy.js` | the api's line money: |
@@ -21,8 +21,8 @@ of file each thing is; this says what already does the job.
 | 152 | `list` | `cap-flag.js` |  |
 | 149 | `entry` | `books-store.js` |  |
 | 145 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 130 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
-| 130 | `pack` | `books-store-packs.js` |  |
+| 131 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
+| 131 | `pack` | `books-store-packs.js` |  |
 | 130 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 129 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 126 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
@@ -166,13 +166,13 @@ of file each thing is; this says what already does the job.
 | 37 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 36 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 36 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
+| 36 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 36 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 36 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 35 | `kept` | `cb-lock.js` | a kept value, or null |
 | 35 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 35 | `chip` | `screen-id.js` | var S = { app: |
 | 35 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
-| 35 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
 | 35 | `chart` | `fx-rates.js` |  |
 | 35 | `governance` | `home-facts.js` |  |
 | 35 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
@@ -187,13 +187,13 @@ of file each thing is; this says what already does the job.
 | 33 | `figures` | `bank-demo.js` |  |
 | 33 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 33 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
+| 33 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 32 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 32 | `side` | `books-grant-reports.js` |  |
 | 32 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 32 | `check` | `network-app.js` |  |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
-| 32 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 32 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
 | 31 | `shows` | `edition.js` |  |
 | 31 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
