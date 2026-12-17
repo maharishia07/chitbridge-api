@@ -55,6 +55,18 @@ t('AU merge: "not registered" with a typed ABN stores the ABN; a null number kee
   assert.strictEqual(merge.mergeTax_({ tax: { number: ABN } }, { tax: { registered: false, number: null } }, 'AU').tax.number, ABN);
   assert.strictEqual(merge.mergeTax_({ tax: {} }, { tax: { registered: false, number: '27AAPFU0939F1ZV' } }, 'IN').tax.number, null);
 });
+/* ABN-HOME (cb-country): a number held under ANOTHER country is no number of the new one; ONE helper (heldNumberOf_) answers it for all three paths */
+const TRN = '100123456700003'; /* made-up 15-digit UAE number */
+const heldAE = { country: { code: 'AE' }, tax: { registered: true, number: TRN, scheme: 'regular' } };
+t('country change AE to AU, "not registered": the held TRN is not carried', () => assert.strictEqual(merge.mergeTax_(heldAE, { tax: { registered: false } }, 'AU').tax.number, null));
+t('country change AE to AU, registered with no number sent: the held TRN is not carried', () => assert.strictEqual(merge.mergeTax_(heldAE, { tax: { registered: true } }, 'AU').tax.number, null));
+t('country change AE to AU, no tax key: the held TRN is not carried into the new pack', () => assert.strictEqual(merge.mergeTax_(heldAE, {}, 'AU').tax.number, null));
+t('country change AE to AU: a typed made-up ABN is kept', () => assert.strictEqual(merge.mergeTax_(heldAE, { tax: { registered: false, number: ABN } }, 'AU').tax.number, ABN));
+t('same country: the held number is still carried when none is sent', () => {
+  assert.strictEqual(merge.mergeTax_({ country: { code: 'AU' }, tax: { number: ABN } }, { tax: { registered: false } }, 'AU').tax.number, ABN);
+  assert.strictEqual(merge.mergeTax_({ country: { code: 'AE' }, tax: { registered: true, number: TRN } }, { tax: { scheme: 'regular' } }, 'AE').tax.number, TRN);
+});
+t('the change log records a cleared or replaced business number (gstn row)', () => assert.ok(/\['gstn', \(current\.tax \|\| \{\}\)\.number, draft\.tax\.number\]/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'country-setup.js'), 'utf8'))));
 t('the GET carries tax_id_registers from the pack (AU false · IN true), read through the one reader', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'country-setup.js'), 'utf8');
   assert.ok(/tax_id_registers: numberRegisters\(held\.country\)/.test(src));
