@@ -360,7 +360,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
        the gate just read (accounts.html sets SESSION.country from it — CX0's reader). CX2's top-level fy_start_month is year.start_month. 0 new trips. */
     const pack = B.packOf(req.books),
       packs = booksEngines.packs(),
-      fiscalYear = packs.fiscalYearOf(today(req), pack);
+      fy = packs.fiscalYearOf(today(req), pack);
     res.json({
       enabled: true,
       currency: curOf(req),
@@ -368,7 +368,7 @@ router.get('/health', auth, on, ...checked('GET /health'), async (req, res) => {
       walkin_grain: req.books.walkin_grain,
       last_check: req.books.last_check || null,
       engines: booksEngines.status(),
-      year: { fiscal_year: fiscalYear, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
+      year: { fiscal_year: fy, from: fyStart(req, today(req)), start_month: Number(pack.fy_start_month) || null },
       ...pageLimit.pageOut('waiting', waiting.map(require('../lib/books-hooks').waitingRow), paging, counts.total),
       todo: { accept: counts.accept, add_supplier: counts.add_supplier, record: counts.record }
     });
@@ -2112,10 +2112,10 @@ router.post('/periods/:fy/:p/:act', auth, owner, on, ...checked('POST /periods/:
   try {
     const { fy, p, act } = req.params;
     if (!/^\d{4}(-\d{2})?$/.test(fy) || !/^\d{1,2}$/.test(p) || ['lock', 'unlock'].indexOf(act) < 0) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
-    const b = req.body || {};
-    const status = act === 'unlock' ? 'open' : b.hard === true ? 'hard_locked' : 'soft_locked';
-    const r = await B.setPeriod(null, ctx(req), fy, Number(p), status, byOf(req), b.reason, { amendTax: act === 'unlock' && b.amend_tax === true });
-    res.json({ ok: true, period: { fiscal_year: r.fiscal_year, period: r.period, status: r.status } });
+    const body = req.body || {};
+    const status = act === 'unlock' ? 'open' : body.hard === true ? 'hard_locked' : 'soft_locked';
+    const updated = await B.setPeriod(null, ctx(req), fy, Number(p), status, byOf(req), body.reason, { amendTax: act === 'unlock' && body.amend_tax === true });
+    res.json({ ok: true, period: { fiscal_year: updated.fiscal_year, period: updated.period, status: updated.status } });
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
