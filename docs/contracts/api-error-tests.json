@@ -306,6 +306,13 @@
   404,
   500
  ],
+ "GET /api/books/bank/answers": [
+  401,
+  403,
+  404,
+  500,
+  503
+ ],
  "GET /api/books/bank/log": [
   400,
   401,
