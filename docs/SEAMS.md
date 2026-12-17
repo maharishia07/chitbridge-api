@@ -9,9 +9,9 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 268 | `rows` | `crm.js` | still in them: |
-| 263 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 238 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 269 | `rows` | `crm.js` | still in them: |
+| 264 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 237 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 232 | `words` | `variant.browser.js` |  |
 | 190 | `answer` | `availability.js` | from March; then nearest. |
 | 172 | `item` | `bank-band.js` |  |
@@ -34,7 +34,7 @@ of file each thing is; this says what already does the job.
 | 113 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 108 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 104 | `read` | `books-grant-asks.js` |  |
-| 101 | `count` | `money-check.js` | the count /health reads |
+| 102 | `count` | `money-check.js` | the count /health reads |
 | 98 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 97 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 96 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
@@ -77,15 +77,15 @@ of file each thing is; this says what already does the job.
 | 69 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
 | 68 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 67 | `statement` | `books-practice.js` | SPECBAL G2: |
-| 66 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
+| 67 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 66 | `live` | `receivables.js` | the allocations that still count: |
 | 63 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 62 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 61 | `money` | `cart.js` |  |
 | 60 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 60 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
-| 59 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 58 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
+| 58 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 57 | `sentence` | `one-person.js` |  |
 | 57 | `entries` | `books-store.js` |  |
 | 57 | `rate` | `convert.js` | A rate, with its evidence. |
@@ -100,11 +100,11 @@ of file each thing is; this says what already does the job.
 | 54 | `state` | `bank-waiting.js` |  |
 | 54 | `hold` | `orders.js` |  |
 | 54 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
+| 53 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 53 | `rules` | `docnumber.js` | the rule set for a country — |
 | 52 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
 | 52 | `word` | `page-more-ui.js` | the library's word for a label when the page has it, the English otherwise |
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
-| 52 | `send` | `crm-groups.js` | a real send goes through the ONE sender per allowed member. |
 | 52 | `done` | `dayopen.js` | what the morning settled, in one sentence, for the moment it finishes |
 | 51 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 51 | `order` | `cap-iddocs.js` | var LIST = null; |
