@@ -88,10 +88,11 @@ t('⭐ a COLLISION: their code already held by another ledger is a clash, skippe
   const pl = planAU('accounts', { source: 'xero', rows: rowsOf('accounts', 'xero-accounts.csv'), world: w });
   assert.strictEqual(byLine(pl, 2).action, 'skip'); assert.ok(/Already moved in as 1510 Business Bank Account/.test(byLine(pl, 2).why), byLine(pl, 2).why);   /* their code 090 is on 1510 already (the name is the same) */
   assert.strictEqual(byLine(pl, 3).action, 'skip'); assert.ok(/Code 091 is already on ledger 1511 Term deposit — a code clash/.test(byLine(pl, 3).why), byLine(pl, 3).why);
-  /* a role ledger that already carries another source code: the file's row for it is a clash too */
-  w.chart.find((a) => a.role === 'debtors').source_code = '611';
+  /* a receivable ledger that already carries another source code: their second receivable account is its OWN ledger in the Customers group (MOVEIN-ROUNDING-1217), not a clash that loses it */
+  const debtors = w.chart.find((a) => a.role === 'debtors');
+  debtors.source_code = '611';
   const pl2 = planAU('accounts', { source: 'xero', rows: rowsOf('accounts', 'xero-accounts.csv'), world: w });
-  assert.ok(/already carries Xero code 611 — a code clash/.test(byLine(pl2, 10).why), byLine(pl2, 10).why);
+  assert.deepStrictEqual([byLine(pl2, 10).action, byLine(pl2, 10).data.source_code, byLine(pl2, 10).data.group_id], ['add', '610', debtors.parent_id]);
 });
 t('QBO Account List: A/R and A/P types ARE the control ledgers; Bank → add; Non-Posting has no home; the file\'s own duplicate is skipped', () => {
   const pl = planAU('accounts', { source: 'qbo', rows: rowsOf('accounts', 'qbo-accounts.csv'), world: WORLD() });
