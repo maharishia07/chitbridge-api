@@ -6289,6 +6289,9 @@
           "credit_waiting": {
             "type": "object"
           },
+          "reconciliation": {
+            "type": "object"
+          },
           "unsupported_input": {
             "type": "object",
             "properties": {
