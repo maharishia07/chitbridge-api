@@ -293,6 +293,46 @@
   "LOOKS_LIKE_EARLIER": {
    "mark": "not-an-error",
    "why": "a warning inside a 200, never a refusal"
+  },
+  "TOO_MANY_TO_SELECT": {
+   "mark": "api-only",
+   "why": "needs more than 5,001 parties in one shop; no SIT shop holds that many, so no run can raise it"
+  },
+  "BOOKS_RULE_MISSING": {
+   "mark": "api-only",
+   "why": "lib/books-overpay.js:28: the AU pack rows are open-ended, so no day lacks a rule; only a pack with a gap raises it"
+  },
+  "PACK_NO_FILE": {
+   "mark": "api-only",
+   "why": "routes/books.js:2257: only a pack built while storage was not connected; a box with storage keeps the file, so a run cannot raise it"
+  },
+  "RETURN_PERIOD_UNKNOWN": {
+   "mark": "api-only",
+   "why": "lib/books-period.js:1616: only a country pack with period choices raises it; AU and NZ answer 200 for any query"
+  },
+  "RETURN_PERIOD_NEEDS_BALANCE_MONTH": {
+   "mark": "api-only",
+   "why": "lib/books-period.js:43: only a 6-monthly NZ shop with no stored balance month raises it; no SIT shop is in that state"
+  },
+  "CREDIT_CLAIMS_TOO_MANY": {
+   "mark": "api-only",
+   "why": "lib/books-credit-waits.js:311: needs more purchases waiting for their tax invoice in one close than MAX_CLAIMED; thousands of rows, not worth a seed"
+  },
+  "RETURN_FROM_RAIL": {
+   "mark": "not-an-error",
+   "why": "GET /returns: a deliberate coded 200 (an India shop reads its return from the rail; TOUR-FIX1, pinned by books-returns.test.cjs:199), never a refusal"
+  },
+  "UNDO_REVERSAL_FAILED": {
+   "mark": "api-only",
+   "why": "lib/bank-statement-undo.js reverseAll: the one writer answers not-ok or duplicate for an entry read live a moment before, under the account lock; only a database fault or a race between two writers raises it, no request can"
+  },
+  "UNDO_ENTRY_FROM_CHIT": {
+   "mark": "api-only",
+   "why": "lib/bank-statement-undo.js mustBeReversible: a live entry carries file_id only from POST /entries or /events, which write manual: and ev: refs; a chit-sourced entry (chit: ref, source_chit_id) never gets a file_id, so the guard is a safety net no request reaches"
+  },
+  "TARGET_CANNOT_HOLD": {
+   "mark": "not-an-error",
+   "why": "lib/assign-holds.js skipsOf and moveFollowups: a skipped[] item code inside the 200 answer of a bulk hand-on (the follow-up could not move to that seat), never a refusal of the call"
   }
  },
  "why_lint_max": 13
