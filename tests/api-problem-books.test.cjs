@@ -435,9 +435,6 @@ function safeParse(text) {
   }
 }
 
-/** the stale-page world (api firmseat-net-1217): a firm write whose page says client A while X-Books-For names client B is refused 409 STORE_MISMATCH before anything runs, on every books write door */
-const STALE_PAGE = { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' };
-
 /** every scenario as { id, route, url, body, setup, extra } */
 function scenariosOf(routes) {
   const generic = [];
@@ -448,7 +445,7 @@ function scenariosOf(routes) {
       if (needsId) return;
       generic.push({ id: one.id, route, url: urlOf(routes[route], one.badId), body: BODY_METHODS.includes(method) ? {} : undefined, setup: one.setup });
     });
-    if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: STALE_PAGE, expect: 409 });
+    if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' }, expect: 409 }); /* the stale-page world: a firm write whose page says client A while X-Books-For names B is 409 STORE_MISMATCH on every books write door */
   });
   const extras = EXTRAS.map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true }));
   return generic.concat(extras.filter((one) => routes[one.route]));
