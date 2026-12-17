@@ -349,6 +349,18 @@
   "SUSPENSE_NOT_NIL": {
    "mark": "dead",
    "why": "no raise site: only listed in lib/books-contract.js LOCKS and a comment in lib/books-suspense.js. The year close with a parked bank line answers 422 YEAR_CLOSE_REFUSED with refusal name suspense_not_nil (lib/period.js:233), driven and painted on sit-au 17 Dec (run r6k/r6m); that code is registered and captured"
+  },
+  "PRICE_DECIMALS": {
+   "mark": "dead",
+   "why": "priceDecimalsRefusal (lib/money.js:274) has no caller in routes/ or lib/ (grep 17 Dec 2026): no request reaches it, a finer price is not refused anywhere yet; cb-catalogue/money-std decide to wire it or retire the code"
+  },
+  "MONEY_AMOUNT_INVALID": {
+   "mark": "api-only",
+   "why": "raised in lib/books-money-ops.js:22/47 when a STORED books figure is not a whole number; every typed amount is validated at the door first (400/422 with its own code), so no request can reach it"
+  },
+  "MONEY_CURRENCY_MISMATCH": {
+   "mark": "api-only",
+   "why": "raised in lib/money.js:165 when sum() is handed mixed currencies; every caller (books-bank-tax, tax-lines, counter-bill) sums one shop currency, so no request can reach it"
   }
  },
  "why_lint_max": 13
