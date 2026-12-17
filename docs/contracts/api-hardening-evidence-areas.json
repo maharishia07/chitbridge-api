@@ -3111,6 +3111,14 @@
   },
   "GET /api/books/bank/answers": {
    "output_allowlist": true
+  },
+  "GET /api/network/firm-invites": {
+   "output_allowlist": true,
+   "bfla_role_check": true
+  },
+  "POST /api/network/firm-invites/:id/cancel": {
+   "output_allowlist": true,
+   "bfla_role_check": true
   }
  },
  "junk_fuzz": {

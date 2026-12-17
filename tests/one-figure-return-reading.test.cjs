@@ -42,15 +42,20 @@ const call = (port, method, p, body) => new Promise((done) => {
   const buy = (shop, cur, date, taxable, tax, head, ref) => X.B.postEntry(X.db, shop, { type: 'purchase_bill', ref, date, currency: cur, party: SUPP, by_rate: [Object.assign({ rate: cur === 'AUD' ? 10 : 5, taxable }, { [head]: tax })], paid: {}, round_off: 0, source_ref: 'pur:' + ref });
   const accRow = (r, boxCode, code) => (box(r, boxCode).accounts || []).find((x) => x.code === code) || {};
   /** the whole check for one ledger: the box's drill amount for it (one carried total) against the Ledger page's reading (the other) */
-  const tie = async (label, boxCode, code, from, to, ret, side, key) => {
+  const tie = async (label, boxCode, code, from, to, ret, side, key, how) => {
+    const kind = how || 'plain'; /* AU 1.0.13 reads G10 / G11 in every period: the 1B ledger is then split in capital and non-capital rows ('relabelled'), the two carried totals still tie */
     const l = await q('GET', '/ledger/' + code + '?reading=return&from=' + from + '&to=' + to);
     const rr = l.body.return_reading;
-    ok(label + ': the Ledger page carries the reading', l.status === 200 && rr && rr.tie === 'plain', JSON.stringify(l.body).slice(0, 300));
+    ok(label + ': the Ledger page carries the reading', l.status === 200 && rr && rr.tie === kind, JSON.stringify(l.body).slice(0, 300));
     if (!rr) return null;
     const row = accRow(ret, boxCode, code), figure = row[key || 'amount_minor'];
     const drill = side === 'cr' ? -rr.return_minor : rr.return_minor;
     ok(label + ': the return\'s reading of the ledger = the box\'s drill amount (' + drill + ')', drill === figure, 'reading ' + drill + ' box ' + figure);
-    ok(label + ': ledger movement - the labelled left-out line = the return\'s figure', rr.tie_ok === true && rr.ledger_minor - rr.left_out_minor === rr.return_minor, JSON.stringify(rr));
+    ok(label + ': ledger movement - the labelled left-out line = the return\'s figure', (kind === 'plain' ? rr.tie_ok === true : rr.tie_ok === null) && rr.ledger_minor - rr.left_out_minor === rr.return_minor, JSON.stringify(rr));
+    if (kind === 'relabelled') {
+      const sumRows = rr.rows.reduce((total, row) => total + row.dr_minor - row.cr_minor, 0);
+      ok(label + ': a relabelled reading shows more than one row (' + rr.rows.length + ') and the rows sum to the return (' + sumRows + ')', rr.rows.length > 1 && sumRows === rr.return_minor, JSON.stringify(rr.rows));
+    }
     return rr;
   };
   /* AU: a sale, a purchase, then the quarter's own set-off */
@@ -72,7 +77,7 @@ const call = (port, method, p, body) => new Promise((done) => {
   ok('AU: the Ledger page names the set-off as ONE labelled line (entries counted, Dr and Cr)', rr && rr.left_out.entries_n >= 1 && rr.left_out.dr_minor > 0, JSON.stringify(rr && rr.left_out));
   ok('AU: the raw ledger and the return DIFFER by exactly that line (the 2200 case, now explained, not silent)', rr && rr.ledger_minor !== rr.return_minor && rr.ledger_minor - rr.left_out_minor === rr.return_minor);
   const gp = box(ret, '1B').accounts[0].code;
-  await tie('AU 1B / ' + gp + ' after the set-off', '1B', gp, '2026-07-01', '2026-09-30', ret, 'dr');
+  await tie('AU 1B / ' + gp + ' after the set-off', '1B', gp, '2026-07-01', '2026-09-30', ret, 'dr', undefined, 'relabelled');
   const mid = await q('GET', '/ledger/2200?reading=return&from=2026-07-05&to=2026-09-30');
   ok('a range that cuts a month has no reading (the return reads whole months): null, never a wrong tie', mid.status === 200 && mid.body.return_reading === null, JSON.stringify(mid.body).slice(0, 200));
   const plain = await q('GET', '/ledger/2200?from=2026-07-01&to=2026-09-30');

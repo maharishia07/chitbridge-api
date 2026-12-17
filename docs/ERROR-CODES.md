@@ -466,6 +466,8 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | INVALID_JSON | 400 | Request not readable | What was sent could not be read. It may be cut off. | Check it is complete, then send it again. | action:fix-field ~ Check it is complete and send again | server | 2026-10-31 |
 | INVALID_KEY_REQUEST | 400 | Key request not valid | That key cannot be made as asked. | Pick a listed kind, and revoke a key if you have twenty. | - | keys | 2026-10-22 |
 | INVITE_LIMIT | 429 | Too many invitations | You have sent a lot of invitations, or that address was invited a short while ago. | Try again tomorrow, or wait a few days for that address. | - | network | 2026-11-28 |
+| INVITE_NOT_FOUND | 404 | Invitation not found | That invitation is not waiting any more. | Look at the list again. | - | network | 2026-12-17 |
+| INVITE_NOT_MIGRATED | 503 | Invitations not ready | Invitations by e-mail arrive after the next update. Tell them your sign-in name yourself. | Try again after the update. | none ~ Tell support the code | network | 2026-12-17 |
 | INVOICE_BAD_REQUEST | 400 | Invoice needs lines | The invoice needs at least one line. | Send the lines to invoice. | - | invoice | 2026-10-23 |
 | INVOICE_HELD_BUYER | 200 | Bill is not a tax invoice yet | The sale is saved as a bill, not a tax invoice: over the limit the buyer must be named. | Name the buyer or add their tax number to issue the tax invoice. | - | chits | 2026-10-30 |
 | INVOICE_HELD_HSN | 200 | Bill is not a tax invoice yet | The sale is saved as a bill, not a tax invoice: a line to a registered buyer has no HSN code. | Add the HSN code to the line, then issue the tax invoice. | - | chits | 2026-11-14 |
