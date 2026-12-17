@@ -32,4 +32,4 @@ ok('first day under zero is 2 Nov at -150, lowest -150, closing 350', dip && dip
 ok('REFUSED: a line whose Dr is not an amount refuses', refuses(() => Neg.belowZeroOf(0, [line('2026-11-01', 'abc', 0)], '2026-04-01', 'INR')));
 
 console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;
