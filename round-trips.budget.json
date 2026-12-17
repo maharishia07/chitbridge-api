@@ -5645,12 +5645,12 @@
     },
     "GET /api/books/bank/statements/:file_id/undo": {
       "file": "books.js",
-      "trips": 14,
-      "wire": 14,
+      "trips": 5,
+      "wire": 5,
       "fired": true,
       "status": 422,
       "registered_only": true,
-      "floor_is_cost": "hand count by reading the path (ONE transaction, read-only): the file row, the live entries, the unlinked list, the signed-month checks, the held-approval probe, the reverse guards, the settled read; the stub answers a 4xx floor; the CI realstack run prints the measured happy path (TRIPS line)"
+      "floor_is_cost": "measured on the happy path (three entries, real Postgres, X-DB-Trips) by the undo integration run in CI on 2026-12-17: 5 trips; the stub answers a 4xx floor"
     },
     "POST /api/books/bank/statements/:seq/reopen": {
       "file": "books.js",
@@ -6008,12 +6008,12 @@
     },
     "POST /api/books/bank/statements/:file_id/undo": {
       "file": "books.js",
-      "trips": 40,
-      "wire": 40,
+      "trips": 2,
+      "wire": 2,
       "fired": true,
       "status": 422,
       "registered_only": true,
-      "floor_is_cost": "hand ceiling by reading the path for a three-entry statement (the lock, the live set, the pre-flight reads, then about 8 statements per reversal, one event row); the stub answers a 4xx floor; the CI realstack run prints the measured happy path (TRIPS line)"
+      "floor_is_cost": "measured on the happy path (a three-entry statement undone in one transaction, real Postgres, X-DB-Trips) by the undo integration run in CI on 2026-12-17: 2 trips; the stub answers a 4xx floor"
     }
   }
 }
