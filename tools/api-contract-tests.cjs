@@ -14,6 +14,7 @@
  */
 'use strict';
 process.env.OUTPUT_ALLOWLIST = 'enforce'; /* the generated output_allowlist case needs the filter to cut for real */
+process.env.FIRM_INVITE_HMAC_KEY = process.env.FIRM_INVITE_HMAC_KEY || 'api_contract_generator_hmac_key_32_chars_or_more'; /* the invite send must reach its 2xx answer here, as the table is the fake's */
 const fs = require('fs');
 const path = require('path');
 const { bodySchemaOf, urlSchemaOf } = require('../middleware/validate');
