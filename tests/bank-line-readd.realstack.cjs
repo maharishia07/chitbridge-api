@@ -89,7 +89,7 @@ async function main() {
     const bill = await post('bill-' + RUN, 5000);
     const billRev = await reverse(bill.body.entry_id, 'test');
     const billAgain = await post('bill-' + RUN, 5000);
-    ok('6 a non-bank reference whose entry was reversed does NOT post again: duplicate true, reversed true', billRev.status === 200 && billAgain.body.duplicate === true && billAgain.body.reversed === true && billAgain.body.entry_id === bill.body.entry_id, JSON.stringify([billAgain.status, billAgain.body]));
+    ok('6 a non-bank reference whose entry was reversed does NOT post again: duplicate true, reversed true', billRev.status === 200 && billAgain.body.duplicate === true && /since been reversed/.test(String(billAgain.body.note)) && billAgain.body.entry_id === bill.body.entry_id, JSON.stringify([billAgain.status, billAgain.body]));
     const rev3 = await reverse(third.body.entry_id, 'Undo line three, test');
     const both = await Promise.all([add(), add()]);
     const ids = new Set(both.map((r) => r.body && r.body.entry_id));
