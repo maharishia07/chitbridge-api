@@ -13,7 +13,7 @@
 -- LOOKED AT (DISCIPLINES 4a): b864 (the table, the kind and act CHECKs, the mark and statement CHECKs), b871 (grant_id, by_name, by_firm), b916, b922 (the nullable columns added the same way); every reader of bank_rec_log filters kind = 'mark' or 'statement' (lib/bank-rec-log.js), so a rule row never meets them.
 -- OWNER: lib/bank-rules.js (the write and the read) · cb-db for the gate (DB-79).
 -- ROLL BACK (nothing else reads a rule row; rows of kind rule cannot be deleted from an insert-only table, so they are kept as history):
---    ALTER TABLE bank_rec_log DROP CONSTRAINT IF EXISTS bank_rec_log_rule_chk;  then restore the kind and act CHECKs without 'rule' and the four rule act words, only when no kind = 'rule' row exists.
+--    ALTER TABLE bank_rec_log DROP CONSTRAINT IF EXISTS bank_rec_log_rule_chk, DROP CONSTRAINT IF EXISTS bank_rec_log_account_chk, DROP CONSTRAINT IF EXISTS bank_rec_log_not_rule_chk; DROP INDEX IF EXISTS bank_rec_log_rule_idx; SET NOT NULL on account_id only when no rule row exists; then restore the kind and act CHECKs without 'rule' and the four rule act words, only when no kind = 'rule' row exists. The api caches hasColumn (yes for good), so a rollback needs an api restart.
 -- CHECK (read-only, all-true block):
 --    SELECT 'kind allows rule' AS what, pg_get_constraintdef(oid) LIKE '%rule%' AS ok FROM pg_constraint WHERE conname = 'bank_rec_log_kind_check' AND conrelid = 'public.bank_rec_log'::regclass
 --    UNION ALL SELECT 'rule columns present', (SELECT count(*) FROM information_schema.columns WHERE table_name = 'bank_rec_log' AND column_name IN ('rule_answer', 'rule_pack', 'rule_max')) = 3
