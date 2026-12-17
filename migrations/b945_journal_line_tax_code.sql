@@ -8,6 +8,10 @@
 -- CHECK (read-only): SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'journal_line' AND column_name = 'tax_code') AS ok;
 -- RLS: unchanged. journal_line is already ENABLE + FORCE with its entity policy; a new column is covered by the table's policy.
 
+BEGIN;
+SET LOCAL lock_timeout = '5s';   -- a busy table fails the run fast (nothing changes; run it again) instead of queueing the live site behind it
 ALTER TABLE public.journal_line ADD COLUMN IF NOT EXISTS tax_code text NULL;
+ALTER TABLE public.journal_line DROP CONSTRAINT IF EXISTS journal_line_tax_code_fmt;   -- idempotent re-run: no DO block (the runner cannot parse $$)
 ALTER TABLE public.journal_line ADD CONSTRAINT journal_line_tax_code_fmt CHECK (tax_code IS NULL OR tax_code ~ '^[A-Za-z0-9_.:-]{1,32}$') NOT VALID;
 COMMENT ON COLUMN public.journal_line.tax_code IS 'MOVEIN-TAX-CODE: the pack id of the tax code a moved-in line carried (gst_free, input_taxed, ...); null = unknown, never "no tax"; the tax RATE stays in tax_rate';
+COMMIT;
