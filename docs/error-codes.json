@@ -4047,7 +4047,8 @@
    "since": "2026-12-15",
    "raised_by": [
     "POST /api/books/gst/pay"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "BOOKS_SIGNOFF_SELF_PREPARED",
@@ -6014,7 +6015,8 @@
    "since": "2026-12-04",
    "raised_by": [
     "POST /api/books/gst/close"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "CREDIT_NOTE_BEFORE_BILL",
@@ -15030,7 +15032,8 @@
    "raised_by": [
     "GET /api/books/packs/:id/file",
     "POST /api/books/packs/:id/ack"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "PAGE_UNKNOWN",
@@ -17086,7 +17089,8 @@
     "POST /api/books/preview",
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "RETURN_PERIOD_NEEDS_BALANCE_MONTH",
@@ -17130,7 +17134,8 @@
     "POST /api/books/setting",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "RETURN_PERIOD_UNKNOWN",
@@ -17174,7 +17179,8 @@
     "POST /api/books/setting",
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "ROLLUP_PENDING",
@@ -18761,7 +18767,8 @@
    "raised_by": [
     "PATCH /api/crm/followups",
     "POST /api/chits/hand-over-all"
-   ]
+   ],
+   "mark": "not-an-error"
   },
   {
    "code": "TASKS_TO_ROUTE",
@@ -19353,7 +19360,8 @@
    "raised_by": [
     "GET /api/books/dues",
     "GET /api/books/dues/ids"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "UNCLAIMED",
@@ -19395,7 +19403,8 @@
    "since": "2026-12-17",
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "UNDO_ENTRY_SETTLED",
@@ -19507,7 +19516,8 @@
    "since": "2026-12-17",
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
-   ]
+   ],
+   "mark": "api-only"
   },
   {
    "code": "UNKNOWN_FIELD",
