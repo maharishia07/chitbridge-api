@@ -2748,6 +2748,23 @@
       "tax_minor": 0
      }
     },
+    "reconciliation": {
+     "currency": "AUD",
+     "basis": "cash",
+     "period": "2026-Q1",
+     "books_net_minor": 1000,
+     "lines": [
+      {
+       "code": "sales_not_yet_paid",
+       "label": "Tax on sales invoiced but not yet paid",
+       "amount_minor": -300,
+       "cite": "s 29-5(2)(a)-(c) GST Act 1999"
+      }
+     ],
+     "bas_net_minor": 700,
+     "unexplained_minor": 0,
+     "ties": true
+    },
     "needs": "stagger",
     "why": "The FTA assigns the Tax Period (ER Art. 62): say which stagger — 1 (Feb–Apr …), 2 (Mar–May …), 3 (Apr–Jun …) or 4 (monthly) — as on the registration; it is never guessed.",
     "emirates": [
@@ -2794,6 +2811,7 @@
     "periods[].part_to",
     "periods[].stagger",
     "periods[].state",
+    "reconciliation",
     "stage.to",
     "staggers",
     "total_payable_minor",
