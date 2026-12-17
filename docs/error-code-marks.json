@@ -321,6 +321,18 @@
   "RETURN_FROM_RAIL": {
    "mark": "not-an-error",
    "why": "GET /returns: a deliberate coded 200 (an India shop reads its return from the rail; TOUR-FIX1, pinned by books-returns.test.cjs:199), never a refusal"
+  },
+  "UNDO_REVERSAL_FAILED": {
+   "mark": "api-only",
+   "why": "lib/bank-statement-undo.js reverseAll: the one writer answers not-ok or duplicate for an entry read live a moment before, under the account lock; only a database fault or a race between two writers raises it, no request can"
+  },
+  "UNDO_ENTRY_FROM_CHIT": {
+   "mark": "api-only",
+   "why": "lib/bank-statement-undo.js mustBeReversible: a live entry carries file_id only from POST /entries or /events, which write manual: and ev: refs; a chit-sourced entry (chit: ref, source_chit_id) never gets a file_id, so the guard is a safety net no request reaches"
+  },
+  "TARGET_CANNOT_HOLD": {
+   "mark": "not-an-error",
+   "why": "lib/assign-holds.js skipsOf and moveFollowups: a skipped[] item code inside the 200 answer of a bulk hand-on (the follow-up could not move to that seat), never a refusal of the call"
   }
  },
  "why_lint_max": 13
