@@ -36,7 +36,8 @@ function cbQuietLog(){ return QUIET.slice(); }
 function cbLang() {
   try {
     return localStorage.getItem('cb_lang') || 'en';
-  } catch (_) {
+  } catch (failure) {
+    cbQuiet('lang: the saved language could not be read, English is used', failure);
     return 'en';
   }
 }
@@ -108,7 +109,8 @@ function tx(english, context) {
 function bidiWrap(v) {
   try {
     if (document.documentElement.getAttribute('dir') !== 'rtl') return String(v);
-  } catch (_) {
+  } catch (failure) {
+    cbQuiet('bidi: the page direction could not be read, the text is left as typed', failure);
     return String(v);
   }
   return '⁨' + String(v) + '⁩';
@@ -369,6 +371,28 @@ function cbDialogField(values, field) {
 /** how long a tap on the backdrop is ignored after the question opens (milliseconds) */
 var CONFIRM_BACKDROP_GRACE_MS = 600;
 /**
+ * P2-SETUP row 11 (walk 14 Dec, SCR045-B03): while a confirm is open the browser Back must close it, not leave the page. One history entry is pushed when the question opens;
+ * Back (popstate) answers it No; a No by button, Esc or backdrop takes the entry away again with one history.back(); a Yes leaves it (the action may navigate). Returns { release } to call once the question is answered.
+ */
+function cbConfirmHoldBack(onBack) {
+  var hist = typeof window !== 'undefined' ? window.history : null;
+  if (!hist || typeof hist.pushState !== 'function') return { release: function () {} };
+  var gone = false;
+  var onPop = function () {
+    gone = true;
+    window.removeEventListener('popstate', onPop);
+    onBack();
+  };
+  hist.pushState({ cbConfirm: true }, '', window.location.href);
+  window.addEventListener('popstate', onPop);
+  return {
+    release: function (yes) {
+      window.removeEventListener('popstate', onPop);
+      if (!gone && !yes && hist.state && hist.state.cbConfirm) hist.back();
+    }
+  };
+}
+/**
  * ⭐ THE CONFIRM FOR A PAGE THAT IS NOT THE APP — one native <dialog>, used by accounts.html (it is that page's confirmAsk)
  * and by the index tile's Switch on. Same signature as the app's confirmAsk(title, bodyHtml, okLabel, onOk, danger, onCancel);
  * bodyHtml is raw HTML (escape dynamic parts in the caller). The app keeps its own modal host — confirmAsk there is bound to
@@ -406,10 +430,14 @@ function CBConfirm(title, bodyHtml, okLabel, onOk, danger, onCancel) {
     '</div></form>';
   document.body.appendChild(node);
   var done = false;
+  var backed = cbConfirmHoldBack(function () {
+    close(false); /* P2-SETUP row 11: the browser Back answers No and the page stays */
+  });
   /** answer once: read the fields, take the dialog away, then call onOk(values) or onCancel */
   var close = function (yes) {
     if (done) return;
     done = true;
+    backed.release(yes); /* a yes may navigate at once: its entry is left, never popped under it */
     var values = yes ? cbDialogValues(node) : null; /* read BEFORE node.remove(): the answer lives in the dialog */
     try {
       node.close();
