@@ -16,3 +16,4 @@ for (const name of files) {
 }
 fs.rmSync(tmp, { force: true });
 console.log('TOTAL', crypto.createHash('sha256').update(all).digest('hex').slice(0, 16), 'calls', calls, 'files', files.length);
+process.exitCode = 1; /* a report, not a check: a non-zero exit is what makes tools/sit-api-tests.sh print the table */
