@@ -2352,8 +2352,8 @@ router.post('/recurring/:id/skip', auth, owner, on, ...checked('POST /recurring/
 // @does Nothing in -> we read what needs doing in the books and the action for each -> a list of to-do kinds with counts.
 router.get('/todo', auth, noKey, on, ...checked('GET /todo'), async (req, res) => {
   try {
-    if (req.query.count === '1') return res.json(await require('../lib/books-needs').todoCountFor(ctx(req), req, req.books)); /* Home's card asks the count alone: the same todo() call, no list, no money in the answer */
-    res.json(await forBooksDoor(req, ctx(req), 'todo', await require('../lib/books-needs').todoRowsFor(ctx(req), req, req.books)));
+    const Needs = require('../lib/books-needs'); /* ?count=1: Home's card asks the count alone (the same todo() call, no list, no money) */
+    res.json(req.query.count === '1' ? await Needs.todoCountFor(ctx(req), req, req.books) : await forBooksDoor(req, ctx(req), 'todo', await Needs.todoRowsFor(ctx(req), req, req.books)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }

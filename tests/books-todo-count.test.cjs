@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/books-todo-count.test.cjs — FW-06 (d): HOME NEVER SAYS "NOTHING WAITING" WHILE TO DO HAS ROWS (2026-12-18).
  *
@@ -61,8 +62,8 @@ const ok = (name, cond) => { if (cond) { pass++; console.log('   ok   ' + name);
 
   /* the route and the contract name the count */
   const route = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8'), contract = fs.readFileSync(path.join(API, 'lib', 'books-contract.js'), 'utf8');
-  ok('GET /todo answers ?count=1 through todoCountFor', /req\.query\.count === '1'\) return res\.json\(await require\('\.\.\/lib\/books-needs'\)\.todoCountFor/.test(route));
+  ok('GET /todo answers ?count=1 through todoCountFor', /req\.query\.count === '1' \? await Needs\.todoCountFor/.test(route));
   ok('the contract declares the count query', /'GET \/todo':[^\n]*query: \['count'\]/.test(contract));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
-  process.exit(fail ? 1 : 0);
-})().catch((e) => { console.log('FAIL threw ' + (e && e.stack || e)); process.exit(1); });
+  process.exitCode = fail ? 1 : 0;
+})().catch((e) => { console.log('FAIL threw ' + (e && e.stack || e)); process.exitCode = 1; });
