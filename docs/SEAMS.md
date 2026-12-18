@@ -17,11 +17,11 @@ of file each thing is; this says what already does the job.
 | 177 | `item` | `bank-band.js` |  |
 | 176 | `money` | `bill-privacy.js` | the api's line money: |
 | 175 | `withEntity` | `books-hooks.js` |  |
-| 159 | `entry` | `books-store.js` |  |
+| 160 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
-| 155 | `list` | `cap-flag.js` |  |
-| 151 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 137 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
+| 156 | `list` | `cap-flag.js` |  |
+| 152 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
+| 138 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 135 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 133 | `pack` | `books-store-packs.js` |  |
 | 131 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
@@ -41,23 +41,23 @@ of file each thing is; this says what already does the job.
 | 100 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 99 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 97 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 96 | `account` | `home-facts.js` | OMITTED: |
 | 95 | `items` | `books-store.js` | PERF1: |
-| 95 | `account` | `home-facts.js` | OMITTED: |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 93 | `host` | `cap-books-where.js` | the report's own body |
 | 92 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
+| 90 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 89 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 89 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 88 | `named` | `bank-rec-log.js` | W15-71: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 84 | `failed` | `service.js` | what every catch answers: |
+| 83 | `facts` | `bill-steps.js` | MY state_log — |
 | 83 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 83 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
-| 82 | `facts` | `bill-steps.js` | MY state_log — |
 | 82 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 81 | `record` | `access-events.js` |  |
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
@@ -112,9 +112,9 @@ of file each thing is; this says what already does the job.
 | 51 | `order` | `cap-iddocs.js` | var LIST = null; |
 | 48 | `opts` | `books-grant-filters.js` |  |
 | 48 | `names` | `shortcuts.js` |  |
+| 48 | `says` | `adopt.js` |  |
 | 48 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 47 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
-| 47 | `says` | `adopt.js` |  |
 | 47 | `guard` | `amend.js` | would disturb what has gone out. |
 | 47 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 47 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
@@ -192,10 +192,10 @@ of file each thing is; this says what already does the job.
 | 34 | `figures` | `bank-demo.js` |  |
 | 34 | `said` | `cap-books-focus.js` | var TABS = { tb: |
 | 34 | `same` | `variant.browser.js` | do two sets of choices mean the same thing — |
-| 33 | `side` | `books-grant-reports.js` |  |
 | 33 | `check` | `network-app.js` |  |
 | 33 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
+| 32 | `side` | `books-grant-reports.js` |  |
 | 32 | `shows` | `edition.js` |  |
 | 32 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
 | 31 | `tabs` | `books-actions-view.js` |  |
