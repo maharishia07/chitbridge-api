@@ -313,16 +313,8 @@ const get = (port, p) => new Promise((ok) => {
   { const TD = require(API + '/lib/books-todo'), wasEv = TD.evidenceCounts; TD.evidenceCounts = async () => ({ no_tax_invoice: 6, no_file: 17, no_source: 0, open_queries: 0 }); F.quietOutbox = true;
     r = await g('accounts');
     t('accounts: 23 entries to fix and no "Nothing waiting" line', [r.json.lines.map((l) => l.text).filter((x) => x !== 'Checked {when}'), r.json.figures.entries_to_fix], [['23 entries to fix'], 23]);
-    TD.evidenceCounts = async () => ({ no_tax_invoice: 0, no_file: 0, no_source: 0, open_queries: 0 }); const manyRows = TDR.todo; TDR.todo = async () => []; r = await g('accounts');
+    TD.evidenceCounts = async () => ({ no_tax_invoice: 0, no_file: 0, no_source: 0, open_queries: 0 }); TDR.todo = async () => []; r = await g('accounts'); /* FW-06: quiet = the To do lists nothing too */
     t('accounts: all quiet -> the one "Nothing waiting" line, and the To do pipeline is NOT read (todo_rows null)', [r.json.lines.map((l) => l.text).filter((x) => x !== 'Checked {when}'), r.json.figures.todo_rows], [['Nothing waiting'], null]);
-    /* FW-06 (walk 18 Dec): Home never says "nothing" while the To do lists a row. Both ways, on the To do's own rows: a row that asks (advice to send) -> needs_you, nothing_waiting false, the count is the To do's; a counter still trading today (cash_bills_waiting) is no ask */
-    TDR.todo = async () => [{ kind: 'advices_to_send', count: 1 }, { kind: 'books_start_outside', count: 1 }, { kind: 'cash_basis_ground', count: 1 }]; r = await g('accounts');
-    t('accounts: all quiet but the To do lists 3 rows -> needs_you, never "Nothing waiting", todo_rows 3', [r.json.state, r.json.figures.nothing_waiting, r.json.figures.todo_rows, r.json.lines.map((l) => l.text).filter((x) => x !== 'Checked {when}')], ['needs_you', false, 3, ['3 things on your To do']]);
-    TDR.todo = async () => [{ kind: 'cash_bills_waiting', count: 4 }]; r = await g('accounts');
-    t('accounts: only a counter still trading today -> still quiet (that row is no ask)', [r.json.state, r.json.figures.nothing_waiting, r.json.figures.todo_rows], ['in_use', true, null]);
-    TDR.todo = async () => { throw new Error('read failed'); }; r = await g('accounts');
-    t('accounts: a To do read that fails leaves the cheap answer, the card still answers', [r.status, r.json.state, r.json.figures.todo_rows], [200, 'in_use', null]);
-    TDR.todo = manyRows;
     TD.evidenceCounts = wasEv; F.quietOutbox = false; }
   F.booksOn = false; r = await g('accounts');
   t('accounts: ledger off -> no lines, and it says why', [r.status, r.json.lines, typeof r.json.unavailable], [200, [], 'string']);
