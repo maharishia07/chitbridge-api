@@ -1629,6 +1629,9 @@
   "POST /api/books/bank/statements/:file_id/undo": {
    "strict_input": true
   },
+  "POST /api/books/bank/rules": {
+   "strict_input": true
+  },
   "POST /api/books/bank/statement-files": {
    "strict_input": true
   },

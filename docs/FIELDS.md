@@ -1720,6 +1720,9 @@ FIN-70 bank reconciliation record, insert-only; two kinds of row (mark = a step 
 | `bank_rec_log.grant_id` | uuid | the adviser/auditor grant it was made under (b871); NULL for the owner |
 | `bank_rec_log.by_name` | text | the person name at the act (b871, max 200) |
 | `bank_rec_log.by_firm` | text | the firm name at the act (b871, max 200) |
+| `bank_rec_log.rule_answer` | jsonb, NULL unless kind = 'rule' | b949: a payee rule's answer, a FLAT object of ids and kind words (type, class, tax_kind, party ...); never a narration, a typed name, a note or an amount |
+| `bank_rec_log.rule_pack` | text, NULL unless kind = 'rule' | b949: the pack version the rule was taught under (e.g. AU@1.0.15), so a changed tax rule can ask once |
+| `bank_rec_log.rule_max` | bigint minor units, NULL unless kind = 'rule' | b949: the largest amount the rule has decided; a line over 5 times it asks |
 | `journal_entry.by_role` | text | who made the entry, kept at the write (b893): adviser · staff · owner · system; NULL = made before (read as "person not recorded", never guessed). `by_name` is the PERSON (empty for owner), `by_firm` the adviser's firm |
 | `GET /api/books/daybook` (each `entries[]`) `posted_by` | object or null | `{ name, role, firm }` of the person who made the entry (V2-03; widened from `{ name, firm }`); `null` = person not recorded |
 | `GET /api/books/daybook` (each `entries[]`) `total_minor` | integer (minor units, the shop's currency) | DAYBOOK ONE READER (10 Dec 2026) · READ NOT COMPUTED: journal_entry.total_minor, written once by the posting writer (books.js, the entry's Dr total); the screen shows it, never adds the lines. Same figure GET /api/books/attention lists per entry. Guard: tests/one-figure-daybook-one-reader.test.cjs |

@@ -58,6 +58,6 @@ ok('ACC-334: /tax/gstr checks the form before any read and names the allowed for
   assert(/GSTR_FORMS = \['gstr1', 'gstr3b'\]/.test(src));
   assert(/!GSTR_FORMS\.includes\(form\)\)[^\n]*BAD_FORM[^\n]*GSTR_FORMS\.join/.test(src));
   const gstr = src.slice(src.indexOf("router.get('/gstr'"));
-  assert(gstr.indexOf('GSTR_FORMS.includes(form)') < gstr.indexOf('C.ledgerFor('));
+  assert(gstr.indexOf('GSTR_FORMS.includes(form)') < gstr.indexOf('taxCopy.ledgerFor('));
 });
 console.log('books-month-given: ' + n + ' checks passed');

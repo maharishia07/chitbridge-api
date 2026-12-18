@@ -65,6 +65,22 @@ function reasonOf(list, checkCount, status, seconds, out) {
   return checkCount === 0 ? 'counted no checks (ran ' + Math.round(seconds || 0) + ' s, status ' + status + (last ? ', last line: ' + last : ', no output at all') + ')' : 'exit ' + status;
 }
 
+/** near100-qa 18 Dec: a RESULT line that says it failed (a line that BEGINS with FAIL or XX; a matrix row that starts with a cross is a legitimate refusal cell) while the guard exits 0 is a guard that can never go red (one-figure-gross printed FAIL and exited 0 for weeks). The word mid-line ("Touch rule (FAIL mode)") stays green. */
+function silentFailLine(out) {
+  return /^[ \t]*(FAIL|XX)(?=[ \t:]|$)/m.test(String(out || ''));
+}
+
+/** red = a non-zero exit, no count, or a FAIL result line with a zero exit */
+function isBroken(status, checkCount, out) {
+  return status !== 0 || checkCount === 0 || (status === 0 && silentFailLine(out));
+}
+
+/** the reason a red row carries: the silent-FAIL reason first, else reasonOf */
+function whyBroken(list, checkCount, status, seconds, out) {
+  if (status === 0 && checkCount > 0 && silentFailLine(out)) return 'printed a FAIL line but exited 0: it can never go red; set process.exitCode = 1 on any failure';
+  return reasonOf(list, checkCount, status, seconds, out);
+}
+
 /** a guard that printed the word FAIL yet exited 0 is green (its exit status is the verdict); say so in one line so such guards are listed in every log */
 function failNote(broken, out) {
   return !broken && /\bFAIL\b/.test(out) ? ['          note: printed the word FAIL but exited 0 (judged by its exit status; a real failure must set process.exitCode = 1)'] : [];
@@ -78,16 +94,16 @@ async function runGuard(TESTS, text, KEY) {
   /* ⚠️ A GUARD THAT COUNTED NOTHING PROVED NOTHING (2026-09-17: three guards ended without "<n> checks" and read "ok · 0") */
   /* 1 Dec: red = EXIT STATUS (or no count), never the word FAIL in the output: the web readability tool prints "Touch rule (FAIL mode)" and exits 0, and that line turned the api readability-guard red on every PR.
      A guard that finds a failure must exit non-zero (process.exitCode = 1); the word only picks which lines to show. */
-  const broken = status !== 0 || checkCount === 0;
+  const broken = isBroken(status, checkCount, out);
   const lines = ['  ' + (broken ? 'FAIL' : ' ok ') + '  ' + shortName(text).padEnd(22) + String(checkCount).padStart(4) + ' checks'];
   const list = broken ? failureLines(out) : [];
   lines.push(...failNote(broken, out));
-  if (broken) lines.push(list.length ? list.map((item) => '          ' + item).join('\n') : '          ' + reasonOf(list, checkCount, status, seconds, out));
+  if (broken) lines.push(list.length ? list.map((item) => '          ' + item).join('\n') : '          ' + whyBroken(list, checkCount, status, seconds, out));
   const row = {
     name: KEY(text),
     status: broken ? 'fail' : 'pass',
     time: seconds,
-    message: broken ? reasonOf(list, checkCount, status, seconds, out) : '',
+    message: broken ? whyBroken(list, checkCount, status, seconds, out) : '',
     output: broken ? out.split('\n').slice(-40).join('\n') : ''
   };
   return { text, lines, checkCount, broken, row };
@@ -178,4 +194,4 @@ async function runGuards({ files: listed, all, TESTS, NEEDS_ENGINES, SKIP_ENGINE
   );
   process.exit(failed.length ? 1 : 0);
 }
-module.exports = { runGuard, failNote, runGuards, countChecks, failureLines, runPool, isSerial, SERIAL };
+module.exports = { silentFailLine, runGuard, failNote, runGuards, countChecks, failureLines, runPool, isSerial, SERIAL };

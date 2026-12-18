@@ -157,7 +157,7 @@ const attempt = async (fn) => { try { return { ok: true, value: await fn() }; } 
   t('the minted-party sign-in test is still in the tree and unchanged', fs.existsSync(path.join(API, 'tests/sec-130-minted-email-signin.test.cjs')));
 
   /* 7 ── ONE read fragment for both reads */
-  t('crm.js who() and GET /customers use party-contact.emailSql (no own copy)', /party-contact'\)\.emailSql\('i', '\$1', emailMigrated\)/.test(read('lib/crm.js')) && /party-contact'\)\.emailSql\('i', '\$1'/.test(read('routes/relationships.js')));
+  t('the CRM party read (lib/crm-rows.js, who() and the lists) and GET /customers use party-contact.emailSql (no own copy)', /party-contact'\)\.emailSql\('i', '\$1', emailMigrated\)/.test(read('lib/crm-rows.js')) && /party-contact'\)\.emailSql\('i', '\$1'/.test(read('routes/relationships.js')));
   t('the fragment falls back to identities.email while the table is absent', PC.emailSql('i', '$1', false) === 'i.email');
 
   /* 8 ── privacy.js "Sign-in contact" */

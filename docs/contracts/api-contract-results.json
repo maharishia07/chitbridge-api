@@ -378,6 +378,14 @@
     422
    ]
   },
+  "GET /api/books/bank/rules": {
+   "cases": 3,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/bank/statement-files": {
    "cases": 3,
    "failed": 0,
@@ -2267,6 +2275,14 @@
    ]
   },
   "POST /api/books/bank/marks": {
+   "cases": 4,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
+  "POST /api/books/bank/rules": {
    "cases": 4,
    "failed": 0,
    "missing_input_ok": true,

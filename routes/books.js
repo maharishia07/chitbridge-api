@@ -1302,6 +1302,10 @@ require('../lib/bank-statement-undo-route')(router, { auth, noKey, editor, bankW
 // router.get('/bank/statements/:file_id/undo') is mounted by the line above, from the same file (its dry run)
 // @does A bank account in -> we read the cost and income ledgers this shop's bank-posted lines were put in, counted by their statement words -> the answers the Bank page's guesses start from.
 require('../lib/bank-answers-route')(router, { auth, noKey, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, bankAccountOf, refusalOf, problem }); /* router.get('/bank/answers') is mounted here from its own file (this one may not grow); the register reads the card from this line */
+// @does A page and limit in -> we read this book's live payee rules, newest answer per payee -> the rules (a read; the device only caches them).
+require('../lib/bank-rules-route')(router, { auth, noKey, on, declaresStatuses, checked, costBlindStops, ctx, withEntity, refusalOf, problem }); /* router.get('/bank/rules') is mounted here from its own file (this one may not grow) */
+// @does Rules (teach, off, on, forget) in -> we append them to this book's insert-only log, who and when set by the server -> the rules those payees now hold (editors).
+require('../lib/bank-rules-save-route')(router, { auth, noKey, editor, bankWriter, on, declaresStatuses, checked, ctx, byOf, actingOf, withEntity, refusalOf, problem }); /* router.post('/bank/rules') is mounted here from its own file */
 /** GET /bank/log?account&from&to[&marks_limit=0..5000&marks_before=<seq>] → (marks: the newest marks_limit, oldest first, marks_next = the cursor of the next older page or null) { currency, account: { account_id, code, name }, marks (oldest first), statements (newest first), posted: [{ ref, entry_no, posting_date, made_at, made_by }] (the bank lines already posted, both ref forms), exceptions: [{ code: POSTED_NOT_ACCEPTED, entry_no, amount_minor, currency, … }] } — any login with the Ledger on. One transaction. */
 // @does A bank account and dates in -> we read its reconciliation marks, signed statements, the bank lines already posted (who and when) and exceptions -> the log.
 router.get('/bank/log', auth, noKey, on, ...checked('GET /bank/log'), async (req, res) => {
@@ -1418,17 +1422,17 @@ router.patch('/payments/:id', auth, noKey, onceOnly, on, ...checked('PATCH /paym
     }
     if (!chit && !shared) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Nothing to change.', 'Nothing to change — advice_chit_id or advice_shared_at.');
     const out = await withEntity(e, async (h) => {
-      const p = await S.payment(h, e, id);
-      if (!p) return { status: 404, error: 'Not found', words: 'No such payment.' };
+      const payment = await S.payment(h, e, id);
+      if (!payment) return { status: 404, error: 'Not found', words: 'No such payment.' };
       const ready = await S.adviceReady(h, e);
       if (!ready) return { status: 503, code: 'BOOKS_NOT_MIGRATED', words: B.adviceMay({ level: 'editor', ready: false }).send_advice.say };
-      const a = await B.adviceFor(h, e, p, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready });
-      const v = chit ? a.may.send_advice : a.may.share_advice;
+      const advice = await B.adviceFor(h, e, payment, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready });
+      const verdict = chit ? advice.may.send_advice : advice.may.share_advice;
       /* the same chit again is a replay (200), not a refusal; a DIFFERENT chit on a payment that sent one is the §4.3 409 */
-      if (chit && v.why === 'already_sent' && a.advice.chit_id && a.advice.chit_id !== chit)
-        return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: a.advice.chit_id };
-      if (!v.ok && !(chit && v.why === 'already_sent' && a.advice.chit_id === chit))
-        return { status: /^(read_only|comment_only)$/.test(v.why) ? 403 : 409, code: v.why.toUpperCase(), why: v.why, words: v.say };
+      if (chit && verdict.why === 'already_sent' && advice.advice.chit_id && advice.advice.chit_id !== chit)
+        return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: advice.advice.chit_id };
+      if (!verdict.ok && !(chit && verdict.why === 'already_sent' && advice.advice.chit_id === chit))
+        return { status: /^(read_only|comment_only)$/.test(verdict.why) ? 403 : 409, code: verdict.why.toUpperCase(), why: verdict.why, words: verdict.say };
       const r = await S.setAdvice(h, e, id, { advice_chit_id: chit, advice_shared_at: shared });
       if (!r) return { status: 404, error: 'Not found', words: 'No such payment.' };
       if (r.conflict) return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: r.advice_chit_id };
