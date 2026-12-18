@@ -33,4 +33,7 @@ check('typed-sales: 1000 + 500 taxable and 90 + 45 cgst add up through the money
 check('typed-sales: entries asked with no currency refuse, never guessed', () => assert.throws(() => Typed.entriesFromRows(rowsOf(), wanted), (error) => !!error.code));
 check('typed-sales: a fractional minor figure is no figure (the entry is named), never added', () => { const [entry] = Typed.entriesFromRows([{ entry_id: 'E2', role: 'sales', is_tax: false, minor: 10.5, rate: '18' }], wanted, 'INR'); assert.strictEqual(entry.noFigure, true); });
 check('typed-sales: the left-out notice figure carries the entries\' own currency sum', () => assert.deepStrictEqual(Typed.figuresOf(Typed.entriesFromRows(rowsOf(), wanted, 'INR')).tax_minor.cgst, 135));
+const Dep = require('../lib/books-dep-parts');
+check('dep-parts: no currency, no written-down value (refuses, never guessed)', () => assert.strictEqual(code(() => Dep.planRowOf({ asset_id: 'A1', cost_minor: 1000, accumulated_minor: 100 }, { rateOf: new Map(), ytdOf: new Map(), needs: new Set(), optionsOf: new Map(), fiscalYear: 'FY2026', chargedIn: () => 0 })), 'MONEY_AMOUNT_INVALID'));
+check('dep-parts: with a currency the plan row carries 1000 - 100 - 0 = 900', () => assert.strictEqual(Dep.planRowOf({ asset_id: 'A1', cost_minor: 1000, accumulated_minor: 100 }, { rateOf: new Map(), ytdOf: new Map(), needs: new Set(), optionsOf: new Map(), fiscalYear: 'FY2026', chargedIn: () => 0, currency: 'INR' }).wdv_after_minor, 900));
 console.log('\n  ✓ ' + checks + ' passed · ' + checks + ' checks');
