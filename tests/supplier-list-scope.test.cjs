@@ -27,7 +27,7 @@ const it = (what, fn) => { try { fn(); pass++; console.log('  ok  ' + what); } c
 const ALLOWED = [
   { file: 'lib/customer-groups.js', has: 'const CUSTOMER_ROLE_SQL',
     why: 'a predicate FRAGMENT, not a statement — GET /relationships/customers and the Home rail count both interpolate it into a query that runs inside withEntity' },
-  { file: 'lib/entities-mis.js', has: '(SELECT count(*)::int FROM supplier_list s WHERE s.owner_entity_id = i.identity_id)',
+  { file: 'lib/entities-mis-sql.js', has: '(SELECT count(*)::int FROM supplier_list s WHERE s.owner_entity_id = i.identity_id)',
     why: 'the FALLBACK count, used only when ops.f_entity_counts() (b241) is missing or refused — the operator list reads across shops' },
   { file: 'lib/books-store.js', has: 'LEFT JOIN supplier_list osl ON osl.owner_entity_id = $1',
     why: 'W15-89b OTHERS_SQL is a FRAGMENT (the other lines of the entry, one sub-select), spliced into entryLines(db, …) whose db is the withEntity handle of the caller — it is not a statement of its own (same shape as NOT_A_SUPPLIER_SQL)' },
@@ -92,9 +92,10 @@ it('the allowed exceptions still exist, each exactly once (a stale exception wou
 });
 
 it('the operator list counts suppliers through the counting surface first (b241), the inline count only as a fallback', () => {
-  const src = fs.readFileSync(path.join(API, 'lib/entities-mis.js'), 'utf8');
+  const src = fs.readFileSync(path.join(API, 'lib/entities-mis-sql.js'), 'utf8');
   assert.ok(/ops\.f_entity_counts\(\) WHERE metric = 'suppliers'/.test(src), 'the suppliers count no longer reads ops.f_entity_counts()');
-  assert.ok(/COUNTS_REFUSED_CODES = \['42883', '3F000', '42501'\][\s\S]*COUNTS_REFUSED_CODES\.indexOf\(err\.code\) >= 0/.test(src), 'no fallback when the counting surface is missing');
+  const rows = fs.readFileSync(path.join(API, 'lib/entities-mis.js'), 'utf8');
+  assert.ok(/COUNTS_REFUSED_CODES = \['42883', '3F000', '42501'\][\s\S]*COUNTS_REFUSED_CODES\.indexOf\(err\.code\) >= 0/.test(rows), 'no fallback when the counting surface is missing');
 });
 
 console.log('\n' + pass + ' checks\n');
