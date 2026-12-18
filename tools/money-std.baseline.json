@@ -47,7 +47,7 @@
   "lib/books-refund-cap.js": 2,
   "lib/books-remit-heads.js": 5,
   "lib/books-replay.js": 2,
-  "lib/books-report-period.js": 7,
+  "lib/books-report-period.js": 1,
   "lib/books-store.js": 1,
   "lib/books-suspense.js": 3,
   "lib/books-tally.js": 3,
@@ -316,7 +316,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 437,
+ "total": 431,
  "total_notmoney": 345,
  "total_copy": 766
 }
