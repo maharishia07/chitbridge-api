@@ -40,7 +40,6 @@ const ALLOW = {
   'GET /cheques': 'isOwner only sets the may flag for the cheque writes',
   'GET /move-in/imports': 'the auditor reader helper is defined here; the route itself is owner-only by gate',
   'GET /periods': 'seatAnswer words the advice for the seat; the figures stay behind periodsReader',
-  'GET /todo': 'counts for every seat; the entries behind them come from forBooksDoor',
   'GET /gst/lodged': 'fxMay words the FX-rate button, not the figure'
 };
 /* PATTERN P-E (29 Nov, widened from books.js alone to EVERY books / crm / relationships route file, one guard, never a second): the same rule, with the forms of an in-body seat decision seen so far */
