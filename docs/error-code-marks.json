@@ -377,8 +377,9 @@
    "why": "lib/books-backfill.js:148 answers it only when the books_setting.live_from column is missing (schema.hasColumn); every migrated database has it, and no request content changes the schema, so no request can reach it on a migrated server"
   },
   "DUES_UNKNOWN": {
-   "mark": "api-only",
-   "why": "lib/crm.js:485 answers it when lib/crm-party-money.js moneyIn returns unknown, which happens only when the books dues read itself fails inside its savepoint (a database error); nothing a caller sends decides that read, so no request can reach it"
+   "mark": "defence",
+   "why": "lib/crm.js:485 answers it when lib/crm-party-money.js moneyIn returns unknown, which happens only when the books dues read itself fails inside its savepoint (a database error); nothing a caller sends decides that read, so no request can reach it",
+   "test": "tests/error-tested-shared-1218.test.cjs"
   },
   "ATTACHMENT_NOT_ENTRY_SEAT": {
    "mark": "api-only",

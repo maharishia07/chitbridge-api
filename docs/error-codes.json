@@ -7789,7 +7789,8 @@
     "DELETE /api/crm/parties/:id",
     "DELETE /api/relationships/suppliers/:id"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-tested-shared-1218.test.cjs"
   },
   {
    "code": "DUPLICATE_PARTY",
