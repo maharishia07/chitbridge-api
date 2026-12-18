@@ -1546,13 +1546,13 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).
 - errors: 3 code(s) [ALREADY_PAID, LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 409, 422, 500 · money y (derived)
 - effect: offline idempotent · round trips 1 (wire 3; share cap-bank-post.js 1/2, cap-books.js 1/43) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_payment, identities, party_item · writes (derived): state_log · callers: cap-bank-post.js, cap-books.js · actions: -
+- reads (derived): books_payment, identities, party_item · writes (derived): - · callers: cap-bank-post.js, cap-books.js · actions: -
 
 **POST /api/books/payments/:id/confirm** · books · cb-accounting · meets standard
 - does: A payment id and the chosen allocations in -> we post the settlement of those bills once, a repeat answers the first -> the allocated items (editors).
 - errors: 2 code(s) [LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 409, 422, 500 · money y (derived)
 - effect: offline idempotent · round trips 5 (wire null) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): books_payment, identities, party_item · writes (derived): state_log · callers: - · actions: -
+- reads (derived): books_payment, identities, party_item · writes (derived): - · callers: - · actions: -
 
 **POST /api/books/payments/:id/propose** · books · cb-accounting · meets standard
 - does: A payment id in -> we propose which open bills it should settle, oldest first -> the proposed lines and the amount left on account (editors).
