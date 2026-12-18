@@ -438,6 +438,18 @@
       "status": 422,
       "basis": "live from sit-in 2026-11-06"
     },
+    "GET /api/books/bank/rules": {
+      "file": "books.js",
+      "trips": 6,
+      "wire": null,
+      "fired": true,
+      "status": 422,
+      "basis": "hand count by reading the code path (no run: the ledger switch read, then one entity transaction: the column probe, one page of the newest rule rows with the total, the names of who taught them); the offline stub reaches a 422 floor; live measure on sit-in pending",
+      "awaiting_client": {
+        "pr": "payee memory web #1273: the Bank page keeps a taught payee rule on the server (bkrLoad/bkrTeach)",
+        "since": "2026-12-18"
+      }
+    },
     "GET /api/books/bs": {
       "file": "books.js",
       "trips": 2,
@@ -5629,6 +5641,18 @@
       "awaiting_client": {
         "pr": "FIN-70 web: Accounts › Bank reconciliation reads and signs off on the server (bkbLoad/bkbSave)",
         "since": "2026-11-14"
+      }
+    },
+    "POST /api/books/bank/rules": {
+      "file": "books.js",
+      "trips": 8,
+      "wire": null,
+      "fired": true,
+      "status": 422,
+      "basis": "hand count by reading the code path (no run: the ledger switch read, then one entity transaction: the column probe, the newest rows of the keys sent, one insert of the new acts, the rules read back); the offline stub reaches a 422 floor; live measure on sit-in pending",
+      "awaiting_client": {
+        "pr": "payee memory web #1273: the Bank page keeps a taught payee rule on the server (bkrLoad/bkrTeach)",
+        "since": "2026-12-18"
       }
     },
     "POST /api/books/bank/statements": {

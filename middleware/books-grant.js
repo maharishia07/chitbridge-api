@@ -44,6 +44,7 @@ const GRANT_HELD_BACK = {
   '/bank/statement-files/:id/file': 'a file download: the adviser grant only (FILE_READS)',
   '/bank/statements/:file_id/undo': 'the dry run of Undo this statement (b942): the step before an owner or accountant action, so it is held back as the action is; an auditor or an adviser has no undo',
   '/bank/answers': 'the cost and income ledgers the bank lines were put in, counted by their statement words: the Bank page of the owner or an adviser firm; no auditor read until a consent sentence names it (bank flow row 41a)',
+  '/bank/rules': "a book's payee rules (the owner's own answers for a payee): the Bank page of the owner or an adviser firm; no auditor read until a consent sentence names it",
   '/bank/rail': 'returns payment_advice and the party list (held until cb-country agrees)',
   '/backfill': 'owner only: where the books start and how many bills sit before it is the owners call alone (the start day is on /status); walks P-F-02 / S2-F-07',
   '/status': 'owner only today; an auditor reads the ledger switch only after its gate is widened (the register line moves with it)',
@@ -89,8 +90,8 @@ const adviserReadsExtra = (path) => EXTRA_TESTS.some((item) => item.test.test(pa
  *           an event of the four kinds the bank page posts, a payment, each with a client_ref of 'bank:<fingerprint>' (bankWriteBody below). Run in ONE normal transaction stamped with the grant (runActingFor), the same writers the owner's request reaches.
  * The auditor never reaches any of these (GRANT_HELD_BACK and read_only stand), and the party doors stay the owner's (BOOKS_FOR_NOT_HERE).
  */
-const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/answers', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
-const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/payments']);
+const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/answers', 'GET /api/books/bank/rules', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
+const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/rules', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/payments']);
 const { bankEventBody, bankLineBody } = require('../lib/books-bank-body'); /* BB-P1-2: the ONE bank-body test (kinds, foreign keys, the bank: ref) */
 const noSlash = (path) => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
 const bankRoute = (set, req) => set.has(req.method + ' ' + noSlash(fullPathOf(req)));
@@ -127,7 +128,7 @@ function bankPaymentBody(body) {
 /** the bank page's own bodies only: an event is one of its four kinds, an event or a payment carries the line's client_ref 'bank:…' (so a journal, a drawing or a capital entry is never posted through here) */
 function bankWriteBody(req) {
   const door = noSlash(fullPathOf(req));
-  if (door === '/api/books/bank/marks' || door === '/api/books/bank/statements') return true;
+  if (door === '/api/books/bank/marks' || door === '/api/books/bank/statements' || door === '/api/books/bank/rules') return true;
   const body = req.body || {};
   if (!bankLineBody(body)) return false;
   if (door === '/api/books/payments') return bankPaymentBody(body);
