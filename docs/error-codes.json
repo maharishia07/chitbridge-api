@@ -28,7 +28,9 @@
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/api-4b-auth-problem.test.cjs"
   },
   {
    "code": "ACCOUNT_NEEDED",
@@ -84,7 +86,9 @@
    "since": "2026-11-14",
    "raised_by": [
     "POST /api/books-actions/:id/accept"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/bkbeh-books-actions-behaviour.test.cjs"
   },
   {
    "code": "ACTION_ALERT_NOT_RECORDED",
@@ -119,7 +123,9 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books-actions/:id/return",
     "POST /api/books-actions/:id/review"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/bkbeh-books-actions-behaviour.test.cjs"
   },
   {
    "code": "ACTION_BODY_INVALID",
@@ -329,7 +335,9 @@
    "since": "2026-11-14",
    "raised_by": [
     "POST /api/books-actions/:id/return"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/bkbeh-books-actions-behaviour.test.cjs"
   },
   {
    "code": "ACTION_REF_NEEDED",
@@ -435,7 +443,9 @@
    "since": "2026-11-14",
    "raised_by": [
     "POST /api/books-actions/:id/return"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/bkbeh-books-actions-behaviour.test.cjs"
   },
   {
    "code": "ACTION_TOTAL_NEEDED",
@@ -447,7 +457,9 @@
    "since": "2026-11-14",
    "raised_by": [
     "POST /api/books-actions/:id/accept"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/api-problem-books-actions.test.cjs"
   },
   {
    "code": "ACTOR_KEY_TAKEN",
@@ -1442,7 +1454,9 @@
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/legacy-token-refuse.test.cjs"
   },
   {
    "code": "A_INVARIANT",
@@ -5268,7 +5282,9 @@
    "hint": "Ask the owner for edit access.",
    "owner_area": "books",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/acc375-auditor-proposes.test.cjs"
   },
   {
    "code": "COMPARE_UNKNOWN",
@@ -5453,7 +5469,9 @@
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/api-4b-auth-problem.test.cjs"
   },
   {
    "code": "CONNECTOR_NOT_SET_UP",
@@ -5697,7 +5715,9 @@
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/api-4b-auth-problem.test.cjs"
   },
   {
    "code": "COUNTER_HELD",
@@ -7579,7 +7599,9 @@
     "POST /api/assist/conform",
     "POST /api/signin/provider/choose",
     "POST /api/signin/provider/handoff"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/api-4b-auth-problem.test.cjs"
   },
   {
    "code": "DEVICE_REVOKED",
@@ -7600,7 +7622,9 @@
     "POST /api/signin/provider/handoff",
     "POST /api/signin/renew",
     "POST /api/signin/verify"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/person-session.test.cjs"
   },
   {
    "code": "DEVICE_TO_REFUSED",
@@ -10736,7 +10760,9 @@
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/api-4b-auth-problem.test.cjs"
   },
   {
    "code": "KEY_UNKNOWN",
@@ -17678,7 +17704,9 @@
     "POST /api/signin/provider/link/start",
     "POST /api/signin/renew",
     "POST /api/signin/verify"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/person-session.test.cjs"
   },
   {
    "code": "SESSION_NOT_LISTED",
@@ -19292,7 +19320,9 @@
    "hint": "Sign in again.",
    "owner_area": "auth",
    "since": "2026-10-31",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/api-4b-auth-problem.test.cjs"
   },
   {
    "code": "TOKEN_INVALID",
@@ -19307,7 +19337,9 @@
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/api-4b-auth-problem.test.cjs"
   },
   {
    "code": "TOKEN_MISSING",
@@ -19322,7 +19354,9 @@
     "POST /api/assist",
     "POST /api/assist/catalogue-structure",
     "POST /api/assist/conform"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/api-4b-auth-problem.test.cjs"
   },
   {
    "code": "TOO_LONG",
@@ -19727,7 +19761,9 @@
     "POST /api/signin/verify",
     "PUT /api/service/:chit_id",
     "PUT /api/session/pin"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/rail-158-service-errors.test.cjs"
   },
   {
    "code": "VAULT_CHANGED",
@@ -20270,7 +20306,9 @@
    "hint": "Use the order that was made the first time.",
    "owner_area": "chits",
    "since": "2026-10-23",
-   "raised_by": []
+   "raised_by": [],
+   "mark": "tested",
+   "mark_test": "tests/ord-fix.test.cjs"
   },
   {
    "code": "dispute_open",
