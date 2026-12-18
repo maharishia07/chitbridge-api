@@ -69,4 +69,13 @@ yes('the headline sums every kind and the active customers, the breakdowns keep 
   assert.deepStrictEqual(Object.keys(mis.breakdownsOf(found)), ['by_kind', 'by_vertical', 'by_plan', 'by_visibility', 'by_entity_visibility', 'by_supplies', 'by_position', 'by_class', 'joined_by_month']);
 });
 
+yes('the statements (lib/entities-mis-sql.js): the list falls back to the inline supplier count, and each statement keeps its placeholders', () => {
+  const sql = require('../lib/entities-mis-sql');
+  const ctx = { CLASS_SQL: 'X', ST_COL: 'NULL::text', ST_JOIN: '', stWhere: (place) => 'AND ($' + place + ' IS NOT NULL)', TEST_WHERE: '', OWN_WHERE: '', SORTS: { joined: 'i.created_at' }, sortKey: 'joined', dir: 'DESC' };
+  assert.ok(/ops\.f_entity_counts\(\) WHERE metric = 'suppliers'/.test(sql.listSql(ctx, true)));
+  assert.ok(!/ops\.f_entity_counts/.test(sql.listSql(ctx, false)) && /FROM supplier_list s/.test(sql.listSql(ctx, false)));
+  assert.ok(/ORDER BY i\.created_at DESC NULLS LAST, i\.identity_id/.test(sql.listSql(ctx, true)) && /LIMIT \$2 OFFSET \$11/.test(sql.listSql(ctx, true)));
+  assert.ok(!/LIMIT/.test(sql.matchedSql(ctx).replace(/\/\*[\s\S]*?\*\//g, '')));
+});
+
 console.log('\n' + checks + ' checks');
