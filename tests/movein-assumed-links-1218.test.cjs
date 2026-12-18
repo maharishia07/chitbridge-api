@@ -38,13 +38,20 @@ eq(shown, [
 ], 'each receipt to its invoices by the rule that fits it first');
 eq([plan.payments, plan.onAccount.map((row) => [row.ref, row.minor]), plan.reversed], [5, [['Z1', 25000]], 1], '5 receipts linked, the one larger than what is open stays on account, 1 reversal undone');
 eq(plan.links.some((link) => link.credit_ref === 'P1'), false, 'the reversed receipt P1 leaves no link (else G1 counts it twice)');
+eq(plan.settled.map((row) => [row.credit_ref, row.against_ref, row.amount_minor, row.rule]), [['P1', 'U1', 60000, 'u']], 'the reversed receipt is set against the entry that reversed it, so no note says it waits for an invoice');
 eq(plan.links.filter((link) => link.credit_ref === 'R1' || link.credit_ref === 'R2').reduce((sum, link) => sum + link.amount_minor, 0), 60000, 'linked amounts add to the receipts (200.00 + 400.00), integer cents');
-eq(Assumed.planAssumed([]).links, [], 'nothing to do');
+eq(Assumed.planAssumed([], 'AUD').links, [], 'nothing to do');
+
+/* a receipt entered, reversed and entered again ON THE SAME DAY (xero3 2026-03-10, 8,103.48): read in the order the books were written, the second one links; read receipts-before-reversals it would not */
+const sameDay = Assumed.planAssumed([ev('inv', 'S', 'S1', '2026-03-01', 810348), ev('pay', 'S', 'SP1', '2026-03-10', 810348), ev('unpay', 'S', 'SU1', '2026-03-10', 810348), ev('pay', 'S', 'SP2', '2026-03-10', 810348)], 'AUD');
+eq(sameDay.settled.map((row) => [row.credit_ref, row.against_ref]), [['SP1', 'SU1']], 'the first receipt is settled against its reversal');
+eq(sameDay.links.map((link) => [link.credit_ref, link.against_ref, link.amount_minor, link.rule]), [['SP2', 'S1', 810348, 'a']], 'the re-entered receipt pays the invoice; the reversed one leaves no link');
 
 /* what a row of the debtors control is: from its sign and the ledgers its journal touched, never from a word */
-const row = (over) => Object.assign({ ref_kind: 'bill', kind: 'debit_note', amount_minor: 100, dr_asset: false, cr_asset: false, has_income: true }, over);
+const row = (over) => Object.assign({ ref_kind: 'bill', kind: 'debit_note', amount_minor: 100, dr_asset: false, cr_asset: false, has_other: true }, over);
 eq(Assumed.kindOfRow(row({})), 'inv', 'a debit with income is an invoice');
-eq(Assumed.kindOfRow(row({ has_income: false, cr_asset: true })), 'unpay', 'a debit that credits the bank and touches no income is a reversed receipt');
+eq(Assumed.kindOfRow(row({ has_other: true, cr_asset: true })), 'inv', 'a debit that credits an asset AND carries GST or income (an invoice re-posted against a loan ledger, xero3 50219) is an invoice, not a reversed receipt');
+eq(Assumed.kindOfRow(row({ has_other: false, cr_asset: true })), 'unpay', 'a debit that credits the bank and touches no income is a reversed receipt');
 eq(Assumed.kindOfRow(row({ kind: 'opening_balance' })), null, 'the carried-in opening balance is not an invoice here');
 eq(Assumed.kindOfRow(row({ ref_kind: 'advance', kind: 'payment', amount_minor: -100 })), 'pay', 'a credit filed as a payment (an advance) is a receipt');
 eq(Assumed.kindOfRow(row({ ref_kind: 'on_account', amount_minor: -100, dr_asset: true })), 'pay', 'a credit against a bank debit is a receipt');
@@ -61,7 +68,7 @@ eq(Ledger.receiptOf([{ role: 'debtors', party_id: 'A', cr_minor: 100, dr_minor: 
 /* the same links read by the pack's cash basis (one calculation, not here): GST released by what was paid; nothing without the links */
 const sale = (ref, date, net, gst) => ({ ref, kind: 'sale', date, lines: [{ role: 'sales', cr_minor: net, dr_minor: 0 }, { role: 'gst_collected', cr_minor: gst, dr_minor: 0 }, { role: 'debtors', dr_minor: net + gst, cr_minor: 0 }] });
 const docs = [sale('I1', '2026-08-03', 100000, 10000), sale('I2', '2026-08-10', 200000, 20000)];
-const asLinks = Assumed.planAssumed([ev('inv', 'A', 'I1', '2026-08-03', 110000), ev('inv', 'A', 'I2', '2026-08-10', 220000), ev('pay', 'A', 'R1', '2026-08-20', 110000), ev('pay', 'A', 'R2', '2026-09-05', 100000)]);
+const asLinks = Assumed.planAssumed([ev('inv', 'A', 'I1', '2026-08-03', 110000), ev('inv', 'A', 'I2', '2026-08-10', 220000), ev('pay', 'A', 'R1', '2026-08-20', 110000), ev('pay', 'A', 'R2', '2026-09-05', 100000)], 'AUD');
 eq(asLinks.links.map((link) => [link.against_ref, link.amount_minor, link.rule]), [['I1', 110000, 'a'], ['I2', 100000, 'c']], 'a whole invoice (a), then half of the next (c)');
 const boxes = (allocations) => {
   const timeline = [{ from: '1900-01-01', basis: 'cash' }];
@@ -93,14 +100,28 @@ eq([Stamp.within('assumed:a', () => Stamp.within('assumed:c', () => Stamp.curren
   eq(read.documents.map((doc) => [doc.ref, doc.held]), [['I9', 'unallocated']], 'an invoice with no link while its customer holds an unlinked advance is held "unallocated", not silently unpaid');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
 
+/* the unmatched-receipt notes: one sentence per receipt left unlinked, none for a credit note on account (it is not money received) and none for a reversed receipt (set against its reversal) */
+(async () => {
+  const Basis = require('../lib/books-return-tax-basis'), Parties = require('../lib/books-store-parties'), realNames = Parties.partyNames;
+  let sql = '';
+  const three = [{ party_id: 'p1', side: 'receivable', currency: 'AUD', open_minor: '15190' }, { party_id: 'p1', side: 'receivable', currency: 'AUD', open_minor: '15190' }, { party_id: 'p2', side: 'receivable', currency: 'AUD', open_minor: '500' }];
+  Parties.partyNames = async () => ({ p1: 'Contact C0033', p2: 'Contact C0034' });
+  try {
+    const notes = await Basis.unmatchedNotes({ query: async (text) => { sql = text; return { rows: three }; } }, 'shop', { start: '2024-01-01', end: '2024-01-31' }, 'AUD');
+    eq(notes.length, 3, 'three unlinked receipts, three sentences: one each, never doubled');
+    assert.ok(/p\.ref_kind = 'on_account' AND p\.kind IS DISTINCT FROM 'credit_note'/.test(sql), 'a credit note on account is left out of the receipt notes'); n++;
+    assert.ok(!/ref_kind = 'allocation' OR/.test(sql) && /GROUP BY p\.ref,/.test(sql), 'one group per receipt'); n++;
+  } finally { Parties.partyNames = realNames; }
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+
 /* the write: sales only, cash basis only, one allocation per link on the one writer with the stamp, a refusal holds that link alone */
 (async () => {
   const Tax = require('../lib/books-return-tax-basis'), Store = require('../lib/books-store'), realCash = Tax.isCashNow, realItems = Store.items, realAllocate = Ledger.allocateTo;
   const calls = [], rows = [
-    { item_id: 1, ref: 'INV-1', party_id: 'A', ref_kind: 'bill', kind: 'sale', amount_minor: 10000, day: '2026-07-01', dr_asset: false, cr_asset: false, has_income: true },
-    { item_id: 2, ref: 'PAY-1', party_id: 'A', ref_kind: 'on_account', kind: 'payment', amount_minor: -10000, day: '2026-07-05', dr_asset: true, cr_asset: false, has_income: false },
-    { item_id: 3, ref: 'INV-2', party_id: 'B', ref_kind: 'bill', kind: 'sale', amount_minor: 5000, day: '2026-07-01', dr_asset: false, cr_asset: false, has_income: true },
-    { item_id: 4, ref: 'PAY-2', party_id: 'B', ref_kind: 'on_account', kind: 'payment', amount_minor: -5000, day: '2026-07-06', dr_asset: true, cr_asset: false, has_income: false }
+    { item_id: 1, ref: 'INV-1', party_id: 'A', ref_kind: 'bill', kind: 'sale', amount_minor: 10000, day: '2026-07-01', dr_asset: false, cr_asset: false, has_other: true },
+    { item_id: 2, ref: 'PAY-1', party_id: 'A', ref_kind: 'on_account', kind: 'payment', amount_minor: -10000, day: '2026-07-05', dr_asset: true, cr_asset: false, has_other: false },
+    { item_id: 3, ref: 'INV-2', party_id: 'B', ref_kind: 'bill', kind: 'sale', amount_minor: 5000, day: '2026-07-01', dr_asset: false, cr_asset: false, has_other: true },
+    { item_id: 4, ref: 'PAY-2', party_id: 'B', ref_kind: 'on_account', kind: 'payment', amount_minor: -5000, day: '2026-07-06', dr_asset: true, cr_asset: false, has_other: false }
   ];
   const handle = { query: async () => ({ rows }) }, chart = [{ role: 'debtors', account_id: 'acc-d' }, { role: 'creditors', account_id: 'acc-c' }];
   Store.items = async (h, e, party, account) => { eq(account, 'acc-d', 'only the debtors (sales) control is read, never the creditors (bills)'); return rows.map((one) => ({ ref: one.ref, against_ref: one.ref, ref_kind: one.ref_kind, amount_minor: one.amount_minor })); };
@@ -111,12 +132,13 @@ eq([Stamp.within('assumed:a', () => Stamp.within('assumed:c', () => Stamp.curren
     eq(await Assumed.applyAssumed(handle, 'shop', { world: { chart }, currency: 'AUD' }, accrual), null, 'an accrual shop is not touched');
     eq(calls.length, 0, 'no allocation on an accrual shop');
     Tax.isCashNow = async () => true;
-    const out = { notes: [] };
+    const out = { notes: [], rows: [] };
     const done = await Assumed.applyAssumed(handle, 'shop', { world: { chart }, currency: 'AUD' }, out);
     eq(calls, [['receivable', 'PAY-1', 'INV-1', 10000, 'assumed:a'], ['receivable', 'PAY-2', 'INV-2', 5000, 'assumed:a']], 'one allocation per link, receivable side, each stamped with its rule');
     eq([done.added, done.refused.length], [1, 1], 'a refused link is held on its own, the other stands');
     eq(out.assumed, { links: 1, payments: 2, refused: 1, on_account: 0, reversed: 0 }, 'the counts kept on the answer');
     eq(out.notes.length, 1, 'ONE sentence for the owner (the one dialog shows the answer notes)');
+    eq(out.rows.map((row) => row.code), ['refused'], 'the refused link is listed with the books own reason');
     assert.ok(/^1 payment matched to sales invoices by assumption, check them/.test(out.notes[0]), 'the sentence says it is an assumption: ' + out.notes[0]); n++;
   } finally { Tax.isCashNow = realCash; Store.items = realItems; Ledger.allocateTo = realAllocate; }
   console.log('movein-assumed-links-1218: ' + n + ' checks passed');

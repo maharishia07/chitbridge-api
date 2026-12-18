@@ -19,7 +19,7 @@ const checks = [], it = (w, f) => checks.push([w, f]);
 it('the default/clamp of minBills (and pct beside it) is written in ONE file (lib/customer-groups.js)', () => {
   assert.deepStrictEqual(hits(/Number\(\s*\w+\.minBills\s*\)/), ['lib/customer-groups.js']);
 });
-it("the shop's stored setting is read in ONE file (lib/crm.js)", () => { assert.deepStrictEqual(hits(/high_value_pct|high_value_min_bills/), ['lib/crm.js']); });
+it("the shop's stored setting is read in ONE file (lib/crm-rows.js, the CRM's party read)", () => { assert.deepStrictEqual(hits(/high_value_pct|high_value_min_bills/), ['lib/crm-rows.js']); });
 it('the SQL and the words agree for any rule, because both read highValueRule', () => {
   [undefined, {}, { pct: 25, minBills: 5 }, { pct: 'x', minBills: -4 }, { pct: 900 }].forEach((rule) => {
     const r = G.highValueRule(rule), sql = G.segmentSql(rule).replace(/\s+/g, ' ');

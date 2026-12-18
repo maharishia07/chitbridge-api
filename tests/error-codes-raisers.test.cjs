@@ -58,5 +58,5 @@ Object.keys(marksFile.marks).forEach((code) => {
 });
 assert.ok(MARK_KINDS.includes('not-an-error'), 'not-an-error is a kind: a word inside a 200 answer, out of the error-capture total');
 ['OK', 'DSP', 'OVERDUE', 'NO_PHONE', 'POSTED_NOT_ACCEPTED', 'BANK_MONTH_SIGNED', 'OUTSIDE_MONTH_BEING_WORKED', 'LOOKS_LIKE_EARLIER'].forEach((code) => assert.strictEqual(marksFile.marks[code] && marksFile.marks[code].mark, 'not-an-error', code + ' is marked not-an-error (a word in a 200, never a refusal)'));
-['MONEY_NOT_A_NUMBER', 'INVALID_JSON'].forEach((code) => assert.strictEqual(marksFile.marks[code] && marksFile.marks[code].mark, 'api-only', code + ' is marked api-only (no request reaches it)'));
+['MONEY_NOT_A_NUMBER', 'INVALID_JSON'].forEach((code) => assert.ok(['api-only', 'defence'].includes(marksFile.marks[code] && marksFile.marks[code].mark), code + ' is marked api-only or defence (no request reaches it; defence names its stored test)'));
 console.log('error-codes-raisers.test: 8 passed');

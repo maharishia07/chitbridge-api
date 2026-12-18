@@ -26,7 +26,9 @@ const check = (name, ok) => { checks++; if (!ok) { bad++; console.log('FAIL ' + 
   const red = await runGuard(dir, 'red.test.cjs', key);
   check('exits 1: red, and shows its FAIL line', red.broken && red.row.status === 'fail' && red.lines.join('\n').indexOf('FAIL a check') >= 0);
   const silent = await runGuard(dir, 'silent.test.cjs', key);
-  check('prints FAIL but exits 0: green by status (the guard must set its own exit code)', !silent.broken);
+  check('prints a FAIL line but exits 0: RED (it could never fail CI), with the reason named', silent.broken && silent.row.status === 'fail' && /exited 0/.test(silent.row.message));
+  write('mid.test.cjs', "console.log('  ok  all FAIL cases are refused'); console.log('1 checks');");
+  check('the word FAIL inside a passing line stays green', !(await runGuard(dir, 'mid.test.cjs', key)).broken);
   const nocount = await runGuard(dir, 'nocount.test.cjs', key);
   check('counts nothing: still red (proved nothing)', nocount.broken);
   fs.rmSync(dir, { recursive: true, force: true });

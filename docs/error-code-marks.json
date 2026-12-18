@@ -1,5 +1,5 @@
 {
- "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | defence (a second fence no route can reach: the stored `test` drives the inner check and asserts the code shape; the measure counts it proven) | field (only ever an entry of INVALID_INPUT errors[]; the stored `test` shows it there) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
+ "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | defence (a second fence no route can reach: the stored `test` drives the inner check and asserts the code shape; the measure counts it proven) | field (only ever an entry of INVALID_INPUT errors[]; the stored `test` shows it there) | tested (a reachable code in a shared middleware or helper whose stored `test` drives the real code and asserts code and status) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
  "unraised_unmarked_max": 91,
  "marks": {
   "ASSIGN_AT_CAPACITY": {
@@ -7,8 +7,9 @@
    "why": "RETIRED 3 Dec 2026 (DECISIONS-SLICE1 line 151: a hand-assign never refuses on the task limit; the bulk door warns): no door raises it now; the row stays registered so an old client reading it still resolves"
   },
   "IDEMPOTENCY_KEY_REQUIRED": {
-   "mark": "api-only",
-   "why": "the screens send an Idempotency-Key on every money write (web api() idemKey, till.html idemHeaders); the 422 is for a call made without one (lib/review-mark, routes/books.js:183, routes/chits.js:5455), so no screen meets it"
+   "mark": "defence",
+   "why": "the screens send an Idempotency-Key on every money write (web api() idemKey, till.html idemHeaders); the 422 is for a call made without one (lib/review-mark, routes/books.js:183, routes/chits.js:5455), so no screen meets it",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "MARK_ADOPTER_UNKNOWN": {
    "mark": "api-only",
@@ -180,12 +181,14 @@
    "why": "A warning (200) the AU pack 1.0.9 eligibility() returns; lib/books-cash-ground.js carries it on the basis_ground ask of the PUT /api/governance/country-setup answer. The code literal lives in the engines pack, so no route scan finds it."
   },
   "MONEY_NOT_A_NUMBER": {
-   "mark": "api-only",
-   "why": "lib/books-money-ops.js: every money door types the field in its schema (INVALID_INPUT first); only an internal caller reaches it"
+   "mark": "defence",
+   "why": "lib/books-money-ops.js: every money door types the field in its schema (INVALID_INPUT first); only an internal caller reaches it",
+   "test": "tests/books-money-1128.test.cjs"
   },
   "BAD_KIND": {
-   "mark": "api-only",
-   "why": "lib/memberships.js:55: the only caller passes the literal lead_stage, no request can name another kind"
+   "mark": "defence",
+   "why": "lib/memberships.js:55: the only caller passes the literal lead_stage, no request can name another kind",
+   "test": "tests/crm-leads.test.cjs"
   },
   "DEBIT_NOTE_NO_TOTAL": {
    "mark": "defence",
@@ -193,20 +196,24 @@
    "test": "tests/error-raise-proof.test.cjs"
   },
   "DEBIT_NOTE_TOO_BIG": {
-   "mark": "api-only",
-   "why": "lib/books.js:709: the note is capped to the open part first (unpaid3), so the confirm only fails under a race with another posting"
+   "mark": "defence",
+   "why": "lib/books.js:709: the note is capped to the open part first (unpaid3), so the confirm only fails under a race with another posting",
+   "test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   "CTP_DRAFT": {
-   "mark": "api-only",
-   "why": "lib/mint.js:265: needs a draft with copies for ANOTHER installation (a two-installation SIT pair); one box has one installation"
+   "mark": "defence",
+   "why": "lib/mint.js:265: needs a draft with copies for ANOTHER installation (a two-installation SIT pair); one box has one installation",
+   "test": "tests/mint-ctp-refusal.test.cjs"
   },
   "CTP_PEER_INACTIVE": {
-   "mark": "api-only",
-   "why": "lib/mint.js:332: needs a peer installation that is switched off; no second installation on a SIT box"
+   "mark": "defence",
+   "why": "lib/mint.js:332: needs a peer installation that is switched off; no second installation on a SIT box",
+   "test": "tests/ctp-internal-wire.test.cjs"
   },
   "CTP_REFUSED": {
-   "mark": "api-only",
-   "why": "lib/mint.js:369: needs a peer installation that answers a refusal; no second installation on a SIT box"
+   "mark": "defence",
+   "why": "lib/mint.js:369: needs a peer installation that answers a refusal; no second installation on a SIT box",
+   "test": "tests/mint-ctp-refusal.test.cjs"
   },
   "POSTED_NOT_ACCEPTED": {
    "mark": "not-an-error",
@@ -249,8 +256,9 @@
    "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "NO_COUNTRY_PACK": {
-   "mark": "api-only",
-   "why": "lib/books-action.js:184: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, cases 188-190)"
+   "mark": "defence",
+   "why": "lib/books-action.js:184: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, cases 188-190)",
+   "test": "tests/country-setup.test.cjs"
   },
   "NO_MONEY": {
    "mark": "defence",
@@ -278,16 +286,19 @@
    "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "ALREADY_RECORDED": {
-   "mark": "api-only",
-   "why": "a unique-key race (23505) between two simultaneous posts; no single request raises it"
+   "mark": "defence",
+   "why": "a unique-key race (23505) between two simultaneous posts; no single request raises it",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "ACTION_NOT_ALLOWED": {
-   "mark": "api-only",
-   "why": "lib/books-action.js:164: a database permission error (42501 / 23514) on the approval list; only a database not migrated for it raises it"
+   "mark": "defence",
+   "why": "lib/books-action.js:164: a database permission error (42501 / 23514) on the approval list; only a database not migrated for it raises it",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "INVALID_JSON": {
-   "mark": "api-only",
-   "why": "the app api() always sends valid JSON, so no screen can raise it; only a hand-made request does"
+   "mark": "defence",
+   "why": "the app api() always sends valid JSON, so no screen can raise it; only a hand-made request does",
+   "test": "tests/api-invalid-json.test.cjs"
   },
   "BANK_MONTH_SIGNED": {
    "mark": "not-an-error",
@@ -312,16 +323,19 @@
    "test": "tests/error-raise-proof.test.cjs"
   },
   "PACK_NO_FILE": {
-   "mark": "api-only",
-   "why": "routes/books.js:2257: only a pack built while storage was not connected; a box with storage keeps the file, so a run cannot raise it"
+   "mark": "defence",
+   "why": "routes/books.js:2257: only a pack built while storage was not connected; a box with storage keeps the file, so a run cannot raise it",
+   "test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   "RETURN_PERIOD_UNKNOWN": {
-   "mark": "api-only",
-   "why": "lib/books-period.js:1616: only a country pack with period choices raises it; AU and NZ answer 200 for any query"
+   "mark": "defence",
+   "why": "lib/books-period.js:1616: only a country pack with period choices raises it; AU and NZ answer 200 for any query",
+   "test": "tests/nz-return-period-w48.test.cjs"
   },
   "RETURN_PERIOD_NEEDS_BALANCE_MONTH": {
-   "mark": "api-only",
-   "why": "lib/books-period.js:43: only a 6-monthly NZ shop with no stored balance month raises it; no SIT shop is in that state"
+   "mark": "defence",
+   "why": "lib/books-period.js:43: only a 6-monthly NZ shop with no stored balance month raises it; no SIT shop is in that state",
+   "test": "tests/nz-return-period-w48.test.cjs"
   },
   "CREDIT_CLAIMS_TOO_MANY": {
    "mark": "defence",
@@ -333,24 +347,28 @@
    "why": "GET /returns: a deliberate coded 200 (an India shop reads its return from the rail; TOUR-FIX1, pinned by books-returns.test.cjs:199), never a refusal"
   },
   "UNDO_REVERSAL_FAILED": {
-   "mark": "api-only",
-   "why": "lib/bank-statement-undo.js reverseAll: the one writer answers not-ok or duplicate for an entry read live a moment before, under the account lock; only a database fault or a race between two writers raises it, no request can"
+   "mark": "defence",
+   "why": "lib/bank-statement-undo.js reverseAll: the one writer answers not-ok or duplicate for an entry read live a moment before, under the account lock; only a database fault or a race between two writers raises it, no request can",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "UNDO_ENTRY_FROM_CHIT": {
-   "mark": "api-only",
-   "why": "lib/bank-statement-undo.js mustBeReversible: a live entry carries file_id only from POST /entries or /events, which write manual: and ev: refs; a chit-sourced entry (chit: ref, source_chit_id) never gets a file_id, so the guard is a safety net no request reaches"
+   "mark": "defence",
+   "why": "lib/bank-statement-undo.js mustBeReversible: a live entry carries file_id only from POST /entries or /events, which write manual: and ev: refs; a chit-sourced entry (chit: ref, source_chit_id) never gets a file_id, so the guard is a safety net no request reaches",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "TARGET_CANNOT_HOLD": {
    "mark": "not-an-error",
    "why": "lib/assign-holds.js skipsOf and moveFollowups: a skipped[] item code inside the 200 answer of a bulk hand-on (the follow-up could not move to that seat), never a refusal of the call"
   },
   "UNDO_APPROVAL_HELD": {
-   "mark": "api-only",
-   "why": "lib/bank-statement-undo.js heldFor looks for a prepared action whose body names the statement file, but no door writes statement_file_id into an action body (the action body is normalised to ref, date, lines, currency, narration; probed on sit-root 17 Dec), so no request can make the hold"
+   "mark": "defence",
+   "why": "lib/bank-statement-undo.js heldFor looks for a prepared action whose body names the statement file, but no door writes statement_file_id into an action body (the action body is normalised to ref, date, lines, currency, narration; probed on sit-root 17 Dec), so no request can make the hold",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "BANK_ACCOUNT_CHECK_UNAVAILABLE": {
-   "mark": "api-only",
-   "why": "lib/bank-account-held.js refusalFor: raised only when the shop vault cannot be read (a failed read, or a held vault with no key or a wrong key); a healthy SIT box reads it, so a run cannot provoke it"
+   "mark": "defence",
+   "why": "lib/bank-account-held.js refusalFor: raised only when the shop vault cannot be read (a failed read, or a held vault with no key or a wrong key); a healthy SIT box reads it, so a run cannot provoke it",
+   "test": "tests/firmseat-wrong-statement.test.cjs"
   },
   "FX_RATE_MISSING": {
    "mark": "not-an-error",
@@ -365,24 +383,29 @@
    "why": "priceDecimalsRefusal (lib/money.js:274) has no caller in routes/ or lib/ (grep 17 Dec 2026): no request reaches it, a finer price is not refused anywhere yet; cb-catalogue/money-std decide to wire it or retire the code"
   },
   "MONEY_AMOUNT_INVALID": {
-   "mark": "api-only",
-   "why": "raised in lib/books-money-ops.js:22/47 when a STORED books figure is not a whole number; every typed amount is validated at the door first (400/422 with its own code), so no request can reach it"
+   "mark": "defence",
+   "why": "raised in lib/books-money-ops.js:22/47 when a STORED books figure is not a whole number; every typed amount is validated at the door first (400/422 with its own code), so no request can reach it",
+   "test": "tests/books-money-ops.test.cjs"
   },
   "MONEY_CURRENCY_MISMATCH": {
-   "mark": "api-only",
-   "why": "raised in lib/money.js:165 when sum() is handed mixed currencies; every caller (books-bank-tax, tax-lines, counter-bill) sums one shop currency, so no request can reach it"
+   "mark": "defence",
+   "why": "raised in lib/money.js:165 when sum() is handed mixed currencies; every caller (books-bank-tax, tax-lines, counter-bill) sums one shop currency, so no request can reach it",
+   "test": "tests/books-money-ops.test.cjs"
   },
   "BOOKS_START_NOT_MIGRATED": {
-   "mark": "api-only",
-   "why": "lib/books-backfill.js:148 answers it only when the books_setting.live_from column is missing (schema.hasColumn); every migrated database has it, and no request content changes the schema, so no request can reach it on a migrated server"
+   "mark": "defence",
+   "why": "lib/books-backfill.js:148 answers it only when the books_setting.live_from column is missing (schema.hasColumn); every migrated database has it, and no request content changes the schema, so no request can reach it on a migrated server",
+   "test": "tests/books-start-move-in.test.cjs"
   },
   "DUES_UNKNOWN": {
-   "mark": "api-only",
-   "why": "lib/crm.js:485 answers it when lib/crm-party-money.js moneyIn returns unknown, which happens only when the books dues read itself fails inside its savepoint (a database error); nothing a caller sends decides that read, so no request can reach it"
+   "mark": "defence",
+   "why": "lib/crm.js:485 answers it when lib/crm-party-money.js moneyIn returns unknown, which happens only when the books dues read itself fails inside its savepoint (a database error); nothing a caller sends decides that read, so no request can reach it",
+   "test": "tests/error-tested-shared-1218.test.cjs"
   },
   "ATTACHMENT_NOT_ENTRY_SEAT": {
-   "mark": "api-only",
-   "why": "lib/books-evidence-attach.js:53 (mayAttach) refuses a seat the route has already let through; every seat that reaches it is refused earlier: a viewer answers 403 READ_ONLY and an auditor grant 403 GRANT_READ_ONLY on POST /api/books/evidence (probed on sit-au 17 Dec, cases 42 and 43); an api key is stopped by noKey. A second line of defence, not a state a caller can reach"
+   "mark": "defence",
+   "why": "lib/books-evidence-attach.js:53 (mayAttach) refuses a seat the route has already let through; every seat that reaches it is refused earlier: a viewer answers 403 READ_ONLY and an auditor grant 403 GRANT_READ_ONLY on POST /api/books/evidence (probed on sit-au 17 Dec, cases 42 and 43); an api key is stopped by noKey. A second line of defence, not a state a caller can reach",
+   "test": "tests/error-defence-proofs2-1218.test.cjs"
   },
   "FILING_PERIOD_NOT_SAID": {
    "mark": "not-an-error",
@@ -393,8 +416,9 @@
    "why": "lib/books-pack-pin.js:103 lodgedCheck returns a receipt that the read attaches to its 200 answer (the figures stand as carried and the owner is told); it is never thrown or answered as an error"
   },
   "BOOKS_CONSTITUTED": {
-   "mark": "api-only",
-   "why": "lib/books.js:1529 reseedUnposted refuses a ledger with entries, but its only caller (lib/country-setup.js:596 on PUT country-setup) runs after lib/country-setup.js:431 has refused a country change on a constituted shop (the constitution read at :156 counts journal_entry rows), so a ledger with entries never reaches it"
+   "mark": "defence",
+   "why": "lib/books.js:1529 reseedUnposted refuses a ledger with entries, but its only caller (lib/country-setup.js:596 on PUT country-setup) runs after lib/country-setup.js:431 has refused a country change on a constituted shop (the constitution read at :156 counts journal_entry rows), so a ledger with entries never reaches it",
+   "test": "tests/country-setup.test.cjs"
   },
   "IDEMPOTENCY_IN_PROGRESS": {
    "mark": "defence",
@@ -415,6 +439,126 @@
    "mark": "defence",
    "why": "api-only: a reclass that changes the statement a ledger sits on must say so; no screen sends it yet. Proven by the stored test that asserts the code (api log lines also in r5g)",
    "test": "tests/books-reclass.test.cjs"
+  },
+  "TAX_REGISTRATION_UNKNOWN": {
+   "mark": "defence",
+   "test": "tests/acc-198-tax-unknown.test.cjs",
+   "why": "a second fence or internal door no screen reaches; the stored test asserts the code (and status) that the inner check raises"
+  },
+  "CONSENT_UNREADABLE": {
+   "mark": "defence",
+   "test": "tests/privacy.test.cjs",
+   "why": "fail-closed outcome of the WhatsApp send gate when the consent read fails; no request can make the read fail on purpose. The stored test breaks the read and asserts the code"
+  },
+  "BOOKS_NOT_FOUND": {
+   "mark": "defence",
+   "why": "an internal refusal: lib/books-contract.js maps it to 404 NOT_FOUND before it leaves the api (probe answered NOT_FOUND, r9), so no response carries this code; the stored test drives heldBill and asserts it",
+   "test": "tests/error-defence-proofs4-1218.test.cjs"
+  },
+  "ACCESS_REVOKED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "CONNECTOR_NOT_APPROVED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "COUNTER_CLOSED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "DEVICE_MISMATCH": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "KEY_REVOKED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "TOKEN_EXPIRED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "TOKEN_INVALID": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "TOKEN_MISSING": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "ACTION_ACCESS_ENDED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/bkbeh-books-actions-behaviour.test.cjs"
+  },
+  "ACTION_BODY_CHANGED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/bkbeh-books-actions-behaviour.test.cjs"
+  },
+  "ACTION_REASON_NEEDED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/bkbeh-books-actions-behaviour.test.cjs"
+  },
+  "ACTION_SELF_REVIEW": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/bkbeh-books-actions-behaviour.test.cjs"
+  },
+  "ACTION_TOTAL_NEEDED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-problem-books-actions.test.cjs"
+  },
+  "AUTO_TOKEN": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/legacy-token-refuse.test.cjs"
+  },
+  "COMMENT_ONLY": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/acc375-auditor-proposes.test.cjs"
+  },
+  "DEVICE_REVOKED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/person-session.test.cjs"
+  },
+  "SESSION_EXPIRED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/person-session.test.cjs"
+  },
+  "code_already_used": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/ord-fix.test.cjs"
+  },
+  "VALIDATION_FAILED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/rail-158-service-errors.test.cjs"
+  },
+  "ACTION_REVIEWER_NOT_NAMED": {
+   "mark": "tested",
+   "why": "shared helper: a firm sign-in without a named person, or an unreadable business status, is refused by the helper before the route answers; the stored test drives the helper and asserts the code",
+   "test": "tests/error-tested-shared-1218.test.cjs"
+  },
+  "BUSINESS_STATUS_UNREAD": {
+   "mark": "tested",
+   "why": "shared helper: a firm sign-in without a named person, or an unreadable business status, is refused by the helper before the route answers; the stored test drives the helper and asserts the code",
+   "test": "tests/error-tested-shared-1218.test.cjs"
   }
  },
  "why_lint_max": 13
