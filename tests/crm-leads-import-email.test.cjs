@@ -18,6 +18,6 @@ const PC = require(path.join(API, 'lib/party-contact'));
   assert.deepStrictEqual(calls[0].params[1], ['p1', 'p2']); assert.deepStrictEqual(calls[0].params[2], ['a@x.com', 'b@x.com']);
   assert.strictEqual(await PC.fillMany(db, 'OWNER', []), 0); assert.strictEqual(calls.length, 1, 'nothing to keep, nothing sent');
   const src = fs.readFileSync(path.join(API, 'lib/crm-leads.js'), 'utf8');
-  assert.ok(/party-contact'\)\.fillMany\(h, owner, mails\)/.test(src), 'importLeads keeps the e-mail through fillMany');
+  assert.ok(/party-contact'\)\.fillMany\(\w+, owner, mails\)/.test(src), 'importLeads keeps the e-mail through fillMany');
   console.log('  ok  A-F-47: 4 checks');
 })().catch((e) => { console.error('FAIL ' + e.message); process.exit(1); });
