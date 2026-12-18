@@ -108,7 +108,7 @@ const postedMoney = () => lines.filter((l) => !['1300', '2100'].includes(l.code)
     const notes = await taxBasis.unmatchedNotes(handle, 'e', { start: '2026-10-01', end: '2026-12-31' }, 'AUD');
     assert.strictEqual(notes.length, 2);
     assert.ok(/received from/.test(notes[0]) && /paid to/.test(notes[1]) && notes.every((note) => /not matched to an invoice/.test(note)));
-    const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-return-tax-basis.js'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-unmatched-receipts.js'), 'utf8'); /* the ONE reader of unmatched receipts holds the SQL since REQ-CASH-UNLINKED-RECEIPTS S1 */
     assert.ok(/p\.ref_kind = 'on_account' AND p\.kind IS DISTINCT FROM 'credit_note'/.test(source), 'the reader takes the on_account payments of a move-in, not its credit notes');
   });
 
