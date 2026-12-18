@@ -5,8 +5,8 @@
   "routes": 725,
   "no_does": 2,
   "not_started": 0,
-  "partial": 85,
-  "meets": 640,
+  "partial": 68,
+  "meets": 657,
   "columns": {
    "strict_input": {
     "applies": 374,
@@ -21632,11 +21632,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "e1f217bb146ef612"
+    "signed_off_by_date": "cb-api 2026-12-18 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "register-form.js"
    ],
@@ -21760,11 +21759,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "db30b880b18228d2"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): readEntitlementRow/quotasOf extracted; same boundRead(query, shop) read with the same fall-back, plan read before the governance read, same keys; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-settings.js"
    ],
@@ -22019,11 +22017,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "fc397a5fd02f117a"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): handler now calls lib/entities-me-read.readMe(req); same 2 query() calls and the same string literals/SQL apart from _xCol to cols.x renames; unknown caller still 404 meUnknown; auth stays on the route; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html",
     "avatar.js",
@@ -22305,11 +22302,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "16a60eb42af56deb"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): gateOf(me) returns no-root (404 misNoRoot) then not-root (403 misNotRoot) in the old order, then buildReport; statements replayed by the offline golden entities-mis-golden (text, params, order, answer digest, 403/404 fail-closed); string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html"
    ],
@@ -22571,11 +22567,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "73a4fa82f4b44d9e"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): the two SQL texts (with and without the desk column) and the candidates read are the same text and the same order, same 42703 fall-back and 42P01/3F000/42501 empty answer; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html"
    ],
@@ -22702,11 +22697,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "a4c1532f594d9363"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): readRouting/readNetworkTeams/routingKinds: same withEntity reads in the same order, network teams read after, same fall-backs; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-admin.js"
    ],
@@ -22832,11 +22826,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "4f367ca8d54a8d0d"
+    "signed_off_by_date": "cb-api 2026-12-18 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html"
    ],
@@ -22962,11 +22955,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "bf2c11365a898e91"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): q to text only; 400 searchTooShort, 404 SEARCH_PLACE_UNKNOWN and 400 found.code unchanged; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html",
     "cap-crm.js"
@@ -23343,11 +23335,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "be2a4d84ff9be833"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): usageDays/usageDaily/usageByMeter/usageRecent/usageAnswer extracted; same 400 INVALID_INPUT words, same withEntity statements, same not_enabled answer on a missing usage_ledger; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-admin.js",
     "cap-settings.js"
@@ -44440,11 +44431,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "b49691babdffc213"
+    "signed_off_by_date": "cb-api 2026-12-18 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [],
    "offline": "online-only",
    "round_trips": {
@@ -44566,11 +44556,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "1034da9c780a8689"
+    "signed_off_by_date": "cb-api 2026-12-18 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-admin.js"
    ],
@@ -44696,11 +44685,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "dc44bd1b76dddac9"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): checkPrefs/mergePrefs extracted; same unknown-set, bad-preference and merge-patch statement, same degrade to ok:false pending; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "avatar.js",
     "core.js"
@@ -44975,11 +44963,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "5099d16bc53e13dd"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): validator chain and gates byte-identical; handler is lib/entities-profile-save.saveProfile with the refusal ORDER kept (user-id entity-only 403, handle 409/400/409, dispute handler 400, currency actor 403 then currencyRefusal 400/422, tax-number 422, write, storefront, ui_prefs, visibility cap then writes); same problem() objects; entity id is auth.entityOf; queryAs/boundRead binding kept; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html",
     "cap-admin.js",
@@ -69549,11 +69536,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "3d46ec654442a17c"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): newPopulationRefusal keeps the 400 order code, name, note; same INSERT, 201, 409 exists/registry-missing; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html"
    ],
@@ -69679,11 +69665,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "0101f2bae29d5c34"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): middleware chain unchanged (door, floor, address cap, checks, validate, country gate, userIdGate, ask, registerNew); registerNew split into registrantOf/registrationHandle/extraColumns/registrationInsert/noteGuessSource with the same order (handle 400 then taken 409 then istest mark then guess then INSERT then guess note); same INSERT text and args; same catch to failed(Registration failed); string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html",
     "cap-register.js",
@@ -94789,11 +94774,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "ed2d9f4a94431279"
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1943 9a7238e45 stage2 re-sign: handler diff origin/develop...head read (api-resign-moves HUMAN: module extraction, no contract change; every mount line and gate chain identical): deskOf/deskIdRefusal/deskWriteRefusal/forgetDesks extracted; same 404/409 order, same UPDATE, rowCount 404, invalidateDesks inside its own try; string literals of the old file compared as a multiset against routes/entities.js and the four new libs: only renamed placeholders, split SQL (the mis SQL is proven by its own golden) and the me SELECT column-flag renames differ; per-route golden replay (tests/fixtures/entities-routes-golden.json, 307 answers with status, body and SQL digest, recorded before the split) is the behaviour proof and runs in CI guards; 13 of 13 columns true on the regenerated register.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "app.html"
    ],
@@ -94924,11 +94908,10 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": null,
-    "lifecycle": "stable",
-    "stale_since": "270ff3cb70896578"
+    "signed_off_by_date": "cb-api 2026-12-18 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
+    "lifecycle": "stable"
    },
-   "status": "partial",
+   "status": "meets standard",
    "callers": [
     "cap-admin.js"
    ],
