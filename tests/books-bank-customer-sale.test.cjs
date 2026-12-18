@@ -18,6 +18,7 @@
 'use strict';
 require('../lib/country-setup-missing').requireAnswers = async () => null; /* W-28: these in-memory shops are not about the switch-on rule */
 const { rig, counter, SHOP, CUST, SUPP } = require('./support/books-manual-rig.cjs');
+const saleDoor = require('../lib/books-bank-sale'); /* the unit under test: kindRateOf is the rule of 'what kind of sale', refused when the pack lacks the kind */
 const { ok, eq, done } = counter();
 const D = '2026-10-05';
 const SHOP_IN = { country: 'IN', currency_code: 'INR', gstn: '33AAAAA0000A1Z9', timezone: 'Asia/Kolkata', policy_flags: { gst_registration: 'regular' } };
@@ -85,5 +86,7 @@ const SHOP_IN = { country: 'IN', currency_code: 'INR', gstn: '33AAAAA0000A1Z9', 
   ok('it is NAMED (left out of the return, told to the owner), not counted and not netted', part.counted.length === 0 && part.netted.length === 0 && part.named.length === 1, JSON.stringify(part.named.map((e) => e.id)));
   const left = typed.figuresOf(part.named);
   ok('…and the notice figure holds this entry\'s tax: CGST 76.27 + SGST 76.27', left && left.tax_minor.cgst === 7627 && left.tax_minor.sgst === 7627, JSON.stringify(left));
+  const packed = { s: { country: 'IN' }, cur: 'INR' };
+  ok('kindRateOf: gst_18 is a rate of the pack, exempt is a zero kind, gst_7 and nonsense are none (refused)', saleDoor.kindRateOf(packed, 'gst_18', D).rate === 18 && saleDoor.kindRateOf(packed, 'exempt', D).rate === 0 && saleDoor.kindRateOf(packed, 'gst_7', D) === null && saleDoor.kindRateOf(packed, 'nonsense', D) === null);
   R.close();
 })().then(done);
