@@ -37,7 +37,7 @@ eq(Un.summaryOf([{ ref: 'P1', currency: 'AUD', open_minor: 1, kind: null, side: 
 
 /* the To do sentence, singular and plural, money with its currency */
 const words = (minor) => 'A$' + (minor / 100).toFixed(2);
-eq(Un.todoWords({ count: 3, minor: 46000 }, words), 'A$460.00 in 3 receipts is not matched to an invoice, so the cash basis does not count them in your BAS yet. Open the list to see each one.', 'plural');
+eq(Un.todoWords({ count: 3, minor: 46000 }, words), 'A$460.00 in 3 receipts is not matched to an invoice, so the cash basis does not count them in your return yet. Open the list to see each one.', 'plural');
 eq(Un.todoWords({ count: 1, minor: 11000 }, words).startsWith('A$110.00 in 1 receipt is not matched'), true, 'singular');
 
 /* the one read, over a stand-in handle: the rows come back typed, a payable row has no kind, nothing needs the planner when classify is false */
