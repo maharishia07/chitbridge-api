@@ -51,9 +51,15 @@ t('two entries on one day keep the books order and a page cursor cannot cut the 
 });
 t('fail-closed: the shaped entry keeps its slots (kind, at, ref, ledger_kind, source, amount_minor, currency, doc_date) and a blind reader gets the amount null, never the figure', () => {
   const [row] = Timeline.entriesOf([harbour[0]], chart), entry = Rows.ledgerEntry(row, false, { customer: true }, false);
-  assert.deepStrictEqual(Object.keys(entry).sort(), ['amount_minor', 'at', 'currency', 'doc_date', 'kind', 'ledger_kind', 'ref', 'source']);
+  assert.deepStrictEqual(Object.keys(entry).sort(), ['amount_minor', 'at', 'currency', 'doc_date', 'kind', 'ledger_kind', 'ledger_side', 'ref', 'source']);
   assert.strictEqual(entry.doc_date, '2026-07-20');
   assert.strictEqual(Rows.ledgerEntry(row, true, { supplier: true }, false).amount_minor, null);
+});
+t('ledger_side: a customer's rows are in (the shop issued the invoice), a supplier's rows are out (the shop received the bill); a blind reader keeps the side', () => {
+  const customer = Timeline.entriesOf(harbour, chart), supplier = Timeline.entriesOf([line('PB/1', '2026-09-01', 'purchase_bill', 0, 90000, '2100'), line('PV/1', '2026-09-20', 'payment', 40000, 0, '2100')], chart);
+  assert.deepStrictEqual(customer.map((row) => row.ledger_side), ['in', 'in', 'in', 'in']);
+  assert.deepStrictEqual(supplier.map((row) => row.ledger_side), ['out', 'out']);
+  assert.strictEqual(Rows.ledgerEntry(supplier[0], true, { supplier: true }, false).ledger_side, 'out');
 });
 t('GUARD: the timeline route reads its ledger rows from the journal reader, never party_item', () => {
   const route = require('fs').readFileSync(require('path').join(__dirname, '..', 'routes', 'crm.js'), 'utf8');
