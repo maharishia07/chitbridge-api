@@ -11,7 +11,7 @@
  *   d) + a query on E2                                  needs 2 (3 queries asked, 2 entries) · list rows 2
  *   e) + a query on E3, then the owner reverses E3      needs 3 · list rows 3
  *   f) + a query on the OPENING entry O                 needs 4 · list rows 4 · open list 4 · `total` still counts the 5 sales/reversal entries only (O is no evidence work) · O is neither no_file nor no_source
- *   g) Home's Accounts card: figures.nothing_waiting is the Day book's own boolean over the year so far (two carried values compared) and its state is needs_you
+ *   g) Home's Accounts card: the card's state follows the Day book's own boolean over the year so far (in_use when it says nothing waits) and its state is needs_you
  * The count, the rows the Day book lists, GET /attention?kind=needs and the auditor's open list are FOUR carried numbers compared; none is recomputed here.
  * Run (a SIT box, the api container): DATABASE_URL=postgres://cb_app:...@db:5432/chitbridge node tests/books-daybook-needs-count.realstack.cjs
  * CARD      14-accounting/ledger-accounts-day-book-entries-reverse
@@ -128,7 +128,7 @@ async function main() {
 
     const home = await call(owner, 'GET', '/api/facts/accounts');
     const year = (await call(owner, 'GET', '/api/books/daybook?from=' + yearStart + '&to=' + day + '&limit=1&waiting=1')).body;
-    ok('g Home: figures.nothing_waiting is the Day book\'s own boolean over the year so far (two carried values)', home.status === 200 && typeof year.nothing_waiting === 'boolean' && home.body.figures.nothing_waiting === year.nothing_waiting, JSON.stringify([home.status, home.body && home.body.figures, year.nothing_waiting]));
+    ok('g Home: the card state follows the Day book\'s own boolean over the year so far (the card carries no copy of it)', home.status === 200 && typeof year.nothing_waiting === 'boolean' && !('nothing_waiting' in home.body.figures) && (home.body.state === 'needs_you') === !year.nothing_waiting, JSON.stringify([home.status, home.body && home.body.figures, year.nothing_waiting]));
     ok('g Home: four open queries wait on the owner, so the card is not "all done": state needs_you', year.nothing_waiting === false && home.body.state === 'needs_you', JSON.stringify([year.nothing_waiting, home.body && home.body.state]));
   } finally { server.close(); }
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
