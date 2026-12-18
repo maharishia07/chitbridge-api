@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 /**
  * b950 — the index that answers "was this taken back?" on party_item (lane db-reversal-index-1218, 18 Dec 2026).
  * WHY. books-cash-docs openPayments asks NOT EXISTS (reversal r WHERE r.reverses = p.ref OR r.ref = p.ref) once per on_account row; with no index starting
@@ -6,7 +7,6 @@
  * WHAT THIS PINS (static, offline): the migration holds the one index (entity_id, reverses) WHERE ref_kind = 'reversal', built CONCURRENTLY with no BEGIN/COMMIT,
  *      the RUN copy is the same SQL, and the reader still asks by r.reverses on a reversal row (so the index is the one it uses). Undo the migration → red.
  * CARD      28-platform-and-operations/migrations-and-schema
- * @guard
  */
 const fs = require('fs');
 const path = require('path');
