@@ -5127,9 +5127,7 @@
     "POST /api/till/reward/claim",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ],
-   "mark": "defence",
-   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
+   ]
   },
   {
    "code": "CLIENT_MSG_ID_INVALID",

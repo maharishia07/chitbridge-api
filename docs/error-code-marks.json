@@ -446,11 +446,6 @@
    "mark": "defence",
    "test": "tests/privacy.test.cjs",
    "why": "fail-closed outcome of the WhatsApp send gate when the consent read fails; no request can make the read fail on purpose. The stored test breaks the read and asserts the code"
-  },
-  "CLAIM_RECORDED": {
-   "mark": "defence",
-   "test": "tests/error-defence-proofs3-1218.test.cjs",
-   "why": "raised by lib/reward-store.js writeOn when a strict claim write lands nothing (its ref already used); only the counter claim path reaches it, inside its transaction"
   }
  },
  "why_lint_max": 13

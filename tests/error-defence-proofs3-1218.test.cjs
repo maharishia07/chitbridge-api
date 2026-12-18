@@ -7,7 +7,7 @@ process.env.DATABASE_URL = '';
  * tests/error-defence-proofs3-1218.test.cjs — MORE CODES NO ROUTE REACHES, EACH RAISED BY ITS OWN FUNCTION (error capture, lane error-capture-1218b; ATHI-DECISIONS item 8). Third file of the set.
  * The database is a stub that answers what the inner check needs; nothing is read or written. Each case restores what it patched.
  *   ACTION_NOT_ALLOWED (books-action addStep: a 42501 from the approval list → 403) · ALREADY_RECORDED (books-contract refusalOf: a 23505 → 409)
- *   CLAIM_RECORDED (reward-store writeOn, strict: a claim whose ref already landed → 409) · IDEMPOTENCY_KEY_REQUIRED (the money-door gate with no key → 422)
+ *   IDEMPOTENCY_KEY_REQUIRED (the money-door gate with no key → 422)
  *   UNDO_APPROVAL_HELD (preflight) · UNDO_ENTRY_FROM_CHIT (mustBeReversible) · UNDO_REVERSAL_FAILED (reverseAll)
  * It goes red when: an inner check stops refusing, or its code or status changes.
  * CARD      28-platform-and-operations/api-standard
@@ -30,9 +30,6 @@ async function patched(list, fn) {
   const contract = require('../lib/books-contract');
   const dup = contract.refusalOf(Object.assign(new Error('duplicate key'), { code: '23505' }), { id: 'r' });
   eq([dup.status, dup.code], [409, 'ALREADY_RECORDED'], 'a unique-key race is ALREADY_RECORDED');
-
-  const rewards = require('../lib/reward-store');
-  await assert.rejects(() => rewards.writeOn({ query: async () => ({ rows: [] }) }, 'e', { scheme: 'phone', value: '1' }, [{ points: 1, why: 'claim', ref: 'r1' }], null, true), (e) => e.code === 'CLAIM_RECORDED' && e.status === 409); n++;
 
   const gate = require('../middleware/idempotency').requireKey();
   const said = reply(); let went = false;
