@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 282 | `rows` | `crm-rows.js` | still in them: |
-| 269 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 270 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 251 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 237 | `words` | `variant.browser.js` |  |
 | 197 | `answer` | `availability.js` | from March; then nearest. |
@@ -22,15 +22,15 @@ of file each thing is; this says what already does the job.
 | 155 | `list` | `cap-flag.js` |  |
 | 150 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 137 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
-| 134 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
+| 135 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 133 | `pack` | `books-store-packs.js` |  |
 | 131 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 130 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 129 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 121 | `next` | `dayopen.js` | the next thing to do — |
 | 117 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
+| 117 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 116 | `again` | `signin-ui.js` |  |
-| 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 115 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 110 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 108 | `count` | `money-check.js` | the count /health reads |
@@ -51,8 +51,8 @@ of file each thing is; this says what already does the job.
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 89 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
+| 89 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 88 | `named` | `bank-rec-log.js` | W15-71: |
-| 88 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 84 | `failed` | `service.js` | what every catch answers: |
 | 83 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
@@ -177,13 +177,13 @@ of file each thing is; this says what already does the job.
 | 36 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 36 | `post` | `books-manual.js` | POST /events — |
 | 36 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
+| 36 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 36 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 35 | `chip` | `screen-id.js` | var S = { app: |
 | 35 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
-| 35 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 35 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 35 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 35 | `heads` | `tax-lines.js` | The heads, summed. |
