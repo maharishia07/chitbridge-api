@@ -99,6 +99,20 @@ eq([Stamp.within('assumed:a', () => Stamp.within('assumed:c', () => Stamp.curren
   eq(read.documents.map((doc) => [doc.ref, doc.held]), [['I9', 'unallocated']], 'an invoice with no link while its customer holds an unlinked advance is held "unallocated", not silently unpaid');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
 
+/* the unmatched-receipt notes: one sentence per receipt left unlinked, none for a credit note on account (it is not money received) and none for a reversed receipt (set against its reversal) */
+(async () => {
+  const Basis = require('../lib/books-return-tax-basis'), Parties = require('../lib/books-store-parties'), realNames = Parties.partyNames;
+  let sql = '';
+  const three = [{ party_id: 'p1', side: 'receivable', currency: 'AUD', open_minor: '15190' }, { party_id: 'p1', side: 'receivable', currency: 'AUD', open_minor: '15190' }, { party_id: 'p2', side: 'receivable', currency: 'AUD', open_minor: '500' }];
+  Parties.partyNames = async () => ({ p1: 'Contact C0033', p2: 'Contact C0034' });
+  try {
+    const notes = await Basis.unmatchedNotes({ query: async (text) => { sql = text; return { rows: three }; } }, 'shop', { start: '2024-01-01', end: '2024-01-31' }, 'AUD');
+    eq(notes.length, 3, 'three unlinked receipts, three sentences: one each, never doubled');
+    assert.ok(/p\.ref_kind = 'on_account' AND p\.kind IS DISTINCT FROM 'credit_note'/.test(sql), 'a credit note on account is left out of the receipt notes'); n++;
+    assert.ok(!/ref_kind = 'allocation' OR/.test(sql) && /GROUP BY p\.ref,/.test(sql), 'one group per receipt'); n++;
+  } finally { Parties.partyNames = realNames; }
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+
 /* the write: sales only, cash basis only, one allocation per link on the one writer with the stamp, a refusal holds that link alone */
 (async () => {
   const Tax = require('../lib/books-return-tax-basis'), Store = require('../lib/books-store'), realCash = Tax.isCashNow, realItems = Store.items, realAllocate = Ledger.allocateTo;
