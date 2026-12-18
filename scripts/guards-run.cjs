@@ -65,9 +65,9 @@ function reasonOf(list, checkCount, status, seconds, out) {
   return checkCount === 0 ? 'counted no checks (ran ' + Math.round(seconds || 0) + ' s, status ' + status + (last ? ', last line: ' + last : ', no output at all') + ')' : 'exit ' + status;
 }
 
-/** near100-qa 18 Dec: a RESULT line that says it failed (a line that BEGINS with FAIL, ✗ or XX) while the guard exits 0 is a guard that can never go red (one-figure-gross printed FAIL and exited 0 for weeks). The word mid-line ("Touch rule (FAIL mode)") stays green. */
+/** near100-qa 18 Dec: a RESULT line that says it failed (a line that BEGINS with FAIL or XX; a matrix row that starts with a cross is a legitimate refusal cell) while the guard exits 0 is a guard that can never go red (one-figure-gross printed FAIL and exited 0 for weeks). The word mid-line ("Touch rule (FAIL mode)") stays green. */
 function silentFailLine(out) {
-  return /^[ \t]*(FAIL|✗|XX)(?=[ \t:]|$)/m.test(String(out || ''));
+  return /^[ \t]*(FAIL|XX)(?=[ \t:]|$)/m.test(String(out || ''));
 }
 
 /** red = a non-zero exit, no count, or a FAIL result line with a zero exit */
