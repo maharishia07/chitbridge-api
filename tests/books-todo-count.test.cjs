@@ -62,7 +62,7 @@ const ok = (name, cond) => { if (cond) { pass++; console.log('   ok   ' + name);
 
   /* the route and the contract name the count */
   const route = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8'), contract = fs.readFileSync(path.join(API, 'lib', 'books-contract.js'), 'utf8');
-  ok('GET /todo answers ?count=1 through todoCountFor', /req\.query\.count === '1' \? await Needs\.todoCountFor/.test(route));
+  ok('GET /todo answers ?count=1 through todoCountFor', /req\.query\.count === '1' \? await require\('\.\.\/lib\/books-needs'\)\.todoCountFor/.test(route));
   ok('the contract declares the count query', /'GET \/todo':[^\n]*query: \['count'\]/.test(contract));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
