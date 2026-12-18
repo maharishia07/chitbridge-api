@@ -73,5 +73,5 @@ const ledgerOf = async (rows, opts) => { const tc = loadWith(rows, Object.assign
   const itc = require(path.join(API, 'lib', 'offrail-itc'));
   ok('TYPED_OUTPUT reads source refs of this kind and not a made-up one', new RegExp(itc.TYPED_OUTPUT).test('ev:bank_customer_sale:X') && !new RegExp(itc.TYPED_OUTPUT).test('ev:bank_customer_salex:X'), itc.TYPED_OUTPUT);
   console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
