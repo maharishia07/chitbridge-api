@@ -6,6 +6,7 @@
  * OWNS      the replay of tests/fixtures/tax-lines-golden.json: walkIn, partyOf, invoiceFor and ledger over a fixed set of inputs (a walk-in, a foreign buyer, a
  *           registered buyer, an unknown seller, a credit and a debit note, purchases with and without credit). The fixture was recorded from the code BEFORE the split
  *           (`--golden-write`), never from the split code. A refusal input (no invoice, a self supply) is in the set; a changed answer fails closed (exit 1).
+ *           lib/tax-lines-notes.js (moved out of tax-lines.js): each reader answers its empty value for no ledger (refusal) and is the same function tax-lines exports.
  * CALLED BY scripts/guards.cjs · CI. No database, no network.
  * FLOW      inputs below → the four functions → JSON → compared with the fixture byte for byte
  */
@@ -13,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const taxLines = require('../lib/tax-lines');
+const notes = require('../lib/tax-lines-notes');
 
 const FIXTURE = path.join(__dirname, 'fixtures', 'tax-lines-golden.json');
 const sellerIn = { Gstin: '27AAAAA0000A1Z5', LglNm: 'Shop', State: '27', Country: 'IN', RegType: 'regular' };
@@ -76,4 +78,14 @@ if (process.argv.includes('--golden-write')) {
   console.log((same ? '  ok    ' : '  FAIL  ') + 'walkIn, partyOf, invoiceFor and ledger answer the recorded bytes (a changed answer fails closed)');
   if (!same) process.exitCode = 1;
 }
+const check = (label, condition) => {
+  checks++;
+  console.log((condition ? '  ok    ' : '  FAIL  ') + label);
+  if (!condition) process.exitCode = 1;
+};
+const month = { reversed: [1], not_in_books: [2], tax_differs: [3], expense_no_tax: [4], typed_in_return: { n: 1 }, filing_period: 'quarterly', rows: [{ prior_period: 'p' }, {}] };
+check('no ledger answers the empty value of each reader (refusal: nothing invented)', [notes.reversedOf(null), notes.notInBooksOf(null), notes.taxDiffersOf(null), notes.expenseNoTaxOf(null), notes.priorPeriodOf(null)].every((list) => Array.isArray(list) && !list.length) && !Object.keys(notes.typedKeysOf(null)).length);
+check('a month answers the lists it holds and omits the typed keys it lacks', notes.reversedOf(month)[0] === 1 && notes.priorPeriodOf(month).join() === 'p' && Object.keys(notes.typedKeysOf(month)).sort().join() === 'filing_period,typed_in_return');
+check('a bill with no lines, or a stated export, is not judged (fail closed: null, never a refusal of a good bill)', notes.unlistedRateOf('AU', [], {}) === null && notes.unlistedRateOf('AU', [{ gst_rate: 15 }], { exported: true }) === null);
+check('tax-lines exports the same functions (one reader each)', taxLines.reversedOf === notes.reversedOf && taxLines.unlistedRateOf === notes.unlistedRateOf && taxLines.typedKeysOf === notes.typedKeysOf);
 console.log(checks + ' checks');
