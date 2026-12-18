@@ -29,4 +29,4 @@ const fake = () => {
   const home = fs.readFileSync(path.join(__dirname, '..', 'lib/home-facts.js'), 'utf8');
   assert((home.match(/crmLib\.roleCounts\(parties\)/g) || []).length >= 2, 'Home rail and CRM card both read crm.roleCounts');
   console.log('ok crm-self-party-no');
-})().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
+})().catch((e) => { console.error('FAIL', e.message); process.exitCode = 1; });
