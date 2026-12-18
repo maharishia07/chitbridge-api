@@ -25,6 +25,8 @@ const ok = (label, condition) => {
 };
 
 (async () => {
+  const currencyWas = BooksLib.curOf;
+  BooksLib.curOf = () => 'INR'; /* the shop's money, as the setting would say */
   const dates = { to: () => '2026-03-31', from: (req, to) => to.slice(0, 4) + '-01-01' };
   const asked = ledgerRead.askedOf({ query: { party: 'not-a-uuid' }, books: { currency: 'INR' } }, dates);
   ok('unit: a ledger asks the shop day, the year start and no party for a value that is no id', asked.to === '2026-03-31' && asked.from === '2026-01-01' && asked.party === null);
@@ -56,5 +58,6 @@ const ok = (label, condition) => {
   ok('fail closed: a balance sheet whose chart cannot be read is thrown, not answered empty', thrown && thrown.message === 'db down');
   Store.accounts = accountsWas;
 
+  BooksLib.curOf = currencyWas;
   console.log('\n' + checks + ' checks');
 })().catch((err) => { console.error(err); process.exitCode = 1; });

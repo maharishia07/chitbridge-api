@@ -91,6 +91,14 @@
    "unasked": "bounded"
   },
   {
+   "key": "GET /api/books/bank/rules",
+   "path": "/api/books/bank/rules",
+   "mode": "offset",
+   "default": null,
+   "max": 200,
+   "unasked": "unknown"
+  },
+  {
    "key": "GET /api/books/bank/statement-files",
    "path": "/api/books/bank/statement-files",
    "mode": "keyset",

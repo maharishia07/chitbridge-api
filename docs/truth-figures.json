@@ -153,6 +153,7 @@
     "lib/books-cash-negative.js:read",
     "lib/books-cashflow.js:read",
     "lib/books-daybook.js:linesRead",
+    "lib/books-ledger-read.js:entriesOf",
     "lib/books-period.js:balancesAt",
     "lib/books.js:ledgerOf",
     "lib/books.js:trialBalance",
@@ -1322,7 +1323,8 @@
     "routes/books.js:compareFetch",
     "routes/books.js:compareRead",
     "routes/books.js:curOf",
-    "routes/books.js:plReads"
+    "routes/books.js:plReads",
+    "routes/books.js:yearStatusAnswer"
    ],
    "excluded": [
    ],

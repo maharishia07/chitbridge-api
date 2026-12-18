@@ -79,7 +79,7 @@ const PLAN = (rows) => ({ kind: 'items', source: 'qbo', rows, counts: { add: row
   await check('the import door calls afterCommit after withEntity resolves (the commit), not inside the transaction', async () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
     const door = src.slice(src.indexOf("router.post('/move-in/import'"), src.indexOf("router.get('/move-in/imports'"));
-    const closes = door.indexOf('    });\n'), after = door.indexOf('MI.afterCommit(entity, out)');
+    const closes = door.indexOf('    });\n'), after = door.indexOf('MoveIn.afterCommit(entity, out)');
     assert.ok(after > 0, 'afterCommit not called by the door'); assert.ok(closes > 0 && after > closes, 'afterCommit runs inside withEntity');
   });
 
