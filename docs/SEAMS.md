@@ -60,9 +60,9 @@ of file each thing is; this says what already does the job.
 | 81 | `record` | `access-events.js` |  |
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 81 | `facts` | `bill-steps.js` | MY state_log — |
+| 80 | `body` | `books-acting.js` | a write's body: |
 | 80 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 80 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
-| 79 | `body` | `books-acting.js` | a write's body: |
 | 77 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 76 | `shape` | `books-practice.js` | a client's practice row: |
 | 75 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
@@ -89,13 +89,13 @@ of file each thing is; this says what already does the job.
 | 60 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 60 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 59 | `entries` | `books-store.js` |  |
+| 58 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 57 | `closeModal` | `app.html` |  |
 | 57 | `sentence` | `one-person.js` |  |
 | 57 | `shell` | `pick.js` |  |
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `hold` | `orders.js` |  |
 | 57 | `mine` | `crm.js` | `opt.removedOk`: |
-| 56 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `status` | `books-backfill.js` | read: |
 | 55 | `state` | `bank-waiting.js` |  |
@@ -145,12 +145,12 @@ of file each thing is; this says what already does the job.
 | 41 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 40 | `done` | `attach-ui.js` |  |
 | 40 | `place` | `focus-pop.js` | the buttons follow their boxes: |
+| 40 | `more` | `lab-kit.js` | idKey: |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `start` | `app.html` |  |
 | 39 | `step` | `cart.js` |  |
-| 39 | `more` | `lab-kit.js` | idKey: |
 | 39 | `control` | `period-pick.js` | the control: |
 | 39 | `panel` | `sides.js` |  |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
@@ -198,11 +198,11 @@ of file each thing is; this says what already does the job.
 | 32 | `shows` | `edition.js` |  |
 | 32 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
 | 32 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
+| 31 | `tabs` | `books-actions-view.js` |  |
 | 31 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
 | 31 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 31 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 30 | `pick` | `assign-bar.js` | open the person popover (ui.dialog, the library popup) → done({ id·null, note }) on a press; nothing when it i |
-| 30 | `tabs` | `books-actions-view.js` |  |
 | 30 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 30 | `cblog` | `core.js` | const __cblog = []; |
 | 30 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
