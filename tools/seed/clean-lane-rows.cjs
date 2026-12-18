@@ -3,6 +3,7 @@
  * OWNS      the one clean of lane test rows: the THREE tables the bell and Home Bookmarks read — review_mark (queries and marks), private_flag (Home notes and bookmarks), chit_messages
  *           (the replies on them: subject_type 'mark' | 'flag' only, never a chit's own messages). No second cleaner.
  * CALLED BY by hand: node tools/seed/clean-lane-rows.cjs --db postgres://postgres:...@host:port/bm_seede [--words a,b|none] [--since YYYY-MM-DD] [--by "seat or name"] [--apply]
+ * CARD      29-qa-test-tooling-ux-locale-and-design-system/README
  * Picks by WORDS (default WALK, FABLE, TEST-, rc1117, rc2, livechk, hq7dp, bell test; case-insensitive, anywhere in the note / label / author / sender) AND --since (row date) AND --by (author name); --words none leaves only --since / --by.
  * Replies (chit_messages) are removed when their thread loses its last mark / flag, or when the words match the reply itself.
  * SAFETY   refuses any database that is not a SIT / seed one: the name must be bm_<x> · cb_local · or hold 'seed', and the host must not be a hosted production service (supabase, railway). Never production.

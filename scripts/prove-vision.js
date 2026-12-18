@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+/*
+ * OWNS      the live multimodal proof against the real model (costs money, run by hand, never in a loop)
+ * CALLED BY by hand: node scripts/prove-vision.js
+ * CARD      25-ai-cb-assist-and-support-desks/catalogue-structuring-and-photo-vision
+ * FLOW      two small images to the live api and the real model, then prints what came back against the spec cases
+ */
 'use strict';
 /**
  * prove-vision.js — PROVE the multimodal branch against the LIVE API and a REAL model (b127).
