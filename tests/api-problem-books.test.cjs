@@ -307,7 +307,7 @@ const SF_ADD = (answer) => ({ brl: { accountIn: () => BANK_ACCOUNT }, bsf: { add
 const SF_REFUSES = (reason, code, status, more) => ({ brl: { accountIn: () => BANK_ACCOUNT }, bsf: { add: async () => { throw Object.assign(BSF.refuse(reason, code, status), more || {}); } } });
 const BOX_ROWS = [
   X('evidence-read', 'GET /api/books/evidence/:id', 200, { patch: EVIDENCE_PATCH }),
-  X('rail-read', 'GET /api/books/bank/rail', 200, { patch: RAIL_PATCH }) ...require('./support/books-bank-rules-scenes.cjs')(X, { DAY, SHOP, path, HERE }),
+  X('rail-read', 'GET /api/books/bank/rail', 200, { patch: RAIL_PATCH }), ...require('./support/books-bank-rules-scenes.cjs')(X, { DAY, SHOP, path, HERE }),
   X('statement-files-read', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST) } } }), /* PG-4: no limit is still the page reader (first 50) */
   X('statement-files-paged', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2&limit=25', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST, { accounts: [{ account_id: PARTY, code: '1510', name: 'Bank', label: '..1234', layout: { preset: 'cba', columns: { date: 0, narration: 1 } } }] }) } } }),
   X('statement-files-months-too-many', 'GET /api/books/bank/statement-files', 400, { url: MOUNT + '/bank/statement-files?accounts=1510&months=99' }),
