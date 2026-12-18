@@ -989,6 +989,58 @@ router.post('/payments/preview', auth, noKey, on, ...checked('POST /payments/pre
  */
 /** the bills a payment body names: { against_ref, amount_minor } with the money rounded to the shop's currency; null when the body names none */
 const allocationsOf = (body, currency) => require('../lib/books-input').billsOf(body.allocations, currency);
+/** what a payment's body adds to its question: the day, the cheque, the acknowledged codes, the client_ref and the bills named */
+function paymentExtras(req, body, question) {
+  const { party, direction, amount_minor, cur: currency, mode, allocate } = question;
+  const date = dateQ(body.received_at || body.date, today(req));
+  const { chq: cheque, acknowledged } = require('../lib/books-input').payExtras(body); /* the cheque object, and the acknowledged codes (a code, or { code, over_minor } — books.acknowledgements reads both) */
+  const client_ref = clientRef(body.client_ref);
+  const allocations = allocationsOf(body, curOf(req));
+  return { party, direction, amount_minor, currency, mode, allocate, date, cheque, acknowledged, client_ref, allocations };
+}
+/** ⭐ the payment row and its entry are ONE transaction (B.recordPayment) — a refusal leaves nothing half-recorded → the record with its outcome, advice and side */
+async function recordPaymentIn(handle, e, req, body, question, extras) {
+  const { party, direction, amount_minor, currency, mode, allocate, date, cheque, acknowledged, client_ref, allocations } = extras;
+  const partyRow = await partyOf(handle, e, party), name = partyRow.name;
+  await require('../lib/bank-pay-needs').askIfBankLine(handle, e, { bank_line: body.bank_line, direction, allocations, party, amount_minor, currency: curOf(req) }); /* BB-P1-3: a bank line to a party with no account and no bill is asked, never posted on account */
+  /* the duplicate rule runs INSIDE recordPayment (p.warn), after its gates (a replay answers first; a stranger or a bad date is a 422) */
+  const rec = await B.recordPayment(handle, e, {
+    party_id: party,
+    direction,
+    amount_minor,
+    currency: currency,
+    fx_rate: body.fx_rate, settles: body.settles, setting: req.books, /* ACC-377: the bank's rate, or how much foreign bill this payment settles */
+    mode,
+    reference: body.reference,
+    cheque_no: cheque.number || cheque.no || body.cheque_no,
+    cheque_bank: cheque.bank || body.cheque_bank,
+    cheque_date: require('../lib/books-period').dateGiven(cheque.date || cheque.dated || body.cheque_date, 'cheque.date', null) /* FIN-82: a given day that is not one is DATE_INVALID, never dropped */,
+    received_at: date,
+    client_ref,
+    by: byOf(req),
+    note_if_moved: body.if_locked === 'next_open', /* W15-85a: the api writes the payment's narration, so it adds the "<Month> locked" note */
+    strict_date: body.if_locked !== 'next_open', /* l16 banklock: the owner's own press on a bank line in a locked month; its date stays received_at */
+    allocations,
+    allocate,
+    warn: { acknowledge: acknowledged, country: question.country, name }
+  });
+  if (!rec.payment.duplicate) rec.outcome = await outcomeFor(handle, e, question, rec, name);
+  rec.advice = await adviceOf(req, handle, e, { question: question, rec, payer: partyRow, date, reference: body.reference });
+  rec.side = await B.paySide(handle, e, party, direction, { payment_id: rec.payment.payment_id }); return rec; /* FIN-146b: the one side reader; the answer below names its own keys, so this never reaches the body */
+}
+/** a bill settled here is a step of R-1400 (lib/bill-privacy) — after the commit, best effort, as /confirm does for "Choose the bills" */
+async function billMoneySteps(req, e, out) {
+  if (out.allocation && out.allocation.settled && out.allocation.settled.length) {
+    try {
+      const paymentRow = await withEntity(e, (h) => S.payment(h, e, out.payment.payment_id));
+      const billPrivacy = require('../lib/bill-privacy');
+      await billPrivacy.moneySteps(e, paymentRow, out.allocation.settled, { id: byOf(req), name: (req.identity && req.identity.display_name) || null }, (failure) => billPrivacy.raiseStepTicket(e, paymentRow, failure)); /* FIN-71: a failed bill step raises ONE deduped ticket */
+    } catch (e2) {
+      logger.warn('bill money steps failed after the payment was recorded', { code: e2.code, request_id: req.id, reason: e2.message });
+    }
+  }
+}
+
 // @does A party, amount and mode in -> we record money received or paid and settle open bills (a cheque waits until it clears); a repeat is ignored -> the payment and what it settled (editors).
 router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...checked('POST /payments'), require('../lib/books-approval').paymentGate, async (req, res) => {
   try {
@@ -996,51 +1048,10 @@ router.post('/payments', auth, noKey, editor, payOut('body'), onceOnly, on, ...c
       body = req.body || {},
       question = paymentQuestion(req, true, body.fx_rate);
     if (question.refuse) return refuseQuote(req, res, question.refuse);
-    const { party, direction, amount_minor, cur: currency, mode, allocate } = question;
-    const date = dateQ(body.received_at || body.date, today(req));
-    const { chq: cheque, acknowledged } = require('../lib/books-input').payExtras(body); /* the cheque object, and the acknowledged codes (a code, or { code, over_minor } — books.acknowledgements reads both) */
-    const client_ref = clientRef(body.client_ref);
-    const allocations = allocationsOf(body, curOf(req));
-    /* ⭐ the payment row and its entry are ONE transaction (B.recordPayment) — a refusal leaves nothing half-recorded */
-    const out = await withEntity(e, async (h) => {
-      const partyRow = await partyOf(h, e, party), name = partyRow.name;
-      await require('../lib/bank-pay-needs').askIfBankLine(h, e, { bank_line: body.bank_line, direction, allocations, party, amount_minor, currency: curOf(req) }); /* BB-P1-3: a bank line to a party with no account and no bill is asked, never posted on account */
-      /* the duplicate rule runs INSIDE recordPayment (p.warn), after its gates (a replay answers first; a stranger or a bad date is a 422) */
-      const rec = await B.recordPayment(h, e, {
-        party_id: party,
-        direction,
-        amount_minor,
-        currency: currency,
-        fx_rate: body.fx_rate, settles: body.settles, setting: req.books, /* ACC-377: the bank's rate, or how much foreign bill this payment settles */
-        mode,
-        reference: body.reference,
-        cheque_no: cheque.number || cheque.no || body.cheque_no,
-        cheque_bank: cheque.bank || body.cheque_bank,
-        cheque_date: require('../lib/books-period').dateGiven(cheque.date || cheque.dated || body.cheque_date, 'cheque.date', null) /* FIN-82: a given day that is not one is DATE_INVALID, never dropped */,
-        received_at: date,
-        client_ref,
-        by: byOf(req),
-        note_if_moved: body.if_locked === 'next_open', /* W15-85a: the api writes the payment's narration, so it adds the "<Month> locked" note */
-        strict_date: body.if_locked !== 'next_open', /* l16 banklock: the owner's own press on a bank line in a locked month; its date stays received_at */
-        allocations,
-        allocate,
-        warn: { acknowledge: acknowledged, country: question.country, name }
-      });
-      if (!rec.payment.duplicate) rec.outcome = await outcomeFor(h, e, question, rec, name);
-      rec.advice = await adviceOf(req, h, e, { question: question, rec, payer: partyRow, date, reference: body.reference });
-      rec.side = await B.paySide(h, e, party, direction, { payment_id: rec.payment.payment_id }); return rec; /* FIN-146b: the one side reader; the answer below names its own keys, so this never reaches the body */
-    });
-    /* a bill settled here is a step of R-1400 (lib/bill-privacy) — after the commit, best effort, as /confirm does for "Choose the bills" */
-    if (out.allocation && out.allocation.settled && out.allocation.settled.length) {
-      try {
-        const paymentRow = await withEntity(e, (h) => S.payment(h, e, out.payment.payment_id));
-        const billPrivacy = require('../lib/bill-privacy');
-        await billPrivacy.moneySteps(e, paymentRow, out.allocation.settled, { id: byOf(req), name: (req.identity && req.identity.display_name) || null }, (failure) => billPrivacy.raiseStepTicket(e, paymentRow, failure)); /* FIN-71: a failed bill step raises ONE deduped ticket */
-      } catch (e2) {
-        logger.warn('bill money steps failed after the payment was recorded', { code: e2.code, request_id: req.id, reason: e2.message });
-      }
-    }
-    res.json(await forPayer(req, e, 'record', direction, { ok: true, payment: out.payment, posted: out.posted, allocation: out.allocation, outcome: out.outcome, advice: out.advice }, out.side)); /* a replay has no allocation or outcome: undefined leaves the JSON as before */
+    const extras = paymentExtras(req, body, question);
+    const out = await withEntity(e, (handle) => recordPaymentIn(handle, e, req, body, question, extras));
+    await billMoneySteps(req, e, out);
+    res.json(await forPayer(req, e, 'record', extras.direction, { ok: true, payment: out.payment, posted: out.posted, allocation: out.allocation, outcome: out.outcome, advice: out.advice }, out.side)); /* a replay has no allocation or outcome: undefined leaves the JSON as before */
   } catch (err) {
     if (err && err.code === 'ALREADY_PAID') return alreadyPaid(res, err);
     problem(req, res, refusalOf(err, req));
@@ -1265,6 +1276,62 @@ router.get('/bank/statement-files/:id/file', auth, noKey, on, ...checked('GET /b
     statementFail(req, res, err);
   }
 });
+/** the advice change a PATCH body asks: { chit, shared } or { refuse } (the words of a 400) */
+function adviceChange(payload) {
+  const chit = payload.advice_chit_id != null ? String(payload.advice_chit_id) : null;
+  if (chit && !UUID.test(chit)) return { refuse: [400, 'BOOKS_BAD_REQUEST', 'Which advice chit?', 'Which advice chit?'] };
+  let shared = null;
+  if (payload.advice_shared_at === true) shared = CLOCK.now().toISOString();
+  else if (payload.advice_shared_at != null) {
+    const sharedMs = Date.parse(String(payload.advice_shared_at));
+    if (!Number.isFinite(sharedMs)) return { refuse: [400, 'BOOKS_BAD_REQUEST', 'When was it shared?', 'When was it shared?'] };
+    shared = new Date(sharedMs).toISOString();
+  }
+  if (!chit && !shared) return { refuse: [400, 'BOOKS_BAD_REQUEST', 'Nothing to change.', 'Nothing to change — advice_chit_id or advice_shared_at.'] };
+  return { chit, shared };
+}
+/** why the advice may not be set as asked (a different chit already sent is the §4.3 409; a read-only seat a 403), or null */
+function adviceRefusal(advice, chit) {
+  const verdict = chit ? advice.may.send_advice : advice.may.share_advice;
+  /* the same chit again is a replay (200), not a refusal; a DIFFERENT chit on a payment that sent one is the §4.3 409 */
+  if (chit && verdict.why === 'already_sent' && advice.advice.chit_id && advice.advice.chit_id !== chit)
+    return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: advice.advice.chit_id };
+  if (!verdict.ok && !(chit && verdict.why === 'already_sent' && advice.advice.chit_id === chit))
+    return { status: /^(read_only|comment_only)$/.test(verdict.why) ? 403 : 409, code: verdict.why.toUpperCase(), why: verdict.why, words: verdict.say };
+  return null;
+}
+/** the saved payment's advice as the answer (or the 404 and the 409 words), after S.setAdvice */
+async function adviceAnswerOf(handle, e, id, saved) {
+  if (!saved) return { status: 404, error: 'Not found', words: 'No such payment.' };
+  if (saved.conflict) return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: saved.advice_chit_id };
+  const states = saved.advice_chit_id ? (await S.adviceStates(handle, e, [saved.advice_chit_id]))[saved.advice_chit_id] : null;
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      payment_id: id,
+      advice: {
+        chit_id: saved.advice_chit_id || null,
+        state: B.adviceState(saved, states),
+        shared_at: saved.advice_shared_at ? new Date(saved.advice_shared_at).toISOString() : null
+      }
+    }
+  };
+}
+/** one transaction of PATCH /payments/:id: the payment, whether the advice columns exist, what this login may do, then the set */
+async function changeAdviceIn(handle, e, req, id, change) {
+  const { chit, shared } = change;
+  const payment = await S.payment(handle, e, id);
+  if (!payment) return { status: 404, error: 'Not found', words: 'No such payment.' };
+  const ready = await S.adviceReady(handle, e);
+  if (!ready) return { status: 503, code: 'BOOKS_NOT_MIGRATED', words: B.adviceMay({ level: 'editor', ready: false }).send_advice.say };
+  const advice = await B.adviceFor(handle, e, payment, { level: levelOf(req), me: await meName(req, handle, e), names: await partyNames(handle, e), ready });
+  const refusal = adviceRefusal(advice, chit);
+  if (refusal) return refusal;
+  const saved = await S.setAdvice(handle, e, id, { advice_chit_id: chit, advice_shared_at: shared });
+  return adviceAnswerOf(handle, e, id, saved);
+}
+
 /**
  * PATCH /payments/:id { advice_chit_id? | advice_shared_at?: true | ISO } (M30, SPEC §4.3) — a merge-patch of the NAMED fields only, after the chit was sent
  *   (advice_chit_id) or the words were shared off-rail (advice_shared_at). → { ok, payment_id, advice: { chit_id, state, shared_at } }
@@ -1279,45 +1346,9 @@ router.patch('/payments/:id', auth, noKey, onceOnly, on, ...checked('PATCH /paym
       id = String(req.params.id),
       payload = req.body || {};
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    const chit = payload.advice_chit_id != null ? String(payload.advice_chit_id) : null;
-    if (chit && !UUID.test(chit)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Which advice chit?', 'Which advice chit?');
-    let shared = null;
-    if (payload.advice_shared_at === true) shared = CLOCK.now().toISOString();
-    else if (payload.advice_shared_at != null) {
-      const t = Date.parse(String(payload.advice_shared_at));
-      if (!Number.isFinite(t)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'When was it shared?', 'When was it shared?');
-      shared = new Date(t).toISOString();
-    }
-    if (!chit && !shared) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Nothing to change.', 'Nothing to change — advice_chit_id or advice_shared_at.');
-    const out = await withEntity(e, async (h) => {
-      const payment = await S.payment(h, e, id);
-      if (!payment) return { status: 404, error: 'Not found', words: 'No such payment.' };
-      const ready = await S.adviceReady(h, e);
-      if (!ready) return { status: 503, code: 'BOOKS_NOT_MIGRATED', words: B.adviceMay({ level: 'editor', ready: false }).send_advice.say };
-      const advice = await B.adviceFor(h, e, payment, { level: levelOf(req), me: await meName(req, h, e), names: await partyNames(h, e), ready });
-      const verdict = chit ? advice.may.send_advice : advice.may.share_advice;
-      /* the same chit again is a replay (200), not a refusal; a DIFFERENT chit on a payment that sent one is the §4.3 409 */
-      if (chit && verdict.why === 'already_sent' && advice.advice.chit_id && advice.advice.chit_id !== chit)
-        return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: advice.advice.chit_id };
-      if (!verdict.ok && !(chit && verdict.why === 'already_sent' && advice.advice.chit_id === chit))
-        return { status: /^(read_only|comment_only)$/.test(verdict.why) ? 403 : 409, code: verdict.why.toUpperCase(), why: verdict.why, words: verdict.say };
-      const r = await S.setAdvice(h, e, id, { advice_chit_id: chit, advice_shared_at: shared });
-      if (!r) return { status: 404, error: 'Not found', words: 'No such payment.' };
-      if (r.conflict) return { status: 409, code: 'ADVICE_EXISTS', words: 'An advice is already recorded for this payment.', advice_chit_id: r.advice_chit_id };
-      const cs = r.advice_chit_id ? (await S.adviceStates(h, e, [r.advice_chit_id]))[r.advice_chit_id] : null;
-      return {
-        status: 200,
-        body: {
-          ok: true,
-          payment_id: id,
-          advice: {
-            chit_id: r.advice_chit_id || null,
-            state: B.adviceState(r, cs),
-            shared_at: r.advice_shared_at ? new Date(r.advice_shared_at).toISOString() : null
-          }
-        }
-      };
-    });
+    const change = adviceChange(payload);
+    if (change.refuse) return refuse(req, res, ...change.refuse);
+    const out = await withEntity(e, (handle) => changeAdviceIn(handle, e, req, id, change));
     if (out.status !== 200) {
       /* the old body, key for key: error, message, and the code, why and advice_chit_id only when there is one */
       const legacy = Object.assign({ error: out.error || out.words, message: out.words }, out.why ? { why: out.why } : {}, out.advice_chit_id ? { advice_chit_id: out.advice_chit_id } : {});
