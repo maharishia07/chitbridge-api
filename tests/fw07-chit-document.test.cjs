@@ -56,7 +56,7 @@ ok('sql: reversed, reversal and several-chit exits', /reverses_entry_id IS NULL/
 ok('sql: the own invoice is the chit-paid rule (invoice sent by the holder)', /purpose = 'invoice' AND ch\.sender_entity_id = ch\.entity_id/.test(sql));
 const src = fs.readFileSync(path.join(API, 'lib', 'books-evidence.js'), 'utf8');
 ok('the no-file count (kindsOf.none) leaves a held document out', /none: `[^`]*AND NOT \$\{DOC_HELD\}`/.test(src) && src.includes("require('./chit-document').documentSql('je', 'ch')"));
-ok('the per-row chip reads the same rule (attach → doc_held)', src.includes('Document.isDocumentEntry') && src.includes('evidence.doc_held = true'));
+ok('the per-row chip reads the same rule (attach → doc_held)', src.includes('Document.isDocumentEntry') && src.includes('heldMark(documents, mine)'));
 ok('chit-paid.isMyInvoice and the evidence rule are one function', /isMyInvoiceRow\(read\.rows\[0\], entity_id\)/.test(fs.readFileSync(path.join(API, 'lib', 'chit-paid.js'), 'utf8')));
 
 /* FW-09: how far the books reach (lib/books-reach): the newest entry's day, null when none; never a made-up day */
