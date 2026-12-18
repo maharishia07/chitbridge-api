@@ -9,13 +9,13 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 282 | `rows` | `crm-rows.js` | still in them: |
-| 270 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 251 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 283 | `rows` | `crm-rows.js` | still in them: |
+| 271 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 252 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 237 | `words` | `variant.browser.js` |  |
 | 197 | `answer` | `availability.js` | from March; then nearest. |
 | 177 | `item` | `bank-band.js` |  |
-| 175 | `money` | `bill-privacy.js` | the api's line money: |
+| 176 | `money` | `bill-privacy.js` | the api's line money: |
 | 175 | `withEntity` | `books-hooks.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 157 | `entry` | `books-store.js` |  |
@@ -37,12 +37,12 @@ of file each thing is; this says what already does the job.
 | 105 | `read` | `books-grant-asks.js` |  |
 | 101 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 101 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
+| 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
-| 99 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 99 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 97 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 96 | `account` | `home-facts.js` | OMITTED: |
 | 95 | `items` | `books-store.js` | PERF1: |
-| 95 | `account` | `home-facts.js` | OMITTED: |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 93 | `host` | `cap-books-where.js` | the report's own body |
 | 92 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
@@ -90,12 +90,12 @@ of file each thing is; this says what already does the job.
 | 60 | `entries` | `books-store.js` |  |
 | 60 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 58 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
+| 58 | `mine` | `crm.js` | `opt.removedOk`: |
 | 57 | `closeModal` | `app.html` |  |
 | 57 | `sentence` | `one-person.js` |  |
 | 57 | `shell` | `pick.js` |  |
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `hold` | `orders.js` |  |
-| 57 | `mine` | `crm.js` | `opt.removedOk`: |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `status` | `books-backfill.js` | read: |
 | 55 | `state` | `bank-waiting.js` |  |
@@ -167,6 +167,7 @@ of file each thing is; this says what already does the job.
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `value` | `books-doc.js` |  |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
+| 37 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 37 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 37 | `chart` | `fx-rates.js` |  |
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
@@ -174,7 +175,6 @@ of file each thing is; this says what already does the job.
 | 36 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 36 | `kept` | `cb-lock.js` | a kept value, or null |
 | 36 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
-| 36 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 36 | `post` | `books-manual.js` | POST /events — |
 | 36 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 36 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
