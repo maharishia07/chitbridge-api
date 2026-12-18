@@ -98,6 +98,7 @@ const INFRA = [
   'governance-plan.js',
   'home-facts-bank.js',
   'home-facts-finance.js',
+  'home-facts-rail-items.js', /* the Home rail's per-chit reading (own note, one item), split out of home-facts.js: reads a row and says what it holds, no rule of its own */
   'integrations-fit.js',
   'network-design-stores.js',
   'products-list-adopt.js',
