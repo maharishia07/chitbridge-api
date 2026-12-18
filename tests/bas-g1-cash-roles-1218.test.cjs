@@ -76,5 +76,15 @@ const boxOf = (labels, code) => Number(labels[code].minor);
   await ok('an entry with no output tax line is not re-roled: the accrual return does not read it as taxed income either', async () => {
     assert.deepStrictEqual(await rolesOfDoc([bills[0]], [line('ea', '1100', 100000, 0), line('ea', '4001', 0, 100000)]), ['debtors', '4001']);
   });
+  await ok('DRIFT GUARD: the accrual SQL (Store.taxedIncomeLines) and the cash reader (roleReaderOf) state the same predicate: income nature, role outside the sales set, entry carrying the output tax role, opening entries left out', async () => {
+    const fs = require('fs'), path = require('path');
+    const sql = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-store.js'), 'utf8').split('async function taxedIncomeLines')[1].split('\n}\n')[0];
+    const js = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-cash-docs.js'), 'utf8').split('function roleReaderOf')[1].split('\n}\n')[0];
+    assert.ok(/a\.nature = 'income'/.test(sql) && /chartRow\.nature === 'income'/.test(js), 'income nature');
+    assert.ok(/COALESCE\(a\.role, ''\) <> ALL\(\$5::text\[\]\)/.test(sql) && /!skip\.includes\(chartRow\.role \|\| ''\)/.test(js) && /Taxed\.salesRolesOf\(ctx\.chart\)/.test(js), 'role outside the sales set (the same salesRolesOf list)');
+    assert.ok(/bool_or\(l\.account_id = ANY\(ids\.tax_ids\)\) OVER \(PARTITION BY l\.entry_id\)/.test(sql) && /roleOf\(line\.code\) === outputRole/.test(js), 'entry carries the output tax role');
+    assert.ok(/is_opening IS NOT TRUE/.test(sql) && /opening_balance/.test(js), 'opening entries are in neither');
+    assert.ok(/Taxed\.taxedOtherRoleOf\(outputRole\)/.test(js) && /Taxed\.singleOutputRole\(ctx\.pack\)/.test(js), 'the role word and the output role come from books-period-taxed');
+  });
   console.log(pass + ' passed');
 })().catch((error) => { console.error(error); process.exitCode = 1; });
