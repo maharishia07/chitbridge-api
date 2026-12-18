@@ -33,7 +33,7 @@ of file each thing is; this says what already does the job.
 | 116 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 115 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 110 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
-| 107 | `count` | `money-check.js` | the count /health reads |
+| 108 | `count` | `money-check.js` | the count /health reads |
 | 105 | `read` | `books-grant-asks.js` |  |
 | 101 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 101 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
@@ -45,8 +45,8 @@ of file each thing is; this says what already does the job.
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 94 | `account` | `home-facts.js` | OMITTED: |
 | 93 | `host` | `cap-books-where.js` | the report's own body |
+| 92 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
-| 91 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 89 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
