@@ -185,12 +185,13 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     ok('recordPayment settles the bills on the handle it was given (settleBills(h, …)); it opens no transaction of its own', /settleBills\(handle, entity, row, stored\.payment_id\)/.test(recP) && !/withEntity/.test(recP));
     const rsrc = fs.readFileSync(path.join(H.API, 'routes', 'books.js'), 'utf8');
     const route = rsrc.slice(routeAt(rsrc, 'post', '/payments'), routeAt(rsrc, 'post', '/payments/:id/propose'));
-    const tx = route.slice(route.indexOf('await withEntity(e, async (h) => {'), route.indexOf('return rec;'));
+    const txAt = rsrc.indexOf('async function recordPaymentIn(');
+    const tx = rsrc.slice(txAt, rsrc.indexOf('return rec;', txAt)); /* the transaction's steps sit in recordPaymentIn, beside the route (readability split) */
     ok('the route records (warn: the duplicate rule, asked inside recordPayment AFTER its gates) and reads the outcome inside ONE withEntity',
-      /B\.recordPayment\(h, e,[\s\S]*?warn: \{ acknowledge: ack/.test(tx) && /(B\.paymentOutcome|outcomeFor)\(\s*h,\s*e,/.test(tx) && !/withEntity/.test(tx.slice(10))
+      /BooksLib\.recordPayment\(handle, e,[\s\S]*?warn: \{ acknowledge: ack/.test(tx) && /(BooksLib\.paymentOutcome|outcomeFor)\(\s*handle,\s*e,/.test(tx) && !/withEntity/.test(tx.slice(10))
       && recP.indexOf('booksStore.partyOn(handle, entity') < recP.indexOf('askDuplicateRule(handle, entity, payment)') && recP.indexOf('askDuplicateRule(handle, entity, payment)') < recP.indexOf('booksStore.insertPayment(handle, entity') && /duplicateWarnings\(\s*handle,\s*entity/.test(duplicateRule) && duplicateRule.indexOf('booksStore.lockParty') < duplicateRule.indexOf('proposeFor(handle'));
     ok('proposeFor is ONE function: preview, record (oldest_first) and /propose all call it; the old proposal body is gone from the route',
-      (rsrc.match(/B\.proposeFor\(h, e,/g) || []).length === 2 && !/\b(R|receivables)\.proposeItems|\b(R|receivables)\.propose\(/.test(rsrc) && (bsrc.match(/async function proposeFor\(/g) || []).length === 1
+      (rsrc.match(/BooksLib\.proposeFor\(handle, e,/g) || []).length === 2 && !/\b(R|receivables)\.proposeItems|\b(R|receivables)\.propose\(/.test(rsrc) && (bsrc.match(/async function proposeFor\(/g) || []).length === 1
       && /proposeFor\(handle, entity,/.test(duplicateRule) && /proposeFor\((h|handle), entity,/.test(bsrc.slice(bsrc.indexOf('async function settleBills('), bsrc.indexOf('async function firstPayment('))) && (bsrc.match(/\b(R|receivables)\.propose(Items)?\(/g) || []).length === 2);
   });
 

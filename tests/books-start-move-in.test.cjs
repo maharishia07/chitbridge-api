@@ -176,7 +176,7 @@ const refusalOf = async (run) => { try { await run(); return null; } catch (erro
   ok('D2: the preview names ONE start day (the ledger first day a held journal names), in words, from the same reader', probe.answer.current === '2026-07-01' && probe.answer.to === asked && /from 1 Jul 2026 to 1 Jul 2025/.test(probe.answer.sentence) && !/\d{4}-\d{2}-\d{2}/.test(probe.answer.sentence), probe.answer.sentence);
   ok('D2/D3: the held journal says the same day, in words', /before your books start \(1 Jul 2026\)/.test(JSON.stringify(planned.rows[0])) && /15 Aug 2025/.test(JSON.stringify(planned.rows[0])), JSON.stringify(planned.rows[0]));
   const routeText = fs.readFileSync(path.join(API, 'routes', 'books.js'), 'utf8'), periodText = fs.readFileSync(path.join(API, 'lib', 'books-period.js'), 'utf8');
-  ok('the BAS list shows the moved-in periods from the DATA start (owedDataFromOf) and marks them; the year status carries the sentence', /owedDataFromOf\(handle, entity, shop, monthRows\)/.test(periodText) && /markOutside\(/.test(periodText) && /handled_outside: st\.handled_outside/.test(routeText));
+  ok('the BAS list shows the moved-in periods from the DATA start (owedDataFromOf) and marks them; the year status carries the sentence', /owedDataFromOf\(handle, entity, shop, monthRows\)/.test(periodText) && /markOutside\(/.test(periodText) && /handled_outside: yearState\.handled_outside/.test(routeText));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
