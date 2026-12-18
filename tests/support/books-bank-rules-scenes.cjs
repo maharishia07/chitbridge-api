@@ -1,0 +1,22 @@
+'use strict';
+/**
+ * tests/support/books-bank-rules-scenes.cjs - the named scenes of GET and POST /api/books/bank/rules for the books sweep (tests/api-problem-books.test.cjs): the answers the generic worlds cannot reach.
+ * OWNS      the 200 and 201 answers, the 422 and 503 refusals, with the rows they carry (key words and answer ids only, made-up).
+ * CALLED BY tests/api-problem-books.test.cjs (spread into its box rows). OWNER cb-finance.
+ */
+module.exports = function scenes(X, { DAY, SHOP, path, HERE }) {
+  const refuse = require(path.join(HERE, 'lib', 'bank-rec-log')).refuse;
+  const body = { rules: [{ act: 'teach', side: 'out', key: 'HARBOUR FUEL', answer: { class: 'motor_vehicle', paid_from: 'bank' }, pack: 'AU@1.0.15', max_minor: 6000 }] };
+  const row = { id: 'out:HARBOUR FUEL', side: 'out', key: 'HARBOUR FUEL', answer: { class: 'motor_vehicle', paid_from: 'bank' }, pack: 'AU@1.0.15', max_minor: 6000, on: true, by: SHOP, at: DAY + 'T05:00:00.000Z', by_name: 'Test shop' };
+  const waiting = () => { throw Object.assign(new Error('Payee rules are not ready on this box yet.'), { code: 'BOOKS_NOT_MIGRATED' }); };
+  const GET = 'GET /api/books/bank/rules', POST = 'POST /api/books/bank/rules';
+  return [
+    X('bank-rules-read', GET, 200, { patch: { rules: { read: async () => ({ kept: true, rules: [row], total: 1, page: 1, limit: 200 }) } } }),
+    X('bank-rules-bad-page', GET, 422, { patch: { rules: { read: async () => { throw refuse('The page is a whole number from 1.', 'INVALID_INPUT', 422); } } } }),
+    X('bank-rules-before-migration', GET, 503, { patch: { rules: { read: async () => waiting() } } }),
+    X('bank-rules-taught', POST, 201, { body, patch: { rules: { write: async () => ({ rules: [row], written: 1 }) } } }),
+    X('bank-rules-refused', POST, 422, { body, patch: { rules: { write: async () => { throw refuse('A taught rule needs its answer: an object of ids and kind words.'); } } } }),
+    X('bank-rules-bad-body', POST, 422, { body: { rules: 'x' } }),
+    X('bank-rules-write-before-migration', POST, 503, { body, patch: { rules: { write: async () => waiting() } } })
+  ];
+};

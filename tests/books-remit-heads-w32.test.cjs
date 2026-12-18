@@ -11,12 +11,12 @@ const path = require('path');
 const R = require('../lib/books-remit-heads');
 let pass = 0;
 const it = (what, fn) => { try { fn(); pass++; console.log('  ok  ' + what); } catch (e) { console.log('  FAIL ' + what + '\n      ' + e.message); process.exitCode = 1; } };
-const AU108 = { payHeads: ['gst'], remitHeads: ['payg_withholding'], taxLedgers: { gst: { output: 'gst_collected' }, payg_withholding: { output: 'payg_withholding_payable', input: null, rcm: null } } };
-const AU107 = { payHeads: ['gst'], taxLedgers: { gst: { output: 'gst_collected' } } };
+const AU108 = { currency: 'AUD', payHeads: ['gst'], remitHeads: ['payg_withholding'], taxLedgers: { gst: { output: 'gst_collected' }, payg_withholding: { output: 'payg_withholding_payable', input: null, rcm: null } } };
+const AU107 = { currency: 'AUD', payHeads: ['gst'], taxLedgers: { gst: { output: 'gst_collected' } } };
 const words = (v) => 'A$' + (v / 100).toFixed(2);
 const NAMES = { form: 'BAS', tax: 'GST' };
 const form = (gst, payg) => ({ payable_minor: gst, payg_payable_minor: payg, total_payable_minor: gst + payg });
-const due = (label, gst, payg, paid) => Object.assign({ label, key: 'BAS:' + label }, R.basDue(form(gst, payg), paid));
+const due = (label, gst, payg, paid) => Object.assign({ label, key: 'BAS:' + label }, R.basDue(form(gst, payg), paid, 'AUD'));
 
 it('remitHeadsOf: AU 1.0.8 names PAYG with its ledger; a pack without remitHeads (1.0.7, NZ, IN, AE) answers none', () => {
   assert.deepStrictEqual(R.remitHeadsOf(AU108), [{ head: 'payg_withholding', output: 'payg_withholding_payable' }]);
@@ -38,44 +38,48 @@ it('paidRemitOf reads the PAYG debit of a stored payment; none for a pack withou
   assert.deepStrictEqual(R.paidRemitOf(AU107, rows), {});
 });
 it('basDue (unit per rule, fail-closed on an unreadable form): GST stays payable_minor, PAYG and the total come from the form; each head less what was paid naming the period; an old form owes GST only', () => {
-  assert.deepStrictEqual(R.basDue(form(110000, 100000)), { gst_minor: 110000, payg_minor: 100000, total_minor: 210000, paid_gst_minor: 0, paid_payg_minor: 0, still_gst_minor: 110000, still_payg_minor: 100000, still_total_minor: 210000 });
-  const part = R.basDue(form(110000, 100000), { gst_minor: 110000, payg_minor: 40000 });
+  assert.deepStrictEqual(R.basDue(form(110000, 100000), undefined, 'AUD'), { gst_minor: 110000, payg_minor: 100000, total_minor: 210000, paid_gst_minor: 0, paid_payg_minor: 0, still_gst_minor: 110000, still_payg_minor: 100000, still_total_minor: 210000 });
+  const part = R.basDue(form(110000, 100000), { gst_minor: 110000, payg_minor: 40000 }, 'AUD');
   assert.strictEqual(part.still_gst_minor, 0);
   assert.strictEqual(part.still_payg_minor, 60000);
   assert.strictEqual(part.still_total_minor, 60000);
-  assert.strictEqual(R.basDue({ payable_minor: 10000 }).total_minor, 10000);
-  assert.strictEqual(R.basDue({ payable_minor: 10000 }).still_payg_minor, 0);
-  assert.strictEqual(R.basDue(null).still_total_minor, 0);
-  assert.strictEqual(R.basDue(form(100, 100), { gst_minor: 500, payg_minor: 500 }).still_total_minor, 0, 'overpaid is never a negative still-to-pay');
+  assert.strictEqual(R.basDue({ payable_minor: 10000 }, undefined, 'AUD').total_minor, 10000);
+  assert.strictEqual(R.basDue({ payable_minor: 10000 }, undefined, 'AUD').still_payg_minor, 0);
+  assert.strictEqual(R.basDue(null, undefined, 'AUD').still_total_minor, 0);
+  assert.strictEqual(R.basDue(form(100, 100), { gst_minor: 500, payg_minor: 500 }, 'AUD').still_total_minor, 0, 'overpaid is never a negative still-to-pay');
 });
 it('matchLodged: Q1 lodged (GST 110000 + W2 100000) and a Q2 pay run: the payment 210000 matches Q1 only, by Q1 own figures', () => {
   const q1 = due('Q1', 110000, 100000);
-  const found = R.matchLodged([q1], 210000, words, NAMES);
+  const found = R.matchLodged([q1], 210000, words, NAMES, 'AUD');
   assert.strictEqual(found.match, q1);
   assert.strictEqual(found.match.still_gst_minor, 110000);
   assert.strictEqual(found.match.still_payg_minor, 100000);
 });
 it('matchLodged refusal path: the amount equal to two periods still-to-pay totals is asked, with both listed', () => {
-  const found = R.matchLodged([due('Q1', 110000, 100000), due('Q2', 100000, 110000)], 210000, words, NAMES);
+  const found = R.matchLodged([due('Q1', 110000, 100000), due('Q2', 100000, 110000)], 210000, words, NAMES, 'AUD');
   assert.match(found.why, /More than one lodged BAS comes to A\$2100\.00/);
   assert.match(found.why, /Q1/);
   assert.match(found.why, /Q2/);
 });
 it('matchLodged refusal path, fail-closed: the amount equal to none is asked with the candidates; a part of one period is asked too; nothing lodged says so', () => {
   const q1 = due('Q1', 110000, 100000);
-  assert.match(R.matchLodged([q1], 150000, words, NAMES).why, /No lodged BAS comes to exactly A\$1500\.00.*Q1: A\$1100\.00 GST \+ A\$1000\.00 PAYG withheld = A\$2100\.00/);
-  assert.match(R.matchLodged([], 150000, words, NAMES).why, /No lodged BAS has anything still to pay/);
-  assert.match(R.matchLodged([q1], 110000, words, NAMES).why, /Pay one period in full/);
+  assert.match(R.matchLodged([q1], 150000, words, NAMES, 'AUD').why, /No lodged BAS comes to exactly A\$1500\.00.*Q1: A\$1100\.00 GST \+ A\$1000\.00 PAYG withheld = A\$2100\.00/);
+  assert.match(R.matchLodged([], 150000, words, NAMES, 'AUD').why, /No lodged BAS has anything still to pay/);
+  assert.match(R.matchLodged([q1], 110000, words, NAMES, 'AUD').why, /Pay one period in full/);
+});
+it('money-std 1218b: a figure that is not a number REFUSES (MONEY_AMOUNT_INVALID) in basDue and matchLodged, never reads as NaN', () => {
+  assert.throws(() => R.basDue(form(100, 100), { gst_minor: 'abc', payg_minor: 0 }, 'AUD'), (e) => e.code === 'MONEY_AMOUNT_INVALID');
+  assert.throws(() => R.matchLodged([{ still_total_minor: 'abc' }], 100, words, NAMES, 'AUD'), (e) => e.code === 'MONEY_AMOUNT_INVALID');
 });
 it('matchLodged: an earlier named payment is taken off first (Q1 GST paid already: only W2 is still to pay)', () => {
   const q1 = due('Q1', 110000, 100000, { gst_minor: 110000, payg_minor: 0 });
-  assert.strictEqual(R.matchLodged([q1], 100000, words, NAMES).match, q1);
-  assert.strictEqual(R.matchLodged([q1], 210000, words, NAMES).match, undefined);
+  assert.strictEqual(R.matchLodged([q1], 100000, words, NAMES, 'AUD').match, q1);
+  assert.strictEqual(R.matchLodged([q1], 210000, words, NAMES, 'AUD').match, undefined);
 });
 it('one definition: the BAS line of the cash position reads basDue; the box rows copy the engine fields; no api file spells W2 or the PAYG head', () => {
   const lib = path.join(__dirname, '..', 'lib');
   const cash = fs.readFileSync(path.join(lib, 'books-cashflow-return.js'), 'utf8');
-  assert.match(cash, /basDue\(form\)\.total_minor/);
+  assert.match(cash, /basDue\(form, undefined, .*\)\.total_minor/);
   assert.match(fs.readFileSync(path.join(lib, 'books-box-rows.js'), 'utf8'), /total_payable_minor: filed\.total_payable_minor/);
   ['books-remit-heads.js', 'books-period.js', 'books-manual.js', 'books-cashflow-return.js'].forEach((name) => {
     const code = fs.readFileSync(path.join(lib, name), 'utf8').split('\n').filter((line) => !/^\s*(\*|\/\*|\/\/)/.test(line)).join('\n').replace(/\/\*.*?\*\//g, '');
