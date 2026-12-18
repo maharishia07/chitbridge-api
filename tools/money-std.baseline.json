@@ -24,7 +24,7 @@
   "lib/books-daybook.js": 6,
   "lib/books-dep-parts.js": 3,
   "lib/books-dues.js": 3,
-  "lib/books-engines.js": 11,
+  "lib/books-engines.js": 4,
   "lib/books-event-guard.js": 1,
   "lib/books-evidence.js": 2,
   "lib/books-grant.js": 1,
@@ -52,7 +52,7 @@
   "lib/books-tb-series.js": 2,
   "lib/books-todo.js": 3,
   "lib/books-waits.js": 1,
-  "lib/books.js": 13,
+  "lib/books.js": 10,
   "lib/capture.js": 1,
   "lib/cash-step.js": 5,
   "lib/catalogue-build.js": 4,
@@ -314,7 +314,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 437,
+ "total": 427,
  "total_notmoney": 344,
  "total_copy": 766
 }
