@@ -84,6 +84,15 @@ eq(Stamp.within('', () => Stamp.current()), null, 'a blank note names nothing');
 eq(Stamp.within('x'.repeat(400), () => Stamp.current().length), 300, 'a long note is cut at 300');
 eq([Stamp.within('assumed:a', () => Stamp.within('assumed:c', () => Stamp.current())), Stamp.current()], ['assumed:c', null], 'the inner note wins inside, nothing is left outside');
 
+/* an unlinked receipt (filed as an advance) still names the invoice that waits on it: books-cash-docs openPayments reads advances as well as on_account rows */
+(async () => {
+  const CashDocs = require('../lib/books-cash-docs');
+  const bill = { ref: 'I9', side: 'receivable', party_id: 'A', entry_id: 'e1', currency: 'AUD', amount_minor: 110000, kind: 'debit_note', doc_day: '2026-08-03', posting_day: '2026-08-03', reversed: false };
+  const handle = { query: async (text) => ({ rows: /ref_kind = 'bill'/.test(text) ? [bill] : /ref_kind IN \('on_account', 'advance'\)/.test(text) ? [{ party_id: 'A', side: 'receivable', currency: 'AUD', amount_minor: 50000 }] : [] }) };
+  const read = await CashDocs.cashInputs(handle, 'shop', { pack: AU, chart: [] }, '2026-07-01', '2026-09-30');
+  eq(read.documents.map((doc) => [doc.ref, doc.held]), [['I9', 'unallocated']], 'an invoice with no link while its customer holds an unlinked advance is held "unallocated", not silently unpaid');
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+
 /* the write: sales only, cash basis only, one allocation per link on the one writer with the stamp, a refusal holds that link alone */
 (async () => {
   const Tax = require('../lib/books-return-tax-basis'), Store = require('../lib/books-store'), realCash = Tax.isCashNow, realItems = Store.items, realAllocate = Ledger.allocateTo;
