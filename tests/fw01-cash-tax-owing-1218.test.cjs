@@ -52,4 +52,12 @@ ok('the Cash line: owed 110.00 = the BAS 110.00 gives no "earlier"; the develop 
   const before = gstLine(row(21000), '2026-12-18', '2026-12-24', 'AUD').line.earlier;
   assert.strictEqual(before.payable_minor, 10000);
 });
-console.log(pass + ' passed');
+ok('month-end still-owed control: a pack without creditWaits has no position, so nothing is held back whatever the day', () => {
+  assert.strictEqual(Waits.holdBackAt(null, '2026-10-31'), 0);
+});
+const owed = require('../lib/books-todo-return-owed');
+owed.returnOwedLine(null, 'e', { country: 'AU' }, { returns: { id: 'BAS' } }, { fy: 'FY27', period: 4, end: '2026-10-31' }, '2026-12-18').then((line) => {
+  assert.strictEqual(line, null, 'AU (BAS): no still-owed row, so gstStillToPay is not read');
+  console.log('  ok   a BAS shop gets no month-end still-owed row (gstStillToPay is unreachable for AU)');
+  console.log(pass + ' passed');
+});
