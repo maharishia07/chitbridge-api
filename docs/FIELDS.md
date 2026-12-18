@@ -2035,6 +2035,12 @@ Athi said yes to cash-basis GST for the auditor circle, AU first (PM/ATHI-DECISI
 |---|---|---|
 | table `journal_line` (b945, nullable text) | `tax_code` | the pack id of the tax code a moved-in line carried (taxable, gst_free, input_taxed, not_reported, bas_excluded, out_of_scope). Null = unknown (every line before b945, every line with no code), never "no tax". Writer `lib/books-line-tax-code.js` (through postEntry); reader the BAS (`lib/books-movedin-tax.js` readCodedSales). |
 
+## ledger_account.source_tax_code (BAS-EXCLUDED-1218 · migration b951, a FILE — Athi runs it)
+
+| Route / table | Key | Meaning |
+|---|---|---|
+| table `ledger_account` (b951, nullable text) | `source_tax_code` | the pack id (same words as `journal_line.tax_code`) of the account's DEFAULT tax code in the source chart, kept only when the BAS does not report it (not_reported, bas_excluded, out_of_scope). Null = nothing kept (every ledger before b951, every ordinary ledger), never "taxable". Writer `lib/books-store.js` insertAccount / setSourceTaxCode (from `lib/move-in.js` accounts through `move-in-tax-code.unreportedIdOf`); reader `books-store.taxedIncomeLines` (AU G1 taxed income on a non-sales ledger: a flagged ledger is left out of a settlement-shaped entry, one with no bank, cash or debtors line). |
+
 ## journal_line.offer_id · GET /api/marketing/came-back `by_offer` · `by_offer_migrated` (MK-C option 2, 2026-12-04)
 Athi, 4 Dec: "yes to MK-C option 2 now, option 1 later", "yes to the offer_id column". A sale that used an offer posts NET as before (Dr cash 9000 / Cr sales 9000: no amount, G1, P&L, return or day-close figure moves); the SALES line also carries the offer's definition id as a TRACE TAG.
 

@@ -50,7 +50,7 @@ function create() {
       if (T.accounts.some((x) => x.entity_id === e && x.code === a.code)) return null;
       if (a.role && T.accounts.some((x) => x.entity_id === e && x.role === a.role)) throw Object.assign(new Error('dup role'), { code: '23505' });
       const r = { account_id: id(), entity_id: e, code: a.code, name: a.name, parent_id: a.parent_id || null, is_group: !!a.is_group, nature: a.nature, role: a.role || null,
-                  tally_group: a.tally_group || null, sch3_line: a.sch3_line || null, saft_grouping: a.saft_grouping || null, currency: null, active: true, source_code: a.source_code ? String(a.source_code).trim().slice(0, 20) : null };
+                  tally_group: a.tally_group || null, sch3_line: a.sch3_line || null, saft_grouping: a.saft_grouping || null, currency: null, active: true, source_code: a.source_code ? String(a.source_code).trim().slice(0, 20) : null, source_tax_code: a.source_tax_code || null };
       T.accounts.push(r); return r.account_id; },
     async periods(db, e, fy) { return clone(T.periods.filter((p) => p.entity_id === e && (!fy || p.fiscal_year === fy))).sort((a, b) => a.fiscal_year.localeCompare(b.fiscal_year) || a.period - b.period); },
     async periodFigures(db, e, fy) {
@@ -87,7 +87,7 @@ function create() {
       T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => {
         const ls = T.lines.filter((l) => l.entry_id === h.entry_id);
         if (!ls.some((l) => acct(l).role === outputRole)) return;
-        ls.filter((l) => !l.party_id && acct(l).nature === 'income' && (skipRoles || []).indexOf(acct(l).role) < 0).forEach((l) => { const r = out.get(acct(l).code) || { code: acct(l).code, dr_minor: 0, cr_minor: 0 }; r.dr_minor += Number(l.dr_minor || 0); r.cr_minor += Number(l.cr_minor || 0); out.set(r.code, r); });
+        ls.filter((l) => !l.party_id && acct(l).nature === 'income' && (skipRoles || []).indexOf(acct(l).role) < 0 && (ls.some((m) => ((r) => r.indexOf(acct(m).role) >= 0 || T.accounts.some((g) => g.parent_id && g.parent_id === acct(m).parent_id && r.indexOf(g.role) >= 0))(require('../../lib/cash-roles').MONEY_ROLES.concat(['debtors', 'creditors']))) || require('../../lib/books-movedin-tax').OUT_OF_BAS.indexOf(acct(l).source_tax_code) < 0)) /* b951: the same rule as the SQL */.forEach((l) => { const r = out.get(acct(l).code) || { code: acct(l).code, dr_minor: 0, cr_minor: 0 }; r.dr_minor += Number(l.dr_minor || 0); r.cr_minor += Number(l.cr_minor || 0); out.set(r.code, r); });
       });
       return Array.from(out.values());
     },
@@ -270,7 +270,7 @@ function create() {
       }
     },
     /* CS2: a never-posted ledger is RE-CHARTED in place (no DELETE on the setup tables): parked, the new pack laid over the codes that exist, the year's periods re-labelled by number */
-    async reclassLinks(db, e) { return clone(T.reclass.filter((x) => x.entity_id === e).map((x) => Object.assign({}, x, { code: (T.accounts.find((a) => a.account_id === x.account_id) || {}).code }))).sort((a, b) => a.effective_from.localeCompare(b.effective_from) || a.made_at.localeCompare(b.made_at)); }, async insertReclass(db, e, l) { const r = Object.assign({ reclass_id: id(), entity_id: e, made_at: now(), made_by: l.by || null }, clone(l)); delete r.by; T.reclass.push(r); return r.reclass_id; }, async parkChart(db, e) { T.accounts.forEach((a) => { if (a.entity_id === e) { a.role = null; a.active = false; } }); },
+    async sourceTaxReady() { return true; }, async setSourceTaxCode(db, e, account_id, tax) { const a = T.accounts.find((x) => x.entity_id === e && x.account_id === account_id); if (a) a.source_tax_code = String(tax); return !!a; }, async reclassLinks(db, e) { return clone(T.reclass.filter((x) => x.entity_id === e).map((x) => Object.assign({}, x, { code: (T.accounts.find((a) => a.account_id === x.account_id) || {}).code }))).sort((a, b) => a.effective_from.localeCompare(b.effective_from) || a.made_at.localeCompare(b.made_at)); }, async insertReclass(db, e, l) { const r = Object.assign({ reclass_id: id(), entity_id: e, made_at: now(), made_by: l.by || null }, clone(l)); delete r.by; T.reclass.push(r); return r.reclass_id; }, async parkChart(db, e) { T.accounts.forEach((a) => { if (a.entity_id === e) { a.role = null; a.active = false; } }); },
     async rechart(db, e, rows, o) {
       const byCode = new Map(T.accounts.filter((a) => a.entity_id === e).map((a) => [String(a.code), a]));
       (rows || []).forEach((r) => { const a = byCode.get(String(r.code)); if (!a) return; const p = r.parent_code ? byCode.get(String(r.parent_code)) : null;

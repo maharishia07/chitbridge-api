@@ -78,7 +78,7 @@ const boxOf = (labels, code) => Number(labels[code].minor);
   });
   await ok('DRIFT GUARD: the accrual SQL (Store.taxedIncomeLines) and the cash reader (roleReaderOf) state the same predicate: income nature, role outside the sales set, entry carrying the output tax role, opening entries left out', async () => {
     const fs = require('fs'), path = require('path');
-    const sql = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-store.js'), 'utf8').split('async function taxedIncomeLines')[1].split('\n}\n')[0];
+    const sql = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-store-source-tax.js'), 'utf8').split('async function taxedIncomeLines')[1].split('\n}\n')[0];
     const js = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-cash-docs.js'), 'utf8').split('function roleReaderOf')[1].split('\n}\n')[0];
     assert.ok(/a\.nature = 'income'/.test(sql) && /chartRow\.nature === 'income'/.test(js), 'income nature');
     assert.ok(/COALESCE\(a\.role, ''\) <> ALL\(\$5::text\[\]\)/.test(sql) && /!skip\.includes\(chartRow\.role \|\| ''\)/.test(js) && /Taxed\.salesRolesOf\(ctx\.chart\)/.test(js), 'role outside the sales set (the same salesRolesOf list)');
