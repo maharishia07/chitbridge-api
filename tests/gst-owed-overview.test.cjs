@@ -26,7 +26,7 @@ t('AU (Athi 10 Dec): the BAS total is the headline and the GST 1A - 1B rides bes
   process.env.DATABASE_URL = '';
   const ret = require('../lib/books-cashflow-return'), heads = require('../lib/books-remit-heads');
   const bas = { payable_minor: 5000, total_payable_minor: 7000, payg_payable_minor: 2000 };
-  assert.deepStrictEqual([heads.basDue(bas).total_minor, heads.basGstOf(bas)], [7000, 5000], 'total = GST + PAYG, the GST line = 1A - 1B');
+  assert.deepStrictEqual([heads.basDue(bas, undefined, 'AUD').total_minor, heads.basGstOf(bas)], [7000, 5000], 'total = GST + PAYG, the GST line = 1A - 1B');
   assert.strictEqual(heads.basGstOf({ payable_minor: 3000 }), undefined, 'a pack with no total (NZ, AE): one figure, no second line');
   const line = ret.gstReturnLine({ form: 'BAS', short: 'BAS', period_gst_minor: 5000 }, { payable: 7000, dueOn: '2026-10-28', counted: true, split: true, owed: 7000 });
   assert.strictEqual(line.gst_minor, 5000, 'the cash line carries the return\'s own GST figure');

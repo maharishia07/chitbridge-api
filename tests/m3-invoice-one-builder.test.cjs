@@ -59,7 +59,7 @@ const call = (url) => new Promise((resolve, reject) => http.get({ port: srv.addr
   const spellsOf = (rel) => FIELDS.map((f) => (read(rel).match(new RegExp(String.raw`\b${f}: e(ntry)?\.${f}\b`, 'g')) || []).length);
   t('lib/tax-copy spells each field of the answer once', spellsOf('lib/tax-copy.js'), FIELDS.map(() => 1));
   for (const rel of ['routes/invoice.js', 'routes/tax.js']) {
-    t(rel + ' spells none of the answer fields and calls C.invoiceOf', [spellsOf(rel), /C\.invoiceOf\(hdr, me\)/.test(read(rel)), /C\.entryFor\(/.test(read(rel))], [FIELDS.map(() => 0), true, false]);
+    t(rel + ' spells none of the answer fields and calls C.invoiceOf', [spellsOf(rel), /(?:C\.invoiceOf\(hdr, me\)|taxCopy\.invoiceOf\(header, shopId\))/.test(read(rel)), /(?:C|taxCopy)\.entryFor\(/.test(read(rel))], [FIELDS.map(() => 0), true, false]);
   }
   const contract = read('lib/tax-contract.js');
   t('the contract names `sells` in INVOICE_BLOCK and has no .concat([\'sells\']) beside it', [/INVOICE_BLOCK = \[[^\]]*'sells'/.test(contract), /concat\(\['sells'\]\)/.test(contract)], [true, false]);

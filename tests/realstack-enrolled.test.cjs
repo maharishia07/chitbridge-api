@@ -20,8 +20,15 @@ const inCi = (f, text) => isTruth(f) || text.includes('tests/' + f);
 const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
 
 /** every problem, as a sentence; [] = green. `today` is a YYYY-MM-DD string passed in (never read inside, so the self-check can fix it) */
-function problems(files, ciText, exempt, today) {
-  const out = [], byFile = new Map();
+function problems(files, ciText, exempt, today, sitOnly) {
+  const out = [], byFile = new Map(), box = new Map();
+  for (const e of sitOnly || []) {
+    if (box.has(e.file)) out.push(e.file + ': listed twice in tests/sit-only.json');
+    box.set(e.file, e);
+    for (const k of ['reason', 'run', 'owner', 'row']) if (!String(e[k] || '').trim()) out.push(e.file + ': the sit-only line has no ' + k);
+    if (!files.includes(e.file)) out.push(e.file + ': sit-only line for a file that is not in tests/ - delete it');
+    else if (inCi(e.file, ciText)) out.push(e.file + ': CI now runs it - delete its sit-only line');
+  }
   for (const e of exempt) {
     if (byFile.has(e.file)) out.push(e.file + ': listed twice in tests/realstack-exempt.json');
     byFile.set(e.file, e);
@@ -31,7 +38,8 @@ function problems(files, ciText, exempt, today) {
     if (!files.includes(e.file)) out.push(e.file + ': exempt line for a file that is not in tests/ - delete it');
     else if (inCi(e.file, ciText)) out.push(e.file + ': CI now runs it - delete its exempt line');
   }
-  for (const f of files) if (!inCi(f, ciText) && !byFile.has(f)) out.push('tests/' + f + ': runs in no CI step and is not in tests/realstack-exempt.json - add it to the list in the integration job of .github/workflows/ci.yml, or exempt it with a reason, a backlog row, an owner and a date');
+  for (const f of box.keys()) if (byFile.has(f)) out.push(f + ': in both tests/sit-only.json and tests/realstack-exempt.json');
+  for (const f of files) if (!inCi(f, ciText) && !byFile.has(f) && !box.has(f)) out.push('tests/' + f + ': runs in no CI step and is not in tests/realstack-exempt.json - add it to the list in the integration job of .github/workflows/ci.yml, or exempt it with a reason, a backlog row, an owner and a date');
   return out;
 }
 
@@ -52,12 +60,19 @@ ok('an exempt line with a past or malformed date fails', problems(['a.realstack.
 ok('an exempt line for a file CI now runs, or a file that is gone, fails', problems(['a.realstack.cjs'], 'tests/a.realstack.cjs', [E('a.realstack.cjs')], T).length === 1
   && problems([], '', [E('gone.realstack.cjs')], T).length === 1, 'a stale exempt line passed');
 
+const SO = (file, extra) => Object.assign({ file, reason: 'r', run: 'by hand on a box', owner: 'cb-qa', row: 'ROW-1' }, extra || {});
+ok('a file on the sit-only list with reason, run line, owner and row passes', problems(['a.realstack.cjs'], '', [], T, [SO('a.realstack.cjs')]).length === 0, 'a good sit-only line failed');
+ok('a sit-only line missing a field, for a gone file, or for a file CI runs, fails', ['reason', 'run', 'owner', 'row'].every((k) => problems(['a.realstack.cjs'], '', [], T, [SO('a.realstack.cjs', { [k]: '' })]).length >= 1)
+  && problems([], '', [], T, [SO('gone.realstack.cjs')]).length === 1 && problems(['a.realstack.cjs'], 'tests/a.realstack.cjs', [], T, [SO('a.realstack.cjs')]).length === 1, 'a bad sit-only line passed');
+ok('a file on both lists fails', problems(['a.realstack.cjs'], '', [E('a.realstack.cjs')], T, [SO('a.realstack.cjs')]).length === 1, 'a double listing passed');
+
 /* the repo itself */
 const files = fs.readdirSync(__dirname).filter((f) => /\.realstack\.cjs$/.test(f)).sort();
 const ci = ciRunText(fs.readFileSync(path.join(API, '.github', 'workflows', 'ci.yml'), 'utf8'));
 const exempt = JSON.parse(fs.readFileSync(path.join(__dirname, 'realstack-exempt.json'), 'utf8')).exempt;
+const sitOnly = JSON.parse(fs.readFileSync(path.join(__dirname, 'sit-only.json'), 'utf8')).sit_only;
 const today = new Date().toISOString().slice(0, 10); // utc-ok: the exempt dates are calendar dates, not a shop's business day
-const bad = problems(files, ci, exempt, today);
+const bad = problems(files, ci, exempt, today, sitOnly);
 ok(files.length + ' real-stack files: each runs in CI or is on the dated, owned exempt list', bad.length === 0, bad.join('\n          '));
 
 console.log(fail ? '\nFAIL' : '\nPASS');
