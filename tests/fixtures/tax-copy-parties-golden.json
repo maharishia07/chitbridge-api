@@ -1,0 +1,878 @@
+{
+ "ownWalkIn": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "LglNm": "Walk Customer",
+   "Gstin": null,
+   "State": null,
+   "Country": "IN",
+   "RegType": "unregistered",
+   "Ph": "999",
+   "Em": null,
+   "entity_id": null,
+   "Pos": "27"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "counter": true,
+  "priceIncludesTax": true
+ },
+ "ownGstinCustomer": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "LglNm": "Biz",
+   "Gstin": "29BBBBB1111B1Z6",
+   "State": "29",
+   "Country": "IN",
+   "RegType": "regular",
+   "Ph": null,
+   "Em": "b@example.com",
+   "entity_id": null,
+   "Pos": "27"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "counter": true,
+  "priceIncludesTax": true
+ },
+ "ownRailCustomer": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "Gstin": "29BBBBB1111B1Z6",
+   "LglNm": "Ravi Traders",
+   "State": "29",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+   "Ph": null,
+   "Em": null,
+   "Pos": "27"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "counter": true,
+  "priceIncludesTax": true
+ },
+ "ownRailCustomerNoGstin": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "Gstin": null,
+   "LglNm": "Drifter",
+   "State": null,
+   "Country": "IN",
+   "RegType": "unregistered",
+   "entity_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+   "Ph": null,
+   "Em": null,
+   "Pos": "27"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "counter": true,
+  "priceIncludesTax": true
+ },
+ "ownCapturedMessage": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "LglNm": "Asha",
+   "Gstin": null,
+   "State": null,
+   "Country": "IN",
+   "RegType": "unregistered",
+   "Ph": "+91 98",
+   "Em": null,
+   "entity_id": null,
+   "Pos": "27"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "counter": true,
+  "priceIncludesTax": true
+ },
+ "ownCounterWithDelivery": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "LglNm": "Far",
+   "Gstin": null,
+   "State": null,
+   "Country": "IN",
+   "RegType": "unregistered",
+   "Ph": null,
+   "Em": null,
+   "entity_id": null,
+   "Pos": "29"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "counter": true,
+  "priceIncludesTax": true
+ },
+ "ownCapturedDeliveryBillTo": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "LglNm": "Zed",
+   "Gstin": null,
+   "State": null,
+   "Country": "IN",
+   "RegType": "unregistered",
+   "Ph": null,
+   "Em": null,
+   "entity_id": null,
+   "Pos": "27"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "counter": true,
+  "priceIncludesTax": true
+ },
+ "orderReceived": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "Gstin": "29BBBBB1111B1Z6",
+   "LglNm": "Ravi Traders",
+   "State": "29",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+  },
+  "direction": "received",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "orderSent": {
+  "seller": {
+   "Gstin": "07CCCCC2222C1Z7",
+   "LglNm": "Delhi Supplies",
+   "State": "07",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "direction": "sent",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "offerReceivedDelivery": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "Gstin": "29BBBBB1111B1Z6",
+   "LglNm": "Ravi Traders",
+   "State": "29",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+   "Pos": "29"
+  },
+  "direction": "received",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "invoiceReceived": {
+  "seller": {
+   "Gstin": "07CCCCC2222C1Z7",
+   "LglNm": "Delhi Supplies",
+   "State": "07",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "invoiceSent": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "Gstin": "29BBBBB1111B1Z6",
+   "LglNm": "Ravi Traders",
+   "State": "29",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "invoiceSentCrossBorder": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "Gstin": "51824753556",
+   "LglNm": "Sydney Pty",
+   "State": null,
+   "Country": "AU",
+   "RegType": "regular",
+   "entity_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "invoiceFromSydney": {
+  "seller": {
+   "Gstin": "51824753556",
+   "LglNm": "Sydney Pty",
+   "State": null,
+   "Country": "AU",
+   "RegType": "regular",
+   "entity_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "invoiceFromNoCountry": {
+  "seller": {
+   "Gstin": null,
+   "LglNm": "Drifter",
+   "State": null,
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "invoiceFromMissingRow": {
+  "seller": {
+   "Gstin": null,
+   "LglNm": null,
+   "State": null,
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "ffffffff-ffff-4fff-8fff-ffffffffffff"
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "invoiceSentToMissingRow": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "Gstin": null,
+   "LglNm": null,
+   "State": null,
+   "Country": null,
+   "RegType": "regular",
+   "entity_id": "ffffffff-ffff-4fff-8fff-ffffffffffff"
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "invoiceNoRecipient": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "Gstin": null,
+   "LglNm": null,
+   "State": null,
+   "Country": null,
+   "RegType": "regular",
+   "entity_id": ""
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "theirCounterBill": {
+  "seller": {
+   "Gstin": "07CCCCC2222C1Z7",
+   "LglNm": "Delhi Supplies",
+   "State": "07",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+   "Pos": "07"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "theirCounterBillInvoice": {
+  "seller": {
+   "Gstin": "07CCCCC2222C1Z7",
+   "LglNm": "Delhi Supplies",
+   "State": "07",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+   "Pos": "07"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "capturedKnownSupplier": {
+  "seller": {
+   "Gstin": "07CCCCC2222C1Z7",
+   "LglNm": "Delhi Supplies",
+   "State": "07",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+   "Pos": "27"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "captured": true,
+  "priceIncludesTax": true
+ },
+ "capturedNamedOnly": {
+  "seller": {
+   "Gstin": null,
+   "LglNm": "Corner Store",
+   "State": null,
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": null
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+   "Pos": "27"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "captured": true,
+  "priceIncludesTax": false
+ },
+ "capturedNoName": {
+  "seller": {
+   "Gstin": null,
+   "LglNm": "the supplier",
+   "State": null,
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": null
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+   "Pos": "27"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "captured": true,
+  "priceIncludesTax": false
+ },
+ "capturedVendorState": {
+  "seller": {
+   "Gstin": null,
+   "LglNm": "Hill Store",
+   "State": "33",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": null
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+   "Pos": "27"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "captured": true,
+  "priceIncludesTax": false
+ },
+ "capturedSydneySupplier": {
+  "seller": {
+   "Gstin": "51824753556",
+   "LglNm": "Sydney Pty",
+   "State": null,
+   "Country": "AU",
+   "RegType": "regular",
+   "entity_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+  },
+  "buyer": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+   "Pos": "27"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "captured": true,
+  "priceIncludesTax": false
+ },
+ "receiptWithoutTheirBill": {
+  "seller": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "buyer": {
+   "Gstin": null,
+   "LglNm": null,
+   "State": null,
+   "Country": null,
+   "RegType": "regular",
+   "entity_id": ""
+  },
+  "direction": "sent",
+  "sells": true,
+  "me": {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "My Shop",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 Main Rd",
+   "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "priceIncludesTax": true
+ },
+ "missingMeRow": {
+  "seller": {
+   "Gstin": "07CCCCC2222C1Z7",
+   "LglNm": "Delhi Supplies",
+   "State": "07",
+   "Country": "IN",
+   "RegType": "regular",
+   "entity_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+  },
+  "buyer": {
+   "Gstin": null,
+   "LglNm": null,
+   "State": null,
+   "Country": null,
+   "RegType": "regular",
+   "entity_id": "ffffffff-ffff-4fff-8fff-ffffffffffff"
+  },
+  "direction": "received",
+  "sells": false,
+  "me": {
+   "Gstin": null,
+   "LglNm": null,
+   "State": null,
+   "Country": null,
+   "RegType": "regular",
+   "entity_id": "ffffffff-ffff-4fff-8fff-ffffffffffff"
+  },
+  "priceIncludesTax": true
+ }
+}
