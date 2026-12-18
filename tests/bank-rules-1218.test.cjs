@@ -12,6 +12,7 @@ const Module = require('module');
 const schema = require('../lib/schema');
 schema.hasColumn = async () => true; /* b949 has run */
 const Rules = require('../lib/bank-rules');
+const RuleRows = require('../lib/bank-rules-rows'); /* the SQL half: asked directly below */
 let pass = 0, fail = 0;
 const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok  ' + name); } catch (err) { fail++; console.log('  FAIL ' + name + '\n      ' + err.message); } };
 
@@ -162,6 +163,16 @@ require.cache[require.resolve('../lib/books-store')] = Object.assign(new Module(
     assert.strictEqual((await call('GET /bank/rules', { query: {} })).total, 1);
     const file = process.argv.includes('--capture') ? process.argv[process.argv.indexOf('--capture') + 1] : null;
     if (file) require('fs').writeFileSync(file, JSON.stringify(recording, null, 1));
+  });
+  await t('lib/bank-rules-rows: the rows of one book only (another book gets none: fail closed), the newest per key, a page with its total; a refusal never reaches the table', async () => {
+    const db = fakeDb();
+    await Rules.write(db, E1, teach(6000), 'ident-1', null);
+    assert.strictEqual((await RuleRows.ruleRowsNewest(db, E1, ['out:HARBOUR FUEL'])).length, 1);
+    assert.deepStrictEqual(await RuleRows.ruleRowsNewest(db, E2, ['out:HARBOUR FUEL']), [], 'another book holds no row of this key');
+    assert.strictEqual((await RuleRows.ruleRowsPage(db, E1, 200, 0))[0].total, 1);
+    const before = db.rows.length;
+    await Rules.write(db, E1, { rules: [{ act: 'teach', side: 'out', key: 'harbour 7', answer: {}, pack: 'AU@1', max_minor: 1 }] }, 'i', null).then(() => assert.fail('wrote'), (err) => assert.ok(err.refused || /key|upper/i.test(err.message)));
+    assert.strictEqual(db.rows.length, before, 'a refused rule wrote nothing');
   });
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
