@@ -486,6 +486,14 @@ jobs:
           DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
           NODE_ENV: test
         run: node tests/bank-statement-undo.realstack.cjs
+      - name: ERROR RAISE PROOF (18 Dec) · the codes whose raise site needs a database are raised on real data and answered under their own code in the one error shape, real Postgres as cb_app
+        env:
+          API_BASE: http://127.0.0.1:3000
+          TRUTH_DB: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          ADMIN_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:55432/cb_s41
+          DATABASE_URL: postgres://cb_app:cbapp@localhost:5432/cb_s41
+          NODE_ENV: test
+        run: node tests/error-raise-proof.realstack.cjs
       - name: BANK STATEMENT UNDO BEFORE b942 (17 Dec) · the column is absent, a posting still posts, the undo answers 503 in words, real Postgres as cb_app (run after the file above)
         env:
           API_BASE: http://127.0.0.1:3000
