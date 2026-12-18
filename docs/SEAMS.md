@@ -12,7 +12,7 @@ of file each thing is; this says what already does the job.
 | 275 | `rows` | `crm.js` | still in them: |
 | 265 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 243 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 235 | `words` | `variant.browser.js` |  |
+| 236 | `words` | `variant.browser.js` |  |
 | 194 | `answer` | `availability.js` | from March; then nearest. |
 | 177 | `item` | `bank-band.js` |  |
 | 174 | `withEntity` | `books-hooks.js` |  |
@@ -35,10 +35,10 @@ of file each thing is; this says what already does the job.
 | 110 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 105 | `read` | `books-grant-asks.js` |  |
 | 104 | `count` | `money-check.js` | the count /health reads |
-| 100 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
+| 101 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 99 | `sentence` | `books-overpay.js` | one head's sentence: |
+| 99 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 98 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
-| 98 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 98 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 97 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 95 | `items` | `books-store.js` | PERF1: |
