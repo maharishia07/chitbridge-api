@@ -45,7 +45,7 @@ const enable = (port) => new Promise((done) => { const r = http.request({ host: 
     const mis = await get(port, '/api/books/overview?period=mtd');
     ok('the Overview cash block carries the same key from the same reader', mis && mis.cash && mis.cash.overdraft_minor === 20000 && mis.cash.opening_minor === 80000, JSON.stringify(mis && mis.cash && [mis.cash.opening_minor, mis.cash.overdraft_minor]));
     const CF = require(path.join(H.API, 'lib', 'books-cashflow'));
-    ok('overdraftOf: only a ledger below zero counts, a ledger in credit by nothing does not, two overdrawn ledgers add', CF.overdraftOf([{ balance_minor: 100000 }, { balance_minor: -20000 }]) === 20000 && CF.overdraftOf([{ balance_minor: 0 }, { balance_minor: 5 }]) === 0 && CF.overdraftOf([{ balance_minor: -300 }, { balance_minor: -200 }]) === 500 && CF.overdraftOf(null) === 0);
+    ok('overdraftOf: only a ledger below zero counts, a ledger in credit by nothing does not, two overdrawn ledgers add', CF.overdraftOf([{ balance_minor: 100000 }, { balance_minor: -20000 }], 'AUD') === 20000 && CF.overdraftOf([{ balance_minor: 0 }, { balance_minor: 5 }], 'AUD') === 0 && CF.overdraftOf([{ balance_minor: -300 }, { balance_minor: -200 }], 'AUD') === 500 && CF.overdraftOf(null, 'AUD') === 0);
     ok('MUTATION: a reader that netted the other way (counted a positive balance) is red against the golden', [{ balance_minor: 100000 }, { balance_minor: -20000 }].reduce((total, ledger) => total + (ledger.balance_minor > 0 ? ledger.balance_minor : 0), 0) !== cash.overdraft_minor);
     const run = (env) => cp.spawnSync(process.execPath, [path.join(__dirname, 'one-figure.test.cjs')], { env: Object.assign({}, process.env, env), encoding: 'utf8', windowsHide: true });
     const clean = run({});

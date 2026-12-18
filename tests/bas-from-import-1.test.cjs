@@ -75,7 +75,7 @@ const run = async (cash, lines, extra) => {
 
   /* the CURRENT pack (AU 1.0.13) reads the same hand case: G11 is inclusive in every period, the GST lines count as before, nothing is held that was not */
   PACK = require('../lib/reg-au');
-  eq(PACK.version, '1.0.14', 'the current pack is AU 1.0.14 (it keeps the 1.0.13 BAS reading)');
+  eq(PACK.version, '1.0.15', 'the current pack is AU 1.0.15 (it keeps the 1.0.13 BAS reading)');
   const now = await run(false, LINES);
   eq([now.labels['1A'], now.labels['1B'], now.labels.G1, now.labels.G11], [3500, 2900, 38500, 21900], 'AU 1.0.13 accrual: 1A 35.00, 1B 29.00, G1 385.00, G11 219.00 (as 1.0.12)');
   eq([now.out.moved_in.no_tax_line.count, now.out.moved_in.undecided.count, now.out.moved_in.settled_n], [1, 1, 1], 'AU 1.0.13: the same held counts');

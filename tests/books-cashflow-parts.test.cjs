@@ -26,13 +26,14 @@ ok('dayOf: the inverse of dayNumber (round trip on 2026-11-16)', days.dayOf(days
 ok('dayOf: day 0 is 1970-01-01', days.dayOf(0) === '1970-01-01');
 
 const ledgers = [{ role: 'cash', balance_minor: 100000 }, { role: 'bank', balance_minor: -20000 }, { role: 'upi', balance_minor: 5000 }];
-ok('splitOpening: drawer is the cash role only, bank is everything else, and the two sum to the whole', (() => { const s = open.splitOpening(ledgers); return s.drawer_minor === 100000 && s.bank_minor === -15000 && s.drawer_minor + s.bank_minor === 85000; })());
-ok('splitOpening: no cash-role ledger -> drawer 0', open.splitOpening([{ role: 'bank', balance_minor: 700 }]).drawer_minor === 0);
-ok('overdraftOf: only a ledger below zero counts; two overdrawn ledgers add (300 + 200 = 500)', open.overdraftOf([{ balance_minor: 100000 }, { balance_minor: -20000 }]) === 20000 && open.overdraftOf([{ balance_minor: -300 }, { balance_minor: -200 }]) === 500);
-ok('overdraftOf refusal path: nothing in credit, zero, no list -> 0', open.overdraftOf([{ balance_minor: 0 }, { balance_minor: 5 }]) === 0 && open.overdraftOf([]) === 0 && open.overdraftOf(null) === 0 && open.overdraftOf(undefined) === 0);
-ok('overdraftOf fail-closed: a junk balance counts as no overdraft, never a made-up figure', open.overdraftOf([{ balance_minor: 'abc' }, { balance_minor: null }, { balance_minor: undefined }]) === 0);
+ok('splitOpening: drawer is the cash role only, bank is everything else, and the two sum to the whole', (() => { const s = open.splitOpening(ledgers, 'AUD'); return s.drawer_minor === 100000 && s.bank_minor === -15000 && s.drawer_minor + s.bank_minor === 85000; })());
+ok('splitOpening: no cash-role ledger -> drawer 0', open.splitOpening([{ role: 'bank', balance_minor: 700 }], 'AUD').drawer_minor === 0);
+ok('overdraftOf: only a ledger below zero counts; two overdrawn ledgers add (300 + 200 = 500)', open.overdraftOf([{ balance_minor: 100000 }, { balance_minor: -20000 }], 'AUD') === 20000 && open.overdraftOf([{ balance_minor: -300 }, { balance_minor: -200 }], 'AUD') === 500);
+ok('overdraftOf refusal path: nothing in credit, zero, no list -> 0', open.overdraftOf([{ balance_minor: 0 }, { balance_minor: 5 }], 'AUD') === 0 && open.overdraftOf([], 'AUD') === 0 && open.overdraftOf(null, 'AUD') === 0 && open.overdraftOf(undefined, 'AUD') === 0);
+ok('overdraftOf fail-closed: a junk balance counts as no overdraft, never a made-up figure', open.overdraftOf([{ balance_minor: 'abc' }, { balance_minor: null }, { balance_minor: undefined }], 'AUD') === 0);
+ok('money-std 1218b: splitOpening refuses a junk balance (MONEY_AMOUNT_INVALID), never adds it as text', (() => { try { open.splitOpening([{ role: 'cash', balance_minor: 'abc' }], 'AUD'); return false; } catch (e) { return e.code === 'MONEY_AMOUNT_INVALID'; } })());
 ok('overdraftFigures: no overdraft -> no sentence (words null)', open.overdraftFigures([{ balance_minor: 50 }], 'INR').overdraft_words === null);
 ok('overdraftFigures: 200.00 overdrawn -> overdraft_minor 20000 and a sentence naming it and the Balance Sheet liability', (() => { const f = open.overdraftFigures([{ balance_minor: 100000 }, { balance_minor: -20000 }], 'INR'); return f.overdraft_minor === 20000 && /bank overdraft of .*200/.test(f.overdraft_words) && /Balance Sheet lists it as a liability/.test(f.overdraft_words); })());
-ok('MUTATION: a reader that counted the positive side would return 100000, not the overdrawn 20000', [{ balance_minor: 100000 }, { balance_minor: -20000 }].reduce((total, ledger) => total + (ledger.balance_minor > 0 ? ledger.balance_minor : 0), 0) !== open.overdraftOf([{ balance_minor: 100000 }, { balance_minor: -20000 }]));
+ok('MUTATION: a reader that counted the positive side would return 100000, not the overdrawn 20000', [{ balance_minor: 100000 }, { balance_minor: -20000 }].reduce((total, ledger) => total + (ledger.balance_minor > 0 ? ledger.balance_minor : 0), 0) !== open.overdraftOf([{ balance_minor: 100000 }, { balance_minor: -20000 }], 'AUD'));
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
