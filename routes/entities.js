@@ -6,16 +6,14 @@ const { frag } = require('../lib/sql-frag'); /* a built SQL fragment is marked; 
 const versionref = require('../lib/versionref');
 const express = require('express');
 const router = express.Router();
-const { safeErr } = require('../lib/respond');
 const { body } = require('express-validator');
 const { v4: uuidv4 } = require('uuid');
 const visibilityCap = require('../lib/visibility-cap'); // a choice, bounded by a cap
-const { query, queryAs, withEntity } = require('../db');
+const { query, withEntity } = require('../db');
 const log = require('../lib/logger');
 const { validate, validateAsProblem, schemaValidate, sanitise } = require('../middleware/validate');
 const auth = require('../middleware/auth');
 const { PREF_SETS, MERGE_PATCH_SQL, prefPatch, prefSetOf } = require('../lib/entities-prefs'); // the person's preference sets (locale, ui)
-const { governanceAndLedger, packLocaleOf } = require('../lib/entities-me'); // GET /me's governance resolve and Ledger switch
 const { problem, uuidParam, textParam, softFault } = require('../lib/problem');
 const { UUID } = require('../lib/namedentity'); // the one uuid shape // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const signinLookup = require('../lib/signin-lookup'); // SEC-184: the one pre-binding reader of identities (ops.signin_candidates)
@@ -47,7 +45,7 @@ function platformGate(req, res, next) {
   if (require('../lib/platformroot').refuseUnlessPlatform(req, res)) next();
 }
 const { sendOtpEmail } = require('../lib/notify'); // shared OTP email sender (F2 — extracted from here)
-const { currencyRefusal, setupReady, FIRM_VERTICAL } = require('../lib/govresolve'); // resolve the entity's governance from attributes
+const { setupReady, FIRM_VERTICAL } = require('../lib/govresolve'); // resolve the entity's governance from attributes
 
 // ⚠️ ONE generator (lib/bridgeid.js). This was SIX copies and the CSPRNG hardening reached only one of them —
 //    not this one, which is where every entity's bridge id is minted. Same call site, now a strong PRNG.
@@ -62,7 +60,6 @@ const handleLib = require('../lib/handle'); // slug + check — the same rules t
 // ⚠️ ONE generator (lib/otp.js, next to the verification). This copy was the only one of THREE that ever received
 //    the S4 CSPRNG fix; actors.js and connectors.js kept Math.random() for four weeks. Behaviour here is unchanged.
 const generateOTP = require('../lib/otp').generateOTP;
-const devOtp = require('../lib/dev-otp');
 /**
  * ⭐⭐⭐ [capability: sign-in] ONE lookup and ONE verify for whoever types into this box, entity or coassist —
  * see chitbridge-api/lib/identity-auth.js's header for the full story (Athi, 2026-09-23: "a single library
