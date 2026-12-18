@@ -5,7 +5,7 @@
   10,
   100
  ],
- "measured_on": "2026-12-17",
+ "measured_on": "2026-12-18",
  "unmeasured": [
   "GET /api/catalogue/:bridge_id",
   "GET /api/chits/:chit_id/disputes",
@@ -32,6 +32,7 @@
   "GET /api/books/bank/answers",
   "GET /api/books/bank/log",
   "GET /api/books/bank/rail",
+  "GET /api/books/bank/rules",
   "GET /api/books/bank/statement-files",
   "GET /api/books/bank/statement-files/:id/file",
   "GET /api/books/bank/statements/:file_id/undo",
@@ -594,6 +595,19 @@
    "exercised": false
   },
   "GET /api/books/bank/rail": {
+   "0": {
+    "trips": 1
+   },
+   "10": {
+    "trips": 1
+   },
+   "100": {
+    "trips": 1
+   },
+   "grows": false,
+   "exercised": false
+  },
+  "GET /api/books/bank/rules": {
    "0": {
     "trips": 1
    },
