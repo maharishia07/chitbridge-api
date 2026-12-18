@@ -39,6 +39,14 @@ const Mem = require('./support/books-memory.cjs'), TaxCode = require('../lib/mov
   assert.strictEqual(id('GST Free Income'), null);
   assert.strictEqual(id(''), null);
   n += 4;
+  // a role-less second bank account in the same group as the bank ledger is money to BOTH readers (G1 and 1A agree)
+  const bankGroup = await add('1100', 'asset', null);
+  T.accounts.find((a) => a.account_id === bank).parent_id = 'grp-bank';
+  const second = await add('1110', 'asset', null);
+  T.accounts.find((a) => a.account_id === second).parent_id = 'grp-bank';
+  post('sale2', [[second, 5000, 0], [gst, 0, 455], [fuel, 0, 4545]]);
+  void bankGroup;
+  assert.strictEqual((await read())[4201], 14545, 'a flagged ledger in a sale paid into a second (role-less) bank account stays in G1: 10000 + 4545'); n++;
   // the move-in reader (1A and G1): the same journal typed by classify, both ways (xero3 entry movein-gl:xero:50254, 30 Jun 2025)
   const Tax = require('../lib/books-movedin-tax'), kit = { taxRoles: ['gst_collected', 'gst_paid'], capitalRoles: [] };
   const gstLine = { role: 'gst_collected', nature: 'liability', dr_minor: 0, cr_minor: 1533100 }, atoLine = { role: null, nature: 'liability', dr_minor: 1571200, cr_minor: 0 };

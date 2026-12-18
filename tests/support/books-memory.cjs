@@ -87,7 +87,7 @@ function create() {
       T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => {
         const ls = T.lines.filter((l) => l.entry_id === h.entry_id);
         if (!ls.some((l) => acct(l).role === outputRole)) return;
-        ls.filter((l) => !l.party_id && acct(l).nature === 'income' && (skipRoles || []).indexOf(acct(l).role) < 0 && (ls.some((m) => require('../../lib/cash-roles').MONEY_ROLES.concat(['debtors', 'creditors']).indexOf(acct(m).role) >= 0) || require('../../lib/books-movedin-tax').OUT_OF_BAS.indexOf(acct(l).source_tax_code) < 0)) /* b951: the same rule as the SQL */.forEach((l) => { const r = out.get(acct(l).code) || { code: acct(l).code, dr_minor: 0, cr_minor: 0 }; r.dr_minor += Number(l.dr_minor || 0); r.cr_minor += Number(l.cr_minor || 0); out.set(r.code, r); });
+        ls.filter((l) => !l.party_id && acct(l).nature === 'income' && (skipRoles || []).indexOf(acct(l).role) < 0 && (ls.some((m) => ((r) => r.indexOf(acct(m).role) >= 0 || T.accounts.some((g) => g.parent_id && g.parent_id === acct(m).parent_id && r.indexOf(g.role) >= 0))(require('../../lib/cash-roles').MONEY_ROLES.concat(['debtors', 'creditors']))) || require('../../lib/books-movedin-tax').OUT_OF_BAS.indexOf(acct(l).source_tax_code) < 0)) /* b951: the same rule as the SQL */.forEach((l) => { const r = out.get(acct(l).code) || { code: acct(l).code, dr_minor: 0, cr_minor: 0 }; r.dr_minor += Number(l.dr_minor || 0); r.cr_minor += Number(l.cr_minor || 0); out.set(r.code, r); });
       });
       return Array.from(out.values());
     },
