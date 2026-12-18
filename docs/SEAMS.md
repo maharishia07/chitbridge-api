@@ -9,19 +9,19 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 285 | `rows` | `crm-rows.js` | still in them: |
-| 271 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 286 | `rows` | `crm-rows.js` | still in them: |
+| 272 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 255 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 237 | `words` | `variant.browser.js` |  |
 | 197 | `answer` | `availability.js` | from March; then nearest. |
+| 179 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `item` | `bank-band.js` |  |
-| 177 | `money` | `bill-privacy.js` | the api's line money: |
 | 175 | `withEntity` | `books-hooks.js` |  |
 | 160 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 156 | `list` | `cap-flag.js` |  |
 | 152 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 138 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
+| 139 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 135 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 133 | `pack` | `books-store-packs.js` |  |
 | 132 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
@@ -41,8 +41,8 @@ of file each thing is; this says what already does the job.
 | 100 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 99 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 97 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 96 | `items` | `books-store.js` | PERF1: |
 | 96 | `account` | `home-facts.js` | OMITTED: |
-| 95 | `items` | `books-store.js` | PERF1: |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 93 | `host` | `cap-books-where.js` | the report's own body |
 | 93 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
@@ -54,7 +54,7 @@ of file each thing is; this says what already does the job.
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 88 | `named` | `bank-rec-log.js` | W15-71: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
-| 84 | `failed` | `service.js` | what every catch answers: |
+| 86 | `failed` | `service.js` | what every catch answers: |
 | 83 | `facts` | `bill-steps.js` | MY state_log — |
 | 83 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 83 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
@@ -110,9 +110,9 @@ of file each thing is; this says what already does the job.
 | 52 | `contractOf` | `contract-kit.js` | contractOf({ mount, routes, gateStatus, refusals?, refusalsWhen?, extension? }) → { OPERATIONS, operationFor(r |
 | 51 | `changed` | `cap-catalogue.js` | an import landed (the _cfImportRun painter calls this) — |
 | 51 | `order` | `cap-iddocs.js` | var LIST = null; |
+| 49 | `says` | `adopt.js` |  |
 | 48 | `opts` | `books-grant-filters.js` |  |
 | 48 | `names` | `shortcuts.js` |  |
-| 48 | `says` | `adopt.js` |  |
 | 48 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 47 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 47 | `guard` | `amend.js` | would disturb what has gone out. |
@@ -156,6 +156,7 @@ of file each thing is; this says what already does the job.
 | 39 | `panel` | `sides.js` |  |
 | 39 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 39 | `plan` | `books-missed-years.js` |  |
+| 39 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 39 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
@@ -163,7 +164,6 @@ of file each thing is; this says what already does the job.
 | 38 | `value` | `books-doc.js` |  |
 | 38 | `account` | `cap-settings.js` |  |
 | 38 | `start` | `books-nightly.js` | in-process, every 6 hours (first run 10 minutes after start); BOOKS_NIGHTLY=0 turns it off |
-| 38 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 38 | `resolve` | `catalogue-build.js` | resolve(sourceKey, commercials) → the SHARED catalogue (by reference) with the entity's COMMERCIALS overlaid p |
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
