@@ -117,7 +117,6 @@
   "lib/their-bill.js": 1,
   "lib/till-match.js": 8,
   "lib/till-summary.js": 4,
-  "lib/typed-sales.js": 9,
   "lib/xlsx-read.js": 1,
   "routes/assist.js": 2,
   "routes/books.js": 7,
@@ -314,7 +313,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 422,
+ "total": 413,
  "total_notmoney": 344,
  "total_copy": 766
 }
