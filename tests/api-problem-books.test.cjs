@@ -64,9 +64,12 @@ const OTHER = '77777777-7777-4777-8777-777777777777'; /* another shop: the owner
 /** another shop's row that answers ANY column (the generator's proxy row, tools/api-contract-tests.cjs rowOf): a handler that read it unscoped would answer with it, not 404 */
 const foreignRow = () => new Proxy({}, { get: (target, name) => (typeof name !== 'string' || name === 'then' || name === 'toJSON' ? undefined : /entity_id$|^owner$/.test(name) ? OTHER : /_id$/.test(name) ? PARTY : /_at$|date/.test(name) ? '2026-10-01' : 1), has: () => true });
 
+/** every statement the scenario in flight sent to the stand-in database: text and parameters (the golden replay digests it) */
+const trace = [];
 /** the rows a statement gets: the ledger's switch, then a scenario's own rows, then nothing (or the secret failure when the db is down) */
 function rowsFor(sql, params) {
   if (world.sqlLog) world.sqlLog.push(String(sql));
+  trace.push([String(sql), params]);
   /* K-1: a db that answers as Postgres does to a value that is no uuid (22P02), so a route that lets one through shows as a 500 */
   if (world.db === 'uuid' && (params || []).some((value) => typeof value === 'string' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value))) throw Object.assign(new Error('invalid input syntax for type uuid: "' + params[0] + '"'), { code: '22P02' });
   if (/FROM books_setting/.test(sql)) return world.ledgerOn ? { rows: [SETTING_ROW], rowCount: 1 } : { rows: [], rowCount: 0 };
@@ -510,15 +513,25 @@ function compare(captureFile, recording) {
   differing.forEach((key) => console.log('  ' + key + ' [' + before[key].status + ' -> ' + (recording[key] && recording[key].status) + ']'));
   return differing.length;
 }
+/** the golden replay: what each scenario answered (the bytes) and sent to the database (the statements, text and parameters), as digests recorded from the code before routes/books.js was split into sections */
+const GOLDEN_FILE = path.join(HERE, 'tests', 'fixtures', 'books-routes-golden.json');
+const digestsOf = (recording) => Object.fromEntries(Object.keys(recording).sort().map((key) => [key, [recording[key].status, recording[key].sha, recording[key].sql, recording[key].statements]]));
+function checkGolden(recording) {
+  const golden = JSON.parse(fs.readFileSync(GOLDEN_FILE, 'utf8'));
+  const now = digestsOf(recording);
+  const moved = Object.keys(golden).filter((key) => JSON.stringify(golden[key]) !== JSON.stringify(now[key]));
+  check('golden replay: ' + Object.keys(golden).length + ' answers and their SQL statements are byte for byte what the unsplit routes gave' + (moved.length ? ' (moved: ' + moved.slice(0, 12).map((key) => key + ' [' + ['status', 'bytes', 'sql', 'statements'].filter((_, at) => golden[key][at] !== now[key][at]).join('+') + ']').join(' · ') + ')' : ''), moved.length === 0, moved.slice(0, 12));
+}
 const recordingOnly = () => argv.includes('--capture') || argv.includes('--compare');
 
 async function checkRoutes(port, scenarios, recording) {
   const tested = {};
   const allowed = recordingOnly() ? null : allowedFor();
   for (const scenario of scenarios) {
+    trace.length = 0;
     const answer = await runScenario(port, scenario);
     const label = scenario.route + ' · ' + scenario.id;
-    recording[scenario.route + '|' + scenario.id] = { route: scenario.route, status: answer.status, type: answer.type, sha: shaOf(answer), body: answer.json, request: { url: scenario.url, body: scenario.body } }; /* the request is kept so tools/api-allowlist.cjs can hand the generated output_allowlist case a request known to reach the success answer (R2-13) */
+    recording[scenario.route + '|' + scenario.id] = { route: scenario.route, status: answer.status, type: answer.type, sha: shaOf(answer), statements: trace.length, sql: crypto.createHash('sha256').update(steady(JSON.stringify(trace))).digest('hex'), body: answer.json, request: { url: scenario.url, body: scenario.body } }; /* the request is kept so tools/api-allowlist.cjs can hand the generated output_allowlist case a request known to reach the success answer (R2-13) */
     if (answer.status >= 400) (tested[scenario.route] = tested[scenario.route] || new Set()).add(answer.status);
     if (recordingOnly()) continue;
     check(label + ': answers (not a hang)', answer.status !== 0);
@@ -724,6 +737,13 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
     process.exit(0);
   }
   if (flagValue('--compare')) process.exit(compare(flagValue('--compare'), recording) ? 1 : 0);
+  if (argv.includes('--golden-write')) {
+    fs.mkdirSync(path.dirname(GOLDEN_FILE), { recursive: true });
+    fs.writeFileSync(GOLDEN_FILE, JSON.stringify(digestsOf(recording), null, 1) + '\n');
+    console.log('golden: ' + Object.keys(recording).length + ' answers written to ' + GOLDEN_FILE);
+    process.exit(0);
+  }
+  if (fs.existsSync(GOLDEN_FILE)) checkGolden(recording);
   console.log('\n-- lib/books-contract.js: the ledger refusals as a unit --');
   checkRefusals();
   checkTaxWords();
