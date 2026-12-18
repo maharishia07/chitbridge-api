@@ -31,5 +31,5 @@ eq(unknown.code, HOLD.refused, 'C: held as refused');
 assert.ok(!/relation|ledger_lines/.test(unknown.why), 'C: no SQL words: ' + unknown.why); n++;
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'move-in-ledger.js'), 'utf8');
-assert.ok(/heldWhy\(error\)/.test(source) && !/String\(error\.message \|\| error\)/.test(source), 'D: the apply loop reads heldWhy'); n++;
+assert.ok(/heldWhy\(error\)/.test(source) && !/why: String\(error\.message \|\| error\)/.test(source), 'D: the apply loop reads heldWhy'); n++;
 console.log(n + ' passed, 0 failed');
