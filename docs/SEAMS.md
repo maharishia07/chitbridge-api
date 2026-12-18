@@ -54,7 +54,7 @@ of file each thing is; this says what already does the job.
 | 89 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 88 | `named` | `bank-rec-log.js` | W15-71: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
-| 85 | `failed` | `service.js` | what every catch answers: |
+| 84 | `failed` | `service.js` | what every catch answers: |
 | 83 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 83 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 82 | `facts` | `bill-steps.js` | MY state_log — |
@@ -138,20 +138,20 @@ of file each thing is; this says what already does the job.
 | 42 | `group` | `identity.js` | again in a different costume. |
 | 41 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 41 | `bkDate` | `cap-books.js` |  |
+| 41 | `step` | `cart.js` |  |
 | 41 | `shown` | `country-compare.js` | one side's value for the line: |
 | 41 | `note` | `device-id.js` | note(where, problem) — |
+| 41 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 41 | `head` | `list-ctl.js` |  |
 | 41 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 41 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
 | 40 | `done` | `attach-ui.js` |  |
-| 40 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 40 | `more` | `lab-kit.js` | idKey: |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 40 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `start` | `app.html` |  |
-| 39 | `step` | `cart.js` |  |
 | 39 | `control` | `period-pick.js` | the control: |
 | 39 | `panel` | `sides.js` |  |
 | 39 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |

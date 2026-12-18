@@ -642,6 +642,14 @@
     422
    ]
   },
+  "GET /api/books/todo": {
+   "cases": 2,
+   "failed": 0,
+   "missing_input_ok": true,
+   "statuses": [
+    422
+   ]
+  },
   "GET /api/books/trial-balance": {
    "cases": 2,
    "failed": 0,

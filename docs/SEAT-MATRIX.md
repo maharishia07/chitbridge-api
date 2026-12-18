@@ -97,7 +97,7 @@ Seats: **Owner** · **Accountant** = a staff login whose hat is manager and who 
 | `DELETE /recurring/:id` | Stop a recurring entry; what it posted stays | yes | - | - | - | - | - | auth > owner > on |
 | `POST /recurring/:id/post` | Accept the due proposal: post it and move on | yes | - | - | - | - | - | auth > owner > on |
 | `POST /recurring/:id/skip` | Let the due proposal pass | yes | - | - | - | - | - | auth > owner > on |
-| `GET /todo` | What needs doing in CB Accounts: bills to accept, months not locked, and the rest | yes | yes | yes | yes | reads | - | auth > noKey > on |
+| `GET /todo` | What needs doing in CB Accounts: bills to accept, months not locked, and the rest; ?count=1 answers only how many rows and whether nothing waits | yes | yes | yes | yes | reads | - | auth > noKey > on |
 | `GET /assets` | The fixed-asset register and the net block | yes | - | - | - | reads | - | auth > owner > on |
 | `POST /assets` | Buy a fixed asset (the purchase entry, the tax on a bill claimed) or add one owned before the books began (an opening entry); the register row | yes | - | - | - | - | - | (contract) owner > on |
 | `GET /assets/:id/missed-years` | The years an asset was never depreciated for, worked from its chosen method, oldest first; nothing is posted | yes | - | - | - | - | - | auth > owner > on |

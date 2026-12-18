@@ -12990,7 +12990,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2353,
-   "hash": "17bcd459551cd3f1",
+   "hash": "d44c57ee21e703d2",
    "does": "Nothing in -> we read what needs doing in the books and the action for each -> a list of to-do kinds with counts.",
    "errors": {
     "count": 2,
@@ -12998,6 +12998,7 @@
      401,
      403,
      404,
+     422,
      500
     ],
     "codes": [
@@ -13041,6 +13042,7 @@
     401,
     403,
     404,
+    422,
     500
    ],
    "notes": [
@@ -13092,7 +13094,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 5c4e5d12f stage2 re-sign: diff read; hash parts dumped at base and head: only op moved (X-Books-For/X-Books-Role header parameters); the chain is now identical to develop, because lib/contract-kit.js readsInput (path, query, requestBody) gives a header-only read no validator and routes/books.js:61 uses it; 13/13 columns true incl. status_codes; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 5c4e5d12f stage2 re-sign: diff read; hash parts dumped at base and head: only op moved (X-Books-For/X-Books-Role header parameters); the chain is now identical to develop, because lib/contract-kit.js readsInput (path, query, requestBody) gives a header-only read no validator and routes/books.js:61 uses it; 13/13 columns true incl. status_codes; raw-error-text 0. RE-SIGN 2026-12-18 PR#1958 68c228a1f: GET /todo gains the optional query count (bounds.oneOf [1], so any other value is refused by the schema check), and with count=1 answers { rows: integer, nothing_waiting: boolean } instead of the list (output oneOf array | object, both closed/typed in the contract row); the SAME todo() call and seat rule as the list (todoRowsFor: bookkeeper seat id = req.identity.identity_id, the same value byOf gave; isOwner), the list path is byte for byte as before and still goes through forBooksDoor, the count carries no money so it skips the blind cut; gates auth, noKey, on and the ANY_ADVISER_READS seats unchanged. Trip budget: same route key, no new row, the count runs the same 9-trip todo() read (the saving is on Home, whose card dropped that read); decision recorded here. FIELDS.md rows written (facts/accounts todo, todo?count=1); API-CHANGELOG lines present; 13 of 13 columns true, register 725 of 725 after this note.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -23695,7 +23697,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-12-10 lane laneDaybookNeeds1210 fix/daybook-needs-count-1210 (f38a05b4) RE-SIGN hash 887fd1bbb9f82d15 unchanged (lib-only diff): read lib/home-facts.js accounts/readAccounts, lib/books-needs.js homeAccounts/nothingWaitingFor, lib/books-todo.js yearToDate. Card accounts only: additive figures.nothing_waiting (boolean or null, the Day book boolean); state taken from it (undefined when null, as before). figures is an open object in api-output-shapes.json and the state enum is unchanged, so the closed shape holds; errors unchanged, unknown card still 404, key still 403; the new key has its FIELDS.md row and API-CHANGELOG row. OPEN FOR cb-speed: the accounts card now runs rangeNeedsSafely, the day-close read and one to-do read per load; the registered 4-trip floor was fired on another card, so the accounts card trips are NOT measured here; measure on SIT. Prior: cb-api 2026-11-30 PR#1547 bankfix2 RE-SIGN at 887fd1bbb9f82d15 (diff read: lib/bank-status.js, bank-rec-log.js, books-practice.js, home-facts-bank.js): bank card figures.status is the same statusSlice; lines carry why; route hash unchanged. One status object, money keys integer minor, additive only, errors unchanged, 13 machine columns true. Prior: cb-api 2026-11-28 PR#(firm-connect-1138 api branch, open pending) stage2: re-read for card network (lib/home-facts.js): same closed lines/figures/state shape, owner seat only reads requests, staff reads 0 and no door, unknown card still 404, key 403; route hash unchanged; 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-10 lane laneDaybookNeeds1210 fix/daybook-needs-count-1210 (f38a05b4) RE-SIGN hash 887fd1bbb9f82d15 unchanged (lib-only diff): read lib/home-facts.js accounts/readAccounts, lib/books-needs.js homeAccounts/nothingWaitingFor, lib/books-todo.js yearToDate. Card accounts only: additive figures.nothing_waiting (boolean or null, the Day book boolean); state taken from it (undefined when null, as before). figures is an open object in api-output-shapes.json and the state enum is unchanged, so the closed shape holds; errors unchanged, unknown card still 404, key still 403; the new key has its FIELDS.md row and API-CHANGELOG row. OPEN FOR cb-speed: the accounts card now runs rangeNeedsSafely, the day-close read and one to-do read per load; the registered 4-trip floor was fired on another card, so the accounts card trips are NOT measured here; measure on SIT. Prior: cb-api 2026-11-30 PR#1547 bankfix2 RE-SIGN at 887fd1bbb9f82d15 (diff read: lib/bank-status.js, bank-rec-log.js, books-practice.js, home-facts-bank.js): bank card figures.status is the same statusSlice; lines carry why; route hash unchanged. One status object, money keys integer minor, additive only, errors unchanged, 13 machine columns true. Prior: cb-api 2026-11-28 PR#(firm-connect-1138 api branch, open pending) stage2: re-read for card network (lib/home-facts.js): same closed lines/figures/state shape, owner seat only reads requests, staff reads 0 and no door, unknown card still 404, key 403; route hash unchanged; 13 columns pass RE-SIGN 2026-12-18 PR#1958 68c228a1f (card=accounts): figures.todo_rows is REPLACED by figures.todo, a code \"ask\" | \"none\" (lib/home-waiting todoAskOf: none for the auditor preset and a no-money seat, else ask), and the card no longer says the line \"Nothing waiting\" (the page says it from GET /api/books/todo?count=1); a removed key, breaking in shape, one consumer: web twin PR #1293 (today develop e2e/home-do-first-todo-count and public/app/shell-facts.js read todo_rows), API-CHANGELOG line 2026-12-18 states it, so merge web #1293 with this PR and never api alone; the card keeps its 2-trip budget (the To do read is gone from it); AND figures.nothing_waiting is also removed (commit 9ba81f903: no reader in web; the Day book's own nothing_waiting stays on its own answer), listed in the same changelog line; no other key, gate or status changed.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

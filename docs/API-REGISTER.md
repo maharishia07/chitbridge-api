@@ -1282,7 +1282,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 
 **GET /api/books/todo** · books · cb-accounting · meets standard
 - does: Nothing in -> we read what needs doing in the books and the action for each -> a list of to-do kinds with counts.
-- errors: 2 code(s) [LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 500 · money n (derived)
+- errors: 2 code(s) [LEDGER_OFF, SIGN_IN_FOR_LEDGER] · statuses 401, 403, 404, 422, 500 · money n (derived)
 - effect: offline online-only · round trips 9 (wire 3; share accounts.html 9/16, cap-period.js 9/69) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
 - reads (derived): - · writes (derived): - · callers: accounts.html, cap-period.js · actions: -
 
