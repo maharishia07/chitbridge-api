@@ -11,9 +11,9 @@ const { schemaValidate } = require('../middleware/validate'); // S9: the request
 const { taxSaid, countryWords, faultOf, readFault, taxContract: contract } = require('../lib/tax-contract'); // the contract (each route's operation) and the words of a refusal
 const auth = require('../middleware/auth');
 const moneyReader = (req, res, next) => require('./books').gates.moneyReader(req, res, next); /* M-F-03: the returns are read by the same seats as the TB, P&L and BS (the ONE books-read gate, lib/books-readers); lazy so tax.js loads without books.js */
-const T = require('../lib/tax-lines');
+const taxLines = require('../lib/tax-lines');
 const { rowsPageOf } = require('../lib/tax-ledger-page'); // ACC-291: the page of the ledger's rows (the one pager inside)
-const C = require('../lib/tax-copy');
+const taxCopy = require('../lib/tax-copy');
 const cost = require('../lib/cost'); // RAIL-146g: is this caller a co-assist without can_see_costs
 const costView = require('../lib/cost-view'); // RAIL-146g: the invoice answer for a blind reader
 const ctx = (req) => auth.entityOf(req);
@@ -37,14 +37,30 @@ function checked(route) {
 // @does A chit id in the address (signed-in) -> we read the tax invoice block of the caller's own copy, hiding purchases from a cost-blind assistant -> the invoice, or not found.
 router.get('/invoice/:chit_id', auth, ...checked('GET /invoice/:chit_id'), async (req, res) => {
   try {
-    const me = ctx(req);
-    const hdr = await C.copyOf(req.params.chit_id, me);
-    if (!hdr) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
-    /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is C.invoiceOf, the same as /api/invoice/:id */
-    res.json(await costView.invoiceAnswer(await C.invoiceOf(hdr, me), await cost.isCostBlind(req, me), hdr, me));
+    const shopId = ctx(req);
+    const header = await taxCopy.copyOf(req.params.chit_id, shopId);
+    if (!header) return problem(req, res, { status: 404, code: 'NOT_FOUND', detail: 'Not found', legacy: { error: 'Not found' } });
+    /* RAIL-146g: a cost-blind co-assist reads no purchase invoice (lib/cost-view); M3: the answer is taxCopy.invoiceOf, the same as /api/invoice/:id */
+    res.json(await costView.invoiceAnswer(await taxCopy.invoiceOf(header, shopId), await cost.isCostBlind(req, shopId), header, shopId));
   } catch (err) {
     problem(req, res, readFault(err, req));
   }
+});
+
+/** one ledger row as the tax ledger answer shows it: the chit, its other side and its heads */
+const ledgerRowOf = (item) => ({
+  chit_id: item.chit_id,
+  subject: item.subject,
+  purpose: item.purpose,
+  status: item.status,
+  direction: item.direction,
+  side: item.side,
+  at: item.at,
+  counterparty: item.direction === 'sent' ? item.buyer.LglNm : item.seller.LglNm,
+  counterparty_gstin: item.direction === 'sent' ? item.buyer.Gstin : item.seller.Gstin,
+  heads: item.heads,
+  provisional: item.provisional,
+  unrated: item.unrated
 });
 
 /** GET /api/tax/ledger?month=YYYY-MM — output · ITC · net for my GSTIN in that month, with the rows behind it. */
@@ -52,7 +68,7 @@ router.get('/invoice/:chit_id', auth, ...checked('GET /invoice/:chit_id'), async
 router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
   try {
     const shopId = ctx(req);
-    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await C.ledgerFor(shopId, req.query.month);
+    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await taxCopy.ledgerFor(shopId, req.query.month);
     const paged = rowsPageOf(ledger.rows, req.query); // only the `rows` list is paged: output, itc, net and count above were summed over EVERY row
     res.json({
       month: bounds.month,
@@ -64,26 +80,13 @@ router.get('/ledger', auth, ...checked('GET /ledger'), async (req, res) => {
       net: ledger.net,
       count: ledger.count,
       provisional: ledger.provisional,
-      prior_period: T.priorPeriodOf(ledger), // ACC-224: late bills of an earlier month the books hold in this one, each with its words
-      reversed: T.reversedOf(ledger), // ACC-270: bills reversed this month after an earlier month held them, with words
-      not_in_books: T.notInBooksOf(ledger), ...T.typedKeysOf(ledger), // ACC-270: counter bills the books hold no entry for, with words · IN-NEW-5: typed sales the books hold and this return leaves out (key omitted when none)
-      expense_no_tax: T.expenseNoTaxOf(ledger), // ACC-269: till expenses with no ITC claimed (GST not stated / not in the books), with words
+      prior_period: taxLines.priorPeriodOf(ledger), // ACC-224: late bills of an earlier month the books hold in this one, each with its words
+      reversed: taxLines.reversedOf(ledger), // ACC-270: bills reversed this month after an earlier month held them, with words
+      not_in_books: taxLines.notInBooksOf(ledger), ...taxLines.typedKeysOf(ledger), // ACC-270: counter bills the books hold no entry for, with words · IN-NEW-5: typed sales the books hold and this return leaves out (key omitted when none)
+      expense_no_tax: taxLines.expenseNoTaxOf(ledger), // ACC-269: till expenses with no ITC claimed (GST not stated / not in the books), with words
       dropped: dropped, // ACC-266 C5: copies that could not be read just now — non-empty means the month above is SHORT
       dropped_why: droppedWhy || [], // ACC-302: the words for each (the same words the GSTR 422 shows)
-      rows: paged.rows.map((item) => ({
-        chit_id: item.chit_id,
-        subject: item.subject,
-        purpose: item.purpose,
-        status: item.status,
-        direction: item.direction,
-        side: item.side,
-        at: item.at,
-        counterparty: item.direction === 'sent' ? item.buyer.LglNm : item.seller.LglNm,
-        counterparty_gstin: item.direction === 'sent' ? item.buyer.Gstin : item.seller.Gstin,
-        heads: item.heads,
-        provisional: item.provisional,
-        unrated: item.unrated
-      })),
+      rows: paged.rows.map(ledgerRowOf),
       total: paged.total, page: paged.page, limit: paged.limit, next: paged.next, ...paged.cap, // the rows list says its place: total rows of the month, this page, the page size, the page after (null on the last)
       note: 'Computed from chits on the rail. A copy is frozen when it reaches completed; until then its figures are provisional. Input tax on purchases typed into the books is added from the books. This is not a filing.'
     });
@@ -108,11 +111,11 @@ router.get('/gstr', require('../middleware/books-grant'), auth, moneyReader, ...
   try {
     const form = String(req.query.form || 'gstr1').toLowerCase();
     if (!GSTR_FORMS.includes(form)) return problem(req, res, Object.assign(taxSaid(400, 'BAD_FORM', 'form must be one of: ' + GSTR_FORMS.join(', ') + '.'), { field: 'form' }));
-    const me = ctx(req);
-    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await C.ledgerFor(me, req.query.month, { carriedItc: form === 'gstr3b' });
+    const shopId = ctx(req);
+    const { bounds, me: meParty, ledger, dropped, dropped_why: droppedWhy } = await taxCopy.ledgerFor(shopId, req.query.month, { carriedItc: form === 'gstr3b' });
     /* ACC-266 C5: a return built from a short month is wrong — say so instead of handing out the file */
     if ((dropped || []).length) return problem(req, res, taxSaid(422, 'GSTR_REFUSED', droppedWords(dropped, droppedWhy), { dropped: dropped.slice(0, DROPPED_NAMED) }));
-    const out = form === 'gstr3b' ? T.gstr3b(ledger, meParty, bounds.period) : T.gstr1(ledger, meParty, bounds.period);
+    const out = form === 'gstr3b' ? taxLines.gstr3b(ledger, meParty, bounds.period) : taxLines.gstr1(ledger, meParty, bounds.period);
     /* the engine refuses in words (no 15-character GSTIN on this shop): 422, the shop's facts cannot answer a return */
     if (out.ok === false) return problem(req, res, taxSaid(422, 'GSTR_REFUSED', out.why));
     res.setHeader('Content-Disposition', `attachment; filename="${form}-${bounds.period}.json"`);
@@ -129,8 +132,8 @@ router.get('/gstr', require('../middleware/books-grant'), auth, moneyReader, ...
  *                                         price; seller omitted = this entity; priceIncludesTax omitted = the shop's own setting
  * Global by scheme: GST (state decides intra/inter) or a VAT-type scheme (the border decides domestic/cross) — the line's
  * or the slab's scheme, the parties' Country. */
-const S = require('../lib/services');
-const tax = require('../lib/tax');
+const services = require('../lib/services');
+const taxEngine = require('../lib/tax');
 const regulation = require('../lib/regulation');
 
 /* ⭐ TAX-SRV1 G5: EVERY REFUSAL IS A CODE AND A SENTENCE. A caller branches on `code`, a person reads `message`; the raw error text never
@@ -139,10 +142,10 @@ const regulation = require('../lib/regulation');
 function refuse(req, res, status, code, message, extra) {
   return problem(req, res, taxSaid(status, code, message, extra));
 }
-const nameOf = (l) => '"' + String(l.name || l.item_id || l.code || 'line ' + l.key).slice(0, 60) + '"';
+const nameOf = (line) => '"' + String(line.name || line.item_id || line.code || 'line ' + line.key).slice(0, 60) + '"';
 /** the first malformed line, said — qty above 0, a price that is not negative, a rate 0–100 */
 function badLine(lines) {
-  const first = S.lineRefusal(lines, nameOf, { bound: false }); /* tax/compute keeps its own chit ceiling (ACC-282) */ /* ACC-221 + CAT-305: unreadable figure, qty above 0, price not below 0: the one helper the pricing and offers services share */
+  const first = services.lineRefusal(lines, nameOf, { bound: false }); /* tax/compute keeps its own chit ceiling (ACC-282) */ /* ACC-221 + CAT-305: unreadable figure, qty above 0, price not below 0: the one helper the pricing and offers services share */
   if (first) return first;
   for (const l of lines) {
     if (l.gst_rate != null && (l.gst_rate < 0 || l.gst_rate > 100)) return ['BAD_RATE', 'Line ' + nameOf(l) + ' has a tax rate outside 0–100%.'];
@@ -150,37 +153,93 @@ function badLine(lines) {
   }
   return null;
 }
-/** a true/false flag the caller sent as a word is refused, said (400 BAD_FLAG); true = refused. R6-01: a word is no answer, never tax it as a home sale in silence */
-function flagRefused(req, res, body, said) {
-  const word = said === null ? 'priceIncludesTax' : body.is_export != null && typeof body.is_export !== 'boolean' ? 'is_export' : null;
-  if (word) refuse(req, res, 400, 'BAD_FLAG', word + ' must be true or false.');
-  return !!word;
+/** the flag the caller sent as a word instead of true/false (400 BAD_FLAG), or null. R6-01: a word is no answer, never tax it as a home sale in silence */
+function badFlagWord(body, said) {
+  return said === null ? 'priceIncludesTax' : body.is_export != null && typeof body.is_export !== 'boolean' ? 'is_export' : null;
 }
+
+/** the first refusal of a compute request before any shop is read: [status, code, message] or null */
+function computeInputRefusal(lines, body, said) {
+  if (!lines.length) return [400, 'NO_LINES', 'Send at least one line to compute tax on.'];
+  const malformedLine = badLine(lines);
+  if (malformedLine) return [400, malformedLine[0], malformedLine[1]];
+  const word = badFlagWord(body, said);
+  return word ? [400, 'BAD_FLAG', word + ' must be true or false.'] : null;
+}
+
+/**
+ * the unit price of every line: the caller's own, else the shelf's (and the line takes the shelf's price, name and item id)
+ * → { priced: [{ key, unit_price, source, ... }] } | { refusal: [status, code, message, extra] } for an item the shop does not sell or cannot price
+ */
+function priceLines(lines, shelf) {
+  const priced = [];
+  for (const line of lines) {
+    if (line.listPrice != null) {
+      priced.push({ key: line.key, unit_price: line.listPrice, source: 'caller' });
+      continue;
+    }
+    const product = shelf && shelf.productOf(line);
+    if (!product) return { refusal: [422, 'ITEM_NOT_FOUND', 'Line ' + nameOf(line) + ' names an item this shop does not sell.', { line: line.key }] };
+    const found = services.priceLine(line, product);
+    if (found.unit_price == null) {
+      const [code, words] = services.unpricedSaid(line, product, nameOf);
+      return { refusal: [422, code, words, { line: line.key }] };
+    }
+    line.listPrice = found.unit_price;
+    line.name = line.name || found.name;
+    line.item_id = line.item_id || shelf.idOf(line);
+    priced.push({ key: line.key, unit_price: found.unit_price, source: 'shelf', structure: found.structure, why: found.why || null });
+  }
+  return { priced };
+}
+
+/** the compute answer: the parties as taxed, what was priced, the INV-01 block, its money (by rate), its heads and the pack that ruled */
+function computeAnswer(seller, buyer, made) {
+  const { determined, priced, inclusive, said, regulationStatus } = made;
+  /* no pack = no currency said: never the default pack's INR for a country we do not keep (regulation.lookup would fall back) */
+  const currency = regulationStatus.pack ? taxLines.currencyOf(seller) : null;
+  return {
+    engine: 'chitbridge-tax',
+    version: 1,
+    seller: { Gstin: seller.Gstin, State: seller.State, Country: seller.Country, RegType: seller.RegType },
+    buyer: { Gstin: buyer.Gstin, State: buyer.State, Pos: buyer.Pos, Country: buyer.Country },
+    price_includes_tax: { value: inclusive, source: said !== undefined ? 'caller' : 'shop' },
+    priced,
+    currency,
+    pack: { id: regulationStatus.pack, version: regulationStatus.version, code: regulationStatus.code, why: regulationStatus.why },
+    money: taxEngine.moneyOf(determined, currency),
+    invoice: determined,
+    heads: taxLines.heads(determined)
+  };
+}
+
+/** one rated line as the rate answer shows it: its slab, rates, HSN and where the rate came from */
+const rateLineOf = (item) => ({
+  key: item.key,
+  item_id: item.item_id,
+  code: item.code,
+  name: item.name,
+  gst_rate: item.gst_rate,
+  cess_rate: item.cess_rate,
+  hsn: item.hsn,
+  slab: item.tax_slab_name,
+  source: item.tax_source,
+  scheme: item.tax_scheme
+});
 
 // @does Lines naming items (signed-in, tax scope) -> we look up the tax rate that applies to each, with no quantity or price needed -> the rate per line.
 router.post('/rate', auth, auth.requireScope('tax'), ...checked('POST /rate'), async (req, res) => {
   try {
-    const lines = S.normLines(req.body);
+    const lines = services.normLines(req.body);
     if (!lines.length) return refuse(req, res, 400, 'NO_LINES', 'Send at least one line.');
-    const refused = S.lineRefusal(lines, nameOf, { qtyOptional: true }); /* CTRY-134: the one line guard; a rate lookup takes no quantity or price */
+    const refused = services.lineRefusal(lines, nameOf, { qtyOptional: true }); /* CTRY-134: the one line guard; a rate lookup takes no quantity or price */
     if (refused) return refuse(req, res, 400, refused[0], refused[1]);
-    const sh = await S.shelfOf(auth.entityOf(req));
-    const rated = S.rateLines(lines, sh);
+    const shelf = await services.shelfOf(auth.entityOf(req));
+    const rated = services.rateLines(lines, shelf);
     res.json({
       engine: 'chitbridge-tax',
       version: 1,
-      lines: rated.map((item) => ({
-        key: item.key,
-        item_id: item.item_id,
-        code: item.code,
-        name: item.name,
-        gst_rate: item.gst_rate,
-        cess_rate: item.cess_rate,
-        hsn: item.hsn,
-        slab: item.tax_slab_name,
-        source: item.tax_source,
-        scheme: item.tax_scheme
-      }))
+      lines: rated.map(rateLineOf)
     });
   } catch (e) {
     problem(req, res, faultOf(e, req));
@@ -201,64 +260,32 @@ router.post('/rate', auth, auth.requireScope('tax'), ...checked('POST /rate'), a
 router.post('/compute', auth, auth.requireScope('tax'), ...checked('POST /compute'), async (req, res) => {
   try {
     const body = req.body || {};
-    const lines = S.normLines(body);
-    if (!lines.length) return refuse(req, res, 400, 'NO_LINES', 'Send at least one line to compute tax on.');
-    const malformedLine = badLine(lines);
-    if (malformedLine) return refuse(req, res, 400, malformedLine[0], malformedLine[1]);
-    const said = S.saidInclusive(body);
-    if (flagRefused(req, res, body, said)) return;
+    const lines = services.normLines(body);
+    const said = services.saidInclusive(body);
+    const inputRefusal = computeInputRefusal(lines, body, said);
+    if (inputRefusal) return refuse(req, res, ...inputRefusal);
     const entity_id = auth.entityOf(req);
-    const shop = await S.askedShopOf(entity_id, body); /* ACC-272: a shop that never said its registration is asked (409), not priced at no tax */
-    const seller = S.party(body.seller, shop.party);
+    const shop = await services.askedShopOf(entity_id, body); /* ACC-272: a shop that never said its registration is asked (409), not priced at no tax */
+    const seller = services.party(body.seller, shop.party);
     const regulationStatus = regulation.status(seller.Country);
     if (/^NO_COUNTRY/.test(regulationStatus.code)) return refuse(req, res, 422, regulationStatus.code, countryWords(regulationStatus.code, regulationStatus.why, regulationStatus.country)); /* CTRY-94: a country with no pack is refused in the engine's words, not taxed as India */
     const needShelf = lines.some((item) => item.gst_rate == null || item.listPrice == null);
-    const sh = needShelf ? await S.shelfOf(entity_id) : null;
-    const priced = [];
-    for (const l of lines) {
-      if (l.listPrice != null) {
-        priced.push({ key: l.key, unit_price: l.listPrice, source: 'caller' });
-        continue;
-      }
-      const prod = sh && sh.productOf(l);
-      if (!prod) return refuse(req, res, 422, 'ITEM_NOT_FOUND', 'Line ' + nameOf(l) + ' names an item this shop does not sell.', { line: l.key });
-      const p = S.priceLine(l, prod);
-      if (p.unit_price == null) {
-        const [code, words] = S.unpricedSaid(l, prod, nameOf);
-        return refuse(req, res, 422, code, words, { line: l.key });
-      }
-      l.listPrice = p.unit_price;
-      l.name = l.name || p.name;
-      l.item_id = l.item_id || sh.idOf(l);
-      priced.push({ key: l.key, unit_price: p.unit_price, source: 'shelf', structure: p.structure, why: p.why || null });
-    }
-    const rated = sh ? S.rateLines(lines, sh) : lines;
+    const shelf = needShelf ? await services.shelfOf(entity_id) : null;
+    const pricing = priceLines(lines, shelf);
+    if (pricing.refusal) return refuse(req, res, ...pricing.refusal);
+    const rated = shelf ? services.rateLines(lines, shelf) : lines;
     /* ⭐ BUY1: a walk-in buyer (no country, no place of supply) is taxed inside the shop — tax-lines.walkIn, the ONE rule (computeTax applies it too; the echo below shows what was taxed) */
-    const buyer = T.walkIn(seller, S.party(body.buyer, { RegType: 'regular' })).buyer;
+    const buyer = taxLines.walkIn(seller, services.party(body.buyer, { RegType: 'regular' })).buyer;
     const inclusive = said !== undefined ? said : shop.priceIncludesTax;
-    const det = S.computeTax({
+    const determined = services.computeTax({
       seller,
       buyer,
       lines: rated.map((item) => Object.assign({}, item, { unit_price: item.listPrice })),
       priceIncludesTax: inclusive,
       reverseCharge: !!body.reverseCharge,
-      scheme: body.scheme, isExport: T.exportStatedOf(body) /* R6-01: the ONE reader, as invoiceFor's callers use it */
+      scheme: body.scheme, isExport: taxLines.exportStatedOf(body) /* R6-01: the ONE reader, as invoiceFor's callers use it */
     });
-    /* no pack = no currency said: never the default pack's INR for a country we do not keep (regulation.lookup would fall back) */
-    const currency = regulationStatus.pack ? T.currencyOf(seller) : null;
-    res.json({
-      engine: 'chitbridge-tax',
-      version: 1,
-      seller: { Gstin: seller.Gstin, State: seller.State, Country: seller.Country, RegType: seller.RegType },
-      buyer: { Gstin: buyer.Gstin, State: buyer.State, Pos: buyer.Pos, Country: buyer.Country },
-      price_includes_tax: { value: inclusive, source: said !== undefined ? 'caller' : 'shop' },
-      priced,
-      currency,
-      pack: { id: regulationStatus.pack, version: regulationStatus.version, code: regulationStatus.code, why: regulationStatus.why },
-      money: tax.moneyOf(det, currency),
-      invoice: det,
-      heads: T.heads(det)
-    });
+    res.json(computeAnswer(seller, buyer, { determined, priced: pricing.priced, inclusive, said, regulationStatus }));
   } catch (e) {
     problem(req, res, faultOf(e, req));
   }
