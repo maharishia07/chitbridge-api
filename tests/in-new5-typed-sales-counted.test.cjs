@@ -151,7 +151,7 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   /* the partition is exhaustive and has no overlap (property over the fixtures above) */
   const wanted = [{ head: 'cgst', role: 'output_cgst' }, { head: 'sgst', role: 'output_sgst' }, { head: 'igst', role: 'output_igst' }];
   const all = [].concat(S1, S2, pair, credit, noRate, zero, inter, foreign, bankIncome);
-  const entries = lib.entriesFromRows(all.map((r) => Object.assign({}, r, { minor: Number(r.minor) })), wanted);
+  const entries = lib.entriesFromRows(all.map((r) => Object.assign({}, r, { minor: Number(r.minor) })), wanted, 'INR');
   const part = lib.classify(entries, DEC);
   const ids = [].concat(part.counted, part.netted, part.named).map((e) => e.id);
   ok('counted + netted + named is EVERY entry read, once each', ids.length === entries.length && new Set(ids).size === entries.length, ids.join());
@@ -223,7 +223,7 @@ const ledgerOf = async (rows, opts, month) => { const tc = loadWith(rows, opts);
   for (const [bMonth, bDay, bTotal, large, why] of boundary) {
     const igst = 1000000, net = bTotal - igst;
     const bRows = income('bd', '18', net, 0, 0, igst, { day: bDay });
-    const bEntry = lib.entriesFromRows(bRows.map((r) => Object.assign({}, r, { minor: Number(r.minor) })), wanted)[0];
+    const bEntry = lib.entriesFromRows(bRows.map((r) => Object.assign({}, r, { minor: Number(r.minor) })), wanted, 'INR')[0];
     const bMe = live.led.me, bCtx = { me: bMe, currency: 'INR', month: bMonth };
     const bBuild = (e, b, p) => offrail.typedSaleRow(e, bCtx, b, p);
     const ours = lib.documentsOf([bEntry], Object.assign({ buyers: new Map(), tags: new Map([[String(bEntry.id), { state: '27' }]]), rowOf: bBuild }, bCtx));

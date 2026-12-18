@@ -25,4 +25,12 @@ check('a figure that is not a number refuses with its code, never compares', () 
 const words = (minor) => 'M' + minor;
 check('heads with tax, in order, zero heads left out', () => assert.deepStrictEqual(taxHeadWords({ cgst: 100, sgst: 100, igst: 0, cess: 0 }, words), ['CGST M100', 'SGST M100']));
 check('a head not sent is none, not "undefined"', () => assert.deepStrictEqual(taxHeadWords({ igst: 50 }, words), ['IGST M50']));
+/* batch 4: typed-sales accumulates through addMinor with the shop currency; hand-worked: sales 1000 + 500 = 1500 taxable, cgst 90 + 45 = 135 */
+const Typed = require('../lib/typed-sales');
+const wanted = [{ role: 'cgst_out', head: 'cgst' }];
+const rowsOf = (extra) => [{ entry_id: 'E1', role: 'sales', is_tax: false, minor: 1000, rate: '18' }, { entry_id: 'E1', role: 'sales', is_tax: false, minor: 500, rate: '18' }, { entry_id: 'E1', role: 'cgst_out', is_tax: true, minor: 90, rate: '18' }, { entry_id: 'E1', role: 'cgst_out', is_tax: true, minor: 45, rate: '18' }].concat(extra || []);
+check('typed-sales: 1000 + 500 taxable and 90 + 45 cgst add up through the money door', () => { const [entry] = Typed.entriesFromRows(rowsOf(), wanted, 'INR'); assert.strictEqual(entry.taxable, 1500); assert.strictEqual(entry.heads.cgst, 135); assert.strictEqual(entry.tax, 135); });
+check('typed-sales: entries asked with no currency refuse, never guessed', () => assert.throws(() => Typed.entriesFromRows(rowsOf(), wanted), (error) => !!error.code));
+check('typed-sales: a fractional minor figure is no figure (the entry is named), never added', () => { const [entry] = Typed.entriesFromRows([{ entry_id: 'E2', role: 'sales', is_tax: false, minor: 10.5, rate: '18' }], wanted, 'INR'); assert.strictEqual(entry.noFigure, true); });
+check('typed-sales: the left-out notice figure carries the entries\' own currency sum', () => assert.deepStrictEqual(Typed.figuresOf(Typed.entriesFromRows(rowsOf(), wanted, 'INR')).tax_minor.cgst, 135));
 console.log('\n  ✓ ' + checks + ' passed · ' + checks + ' checks');

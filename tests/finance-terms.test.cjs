@@ -26,10 +26,11 @@ ok('nothing set anywhere → null, from null', r.credit_days.value === null && r
 ok('limit 0 is a limit of "none" in the check', T.limitCheck(0, 5, 5).applies === false);
 
 /* ── the limit check (minor units) ── */
-let c = T.limitCheck(100000, 60000, 40000);
+let c = T.limitCheck(100000, 60000, 40000, 'INR');
 ok('exactly at the limit is not over', c.applies && !c.over && c.after_minor === 100000);
-c = T.limitCheck(100000, 60000, 40001);
+c = T.limitCheck(100000, 60000, 40001, 'INR');
 ok('one paisa past the limit is over', c.over === true && c.after_minor === 100001);
+ok('money-std 1218b4: a limit asked with no currency refuses (MONEY_*), never guessed', (() => { try { T.limitCheck(100000, 60000, 40000); return false; } catch (e) { return !!e.code; } })());
 ok('no limit → never over', T.limitCheck(null, 1e9, 1e9).over === false);
 ok('the refusal sentence names both figures', /1000\.01/.test(T.overSentence(c)) && /1000\.00/.test(T.overSentence(c)) && /owner/i.test(T.overSentence(c)));
 
