@@ -52,7 +52,6 @@ function create() {
       const r = { account_id: id(), entity_id: e, code: a.code, name: a.name, parent_id: a.parent_id || null, is_group: !!a.is_group, nature: a.nature, role: a.role || null,
                   tally_group: a.tally_group || null, sch3_line: a.sch3_line || null, saft_grouping: a.saft_grouping || null, currency: null, active: true, source_code: a.source_code ? String(a.source_code).trim().slice(0, 20) : null, source_tax_code: a.source_tax_code || null };
       T.accounts.push(r); return r.account_id; },
-    async setSourceTaxCode(db, e, account_id, tax) { const a = T.accounts.find((x) => x.entity_id === e && x.account_id === account_id); if (a) a.source_tax_code = String(tax); return !!a; },
     async periods(db, e, fy) { return clone(T.periods.filter((p) => p.entity_id === e && (!fy || p.fiscal_year === fy))).sort((a, b) => a.fiscal_year.localeCompare(b.fiscal_year) || a.period - b.period); },
     async periodFigures(db, e, fy) {
       const m = new Map();
@@ -88,8 +87,7 @@ function create() {
       T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => {
         const ls = T.lines.filter((l) => l.entry_id === h.entry_id);
         if (!ls.some((l) => acct(l).role === outputRole)) return;
-        const hasMoney = ls.some((l) => require('../../lib/cash-roles').MONEY_ROLES.indexOf(acct(l).role) >= 0), unreported = require('../../lib/books-movedin-tax').OUT_OF_BAS; /* b951: the same rule as the SQL */
-        ls.filter((l) => !l.party_id && acct(l).nature === 'income' && (skipRoles || []).indexOf(acct(l).role) < 0 && (hasMoney || unreported.indexOf(acct(l).source_tax_code) < 0)).forEach((l) => { const r = out.get(acct(l).code) || { code: acct(l).code, dr_minor: 0, cr_minor: 0 }; r.dr_minor += Number(l.dr_minor || 0); r.cr_minor += Number(l.cr_minor || 0); out.set(r.code, r); });
+        ls.filter((l) => !l.party_id && acct(l).nature === 'income' && (skipRoles || []).indexOf(acct(l).role) < 0 && (ls.some((m) => require('../../lib/cash-roles').MONEY_ROLES.indexOf(acct(m).role) >= 0) || require('../../lib/books-movedin-tax').OUT_OF_BAS.indexOf(acct(l).source_tax_code) < 0)) /* b951: the same rule as the SQL */.forEach((l) => { const r = out.get(acct(l).code) || { code: acct(l).code, dr_minor: 0, cr_minor: 0 }; r.dr_minor += Number(l.dr_minor || 0); r.cr_minor += Number(l.cr_minor || 0); out.set(r.code, r); });
       });
       return Array.from(out.values());
     },
