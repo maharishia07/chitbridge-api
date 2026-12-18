@@ -8,6 +8,7 @@
  * CALLED BY scripts/guards.cjs.
  * FLOW      stand-in db (require cache: ../db withEntity) → gatherDocument(...) → the parameters of the INSERT into entity_compliance → rungOf on what was stored
  * CARD      21-compliance-attestation-and-trade/functions/readiness
+ * CARD      21-compliance-attestation-and-trade/attestation-and-verification
  *
  *   node tests/sec102-readiness-evidence.test.cjs
  */
@@ -76,6 +77,19 @@ async function storedRef(ref) {
     check('rungOf: the NULL stored after a failed check reads "declared"', rung(null) === 'declared');
     check('rungOf: an owned chit reads "documented"', rung(OWNED_CHIT) === 'documented');
   }
+
+  /* COV-TEST-1219 (card 21 attestation-and-verification, the trust ladder): all four rungs, and an entity's own write can never mint 'verified' or 'attested' (reviewer T1) */
+  check('ladder: registry -> verified', readiness.rungOf({ verification: { method: 'registry' } }) === 'verified');
+  check('ladder: attested -> attested', readiness.rungOf({ verification: { method: 'attested' } }) === 'attested');
+  check('ladder: a bare claim -> declared; a paper reference -> declared', readiness.rungOf({ verification: {} }) === 'declared' && readiness.rungOf({ evidence_ref: 'INV-2026-001', verification: {} }) === 'declared');
+  check('ladder: registry beats a documented chit (the highest rung wins)', readiness.rungOf({ evidence_ref: OWNED_CHIT, verification: { method: 'registry' } }) === 'verified');
+  const stamp = async (who, verification) => { seen.inserts.length = 0; await readiness.gatherDocument(SHOP, { standard_key: 'S', doc_key: 'D', verification, trusted: who }); return JSON.parse(seen.inserts[0][6]); };
+  const untrusted = await stamp(false, { method: 'registry', provider: 'x' });
+  check('T1: an UNTRUSTED write claiming "registry" stores an empty stamp, so it reads declared', Object.keys(untrusted).length === 0 && readiness.rungOf({ evidence_ref: null, verification: untrusted }) === 'declared', untrusted);
+  const trustedStamp = await stamp(true, { method: 'registry', provider: 'x' });
+  check('T1: the TRUSTED /verify path keeps the registry stamp, so it reads verified', trustedStamp.method === 'registry' && readiness.rungOf({ verification: trustedStamp }) === 'verified', trustedStamp);
+  const sameAttested = await stamp(false, { method: 'attested' });
+  check('T1: an untrusted "attested" is dropped too', Object.keys(sameAttested).length === 0, sameAttested);
 
   console.log('\n  ' + checks + ' checks, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);

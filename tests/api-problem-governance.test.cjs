@@ -490,6 +490,13 @@ function checkAnswers(recording) {
   const legacy = JSON.parse(require('fs').readFileSync(path.join(HERE, 'docs', 'contracts', 'api-legacy.json'), 'utf8')).routes;
   const frozen = Object.keys(legacy).filter(MINE).reduce((sum, route) => sum + legacy[route].answers.length, 0);
   check('every refusal recorded before the sweep is replayed against the code: ' + frozen + ' answers, each once, byte for byte', frozen > 60);
+  /* COV-TEST-1219 (card 21 attestation-and-verification): the CONTENT of conformance and reattest, not only their status - a verdict that always said "pass" would still answer 200 */
+  const flagged = recording['POST /api/governance/conformance|conformance-flagged'], passed = recording['POST /api/governance/conformance|conformance-pass'];
+  check('conformance: a chit with no hs_code is FLAGGED and names the missing item and its standard', flagged.body.status === 'flagged' && flagged.body.gaps.length === 1 && flagged.body.gaps[0].missing === 'hs_code' && /exim-policy/.test(flagged.body.gaps[0].standard), flagged.body);
+  check('conformance: a chit that carries the hs_code PASSES with no gaps, and the check stays advisory', passed.body.status === 'pass' && passed.body.gaps.length === 0 && passed.body.advisory === true, passed.body);
+  check('conformance: a standard of another scope (iso-9001, entity) is read and listed but raises no gap for a chit', flagged.body.checked.some((one) => /iso-9001/.test(one.ref) && one.applied === false), flagged.body.checked);
+  const reattested = recording['POST /api/governance/entities/:id/reattest|governed-entity-reattested'];
+  check('reattest: the shop is put under the ACTIVE constitution version and drift is cleared', reattested.body.constitution_version === '1' && reattested.body.drift === false && reattested.body.message === 'Re-attested', reattested.body);
   check('a 500 never says its cause: no answer of any route carries the database text', answers.every((one) => !JSON.stringify(one.body || {}).includes('SELECT secret')));
 }
 
