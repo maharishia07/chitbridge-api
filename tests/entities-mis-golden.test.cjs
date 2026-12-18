@@ -97,7 +97,13 @@ const REQUESTS = [
   let checks = 0;
   for (const [name, platform] of Object.entries(PLATFORMS)) {
     Object.assign(world, { population: [], isTest: false, standing: false, supFnMissing: false, countsRefused: false }, platform);
-    for (const query of REQUESTS) recorded[name + ' ' + JSON.stringify(query)] = await ask(ROOT, query);
+    for (const query of REQUESTS) {
+      const given = await ask(ROOT, query);
+      assert.strictEqual(given.status, 200, name + ' ' + JSON.stringify(query) + ' is answered');
+      assert.strictEqual(given.body.rows.length, 3, 'with its three rows');
+      recorded[name + ' ' + JSON.stringify(query)] = given;
+      checks += 2;
+    }
   }
   Object.assign(world, { population: [], isTest: false, standing: false, supFnMissing: false, countsRefused: false });
   const stranger = await ask('11111111-1111-4111-8111-111111111111', {});
