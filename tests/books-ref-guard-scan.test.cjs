@@ -54,7 +54,7 @@ const found = periodFindings(periodText);
 ok('postOwn guards by default (natural opts out)', found.defaultGuarded);
 ok('only the natural-key doors opt out of the guard', JSON.stringify(found.naturalIn.sort()) === JSON.stringify(NATURAL.slice().sort()), 'natural: ' + found.naturalIn.join(', '));
 ok('mutation: a postOwn that does not guard is reported', !periodFindings(periodText.replace("natural ? undefined : require('./books-event-guard').guardOf(entity, posting)", 'undefined')).defaultGuarded);
-const doors = routeBlocks(routesText).filter((b) => /^route\(/.test(b.text) || /P\(\)\./.test(b.text)).map((b) => (b.text.match(/P\(\)\.(\w+)/) || [])[1]).filter(Boolean);
+const doors = routeBlocks(routesText).filter((b) => /^route\(/.test(b.text) || /Period\(\)\./.test(b.text)).map((b) => (b.text.match(/Period\(\)\.(\w+)/) || [])[1]).filter(Boolean);
 ok('the route( doors reach lib/books-period.js (loans, assets, accruals, closing stock, contra among them)', ['takeLoan', 'loanEmi', 'addAsset', 'accrue', 'closingStock', 'contra'].every((f) => doors.includes(f) && periodText.includes('function ' + f + '(')), doors.join(','));
 console.log('\n' + (fail ? '  FAILED ' + fail : '  ' + pass + ' passed') + ' · ' + (pass + fail) + ' checks\n');
 process.exitCode = fail ? 1 : 0;

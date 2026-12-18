@@ -4,7 +4,7 @@
   "covers": ["stmt.tb.account_net"],
   "owner": "lib/books-closing.js",
   "owner_fn": "closingOf",
-  "allowed_elsewhere": ["lib/books-store.js", "lib/books-daybook.js", "routes/books.js"],
+  "allowed_elsewhere": ["lib/books-store.js", "lib/books-daybook.js", "lib/books-ledger-read.js"],
   "forbidden": ["pageSums"],
-  "decided": "2026-11-28 batch 1141 (Athi: unify, do not build). routes/books.js keeps pageSums for the page's cursor sums (before_dr/before_cr, totals) and hands the whole-range sums to closingOf; the Day book's own totals stay in books-daybook.js. The trial balance (engine rows, all accounts at once) stays the TB view; the bank sign-off check no longer reads it for a single account."
+  "decided": "2026-11-28 batch 1141 (Athi: unify, do not build). lib/books-ledger-read.js (the Ledger read lifted out of routes/books.js, 18 Dec) keeps pageSums for the page's cursor sums (before_dr/before_cr, totals) and hands the whole-range sums to closingOf; the Day book's own totals stay in books-daybook.js. The trial balance (engine rows, all accounts at once) stays the TB view; the bank sign-off check no longer reads it for a single account."
 }

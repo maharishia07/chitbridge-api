@@ -85,7 +85,7 @@ const fresh = (over) => Object.assign({}, MJ6, over || {});
   await ok('ONE shape for both vias; the Day book and the ledger ask the one reader before the evidence is attached', () => {
     assert.deepStrictEqual(ref.postedLinkOf('ev:expense:bank:a1b2c3d4e5f60718293a4b5c-6'), { via: 'posted', file_name: null, line_no: 6, date: null, how: null, account_code: null });
     assert.strictEqual(ref.postedLinkOf('walkin:t1:2026-10-01'), null);
-    const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
+    const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-ledger-read.js'), 'utf8'); /* the Day book in the route, the ledger in its steps */
     assert.strictEqual((route.match(/bank-rec-log'\)\.(acceptedLinksIn|ledgerItems)\(/g) || []).length, 2, 'Day book + ledger, the one reader (bank-rec-log owns bank_rec_log)');
     assert.ok(!/bank-accepted-link/.test(route), 'no second reader module');
     assert.ok(/acceptedLinksIn\((?:h|handle), e, entries\);[^]*?Evidence\.attach\((?:h|handle), entries/.test(route));

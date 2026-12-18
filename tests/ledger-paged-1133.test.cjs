@@ -38,7 +38,7 @@ check('a size past the server maximum is clamped to 500; a smaller one is kept',
   assert.strictEqual(D.pageQ({ limit: '50' }).limit, 50);
 });
 check('the ledger route still reads its page through pageQ (undo the lib fix and pageQ answers null again)', () => {
-  assert.ok(/pg = pageQ\(req\.query\)/.test(ledger));
+  assert.ok(/pg = pageQ\(req\.query\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-ledger-read.js'), 'utf8')));
 });
 console.log(pass + ' passed, ' + fail + ' failed');
 if (fail) process.exitCode = 1;
