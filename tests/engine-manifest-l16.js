@@ -93,6 +93,7 @@ const INFRA = [
   'ctp-guards.js',
   'definitions-guards.js',
   'entities-me.js',
+  'entities-mis.js', /* the platform report GET /mis in sections (population, aggregates, filters, rows, counts, answer), lifted out of routes/entities.js: reads and returns the answer, no rule of its own */
   'entities-prefs.js',
   'folders-reads.js',
   'governance-plan.js',
