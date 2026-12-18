@@ -8976,6 +8976,7 @@
    },
    "reads": [
     "cb_attachment",
+    "chit_header",
     "journal_entry"
    ],
    "writes": [],
@@ -9065,7 +9066,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -10426,7 +10427,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler body lifted to lib/books-ledger-read (askedOf + readLedger): same order (to, from, pageQ, party by UUID test of textOf trim:false), same statement order inside the one withEntity (accounts, ledgerOf, taxRoles, entryPage/pageSums/entryLines, linesOf, closing, narration, evidence, marks, parties-check, return_reading, chart_account, paging), same 404 NOT_FOUND \"No such ledger.\"; gates auth, moneyReader, on unchanged); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler body lifted to lib/books-ledger-read (askedOf + readLedger): same order (to, from, pageQ, party by UUID test of textOf trim:false), same statement order inside the one withEntity (accounts, ledgerOf, taxRoles, entryPage/pageSums/entryLines, linesOf, closing, narration, evidence, marks, parties-check, return_reading, chart_account, paging), same 404 NOT_FOUND \"No such ledger.\"; gates auth, moneyReader, on unchanged); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11109,7 +11110,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 641,
-   "hash": "241c48d55dabb89f",
+   "hash": "acff9bc9dc0d719a",
    "does": "A period word in -> we read sales, profit, owed, owing and cash ahead once, each by its own page's rule -> the overview for this reader.",
    "errors": {
     "count": 1,
@@ -11214,7 +11215,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1217) 2026-12-17 PR#1902 76b9c46b2 stage2 re-sign: diff origin/develop...76b9c46b2 read; hash parts dumped at base and head: only the books contract text moved (chain+op: the X-Books-For/X-Books-Role header parameters on every books operation, X-Books-Store and a declared 409 STORE_MISMATCH on writes only; lib/contract-kit.js writeStatuses/headers, lib/books-contract.js, gate addsStatuses [409] in middleware/books-grant.js frontOf); handlers unchanged except the four books-actions doors signed earlier; 13/13 columns true; 409 declared on all 63 writes and on no read (GET packs/:id/file keeps its own inline 409); validator reads path and query only so the header parameters add no new refusal; one fixed sentence in the register; raw-error-text 0. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged but the answer grew by one key, books_through (YYYY-MM-DD or null: lib/books-reach.newestEntryDay, the newest posted entry day, opening balances left out), read inside the same withEntity transaction (one extra statement, no extra round trip: trip budget stays 2, wire ceiling 12); declared in lib/books-contract.js typed string or null, outside the required list so an older reader is unaffected; FIELDS.md row present; every other key, gate, status and problem() code unchanged; register 725 of 725 meet with no moved hash. RE-SIGN 2026-12-18 PR#1951 38d35e67a: the hash moved 241c48d55dabb89f to acff9bc9dc0d719a only because the output schema in docs/contracts/api-output-shapes.json now lists books_through typed string or null (and web-api.json carries the example \"2027-04-10\"); that is the key signed above, the handler and gates are unchanged, no other key moved.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -11743,7 +11744,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -56113,7 +56114,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler body rename only; the chunk differs because paymentExtras/recordPaymentIn/billMoneySteps (lifted from POST /payments) sit after it); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: handler diff read by hand (handler body rename only; the chunk differs because paymentExtras/recordPaymentIn/billMoneySteps (lifted from POST /payments) sit after it); same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register. RE-SIGN 2026-12-18 PR#1951 84d123b96: hash unchanged; each evidence row of this answer may now carry evidence.doc_held (boolean, present only when true, never false: lib/books-evidence heldMark; the entry is posted from a bill the product holds, lib/chit-document, so the chip says held, not No file). Rows are open (array items, like evidence.bank_line), so no contract entry or fixture is needed and an older reader ignores the key; optional boolean in FIELDS.md (the row names daybook only; the same evidence object is served on ledger lines and party-bill rows, so the row should say Day book / ledger / bills evidence); one extra chit_header read inside the existing transaction and only when a row has a held-event entry with no file, so no new round trip; no other key, gate, status or problem() code changed; register 725 of 725 meet.",
     "lifecycle": "stable"
    },
    "status": "meets standard",

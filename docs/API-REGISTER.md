@@ -1128,7 +1128,7 @@ One card per route. `does` is written by hand above the route (`@does`); reads, 
 - does: A date range and page in -> we read every journal entry posted in those days with its lines and the bill behind it -> a page of day-book entries.
 - errors: 1 code(s) [LEDGER_OFF] · statuses 401, 403, 404, 422, 500 · money y (derived)
 - effect: offline online-only · round trips 2 (wire 3; share books-grant-api.js 2/15, cap-books.js 2/43) · p50/p95 ms, bytes out, slow 3G: not measured (SPD-29)
-- reads (derived): cb_attachment, journal_entry · writes (derived): - · callers: books-grant-api.js, cap-books.js · actions: -
+- reads (derived): cb_attachment, chit_header, journal_entry · writes (derived): - · callers: books-grant-api.js, cap-books.js · actions: -
 
 **GET /api/books/depreciation/schedule** · books · cb-accounting · meets standard
 - does: A financial year and a day in -> we work out each asset's depreciation to that day and what is still to post -> the schedule, nothing posted (owner only).
