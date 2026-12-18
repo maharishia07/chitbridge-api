@@ -98,6 +98,7 @@ const INFRA = [
   'governance-plan.js',
   'home-facts-bank.js',
   'home-facts-finance.js',
+  'crm-rows.js', /* the CRM party read (both list statements), split out of crm.js: reads and returns rows, no rule of its own */
   'integrations-fit.js',
   'network-design-stores.js',
   'products-list-adopt.js',
