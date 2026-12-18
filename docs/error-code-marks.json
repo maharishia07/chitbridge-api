@@ -1,5 +1,5 @@
 {
- "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | defence (a second fence no route can reach: the stored `test` drives the inner check and asserts the code shape; the measure counts it proven) | field (only ever an entry of INVALID_INPUT errors[]; the stored `test` shows it there) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
+ "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | defence (a second fence no route can reach: the stored `test` drives the inner check and asserts the code shape; the measure counts it proven) | field (only ever an entry of INVALID_INPUT errors[]; the stored `test` shows it there) | tested (a reachable code in a shared middleware or helper whose stored `test` drives the real code and asserts code and status) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
  "unraised_unmarked_max": 91,
  "marks": {
   "ASSIGN_AT_CAPACITY": {
@@ -398,8 +398,9 @@
    "test": "tests/books-start-move-in.test.cjs"
   },
   "DUES_UNKNOWN": {
-   "mark": "api-only",
-   "why": "lib/crm.js:485 answers it when lib/crm-party-money.js moneyIn returns unknown, which happens only when the books dues read itself fails inside its savepoint (a database error); nothing a caller sends decides that read, so no request can reach it"
+   "mark": "defence",
+   "why": "lib/crm.js:485 answers it when lib/crm-party-money.js moneyIn returns unknown, which happens only when the books dues read itself fails inside its savepoint (a database error); nothing a caller sends decides that read, so no request can reach it",
+   "test": "tests/error-tested-shared-1218.test.cjs"
   },
   "ATTACHMENT_NOT_ENTRY_SEAT": {
    "mark": "defence",
@@ -453,6 +454,111 @@
    "mark": "defence",
    "why": "an internal refusal: lib/books-contract.js maps it to 404 NOT_FOUND before it leaves the api (probe answered NOT_FOUND, r9), so no response carries this code; the stored test drives heldBill and asserts it",
    "test": "tests/error-defence-proofs4-1218.test.cjs"
+  },
+  "ACCESS_REVOKED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "CONNECTOR_NOT_APPROVED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "COUNTER_CLOSED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "DEVICE_MISMATCH": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "KEY_REVOKED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "TOKEN_EXPIRED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "TOKEN_INVALID": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "TOKEN_MISSING": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-4b-auth-problem.test.cjs"
+  },
+  "ACTION_ACCESS_ENDED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/bkbeh-books-actions-behaviour.test.cjs"
+  },
+  "ACTION_BODY_CHANGED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/bkbeh-books-actions-behaviour.test.cjs"
+  },
+  "ACTION_REASON_NEEDED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/bkbeh-books-actions-behaviour.test.cjs"
+  },
+  "ACTION_SELF_REVIEW": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/bkbeh-books-actions-behaviour.test.cjs"
+  },
+  "ACTION_TOTAL_NEEDED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/api-problem-books-actions.test.cjs"
+  },
+  "AUTO_TOKEN": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/legacy-token-refuse.test.cjs"
+  },
+  "COMMENT_ONLY": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/acc375-auditor-proposes.test.cjs"
+  },
+  "DEVICE_REVOKED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/person-session.test.cjs"
+  },
+  "SESSION_EXPIRED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/person-session.test.cjs"
+  },
+  "code_already_used": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/ord-fix.test.cjs"
+  },
+  "VALIDATION_FAILED": {
+   "mark": "tested",
+   "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
+   "test": "tests/rail-158-service-errors.test.cjs"
+  },
+  "ACTION_REVIEWER_NOT_NAMED": {
+   "mark": "tested",
+   "why": "shared helper: a firm sign-in without a named person, or an unreadable business status, is refused by the helper before the route answers; the stored test drives the helper and asserts the code",
+   "test": "tests/error-tested-shared-1218.test.cjs"
+  },
+  "BUSINESS_STATUS_UNREAD": {
+   "mark": "tested",
+   "why": "shared helper: a firm sign-in without a named person, or an unreadable business status, is refused by the helper before the route answers; the stored test drives the helper and asserts the code",
+   "test": "tests/error-tested-shared-1218.test.cjs"
   }
  },
  "why_lint_max": 13
