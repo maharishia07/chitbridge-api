@@ -13,7 +13,6 @@
   "lib/bill-privacy.js": 1,
   "lib/bill-steps.js": 1,
   "lib/books-action.js": 2,
-  "lib/books-balance-rows.js": 2,
   "lib/books-bill-bands.js": 1,
   "lib/books-cash-docs.js": 1,
   "lib/books-cash-negative.js": 1,
@@ -24,7 +23,6 @@
   "lib/books-dues.js": 1,
   "lib/books-engines.js": 4,
   "lib/books-event-guard.js": 1,
-  "lib/books-evidence.js": 2,
   "lib/books-grant.js": 1,
   "lib/books-hooks.js": 11,
   "lib/books-keyed-sum.js": 1,
@@ -59,7 +57,6 @@
   "lib/cost-write.js": 5,
   "lib/cost.js": 3,
   "lib/credit-cap.js": 1,
-  "lib/crm-timeline-ledger.js": 2,
   "lib/csv-preflight.js": 3,
   "lib/deliverline.js": 2,
   "lib/dep-method-backfill.js": 3,
@@ -80,6 +77,7 @@
   "lib/line-total.js": 1,
   "lib/measure.js": 5,
   "lib/money-words.js": 1,
+  "lib/move-in-assumed-links.js": 1,
   "lib/move-in-ledger.js": 1,
   "lib/move-in-pay-links.js": 7,
   "lib/move-in-proof.js": 4,
@@ -309,7 +307,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 389,
+ "total": 384,
  "total_notmoney": 343,
  "total_copy": 766
 }
