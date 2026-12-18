@@ -1537,6 +1537,25 @@ router.post('/cheques/:id/status', auth, editor, on, ...checked('POST /cheques/:
  * disputed / undisputed and no `held`; a screen paints these words, never its own)
  */
 const STATUS_WORDS = require('../lib/books-payables').STATUS_WORDS;
+/** the party_status event of a dispute (or its release): which bill, which side, the words, the shop's money and who */
+function disputeEvent(req, id, body, status) {
+  return {
+    type: 'party_status',
+    party: id,
+    side: body.side === 'supplier' ? 'supplier' : 'customer',
+    against_ref: String(body.against_ref),
+    status,
+    note: body.note ? String(body.note).slice(0, 300) : null,
+    currency: curOf(req),
+    by: byOf(req)
+  };
+}
+/** the answer of a dispute: the status the books wrote and its words, which ride only on a status they wrote */
+function disputeAnswer(posted, body, status) {
+const said = posted.ok && !posted.off ? { words: STATUS_WORDS[status], against_ref: String(posted.against_ref || body.against_ref) } : {}; /* the words ride only on a status the books wrote */
+  return { ok: posted.ok, off: posted.off, status: posted.status, words: said.words, against_ref: said.against_ref };
+}
+
 /**
  * POST /parties/:id/dispute { against_ref, disputed: true|false, side, note } → { ok, status: disputed|undisputed, words, against_ref }
  * — a disputed bill cannot take a payment (C4); Payables and cash-flow leave it out until it is released
@@ -1549,18 +1568,8 @@ router.post('/parties/:id/dispute', auth, editor, on, ...checked('POST /parties/
       body = req.body || {};
     if (!UUID.test(id) || !body.against_ref) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Which bill?', 'Which bill?');
     const status = body.disputed === false ? 'undisputed' : 'disputed';
-    const posted = await B.postEntry(null, e, {
-      type: 'party_status',
-      party: id,
-      side: body.side === 'supplier' ? 'supplier' : 'customer',
-      against_ref: String(body.against_ref),
-      status,
-      note: body.note ? String(body.note).slice(0, 300) : null,
-      currency: curOf(req),
-      by: byOf(req)
-    });
-    const said = posted.ok && !posted.off ? { words: STATUS_WORDS[status], against_ref: String(posted.against_ref || body.against_ref) } : {}; /* the words ride only on a status the books wrote */
-    res.json({ ok: posted.ok, off: posted.off, status: posted.status, words: said.words, against_ref: said.against_ref });
+    const posted = await B.postEntry(null, e, disputeEvent(req, id, body, status));
+    res.json(disputeAnswer(posted, body, status));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
@@ -1651,6 +1660,24 @@ router.post('/entries/:id/reverse', auth, ownerOrAccountant, on, ...checked('POS
     problem(req, res, refusalOf(err, req));
   }
 });
+/** the write_off event: the owner's, the amount in the shop's money, the day, the bill named and the refs that make a second press one entry */
+function writeOffEvent(req, body, party, ref, writeOffMinor) {
+  return {
+    type: 'write_off',
+    owner: true,
+    party,
+    amount: cashflow().fromMinor(writeOffMinor, curOf(req)) /* ACC-179: was / 100 — a ¥500 write-off posted ¥5 */,
+    reason: body.reason,
+    currency: curOf(req),
+    strict_date: true,
+    date: dateQ(body.date, today(req)),
+    against_ref: body.against_ref ? String(body.against_ref) : null,
+    source_ref: ref ? 'wo:' + ref : null,
+    doc_ref: 'wo:' + party + ':' + (ref || CLOCK.nowMs()),
+    by: byOf(req)
+  };
+}
+
 // @does A customer and an amount in -> we post a bad-debt write-off once per client_ref -> the entry (owner only).
 router.post('/write-off', auth, owner, on, ...checked('POST /write-off'), async (req, res) => {
   try {
@@ -1663,20 +1690,7 @@ router.post('/write-off', auth, owner, on, ...checked('POST /write-off'), async 
     const writeOffMinor = minorOf(body, curOf(req)); /* a plain 400 "How much?" when it is not a whole number above nothing (the write-off posts nothing for 0 either) */
     if (!(writeOffMinor > 0)) return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'How much?', 'How much?'); /* AX-F-08: 0 is the same question as -5 and "abc", not ledger words */
     const entity = ctx(req);
-    const writeOff = {
-      type: 'write_off',
-      owner: true,
-      party,
-      amount: cashflow().fromMinor(writeOffMinor, curOf(req)) /* ACC-179: was / 100 — a ¥500 write-off posted ¥5 */,
-      reason: body.reason,
-      currency: curOf(req),
-      strict_date: true,
-      date: dateQ(body.date, today(req)),
-      against_ref: body.against_ref ? String(body.against_ref) : null,
-      source_ref: ref ? 'wo:' + ref : null,
-      doc_ref: 'wo:' + party + ':' + (ref || CLOCK.nowMs()),
-      by: byOf(req)
-    };
+    const writeOff = writeOffEvent(req, body, party, ref, writeOffMinor);
     const found = await require('../lib/books-bad-debt').adjusted(entity, writeOff), out = await B.postEntry(null, entity, found.event, require('../lib/books-event-guard').guardOf(entity, found.event)); /* ACC-418: the invoice's own GST (adjusted); AX-F-02: a reused ref with another amount is 409 EVENT_REF_REUSED */
     res.json({ ok: out.ok, off: out.off, duplicate: out.duplicate, entry_id: out.entry_id, entry_no: out.entry_no, posting_date: out.posting_date, doc_date: out.doc_date, moved: out.moved, lines: out.lines, items: out.items, note: [out.note, found.note].filter(Boolean).join(' ') || out.note });
   } catch (err) {
@@ -2055,26 +2069,31 @@ router.post('/year/:fy/reopen', auth, owner, on, ...checked('POST /year/:fy/reop
     res.json({ ok: year.ok, fiscal_year: year.fiscal_year, reopened: year.reopened });
   } catch (err) { problem(req, res, refusalOf(err, req)); }
 });
+/** the year's status answer: closed or not (with the closed year's evidence), what a close would refuse or warn, the months and the next step */
+function yearStatusAnswer(req, yearState, closedEvent) {
+  return {
+    fiscal_year: yearState.fiscal_year,
+    closed: yearState.closed,
+    ...(yearState.closed ? { closed_with: require('../lib/books-year-past').closedWith(closedEvent, yearState.rows, yearState.carry, req.reads_money, curOf(req)) } : {}), /* YE-F-06: the closed year's evidence */ returns_lodged: yearState.returns_lodged === true, reclosing: yearState.reclosing === true && !yearState.closed,
+    can_close: yearState.can_close && !yearState.closed, can_close_if_lodged: yearState.can_close_if_lodged && !yearState.closed,
+    refusals: yearState.closed ? [] : yearState.refusals,
+    warnings: yearState.closed ? [] : yearState.warnings || [],
+    months: yearState.months, ...(yearState.handled_outside ? { handled_outside: yearState.handled_outside } : {}), /* MOVEIN-PAST-YEAR-2: the one sentence why */
+    next: yearState.next
+  };
+}
+
 /** GET /year/:fy/status → { fiscal_year, closed, closed_with? { at, by, by_name, how, profit_minor? } (a closed year's evidence), can_close, can_close_if_lodged, reclosing, refusals, warnings, months, next } — what a close would say, nothing written */
 // @does A financial year in -> we read what a close would say, writing nothing -> closed, can_close, the refusals and the months.
 router.get('/year/:fy/status', auth, moneyReader, on, ...checked('GET /year/:fy/status'), async (req, res) => {
   try {
     if (!/^\d{4}(-\d{2})?$/.test(req.params.fy)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const e = ctx(req);
-    const { st, closedEvent } = await withEntity(e, async (h) => {
-      const state = await B.yearState(h, e, req.params.fy, { warn: true, req });
-      return { st: state, closedEvent: state.closed ? await S.yearCloseEvent(h, e, state.fiscal_year) : null };
+    const { yearState, closedEvent } = await withEntity(e, async (handle) => {
+      const state = await B.yearState(handle, e, req.params.fy, { warn: true, req });
+      return { yearState: state, closedEvent: state.closed ? await S.yearCloseEvent(handle, e, state.fiscal_year) : null };
     });
-    res.json({
-      fiscal_year: st.fiscal_year,
-      closed: st.closed,
-      ...(st.closed ? { closed_with: require('../lib/books-year-past').closedWith(closedEvent, st.rows, st.carry, req.reads_money, curOf(req)) } : {}), /* YE-F-06: the closed year's evidence */ returns_lodged: st.returns_lodged === true, reclosing: st.reclosing === true && !st.closed,
-      can_close: st.can_close && !st.closed, can_close_if_lodged: st.can_close_if_lodged && !st.closed,
-      refusals: st.closed ? [] : st.refusals,
-      warnings: st.closed ? [] : st.warnings || [],
-      months: st.months, ...(st.handled_outside ? { handled_outside: st.handled_outside } : {}), /* MOVEIN-PAST-YEAR-2: the one sentence why */
-      next: st.next
-    });
+    res.json(yearStatusAnswer(req, yearState, closedEvent));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
   }
