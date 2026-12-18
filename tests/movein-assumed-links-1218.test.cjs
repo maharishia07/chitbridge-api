@@ -38,8 +38,14 @@ eq(shown, [
 ], 'each receipt to its invoices by the rule that fits it first');
 eq([plan.payments, plan.onAccount.map((row) => [row.ref, row.minor]), plan.reversed], [5, [['Z1', 25000]], 1], '5 receipts linked, the one larger than what is open stays on account, 1 reversal undone');
 eq(plan.links.some((link) => link.credit_ref === 'P1'), false, 'the reversed receipt P1 leaves no link (else G1 counts it twice)');
+eq(plan.settled.map((row) => [row.credit_ref, row.against_ref, row.amount_minor, row.rule]), [['P1', 'U1', 60000, 'u']], 'the reversed receipt is set against the entry that reversed it, so no note says it waits for an invoice');
 eq(plan.links.filter((link) => link.credit_ref === 'R1' || link.credit_ref === 'R2').reduce((sum, link) => sum + link.amount_minor, 0), 60000, 'linked amounts add to the receipts (200.00 + 400.00), integer cents');
 eq(Assumed.planAssumed([]).links, [], 'nothing to do');
+
+/* a receipt entered, reversed and entered again ON THE SAME DAY (xero3 2026-03-10, 8,103.48): read in the order the books were written, the second one links; read receipts-before-reversals it would not */
+const sameDay = Assumed.planAssumed([ev('inv', 'S', 'S1', '2026-03-01', 810348), ev('pay', 'S', 'SP1', '2026-03-10', 810348), ev('unpay', 'S', 'SU1', '2026-03-10', 810348), ev('pay', 'S', 'SP2', '2026-03-10', 810348)], 'AUD');
+eq(sameDay.settled.map((row) => [row.credit_ref, row.against_ref]), [['SP1', 'SU1']], 'the first receipt is settled against its reversal');
+eq(sameDay.links.map((link) => [link.credit_ref, link.against_ref, link.amount_minor, link.rule]), [['SP2', 'S1', 810348, 'a']], 'the re-entered receipt pays the invoice; the reversed one leaves no link');
 
 /* what a row of the debtors control is: from its sign and the ledgers its journal touched, never from a word */
 const row = (over) => Object.assign({ ref_kind: 'bill', kind: 'debit_note', amount_minor: 100, dr_asset: false, cr_asset: false, has_income: true }, over);
