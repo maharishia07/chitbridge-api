@@ -32,4 +32,4 @@ assert.ok(!/relation|ledger_lines/.test(unknown.why), 'C: no SQL words: ' + unkn
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'move-in-ledger.js'), 'utf8');
 assert.ok(/heldWhy\(error\)/.test(source) && !/String\(error\.message \|\| error\)/.test(source), 'D: the apply loop reads heldWhy'); n++;
-console.log('movein-held-reason-1218: ' + n + ' checks passed');
+console.log(n + ' passed, 0 failed');
