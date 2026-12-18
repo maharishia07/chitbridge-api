@@ -185,8 +185,7 @@ const codes = (r) => (r.body.warnings || []).map((w) => w.code).sort();
     ok('recordPayment settles the bills on the handle it was given (settleBills(h, …)); it opens no transaction of its own', /settleBills\(handle, entity, row, stored\.payment_id\)/.test(recP) && !/withEntity/.test(recP));
     const rsrc = fs.readFileSync(path.join(H.API, 'routes', 'books.js'), 'utf8');
     const route = rsrc.slice(routeAt(rsrc, 'post', '/payments'), routeAt(rsrc, 'post', '/payments/:id/propose'));
-    const txAt = rsrc.indexOf('async function recordPaymentIn(');
-    const tx = rsrc.slice(txAt, rsrc.indexOf('return rec;', txAt)); /* the transaction's steps sit in recordPaymentIn, beside the route (readability split) */
+    const tx = rsrc.slice(rsrc.indexOf('async function recordPaymentIn('), rsrc.indexOf('return rec;', rsrc.indexOf('async function recordPaymentIn('))); /* the transaction's steps sit in recordPaymentIn (readability split) */
     ok('the route records (warn: the duplicate rule, asked inside recordPayment AFTER its gates) and reads the outcome inside ONE withEntity',
       /BooksLib\.recordPayment\(handle, e,[\s\S]*?warn: \{ acknowledge: ack/.test(tx) && /(BooksLib\.paymentOutcome|outcomeFor)\(\s*handle,\s*e,/.test(tx) && !/withEntity/.test(tx.slice(10))
       && recP.indexOf('booksStore.partyOn(handle, entity') < recP.indexOf('askDuplicateRule(handle, entity, payment)') && recP.indexOf('askDuplicateRule(handle, entity, payment)') < recP.indexOf('booksStore.insertPayment(handle, entity') && /duplicateWarnings\(\s*handle,\s*entity/.test(duplicateRule) && duplicateRule.indexOf('booksStore.lockParty') < duplicateRule.indexOf('proposeFor(handle'));

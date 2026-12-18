@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @guard
 /**
  * books-route-reads.test.cjs — the three read steps lifted out of routes/books.js (ledger, party statement, balance sheet): unit, refusal and fail closed
  *
