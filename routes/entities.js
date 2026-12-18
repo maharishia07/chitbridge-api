@@ -418,7 +418,7 @@ router.get('/sides', auth, async (req, res) => {
 router.get('/me', auth, ...checked('GET /me'), async (req, res) => {
   try {
     const answer = await entitiesMeRead.readMe(req);
-    if (answer.refusal) return problem(req, res, answer.refusal);
+    if (answer.refusal) return problem(req, res, { status: 404, ...answer.refusal }); /* the caller is unknown */
     res.json(answer.body);
   } catch (err) {
     console.error('Profile error:', err.message);
@@ -1198,8 +1198,9 @@ router.post('/populations', auth, rootGate, ...checked('POST /populations'), asy
 // @does Platform operators only -> we total businesses across the platform by class and population, refusing everyone else outright -> the cross-business MIS report.
 router.get('/mis', auth, ...checked('GET /mis'), async (req, res) => {
   try {
-    const refusal = entitiesMis.gateRefusal(auth.entityOf(req));
-    if (refusal) return problem(req, res, refusal);
+    const gate = entitiesMis.gateOf(auth.entityOf(req));
+    if (gate === 'no-root') return problem(req, res, { status: 404, ...contract.words.misNoRoot() });
+    if (gate === 'not-root') return problem(req, res, { status: 403, ...contract.words.misNotRoot() });
     res.json(await entitiesMis.buildReport(req.query, req.id));
   } catch (err) {
     problem(req, res, failed(err, req, 'Could not build the report'));
@@ -1262,16 +1263,14 @@ async function readEnvelope(shopId) {
 }
 
 /** the answer: the plan, its quotas as states, the envelope and the standing note that nothing gates on it */
-function entitlementsAnswer(row, quotas, envelope, plans) {
-  const code = row.plan || plans.DEFAULT_PLAN;
-  const plan = plans.plan(code);
+function entitlementsAnswer(code, plan, row, quotas, envelope) {
   return {
     plan: code,
     name: plan.name,
     sellable: plan.sellable !== false,
     limited: plan.limited !== false,
     features: plan.features,
-    quotas: quotas(code),
+    quotas,
     vertical: row.vertical || 'general',
     entity_kind: row.entity_kind || null,
     envelope,
@@ -1289,8 +1288,11 @@ router.get('/entitlements', auth, async (req, res) => {
     const shopId = auth.entityOf(req);
     const plans = require('../lib/plans');
     const row = await readEntitlementRow(shopId);
+    const code = row.plan || plans.DEFAULT_PLAN;
+    const plan = plans.plan(code); /* before the governance read, as it always was: a plan that throws sends no second statement */
+    const quotas = quotasOf(plans, code);
     const envelope = await readEnvelope(shopId);
-    res.json(entitlementsAnswer(row, (code) => quotasOf(plans, code), envelope, plans));
+    res.json(entitlementsAnswer(code, plan, row, quotas, envelope));
   } catch (err) {
     problem(req, res, failed(err, req, 'Could not read entitlements'));
   }

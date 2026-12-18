@@ -43,7 +43,7 @@ const yes = async (what, fn) => { await fn(); checks++; console.log('  ok  ' + w
   await yes('an unknown caller is refused 404 and nothing is read after the row (fail closed)', async () => {
     asked.length = 0;
     const answer = await meRead.readMe({ identity: { identity_id: '11111111-1111-4111-8111-111111111111', identity_type: 'entity' }, query: {}, id: 'r1' });
-    assert.strictEqual(answer.refusal.status, 404);
+    assert.ok(answer.refusal, 'the words of the refusal');
     assert.strictEqual(answer.body, undefined);
     assert.ok(!asked.some((sql) => /UPDATE identities SET last_active_at/.test(sql)), 'a refused caller is not marked active');
   });

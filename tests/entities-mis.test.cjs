@@ -53,13 +53,13 @@ yes('the list binds eleven parameters and the count nine, in their placeholder o
   assert.strictEqual(mis.listParams(ctx, { limit: '50', offset: '5' })[1], 50);
   assert.strictEqual(mis.listParams(ctx, { limit: '99999' })[1], 500);
 });
-yes('the door fails closed: no root configured is refused 404, another shop is refused 403, the root passes', () => {
-  assert.strictEqual(mis.gateRefusal(ROOT), null);
-  assert.strictEqual(mis.gateRefusal('11111111-1111-4111-8111-111111111111').status, 403);
+yes('the door fails closed: no root configured is refused (no-root), another shop is refused (not-root), the root passes', () => {
+  assert.strictEqual(mis.gateOf(ROOT), null);
+  assert.strictEqual(mis.gateOf('11111111-1111-4111-8111-111111111111'), 'not-root');
   const platformroot = require('../lib/platformroot');
   const configured = platformroot.configured;
   platformroot.configured = () => false;
-  try { assert.strictEqual(mis.gateRefusal(ROOT).status, 404); } finally { platformroot.configured = configured; }
+  try { assert.strictEqual(mis.gateOf(ROOT), 'no-root'); } finally { platformroot.configured = configured; }
 });
 yes('the headline sums every kind and the active customers, the breakdowns keep their order', () => {
   const kinds = { rows: [{ k: 'customer', n: 5, active_30d: 3 }, { k: 'network', n: 2, active_30d: 1 }] };
