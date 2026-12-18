@@ -16,6 +16,7 @@ const assert = require('assert');
 const Assumed = require('../lib/move-in-assumed-links');
 const Ledger = require('../lib/move-in-ledger');
 const AU = require('../lib/reg-au');
+const E = require('../lib/books-engines');
 let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
 
@@ -71,6 +72,16 @@ const boxes = (allocations) => {
 };
 eq(boxes(asLinks.links.map((link) => ({ doc: link.against_ref, on: link.date, amount_minor: link.amount_minor }))), [10000 + 10000, 110000 + 100000], 'with the assumed links: G1 2,100.00 (1,100 + 1,000 paid), 1A 200.00 (100 + 100 of I2 paid by half)');
 eq(boxes([]), [0, 0], 'without links (as moved in) the same quarter reads nothing: the gap this closes');
+
+/* the stamp rides on the allocation's party rows: named by within(), read by the row writer, never leaking out of it */
+const Stamp = require('../lib/books-item-stamp');
+const half = { party: 'A', ref: 'R1', against_ref: 'I1', ref_kind: 'allocation', amount_minor: -100, currency: 'AUD' };
+eq(E.itemRow(half, 'acc', {}).note, null, 'outside within: no note');
+eq(Stamp.within('assumed:b', () => E.itemRow(half, 'acc', {}).note), 'assumed:b', 'inside within: the row carries the stamp');
+eq(Stamp.within('assumed:b', () => E.itemRow(half, 'acc', { note: 'their own word' }).note), 'their own word', 'a note the caller gave the row wins');
+eq(Stamp.within('', () => Stamp.current()), null, 'a blank note names nothing');
+eq(Stamp.within('x'.repeat(400), () => Stamp.current().length), 300, 'a long note is cut at 300');
+eq([Stamp.within('assumed:a', () => Stamp.within('assumed:c', () => Stamp.current())), Stamp.current()], ['assumed:c', null], 'the inner note wins inside, nothing is left outside');
 
 /* the write: sales only, cash basis only, one allocation per link on the one writer with the stamp, a refusal holds that link alone */
 (async () => {
