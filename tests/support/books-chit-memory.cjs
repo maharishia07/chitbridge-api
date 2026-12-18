@@ -10,6 +10,7 @@ const ASKED = [
   /^SELECT chit_id::text AS chit_id, business_json->'invoice' AS invoice FROM chit_header WHERE entity_id = \$1/ /* lib/books-sale-read.invoicesOfChits: the sale a refund names */,
   /^SELECT h.chit_id, h.sender_entity_id, h.all_recipients, h.business_json/,
   /^SELECT 1 FROM chit_header WHERE entity_id = \$1 AND chit_id::text = \$2/,
+  /^SELECT chit_id, entity_id, purpose, sender_entity_id, business_json FROM chit_header WHERE chit_id = ANY/ /* lib/books-evidence heldDocumentChits (FW-07): a sale or purchase bill entry's chit; none is held in memory */,
 ];
 /** @returns {{rows: []}|null} an empty answer when the text is a chit_header read listed above, else null */
 function answer(text) {

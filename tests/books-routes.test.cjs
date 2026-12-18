@@ -102,7 +102,7 @@ const call = (port, method, p, body, headers) => new Promise((done) => {
     CLOCK.reset(); }
   const db = await q('GET', '/daybook?from=2026-09-01&to=2026-09-30');
   const e0 = db.body.entries && db.body.entries[0];
-  ok('GET /daybook → { entries: [{ entry_no, posting_date, source_chit_id, narration, lines: [{ code, name, party_name, dr_minor, cr_minor }] }] }',
+  ok('GET /daybook → { entries: [{ entry_no, posting_date, source_chit_id, narration, evidence { doc_held? (optional, only when true) }, lines: [{ code, name, party_name, dr_minor, cr_minor }] }] }',
     db.status === 200 && db.body.entries.length === 2 && has(e0, ['entry_no', 'posting_date', 'source_chit_id', 'narration', 'lines']) && has(e0.lines[0], ['code', 'name', 'party_name', 'dr_minor', 'cr_minor'])
     && e0.lines.some((l) => l.party_name === 'Ravi'), JSON.stringify(db.body).slice(0, 300));
   const lg = await q('GET', '/ledger/1300?from=2026-09-01&to=2026-09-30');

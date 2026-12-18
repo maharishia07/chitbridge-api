@@ -29,7 +29,7 @@ const call = (port, p) => new Promise((done) => {
     await new Promise((done) => { const r = http.request({ host: '127.0.0.1', port, path: '/api/books/enable', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': 2 } }, (res) => { res.resume(); res.on('end', done); }); r.end('{}'); });
     const get = (p) => call(port, '/api/books' + p);
     const empty = await get('/overview?period=ytd');
-    ok('a shop with nothing posted answers 200 and each sales figure is ABSENT, never 0', empty.status === 200 && empty.body.sales.minor === null && !!empty.body.sales.why && empty.body.bars.length === 12 && empty.body.bars.every((b) => b.sold_minor === null), empty.text.slice(0, 300));
+    ok('a shop with nothing posted answers 200 and each sales figure is ABSENT, never 0', empty.status === 200 && empty.body.sales.minor === null && empty.body.books_through === null && !!empty.body.sales.why && empty.body.bars.length === 12 && empty.body.bars.every((b) => b.sold_minor === null), empty.text.slice(0, 300));
     const sale = (day, no, amount) => X.B.postEntry(X.db, SHOP, { type: 'sale_bill', date: day, currency: 'INR', party: RAVI, source_chit_id: 'c0000000-0000-4000-8000-0000000000' + no, by_rate: [{ rate: 0, taxable: amount }], paid: {}, round_off: 0 });
     const buy = (day, no, amount) => X.B.postEntry(X.db, SHOP, { type: 'purchase_bill', ref: 'P' + no, date: day, currency: 'INR', party: ANAND, by_rate: [{ rate: 0, taxable: amount }], paid: {}, round_off: 0, source_ref: 'purchase:' + no });
     await sale('2025-11-10', '01', 100000); await sale('2026-07-10', '02', 200000); await sale('2026-11-10', '03', 400000); await sale('2026-11-16', '04', 50000);

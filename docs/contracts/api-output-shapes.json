@@ -5554,6 +5554,12 @@
           "period": {
             "type": "object"
           },
+          "books_through": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "compare": {},
           "sales": {
             "type": "object"
