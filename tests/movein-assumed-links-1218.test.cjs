@@ -28,7 +28,7 @@ const events = [
   ev('pay', 'B', 'P1', '2026-07-05', 60000), ev('unpay', 'B', 'U1', '2026-07-06', 60000), ev('pay', 'B', 'P2', '2026-07-07', 80000),
   ev('inv', 'C', 'K1', '2026-07-01', 10000), ev('cn', 'C', 'CN1', '2026-07-02', 4000), ev('pay', 'C', 'Z1', '2026-07-03', 25000), ev('pay', 'C', 'Z2', '2026-07-04', 6000)
 ];
-const plan = Assumed.planAssumed(events.slice().reverse()); /* the order of the input is not the order of the books: the plan sorts by day */
+const plan = Assumed.planAssumed(events.slice().reverse(), 'AUD'); /* the order of the input is not the order of the books: the plan sorts by day */
 const shown = plan.links.map((link) => [link.credit_ref, link.against_ref, link.amount_minor, link.rule]).sort();
 eq(shown, [
   ['P2', 'J1', 50000, 'b'], ['P2', 'J2', 30000, 'b'],
@@ -87,11 +87,11 @@ eq(boxes([]), [0, 0], 'without links (as moved in) the same quarter reads nothin
   try {
     Tax.isCashNow = async () => false;
     const accrual = { notes: [] };
-    eq(await Assumed.applyAssumed(handle, 'shop', { world: { chart } }, accrual), null, 'an accrual shop is not touched');
+    eq(await Assumed.applyAssumed(handle, 'shop', { world: { chart }, currency: 'AUD' }, accrual), null, 'an accrual shop is not touched');
     eq(calls.length, 0, 'no allocation on an accrual shop');
     Tax.isCashNow = async () => true;
     const out = { notes: [] };
-    const done = await Assumed.applyAssumed(handle, 'shop', { world: { chart } }, out);
+    const done = await Assumed.applyAssumed(handle, 'shop', { world: { chart }, currency: 'AUD' }, out);
     eq(calls, [['receivable', 'PAY-1', 'INV-1', 10000, 'assumed:a'], ['receivable', 'PAY-2', 'INV-2', 5000, 'assumed:a']], 'one allocation per link, receivable side, each stamped with its rule');
     eq([done.added, done.refused.length], [1, 1], 'a refused link is held on its own, the other stands');
     eq(out.assumed, { links: 1, payments: 2, refused: 1, on_account: 0, reversed: 0 }, 'the counts kept on the answer');
