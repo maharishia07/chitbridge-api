@@ -26,4 +26,4 @@ assert.strictEqual(codeOf(() => hooks.sumMajor([1.5, 2.5], 'XYZ')), codeOf(() =>
 const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-hooks.js'), 'utf8');
 assert(!/const waitingMinor/.test(source), 'waitingMinor held major units: it is waitingMajor');
 assert(!/roundMoney\(Object\.keys\([^)]*\)\.reduce/.test(source), 'a mode map is added through sumMajor, not reduce');
-console.log('books-hooks-sum-major: ' + checked + ' figures agree');
+console.log('books-hooks-sum-major: ' + checked + ' figures agree\n  ' + checked + ' passed, 0 failed · ' + checked + ' checks');
