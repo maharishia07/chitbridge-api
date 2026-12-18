@@ -194,9 +194,11 @@ const call = (port, method, p, body) => new Promise((done) => {
     /* COV-TEST-1219 (card 12 supplier-acceptance-readiness): the acceptance is STORED with the server's own summary, read back as the latest, and an unknown supplier is a 404 that writes nothing */
     r = await call(port, 'POST', '/api/governance/supplier-acceptance', { supplier: 'nobody', note: 'x' });
     ok('supplier-acceptance: an unknown supplier handle is 404 and nothing is stored', r.status === 404 && ACCEPTED.length === 0, JSON.stringify(r));
-    r = await call(port, 'POST', '/api/governance/supplier-acceptance', { supplier: 'SOMEBRIDGE', note: ' checked certificates ', summary: { ready: true, percent: 100, forged: 1 } });
+    r = await call(port, 'POST', '/api/governance/supplier-acceptance', { supplier: 'SOMEBRIDGE', note: ' checked certificates ' });
     ok('supplier-acceptance: the owner records it ("Accepted") with the entity, supplier, and the trimmed note stored', r.status === 200 && r.body.message === 'Accepted' && r.body.acceptance.acceptance_id === 'acc-1' && ACCEPTED.length === 1 && ACCEPTED[0][0] === SHOP && ACCEPTED[0][1] === SHOP && ACCEPTED[0][4] === 'checked certificates', JSON.stringify(r));
-    ok('supplier-acceptance: the stored summary is the SERVER\'s readiness, never the client\'s posted one', !('forged' in JSON.parse(ACCEPTED[0][2])) && JSON.stringify(r.body.summary) === ACCEPTED[0][2], ACCEPTED[0] && ACCEPTED[0][2]);
+    ok('supplier-acceptance: the stored summary is the SERVER\'s readiness (what the answer shows)', JSON.stringify(r.body.summary) === ACCEPTED[0][2], ACCEPTED[0] && ACCEPTED[0][2]);
+    const forged = await call(port, 'POST', '/api/governance/supplier-acceptance', { supplier: 'SOMEBRIDGE', summary: { ready: true } });
+    ok('supplier-acceptance: a summary posted by the client is refused (422) and stores nothing', forged.status === 422 && forged.body.field === 'summary' && ACCEPTED.length === 1, JSON.stringify(forged));
     r = await call(port, 'GET', '/api/governance/supplier-acceptance/SOMEBRIDGE');
     ok('supplier-acceptance: the latest acceptance reads back with its note', r.status === 200 && r.body.applied === true && r.body.acceptance && r.body.acceptance.note === 'checked certificates' && r.body.acceptance.acceptance_id === 'acc-1', JSON.stringify(r));
     r = await call(port, 'GET', '/api/governance/supplier-acceptance/nobody');
