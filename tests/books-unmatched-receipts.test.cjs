@@ -15,11 +15,12 @@ let n = 0;
 const eq = (a, b, why) => { assert.deepStrictEqual(a, b, why); n++; };
 
 /* kinds: ONE per receivable row, from the row and the planner's word */
-const planned = new Map([['R2', 'more than the contact has open']]);
+const planned = { why: new Map([['R2', 'more than the contact has open']]), prepaid: new Set(['R5']), unpaired: [] };
 eq(Un.kindOf({ ref: 'R1', party_id: 'p1', open_minor: '11000', amount_minor: '11000' }, planned), 'unapplied', 'nothing claims it');
 eq(Un.kindOf({ ref: 'R2', party_id: 'p1', open_minor: '30000', amount_minor: '30000' }, planned), 'over_open', 'the planner said: more than the contact had open');
 eq(Un.kindOf({ ref: 'R3', party_id: null, open_minor: '5000', amount_minor: '5000' }, planned), 'no_payer', 'no contact on the receipt');
 eq(Un.kindOf({ ref: 'R4', party_id: 'p1', open_minor: '4000', amount_minor: '10000' }, planned), 'overpaid', 'an invoice took 60.00 of it, 40.00 is left');
+eq(Un.kindOf({ ref: 'R5', party_id: 'p1', open_minor: '8000', amount_minor: '8000' }, planned), 'prepaid', 'a later invoice of the same contact and amount exists: a deposit, proposed only');
 eq(Un.kindOf({ ref: 'R2', party_id: 'p1', open_minor: '30000', amount_minor: '30000' }, null), 'unapplied', 'no planner (a live book, or a sentence that needs no kind): never over_open');
 
 /* the summary: count and sum in the shop's currency by kind; another currency is counted, never added */
@@ -43,6 +44,21 @@ eq(Un.kindNotes([R('R2', 30000, 'over_open', true)], 'AUD', words0).length, 1, '
 eq(Un.kindNotes([R('R1', 11000, 'unapplied', true)], 'AUD', words0)[0].startsWith('A$110.00 in 1 receipt with nothing open to match.'), true, 'unapplied alone, singular');
 eq(Un.kindNotes([R('R3', 5000, 'unapplied', false)], 'AUD', words0), [], 'none planned, no sentence');
 eq(Un.summaryOf([{ ref: 'P1', currency: 'AUD', open_minor: 1, kind: null, side: 'payable' }], 'AUD'), null, 'nothing owed to us unmatched: no summary, so no To do row');
+
+/* the two kinds the planner's new outputs give: a prepaid receipt and a reversal with no receipt behind it. Reversals are shown beside the receipts, never added to what was received */
+const RV = (ref, minor) => ({ ref, currency: 'AUD', open_minor: minor, kind: 'unpaired_reversal', side: 'receivable', planned: true });
+const mixed = [R('R1', 11000, 'unapplied', true), R('R5', 8000, 'prepaid', true), R('R2', 30000, 'over_open', true), RV('V1', 2500)];
+const mixedSum = Un.summaryOf(mixed.map((row) => Object.assign({ side: 'receivable' }, row)), 'AUD');
+eq([mixedSum.count, mixedSum.minor], [3, 49000], 'receipts only: 110.00 + 80.00 + 300.00 = 490.00 in 3');
+eq(mixedSum.reversals, { count: 1, minor: 2500 }, 'the reversal is beside them: 25.00 in 1');
+eq(Object.keys(mixedSum.by_kind), ['unapplied', 'prepaid', 'over_open', 'unpaired_reversal'], 'every kind present, in the list order');
+const mixedNotes = Un.kindNotes(mixed, 'AUD', words0);
+eq(mixedNotes.length, 4, 'one sentence per kind present');
+eq(mixedNotes[1], 'A$80.00 in 1 receipt that a later invoice of the same customer matches exactly, so they may be paid in advance. Check them against that invoice.', 'prepaid');
+eq(mixedNotes[3], 'A$25.00 in 1 reversal paid back with no receipt of that customer and amount to cancel.', 'unpaired reversal');
+eq(Un.summaryOf([RV('V1', 2500)], 'AUD').count, 0, 'a reversal alone: no receipts counted, the reversals say it');
+eq(Un.todoWords(mixedSum, words0), 'A$490.00 in 3 receipts is not matched to an invoice, so the cash basis does not count them in your return yet. A$25.00 in 1 reversal has no receipt behind it. Open the list to see each one.', 'To do words: receipts then reversals');
+eq(Un.todoWords(Un.summaryOf([RV('V1', 2500)], 'AUD'), words0), 'A$25.00 in 1 reversal has no receipt behind it. Open the list to see each one.', 'reversal alone');
 
 /* the To do sentence, singular and plural, money with its currency */
 const words = (minor) => 'A$' + (minor / 100).toFixed(2);
