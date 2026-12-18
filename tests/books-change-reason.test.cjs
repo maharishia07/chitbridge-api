@@ -81,7 +81,7 @@ const closedYear = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => ({ fisc
   const past = fs.readFileSync(path.join(API, 'lib', 'books-year-past.js'), 'utf8');
   const books = fs.readFileSync(path.join(API, 'lib', 'books.js'), 'utf8');
   ok('judge hands the reopen\'s reason on (reopened_for, read from the year\'s latest event, the one reader)', /reopened_for: require\('\.\/books-reason'\)\.reopenReasonOf\(p\.last\)/.test(past));
-  ok('closeYear writes year_closed through closeWords with state.reopened_for', /closeWords\('closed' \+ \(state\.reopened_for \? ' again' : ''\)/.test(books) && /state\.reopened_for\) \}\);/.test(books));
+  ok('closeYear writes year_closed through closeWords with state.reopened_for', /closeWords\(yearClosedWords\(state\), state\.reopened_for\)/.test(books) && /state\.reopened_for\) \}\);/.test(books));
   ok('the lodged-returns reader still sees its suffix at the END of the month reason (nothing is appended to a month row)', /String\(row\.reason\)\.endsWith\(LODGED_WORDS\)/.test(past) && !/closeWords[^\n]*setPeriodStatus/.test(books));
 
   console.log('\n── R1 · ONE reader of the " — " words: lockTrailOf and reversalWhy read through books-reason; a reason that holds " — " survives ──');
