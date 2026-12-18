@@ -24,7 +24,8 @@ const ROOT = path.resolve(__dirname, '..');
 const MD_FILE = path.join(ROOT, 'docs', 'ERROR-CODES.md');
 const JSON_FILE = path.join(ROOT, 'docs', 'error-codes.json');
 const MARKS_FILE = path.join(ROOT, 'docs', 'error-code-marks.json');
-const MARK_KINDS = ['api-only', 'middleware', 'dead', 'not-an-error']; /* not-an-error: a word inside a 200 answer (a warning, a gate outcome), never a refusal */
+const MARK_KINDS = ['api-only', 'middleware', 'dead', 'not-an-error', 'defence', 'field']; /* not-an-error: a word inside a 200 answer (a warning, a gate outcome), never a refusal · defence: a second fence no route can reach, proven by the stored `test` that drives the inner check · field: a code that only appears in the errors[] list of INVALID_INPUT, proven by the stored `test` */
+const TESTED_KINDS = ['defence', 'field']; /* the kinds whose mark must name an existing test file under tests/ (the measure counts them as proven only then) */
 const CIRCLE_CODE = /^(BANK|BOOKS?|BAS|LEDGER|RECON|PARTY|PARTIES|CRM|COLLECTION|PAYABLE|FINANCE|GST|PERIOD|VOUCHER|JOURNAL)/; /* the auditor circle, as toolset/coverage/error-capture.cjs names it */
 const COLUMNS = ['code', 'status', 'title', 'shopkeeper', 'hint', 'fix', 'owner_area', 'since'];
 const LEGACY_COLUMNS = COLUMNS.filter((name) => name !== 'fix'); /* the header before the error round */
@@ -215,7 +216,7 @@ function unknownsOf(root) {
 const jsonOf = (rows, root, known) => {
   const routes = known || routesOf(root);
   const marks = marksOf(root).marks;
-  const codes = rows.slice().sort((left, right) => (left.code < right.code ? -1 : 1)).map((row) => Object.assign({}, row, fixKey(row), { raised_by: routes[row.code] || [] }, marks[row.code] ? { mark: marks[row.code].mark } : {}));
+  const codes = rows.slice().sort((left, right) => (left.code < right.code ? -1 : 1)).map((row) => Object.assign({}, row, fixKey(row), { raised_by: routes[row.code] || [] }, marks[row.code] ? Object.assign({ mark: marks[row.code].mark }, marks[row.code].test ? { mark_test: marks[row.code].test } : {}) : {}));
   return JSON.stringify({ generated_from: 'docs/ERROR-CODES.md', columns: COLUMNS, generated_columns: ['raised_by', 'mark'], codes }, null, 1) + '\n';
 };
 
@@ -247,6 +248,10 @@ function marksProblems(rows, root) {
   const known = new Set(rows.map((row) => row.code));
   const problems = Object.keys(marks).filter((code) => !known.has(code)).map((code) => 'docs/error-code-marks.json marks ' + code + ', which is not a row of docs/ERROR-CODES.md');
   Object.keys(marks).filter((code) => !MARK_KINDS.includes(marks[code].mark) || !marks[code].why).forEach((code) => problems.push('docs/error-code-marks.json: ' + code + ' needs a mark of ' + MARK_KINDS.join(' | ') + ' and a why'));
+  Object.keys(marks).filter((code) => TESTED_KINDS.includes(marks[code].mark)).forEach((code) => {
+    const test = String(marks[code].test || '');
+    if (!/^tests\/[\w.-]+\.test\.cjs$/.test(test) || !fs.existsSync(path.join(root || ROOT, test))) problems.push('docs/error-code-marks.json: ' + code + ' is marked ' + marks[code].mark + ' and needs a `test` naming an existing tests/<name>.test.cjs file (got "' + test + '")');
+  });
   const open = unraisedUnmarked(rows, root);
   const circle = open.filter((code) => CIRCLE_CODE.test(code));
   if (circle.length) problems.push('circle codes no route raises and no mark explains: ' + circle.join(', ') + ' (wire the route, or mark the code in docs/error-code-marks.json, or delete the row)');
