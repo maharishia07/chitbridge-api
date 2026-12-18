@@ -24,6 +24,8 @@ for (let i = 0; i < 30; i++) {
   BILLS.push({ ref: 'INV-' + i, side: 'receivable', party_id: 'p1', entry_id: 'e' + i, currency: 'AUD', amount_minor: 1100, kind: 'invoice', doc_day: day, posting_day: day, reversed: i === 3 });
   LINES.push({ entry_id: 'e' + i, code: '1100', dr_minor: 1100, cr_minor: 0, tax_rate: null }, { entry_id: 'e' + i, code: '4000', dr_minor: 0, cr_minor: 1000, tax_rate: 10 }, { entry_id: 'e' + i, code: '2100', dr_minor: 0, cr_minor: 100, tax_rate: 10 });
 }
+BILLS.push({ ref: 'BILL-0', side: 'payable', party_id: 'p1', entry_id: 'ep', currency: 'AUD', amount_minor: -1100, kind: 'bill', doc_day: days(5), posting_day: days(5), reversed: false });
+LINES.push({ entry_id: 'ep', code: '2100', dr_minor: 100, cr_minor: 0, tax_rate: 10 }, { entry_id: 'ep', code: '1100', dr_minor: 0, cr_minor: 1100, tax_rate: null });
 const db = {
   query: async (text, params) => {
     if (/ref_kind = 'bill'/.test(text)) return { rows: BILLS.filter((b) => b.doc_day <= params[1]) };
@@ -33,7 +35,7 @@ const db = {
   }
 };
 const chartOf = (salesRole) => [{ code: '1100', role: 'debtors', nature: 'asset' }, { code: '4000', role: salesRole, nature: 'income' }, { code: '2100', role: 'gst_collected', nature: 'liability' }];
-const ctxOf = (chart, version) => ({ pack: { id: 'AU', version: version || '1.0.15', returns: {} }, chart });
+const ctxOf = (chart, version, input) => ({ pack: { id: 'AU', version: version || '1.0.15', returns: {}, taxLedgers: { gst: { output: 'gst_collected', input: input || 'gst_paid' } } }, chart });
 const read = (ctx, start, end) => Docs.cashInputs(db, E, ctx, start, end);
 
 (async () => {
@@ -75,6 +77,36 @@ const read = (ctx, start, end) => Docs.cashInputs(db, E, ctx, start, end);
   })));
   ok('the smallest payment of a party answers for every bill of it, as asking every payment does (96 shapes)', same);
   ok('a payment bigger than the bill, or of another party, side or currency, leaves the bill unpaid (closed)', Docs.heldOf({ kind: 'invoice', party_id: 'p1', side: 'receivable', currency: 'AUD', amount_minor: '1000' }, [], Docs.smallestPayments([{ party_id: 'p1', side: 'receivable', currency: 'AUD', amount_minor: '1001' }, { party_id: 'p2', side: 'receivable', currency: 'AUD', amount_minor: '5' }])) === null);
+
+  /* 6 · a pack edited without a new version, versions going A,B,A, and the shared lines left as built */
+  const payableOf = (doc) => doc.documents.find((item) => item.ref === 'BILL-0');
+  let edited;
+  await Waits.withKeptReads(db, async () => {
+    const first = await read(ctxOf(chart, '1.0.15', 'gst_paid'), '1900-01-01', days(20));
+    const second = await read(ctxOf(chart, '1.0.15', 'gst_other'), '1900-01-01', days(20));
+    edited = { first, second };
+  });
+  const ownEdited = await read(ctxOf(chart, '1.0.15', 'gst_other'), '1900-01-01', days(20));
+  ok('a same-version pack with other tax head ledgers builds its own lines', JSON.stringify(edited.second) === JSON.stringify(ownEdited) && payableOf(edited.first).lines.some((line) => line.role === 'gst_paid') && payableOf(edited.second).lines.some((line) => line.role === 'gst_other'), JSON.stringify(payableOf(edited.second).lines.map((line) => line.role)));
+  let aba;
+  await Waits.withKeptReads(db, async () => {
+    aba = [await read(ctxOf(chart, '1.0.14'), '1900-01-01', days(20)), await read(ctxOf(chart, '1.0.15'), '1900-01-01', days(20)), await read(ctxOf(chart, '1.0.14'), '1900-01-01', days(20))];
+  });
+  const ownA = await read(ctxOf(chart, '1.0.14'), '1900-01-01', days(20));
+  ok('versions A, B, A in one kept scope: the third answers as A\'s own read', JSON.stringify(aba[2]) === JSON.stringify(ownA) && JSON.stringify(aba[0]) === JSON.stringify(ownA));
+  let shared;
+  await Waits.withKeptReads(db, async () => {
+    const one = await read(ctxOf(chart), days(10), days(20));
+    const before = JSON.stringify(one.documents.map((item) => [item.lines, item.posted]));
+    await read(ctxOf(chart), '1900-01-01', days(20));
+    await read(ctxOf(chart), '1900-01-01', days(9));
+    shared = JSON.stringify(one.documents.map((item) => [item.lines, item.posted])) === before;
+  });
+  ok('the lines shared across asks are left as built (a later ask does not change an earlier answer)', shared);
+  const gross = { kind: 'invoice', party_id: 'p1', side: 'receivable', currency: 'AUD', amount_minor: '1100' };
+  const payOf = (amount) => ({ party_id: 'p1', side: 'receivable', currency: 'AUD', amount_minor: amount });
+  ok('a payment equal to the bill is matched, one cent bigger is not (boundary, both forms)', [['1100', 'unallocated'], ['1101', null]].every(([amount, want]) => Docs.heldOf(gross, [], Docs.smallestPayments([payOf(amount)])) === want && Docs.heldOf(gross, [], [payOf(amount)]) === want));
+  ok('a null amount is read as the scan reads it (both forms agree)', Docs.heldOf(gross, [], Docs.smallestPayments([payOf(null)])) === Docs.heldOf(gross, [], [payOf(null)]));
 
   console.log('\ncash-docs-built-once-1218: ' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
