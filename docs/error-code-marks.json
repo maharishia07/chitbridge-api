@@ -196,8 +196,9 @@
    "test": "tests/error-raise-proof.test.cjs"
   },
   "DEBIT_NOTE_TOO_BIG": {
-   "mark": "api-only",
-   "why": "lib/books.js:709: the note is capped to the open part first (unpaid3), so the confirm only fails under a race with another posting"
+   "mark": "defence",
+   "why": "lib/books.js:709: the note is capped to the open part first (unpaid3), so the confirm only fails under a race with another posting",
+   "test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   "CTP_DRAFT": {
    "mark": "defence",
@@ -322,8 +323,9 @@
    "test": "tests/error-raise-proof.test.cjs"
   },
   "PACK_NO_FILE": {
-   "mark": "api-only",
-   "why": "routes/books.js:2257: only a pack built while storage was not connected; a box with storage keeps the file, so a run cannot raise it"
+   "mark": "defence",
+   "why": "routes/books.js:2257: only a pack built while storage was not connected; a box with storage keeps the file, so a run cannot raise it",
+   "test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   "RETURN_PERIOD_UNKNOWN": {
    "mark": "defence",
@@ -446,6 +448,11 @@
    "mark": "defence",
    "test": "tests/privacy.test.cjs",
    "why": "fail-closed outcome of the WhatsApp send gate when the consent read fails; no request can make the read fail on purpose. The stored test breaks the read and asserts the code"
+  },
+  "BOOKS_NOT_FOUND": {
+   "mark": "defence",
+   "why": "an internal refusal: lib/books-contract.js maps it to 404 NOT_FOUND before it leaves the api (probe answered NOT_FOUND, r9), so no response carries this code; the stored test drives heldBill and asserts it",
+   "test": "tests/error-defence-proofs4-1218.test.cjs"
   }
  },
  "why_lint_max": 13

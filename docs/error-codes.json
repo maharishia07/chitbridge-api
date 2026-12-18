@@ -3452,7 +3452,9 @@
     "POST /api/repeat/:id/skip",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   {
    "code": "BOOKS_NOT_MIGRATED",
@@ -7446,7 +7448,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   {
    "code": "DEFINITIONS_NOT_MIGRATED",
@@ -15066,7 +15069,8 @@
     "GET /api/books/packs/:id/file",
     "POST /api/books/packs/:id/ack"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   {
    "code": "PAGE_UNKNOWN",
