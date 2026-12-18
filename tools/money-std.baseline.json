@@ -7,6 +7,7 @@
   "lib/assign-holds.js": 2,
   "lib/availability.js": 4,
   "lib/bank-pay-needs.js": 1,
+  "lib/bank-rules.js": 1,
   "lib/bank-status.js": 2,
   "lib/beckn-map.js": 1,
   "lib/bill-owed.js": 2,
@@ -19,10 +20,10 @@
   "lib/books-cash-negative.js": 1,
   "lib/books-cashflow-return.js": 1,
   "lib/books-cashflow-series.js": 3,
-  "lib/books-cashflow.js": 3,
+  "lib/books-cashflow.js": 1,
   "lib/books-daybook.js": 6,
   "lib/books-dep-parts.js": 3,
-  "lib/books-dues.js": 3,
+  "lib/books-dues.js": 1,
   "lib/books-engines.js": 4,
   "lib/books-event-guard.js": 1,
   "lib/books-evidence.js": 2,
@@ -46,7 +47,7 @@
   "lib/books-replay.js": 2,
   "lib/books-report-period.js": 7,
   "lib/books-store.js": 1,
-  "lib/books-suspense.js": 3,
+  "lib/books-suspense.js": 1,
   "lib/books-tally.js": 3,
   "lib/books-tb-series.js": 2,
   "lib/books-todo.js": 3,
@@ -312,7 +313,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 419,
+ "total": 414,
  "total_notmoney": 343,
  "total_copy": 766
 }
