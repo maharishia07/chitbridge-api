@@ -133,6 +133,36 @@ require.cache[require.resolve('../lib/books-store')] = Object.assign(new Module(
     await mounted['POST /bank/rules'].slice(-1)[0]({ body: { rules: [] } }, res);
     assert.deepStrictEqual(steps.map((x) => Boolean(x.refused)), [true], 'a bad body is the books refusal answer');
   });
+  await t('strict input: the contract of POST /bank/rules refuses an unknown key at the top and inside a rule (422 by name), never drops it', async () => {
+    const { bodySchemaOf, errorsOf, bodyEngine } = require('../middleware/validate');
+    const contract = require('../lib/books-contract');
+    const operation = contract.OPERATIONS['POST /api/books/bank/rules'];
+    assert.ok(operation, 'the contract carries POST /bank/rules');
+    const check = bodyEngine.compile(bodySchemaOf(operation));
+    const good = { act: 'teach', side: 'out', key: 'HARBOUR FUEL', answer: { class: 'fuel' }, pack: 'AU@1.0.15', max_minor: 6000 };
+    assert.deepStrictEqual(errorsOf(check, { rules: [good] }), [], 'a fitting body passes');
+    assert.ok(errorsOf(check, { rules: [good], extra: 1 }).length, 'an unknown top-level key is refused');
+    assert.ok(errorsOf(check, { rules: [Object.assign({ made_by: 'x' }, good)] }).length, 'an unknown key inside a rule is refused');
+    assert.ok(errorsOf(check, {}).length, 'rules is required');
+  });
+  await t('the two doors answer the shapes the register closes over: recorded with --capture F (the output allow-list is derived from these answers, never typed)', async () => {
+    const db = fakeDb(), recording = {}, mounted = {};
+    const router = { get: (path, ...fns) => { mounted['GET ' + path] = fns.slice(-1)[0]; }, post: (path, ...fns) => { mounted['POST ' + path] = fns.slice(-1)[0]; } };
+    const deps = { auth: 0, noKey: 0, editor: 0, bankWriter: 0, on: 0, declaresStatuses: () => 0, checked: () => [], costBlindStops: async () => false, ctx: () => E1, byOf: () => 'ident-1', actingOf: () => null, withEntity: async (e, fn) => fn(db), refusalOf: (err) => ({ refused: err.message }), problem: (req, res, answer) => assert.fail(answer.refused || 'refused') };
+    require('../lib/bank-rules-route')(router, deps);
+    require('../lib/bank-rules-save-route')(router, deps);
+    let n = 0;
+    const call = async (key, req) => {
+      let status = 200, body;
+      await mounted[key](req, { status(code) { status = code; return this; }, json(x) { body = x; } });
+      recording[key.replace(' ', ' /api/books') + '|bank-rules-' + String(++n).padStart(3, '0')] = { route: key.replace(' ', ' /api/books'), status, type: 'application/json', body };
+      return body;
+    };
+    assert.strictEqual((await call('POST /bank/rules', { body: teach(6000) })).written, 1);
+    assert.strictEqual((await call('GET /bank/rules', { query: {} })).total, 1);
+    const file = process.argv.includes('--capture') ? process.argv[process.argv.indexOf('--capture') + 1] : null;
+    if (file) require('fs').writeFileSync(file, JSON.stringify(recording, null, 1));
+  });
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
 })();

@@ -40,6 +40,7 @@ const TABLES = {
       ["kind = 'mark' AND act = 'note' AND line_key LIKE", 'the re-open notes of one account (a mark): the history Reopen.readOf reads'],
       ["AND kind = 'statement' AND seq = $3", 'one sign-off by number, to re-open it: the row asked for, whatever its state (it answers "already re-opened")'],
       ['FROM bank_rec_log ms JOIN journal_entry', 'the entries made after ONE already-chosen sign-off row (ms), joined by its own seq: the row was picked by a live reader'],
+      ["FROM bank_rec_log WHERE entity_id = $1 AND kind = 'rule'", 'payee rules (b949, kind rule): the newest row per key by seq, insert-only; a rule row is never a mark or a sign-off, so LIVE and the re-open flag do not apply (lib/bank-rec-log ruleRows*)'],
     ]
   },
   books_access_grant: {
