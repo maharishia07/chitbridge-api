@@ -28,7 +28,6 @@ function problems(files, ciText, exempt, today, sitOnly) {
     for (const k of ['reason', 'run', 'owner', 'row']) if (!String(e[k] || '').trim()) out.push(e.file + ': the sit-only line has no ' + k);
     if (!files.includes(e.file)) out.push(e.file + ': sit-only line for a file that is not in tests/ - delete it');
     else if (inCi(e.file, ciText)) out.push(e.file + ': CI now runs it - delete its sit-only line');
-    if (byFile.has(e.file)) out.push(e.file + ': in both tests/sit-only.json and tests/realstack-exempt.json');
   }
   for (const e of exempt) {
     if (byFile.has(e.file)) out.push(e.file + ': listed twice in tests/realstack-exempt.json');
@@ -39,6 +38,7 @@ function problems(files, ciText, exempt, today, sitOnly) {
     if (!files.includes(e.file)) out.push(e.file + ': exempt line for a file that is not in tests/ - delete it');
     else if (inCi(e.file, ciText)) out.push(e.file + ': CI now runs it - delete its exempt line');
   }
+  for (const f of box.keys()) if (byFile.has(f)) out.push(f + ': in both tests/sit-only.json and tests/realstack-exempt.json');
   for (const f of files) if (!inCi(f, ciText) && !byFile.has(f) && !box.has(f)) out.push('tests/' + f + ': runs in no CI step and is not in tests/realstack-exempt.json - add it to the list in the integration job of .github/workflows/ci.yml, or exempt it with a reason, a backlog row, an owner and a date');
   return out;
 }
