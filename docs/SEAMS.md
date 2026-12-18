@@ -60,8 +60,8 @@ of file each thing is; this says what already does the job.
 | 80 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 80 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 79 | `body` | `books-acting.js` | a write's body: |
+| 79 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 79 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
-| 78 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 78 | `facts` | `bill-steps.js` | MY state_log — |
 | 77 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 76 | `shape` | `books-practice.js` | a client's practice row: |

@@ -10200,7 +10200,6 @@
     "cb_attachment",
     "chit_header",
     "chit_status",
-    "fiscal_period",
     "identities",
     "journal_entry",
     "journal_line",
@@ -13158,7 +13157,6 @@
    },
    "reads": [
     "books_change_log",
-    "fiscal_period",
     "identities"
    ],
    "writes": [],
@@ -49187,10 +49185,7 @@
    "reads": [
     "ledger_account"
    ],
-   "writes": [
-    "books_change_log",
-    "ledger_account"
-   ],
+   "writes": [],
    "money": false,
    "actions": [],
    "derived": [
@@ -51256,9 +51251,7 @@
     ]
    },
    "reads": [
-    "books_payment",
-    "identities",
-    "journal_entry"
+    "identities"
    ],
    "writes": [],
    "money": false,
@@ -52079,14 +52072,8 @@
      "OWNER_ONLY"
     ]
    },
-   "reads": [
-    "ledger_account"
-   ],
-   "writes": [
-    "books_change_log",
-    "books_setting",
-    "ledger_account"
-   ],
+   "reads": [],
+   "writes": [],
    "money": false,
    "actions": [],
    "derived": [
@@ -52222,8 +52209,6 @@
     ]
    },
    "reads": [
-    "books_payment",
-    "journal_entry",
     "ledger_account"
    ],
    "writes": [],
@@ -54409,15 +54394,9 @@
      "OWNER_ONLY"
     ]
    },
-   "reads": [
-    "fiscal_period",
-    "journal_entry",
-    "journal_line",
-    "ledger_account",
-    "party_item"
-   ],
+   "reads": [],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -55238,9 +55217,7 @@
     ]
    },
    "reads": [
-    "books_payment",
-    "identities",
-    "journal_entry"
+    "identities"
    ],
    "writes": [],
    "money": false,
@@ -55381,15 +55358,10 @@
    },
    "reads": [
     "books_payment",
-    "chit_header",
     "identities",
-    "journal_entry",
-    "journal_line",
-    "ledger_account",
     "party_item"
    ],
    "writes": [
-    "books_payment",
     "state_log"
    ],
    "money": true,
@@ -55531,7 +55503,6 @@
    "reads": [
     "books_payment",
     "identities",
-    "journal_entry",
     "party_item"
    ],
    "writes": [
@@ -55669,7 +55640,6 @@
    },
    "reads": [
     "books_payment",
-    "chit_header",
     "identities"
    ],
    "writes": [],
@@ -55803,15 +55773,9 @@
      "SIGN_IN_FOR_LEDGER"
     ]
    },
-   "reads": [
-    "books_payment",
-    "chit_header",
-    "journal_entry",
-    "journal_line",
-    "ledger_account"
-   ],
+   "reads": [],
    "writes": [],
-   "money": true,
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -55947,13 +55911,8 @@
      "OWNER_ONLY"
     ]
    },
-   "reads": [
-    "fiscal_period"
-   ],
-   "writes": [
-    "books_change_log",
-    "fiscal_period"
-   ],
+   "reads": [],
+   "writes": [],
    "money": false,
    "actions": [],
    "derived": [
@@ -56082,15 +56041,9 @@
      "OWNER_ONLY"
     ]
    },
-   "reads": [
-    "account_balance",
-    "ledger_account",
-    "year_carry"
-   ],
-   "writes": [
-    "year_carry"
-   ],
-   "money": true,
+   "reads": [],
+   "writes": [],
+   "money": false,
    "actions": [],
    "derived": [
     "reads",
@@ -57046,10 +56999,7 @@
      "OWNER_ONLY"
     ]
    },
-   "reads": [
-    "books_payment",
-    "journal_entry"
-   ],
+   "reads": [],
    "writes": [],
    "money": false,
    "actions": [],
@@ -57184,14 +57134,8 @@
      "YEAR_CLOSE_REFUSED"
     ]
    },
-   "reads": [
-    "books_change_log",
-    "fiscal_period"
-   ],
-   "writes": [
-    "books_change_log",
-    "fiscal_period"
-   ],
+   "reads": [],
+   "writes": [],
    "money": false,
    "actions": [],
    "derived": [
