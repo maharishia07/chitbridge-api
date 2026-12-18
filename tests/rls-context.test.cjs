@@ -121,7 +121,7 @@ const EXPECTED = {
      DELETE policy exists, so FORCE RLS makes the table write-only through cb_app regardless of context. */
   /* SEC-75: supplier_list is FORCE since b270 (29 Sep) and joined this list when the stale baseline was corrected. The ONE bare-pool read is the operator
      list's FALLBACK count, used only when ops.f_entity_counts (b241) is missing; supplier-list-scope.test.cjs names it too. */
-  'routes/entities.js:supplier_list': 'operator list fallback count, only when ops.f_entity_counts is absent; reads across shops on purpose',
+  'lib/entities-mis-sql.js:supplier_list': 'operator list fallback count, only when ops.f_entity_counts is absent; reads across shops on purpose',
   /* ── l16: tables the baseline refresh (15 Nov, SIT census) now shows FORCE. All READ-WIDE by policy, each checked against its migration; a read here is the design ── */
   'lib/catalogue-build.js:catalogue_source': 'read-wide by policy (read_all, b855): the build reads source catalogues for any shop; only the owning brand writes',
   'lib/network-catalogue.js:catalogue_source': 'read-wide by policy (read_all, b855): the network catalogue shows every source to members',

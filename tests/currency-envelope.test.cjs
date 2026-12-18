@@ -87,7 +87,7 @@ const t = (name, got, want) => {
   const fs = require('fs');
   /* T2-SPLIT (2026-10-14): POST /build's body is the named steps in lib/network-build-run.js — read where it now lives */
   const writers = [
-    ['routes/entities.js',       'PATCH /profile'],
+    [['routes/entities.js', 'lib/entities-profile-save.js'], 'PATCH /profile'],
     [['routes/network-design.js', 'lib/network-build-run.js'], 'POST /build'],
   ];
   for (const [f, what] of writers) {

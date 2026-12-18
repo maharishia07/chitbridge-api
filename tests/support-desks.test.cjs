@@ -167,7 +167,7 @@ ok('the preview writes nothing',
 
 ok('the preview endpoint always answers 200',
   /router\.get\('\/routing\/preview'/.test(R('routes/entities.js'))
-    && /catch \(e\) \{\s*\r?\n\s*res\.json\(\{ ok: false/.test(R('routes/entities.js')),
+    && /catch \((?:e|err)\) \{\s*\r?\n\s*res\.json\(\{ ok: false/.test(R('routes/entities.js')),
   '"this will not work, and here is why" is the answer — a 500 puts a red box on an empty form and says nothing');
 
 if (web) {

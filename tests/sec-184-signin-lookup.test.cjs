@@ -158,7 +158,7 @@ const ROW = { identity_id: '11111111-1111-4111-8111-111111111111', identity_type
     assert.strictEqual(sent.length, 1); assert.strictEqual(sent[0].p[0], 'doc'); assert.strictEqual(sent[0].p[1], 'EMAIL:h1,h2'); assert(!/identity_documents/.test(sent[0].sql));
   });
   await checkAsync('driven: register and profile ask "handle taken?" through the function', async () => {
-    const src = read('routes/entities.js'); assert((src.match(/signinLookup\.candidates\(query, 'handle'/g) || []).length === 2);
+    const src = read('routes/entities.js') + read('lib/entities-profile-save.js'); /* register (routes) and the profile's handle step (lib) */ assert((src.match(/signinLookup\.candidates\(query, 'handle'/g) || []).length === 2);
   });
   await checkAsync('the refusal stays generic: signin.js unknownAccount still spends the time and answers SIGNIN_REFUSED, unchanged', async () => {
     const s = read('routes/signin.js'); assert(/const unknownAccount = async \(req, res\) => \{\s+await identityAuth\.spendCheckTime\(\);\s+await identityAuth\.padHashes\(req\.contactPad \|\| 0\);\s+return refused\(req, res, 'NO_ACCOUNT'\);/.test(s));

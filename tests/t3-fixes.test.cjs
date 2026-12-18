@@ -75,7 +75,7 @@ require.cache[require.resolve(path.join(API, 'db'))] = { id: 'db', loaded: true,
 
   console.log('\n-- CAT-FIX1 · the profile writes the shop --');
   const ent = src('routes/entities.js');
-  const prof = ent.slice(routeAt(ent, 'patch', '/profile'), routeAt(ent, 'patch', '/:id/erase'));
+  const prof = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'entities-profile-save.js'), 'utf8'); /* the PATCH /profile steps moved out of the route (readability) */
   t('PATCH /entities/profile writes auth.entityOf(req), not the caller', /const id = auth\.entityOf\(req\);/.test(prof) && !/const id = req\.identity\.identity_id;/.test(prof));
 
   console.log('\n-- CAT-FIX1 · the import --');

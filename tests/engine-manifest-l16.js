@@ -93,7 +93,11 @@ const INFRA = [
   'ctp-guards.js',
   'definitions-guards.js',
   'entities-me.js',
+  'entities-me-read.js', /* GET /me in sections (columns probe, the row, seat, capabilities, preferences, visibility cap, includes), lifted out of routes/entities.js: reads and returns the answer, no rule of its own */
+  'entities-mis-sql.js', /* the statements of the platform report (static text and the joiners that fill its holes): returns SQL text, no rule of its own */
+  'entities-mis.js', /* the platform report GET /mis in sections (population, aggregates, filters, rows, counts, answer), lifted out of routes/entities.js: reads and returns the answer, no rule of its own */
   'entities-prefs.js',
+  'entities-profile-save.js', /* PATCH /profile in steps (handle, dispute handler, currency, tax number, optional columns, catalogue visibility), lifted out of routes/entities.js: each step returns a refusal or null */
   'folders-reads.js',
   'governance-plan.js',
   'home-facts-bank.js',

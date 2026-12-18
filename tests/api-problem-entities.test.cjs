@@ -197,6 +197,20 @@ function writeAllowList(proved) {
   fs.writeFileSync(EVIDENCE_FILE, JSON.stringify(Object.assign({}, onDisk, { routes: sorted }), null, 1) + '\n');
 }
 
+/** the golden replay: what each scenario answered (the bytes) and sent to the database (the statements, text and parameters), as digests recorded from the code before the entities routes were split into sections */
+const GOLDEN_FILE = path.join(HERE, 'tests', 'fixtures', 'entities-routes-golden.json');
+/* a minted preview key is random: its answer's bytes are not compared, only that it was a 200 with no statement */
+const steady = (key, digest) => (/^POST \/api\/entities\/me\/preview-token\|/.test(key) && digest[0] === 200 ? [digest[0], 'minted', digest[2], digest[3]]
+  : /^POST \/api\/entities\/register\|register-made/.test(key) ? [digest[0], digest[1], 'timed', 'timed'] : digest);
+/* a registration that succeeds sends its e-mail checks AFTER the answer, so which statements land inside the scenario depends on timing: only the answer is compared; the INSERT itself is judged by register-insert-fails */
+const digestsOf = (recording) => Object.fromEntries(Object.keys(recording).sort().map((key) => [key, steady(key, [recording[key].status, recording[key].sha, recording[key].sql, recording[key].statements])]));
+function checkGolden(recording) {
+  const golden = JSON.parse(fs.readFileSync(GOLDEN_FILE, 'utf8'));
+  const now = digestsOf(recording);
+  const moved = Object.keys(golden).filter((key) => JSON.stringify(steady(key, golden[key])) !== JSON.stringify(now[key]));
+  check('golden replay: ' + Object.keys(golden).length + ' answers and their SQL statements are byte for byte what the unsplit routes gave' + (moved.length ? ' (moved: ' + moved.slice(0, 12).map((key) => key + ' [' + ['status', 'bytes', 'sql', 'statements'].filter((_, at) => steady(key, golden[key])[at] !== now[key][at]).join('+') + ']').join(' · ') + ')' : ''), moved.length === 0, moved.slice(0, 10));
+}
+
 (async () => {
   if (lab.flagValue('--freeze')) return lab.freeze(lab.flagValue('--freeze'));
   lab.installStubs();
@@ -215,10 +229,18 @@ function writeAllowList(proved) {
     console.log('captured ' + Object.keys(recording).length + ' answers over ' + Object.keys(routes).length + ' routes');
     process.exit(0);
   }
+  if (lab.flagValue('--golden-write')) {
+    server.close();
+    fs.mkdirSync(path.dirname(GOLDEN_FILE), { recursive: true });
+    fs.writeFileSync(GOLDEN_FILE, JSON.stringify(digestsOf(recording), null, 1) + '\n');
+    console.log('golden: ' + Object.keys(recording).length + ' answers written to ' + GOLDEN_FILE);
+    process.exit(0);
+  }
   if (lab.flagValue('--compare')) {
     lab.compare(lab.flagValue('--compare'), recording);
     process.exit(0);
   }
+  checkGolden(recording);
   const foreign = await checkForeignIds(server.address().port);
   const allowed200 = checkAllowList(recording);
   server.close();
