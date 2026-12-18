@@ -68,9 +68,11 @@ const Reach = require(path.join(API, 'lib', 'books-reach'));
   ok('FW-09: no entry (only an opening, or none) is null, never a day (fail closed)', (await Reach.newestEntryDay({ query: async () => ({ rows: [{ day: null }] }) }, 'e')) === null);
 })();
 
-/* FW-06 guard: only the Accounts card carries the To do row count (web data-needs-n reads figures.todo_rows): no other facts file may name it, or Home's Do first digit would add one thing twice */
+/* FW-06 guard: only the Accounts card carries the To do row count (figures.todo; the count itself is GET /todo?count=1): no other facts file may name it, or Home's Do first digit would add one thing twice */
 const others = fs.readdirSync(path.join(API, 'lib')).filter((name) => /^home-facts.*\.js$/.test(name) && name !== 'home-facts.js');
-ok('FW-06: figures.todo_rows is made by home-facts.js (Accounts) alone', others.every((name) => !/todo_rows/.test(fs.readFileSync(path.join(API, 'lib', name), 'utf8'))) && (fs.readFileSync(path.join(API, 'lib', 'home-facts.js'), 'utf8').match(/todo_rows:/g) || []).length === 1);
+const homeSrc = fs.readFileSync(path.join(API, 'lib', 'home-facts.js'), 'utf8');
+ok('FW-06: figures.todo is made by home-facts.js (Accounts) alone, and todo_rows is gone', others.every((name) => !/todo_rows|todo: /.test(fs.readFileSync(path.join(API, 'lib', name), 'utf8'))) && (homeSrc.match(/todo: await/g) || []).length === 1 && !/todo_rows/.test(homeSrc));
+ok('FW-06 (d): the server never says "Nothing waiting" on the Home card (no literal in home-facts)', !/'Nothing waiting'/.test(homeSrc));
 
 /* attach(): the chip's evidence.doc_held for the walk's five, and not for the near cases, through a fake handle that answers the chit read */
 (async () => {

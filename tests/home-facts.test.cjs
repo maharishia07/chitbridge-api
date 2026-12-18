@@ -308,13 +308,13 @@ const get = (port, p) => new Promise((ok) => {
   t('accounts: the figures carry each count (books-store waitingCount — the one count, > 200 rows)', [r.json.figures.waiting, r.json.figures.accept, r.json.figures.add_supplier, r.json.figures.record], [211, 120, 90, 1]);
   t('accounts: STD1 — counted by ONE GROUP BY over every open row (no LIMIT, no sentence read)', [/GROUP BY 1/.test(F.outboxSql || ''), /LIMIT/.test(F.outboxSql || ''), /SELECT why FROM/.test(F.outboxSql || '')], [true, false, false]);
   t('accounts: at most 2 trips', r.trips <= 2, true);
-  t('accounts: figures.todo_rows is the To do list length (walk row 20: 4 rows, the 120 bills are ONE row)', r.json.figures.todo_rows, 4); const goodTodo = TDR.todo; TDR.todo = async () => { throw new Error('read failed'); }; const failed = await g('accounts'); TDR.todo = goodTodo; t('accounts: a failed To do read leaves todo_rows null, the card still answers', [failed.status, failed.json.figures.todo_rows, failed.json.figures.waiting], [200, null, 211]);
+  t('accounts: FW-06 (d): the card carries figures.todo as a CODE (ask), never todo_rows, and reads NO To do pipeline (the page asks GET /todo?count=1)', [r.json.figures.todo, 'todo_rows' in r.json.figures], ['ask', false]); const goodTodo = TDR.todo; TDR.todo = async () => { throw new Error('the card must not read the To do list'); }; const noTodo = await g('accounts'); TDR.todo = goodTodo; t('accounts: a To do list that would fail does not touch the card', [noTodo.status, noTodo.json.figures.waiting], [200, 211]);
   /* RW3-07: nothing in the outbox but 6 entries with no tax invoice + 17 with no file (hand: 6 + 17 = 23) -> the card says '23 entries to fix' and NEVER 'Nothing waiting' beside it */
   { const TD = require(API + '/lib/books-todo'), wasEv = TD.evidenceCounts; TD.evidenceCounts = async () => ({ no_tax_invoice: 6, no_file: 17, no_source: 0, open_queries: 0 }); F.quietOutbox = true;
     r = await g('accounts');
     t('accounts: 23 entries to fix and no "Nothing waiting" line', [r.json.lines.map((l) => l.text).filter((x) => x !== 'Checked {when}'), r.json.figures.entries_to_fix], [['23 entries to fix'], 23]);
     TD.evidenceCounts = async () => ({ no_tax_invoice: 0, no_file: 0, no_source: 0, open_queries: 0 }); r = await g('accounts');
-    t('accounts: all quiet -> the one "Nothing waiting" line, and the To do pipeline is NOT read (todo_rows null)', [r.json.lines.map((l) => l.text).filter((x) => x !== 'Checked {when}'), r.json.figures.todo_rows], [['Nothing waiting'], null]);
+    t('accounts: all quiet -> NO "Nothing waiting" line from the server (the To do may hold rows the card cannot see); the page asks figures.todo', [r.json.lines.map((l) => l.text).filter((x) => x !== 'Checked {when}'), r.json.figures.todo], [[], 'ask']);
     TD.evidenceCounts = wasEv; F.quietOutbox = false; }
   F.booksOn = false; r = await g('accounts');
   t('accounts: ledger off -> no lines, and it says why', [r.status, r.json.lines, typeof r.json.unavailable], [200, [], 'string']);
