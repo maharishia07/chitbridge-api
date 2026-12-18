@@ -4456,21 +4456,6 @@
     "why": "not reached: answered 404"
    }
   },
-  "GET /api/books/bank/rules": {
-   "output_allowlist": {
-    "pass": false,
-    "why": "not reached: answered 404"
-   }
-  },
-  "POST /api/books/bank/rules": {
-   "strict_input": {
-    "pass": true
-   },
-   "output_allowlist": {
-    "pass": false,
-    "why": "not reached: answered 404"
-   }
-  },
   "GET /api/books/bank/log": {
    "output_allowlist": {
     "pass": false,

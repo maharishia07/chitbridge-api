@@ -1629,9 +1629,6 @@
   "POST /api/books/bank/statements/:file_id/undo": {
    "strict_input": true
   },
-  "POST /api/books/bank/rules": {
-   "strict_input": true
-  },
   "POST /api/books/bank/statement-files": {
    "strict_input": true
   },
@@ -1954,6 +1951,9 @@
    "strict_input": true,
    "output_allowlist": true
   },
+  "GET /api/repeat/:id": {
+   "foreign_id_404": true
+  },
   "POST /api/repeat/:id/accept": {
    "strict_input": true,
    "foreign_id_404": true
@@ -2038,9 +2038,6 @@
   },
   "GET /health": {
    "output_allowlist": true
-  },
-  "GET /api/repeat/:id": {
-   "foreign_id_404": true
   }
  }
 }
