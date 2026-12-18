@@ -28,7 +28,7 @@ const rows = () => new Map([
   [ME, row(ME, { gstn: '27AAAAA0000A1Z5', display_name: 'My Shop', country: 'IN', timezone: 'Asia/Kolkata', address: '1 Main Rd', policy_flags: { price_includes_tax: 'yes' } })],
   [RAVI, row(RAVI, { gstn: '29BBBBB1111B1Z6', display_name: 'Ravi Traders', country: 'IN' })],
   [SUP, row(SUP, { gstn: '07CCCCC2222C1Z7', display_name: 'Delhi Supplies', country: 'IN', policy_flags: { price_includes_tax: 'yes' } })],
-  [SYD, row(SYD, { gstn: '51824753556', display_name: 'Sydney Pty', country: 'AU' })],
+  [SYD, row(SYD, { gstn: '12345679016', display_name: 'Sydney Pty', country: 'AU' })],
   [NOCOUNTRY, row(NOCOUNTRY, { display_name: 'Drifter' })]
 ]);
 const counterBill = { bill_no: 'C1/26-27/0007', till: { id: 't1' } };

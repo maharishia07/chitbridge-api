@@ -411,7 +411,7 @@
    "entity_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
   },
   "buyer": {
-   "Gstin": "51824753556",
+   "Gstin": "12345679016",
    "LglNm": "Sydney Pty",
    "State": null,
    "Country": "AU",
@@ -433,7 +433,7 @@
  },
  "invoiceFromSydney": {
   "seller": {
-   "Gstin": "51824753556",
+   "Gstin": "12345679016",
    "LglNm": "Sydney Pty",
    "State": null,
    "Country": "AU",
@@ -784,7 +784,7 @@
  },
  "capturedSydneySupplier": {
   "seller": {
-   "Gstin": "51824753556",
+   "Gstin": "12345679016",
    "LglNm": "Sydney Pty",
    "State": null,
    "Country": "AU",
