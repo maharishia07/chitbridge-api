@@ -58,6 +58,11 @@ async function creditHalf() {
   waitingRows = [];
   let answer = await T.creditSaleCheck('E1', bill(2000));
   ok('nothing waiting: 600000 + 200000 = 800000 is inside 1000000 → not over', answer.over === false, JSON.stringify(answer));
+  /* money-std 1218b4 (limitCheck on the money door, the shop currency passed in): the same verdict as before for a bill with no currency of its own, and just over the limit */
+  answer = await T.creditSaleCheck('E1', bill(5000, { currency: undefined }));
+  ok('a bill with no currency of its own, 600000 + 500000 = 1100000 > 1000000 → over, in the shop currency INR', answer.over === true && answer.after_minor === 1100000 && answer.currency === 'INR', JSON.stringify(answer));
+  answer = await T.creditSaleCheck('E1', bill(4000, { currency: undefined }));
+  ok('a bill with no currency of its own, 600000 + 400000 = 1000000 is AT the limit → not over', answer.over === false, JSON.stringify(answer));
   waitingRows = [pending(3000, 'INR')];
   answer = await T.creditSaleCheck('E1', bill(2000));
   ok('Rs 3,000.00 waiting in the outbox: 600000 + 300000 + 200000 = 1100000 > 1000000 → over, after_minor 1100000, owed 900000',

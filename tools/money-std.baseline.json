@@ -7,7 +7,6 @@
   "lib/assign-holds.js": 2,
   "lib/availability.js": 4,
   "lib/bank-pay-needs.js": 1,
-  "lib/bank-rules.js": 1,
   "lib/bank-status.js": 2,
   "lib/beckn-map.js": 1,
   "lib/bill-owed.js": 2,
@@ -45,7 +44,7 @@
   "lib/books-reconcile.js": 1,
   "lib/books-refund-cap.js": 2,
   "lib/books-replay.js": 2,
-  "lib/books-report-period.js": 7,
+  "lib/books-report-period.js": 1,
   "lib/books-store.js": 1,
   "lib/books-suspense.js": 1,
   "lib/books-tally.js": 3,
@@ -67,7 +66,7 @@
   "lib/deliverline.js": 2,
   "lib/dep-method-backfill.js": 3,
   "lib/einvoice-note.js": 2,
-  "lib/finance-terms.js": 5,
+  "lib/finance-terms.js": 4,
   "lib/forms.js": 1,
   "lib/fx-rates.js": 7,
   "lib/groupsum.js": 2,
@@ -116,7 +115,6 @@
   "lib/their-bill.js": 1,
   "lib/till-match.js": 8,
   "lib/till-summary.js": 4,
-  "lib/typed-sales.js": 9,
   "lib/xlsx-read.js": 1,
   "routes/assist.js": 2,
   "routes/books.js": 7,
@@ -313,7 +311,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 414,
+ "total": 397,
  "total_notmoney": 343,
  "total_copy": 766
 }

@@ -74,7 +74,7 @@ function serve(X) {
   ok('unit: no terms / off / rate 0 → null, never a guess', [null, { on: false, rate_pct: 12 }, { on: true, rate_pct: 0 }].every((i) => X.E.interestMinor(doc, '2026-10-10', 'INR', i) === null));
   const T = require(path.join(H.API, 'lib', 'finance-terms'));
   const eff = T.resolve({ credit_limit_minor: 70000 }, { credit_limit_minor: null, terms: null });
-  ok('unit: limitView reads the resolved limit — the shop default, and says so', JSON.stringify(X.E.limitView(eff, { balance_minor: 80000 })) === JSON.stringify({ credit_limit_minor: 70000, credit_limit_from: 'shop', over_limit: true, last_remind: null }));
+  ok('unit: limitView reads the resolved limit — the shop default, and says so', JSON.stringify(X.E.limitView(eff, { balance_minor: 80000 }, 'INR')) === JSON.stringify({ credit_limit_minor: 70000, credit_limit_from: 'shop', over_limit: true, last_remind: null }));
   ok('unit: interestState — not_set · off · on', X.E.interestState(T.resolve({}, {})) === 'not_set' && X.E.interestState(T.resolve({ interest: { on: false } }, {})) === 'off' && X.E.interestState(T.resolve({}, { terms: { interest: { on: true, rate_pct: 9 } } })) === 'on');
   ok('last_remind is there (null until a Remind is recorded)', 'last_remind' in by[MALA] && by[MALA].last_remind === null);
   ok('interest is SHOWN only — no ledger entry was added by the read', X.T.items.length === 3, String(X.T.items.length));
