@@ -132,12 +132,13 @@ eq([Stamp.within('assumed:a', () => Stamp.within('assumed:c', () => Stamp.curren
     eq(await Assumed.applyAssumed(handle, 'shop', { world: { chart }, currency: 'AUD' }, accrual), null, 'an accrual shop is not touched');
     eq(calls.length, 0, 'no allocation on an accrual shop');
     Tax.isCashNow = async () => true;
-    const out = { notes: [] };
+    const out = { notes: [], rows: [] };
     const done = await Assumed.applyAssumed(handle, 'shop', { world: { chart }, currency: 'AUD' }, out);
     eq(calls, [['receivable', 'PAY-1', 'INV-1', 10000, 'assumed:a'], ['receivable', 'PAY-2', 'INV-2', 5000, 'assumed:a']], 'one allocation per link, receivable side, each stamped with its rule');
     eq([done.added, done.refused.length], [1, 1], 'a refused link is held on its own, the other stands');
     eq(out.assumed, { links: 1, payments: 2, refused: 1, on_account: 0, reversed: 0 }, 'the counts kept on the answer');
     eq(out.notes.length, 1, 'ONE sentence for the owner (the one dialog shows the answer notes)');
+    eq(out.rows.map((row) => row.code), ['refused'], 'the refused link is listed with the books own reason');
     assert.ok(/^1 payment matched to sales invoices by assumption, check them/.test(out.notes[0]), 'the sentence says it is an assumption: ' + out.notes[0]); n++;
   } finally { Tax.isCashNow = realCash; Store.items = realItems; Ledger.allocateTo = realAllocate; }
   console.log('movein-assumed-links-1218: ' + n + ' checks passed');
