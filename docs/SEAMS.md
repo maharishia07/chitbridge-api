@@ -41,8 +41,8 @@ of file each thing is; this says what already does the job.
 | 98 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 98 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 97 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
+| 95 | `items` | `books-store.js` | PERF1: |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
-| 94 | `items` | `books-store.js` | PERF1: |
 | 93 | `host` | `cap-books-where.js` | the report's own body |
 | 92 | `account` | `home-facts.js` | OMITTED: |
 | 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
@@ -57,12 +57,12 @@ of file each thing is; this says what already does the job.
 | 83 | `failed` | `service.js` | what every catch answers: |
 | 82 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 81 | `record` | `access-events.js` |  |
+| 80 | `facts` | `bill-steps.js` | MY state_log — |
 | 80 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 80 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 79 | `body` | `books-acting.js` | a write's body: |
 | 79 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 79 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
-| 78 | `facts` | `bill-steps.js` | MY state_log — |
 | 77 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
 | 76 | `shape` | `books-practice.js` | a client's practice row: |
 | 74 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
@@ -92,11 +92,11 @@ of file each thing is; this says what already does the job.
 | 57 | `sentence` | `one-person.js` |  |
 | 57 | `shell` | `pick.js` |  |
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
+| 57 | `mine` | `crm.js` | `opt.removedOk`: |
 | 56 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `status` | `books-backfill.js` | read: |
 | 56 | `rules` | `docnumber.js` | the rule set for a country — |
-| 56 | `mine` | `crm.js` | `opt.removedOk`: |
 | 55 | `state` | `bank-waiting.js` |  |
 | 55 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
@@ -146,6 +146,7 @@ of file each thing is; this says what already does the job.
 | 40 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
 | 40 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
+| 40 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `start` | `app.html` |  |
 | 39 | `step` | `cart.js` |  |
@@ -156,7 +157,6 @@ of file each thing is; this says what already does the job.
 | 39 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 39 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
 | 39 | `asks` | `readiness.js` | asks(origin, vertical) → { asked: |
-| 39 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 38 | `form` | `accounts-shell-unsaved.js` |  |
 | 38 | `account` | `cap-settings.js` |  |
 | 38 | `plan` | `books-missed-years.js` |  |
@@ -180,14 +180,14 @@ of file each thing is; this says what already does the job.
 | 35 | `chip` | `screen-id.js` | var S = { app: |
 | 35 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
 | 35 | `build` | `bookpack.js` | mismatches are named; the caller shows them and never marks such a pack clean. |
+| 35 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 35 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
-| 35 | `governance` | `home-facts.js` |  |
+| 35 | `governance` | `home-facts.js` | governance — |
 | 35 | `close` | `person-session.js` | When device_id is null the jti is looked for under every device (an owner revoking a jti from the list). |
 | 35 | `internalSpec` | `problem.js` | A route whose catch must not widen into known(err) (a read that always answered 500) calls problem(req, res, i |
 | 35 | `allowed` | `trips.js` | let _idsFrom = null, |
 | 34 | `figures` | `bank-demo.js` |  |
 | 34 | `later` | `focus-pop.js` | var observer = null, queued = false; |
-| 34 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
 | 34 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 34 | `heads` | `tax-lines.js` | The heads, summed. |
 | 33 | `said` | `cap-books-focus.js` | var TABS = { tb: |
