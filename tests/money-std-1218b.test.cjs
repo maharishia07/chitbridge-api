@@ -1,4 +1,5 @@
 'use strict';
+// @guard
 /**
  * tests/money-std-1218b.test.cjs — the minor-unit compares and the tax-head words moved onto the books' money door (money-std 1218b)
  *
