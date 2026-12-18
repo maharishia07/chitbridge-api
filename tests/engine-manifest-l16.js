@@ -99,7 +99,6 @@ const INFRA = [
   'home-facts-bank.js',
   'home-facts-finance.js',
   'crm-rows.js', /* the CRM party read (both list statements), split out of crm.js: reads and returns rows, no rule of its own */
-||||||| 15c34a08b
   'home-facts-rail-items.js', /* the Home rail's per-chit reading (own note, one item), split out of home-facts.js: reads a row and says what it holds, no rule of its own */
   'integrations-fit.js',
   'network-design-stores.js',
