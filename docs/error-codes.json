@@ -2322,6 +2322,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/evidence",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -3280,7 +3281,8 @@
     "PATCH /api/books-grants/:id",
     "POST /api/books-grants"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "BOOKS_GRANT_POSTING_NEEDED",
@@ -3314,7 +3316,8 @@
    "raised_by": [
     "POST /api/books-grants"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "BOOKS_GRANT_PURPOSE_INVALID",
@@ -3606,7 +3609,8 @@
    "raised_by": [
     "POST /api/books/setting"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "BOOKS_OFF",
@@ -3626,7 +3630,8 @@
     "POST /api/books/enable",
     "POST /api/books/move-in/import"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "BOOKS_OWNER_APPROVES_OFF",
@@ -4299,23 +4304,6 @@
    ]
   },
   {
-   "code": "BY_UNKNOWN",
-   "status": "400",
-   "title": "Column split not known",
-   "shopkeeper": "Pick month or quarter.",
-   "hint": "Choose month by month or quarter by quarter.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Choose month or quarter"
-   },
-   "owner_area": "books",
-   "since": "2026-12-10",
-   "raised_by": [
-    "GET /api/books/pl"
-   ],
-   "mark": "api-only"
-  },
-  {
    "code": "B_CAPABILITY",
    "status": "422",
    "title": "More than the plan allows",
@@ -4382,6 +4370,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -7240,6 +7229,7 @@
     "POST /api/assist/conform",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -10265,6 +10255,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -10651,7 +10642,8 @@
     "POST /api/integrations/books/skip",
     "PUT /api/integrations/streams"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "KEY_CANNOT_MANAGE_KEYS",
@@ -11892,7 +11884,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
    ],
-   "mark": "api-only"
+   "mark": "field",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "MKT_NOT_MIGRATED",
@@ -12088,6 +12081,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -12179,6 +12173,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -15650,6 +15645,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -15778,6 +15774,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -16978,6 +16975,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -17488,6 +17486,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -17929,7 +17928,8 @@
     "POST /api/books/payments/preview",
     "POST /api/books/preview"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "SIGN_IN_FOR_MARKS",
@@ -18311,6 +18311,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -19376,7 +19377,8 @@
     "GET /api/books/dues",
     "GET /api/books/dues/ids"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "UNCLAIMED",
@@ -20057,7 +20059,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
    ],
-   "mark": "api-only"
+   "mark": "field",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "YEAR_CLOSED",
