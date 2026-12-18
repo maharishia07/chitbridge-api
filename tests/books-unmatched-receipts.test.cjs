@@ -97,7 +97,7 @@ eq(Un.todoWords({ count: 1, minor: 11000 }, words).startsWith('A$110.00 in 1 rec
 
   /* GUARD: no second reader. The unmatched-receipt SQL (a receipt, or an on-account credit that is not a credit note, net of what was applied) lives in ONE lib file, and the two sentence makers call it */
   const lib = path.join(__dirname, '..', 'lib');
-  const holders = fs.readdirSync(lib).filter((file) => file.endsWith('.js') && /ref_kind = 'on_account' AND p\.kind IS DISTINCT FROM 'credit_note'/.test(fs.readFileSync(path.join(lib, file), 'utf8')));
+  const holders = fs.readdirSync(lib).filter((file) => file.endsWith('.js') && /ref_kind = 'on_account' AND \$\{require\('\.\/books-allocation-sql'\)\.notCreditNoteSql\('p'\)\}/.test(fs.readFileSync(path.join(lib, file), 'utf8')));
   eq(holders, ['books-unmatched-receipts.js'], 'a second unmatched-receipt reader would be a second definition of "not matched" (REQ-CASH-UNLINKED-RECEIPTS section 4)');
   const basis = fs.readFileSync(path.join(lib, 'books-return-tax-basis.js'), 'utf8');
   assert.ok(/unmatchedNotes[\s\S]{0,900}unmatchedReceiptsIn/.test(basis) && /async function excessNote[\s\S]{0,500}unmatchedReceiptsIn/.test(basis), 'both sentence makers read the one helper'); n++;
