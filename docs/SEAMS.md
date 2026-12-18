@@ -13,7 +13,7 @@ of file each thing is; this says what already does the job.
 | 265 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 243 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 235 | `words` | `variant.browser.js` |  |
-| 193 | `answer` | `availability.js` | from March; then nearest. |
+| 194 | `answer` | `availability.js` | from March; then nearest. |
 | 176 | `item` | `bank-band.js` |  |
 | 174 | `withEntity` | `books-hooks.js` |  |
 | 171 | `money` | `bill-privacy.js` | the api's line money: |
@@ -21,7 +21,7 @@ of file each thing is; this says what already does the job.
 | 155 | `list` | `cap-flag.js` |  |
 | 154 | `entry` | `books-store.js` |  |
 | 149 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
-| 135 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
+| 136 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 133 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 132 | `pack` | `books-store-packs.js` |  |
 | 130 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
@@ -125,11 +125,11 @@ of file each thing is; this says what already does the job.
 | 45 | `card` | `cap-shop.js` |  |
 | 44 | `next` | `cap-stock.js` | the next level: |
 | 44 | `cbQuiet` | `cb-words.js` | var QUIET_MAX = 200, QUIET = []; |
+| 44 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 44 | `counter` | `repeat-supply.js` | the customer COUNTERS: |
 | 43 | `bkMoney` | `cap-books.js` | a minor-unit amount as the shop's money (A$1,234.50): |
 | 43 | `group` | `cart.js` | A heading's control adds ONE of each — |
 | 43 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
-| 43 | `known` | `knownerr.js` | known(err) → { status, body } · null: |
 | 42 | `modal` | `app.html` |  |
 | 42 | `held` | `books-grant-api.js` |  |
 | 42 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
