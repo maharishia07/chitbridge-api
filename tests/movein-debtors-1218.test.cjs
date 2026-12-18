@@ -10,6 +10,7 @@
  *   D  trial balance only: its lines post as before (1,408.19 Dr and 1,412.67 Cr), Suspense nil
  *   E  list only: the control holds 4.48 Cr, no holding ledger, no note
  *   F  list BEFORE the trial balance: the two customer lines are skipped checks, no Trade Receivables ledger is made, Suspense nil after both
+ *   F2 list before the TB, list 3.48 Cr vs TB 4.48 Cr: the skipped lines are not posted, Suspense holds the 1.00, the plan note says so
  *   G  payables mirror: trial balance A/P 220.00 Cr + bills 220.00 → the not-named ledger nil, Suppliers 220.00 Cr
  *   H  the holding reader (hostile charts): a sibling in another group, a sibling with a role, a group row, a ledger named for the other side are NOT holding ledgers
  * It goes red when: the transfer goes back to "positive only" (A, B: the receivables are held twice, Suspense 4.48) · the sibling ledger is not cleared (A) · the note loses a figure (B) · the check skip goes (F) · isUnnamedOf is widened (H).
@@ -121,6 +122,14 @@ const X = H.load();
     eq(pl.rows.filter((r) => /Receivable/.test(r.what)).map((r) => r.action), ['skip', 'skip'], 'F: the two customer lines are checks, not posted');
     eq((await s.rows()).some((r) => r.name === 'Trade Receivables'), false, 'F: no Trade Receivables ledger is made');
     eq([await s.net((r) => r.role === 'suspense'), await s.net((r) => r.role === 'debtors')], [0, -448], 'F: Suspense nil, the customers are the list\'s');
+  }
+  /* F2 · list before the trial balance, figures differ: the skipped lines are not posted, so Suspense holds the 1.00 and the note says so */
+  {
+    const s = await shop();
+    await s.move('open_bills', LIST('1,411.67'));
+    const { pl } = await s.move('trial_balance', TB);
+    eq(await s.net((r) => r.role === 'suspense'), -100, 'F2: Suspense holds the 1.00 difference');
+    ['4.48', '3.48', 'Suspense holds the difference'].forEach((part) => assert.ok(said(pl).includes(part), 'F2: the plan note names ' + part + ' - ' + said(pl))); n += 3;
   }
   /* G · payables mirror */
   {
