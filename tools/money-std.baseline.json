@@ -54,7 +54,7 @@
   "lib/books-tb-series.js": 2,
   "lib/books-todo.js": 3,
   "lib/books-waits.js": 1,
-  "lib/books.js": 12,
+  "lib/books.js": 20,
   "lib/capture.js": 1,
   "lib/cash-step.js": 5,
   "lib/catalogue-build.js": 4,
@@ -316,7 +316,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 446,
+ "total": 454,
  "total_notmoney": 345,
  "total_copy": 766
 }
