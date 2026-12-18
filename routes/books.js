@@ -51,7 +51,7 @@ const S = require('../lib/books-store'), LiveBill = require('../lib/books-live-b
 const Evidence = require('../lib/books-evidence'); /* the source document and the files held on it, per row (one read per page) */
 const Needs = require('../lib/books-needs');
 const Dues = require('../lib/books-dues'); /* the ONE dues read: GET /dues and the owner's overview call it (REQ-MIS-SHOWCASE A2) */ /* who needs you, and why: the one list of reasons (W15-114) */
-const LedgerLines = require('../lib/books-ledger-lines');
+const LedgerRead = require('../lib/books-ledger-read'), StatementRead = require('../lib/books-statement-read'), BsRead = require('../lib/books-bs-read');
 const OtherSide = require('../lib/books-other-side'); /* W15-89b: a ledger line's other side (the entry's other ledger, and the party it names) */
 const { marksIn } = require('../lib/mark-embed'); /* MARK & QUERY: the marks of the entries a list serves, in the list's own transaction */
 const ctx = (req) => auth.entityOf(req);
@@ -497,55 +497,9 @@ router.get('/daybook', auth, moneyReader, on, ...checked('GET /daybook'), async 
 // @does An account and optional party and dates in -> we read that account's lines with a running balance from its opening -> the ledger with opening, lines and closing.
 router.get('/ledger/:account', auth, moneyReader, on, ...checked('GET /ledger/:account'), async (req, res) => {
   try {
-    const entity = ctx(req),
-      to = dateQ(req.query.to, today(req)),
-      from = dateQ(req.query.from, fyStart(req, to)),
-      pg = pageQ(req.query);
-    const party = UUID.test(textOf(req.query.party, { trim: false })) ? String(req.query.party) : null;
-    let markSide = null; /* MARK & QUERY: the marks of these lines' entries, in this same transaction */
-    const out = await withEntity(entity, async (h) => {
-      const key = String(req.params.account);
-      const chart = await S.accounts(h, entity);
-      const account = require('../lib/bank-rec-log').accountIn(chart, key); /* the one reader of an account key: its code, its role or its id */
-      if (!account) return null;
-      const ledgerOpening = await B.ledgerOf(h, entity, account, party, from, to),
-        open = ledgerOpening.opening_minor,
-        taxRoles = OtherSide.taxRolesOf(B.packOf(req.books)); /* W15-89b: the pack's own tax ledgers stay out of "the other side" */
-      /* PERF1: a page (?limit · ?after) reads its entries only; its first running balance = the range's opening + ONE indexed SUM of the lines before
-         the cursor (S.pageSums — never the earlier pages read); the range's closing and Σ come from the same SUM, not from the rows on the page */
-      const pageRead = pg && !pg.entries ? await S.entryPage(h, entity, from, to, account.account_id, party, Object.assign({ noOpening: !!ledgerOpening.period0 }, pg), { others: true }) : null;
-      const sums = pageRead ? await S.pageSums(h, entity, from, to, account.account_id, party, pageRead.after, !!ledgerOpening.period0) : null;
-      const rows = (pageRead ? pageRead.rows : await S.entryLines(h, entity, from, to, account.account_id, party, null, { others: true })).filter(
-        (item) => !(ledgerOpening.period0 && Number(item.period) === 0)
-      ); /* period 0 is IN the opening (WX-R2R) */
-      const first = sums ? open + sums.before_dr - sums.before_cr : open;
-      const { lines, run } = LedgerLines.linesOf(rows, first, { pg, taxRoles }); /* the ledger's lines and the running balance after the last (lib/books-ledger-lines) */
-      const base = {
-        account: { code: account.code, name: account.name, nature: account.nature },
-        party,
-        from,
-        to,
-        opening_minor: open,
-        lines, months: LedgerMonths.bands(open, await LedgerMonths.monthSums(h, entity, from, to, account.account_id, party, !!ledgerOpening.period0)),
-        closing_minor: await require('../lib/books-closing').closingOf(h, entity, account, party, from, to, { currency: curOf(req), lo: ledgerOpening, sums: sums || undefined }) /* RC5: the ONE closing */
-      };
-      await require('../lib/books-narration').saidAll(h, entity, lines, 'what'); await Evidence.attach(h, await require('../lib/bank-rec-log').ledgerItems(h, entity, lines, rows), { flag: false }); /* R8-04: each line's bank_line, posted or accepted: the Day book's reader */
-      markSide = await marksIn(h, req, 'acc.audit', lines.map((item) => item.entry_id));
-      if (markSide) for (const item of lines) item.mark = markSide.byId[String(item.entry_id)] || null;
-      Object.assign(base, await require('../lib/books-parties-check').keysOf(h, entity, { req, account, party, asOf: to, base, lines, currency: curOf(req) })); /* 13 Dec: "parties agree", said by the server */
-      base.return_reading = await require('../lib/books-period-taxed').readingOf({ asked: req.query.reading, party }, h, entity, account, { from, to, t: sums, run: run, open }); /* ONE-FIGURE RC1: how the return reads this ledger (books-period-taxed, the owner) — the movement is carried: closing less opening */ if (account.role === 'retained' && !party) base.carried = await B.carriedLine(h, entity, from); /* YE-F-04: the roll that opens it, named — a computed line, not an entry */
-      base.chart_account = account; /* RAIL-146n: the reader's test (sales side or not); never in the answer */
-      return sums
-        ? Object.assign(base, {
-            page_opening_minor: pg.desc ? undefined : first,
-            total: sums.entries,
-            page: pg.page,
-            limit: pageRead.limit,
-            next: cursorOf(pageRead.next),
-            totals: { dr_minor: sums.dr, cr_minor: sums.cr }
-          })
-        : base;
-    });
+    const entity = ctx(req);
+    const asked = LedgerRead.askedOf(req, { to: (asking) => dateQ(asking.query.to, today(asking)), from: (asking, to) => dateQ(asking.query.from, fyStart(asking, to)) });
+    const { out, markSide } = await withEntity(entity, (handle) => LedgerRead.readLedger(handle, entity, req, asked));
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such ledger.');
     /* every root key named (the page keys are undefined on an unpaged read and leave the JSON): the output allow-list reads them here */
     res.json(await forBooksDoor(req, entity, 'ledger', { currency: curOf(req), account: out.account, party: out.party, from: out.from, to: out.to, opening_minor: out.opening_minor, lines: out.lines, months: out.months, closing_minor: out.closing_minor, return_reading: out.return_reading, parties_check: out.parties_check, page_opening_minor: out.page_opening_minor, total: out.total, page: out.page, limit: out.limit, next: out.next, totals: out.totals, mark_actions: markSide ? markSide.actions : undefined, mark_vocabulary: markSide ? markSide.vocabulary : undefined }, { account: out.chart_account }));
@@ -587,42 +541,7 @@ router.get('/party/:id/statement', auth, moneyReader, on, ...checked('GET /party
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     const to = dateQ(req.query.to, today(req)),
       from = dateQ(req.query.from, fyStart(req, to));
-    const out = await withEntity(e, async (h) => {
-      if (!(await B.knownParty(h, e, id))) return null;
-      const st = await B.partyStatement(h, e, id, null, from, to); /* RC12: the one assembler */
-      const meta = new Map((await S.ledgerLines(h, e, from, to, id)).map((item) => [String(item.entry_id), item]));
-      /* where each entry came from (its bill, how it was paid, the counter, who rang it) - the same `source` the day book and a ledger carry, so a party's own ledger reads like theirs */
-      const lookup = new Map();
-      (await S.entryLines(h, e, from, to, null, id)).forEach((item) => {
-        if (!lookup.has(String(item.entry_id))) lookup.set(String(item.entry_id), item);
-      });
-      const payIdOf = (m) => (/^pay:/.test(String(m.source_ref || '')) ? String(m.source_ref).slice(4) : null);
-      const said = await require('../lib/books-narration').namesOf(h, e, st.rows.map((item) => item.narration)); /* R8 #18: words, never an id */ const anyPay = st.rows.some((item) => payIdOf(meta.get(String(item.entry_id)) || {}));
-      const byRef = anyPay ? booksEngines.receivables().outstanding(await B.partyItems(h, e, id, null)).by_ref : null;
-      /* M30: the advice columns of the payments on this statement (one read) and where their chits stand on my copy (one read) — only once b285 is in */
-      const payIds = st.rows.map((item) => payIdOf(meta.get(String(item.entry_id)) || {})).filter(Boolean);
-      const advReady = payIds.length ? await S.adviceReady(h, e) : false;
-      const adviceByPayment = new Map(advReady ? (await S.paymentsAdvice(h, e, payIds)).map((x) => [String(x.payment_id), x]) : []);
-      const advChits = Array.from(adviceByPayment.values())
-        .map((x) => x.advice_chit_id)
-        .filter(Boolean);
-      const advCs = advChits.length ? await S.adviceStates(h, e, advChits) : {};
-      const adviceOf = (pid) => {
-        const x = adviceByPayment.get(String(pid)) || {};
-        return {
-          chit_id: x.advice_chit_id || null,
-          state: B.adviceState(x, x.advice_chit_id ? advCs[x.advice_chit_id] : null),
-          shared_at: x.advice_shared_at ? new Date(x.advice_shared_at).toISOString() : null
-        };
-      };
-      return {
-        roles: await S.partyOn(h, e, id),
-        code: st.code,
-        opening_minor: st.opening_minor,
-        closing_minor: st.closing_minor,
-        lines: st.rows.map((item) => statementLine.lineOf(item, { meta, byRef, lookup, said, adviceOf, payIdOf })), ...(await require('../lib/payee-memo').statementKeys(h, e, id, from, to)) /* FIN-128: the payee memos, beside the lines, no money moved */
-      };
-    });
+    const out = await withEntity(e, (handle) => StatementRead.readStatement(handle, e, id, from, to));
     if (!out) return refuse(req, res, 404, 'NOT_FOUND', 'Not found');
     res.json(await forBooksDoor(req, e, 'statement', { currency: curOf(req), party_id: id, from, to, code: out.code, opening_minor: out.opening_minor, closing_minor: out.closing_minor, lines: out.lines, payee_entries: out.payee_entries, payee_count: out.payee_count }, { roles: out.roles }));
   } catch (err) {
@@ -895,58 +814,7 @@ router.get('/bs', auth, moneyReader, on, ...checked('GET /bs'), async (req, res)
     /* ACC-357 (W15-119): "as at" a shopDay, or a kind (today · month end · year end) stepped with ‹ ›; the prior month and the prior year beside it, in ONE view (beyond QuickBooks, which cannot) */
     const picked = req.query.kind ? reportPeriod.asAtOf({ kind: req.query.kind, step: req.query.step }, shopDay, fyMonth) : null;
     const asOf = picked ? picked.as_at : dateQ(req.query.asOf, shopDay);
-    const out = await withEntity(e, async (h) => {
-      const chart = await S.accounts(h, e),
-        nature = new Map(chart.map((item) => [String(item.code), item.nature])),
-        byCode = new Map(chart.map((item) => [String(item.code), item])),
-        notes = statementNotes.netOfByRole((B.packOf(req.books).presentation || {}).taxNetting, chart);
-      /* the heading a ledger sits under: the pack's own top group of the chart (never a word of ours) */
-      const headOf = (code) => {
-        let item = byCode.get(String(code));
-        while (item && item.parent_code && byCode.get(String(item.parent_code))) item = byCode.get(String(item.parent_code));
-        return item && item.code ? { code: String(item.code), name: item.name } : null;
-      };
-      const at = async (day0) => {
-        const bs = await B.balanceSheet(h, e, day0, B.entityBasisOf(req.books)); /* undefined until the entity-type decision is taken → Schedule III */
-        const left = flat(bs.liabilities),
-          liabilities = statementNotes.withNetOf(left.filter((item) => item.code && nature.get(String(item.code)) !== 'equity'), notes),
-          equity = left.filter((item) => !item.code || nature.get(String(item.code)) === 'equity');
-        return { bs, assets: statementNotes.withNetOf(flat(bs.assets), notes), liabilities, equity, total_liabilities_minor: statementNotes.totalOf(liabilities, curOf(req)), total_equity_minor: statementNotes.totalOf(equity, curOf(req)) };
-      };
-      const now = await at(asOf);
-      const earlier = {};
-      const startLib = require('../lib/books-start'),
-        begin = await startLib.startOf(h, e, req.books),
-        days = { month: reportPeriod.monthsBefore(asOf, 1), year: reportPeriod.yearBefore(asOf) };
-      for (const [key, day1] of Object.entries(days)) earlier[key] = startLib.isBefore(day1, begin) ? null : await at(day1).then((x) => Object.assign(x, { as_at: day1 })).catch(logger.orElse('Balance sheet: an earlier shopDay could not be read — its column is left out', null));
-      const liabilities = bsTagged(now.liabilities, earlier, headOf, curOf(req)),
-        equity = bsTagged(now.equity, earlier, headOf, curOf(req)),
-        assets = bsTagged(now.assets, earlier, headOf, curOf(req));
-      const groups = { assets: bsGroupsOf(assets), liabilities: bsGroupsOf(liabilities), equity: bsGroupsOf(equity) };
-      const sumOf = (list) => moneyOps.sumMinor(list, curOf(req), (item) => item.amount_minor);
-      const groups_ok = sumOf(groups.assets) === now.bs.total_assets_minor && sumOf(groups.liabilities) === now.total_liabilities_minor && sumOf(groups.equity) === now.total_equity_minor;
-      const net_assets_minor = moneyOps.diffMinor(now.bs.total_assets_minor, now.total_liabilities_minor, curOf(req));
-      const sides = (x, day) => (!x && startLib.isBefore(day, begin) ? { as_at: day, before_books: true } : x ? { as_at: x.as_at, total_assets_minor: x.bs.total_assets_minor, total_liabilities_minor: x.total_liabilities_minor, total_equity_minor: x.total_equity_minor, total_liab_equity_minor: x.bs.total_liabilities_minor, net_assets_minor: moneyOps.diffMinor(x.bs.total_assets_minor, x.total_liabilities_minor, curOf(req)) } : null);
-      return {
-        assets,
-        liabilities,
-        equity,
-        total_liabilities_minor: now.total_liabilities_minor,
-        total_equity_minor: now.total_equity_minor,
-        total_assets_minor: now.bs.total_assets_minor,
-        total_liab_equity_minor: now.bs.total_liabilities_minor,
-        profit_to_date_minor: now.bs.profit_to_date_minor,
-        net_assets_minor,
-        groups,
-        groups_ok,
-        net_assets_ok: net_assets_minor === now.total_equity_minor /* two carried totals, compared: what the business owns less what it owes is what the owners hold */,
-        compare: { month: sides(earlier.month, days.month), year: sides(earlier.year, days.year) },
-        over_rule: reportPeriod.overRule(curOf(req)) /* ASA 520: the one threshold a change is highlighted at */,
-        balanced: now.bs.balanced,
-        by_line: { assets: now.bs.assets, liabilities: now.bs.liabilities },
-        schedule_iii: sched3(now.bs, Object.keys(B.packOf(req.books).sch3 || {}), curOf(req))
-      };
-    });
+    const out = await withEntity(e, (handle) => BsRead.readBalanceSheet(handle, { req, entity: e, currency: curOf(req), asOf, groupsOf: bsGroupsOf }));
     res.json(await forBooksDoor(req, e, 'bs', Object.assign({ currency: curOf(req), asOf, shown_as_at: asOf /* AUDBS: the day the figures are read at, the heading's day (not capped to today) */, fy_from: fyStart(req, asOf), as_at: picked || { kind: 'custom', step: 0, as_at: asOf, can_next: false } }, out)));
   } catch (err) {
     problem(req, res, refusalOf(err, req));
