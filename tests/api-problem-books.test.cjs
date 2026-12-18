@@ -700,7 +700,7 @@ function checkAnswers(recording) {
 process.on('unhandledRejection', (failure) => console.log('  (unhandled rejection: ' + String(failure && failure.message).slice(0, 80) + ')'));
 (async () => {
   if (flagValue('--freeze')) return freeze(flagValue('--freeze'));
-  installStubs();
+  installStubs(); require('../lib/shop-clock').set('2026-12-18T06:00:00Z'); /* the answers carry the seller's calendar day (invoice/build Dt): frozen, so Sydney's day turning at 13:00Z moves no recorded answer */
   const mounted = MOUNTS.map((mount) => ({ mount, router: require(path.join(HERE, ROUTE_FILES[mount])) }));
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-opening.js')) }); /* l16: the opening balances page's doors, its own file under the same mount */
   mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-money.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-suspense.js')) }); mounted.push({ mount: '/api/books', router: require(path.join(HERE, 'routes', 'books-evidence.js')) }); /* FW2-03 */ /* ACC-206 B: a second router under the same mount (the ledger's own gates, its own file) */
