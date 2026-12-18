@@ -17451,6 +17451,32 @@
    ]
   },
   {
+   "code": "SALE_NEEDS_KIND",
+   "status": "422",
+   "title": "Sale kind missing",
+   "shopkeeper": "Money from a customer recorded as a sale must say what kind of sale it is, so its tax is right.",
+   "hint": "Say what kind of sale this is, for example 18% tax or no tax.",
+   "fix": {
+    "action": "fix-field",
+    "label": "Say the sale kind"
+   },
+   "owner_area": "finance",
+   "since": "2026-12-19",
+   "raised_by": [
+    "PATCH /api/books/recurring/:id",
+    "POST /api/books-actions",
+    "POST /api/books-actions/:id/accept",
+    "POST /api/books/check",
+    "POST /api/books/entries",
+    "POST /api/books/entries/:id/reverse",
+    "POST /api/books/events",
+    "POST /api/books/events/batch",
+    "POST /api/books/preview",
+    "POST /api/books/recurring",
+    "POST /api/books/recurring/:id/post"
+   ]
+  },
+  {
    "code": "SCHEMA_COLUMN_NOT_NAMED",
    "status": "400",
    "title": "Column not named",
