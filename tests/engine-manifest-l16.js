@@ -127,6 +127,7 @@ const INFRA = [
   'jobs-open.js', /* ASSIGN-1: opens one job chit per subject through the existing send path: a door */
   'chits-jobs-contract.js', /* ASSIGN-1: the OpenAPI operation and seats of routes/chits-jobs.js: a contract, no rule */
   'crm-followup-heir.js', /* split out of lib/crm-followups.js: the parent's class (infra) */
+  'crm-followup-input.js', /* split out of lib/crm-followups.js (the pure steps): the parent's class (infra) */
   'resource-cap.js', /* register column 16: pure claims over route text, a test tool's helper, no business rule */
   'role-matrix.js', /* register column 14: the seat vocabulary and its well-formed check, a contract helper, no business rule */
   'junk-fuzz.js', // col17 (2026-11-18): the junk set and the verdict of register column 17 (tools/junk-fuzz.cjs); a test tool's helper, decides no business rule

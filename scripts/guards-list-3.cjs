@@ -425,6 +425,7 @@ const GUARDS_PART = [
   'readab-units.test.cjs', // READ-GUARD §7 unit evidence (1118v2 batch): auto-assign fail closed, books-readers, crm-followup-heir, own-limiters, policy-signin, public-base, chit service, resource-cap-live refusals; no database
   'books-ledger-reads-gate.test.cjs', // SEC-161 / BOOKS-GATE: trial-balance, periods, pl, bs and year status take the one ledger-reader test (owner, grant, auditor with can_see_costs)
   'crm-followup-assign.test.cjs', // CRM follow-up assign, offline over tests/support/crm-stub.cjs
+  'crm-followup-input.test.cjs', // the pure steps split out of crm-followups: interaction fields, the sweep's tally, the stale Undo, the bell rule (no database)
   'dues-tb-control.test.cjs', // FC-M10: GET /dues?control=1 carries tb_control beside the trial balance control, offline
   'catalogue-owner-empty.test.cjs', // WALK S S-F-07: the owner of a shop with nothing published gets 200 and an empty answer; a stranger the one 404
   'dues-ledger-off-empty.test.cjs', // WALK S S-F-07: GET /dues with the ledger off is 200 and empty, not a 404
