@@ -1,0 +1,2798 @@
+{
+ "walkIn": [
+  {
+   "buyer": {
+    "Country": "IN",
+    "Pos": "27"
+   },
+   "note": "Walk-in: taxed as a sale inside IN (place of supply 27, the seller's state)."
+  },
+  {
+   "buyer": {
+    "Country": "IN",
+    "Pos": "27"
+   },
+   "note": "Walk-in: taxed as a sale inside IN (place of supply 27, the seller's state)."
+  },
+  {
+   "buyer": {
+    "Country": "US",
+    "Pos": "27"
+   },
+   "note": "Walk-in: taxed as a sale inside US (place of supply 27, the seller's state)."
+  },
+  {
+   "buyer": {
+    "State": "29",
+    "Country": "IN"
+   },
+   "note": "Walk-in: taxed as a sale inside IN."
+  },
+  {
+   "buyer": {
+    "place_of_supply": "07",
+    "country": "in"
+   },
+   "note": null
+  },
+  {
+   "buyer": {
+    "Country": "AU"
+   },
+   "note": "Walk-in: taxed as a sale inside AU."
+  },
+  {
+   "buyer": {
+    "Country": "NZ"
+   },
+   "note": null
+  },
+  {
+   "buyer": {},
+   "note": null
+  },
+  {
+   "buyer": {},
+   "note": null
+  },
+  {
+   "buyer": {
+    "Pos": 12,
+    "Country": "AE"
+   },
+   "note": "Walk-in: taxed as a sale inside AE."
+  }
+ ],
+ "partyOf": [
+  {
+   "Gstin": null,
+   "LglNm": null,
+   "State": null,
+   "Country": null,
+   "RegType": "regular",
+   "extra": 1
+  },
+  {
+   "Gstin": null,
+   "LglNm": null,
+   "State": null,
+   "Country": null,
+   "RegType": "regular",
+   "extra": 1
+  },
+  {
+   "Gstin": "27AAAAA0000A1Z5",
+   "LglNm": "Ravi",
+   "State": "27",
+   "Country": "IN",
+   "RegType": "regular",
+   "Addr1": "1 High St",
+   "extra": 1
+  },
+  {
+   "Gstin": "29BBBBB1111B1Z6",
+   "LglNm": "Sam",
+   "State": "29",
+   "Country": null,
+   "RegType": "regular",
+   "extra": 1
+  },
+  {
+   "Gstin": null,
+   "LglNm": "Walk",
+   "State": null,
+   "Country": "AU",
+   "RegType": "regular",
+   "extra": 1
+  },
+  {
+   "Gstin": "07CCCCC2222C1Z7",
+   "LglNm": null,
+   "State": null,
+   "Country": "AE",
+   "RegType": "regular",
+   "extra": 1
+  }
+ ],
+ "invoiceFor": [
+  {
+   "invoice": {
+    "DocDtls": {
+     "Typ": "INV",
+     "No": "k1",
+     "Dt": null
+    },
+    "currency": "INR",
+    "TranDtls": {
+     "TaxSch": "GST",
+     "SupTyp": "B2B",
+     "RegRev": "N",
+     "IgstOnIntra": "N"
+    },
+    "SellerDtls": {
+     "Gstin": "27AAAAA0000A1Z5",
+     "LglNm": "Shop",
+     "State": "27"
+    },
+    "BuyerDtls": {
+     "Gstin": "29BBBBB1111B1Z6",
+     "State": "29",
+     "Pos": "29"
+    },
+    "ItemList": [
+     {
+      "SlNo": "1",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "0902",
+      "Qty": 2,
+      "Unit": "",
+      "UnitPrice": 100,
+      "TotAmt": 200,
+      "Discount": 0,
+      "AssAmt": 200,
+      "GstRt": 5,
+      "IgstAmt": 10,
+      "CgstAmt": 0,
+      "SgstAmt": 0,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 210,
+      "_line_id": null
+     },
+     {
+      "SlNo": "2",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "",
+      "Qty": 1,
+      "Unit": "",
+      "UnitPrice": 50,
+      "TotAmt": 50,
+      "Discount": 0,
+      "AssAmt": 50,
+      "GstRt": 18,
+      "IgstAmt": 9,
+      "CgstAmt": 0,
+      "SgstAmt": 0,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 59,
+      "_line_id": null
+     }
+    ],
+    "ValDtls": {
+     "AssVal": 250,
+     "CgstVal": 0,
+     "SgstVal": 0,
+     "IgstVal": 19,
+     "CesVal": 0,
+     "StCesVal": 0,
+     "Discount": 0,
+     "RndOffAmt": 0,
+     "TotInvVal": 269,
+     "TaxVal": 0
+    },
+    "_cb": {
+     "scheme": "GST",
+     "supply": "inter",
+     "place_of_supply": "29",
+     "seller_state": "27",
+     "slabs": [
+      {
+       "GstRt": 5,
+       "AssVal": 200,
+       "CgstVal": 0,
+       "SgstVal": 0,
+       "IgstVal": 10,
+       "CesVal": 0
+      },
+      {
+       "GstRt": 18,
+       "AssVal": 50,
+       "CgstVal": 0,
+       "SgstVal": 0,
+       "IgstVal": 9,
+       "CesVal": 0
+      }
+     ],
+     "amount_payable": 269,
+     "reverse_charge": false,
+     "applicability": "applies",
+     "reason": null,
+     "price_includes_tax": false,
+     "bridge": {
+      "ok": true,
+      "decimals": 2,
+      "steps": [
+       {
+        "name": "gross",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "discount",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "net",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "taxable",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "tax",
+        "amount": 19,
+        "amount_minor": 1900
+       },
+       {
+        "name": "round_off",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "total",
+        "amount": 269,
+        "amount_minor": 26900
+       }
+      ],
+      "lines": [
+       {
+        "line": 0,
+        "gross_minor": 20000,
+        "net_minor": 20000,
+        "taxable_minor": 20000,
+        "tax_minor": 1000,
+        "total_minor": 21000
+       },
+       {
+        "line": 1,
+        "gross_minor": 5000,
+        "net_minor": 5000,
+        "taxable_minor": 5000,
+        "tax_minor": 900,
+        "total_minor": 5900
+       }
+      ],
+      "heads": [
+       {
+        "level": "total",
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 1900,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 5,
+        "base_minor": 20000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 1000,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 18,
+        "base_minor": 5000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 900,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       }
+      ]
+     },
+     "notes": [
+      "Place of supply was not given, so the buyer's state was used. For a delivery elsewhere, or for a service, state the place of supply — it, not the address, decides the tax."
+     ]
+    }
+   },
+   "tax_status": [
+    {
+     "line": 0,
+     "status": "RATED",
+     "rate": 5,
+     "tax": {
+      "amount_minor": 1000,
+      "currency": "INR"
+     }
+    },
+    {
+     "line": 1,
+     "status": "RATED",
+     "rate": 18,
+     "tax": {
+      "amount_minor": 900,
+      "currency": "INR"
+     }
+    }
+   ],
+   "rated": 2,
+   "unrated": 0,
+   "rcm_refusals": [],
+   "provisional": true
+  },
+  {
+   "invoice": {
+    "DocDtls": {
+     "Typ": "INV",
+     "No": "k2",
+     "Dt": null
+    },
+    "currency": "INR",
+    "TranDtls": {
+     "TaxSch": "GST",
+     "SupTyp": "B2C",
+     "RegRev": "N",
+     "IgstOnIntra": "N"
+    },
+    "SellerDtls": {
+     "Gstin": "27AAAAA0000A1Z5",
+     "LglNm": "Shop",
+     "State": "27"
+    },
+    "BuyerDtls": {
+     "Pos": "27"
+    },
+    "ItemList": [
+     {
+      "SlNo": "1",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "0902",
+      "Qty": 2,
+      "Unit": "",
+      "UnitPrice": 100,
+      "TotAmt": 200,
+      "Discount": 0,
+      "AssAmt": 200,
+      "GstRt": 5,
+      "IgstAmt": 0,
+      "CgstAmt": 5,
+      "SgstAmt": 5,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 210,
+      "_line_id": null
+     },
+     {
+      "SlNo": "2",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "",
+      "Qty": 1,
+      "Unit": "",
+      "UnitPrice": 50,
+      "TotAmt": 50,
+      "Discount": 0,
+      "AssAmt": 50,
+      "GstRt": 18,
+      "IgstAmt": 0,
+      "CgstAmt": 4.5,
+      "SgstAmt": 4.5,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 59,
+      "_line_id": null
+     }
+    ],
+    "ValDtls": {
+     "AssVal": 250,
+     "CgstVal": 9.5,
+     "SgstVal": 9.5,
+     "IgstVal": 0,
+     "CesVal": 0,
+     "StCesVal": 0,
+     "Discount": 0,
+     "RndOffAmt": 0,
+     "TotInvVal": 269,
+     "TaxVal": 0
+    },
+    "_cb": {
+     "scheme": "GST",
+     "supply": "intra",
+     "place_of_supply": "27",
+     "seller_state": "27",
+     "slabs": [
+      {
+       "GstRt": 5,
+       "AssVal": 200,
+       "CgstVal": 5,
+       "SgstVal": 5,
+       "IgstVal": 0,
+       "CesVal": 0
+      },
+      {
+       "GstRt": 18,
+       "AssVal": 50,
+       "CgstVal": 4.5,
+       "SgstVal": 4.5,
+       "IgstVal": 0,
+       "CesVal": 0
+      }
+     ],
+     "amount_payable": 269,
+     "reverse_charge": false,
+     "applicability": "applies",
+     "reason": null,
+     "price_includes_tax": false,
+     "bridge": {
+      "ok": true,
+      "decimals": 2,
+      "steps": [
+       {
+        "name": "gross",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "discount",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "net",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "taxable",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "tax",
+        "amount": 19,
+        "amount_minor": 1900
+       },
+       {
+        "name": "round_off",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "total",
+        "amount": 269,
+        "amount_minor": 26900
+       }
+      ],
+      "lines": [
+       {
+        "line": 0,
+        "gross_minor": 20000,
+        "net_minor": 20000,
+        "taxable_minor": 20000,
+        "tax_minor": 1000,
+        "total_minor": 21000
+       },
+       {
+        "line": 1,
+        "gross_minor": 5000,
+        "net_minor": 5000,
+        "taxable_minor": 5000,
+        "tax_minor": 900,
+        "total_minor": 5900
+       }
+      ],
+      "heads": [
+       {
+        "level": "total",
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 950,
+         "SgstVal": 950,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 5,
+        "base_minor": 20000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 500,
+         "SgstVal": 500,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 18,
+        "base_minor": 5000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 450,
+         "SgstVal": 450,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       }
+      ]
+     },
+     "notes": [
+      "Walk-in: taxed as a sale inside IN (place of supply 27, the seller's state)."
+     ]
+    }
+   },
+   "tax_status": [
+    {
+     "line": 0,
+     "status": "RATED",
+     "rate": 5,
+     "tax": {
+      "amount_minor": 1000,
+      "currency": "INR"
+     }
+    },
+    {
+     "line": 1,
+     "status": "RATED",
+     "rate": 18,
+     "tax": {
+      "amount_minor": 900,
+      "currency": "INR"
+     }
+    }
+   ],
+   "rated": 2,
+   "unrated": 0,
+   "rcm_refusals": [],
+   "provisional": true
+  },
+  {
+   "invoice": {
+    "DocDtls": {
+     "Typ": "INV",
+     "No": null,
+     "Dt": null
+    },
+    "currency": "INR",
+    "TranDtls": {
+     "TaxSch": "GST",
+     "SupTyp": "EXPWOP",
+     "RegRev": "N",
+     "IgstOnIntra": "N"
+    },
+    "SellerDtls": {
+     "Gstin": "27AAAAA0000A1Z5",
+     "LglNm": "Shop",
+     "State": "27"
+    },
+    "BuyerDtls": {
+     "Pos": "27"
+    },
+    "ItemList": [
+     {
+      "SlNo": "1",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "0902",
+      "Qty": 2,
+      "Unit": "",
+      "UnitPrice": 100,
+      "TotAmt": 200,
+      "Discount": 0,
+      "AssAmt": 200,
+      "GstRt": 5,
+      "IgstAmt": 0,
+      "CgstAmt": 0,
+      "SgstAmt": 0,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 200,
+      "_line_id": null
+     },
+     {
+      "SlNo": "2",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "",
+      "Qty": 1,
+      "Unit": "",
+      "UnitPrice": 50,
+      "TotAmt": 50,
+      "Discount": 0,
+      "AssAmt": 50,
+      "GstRt": 18,
+      "IgstAmt": 0,
+      "CgstAmt": 0,
+      "SgstAmt": 0,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 50,
+      "_line_id": null
+     }
+    ],
+    "ValDtls": {
+     "AssVal": 250,
+     "CgstVal": 0,
+     "SgstVal": 0,
+     "IgstVal": 0,
+     "CesVal": 0,
+     "StCesVal": 0,
+     "Discount": 0,
+     "RndOffAmt": 0,
+     "TotInvVal": 250,
+     "TaxVal": 0
+    },
+    "_cb": {
+     "scheme": "GST",
+     "supply": "intra",
+     "place_of_supply": "27",
+     "seller_state": "27",
+     "slabs": [
+      {
+       "GstRt": 5,
+       "AssVal": 200,
+       "CgstVal": 0,
+       "SgstVal": 0,
+       "IgstVal": 0,
+       "CesVal": 0
+      },
+      {
+       "GstRt": 18,
+       "AssVal": 50,
+       "CgstVal": 0,
+       "SgstVal": 0,
+       "IgstVal": 0,
+       "CesVal": 0
+      }
+     ],
+     "amount_payable": 250,
+     "reverse_charge": false,
+     "applicability": "applies",
+     "reason": null,
+     "price_includes_tax": false,
+     "bridge": {
+      "ok": true,
+      "decimals": 2,
+      "steps": [
+       {
+        "name": "gross",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "discount",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "net",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "taxable",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "tax",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "round_off",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "total",
+        "amount": 250,
+        "amount_minor": 25000
+       }
+      ],
+      "lines": [
+       {
+        "line": 0,
+        "gross_minor": 20000,
+        "net_minor": 20000,
+        "taxable_minor": 20000,
+        "tax_minor": 0,
+        "total_minor": 20000
+       },
+       {
+        "line": 1,
+        "gross_minor": 5000,
+        "net_minor": 5000,
+        "taxable_minor": 5000,
+        "tax_minor": 0,
+        "total_minor": 5000
+       }
+      ],
+      "heads": [
+       {
+        "level": "total",
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 5,
+        "base_minor": 20000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 18,
+        "base_minor": 5000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       }
+      ]
+     },
+     "export": "stated",
+     "notes": [
+      "Export stated: zero-rated (Integrated Goods and Services Tax Act 2017 s.16(1)(a); supplied under a Letter of Undertaking, Central Goods and Services Tax Rules 2017 r.96A, without payment of integrated tax). The rate is stated for the record; no tax is charged. Keep the shipping bill / proof of export.",
+      "Walk-in: taxed as a sale inside US (place of supply 27, the seller's state)."
+     ]
+    }
+   },
+   "tax_status": [
+    {
+     "line": 0,
+     "status": "RATED",
+     "rate": 5,
+     "tax": {
+      "amount_minor": 0,
+      "currency": "INR"
+     }
+    },
+    {
+     "line": 1,
+     "status": "RATED",
+     "rate": 18,
+     "tax": {
+      "amount_minor": 0,
+      "currency": "INR"
+     }
+    }
+   ],
+   "rated": 2,
+   "unrated": 0,
+   "rcm_refusals": [],
+   "provisional": true
+  },
+  {
+   "invoice": {
+    "DocDtls": {
+     "Typ": "INV",
+     "No": "k3",
+     "Dt": null
+    },
+    "currency": "AUD",
+    "TranDtls": {
+     "TaxSch": "GST",
+     "SupTyp": "B2C",
+     "RegRev": "N",
+     "IgstOnIntra": "N"
+    },
+    "SellerDtls": {
+     "LglNm": "Aussie"
+    },
+    "BuyerDtls": {
+     "Pos": ""
+    },
+    "ItemList": [
+     {
+      "SlNo": "1",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "0902",
+      "Qty": 2,
+      "Unit": "",
+      "UnitPrice": 100,
+      "TotAmt": 200,
+      "Discount": 0,
+      "AssAmt": 200,
+      "GstRt": 5,
+      "IgstAmt": 0,
+      "CgstAmt": 0,
+      "SgstAmt": 0,
+      "TaxAmt": 10,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 210,
+      "_line_id": null
+     },
+     {
+      "SlNo": "2",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "",
+      "Qty": 1,
+      "Unit": "",
+      "UnitPrice": 50,
+      "TotAmt": 50,
+      "Discount": 0,
+      "AssAmt": 50,
+      "GstRt": 18,
+      "IgstAmt": 0,
+      "CgstAmt": 0,
+      "SgstAmt": 0,
+      "TaxAmt": 9,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 59,
+      "_line_id": null
+     }
+    ],
+    "ValDtls": {
+     "AssVal": 250,
+     "CgstVal": 0,
+     "SgstVal": 0,
+     "IgstVal": 0,
+     "CesVal": 0,
+     "StCesVal": 0,
+     "Discount": 0,
+     "RndOffAmt": 0,
+     "TotInvVal": 269,
+     "TaxVal": 19
+    },
+    "_cb": {
+     "scheme": "GST",
+     "supply": "domestic",
+     "place_of_supply": "",
+     "seller_state": "",
+     "slabs": [
+      {
+       "GstRt": 5,
+       "AssVal": 200,
+       "CgstVal": 0,
+       "SgstVal": 0,
+       "IgstVal": 0,
+       "CesVal": 0,
+       "TaxVal": 10
+      },
+      {
+       "GstRt": 18,
+       "AssVal": 50,
+       "CgstVal": 0,
+       "SgstVal": 0,
+       "IgstVal": 0,
+       "CesVal": 0,
+       "TaxVal": 9
+      }
+     ],
+     "amount_payable": 269,
+     "reverse_charge": false,
+     "applicability": "applies",
+     "reason": null,
+     "price_includes_tax": false,
+     "bridge": {
+      "ok": true,
+      "decimals": 2,
+      "steps": [
+       {
+        "name": "gross",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "discount",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "net",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "taxable",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "tax",
+        "amount": 19,
+        "amount_minor": 1900
+       },
+       {
+        "name": "round_off",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "total",
+        "amount": 269,
+        "amount_minor": 26900
+       }
+      ],
+      "lines": [
+       {
+        "line": 0,
+        "gross_minor": 20000,
+        "net_minor": 20000,
+        "taxable_minor": 20000,
+        "tax_minor": 1000,
+        "total_minor": 21000
+       },
+       {
+        "line": 1,
+        "gross_minor": 5000,
+        "net_minor": 5000,
+        "taxable_minor": 5000,
+        "tax_minor": 900,
+        "total_minor": 5900
+       }
+      ],
+      "heads": [
+       {
+        "level": "total",
+        "currency": "AUD",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 1900
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 5,
+        "base_minor": 20000,
+        "currency": "AUD",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 1000
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 18,
+        "base_minor": 5000,
+        "currency": "AUD",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 900
+        }
+       }
+      ]
+     },
+     "notes": [
+      "Walk-in: taxed as a sale inside AU."
+     ]
+    }
+   },
+   "tax_status": [
+    {
+     "line": 0,
+     "status": "RATED",
+     "rate": 5,
+     "tax": {
+      "amount_minor": 1000,
+      "currency": "AUD"
+     }
+    },
+    {
+     "line": 1,
+     "status": "RATED",
+     "rate": 18,
+     "tax": {
+      "amount_minor": 900,
+      "currency": "AUD"
+     }
+    }
+   ],
+   "rated": 2,
+   "unrated": 0,
+   "rcm_refusals": [],
+   "provisional": true
+  },
+  {
+   "invoice": {
+    "DocDtls": {
+     "Typ": "INV",
+     "No": "k4",
+     "Dt": null
+    },
+    "currency": "INR",
+    "TranDtls": {
+     "TaxSch": "GST",
+     "SupTyp": "B2C",
+     "RegRev": "N",
+     "IgstOnIntra": "N"
+    },
+    "SellerDtls": {
+     "State": "27"
+    },
+    "BuyerDtls": {
+     "Pos": "27"
+    },
+    "ItemList": [
+     {
+      "SlNo": "1",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "0902",
+      "Qty": 2,
+      "Unit": "",
+      "UnitPrice": 100,
+      "TotAmt": 200,
+      "Discount": 0,
+      "AssAmt": 200,
+      "GstRt": 5,
+      "IgstAmt": 0,
+      "CgstAmt": 0,
+      "SgstAmt": 0,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 200,
+      "_line_id": null
+     },
+     {
+      "SlNo": "2",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "",
+      "Qty": 1,
+      "Unit": "",
+      "UnitPrice": 50,
+      "TotAmt": 50,
+      "Discount": 0,
+      "AssAmt": 50,
+      "GstRt": 18,
+      "IgstAmt": 0,
+      "CgstAmt": 0,
+      "SgstAmt": 0,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 50,
+      "_line_id": null
+     }
+    ],
+    "ValDtls": {
+     "AssVal": 250,
+     "CgstVal": 0,
+     "SgstVal": 0,
+     "IgstVal": 0,
+     "CesVal": 0,
+     "StCesVal": 0,
+     "Discount": 0,
+     "RndOffAmt": 0,
+     "TotInvVal": 250,
+     "TaxVal": 0
+    },
+    "_cb": {
+     "scheme": "GST",
+     "supply": "intra",
+     "place_of_supply": "27",
+     "seller_state": "27",
+     "slabs": [
+      {
+       "GstRt": 5,
+       "AssVal": 200,
+       "CgstVal": 0,
+       "SgstVal": 0,
+       "IgstVal": 0,
+       "CesVal": 0
+      },
+      {
+       "GstRt": 18,
+       "AssVal": 50,
+       "CgstVal": 0,
+       "SgstVal": 0,
+       "IgstVal": 0,
+       "CesVal": 0
+      }
+     ],
+     "amount_payable": 250,
+     "reverse_charge": false,
+     "applicability": "not_applicable",
+     "reason": "unregistered",
+     "price_includes_tax": false,
+     "bridge": {
+      "ok": true,
+      "decimals": 2,
+      "steps": [
+       {
+        "name": "gross",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "discount",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "net",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "taxable",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "tax",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "round_off",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "total",
+        "amount": 250,
+        "amount_minor": 25000
+       }
+      ],
+      "lines": [
+       {
+        "line": 0,
+        "gross_minor": 20000,
+        "net_minor": 20000,
+        "taxable_minor": 20000,
+        "tax_minor": 0,
+        "total_minor": 20000
+       },
+       {
+        "line": 1,
+        "gross_minor": 5000,
+        "net_minor": 5000,
+        "taxable_minor": 5000,
+        "tax_minor": 0,
+        "total_minor": 5000
+       }
+      ],
+      "heads": [
+       {
+        "level": "total",
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 5,
+        "base_minor": 20000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 18,
+        "base_minor": 5000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       }
+      ]
+     },
+     "notes": [
+      "The seller is not registered for GST, so no GST is charged on this invoice. The rate is stated for the record; the buyer gets no credit.",
+      "Walk-in: taxed as a sale inside IN (place of supply 27, the seller's state)."
+     ],
+     "registration": {
+      "state": "unknown",
+      "code": "TAX_REGISTRATION_UNKNOWN",
+      "tax_invoice": false,
+      "warning": "No tax is charged and this is not a tax invoice: nobody said whether this business is registered. Is this business registered for GST?"
+     }
+    }
+   },
+   "tax_status": [
+    {
+     "line": 0,
+     "status": "ZERO",
+     "reason": "unregistered_seller"
+    },
+    {
+     "line": 1,
+     "status": "ZERO",
+     "reason": "unregistered_seller"
+    }
+   ],
+   "rated": 2,
+   "unrated": 0,
+   "rcm_refusals": [],
+   "provisional": true
+  },
+  {
+   "invoice": {
+    "DocDtls": {
+     "Typ": "CRN",
+     "No": "k5",
+     "Dt": null
+    },
+    "currency": "INR",
+    "TranDtls": {
+     "TaxSch": "GST",
+     "SupTyp": "B2C",
+     "RegRev": "N",
+     "IgstOnIntra": "N"
+    },
+    "SellerDtls": {
+     "Gstin": "27AAAAA0000A1Z5",
+     "LglNm": "Shop",
+     "State": "27"
+    },
+    "BuyerDtls": {
+     "Pos": "27"
+    },
+    "ItemList": [
+     {
+      "SlNo": "1",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "0902",
+      "Qty": 2,
+      "Unit": "",
+      "UnitPrice": 100,
+      "TotAmt": 200,
+      "Discount": 0,
+      "AssAmt": 200,
+      "GstRt": 5,
+      "IgstAmt": 0,
+      "CgstAmt": 5,
+      "SgstAmt": 5,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 210,
+      "_line_id": null
+     },
+     {
+      "SlNo": "2",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "",
+      "Qty": 1,
+      "Unit": "",
+      "UnitPrice": 50,
+      "TotAmt": 50,
+      "Discount": 0,
+      "AssAmt": 50,
+      "GstRt": 18,
+      "IgstAmt": 0,
+      "CgstAmt": 4.5,
+      "SgstAmt": 4.5,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 59,
+      "_line_id": null
+     }
+    ],
+    "ValDtls": {
+     "AssVal": 250,
+     "CgstVal": 9.5,
+     "SgstVal": 9.5,
+     "IgstVal": 0,
+     "CesVal": 0,
+     "StCesVal": 0,
+     "Discount": 0,
+     "RndOffAmt": 0,
+     "TotInvVal": 269,
+     "TaxVal": 0
+    },
+    "_cb": {
+     "scheme": "GST",
+     "supply": "intra",
+     "place_of_supply": "27",
+     "seller_state": "27",
+     "slabs": [
+      {
+       "GstRt": 5,
+       "AssVal": 200,
+       "CgstVal": 5,
+       "SgstVal": 5,
+       "IgstVal": 0,
+       "CesVal": 0
+      },
+      {
+       "GstRt": 18,
+       "AssVal": 50,
+       "CgstVal": 4.5,
+       "SgstVal": 4.5,
+       "IgstVal": 0,
+       "CesVal": 0
+      }
+     ],
+     "amount_payable": 269,
+     "reverse_charge": false,
+     "applicability": "applies",
+     "reason": null,
+     "price_includes_tax": false,
+     "bridge": {
+      "ok": true,
+      "decimals": 2,
+      "steps": [
+       {
+        "name": "gross",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "discount",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "net",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "taxable",
+        "amount": 250,
+        "amount_minor": 25000
+       },
+       {
+        "name": "tax",
+        "amount": 19,
+        "amount_minor": 1900
+       },
+       {
+        "name": "round_off",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "total",
+        "amount": 269,
+        "amount_minor": 26900
+       }
+      ],
+      "lines": [
+       {
+        "line": 0,
+        "gross_minor": 20000,
+        "net_minor": 20000,
+        "taxable_minor": 20000,
+        "tax_minor": 1000,
+        "total_minor": 21000
+       },
+       {
+        "line": 1,
+        "gross_minor": 5000,
+        "net_minor": 5000,
+        "taxable_minor": 5000,
+        "tax_minor": 900,
+        "total_minor": 5900
+       }
+      ],
+      "heads": [
+       {
+        "level": "total",
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 950,
+         "SgstVal": 950,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 5,
+        "base_minor": 20000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 500,
+         "SgstVal": 500,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 18,
+        "base_minor": 5000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 450,
+         "SgstVal": 450,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       }
+      ]
+     },
+     "notes": [
+      "Walk-in: taxed as a sale inside IN (place of supply 27, the seller's state)."
+     ]
+    }
+   },
+   "tax_status": [
+    {
+     "line": 0,
+     "status": "RATED",
+     "rate": 5,
+     "tax": {
+      "amount_minor": 1000,
+      "currency": "INR"
+     }
+    },
+    {
+     "line": 1,
+     "status": "RATED",
+     "rate": 18,
+     "tax": {
+      "amount_minor": 900,
+      "currency": "INR"
+     }
+    }
+   ],
+   "rated": 2,
+   "unrated": 0,
+   "rcm_refusals": [],
+   "provisional": false
+  },
+  {
+   "invoice": {
+    "DocDtls": {
+     "Typ": "INV",
+     "No": null,
+     "Dt": null
+    },
+    "currency": "INR",
+    "TranDtls": {
+     "TaxSch": "GST",
+     "SupTyp": "B2C",
+     "RegRev": "N",
+     "IgstOnIntra": "N"
+    },
+    "SellerDtls": {
+     "Gstin": "27AAAAA0000A1Z5",
+     "LglNm": "Shop",
+     "State": "27"
+    },
+    "BuyerDtls": {
+     "Pos": "27"
+    },
+    "ItemList": [],
+    "ValDtls": {
+     "AssVal": 0,
+     "CgstVal": 0,
+     "SgstVal": 0,
+     "IgstVal": 0,
+     "CesVal": 0,
+     "StCesVal": 0,
+     "Discount": 0,
+     "RndOffAmt": 0,
+     "TotInvVal": 0,
+     "TaxVal": 0
+    },
+    "_cb": {
+     "scheme": "GST",
+     "supply": "intra",
+     "place_of_supply": "27",
+     "seller_state": "27",
+     "slabs": [],
+     "amount_payable": 0,
+     "reverse_charge": false,
+     "applicability": "applies",
+     "reason": null,
+     "price_includes_tax": false,
+     "bridge": {
+      "ok": true,
+      "decimals": 2,
+      "steps": [
+       {
+        "name": "gross",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "discount",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "net",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "taxable",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "tax",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "round_off",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "total",
+        "amount": 0,
+        "amount_minor": 0
+       }
+      ],
+      "lines": [],
+      "heads": [
+       {
+        "level": "total",
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       }
+      ]
+     },
+     "notes": [
+      "Walk-in: taxed as a sale inside IN (place of supply 27, the seller's state)."
+     ]
+    }
+   },
+   "tax_status": [],
+   "rated": 0,
+   "unrated": 0,
+   "rcm_refusals": [],
+   "provisional": true
+  },
+  {
+   "invoice": {
+    "DocDtls": {
+     "Typ": "INV",
+     "No": null,
+     "Dt": null
+    },
+    "currency": "INR",
+    "TranDtls": {
+     "TaxSch": "GST",
+     "SupTyp": "B2B",
+     "RegRev": "Y",
+     "IgstOnIntra": "N"
+    },
+    "SellerDtls": {
+     "Gstin": "27AAAAA0000A1Z5",
+     "LglNm": "Shop",
+     "State": "27"
+    },
+    "BuyerDtls": {
+     "Gstin": "27BBBBB1111B1Z6",
+     "State": "27",
+     "Pos": "27"
+    },
+    "ItemList": [
+     {
+      "SlNo": "1",
+      "PrdDesc": "",
+      "IsServc": "N",
+      "HsnCd": "",
+      "Qty": 1,
+      "Unit": "",
+      "UnitPrice": 1000,
+      "TotAmt": 1000,
+      "Discount": 0,
+      "AssAmt": 1000,
+      "GstRt": 5,
+      "IgstAmt": 0,
+      "CgstAmt": 0,
+      "SgstAmt": 0,
+      "TaxAmt": 0,
+      "CesRt": 0,
+      "CesAmt": 0,
+      "TotItemVal": 1000,
+      "_line_id": null,
+      "RcmCd": "gta",
+      "RcmCgstAmt": 25,
+      "RcmSgstAmt": 25,
+      "RcmIgstAmt": 0,
+      "RcmItc": false
+     }
+    ],
+    "ValDtls": {
+     "AssVal": 1000,
+     "CgstVal": 0,
+     "SgstVal": 0,
+     "IgstVal": 0,
+     "CesVal": 0,
+     "StCesVal": 0,
+     "Discount": 0,
+     "RndOffAmt": 0,
+     "TotInvVal": 1000,
+     "TaxVal": 0,
+     "RcmCgstVal": 25,
+     "RcmSgstVal": 25,
+     "RcmIgstVal": 0
+    },
+    "_cb": {
+     "scheme": "GST",
+     "supply": "intra",
+     "place_of_supply": "27",
+     "seller_state": "27",
+     "slabs": [
+      {
+       "GstRt": 5,
+       "AssVal": 1000,
+       "CgstVal": 0,
+       "SgstVal": 0,
+       "IgstVal": 0,
+       "CesVal": 0
+      }
+     ],
+     "amount_payable": 1000,
+     "reverse_charge": false,
+     "applicability": "applies",
+     "reason": null,
+     "price_includes_tax": false,
+     "bridge": {
+      "ok": true,
+      "decimals": 2,
+      "steps": [
+       {
+        "name": "gross",
+        "amount": 1000,
+        "amount_minor": 100000
+       },
+       {
+        "name": "discount",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "net",
+        "amount": 1000,
+        "amount_minor": 100000
+       },
+       {
+        "name": "taxable",
+        "amount": 1000,
+        "amount_minor": 100000
+       },
+       {
+        "name": "tax",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "round_off",
+        "amount": 0,
+        "amount_minor": 0
+       },
+       {
+        "name": "total",
+        "amount": 1000,
+        "amount_minor": 100000
+       }
+      ],
+      "lines": [
+       {
+        "line": 0,
+        "gross_minor": 100000,
+        "net_minor": 100000,
+        "taxable_minor": 100000,
+        "tax_minor": 0,
+        "total_minor": 100000
+       }
+      ],
+      "heads": [
+       {
+        "level": "total",
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       },
+       {
+        "level": "slab",
+        "rate": 5,
+        "base_minor": 100000,
+        "currency": "INR",
+        "minor": {
+         "CgstVal": 0,
+         "SgstVal": 0,
+         "IgstVal": 0,
+         "CesVal": 0,
+         "TaxVal": 0
+        }
+       }
+      ]
+     },
+     "rcm": [
+      {
+       "line": 0,
+       "category": "gta",
+       "section": "9(3)",
+       "notification": "13/2017-CT(Rate) dated 28-06-2017",
+       "serial": "1",
+       "rate": 5,
+       "itc": false
+      }
+     ],
+     "notes": [
+      "Place of supply was not given, so the buyer's state was used. For a delivery elsewhere, or for a service, state the place of supply — it, not the address, decides the tax.",
+      "Reverse charge on line 1 (gta, 13/2017-CT(Rate) dated 28-06-2017): the buyer pays the tax in cash; the supplier's bill carries none.",
+      "Walk-in: taxed as a sale inside IN."
+     ]
+    }
+   },
+   "tax_status": [
+    {
+     "line": 0,
+     "status": "RATED",
+     "rate": 5,
+     "tax": {
+      "amount_minor": 0,
+      "currency": "INR"
+     },
+     "reason": "reverse_charge"
+    }
+   ],
+   "rated": 1,
+   "unrated": 0,
+   "rcm_refusals": [],
+   "provisional": true
+  },
+  {
+   "threw": "Set the shop country first. The books never open on a guess."
+  }
+ ],
+ "ledger": [
+  {
+   "output": {
+    "taxable": 50,
+    "cgst": 9,
+    "sgst": 9,
+    "igst": -9,
+    "cess": 0,
+    "vat": 0,
+    "total": 59,
+    "tax": 9
+   },
+   "itc": {
+    "taxable": 0,
+    "cgst": 0,
+    "sgst": 0,
+    "igst": 0,
+    "cess": 0,
+    "vat": 0,
+    "total": 0,
+    "tax": 0
+   },
+   "net": {
+    "cgst": 9,
+    "sgst": 9,
+    "igst": -9,
+    "cess": 0,
+    "vat": 0,
+    "total": 9
+   },
+   "count": 7,
+   "provisional": false,
+   "rows": [
+    {
+     "side": "output",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c1",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "output_cn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c2",
+     "purpose": "credit_note",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "output_dn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c3",
+     "purpose": "debit_note",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "itc",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "RegType": "regular",
+      "entity_id": "s"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "received",
+     "chit_id": "c4",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "itc_cn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "RegType": "regular",
+      "entity_id": "s"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "received",
+     "chit_id": "c5",
+     "purpose": "credit_note",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "no-itc",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "RegType": "unregistered",
+      "entity_id": "s"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "received",
+     "chit_id": "c6",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "output_cn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 50,
+       "IgstVal": 9,
+       "TotInvVal": 59
+      },
+      "DocDtls": {
+       "Typ": "CRN"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c11",
+     "heads": {
+      "taxable": 50,
+      "cgst": 0,
+      "sgst": 0,
+      "igst": 9,
+      "cess": 0,
+      "vat": 0,
+      "total": 59,
+      "tax": 9
+     }
+    }
+   ],
+   "skipped": [
+    {
+     "at": 6,
+     "kind": "no_side"
+    },
+    {
+     "at": 7,
+     "kind": "self_supply"
+    },
+    {
+     "at": 8,
+     "kind": "expense"
+    },
+    {
+     "at": 9,
+     "kind": "no_invoice"
+    },
+    {
+     "at": 10,
+     "kind": "no_invoice"
+    }
+   ]
+  },
+  {
+   "output": {
+    "taxable": 50,
+    "cgst": 9,
+    "sgst": 9,
+    "igst": -9,
+    "cess": 0,
+    "vat": 0,
+    "total": 59,
+    "tax": 9
+   },
+   "itc": {
+    "taxable": 0,
+    "cgst": 0,
+    "sgst": 0,
+    "igst": 0,
+    "cess": 0,
+    "vat": 0,
+    "total": 0,
+    "tax": 0
+   },
+   "net": {
+    "cgst": 9,
+    "sgst": 9,
+    "igst": -9,
+    "cess": 0,
+    "vat": 0,
+    "total": 9
+   },
+   "count": 7,
+   "provisional": false,
+   "rows": [
+    {
+     "side": "output",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c1",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "output_cn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c2",
+     "purpose": "credit_note",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "output_dn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c3",
+     "purpose": "debit_note",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "no-itc",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "RegType": "regular",
+      "entity_id": "s"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "received",
+     "chit_id": "c4",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "no-itc",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "RegType": "regular",
+      "entity_id": "s"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "received",
+     "chit_id": "c5",
+     "purpose": "credit_note",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "no-itc",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "RegType": "unregistered",
+      "entity_id": "s"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "received",
+     "chit_id": "c6",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "output_cn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 50,
+       "IgstVal": 9,
+       "TotInvVal": 59
+      },
+      "DocDtls": {
+       "Typ": "CRN"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c11",
+     "heads": {
+      "taxable": 50,
+      "cgst": 0,
+      "sgst": 0,
+      "igst": 9,
+      "cess": 0,
+      "vat": 0,
+      "total": 59,
+      "tax": 9
+     }
+    }
+   ],
+   "skipped": [
+    {
+     "at": 6,
+     "kind": "no_side"
+    },
+    {
+     "at": 7,
+     "kind": "self_supply"
+    },
+    {
+     "at": 8,
+     "kind": "expense"
+    },
+    {
+     "at": 9,
+     "kind": "no_invoice"
+    },
+    {
+     "at": 10,
+     "kind": "no_invoice"
+    }
+   ]
+  },
+  {
+   "output": {
+    "taxable": 50,
+    "cgst": 9,
+    "sgst": 9,
+    "igst": -9,
+    "cess": 0,
+    "vat": 0,
+    "total": 59,
+    "tax": 9
+   },
+   "itc": {
+    "taxable": 0,
+    "cgst": 0,
+    "sgst": 0,
+    "igst": 0,
+    "cess": 0,
+    "vat": 0,
+    "total": 0,
+    "tax": 0
+   },
+   "net": {
+    "cgst": 9,
+    "sgst": 9,
+    "igst": -9,
+    "cess": 0,
+    "vat": 0,
+    "total": 9
+   },
+   "count": 7,
+   "provisional": false,
+   "rows": [
+    {
+     "side": "output",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c1",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "output_cn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c2",
+     "purpose": "credit_note",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "output_dn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c3",
+     "purpose": "debit_note",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "itc",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "RegType": "regular",
+      "entity_id": "s"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "received",
+     "chit_id": "c4",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "itc_cn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "RegType": "regular",
+      "entity_id": "s"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "received",
+     "chit_id": "c5",
+     "purpose": "credit_note",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "no-itc",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 100,
+       "CgstVal": 9,
+       "SgstVal": 9,
+       "TotInvVal": 118
+      },
+      "DocDtls": {
+       "Typ": "INV"
+      }
+     },
+     "seller": {
+      "RegType": "unregistered",
+      "entity_id": "s"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "received",
+     "chit_id": "c6",
+     "heads": {
+      "taxable": 100,
+      "cgst": 9,
+      "sgst": 9,
+      "igst": 0,
+      "cess": 0,
+      "vat": 0,
+      "total": 118,
+      "tax": 18
+     }
+    },
+    {
+     "side": "output_cn",
+     "invoice": {
+      "ValDtls": {
+       "AssVal": 50,
+       "IgstVal": 9,
+       "TotInvVal": 59
+      },
+      "DocDtls": {
+       "Typ": "CRN"
+      }
+     },
+     "seller": {
+      "Gstin": "27AAAAA0000A1Z5",
+      "LglNm": "Shop",
+      "State": "27",
+      "Country": "IN",
+      "RegType": "regular"
+     },
+     "buyer": {
+      "entity_id": "b"
+     },
+     "at": "2026-12-01",
+     "direction": "sent",
+     "chit_id": "c11",
+     "heads": {
+      "taxable": 50,
+      "cgst": 0,
+      "sgst": 0,
+      "igst": 9,
+      "cess": 0,
+      "vat": 0,
+      "total": 59,
+      "tax": 9
+     }
+    }
+   ],
+   "skipped": [
+    {
+     "at": 6,
+     "kind": "no_side"
+    },
+    {
+     "at": 7,
+     "kind": "self_supply"
+    },
+    {
+     "at": 8,
+     "kind": "expense"
+    },
+    {
+     "at": 9,
+     "kind": "no_invoice"
+    },
+    {
+     "at": 10,
+     "kind": "no_invoice"
+    }
+   ]
+  },
+  {
+   "output": {
+    "taxable": 0,
+    "cgst": 0,
+    "sgst": 0,
+    "igst": 0,
+    "cess": 0,
+    "vat": 0,
+    "total": 0,
+    "tax": 0
+   },
+   "itc": {
+    "taxable": 0,
+    "cgst": 0,
+    "sgst": 0,
+    "igst": 0,
+    "cess": 0,
+    "vat": 0,
+    "total": 0,
+    "tax": 0
+   },
+   "net": {
+    "cgst": 0,
+    "sgst": 0,
+    "igst": 0,
+    "cess": 0,
+    "vat": 0,
+    "total": 0
+   },
+   "count": 0,
+   "provisional": false,
+   "rows": [],
+   "skipped": []
+  }
+ ]
+}

@@ -101,6 +101,7 @@ const INFRA = [
   'books-ledger-read.js', /* GET /ledger/:account in steps (account, opening, entries, figures, marks and checks, page keys), lifted out of routes/books.js: reads and returns the answer, no rule of its own */
   'books-statement-read.js', /* GET /party/:id/statement in steps (the engine's statement, each entry's source, the payment advice), lifted out of routes/books.js */
   'books-bs-read.js', /* GET /bs in steps (the chart's natures, the sheet at a day, the earlier months and years, the heads and totals), lifted out of routes/books.js */
+  'tax-lines-notes.js', /* a month's tax-return ledger notes and the unlisted-rate check, moved out of tax-lines.js: pure readers, no sum, no rule */
   'folders-reads.js',
   'governance-plan.js',
   'home-facts-bank.js',
