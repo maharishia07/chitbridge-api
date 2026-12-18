@@ -42,8 +42,10 @@ const client = {
     return { rows: [] };
   }
 };
+/* the active standards the conformance check reads: EXIM wants an hs_code on the chit, ISO 9001 is an entity-scope standard */
+const STANDARDS = [{ standard_key: 'exim-policy', version: 'v1', facet: 'trade', title: 'EXIM', template: { scope: 'chit', required: ['hs_code'] } }, { standard_key: 'iso-9001', version: 'v2', facet: 'quality', title: null, template: {} }];
 const dbPath = require.resolve(path.join(HERE, 'db'));
-require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { withEntity: async (_e, fn) => fn(client), query: async () => ({ rows: [] }) } };
+require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { withEntity: async (_e, fn) => fn(client), query: async (text) => ({ rows: /FROM standard_source/.test(text) ? STANDARDS : [] }) } };
 
 const readiness = require(path.join(HERE, 'lib', 'readiness'));
 
@@ -90,6 +92,15 @@ async function storedRef(ref) {
   check('T1: the TRUSTED /verify path keeps the registry stamp, so it reads verified', trustedStamp.method === 'registry' && readiness.rungOf({ verification: trustedStamp }) === 'verified', trustedStamp);
   const sameAttested = await stamp(false, { method: 'attested' });
   check('T1: an untrusted "attested" is dropped too', Object.keys(sameAttested).length === 0, sameAttested);
+
+  /* the other two legs of the same unit: the advisory conformance verdict and reattest (card 21 attestation-and-verification) */
+  const flagged = await require(path.join(HERE, 'lib', 'conformance')).checkConformance({}, 'chit');
+  const passed = await require(path.join(HERE, 'lib', 'conformance')).checkConformance({ hs_code: '1006' }, 'chit');
+  check('conformance: a chit with no hs_code is FLAGGED, naming the missing item and its standard', flagged.status === 'flagged' && flagged.gaps.length === 1 && flagged.gaps[0].missing === 'hs_code' && /exim-policy/.test(flagged.gaps[0].standard), flagged);
+  check('conformance: with the hs_code it PASSES with no gaps, and stays advisory', passed.status === 'pass' && passed.gaps.length === 0 && passed.advisory === true, passed);
+  check('conformance: a standard of another scope is listed but not applied, so no gap for a chit', flagged.checked.length === 2 && flagged.checked.filter((one) => one.applied).length === 1, flagged.checked);
+  const active = { version: '7', params: { defaults: { exposure_default: 'network' }, allowed: { exposure_tiers: ['private', 'network', 'public'], languages: ['en'] } } };
+  check('reattest: a shop is stamped with the ACTIVE constitution version', require(path.join(HERE, 'governance', 'mint')).reattest(active, {}).constitution_version === '7');
 
   console.log('\n  ' + checks + ' checks, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);
