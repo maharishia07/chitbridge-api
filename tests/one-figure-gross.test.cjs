@@ -27,3 +27,6 @@ ok('the P&L figures and the practice percent tie: 45 either way', R.marginPctOf(
 const practice = fs.readFileSync(path.join(API, 'lib', 'books-practice.js'), 'utf8');
 ok('the practice statement is built from the one class table and has no own percent', practice.includes('salesLedgerSql(') && practice.includes('costOfSalesLedgerSql(') && !practice.includes("LIKE 'sales") && !practice.includes('round((100.0 * (s - c)') && practice.includes('ReportRoles.marginPctOf('));
 
+
+console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
+if (fail) process.exitCode = 1;
