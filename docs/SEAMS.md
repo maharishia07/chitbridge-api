@@ -23,10 +23,10 @@ of file each thing is; this says what already does the job.
 | 152 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 139 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 135 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
+| 133 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 133 | `pack` | `books-store-packs.js` |  |
-| 132 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
+| 130 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 130 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
-| 129 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 121 | `next` | `dayopen.js` | the next thing to do — |
 | 117 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 117 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
