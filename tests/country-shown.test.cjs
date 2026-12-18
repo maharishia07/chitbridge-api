@@ -191,7 +191,7 @@ function apiFiles() {
   ok('the fixture that builds a list elsewhere turns the guard red (and a packFor read does not)', caught === '["routes/bad-list.js","routes/bad-list3.js"]' || caught === '["routes/bad-list.js","routes/bad-list2.js","routes/bad-list3.js"]', caught);
   const entitiesText = fs.readFileSync(path.join(API, 'routes', 'entities.js'), 'utf8');
   const spot = entitiesText.indexOf("router.get('/constitutions'");
-  ok('GET /entities/constitutions paints CS.offered(CS.atSignup()) and nothing else', spot > 0 && /countries: CS\.offered\(at, req\.query && req\.query\.tz\)/.test(entitiesText.slice(spot, spot + 1500)) && !/\.list\(\)/.test(entitiesText.slice(spot, spot + 1500)));
+  ok('GET /entities/constitutions paints CS.offered(CS.atSignup()) and nothing else', spot > 0 && /countries: countrySetup\.offered\(at, req\.query && req\.query\.tz\)/.test(entitiesText.slice(spot, spot + 1500)) && !/\.list\(\)/.test(entitiesText.slice(spot, spot + 1500)));
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
