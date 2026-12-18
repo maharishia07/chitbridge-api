@@ -105,6 +105,25 @@ const boxOf = (labels, code) => Number(labels[code].minor);
     const purchase = bill('BILL', 'eb3', { side: 'payable', amount_minor: 100000 });
     assert.deepStrictEqual(await rolesOfAsked([purchase], [line('eb3', '5001', 100000, 0), line('eb3', '2100', 0, 100000)]), ['5001', 'creditors']);
   });
+  await ok('G1-ROLELESS-1219 decision 15: an UNCODED sale document on a ledger with no role is HELD as no_tax_line on the cash basis too (count and net carried), a coded or BAS-excluded one is not asked, a document with an input GST line is not read as no GST line at all', async () => {
+    const Store = require('../lib/books-store'), MovedIn = require('../lib/books-movedin-tax'), real = [Store.movedInLines, Store.postedPurchaseLines];
+    const L = (entry, code, role, nature, dr, cr, taxCode) => ({ entry_id: entry, code, name: code, role, nature, group_code: null, dr_minor: dr, cr_minor: cr, is_money: false, is_document: true, tax_rate: null, tax_code: taxCode || null });
+    const lines = [
+      L('U1', '1100', 'debtors', 'asset', 7000, 0), L('U1', '4001', null, 'income', 0, 7000),
+      L('U2', '1100', 'debtors', 'asset', 5000, 0), L('U2', '4001', null, 'income', 0, 5000, 'gst_free'),
+      L('U3', '1100', 'debtors', 'asset', 900, 0), L('U3', '4001', null, 'income', 0, 900, 'not_reported'),
+      L('U4', '1100', 'debtors', 'asset', 3300, 0), L('U4', '1250', 'gst_paid', 'asset', 300, 0), L('U4', '4001', null, 'income', 0, 3600, 'gst_free')
+    ];
+    const handle = { query: async () => ({ rows: [{ tax_registration: { asked: { basis: 'cash' } } }] }) };
+    Store.movedInLines = async () => lines; Store.postedPurchaseLines = async () => [];
+    try {
+      const out = await MovedIn.relabel(handle, 'shop', { pack: au, chart: [] }, '2026-07-01', '2026-07-31', []);
+      assert.deepStrictEqual([out.moved_in.no_tax_line.count, out.moved_in.no_tax_line.net_minor], [1, 7000], 'only U1 (no code) is asked: count 1, net 70.00');
+    } finally { Store.movedInLines = real[0]; Store.postedPurchaseLines = real[1]; }
+    const withInput = { pack: au, chart: ctx.chart.concat([{ code: '1250', role: 'gst_paid', nature: 'asset' }]) };
+    const read = await CD.cashInputs(handleOf([bill('D', 'U4', { amount_minor: -3600 })], lines.filter((one) => one.entry_id === 'U4'), []), 'e', withInput, '2026-07-01', '2026-07-31');
+    assert.deepStrictEqual(read.documents[0].lines.map((one) => one.role), ['debtors', 'gst_collected', '4001'], 'an input GST line beside a coded income line: not read as no GST line at all (the one gate, carriesTaxLine), the line keeps the ledger code');
+  });
   await ok('DRIFT GUARD (cash = accrual): for every tax code the cash document role is the accrual return\'s own predicate books-movedin-tax.codedSaleRoleOf, and the accrual reader calls the same function', async () => {
     const Accrual = require('../lib/books-movedin-tax'), fs = require('fs'), path = require('path');
     for (const code of ['gst_free', 'input_taxed', 'not_reported', 'bas_excluded', 'out_of_scope', 'taxable', null]) {
