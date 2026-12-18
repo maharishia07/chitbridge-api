@@ -52,4 +52,4 @@ eq(L.pairOf([{ ref: 'U8', party_id: 'A', day: '2026-06-01', amount: 43668 }], st
   eq(/\b(INSERT|UPDATE|DELETE)\b/.test(source), false, 'the file holds no write statement');
   eq(fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-return-tax-basis.js'), 'utf8').includes('books-reversed-linked'), true, 'the return reads it (one notes path, excessNote)');
   console.log('books-reversed-linked: ' + n + ' checks ok');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
