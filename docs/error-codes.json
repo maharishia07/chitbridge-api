@@ -261,7 +261,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "ACTION_NOT_FOR_YOU",
@@ -803,6 +804,7 @@
    "raised_by": [
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -857,6 +859,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -913,6 +916,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -965,7 +969,8 @@
     "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/payment"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "ALREADY_REVERSED",
@@ -1411,7 +1416,8 @@
    "raised_by": [
     "POST /api/books/evidence"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs2-1218.test.cjs"
   },
   {
    "code": "ATTACHMENT_TYPE_NOT_ALLOWED",
@@ -1673,7 +1679,8 @@
     "POST /api/crm/parties/:id/outcome",
     "POST /api/crm/parties/:id/stage"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/crm-leads.test.cjs"
   },
   {
    "code": "BAD_LINE",
@@ -1903,7 +1910,8 @@
    "raised_by": [
     "POST /api/books/bank/statement-files"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/firmseat-wrong-statement.test.cjs"
   },
   {
    "code": "BANK_FIGURES_DONT_ADD",
@@ -2428,6 +2436,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -2488,6 +2497,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -2660,6 +2670,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -2718,6 +2729,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -2794,7 +2806,8 @@
    "raised_by": [
     "PUT /api/governance/country-setup"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/country-setup.test.cjs"
   },
   {
    "code": "BOOKS_ENGINE",
@@ -2818,6 +2831,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -2879,6 +2893,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -3446,7 +3461,9 @@
     "POST /api/repeat/:id/skip",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   {
    "code": "BOOKS_NOT_MIGRATED",
@@ -3472,6 +3489,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -3530,6 +3548,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -3757,6 +3776,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -3813,6 +3833,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -3912,6 +3933,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -3974,6 +3996,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -4160,7 +4183,8 @@
    "raised_by": [
     "POST /api/books/move-in/import"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/books-start-move-in.test.cjs"
   },
   {
    "code": "BOOKS_START_OPENING",
@@ -5563,7 +5587,9 @@
     "GET /api/channels/outbound",
     "POST /api/capture/webhook/whatsapp",
     "POST /api/crm/segments/:key/send"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/privacy.test.cjs"
   },
   {
    "code": "CONSENT_WITHDRAWN",
@@ -5641,6 +5667,7 @@
    "raised_by": [
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -5822,6 +5849,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -5888,6 +5916,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -6300,7 +6329,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/mint-ctp-refusal.test.cjs"
   },
   {
    "code": "CTP_ENVELOPE_REFUSED",
@@ -6559,7 +6589,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/ctp-internal-wire.test.cjs"
   },
   {
    "code": "CTP_PEER_KEY_UNREADABLE",
@@ -6662,7 +6693,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/mint-ctp-refusal.test.cjs"
   },
   {
    "code": "CTP_SEARCH_TOO_SHORT",
@@ -7037,6 +7069,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -7099,6 +7132,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -7434,7 +7468,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   {
    "code": "DEFINITIONS_NOT_MIGRATED",
@@ -9268,7 +9303,8 @@
     "POST /api/till/reward",
     "POST /api/till/reward/claim"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "IDOC_CONSENT_REQUIRED",
@@ -9673,6 +9709,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -9936,6 +9973,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -10307,7 +10345,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/api-invalid-json.test.cjs"
   },
   {
    "code": "INVALID_KEY_REQUEST",
@@ -11044,6 +11083,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bank/statements/:file_id/undo",
@@ -11100,6 +11140,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -11830,6 +11871,7 @@
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
     "GET /api/books/bank/answers",
+    "GET /api/books/bank/rules",
     "GET /api/books/opening",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -11850,6 +11892,7 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/counters/:id",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/evidence",
@@ -11926,6 +11969,7 @@
     "GET /api/books/attention",
     "GET /api/books/bank/answers",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -11976,6 +12020,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -12041,7 +12086,8 @@
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/books-money-ops.test.cjs"
   },
   {
    "code": "MONEY_CURRENCY_MISMATCH",
@@ -12133,7 +12179,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/books-money-ops.test.cjs"
   },
   {
    "code": "MONEY_CURRENCY_UNKNOWN",
@@ -12292,7 +12339,8 @@
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/books-money-1128.test.cjs"
   },
   {
    "code": "MONEY_NOT_COMPUTED",
@@ -12996,6 +13044,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -13265,6 +13314,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -13815,6 +13865,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -13882,6 +13933,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -13970,6 +14022,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -14036,6 +14089,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -14102,7 +14156,8 @@
     "POST /api/tax/compute",
     "PUT /api/governance/country-setup"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/country-setup.test.cjs"
   },
   {
    "code": "NO_DEVICE",
@@ -14186,6 +14241,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -14244,6 +14300,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -14906,6 +14963,7 @@
     "GET /api/books/assets/:id/missed-years",
     "GET /api/books/backfill",
     "GET /api/books/bank/answers",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statements/:file_id/undo",
     "GET /api/books/depreciation/schedule",
@@ -14951,6 +15009,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -15048,7 +15107,8 @@
     "GET /api/books/packs/:id/file",
     "POST /api/books/packs/:id/ack"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs4-1218.test.cjs"
   },
   {
    "code": "PAGE_UNKNOWN",
@@ -15251,6 +15311,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -15307,6 +15368,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -17159,7 +17221,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/nz-return-period-w48.test.cjs"
   },
   {
    "code": "RETURN_PERIOD_UNKNOWN",
@@ -17204,7 +17267,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/nz-return-period-w48.test.cjs"
   },
   {
    "code": "ROLLUP_PENDING",
@@ -17903,6 +17967,7 @@
     "GET /api/books/attention",
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bank/statements/:file_id/undo",
@@ -17922,6 +17987,7 @@
     "POST /api/books-actions/:id/return",
     "POST /api/books-actions/:id/review",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -18617,6 +18683,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -18673,6 +18740,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
@@ -19032,7 +19100,9 @@
     "POST /api/till/rate",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/acc-198-tax-unknown.test.cjs"
   },
   {
    "code": "TAX_SHELF_UNREADABLE",
@@ -19418,7 +19488,8 @@
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "UNDO_ENTRY_FROM_CHIT",
@@ -19435,7 +19506,8 @@
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "UNDO_ENTRY_SETTLED",
@@ -19548,7 +19620,8 @@
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "UNKNOWN_FIELD",
@@ -19567,6 +19640,7 @@
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
     "GET /api/books/bank/answers",
+    "GET /api/books/bank/rules",
     "GET /api/books/opening",
     "GET /api/catalogue/:bridge_id",
     "GET /api/catalogue/:bridge_id/capture-fields",
@@ -19590,6 +19664,7 @@
     "PATCH /api/relationships/customers/:id",
     "PATCH /api/relationships/suppliers/:id",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
@@ -20005,6 +20080,7 @@
     "DELETE /api/signin/provider/links/:link_id",
     "GET /api/actors",
     "GET /api/books/bank/answers",
+    "GET /api/books/bank/rules",
     "GET /api/books/opening",
     "GET /api/capture/consolidate",
     "GET /api/catalogue/:bridge_id",
@@ -20032,6 +20108,7 @@
     "GET /api/work/facts",
     "GET /api/work/list",
     "PATCH /api/counters/:id",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statements/:file_id/undo",
     "POST /api/books/bank/statements/:seq/reopen",
     "POST /api/books/evidence",
@@ -20099,6 +20176,7 @@
     "GET /api/books/bank/answers",
     "GET /api/books/bank/log",
     "GET /api/books/bank/rail",
+    "GET /api/books/bank/rules",
     "GET /api/books/bank/statement-files",
     "GET /api/books/bank/statement-files/:id/file",
     "GET /api/books/bs",
@@ -20155,6 +20233,7 @@
     "POST /api/books/assets/:id/missed-years",
     "POST /api/books/backfill",
     "POST /api/books/bank/marks",
+    "POST /api/books/bank/rules",
     "POST /api/books/bank/statement-files",
     "POST /api/books/bank/statements",
     "POST /api/books/bank/statements/:file_id/undo",
