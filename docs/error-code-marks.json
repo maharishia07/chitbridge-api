@@ -7,8 +7,9 @@
    "why": "RETIRED 3 Dec 2026 (DECISIONS-SLICE1 line 151: a hand-assign never refuses on the task limit; the bulk door warns): no door raises it now; the row stays registered so an old client reading it still resolves"
   },
   "IDEMPOTENCY_KEY_REQUIRED": {
-   "mark": "api-only",
-   "why": "the screens send an Idempotency-Key on every money write (web api() idemKey, till.html idemHeaders); the 422 is for a call made without one (lib/review-mark, routes/books.js:183, routes/chits.js:5455), so no screen meets it"
+   "mark": "defence",
+   "why": "the screens send an Idempotency-Key on every money write (web api() idemKey, till.html idemHeaders); the 422 is for a call made without one (lib/review-mark, routes/books.js:183, routes/chits.js:5455), so no screen meets it",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "MARK_ADOPTER_UNKNOWN": {
    "mark": "api-only",
@@ -284,12 +285,14 @@
    "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "ALREADY_RECORDED": {
-   "mark": "api-only",
-   "why": "a unique-key race (23505) between two simultaneous posts; no single request raises it"
+   "mark": "defence",
+   "why": "a unique-key race (23505) between two simultaneous posts; no single request raises it",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "ACTION_NOT_ALLOWED": {
-   "mark": "api-only",
-   "why": "lib/books-action.js:164: a database permission error (42501 / 23514) on the approval list; only a database not migrated for it raises it"
+   "mark": "defence",
+   "why": "lib/books-action.js:164: a database permission error (42501 / 23514) on the approval list; only a database not migrated for it raises it",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "INVALID_JSON": {
    "mark": "defence",
@@ -342,20 +345,23 @@
    "why": "GET /returns: a deliberate coded 200 (an India shop reads its return from the rail; TOUR-FIX1, pinned by books-returns.test.cjs:199), never a refusal"
   },
   "UNDO_REVERSAL_FAILED": {
-   "mark": "api-only",
-   "why": "lib/bank-statement-undo.js reverseAll: the one writer answers not-ok or duplicate for an entry read live a moment before, under the account lock; only a database fault or a race between two writers raises it, no request can"
+   "mark": "defence",
+   "why": "lib/bank-statement-undo.js reverseAll: the one writer answers not-ok or duplicate for an entry read live a moment before, under the account lock; only a database fault or a race between two writers raises it, no request can",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "UNDO_ENTRY_FROM_CHIT": {
-   "mark": "api-only",
-   "why": "lib/bank-statement-undo.js mustBeReversible: a live entry carries file_id only from POST /entries or /events, which write manual: and ev: refs; a chit-sourced entry (chit: ref, source_chit_id) never gets a file_id, so the guard is a safety net no request reaches"
+   "mark": "defence",
+   "why": "lib/bank-statement-undo.js mustBeReversible: a live entry carries file_id only from POST /entries or /events, which write manual: and ev: refs; a chit-sourced entry (chit: ref, source_chit_id) never gets a file_id, so the guard is a safety net no request reaches",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "TARGET_CANNOT_HOLD": {
    "mark": "not-an-error",
    "why": "lib/assign-holds.js skipsOf and moveFollowups: a skipped[] item code inside the 200 answer of a bulk hand-on (the follow-up could not move to that seat), never a refusal of the call"
   },
   "UNDO_APPROVAL_HELD": {
-   "mark": "api-only",
-   "why": "lib/bank-statement-undo.js heldFor looks for a prepared action whose body names the statement file, but no door writes statement_file_id into an action body (the action body is normalised to ref, date, lines, currency, narration; probed on sit-root 17 Dec), so no request can make the hold"
+   "mark": "defence",
+   "why": "lib/bank-statement-undo.js heldFor looks for a prepared action whose body names the statement file, but no door writes statement_file_id into an action body (the action body is normalised to ref, date, lines, currency, narration; probed on sit-root 17 Dec), so no request can make the hold",
+   "test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   "BANK_ACCOUNT_CHECK_UNAVAILABLE": {
    "mark": "defence",
@@ -440,6 +446,11 @@
    "mark": "defence",
    "test": "tests/privacy.test.cjs",
    "why": "fail-closed outcome of the WhatsApp send gate when the consent read fails; no request can make the read fail on purpose. The stored test breaks the read and asserts the code"
+  },
+  "CLAIM_RECORDED": {
+   "mark": "defence",
+   "test": "tests/error-defence-proofs3-1218.test.cjs",
+   "why": "raised by lib/reward-store.js writeOn when a strict claim write lands nothing (its ref already used); only the counter claim path reaches it, inside its transaction"
   }
  },
  "why_lint_max": 13

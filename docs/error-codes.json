@@ -261,7 +261,8 @@
     "POST /api/books/events",
     "POST /api/books/events/batch"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "ACTION_NOT_FOR_YOU",
@@ -965,7 +966,8 @@
     "POST /api/books/year/:fy/reopen",
     "POST /api/chits/:chit_id/payment"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "ALREADY_REVERSED",
@@ -5125,7 +5127,9 @@
     "POST /api/till/reward/claim",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "CLIENT_MSG_ID_INVALID",
@@ -9278,7 +9282,8 @@
     "POST /api/till/reward",
     "POST /api/till/reward/claim"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "IDOC_CONSENT_REQUIRED",
@@ -19437,7 +19442,8 @@
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "UNDO_ENTRY_FROM_CHIT",
@@ -19454,7 +19460,8 @@
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "UNDO_ENTRY_SETTLED",
@@ -19567,7 +19574,8 @@
    "raised_by": [
     "POST /api/books/bank/statements/:file_id/undo"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs3-1218.test.cjs"
   },
   {
    "code": "UNKNOWN_FIELD",
