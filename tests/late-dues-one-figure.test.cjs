@@ -74,4 +74,20 @@ ok('source: Home and To do read the Dues page\'s helper and add no overdue figur
   assert.ok(/lateFromRows\(rows\)/.test(read('books-dues.js')) && /needsBySide\(rows, \['debtors'\]\)\.customer/.test(read('books-dues.js')), 'lateFromRows must be needsBySide over the rows');
 });
 
-console.log('late-dues-one-figure: ' + pass + ' ok');
+/* a late-dues read that fails is closed, never a guess: no row (the failure is logged); a read of nothing late is no row either */
+(async () => {
+  const wasRead = Dues.lateOfCustomers, req = { books: null };
+  try {
+    Dues.lateOfCustomers = async () => { throw new Error('dues unavailable'); };
+    assert.strictEqual(await Late.lateRead({}, 'shop', req, '2026-12-19', {}), null);
+    Dues.lateOfCustomers = async () => ({ needs: { overdue_minor: 0 }, rows: [] });
+    assert.strictEqual(await Late.lateRead({}, 'shop', req, '2026-12-19', {}), null);
+    Dues.lateOfCustomers = async () => late;
+    assert.strictEqual((await Late.lateRead({}, 'shop', req, '2026-12-19', {})).needs.overdue_minor, 110000);
+    pass++;
+    console.log('   ok   To do: a failed late-dues read is closed (no row, logged), nothing late is no row, a late customer is the Dues figure');
+  } finally {
+    Dues.lateOfCustomers = wasRead;
+  }
+  console.log('late-dues-one-figure: ' + pass + ' ok');
+})().catch((failure) => { console.error(failure); process.exitCode = 1; });
