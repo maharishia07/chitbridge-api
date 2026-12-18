@@ -8,7 +8,7 @@
  *   W  the stuck reason says who is waiting (a dispute first, then received/sent, answered or not) in the shopkeeper's words
  *   V  the value is the quoted total, else the body's own amount; none is null, never 0.00
  *   O  a counter sale, an expense or a note to self is "own"; a bill issued is own; a chit with another party is not
- * Offline, no database: a missing field falls back to null and never throws (a refusal to guess).
+ * Offline, no database: fail closed — a missing field falls back to null and never throws; the rail never guesses.
  * CARD 28-platform-and-operations/home-facts
  */
 'use strict';
