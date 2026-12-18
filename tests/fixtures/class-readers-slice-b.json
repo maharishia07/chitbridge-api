@@ -12,5 +12,5 @@
  "lib/ledger.js": 2,
  "lib/move-in.js": 1,
  "lib/posting.js": 1,
- "routes/books.js": 1
+ "lib/books-ledger-read.js": 1
 }
