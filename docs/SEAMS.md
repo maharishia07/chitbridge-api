@@ -11,7 +11,7 @@ of file each thing is; this says what already does the job.
 |---|---|---|---|
 | 278 | `rows` | `crm-rows.js` | still in them: |
 | 266 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 244 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 245 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 237 | `words` | `variant.browser.js` |  |
 | 194 | `answer` | `availability.js` | from March; then nearest. |
 | 177 | `item` | `bank-band.js` |  |
