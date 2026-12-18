@@ -70,11 +70,11 @@ of file each thing is; this says what already does the job.
 | 74 | `write` | `bank-rules.js` | write: |
 | 73 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 73 | `view` | `books-payables.js` | group: |
+| 73 | `note` | `dbwatch.js` |  |
 | 72 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 72 | `lines` | `cart.js` |  |
+| 72 | `name` | `role-names.js` | the one word for the role |
 | 72 | `statement` | `books-practice.js` | SPECBAL G2: |
-| 72 | `note` | `dbwatch.js` |  |
-| 71 | `name` | `role-names.js` | the one word for the role |
 | 70 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 68 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
@@ -96,9 +96,9 @@ of file each thing is; this says what already does the job.
 | 57 | `shell` | `pick.js` |  |
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `hold` | `orders.js` |  |
+| 56 | `state` | `bank-waiting.js` |  |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
 | 56 | `status` | `books-backfill.js` | read: |
-| 55 | `state` | `bank-waiting.js` |  |
 | 55 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
@@ -134,12 +134,12 @@ of file each thing is; this says what already does the job.
 | 42 | `modal` | `app.html` |  |
 | 42 | `held` | `books-grant-api.js` |  |
 | 42 | `reason` | `cap-daybook-view.js` | the reason for an entry, big: |
+| 42 | `shown` | `country-compare.js` | one side's value for the line: |
 | 42 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 42 | `group` | `identity.js` | again in a different costume. |
 | 41 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 41 | `bkDate` | `cap-books.js` |  |
 | 41 | `step` | `cart.js` |  |
-| 41 | `shown` | `country-compare.js` | one side's value for the line: |
 | 41 | `note` | `device-id.js` | note(where, problem) — |
 | 41 | `place` | `focus-pop.js` | the buttons follow their boxes: |
 | 41 | `head` | `list-ctl.js` |  |
@@ -168,6 +168,7 @@ of file each thing is; this says what already does the job.
 | 38 | `lookup` | `regulation.js` | lookup(country) → its pack, or the UNKNOWN answer (unknown_) — |
 | 37 | `model` | `chit-sheet.js` | function stepWords(m) { return m.readOnly ·· m.expenseDoc ? '' : |
 | 37 | `summary` | `books-credit-waits.js` | the answer's `credit_waiting`: |
+| 37 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 37 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 37 | `chart` | `fx-rates.js` |  |
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
@@ -176,7 +177,6 @@ of file each thing is; this says what already does the job.
 | 36 | `kept` | `cb-lock.js` | a kept value, or null |
 | 36 | `keys` | `focus-pop-frame.js` | arrow keys on a focused handle: |
 | 36 | `post` | `books-manual.js` | POST /events — |
-| 36 | `payment` | `books-store.js` | const chequesTotal = async (db, e, all, partyId) => (await chequesPage(db, e, all, 1, partyId, 0)).total; |
 | 36 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `customer` | `mintuserid.js` | silently becomes a second identity. |
