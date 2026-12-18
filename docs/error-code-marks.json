@@ -1,5 +1,5 @@
 {
- "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
+ "about": "Why a registered error code has no route in raised_by, or no screen to show it. The one hand-kept part of the register besides docs/ERROR-CODES.md. A mark is api-only (a screen is not expected to provoke it, so the screen part of the error-capture metric is n/a) | middleware (raised for every route by the named middleware file, so no one route owns it; the trigger is known) | defence (a second fence no route can reach: the stored `test` drives the inner check and asserts the code shape; the measure counts it proven) | field (only ever an entry of INVALID_INPUT errors[]; the stored `test` shows it there) | dead (raised nowhere; delete the row instead, this is only a stopgap). node tools/error-codes.cjs --check fails on a mark for a code that is not a row, on an unknown kind or no why, on any auditor-circle code (BANK, BOOKS, PARTY, PERIOD ...) that no route raises and no mark explains, and when the count of other codes with neither rises above unraised_unmarked_max. Lower that number when you wire or mark a code; never raise it (Athi 2 Dec 2026, lane errReg).",
  "unraised_unmarked_max": 91,
  "marks": {
   "ASSIGN_AT_CAPACITY": {
@@ -127,8 +127,9 @@
    "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
   },
   "INTERNAL": {
-   "mark": "api-only",
-   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+   "mark": "defence",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "LEADS_NOT_MIGRATED": {
    "mark": "api-only",
@@ -178,10 +179,6 @@
    "mark": "api-only",
    "why": "A warning (200) the AU pack 1.0.9 eligibility() returns; lib/books-cash-ground.js carries it on the basis_ground ask of the PUT /api/governance/country-setup answer. The code literal lives in the engines pack, so no route scan finds it."
   },
-  "BY_UNKNOWN": {
-   "mark": "api-only",
-   "why": "lib/books-pl-columns.js:73 sits behind the schema enum on ?by=: INVALID_INPUT answers first (probed 14 Dec)"
-  },
   "MONEY_NOT_A_NUMBER": {
    "mark": "api-only",
    "why": "lib/books-money-ops.js: every money door types the field in its schema (INVALID_INPUT first); only an internal caller reaches it"
@@ -191,8 +188,9 @@
    "why": "lib/memberships.js:55: the only caller passes the literal lead_stage, no request can name another kind"
   },
   "DEBIT_NOTE_NO_TOTAL": {
-   "mark": "api-only",
-   "why": "lib/books-debit-check.js:25: the total comes from the lines, which the event schema types as numbers; a NaN total cannot be sent"
+   "mark": "defence",
+   "why": "lib/books-debit-check.js:25: the total comes from the lines, which the event schema types as numbers; a NaN total cannot be sent",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "DEBIT_NOTE_TOO_BIG": {
    "mark": "api-only",
@@ -231,44 +229,53 @@
    "why": "lib/marketing-results.js:51: a gate outcome inside the send result list, not a refusal"
   },
   "BOOKS_GRANT_PRESET_INVALID": {
-   "mark": "api-only",
-   "why": "lib/books-grant.js:105 sits behind the route schema enum on preset: INVALID_INPUT answers first (probed 17 Dec, case 169)"
+   "mark": "defence",
+   "why": "lib/books-grant.js:105 sits behind the route schema enum on preset: INVALID_INPUT answers first (probed 17 Dec, case 169)",
+   "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "BOOKS_GRANT_POSTING_INVALID": {
-   "mark": "api-only",
-   "why": "lib/books-grant.js:132 sits behind the route schema enum on posting: INVALID_INPUT answers first (probed 17 Dec, case 170)"
+   "mark": "defence",
+   "why": "lib/books-grant.js:132 sits behind the route schema enum on posting: INVALID_INPUT answers first (probed 17 Dec, case 170)",
+   "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "MISSING_FIELD": {
-   "mark": "api-only",
-   "why": "middleware/validate.js:102: a field-level code inside the errors[] list of a 422 INVALID_INPUT, never the top-level answer; the log line carries the top-level code only (probed 17 Dec, case 173)"
+   "mark": "field",
+   "why": "middleware/validate.js:102: a field-level code inside the errors[] list of a 422 INVALID_INPUT, never the top-level answer; the log line carries the top-level code only (probed 17 Dec, case 173)",
+   "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "WRONG_VALUE": {
-   "mark": "api-only",
-   "why": "middleware/validate.js:114: a field-level code inside the errors[] list of a 422 INVALID_INPUT, never the top-level answer (probed 17 Dec, case 174)"
+   "mark": "field",
+   "why": "middleware/validate.js:114: a field-level code inside the errors[] list of a 422 INVALID_INPUT, never the top-level answer (probed 17 Dec, case 174)",
+   "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "NO_COUNTRY_PACK": {
    "mark": "api-only",
    "why": "lib/books-action.js:184: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, cases 188-190)"
   },
   "NO_MONEY": {
-   "mark": "api-only",
-   "why": "lib/books-store.js:49: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, case 188)"
+   "mark": "defence",
+   "why": "lib/books-store.js:49: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, case 188)",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "KEY_CANNOT_DECIDE": {
-   "mark": "api-only",
-   "why": "routes/integrations.js:784: a key is refused KEY_NOT_SCOPED by the key gate before the handler (probed 17 Dec, case 181)"
+   "mark": "defence",
+   "why": "routes/integrations.js:784: a key is refused KEY_NOT_SCOPED by the key gate before the handler (probed 17 Dec, case 181)",
+   "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "SIGN_IN_FOR_LEDGER": {
-   "mark": "api-only",
-   "why": "routes/books.js:125: no key scope reaches /api/books, so KEY_NOT_SCOPED answers first"
+   "mark": "defence",
+   "why": "routes/books.js:125: no key scope reaches /api/books, so KEY_NOT_SCOPED answers first",
+   "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "BOOKS_OFF": {
-   "mark": "api-only",
-   "why": "the books route gate answers 404 LEDGER_OFF before lib/books-backfill.js:151 can say BOOKS_OFF"
+   "mark": "defence",
+   "why": "the books route gate answers 404 LEDGER_OFF before lib/books-backfill.js:151 can say BOOKS_OFF",
+   "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "BOOKS_NOT_ON": {
-   "mark": "api-only",
-   "why": "the books route gate answers 404 LEDGER_OFF first"
+   "mark": "defence",
+   "why": "the books route gate answers 404 LEDGER_OFF first",
+   "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "ALREADY_RECORDED": {
    "mark": "api-only",
@@ -295,12 +302,14 @@
    "why": "a warning inside a 200, never a refusal"
   },
   "TOO_MANY_TO_SELECT": {
-   "mark": "api-only",
-   "why": "needs more than 5,001 parties in one shop; no SIT shop holds that many, so no run can raise it"
+   "mark": "defence",
+   "why": "needs more than 5,001 parties in one shop; no SIT shop holds that many, so no run can raise it",
+   "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "BOOKS_RULE_MISSING": {
-   "mark": "api-only",
-   "why": "lib/books-overpay.js:28: the AU pack rows are open-ended, so no day lacks a rule; only a pack with a gap raises it"
+   "mark": "defence",
+   "why": "lib/books-overpay.js:28: the AU pack rows are open-ended, so no day lacks a rule; only a pack with a gap raises it",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "PACK_NO_FILE": {
    "mark": "api-only",
@@ -315,8 +324,9 @@
    "why": "lib/books-period.js:43: only a 6-monthly NZ shop with no stored balance month raises it; no SIT shop is in that state"
   },
   "CREDIT_CLAIMS_TOO_MANY": {
-   "mark": "api-only",
-   "why": "lib/books-credit-waits.js:311: needs more purchases waiting for their tax invoice in one close than MAX_CLAIMED; thousands of rows, not worth a seed"
+   "mark": "defence",
+   "why": "lib/books-credit-waits.js:311: needs more purchases waiting for their tax invoice in one close than MAX_CLAIMED; thousands of rows, not worth a seed",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "RETURN_FROM_RAIL": {
    "mark": "not-an-error",
@@ -385,6 +395,26 @@
   "BOOKS_CONSTITUTED": {
    "mark": "api-only",
    "why": "lib/books.js:1529 reseedUnposted refuses a ledger with entries, but its only caller (lib/country-setup.js:596 on PUT country-setup) runs after lib/country-setup.js:431 has refused a country change on a constituted shop (the constitution read at :156 counts journal_entry rows), so a ledger with entries never reaches it"
+  },
+  "IDEMPOTENCY_IN_PROGRESS": {
+   "mark": "defence",
+   "why": "race-only: a retry that arrives while the first request with the same key is still running; a sequential SIT run cannot hold one open. Proven by the stored test that holds the first request open and asserts the 409 code (seen in the api log of r8b too)",
+   "test": "tests/idempotency.test.cjs"
+  },
+  "MOVE_IN_MINT_BUSY": {
+   "mark": "defence",
+   "why": "race-only: a mint handle clash between two simultaneous move-ins; not drivable from outside. Proven by the stored test that forces the clash and asserts the refusal and its code",
+   "test": "tests/move-in-bulk.test.cjs"
+  },
+  "RECLASS_OFF": {
+   "mark": "defence",
+   "why": "api-only: the reclass door is dark unless the CB_RECLASS flag is on, and no screen calls it. Proven by the stored test that asserts the code (api log lines also in r5b)",
+   "test": "tests/books-reclass.test.cjs"
+  },
+  "RECLASS_STATEMENT_CHANGE": {
+   "mark": "defence",
+   "why": "api-only: a reclass that changes the statement a ledger sits on must say so; no screen sends it yet. Proven by the stored test that asserts the code (api log lines also in r5g)",
+   "test": "tests/books-reclass.test.cjs"
   }
  },
  "why_lint_max": 13
