@@ -57,10 +57,10 @@ const attempt = async (shop, body, store) => {
     ok('a country with one way to depreciate refuses a named method at creation', oneWayAtCreate && /one way to depreciate/.test(oneWayAtCreate.message));
     const keptCalls = [];
     Assets.use({ setMethod: async (h, e, id, chosen) => { keptCalls.push([id, chosen]); return { ok: true }; } });
-    const answered = await Period.newAssetAnswer({}, 'E1', { asset_id: ID, cost_minor: 1000000, accumulated_minor: 0 }, 'prime_cost');
+    const answered = await Period.newAssetAnswer({}, 'E1', { asset_id: ID, cost_minor: 1000000, accumulated_minor: 0 }, 'prime_cost', 'INR');
     ok('the new row answers with its method and written-down value, the method kept through Assets.setMethod once', answered.method === 'prime_cost' && answered.wdv_minor === 1000000 && keptCalls.length === 1 && keptCalls[0][0] === ID && keptCalls[0][1] === 'prime_cost', JSON.stringify([answered, keptCalls]));
     keptCalls.length = 0;
-    const plain = await Period.newAssetAnswer({}, 'E1', { asset_id: ID, cost_minor: 500000, accumulated_minor: 100000 }, null);
+    const plain = await Period.newAssetAnswer({}, 'E1', { asset_id: ID, cost_minor: 500000, accumulated_minor: 100000 }, null, 'INR');
     ok('no method named: the row answers as before (wdv 400000, no method key) and the writer is not called', plain.wdv_minor === 400000 && !('method' in plain) && keptCalls.length === 0, JSON.stringify(plain));
     ok('no row (a repeat of the same bill): nothing to keep, nothing called', (await Period.newAssetAnswer({}, 'E1', null, 'prime_cost')) === null && keptCalls.length === 0);
     /* the small steps in lib/books-dep-parts, each both ways */
