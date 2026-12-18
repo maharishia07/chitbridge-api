@@ -26,7 +26,6 @@ const taxIdDoor = require('../lib/tax-id-door'); // CTR-182: only the owner chan
 const entitiesMeRead = require('../lib/entities-me-read'); /* GET /me, built in sections */
 const entitiesProfileSave = require('../lib/entities-profile-save'); /* PATCH /profile, in steps */
 const entitiesMis = require('../lib/entities-mis'); /* GET /mis, built in sections */
-const MIS_PAGE = require('../lib/page-limit'); /* the one page clamp (limitOf) */
 const contract = require('../lib/entities-contract'); // the contract (each route's operation) and the words of a refusal
 const { failed } = contract;
 
@@ -1202,8 +1201,7 @@ router.get('/mis', auth, ...checked('GET /mis'), async (req, res) => {
     const gate = entitiesMis.gateOf(auth.entityOf(req));
     if (gate === 'no-root') return problem(req, res, { status: 404, ...contract.words.misNoRoot() });
     if (gate === 'not-root') return problem(req, res, { status: 403, ...contract.words.misNotRoot() });
-    const limit = MIS_PAGE.limitOf(Number(req.query.limit) || 100, 100, 500); /* the page size is clamped here, where the register reads the cap; the report clamps the same value again (no change) */
-    res.json(await entitiesMis.buildReport({ ...req.query, limit }, req.id));
+    res.json(await entitiesMis.buildReport({ ...req.query, limit: require('../lib/page-limit').limitOf(Number(req.query.limit) || 100, 100, 500) }, req.id)); /* clamped here, where the register reads the cap; the report clamps the same value again (no change) */
   } catch (err) {
     problem(req, res, failed(err, req, 'Could not build the report'));
   }
