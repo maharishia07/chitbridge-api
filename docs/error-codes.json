@@ -826,7 +826,6 @@
     "GET /api/books/compare/:id",
     "GET /api/books/compare/:id/csv",
     "GET /api/books/daybook",
-    "GET /api/books/party/:id/statement",
     "GET /api/books/pl",
     "GET /api/books/todo",
     "GET /api/books/trial-balance",

@@ -206,9 +206,10 @@ const call = (port, method, p, body, headers) => new Promise((done) => {
   const recP = bsrc.slice(bsrc.indexOf('async function recordPayment('), bsrc.indexOf('/** the payment\'s journal event'));
   /* M26: the route's one withEntity now also asks the duplicate rule first and reads the outcome after — still ONE handle, still
      one insertPayment and two postEntry in recordPayment (the bills are settled by settleBills on that same handle) */
-  const payTx = payH.slice(payH.indexOf('await withEntity(e, async (h) => {'), payH.indexOf('return rec;'));
+  const txAt = src.indexOf('async function recordPaymentIn(');
+  const payTx = src.slice(txAt, src.indexOf('return rec;', txAt)); /* the transaction's steps sit in recordPaymentIn, beside the route (readability split) */
   ok('…and the payment row and its entry are ONE transaction (the route hands recordPayment one handle; it inserts and posts on it)',
-    /B\.recordPayment\(h, e,/.test(payTx) && !/withEntity/.test(payTx.slice(10)) && /booksStore\.insertPayment\(handle, entity, payment\)/.test(recP) && (recP.match(/postEntry\(\s*(h|handle),\s*entity,/g) || []).length === 2 && nP >= 0);
+    /BooksLib\.recordPayment\(handle, e,/.test(payTx) && !/withEntity/.test(payTx.slice(10)) && /booksStore\.insertPayment\(handle, entity, payment\)/.test(recP) && (recP.match(/postEntry\(\s*(h|handle),\s*entity,/g) || []).length === 2 && nP >= 0);
   const ul0 = await q('POST', '/periods/2026-27/5/unlock', {});
   ok('unlock without a reason is refused', ul0.status === 422);
   const ul = await q('POST', '/periods/2026-27/5/unlock', { reason: 'late supplier bill' });

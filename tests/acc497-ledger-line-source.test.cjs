@@ -45,10 +45,9 @@ check('a manual journal (no chit behind it): source is null, the entry id is wha
 });
 check('GET /ledger/:account answers the lines of linesOf and builds no line map of its own', () => {
   const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  const start = route.indexOf("router.get('/ledger/:account'"), end = route.indexOf("router.get('/evidence/:id'");
-  assert.ok(start > 0 && end > start, 'the ledger route was not found');
-  const ledger = route.slice(start, end);
-  assert.ok(/const \{ lines, run \} = LedgerLines\.linesOf\(rows,/.test(ledger), 'the route no longer asks linesOf for its lines');
+  assert.ok(route.indexOf("router.get('/ledger/:account'") > 0, 'the ledger route was not found');
+  const ledger = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-ledger-read.js'), 'utf8'); /* the ledger's steps live in lib/books-ledger-read.js since the readability split */
+  assert.ok(/const \{ lines, run: running \} = LedgerLines\.linesOf\(shown\.rows,/.test(ledger), 'the route no longer asks linesOf for its lines');
   assert.ok(!/rows\.map\(/.test(ledger), 'the route builds a second line map');
 });
 console.log(pass + ' passed, ' + fail + ' failed · ' + (pass + fail) + ' checks');

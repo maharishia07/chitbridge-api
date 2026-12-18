@@ -58,8 +58,8 @@ t('the statement reads the entry\'s lines inside the one query, and only when as
   assert.ok(/\$\{opt && opt\.others \? OTHERS_SQL : ''\}/.test(src), 'entryLines adds the sub-select only for { others: true }');
   const sql = /const OTHERS_SQL = `([\s\S]*?)`;/.exec(src)[1];
   assert.ok(/jsonb_agg/.test(sql) && /journal_line ol/.test(sql) && /customer_list ocl/.test(sql) && /supplier_list osl/.test(sql), 'one aggregate over the entry\'s lines, the party named from the shop\'s own lists');
-  const route = require('fs').readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  assert.ok(/others: true/.test(route) && !/partyNames\(h, e, lines/.test(/GET \/ledger\/:account[\s\S]*?router\.get\('\/ledger[\s\S]*?\n\}\);/.exec(route)[0]), 'the ledger asks for it and makes no per-line read');
+  const ledgerLib = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-ledger-read.js'), 'utf8');
+  assert.ok(/others: true/.test(ledgerLib) && !/partyNames\(/.test(ledgerLib), 'the ledger asks for it and makes no per-line read');
 });
 console.log(fail ? '\n' + fail + ' failed' : '\nall ok');
 process.exitCode = fail ? 1 : 0;

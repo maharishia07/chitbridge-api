@@ -67,14 +67,15 @@ async function fromLines(from, to) {
 
   console.log('══ a Ledger asked for its newest lines (order=desc) ══');
   const route = require('fs').readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  ok('the ledger route hands order=desc on to the page (it is not forced oldest first)', /Object\.assign\(\{ noOpening: !!(?:lo|ledgerOpening)\.period0 \}, pg\), \{ others: true \}/.test(route) && !/desc: false/.test(route));
+  const ledgerLib = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'books-ledger-read.js'), 'utf8');
+  ok('the ledger route hands order=desc on to the page (it is not forced oldest first)', /Object\.assign\(\{ noOpening: !!(?:lo|ledgerOpening)\.period0 \}, pg\), \{ others: true \}/.test(ledgerLib) && !/desc: false/.test(ledgerLib));
   /* the lines moved to lib/books-ledger-lines.js (13 Dec): the two answers are read, not the source text. Hand: opening 1,000.00; Dr 250.00 -> 1,250.00; Cr 400.00 -> 850.00 */
   const { linesOf } = require(path.join(__dirname, '..', 'lib', 'books-ledger-lines.js'));
   const rowOf = (no, dr, cr) => ({ posting_date: '2026-04-0' + no, doc_date: '2026-04-0' + no, narration: 'row ' + no, entry_no: 'JV/' + no, entry_id: 'e' + no, event_type: 'journal', entry_lines: [], dr_minor: dr, cr_minor: cr });
   const twoRows = [rowOf(1, 25000, 0), rowOf(2, 0, 40000)], runningOf = (pg) => linesOf(twoRows, 100000, { pg, taxRoles: [] }).lines.map((line) => line.running_minor);
   ok('oldest first (a page, or no page asked): each line carries its running balance 1,250.00 then 850.00', JSON.stringify([runningOf({ desc: false }), runningOf(null)]) === '[[125000,85000],[125000,85000]]', JSON.stringify([runningOf({ desc: false }), runningOf(null)]));
   ok('a newest-first ledger page carries no running balance on any line', JSON.stringify(runningOf({ desc: true })) === '[null,null]', JSON.stringify(runningOf({ desc: true })));
-  ok('a newest-first ledger page carries no page opening; the oldest-first page still does', /page_opening_minor: pg\.desc \? undefined : first/.test(route));
+  ok('a newest-first ledger page carries no page opening; the oldest-first page still does', /page_opening_minor: pg\.desc \? undefined : first/.test(ledgerLib));
   const seenLedger = [];
   await S.entryPage({ query: async (text) => { seenLedger.push(text); return { rows: [] }; } }, ENT, '2026-04-01', '2026-04-30', '22222222-2222-4222-8222-222222222222', null, { limit: 10, desc: true, noOpening: true }, { others: true });
   ok('the newest 10 lines of one ledger: the account is fenced and the page runs DESC', /ORDER BY p\.posting_date DESC, p\.entry_no DESC/.test(seenLedger[0]) && /q\.account_id = \$4/.test(seenLedger[0]));

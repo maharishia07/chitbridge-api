@@ -22,8 +22,8 @@ const SHOP = '11111111-1111-4111-8111-111111111111', CUST = '22222222-2222-4222-
   eq('golden: closing 118.00 with the role named', named.closing_minor, 11800);
   eq('the route\'s call (role left to the engine) gives the SAME statement', [dflt.closing_minor, dflt.opening_minor, dflt.rows.length, dflt.code], [named.closing_minor, named.opening_minor, named.rows.length, named.code]);
   eq('a role the chart lacks is still null', await B.partyStatement(db, SHOP, CUST, 'no_such_role', '2026-04-01', '2026-10-31'), null);
-  const route = fs.readFileSync(path.join(H.API, 'routes', 'books.js'), 'utf8');
-  eq('guard: the route has no second assembler (statementInput) and never calls the engine statement itself', [/statementInput/.test(route), /\.partyStatement\(\{/.test(route), /B\.partyStatement\(/.test(route)], [false, false, true]);
+  const route = fs.readFileSync(path.join(H.API, 'routes', 'books.js'), 'utf8') + fs.readFileSync(path.join(H.API, 'lib', 'books-statement-read.js'), 'utf8'); /* the route and the statement's steps */
+  eq('guard: the route has no second assembler (statementInput) and never calls the engine statement itself', [/statementInput/.test(route), /\.partyStatement\(\{/.test(route), /BooksLib\.partyStatement\(/.test(route)], [false, false, true]);
   console.log('\n' + (fail ? '  ✗ ' + fail + ' failed' : '  ✓ ' + pass + ' passed') + '\n');
   process.exitCode = fail ? 1 : 0;
 })().catch((e) => { console.log('threw', e); process.exitCode = 1; });

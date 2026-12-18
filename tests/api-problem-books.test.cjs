@@ -32,7 +32,7 @@ const TESTED_FILE = path.join(HERE, 'docs', 'contracts', 'api-error-tests.json')
 const EVIDENCE_FILE = path.join(HERE, 'docs', 'contracts', 'api-hardening-evidence-areas.json'); /* the area tests' own evidence file (R2-4) */
 const ANSWERS_FILE = path.join(HERE, 'docs', 'contracts', 'books-answers.json'); /* the period-end routes' 2xx answers, produced by tests/support/books-capture.cjs --build */
 const MOUNT = '/api/books';
-const FOREIGN = require('./lib/foreign-id-world.cjs');
+const FOREIGN = require('./lib/foreign-id-world.cjs'); const golden = require('./lib/books-golden.cjs'); /* the golden replay of the answers and their SQL */
 const MOUNTS = ['/api/books', '/api/tax', '/api/invoice'];
 /** the route files these mounts serve (named in full so the graph links this test to each of them) */
 const ROUTE_FILES = { '/api/books': 'routes/books.js', '/api/tax': 'routes/tax.js', '/api/invoice': 'routes/invoice.js' };
@@ -41,8 +41,7 @@ const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
 const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
 const REQUIRED_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id'];
-let passed = 0;
-let failed = 0;
+let passed = 0, failed = 0;
 const check = (label, condition, info) => {
   if (condition) passed++;
   else failed++;
@@ -66,7 +65,7 @@ const foreignRow = () => new Proxy({}, { get: (target, name) => (typeof name !==
 
 /** the rows a statement gets: the ledger's switch, then a scenario's own rows, then nothing (or the secret failure when the db is down) */
 function rowsFor(sql, params) {
-  if (world.sqlLog) world.sqlLog.push(String(sql));
+  if (world.sqlLog) world.sqlLog.push(String(sql)); golden.trace.push([String(sql), params]); /* the golden replay digests every statement */
   /* K-1: a db that answers as Postgres does to a value that is no uuid (22P02), so a route that lets one through shows as a 500 */
   if (world.db === 'uuid' && (params || []).some((value) => typeof value === 'string' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value))) throw Object.assign(new Error('invalid input syntax for type uuid: "' + params[0] + '"'), { code: '22P02' });
   if (/FROM books_setting/.test(sql)) return world.ledgerOn ? { rows: [SETTING_ROW], rowCount: 1 } : { rows: [], rowCount: 0 };
@@ -516,9 +515,9 @@ async function checkRoutes(port, scenarios, recording) {
   const tested = {};
   const allowed = recordingOnly() ? null : allowedFor();
   for (const scenario of scenarios) {
-    const answer = await runScenario(port, scenario);
+    golden.begin(); const answer = await runScenario(port, scenario);
     const label = scenario.route + ' · ' + scenario.id;
-    recording[scenario.route + '|' + scenario.id] = { route: scenario.route, status: answer.status, type: answer.type, sha: shaOf(answer), body: answer.json, request: { url: scenario.url, body: scenario.body } }; /* the request is kept so tools/api-allowlist.cjs can hand the generated output_allowlist case a request known to reach the success answer (R2-13) */
+    recording[scenario.route + '|' + scenario.id] = { route: scenario.route, status: answer.status, type: answer.type, sha: shaOf(answer), ...golden.fieldsOf(steady), body: answer.json, request: { url: scenario.url, body: scenario.body } }; /* the request is kept so tools/api-allowlist.cjs can hand the generated output_allowlist case a request known to reach the success answer (R2-13) */
     if (answer.status >= 400) (tested[scenario.route] = tested[scenario.route] || new Set()).add(answer.status);
     if (recordingOnly()) continue;
     check(label + ': answers (not a hang)', answer.status !== 0);
@@ -724,6 +723,7 @@ process.on('unhandledRejection', (failure) => console.log('  (unhandled rejectio
     process.exit(0);
   }
   if (flagValue('--compare')) process.exit(compare(flagValue('--compare'), recording) ? 1 : 0);
+  if (golden.handle(argv, recording, check)) process.exit(0);
   console.log('\n-- lib/books-contract.js: the ledger refusals as a unit --');
   checkRefusals();
   checkTaxWords();
