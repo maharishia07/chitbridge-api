@@ -36,4 +36,8 @@ check('typed-sales: the left-out notice figure carries the entries\' own currenc
 const Dep = require('../lib/books-dep-parts');
 check('dep-parts: no currency, no written-down value (refuses, never guessed)', () => assert.notStrictEqual(code(() => Dep.planRowOf({ asset_id: 'A1', cost_minor: 1000, accumulated_minor: 100 }, { rateOf: new Map(), ytdOf: new Map(), needs: new Set(), optionsOf: new Map(), fiscalYear: 'FY2026', chargedIn: () => 0 })), null));
 check('dep-parts: with a currency the plan row carries 1000 - 100 - 0 = 900', () => assert.strictEqual(Dep.planRowOf({ asset_id: 'A1', cost_minor: 1000, accumulated_minor: 100 }, { rateOf: new Map(), ytdOf: new Map(), needs: new Set(), optionsOf: new Map(), fiscalYear: 'FY2026', chargedIn: () => 0, currency: 'INR' }).wdv_after_minor, 900));
+const { balanceRows } = require('../lib/books-balance-rows');
+const journalLine = (extra) => Object.assign({ account_id: 'ACC1', party_key: null, dr_minor: 1000, cr_minor: 0, currency: 'INR' }, extra);
+check('balance rows: two lines on one account sum 1000 + 500 = 1500 Dr through the money door', () => assert.strictEqual(balanceRows([journalLine(), journalLine({ dr_minor: 500 })], 'FY2026', 3)[0].dr_minor, 1500));
+check('balance rows: a line with no currency refuses, never summed', () => assert.notStrictEqual(code(() => balanceRows([journalLine({ currency: undefined })], 'FY2026', 3)), null));
 console.log('\n  ✓ ' + checks + ' passed · ' + checks + ' checks');
