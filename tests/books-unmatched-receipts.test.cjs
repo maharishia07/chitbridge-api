@@ -34,9 +34,14 @@ const sum = Un.summaryOf(rows, 'AUD');
 eq([sum.count, sum.minor, sum.other], [3, 46000, 1], 'three AUD receipts 460.00; a payment made is not an exception; one NZD receipt is counted aside');
 eq(sum.by_kind, { unapplied: { count: 1, minor: 11000 }, over_open: { count: 1, minor: 30000 }, no_payer: { count: 1, minor: 5000 } }, 'by kind');
 eq(sum.currency, 'AUD', 'the summary carries its currency (the To do words read it)');
-/* the #1939 sentence's set: only receipts the planner left on account, whatever their kind; a live-entered one the planner never saw is not in it */
-eq(Un.plannedSummary([{ ref: 'R1', currency: 'AUD', open_minor: 11000, kind: 'unapplied', planned: true }, { ref: 'R2', currency: 'AUD', open_minor: 30000, kind: 'over_open', planned: true }, { ref: 'R3', currency: 'AUD', open_minor: 5000, kind: 'unapplied', planned: false }], 'AUD'), { count: 2, minor: 41000 }, 'planned receipts only: 110.00 + 300.00');
-eq(Un.plannedSummary([{ ref: 'R3', currency: 'AUD', open_minor: 5000, kind: 'unapplied', planned: false }], 'AUD'), null, 'none planned, no sentence');
+/* the return's sentences, one per kind present, each true of what it counts (Athi's rule, 18 Dec): the planner's receipts only; a live-entered one the planner never saw is not in them */
+const words0 = (minor) => 'A$' + (minor / 100).toFixed(2);
+const R = (ref, minor, kind, planned) => ({ ref, currency: 'AUD', open_minor: minor, kind, planned });
+const both = Un.kindNotes([R('R1', 11000, 'unapplied', true), R('R1b', 5000, 'unapplied', true), R('R2', 30000, 'over_open', true), R('R3', 7700, 'unapplied', false)], 'AUD', words0);
+eq(both, ['A$160.00 in 2 receipts with nothing open to match. They may be payment of invoices from before the books started, which the cash basis does not count. The aged receivables report as at the day before the books start would settle it.', 'A$300.00 in 1 receipt more than the customer had open. They may be payment of invoices from before the books started, which the cash basis does not count. The aged receivables report as at the day before the books start would settle it.'], 'both kinds: 110.00 + 50.00 nothing open; 300.00 more than open; the unplanned 77.00 is in neither');
+eq(Un.kindNotes([R('R2', 30000, 'over_open', true)], 'AUD', words0).length, 1, 'only the kind present is shown (over_open alone)');
+eq(Un.kindNotes([R('R1', 11000, 'unapplied', true)], 'AUD', words0)[0].startsWith('A$110.00 in 1 receipt with nothing open to match.'), true, 'unapplied alone, singular');
+eq(Un.kindNotes([R('R3', 5000, 'unapplied', false)], 'AUD', words0), [], 'none planned, no sentence');
 eq(Un.summaryOf([{ ref: 'P1', currency: 'AUD', open_minor: 1, kind: null, side: 'payable' }], 'AUD'), null, 'nothing owed to us unmatched: no summary, so no To do row');
 
 /* the To do sentence, singular and plural, money with its currency */
@@ -55,6 +60,7 @@ eq(Un.todoWords({ count: 1, minor: 11000 }, words).startsWith('A$110.00 in 1 rec
   eq(got.map((row) => [row.ref, row.kind, row.open_minor]), [['R1', 'unapplied', 11000], ['P1', null, 500]], 'typed rows');
   eq(seen.length, 1, 'one query only: the planner is not read for a sentence that needs no kind');
   eq(seen[0][1], ['shop', '2026-07-01', '2026-07-31'], 'the period is the only filter');
+  assert.ok(/opened\.is_opening IS NOT TRUE/.test(seen[0][0]), 'an opening entry (a credit carried in from the old system) is not a receipt of the period'); n++;
   /* unmatchedNotes is a sentence maker over that read: one sentence per row, the payable side said as "paid to" */
   const Parties = require('../lib/books-store-parties'), real = Parties.partyNames;
   Parties.partyNames = async () => ({ p1: 'Contact C1', p2: 'Contact C2' });
