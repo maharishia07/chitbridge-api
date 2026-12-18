@@ -33,7 +33,7 @@ const TB_HEAD = 'Account,Debit,Credit,YTD Debit,YTD Credit\n';
 const TB = TB_HEAD + 'Business Bank Account (090),"1,000.00",,"1,000.00",\nAccounts Receivable (610),"1,408.19",,"1,408.19",\nAccounts Receivables (611),,"1,412.67",,"1,412.67"\nRetained Earnings (960),,995.52,,995.52\n';
 const TB_AP = TB_HEAD + 'Business Bank Account (090),220.00,,220.00,\nAccounts Payable (800),,220.00,,220.00\n';
 const HEAD = 'ContactName,InvoiceNumber,InvoiceDate,DueDate,Total,InvoiceAmountPaid,InvoiceAmountDue\n';
-const LIST = (credit) => HEAD + 'Bondi Pet Supplies,INV-1,15 Jun 2026,15 Jul 2026,"1,408.19",0.00,"1,408.19"\nBondi Pet Supplies,CN-1,16 Jun 2026,16 Jun 2026,-' + credit + ',0.00,-' + credit + '\n';
+const LIST = (credit) => HEAD + 'Bondi Pet Supplies,INV-1,15 Jun 2026,15 Jul 2026,"1,408.19",0.00,"1,408.19"\nBondi Pet Supplies,CN-1,16 Jun 2026,16 Jun 2026,"-' + credit + '",0.00,"-' + credit + '"\n';
 
 /* H · the holding reader on hostile charts (no books needed) */
 {
