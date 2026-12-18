@@ -45,6 +45,8 @@ const STAYS = [
 WALK.forEach(([name, e, c]) => ok('held: ' + name, Document.isDocumentEntry(e, c, ME) === true));
 STAYS.forEach(([name, e, c]) => ok('stays No file: ' + name, Document.isDocumentEntry(e, c, ME) === false));
 ok('no chit, no document', Document.isDocumentEntry(entry('sale_bill'), null, ME) === false);
+ok('fail closed: a chit row that is refused or never read is never a document; an entry with no row of its own stays No file', Document.isDocumentEntry(entry('sale_bill'), undefined, ME) === false && Document.isDocumentEntry(null, chit('invoice', ME), ME) === false);
+ok('refused: a bill sent by another shop on a sale_bill entry is not my own invoice', Document.isDocumentEntry(entry('sale_bill'), chit('invoice', THEM), ME) === false);
 
 /* the SQL twin is made from the same rule: the same event list, the same document kinds, the folder inventory's own CASE, the reversal and several-chit exits */
 const sql = Document.documentSql('je', 'ch');
@@ -56,6 +58,13 @@ const src = fs.readFileSync(path.join(API, 'lib', 'books-evidence.js'), 'utf8');
 ok('the no-file count (kindsOf.none) leaves a held document out', /none: `[^`]*AND NOT \$\{DOC_HELD\}`/.test(src) && src.includes("require('./chit-document').documentSql('je', 'ch')"));
 ok('the per-row chip reads the same rule (attach → doc_held)', src.includes('Document.isDocumentEntry') && src.includes('evidence.doc_held = true'));
 ok('chit-paid.isMyInvoice and the evidence rule are one function', /isMyInvoiceRow\(read\.rows\[0\], entity_id\)/.test(fs.readFileSync(path.join(API, 'lib', 'chit-paid.js'), 'utf8')));
+
+/* FW-09: how far the books reach (lib/books-reach): the newest entry's day, null when none; never a made-up day */
+const Reach = require(path.join(API, 'lib', 'books-reach'));
+(async () => {
+  ok('FW-09: the newest entry day is read from the row', (await Reach.newestEntryDay({ query: async () => ({ rows: [{ day: '2026-12-02' }] }) }, 'e')) === '2026-12-02');
+  ok('FW-09: no entry (only an opening, or none) is null, never a day (fail closed)', (await Reach.newestEntryDay({ query: async () => ({ rows: [{ day: null }] }) }, 'e')) === null);
+})();
 
 /* FW-06 guard: only the Accounts card carries the To do row count (web data-needs-n reads figures.todo_rows): no other facts file may name it, or Home's Do first digit would add one thing twice */
 const others = fs.readdirSync(path.join(API, 'lib')).filter((name) => /^home-facts.*\.js$/.test(name) && name !== 'home-facts.js');
