@@ -102,6 +102,31 @@ async function storedRef(ref) {
   const active = { version: '7', params: { defaults: { exposure_default: 'network' }, allowed: { exposure_tiers: ['private', 'network', 'public'], languages: ['en'] } } };
   check('reattest: a shop is stamped with the ACTIVE constitution version', require(path.join(HERE, 'governance', 'mint')).reattest(active, {}).constitution_version === '7');
 
+  /* lib/verify.js: the registry lookup is honest by construction (a format match is never "verified"; only a found AND active registry answer is) - a stand-in provider through the generic route */
+  const verify = require(path.join(HERE, 'lib', 'verify'));
+  const IEC = 'ABCDE12345', realFetch = global.fetch;
+  const lookupWith = async (reply) => { global.fetch = async () => reply(); return verify.verifyRegistry('iec', IEC); };
+  delete process.env.CB_KYB_PROVIDER; delete process.env.CB_KYB_BASE; delete process.env.CB_KYB_KEY;
+  const noProvider = await verify.verifyRegistry('iec', IEC);
+  check('verify: no registry connected -> method "format", never registry (so it reads declared)', noProvider.ok === true && noProvider.method === 'format' && readiness.rungOf({ verification: { method: noProvider.method } }) === 'declared', noProvider);
+  Object.assign(process.env, { CB_KYB_PROVIDER: 'generic', CB_KYB_BASE: 'http://kyb.example.com/x', CB_KYB_KEY: 'k' });
+  const reply = (body, httpOk = true) => ({ ok: httpOk, status: httpOk ? 200 : 502, json: async () => body });
+  const confirmed = await lookupWith(() => reply({ found: true, active: true, legal_name: 'Example Traders' }));
+  check('verify: found AND active -> method "registry" with the provider and the legal name, so it reads verified', confirmed.ok && confirmed.method === 'registry' && confirmed.provider === 'generic' && confirmed.registry.legal_name === 'Example Traders' && readiness.rungOf({ verification: { method: confirmed.method } }) === 'verified', confirmed);
+  const inactive = await lookupWith(() => reply({ found: true, active: false, legal_name: 'Example Traders' }));
+  check('verify: found but NOT active -> refused as unconfirmed (fail closed)', inactive.ok === false && inactive.reason === 'unconfirmed', inactive);
+  const wordInactive = await lookupWith(() => reply({ legal_name: 'Example Traders', status: 'Inactive' }));
+  check('verify: the status word "Inactive" is not read as active', wordInactive.ok === false && wordInactive.reason === 'unconfirmed', wordInactive);
+  const wordActive = await lookupWith(() => reply({ legal_name: 'Example Traders', status: 'Active - Regular' }));
+  check('verify: "Active - Regular" with a legal name is confirmed', wordActive.ok === true && wordActive.method === 'registry', wordActive);
+  const emptyBody = await lookupWith(() => reply({}));
+  check('verify: an empty or unmapped provider body is unconfirmed, never verified', emptyBody.ok === false && emptyBody.reason === 'unconfirmed', emptyBody);
+  const down = await lookupWith(() => { throw new Error('connect ECONNREFUSED secret-internal-host'); });
+  check('verify: a provider that is down is "unreachable" (transient) and the note does not leak its error text', down.ok === false && down.reason === 'unreachable' && down.transient === true && !/secret-internal-host/.test(down.note), down);
+  check('verify: a bad format is refused before any registry call', (await verify.verifyRegistry('gstn', '123')).ok === false);
+  check('verify: activeFromStatus negations (Not registered, Cancelled, Suspended, Invalid) are never active', ['Not registered', 'Cancelled', 'Suspended', 'Invalid', ''].every((w) => verify.activeFromStatus(w) === false) && verify.activeFromStatus('Registered') === true);
+  global.fetch = realFetch; ['CB_KYB_PROVIDER', 'CB_KYB_BASE', 'CB_KYB_KEY'].forEach((k) => delete process.env[k]);
+
   console.log('\n  ' + checks + ' checks, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);
 })().catch((e) => {

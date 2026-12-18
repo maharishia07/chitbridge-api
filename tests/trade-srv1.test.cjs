@@ -8,6 +8,7 @@
  *   G3  ?abroad=1 on the chit lists — ONE fragment (country-setup.abroadSql) in the shared chitFilters
  *   G4  the packing list form · G5 papers by deal (context_ref) · G7 the day's rate from the owner's rates (fx-rates.rateOn)
  *   G8  may/why on trade writes — lib/access.mayWrite / writeGate: a viewer is refused WITH the rail's sentence and a code
+ * CARD      12-suppliers-and-procurement/supplier-acceptance-readiness
  * Run: node tests/trade-srv1.test.cjs · no DB (db/index.js is stubbed), no network.
  */
 const CF = require('../tools/chits-files.cjs'); /* the ONE list of chits files (tools/chits-files.cjs) */
@@ -23,6 +24,7 @@ const ok = (what, cond, info) => { if (cond) { pass++; console.log('  ✓ ' + wh
 
 /* ── the world the stubs answer from ── */
 const SHOP = '11111111-1111-4111-8111-111111111111';
+const ACCEPTED = [];
 let ID = null, GOV = null, SECTORS = [], SQL = [], FORM_ROWS = [];
 const STANDARDS = [
   { standard_key: 'iso-9001', title: 'ISO 9001', applicability: {}, guidance: 'g' },
@@ -35,6 +37,9 @@ const LANES = [{ dest_key: 'EU', name: 'European Union', domestic: false }, { de
 function answer(sql, params) {
   const t = String(sql); SQL.push({ t, params });
   if (/information_schema/.test(t)) return { rows: [{ '?column?': 1 }], rowCount: 1 };
+  if (/FROM identities\s+WHERE \(bridge_id = \$1/.test(t)) return params[0] === 'nobody' ? { rows: [], rowCount: 0 } : { rows: [{ identity_id: SHOP }], rowCount: 1 }; /* the supplier handle: the shop itself (read allowed), or nobody */
+  if (/INSERT INTO supplier_readiness_acceptance/.test(t)) { ACCEPTED.push(params); return { rows: [{ acceptance_id: 'acc-' + ACCEPTED.length, accepted_at: '2026-12-19T00:00:00.000Z' }], rowCount: 1 }; }
+  if (/FROM supplier_readiness_acceptance/.test(t)) { const l = ACCEPTED[ACCEPTED.length - 1]; return l ? { rows: [{ acceptance_id: 'acc-' + ACCEPTED.length, summary: JSON.parse(l[2]), accepted_at: '2026-12-19T00:00:00.000Z', note: l[4], accepted_by_name: 'Owner' }], rowCount: 1 } : { rows: [], rowCount: 0 }; }
   if (/country-setup \*\/ country, currency_code/.test(t)) return { rows: ID ? [ID] : [], rowCount: ID ? 1 : 0 };
   if (/FROM entity_governance/.test(t)) return { rows: GOV ? [GOV] : [], rowCount: GOV ? 1 : 0 };
   if (/FROM jurisdiction/.test(t)) return { rows: LANES.map((x) => ({ ...x })), rowCount: LANES.length };
@@ -186,6 +191,16 @@ const call = (port, method, p, body) => new Promise((done) => {
     ok('the owner: GET /forms/instances/all?context_ref → the deal\'s papers + may', r.status === 200 && r.body.context_ref === CTX && r.body.may.issue.may === true, JSON.stringify(r.body));
     r = await call(port, 'GET', '/api/forms/instances/all?context_ref=nope');
     ok('…a bad context_ref → 400 FORMS_BAD_CONTEXT', r.status === 400 && r.body.code === 'FORMS_BAD_CONTEXT', JSON.stringify(r.body));
+    /* COV-TEST-1219 (card 12 supplier-acceptance-readiness): the acceptance is STORED with the server's own summary, read back as the latest, and an unknown supplier is a 404 that writes nothing */
+    r = await call(port, 'POST', '/api/governance/supplier-acceptance', { supplier: 'nobody', note: 'x' });
+    ok('supplier-acceptance: an unknown supplier handle is 404 and nothing is stored', r.status === 404 && ACCEPTED.length === 0, JSON.stringify(r));
+    r = await call(port, 'POST', '/api/governance/supplier-acceptance', { supplier: 'SOMEBRIDGE', note: ' checked certificates ', summary: { ready: true, percent: 100, forged: 1 } });
+    ok('supplier-acceptance: the owner records it ("Accepted") with the entity, supplier, and the trimmed note stored', r.status === 200 && r.body.message === 'Accepted' && r.body.acceptance.acceptance_id === 'acc-1' && ACCEPTED.length === 1 && ACCEPTED[0][0] === SHOP && ACCEPTED[0][1] === SHOP && ACCEPTED[0][4] === 'checked certificates', JSON.stringify(r));
+    ok('supplier-acceptance: the stored summary is the SERVER\'s readiness, never the client\'s posted one', !('forged' in JSON.parse(ACCEPTED[0][2])) && JSON.stringify(r.body.summary) === ACCEPTED[0][2], ACCEPTED[0] && ACCEPTED[0][2]);
+    r = await call(port, 'GET', '/api/governance/supplier-acceptance/SOMEBRIDGE');
+    ok('supplier-acceptance: the latest acceptance reads back with its note', r.status === 200 && r.body.applied === true && r.body.acceptance && r.body.acceptance.note === 'checked certificates' && r.body.acceptance.acceptance_id === 'acc-1', JSON.stringify(r));
+    r = await call(port, 'GET', '/api/governance/supplier-acceptance/nobody');
+    ok('supplier-acceptance: an unknown handle reads back as no acceptance, not an error', r.status === 200 && r.body.acceptance === null, JSON.stringify(r));
   } finally { srv.close(); }
   const rs = fs.readFileSync(path.join(API, 'routes', 'repeat-supply.js'), 'utf8');
   ok('repeat-supply\'s editorMay answers from the same helper (one place, lifted)', /access\.mayWrite\(req\)/.test(rs));
