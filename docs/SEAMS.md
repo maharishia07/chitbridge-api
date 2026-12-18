@@ -200,12 +200,12 @@ of file each thing is; this says what already does the job.
 | 32 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
 | 31 | `tabs` | `books-actions-view.js` |  |
 | 31 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
+| 31 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 31 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 31 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 31 | `textOf` | `bank-statement-file.js` | the file's text: |
 | 30 | `pick` | `assign-bar.js` | open the person popover (ui.dialog, the library popup) → done({ id·null, note }) on a press; nothing when it i |
 | 30 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 30 | `cblog` | `core.js` | const __cblog = []; |
-| 30 | `count` | `page-more-ui.js` | the number with thousands separators, as the indicator shows it |
 | 30 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
 | 30 | `parties` | `books-store-parties.js` | it started from identities with a WHERE over both outer joins, which read the whole platform's identities for  |
