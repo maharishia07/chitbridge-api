@@ -14,7 +14,6 @@
   "lib/bill-steps.js": 1,
   "lib/books-action.js": 2,
   "lib/books-balance-rows.js": 2,
-  "lib/books-bank-tax.js": 4,
   "lib/books-bill-bands.js": 1,
   "lib/books-cash-docs.js": 1,
   "lib/books-cash-negative.js": 1,
@@ -41,7 +40,7 @@
   "lib/books-payment-advice.js": 2,
   "lib/books-payment-outcome.js": 2,
   "lib/books-period-carried.js": 1,
-  "lib/books-period.js": 5,
+  "lib/books-period.js": 1,
   "lib/books-reconcile.js": 1,
   "lib/books-refund-cap.js": 2,
   "lib/books-replay.js": 2,
@@ -247,7 +246,6 @@
   "lib/stock-oversell.js": 1,
   "lib/stock-store.js": 5,
   "lib/supply-store.js": 1,
-  "lib/tax-copy-words.js": 1,
   "lib/tax-lines.js": 1,
   "lib/tax-unissued.js": 1,
   "lib/till-match.js": 5,
@@ -314,7 +312,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 427,
- "total_notmoney": 344,
+ "total": 419,
+ "total_notmoney": 343,
  "total_copy": 766
 }
