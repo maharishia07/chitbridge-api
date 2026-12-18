@@ -1329,12 +1329,12 @@ async function adviceAnswerOf(handle, e, id, saved) {
 }
 /** one transaction of PATCH /payments/:id: the payment, whether the advice columns exist, what this login may do, then the set */
 async function changeAdviceIn(handle, e, req, id, change) {
-  const { chit, shared } = change;
+  const { chit, shared, level } = change;
   const payment = await Store.payment(handle, e, id);
   if (!payment) return { status: 404, error: 'Not found', words: 'No such payment.' };
   const ready = await Store.adviceReady(handle, e);
   if (!ready) return { status: 503, code: 'BOOKS_NOT_MIGRATED', words: BooksLib.adviceMay({ level: 'editor', ready: false }).send_advice.say };
-  const advice = await BooksLib.adviceFor(handle, e, payment, { level: levelOf(req), me: await meName(req, handle, e), names: await partyNames(handle, e), ready });
+  const advice = await BooksLib.adviceFor(handle, e, payment, { level, me: await meName(req, handle, e), names: await partyNames(handle, e), ready });
   const refusal = adviceRefusal(advice, chit);
   if (refusal) return refusal;
   const saved = await Store.setAdvice(handle, e, id, { advice_chit_id: chit, advice_shared_at: shared });
@@ -1355,7 +1355,7 @@ router.patch('/payments/:id', auth, noKey, onceOnly, on, ...checked('PATCH /paym
       id = String(req.params.id),
       payload = req.body || {};
     if (!UUID.test(id)) return refuse(req, res, 404, 'NOT_FOUND', 'Not found', 'No such payment.');
-    const change = adviceChange(payload);
+    const change = { ...adviceChange(payload), level: levelOf(req) }; /* the seat's level is asked here, in the handler (tools/seat-matrix.cjs reads it) */
     if (change.refuse) return refuse(req, res, ...change.refuse);
     const out = await withEntity(e, (handle) => changeAdviceIn(handle, e, req, id, change));
     if (out.status !== 200) {
