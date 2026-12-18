@@ -10,31 +10,7 @@
   {
    "file": "lib/books-hooks.js",
    "kind": "zero",
-   "text": "const cess = roundMoney((row.cess || 0) + (line.CesAmt || 0), currency",
-   "reason": "SAFE: sums an absent head (cess/cgst/sgst/igst/tax) of an engine line whose rate is known into its rate row; the status of that line is known (tax-lines.lineTaxStatusOf)"
-  },
-  {
-   "file": "lib/books-hooks.js",
-   "kind": "zero",
-   "text": "row.cgst = roundMoney(row.cgst + (line.CgstAmt || 0), currency);",
-   "reason": "SAFE: sums an absent head (cess/cgst/sgst/igst/tax) of an engine line whose rate is known into its rate row; the status of that line is known (tax-lines.lineTaxStatusOf)"
-  },
-  {
-   "file": "lib/books-hooks.js",
-   "kind": "zero",
-   "text": "row.sgst = roundMoney(row.sgst + (line.SgstAmt || 0), currency);",
-   "reason": "SAFE: sums an absent head (cess/cgst/sgst/igst/tax) of an engine line whose rate is known into its rate row; the status of that line is known (tax-lines.lineTaxStatusOf)"
-  },
-  {
-   "file": "lib/books-hooks.js",
-   "kind": "zero",
-   "text": "row.igst = roundMoney(row.igst + (line.IgstAmt || 0), currency);",
-   "reason": "SAFE: sums an absent head (cess/cgst/sgst/igst/tax) of an engine line whose rate is known into its rate row; the status of that line is known (tax-lines.lineTaxStatusOf)"
-  },
-  {
-   "file": "lib/books-hooks.js",
-   "kind": "zero",
-   "text": "return line.TaxAmt || 0;",
+   "text": "return Number(line.TaxAmt || 0);",
    "reason": "SAFE: sums an absent head (cess/cgst/sgst/igst/tax) of an engine line whose rate is known into its rate row; the status of that line is known (tax-lines.lineTaxStatusOf)"
   },
   {
@@ -168,6 +144,12 @@
    "kind": "catch",
    "text": "catch (e) { return nothingUnlessRefused(e); }",
    "reason": "SAFE: nothingUnlessRefused rethrows the refusal of the tax id read (TAX01-1, fail closed) and logs every other failed shelf read (log.fellBack) before answering nothing; no tax figure is made up"
+  },
+  {
+   "file": "lib/books-hooks.js",
+   "kind": "zero",
+   "text": "if (line.CesAmt) row.cess = (row.cess || 0) + Number(line.CesAmt);",
+   "reason": "SAFE: sums an absent head (cess/cgst/sgst/igst/tax) of an engine line whose rate is known into its rate row; the status of that line is known (tax-lines.lineTaxStatusOf)"
   }
  ]
 }
