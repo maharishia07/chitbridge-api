@@ -85,7 +85,6 @@
   "lib/move-in-ledger.js": 1,
   "lib/move-in-pay-links.js": 7,
   "lib/move-in-proof.js": 4,
-  "lib/move-in-unnamed.js": 1,
   "lib/move-in.js": 5,
   "lib/network-view.js": 5,
   "lib/offers-live.js": 9,
@@ -312,7 +311,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 398,
+ "total": 397,
  "total_notmoney": 343,
  "total_copy": 766
 }
