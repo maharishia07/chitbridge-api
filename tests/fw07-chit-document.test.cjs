@@ -83,6 +83,10 @@ ok('FW-06: figures.todo_rows is made by home-facts.js (Accounts) alone', others.
   await Evidence.attach(handle, items, { flag: false });
   WALK.forEach(([name], at) => ok('chip: ' + name + ' → doc_held', items[at].item.evidence.doc_held === true && items[at].item.evidence.count === 0));
   STAYS.forEach(([name], at) => ok('chip: ' + name + ' → not held', !items[WALK.length + at].item.evidence.doc_held));
+  /* FW-09: the practice band's client row carries books_through beside sales_through (one spelling of the newest entry: books-reach.newestEntrySql) */
+  const yoy = require(path.join(API, 'lib', 'books-practice-yoy')).yoyOf({ sales_ytd_minor: 100, sales_prev_ytd_minor: 50, sales_through: '2026-11-20', books_through: '2026-12-02' }, { currencies: 1 }, ['2026-07-01', '2026-12-18', '2025-07-01', '2025-12-18'], '2026-12-18');
+  ok('FW-09: the practice row says books_through (the newest entry) and keeps sales_through (the last sale)', yoy.books_through === '2026-12-02' && yoy.sales_through === '2026-11-20');
+  ok('FW-09: the YoY statement reads the same newest-entry SQL as the Overview', fs.readFileSync(path.join(API, 'lib', 'books-store.js'), 'utf8').includes("require('./books-reach').newestEntrySql('$1::uuid')"));
   console.log(fail ? 'FW-07 chit document: FAILED ' + fail : 'FW-07 chit document: all ok');
   process.exitCode = fail ? 1 : 0;
 })().catch((err) => { console.log('FAIL ' + err.stack); process.exitCode = 1; });
