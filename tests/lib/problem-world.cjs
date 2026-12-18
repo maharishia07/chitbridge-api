@@ -235,7 +235,7 @@ function harness(options) {
   }
 
   /** a body's random ids and clock stamps are the same answer on every run: they are masked before a body is kept or compared */
-  const steady = (text) => text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/g, 'UUID').replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, 'STAMP').replace(/(?:localhost|127\.0\.0\.1):\d+/g, 'HOST');
+  const steady = (text) => text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/g, 'UUID').replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, 'STAMP').replace(/(?:localhost|127\.0\.0\.1):\d+/g, 'HOST').replace(/\bCB[A-Z0-9]{8}\b/g, 'BRIDGE'); /* a minted bridge id is random */
   /** what a capture keeps of an answer: enough to compare byte for byte later */
   const recordOf = (route, answer) => {
     const kept = answer.json ? steady(answer.text) : null;

@@ -206,7 +206,7 @@ function checkGolden(recording) {
   const golden = JSON.parse(fs.readFileSync(GOLDEN_FILE, 'utf8'));
   const now = digestsOf(recording);
   const moved = Object.keys(golden).filter((key) => JSON.stringify(steady(key, golden[key])) !== JSON.stringify(now[key]));
-  check('golden replay: ' + Object.keys(golden).length + ' answers and their SQL statements are byte for byte what the unsplit routes gave' + (moved.length ? ' (moved: ' + moved.slice(0, 5).join(' · ') + ')' : ''), moved.length === 0, moved.slice(0, 10));
+  check('golden replay: ' + Object.keys(golden).length + ' answers and their SQL statements are byte for byte what the unsplit routes gave' + (moved.length ? ' (moved: ' + moved.slice(0, 12).map((key) => key + ' [' + ['status', 'bytes', 'sql', 'statements'].filter((_, at) => steady(key, golden[key])[at] !== now[key][at]).join('+') + ']').join(' · ') + ')' : ''), moved.length === 0, moved.slice(0, 10));
 }
 
 (async () => {
