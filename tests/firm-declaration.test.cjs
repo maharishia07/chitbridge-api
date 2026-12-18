@@ -36,7 +36,7 @@ for (const dir of ['routes', 'lib', 'middleware']) {
     if (file.endsWith('.js') && /firmSql|practiceOf|declaresFirmSql/.test(fs.readFileSync(path.join(API, dir, file), 'utf8'))) readers.push(dir + '/' + file);
   }
 }
-const ALLOWED = ['lib/govresolve.js', 'lib/people.js', 'routes/people.js', 'routes/entities.js', 'routes/actors.js'];
+const ALLOWED = ['lib/govresolve.js', 'lib/people.js', 'routes/people.js', 'routes/entities.js', 'lib/entities-me-read.js', 'routes/actors.js'];
 check('only words-and-landing files read the firm answer; no grant check or data door does', readers.every((file) => ALLOWED.includes(file)), readers);
 check('the firm setup row is stated with empty governance (inherits base), capabilities from base, and is never the default (migration)', /SELECT 'practice'.*, false\)?$/m.test(migration) && /constitution_key = 'base'/.test(migration), migration);
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

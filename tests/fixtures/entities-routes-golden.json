@@ -1,0 +1,1844 @@
+{
+ "GET /api/entities/constitutions|constitutions-catalogue-unread": [
+  200,
+  "ed6c98a230afe170ee1c4cb6c8868ed1afe8f5e6ad429b86675c4a8b4904c0ff",
+  "b330ddf1a70ecd8984635193b766948438b8a03811e350849784f5c520e5330a",
+  1
+ ],
+ "GET /api/entities/constitutions|constitutions-fault": [
+  500,
+  "a9d2df5eec14e2f7300d2ab2ccf1d4eeed78edf65458dd407a2e627d9abac7ba",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/constitutions|constitutions-listed": [
+  200,
+  "13eba44051bc3fa5ec41c454626ff11ad8deec7c6db7f229b9b33b77c85b4f11",
+  "b330ddf1a70ecd8984635193b766948438b8a03811e350849784f5c520e5330a",
+  1
+ ],
+ "GET /api/entities/constitutions|constitutions-with-a-zone": [
+  200,
+  "6b3eb01b44ac397fbba81b4c58b2e397b5ffda2151353c8073eeab4e7cb7c545",
+  "b330ddf1a70ecd8984635193b766948438b8a03811e350849784f5c520e5330a",
+  1
+ ],
+ "GET /api/entities/constitutions|constitutions-zone-twice": [
+  400,
+  "6e58c4e1e1052f423b05497043053427cb0f01e572efd09636aed5a197929050",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/constitutions|db-fails": [
+  200,
+  "ed6c98a230afe170ee1c4cb6c8868ed1afe8f5e6ad429b86675c4a8b4904c0ff",
+  "b330ddf1a70ecd8984635193b766948438b8a03811e350849784f5c520e5330a",
+  1
+ ],
+ "GET /api/entities/constitutions|nothing-found": [
+  200,
+  "ed6c98a230afe170ee1c4cb6c8868ed1afe8f5e6ad429b86675c4a8b4904c0ff",
+  "b330ddf1a70ecd8984635193b766948438b8a03811e350849784f5c520e5330a",
+  1
+ ],
+ "GET /api/entities/constitutions|signed-out": [
+  200,
+  "ed6c98a230afe170ee1c4cb6c8868ed1afe8f5e6ad429b86675c4a8b4904c0ff",
+  "b50bd91a5261c5735226e5622dea688a67a6c4b05489c887d3178ad8f5cb8179",
+  3
+ ],
+ "GET /api/entities/constitutions|staff-asks": [
+  200,
+  "ed6c98a230afe170ee1c4cb6c8868ed1afe8f5e6ad429b86675c4a8b4904c0ff",
+  "b330ddf1a70ecd8984635193b766948438b8a03811e350849784f5c520e5330a",
+  1
+ ],
+ "GET /api/entities/constitutions|stranger-asks": [
+  200,
+  "ed6c98a230afe170ee1c4cb6c8868ed1afe8f5e6ad429b86675c4a8b4904c0ff",
+  "b330ddf1a70ecd8984635193b766948438b8a03811e350849784f5c520e5330a",
+  1
+ ],
+ "GET /api/entities/entitlements|db-fails": [
+  200,
+  "3b5becb69c543f7fd94aca19380154f51d9d8b3393f6590f4147a016e1f0f37a",
+  "caf9f499f5fe83562c31333e4485dc73f294734c45d32681c51ea788ea4d8c51",
+  2
+ ],
+ "GET /api/entities/entitlements|entitlements-fails": [
+  500,
+  "75aefb6c98d4e222c6e834a2121e4207ef79842a850eea05df9e6f7b2f5cd748",
+  "5494171f95714fe23e6e22146b11097ca4261f03b0dea18eb322997b66dfdcbe",
+  1
+ ],
+ "GET /api/entities/entitlements|entitlements-governance-unresolved": [
+  200,
+  "e99e165f9f2aaa212c27540ec4174ace7e3072edff85036c029ef28c7fe45357",
+  "5494171f95714fe23e6e22146b11097ca4261f03b0dea18eb322997b66dfdcbe",
+  1
+ ],
+ "GET /api/entities/entitlements|entitlements-read": [
+  200,
+  "3fe5ec7c656fe3b87697dcf68535b4c78f3519789cca49a8756589ca22ef239f",
+  "caf9f499f5fe83562c31333e4485dc73f294734c45d32681c51ea788ea4d8c51",
+  2
+ ],
+ "GET /api/entities/entitlements|entitlements-row-unread": [
+  200,
+  "3b5becb69c543f7fd94aca19380154f51d9d8b3393f6590f4147a016e1f0f37a",
+  "caf9f499f5fe83562c31333e4485dc73f294734c45d32681c51ea788ea4d8c51",
+  2
+ ],
+ "GET /api/entities/entitlements|nothing-found": [
+  200,
+  "3b5becb69c543f7fd94aca19380154f51d9d8b3393f6590f4147a016e1f0f37a",
+  "caf9f499f5fe83562c31333e4485dc73f294734c45d32681c51ea788ea4d8c51",
+  2
+ ],
+ "GET /api/entities/entitlements|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/entitlements|staff-asks": [
+  200,
+  "3b5becb69c543f7fd94aca19380154f51d9d8b3393f6590f4147a016e1f0f37a",
+  "caf9f499f5fe83562c31333e4485dc73f294734c45d32681c51ea788ea4d8c51",
+  2
+ ],
+ "GET /api/entities/entitlements|stranger-asks": [
+  200,
+  "3b5becb69c543f7fd94aca19380154f51d9d8b3393f6590f4147a016e1f0f37a",
+  "caf9f499f5fe83562c31333e4485dc73f294734c45d32681c51ea788ea4d8c51",
+  2
+ ],
+ "GET /api/entities/header|db-fails": [
+  500,
+  "cba201499b45843aa242c2163f69884a0c977a8e624e41128ee13fa0c9ede841",
+  "09660df4700784610c786dccfa8f4117010c49e584ed2254cf0875d8c3ccfcbf",
+  3
+ ],
+ "GET /api/entities/header|header-fails": [
+  500,
+  "cba201499b45843aa242c2163f69884a0c977a8e624e41128ee13fa0c9ede841",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/header|header-read": [
+  200,
+  "0b490ea059d69f7cc6c631150bd2a78f29de4a561d86e28df601d150fe96fe7e",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/header|nothing-found": [
+  200,
+  "c73f2ebfd2663d17099ae91d973895f9ffe3d4c69a3c5934fb3c0ded6e934d50",
+  "7da067a284bfdaaee2f8f781dddeef6f33d0972fcf78d33a67094469fab01d4a",
+  6
+ ],
+ "GET /api/entities/header|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/header|staff-asks": [
+  200,
+  "c73f2ebfd2663d17099ae91d973895f9ffe3d4c69a3c5934fb3c0ded6e934d50",
+  "7da067a284bfdaaee2f8f781dddeef6f33d0972fcf78d33a67094469fab01d4a",
+  6
+ ],
+ "GET /api/entities/header|stranger-asks": [
+  200,
+  "c73f2ebfd2663d17099ae91d973895f9ffe3d4c69a3c5934fb3c0ded6e934d50",
+  "7da067a284bfdaaee2f8f781dddeef6f33d0972fcf78d33a67094469fab01d4a",
+  6
+ ],
+ "GET /api/entities/me/can-see-costs|can-see-costs-fails": [
+  500,
+  "d3b79e806f93a1bb43d61d377b8a8eb9d52d05266956ed9b03a15a9afa73eb88",
+  "0a76cbc3f2ab326ca6a780ef6e165390cfb203bdae18a45447baa91e5fc01566",
+  1
+ ],
+ "GET /api/entities/me/can-see-costs|can-see-costs-owner": [
+  200,
+  "26eb7a2ea3b8f90933c4e318d3827c895a08cc3b77cc1d80037049c0e5d5d0df",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/me/can-see-costs|can-see-costs-staff": [
+  200,
+  "48d21f42338662fe42666aebda986028d0f3f14ed881aff9ec2169dd08804168",
+  "0a76cbc3f2ab326ca6a780ef6e165390cfb203bdae18a45447baa91e5fc01566",
+  1
+ ],
+ "GET /api/entities/me/can-see-costs|db-fails": [
+  200,
+  "26eb7a2ea3b8f90933c4e318d3827c895a08cc3b77cc1d80037049c0e5d5d0df",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/me/can-see-costs|nothing-found": [
+  200,
+  "26eb7a2ea3b8f90933c4e318d3827c895a08cc3b77cc1d80037049c0e5d5d0df",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/me/can-see-costs|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/me/can-see-costs|staff-asks": [
+  200,
+  "d9e0bdacb280a9977fb5cec6f234f78c28f6d6e68ba3931d7d00aa90c2c4bec2",
+  "0a76cbc3f2ab326ca6a780ef6e165390cfb203bdae18a45447baa91e5fc01566",
+  1
+ ],
+ "GET /api/entities/me/can-see-costs|stranger-asks": [
+  200,
+  "26eb7a2ea3b8f90933c4e318d3827c895a08cc3b77cc1d80037049c0e5d5d0df",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/me|db-fails": [
+  500,
+  "5a6b622d548f9f0d939e5e83dba70ee5d8fd4c4fe703143722a9804bae376ad1",
+  "fc8740d90631e0d5515fb9d64f4c373954ed707c472b5c93634045cb79002018",
+  2
+ ],
+ "GET /api/entities/me|me-capabilities-fail-leaks-nothing": [
+  200,
+  "e4da65dfca215255eab108df78b80555f85059d0293df664ec14302746de788e",
+  "22b08d88b575c1407089d134af72eb39c7c62ca32b2714d92f2ff06c85a1dbe9",
+  7
+ ],
+ "GET /api/entities/me|me-db-fails": [
+  500,
+  "5a6b622d548f9f0d939e5e83dba70ee5d8fd4c4fe703143722a9804bae376ad1",
+  "fc8740d90631e0d5515fb9d64f4c373954ed707c472b5c93634045cb79002018",
+  2
+ ],
+ "GET /api/entities/me|me-every-column": [
+  200,
+  "cac50dc4d0e4106904116ef20b1eac1f563b48402dd1c04af2e2a2810202c4d4",
+  "ec3690de4662d59f8dff0f11cb82cfbd5e2e442d5a924b22a4fc926681ce9c43",
+  7
+ ],
+ "GET /api/entities/me|me-found": [
+  200,
+  "f8c4d746a7d2680d56c6d74ccf72b585909c8a77d6bbb9e08b4193a47debece4",
+  "6b1719446a1a585b541d98f4d0a883906e462146ebd275d7ae8938fafbfd5355",
+  8
+ ],
+ "GET /api/entities/me|me-governance-unresolved": [
+  200,
+  "d7399e07f905fe352417b18249a20066a5c5367f0703efc2e8665b7e3fa6298c",
+  "ec3690de4662d59f8dff0f11cb82cfbd5e2e442d5a924b22a4fc926681ce9c43",
+  7
+ ],
+ "GET /api/entities/me|me-include-twice": [
+  400,
+  "5150f36a4d1be6c5ae6a797ab0d6d76620ff38433fc7926d938534349c88e6f6",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/me|me-nullable-columns-null": [
+  200,
+  "1cbcdf0f5e870c7b6c40c128aa59ee3ae454c9d3e8ba0efe61c53ecbfe12e4d7",
+  "6075b630ba0eb119e4f637a5f03a0cce09e17a63429caa3131887b491f644eb7",
+  7
+ ],
+ "GET /api/entities/me|me-of-staff": [
+  200,
+  "e4da65dfca215255eab108df78b80555f85059d0293df664ec14302746de788e",
+  "22b08d88b575c1407089d134af72eb39c7c62ca32b2714d92f2ff06c85a1dbe9",
+  7
+ ],
+ "GET /api/entities/me|me-unknown": [
+  404,
+  "5d71d1828476afb8740f358a8ff2b0222f41b96ac79fb42f34955a5eb3f3fcb8",
+  "fc8740d90631e0d5515fb9d64f4c373954ed707c472b5c93634045cb79002018",
+  2
+ ],
+ "GET /api/entities/me|me-with-includes": [
+  200,
+  "4103698e5edf592a6ead7a8b88e8778a691878480c7b07e4667b56d18c9003cb",
+  "dc505be0af2ab00e40c2ebd414aedf512ffe5137e2b05ec966592d9563af6ca7",
+  16
+ ],
+ "GET /api/entities/me|nothing-found": [
+  404,
+  "5d71d1828476afb8740f358a8ff2b0222f41b96ac79fb42f34955a5eb3f3fcb8",
+  "fc8740d90631e0d5515fb9d64f4c373954ed707c472b5c93634045cb79002018",
+  2
+ ],
+ "GET /api/entities/me|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/me|staff-asks": [
+  404,
+  "5d71d1828476afb8740f358a8ff2b0222f41b96ac79fb42f34955a5eb3f3fcb8",
+  "fc8740d90631e0d5515fb9d64f4c373954ed707c472b5c93634045cb79002018",
+  2
+ ],
+ "GET /api/entities/me|stranger-asks": [
+  404,
+  "5d71d1828476afb8740f358a8ff2b0222f41b96ac79fb42f34955a5eb3f3fcb8",
+  "fc8740d90631e0d5515fb9d64f4c373954ed707c472b5c93634045cb79002018",
+  2
+ ],
+ "GET /api/entities/mis|db-fails": [
+  500,
+  "0fd573635dad7c8c062c44824ddd6cc8c66cd30dd88c2434d15733e0bc5b8b5a",
+  "165bc99043ddd33e0ef1b5213c303c2de5ef23a6005adda04733da8f625adf9a",
+  3
+ ],
+ "GET /api/entities/mis|mis-counts-fail-leaks-nothing": [
+  200,
+  "dc581feced514e992d9aea18e65a59b9699be4db7ea0e01a74beff837e613b39",
+  "a7f2a81537c23e1fd410024e4491211dab5119c9ae20008af1ce977818774cb5",
+  18
+ ],
+ "GET /api/entities/mis|mis-counts-unavailable": [
+  200,
+  "dc581feced514e992d9aea18e65a59b9699be4db7ea0e01a74beff837e613b39",
+  "a7f2a81537c23e1fd410024e4491211dab5119c9ae20008af1ce977818774cb5",
+  18
+ ],
+ "GET /api/entities/mis|mis-db-fails": [
+  500,
+  "0fd573635dad7c8c062c44824ddd6cc8c66cd30dd88c2434d15733e0bc5b8b5a",
+  "165bc99043ddd33e0ef1b5213c303c2de5ef23a6005adda04733da8f625adf9a",
+  3
+ ],
+ "GET /api/entities/mis|mis-fails": [
+  500,
+  "0fd573635dad7c8c062c44824ddd6cc8c66cd30dd88c2434d15733e0bc5b8b5a",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/mis|mis-no-root": [
+  404,
+  "276aaf1b519d3a70ace15aa126862fcd8f703e23266f0623a3dc893d6901dbc0",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/mis|mis-not-root": [
+  403,
+  "14ff67d879f165181b2c52b687c02ae1580b72ee35fe25356c84ff2f1c7fdd75",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/mis|mis-population-twice": [
+  400,
+  "e9b81462fe19dd96ece25935be41fcab2d951e4eeee5b2bf7873b9d7018e0b63",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/mis|mis-read": [
+  200,
+  "b9eb2c127af1eb5e0c1043193f1d7603910f9fe0fdf2c1edb677de81abf3c43a",
+  "1b6f1f43c87c4ea543602d0d9ce7c744138c4d4bc9d1d1b60dbff737f1f321da",
+  16
+ ],
+ "GET /api/entities/mis|nothing-found": [
+  500,
+  "0fd573635dad7c8c062c44824ddd6cc8c66cd30dd88c2434d15733e0bc5b8b5a",
+  "165bc99043ddd33e0ef1b5213c303c2de5ef23a6005adda04733da8f625adf9a",
+  3
+ ],
+ "GET /api/entities/mis|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/mis|staff-asks": [
+  500,
+  "0fd573635dad7c8c062c44824ddd6cc8c66cd30dd88c2434d15733e0bc5b8b5a",
+  "165bc99043ddd33e0ef1b5213c303c2de5ef23a6005adda04733da8f625adf9a",
+  3
+ ],
+ "GET /api/entities/mis|stranger-asks": [
+  403,
+  "14ff67d879f165181b2c52b687c02ae1580b72ee35fe25356c84ff2f1c7fdd75",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/policy|db-fails": [
+  500,
+  "6625105eb93be4e65877da40b01b7d91feab85a41ccbb7c8f870796bf1db980a",
+  "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
+  1
+ ],
+ "GET /api/entities/policy|nothing-found": [
+  200,
+  "d92fc2795a6575cd9f65c66f3ded1f11df086c49b04e16285f88a64612304dda",
+  "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
+  1
+ ],
+ "GET /api/entities/policy|policy-read": [
+  200,
+  "4aa4e612e989f96d7615aeeda019beb0dc2513837cdae6a299b58b2f1e6bcaef",
+  "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
+  1
+ ],
+ "GET /api/entities/policy|policy-read-fails": [
+  500,
+  "6625105eb93be4e65877da40b01b7d91feab85a41ccbb7c8f870796bf1db980a",
+  "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
+  1
+ ],
+ "GET /api/entities/policy|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/policy|staff-asks": [
+  200,
+  "70e7f762d538878a7cc385630b0390c01c03e86e697e2edcc9917b28ee1471e7",
+  "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
+  1
+ ],
+ "GET /api/entities/policy|stranger-asks": [
+  200,
+  "d92fc2795a6575cd9f65c66f3ded1f11df086c49b04e16285f88a64612304dda",
+  "d9b56fecd69857435f30769a6771bfb93236c67916732cfa39641677c568a2f3",
+  1
+ ],
+ "GET /api/entities/populations|db-fails": [
+  500,
+  "d72c9bdf5cd672ebf8e3c0c1cd0c135f53ca86d625037ae32cffbbeac7ebf255",
+  "936010c32c0389eb73c73d290f17667404b458e05893e3135a8b1d33b5d5b2cf",
+  1
+ ],
+ "GET /api/entities/populations|nothing-found": [
+  200,
+  "c372006ca0442894f82b24c54b47291266aa6d09977fc3dca7aefc625e15c259",
+  "4d6561a1ec1deeb223c62e4267e28ab5fa87848fcef9ea268d1e89949e3183ba",
+  2
+ ],
+ "GET /api/entities/populations|populations-db-fails": [
+  500,
+  "d72c9bdf5cd672ebf8e3c0c1cd0c135f53ca86d625037ae32cffbbeac7ebf255",
+  "936010c32c0389eb73c73d290f17667404b458e05893e3135a8b1d33b5d5b2cf",
+  1
+ ],
+ "GET /api/entities/populations|populations-desk-column-missing": [
+  200,
+  "c372006ca0442894f82b24c54b47291266aa6d09977fc3dca7aefc625e15c259",
+  "be9bb5c4d697cdfaae209d4d2cc81d43ab819080d0e1214cda6af427d07760e3",
+  3
+ ],
+ "GET /api/entities/populations|populations-listed": [
+  200,
+  "5555100c26daea8cf59243e44ccbf303ce2162df3d62750f3d5a1aa1e618ed21",
+  "4d6561a1ec1deeb223c62e4267e28ab5fa87848fcef9ea268d1e89949e3183ba",
+  2
+ ],
+ "GET /api/entities/populations|populations-no-root": [
+  404,
+  "bcb6f960406c5bae3d1e8a14748b4a91bf14fcb065e533944ad38b76074a82b7",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/populations|populations-not-root": [
+  403,
+  "111437175c23430fb4ed8ee47082010a9ce3aaad2e67b218c7017ef956cbf09a",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/populations|populations-registry-missing": [
+  200,
+  "5e65b304c348ce203cc9a3ebb2c3c545aaba789773dd53264b66d07c1587d4a1",
+  "936010c32c0389eb73c73d290f17667404b458e05893e3135a8b1d33b5d5b2cf",
+  1
+ ],
+ "GET /api/entities/populations|populations-with-a-desk": [
+  200,
+  "5aa53e9a6b38a0fe1104f3019434a7205ed4ce9cc09041bf97fff0ffcda56043",
+  "4d6561a1ec1deeb223c62e4267e28ab5fa87848fcef9ea268d1e89949e3183ba",
+  2
+ ],
+ "GET /api/entities/populations|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/populations|staff-asks": [
+  200,
+  "c372006ca0442894f82b24c54b47291266aa6d09977fc3dca7aefc625e15c259",
+  "4d6561a1ec1deeb223c62e4267e28ab5fa87848fcef9ea268d1e89949e3183ba",
+  2
+ ],
+ "GET /api/entities/populations|stranger-asks": [
+  403,
+  "111437175c23430fb4ed8ee47082010a9ce3aaad2e67b218c7017ef956cbf09a",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/routing/preview|db-fails": [
+  200,
+  "cd2c4b7b396c685d6b07bad6207f8b155624f6172b0e59eac22bbd58b0df33b3",
+  "1aba10011afc43dac3a1e2e8643894c515cf8d05ec0b1042df00e311010bd6cb",
+  1
+ ],
+ "GET /api/entities/routing/preview|nothing-found": [
+  200,
+  "242e776c5901804f1ddc7b1e8ec305e2d55a27426fe6079549f89bec436df2c1",
+  "09aec2d13e73cb29580d2fba24c144d3cc731cccb56e9efc26b5456ba3c68a5f",
+  2
+ ],
+ "GET /api/entities/routing/preview|routing-preview": [
+  200,
+  "242e776c5901804f1ddc7b1e8ec305e2d55a27426fe6079549f89bec436df2c1",
+  "c81010c80a78ae83a65102f0ff76d912f0d0d93a0665bdd479f8131dc6c5ce1a",
+  3
+ ],
+ "GET /api/entities/routing/preview|routing-preview-fails": [
+  200,
+  "cd2c4b7b396c685d6b07bad6207f8b155624f6172b0e59eac22bbd58b0df33b3",
+  "1aba10011afc43dac3a1e2e8643894c515cf8d05ec0b1042df00e311010bd6cb",
+  1
+ ],
+ "GET /api/entities/routing/preview|routing-preview-kind-twice": [
+  400,
+  "25e3d71f4ca4c5eea5908a8396ba899a8c2cf4c78991d930515faa5d88841dbd",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/routing/preview|routing-preview-of-a-kind": [
+  200,
+  "242e776c5901804f1ddc7b1e8ec305e2d55a27426fe6079549f89bec436df2c1",
+  "360a45d591bfca55afdbe5cf25180ad39aaa431937ebe9d76917a66672878662",
+  5
+ ],
+ "GET /api/entities/routing/preview|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/routing/preview|staff-asks": [
+  200,
+  "242e776c5901804f1ddc7b1e8ec305e2d55a27426fe6079549f89bec436df2c1",
+  "ae694812c75af03173028f48053921e30b5127b710c512626b4f727361276f2f",
+  6
+ ],
+ "GET /api/entities/routing/preview|stranger-asks": [
+  200,
+  "242e776c5901804f1ddc7b1e8ec305e2d55a27426fe6079549f89bec436df2c1",
+  "09aec2d13e73cb29580d2fba24c144d3cc731cccb56e9efc26b5456ba3c68a5f",
+  2
+ ],
+ "GET /api/entities/routing|db-fails": [
+  500,
+  "192ac8bf7c6fc935bc906047337652744dcab89ac87431fdd5aa38cee912f502",
+  "5280563440e6342e48ed6c01f763fd4f9fc83b541fb24126e8d36dcb45e0767e",
+  1
+ ],
+ "GET /api/entities/routing|nothing-found": [
+  200,
+  "7b0f34660a8c940a2001c85d38d2e8fd57f20bad67444c248a9ed6adb6737d2c",
+  "50c9adcd6693e20b447e20f1dc0de3cdb31317149fbd0bb924e0d915d6800dc7",
+  5
+ ],
+ "GET /api/entities/routing|routing-read": [
+  200,
+  "7b0f34660a8c940a2001c85d38d2e8fd57f20bad67444c248a9ed6adb6737d2c",
+  "50c9adcd6693e20b447e20f1dc0de3cdb31317149fbd0bb924e0d915d6800dc7",
+  5
+ ],
+ "GET /api/entities/routing|routing-read-fails": [
+  500,
+  "192ac8bf7c6fc935bc906047337652744dcab89ac87431fdd5aa38cee912f502",
+  "5280563440e6342e48ed6c01f763fd4f9fc83b541fb24126e8d36dcb45e0767e",
+  1
+ ],
+ "GET /api/entities/routing|routing-read-with-rows": [
+  200,
+  "7d74c92a5503cc583b450c0cd3f774f81028ccc966519dff5367e692d3aaad7e",
+  "50c9adcd6693e20b447e20f1dc0de3cdb31317149fbd0bb924e0d915d6800dc7",
+  5
+ ],
+ "GET /api/entities/routing|routing-table-missing": [
+  200,
+  "7b0f34660a8c940a2001c85d38d2e8fd57f20bad67444c248a9ed6adb6737d2c",
+  "50c9adcd6693e20b447e20f1dc0de3cdb31317149fbd0bb924e0d915d6800dc7",
+  5
+ ],
+ "GET /api/entities/routing|routing-with-folders-people-teams": [
+  200,
+  "0658c3ce5e8993be976e8c0256a7238abca3326bbdf8fcc73aa0d21173f38d72",
+  "50c9adcd6693e20b447e20f1dc0de3cdb31317149fbd0bb924e0d915d6800dc7",
+  5
+ ],
+ "GET /api/entities/routing|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/routing|staff-asks": [
+  200,
+  "7b0f34660a8c940a2001c85d38d2e8fd57f20bad67444c248a9ed6adb6737d2c",
+  "50c9adcd6693e20b447e20f1dc0de3cdb31317149fbd0bb924e0d915d6800dc7",
+  5
+ ],
+ "GET /api/entities/routing|stranger-asks": [
+  200,
+  "7b0f34660a8c940a2001c85d38d2e8fd57f20bad67444c248a9ed6adb6737d2c",
+  "50c9adcd6693e20b447e20f1dc0de3cdb31317149fbd0bb924e0d915d6800dc7",
+  5
+ ],
+ "GET /api/entities/search/places|db-fails": [
+  200,
+  "bf28e98c2e3dcf21f61a8fd2576a176653b7eb3b95902e97b0f682fe28fc40b2",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search/places|nothing-found": [
+  200,
+  "bf28e98c2e3dcf21f61a8fd2576a176653b7eb3b95902e97b0f682fe28fc40b2",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search/places|search-places-fails": [
+  500,
+  "737ab839ac97a0dd9c15c20444166e0020d17721a677a5a466e360e523688bc9",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search/places|search-places-listed": [
+  200,
+  "bf28e98c2e3dcf21f61a8fd2576a176653b7eb3b95902e97b0f682fe28fc40b2",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search/places|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search/places|staff-asks": [
+  200,
+  "bf28e98c2e3dcf21f61a8fd2576a176653b7eb3b95902e97b0f682fe28fc40b2",
+  "1f6dec5a04db531eaa5b71a0573f661c9e1efcfa62151e9e861965f766a7c5b4",
+  1
+ ],
+ "GET /api/entities/search/places|stranger-asks": [
+  200,
+  "bf28e98c2e3dcf21f61a8fd2576a176653b7eb3b95902e97b0f682fe28fc40b2",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search|db-fails": [
+  400,
+  "6c9839799fac7c43a35a7570db733ebdee430d47997d8990cc7348438571e15b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search|nothing-found": [
+  400,
+  "6c9839799fac7c43a35a7570db733ebdee430d47997d8990cc7348438571e15b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search|search-asked-twice": [
+  400,
+  "9686f419cc0726c71661a95831557be655d22513853953b602611c128b2b71cd",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search|search-db-fails": [
+  500,
+  "737ab839ac97a0dd9c15c20444166e0020d17721a677a5a466e360e523688bc9",
+  "45ff90c7bb3f27c848d181724d8aa503f2f3fedd36d689d95a6e239ce37aca36",
+  1
+ ],
+ "GET /api/entities/search|search-found": [
+  200,
+  "ba78e339c3530f72cb5a4393fbbe41f98c4c0f4244e11daad0db382651bd6ff2",
+  "12a99c3da661a4aec9fc3f28d8f5a37e484b0fb3e7a067724cc492c7b6d573fc",
+  2
+ ],
+ "GET /api/entities/search|search-found-bare-row": [
+  200,
+  "2b9c428d284dbffd0b1bef0072d177887fd88068a893f5f6081fb844d4f3df20",
+  "12a99c3da661a4aec9fc3f28d8f5a37e484b0fb3e7a067724cc492c7b6d573fc",
+  2
+ ],
+ "GET /api/entities/search|search-nothing-asked": [
+  400,
+  "6c9839799fac7c43a35a7570db733ebdee430d47997d8990cc7348438571e15b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search|search-place-unknown": [
+  404,
+  "bd65a117ebd14e9c1360029246765c98633c906d71bd2bca0acbb7f9a4e79496",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search|search-too-short": [
+  400,
+  "6c9839799fac7c43a35a7570db733ebdee430d47997d8990cc7348438571e15b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search|staff-asks": [
+  400,
+  "6c9839799fac7c43a35a7570db733ebdee430d47997d8990cc7348438571e15b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/search|stranger-asks": [
+  400,
+  "6c9839799fac7c43a35a7570db733ebdee430d47997d8990cc7348438571e15b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/sides|db-fails": [
+  500,
+  "412b27130a12a22c31d7a6748b4a006fe7fdcdc3f11f3712e2a56203fd6030c4",
+  "5b99935a4d727d37f66c2f2467485df72c119d7a95b1cd3836635359108a9356",
+  13
+ ],
+ "GET /api/entities/sides|nothing-found": [
+  200,
+  "a50890a0b16b8ab1d23b4b185dc6b926a6f1bf26f628fd597292476eb25d4655",
+  "cca12fc2611acc97133a9aa33f5ca05ba9198a89ebd4f68c570eec54ace45352",
+  19
+ ],
+ "GET /api/entities/sides|sides-fails": [
+  500,
+  "412b27130a12a22c31d7a6748b4a006fe7fdcdc3f11f3712e2a56203fd6030c4",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/sides|sides-read": [
+  200,
+  "ca50780ff3cfd8056cd5ffa485ba2f57426aa12c3dbcf6d50c344ceb744f388b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/sides|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/sides|staff-asks": [
+  200,
+  "a50890a0b16b8ab1d23b4b185dc6b926a6f1bf26f628fd597292476eb25d4655",
+  "cca12fc2611acc97133a9aa33f5ca05ba9198a89ebd4f68c570eec54ace45352",
+  19
+ ],
+ "GET /api/entities/sides|stranger-asks": [
+  200,
+  "a50890a0b16b8ab1d23b4b185dc6b926a6f1bf26f628fd597292476eb25d4655",
+  "cca12fc2611acc97133a9aa33f5ca05ba9198a89ebd4f68c570eec54ace45352",
+  19
+ ],
+ "GET /api/entities/usage|db-fails": [
+  500,
+  "c8613410d6bf05b952011d9c14ee1f3622b99032fc2752df62639891b9f5ba0a",
+  "3efb32a02d68384df36f704823173afc7cb83fdd86d5015a8e8d0356f251f1b4",
+  1
+ ],
+ "GET /api/entities/usage|nothing-found": [
+  200,
+  "9fc1625a495c42458284f175fec3b8b6accbda4c125539eb021452985c5aefab",
+  "2855e65fbeaa1b07331f72a776ad0899988f4a70277cac79a7a6ead24b90ebde",
+  3
+ ],
+ "GET /api/entities/usage|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/usage|staff-asks": [
+  200,
+  "9fc1625a495c42458284f175fec3b8b6accbda4c125539eb021452985c5aefab",
+  "2855e65fbeaa1b07331f72a776ad0899988f4a70277cac79a7a6ead24b90ebde",
+  3
+ ],
+ "GET /api/entities/usage|stranger-asks": [
+  200,
+  "9fc1625a495c42458284f175fec3b8b6accbda4c125539eb021452985c5aefab",
+  "2855e65fbeaa1b07331f72a776ad0899988f4a70277cac79a7a6ead24b90ebde",
+  3
+ ],
+ "GET /api/entities/usage|usage-days-twice": [
+  400,
+  "a62755918b1da02c3ebe03115e50dd7fb2e420dfe4972250ac5e0b78354d258b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "GET /api/entities/usage|usage-db-fails": [
+  500,
+  "c8613410d6bf05b952011d9c14ee1f3622b99032fc2752df62639891b9f5ba0a",
+  "3efb32a02d68384df36f704823173afc7cb83fdd86d5015a8e8d0356f251f1b4",
+  1
+ ],
+ "GET /api/entities/usage|usage-not-enabled": [
+  200,
+  "770ec6e2dce3ca68c304722e150ad570a32ba217fad617afd7c4cab239e00bdc",
+  "3efb32a02d68384df36f704823173afc7cb83fdd86d5015a8e8d0356f251f1b4",
+  1
+ ],
+ "GET /api/entities/usage|usage-read": [
+  200,
+  "9fc1625a495c42458284f175fec3b8b6accbda4c125539eb021452985c5aefab",
+  "2855e65fbeaa1b07331f72a776ad0899988f4a70277cac79a7a6ead24b90ebde",
+  3
+ ],
+ "GET /api/entities/usage|usage-window": [
+  200,
+  "392d49a82d77002b5ba79fe7a85c30a294eb74ee4f7ac892448503b431379ce2",
+  "bf05acbb0951f8ebb51e4aacfd6b2acdaf4124f52298d02a234cb56ecfc4d892",
+  3
+ ],
+ "GET /api/entities/usage|usage-with-rows": [
+  200,
+  "a4e317191736161e74b4acd91f12d3f2733a12ca5785cf084302afc9babc6fe8",
+  "2855e65fbeaa1b07331f72a776ad0899988f4a70277cac79a7a6ead24b90ebde",
+  3
+ ],
+ "PATCH /api/entities/:id/erase|bad-id": [
+  404,
+  "5799e68b493a86551f334ebde16c1a07c8d9e8850a713e4b95d39f8b83e29bbb",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/:id/erase|db-fails": [
+  500,
+  "87c9bdd6f254c8cde814944a26f094b01410500e8cb93b268288e5de1abbfb99",
+  "38114b70c92f1e14fcdb3b4bbfadfce6467938d7247dc31a19358b605225b3eb",
+  1
+ ],
+ "PATCH /api/entities/:id/erase|erase-body-a-list": [
+  400,
+  "3e74a6d83789ca3c2be7d69f4e8e64bfab54b148e6e32e8738f4eaee86317ce6",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/:id/erase|erase-db-fails": [
+  500,
+  "87c9bdd6f254c8cde814944a26f094b01410500e8cb93b268288e5de1abbfb99",
+  "38114b70c92f1e14fcdb3b4bbfadfce6467938d7247dc31a19358b605225b3eb",
+  1
+ ],
+ "PATCH /api/entities/:id/erase|erase-done": [
+  200,
+  "e5ba1f3a946925bd5e0bc4cb10b85ec8aa77ab6c3e5334e696a3cb5894755377",
+  "9af025c86c47036ec7ad0c32ad7d4f819e8b1bd25464378de585bca027c2cc7c",
+  2
+ ],
+ "PATCH /api/entities/:id/erase|erase-id-not-a-uuid": [
+  404,
+  "5799e68b493a86551f334ebde16c1a07c8d9e8850a713e4b95d39f8b83e29bbb",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/:id/erase|erase-not-platform": [
+  403,
+  "1924103fbfb3307ba96974036c65a13c7bfb5e7aa73b4fca0eb07ea6a76fc4ae",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/:id/erase|erase-sealed": [
+  403,
+  "766f17873aaaaef8d186071fdd9eca913557ca292c717189397d34a048a9a736",
+  "38114b70c92f1e14fcdb3b4bbfadfce6467938d7247dc31a19358b605225b3eb",
+  1
+ ],
+ "PATCH /api/entities/:id/erase|erase-unknown-id": [
+  404,
+  "5799e68b493a86551f334ebde16c1a07c8d9e8850a713e4b95d39f8b83e29bbb",
+  "9af025c86c47036ec7ad0c32ad7d4f819e8b1bd25464378de585bca027c2cc7c",
+  2
+ ],
+ "PATCH /api/entities/:id/erase|nothing-found": [
+  404,
+  "5799e68b493a86551f334ebde16c1a07c8d9e8850a713e4b95d39f8b83e29bbb",
+  "9af025c86c47036ec7ad0c32ad7d4f819e8b1bd25464378de585bca027c2cc7c",
+  2
+ ],
+ "PATCH /api/entities/:id/erase|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/:id/erase|staff-asks": [
+  404,
+  "5799e68b493a86551f334ebde16c1a07c8d9e8850a713e4b95d39f8b83e29bbb",
+  "9af025c86c47036ec7ad0c32ad7d4f819e8b1bd25464378de585bca027c2cc7c",
+  2
+ ],
+ "PATCH /api/entities/:id/erase|stranger-asks": [
+  403,
+  "1924103fbfb3307ba96974036c65a13c7bfb5e7aa73b4fca0eb07ea6a76fc4ae",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/exposure|db-fails": [
+  400,
+  "6bc945cf948207ec891221bdee0b43d787c74da4a5041c71dc45bcf8ed427ac8",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/exposure|exposure-body-a-list": [
+  400,
+  "3e74a6d83789ca3c2be7d69f4e8e64bfab54b148e6e32e8738f4eaee86317ce6",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/exposure|exposure-db-fails": [
+  500,
+  "29fd40e8e4adf565a9ac27fe54b3c5334eaa4c726c9186550c127a6f96c44f63",
+  "01a4c0cb7e03a79eb91996e0f316863e9c867b894d0247cad8317c0d2cb1d00e",
+  1
+ ],
+ "PATCH /api/entities/me/exposure|exposure-no-switch": [
+  400,
+  "6bc945cf948207ec891221bdee0b43d787c74da4a5041c71dc45bcf8ed427ac8",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/exposure|exposure-saved": [
+  200,
+  "57d8855ad224e03d9654eb0f967c8d2e024df1d04789d79cd3b79259f2463507",
+  "75958ffaae9bda3cc8273e294d43f3f06bfae142f13f1db02288eaa380ba588a",
+  2
+ ],
+ "PATCH /api/entities/me/exposure|nothing-found": [
+  400,
+  "6bc945cf948207ec891221bdee0b43d787c74da4a5041c71dc45bcf8ed427ac8",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/exposure|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/exposure|staff-asks": [
+  400,
+  "6bc945cf948207ec891221bdee0b43d787c74da4a5041c71dc45bcf8ed427ac8",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/exposure|stranger-asks": [
+  400,
+  "6bc945cf948207ec891221bdee0b43d787c74da4a5041c71dc45bcf8ed427ac8",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|bad-id": [
+  404,
+  "407175e64b62bd9a05d3c5924b48fe8d75bb63755b0ed985c9be421dd85364d9",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|db-fails": [
+  404,
+  "407175e64b62bd9a05d3c5924b48fe8d75bb63755b0ed985c9be421dd85364d9",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|nothing-found": [
+  404,
+  "407175e64b62bd9a05d3c5924b48fe8d75bb63755b0ed985c9be421dd85364d9",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-bad-locale": [
+  400,
+  "5fd217b8fc150ea33738e6749473bc90890f6580f9139fee3d01afacde011346",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-bad-value": [
+  400,
+  "545a425007626a495b9d38f5822fa1b3da0b3d88802629b708cf639f859fc084",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-body-a-list": [
+  400,
+  "3e74a6d83789ca3c2be7d69f4e8e64bfab54b148e6e32e8738f4eaee86317ce6",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-cleared": [
+  200,
+  "9cc7b60efc3c1525c6a17d5545558bdfed6ac6e669932c5303351dc32aaabde5",
+  "d06dec67c3f000e934aa3834bd58d0be22fb044d5b54eb7f48a515c43e78c98d",
+  1
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-column-missing": [
+  200,
+  "9c454d6e4cbb78a9395eddad6787c1c09149ab21368fc21ac84672b6c87dfb8f",
+  "049a96ecc5c490536b1179447d78154a81e1059cf60cd8cb268940e1209eb727",
+  1
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-db-fails": [
+  500,
+  "efea9db430b3d2d8261ebf482d0cbadaeb3e6a60ab5678e5e77d708dd23d9fe8",
+  "049a96ecc5c490536b1179447d78154a81e1059cf60cd8cb268940e1209eb727",
+  1
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-prototype-name": [
+  404,
+  "407175e64b62bd9a05d3c5924b48fe8d75bb63755b0ed985c9be421dd85364d9",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-saved": [
+  200,
+  "9cc7b60efc3c1525c6a17d5545558bdfed6ac6e669932c5303351dc32aaabde5",
+  "049a96ecc5c490536b1179447d78154a81e1059cf60cd8cb268940e1209eb727",
+  1
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-unknown-font": [
+  400,
+  "e113311b03a316f0f64ef39c598a497778d1fe21b6702a0470de1e7a678b64c1",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-unknown-set": [
+  404,
+  "407175e64b62bd9a05d3c5924b48fe8d75bb63755b0ed985c9be421dd85364d9",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|prefs-unknown-zone": [
+  400,
+  "9521e6b7d68dc9e687bf07d79604db858aa5a119196ba9b7bef7251944f6d97d",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|staff-asks": [
+  404,
+  "407175e64b62bd9a05d3c5924b48fe8d75bb63755b0ed985c9be421dd85364d9",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/me/prefs/:kind|stranger-asks": [
+  404,
+  "407175e64b62bd9a05d3c5924b48fe8d75bb63755b0ed985c9be421dd85364d9",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/policy|db-fails": [
+  500,
+  "44521cdcee13d42e37b0dfa6eb7662fbce48122f5f26e6b66cc1b3ed39a88d99",
+  "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
+  1
+ ],
+ "PATCH /api/entities/policy|nothing-found": [
+  200,
+  "c3fb104f74fd113a41bbaaf41f74f86090d81299ece799ceac9e96345123a618",
+  "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
+  1
+ ],
+ "PATCH /api/entities/policy|policy-body-a-list": [
+  400,
+  "3e74a6d83789ca3c2be7d69f4e8e64bfab54b148e6e32e8738f4eaee86317ce6",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/policy|policy-bound-flag": [
+  400,
+  "72e70b793a189288b3df3e374f0f8d4a275883e5de3f21a886d9abb91eda9708",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/policy|policy-not-migrated": [
+  503,
+  "32cbcb4051f7d24e073ba3c79212724faf67cb39e73cf3d732516c605ab0bcc7",
+  "f68b8a9e17b5b4937c5e0efcfcdc3967a797d972b1c0b904b7b124f5aa7e6641",
+  1
+ ],
+ "PATCH /api/entities/policy|policy-owner-only": [
+  403,
+  "1436794aea7f5aa722e9197bfbc7826bc452b4c5669a563a5d92cd39e34b27db",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/policy|policy-set": [
+  200,
+  "35ea3f9d0ebd5095fa502d017e90eb3464d520363113565ad72f6e9a41c27426",
+  "38a0ec57ce9ca454fc7bd0a2abbaa60a1844fc95977e70cee96936950fe90049",
+  2
+ ],
+ "PATCH /api/entities/policy|policy-set-fails": [
+  500,
+  "44521cdcee13d42e37b0dfa6eb7662fbce48122f5f26e6b66cc1b3ed39a88d99",
+  "f68b8a9e17b5b4937c5e0efcfcdc3967a797d972b1c0b904b7b124f5aa7e6641",
+  1
+ ],
+ "PATCH /api/entities/policy|policy-unknown-flag": [
+  400,
+  "20974d94224f432a52fd6e239627a9268a3aedad92d593db81188a311e507edf",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/policy|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/policy|staff-asks": [
+  200,
+  "c3fb104f74fd113a41bbaaf41f74f86090d81299ece799ceac9e96345123a618",
+  "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
+  1
+ ],
+ "PATCH /api/entities/policy|stranger-asks": [
+  200,
+  "c3fb104f74fd113a41bbaaf41f74f86090d81299ece799ceac9e96345123a618",
+  "ffb3aadc54654536e2534829e41fed62cc530ec45c9c945748ac4bae5307c2a5",
+  1
+ ],
+ "PATCH /api/entities/profile|db-fails": [
+  500,
+  "8213562d85b8c145c68c381a157803c233fbed04826876f76fd7d1836c568d68",
+  "2b980b6bbe92ee195b4fe938e533661d572719a6e1601d57b5342414d4e2afde",
+  1
+ ],
+ "PATCH /api/entities/profile|nothing-found": [
+  200,
+  "3a7398a46efbf1f96f34918ceb8a191bbb713c8e253f26307bf9e9cd63bc9686",
+  "2b980b6bbe92ee195b4fe938e533661d572719a6e1601d57b5342414d4e2afde",
+  1
+ ],
+ "PATCH /api/entities/profile|profile-body-a-list": [
+  400,
+  "3e74a6d83789ca3c2be7d69f4e8e64bfab54b148e6e32e8738f4eaee86317ce6",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/profile|profile-chain-refused": [
+  400,
+  "d93259d94af26aa1e2bc2c3d4251ea3c75b3d45b50766d328c78f626d4ba99a4",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/profile|profile-currency-malformed": [
+  400,
+  "7947d78b04ccaf347b32972ed9c70f706189c315117dafb7c1e2ef6c4ee09188",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/profile|profile-db-fails": [
+  500,
+  "8213562d85b8c145c68c381a157803c233fbed04826876f76fd7d1836c568d68",
+  "ca6297e07b96be37f4733afafa59dd12d691fd7356da8ca270520efeac16ef71",
+  1
+ ],
+ "PATCH /api/entities/profile|profile-first-number": [
+  422,
+  "fe56efa74ee3621a04fe544f4b7a2c11216ad96ecf094dd7ff381b39b5ba48b4",
+  "19f153417f3b2d6fcf1aa92baedd768e6fbe68c3ceffd755cdc4f84a113311e2",
+  1
+ ],
+ "PATCH /api/entities/profile|profile-handler-not-yours": [
+  400,
+  "94622d40a477d036c972cad26a9c0990c0572906300fa56995e3485e5a940867",
+  "36909f6a4e5d6348ab70f347b584e9b84a13314aa2b46a977c6163e88e42ceda",
+  1
+ ],
+ "PATCH /api/entities/profile|profile-name-too-short": [
+  400,
+  "750f3a249216ada40babac89b87325ca244baeb56e93126a22428d11dc50c820",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/profile|profile-other-number": [
+  422,
+  "fe56efa74ee3621a04fe544f4b7a2c11216ad96ecf094dd7ff381b39b5ba48b4",
+  "19f153417f3b2d6fcf1aa92baedd768e6fbe68c3ceffd755cdc4f84a113311e2",
+  1
+ ],
+ "PATCH /api/entities/profile|profile-saved": [
+  200,
+  "3a7398a46efbf1f96f34918ceb8a191bbb713c8e253f26307bf9e9cd63bc9686",
+  "22afa6a367a154e3cf4e30b58a9860abe61f757330d17a9ec64f111bb71a57c4",
+  3
+ ],
+ "PATCH /api/entities/profile|profile-saved-visibility": [
+  200,
+  "3a7398a46efbf1f96f34918ceb8a191bbb713c8e253f26307bf9e9cd63bc9686",
+  "e23e62b55b9007df90fdf9b6864839943b8a4ec44fa9bd33f67e4cba95e52988",
+  4
+ ],
+ "PATCH /api/entities/profile|profile-schema-not-stored": [
+  500,
+  "9b4d527b2161ca0f1957cc1ae3fd233a6733170d9cdb3589b92b9100de439250",
+  "bc95c357be1f9edec17ef1c926fd51bf60c55876339283ed46a4c88ebe9628a7",
+  4
+ ],
+ "PATCH /api/entities/profile|profile-staff-currency": [
+  403,
+  "9b8fb38430a259d3a32b06f3f59315f01a7c243e9a2f56b12dff1b52d78442ef",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/profile|profile-staff-user-id": [
+  403,
+  "31aa1f1f485e8831320b29e880319a682358b72532c1620eb13a241d8d4b4666",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/profile|profile-tax-number-refused": [
+  422,
+  "fe56efa74ee3621a04fe544f4b7a2c11216ad96ecf094dd7ff381b39b5ba48b4",
+  "19f153417f3b2d6fcf1aa92baedd768e6fbe68c3ceffd755cdc4f84a113311e2",
+  1
+ ],
+ "PATCH /api/entities/profile|profile-user-id-fixed": [
+  409,
+  "6f1ab2c34ec78ccbf977ebaf8b4210748b884f17192cb39f17f83869f70a2e22",
+  "20eaf2ae502eb9e9d84e7db8313eecae69fc179b7d4e80a2a51e6f87f8fae2e5",
+  1
+ ],
+ "PATCH /api/entities/profile|profile-user-id-race": [
+  409,
+  "4b00b291849447936ce48a493faad913f486723f7d57353063daf676bf2ff2ea",
+  "ca6297e07b96be37f4733afafa59dd12d691fd7356da8ca270520efeac16ef71",
+  1
+ ],
+ "PATCH /api/entities/profile|profile-user-id-taken": [
+  409,
+  "34c69c8513b95e3c6603fd9804cf647691d0aacc84190fb0124faf2bea6f366a",
+  "fffaf560fa0f9e104f54828aca96d63ce1f96f05d9e31be158ead38a91cea304",
+  2
+ ],
+ "PATCH /api/entities/profile|profile-user-id-unusable": [
+  400,
+  "2679200082f11606bad69a60d24d86ca77211e907894c57bb81108e95f43f6d3",
+  "20eaf2ae502eb9e9d84e7db8313eecae69fc179b7d4e80a2a51e6f87f8fae2e5",
+  1
+ ],
+ "PATCH /api/entities/profile|profile-viewer": [
+  403,
+  "4881d72e9b5874e0f0ea84b0305b0773d218d5f7cfe17ed7ecf72d72eb0e7e07",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/profile|profile-visibility-capped": [
+  403,
+  "fb16beb1c8b13871904ff21014ba148215da67a02606a7c2fb251d9b1af6776f",
+  "932f1c563a7b95fc085b77d2a0a0f95273d42cb8b5c7a7685ef08bd506e31376",
+  2
+ ],
+ "PATCH /api/entities/profile|profile-visibility-not-migrated": [
+  409,
+  "e1cd448c95790639065053a1220e7b3c7ca12fc71dfa4cf3647a03961606463b",
+  "604fa8e039c01ad9e4467142a697eb5d7f548426d819eb1b26b27a0b4f6ee4c4",
+  3
+ ],
+ "PATCH /api/entities/profile|profile-visibility-not-stored": [
+  500,
+  "9b4d527b2161ca0f1957cc1ae3fd233a6733170d9cdb3589b92b9100de439250",
+  "a140e70a9f1173b8ddfbfe3393fad367d14a7eb7ac893e39c830cea233ad924a",
+  3
+ ],
+ "PATCH /api/entities/profile|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PATCH /api/entities/profile|staff-asks": [
+  200,
+  "3a7398a46efbf1f96f34918ceb8a191bbb713c8e253f26307bf9e9cd63bc9686",
+  "2b980b6bbe92ee195b4fe938e533661d572719a6e1601d57b5342414d4e2afde",
+  1
+ ],
+ "PATCH /api/entities/profile|stranger-asks": [
+  200,
+  "3a7398a46efbf1f96f34918ceb8a191bbb713c8e253f26307bf9e9cd63bc9686",
+  "2b980b6bbe92ee195b4fe938e533661d572719a6e1601d57b5342414d4e2afde",
+  1
+ ],
+ "POST /api/entities/me/preview-token|db-fails": [
+  200,
+  "minted",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/me/preview-token|nothing-found": [
+  200,
+  "minted",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/me/preview-token|preview-token-fails": [
+  500,
+  "cc67618e1da52461aeb19973297db3f5352786da56ba13af471272153f3db0d9",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/me/preview-token|preview-token-owner": [
+  200,
+  "minted",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/me/preview-token|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/me/preview-token|staff-asks": [
+  200,
+  "minted",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/me/preview-token|stranger-asks": [
+  200,
+  "minted",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|db-fails": [
+  400,
+  "93b2617e27bfb6edcd30fd030f705515e6fed25222797e85ceab0e7202da8cf3",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|nothing-found": [
+  400,
+  "93b2617e27bfb6edcd30fd030f705515e6fed25222797e85ceab0e7202da8cf3",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|population-body-a-list": [
+  400,
+  "3e74a6d83789ca3c2be7d69f4e8e64bfab54b148e6e32e8738f4eaee86317ce6",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|population-code-unusable": [
+  400,
+  "93b2617e27bfb6edcd30fd030f705515e6fed25222797e85ceab0e7202da8cf3",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|population-db-fails": [
+  500,
+  "acba6b5697171533109dee70f4d3ff2953eec57274ffc698750ded5e17cf59d2",
+  "d6f5b93bf828e9e87d54e5bf25fc325ecf112d99f4f72c80a3d97c1b1725582a",
+  1
+ ],
+ "POST /api/entities/populations|population-exists": [
+  409,
+  "9e4fdcbf12b32f0a7e159154163df37bc80bb1303915952b70ed0135f50df399",
+  "d6f5b93bf828e9e87d54e5bf25fc325ecf112d99f4f72c80a3d97c1b1725582a",
+  1
+ ],
+ "POST /api/entities/populations|population-made": [
+  201,
+  "6ed0501079bf52090f179af28ab186b357db8a8cc859484c2c99d2662bdd81f4",
+  "87a9fd64757653f0c8eed45e8fe56bbcc5bb63d79a5cc1d3ca5cf576a954d42a",
+  1
+ ],
+ "POST /api/entities/populations|population-needs-a-name": [
+  400,
+  "068c272275326e70665ed5ee57de929c1278ce9867ef3291e73f03068995860f",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|population-needs-a-note": [
+  400,
+  "4cfc2392e1b5a3e9ec774b8b1dca5df3cc0dbfac59882ac2d6f99a34e2a1439f",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|population-no-root": [
+  404,
+  "bcb6f960406c5bae3d1e8a14748b4a91bf14fcb065e533944ad38b76074a82b7",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|population-not-root": [
+  403,
+  "111437175c23430fb4ed8ee47082010a9ce3aaad2e67b218c7017ef956cbf09a",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|population-registry-missing": [
+  409,
+  "fe5c03effacb4cf901784d6b0784a53dce1abe4fc0e4847dc90373b35ba72923",
+  "d6f5b93bf828e9e87d54e5bf25fc325ecf112d99f4f72c80a3d97c1b1725582a",
+  1
+ ],
+ "POST /api/entities/populations|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|staff-asks": [
+  400,
+  "93b2617e27bfb6edcd30fd030f705515e6fed25222797e85ceab0e7202da8cf3",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/populations|stranger-asks": [
+  403,
+  "111437175c23430fb4ed8ee47082010a9ce3aaad2e67b218c7017ef956cbf09a",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|db-fails": [
+  400,
+  "b32e71d91508ad8d67489a38397d6e11c0a350c9f9f381931bdd54a6c7d0c8a0",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|nothing-found": [
+  400,
+  "b32e71d91508ad8d67489a38397d6e11c0a350c9f9f381931bdd54a6c7d0c8a0",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|register-country-no-pack": [
+  422,
+  "65fb0a9c52f4e6b08a9671f6d10f127652ad68e592986a9956a3fec07ab91e19",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|register-country-not-offered": [
+  422,
+  "b9d4f85fcb01b88a6e99510ee69990c2169eadfd01e5a6dd32ce1b257d1cb10b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|register-email-held-by-a-party": [
+  200,
+  "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
+  "79c198c861ecb9623d3b00fa42ff44fc90310679ca3b7aa473126d1a0f8be083",
+  13
+ ],
+ "POST /api/entities/register|register-insert-fails": [
+  500,
+  "a1ecfa5c3a5a5b2f713b0b554198beb5deabc70bde7838bbf584bfde3e1d56f1",
+  "b4ce668c380cb4e64f77d728b7f2d1f3a794b5458e017beb6567140eb63e78af",
+  13
+ ],
+ "POST /api/entities/register|register-login-of-unknown": [
+  200,
+  "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
+  "c48cb70c48619022de68466f95e764a4b20984f5543e40c1a5b26e0c896b5769",
+  9
+ ],
+ "POST /api/entities/register|register-made": [
+  200,
+  "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
+  "d07438c671ee2394cb54c5b39ede288f5b494971339d210954741e584e44af9c",
+  16
+ ],
+ "POST /api/entities/register|register-made-with-a-chosen-id": [
+  200,
+  "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
+  "1f8f4707564b3dc14770238b95eac2775984d568ed34e829dcf6cf05d1eec2e6",
+  15
+ ],
+ "POST /api/entities/register|register-name-too-short": [
+  400,
+  "13fd8bbb43bc4cb2387b35134d9a30ae7f32133fc4ae750032ae80b719219f6e",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|register-needs-an-id": [
+  400,
+  "b32e71d91508ad8d67489a38397d6e11c0a350c9f9f381931bdd54a6c7d0c8a0",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|register-user-id-taken": [
+  409,
+  "0a4ae3ddf1f1aaac8adc7cbf9c4c65ae561bc342125b8273787b3f63998b8857",
+  "4cbb93eda2cd90000e3b59a0cad827c11bdf28ee8f7c0a41faa5e156aae50c94",
+  1
+ ],
+ "POST /api/entities/register|register-user-id-unusable": [
+  400,
+  "5a0eb6c6a0943b486591c574fa1cf6b047238d9b4753e2029f244dfcbe4404ea",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|signed-out": [
+  400,
+  "b32e71d91508ad8d67489a38397d6e11c0a350c9f9f381931bdd54a6c7d0c8a0",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|staff-asks": [
+  400,
+  "b32e71d91508ad8d67489a38397d6e11c0a350c9f9f381931bdd54a6c7d0c8a0",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/register|stranger-asks": [
+  400,
+  "b32e71d91508ad8d67489a38397d6e11c0a350c9f9f381931bdd54a6c7d0c8a0",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/verify|db-fails": [
+  400,
+  "582588a63297cd94e9d9ad0bd98a23f4f1d0b5084383939e9fc4eea498b99e1f",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/verify|nothing-found": [
+  400,
+  "582588a63297cd94e9d9ad0bd98a23f4f1d0b5084383939e9fc4eea498b99e1f",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/verify|signed-out": [
+  400,
+  "582588a63297cd94e9d9ad0bd98a23f4f1d0b5084383939e9fc4eea498b99e1f",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/verify|staff-asks": [
+  400,
+  "582588a63297cd94e9d9ad0bd98a23f4f1d0b5084383939e9fc4eea498b99e1f",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/verify|stranger-asks": [
+  400,
+  "582588a63297cd94e9d9ad0bd98a23f4f1d0b5084383939e9fc4eea498b99e1f",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/verify|verify-contact-on-two-accounts": [
+  409,
+  "a569f603bea87aef3deed9f0213f75cead3a6e88f151d545037817e2ec92df07",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/verify|verify-db-fails": [
+  500,
+  "292b0d62308cc5e878195400fbc6ecf80f915d47e0f4b6593f8cbdc3fe24117b",
+  "b7b72cac716901eb671b190201c6768edac7e9293aaa54ce2faa7bb9f8f52529",
+  1
+ ],
+ "POST /api/entities/verify|verify-device-removed": [
+  403,
+  "c118e50b6d35624a43a7b290b71109103d329c790b6fecc4633723a1242c7eb3",
+  "b1a669a973ebc3f228c772ecf902eaf1905667ef639031f74d8d7a30b3d5d6e1",
+  3
+ ],
+ "POST /api/entities/verify|verify-needs-an-id": [
+  400,
+  "582588a63297cd94e9d9ad0bd98a23f4f1d0b5084383939e9fc4eea498b99e1f",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/verify|verify-ok": [
+  200,
+  "3aca605fd2ad921700944894d351c80f3325792ca7e55f7a15103e524673b3cc",
+  "644571fd2d605091a68855acf9dfbd354c14941425ae82c61004060d2c8af487",
+  3
+ ],
+ "POST /api/entities/verify|verify-session-not-listed": [
+  503,
+  "9df5b518316bbb927966b7463ae047aa86f327d723272f6676cbe469050e3b35",
+  "8c9164e267feb2bc3ee788d30e6cb59b094fb10102a631599c4c51b44386a485",
+  3
+ ],
+ "POST /api/entities/verify|verify-short-code": [
+  400,
+  "6ebb41452499529c3670bf6133e9bda37ebbae3c6d5805466f7b40095b6b259a",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "POST /api/entities/verify|verify-two-businesses-of-one-name": [
+  400,
+  "7e4aeacccd5c8766116a7be80a49bf3a528bfab968f026af413fc7310c14b1fe",
+  "47e6b342cb2beb3f0c08138f9464a1355a7102a04b0fdddb148219f3edd40919",
+  8
+ ],
+ "POST /api/entities/verify|verify-unknown-account": [
+  400,
+  "7e4aeacccd5c8766116a7be80a49bf3a528bfab968f026af413fc7310c14b1fe",
+  "94916a7cad13770cfd73ef93ab97f800a46708e84e70261c7e542af472a6e0ec",
+  2
+ ],
+ "POST /api/entities/verify|verify-unknown-key-refused": [
+  400,
+  "42fd2e9262d5a2121b978d144cbdcdccd09664fd67dd56cedf9dc0bb3186661b",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/populations/:code/desk|bad-id": [
+  404,
+  "f6d960c8a21c6e5b6c0c34a14eb5fc52bc3ff7692e4c2da95524ee3cb00970eb",
+  "00d58fe2d6201ebd0e04f8d4fe932b490d30f9a5e37fa66c396679525ecdb644",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|db-fails": [
+  500,
+  "74bdbc95005e48425c849f948a0de7e2c21bc148bb2c2e25c5501f4dfc6bf769",
+  "ac93cc31fe5e2b97752cfd2599dea015ed7044f99d05bcdc937b4648f70ed836",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-body-a-list": [
+  400,
+  "3e74a6d83789ca3c2be7d69f4e8e64bfab54b148e6e32e8738f4eaee86317ce6",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-cleared": [
+  200,
+  "05a4454dbce16b37fd8cad567b24bd5a208b31f32cb83cb758e23ef99410ad96",
+  "1a20c6561bfb15d62d9e589492295d8c901cfc50f965019fcf85b3123de11730",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-column-missing": [
+  409,
+  "39b1589621799f979abb3a6587d58de91fcb91ce5b45103d266d846b7b5ad250",
+  "e6abe781b3e14c1672dc472fa064baff282328677584a6d15a778d6979fd3d51",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-db-fails": [
+  500,
+  "74bdbc95005e48425c849f948a0de7e2c21bc148bb2c2e25c5501f4dfc6bf769",
+  "e6abe781b3e14c1672dc472fa064baff282328677584a6d15a778d6979fd3d51",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-junk-id-as-unknown": [
+  409,
+  "8a73252a3c33fde5866cb67a1500f27a524ae942c0d93555a5c59294bc9c98af",
+  "d29d898ebc5fbc1602c6dc09efce4dd249ad83cb3829a9d98830d43e140fff8b",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-junk-id-no-such-population": [
+  404,
+  "ba0aefba1bb1d406532029914b9564f16eb344bf0eade31046a92ce9df1eeaa4",
+  "14ffa0a84dd2625615e0526d8f8f2dcdd961cb118b09dc9c436b3e4ff0d3a479",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-no-root": [
+  404,
+  "bcb6f960406c5bae3d1e8a14748b4a91bf14fcb065e533944ad38b76074a82b7",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-no-such-population": [
+  404,
+  "ba0aefba1bb1d406532029914b9564f16eb344bf0eade31046a92ce9df1eeaa4",
+  "c27cb5734ebc08b2362a838c657cf8a0eaac4a4e26a14a7839d78c9d6c5abf64",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-not-for-this-population": [
+  409,
+  "c3482fbb80021d7295396cb8b6416e6bc665ab96c1589df04de87d15bc078fa0",
+  "e6abe781b3e14c1672dc472fa064baff282328677584a6d15a778d6979fd3d51",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-not-for-this-population-no-hint": [
+  409,
+  "fcffb444568dab7318620becc4779b9733de81c4ac6aa482d3cb3d930cad5a17",
+  "e6abe781b3e14c1672dc472fa064baff282328677584a6d15a778d6979fd3d51",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-not-root": [
+  403,
+  "111437175c23430fb4ed8ee47082010a9ce3aaad2e67b218c7017ef956cbf09a",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-plain-check-violation": [
+  500,
+  "74bdbc95005e48425c849f948a0de7e2c21bc148bb2c2e25c5501f4dfc6bf769",
+  "e6abe781b3e14c1672dc472fa064baff282328677584a6d15a778d6979fd3d51",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|desk-set": [
+  200,
+  "52760a34dba01c8bc8820c5fb1d91d4a066374cec6ef0f8b604e891227f95551",
+  "e6abe781b3e14c1672dc472fa064baff282328677584a6d15a778d6979fd3d51",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|nothing-found": [
+  404,
+  "e7b8b24210051cd087a96d77f732d2c6ce567f50993604ebcb47e96e04fe1e53",
+  "ac93cc31fe5e2b97752cfd2599dea015ed7044f99d05bcdc937b4648f70ed836",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/populations/:code/desk|staff-asks": [
+  404,
+  "e7b8b24210051cd087a96d77f732d2c6ce567f50993604ebcb47e96e04fe1e53",
+  "ac93cc31fe5e2b97752cfd2599dea015ed7044f99d05bcdc937b4648f70ed836",
+  1
+ ],
+ "PUT /api/entities/populations/:code/desk|stranger-asks": [
+  403,
+  "111437175c23430fb4ed8ee47082010a9ce3aaad2e67b218c7017ef956cbf09a",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|db-fails": [
+  400,
+  "5d7d4b7ceca42447c315f51cea5e5ca9d0d0437f5d0e1c00ab3bd651cc13c216",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|nothing-found": [
+  400,
+  "5d7d4b7ceca42447c315f51cea5e5ca9d0d0437f5d0e1c00ab3bd651cc13c216",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|routing-bad-kind": [
+  400,
+  "5d7d4b7ceca42447c315f51cea5e5ca9d0d0437f5d0e1c00ab3bd651cc13c216",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|routing-body-a-list": [
+  400,
+  "3e74a6d83789ca3c2be7d69f4e8e64bfab54b148e6e32e8738f4eaee86317ce6",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|routing-folder-gone": [
+  409,
+  "06ecab83e64210eb23f730210df1f66ca50093b0c2ca4a067d988d141aa51859",
+  "2007a6977991336231a65bee3394d07bf1c0b01e176b414248c17865abb6f21d",
+  2
+ ],
+ "PUT /api/entities/routing|routing-folder-not-an-id": [
+  404,
+  "0db8ba410eeb5dbad85b909f8fe9779c36c340568c057c9ede942d14a1f23500",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|routing-folder-not-found": [
+  404,
+  "0db8ba410eeb5dbad85b909f8fe9779c36c340568c057c9ede942d14a1f23500",
+  "92b20e8eb7cba2da006856d6aa5d30b78e7f973f5777889183115197f54f4762",
+  1
+ ],
+ "PUT /api/entities/routing|routing-no-kind": [
+  400,
+  "5d7d4b7ceca42447c315f51cea5e5ca9d0d0437f5d0e1c00ab3bd651cc13c216",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|routing-person-not-an-id": [
+  404,
+  "4adfd5c657973dbc07bde59c5dd8bf1c5b171ff1b8c1ca90e6a4f9e1ce3eb1cd",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|routing-person-not-found": [
+  404,
+  "4adfd5c657973dbc07bde59c5dd8bf1c5b171ff1b8c1ca90e6a4f9e1ce3eb1cd",
+  "a8f97efc20751cebda35f94d432515969897de98e214cf184504239f9001a5dd",
+  1
+ ],
+ "PUT /api/entities/routing|routing-plain-check-violation": [
+  500,
+  "a73af6b0ecf8770105f3c890ae96f56cf1f7e70fb9a4a4f083394d377097efce",
+  "86fad93b8fd92ab052c2b9f1ebe9c823ee0a57352b679ed7d1dadeda47648fa8",
+  1
+ ],
+ "PUT /api/entities/routing|routing-save-fails": [
+  500,
+  "a73af6b0ecf8770105f3c890ae96f56cf1f7e70fb9a4a4f083394d377097efce",
+  "638073e69b6e696e51fd0761a783dd2847544ecc2fbf576068c5db0f70f665b5",
+  1
+ ],
+ "PUT /api/entities/routing|routing-saved": [
+  200,
+  "3efc4d1c61a98fe904cb31c442f52669fb66afba68ba3b7d15caf24e0be01601",
+  "d5fc50bd9c490dc69fd8497602e8b05bd6ebedb5e8bc308d1db50b7e7c34cb65",
+  2
+ ],
+ "PUT /api/entities/routing|routing-saved-with-an-own-folder": [
+  200,
+  "3efc4d1c61a98fe904cb31c442f52669fb66afba68ba3b7d15caf24e0be01601",
+  "2007a6977991336231a65bee3394d07bf1c0b01e176b414248c17865abb6f21d",
+  2
+ ],
+ "PUT /api/entities/routing|routing-table-not-there": [
+  409,
+  "9c68980ba76019ac84355b751f1ab4651e103815115099eb2c449c1c2fe08a5f",
+  "638073e69b6e696e51fd0761a783dd2847544ecc2fbf576068c5db0f70f665b5",
+  1
+ ],
+ "PUT /api/entities/routing|routing-team-outside-network": [
+  409,
+  "78c2c872e10a67f1d91368ff521627a0eb3f27afb71fc337c37d101f87b7df5c",
+  "86fad93b8fd92ab052c2b9f1ebe9c823ee0a57352b679ed7d1dadeda47648fa8",
+  1
+ ],
+ "PUT /api/entities/routing|routing-team-outside-network-no-hint": [
+  409,
+  "7f3629f8e8458b54af2b5faa42a60dd6abd572d99d47b1a5279cfee3d9d3b306",
+  "86fad93b8fd92ab052c2b9f1ebe9c823ee0a57352b679ed7d1dadeda47648fa8",
+  1
+ ],
+ "PUT /api/entities/routing|signed-out": [
+  401,
+  "3733bcc5423db37236947c21a95dc330c10aac683931f3d9211156e15d5c9f06",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|staff-asks": [
+  400,
+  "5d7d4b7ceca42447c315f51cea5e5ca9d0d0437f5d0e1c00ab3bd651cc13c216",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ],
+ "PUT /api/entities/routing|stranger-asks": [
+  400,
+  "5d7d4b7ceca42447c315f51cea5e5ca9d0d0437f5d0e1c00ab3bd651cc13c216",
+  "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  0
+ ]
+}

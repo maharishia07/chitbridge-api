@@ -43,7 +43,7 @@ const call = (port, route, body) => new Promise((resolve) => {
   t('…the code mail still goes out to the new address (without holding the answer)', MAILS.length === 1 && MAILS[0] === 'new@shop.test');
   t('…and the existing-sign-in answer is the same words', /^If that sign-in exists/.test(answer.message) && answer.need === 'pin_or_code');
   const entities = fs.readFileSync(path.join(API, 'routes', 'entities.js'), 'utf8');
-  t('registerNew answers through lib/signin-step1 (not signin.sendCode, which said "Verification code sent" and the e-mail)', entities.includes('step1.registered(res, { identity_id, email, display_name }, signin.askAnswerOf())') && !/return await signin\.sendCode\(req, res, \{ identity_id/.test(entities));
+  t('registerNew answers through lib/signin-step1 (not signin.sendCode, which said "Verification code sent" and the e-mail)', entities.includes('step1.registered(res, { identity_id: identityId, email: registrant.email, display_name: registrant.displayName }, signin.askAnswerOf())') && !/return await signin\.sendCode\(req, res, \{ identity_id/.test(entities));
   t('the address held by no account answers the SAME object, and its notice mail is not awaited', entities.includes('res.json(signin.askAnswerOf())') && /Promise\.resolve\(mailAlreadyOnFile\(args\[3\]\)\)/.test(entities));
   t('the register door runs the floor first', entities.includes("signin.door('register'), step1.floor(), signin.askAddressCap"));
 

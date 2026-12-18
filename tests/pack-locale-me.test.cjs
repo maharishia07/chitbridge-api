@@ -33,7 +33,7 @@ t('no country, an unknown country: null, never a guess', () => {
   assert.strictEqual(packLocaleOf('ZZ'), null);
 });
 t('GET /me puts it on the entity as `locale`', () => {
-  const route = fs.readFileSync(path.join(__dirname, '..', 'routes', 'entities.js'), 'utf8');
-  assert.ok(/locale: packLocaleOf\(result\.rows\[0\]\.country\)/.test(route));
+  const route = fs.readFileSync(path.join(__dirname, '..', 'lib', 'entities-me-read.js'), 'utf8');
+  assert.ok(/locale: packLocaleOf\(row\.country\)/.test(route));
 });
 console.log(pass + ' checks');

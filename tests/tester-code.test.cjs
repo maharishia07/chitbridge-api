@@ -148,7 +148,7 @@ async function captured(fn) {
   t('dev tools: TESTER_NAMES * shows them to nobody', dev.mayShowDevTools(['ravi@test.chitbridge']) === false);
   env({ NODE_ENV: 'development', DATABASE_URL: LOCAL }); ({ dev } = load());
   t('dev tools: the local stack always shows them', dev.mayShowDevTools([]) === true);
-  const meRoute = fs.readFileSync(require('path').join(__dirname, '..', 'routes', 'entities.js'), 'utf8');
+  const meRoute = fs.readFileSync(require('path').join(__dirname, '..', 'lib', 'entities-me-read.js'), 'utf8');
   t('GET /entities/me carries dev_tools from mayShowDevTools', meRoute.includes('dev_tools: devOtp.mayShowDevTools('));
 
   /* ── 4 · never logged, never answered, never revealed ─────────────────────────────────────────────────────────────── */
