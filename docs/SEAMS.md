@@ -68,12 +68,12 @@ of file each thing is; this says what already does the job.
 | 75 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 75 | `shape` | `books-practice.js` | a client's practice row: |
 | 74 | `write` | `bank-rules.js` | write: |
+| 73 | `lines` | `cart.js` |  |
 | 73 | `name` | `role-names.js` | the one word for the role |
 | 73 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 73 | `view` | `books-payables.js` | group: |
 | 73 | `note` | `dbwatch.js` |  |
 | 72 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
-| 72 | `lines` | `cart.js` |  |
 | 72 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 70 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
