@@ -46,6 +46,7 @@ const row = (over) => Object.assign({ ref_kind: 'bill', kind: 'debit_note', amou
 eq(Assumed.kindOfRow(row({})), 'inv', 'a debit with income is an invoice');
 eq(Assumed.kindOfRow(row({ has_income: false, cr_asset: true })), 'unpay', 'a debit that credits the bank and touches no income is a reversed receipt');
 eq(Assumed.kindOfRow(row({ kind: 'opening_balance' })), null, 'the carried-in opening balance is not an invoice here');
+eq(Assumed.kindOfRow(row({ ref_kind: 'advance', kind: 'payment', amount_minor: -100 })), 'pay', 'a credit filed as a payment (an advance) is a receipt');
 eq(Assumed.kindOfRow(row({ ref_kind: 'on_account', amount_minor: -100, dr_asset: true })), 'pay', 'a credit against a bank debit is a receipt');
 eq(Assumed.kindOfRow(row({ ref_kind: 'on_account', amount_minor: -100 })), 'cn', 'a credit with no bank side is a credit note');
 eq(Assumed.stampOf('b'), 'assumed:b', 'the stamp'); eq([Assumed.isAssumed('assumed:c'), Assumed.isAssumed('hello'), Assumed.isAssumed(null)], [true, false, false], 'the one reader of the stamp');
