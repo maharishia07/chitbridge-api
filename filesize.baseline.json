@@ -57,7 +57,7 @@
     "routes/crm.js": 780,
     "routes/ctp.js": 664,
     "routes/definitions.js": 580,
-    "routes/entities.js": 1714,
+    "routes/entities.js": 1309,
     "routes/folders.js": 627,
     "routes/governance.js": 776,
     "routes/integrations.js": 1074,
