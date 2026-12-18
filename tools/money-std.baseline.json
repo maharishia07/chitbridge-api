@@ -18,7 +18,6 @@
   "lib/books-bill-bands.js": 1,
   "lib/books-cash-docs.js": 1,
   "lib/books-cash-negative.js": 1,
-  "lib/books-cashflow-opening.js": 5,
   "lib/books-cashflow-return.js": 1,
   "lib/books-cashflow-series.js": 3,
   "lib/books-cashflow.js": 3,
@@ -45,7 +44,6 @@
   "lib/books-period.js": 5,
   "lib/books-reconcile.js": 1,
   "lib/books-refund-cap.js": 2,
-  "lib/books-remit-heads.js": 5,
   "lib/books-replay.js": 2,
   "lib/books-report-period.js": 7,
   "lib/books-store.js": 1,
@@ -189,7 +187,7 @@
   "lib/books-rail-held.js": 1,
   "lib/books-reconcile.js": 2,
   "lib/books-recurring.js": 1,
-  "lib/books-remit-heads.js": 3,
+  "lib/books-remit-heads.js": 2,
   "lib/books-replay.js": 1,
   "lib/books-return-gst-gap.js": 1,
   "lib/books-return-tax-basis.js": 1,
@@ -316,7 +314,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 447,
- "total_notmoney": 345,
+ "total": 437,
+ "total_notmoney": 344,
  "total_copy": 766
 }
