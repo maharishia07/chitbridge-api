@@ -2322,6 +2322,7 @@
     "POST /api/books-actions/:id/accept",
     "POST /api/books/evidence",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -3280,7 +3281,8 @@
     "PATCH /api/books-grants/:id",
     "POST /api/books-grants"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "BOOKS_GRANT_POSTING_NEEDED",
@@ -3314,7 +3316,8 @@
    "raised_by": [
     "POST /api/books-grants"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "BOOKS_GRANT_PURPOSE_INVALID",
@@ -3606,7 +3609,8 @@
    "raised_by": [
     "POST /api/books/setting"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "BOOKS_OFF",
@@ -3626,7 +3630,8 @@
     "POST /api/books/enable",
     "POST /api/books/move-in/import"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "BOOKS_OWNER_APPROVES_OFF",
@@ -4047,7 +4052,8 @@
    "raised_by": [
     "POST /api/books/gst/pay"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "BOOKS_SIGNOFF_SELF_PREPARED",
@@ -4299,23 +4305,6 @@
    ]
   },
   {
-   "code": "BY_UNKNOWN",
-   "status": "400",
-   "title": "Column split not known",
-   "shopkeeper": "Pick month or quarter.",
-   "hint": "Choose month by month or quarter by quarter.",
-   "fix": {
-    "action": "fix-field",
-    "label": "Choose month or quarter"
-   },
-   "owner_area": "books",
-   "since": "2026-12-10",
-   "raised_by": [
-    "GET /api/books/pl"
-   ],
-   "mark": "api-only"
-  },
-  {
    "code": "B_CAPABILITY",
    "status": "422",
    "title": "More than the plan allows",
@@ -4382,6 +4371,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -6016,7 +6006,8 @@
    "raised_by": [
     "POST /api/books/gst/close"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "CREDIT_NOTE_BEFORE_BILL",
@@ -7240,6 +7231,7 @@
     "POST /api/assist/conform",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -7375,7 +7367,8 @@
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "DEBIT_NOTE_TOO_BIG",
@@ -9245,7 +9238,9 @@
     "POST /api/supplies/purchase",
     "POST /api/till/reward",
     "POST /api/till/reward/claim"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/idempotency.test.cjs"
   },
   {
    "code": "IDEMPOTENCY_KEY_REQUIRED",
@@ -9554,7 +9549,8 @@
     "PUT /api/products/:id/status",
     "PUT /api/service/:chit_id"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "INVALID_ACTION",
@@ -10265,6 +10261,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -10651,7 +10648,8 @@
     "POST /api/integrations/books/skip",
     "PUT /api/integrations/streams"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "KEY_CANNOT_MANAGE_KEYS",
@@ -11892,7 +11890,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
    ],
-   "mark": "api-only"
+   "mark": "field",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "MKT_NOT_MIGRATED",
@@ -12088,6 +12087,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -12179,6 +12179,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -12367,7 +12368,9 @@
    "raised_by": [
     "POST /api/books/move-in/import",
     "POST /api/books/move-in/preview"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/move-in-bulk.test.cjs"
   },
   {
    "code": "MOVE_IN_OWNER_ONLY",
@@ -14297,7 +14300,8 @@
     "POST /api/till/price",
     "PUT /api/governance/country-setup"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "NO_NETWORK_KEY",
@@ -15650,6 +15654,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -15778,6 +15783,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -16488,7 +16494,9 @@
    "since": "2026-12-16",
    "raised_by": [
     "POST /api/books/accounts/:id/reclass"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/books-reclass.test.cjs"
   },
   {
    "code": "RECLASS_STATEMENT_CHANGE",
@@ -16504,7 +16512,9 @@
    "since": "2026-12-16",
    "raised_by": [
     "POST /api/books/accounts/:id/reclass"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/books-reclass.test.cjs"
   },
   {
    "code": "REFUND_ABOVE_SALE",
@@ -16978,6 +16988,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -17488,6 +17499,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -17929,7 +17941,8 @@
     "POST /api/books/payments/preview",
     "POST /api/books/preview"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "SIGN_IN_FOR_MARKS",
@@ -18311,6 +18324,7 @@
     "PATCH /api/books/payments/:id",
     "POST /api/books-actions/:id/accept",
     "POST /api/books/gst/pay",
+    "POST /api/books/move-in/import",
     "POST /api/books/payments",
     "POST /api/books/payments/:id/confirm",
     "POST /api/catalogue/:bridge_id/login/verify",
@@ -19376,7 +19390,8 @@
     "GET /api/books/dues",
     "GET /api/books/dues/ids"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "UNCLAIMED",
@@ -20057,7 +20072,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/network-design"
    ],
-   "mark": "api-only"
+   "mark": "field",
+   "mark_test": "tests/error-defence-proofs-1218.test.cjs"
   },
   {
    "code": "YEAR_CLOSED",
