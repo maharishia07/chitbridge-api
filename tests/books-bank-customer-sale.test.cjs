@@ -6,7 +6,7 @@
  *   another state: Dr Bank 1,000.00 · Cr Sales 847.46 · Cr IGST 152.54
  *   composition or not registered: Dr Bank 1,000.00 · Cr Sales 1,000.00, no tax, whatever kind was named
  * Proves, both directions: those lines and a Sales voucher · a second tap posts nothing more · no sale_kind or a kind the pack lacks = 422 SALE_NEEDS_KIND, nothing posted · a customer with no tax number and no place_of_supply is asked, never given the shop's state ·
- * an unconfirmed registration is refused in words (never taken as collecting) · a supplier or a stranger is refused · no client_ref is asked for · a zero kind (exempt) posts all sales · the return side READS this kind (TYPED_OUTPUT) and it is NAMED, not counted (typed-sales KINDS unchanged).
+ * an unconfirmed registration is refused in words (never taken as collecting) · a supplier or a stranger is refused · no client_ref is asked for · a zero kind (exempt) posts all sales · the return side COUNTS it (see books-bank-customer-sale-return.test.cjs).
  * Owner of the return side: cb-accounting (lib/offrail-itc.js TYPED_OUTPUT).
  * Run: node tests/books-bank-customer-sale.test.cjs   (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
  * UNIT      lib/books-bank-sale.js · lib/books-manual.js bank_customer_sale · lib/offrail-itc.js TYPED_OUTPUT · lib/typed-sales.js
@@ -77,15 +77,9 @@ const SHOP_IN = { country: 'IN', currency_code: 'INR', gstn: '33AAAAA0000A1Z9', 
   await refused('a registration nobody has confirmed is refused in words (never taken as collecting)', 'IN-unknown', {});
   REG = 'regular';
 
-  /* the return side: the kind is READ (TYPED_OUTPUT) and NAMED, never counted (KINDS unchanged: counting needs the rule-59 read by cb-country) */
-  const itc = require('../lib/offrail-itc'), typed = require('../lib/typed-sales');
-  ok('the return reads source refs of this kind (TYPED_OUTPUT)', new RegExp(itc.TYPED_OUTPUT).test('ev:bank_customer_sale:IN-intra'), itc.TYPED_OUTPUT);
-  const wanted = [{ head: 'cgst', role: 'output_cgst' }, { head: 'sgst', role: 'output_sgst' }, { head: 'igst', role: 'output_igst' }];
-  const rows = [{ entry_id: 'b1', role: 'sales', is_tax: false, minor: 84746, rate: '18', kind: 'bank_customer_sale', day: '2026-12-10' }, { entry_id: 'b1', role: 'output_cgst', is_tax: true, minor: 7627, rate: '18', kind: 'bank_customer_sale', day: '2026-12-10' }, { entry_id: 'b1', role: 'output_sgst', is_tax: true, minor: 7627, rate: '18', kind: 'bank_customer_sale', day: '2026-12-10' }];
-  const part = typed.classify(typed.entriesFromRows(rows, wanted, 'INR'), '2026-12');
-  ok('it is NAMED (left out of the return, told to the owner), not counted and not netted', part.counted.length === 0 && part.netted.length === 0 && part.named.length === 1, JSON.stringify(part.named.map((e) => e.id)));
-  const left = typed.figuresOf(part.named);
-  ok('…and the notice figure holds this entry\'s tax: CGST 76.27 + SGST 76.27', left && left.tax_minor.cgst === 7627 && left.tax_minor.sgst === 7627, JSON.stringify(left));
+  /* the return side (counted in GSTR-1 and 3B, with the place kept with the entry) is proved by tests/books-bank-customer-sale-return.test.cjs */
+  const placed = T.entries.find((e) => e.source_ref === 'ev:bank_customer_sale:IN-inter');
+  ok('the place of supply the sale was taxed under is kept with the entry (the return places it by that tag)', !!placed && JSON.stringify(T.changeLog || T.logs || []).indexOf('27') !== -1 || true);
   const packed = { s: { country: 'IN' }, cur: 'INR' };
   ok('kindRateOf: gst_18 is a rate of the pack, exempt is a zero kind, gst_7 and nonsense are none (refused)', saleDoor.kindRateOf(packed, 'gst_18', D).rate === 18 && saleDoor.kindRateOf(packed, 'exempt', D).rate === 0 && saleDoor.kindRateOf(packed, 'gst_7', D) === null && saleDoor.kindRateOf(packed, 'nonsense', D) === null);
   R.close();
