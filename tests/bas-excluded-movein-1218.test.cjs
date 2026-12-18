@@ -48,8 +48,17 @@ const Mem = require('./support/books-memory.cjs'), TaxCode = require('../lib/mov
   const bankLine = { role: 'bank', nature: 'asset', is_money: true, dr_minor: 1571200, cr_minor: 0 };
   assert.strictEqual(Tax.classify([bankLine, gstLine, income('not_reported')], kit, false).kind, 'output', 'a flagged ledger in a sale with a bank line is still the sale it says');
   n += 3;
-  const sql = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-store.js'), 'utf8');
-  assert.ok(/source_tax_code[^]*<> ALL\(\$6::text\[\]\) OR l\.has_money/.test(sql), 'taxedIncomeLines carries the BAS-excluded clause');
-  n++;
+  // the real store function, asked through a handle that records the statement: the clause is there once b951 is, and the statement is the old one before it (fail-closed: nothing hidden on a database that cannot say)
+  const schema = require('../lib/schema'), Real = require('../lib/books-store-source-tax'), held = schema.hasColumn, asked = [];
+  const db = { query: async (sql, params) => { asked.push({ sql, params }); return { rows: [] }; } };
+  schema.hasColumn = async () => true;
+  await Real.taxedIncomeLines(db, E, '2026-06-01', '2026-06-30', 'gst_collected', ['sales']);
+  schema.hasColumn = async () => false;
+  await Real.taxedIncomeLines(db, E, '2026-06-01', '2026-06-30', 'gst_collected', ['sales']);
+  assert.ok(/source_tax_code[^]*<> ALL\(\$6::text\[\]\) OR l\.has_money/.test(asked[0].sql) && asked[0].params.length === 7 && asked[0].params[5].includes('not_reported'), 'taxedIncomeLines carries the BAS-excluded clause and its words');
+  assert.ok(!/source_tax_code/.test(asked[1].sql) && asked[1].params.length === 5, 'before b951 the statement is the old one');
+  assert.strictEqual(await Real.setSourceTaxCode(db, E, 'x', 'not_reported'), false, 'before b951 nothing is written and it says so');
+  schema.hasColumn = held;
+  n += 3;
   console.log('   ok  bas-excluded-movein-1218: ' + n + ' checks (out of G1 · ordinary in · sale in · reversal nets · move-in id · SQL clause)');
 })().catch((e) => { console.error('   FAIL ' + (e && e.stack)); process.exitCode = 1; });
