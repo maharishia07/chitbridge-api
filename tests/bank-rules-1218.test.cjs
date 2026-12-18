@@ -123,6 +123,7 @@ require.cache[require.resolve('../lib/books-store')] = Object.assign(new Module(
     const deps = { auth: gate('auth'), noKey: gate('noKey'), editor: gate('editor'), bankWriter: gate('bankWriter'), on: gate('on'), declaresStatuses: () => gate('statuses'), checked: () => [gate('checked')],
       costBlindStops: async () => true, ctx: () => E1, byOf: () => 'i', actingOf: () => null, withEntity: async (e, fn) => fn(fakeDb()), refusalOf: (err) => ({ refused: err.message }), problem: (req, res, answer) => { steps.push(answer); } };
     require('../lib/bank-rules-route')(router, deps);
+    require('../lib/bank-rules-save-route')(router, deps);
     const gates = (key) => mounted[key].filter((fn) => fn.gate).map((fn) => fn.gate).join(',');
     assert.strictEqual(gates('GET /bank/rules'), 'auth,noKey,on,statuses,checked');
     assert.strictEqual(gates('POST /bank/rules'), 'auth,noKey,editor,bankWriter,on,statuses,checked');
