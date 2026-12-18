@@ -70,7 +70,7 @@ const boxes = (allocations) => {
   const labels = AU.returns.bas({ period: '2026-Q1', simpler: false }, read.rows).labels;
   return [Number(labels['1A'].minor), Number(labels.G1.minor)];
 };
-eq(boxes(asLinks.links.map((link) => ({ doc: link.against_ref, on: link.date, amount_minor: link.amount_minor }))), [10000 + 10000, 110000 + 100000], 'with the assumed links: G1 2,100.00 (1,100 + 1,000 paid), 1A 200.00 (100 + 100 of I2 paid by half)');
+eq(boxes(asLinks.links.map((link) => ({ doc: link.against_ref, on: link.date, amount_minor: link.amount_minor }))), [19091, 210000], 'with the assumed links: G1 2,100.00 (1,100 + 1,000 paid), 1A 190.91 (100 + 200 x 1,000 / 2,200 half up)');
 eq(boxes([]), [0, 0], 'without links (as moved in) the same quarter reads nothing: the gap this closes');
 
 /* the stamp rides on the allocation's party rows: named by within(), read by the row writer, never leaking out of it */
