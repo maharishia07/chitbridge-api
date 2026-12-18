@@ -2858,37 +2858,45 @@
    "note": "RAIL-146o: for a cost-blind reader an item's owed_minor (the GST still to pay: output tax less input credit) and the amount_minor of a supplier-payment advice (direction 'out') are null with cost_hidden:true on that item; every other row and item stands. A client branches on cost_hidden and never prints null as 0 (see cost_blind_example)",
    "example": [
     {
-     "kind": "bills_to_accept",
+     "kind": "customers_late",
      "count": 1,
-     "words": "1 supplier bill is waiting for you to confirm the goods. Confirm them and they post.",
+     "words": "Ravi is 51 days late with ₹1,180.00 of the ₹1,180.00 owed. Ask for it.",
      "action": {
-      "label": "Open the bills",
-      "screen": "waiting",
-      "call": "GET /api/books/health"
+      "label": "Receivables",
+      "screen": "dues",
+      "call": "GET /api/books/dues?side=customer"
      },
      "items": [
       {
-       "id": 1,
-       "chit_id": null,
-       "ref": "chit:bill1",
-       "fiscal_year": "2026-27",
-       "period": 6,
-       "month": "2026-09",
+       "party_id": "22222222-2222-4222-8222-222222222222",
+       "name": "Ravi",
+       "overdue_minor": 118000,
+       "balance_minor": 118000,
+       "currency": "INR",
+       "due": "2026-09-15",
+       "days_late": 51,
+       "recurring_id": "66666666-6666-4666-8666-000000000001",
+       "auto": false,
+       "ref": "ELEC-8",
+       "posted_on": "2026-09-30",
        "fy": "2026-27",
-       "due": "2026-11-20",
+       "period": 7,
+       "month": "2026-10",
        "overdue": false,
        "owed_minor": 9000,
-       "recurring_id": "66666666-6666-4666-8666-000000000001",
-       "name": "Early rent",
-       "auto": false,
-       "posted_on": "2026-09-30"
+       "id": 1,
+       "chit_id": null,
+       "fiscal_year": "2026-27"
       }
      ]
     }
    ],
    "optional": [
     "[].items[].auto",
+    "[].items[].balance_minor",
     "[].items[].chit_id",
+    "[].items[].currency",
+    "[].items[].days_late",
     "[].items[].due",
     "[].items[].fiscal_year",
     "[].items[].fy",
@@ -2896,7 +2904,9 @@
     "[].items[].month",
     "[].items[].name",
     "[].items[].overdue",
+    "[].items[].overdue_minor",
     "[].items[].owed_minor",
+    "[].items[].party_id",
     "[].items[].period",
     "[].items[].posted_on",
     "[].items[].recurring_id",
