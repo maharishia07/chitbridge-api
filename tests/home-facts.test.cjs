@@ -313,7 +313,7 @@ const get = (port, p) => new Promise((ok) => {
   { const TD = require(API + '/lib/books-todo'), wasEv = TD.evidenceCounts; TD.evidenceCounts = async () => ({ no_tax_invoice: 6, no_file: 17, no_source: 0, open_queries: 0 }); F.quietOutbox = true;
     r = await g('accounts');
     t('accounts: 23 entries to fix and no "Nothing waiting" line', [r.json.lines.map((l) => l.text).filter((x) => x !== 'Checked {when}'), r.json.figures.entries_to_fix], [['23 entries to fix'], 23]);
-    TD.evidenceCounts = async () => ({ no_tax_invoice: 0, no_file: 0, no_source: 0, open_queries: 0 }); TDR.todo = async () => []; r = await g('accounts'); /* FW-06: quiet = the To do lists nothing too */
+    TD.evidenceCounts = async () => ({ no_tax_invoice: 0, no_file: 0, no_source: 0, open_queries: 0 }); r = await g('accounts');
     t('accounts: all quiet -> the one "Nothing waiting" line, and the To do pipeline is NOT read (todo_rows null)', [r.json.lines.map((l) => l.text).filter((x) => x !== 'Checked {when}'), r.json.figures.todo_rows], [['Nothing waiting'], null]);
     TD.evidenceCounts = wasEv; F.quietOutbox = false; }
   F.booksOn = false; r = await g('accounts');
