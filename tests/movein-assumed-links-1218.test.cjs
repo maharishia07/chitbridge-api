@@ -48,9 +48,10 @@ eq(sameDay.settled.map((row) => [row.credit_ref, row.against_ref]), [['SP1', 'SU
 eq(sameDay.links.map((link) => [link.credit_ref, link.against_ref, link.amount_minor, link.rule]), [['SP2', 'S1', 810348, 'a']], 'the re-entered receipt pays the invoice; the reversed one leaves no link');
 
 /* what a row of the debtors control is: from its sign and the ledgers its journal touched, never from a word */
-const row = (over) => Object.assign({ ref_kind: 'bill', kind: 'debit_note', amount_minor: 100, dr_asset: false, cr_asset: false, has_income: true }, over);
+const row = (over) => Object.assign({ ref_kind: 'bill', kind: 'debit_note', amount_minor: 100, dr_asset: false, cr_asset: false, has_other: true }, over);
 eq(Assumed.kindOfRow(row({})), 'inv', 'a debit with income is an invoice');
-eq(Assumed.kindOfRow(row({ has_income: false, cr_asset: true })), 'unpay', 'a debit that credits the bank and touches no income is a reversed receipt');
+eq(Assumed.kindOfRow(row({ has_other: true, cr_asset: true })), 'inv', 'a debit that credits an asset AND carries GST or income (an invoice re-posted against a loan ledger, xero3 50219) is an invoice, not a reversed receipt');
+eq(Assumed.kindOfRow(row({ has_other: false, cr_asset: true })), 'unpay', 'a debit that credits the bank and touches no income is a reversed receipt');
 eq(Assumed.kindOfRow(row({ kind: 'opening_balance' })), null, 'the carried-in opening balance is not an invoice here');
 eq(Assumed.kindOfRow(row({ ref_kind: 'advance', kind: 'payment', amount_minor: -100 })), 'pay', 'a credit filed as a payment (an advance) is a receipt');
 eq(Assumed.kindOfRow(row({ ref_kind: 'on_account', amount_minor: -100, dr_asset: true })), 'pay', 'a credit against a bank debit is a receipt');
@@ -117,10 +118,10 @@ eq([Stamp.within('assumed:a', () => Stamp.within('assumed:c', () => Stamp.curren
 (async () => {
   const Tax = require('../lib/books-return-tax-basis'), Store = require('../lib/books-store'), realCash = Tax.isCashNow, realItems = Store.items, realAllocate = Ledger.allocateTo;
   const calls = [], rows = [
-    { item_id: 1, ref: 'INV-1', party_id: 'A', ref_kind: 'bill', kind: 'sale', amount_minor: 10000, day: '2026-07-01', dr_asset: false, cr_asset: false, has_income: true },
-    { item_id: 2, ref: 'PAY-1', party_id: 'A', ref_kind: 'on_account', kind: 'payment', amount_minor: -10000, day: '2026-07-05', dr_asset: true, cr_asset: false, has_income: false },
-    { item_id: 3, ref: 'INV-2', party_id: 'B', ref_kind: 'bill', kind: 'sale', amount_minor: 5000, day: '2026-07-01', dr_asset: false, cr_asset: false, has_income: true },
-    { item_id: 4, ref: 'PAY-2', party_id: 'B', ref_kind: 'on_account', kind: 'payment', amount_minor: -5000, day: '2026-07-06', dr_asset: true, cr_asset: false, has_income: false }
+    { item_id: 1, ref: 'INV-1', party_id: 'A', ref_kind: 'bill', kind: 'sale', amount_minor: 10000, day: '2026-07-01', dr_asset: false, cr_asset: false, has_other: true },
+    { item_id: 2, ref: 'PAY-1', party_id: 'A', ref_kind: 'on_account', kind: 'payment', amount_minor: -10000, day: '2026-07-05', dr_asset: true, cr_asset: false, has_other: false },
+    { item_id: 3, ref: 'INV-2', party_id: 'B', ref_kind: 'bill', kind: 'sale', amount_minor: 5000, day: '2026-07-01', dr_asset: false, cr_asset: false, has_other: true },
+    { item_id: 4, ref: 'PAY-2', party_id: 'B', ref_kind: 'on_account', kind: 'payment', amount_minor: -5000, day: '2026-07-06', dr_asset: true, cr_asset: false, has_other: false }
   ];
   const handle = { query: async () => ({ rows }) }, chart = [{ role: 'debtors', account_id: 'acc-d' }, { role: 'creditors', account_id: 'acc-c' }];
   Store.items = async (h, e, party, account) => { eq(account, 'acc-d', 'only the debtors (sales) control is read, never the creditors (bills)'); return rows.map((one) => ({ ref: one.ref, against_ref: one.ref, ref_kind: one.ref_kind, amount_minor: one.amount_minor })); };
