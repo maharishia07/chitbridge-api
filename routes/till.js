@@ -2549,7 +2549,7 @@ function rewardHeld(holder, prog, balance) {
     points: balance.points,
     negative: balance.negative,
     worth: balance.worth,
-    expiring: gone.length ? gone.reduce((total, entry) => total + Math.abs(entry.points), 0) : 0,
+    expiring: gone.length ? gone.reduce((running, entry) => running + Math.abs(entry.points), 0) : 0,
     entries: balance.entries
   };
 }
@@ -3169,7 +3169,6 @@ router.post('/shop', auth, auth.requireScope('till'), ...checked('POST /shop'), 
     const entity_id = auth.entityOf(req);
     const body = objectOr(req.body);
     const cbProfile = require('../lib/profile');
-
     /* ⚠️ WHAT IT IS NOW, READ BEFORE THE WRITE — so the reply can say what actually changed, and so a field
        that was already correct is not re-stamped with a counter's provenance for no reason. */
     const before = (await cbProfile.invoiceParty(entity_id)) || {};
@@ -3181,6 +3180,7 @@ router.post('/shop', auth, auth.requireScope('till'), ...checked('POST /shop'), 
 
     /* ⭐ CTR-182: the tax number is the owner's — a person under the owner is refused FIRST (before the number is even checked), nothing written; a till key keeps its right */
     if (taxIdDoor.taxIdDiffers(before.gstin, body.gstin) && !taxIdDoor.mayChangeTaxId(req)) return problem(req, res, taxIdDoor.refusal());
+    if (await require('../lib/tax-number-home').sendsOtherNumber(entity_id, body.gstin, { fillEmpty: true })) return problem(req, res, { status: 422, ...require('../lib/entities-contract').words.taxNumberAtCountrySetup() }); /* ABN-HOME: a first number fills, a different one is Country setup's */
     const refusal = checkSentShop(body, before);
     if (refusal) return problem(req, res, { status: 400, ...refusal });
 

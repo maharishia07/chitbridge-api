@@ -10,7 +10,7 @@ const assert = require('assert');
 const D = require('../lib/books-daybook');
 let pass = 0, fail = 0;
 const check = (what, fn) => { try { fn(); pass++; console.log('  ok  ' + what); } catch (e) { fail++; console.log('  FAIL ' + what + '\n      ' + e.message); } };
-const line = (entry_id, code, role, dr, cr) => ({ entry_id, entry_no: 'SJ/' + entry_id, posting_date: '2026-11-01', event_type: 'sale_bill', code, account_name: role, account_role: role, party_id: null, dr_minor: dr, cr_minor: cr, counter_id: null, tax_rate: null });
+const line = (entry_id, code, role, dr, cr) => ({ entry_id, entry_no: 'SJ/' + entry_id, posting_date: '2026-11-01', event_type: 'sale_bill', code, account_name: role, account_role: role, party_id: null, dr_minor: dr, cr_minor: cr, counter_id: null, tax_rate: null, currency: 'AUD' });
 
 check('a Sales account coded 5100 (role sales) is the entry\'s Sales: 1000.00 + 180.00 GST-free line = Cr 118000', () => {
   const rows = [line('e1', '1010', 'cash', 118000, 0), line('e1', '5100', 'sales', 0, 100000), line('e1', '2200', 'gst_collected', 0, 18000)];

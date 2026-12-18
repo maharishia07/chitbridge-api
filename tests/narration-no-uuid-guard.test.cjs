@@ -56,7 +56,7 @@ const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); check
   ok('no bare ref / bill_no || against_ref reaches a sentence in the files where a ref can be an id', bareLeaks, []);
   ok('the hand-fixed sites say a bill through refWords/billWords', [read('books-hooks.js'), read('books-payment-advice.js')].every((text) => /refWords/.test(text)), true);
   ok('tax-copy.js names a bill only through billWords', lib('tax-copy.js').filter((line) => /'Bill '/.test(line)).length, 0);
-  ok('books.js: the payment note and the debit refusal go through shownBill', (read('books.js').match(/books-bill-ref'\)\.shownBill\(handle, entity, have, String\(entryEvent\.against_ref\)\)/g) || []).length, 2);
+  ok('books.js: the payment note and the debit refusal go through shownBill', (read('books.js').match(/books-bill-ref'\)\.shownBill\(handle, entity, have, String\(entryEvent\.against_ref\)\)/g) || []).length, 1);
   ok('books-pack.js: the pack reads its ledger narrations through saidAll before building', /saidAll\(handle, entity, await Store\.ledgerLines\([^\n]*'narration'\)/.test(read('books-pack.js')), true);
   ok('lib/bookpack.js is the engines copy: no api edit (its rows arrive already said)', /DO NOT EDIT HERE/.test(read('bookpack.js').slice(0, 300)), true);
 

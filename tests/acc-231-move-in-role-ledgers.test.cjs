@@ -56,16 +56,20 @@ function plan(lines, decisions, source) {
 const at = (pl, n) => pl.rows.find((r) => r.line === n);
 
 console.log('\nACC-231 · accounts land on the pack\'s role ledgers');
-t('GST-free income merges to 4020 sales_gst_free and keeps their code; the sentence names the BAS label (G3)', () => {
-  const r = at(plan([['205', 'Sales - GST Free', 'Revenue', 'GST Free Income']]), 2);
-  assert.strictEqual(r.action, 'merge');
-  assert.deepStrictEqual([r.data.code, r.data.source_code], ['4020', '205']);
-  assert.ok(/BAS G3/.test(r.why) && /keeps Xero code 205/.test(r.why), r.why);
+t('MOVEIN-BAS-1217 (C): GST-free income is ADDED as its own ledger with 4020 sales_gst_free OFFERED (never merged by itself, never pre-selected): Interest Income carries the same default code', () => {
+  const r = at(plan([['205', 'Sales - GST Free', 'Revenue', 'GST Free Income'], ['270', 'Interest Income', 'Revenue', 'GST Free Income']]), 2);
+  assert.deepStrictEqual([r.action, r.data.candidates.map((c) => c.code), r.data.suggest], ['add', ['4020'], null]);
+  const interest = at(plan([['270', 'Interest Income', 'Revenue', 'GST Free Income']]), 2);
+  assert.deepStrictEqual([interest.action, interest.data.name, interest.data.group_code === undefined], ['add', 'Interest Income', false]);
+  assert.ok(!/GST-free sales/.test(interest.data.name), 'the interest ledger keeps its own name, not the GST-free sales ledger\'s');
 });
-t('input-taxed income merges to 4030 sales_input_taxed (BAS label from the engine: G4)', () => {
+t('the person MAY confirm the offered ledger: the merge keeps their code and names the BAS label (G3)', () => {
+  const r = at(plan([['205', 'Sales - GST Free', 'Revenue', 'GST Free Income']], [{ line: 2, ref: '205', action: 'merge', code: '4020' }]), 2);
+  assert.deepStrictEqual([r.action, r.data.code, r.data.source_code], ['merge', '4020', '205']);
+});
+t('input-taxed income is ADDED with 4030 sales_input_taxed offered (the same rule; BAS label from the engine: G4)', () => {
   const r = at(plan([['206', 'Residential Rent Income', 'Revenue', 'Input Taxed']]), 2);
-  assert.deepStrictEqual([r.action, r.data.code, r.data.source_code], ['merge', '4030', '206']);
-  assert.ok(/BAS G4/.test(r.why), r.why); /* red1128: the engine reads the input-taxed label as G4 (law check 21 Nov, engines reg-au) */
+  assert.deepStrictEqual([r.action, r.data.candidates.map((c) => c.code)], ['add', ['4030']]);
 });
 t('a TAXABLE revenue account is never folded into Sales: it is added as its own ledger', () => {
   const r = at(plan([['210', 'Consulting', 'Revenue', 'GST on Income']]), 2);
@@ -80,20 +84,49 @@ t('a GST-free EXPORT code is never merged by itself: added with the export + GST
   assert.deepStrictEqual(r.data.candidates.map((c) => c.code), ['4010', '4020']);
   assert.strictEqual(r.data.suggest, null);
 });
-t('the same on QuickBooks: "GST free" income merges to 4020 (the move-in map is per source)', () => {
-  assert.deepStrictEqual([at(plan([['', 'Sales GST Free', 'Income', 'GST free']], null, 'qbo'), 2).action], ['merge']);
+t('the same on QuickBooks: "GST free" income is ADDED with 4020 offered (the move-in map is per source)', () => {
+  const r = at(plan([['', 'Sales GST Free', 'Income', 'GST free']], null, 'qbo'), 2);
+  assert.deepStrictEqual([r.action, r.data.candidates.map((c) => c.code)], ['add', ['4020']]);
 });
-t('two GST-free income accounts in one file: the first takes 4020, the second is ADDED with a clear position (the ledger is taken)', () => {
-  const pl = plan([['205', 'Sales - GST Free', 'Revenue', 'GST Free Income'], ['208', 'Other GST Free Sales', 'Revenue', 'GST Free Income']]);
-  assert.deepStrictEqual(pl.rows.map((r) => r.action), ['merge', 'add']);
+t('two GST-free income accounts in one file: both are ADDED; only ONE may be confirmed onto the offered ledger (the ledger is taken)', () => {
+  const lines = [['205', 'Sales - GST Free', 'Revenue', 'GST Free Income'], ['208', 'Other GST Free Sales', 'Revenue', 'GST Free Income']];
+  assert.deepStrictEqual(plan(lines).rows.map((r) => r.action), ['add', 'add']);
+  assert.throws(() => plan(lines, [{ line: 2, ref: '205', action: 'merge', code: '4020' }, { line: 3, ref: '208', action: 'merge', code: '4020' }]), /already taken by line 2/);
 });
-t('a ledger that already carries another source code falls back to ADD, not skip (a skip would leave their TB row with no ledger)', () => {
-  const rows = [{ '*Code': '205', '*Name': 'GST Free Sales', '*Type': 'Revenue', '*Tax Code': 'GST Free Income' }];
-  const cells = MI.cells('accounts', { headers: HEAD, rows }, HEAD.map((h) => ({ incoming: h, field: FIELD[h] })));
-  const chart = chartFromPack(AU);
-  chart.find((a) => a.role === 'sales_gst_free').source_code = '999';
-  const pl = MI.plan('accounts', { source: 'xero', currency: 'AUD', country: 'AU', source_country: 'AU', rows: cells, world: { pack: AU, chart } });
-  assert.strictEqual(pl.rows[0].action, 'add');
+
+console.log('\nMOVEIN-BAS-1217 · D (a customer\'s own Suspense) and E (the profit and loss lines of an opening trial balance)');
+t('D: their own account called Suspense is ADDED under a qualified name with their code; it is NEVER merged onto our Suspense (2900), which must stay nil to close the year', () => {
+  const r = at(plan([['850', 'Suspense', 'Current Liability', 'BAS Excluded']]), 2);
+  assert.strictEqual(r.action, 'add');
+  assert.strictEqual(r.data.name, 'Suspense (Xero 850)');
+  assert.strictEqual(r.data.source_code, '850');
+  assert.ok(r.data.group_code !== '2900');
+});
+t('D: our own Suspense ledger is still found by its role: a control-style account is not touched and an exact name of any OTHER ledger still merges', () => {
+  const pl = plan([['200', 'Sales', 'Revenue', 'GST on Income'], ['610', 'Accounts Receivable', 'Current Asset', '']]);
+  assert.deepStrictEqual(pl.rows.map((r) => r.action), ['merge', 'merge']);
+});
+const tbPlan = (lines) => {
+  const head = ['Account Code', 'Account', 'Debit', 'Credit'], fields = { 'Account Code': 'code', Account: 'account', Debit: 'debit', Credit: 'credit' };
+  const rows = lines.map((l) => Object.fromEntries(head.map((h, i) => [h, l[i]])));
+  const cells = MI.cells('trial_balance', { headers: head, rows }, head.map((h) => ({ incoming: h, field: fields[h] })));
+  return MI.plan('trial_balance', { source: 'xero', currency: 'AUD', country: 'AU', source_country: 'AU', rows: cells, world: { pack: AU, chart: chartFromPack(AU) } });
+};
+t('E: the income and expense lines of an opening trial balance ROLL into Retained earnings once, they are not opened as lines; the file still balances', () => {
+  const pl = tbPlan([['', 'Sales', '', '1000.00'], ['', 'Purchases', '400.00', ''], ['', 'Retained earnings', '', '100.00'], ['', 'Cash on hand', '700.00', '']]);
+  const kept = pl.rows.filter((r) => r.action === 'add').map((r) => [r.data.code, r.data.dr_minor, r.data.cr_minor]);
+  assert.deepStrictEqual(kept.filter((k) => k[0] === '3900'), [['3900', 0, 70000]], 'the result 600.00 credit joined the file\'s own 100.00 credit');
+  assert.ok(!kept.some((k) => k[0] === '4000' || k[0] === '5000'), 'no income or expense line is opened');
+  assert.ok(pl.rows.filter((r) => r.action === 'skip').length === 2 && /rolls into Retained earnings/.test(pl.rows[0].why));
+  assert.strictEqual(pl.refusal, null);
+  assert.ok(pl.notes.some((n) => /rolled into Retained earnings/.test(n)));
+  const dr = kept.reduce((a, k) => a + k[1], 0), cr = kept.reduce((a, k) => a + k[2], 0);
+  assert.strictEqual(dr, cr, 'the lines that ARE opened balance (Dr ' + dr + ' = Cr ' + cr + ')');
+});
+t('E: a file with no profit and loss lines is read exactly as before (no extra row, no note)', () => {
+  const pl = tbPlan([['', 'Cash on hand', '700.00', ''], ['', 'Retained earnings', '', '700.00']]);
+  assert.strictEqual(pl.rows.length, 2);
+  assert.deepStrictEqual(pl.notes, []);
 });
 
 console.log('\nACC-231 · expense and bank accounts: a preview row the person confirms');

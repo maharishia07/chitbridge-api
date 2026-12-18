@@ -41,9 +41,9 @@
     "rail": "1.106.0",
     "workflow": "1.33.0",
     "pack-kit": "1.136.0",
-    "reg-in": "1.144.0",
+    "reg-in": "1.152.0",
     "reg-au-movein": "1.98.0",
-    "reg-au": "1.153.0",
+    "reg-au": "1.157.0",
     "reg-au-v104": "1.128.0",
     "reg-ae-law": "1.116.0",
     "reg-ae": "1.116.0",
@@ -77,7 +77,10 @@
     "reg-au-v1010": "1.150.0",
     "reg-au-movein2": "1.151.0",
     "reg-au-v1011": "1.151.0",
-    "reg-au-v1012": "1.153.0"
+    "reg-au-v1012": "1.153.0",
+    "reg-au-v1013": "1.156.0",
+    "reg-au-v1014": "1.157.0",
+    "reg-in-filing": "1.152.0"
   },
   "adopt": {
     "money": [
@@ -315,6 +318,15 @@
     ],
     "reg-au-v1012": [
       "lib/reg-au-v1012.js"
+    ],
+    "reg-au-v1013": [
+      "lib/reg-au-v1013.js"
+    ],
+    "reg-au-v1014": [
+      "lib/reg-au-v1014.js"
+    ],
+    "reg-in-filing": [
+      "lib/reg-in-filing.js"
     ]
   },
   "bundles": {
@@ -322,6 +334,7 @@
       "pack-kit",
       "reg-in-bank",
       "reg-in-movein",
+      "reg-in-filing",
       "reg-in",
       "reg-au-movein",
       "reg-au-adjust",
@@ -335,6 +348,8 @@
       "reg-au-movein2",
       "reg-au-v1011",
       "reg-au-v1012",
+      "reg-au-v1013",
+      "reg-au-v1014",
       "reg-au",
       "reg-ae-law",
       "reg-ae",
@@ -392,9 +407,9 @@
     "rail": "ca9c8686b54971f0709e28b3d62dc6d36b7e9aa0c429518e02f34140d3d63aa4",
     "workflow": "f8c7a43048bc1b8453a1c2ec43b6eed7f619feee4c67eaba046c6cea370f0a5b",
     "pack-kit": "d1fe18781e2f31894c1c7cb9d0a959c0c7f968a899870399ba9ccbd0e03756a8",
-    "reg-in": "24793f5c025f8dee4d2a64dc9c8d838ae6510cdf3ba14c15dd43aadb8a1fcf02",
+    "reg-in": "67ac1a43d88b5e88c8257499330b69fc3f53e9dac86c8c7ccff8d2b65d658e54",
     "reg-au-movein": "d7e729a109ab07919f92f8391ed9d6bcf3b9450b51991d911917e5198e2832ae",
-    "reg-au": "101ee567cd54523bbc1ce351b03b6832eb6b391cce63d3392f267d026d499a01",
+    "reg-au": "d3aa4b5597c5396fc35af338453e9e7fd490ff8da986a6602db8b9080fb5b3b8",
     "reg-ae-law": "3914c449f2f0dafda65b2421b5ebde7ce38a0dd86ea388ea7cc9a7235fd1389b",
     "reg-ae": "6e36894711f5a44d448530d68fd3e6ea79d2fc6e6fcf3ca039e6ede3a1f3e63d",
     "reg-sg": "fb23b745ef13258f54bf9c72f38c397e28e3c4f7d461094587f39bbded8883bd",
@@ -428,6 +443,9 @@
     "reg-au-v1010": "d6a261087626f0d8632748dfa9fbd666bd9ea59793f708f8876a8c4e9a9db0b2",
     "reg-au-movein2": "11948daafd5a3ef948c024535ea38aff87bc0a8643962db8319e6dac9004945b",
     "reg-au-v1011": "1621c02be36cea036f8b8eceaf23d28c08bbe1ed4ae8682467262aac18ee3943",
-    "reg-au-v1012": "07c8260840f56645b04933d1a89b3e52c861f2b777ba891e2effd3c3eeaad219"
+    "reg-au-v1012": "07c8260840f56645b04933d1a89b3e52c861f2b777ba891e2effd3c3eeaad219",
+    "reg-au-v1013": "998dc82897915bfb8506204ef5f81dae8a029ec43c1adce105338c35ec7dedc4",
+    "reg-au-v1014": "55a5a9f84510379abe48e2c0f32bf89bdbbc29ac308e1d5e5a2eac1fed7e675e",
+    "reg-in-filing": "2b151906b44ff62a22b9efa8e47a644782cd73ad1afe24ad3fb7a5f94a55f288"
   }
 }

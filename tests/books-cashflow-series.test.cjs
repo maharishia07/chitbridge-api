@@ -23,19 +23,19 @@ ok('dueItems: dated in, dated out, cheque out - in that order, four keys named b
 ok('dueItems: a promised overdue in-bill keeps both flags; an out-bill is never promised; the name reader is used', items[0].promised === true && items[0].overdue === true && items[1].promised === false && items[0].name === 'N-c1');
 ok('dueItems: a cheque is ref pay:<id>, due on its cheque date, never overdue, carries its number', items[2].ref === 'pay:q1' && items[2].due_date === '2026-12-06' && items[2].overdue === false && items[2].cheque_no === '77');
 
-const { byDay, record } = Series.dayRows(TODAY, END);
+const { byDay, record } = Series.dayRows(TODAY, END, 'INR');
 ok('dayRows: one empty row per day, today first', Object.keys(byDay).join() === '2026-12-04,2026-12-05,2026-12-06');
 items.forEach(record);
 ok('record: *_in counts on the in side, the rest on the out side; a day outside the window is dropped', byDay['2026-12-04'].in_minor === 30000 && byDay['2026-12-05'].out_minor === 150000 && byDay['2026-12-06'].out_minor === 20000);
 record({ kind: 'due_in', date: '2027-01-01', amount_minor: 999 });
 ok('record: an item outside the window is dropped (no row grows)', Object.values(byDay).every((row) => row.items.length <= 1));
 
-const run = Series.runBalance(byDay, { today: TODAY, tEnd: END, asOf: '2026-12-04' }, 100000, (short) => 'short ' + short.short_minor);
+const run = Series.runBalance(byDay, { today: TODAY, tEnd: END, asOf: '2026-12-04', currency: 'INR' }, 100000, (short) => 'short ' + short.short_minor);
 ok('runBalance: closing -40000, in 30000, out 170000', run.balance === -40000 && run.in_minor === 30000 && run.out_minor === 170000, JSON.stringify([run.balance, run.in_minor, run.out_minor]));
 ok('runBalance: the FIRST short day is 5 Dec, short 20000, driven by the 150000 bill, words from the caller', run.shortfall.date === '2026-12-05' && run.shortfall.short_minor === 20000 && run.shortfall.driver.ref === 'P1' && run.shortfall.words === 'short 20000', JSON.stringify(run.shortfall));
 ok('runBalance: lowest is a day\'s closing figure (6 Dec -40000) and equals one series row', run.lowest.date === '2026-12-06' && run.lowest.balance_minor === -40000 && run.series.some((row) => row.date === run.lowest.date && row.balance_minor === run.lowest.balance_minor));
-const calm = Series.dayRows(TODAY, END);
-const stay = Series.runBalance(calm.byDay, { today: TODAY, tEnd: END, asOf: '2026-12-04' }, 500, () => 'never');
+const calm = Series.dayRows(TODAY, END, 'INR');
+const stay = Series.runBalance(calm.byDay, { today: TODAY, tEnd: END, asOf: '2026-12-04', currency: 'INR' }, 500, () => 'never');
 ok('runBalance: nothing below zero -> no shortfall, lowest = the opening figure on today', stay.shortfall === null && stay.lowest.balance_minor === 500 && stay.lowest.date === '2026-12-04');
 
 const money = (minor, currency) => currency + ' ' + minor;
@@ -46,7 +46,7 @@ const none = Series.uncountedOf({ uncounted: { overdue_minor: 0, overdue_parties
 ok('uncountedOf: one party is "party"; nothing overdue says nothing', /from 1 party is/.test(one.words) && none.words === '');
 
 let refused = false;
-try { Series.runBalance({}, { today: TODAY, tEnd: END, asOf: '2026-12-04' }, 0, () => ''); } catch (err) { refused = true; }
+try { Series.runBalance({}, { today: TODAY, tEnd: END, asOf: '2026-12-04', currency: 'INR' }, 0, () => ''); } catch (err) { refused = true; }
 ok('REFUSED / fail-closed: a window day with no row throws, never a partial series', refused);
 
 console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks\n');

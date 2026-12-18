@@ -107,6 +107,14 @@
    "unasked": "bounded"
   },
   {
+   "key": "GET /api/books/cheques",
+   "path": "/api/books/cheques",
+   "mode": "offset",
+   "default": 200,
+   "max": 200,
+   "unasked": "bounded"
+  },
+  {
    "key": "GET /api/books/daybook",
    "path": "/api/books/daybook",
    "mode": "keyset",
@@ -519,6 +527,14 @@
    "path": "/api/relationships/suppliers/availability",
    "mode": "offset",
    "default": 50,
+   "max": 200,
+   "unasked": "bounded"
+  },
+  {
+   "key": "GET /api/tax/ledger",
+   "path": "/api/tax/ledger",
+   "mode": "offset",
+   "default": 200,
    "max": 200,
    "unasked": "bounded"
   },

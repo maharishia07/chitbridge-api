@@ -41,7 +41,6 @@ const argv = process.argv.slice(2);
 const flagValue = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
 const PROBLEM_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id', 'field', 'params', 'errors', 'fix'];
 const REQUIRED_FIELDS = ['type', 'title', 'status', 'code', 'detail', 'hint', 'request_id'];
-
 let passed = 0;
 let failed = 0;
 const check = (label, condition, info) => {
@@ -223,7 +222,7 @@ const WRITES_READY = [
   X('event-posted', 'POST /api/books/events', 200, { body: { event: 'expense', amount: 10 }, patch: { manual: { post: async () => Object.assign({ kind: 'expense' }, JOURNAL) } } }),
   X('event-replayed', 'POST /api/books/events', 200, { body: { event: 'expense', amount: 10, client_ref: 'c1' }, patch: { manual: { post: async () => Object.assign({ kind: 'expense' }, DUPLICATE) } } }),
   X('event-posted-undated', 'POST /api/books/events', 200, { body: { event: 'expense', amount: 10 }, patch: { manual: { post: async () => Object.assign({ kind: 'expense' }, JOURNAL, { doc_date: null }) } } }), /* composeEntry :362 ymd(ev.date) is null for an undated event */
-  X('entry-posted', 'POST /api/books/entries', 200, { body: { narration: 'Rent', lines: [] }, patch: { books: { postEntry: async () => JOURNAL } } }),
+  X('entry-statement-id-bad', 'POST /api/books/entries', 400, { body: { narration: 'Rent', lines: [], statement_file_id: 'not-an-id' } }), X('entry-posted', 'POST /api/books/entries', 200, { body: { narration: 'Rent', lines: [] }, patch: { books: { postEntry: async () => JOURNAL } } }),
   X('entry-posted-moved', 'POST /api/books/entries', 200, { body: { narration: 'Rent', date: '2026-09-28', lines: [] }, patch: { books: { postEntry: async () => JOURNAL_MOVED } } }),
   X('entry-replayed', 'POST /api/books/entries', 200, { body: { narration: 'Rent', lines: [], client_ref: 'c1' }, patch: { books: { postEntry: async () => DUPLICATE } } }),
   X('entry-ledger-off', 'POST /api/books/entries', 200, { body: { narration: 'Rent', lines: [] }, patch: { books: { postEntry: async () => OFF } } }),
@@ -302,7 +301,7 @@ const RAIL_PATCH = {
 };
 const SF_READY = { schema: { hasTable: async () => true } }; /* the box's tables exist in the worlds that look for a file, so an unknown or another shop's id reaches the read and is the one 404 */
 const SF_FILE = { id: PARTY, account_id: PARTY, label: '..1234', period_from: '2026-10-01', period_to: '2026-10-31', currency: 'INR', name: 'oct.csv', size: 120, mime: 'text/csv', kind: 'csv', source: 'owner', overlaps: false, by_name: 'Test shop', by_firm: null, for_client: false, added_at: DAY + 'T05:00:00.000Z', read_at: null, reads: 0 };
-const SF_LIST = { months: ['2026-10', '2026-11'], accounts: [{ account_id: PARTY, code: '1510', name: 'Bank', label: '..1234' }], cells: [{ account_id: PARTY, month: '2026-10', missing: false, file_ids: [PARTY] }, { account_id: PARTY, month: '2026-11', missing: true, file_ids: [] }], files: [SF_FILE], older: 0 };
+const SF_LIST = { months: ['2026-10', '2026-11'], accounts: [{ account_id: PARTY, code: '1510', name: 'Bank', label: '..1234', layout: null }], cells: [{ account_id: PARTY, month: '2026-10', missing: false, file_ids: [PARTY] }, { account_id: PARTY, month: '2026-11', missing: true, file_ids: [] }], files: [SF_FILE], older: 0 };
 const SF_BODY = { account: '1510', name: 'oct.csv', text: 'a,b', sha256: 'a'.repeat(64), period_from: '2026-10-01', period_to: '2026-10-31', currency: 'INR' };
 const SF_ADD = (answer) => ({ brl: { accountIn: () => BANK_ACCOUNT }, bsf: { add: async () => answer } });
 const SF_REFUSES = (reason, code, status, more) => ({ brl: { accountIn: () => BANK_ACCOUNT }, bsf: { add: async () => { throw Object.assign(BSF.refuse(reason, code, status), more || {}); } } });
@@ -310,7 +309,7 @@ const BOX_ROWS = [
   X('evidence-read', 'GET /api/books/evidence/:id', 200, { patch: EVIDENCE_PATCH }),
   X('rail-read', 'GET /api/books/bank/rail', 200, { patch: RAIL_PATCH }),
   X('statement-files-read', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST) } } }), /* PG-4: no limit is still the page reader (first 50) */
-  X('statement-files-paged', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2&limit=25', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST) } } }),
+  X('statement-files-paged', 'GET /api/books/bank/statement-files', 200, { url: MOUNT + '/bank/statement-files?accounts=1510&months=2&limit=25', patch: { bsp: { list: async () => Object.assign({ total: 1, next: null }, SF_LIST, { accounts: [{ account_id: PARTY, code: '1510', name: 'Bank', label: '..1234', layout: { preset: 'cba', columns: { date: 0, narration: 1 } } }] }) } } }),
   X('statement-files-months-too-many', 'GET /api/books/bank/statement-files', 400, { url: MOUNT + '/bank/statement-files?accounts=1510&months=99' }),
   X('statement-files-months-asked-twice', 'GET /api/books/bank/statement-files', 422, { url: MOUNT + '/bank/statement-files?months=3&months=4' }),
   X('statement-file-bytes', 'GET /api/books/bank/statement-files/:id/file', 200, { patch: { bsf: { open: async () => ({ file: { name: 'oct.csv', mime: 'text/csv', data: Buffer.from('a,b') } }) } }, inWorlds: SF_READY }),
@@ -408,11 +407,11 @@ const EXTRAS = WRITES_READY.concat(MONTHS_PACKS_RATES, BANK_RECORD, BOX_ROWS, [
 
 /* FIN-63: every call is its own attempt (a fresh Idempotency-Key: the money doors require one); `noKey` leaves it off to see the refusal */
 let attempts = 0;
-function send(port, method, urlPath, body, noKey) {
+function send(port, method, urlPath, body, noKey, extraHeaders) {
   return new Promise((resolve) => {
     const data = body === undefined ? null : JSON.stringify(body);
     const once = noKey ? {} : { 'idempotency-key': 'attempt-' + ++attempts };
-    const options = { port, path: urlPath, method, headers: Object.assign(once, data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {}) };
+    const options = { port, path: urlPath, method, headers: Object.assign(once, extraHeaders || {}, data ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(data) } : {}) };
     const request = http.request(options, (response) => {
       let text = '';
       response.on('data', (part) => (text += part));
@@ -445,6 +444,7 @@ function scenariosOf(routes) {
       if (needsId) return;
       generic.push({ id: one.id, route, url: urlOf(routes[route], one.badId), body: BODY_METHODS.includes(method) ? {} : undefined, setup: one.setup });
     });
+    if (BODY_METHODS.includes(method) && route.includes(' ' + MOUNT + '/')) generic.push({ id: 'stale-page', route, url: urlOf(routes[route], false), body: {}, setup: {}, headers: { 'x-books-for': '88888888-8888-4888-8888-888888888888', 'x-books-store': '99999999-9999-4999-8999-999999999999' }, expect: 409 }); /* the stale-page world: a firm write whose page says client A while X-Books-For names B is 409 STORE_MISMATCH on every books write door */
   });
   const extras = EXTRAS.map((one) => Object.assign({}, one, { url: one.url || urlOf(routes[one.route] || '', false), extra: true }));
   return generic.concat(extras.filter((one) => routes[one.route]));
@@ -453,7 +453,7 @@ function scenariosOf(routes) {
 /** a scenario that needs a row the stand-in db cannot make swaps one library function for its answer, then puts the real one back */
 function applyPatch(patch) {
   const lib = (name) => require(path.join(HERE, 'lib', name));
-  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense') };
+  const modules = { opening: lib('books-opening'), books: lib('books'), store: lib('books-store'), cashflow: lib('books-cashflow'), fxr: lib('fx-rates'), brl: lib('bank-rec-log'), reclass: lib('books-reclass'), reopen: lib('bank-rec-reopen'), period: lib('books-period'), movein: lib('move-in-proof'), manual: lib('books-manual'), hooks: lib('books-hooks'), terms: lib('finance-terms'), pack: lib('books-pack'), recurring: lib('books-recurring'), taxcopy: lib('tax-copy'), cost: lib('cost'), todo: lib('books-todo'), evidence: lib('books-evidence'), partybills: lib('books-party-bills'), storage: lib('storage'), bsf: lib('bank-statement-file'), undo: lib('bank-statement-undo'), bsp: lib('bank-statement-page'), bankopen: lib('bank-open'), bankans: lib('bank-answers'), schema: lib('schema'), backfill: lib('books-backfill'), bea: lib('books-evidence-attach'), suspense: lib('books-suspense') };
   const undo = [];
   Object.keys(patch || {}).forEach((which) => Object.keys(patch[which]).forEach((name) => {
     undo.push([modules[which], name, modules[which][name]]);
@@ -467,7 +467,7 @@ async function runScenario(port, scenario) {
   if (scenario.who === 'auditor') world.who = OWNER;
   const restore = applyPatch(scenario.patch);
   const method = scenario.route.split(' ')[0];
-  const answer = await send(port, method, scenario.url, scenario.body === undefined && BODY_METHODS.includes(method) ? {} : scenario.body, scenario.noKey);
+  const answer = await send(port, method, scenario.url, scenario.body === undefined && BODY_METHODS.includes(method) ? {} : scenario.body, scenario.noKey, scenario.headers);
   restore();
   return answer;
 }
@@ -528,7 +528,7 @@ async function checkRoutes(port, scenarios, recording) {
     if (inherited(scenario, answer)) continue;
     checkProblemBody(label, answer);
     if (answer.status >= 500) check(label + ': a 5xx says nothing of its cause', !/books_entry|SELECT|vault|relation/.test(answer.text), answer.text);
-    else checkLegacy(label, answer, legacyOf(scenario.route, scenario.id));
+    else if (scenario.id !== 'stale-page') checkLegacy(label, answer, legacyOf(scenario.route, scenario.id)); /* new: no answer was frozen before the sweep; its body is held to the Problem fields above */
   }
   return tested;
 }
@@ -556,7 +556,7 @@ function checkRefusals() {
   const said = (code, extra) => refusalOf(Object.assign(new Error('Because.'), { code }, extra));
   const table = [
     ['PERIOD_LOCKED', 409], ['YEAR_CLOSED', 409], ['SUSPENSE_NOT_NIL', 409], ['BOOKS_NOT_FOUND', 404], ['FX_RATE_MISSING', 422], ['NO_COUNTRY_PACK', 422],
-    ['NO_COUNTRY', 422], ['COUNTRY_SETUP_PENDING', 422], ['NO_MONEY', 422], ['RETURN_FROM_RAIL', 422], ['BOOKS_ENGINE', 503], ['BOOKS_NOT_MIGRATED', 503], ['BOOKS_BAD_REQUEST', 400], ['23505', 409]
+    ['NO_COUNTRY', 422], ['COUNTRY_SETUP_PENDING', 422], ['NO_MONEY', 422], ['RETURN_FROM_RAIL', 422], ['BOOKS_CLOSE_ORDER', 409], ['BOOKS_CLOSE_CHANGED', 409], ['BOOKS_ENGINE', 503], ['BOOKS_NOT_MIGRATED', 503], ['BOOKS_BAD_REQUEST', 400], ['23505', 409]
   ];
   table.forEach(([code, status]) => check('refusalOf ' + code + ' → ' + status, said(code).status === status, said(code)));
   check('refusalOf: a refusal a screen branches on keeps its own code', said('PERIOD_LOCKED').code === 'PERIOD_LOCKED' && said('PERIOD_LOCKED').legacy.message === 'Because.');
@@ -604,7 +604,7 @@ const closedByRecordings = (route) => ((require(path.join(HERE, 'lib', 'output-a
  */
 async function checkForeignIds(port, routes, recording) {
   const proved = {};
-  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account|seq)\b/.test(route));
+  const idRoutes = Object.keys(routes).filter((route) => route.includes(' ' + MOUNT + '/') && /:(id|chit_id|account|seq|file_id)\b/.test(route));
   for (const route of idRoutes) {
     const outcome = await foreignIdOutcome(port, routes, recording, route);
     if (route === 'POST ' + MOUNT + '/parties/:id/dispute') check('a dispute of a party that is not the shop writes no party_item row (unknown id and another shop id)', outcome.held && !outcome.wrote, outcome);

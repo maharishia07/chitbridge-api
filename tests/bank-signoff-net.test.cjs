@@ -34,6 +34,7 @@ const path = require('path'), assert = require('assert');
 const HERE = path.join(__dirname, '..');
 const lib = (n) => require(path.join(HERE, 'lib', n + '.js'));
 const BRL = lib('bank-rec-log'), B = lib('books'), schema = lib('schema'), store = lib('books-store'), Signoff = lib('bank-rec-signoff');
+lib('books-suspense').caveatAsAt = async () => null; /* control g (bank flow v2): this fake book parks nothing in Suspense, so the sign-off's gate reads nothing */
 const E = { SHOP: '11111111-1111-4111-8111-111111111111', ACC: '22222222-2222-4222-8222-222222222222' };
 const ACCOUNT = { account_id: E.ACC, code: '1510', name: 'Bank', role: 'bank', is_group: false };
 const SETTING = { entity_id: E.SHOP, enabled: true, walkin_grain: 'day', fy_start_month: 1, functional_currency: 'AUD', country: 'AU', pack_version: '1', timezone: 'Australia/Sydney' };
@@ -63,6 +64,7 @@ const db = { async query(sql, args) {
   if (/^\s*INSERT INTO bank_rec_log/.test(sql)) { rows.push({ args, sql }); return { rows: [{ seq: String(rows.length), kind: 'statement', period_to: args[4], tied: true }] }; }
   if (/FROM bank_rec_log\s+WHERE[\s\S]*period_to < \$3/.test(sql)) return { rows: SIGNED.filter((row) => row.period_to < args[2]).sort((x, y) => (x.period_to < y.period_to ? 1 : -1)).slice(0, 1) }; /* previousOf: strictly earlier, newest first */
   if (/FROM bank_rec_log WHERE .* file_hash = \$3/.test(sql)) return { rows: [] };
+  if (/FROM bank_statement_file/.test(sql)) return { rows: [] }; /* no statement file is kept in this fake shop: the closing check cannot tell (errcode-bank-1217: it now asks whatever the request says) */
   if (/FROM identities/.test(sql)) return { rows: [] };
   if (/FROM information_schema|pg_/.test(sql)) return { rows: [] };
   throw new Error('unexpected: ' + sql.slice(0, 90));

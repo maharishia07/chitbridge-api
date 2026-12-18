@@ -17,6 +17,7 @@
 const reqctx = require('../lib/reqctx');
 const grants = require('../lib/books-grant');
 const { problem } = require('../lib/problem');
+const storeRight = require('../lib/right-store');
 
 const HEADER = 'x-books-for';
 /** which of the member's two grants the request asks to work under: it picks the ROW, never what the row allows (that comes from the grant); absent means the auditor's, which can only read */
@@ -41,6 +42,8 @@ const GRANT_HELD_BACK = {
   '/dues/ids': 'the party ids of everyone the dues list matches, for the select-all of a bulk action: an action of the owner seat, not an auditor read (list controls, REQ-1133 s14); held until an auditor has a bulk action',
   '/evidence/:id': 'a file download: the adviser grant only (FILE_READS)',
   '/bank/statement-files/:id/file': 'a file download: the adviser grant only (FILE_READS)',
+  '/bank/statements/:file_id/undo': 'the dry run of Undo this statement (b942): the step before an owner or accountant action, so it is held back as the action is; an auditor or an adviser has no undo',
+  '/bank/answers': 'the cost and income ledgers the bank lines were put in, counted by their statement words: the Bank page of the owner or an adviser firm; no auditor read until a consent sentence names it (bank flow row 41a)',
   '/bank/rail': 'returns payment_advice and the party list (held until cb-country agrees)',
   '/backfill': 'owner only: where the books start and how many bills sit before it is the owners call alone (the start day is on /status); walks P-F-02 / S2-F-07',
   '/status': 'owner only today; an auditor reads the ledger switch only after its gate is widened (the register line moves with it)',
@@ -86,7 +89,7 @@ const adviserReadsExtra = (path) => EXTRA_TESTS.some((item) => item.test.test(pa
  *           an event of the four kinds the bank page posts, a payment, each with a client_ref of 'bank:<fingerprint>' (bankWriteBody below). Run in ONE normal transaction stamped with the grant (runActingFor), the same writers the owner's request reaches.
  * The auditor never reaches any of these (GRANT_HELD_BACK and read_only stand), and the party doors stay the owner's (BOOKS_FOR_NOT_HERE).
  */
-const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
+const ADVISER_BANK_READS = new Set(['GET /api/books/bank/log', 'GET /api/books/bank/rail', 'GET /api/books/bank/answers', 'GET /api/books/bank/statement-files'/* the box's list; its file download (:id) is the auditor list's own GRANT_READS pattern, which the adviser reads too */]);
 const ADVISER_BANK_WRITES = new Set(['POST /api/books/bank/marks', 'POST /api/books/bank/statements', 'POST /api/books/events', 'POST /api/books/payments']);
 const { bankEventBody, bankLineBody } = require('../lib/books-bank-body'); /* BB-P1-2: the ONE bank-body test (kinds, foreign keys, the bank: ref) */
 const noSlash = (path) => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
@@ -376,6 +379,9 @@ function firmWriteRefusal(req) {
   return walkInAdd(req) ? { code: 'BOOKS_FOR_NOT_HERE', words: registrationView.NO_CUSTOMER_WORDS } : null;
 }
 
+/** a write (any method but GET/HEAD) whose page says it is open on another store than the client X-Books-For names: the stale tab, the client switched under an open page (item 3). A write that carries no store id passes: the grant row decides the store, the id only proves the page is not stale */
+const staleWrite = (req) => !!req.headers[HEADER] && req.method !== 'GET' && req.method !== 'HEAD' && storeRight.mismatch(req, req.headers[HEADER], false);
+
 /** the refusals that need no look at the grant → { code, words } | null: a seat that may not open a client's books, a Reports seat past its three reports, the adviser's import (the owner's until slice 3). Also resolves the role the request works under (req.books_role). */
 async function refusalBeforeLook(req) {
   if (!mayUseGrant(req)) return { code: 'BOOKS_GRANT_NOT_FOR_YOU', words: notForYouWords() };
@@ -407,13 +413,15 @@ async function actOn(req, res, next) {
  * runs the hat gate over the synthetic identity), then the grant decides.
  */
 function frontOf(auth) {
-  return (req, res, next) => {
+  const front = (req, res, next) => {
     if (!req.headers[HEADER] || req.acting_for_grant) return next();
     auth(req, res, (err) => {
       if (err) return next(err);
       actOn(req, res, next).catch((failure) => answerFailure(req, res, failure));
     });
   };
+  const gate = (req, res, next) => (staleWrite(req) ? problem(req, res, storeRight.refusal()) : front(req, res, next)); /* a stale page is refused first: nothing is signed in, looked at or stored */
+  return Object.assign(gate, { addsStatuses: [409] }); /* the register reads a status a gate writes */
 }
 
 /** a request that names a client's books (X-Books-For) is for the books screens only: anywhere else the header would be ignored and the firm would act as ITSELF under a client banner, so it is refused, nothing done (ACC-176b) */

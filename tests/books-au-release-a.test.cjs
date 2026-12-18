@@ -14,6 +14,7 @@ const Overpay = require('../lib/books-overpay');
 const Order = require('../lib/books-close-order');
 const Closed = require('../lib/books-closed-state');
 let pass = 0;
+const refusal = async (fn) => { try { await fn(); } catch (e) { return e; } throw new Error('the close did not refuse'); }; /* a close that asks for a confirm is a coded refusal (409 BOOKS_CLOSE_ORDER / BOOKS_CLOSE_CHANGED), never a 200 answer */
 const it = async (what, fn) => { try { await fn(); pass++; console.log('  ok  ' + what); } catch (e) { console.log('  FAIL ' + what + '\n      ' + e.message); process.exitCode = 1; } };
 const refuse = (reason, code) => Object.assign(new Error(reason), { code, refused: true });
 const shop = { country: 'AU', currency: 'AUD' };
@@ -97,16 +98,15 @@ const thrown = (fn) => { try { fn(); } catch (e) { return e; } return null; };
   });
   await it('earlier open, not confirmed: the list [OCT 10000, NOV 10000] oldest first and NOTHING posted', async () => {
     const { state, deps } = rig(['2026-10']);
-    const out = await Order.closeInOrder(deps, 'e', shop, { period: '2026-11' }, 'by', target);
-    assert.strictEqual(out.ok, false);
-    assert.strictEqual(out.needs_confirm, true);
+    const out = await refusal(() => Order.closeInOrder(deps, 'e', shop, { period: '2026-11' }, 'by', target));
+    assert.strictEqual(out.code, 'BOOKS_CLOSE_ORDER');
     assert.deepStrictEqual(out.periods.map((p) => [p.period, p.amount_minor]), [['2026-10', 10000], ['2026-11', 10000]]);
     assert.deepStrictEqual(state.closed, [], 'the preview posted');
   });
   await it('a confirm for ANOTHER period is not a confirm (the list is asked again)', async () => {
     const { state, deps } = rig(['2026-10']);
-    const out = await Order.closeInOrder(deps, 'e', shop, { period: '2026-11', sweep: true, through: '2026-12' }, 'by', target);
-    assert.strictEqual(out.needs_confirm, true);
+    const out = await refusal(() => Order.closeInOrder(deps, 'e', shop, { period: '2026-11', sweep: true, through: '2026-12' }, 'by', target));
+    assert.strictEqual(out.code, 'BOOKS_CLOSE_ORDER');
     assert.deepStrictEqual(state.closed, []);
   });
   await it('confirmed: both close oldest first, each with its own amount and its own entry', async () => {

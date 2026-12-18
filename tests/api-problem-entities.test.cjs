@@ -39,6 +39,8 @@ const SIGN_IN = ['POST ' + MOUNT + '/register'];
 const VERIFY = 'POST ' + MOUNT + '/verify';
 /** CMP-30: an erasure that matched no entity now answers 404 where it answered 200 "done", so the worlds that reach an empty store (staff-asks, nothing-found) meet a refusal the sweep adds: nothing was frozen */
 const ERASE_NOW_404 = (route, scenario) => route === 'PATCH ' + MOUNT + '/:id/erase' && ['staff-asks', 'nothing-found'].includes(scenario);
+/** ABN-HOME (16 Dec): PATCH /profile never writes the number, so any differing one is 422 TAX_NUMBER_AT_COUNTRY_SETUP; the scene that was a 400 and the two new ones carry no frozen answer */
+const ABN_HOME_422 = (route, scenario) => route === 'PATCH ' + MOUNT + '/profile' && ['profile-tax-number-refused', 'profile-other-number', 'profile-first-number'].includes(scenario);
 const lab = harness({
   here: HERE,
   mounts: [MOUNT],
@@ -46,8 +48,8 @@ const lab = harness({
   legacyFile: path.join(HERE, 'docs', 'contracts', 'api-legacy.json'),
   before: () => require(path.join(HERE, 'lib', 'schema'))._reset(), /* every scenario meets the column probes (lib/schema.js caches a yes for good) as the first read of a fresh process does */
   inherited: (scenario, answer) => (answer.status === 401 && scenario.id === 'signed-out') || SIGN_IN.includes(scenario.route) || scenario.route === VERIFY,
-  added: ERASE_NOW_404,
-  notFrozen: (one, scenario) => (one.status === 401 && scenario === 'signed-out') || AFTER.has(scenario) || ERASE_NOW_404(one.route, scenario) || SIGN_IN.includes(one.route) || one.route === VERIFY,
+  added: (route, scenario) => ERASE_NOW_404(route, scenario) || ABN_HOME_422(route, scenario),
+  notFrozen: (one, scenario) => (one.status === 401 && scenario === 'signed-out') || AFTER.has(scenario) || ERASE_NOW_404(one.route, scenario) || ABN_HOME_422(one.route, scenario) || SIGN_IN.includes(one.route) || one.route === VERIFY,
   cannotRide: (route, scenario) => (HINT_SCENES.includes(scenario) && route.endsWith('/routing') ? ['hint'] : HINT_SCENES.includes(scenario) && route.endsWith('/desk') ? ['hint'] : []) /* the Problem owns `hint`: a null hint cannot ride */
 });
 const { check, world } = lab;

@@ -36,7 +36,7 @@ function create() {
       }).filter((l) => l.posting_date >= from && l.posting_date <= to).sort((x, y) => x.posting_date.localeCompare(y.posting_date) || x.entry_no.localeCompare(y.entry_no) || x.line_no - y.line_no);
   }
   const S = {
-    TODO_SQL: "'record'", NAME_SQL: 'NULL', waitOfChitSql: () => 'NULL',   /* STD1: the SQL fragments (no database here) */
+    TODO_SQL: "'record'", REVERSALS_SQL: 'NULL', NAME_SQL: 'NULL', waitOfChitSql: () => 'NULL',   /* STD1: the SQL fragments (no database here) */
     ZERO, BILL_EVENTS: ['sale_bill', 'credit_given'], T, PAGE_MAX: 500, PAGE_DEFAULT: 100,
     async setting(db, e) { const s = T.setting.get(String(e)); return s ? clone(s) : null; },
     async saveSetting(db, e, s) { const cur = T.setting.get(String(e)) || {}; T.setting.set(String(e), Object.assign({}, cur, { entity_id: e, enabled: !!s.enabled, walkin_grain: s.walkin_grain || 'day',
@@ -111,6 +111,7 @@ function create() {
       return Array.from(out.values());
     },
     async taxOfEntriesWith(db, e, from, to, taxRole, roles) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let net = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening).forEach((h) => { const ls = T.lines.filter((l) => l.entry_id === h.entry_id); if (ls.some((l) => roles.indexOf(role(l)) >= 0)) ls.filter((l) => role(l) === taxRole).forEach((l) => { net += Number(l.dr_minor || 0) - Number(l.cr_minor || 0); }); }); return { net_minor: net }; }, async movedInLines(db, e, from, to, prefix) { return require('./books-memory-movedin.cjs').movedInLines(T, e, from, to, prefix); },
+    async postedPurchaseLines(db, e, from, to, prefix, inputRole, moneyRoles) { return require('./books-memory-movedin.cjs').postedPurchaseLines(T, e, from, to, prefix, inputRole, moneyRoles); },
     async taxOfEvents(db, e, from, to, taxRole, events) { const day = (x) => String(x.posting_date).slice(0, 10), role = (l) => (T.accounts.find((a) => a.account_id === l.account_id) || {}).role; let dr = 0, cr = 0; T.entries.filter((x) => x.entity_id === e && day(x) >= from && day(x) <= to && !x.is_opening && events.indexOf(x.event_type) >= 0).forEach((h) => { T.lines.filter((l) => l.entry_id === h.entry_id && role(l) === taxRole).forEach((l) => { dr += Number(l.dr_minor || 0); cr += Number(l.cr_minor || 0); }); }); return { dr_minor: dr, cr_minor: cr }; },
     async zeroRateSales(db, e, from, to, role, currency) {
       const day = (x) => String(x.posting_date).slice(0, 10);
@@ -166,6 +167,8 @@ function create() {
       const keep = ids.slice(0, Number(pg.limit || S.PAGE_DEFAULT) + 1);
       return all.filter((l) => keep.indexOf(l.entry_id) >= 0);
     },
+    /* returns-speed-1217: the lines of entries of given event types (the credit-waits read) — the same rows and order as entryLines, only those entries */
+    async entryLinesOfEvents(db, e, from, to, events) { return (await allLines(e, from, to, null, null)).filter((l) => (events || []).indexOf(l.event_type) >= 0); },
     async entryPage(db, e, from, to, account_id, party_id, pg) {
       const lim = Math.min(S.PAGE_MAX, Math.max(1, Math.floor(Number(pg.limit) || S.PAGE_DEFAULT)));
       const rows = await S.entryLines(db, e, from, to, account_id, party_id, Object.assign({}, pg, { limit: lim, entries: null }));
@@ -575,4 +578,4 @@ const fakeDb = {
     throw new Error('the in-memory tests ran real SQL: ' + t.slice(0, 80));
   },
 };
-module.exports = { create, fakeDb, ZERO, ymd };
+require('./answered-setup.cjs')(fakeDb, 'IN'); /* the stand-in India shop has answered its setup, the filing period (IN pack 1.1.4) included; a test that wants it unanswered sets fakeDb.govRow = null */ module.exports = { create, fakeDb, ZERO, ymd };

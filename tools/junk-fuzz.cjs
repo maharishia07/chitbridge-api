@@ -164,7 +164,7 @@ let worlds = 0;
 /** the world: one shop (country set, ledger on), its owner, its staff (an editor) */
 async function seed() {
   const shop = await business('s' + worlds++);
-  await withEntity(shop.id, (handle) => require(path.join(API, 'lib', 'country-setup.js')).save(handle, shop.id, { country: 'IN', currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
+  await withEntity(shop.id, (handle) => require(path.join(API, 'lib', 'country-setup.js')).save(handle, shop.id, { country: 'IN', particulars: { period: 'monthly' }, currency: 'INR', fy_start_month: 4, tax: { registered: true, number: '33AAAAA0000A1Z9', scheme: 'regular' }, source: { tax: 'typed' } }, shop.id));
   const owner = tokenFor({ identity_id: shop.id, identity_type: 'entity', bridge_id: shop.bridgeId, display_name: shop.name });
   await call(owner, 'POST', '/api/books/enable', { body: {} });
   return { shop, tokens: { owner, staff: await person(shop, 'e', 'editor'), anon: null } };

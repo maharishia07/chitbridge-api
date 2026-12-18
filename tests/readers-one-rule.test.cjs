@@ -207,7 +207,7 @@ const BODY_BANS = [
       'lib/books-store-kind.js': 'another figure: the entry kind sums', 'lib/books-store-late.js': 'another figure: the late entries', 'lib/books-suspense.js': 'another figure: the suspense account', 'lib/offrail-itc.js': 'another figure: the off-rail ITC', 'lib/offer-books.js': 'another figure (offer.sales): the sales an offer trace tag (journal_line.offer_id) adds up to, MK-C' } },
   { name: 'a debit less credit difference', pattern: /(?:dr_minor|debit_minor)\s*-\s*[A-Za-z_.]*(?:cr_minor|credit_minor)/,
     allowed: { 'lib/bank-status.js': 'MOVED_SQL (see above)', 'lib/bookpack.js': 'CHECK (see above)', 'lib/books-card-clearing.js': 'another figure', 'lib/books-daybook.js': 'the day book tender sums (another figure)', 'lib/books-practice.js': 'CHECK: the firm-wide bulk read (tests/practice-sums-differential.realstack.cjs)',
-      'lib/books-store-gstclass.js': 'another figure', 'lib/books-store-sql.js': 'ENGINE: the shared SQL', 'lib/books-store.js': 'ENGINE: the shared SQL', 'lib/books.js': 'the engine calls and the account-net helper', 'lib/offrail-itc.js': 'another figure' } }
+      'lib/books-store-gstclass.js': 'another figure', 'lib/books-store-sql.js': 'ENGINE: the shared SQL', 'lib/books-store.js': 'ENGINE: the shared SQL', 'lib/offrail-itc.js': 'another figure' } }
 ];
 const banBreaches = (ban, sources, readFile) => {
   const has = sources.filter((file) => ban.pattern.test(codeOnly(readFile(file))));

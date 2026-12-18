@@ -36,12 +36,12 @@ const stepList = chits.slice(chits.indexOf('const SEND_STEPS = ['), chits.indexO
 ok('…decided (sendBody) before the engine is asked for the invoice (sendMoney; lib/send-money reads the chit currency_code) and the money block is written', chits.search(/currency_code = statedMoney\s*\?/) >= 0 && stepList.indexOf('sendBody,') < stepList.indexOf('sendMoney,') && /currency: currency_code,\s*at,/.test(read('lib/send-money.js')));
 
 const books = read('lib/books.js');
-ok('lib/books.enable() reads the Country setup (lib/country-setup.profile)', /const (?:cs|setupProfile) = await (?:CS|countrySetup)\.profile\(h, entity, \{ constitution: false \}\)/.test(books) && /const (?:CS|countrySetup) = require\('\.\/country-setup'\)/.test(books));
+ok('lib/books.enable() reads the Country setup (lib/country-setup.profile)', /const (?:cs|setupProfile) = await (?:CS|countrySetup)\.profile\((?:h|handle), entity, \{ constitution: false \}\)/.test(books) && /const (?:CS|countrySetup) = require\('\.\/country-setup'\)/.test(books));
 /* INT5b: main's CX0 order kept — the caller's, then a ledger already open (its country is fixed), then the setup's */
 ok('…the country comes from the setup when the caller names none', /o\.country \|\| \(cur && cur\.country\) \|\| \((?:cs|setupProfile)\.country && (?:cs|setupProfile)\.country\.code\) \|\| ''\)/.test(books));   /* STD2 · T2-NATDEF: none → NO_COUNTRY, never 'IN' */
 /* INT5b: the year is the pack's before a stored month (CS2 — a stored month may be the old country's); the money is this country's setup's before the pack's */
-ok('…and the money is the setup\'s before the pack\'s; the year the pack\'s (CS2)', /fy_start_month: Number\(o\.fy_start_month\) \|\| pack0\.fy_start_month \|\| Number\((?:own|thisCountrySetup)\.fy_start_month\)/.test(books) && /currency: o\.currency \|\| (?:own|thisCountrySetup)\.currency \|\| pack0\.currency/.test(books));
-ok('…the opening year is the SHOP\'s day (books-hooks.dayOf), not the UTC date', /fiscalYearOf\(o\.today \|\| require\('\.\/books-hooks'\)\.dayOf\(CLOCK\.now\(\), \{ country, timezone: (?:cs|setupProfile) && (?:cs|setupProfile)\.timezone \}\), pack\)/.test(books) && !/fiscalYearOf\(o\.today \|\| CLOCK\.now\(\)\.toISOString\(\)/.test(books));
+ok('…and the money is the setup\'s before the pack\'s; the year the pack\'s (CS2)', /fy_start_month: Number\((?:o|options)\.fy_start_month\) \|\| pack0\.fy_start_month \|\| Number\((?:own|thisCountrySetup)\.fy_start_month\)/.test(books) && /currency: (?:o|options)\.currency \|\| (?:own|thisCountrySetup)\.currency \|\| pack0\.currency/.test(books));
+ok('…the opening year is the SHOP\'s day (books-hooks.dayOf), not the UTC date', /fiscalYearOf\((?:o|options)\.today \|\| require\('\.\/books-hooks'\)\.dayOf\(CLOCK\.now\(\), \{ country, timezone: (?:cs|setupProfile) && (?:cs|setupProfile)\.timezone \}\), pack\)/.test(books) && !/fiscalYearOf\((?:o|options)\.today \|\| CLOCK\.now\(\)\.toISOString\(\)/.test(books));
 ok('…the setting saved is the merged pack\'s (fy_start_month · functional_currency)', /fy_start_month: pack\.fy_start_month,\s*functional_currency: pack\.currency,\s*country/.test(books));
 
 const hooks = read('lib/books-hooks.js');
@@ -71,7 +71,7 @@ ok('…a TaxAmt on an invoice that names no scheme is still "other" (queued, nev
 /* 6 · GET /api/books/health names the shop's year (the web paints it — an AU July year was asked as April and the P&L refused) */
 const routes = read('routes/books.js');
 ok('GET /books/health answers year { fiscal_year, from, start_month } from the setting\'s pack (fyStart — the reads\' own default)',
-  /year: \{ fiscal_year: fy, from: fyStart\(req, today\(req\)\), start_month: Number\(pack\.fy_start_month\) \|\| null \}/.test(routes) && /const pack = B\.packOf\(req\.books\),\s*packs = booksEngines\.packs\(\),\s*fy = packs\.fiscalYearOf\(today\(req\), pack\)/.test(routes));
+  /year: \{ fiscal_year: fiscalYear, from: fyStart\(req, today\(req\)\), start_month: Number\(pack\.fy_start_month\) \|\| null \}/.test(routes) && /const pack = B\.packOf\(req\.books\),\s*packs = booksEngines\.packs\(\),\s*fiscalYear = packs\.fiscalYearOf\(today\(req\), pack\)/.test(routes));
 const AP = require(path.join(ROOT, 'lib', 'books-engines')).packs(), BK = require(path.join(ROOT, 'lib', 'books'));
 const auPack = BK.packOf({ country: 'AU', fy_start_month: 7 });
 ok('…an AU shop on 13 Oct 2026 is in 2026-27, from 1 July', AP.fiscalYearOf('2026-10-13', auPack) === '2026-27' && AP.fyRange('2026-27', auPack).start === '2026-07-01');

@@ -13,7 +13,7 @@
  * Other cases that need data (role 403, a real 409) are T2 on realstack, not here. No database is touched and nothing leaves the machine: the schema cases run the middleware alone; the hardening cases serve the app on 127.0.0.1 inside this process.
  */
 'use strict';
-process.env.OUTPUT_ALLOWLIST = 'enforce'; /* the generated output_allowlist case needs the filter to cut for real */
+process.env.OUTPUT_ALLOWLIST = 'enforce'; process.env.FIRM_INVITE_HMAC_KEY = 'api_contract_generator_hmac_key_32_chars_or_more'; /* the output_allowlist case needs the filter to cut for real; the invite send needs its cap key to reach its answer */
 const fs = require('fs');
 const path = require('path');
 const { bodySchemaOf, urlSchemaOf } = require('../middleware/validate');

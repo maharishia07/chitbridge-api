@@ -18,7 +18,7 @@ const assert = require('assert');
 const Store = require('../lib/books-store');
 const MovedIn = require('../lib/books-movedin-tax');
 const Ledger = require('../lib/move-in-ledger');
-const AU = require('../lib/reg-au');
+const AU = require('../lib/reg-au').previous.find((pack) => pack.version === '1.0.12') /* AU 1.0.12 as released: the gst_line row, exclusive before 1 Oct 2026; 1.0.13 reads GST-free by code (g11-gst-free-1217.test.cjs) */;
 let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
 const A = { bank: ['1100', 'bank', 'asset'], sales: ['4000', 'sales', 'income'], purch: ['5000', 'purchases', 'expense'], gst: ['2200', 'gst_collected', 'liability'], payg: ['2220', 'payg_withholding_payable', 'liability'], stock: ['1400', 'inventory', 'asset'], debt: ['1300', 'debtors', 'asset'] };
@@ -43,12 +43,13 @@ const plainRows = (extra) => {
   return Array.from(by.values()).concat(extra || []);
 };
 const handleOf = (cash) => ({ query: async () => ({ rows: [{ tax_registration: { asked: cash ? { basis: 'cash' } : {} } }] }) });
-const CTX = { pack: AU, chart: [] };
+let PACK = AU; /* the pack under test: 1.0.12 as released, then the current one (1.0.13) for the same hand case */
+const CTX = { get pack() { return PACK; }, chart: [] };
 /** the BAS labels as { code: minor } (the engine answers { label, minor, roles } per code) */
 const minorsOf = (labels) => Object.fromEntries(Object.keys(labels).map((code) => [code, labels[code].minor]));
 const run = async (cash, lines, extra) => {
-  const real = Store.movedInLines; Store.movedInLines = async () => lines;
-  try { const rows = plainRows(extra); const out = await MovedIn.relabel(handleOf(cash), 'shop', CTX, '2026-10-01', '2026-12-31', rows); return { rows, out, labels: minorsOf(AU.returns.bas({ period: '2026-Q2', simpler: false }, rows).labels) }; } finally { Store.movedInLines = real; }
+  const real = Store.movedInLines; Store.movedInLines = async () => lines; Store.postedPurchaseLines = async () => [];
+  try { const rows = plainRows(extra); const out = await MovedIn.relabel(handleOf(cash), 'shop', CTX, '2026-10-01', '2026-12-31', rows); return { rows, out, labels: minorsOf(PACK.returns.bas({ period: '2026-Q2', simpler: false }, rows).labels) }; } finally { Store.movedInLines = real; }
 };
 (async () => {
   eq([Ledger.isMovedIn('movein-gl:xero:3071'), Ledger.isMovedIn('chit:9'), Ledger.isMovedIn(null)], [true, false, false], 'isMovedIn: one predicate');
@@ -72,6 +73,14 @@ const run = async (cash, lines, extra) => {
   eq(gstNet(got.rows), gstNet(plainRows()) + 1500 - 600, 'tie: plain + tagged GST rows = the ledger movement less the settlement (-15.00) and the held entry (+6.00)');
   eq(got.labels['1A'] - got.labels['1B'], gstNet(got.rows), 'tie: 1A - 1B = the GST rows net');
 
+  /* the CURRENT pack (AU 1.0.13) reads the same hand case: G11 is inclusive in every period, the GST lines count as before, nothing is held that was not */
+  PACK = require('../lib/reg-au');
+  eq(PACK.version, '1.0.14', 'the current pack is AU 1.0.14 (it keeps the 1.0.13 BAS reading)');
+  const now = await run(false, LINES);
+  eq([now.labels['1A'], now.labels['1B'], now.labels.G1, now.labels.G11], [3500, 2900, 38500, 21900], 'AU 1.0.13 accrual: 1A 35.00, 1B 29.00, G1 385.00, G11 219.00 (as 1.0.12)');
+  eq([now.out.moved_in.no_tax_line.count, now.out.moved_in.undecided.count, now.out.moved_in.settled_n], [1, 1, 1], 'AU 1.0.13: the same held counts');
+  PACK = AU;
+
   got = await run(true, LINES);
   eq([got.labels['1A'], got.labels['1B'], got.labels.G1], [500, 2900, 5500], 'cash: the invoice waits: 1A 5.00, 1B 29.00, G1 55.00');
   eq([got.out.moved_in.waiting.count, got.out.moved_in.waiting.net_minor, got.out.moved_in.waiting.tax_minor], [1, 30000, 3000], 'waiting carried: 1 entry, sale 300.00, GST 30.00');
@@ -88,14 +97,14 @@ const run = async (cash, lines, extra) => {
   eq([got.labels['1A'], got.labels['1B']], [7500, 3600], 'mixed shop: app GST 40.00 + 7.00 kept, moved-in read once (1A 75.00, 1B 36.00)');
 
   const rows = plainRows(), frozen = JSON.stringify(rows), real = Store.movedInLines;
-  Store.movedInLines = async () => [];
+  Store.movedInLines = async () => []; Store.postedPurchaseLines = async () => [];
   const none = await MovedIn.relabel(handleOf(false), 'shop', CTX, '2026-10-01', '2026-12-31', rows);
   Store.movedInLines = real;
   eq([none, JSON.stringify(rows)], [null, frozen], 'a shop with nothing moved in is read exactly as before');
   // refusal-path: a pack that is not single-head (India reads documents, not these rows) is never read here, the store is not asked
   const IN = require('../lib/reg-in');
   let asked = 0;
-  Store.movedInLines = async () => { asked++; return LINES; };
+  Store.movedInLines = async () => { asked++; return LINES; }; Store.postedPurchaseLines = async () => [];
   const inRows = plainRows(), inFrozen = JSON.stringify(inRows);
   eq([await MovedIn.relabel(handleOf(false), 'shop', { pack: IN, chart: [] }, '2026-10-01', '2026-12-31', inRows), asked, JSON.stringify(inRows)], [null, 0, inFrozen], 'refusal-path: a multi-head pack is left alone and the store is not asked');
   Store.movedInLines = real;
