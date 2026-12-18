@@ -68,12 +68,12 @@ of file each thing is; this says what already does the job.
 | 75 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 75 | `shape` | `books-practice.js` | a client's practice row: |
 | 74 | `write` | `bank-rules.js` | write: |
+| 73 | `name` | `role-names.js` | the one word for the role |
 | 73 | `verdict` | `bill-owed.js` | off the list and waiting to post; with no books the step decides, as before. |
 | 73 | `view` | `books-payables.js` | group: |
 | 73 | `note` | `dbwatch.js` |  |
 | 72 | `open` | `books-doc.js` | open the form; a seat that may not post is told why, in the server's words (the sheet's own rule) |
 | 72 | `lines` | `cart.js` |  |
-| 72 | `name` | `role-names.js` | the one word for the role |
 | 72 | `statement` | `books-practice.js` | SPECBAL G2: |
 | 70 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
@@ -82,11 +82,11 @@ of file each thing is; this says what already does the job.
 | 64 | `money` | `cart.js` |  |
 | 64 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 64 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
+| 63 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
+| 62 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 62 | `rate` | `convert.js` | A rate, with its evidence. |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
-| 62 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 61 | `entries` | `books-store.js` |  |
-| 61 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 61 | `rules` | `docnumber.js` | the rule set for a country — |
 | 60 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
 | 58 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
