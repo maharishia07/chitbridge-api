@@ -7,6 +7,9 @@
  * It goes red when: the enum on `by` is loosened (the junk word would then be read as "no columns", silently) · the lib grows its own refusal again.
  * CARD      14-accounting/statements-tb-pandl-bs-party-statement
  */
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = '';
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');

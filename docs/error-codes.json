@@ -4052,7 +4052,8 @@
    "raised_by": [
     "POST /api/books/gst/pay"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "BOOKS_SIGNOFF_SELF_PREPARED",
@@ -6005,7 +6006,8 @@
    "raised_by": [
     "POST /api/books/gst/close"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "CREDIT_NOTE_BEFORE_BILL",
@@ -7365,7 +7367,8 @@
     "POST /api/books/recurring",
     "POST /api/books/recurring/:id/post"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "DEBIT_NOTE_TOO_BIG",
@@ -9546,7 +9549,8 @@
     "PUT /api/products/:id/status",
     "PUT /api/service/:chit_id"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "INVALID_ACTION",
@@ -14296,7 +14300,8 @@
     "POST /api/till/price",
     "PUT /api/governance/country-setup"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-raise-proof.test.cjs"
   },
   {
    "code": "NO_NETWORK_KEY",

@@ -10,6 +10,9 @@
  * It goes red when: an inner check stops refusing (or changes its code or status) · a field-level code is renamed.
  * CARD      28-platform-and-operations/api-standard
  */
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = '';
 const assert = require('assert');
 let n = 0;
 const ok = (value, what) => { assert.ok(value, what); n++; };

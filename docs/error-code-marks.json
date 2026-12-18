@@ -127,8 +127,9 @@
    "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
   },
   "INTERNAL": {
-   "mark": "api-only",
-   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven"
+   "mark": "defence",
+   "why": "Error round (5 Dec 2026, class d): a 5xx or not-migrated refusal, so no screen can provoke it safely; it is listed with its register words and fix (none, tell support the code), never driven",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "LEADS_NOT_MIGRATED": {
    "mark": "api-only",
@@ -187,8 +188,9 @@
    "why": "lib/memberships.js:55: the only caller passes the literal lead_stage, no request can name another kind"
   },
   "DEBIT_NOTE_NO_TOTAL": {
-   "mark": "api-only",
-   "why": "lib/books-debit-check.js:25: the total comes from the lines, which the event schema types as numbers; a NaN total cannot be sent"
+   "mark": "defence",
+   "why": "lib/books-debit-check.js:25: the total comes from the lines, which the event schema types as numbers; a NaN total cannot be sent",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "DEBIT_NOTE_TOO_BIG": {
    "mark": "api-only",
@@ -251,8 +253,9 @@
    "why": "lib/books-action.js:184: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, cases 188-190)"
   },
   "NO_MONEY": {
-   "mark": "api-only",
-   "why": "lib/books-store.js:49: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, case 188)"
+   "mark": "defence",
+   "why": "lib/books-store.js:49: the books gate answers COUNTRY_SETUP_PENDING first for a shop with no setup (probed 17 Dec, case 188)",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "KEY_CANNOT_DECIDE": {
    "mark": "defence",
@@ -304,8 +307,9 @@
    "test": "tests/error-defence-proofs-1218.test.cjs"
   },
   "BOOKS_RULE_MISSING": {
-   "mark": "api-only",
-   "why": "lib/books-overpay.js:28: the AU pack rows are open-ended, so no day lacks a rule; only a pack with a gap raises it"
+   "mark": "defence",
+   "why": "lib/books-overpay.js:28: the AU pack rows are open-ended, so no day lacks a rule; only a pack with a gap raises it",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "PACK_NO_FILE": {
    "mark": "api-only",
@@ -320,8 +324,9 @@
    "why": "lib/books-period.js:43: only a 6-monthly NZ shop with no stored balance month raises it; no SIT shop is in that state"
   },
   "CREDIT_CLAIMS_TOO_MANY": {
-   "mark": "api-only",
-   "why": "lib/books-credit-waits.js:311: needs more purchases waiting for their tax invoice in one close than MAX_CLAIMED; thousands of rows, not worth a seed"
+   "mark": "defence",
+   "why": "lib/books-credit-waits.js:311: needs more purchases waiting for their tax invoice in one close than MAX_CLAIMED; thousands of rows, not worth a seed",
+   "test": "tests/error-raise-proof.test.cjs"
   },
   "RETURN_FROM_RAIL": {
    "mark": "not-an-error",
