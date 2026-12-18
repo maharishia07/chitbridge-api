@@ -33,8 +33,8 @@ const handle = (bills, entries) => ({ query: async (sql, params) => (/FROM chit_
     assert.strictEqual(reads, 0);
   });
   await t('the three doors call the one reader (ledger lines, party statement, Day book)', () => {
-    const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-    assert.ok(/saidAll\(h, (?:e|entity), lines, 'what'\)/.test(src) && /saidAll\((?:h|handle), e, entries, 'narration'\)/.test(src) && src.includes("namesOf(h, e, st.rows.map") && fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-statement-line.js'), 'utf8').includes('.inWords(item.narration, said)')); /* the party statement's line moved to lib/books-statement-line.js */
+    const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-ledger-read.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-statement-read.js'), 'utf8');
+    assert.ok(/saidAll\((?:h|handle), (?:e|entity), lines, 'what'\)/.test(src) && /saidAll\((?:h|handle), e, entries, 'narration'\)/.test(src) && /namesOf\((?:h|handle), (?:e|entity), (?:st|stated)\.rows\.map/.test(src) && fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-statement-line.js'), 'utf8').includes('.inWords(item.narration, said)')); /* the party statement's line moved to lib/books-statement-line.js */
   });
   console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exitCode = fail ? 1 : 0;
 })();

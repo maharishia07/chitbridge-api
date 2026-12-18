@@ -26,7 +26,7 @@ t('another seat: every month says no, in its sentence, lock and reopen', () => {
 });
 t('GET /periods passes the answer through seatAnswer with the owner test', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'books.js'), 'utf8');
-  assert.ok(/seatAnswer\(B\.periodAdvice\([^)]*\), \{ owner: isOwner\(req\)/.test(src));
+  assert.ok(/seatAnswer\(BooksLib\.periodAdvice\([^)]*\), \{ owner: isOwner\(req\)/.test(src));
 });
 t('the unregistered sentence: AU says GST and BAS, AE says VAT and VAT return', () => {
   assert.strictEqual(P.notRegisteredWhy('AU', 'BAS'), 'This shop is not registered for GST, so there is no BAS to lodge.');

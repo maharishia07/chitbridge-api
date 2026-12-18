@@ -91,6 +91,14 @@
    "unasked": "bounded"
   },
   {
+   "key": "GET /api/books/bank/rules",
+   "path": "/api/books/bank/rules",
+   "mode": "offset",
+   "default": null,
+   "max": 200,
+   "unasked": "unknown"
+  },
+  {
    "key": "GET /api/books/bank/statement-files",
    "path": "/api/books/bank/statement-files",
    "mode": "keyset",
@@ -158,9 +166,9 @@
    "key": "GET /api/books/ledger/:account",
    "path": "/api/books/ledger/:account",
    "mode": "keyset",
-   "default": 500,
-   "max": 500,
-   "unasked": "bounded"
+   "default": null,
+   "max": 200,
+   "unasked": "unknown"
   },
   {
    "key": "GET /api/books/loans",
@@ -398,9 +406,9 @@
    "key": "GET /api/entities/mis",
    "path": "/api/entities/mis",
    "mode": "offset",
-   "default": 100,
-   "max": 500,
-   "unasked": "bounded"
+   "default": null,
+   "max": null,
+   "unasked": "everything"
   },
   {
    "key": "GET /api/entities/search",
