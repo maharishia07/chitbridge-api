@@ -55,10 +55,14 @@ eq(Object.keys(mixedSum.by_kind), ['unapplied', 'prepaid', 'over_open', 'unpaire
 const mixedNotes = Un.kindNotes(mixed, 'AUD', words0);
 eq(mixedNotes.length, 4, 'one sentence per kind present');
 eq(mixedNotes[1], 'A$80.00 in 1 receipt that a later invoice of the same customer matches exactly, so they may be paid in advance. Check them against that invoice.', 'prepaid');
-eq(mixedNotes[3], 'A$25.00 in 1 reversal paid back with no receipt of that customer and amount to cancel.', 'unpaired reversal');
+eq(mixedNotes[3], 'A$25.00 in 1 reversal paid back that could not be paired with a receipt of that customer and amount (none, or more than 90 days apart).', 'unpaired reversal');
 eq(Un.summaryOf([RV('V1', 2500)], 'AUD').count, 0, 'a reversal alone: no receipts counted, the reversals say it');
-eq(Un.todoWords(mixedSum, words0), 'A$490.00 in 3 receipts is not matched to an invoice, so the cash basis does not count them in your return yet. A$25.00 in 1 reversal has no receipt behind it. Open the list to see each one.', 'To do words: receipts then reversals');
-eq(Un.todoWords(Un.summaryOf([RV('V1', 2500)], 'AUD'), words0), 'A$25.00 in 1 reversal has no receipt behind it. Open the list to see each one.', 'reversal alone');
+eq(Un.todoWords(mixedSum, words0), 'A$490.00 in 3 receipts is not matched to an invoice, so the cash basis does not count them in your return yet. A$25.00 in 1 reversal could not be paired with a receipt (none, or more than 90 days apart). Open the list to see each one.', 'To do words: receipts then reversals');
+eq(Un.todoWords(Un.summaryOf([RV('V1', 2500)], 'AUD'), words0), 'A$25.00 in 1 reversal could not be paired with a receipt (none, or more than 90 days apart). Open the list to see each one.', 'reversal alone');
+/* both ways (9zt): the old words said no receipt existed, untrue when it exists but is past the planner's 90-day twin limit */
+const oldWords = JSON.stringify([mixedNotes, Un.todoWords(mixedSum, words0)]);
+eq(/no receipt of that customer|has no receipt behind/.test(oldWords), false, 'the old no-receipt words are gone');
+eq(/more than 90 days apart/.test(oldWords), true, 'the new words name the 90-day limit')
 
 /* the To do sentence, singular and plural, money with its currency */
 const words = (minor) => 'A$' + (minor / 100).toFixed(2);
