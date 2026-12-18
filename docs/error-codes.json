@@ -431,7 +431,9 @@
    "raised_by": [
     "POST /api/books-actions/:id/return",
     "POST /api/books-actions/:id/review"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/error-tested-shared-1218.test.cjs"
   },
   {
    "code": "ACTION_SELF_REVIEW",
@@ -4288,7 +4290,9 @@
     "POST /api/assist/conform",
     "POST /api/connectors/erp-ingest",
     "POST /api/connectors/ingest"
-   ]
+   ],
+   "mark": "tested",
+   "mark_test": "tests/error-tested-shared-1218.test.cjs"
   },
   {
    "code": "BUYER_TAX_ID_BAD",

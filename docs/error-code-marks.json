@@ -510,6 +510,16 @@
    "mark": "tested",
    "why": "shared middleware or helper: any request can reach it, but the screens meet it as a sign-in or a message, not a card; the stored test drives the real code and asserts the code and status",
    "test": "tests/rail-158-service-errors.test.cjs"
+  },
+  "ACTION_REVIEWER_NOT_NAMED": {
+   "mark": "tested",
+   "why": "shared helper: a firm sign-in without a named person, or an unreadable business status, is refused by the helper before the route answers; the stored test drives the helper and asserts the code",
+   "test": "tests/error-tested-shared-1218.test.cjs"
+  },
+  "BUSINESS_STATUS_UNREAD": {
+   "mark": "tested",
+   "why": "shared helper: a firm sign-in without a named person, or an unreadable business status, is refused by the helper before the route answers; the stored test drives the helper and asserts the code",
+   "test": "tests/error-tested-shared-1218.test.cjs"
   }
  },
  "why_lint_max": 13
