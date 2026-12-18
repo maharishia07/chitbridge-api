@@ -10,7 +10,7 @@ of file each thing is; this says what already does the job.
 | used by | name | defined in | what it is for |
 |---|---|---|---|
 | 277 | `rows` | `crm.js` | still in them: |
-| 265 | `list` | `amend.js` | list(entity_id, chit_id) — |
+| 266 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 244 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 237 | `words` | `variant.browser.js` |  |
 | 194 | `answer` | `availability.js` | from March; then nearest. |
@@ -19,7 +19,7 @@ of file each thing is; this says what already does the job.
 | 174 | `withEntity` | `books-hooks.js` |  |
 | 157 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 155 | `list` | `cap-flag.js` |  |
-| 154 | `entry` | `books-store.js` |  |
+| 155 | `entry` | `books-store.js` |  |
 | 149 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 136 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
 | 133 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
@@ -37,14 +37,14 @@ of file each thing is; this says what already does the job.
 | 105 | `count` | `money-check.js` | the count /health reads |
 | 101 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 99 | `sentence` | `books-overpay.js` | one head's sentence: |
+| 99 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 99 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
-| 98 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 98 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 97 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 95 | `items` | `books-store.js` | PERF1: |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 93 | `host` | `cap-books-where.js` | the report's own body |
-| 92 | `account` | `home-facts.js` | OMITTED: |
+| 93 | `account` | `home-facts.js` | OMITTED: |
 | 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
 | 90 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
@@ -53,12 +53,12 @@ of file each thing is; this says what already does the job.
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
 | 87 | `named` | `bank-rec-log.js` | W15-71: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
-| 83 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
+| 84 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 83 | `failed` | `service.js` | what every catch answers: |
+| 82 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 82 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 81 | `record` | `access-events.js` |  |
-| 81 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
-| 80 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
+| 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 80 | `facts` | `bill-steps.js` | MY state_log — |
 | 80 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 79 | `body` | `books-acting.js` | a write's body: |
