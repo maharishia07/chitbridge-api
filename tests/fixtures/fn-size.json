@@ -1,6 +1,6 @@
 {
   "limit": 80,
-  "long_functions": 94,
+  "long_functions": 90,
   "worst_complexity": 101,
   "worst_at": "lib/tax-engine.browser.js determine_",
   "long": {
@@ -137,11 +137,6 @@
     ],
     "routes/definitions.js": [
       "GET /"
-    ],
-    "routes/entities.js": [
-      "GET /me",
-      "GET /mis",
-      "PATCH /profile"
     ],
     "routes/folders.js": [
       "POST /move"
