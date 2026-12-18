@@ -65,7 +65,7 @@ yes('the headline sums every kind and the active customers, the breakdowns keep 
   const kinds = { rows: [{ k: 'customer', n: 5, active_30d: 3 }, { k: 'network', n: 2, active_30d: 1 }] };
   assert.deepStrictEqual(mis.headlineOf(kinds), { identities: 7, customers: 5, active_30d: 3 });
   const empty = { rows: [] };
-  const found = { kinds, verticals: empty, plans: empty, vis: empty, evis: empty, sup: empty, tree: empty, classes: empty, joins: empty };
+  const found = { kinds, verticals: empty, plans: empty, visibilityRows: empty, evis: empty, suppliesRows: empty, tree: empty, classes: empty, joins: empty };
   assert.deepStrictEqual(Object.keys(mis.breakdownsOf(found)), ['by_kind', 'by_vertical', 'by_plan', 'by_visibility', 'by_entity_visibility', 'by_supplies', 'by_position', 'by_class', 'joined_by_month']);
 });
 
