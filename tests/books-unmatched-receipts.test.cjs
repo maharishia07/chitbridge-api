@@ -1,9 +1,11 @@
+// @guard
 /**
  * books-unmatched-receipts.test.cjs — REQ-CASH-UNLINKED-RECEIPTS slice S1: the ONE reader of receipts no invoice claims, its kinds, its sentences, and the guard that no second reader appears.
  * UNIT      lib/books-unmatched-receipts.js (kindOf, summaryOf, todoWords, unmatchedReceiptsIn over a stand-in handle) · lib/books-return-tax-basis.js unmatchedNotes · lib/books-todo.js KINDS
  * CARD      14-accounting/README
  * Hand figures: receipts 110.00 + 300.00 + 50.00 = 460.00 in 3; kinds unapplied 110.00, over_open 300.00, no_payer 50.00.
  */
+// @guard
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
