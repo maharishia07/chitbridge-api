@@ -39,6 +39,15 @@ const Mem = require('./support/books-memory.cjs'), TaxCode = require('../lib/mov
   assert.strictEqual(id('GST Free Income'), null);
   assert.strictEqual(id(''), null);
   n += 4;
+  // the move-in reader (1A and G1): the same journal typed by classify, both ways (xero3 entry movein-gl:xero:50254, 30 Jun 2025)
+  const Tax = require('../lib/books-movedin-tax'), kit = { taxRoles: ['gst_collected', 'gst_paid'], capitalRoles: [] };
+  const gstLine = { role: 'gst_collected', nature: 'liability', dr_minor: 0, cr_minor: 1533100 }, atoLine = { role: null, nature: 'liability', dr_minor: 1571200, cr_minor: 0 };
+  const income = (flag) => ({ role: null, nature: 'income', source_tax_code: flag, dr_minor: 0, cr_minor: 38100 });
+  assert.strictEqual(Tax.classify([atoLine, gstLine, income('not_reported')], kit, false).kind, 'settlement', 'ATO set-off with a BAS-excluded credit is a settlement, its GST is no output tax');
+  assert.strictEqual(Tax.classify([atoLine, gstLine, income(null)], kit, false).kind, 'output', 'the same journal on an ordinary income ledger is still read as output');
+  const bankLine = { role: 'bank', nature: 'asset', is_money: true, dr_minor: 1571200, cr_minor: 0 };
+  assert.strictEqual(Tax.classify([bankLine, gstLine, income('not_reported')], kit, false).kind, 'output', 'a flagged ledger in a sale with a bank line is still the sale it says');
+  n += 3;
   const sql = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-store.js'), 'utf8');
   assert.ok(/source_tax_code[^]*<> ALL\(\$6::text\[\]\) OR l\.has_money/.test(sql), 'taxedIncomeLines carries the BAS-excluded clause');
   n++;
