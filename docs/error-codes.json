@@ -9235,7 +9235,9 @@
     "POST /api/supplies/purchase",
     "POST /api/till/reward",
     "POST /api/till/reward/claim"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/idempotency.test.cjs"
   },
   {
    "code": "IDEMPOTENCY_KEY_REQUIRED",
@@ -12362,7 +12364,9 @@
    "raised_by": [
     "POST /api/books/move-in/import",
     "POST /api/books/move-in/preview"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/move-in-bulk.test.cjs"
   },
   {
    "code": "MOVE_IN_OWNER_ONLY",
@@ -16485,7 +16489,9 @@
    "since": "2026-12-16",
    "raised_by": [
     "POST /api/books/accounts/:id/reclass"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/books-reclass.test.cjs"
   },
   {
    "code": "RECLASS_STATEMENT_CHANGE",
@@ -16501,7 +16507,9 @@
    "since": "2026-12-16",
    "raised_by": [
     "POST /api/books/accounts/:id/reclass"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/books-reclass.test.cjs"
   },
   {
    "code": "REFUND_ABOVE_SALE",

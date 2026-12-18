@@ -390,6 +390,26 @@
   "BOOKS_CONSTITUTED": {
    "mark": "api-only",
    "why": "lib/books.js:1529 reseedUnposted refuses a ledger with entries, but its only caller (lib/country-setup.js:596 on PUT country-setup) runs after lib/country-setup.js:431 has refused a country change on a constituted shop (the constitution read at :156 counts journal_entry rows), so a ledger with entries never reaches it"
+  },
+  "IDEMPOTENCY_IN_PROGRESS": {
+   "mark": "defence",
+   "why": "race-only: a retry that arrives while the first request with the same key is still running; a sequential SIT run cannot hold one open. Proven by the stored test that holds the first request open and asserts the 409 code (seen in the api log of r8b too)",
+   "test": "tests/idempotency.test.cjs"
+  },
+  "MOVE_IN_MINT_BUSY": {
+   "mark": "defence",
+   "why": "race-only: a mint handle clash between two simultaneous move-ins; not drivable from outside. Proven by the stored test that forces the clash and asserts the refusal and its code",
+   "test": "tests/move-in-bulk.test.cjs"
+  },
+  "RECLASS_OFF": {
+   "mark": "defence",
+   "why": "api-only: the reclass door is dark unless the CB_RECLASS flag is on, and no screen calls it. Proven by the stored test that asserts the code (api log lines also in r5b)",
+   "test": "tests/books-reclass.test.cjs"
+  },
+  "RECLASS_STATEMENT_CHANGE": {
+   "mark": "defence",
+   "why": "api-only: a reclass that changes the statement a ledger sits on must say so; no screen sends it yet. Proven by the stored test that asserts the code (api log lines also in r5g)",
+   "test": "tests/books-reclass.test.cjs"
   }
  },
  "why_lint_max": 13
