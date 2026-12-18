@@ -1291,13 +1291,13 @@
  ],
  "POST /api/entities/me/preview-token|db-fails": [
   200,
-  "a3b15b833f4ce0b45d2552026401ba08dcdc11eabd6b4240fcace6be526fb5f4",
+  "minted",
   "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
   0
  ],
  "POST /api/entities/me/preview-token|nothing-found": [
   200,
-  "14ca18a5223f72a18410449e1486bcd39b006e249c03d47a563bfc6267d746c7",
+  "minted",
   "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
   0
  ],
@@ -1309,7 +1309,7 @@
  ],
  "POST /api/entities/me/preview-token|preview-token-owner": [
   200,
-  "328bed5184343535cf9b4f9e633b4960990f05a857171d09552050facceb6f5e",
+  "minted",
   "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
   0
  ],
@@ -1321,13 +1321,13 @@
  ],
  "POST /api/entities/me/preview-token|staff-asks": [
   200,
-  "f097623776d9f33b6d11652e788b805bf40a0600a42363b27dc0674d364e7faa",
+  "minted",
   "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
   0
  ],
  "POST /api/entities/me/preview-token|stranger-asks": [
   200,
-  "ce916292c61ef3779d9efc38d5c6dacc563be13c1a3b6d40f02040950f611b21",
+  "minted",
   "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
   0
  ],
@@ -1448,13 +1448,13 @@
  "POST /api/entities/register|register-email-held-by-a-party": [
   200,
   "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
-  "1177cf51fa248a70389a54174d79cb6c5313a7b1001c3249b3f2c939ddc1f684",
+  "79c198c861ecb9623d3b00fa42ff44fc90310679ca3b7aa473126d1a0f8be083",
   13
  ],
  "POST /api/entities/register|register-insert-fails": [
   500,
   "a1ecfa5c3a5a5b2f713b0b554198beb5deabc70bde7838bbf584bfde3e1d56f1",
-  "b1cd36d68fffded15fbfe0076bf3108e7319a64385c01b98f94d5799dc699ac3",
+  "b4ce668c380cb4e64f77d728b7f2d1f3a794b5458e017beb6567140eb63e78af",
   13
  ],
  "POST /api/entities/register|register-login-of-unknown": [
@@ -1466,13 +1466,13 @@
  "POST /api/entities/register|register-made": [
   200,
   "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
-  "57ec32cd90128891c86f8d522e3c266b6c2034f4f72e0d0403b8729c7d8f5304",
+  "d07438c671ee2394cb54c5b39ede288f5b494971339d210954741e584e44af9c",
   16
  ],
  "POST /api/entities/register|register-made-with-a-chosen-id": [
   200,
   "8acd9f105dc4f072b119e394277b3102a33e8ede03c7ce512d1fa4844f9effe6",
-  "5e3de4104b01667d877010b157034252da81fcbd31408f3c01a94beae80f8f07",
+  "1f8f4707564b3dc14770238b95eac2775984d568ed34e829dcf6cf05d1eec2e6",
   15
  ],
  "POST /api/entities/register|register-name-too-short": [
