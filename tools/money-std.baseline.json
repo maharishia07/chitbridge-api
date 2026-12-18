@@ -7,7 +7,6 @@
   "lib/assign-holds.js": 2,
   "lib/availability.js": 4,
   "lib/bank-pay-needs.js": 1,
-  "lib/bank-rec-signoff.js": 1,
   "lib/bank-status.js": 2,
   "lib/beckn-map.js": 1,
   "lib/bill-owed.js": 2,
@@ -30,7 +29,7 @@
   "lib/books-event-guard.js": 1,
   "lib/books-evidence.js": 2,
   "lib/books-grant.js": 1,
-  "lib/books-hooks.js": 37,
+  "lib/books-hooks.js": 11,
   "lib/books-keyed-sum.js": 1,
   "lib/books-ledger-lines.js": 2,
   "lib/books-line-tax-code.js": 2,
@@ -87,6 +86,7 @@
   "lib/measure.js": 5,
   "lib/money-words.js": 1,
   "lib/move-in-ledger.js": 1,
+  "lib/move-in-pay-links.js": 7,
   "lib/move-in-proof.js": 4,
   "lib/move-in.js": 5,
   "lib/network-view.js": 5,
@@ -316,7 +316,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 474,
+ "total": 454,
  "total_notmoney": 345,
  "total_copy": 766
 }
