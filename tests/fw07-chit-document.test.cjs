@@ -40,6 +40,7 @@ const STAYS = [
   ['an order that is no counter bill', entry('sale_bill'), chit('order', ME)],
   ['an entry of several chits', entry('sale_bill', { source_chit_ids: ['a', 'b'] }), chit('invoice', ME)],
   ['an expense on a general chit', entry('expense'), chit('expense', ME)],
+  ['a purchase bill on an invoice I issued myself (the directions are never crossed)', entry('purchase_bill'), chit('invoice', ME)],
   ['a receipt chit with no supplier bill', entry('purchase_bill'), chit('receipt', THEM)]
 ];
 WALK.forEach(([name, e, c]) => ok('held: ' + name, Document.isDocumentEntry(e, c, ME) === true));
@@ -53,6 +54,7 @@ const sql = Document.documentSql('je', 'ch');
 ok('sql: the held events are the JS list', Document.HELD_EVENTS.every((name) => sql.includes("'" + name + "'")) && Document.HELD_EVENTS.length === 2);
 ok('sql: built from folder-inventory docSql', sql.includes(require(path.join(API, 'lib', 'folder-inventory')).docSql('ch', 'ch')));
 ok('sql: reversed, reversal and several-chit exits', /reverses_entry_id IS NULL/.test(sql) && /rv\.reverses_entry_id = je\.entry_id/.test(sql) && /source_chit_ids/.test(sql));
+ok('sql: a sale bill takes the issued side, a purchase bill the received side', /event_type = 'sale_bill' AND/.test(sql) && /event_type = 'purchase_bill' AND/.test(sql));
 ok('sql: the own invoice is the chit-paid rule (invoice sent by the holder)', /purpose = 'invoice' AND ch\.sender_entity_id = ch\.entity_id/.test(sql));
 const src = fs.readFileSync(path.join(API, 'lib', 'books-evidence.js'), 'utf8');
 ok('the no-file count (kindsOf.none) leaves a held document out', /none: `[^`]*AND NOT \$\{DOC_HELD\}`/.test(src) && src.includes("require('./chit-document').documentSql('je', 'ch')"));
