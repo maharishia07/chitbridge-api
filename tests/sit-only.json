@@ -7,6 +7,27 @@
    "run": "on a booked SIT box, a throwaway database: DATABASE_URL=postgres://cb_app:...@<host>/<throwaway db> ADMIN_DATABASE_URL=postgres://postgres:...@<same host>/<same db> node tests/bank-signoff-net-before.realstack.cjs (its twin tests/bank-signoff-net.realstack.cjs, schema after, runs in CI)",
    "owner": "cb-finance",
    "row": "BNK-new-4"
+  },
+  {
+   "file": "books-paged-rest.realstack.cjs",
+   "reason": "passes 5 of 5 on a box (sit-au 18 Dec, own database cut from the template) but fails in the shared CI database with 409 ALREADY_RECORDED on its first keyed entry (PR #1935 CI run 50215536757); it is state-dependent on what the files before it left in cb_s41, so it needs its own database; NOT a product pass. Owner to isolate it (a database per file) and then move it into ci.yml",
+   "run": "tools: sh toolset/sit-realstack.sh <box> <list> --lane <lane> (a fresh database per file), or against a fresh local database",
+   "owner": "cb-finance",
+   "row": "ACC-316 · ACC-291"
+  },
+  {
+   "file": "books-paged-reads.realstack.cjs",
+   "reason": "passes 5 of 5 on a box (sit-au 18 Dec, own database cut from the template) but fails in the shared CI database with 409 ALREADY_RECORDED on its first keyed entry (PB-1, same run); it is state-dependent on what the files before it left in cb_s41, so it needs its own database; NOT a product pass. Owner to isolate it (a database per file) and then move it into ci.yml",
+   "run": "sh toolset/sit-realstack.sh <box> <list> --lane <lane>",
+   "owner": "cb-finance",
+   "row": "ACC-176"
+  },
+  {
+   "file": "bank-signoff-net.realstack.cjs",
+   "reason": "passes 5 of 5 on a box (sit-au 18 Dec, own database cut from the template) but fails in the shared CI database with 409 ALREADY_RECORDED on its first keyed entry (post c1, same run); it is state-dependent on what the files before it left in cb_s41, so it needs its own database; NOT a product pass. Owner to isolate it (a database per file) and then move it into ci.yml",
+   "run": "sh toolset/sit-realstack.sh <box> <list> --lane <lane>; ADMIN_DATABASE_URL and NET_SCHEMA=after|before as its header says",
+   "owner": "cb-finance",
+   "row": "BNK-new-4"
   }
  ]
 }
