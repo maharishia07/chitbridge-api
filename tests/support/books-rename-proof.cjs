@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * tools/books-rename-proof.cjs — proves the alias renames of routes/books.js are mechanical: apply the rename map to develop's routes/books.js and compare each route chunk with the head's
+ * tests/support/books-rename-proof.cjs — proves the alias renames of routes/books.js are mechanical: apply the rename map to develop's routes/books.js and compare each route chunk with the head's
  *
  * OWNS      RENAMES (the map: the module aliases B S T MI PR RC P FXR and the param h → their readable names) · the scope-aware rename · the per-route comparison
- * CALLED BY a human (cb-api, when re-signing the routes of the readability split) · node tools/books-rename-proof.cjs [--base origin/develop]
+ * CALLED BY a human (cb-api, when re-signing the routes of the readability split) · run this file with node [--base origin/develop]
  * FLOW      git show <base>:routes/books.js ──▶ rename every binding of the mapped names (scope aware, never a comment or a string) ──▶ split both files at each `router.<verb>(` ──▶ equal chunk = a pure rename, so the route's handler text is develop's byte for byte ; unequal = read by hand
  * Prints the map, then the routes whose chunk is equal (a pure rename) and those that differ (the lifted handlers and the helpers placed beside them), and exits 1 if a route chunk is missing.
  */
@@ -50,7 +50,7 @@ function chunksOf(source) {
 
 function main() {
   const base = process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'origin/develop';
-  const root = path.join(__dirname, '..');
+  const root = path.join(__dirname, '..', '..');
   const before = execFileSync('git', ['show', base + ':routes/books.js'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, windowsHide: true });
   const now = fs.readFileSync(path.join(root, 'routes', 'books.js'), 'utf8');
   const was = chunksOf(renamed(before, RENAMES));
