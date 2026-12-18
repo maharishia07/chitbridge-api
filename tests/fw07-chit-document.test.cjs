@@ -53,7 +53,7 @@ ok('refused: a bill sent by another shop on a sale_bill entry is not my own invo
 const sql = Document.documentSql('je', 'ch');
 ok('sql: the held events are the JS list', Document.HELD_EVENTS.every((name) => sql.includes("'" + name + "'")) && Document.HELD_EVENTS.length === 2);
 ok('sql: built from folder-inventory docSql', sql.includes(require(path.join(API, 'lib', 'folder-inventory')).docSql('ch', 'ch')));
-ok('sql: reversed, reversal and several-chit exits', /reverses_entry_id IS NULL/.test(sql) && /rv\.reverses_entry_id = je\.entry_id/.test(sql) && /source_chit_ids/.test(sql));
+ok('sql: reversed, reversal and several-chit exits', /reverses_entry_id IS NULL/.test(sql) && /je\.entry_id = rv\.reverses_entry_id/.test(sql) && /source_chit_ids/.test(sql));
 ok('sql: a sale bill takes the issued side, a purchase bill the received side', /event_type = 'sale_bill' AND/.test(sql) && /event_type = 'purchase_bill' AND/.test(sql));
 ok('sql: the own invoice is the chit-paid rule (invoice sent by the holder)', /purpose = 'invoice' AND ch\.sender_entity_id = ch\.entity_id/.test(sql));
 const src = fs.readFileSync(path.join(API, 'lib', 'books-evidence.js'), 'utf8');
