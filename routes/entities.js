@@ -1201,7 +1201,7 @@ router.get('/mis', auth, ...checked('GET /mis'), async (req, res) => {
     const gate = entitiesMis.gateOf(auth.entityOf(req));
     if (gate === 'no-root') return problem(req, res, { status: 404, ...contract.words.misNoRoot() });
     if (gate === 'not-root') return problem(req, res, { status: 403, ...contract.words.misNotRoot() });
-    res.json(await entitiesMis.buildReport(req.query, req.id));
+    res.json(await entitiesMis.buildReport({ ...req.query, limit: require('../lib/page-limit').limitOf(Number(req.query.limit) || 100, 100, 500) }, req.id)); /* clamped here, where the register reads the cap; the report clamps the same value again (no change) */
   } catch (err) {
     problem(req, res, failed(err, req, 'Could not build the report'));
   }
