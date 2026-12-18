@@ -77,4 +77,4 @@ const boxOf = (labels, code) => Number(labels[code].minor);
     assert.deepStrictEqual(await rolesOfDoc([bills[0]], [line('ea', '1100', 100000, 0), line('ea', '4001', 0, 100000)]), ['debtors', '4001']);
   });
   console.log(pass + ' passed');
-})().catch((error) => { console.error(error); process.exit(1); });
+})().catch((error) => { console.error(error); process.exitCode = 1; });
