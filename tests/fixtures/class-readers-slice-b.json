@@ -1,6 +1,7 @@
 {
  "lib/bank-answers.js": 1,
  "lib/books-engines.js": 3,
+ "lib/move-in-assumed-links.js": 3,
  "lib/books-pl-class.js": 1,
  "lib/books-practice.js": 4,
  "lib/books-store-movedin.js": 1,

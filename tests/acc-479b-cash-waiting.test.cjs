@@ -45,7 +45,7 @@ const payments = [
 /** the one handle the reader asks: each statement answered by the table it reads (the SQL itself is proved on a SIT box, not here) */
 const handleOf = (paymentRows) => ({
   query: async (sql) => {
-    if (/p\.ref_kind = 'on_account'/.test(sql)) return { rows: paymentRows };
+    if (/p\.ref_kind IN \('on_account', 'advance'\)/.test(sql)) return { rows: paymentRows };
     if (/FROM party_item b JOIN journal_entry/.test(sql)) return { rows: bills };
     if (/a\.ref_kind = 'allocation'/.test(sql)) return { rows: [] };
     if (/FROM journal_line l JOIN ledger_account/.test(sql)) return { rows: lines };
@@ -109,7 +109,7 @@ const postedMoney = () => lines.filter((l) => !['1300', '2100'].includes(l.code)
     assert.strictEqual(notes.length, 2);
     assert.ok(/received from/.test(notes[0]) && /paid to/.test(notes[1]) && notes.every((note) => /not matched to an invoice/.test(note)));
     const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-return-tax-basis.js'), 'utf8');
-    assert.ok(/p\.ref_kind = 'on_account'/.test(source), 'the reader takes the on_account payments of a move-in');
+    assert.ok(/p\.ref_kind IN \('on_account', 'advance'\)/.test(source), 'the reader takes the on_account payments of a move-in');
   });
 
   console.log(pass + ' passed');

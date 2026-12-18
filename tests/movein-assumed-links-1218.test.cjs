@@ -40,7 +40,7 @@ eq([plan.payments, plan.onAccount.map((row) => [row.ref, row.minor]), plan.rever
 eq(plan.links.some((link) => link.credit_ref === 'P1'), false, 'the reversed receipt P1 leaves no link (else G1 counts it twice)');
 eq(plan.settled.map((row) => [row.credit_ref, row.against_ref, row.amount_minor, row.rule]), [['P1', 'U1', 60000, 'u']], 'the reversed receipt is set against the entry that reversed it, so no note says it waits for an invoice');
 eq(plan.links.filter((link) => link.credit_ref === 'R1' || link.credit_ref === 'R2').reduce((sum, link) => sum + link.amount_minor, 0), 60000, 'linked amounts add to the receipts (200.00 + 400.00), integer cents');
-eq(Assumed.planAssumed([]).links, [], 'nothing to do');
+eq(Assumed.planAssumed([], 'AUD').links, [], 'nothing to do');
 
 /* a receipt entered, reversed and entered again ON THE SAME DAY (xero3 2026-03-10, 8,103.48): read in the order the books were written, the second one links; read receipts-before-reversals it would not */
 const sameDay = Assumed.planAssumed([ev('inv', 'S', 'S1', '2026-03-01', 810348), ev('pay', 'S', 'SP1', '2026-03-10', 810348), ev('unpay', 'S', 'SU1', '2026-03-10', 810348), ev('pay', 'S', 'SP2', '2026-03-10', 810348)], 'AUD');
@@ -68,7 +68,7 @@ eq(Ledger.receiptOf([{ role: 'debtors', party_id: 'A', cr_minor: 100, dr_minor: 
 /* the same links read by the pack's cash basis (one calculation, not here): GST released by what was paid; nothing without the links */
 const sale = (ref, date, net, gst) => ({ ref, kind: 'sale', date, lines: [{ role: 'sales', cr_minor: net, dr_minor: 0 }, { role: 'gst_collected', cr_minor: gst, dr_minor: 0 }, { role: 'debtors', dr_minor: net + gst, cr_minor: 0 }] });
 const docs = [sale('I1', '2026-08-03', 100000, 10000), sale('I2', '2026-08-10', 200000, 20000)];
-const asLinks = Assumed.planAssumed([ev('inv', 'A', 'I1', '2026-08-03', 110000), ev('inv', 'A', 'I2', '2026-08-10', 220000), ev('pay', 'A', 'R1', '2026-08-20', 110000), ev('pay', 'A', 'R2', '2026-09-05', 100000)]);
+const asLinks = Assumed.planAssumed([ev('inv', 'A', 'I1', '2026-08-03', 110000), ev('inv', 'A', 'I2', '2026-08-10', 220000), ev('pay', 'A', 'R1', '2026-08-20', 110000), ev('pay', 'A', 'R2', '2026-09-05', 100000)], 'AUD');
 eq(asLinks.links.map((link) => [link.against_ref, link.amount_minor, link.rule]), [['I1', 110000, 'a'], ['I2', 100000, 'c']], 'a whole invoice (a), then half of the next (c)');
 const boxes = (allocations) => {
   const timeline = [{ from: '1900-01-01', basis: 'cash' }];
