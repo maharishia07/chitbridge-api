@@ -109,7 +109,7 @@ const postedMoney = () => lines.filter((l) => !['1300', '2100'].includes(l.code)
     assert.strictEqual(notes.length, 2);
     assert.ok(/received from/.test(notes[0]) && /paid to/.test(notes[1]) && notes.every((note) => /not matched to an invoice/.test(note)));
     const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-return-tax-basis.js'), 'utf8');
-    assert.ok(/p\.ref_kind IN \('on_account', 'advance'\)/.test(source), 'the reader takes the on_account payments of a move-in');
+    assert.ok(/p\.ref_kind = 'on_account' AND p\.kind IS DISTINCT FROM 'credit_note'/.test(source), 'the reader takes the on_account payments of a move-in, not its credit notes');
   });
 
   console.log(pass + ' passed');
