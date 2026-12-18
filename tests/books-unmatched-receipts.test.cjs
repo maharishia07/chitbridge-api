@@ -33,6 +33,10 @@ const rows = [
 const sum = Un.summaryOf(rows, 'AUD');
 eq([sum.count, sum.minor, sum.other], [3, 46000, 1], 'three AUD receipts 460.00; a payment made is not an exception; one NZD receipt is counted aside');
 eq(sum.by_kind, { unapplied: { count: 1, minor: 11000 }, over_open: { count: 1, minor: 30000 }, no_payer: { count: 1, minor: 5000 } }, 'by kind');
+eq(sum.currency, 'AUD', 'the summary carries its currency (the To do words read it)');
+/* the #1939 sentence's set: only receipts the planner left on account, whatever their kind; a live-entered one the planner never saw is not in it */
+eq(Un.plannedSummary([{ ref: 'R1', currency: 'AUD', open_minor: 11000, kind: 'unapplied', planned: true }, { ref: 'R2', currency: 'AUD', open_minor: 30000, kind: 'over_open', planned: true }, { ref: 'R3', currency: 'AUD', open_minor: 5000, kind: 'unapplied', planned: false }], 'AUD'), { count: 2, minor: 41000 }, 'planned receipts only: 110.00 + 300.00');
+eq(Un.plannedSummary([{ ref: 'R3', currency: 'AUD', open_minor: 5000, kind: 'unapplied', planned: false }], 'AUD'), null, 'none planned, no sentence');
 eq(Un.summaryOf([{ ref: 'P1', currency: 'AUD', open_minor: 1, kind: null, side: 'payable' }], 'AUD'), null, 'nothing owed to us unmatched: no summary, so no To do row');
 
 /* the To do sentence, singular and plural, money with its currency */
