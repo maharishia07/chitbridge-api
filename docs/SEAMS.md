@@ -9,13 +9,13 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 284 | `rows` | `crm-rows.js` | still in them: |
+| 285 | `rows` | `crm-rows.js` | still in them: |
 | 271 | `list` | `amend.js` | list(entity_id, chit_id) — |
-| 254 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
+| 255 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 237 | `words` | `variant.browser.js` |  |
 | 197 | `answer` | `availability.js` | from March; then nearest. |
 | 177 | `item` | `bank-band.js` |  |
-| 176 | `money` | `bill-privacy.js` | the api's line money: |
+| 177 | `money` | `bill-privacy.js` | the api's line money: |
 | 175 | `withEntity` | `books-hooks.js` |  |
 | 160 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
@@ -45,7 +45,7 @@ of file each thing is; this says what already does the job.
 | 95 | `items` | `books-store.js` | PERF1: |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 93 | `host` | `cap-books-where.js` | the report's own body |
-| 92 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
+| 93 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
@@ -89,8 +89,8 @@ of file each thing is; this says what already does the job.
 | 61 | `entries` | `books-store.js` |  |
 | 61 | `rules` | `docnumber.js` | the rule set for a country — |
 | 60 | `counts` | `capabilities.js` | what the PUBLIC /health shows: |
+| 59 | `mine` | `crm.js` | `opt.removedOk`: |
 | 58 | `once` | `page-more.js` | var options = opt ·· {}, key = rowsKey ·· 'rows', idKey = options.idKey ·· 'id'; |
-| 58 | `mine` | `crm.js` | `opt.removedOk`: |
 | 57 | `closeModal` | `app.html` |  |
 | 57 | `sentence` | `one-person.js` |  |
 | 57 | `shell` | `pick.js` |  |
@@ -116,13 +116,13 @@ of file each thing is; this says what already does the job.
 | 48 | `flags` | `cmdb.js` | the flags a record raises about itself — |
 | 47 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 47 | `guard` | `amend.js` | would disturb what has gone out. |
+| 47 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 47 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 47 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 46 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 46 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
 | 46 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |
 | 46 | `card` | `shell.js` | one tile of the home grid: |
-| 46 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 46 | `field` | `finance-terms.js` | one number field, or null (= not set); throws a shopkeeper sentence |
 | 44 | `next` | `cap-stock.js` | the next level: |
 | 44 | `group` | `cart.js` | A heading's control adds ONE of each — |
@@ -204,8 +204,8 @@ of file each thing is; this says what already does the job.
 | 31 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 31 | `dialog` | `ui.js` | ui.dialog({ mount, title · titleText, titleId, titleTestid, subText, subClass, subId, footId, pop, testid, bod |
 | 31 | `textOf` | `bank-statement-file.js` | the file's text: |
+| 31 | `receipt` | `books-events-batch.js` | the receipt: |
 | 30 | `pick` | `assign-bar.js` | open the person popover (ui.dialog, the library popup) → done({ id·null, note }) on a press; nothing when it i |
 | 30 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 30 | `cblog` | `core.js` | const __cblog = []; |
 | 30 | `slot` | `one-person.js` |  |
-| 30 | `current` | `assign.js` | to "no line assignment on this chit" rather than erroring — |
