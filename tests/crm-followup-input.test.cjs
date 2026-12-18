@@ -1,3 +1,4 @@
+// @guard
 /**
  * tests/crm-followup-input.test.cjs — the pure steps of lib/crm-followup-input.js (split out of lib/crm-followups.js, 19 Dec 2026). No database, no network.
  *
