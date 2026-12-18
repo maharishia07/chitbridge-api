@@ -1,12 +1,11 @@
 /**
- * books-bank-customer-sale-return.test.cjs — a SALE from a bank line (kind bank_customer_sale, FIN-175 slice 1b) is COUNTED by the return builders: GSTR-1 and GSTR-3B 3.1(a) carry it once (cb-critic change 1; cb-accounting owns lib/offrail-itc.js TYPED_OUTPUT and lib/typed-sales.js).
- * The real tax-copy / offrail-itc / typed-sales / tax-lines / gst-returns on a stubbed db (as in-new5-typed-sales-counted): the ONE statement answers the typed rows, the buyer and place lookups answer from stubs.
+ * books-bank-customer-sale-return.test.cjs — a SALE from a bank line (kind bank_customer_sale, FIN-175 slice 1b) in GSTR-1 and GSTR-3B (cb-accounting owns lib/offrail-itc.js TYPED_OUTPUT and lib/typed-sales.js).
+ * cb-country 19 Dec (law by recall; rule 46 / 59 / s.12-13 NOT read at source: needs a hand read): a tax invoice is expected per supply, so a bank sale with no invoice number of ours is NOT counted from the books entry alone: it is NAMED with the raise-the-invoice words (ATHI-DECISIONS 12: unmatched money is an exception with a reminder). Once it carries an invoice number it counts.
+ * The real tax-copy / offrail-itc / typed-sales / tax-lines / gst-returns on a stubbed db (as in-new5-typed-sales-counted).
  * HAND FIGURES (December 2026, shop in state 29, INR 1,000.00 at 18% included = sales 847.46 + tax 152.54):
- *   intra  (buyer with no number, state 29): taxable 847.46, CGST 76.27, SGST 76.27 -> GSTR-1 B2CS pos 29 rate 18 · 3B 3.1(a) 847.46 / 76.27 / 76.27
- *   inter  (place of supply 27 tagged on the entry): taxable 847.46, IGST 152.54 -> GSTR-1 B2CS pos 27 · 3B 3.1(a) igst 152.54
- *   a buyer WITH a tax number has no invoice number of ours: the sale is NAMED (never filed as B2CS), refused from the count in words
- *   no place tag on an IGST sale: NAMED, never guessed · no number is needed for the others (a bank receipt is no issued invoice)
- * Run: node tests/books-bank-customer-sale-return.test.cjs
+ *   no invoice number (intra or inter): NOT counted, 3.1(a) stays 0, NAMED: the notice holds CGST 76.27 + SGST 76.27 (intra) or IGST 152.54 (inter) and says it has no invoice number
+ *   with an invoice number INV-9 (intra, buyer no GSTIN): counted once: taxable 847.46, CGST 76.27, SGST 76.27 -> GSTR-1 B2CS pos 29 rate 18 · 3B 3.1(a) 847.46 / 76.27 / 76.27
+ *   with a number (inter, place 27 tagged): counted, IGST 152.54 · with a GSTIN buyer and a number: B2B under the buyer's number
  * CARD      14-accounting/gst-returns
  * UNIT      lib/offrail-itc.js (monthFor, TYPED_OUTPUT) · lib/typed-sales.js · lib/tax-lines.js · lib/books-bank-sale.js
  * MIN unit-per-rule
@@ -47,28 +46,33 @@ const TAXIDS = [{ party_id: P_GSTIN, scheme: 'GSTIN', value: BUYER_GSTIN }];
 const ledgerOf = async (rows, opts) => { const tc = loadWith(rows, Object.assign({ parties: PARTIES, taxIds: TAXIDS }, opts)); return tc.ledgerFor(SHOP, DEC); };
 
 (async () => {
-  console.log('\n== FIN-175: a sale from a bank line is in GSTR-1 and GSTR-3B ==\n');
+  console.log('\n== FIN-175: a sale from a bank line in GSTR-1 and GSTR-3B ==\n');
   const T = require(path.join(API, 'lib', 'tax-lines'));
 
-  const a = await ledgerOf(intra('b1'));
+  const un = await ledgerOf(intra('b0'));
+  ok('intra, no invoice number: NOT counted (3.1(a) stays 0) and NAMED with CGST 76.27 + SGST 76.27 and the no-number words', un.ledger.output.taxable === 0 && un.ledger.typed_not_in_return && un.ledger.typed_not_in_return.entries === 1 && un.ledger.typed_not_in_return.no_number_entries === 1 && un.ledger.typed_not_in_return.tax_minor.cgst === 7627 && un.ledger.typed_not_in_return.tax_minor.sgst === 7627, JSON.stringify(un.ledger.typed_not_in_return));
+  const unInter = await ledgerOf(inter('b00'), { tags: [{ entry: 'b00', state: '27' }] });
+  ok('inter, no invoice number: NAMED with IGST 152.54, not counted', unInter.ledger.output.igst === 0 && unInter.ledger.typed_not_in_return && unInter.ledger.typed_not_in_return.tax_minor.igst === 15254, JSON.stringify(unInter.ledger.typed_not_in_return));
+
+  const a = await ledgerOf(intra('b1', { doc_ref: 'INV-9' }));
   const g1 = T.gstr1(a.ledger, a.me, a.bounds.period), g3 = T.gstr3b(a.ledger, a.me, a.bounds.period), out = a.ledger.output, cs = g1.b2cs || [];
-  ok('intra: the ledger output is taxable 847.46, CGST 76.27, SGST 76.27 (hand figures)', out.taxable === 847.46 && out.cgst === 76.27 && out.sgst === 76.27 && out.igst === 0, JSON.stringify(out));
-  ok('intra: GSTR-1 B2CS at place 29, rate 18, taxable 847.46, CGST 76.27', cs.length === 1 && cs[0].pos === '29' && cs[0].rt === 18 && cs[0].txval === 847.46 && cs[0].camt === 76.27, JSON.stringify(g1.b2cs));
+  ok('intra with INV-9: the ledger output is taxable 847.46, CGST 76.27, SGST 76.27 (hand figures)', out.taxable === 847.46 && out.cgst === 76.27 && out.sgst === 76.27 && out.igst === 0, JSON.stringify(out));
+  ok('intra with INV-9: GSTR-1 B2CS at place 29, rate 18, taxable 847.46, CGST 76.27', cs.length === 1 && cs[0].pos === '29' && cs[0].rt === 18 && cs[0].txval === 847.46 && cs[0].camt === 76.27, JSON.stringify(g1.b2cs));
   const sup = g3.sup_details.osup_det;
-  ok('intra: GSTR-3B 3.1(a) carries 847.46 / CGST 76.27 / SGST 76.27, once', sup.txval === 847.46 && sup.camt === 76.27 && sup.samt === 76.27, JSON.stringify(sup));
-  ok('intra: nothing is left out (the notice key is absent)', !('typed_not_in_return' in a.ledger) && a.ledger.typed_in_return && a.ledger.typed_in_return.entries === 1, JSON.stringify(a.ledger.typed_in_return));
+  ok('intra with INV-9: GSTR-3B 3.1(a) carries 847.46 / CGST 76.27 / SGST 76.27, once', sup.txval === 847.46 && sup.camt === 76.27 && sup.samt === 76.27, JSON.stringify(sup));
+  ok('intra with INV-9: nothing is left out', !('typed_not_in_return' in a.ledger) && a.ledger.typed_in_return && a.ledger.typed_in_return.entries === 1, JSON.stringify(a.ledger.typed_in_return));
 
-  const b = await ledgerOf(inter('b2'), { tags: [{ entry: 'b2', state: '27' }] });
+  const b = await ledgerOf(inter('b2', { doc_ref: 'INV-10' }), { tags: [{ entry: 'b2', state: '27' }] });
   const h1 = T.gstr1(b.ledger, b.me, b.bounds.period), h3 = T.gstr3b(b.ledger, b.me, b.bounds.period), cs2 = h1.b2cs || [];
-  ok('inter: the ledger output is taxable 847.46, IGST 152.54 and no CGST or SGST', b.ledger.output.taxable === 847.46 && b.ledger.output.igst === 152.54 && b.ledger.output.cgst === 0, JSON.stringify(b.ledger.output));
-  ok('inter: GSTR-1 B2CS at place 27, taxable 847.46, IGST 152.54', cs2.length === 1 && cs2[0].pos === '27' && cs2[0].txval === 847.46 && cs2[0].iamt === 152.54, JSON.stringify(h1.b2cs));
-  ok('inter: GSTR-3B 3.1(a) igst 152.54, taxable 847.46', h3.sup_details.osup_det.iamt === 152.54 && h3.sup_details.osup_det.txval === 847.46, JSON.stringify(h3.sup_details.osup_det));
+  ok('inter with a number: taxable 847.46, IGST 152.54, no CGST or SGST', b.ledger.output.taxable === 847.46 && b.ledger.output.igst === 152.54 && b.ledger.output.cgst === 0, JSON.stringify(b.ledger.output));
+  ok('inter with a number: GSTR-1 B2CS place 27, IGST 152.54; GSTR-3B 3.1(a) igst 152.54', cs2.length === 1 && cs2[0].pos === '27' && cs2[0].iamt === 152.54 && h3.sup_details.osup_det.iamt === 152.54, JSON.stringify([h1.b2cs, h3.sup_details.osup_det]));
 
-  const noPlace = await ledgerOf(inter('b3'));
-  ok('an IGST sale with no place tag is NAMED, never guessed: 3.1(a) stays 0', noPlace.ledger.output.igst === 0 && noPlace.ledger.typed_not_in_return && noPlace.ledger.typed_not_in_return.entries === 1 && !('typed_in_return' in noPlace.ledger), JSON.stringify(noPlace.ledger.typed_not_in_return));
+  const noPlace = await ledgerOf(inter('b3', { doc_ref: 'INV-11' }));
+  ok('an IGST sale with a number but no place tag is NAMED, never guessed', noPlace.ledger.output.igst === 0 && noPlace.ledger.typed_not_in_return && noPlace.ledger.typed_not_in_return.entries === 1, JSON.stringify(noPlace.ledger.typed_not_in_return));
 
-  const withNumber = await ledgerOf(intra('b4', { party_id: P_GSTIN }));
-  ok('a sale to a buyer WITH a tax number has no invoice number of ours: NAMED, refused from the count, never filed as B2CS', withNumber.ledger.output.taxable === 0 && withNumber.ledger.typed_not_in_return && withNumber.ledger.typed_not_in_return.entries === 1 && !(withNumber.ledger.b2cs || []).length, JSON.stringify(withNumber.ledger.typed_not_in_return));
+  const gstin = await ledgerOf(intra('b4', { party_id: P_GSTIN, doc_ref: 'INV-12' }));
+  const k1 = T.gstr1(gstin.ledger, gstin.me, gstin.bounds.period);
+  ok('a GSTIN buyer with a number is B2B under the buyer\'s number', (k1.b2b || []).length === 1 && k1.b2b[0].ctin === BUYER_GSTIN, JSON.stringify(k1.b2b));
 
   const itc = require(path.join(API, 'lib', 'offrail-itc'));
   ok('TYPED_OUTPUT reads source refs of this kind and not a made-up one', new RegExp(itc.TYPED_OUTPUT).test('ev:bank_customer_sale:X') && !new RegExp(itc.TYPED_OUTPUT).test('ev:bank_customer_salex:X'), itc.TYPED_OUTPUT);
