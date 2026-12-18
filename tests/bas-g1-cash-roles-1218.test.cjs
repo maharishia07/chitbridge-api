@@ -73,8 +73,65 @@ const boxOf = (labels, code) => Number(labels[code].minor);
     const roles = await rolesOfDoc([purchase], [line('eb2', '5001', 100000, 0), line('eb2', '2200', 10000, 0), line('eb2', '2100', 0, 110000)]);
     assert.ok(!roles.includes('sales_taxed_other'));
   });
-  await ok('an entry with no output tax line is not re-roled: the accrual return does not read it as taxed income either', async () => {
-    assert.deepStrictEqual(await rolesOfDoc([bills[0]], [line('ea', '1100', 100000, 0), line('ea', '4001', 0, 100000)]), ['debtors', '4001']);
+  const codedLine = (entry, code, cr, taxCode) => Object.assign(line(entry, code, 0, cr), { tax_code: taxCode });
+  const freeBill = bill('INV-C', 'ec', { amount_minor: -100000 }), debtorLine = line('ec', '1100', 100000, 0);
+  const part = [{ doc: 'INV-C', payer: 'R2', item_id: 2, currency: 'AUD', amount_minor: 40000, day: '2026-07-20', payer_kind: 'payment', reversed: false }];
+  await ok('G1-ROLELESS-1219: an UNTAXED sale line on a ledger with no role, coded gst_free, is read as the accrual return reads it (sales_gst_free); its posted row leaves under the ledger code', async () => {
+    const inputs = await inputsOf([freeBill], [debtorLine, codedLine('ec', '4001', 100000, 'gst_free')], []);
+    assert.deepStrictEqual(inputs.documents[0].lines.map((one) => one.role), ['debtors', 'sales_gst_free']);
+    assert.deepStrictEqual(inputs.documents[0].posted.map((one) => one.role), ['4001']);
+  });
+  await ok('hand figures: a 100000 GST-free invoice on 4001 part paid 40000 -> G1 40000 and G3 40000 (1A 0); input-taxed -> G1 40000, G4 40000; unpaid adds 0; the old reading (the ledger code) gives G1 0', async () => {
+    const posted = [{ role: '4001', dr_minor: 0, cr_minor: 100000 }];
+    const inputs = await inputsOf([freeBill], [debtorLine, codedLine('ec', '4001', 100000, 'gst_free')], part);
+    const fixed = labelsOf(inputs, posted);
+    assert.deepStrictEqual(['G1', 'G3', '1A'].map((code) => boxOf(fixed, code)), [40000, 40000, 0]);
+    const inputTaxed = labelsOf(await inputsOf([freeBill], [debtorLine, codedLine('ec', '4001', 100000, 'input_taxed')], part), posted);
+    assert.deepStrictEqual(['G1', 'G4'].map((code) => boxOf(inputTaxed, code)), [40000, 40000]);
+    assert.strictEqual(boxOf(labelsOf(await inputsOf([freeBill], [debtorLine, codedLine('ec', '4001', 100000, 'gst_free')], []), posted), 'G1'), 0, 'nothing paid, nothing in G1');
+    const undone = (one) => (one.role === 'sales_gst_free' ? Object.assign({}, one, { role: one.code }) : one);
+    inputs.documents.forEach((doc) => { doc.lines = doc.lines.map(undone); });
+    assert.strictEqual(boxOf(labelsOf(inputs, posted), 'G1'), 0, 'unfixed: the paid GST-free sale never reaches G1');
+  });
+  await ok('an uncoded, BAS-excluded, out-of-scope or not-reported line stays out (held and asked on the accrual basis); a sales ledger, another role, a purchase and an opening document keep their own role', async () => {
+    const roleChart = ctx.chart.concat([{ code: '4200', role: 'interest_received', nature: 'income' }]);
+    const asked = (bills, lines) => CD.cashInputs(handleOf(bills, lines, []), 'e', { pack: au, chart: roleChart }, '2026-07-01', '2026-07-31');
+    const rolesOfAsked = async (bills, lines) => (await asked(bills, lines)).documents[0].lines.map((one) => one.role);
+    for (const code of [undefined, null, 'not_reported', 'bas_excluded', 'out_of_scope', 'taxable']) assert.deepStrictEqual(await rolesOfAsked([freeBill], [debtorLine, codedLine('ec', '4001', 100000, code)]), ['debtors', '4001'], 'tax code ' + code);
+    assert.deepStrictEqual(await rolesOfAsked([freeBill], [debtorLine, codedLine('ec', '4000', 100000, 'gst_free')]), ['debtors', 'sales']);
+    assert.deepStrictEqual(await rolesOfAsked([freeBill], [debtorLine, codedLine('ec', '4200', 100000, 'gst_free')]), ['debtors', 'interest_received']);
+    const opening = bill('OPEN', 'eo', { kind: 'opening_balance', amount_minor: -100000 });
+    assert.deepStrictEqual(await rolesOfAsked([opening], [line('eo', '1100', 100000, 0), codedLine('eo', '4001', 100000, 'gst_free')]), ['debtors', '4001']);
+    const purchase = bill('BILL', 'eb3', { side: 'payable', amount_minor: 100000 });
+    assert.deepStrictEqual(await rolesOfAsked([purchase], [line('eb3', '5001', 100000, 0), line('eb3', '2100', 0, 100000)]), ['5001', 'creditors']);
+  });
+  await ok('G1-ROLELESS-1219 decision 15: an UNCODED sale document on a ledger with no role is HELD as no_tax_line on the cash basis too (count and net carried), a coded or BAS-excluded one is not asked, a document with an input GST line is not read as no GST line at all', async () => {
+    const Store = require('../lib/books-store'), MovedIn = require('../lib/books-movedin-tax'), real = [Store.movedInLines, Store.postedPurchaseLines];
+    const L = (entry, code, role, nature, dr, cr, taxCode) => ({ entry_id: entry, code, name: code, role, nature, group_code: null, dr_minor: dr, cr_minor: cr, is_money: false, is_document: true, tax_rate: null, tax_code: taxCode || null });
+    const lines = [
+      L('U1', '1100', 'debtors', 'asset', 7000, 0), L('U1', '4001', null, 'income', 0, 7000),
+      L('U2', '1100', 'debtors', 'asset', 5000, 0), L('U2', '4001', null, 'income', 0, 5000, 'gst_free'),
+      L('U3', '1100', 'debtors', 'asset', 900, 0), L('U3', '4001', null, 'income', 0, 900, 'not_reported'),
+      L('U4', '1100', 'debtors', 'asset', 3300, 0), L('U4', '1250', 'gst_paid', 'asset', 300, 0), L('U4', '4001', null, 'income', 0, 3600, 'gst_free')
+    ];
+    const handle = { query: async () => ({ rows: [{ tax_registration: { asked: { basis: 'cash' } } }] }) };
+    Store.movedInLines = async () => lines; Store.postedPurchaseLines = async () => [];
+    try {
+      const out = await MovedIn.relabel(handle, 'shop', { pack: au, chart: [] }, '2026-07-01', '2026-07-31', []);
+      assert.deepStrictEqual([out.moved_in.no_tax_line.count, out.moved_in.no_tax_line.net_minor], [1, 7000], 'only U1 (no code) is asked: count 1, net 70.00');
+    } finally { Store.movedInLines = real[0]; Store.postedPurchaseLines = real[1]; }
+    const withInput = { pack: au, chart: ctx.chart.concat([{ code: '1250', role: 'gst_paid', nature: 'asset' }]) };
+    const read = await CD.cashInputs(handleOf([bill('D', 'U4', { amount_minor: -3600 })], lines.filter((one) => one.entry_id === 'U4'), []), 'e', withInput, '2026-07-01', '2026-07-31');
+    assert.deepStrictEqual(read.documents[0].lines.map((one) => one.role), ['debtors', 'gst_collected', '4001'], 'an input GST line beside a coded income line: not read as no GST line at all (the one gate, carriesTaxLine), the line keeps the ledger code');
+  });
+  await ok('DRIFT GUARD (cash = accrual): for every tax code the cash document role is the accrual return\'s own predicate books-movedin-tax.codedSaleRoleOf, and the accrual reader calls the same function', async () => {
+    const Accrual = require('../lib/books-movedin-tax'), fs = require('fs'), path = require('path');
+    for (const code of ['gst_free', 'input_taxed', 'not_reported', 'bas_excluded', 'out_of_scope', 'taxable', null]) {
+      const cash = (await rolesOfDoc([freeBill], [debtorLine, codedLine('ec', '4001', 100000, code)]))[1], accrual = Accrual.codedSaleRoleOf({ role: null, nature: 'income', tax_code: code });
+      assert.strictEqual(cash, accrual || '4001', 'tax code ' + code);
+    }
+    const tax = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-movedin-tax.js'), 'utf8'), docs = fs.readFileSync(path.join(__dirname, '..', 'lib', 'books-cash-docs.js'), 'utf8');
+    assert.ok(/putLineBack\(state, line, codedSaleRoleOf\(line\)\)/.test(tax) && /codedSaleRoleOf/.test(docs), 'both readers use the one predicate');
   });
   await ok('DRIFT GUARD: the accrual SQL (Store.taxedIncomeLines) and the cash reader (roleReaderOf) state the same predicate: income nature, role outside the sales set, entry carrying the output tax role, opening entries left out', async () => {
     const fs = require('fs'), path = require('path');
