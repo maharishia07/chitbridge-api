@@ -129,6 +129,7 @@ const REGISTERED = { country: 'AU', currency_code: 'AUD', gstn: '12345679016', t
   ok('unit: a tax figure on a plain expense passes this gate (the amount checks come later)', refusal({ input_tax_minor: 200 }, 'expense') === null);
 
   /* ── 18 Dec money-std: the tax-above-net compare goes through the books' money door; the edge is unchanged (hand-worked: net 2.00, tax 2.00 posts; tax 2.01 is refused, no entry) ── */
+  asShop(REGISTERED); /* the cases above ended on a US shop: back to the registered AU one */
   const edgeBefore = before();
   const equalTax = await q('POST', '/events', fee({ amount: 2, client_ref: 'bt-edge-eq', input_tax_minor: 200 }));
   ok('tax equal to the net (200 inside 2.00) posts (200)', equalTax.status === 200 && equalTax.body.ok, JSON.stringify(equalTax.body));
