@@ -1,0 +1,333 @@
+{
+ "shelf": [
+  {
+   "answer": {
+    "slabs": [
+     [
+      "IN-GST-18",
+      {
+       "id": "IN-GST-18",
+       "name": "GST 18",
+       "rate": 18,
+       "cess": 0,
+       "hsn": [],
+       "effective_from": null,
+       "label": "GST 18",
+       "scheme": "GST"
+      }
+     ]
+    ],
+    "categories": [
+     {
+      "definition_id": "cat-1",
+      "kind": "category",
+      "name": "Food",
+      "rules": {
+       "tax": "IN-GST-18"
+      }
+     }
+    ],
+    "face": {
+     "currency": "INR"
+    },
+    "zone": {
+     "country": "IN",
+     "timezone": "Asia/Kolkata"
+    },
+    "items": []
+   },
+   "sent": [
+    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT gstn, country, timezone FROM identities WHERE identit"
+   ]
+  },
+  {
+   "answer": {
+    "slabs": [
+     [
+      "IN-GST-18",
+      {
+       "id": "IN-GST-18",
+       "name": "GST 18",
+       "rate": 18,
+       "cess": 0,
+       "hsn": [],
+       "effective_from": null,
+       "label": "GST 18",
+       "scheme": "GST"
+      }
+     ]
+    ],
+    "categories": [
+     {
+      "definition_id": "cat-1",
+      "kind": "category",
+      "name": "Food",
+      "rules": {
+       "tax": "IN-GST-18"
+      }
+     }
+    ],
+    "face": {
+     "currency": "INR"
+    },
+    "zone": {
+     "country": "IN",
+     "timezone": "Asia/Kolkata"
+    },
+    "items": [
+     {
+      "item_id": "i1",
+      "item_data": {
+       "name": "Tea"
+      }
+     }
+    ]
+   },
+   "sent": [
+    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT gstn, country, timezone FROM identities WHERE identit",
+    "SELECT item_id, item_data FROM catalogue_items WHERE entity_"
+   ]
+  },
+  {
+   "answer": null,
+   "sent": [
+    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT gstn, country, timezone FROM identities WHERE identit"
+   ]
+  },
+  {
+   "answer": {
+    "slabs": [
+     [
+      "IN-GST-18",
+      {
+       "id": "IN-GST-18",
+       "name": "GST 18",
+       "rate": 18,
+       "cess": 0,
+       "hsn": [],
+       "effective_from": null,
+       "label": "GST 18",
+       "scheme": "GST"
+      }
+     ]
+    ],
+    "categories": [
+     {
+      "definition_id": "cat-1",
+      "kind": "category",
+      "name": "Food",
+      "rules": {
+       "tax": "IN-GST-18"
+      }
+     }
+    ],
+    "face": {
+     "currency": "INR"
+    },
+    "zone": {
+     "country": "US",
+     "timezone": "America/New_York"
+    },
+    "items": []
+   },
+   "sent": [
+    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT gstn, country, timezone FROM identities WHERE identit"
+   ]
+  },
+  {
+   "answer": null,
+   "sent": [
+    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT gstn, country, timezone FROM identities WHERE identit"
+   ]
+  },
+  {
+   "threw": {
+    "message": "The shop’s tax details could not be read, so this was not made. Nothing was saved. Try again in a moment.",
+    "code": "TAX_SHELF_UNREADABLE",
+    "status": 503,
+    "refused": true
+   },
+   "sent": [
+    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT gstn, country, timezone FROM identities WHERE identit"
+   ]
+  },
+  {
+   "answer": {
+    "slabs": [
+     [
+      "IN-GST-18",
+      {
+       "id": "IN-GST-18",
+       "name": "GST 18",
+       "rate": 18,
+       "cess": 0,
+       "hsn": [],
+       "effective_from": null,
+       "label": "GST 18",
+       "scheme": "GST"
+      }
+     ]
+    ],
+    "categories": [
+     {
+      "definition_id": "cat-1",
+      "kind": "category",
+      "name": "Food",
+      "rules": {
+       "tax": "IN-GST-18"
+      }
+     }
+    ],
+    "face": {},
+    "zone": {
+     "country": "IN",
+     "timezone": null
+    },
+    "items": []
+   },
+   "sent": [
+    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT gstn, country, timezone FROM identities WHERE identit"
+   ]
+  },
+  {
+   "answer": {
+    "slabs": [
+     [
+      "IN-GST-18",
+      {
+       "id": "IN-GST-18",
+       "name": "GST 18",
+       "rate": 18,
+       "cess": 0,
+       "hsn": [],
+       "effective_from": null,
+       "label": "GST 18",
+       "scheme": "GST"
+      }
+     ]
+    ],
+    "categories": [
+     {
+      "definition_id": "cat-1",
+      "kind": "category",
+      "name": "Food",
+      "rules": {
+       "tax": "IN-GST-18"
+      }
+     }
+    ],
+    "face": {
+     "currency": "INR"
+    },
+    "zone": {
+     "country": "IN",
+     "timezone": null
+    },
+    "items": []
+   },
+   "sent": [
+    "SELECT d.definition_id, d.kind, d.name, v.rules FROM definit",
+    "SELECT gstn, country, timezone FROM identities WHERE identit"
+   ]
+  },
+  {
+   "noEntity": null,
+   "noReaders": null
+  }
+ ],
+ "convert": [
+  {
+   "derived": true,
+   "reporting_currency": "INR",
+   "reported_total": 1926.1,
+   "as_of": "2026-12-01",
+   "source": "rbi",
+   "basis": "operator",
+   "lines": [
+    {
+     "from": "INR",
+     "original": 1000,
+     "rate": 1,
+     "chits": 2,
+     "reported": 1000
+    },
+    {
+     "from": "USD",
+     "original": 10.5,
+     "rate": 88.2,
+     "chits": 1,
+     "reported": 926.1
+    }
+   ],
+   "split": [
+    {
+     "currency": "INR",
+     "total": 1000,
+     "chits": 2
+    },
+    {
+     "currency": "USD",
+     "total": 10.5,
+     "chits": 1
+    }
+   ],
+   "excluded": null,
+   "caveat": "DERIVED — converted into INR at rates as of 2026-12-01 (rbi). Not a settled figure, and not what either party agreed. The per-currency split is authoritative."
+  },
+  {
+   "message": "A reporting currency is required to convert. Resolve it first, or show the split instead.",
+   "status": 422
+  },
+  {
+   "message": "A conversion needs the DATE its rates are from. A converted figure without one cannot be told apart from a settled one.",
+   "status": 422
+  },
+  {
+   "message": "A conversion needs the SOURCE of its rates. Rates belong to a dated feed, not to code.",
+   "status": 422
+  },
+  {
+   "message": "No rate for USD into INR. A partial conversion is a wrong total that looks complete — showing the split is the correct answer here.",
+   "status": 422,
+   "missing": [
+    "USD"
+   ]
+  },
+  {
+   "message": "Rate for USD must be greater than zero.",
+   "status": 422
+  },
+  {
+   "message": "Rate for EUR must be greater than zero.",
+   "status": 422
+  },
+  {
+   "derived": true,
+   "reporting_currency": "AUD",
+   "reported_total": 0,
+   "as_of": "2026-12-01",
+   "source": "x",
+   "basis": null,
+   "lines": [],
+   "split": [],
+   "excluded": null,
+   "caveat": "DERIVED — converted into AUD at rates as of 2026-12-01 (x). Not a settled figure, and not what either party agreed. The per-currency split is authoritative."
+  },
+  {
+   "message": "A reporting currency is required to convert. Resolve it first, or show the split instead.",
+   "status": 422
+  }
+ ],
+ "network": [
+  null,
+  null,
+  null
+ ]
+}
