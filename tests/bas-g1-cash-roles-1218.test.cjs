@@ -32,7 +32,7 @@ const ctx = { pack: au, chart };
 const inputsOf = async (bills, lines, allocs) => CD.cashInputs(handleOf(bills, lines, allocs), 'e', ctx, '2026-07-01', '2026-07-31');
 const rolesOfDoc = async (bills, lines) => (await inputsOf(bills, lines, [])).documents[0].lines.map((one) => one.role);
 /** the accrual rows of the month as the return builds them: taxed income of a non-sales ledger as sales_taxed_other, the GST, plus any direct sale */
-const accrualRows = (extra) => [{ role: 'sales_taxed_other', dr_minor: 0, cr_minor: 330000 }, { role: 'gst_collected', dr_minor: 0, cr_minor: 33000 }].concat(extra || []);
+const accrualRows = (extra) => [{ role: 'sales_taxed_other', dr_minor: 0, cr_minor: 300000 }, { role: 'gst_collected', dr_minor: 0, cr_minor: 30000 }].concat(extra || []);
 const labelsOf = (inputs, accrual) => {
   const read = au.returns.basis.read(accrual, { start: '2026-07-01', end: '2026-07-31', timeline, documents: inputs.documents, allocations: inputs.allocations });
   assert.strictEqual(read.ok, true);
@@ -59,11 +59,11 @@ const boxOf = (labels, code) => Number(labels[code].minor);
     assert.strictEqual(boxOf(direct, 'G1'), 88000);
     assert.strictEqual(boxOf(direct, '1A'), 8000);
   });
-  await ok('the old reading (the ledger CODE as the role) gives G1 338000 against the hand 55000, so this test fails when the fix is undone', async () => {
+  await ok('the old reading (the ledger CODE as the role) gives G1 305000 against the hand 55000, so this test fails when the fix is undone', async () => {
     const inputs = await inputsOf(bills, lines, allocs);
     const undone = (one) => (one.role === 'sales_taxed_other' ? Object.assign({}, one, { role: one.code }) : one);
     inputs.documents.forEach((doc) => { doc.lines = doc.lines.map(undone); doc.posted = doc.posted.map(undone); });
-    assert.strictEqual(boxOf(labelsOf(inputs, accrualRows()), 'G1'), 338000, 'unfixed: the whole invoiced income 330000 stays, plus the net GST 8000');
+    assert.strictEqual(boxOf(labelsOf(inputs, accrualRows()), 'G1'), 305000, 'unfixed: the whole invoiced income 300000 stays, plus the net GST 5000');
   });
   await ok('a sales-role ledger and a purchase document keep their own roles; an opening document is not re-roled (it is in no accrual row)', async () => {
     assert.deepStrictEqual(await rolesOfDoc([bills[0]], [line('ea', '1100', 110000, 0), line('ea', '4000', 0, 100000), line('ea', '2200', 0, 10000)]), ['debtors', 'sales', 'gst_collected']);
