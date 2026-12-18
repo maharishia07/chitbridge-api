@@ -82,11 +82,14 @@ function harness(options) {
     else count.failed++;
     if (!condition || argv.includes('--verbose')) console.log('  ' + (condition ? 'ok  ' : 'FAIL') + '  ' + label + (condition || info === undefined ? '' : '\n        ' + JSON.stringify(info).slice(0, 500)));
   };
+  /** every statement the stand-in database was sent since the last reset, as [text, params]: a capture keeps its digest so a refactor is judged on the SQL too */
+  const trace = [];
   const mine = options.owns || ((route) => mounts.some((mount) => route.includes(' ' + mount + '/') || route.endsWith(' ' + mount)));
 
   /** the rows a statement gets: a scenario's own rows first, then nothing (or the secret failure when the db is down) */
   function rowsFor(sql, params) {
     pgRefusesNul(params);
+    trace.push([String(sql), params]);
     if (world.sqlRows) {
       const given = world.sqlRows(String(sql), params);
       if (given) return given;
@@ -265,9 +268,10 @@ function harness(options) {
     const only = flagValue('--only');
     for (const scenario of scenarios) {
       if (only && !(scenario.route + ' · ' + scenario.id).includes(only)) continue;
+      trace.length = 0;
       const answer = await runScenario(port, scenario, modules);
       const label = scenario.route + ' · ' + scenario.id;
-      recording[scenario.route + '|' + scenario.id] = Object.assign(recordOf(scenario.route, answer), { request: { url: scenario.url, body: scenario.body } }); /* the request is kept so tools/api-allowlist.cjs can hand the generated output_allowlist case a request known to reach the success answer */
+      recording[scenario.route + '|' + scenario.id] = Object.assign(recordOf(scenario.route, answer), { statements: trace.length, sql: sha(Buffer.from(steady(JSON.stringify(trace)))), request: { url: scenario.url, body: scenario.body } }); /* the request is kept so tools/api-allowlist.cjs can hand the generated output_allowlist case a request known to reach the success answer */
       if (answer.status >= 400) (tested[scenario.route] = tested[scenario.route] || new Set()).add(answer.status);
       if (capturing) {
         if (scenario.expect !== undefined && scenario.expect !== answer.status) console.log('  NOTE ' + label + ': built to reach ' + scenario.expect + ' and answered ' + answer.status + ' ' + answer.text.slice(0, 120));
@@ -312,6 +316,7 @@ function harness(options) {
   /** one scenario judged against the capture of the code before the change → { kind, reason } where kind is 'identical' | 'kept' | 'different' */
   function compareOne(before, now) {
     if (before.status !== now.status) return { kind: 'different', reason: 'status ' + before.status + ' -> ' + now.status };
+    if (before.sql && now.sql && before.sql !== now.sql) return { kind: 'different', reason: 'the statements differ (' + before.statements + ' -> ' + now.statements + ')' };
     const sameBytes = before.sha === now.sha && before.type === now.type && before.disposition === now.disposition && before.cache === now.cache;
     if (sameBytes) return { kind: 'identical', reason: '' };
     if (before.status >= 400 && before.body && now.body && /problem\+json/.test(now.type) && oldKeysKept(before.body, now.body)) return { kind: 'kept', reason: 'a Problem body that carries every old key in order' };
