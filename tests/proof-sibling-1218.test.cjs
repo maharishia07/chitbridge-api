@@ -8,6 +8,7 @@
  *   C  a sibling in ANOTHER group does not fold; a ledger that carries a role does not fold
  *   D  payables mirror: their 800 Cr + 801 Dr against our one creditors control = matched
  *   E  with the not-named ledger too: control + Trade Receivables + sibling together equal their two lines
+ *   G  look-alike ledgers (Provision for doubtful debts, Customer deposits, Accounts Payable - Director) carrying the 611 amount do not fold and are not in the holding list
  *   F  the holding reader is unnamed + sibling (one definition)
  * It goes red when: the proof stops folding (A, D, E: unexplained 12/12 on xero3) · the fold takes any ledger of the same amount (B) · it ignores the control's group (C).
  * CARD      14-accounting/move-in-from-xero-quickbooks
@@ -20,7 +21,7 @@ let n = 0;
 const eq = (got, want, what) => { assert.deepStrictEqual(got, want, what + ' - got ' + JSON.stringify(got)); n++; };
 const grp = (id, name) => ({ account_id: id, code: id, name, parent_id: null, is_group: true, role: null });
 const led = (code, name, parent, role) => ({ account_id: 'a' + code, code, name, parent_id: parent, is_group: false, role: role || null });
-const proof = (theirs, ours, chart) => Ledger.compare(...Un.foldProof(theirs, ours, chart, 'AUD'), null, 'AUD');
+const proof = (theirs, ours, chart) => (({ theirs: t, ours: o }) => Ledger.compare(t, o, null, 'AUD'))(Un.foldProof(theirs, ours, chart, 'AUD'));
 const dr = (code, minor) => ({ code, debit_minor: minor, credit_minor: 0 });
 const BASE = [grp('g1', 'Receivables'), grp('g2', 'Other'), led('1300', 'Customers (Trade debtors)', 'g1', 'debtors'), led('2100', 'Suppliers (Trade creditors)', 'g1', 'creditors')];
 const T610 = { code: '1300', net_minor: 14278603 };
@@ -62,5 +63,15 @@ const T611 = (code) => ({ code, net_minor: -14126754 });
   const chart = BASE.concat([led('1301', 'Accounts Receivables', 'g1'), led('1302', 'Trade Receivables', 'g1')]);
   eq(Owed.holdingLedgersOf(chart).debtors.map((x) => x.code), ['1302', '1301'], 'F: holding = unnamed then sibling');
   eq([Owed.siblingLedgersOf(chart).debtors.map((x) => x.code), Owed.unnamedLedgersOf(chart).debtors.map((x) => x.code)], [['1301'], ['1302']], 'F: each said once');
+}
+/* G · look-alikes, and the proof says what it folded */
+{
+  const chart = BASE.concat([led('1310', 'Provision for doubtful debts', 'g1'), led('1320', 'Customer deposits', 'g1'), led('2190', 'Accounts Payable - Director', 'g1'), led('1301', 'Accounts Receivables', 'g1')]);
+  eq(Owed.holdingLedgersOf(chart).debtors.map((x) => x.code), ['1301'], 'G: only the sibling is in the holding list (debtors)');
+  eq(Owed.holdingLedgersOf(chart).creditors.map((x) => x.code), [], 'G: the director ledger is not in the holding list (creditors)');
+  for (const code of ['1310', '1320']) eq(proof([T610, T611(code)], [dr('1300', 151849)], chart).state, 'unexplained', 'G: ' + code + ' does not fold');
+  eq(proof([{ code: '2100', net_minor: -50000 }, { code: '2190', net_minor: 12000 }], [{ code: '2100', debit_minor: 0, credit_minor: 38000 }], chart).state, 'unexplained', 'G: the director payable does not fold');
+  const said = Un.foldProof([Object.assign({ their_name: 'Accounts Receivable' }, T610), Object.assign({ their_name: 'Accounts Receivables' }, T611('1301'))], [dr('1300', 151849)], chart, 'AUD').notes;
+  eq(said, ['Their Accounts Receivables is compared with our 1300 as one line (a sibling of the control ledger).'], 'G: the fold is said in a note');
 }
 console.log(n + ' checks passed');
