@@ -1411,7 +1411,8 @@
    "raised_by": [
     "POST /api/books/evidence"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/error-defence-proofs2-1218.test.cjs"
   },
   {
    "code": "ATTACHMENT_TYPE_NOT_ALLOWED",
@@ -1673,7 +1674,8 @@
     "POST /api/crm/parties/:id/outcome",
     "POST /api/crm/parties/:id/stage"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/crm-leads.test.cjs"
   },
   {
    "code": "BAD_LINE",
@@ -1903,7 +1905,8 @@
    "raised_by": [
     "POST /api/books/bank/statement-files"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/firmseat-wrong-statement.test.cjs"
   },
   {
    "code": "BANK_FIGURES_DONT_ADD",
@@ -2794,7 +2797,8 @@
    "raised_by": [
     "PUT /api/governance/country-setup"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/country-setup.test.cjs"
   },
   {
    "code": "BOOKS_ENGINE",
@@ -4160,7 +4164,8 @@
    "raised_by": [
     "POST /api/books/move-in/import"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/books-start-move-in.test.cjs"
   },
   {
    "code": "BOOKS_START_OPENING",
@@ -5563,7 +5568,9 @@
     "GET /api/channels/outbound",
     "POST /api/capture/webhook/whatsapp",
     "POST /api/crm/segments/:key/send"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/privacy.test.cjs"
   },
   {
    "code": "CONSENT_WITHDRAWN",
@@ -6300,7 +6307,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/mint-ctp-refusal.test.cjs"
   },
   {
    "code": "CTP_ENVELOPE_REFUSED",
@@ -6559,7 +6567,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/ctp-internal-wire.test.cjs"
   },
   {
    "code": "CTP_PEER_KEY_UNREADABLE",
@@ -6662,7 +6671,8 @@
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/mint-ctp-refusal.test.cjs"
   },
   {
    "code": "CTP_SEARCH_TOO_SHORT",
@@ -10307,7 +10317,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/api-invalid-json.test.cjs"
   },
   {
    "code": "INVALID_KEY_REQUEST",
@@ -12041,7 +12052,8 @@
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/books-money-ops.test.cjs"
   },
   {
    "code": "MONEY_CURRENCY_MISMATCH",
@@ -12133,7 +12145,8 @@
     "PUT /api/integrations/streams",
     "PUT /api/service/:chit_id"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/books-money-ops.test.cjs"
   },
   {
    "code": "MONEY_CURRENCY_UNKNOWN",
@@ -12292,7 +12305,8 @@
     "PUT /api/chits/:chit_id/status",
     "PUT /api/chits/:chit_id/void"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/books-money-1128.test.cjs"
   },
   {
    "code": "MONEY_NOT_COMPUTED",
@@ -14102,7 +14116,8 @@
     "POST /api/tax/compute",
     "PUT /api/governance/country-setup"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/country-setup.test.cjs"
   },
   {
    "code": "NO_DEVICE",
@@ -17159,7 +17174,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/nz-return-period-w48.test.cjs"
   },
   {
    "code": "RETURN_PERIOD_UNKNOWN",
@@ -17204,7 +17220,8 @@
     "POST /api/books/year/:fy/close",
     "POST /api/books/year/:fy/reopen"
    ],
-   "mark": "api-only"
+   "mark": "defence",
+   "mark_test": "tests/nz-return-period-w48.test.cjs"
   },
   {
    "code": "ROLLUP_PENDING",
@@ -19032,7 +19049,9 @@
     "POST /api/till/rate",
     "PUT /api/chits/:chit_id/disputes/:dispute_id/resolve",
     "PUT /api/chits/:chit_id/status"
-   ]
+   ],
+   "mark": "defence",
+   "mark_test": "tests/acc-198-tax-unknown.test.cjs"
   },
   {
    "code": "TAX_SHELF_UNREADABLE",
