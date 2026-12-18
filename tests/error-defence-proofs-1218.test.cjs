@@ -50,4 +50,4 @@ const reply = () => ({ code: null, body: null, status(c) { this.code = c; return
   eq(validate.errorsOf(check, {}).map((item) => item.code), ['MISSING_FIELD'], 'a missing field is MISSING_FIELD');
   eq(validate.errorsOf(check, { a: 5 }).map((item) => item.code), ['WRONG_VALUE'], 'a wrong value is WRONG_VALUE');
   console.log(n + ' passed, 0 failed');
-})().catch((error) => { console.log('FAIL ' + (error && error.stack || error)); process.exit(1); });
+})().catch((error) => { console.log('FAIL ' + (error && error.stack || error)); process.exitCode = 1; });
