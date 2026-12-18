@@ -60,6 +60,7 @@ eq(Un.todoWords({ count: 1, minor: 11000 }, words).startsWith('A$110.00 in 1 rec
   eq(got.map((row) => [row.ref, row.kind, row.open_minor]), [['R1', 'unapplied', 11000], ['P1', null, 500]], 'typed rows');
   eq(seen.length, 1, 'one query only: the planner is not read for a sentence that needs no kind');
   eq(seen[0][1], ['shop', '2026-07-01', '2026-07-31'], 'the period is the only filter');
+  assert.ok(/opened\.is_opening IS NOT TRUE/.test(seen[0][0]), 'an opening entry (a credit carried in from the old system) is not a receipt of the period'); n++;
   /* unmatchedNotes is a sentence maker over that read: one sentence per row, the payable side said as "paid to" */
   const Parties = require('../lib/books-store-parties'), real = Parties.partyNames;
   Parties.partyNames = async () => ({ p1: 'Contact C1', p2: 'Contact C2' });
