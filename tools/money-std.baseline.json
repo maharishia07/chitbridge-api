@@ -46,7 +46,7 @@
   "lib/books-refund-cap.js": 2,
   "lib/books-remit-heads.js": 5,
   "lib/books-replay.js": 2,
-  "lib/books-report-period.js": 7,
+  "lib/books-report-period.js": 1,
   "lib/books-store.js": 1,
   "lib/books-suspense.js": 3,
   "lib/books-tally.js": 3,
@@ -68,7 +68,7 @@
   "lib/deliverline.js": 2,
   "lib/dep-method-backfill.js": 3,
   "lib/einvoice-note.js": 2,
-  "lib/finance-terms.js": 5,
+  "lib/finance-terms.js": 4,
   "lib/forms.js": 1,
   "lib/fx-rates.js": 7,
   "lib/groupsum.js": 2,
@@ -279,6 +279,7 @@
   "lib/ledger.js": 63,
   "lib/money.js": 24,
   "lib/offers-engine.js": 61,
+  "lib/orders.js": 1,
   "lib/pack-kit.js": 8,
   "lib/posting-bad-debt.js": 2,
   "lib/posting-depreciation.js": 9,
@@ -313,7 +314,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 429,
+ "total": 422,
  "total_notmoney": 344,
- "total_copy": 765
+ "total_copy": 766
 }
