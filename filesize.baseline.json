@@ -50,7 +50,7 @@
     "middleware/auth.js": 701,
     "routes/actors.js": 1793,
     "routes/assist.js": 733,
-    "routes/books.js": 2689,
+    "routes/books.js": 2611,
     "routes/catalogue.js": 2092,
     "routes/chits.js": 7086,
     "routes/connectors.js": 1024,
