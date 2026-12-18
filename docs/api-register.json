@@ -55361,9 +55361,7 @@
     "identities",
     "party_item"
    ],
-   "writes": [
-    "state_log"
-   ],
+   "writes": [],
    "money": true,
    "actions": [],
    "derived": [
@@ -55505,9 +55503,7 @@
     "identities",
     "party_item"
    ],
-   "writes": [
-    "state_log"
-   ],
+   "writes": [],
    "money": true,
    "actions": [],
    "derived": [
