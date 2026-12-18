@@ -6,7 +6,8 @@
  *   2. the per-ask parts are NOT shared: `posted` follows the period asked, `held` and `reversed` follow the rows of that ask;
  *   3. outside the keeping nothing is shared (a read after a write builds again);
  *   4. a read with another chart or another pack version builds its own (a kept list is never read under a chart it was not built from).
- * Mutation: with builtOf building every time, check 1 fails; with the signature left out, check 4 fails.
+ *   5. the held flag asks the payments on account once per party (the smallest of each), and answers as asking every payment does.
+ * Mutation: with builtOf building every time, check 1 fails; with the signature left out, check 4 fails. With the smallest taken as the largest, check 5 fails.
  * OWNER cb-speed · CALLS lib/books-cash-docs.cashInputs · lib/books-credit-waits.withKeptReads
  */
 'use strict';
@@ -62,6 +63,18 @@ const read = (ctx, start, end) => Docs.cashInputs(db, E, ctx, start, end);
     versions = first.documents[5].lines !== second.documents[5].lines;
   });
   ok('another pack version builds its own lines', versions);
+
+  /* 5 · the payments on account asked once for all the bills of a party: the same answer as asking every payment */
+  const shapes = [];
+  for (const party of ['p1', 'p2', null]) for (const side of ['receivable', 'payable']) for (const currency of ['AUD', 'USD']) for (const amount of ['50', '1100', '2000', 'x']) shapes.push({ party_id: party, side, currency, amount_minor: amount });
+  const pays = [shapes[2], shapes[0], shapes[3], shapes[5], shapes[9], shapes[14], shapes[20], shapes[27], shapes[33], shapes[40], shapes[47]];
+  const smallest = Docs.smallestPayments(pays);
+  const same = shapes.every((shape) => ['invoice', 'opening_balance'].every((kind) => [[], [{ payer_kind: 'payment' }]].every((allocs) => {
+    const bill = { kind, party_id: shape.party_id, side: shape.side, currency: shape.currency, amount_minor: '-1100' };
+    return Docs.heldOf(bill, allocs, smallest) === Docs.heldOf(bill, allocs, pays);
+  })));
+  ok('the smallest payment of a party answers for every bill of it, as asking every payment does (96 shapes)', same);
+  ok('a payment bigger than the bill, or of another party, side or currency, leaves the bill unpaid (closed)', Docs.heldOf({ kind: 'invoice', party_id: 'p1', side: 'receivable', currency: 'AUD', amount_minor: '1000' }, [], Docs.smallestPayments([{ party_id: 'p1', side: 'receivable', currency: 'AUD', amount_minor: '1001' }, { party_id: 'p2', side: 'receivable', currency: 'AUD', amount_minor: '5' }])) === null);
 
   console.log('\ncash-docs-built-once-1218: ' + pass + ' passed, ' + fail + ' failed');
   process.exitCode = fail ? 1 : 0;
