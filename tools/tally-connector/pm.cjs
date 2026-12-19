@@ -1,3 +1,9 @@
+/*
+ * OWNS      prints the profile-map answer of the integrations api for the connector in connector.json
+ * CALLED BY by hand: node tools/tally-connector/pm.cjs
+ * CARD      23-connectors-and-integrations/erp-ingest-and-hand-off
+ * FLOW      reads connector.json, calls the profile-map route, prints each field with its source or MISSING
+ */
 const c = require('./connector.json');
 fetch(c.api + '/api/integrations/profile-map', { headers: { 'X-Api-Key': c.key } })
   .then(r => r.json()).then(j => {

@@ -17,7 +17,7 @@ of file each thing is; this says what already does the job.
 | 179 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `item` | `bank-band.js` |  |
 | 175 | `withEntity` | `books-hooks.js` |  |
-| 160 | `entry` | `books-store.js` |  |
+| 161 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 156 | `list` | `cap-flag.js` |  |
 | 152 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
@@ -27,8 +27,8 @@ of file each thing is; this says what already does the job.
 | 133 | `pack` | `books-store-packs.js` |  |
 | 130 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
 | 130 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
+| 121 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 121 | `next` | `dayopen.js` | the next thing to do — |
-| 117 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 117 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 116 | `again` | `signin-ui.js` |  |
 | 115 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
@@ -95,10 +95,10 @@ of file each thing is; this says what already does the job.
 | 57 | `state` | `bank-waiting.js` |  |
 | 57 | `sentence` | `one-person.js` |  |
 | 57 | `shell` | `pick.js` |  |
+| 57 | `status` | `books-backfill.js` | read: |
 | 57 | `gate` | `country-setup.js` | gate(h, entity): |
 | 57 | `hold` | `orders.js` |  |
 | 56 | `back` | `signin-ui.js` | into the next person's sign-in, so the next person's six-digit code was checked as the first person's PIN. |
-| 56 | `status` | `books-backfill.js` | read: |
 | 55 | `missing` | `signin-pending.js` | a store failure that means "b879 is not applied": |
 | 54 | `CBAction` | `accounts-shell.js` | Every writing control and whether it uses this: |
 | 54 | `helpers` | `cap-books-focus.js` | the three helper files, once, in order (app.html loads capabilities lazily; accounts.html already has them and |
@@ -137,6 +137,7 @@ of file each thing is; this says what already does the job.
 | 42 | `shown` | `country-compare.js` | one side's value for the line: |
 | 42 | `escJs` | `helpers.js` | function partyNameOf(party, opt) { return party ? ((opt && opt.for === 'document' ? [party.name, party.display |
 | 42 | `group` | `identity.js` | again in a different costume. |
+| 41 | `start` | `app.html` |  |
 | 41 | `call` | `assign-bar.js` | one call to the api; a network failure is NOT thrown: |
 | 41 | `bkDate` | `cap-books.js` |  |
 | 41 | `step` | `cart.js` |  |
@@ -145,17 +146,16 @@ of file each thing is; this says what already does the job.
 | 41 | `head` | `list-ctl.js` |  |
 | 41 | `guess` | `move-in.js` | `table` (optional, PR1): |
 | 41 | `balance` | `reward-store.js` | about to write anyway persists them, and the caller that is only looking does not have to. |
-| 40 | `start` | `app.html` |  |
 | 40 | `done` | `attach-ui.js` |  |
 | 40 | `more` | `lab-kit.js` | idKey: |
 | 40 | `mint` | `api-keys.js` | Throws { status, message } on a validation or limit failure. |
+| 40 | `plan` | `books-missed-years.js` |  |
 | 40 | `profile` | `country-setup.js` | row FOR UPDATE in the same statement, so two saves of one shop merge over each other's answer, never over a st |
 | 40 | `clock` | `sla.js` | delivered on time, and the party at fault would be the one who fixed it. |
 | 39 | `ensureCap` | `app.html` |  |
 | 39 | `control` | `period-pick.js` | the control: |
 | 39 | `panel` | `sides.js` |  |
 | 39 | `stamp` | `availability.js` | rounded to zero looks like an out-of-stock store instead of a broken connector. |
-| 39 | `plan` | `books-missed-years.js` |  |
 | 39 | `setting` | `books-store.js` | FROM books_setting s LEFT JOIN identities i ON i.identity_id = s.entity_id WHERE s.entity_id = $1`; |
 | 39 | `faultOf` | `capture-contract.js` | keeps that status: |
 | 39 | `base` | `qty.js` | handing it over keeps this file free of a dependency that would have to be vendored in a fixed order. |
@@ -172,6 +172,7 @@ of file each thing is; this says what already does the job.
 | 37 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 37 | `chart` | `fx-rates.js` |  |
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
+| 37 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 36 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 36 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
 | 36 | `kept` | `cb-lock.js` | a kept value, or null |
@@ -180,7 +181,6 @@ of file each thing is; this says what already does the job.
 | 36 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 36 | `governance` | `home-facts.js` | governance — |
 | 36 | `customer` | `mintuserid.js` | silently becomes a second identity. |
-| 36 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 35 | `later` | `focus-pop.js` | var observer = null, queued = false; |
 | 35 | `chip` | `screen-id.js` | var S = { app: |

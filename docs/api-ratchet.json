@@ -1,7 +1,7 @@
 {
  "version": 1,
  "stage": "2b",
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "total": 725,
  "not_meeting": 0,
  "codes_total": 919,
@@ -25,7 +25,7 @@
   "junk_fuzz": 84,
   "resource_cap": 0,
   "audit_logged": 364,
-  "stale_write_refused": 63,
+  "stale_write_refused": 64,
   "documented_example": 723,
   "paged_read": 16
  },

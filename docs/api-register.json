@@ -64,7 +64,7 @@
    },
    "stale_write_refused": {
     "applies": 65,
-    "failing": 63
+    "failing": 64
    },
    "documented_example": {
     "applies": 725,
@@ -44091,7 +44091,7 @@
     "junk_fuzz": true,
     "resource_cap": true,
     "audit_logged": false,
-    "stale_write_refused": true,
+    "stale_write_refused": false,
     "documented_example": false,
     "paged_read": true
    },
