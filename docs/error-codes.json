@@ -12474,6 +12474,22 @@
    "mark_test": "tests/move-in-bulk.test.cjs"
   },
   {
+   "code": "MOVE_IN_NOT_LOADED",
+   "status": "503",
+   "title": "File not loaded",
+   "shopkeeper": "This file did not load, so your books are incomplete until it does.",
+   "hint": "Try the same file again.",
+   "fix": {
+    "action": "retry",
+    "label": "Try the file again"
+   },
+   "owner_area": "connect",
+   "since": "2026-12-19",
+   "raised_by": [
+    "POST /api/books/move-in/import"
+   ]
+  },
+  {
    "code": "MOVE_IN_OWNER_ONLY",
    "status": "403",
    "title": "Move in is the owner's",

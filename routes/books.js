@@ -1793,7 +1793,7 @@ router.post('/move-in/import', auth, owner, on, ...checked('POST /move-in/import
     MoveIn.afterCommit(entity, out); /* committed: only now the items are metered (a refusal above threw, so a rolled-back move-in meters nothing) */
     res.json(out);
   } catch (failure) {
-    problem(req, res, refusalOf(failure, req));
+    problem(req, res, require('../lib/move-in-not-loaded').importFailure(failure, req)); /* a file that did not load says so (MOVE_IN_NOT_LOADED), never a bare 500 */
   }
 });
 /** GET /move-in/imports → { ready, why, imports: [{ import_id, source, company_id, source_country, country_how, kind, side, as_at, counts, proof, created_at }] } —
