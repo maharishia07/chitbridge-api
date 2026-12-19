@@ -71,6 +71,7 @@ const INFRA = [
   'tax-copy-words.js', /* split out of tax-copy.js (1 Dec): the bills a return names in words; it sums nothing, the parent's class (infra) */
   'supply-kind.js',
   'books-money-ops.js',
+  'books-same-amount.js', /* CUR-1 D0 (19 Dec): sameAmount / notAbove, two whole-unit figures compared in one stated currency through books-money-ops; no rule of its own, the class of books-money-ops (infra) */
   'books-baseline.js', /* ACC-176 rank 10: the auditor's Mark-as-checked baseline, SQL and a created_at compare; no money rule */
   'books-mis.js', /* MIS A3: composes the engines' own figures into ONE overview read; its header states no new calculation (reports owns the page) */
   'books-period-choices.js', /* W8..W18: GET /periods picker state, counts only, calls practice-health and review-mark rules */
