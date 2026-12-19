@@ -78,7 +78,7 @@ of file each thing is; this says what already does the job.
 | 70 | `sheet` | `cap-daybook-view.js` | the Day book's own stylesheet (cap-daybook.css, tokens only), linked once, the way the page loads its other fi |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 68 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
-| 66 | `money` | `cart.js` |  |
+| 67 | `money` | `cart.js` |  |
 | 66 | `live` | `receivables.js` | the allocations that still count: |
 | 65 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 65 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
@@ -196,10 +196,10 @@ of file each thing is; this says what already does the job.
 | 33 | `refusal` | `books-grant-asks.js` | the failure with its message said in words when its code is known |
 | 33 | `side` | `books-grant-reports.js` |  |
 | 33 | `check` | `network-app.js` |  |
+| 33 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 33 | `network` | `home-facts-network.js` | Firms only (28 Nov ruling). |
 | 32 | `shows` | `edition.js` |  |
 | 32 | `table` | `state-pick.js` | the one state table, {} while the page has not loaded it |
-| 32 | `currency` | `ui-money.js` | the currency a money field uses: |
 | 31 | `tabs` | `books-actions-view.js` |  |
 | 31 | `label` | `books-grant-who.js` | one firm as the box shows it: |
 | 31 | `groups` | `lab-kit.js` | items [{ name, done, total, next, blocker }] → { Ready:[…], Nearly:[…], 'Not started':[…] } |
