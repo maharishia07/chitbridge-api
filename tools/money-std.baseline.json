@@ -10,7 +10,6 @@
   "lib/bill-owed.js": 2,
   "lib/bill-privacy.js": 1,
   "lib/bill-steps.js": 1,
-  "lib/books-action.js": 2,
   "lib/books-bill-bands.js": 1,
   "lib/books-cash-docs.js": 1,
   "lib/books-cashflow-return.js": 1,
@@ -18,8 +17,7 @@
   "lib/books-cashflow.js": 1,
   "lib/books-daybook.js": 1,
   "lib/books-dues.js": 1,
-  "lib/books-engines.js": 4,
-  "lib/books-event-guard.js": 1,
+  "lib/books-engines.js": 3,
   "lib/books-grant.js": 1,
   "lib/books-hooks.js": 8,
   "lib/books-keyed-sum.js": 1,
@@ -37,7 +35,6 @@
   "lib/books-reconcile.js": 1,
   "lib/books-refund-cap.js": 2,
   "lib/books-replay.js": 2,
-  "lib/books-report-period.js": 1,
   "lib/books-store.js": 1,
   "lib/books-suspense.js": 1,
   "lib/books-tally.js": 3,
@@ -153,7 +150,7 @@
   "lib/books-due.js": 1,
   "lib/books-dues-rows.js": 1,
   "lib/books-dues.js": 7,
-  "lib/books-engines.js": 4,
+  "lib/books-engines.js": 3,
   "lib/books-events-batch.js": 2,
   "lib/books-evidence.js": 1,
   "lib/books-fx-payment.js": 2,
@@ -304,7 +301,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 370,
+ "total": 365,
  "total_notmoney": 343,
  "total_copy": 766
 }
