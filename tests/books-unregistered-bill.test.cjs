@@ -5,6 +5,7 @@
  *   unregistered shop, 0% line  NZ$100.00 -> posts with no supplier number; Dr expense 100.00 · Cr creditors 100.00; no GST paid row.
  *   unregistered shop, 15% line NZ$115.00 -> posts with no supplier number; the bill carries input_credit:false (the purchase hook's own rule, books-hooks.withBuyerCredit), so the engine puts the 15.00
  *     into the cost: Dr expense 115.00 · Cr creditors 115.00; no GST paid row.
+ *   unregistered shop, debit note NZ$23.00 (20.00 + 3.00) on that bill -> posts, no supplier number; the 3.00 goes into the cost of the return (input_credit:false), no GST paid row either way.
  *   registered shop, 15% line, no supplier number -> 400 asking supplier_gstin, nothing posted (the old behaviour, unchanged).
  *   registered shop, all-0% line, no number -> posts (nothing is claimed, so nothing to ask); a line with NO rate stated is still asked its rate (never read as 0%).
  * Run: the api test runner on a SIT box or CI (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
@@ -35,6 +36,9 @@ const NZ = { country: 'NZ', currency_code: 'NZD', gstn: null, timezone: 'Pacific
   eq('unregistered: no input credit row booked', paidRows().length, 0);
   const pv = await q('POST', '/preview', bill(15, 'u15p'));
   ok('unregistered: the preview shows the whole bill 115.00 as the expense', pv.body.ok !== false && (pv.body.lines || []).some((l) => l.dr_minor === 11500), JSON.stringify(pv.body).slice(0, 240));
+  const dn = await q('POST', '/events', { kind: 'debit_note', supplier: SUPP, against_ref: 'u15', reason: 'other', date: '2026-10-07', price_includes_tax: true, lines: [{ name: 'Credit', qty: 1, unit_price: 23, gst_rate: 15 }], client_ref: 'dn1' });
+  ok('unregistered: a debit note of 23.00 (20.00 + 3.00) on that bill posts, no supplier number asked', dn.status === 200 && dn.body.entry_id, dn.status + ' ' + JSON.stringify(dn.body).slice(0, 220));
+  eq('unregistered: the debit note reverses no input credit (still no GST paid row)', paidRows().length, 0);
   setup.registrationOfShop = async () => 'regular';
   const c = await q('POST', '/events', bill(15, 'r15'));
   ok('registered, 15% line, no supplier number: asked (400 needs supplier_gstin), nothing posted', c.status === 400 && c.body.needs === 'supplier_gstin', c.status + ' ' + JSON.stringify(c.body).slice(0, 200));
