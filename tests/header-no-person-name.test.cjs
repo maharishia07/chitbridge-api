@@ -39,8 +39,8 @@ const tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, maxBuffer: 1e9, w
   .split('\n').filter((f) => /\.(js|cjs|mjs)$/.test(f) && !SKIP.test(f));
 const read = (f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return ''; } };
 
-let fail = 0;
-const check = (name, ok, why) => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : ' :: ' + why)); if (!ok) fail++; };
+let fail = 0, total = 0;
+const check = (name, ok, why) => { total++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : ' :: ' + why)); if (!ok) fail++; };
 
 const planted = namedHeaders(['planted.js'], () => '/**\n * ' + FIRST_NAME + ', 2026-01-01: "x"\n */\nmodule.exports = 1;\n');
 check('the scan finds a planted header that names the person', planted.length === 1, JSON.stringify(planted));
@@ -53,4 +53,5 @@ const fresh = [...named].filter((f) => !debt.has(f));
 check('no header outside the debt list names a person (' + tracked.length + ' files, ' + debt.size + ' in debt)', fresh.length === 0, fresh.slice(0, 5).join(', '));
 const paid = [...debt].filter((f) => !named.has(f));
 check('a file that no longer names a person leaves the debt list (the list only shrinks)', paid.length === 0, paid.slice(0, 5).join(', '));
+console.log("\n" + (total - fail) + " passed, " + fail + " failed");
 process.exitCode = fail ? 1 : 0;
