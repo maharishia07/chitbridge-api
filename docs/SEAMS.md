@@ -12,12 +12,12 @@ of file each thing is; this says what already does the job.
 | 286 | `rows` | `crm-rows.js` | still in them: |
 | 272 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 255 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
-| 237 | `words` | `variant.browser.js` |  |
+| 239 | `words` | `variant.browser.js` |  |
 | 197 | `answer` | `availability.js` | from March; then nearest. |
 | 179 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `item` | `bank-band.js` |  |
 | 175 | `withEntity` | `books-hooks.js` |  |
-| 161 | `entry` | `books-store.js` |  |
+| 162 | `entry` | `books-store.js` |  |
 | 158 | `problem` | `problem.js` | problem(req, res, spec) — |
 | 156 | `list` | `cap-flag.js` |  |
 | 152 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
@@ -29,7 +29,7 @@ of file each thing is; this says what already does the job.
 | 130 | `here` | `screen-id.js` | if (root.addEventListener) root.addEventListener('load', paintHelp); |
 | 121 | `refusal` | `availability.js` | and is not judged here (stamp keeps its own rule for those). |
 | 121 | `next` | `dayopen.js` | the next thing to do — |
-| 117 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
+| 118 | `check` | `books-nightly.js` | check(entity) → the result stored as last_check |
 | 116 | `again` | `signin-ui.js` |  |
 | 115 | `answer` | `app.html` | answer() is async on purpose so the LLM tier can slot in later WITHOUT changing a single caller. |
 | 111 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
@@ -38,8 +38,8 @@ of file each thing is; this says what already does the job.
 | 101 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 101 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
+| 100 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 100 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
-| 99 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
 | 97 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 96 | `items` | `books-store.js` | PERF1: |
 | 96 | `account` | `home-facts.js` | OMITTED: |
@@ -51,12 +51,12 @@ of file each thing is; this says what already does the job.
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 90 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
 | 89 | `toast` | `cb-words.js` | toast(msg, undo?) shows one notice (error, warning or plain, by its words) for 4.5 s, or until pressed when it |
+| 89 | `named` | `bank-rec-log.js` | W15-71: |
 | 89 | `catalogue` | `books-manual.js` | GET /events → the grid. |
-| 88 | `named` | `bank-rec-log.js` | W15-71: |
 | 87 | `schemaValidate` | `validate.js` | options.legacy(errors, req) → the frozen body for the first failure (the request is there for a body that coun |
 | 86 | `failed` | `service.js` | what every catch answers: |
+| 84 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 83 | `facts` | `bill-steps.js` | MY state_log — |
-| 83 | `posted` | `books-event-guard.js` | post through the one writer; a look-alike rides on the answer as a non-blocking warning |
 | 83 | `table` | `convert.js` | over a stale one should get the fresher answer without having to remove anything. |
 | 82 | `page` | `crm-followups.js` | page(h, owner, { scope, done, me, party_id?, page? }) → the one envelope { followups, total, page, limit } + l |
 | 81 | `body` | `books-acting.js` | a write's body: |
@@ -64,8 +64,8 @@ of file each thing is; this says what already does the job.
 | 81 | `holds` | `assign-register.js` | ONE statement; the switch rides in it: |
 | 80 | `party` | `mint.js` | passed through untouched, because they legitimately differ per path. |
 | 77 | `view` | `cap-daybook-view.js` | the list's own view for the mode: |
+| 76 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 76 | `entity` | `mintuserid.js` | Registration chooses this; we only say whether it is allowed. |
-| 75 | `refuse` | `bank-rec-signoff.js` | a refusal in words (422); `code` names the kind when it is not the general one |
 | 75 | `shape` | `books-practice.js` | a client's practice row: |
 | 74 | `write` | `bank-rules.js` | write: |
 | 73 | `lines` | `cart.js` |  |
@@ -82,7 +82,7 @@ of file each thing is; this says what already does the job.
 | 65 | `money` | `cart.js` |  |
 | 64 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 64 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
-| 63 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
+| 64 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 63 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 62 | `rate` | `convert.js` | A rate, with its evidence. |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
@@ -173,6 +173,7 @@ of file each thing is; this says what already does the job.
 | 37 | `columns` | `field-ledger.js` | columns(root, tables) → { table: |
 | 37 | `chart` | `fx-rates.js` |  |
 | 37 | `rail` | `home-facts.js` | action greyed with `say`; it branches on `why`, never on the words. |
+| 37 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 37 | `kinds` | `move-in-ledger.js` | the two kinds this file adds to the move-in's KINDS; `trialFields` are the trial balance kind's own (their clo |
 | 36 | `figure` | `books-acting.js` | a figure the way the books screens paint it: |
 | 36 | `field` | `cap-crm-add.js` | the text of one of the sheet's own fields, trimmed ('' when the field is not open) |
@@ -180,7 +181,6 @@ of file each thing is; this says what already does the job.
 | 36 | `post` | `books-manual.js` | POST /events — |
 | 36 | `carry` | `catalogue-blueprint.js` | AN ARRAY IS NOT A STRING — |
 | 36 | `governance` | `home-facts.js` | governance — |
-| 36 | `customer` | `mintuserid.js` | silently becomes a second identity. |
 | 36 | `move` | `posting-rcm-base.js` | a bill whose base is not `from` (accepted as an asset or for use) is refused; a rate whose lines hold less tha |
 | 35 | `later` | `focus-pop.js` | var observer = null, queued = false; |
 | 35 | `chip` | `screen-id.js` | var S = { app: |
