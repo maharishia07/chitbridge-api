@@ -1,3 +1,9 @@
+/*
+ * OWNS      posts the CB Test Traders sample profile to the integrations api (test data only)
+ * CALLED BY by hand: node tools/tally-connector/prof.cjs
+ * CARD      23-connectors-and-integrations/erp-ingest-and-hand-off
+ * FLOW      reads connector.json, posts the sample profile, prints the answer
+ */
 const c = require('./connector.json');
 (async () => {
   const r = await fetch(c.api + '/api/integrations/profile', { method: 'POST',

@@ -2,6 +2,7 @@
  * tools/seed/seed-e-trouble.cjs — Seed E (W6): gives the clients named in seed-e.cjs TROUBLE their trouble, ADD ONLY, through the api's own door (POST /api/books/entries, a typed journal, as the client's owner).
  * OWNS      the journals of each trouble kind. The WHO is seed-e.cjs TROUBLE; the box flow is `sh seed-e.sh trouble [i...]`. Nothing is deleted or edited; a re-run posts nothing (client_ref).
  * CALLED BY tools/seed/seed-e.sh trouble
+ * CARD      26-reporting-mis-and-bi/mis
  * Run:  API=http://seede-api:3991 SEED_MAIL_DOMAIN=test.chitbridge TESTER_CODE=... node tools/seed/seed-e-trouble.cjs [i ...]   (every client when none named)
  * Hand figures (the client's own books: sales Jul 11980 · Aug 13065 · Sep 14150 · Oct 15545, profit Sep 4478 · Oct 5105, cash 90528.20 + bank 11300.00 (opening cash 5000 + bank 8000, mis-history-seede.json), all AUD):
  *   sales_down  extra E cash takings in Jul, Aug, Sep: Oct vs the mean of the 3 months before = (15545 - (13065 + E)) / (13065 + E) → E 7000 -22.5 % · E 9000 -29.5 %.

@@ -2,6 +2,7 @@
  * tools/seed/seed-e.cjs — SEED E (REP-73 practice bands): which year-end state client number i of a demo firm is given, and the firm side of it.
  * OWNS      the plan (plan(i)) and the firm phase (firmPhase) that tools/sim-load.cjs runs after a client's history when started with --seed-e <i> --firm <handle>. No second seeder.
  * CALLED BY tools/sim-load.cjs (--seed-e), tools/seed/seed-e.sh
+ * CARD      26-reporting-mis-and-bi/mis
  * The rule (REQ-MIS-SHOWCASE-2026-11-16 §13.6, i = 1..N in name order): Complete if i mod 3 is not 0 · Checked if Complete and i even · an open query if i mod 5 is 0 ·
  * Ready if Checked and no query · Lodged if Ready and i mod 4 is 0 (needs the past-years route: not on this base, so not seeded).
  * What the books really hold: soft/hard locked months (BAS quarter close through POST /gst/close, year close), a SIGNED bank statement to 30 June (difference 0), a clear mark

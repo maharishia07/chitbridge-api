@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+/*
+ * OWNS      the end-to-end proof that a sent chit keeps its adopted definition terms after the shelf is edited
+ * CALLED BY by hand: node scripts/prove-adoption-freeze.js against a running api
+ * CARD      06-catalogue-pim/definitions-shelf
+ * FLOW      author a definition, cite it on a chit, send, edit the shelf, check the chit kept its terms
+ */
 /** @covers FR-K4 — edit the shelf after sending and the chit does not move — frozen by value when stamped */
 /**
  * prove-adoption-freeze.js — the whole arc, end to end:

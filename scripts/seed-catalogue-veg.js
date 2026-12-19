@@ -1,3 +1,9 @@
+/*
+ * OWNS      the vegetable and provisions test catalogue with multilingual synonyms
+ * CALLED BY by hand: node scripts/seed-catalogue-veg.js
+ * CARD      06-catalogue-pim/README
+ * FLOW      builds the item list with its synonyms, then posts it to the catalogue
+ */
 'use strict';
 // seed-catalogue-veg.js — a real vegetable/provisions catalogue, in the languages people actually type.
 //

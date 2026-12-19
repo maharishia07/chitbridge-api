@@ -1,3 +1,9 @@
+/*
+ * OWNS      posts the first two Tally test catalogue products to /api/products/bulk and prints the answer
+ * CALLED BY by hand: node tools/tally-connector/try2.cjs
+ * CARD      23-connectors-and-integrations/erp-ingest-and-hand-off
+ * FLOW      reads connector.json and the test catalogue, posts two items, prints the status and the first 900 characters
+ */
 const c = require('./connector.json');
 const all = require('../seed/tallytest-catalogue.json');
 (async () => {

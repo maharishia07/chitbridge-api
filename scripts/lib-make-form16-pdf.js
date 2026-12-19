@@ -1,3 +1,9 @@
+/*
+ * OWNS      builds the digital Form 16 sample PDF (no dependencies) the Form 16 reader prototype parses
+ * CALLED BY scripts/prototype-form16-to-itr2.js
+ * CARD      15-tax-and-country-packs/README
+ * FLOW      builds a Form 16 PDF in memory from sample figures, then writes the bytes the prototype reads
+ */
 'use strict';
 /**
  * lib-make-form16-pdf.js — build a realistic DIGITAL Form 16 PDF, with zero dependencies.
