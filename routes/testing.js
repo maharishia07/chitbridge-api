@@ -140,6 +140,7 @@ function projectMissing(reason) {
 async function projectReady(db, project) {
   return project ? hasProject(db) : _proj.has === true;
 }
+/** whether test_result carries the `project` column (asked once; a no is asked again after five minutes) */
 async function hasProject(db) {
   if (_proj.has === true) return true;
   if (_proj.has === false && Date.now() - _proj.at < 5 * 60 * 1000) return false;
@@ -178,7 +179,7 @@ function projectWhere(hasTable, index) {
  * ⭐ T2-PAGING (DISCIPLINES §2): every list here answers top-level `total` · `page` · `limit`, the size clamped by
  * lib/page-limit.js. Each default is the size the list answered before, so no screen reads a shorter list than it did.
  */
-const { limitOf, pageOf, pageArgs, pageOut } = require('../lib/page-limit');
+const { limitOf, pageOf, pageArgs, firstPageOf, pageOut } = require('../lib/page-limit');
 const PAGE = {
   cases: 5000,
   results: 5000,
@@ -1008,6 +1009,7 @@ const INSERT_BY_KIND = {
   cmdb: `INSERT INTO definition (entity_id, kind, sub_kind, name, note, status, current_version, created_by)
          VALUES ($1,'cmdb',$2,$3,$4,'live',1,$5) RETURNING definition_id`
 };
+/** the definition of this kind and name: created at version 1, or given a new version when its rules changed */
 async function upsertVersioned(db, entity_id, tester, kind, name, subKind, note, rules) {
   const insert = INSERT_BY_KIND[kind];
   if (!insert) throw new Error('upsertVersioned: kind ' + kind + ' has no declared INSERT');
@@ -1202,7 +1204,6 @@ router.post('/cmdb/seed', auth, ...checked('POST /cmdb/seed'), async (req, res) 
 });
 
 /* ── THE RESULTS ──────────────────────────────────────────────────────────────────────────────────────────── */
-
 
 /** the sitting a post names: its project (see projectOf), and its run id, which is a uuid or nothing (a junk run id is refused in words, never stored under another id) */
 function sittingOf(post) {
@@ -1495,6 +1496,7 @@ router.get('/runs', auth, boardReadGate, ...checked('GET /runs'), async (req, re
  */
 const AREA_TO_LAYER = { api: 'transport', middleware: 'capability', engine: 'engine', web: 'web', database: 'db', connector: 'connector' };
 let _caseAreas = null;
+/** the layer a test case belongs to, from its areas in data/test-cases.json (read once) */
 function layerOfCase(key) {
   try {
     if (!_caseAreas) {
@@ -1800,7 +1802,6 @@ function happenedOf(body, now) {
   const happened = String(body.happened_at || '').trim() || now;
   return !(Date.parse(happened) > 0) || Date.parse(happened) > Date.parse(now) ? now : happened;
 }
-
 
 /** POST /api/testing/requirements — raise one from the case that found it. */
 // @does What was observed and what is needed, with the case that found it, in -> we raise a requirement under the person who raised it -> the stored requirement.
@@ -3670,7 +3671,6 @@ router.get('/reliability', auth, boardReadGate, ...checked('GET /reliability'), 
  * cites file paths, and file paths describe the product's internals. tests/board-kinds.test.cjs asserts both.
  */
 
-
 /**
  * ⭐ THREE RISK CLASSES AND ONLY THREE — borrowed from ITIL because it is the standard everyone already knows,
  * and reduced to what one company can actually operate.
@@ -3833,7 +3833,7 @@ router.get('/changes', auth, ...checked('GET /changes'), async (req, res) => {
     });
     const open = all.filter((item) => item.state === 'proposed' || item.state === 'reviewed');
     const list = want === 'all' ? all : want === 'open' ? open : all.filter((item) => item.state === want);
-    const answer = Object.assign(pageOut('changes', list, pageArgs(req.query, PAGE.findings, PAGE.findings)), {
+    const answer = Object.assign(pageOut('changes', list, firstPageOf(req.query, PAGE.findings, PAGE.findings)), {
       counts: { all: all.length, open: open.length, unproven: all.filter((item) => !(item.proves || []).length).length }
     });
     /* S34: every key the pager can add is named (capped and cap_note only when the caller asked past the cap); an absent one is undefined, and JSON leaves it out */
@@ -4067,7 +4067,7 @@ router.get('/releases', auth, ...checked('GET /releases'), async (req, res) => {
           cut_by: (x.rules || {}).cut_by || null,
           at: x.updated_at
         })),
-        pageArgs(req.query, PAGE.releases, PAGE.releases)
+        firstPageOf(req.query, PAGE.releases, PAGE.releases)
       );
     /* S34: every key the pager can add is named (capped and cap_note only when the caller asked past the cap); an absent one is undefined, and JSON leaves it out */
     res.json({ releases: answer.releases, total: answer.total, page: answer.page, limit: answer.limit, capped: answer.capped, cap_note: answer.cap_note });

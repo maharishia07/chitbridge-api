@@ -166,7 +166,7 @@ router.get('/documents', auth, ...contract.checked('GET /documents'), async (req
        WITH a stamp counts; the pending-code counterfoil (verification_ref) is never selected, so it cannot leak. */
     const documents = r.rows.map((item) => ({ ...item, verified: item.status === 'verified' && !!item.verified_at }));
     res.json(
-      Object.assign(PL.pageOut('documents', documents, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX)), {
+      Object.assign(PL.pageOut('documents', documents, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)), {
         catalogue: schemesFor(await shopCountry(auth.entityOf(req))).map((item) => ({
           scheme: item.scheme,
           label: item.label,
@@ -374,6 +374,7 @@ async function loadDoc(req, scheme) {
   }
   return { subject, entity_id, row, value };
 }
+/** the stores one document's verification reads and moves (read, count an attempt, compare-and-set the counterfoil) */
 const stores = (entity_id, identity_id, scheme) => ({
   save: (ref) =>
     withEntity(entity_id, (db) =>
