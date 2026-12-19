@@ -32,7 +32,7 @@ const express = require('express');
 const router = express.Router();
 const { withEntity } = require('../db');
 const customerAuth = require('../middleware/customer-auth');
-const privacy = require('../lib/privacy');
+const PV = require('../lib/privacy');
 const { problem } = require('../lib/problem'); // API-STANDARD S1: the one error writer; each answer's old body is frozen in docs/contracts/api-legacy.json
 const { contract, faultOf } = require('../lib/privacy-contract'); // the contract (each route's operation) and the one way a fault is worded
 const { declaresStatuses } = require('../lib/contract-kit'); // names the statuses lib/privacy.js can refuse with (a sentence of its own, the migration not run)
@@ -44,7 +44,7 @@ const mayRefuse = declaresStatuses([503]);
 router.get('/facts', ...contract.checked('GET /facts'), (req, res, next) => {
   try {
     res.set('Cache-Control', 'public, max-age=300');
-    res.json(privacy.facts());
+    res.json(PV.facts());
   } catch (e) {
     next(e); // what express did with a throw here; server.js's one error handler answers it
   }
@@ -66,7 +66,7 @@ function whoOf(req) {
 router.get('/me', customerAuth, ...contract.checked('GET /me'), async (req, res) => {
   try {
     const w = whoOf(req);
-    res.json(await withEntity(w.shop, (h) => privacy.shopper(h, w.shop, w.me)));
+    res.json(await withEntity(w.shop, (h) => PV.shopper(h, w.shop, w.me)));
   } catch (e) {
     problem(req, res, faultOf(e, req)); // 503 migration not run · a refusal's fixed words (under 500) · else the generic 500; old keys kept
   }
@@ -74,11 +74,11 @@ router.get('/me', customerAuth, ...contract.checked('GET /me'), async (req, res)
 // @does A channel, a purpose and allowed yes or no (signed-in shopper) -> we record their own choice about being contacted -> the saved choice and what they may do.
 router.post('/me/consent', customerAuth, ...contract.checked('POST /me/consent'), mayRefuse, async (req, res) => {
   try {
-    const asker = whoOf(req),
-      body = req.body || {};
-    const out = await withEntity(asker.shop, async (h) => {
-      const pref = await privacy.notePref(h, asker.shop, asker.me, { channel: body.channel, purpose: body.purpose, allowed: body.allowed, source: 'self', source_ref: asker.me }, asker.me); /* CMP-42: the one writer that may say "self" — the party is the actor */
-      return { pref, may: (await privacy.prefs(h, asker.shop, asker.me)).may };
+    const w = whoOf(req),
+      b = req.body || {};
+    const out = await withEntity(w.shop, async (h) => {
+      const pref = await PV.notePref(h, w.shop, w.me, { channel: b.channel, purpose: b.purpose, allowed: b.allowed, source: 'self', source_ref: w.me }, w.me); /* CMP-42: the one writer that may say "self" — the party is the actor */
+      return { pref, may: (await PV.prefs(h, w.shop, w.me)).may };
     });
     res.status(201).json(out);
   } catch (e) {
@@ -88,14 +88,14 @@ router.post('/me/consent', customerAuth, ...contract.checked('POST /me/consent')
 // @does A request type such as see or erase my data (signed-in shopper) -> we log it for the shop to act on -> the request as recorded.
 router.post('/me/requests', customerAuth, ...contract.checked('POST /me/requests'), mayRefuse, async (req, res) => {
   try {
-    const whoAsked = whoOf(req),
-      askBody = req.body || {};
-    const outcome = await withEntity(whoAsked.shop, async (h) => {
-      const me = (await h.query(`SELECT display_name, phone, otp_contact, email FROM identities WHERE identity_id = $1`, [whoAsked.me])).rows[0] || {};
-      const who = whoAsked.name || me.display_name || me.phone || me.otp_contact || me.email || 'the shopper';
-      return privacy.logRequest(h, whoAsked.shop, { party_id: whoAsked.me, who, kind: askBody.kind }, whoAsked.me);
+    const w = whoOf(req),
+      b = req.body || {};
+    const r = await withEntity(w.shop, async (h) => {
+      const me = (await h.query(`SELECT display_name, phone, otp_contact, email FROM identities WHERE identity_id = $1`, [w.me])).rows[0] || {};
+      const who = w.name || me.display_name || me.phone || me.otp_contact || me.email || 'the shopper';
+      return PV.logRequest(h, w.shop, { party_id: w.me, who, kind: b.kind }, w.me);
     });
-    res.status(201).json({ request: outcome });
+    res.status(201).json({ request: r });
   } catch (e) {
     problem(req, res, faultOf(e, req)); // 503 migration not run · a refusal's fixed words (under 500) · else the generic 500; old keys kept
   }

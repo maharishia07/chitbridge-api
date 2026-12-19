@@ -18,7 +18,7 @@ const { schemaValidate } = require('../middleware/validate'); // S9: the request
 const { said, SCHEMAS, operationFor, pathsOf } = require('../lib/pricing-contract'); // the contract (each route's operation) and the words of a refusal
 const router = express.Router();
 const auth = require('../middleware/auth');
-const services = require('../lib/services');
+const S = require('../lib/services');
 /** the schema check of one route (its own operation in lib/pricing-contract.js), as a list to spread after the gates: a route that takes no input has none */
 function checked(route) {
   const operation = operationFor(route);
@@ -60,7 +60,7 @@ const nameOf = (line) => '"' + String(line.name || line.item_id || line.code || 
 /** the first line whose own pricing structure is refused (lib/services structureRefusal), or null */
 function firstStructureRefusal(lines) {
   for (const line of lines) {
-    const refused = services.structureRefusal(line, nameOf);
+    const refused = S.structureRefusal(line, nameOf);
     if (refused) return refused;
   }
   return null;
@@ -69,14 +69,14 @@ function firstStructureRefusal(lines) {
 // @does Lines with items and quantities in -> we price them from the shelf and its offers, refusing bad quantities -> the priced lines (needs the pricing scope).
 router.post('/price', auth, auth.requireScope('pricing'), ...checked('POST /price'), async (req, res) => {
   try {
-    const lines = services.normLines(req.body);
+    const lines = S.normLines(req.body);
     if (!lines.length) return problem(req, res, { status: 400, ...said('NO_LINES', 'validation', 'lines[] required: { item_id|code, qty, listPrice?, pricing? }') });
-    const refused = services.lineRefusal(lines, nameOf) || firstStructureRefusal(lines); /* CAT-305/306: a quantity not above 0, a price below 0 or a structure we do not know is refused, never priced */
+    const refused = S.lineRefusal(lines, nameOf) || firstStructureRefusal(lines); /* CAT-305/306: a quantity not above 0, a price below 0 or a structure we do not know is refused, never priced */
     if (refused) return problem(req, res, { status: 400, ...said(refused[0], 'validation', refused[1]) });
     const needShelf = lines.some((item) => !item.pricing || item.listPrice == null);
-    const shelf = needShelf ? await services.shelfOf(auth.entityOf(req)) : null;
-    const out = lines.map((item) => services.priceLine(item, shelf ? shelf.productOf(item) : null));
-    res.json({ engine: 'chitbridge-pricing', version: 1, lines: out, total: services.R2(out.reduce((total, item) => total + (item.unit_price || 0) * item.qty, 0)), ...partialTotal(out) });
+    const sh = needShelf ? await S.shelfOf(auth.entityOf(req)) : null;
+    const out = lines.map((item) => S.priceLine(item, sh ? sh.productOf(item) : null));
+    res.json({ engine: 'chitbridge-pricing', version: 1, lines: out, total: S.R2(out.reduce((total, item) => total + (item.unit_price || 0) * item.qty, 0)), ...partialTotal(out) });
   } catch (e) {
     problem(req, res, internalSpec(req, e, { error: 'Failed', message: SAFE_SENTENCE }));
   }

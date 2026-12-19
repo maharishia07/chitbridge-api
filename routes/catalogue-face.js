@@ -15,7 +15,7 @@ const { words, failed, schemaOptionsFor, face: faceContract } = require('../lib/
 const auth = require('../middleware/auth');
 const rateDoor = require('../lib/rate-door'); // CAT-211: the shop's default rate (face.tax.default_slab) is owner or manager only, like every rate door
 
-const entityOfRequest = (req) => auth.entityOf(req);
+const ent = (req) => auth.entityOf(req);
 /** CAT-211: would this save change the shop's default rate? Only asked of a caller who may not set one (an editor pays the one stored read; an owner or manager never does). */
 async function editorChangesDefaultRate(req, entityId, face) {
   if (rateDoor.setsRate(req)) return false;
@@ -64,7 +64,7 @@ const MAX_BYTES = 1_000_000; // a face is a small config object; cap so this nev
 // @does Nothing in -> we read this shop's saved catalogue face -> the face and when it was saved, or null.
 router.get('/', auth, async (req, res) => {
   try {
-    const e = entityOfRequest(req);
+    const e = ent(req);
     const r = await withEntity(e, (db) => db.query(`SELECT face, updated_at FROM catalogue_face WHERE entity_id = $1`, [e]));
     res.json({ face: r.rows.length ? r.rows[0].face : null, updated_at: r.rows.length ? r.rows[0].updated_at : null });
   } catch (err) {
@@ -76,7 +76,7 @@ router.get('/', auth, async (req, res) => {
 // @does A whole face config in -> we check it is an object within the size limit and save it as the shop's face -> the saved face.
 router.put('/', auth, schemaValidate(faceContract.operationFor('PUT /'), schemaOptionsFor('PUT /')), async (req, res) => {
   try {
-    const e = entityOfRequest(req);
+    const e = ent(req);
     const face = req.body && req.body.face;
     if (face === undefined || face === null || typeof face !== 'object' || Array.isArray(face)) {
       return problem(req, res, { status: 400, ...words.faceNotAnObject() });
@@ -89,7 +89,7 @@ router.put('/', auth, schemaValidate(faceContract.operationFor('PUT /'), schemaO
     if (declErrors.length) {
       return problem(req, res, { status: 422, ...words.notSupported(declErrors) });
     }
-    const inserted = await withEntity(e, (db) =>
+    const r = await withEntity(e, (db) =>
       db.query(
         `INSERT INTO catalogue_face (entity_id, face, updated_at) VALUES ($1, $2, now())
          ON CONFLICT (entity_id) DO UPDATE SET face = EXCLUDED.face, updated_at = now()
@@ -97,7 +97,7 @@ router.put('/', auth, schemaValidate(faceContract.operationFor('PUT /'), schemaO
         [e, face]
       )
     );
-    res.json({ ok: true, updated_at: inserted.rows[0].updated_at });
+    res.json({ ok: true, updated_at: r.rows[0].updated_at });
   } catch (err) {
     problem(req, res, failed(err, req, 'Save failed'));
   }
