@@ -22,6 +22,7 @@ async function partOne() {
   const { D, E1, copy, seed } = S;
   const W = require('../lib/work-rows');
   /** one party P(1) with these orders [value, currency]; answers what unbilledByParty says for it */
+  let lastLeftOut = null;
   const ask = async (orders, blind) => {
     seed();
     D.copies = orders.map(([value, currency], i) => copy(i + 1, { counterparty_id: P(1), sender_entity_id: P(1), value, currency }));
@@ -29,7 +30,9 @@ async function partOne() {
     D.roles = { [P(1)]: blind ? { supplier: true } : { customer: true } }; /* a blind reader's hidden case: the party is a supplier (a purchase), not the reader's sale */
     D.bj = Object.fromEntries(D.copies.map((c) => [c.chit_id, {}]));
     D.canSeeCosts = !blind;
-    return (await W.unbilledByParty({ entity: E1, actor: 'A7', blind: !!blind })).get(P(1));
+    const answer = (await W.unbilledByParty({ entity: E1, actor: 'A7', blind: !!blind })).get(P(1));
+    if (answer && answer.not_comparable) { lastLeftOut = answer.not_comparable; delete answer.not_comparable; } /* 9zz25: the orders left out are proved on their own line below */
+    return answer;
   };
   console.log('\n== CRM-D7 part 1 · sumUnbilled by currency ==\n');
   /* A INR 500.00, B INR 340.00, C AUD 90.00, D AUD 60.00, E no currency 70.00 */
@@ -41,6 +44,7 @@ async function partOne() {
   t('INR + AUD: no figure of 99000 anywhere in the answer', JSON.stringify(mixed).includes('99000'), false);
   t('a missing currency: 7000 in no bucket, counted, the reader\'s currency never assumed (old answer: two currencies, minor null)', await ask([A, E]), { n: 2, minor: 50000, currency: 'INR', by_currency: [{ currency: 'INR', minor: 50000, n: 1 }], no_currency: 1, unpriced: 0 });
   t('only a currency-less order: no bucket, minor null (count alone), no_currency 1', await ask([E]), { n: 1, minor: null, currency: null, by_currency: [], no_currency: 1, unpriced: 0 });
+  t('9zz25: the currency-less order is listed apart (not_comparable), its money in no total', lastLeftOut && { count: lastLeftOut.count, reasons: lastLeftOut.rows.map((r) => r.reason) }, { count: 1, reasons: ['no_currency'] });
   t('an unpriced order (currency, no value): counted, adds nothing, never a wrong 0', await ask([A, ['0', 'INR']]), { n: 2, minor: 50000, currency: 'INR', by_currency: [{ currency: 'INR', minor: 50000, n: 1 }], no_currency: 0, unpriced: 1 });
   t('only unpriced orders: minor null, not 0', (await ask([['0', 'INR']])).minor, null);
   t('JPY (0 decimals): 500 = 500 minor', (await ask([['500', 'JPY']])).by_currency, [{ currency: 'JPY', minor: 500, n: 1 }]);
