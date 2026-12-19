@@ -22,7 +22,7 @@ of file each thing is; this says what already does the job.
 | 156 | `list` | `cap-flag.js` |  |
 | 152 | `store` | `move-in-proof.js` | store(conn, entity, rec) — |
 | 139 | `code` | `signin.js` | a 5-digit string is simply unfinished, whichever one it turns out to be. |
-| 135 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
+| 136 | `lines` | `books-close-order.js` | each period's line for the list / the answer: |
 | 134 | `words` | `accounts-shell.js` | var CBLedger = (function () { |
 | 133 | `pack` | `books-store-packs.js` |  |
 | 131 | `line` | `country-compare.js` | and `text`, the one short line the table shows. |
@@ -35,7 +35,7 @@ of file each thing is; this says what already does the job.
 | 111 | `rows` | `books-grant-asks.js` | var GROUP = { me: |
 | 109 | `count` | `money-check.js` | the count /health reads |
 | 105 | `read` | `books-grant-asks.js` |  |
-| 103 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
+| 104 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
 | 103 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
@@ -45,7 +45,7 @@ of file each thing is; this says what already does the job.
 | 96 | `account` | `home-facts.js` | OMITTED: |
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 94 | `host` | `cap-books-where.js` | the report's own body |
-| 93 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
+| 94 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
 | 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
@@ -115,10 +115,10 @@ of file each thing is; this says what already does the job.
 | 48 | `opts` | `books-grant-filters.js` |  |
 | 48 | `names` | `shortcuts.js` |  |
 | 48 | `guard` | `amend.js` | would disturb what has gone out. |
+| 48 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 47 | `mount` | `attach-ui.js` | var CBAttach = (function () { |
 | 47 | `options` | `bank-lines.js` | cfg.extra { columns, actions, head, wrapStatus(row, iconHtml) } what a page adds (the owner's page: |
 | 47 | `load` | `bank-waiting.js` | read the waiting list (kept for HOLD_MS); a failure, or a list not read to its end, is remembered as unknown,  |
-| 47 | `shown` | `bank-rec-log.js` | a stored row → what the caller reads: |
 | 47 | `changes` | `bank-rules.js` | does this act change what the newest row says? a repeat writes nothing (an equal teach with no higher largest  |
 | 47 | `engine` | `money-words.js` | the adopted locale engine, run once in its own context (as the web's page runs it); CBMoney absent -> it coerc |
 | 46 | `record` | `network-books.js` | record the client now open (or the list, id null) in history: |

@@ -206,6 +206,28 @@ async function checkSharedTables(client) {
   }
 }
 
+/** SEC-75 P1 slice (b952): the public tour's visitor tables have no shop key, so the app role is write-only on them. Run as cb_app on a database built from migrations/, in
+ *  one transaction that is rolled back: INSERT ... RETURNING id works (the route's exact shape), nothing can be read back, changed or deleted. Fails when b952 is not in the chain. */
+async function checkSimTablesWriteOnly(client) {
+  const tag = 'probe-' + crypto.randomUUID().slice(0, 8);
+  await asApp(client, null, async () => {
+    /* 'denied' only for a privilege refusal; anything else (a missing table, a typo) reads as 'other' so it cannot pass as a refusal */
+    const attempt = async (sql, args) => {
+      await client.query('SAVEPOINT p');
+      try { await client.query(sql, args); await client.query('RELEASE SAVEPOINT p'); return 'ok'; }
+      catch (e) { await client.query('ROLLBACK TO SAVEPOINT p'); return /permission denied/i.test(e.message) ? 'denied' : 'other: ' + e.message; }
+    };
+    const lead = await client.query('INSERT INTO sim_leads (name, email, org) VALUES ($1, $2, $3) RETURNING id', [tag, tag + '@example.com', tag]);
+    const leadId = lead.rows[0].id;
+    check("sim_leads: the app role can INSERT ... RETURNING id (the route's shape)", !!leadId);
+    check('sim_leads: the app role cannot read a visitor e-mail back', (await attempt('SELECT email FROM sim_leads LIMIT 1')) === 'denied');
+    check('sim_leads: the app role cannot SELECT * either', (await attempt('SELECT * FROM sim_leads LIMIT 1')) === 'denied');
+    check('sim_leads: the app role cannot UPDATE or DELETE', (await attempt("UPDATE sim_leads SET org = 'x' WHERE id = $1", [leadId])) === 'denied' && (await attempt('DELETE FROM sim_leads WHERE id = $1', [leadId])) === 'denied');
+    check('sim_feedback: the app role can INSERT (the foreign key to the lead is still checked)', (await attempt('INSERT INTO sim_feedback (lead_id, section, rating, message) VALUES ($1, $2, $3, $4)', [leadId, 'probe', 5, tag])) === 'ok');
+    check('sim_feedback: the app role cannot read, update or delete', (await attempt('SELECT message FROM sim_feedback LIMIT 1')) === 'denied' && (await attempt("UPDATE sim_feedback SET message = 'x'")) === 'denied' && (await attempt('DELETE FROM sim_feedback')) === 'denied');
+  });
+}
+
 /** every table the baseline marks with a `fix` is forced here, has a policy, and passes the two-shop probe */
 async function checkClosedTables(client, census) {
   for (const table of Object.keys(baseline).filter((n) => baseline[n].fix)) {
@@ -228,6 +250,7 @@ async function checkClosedTables(client, census) {
     await checkIsolation(client);
     await checkCataloguePublicReadOnly(client);
     await checkSharedTables(client);
+    await checkSimTablesWriteOnly(client);
   } finally { client.release(); await pool.end(); }
   console.log('\n  ' + checks + ' checks');
   process.exit(failed ? 1 : 0);
