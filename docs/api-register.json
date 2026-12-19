@@ -12456,7 +12456,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 2438,
-   "hash": "7be47f56cc8a9f72",
+   "hash": "d74bbccc4808d7f9",
    "does": "A tax period in -> we read the shop's own return (BAS or VAT201) from the posted books, India answering from the rail instead -> the return, for the owner or the shop's auditor.",
    "errors": {
     "count": 1,
@@ -12562,7 +12562,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (api-signoff-1994) 2026-12-19 PR#1994 re-sign by hand (code changed, tool cannot prove): read the diff of lib/books-movedin-tax.js. Additive answer only: moved_in.settlement_gst {count, tax_minor} (tax_minor integer minor units, currency is moved_in.currency beside it, same shape as by_hand/asset_unread) and one sentence in moved_in.words, the tax word from the pack (wordsFor taxName). Declared in the closed output schema (api-output-shapes.json, additionalProperties false) and in the FIELDS.md moved_in row. No input, status, code or route-file change; no figure moves (settled entries stay out of the boxes). 13 of 13 columns true on the regenerated register (hash d74bbccc4808d7f9).",
     "lifecycle": "stable"
    },
    "status": "meets standard",
