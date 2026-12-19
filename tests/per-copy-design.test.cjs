@@ -1,7 +1,7 @@
 /**
  * tests/per-copy-design.test.cjs — THE RECIPIENT'S COPY CARRIES THE RECIPIENT'S READING.
  *
- * Athi, 2026-08-24: *"the customer copy and supplier copy should be the same, but the interpretation can be in
+ * The owner, 2026-08-24: *"the customer copy and supplier copy should be the same, but the interpretation can be in
  * another tab — how the customer request is interpreted can stay within the receiving end."*
  *
  * ⚠️⚠️ BOTH chit_header INSERTS WROTE THE SAME summary_json. So a recipient's copy carried the SENDER's

@@ -3,7 +3,7 @@
 /**
  * tests/sod-grant-default-seat.test.cjs — SEC-117 segregation of duties on the books grant (Fable 1117B, Employee seat; ISO 27001 A.5.3, ASA 220).
  *
- * OWNS      the proof that a request with NO X-Books-Role takes the role of the client's LIVE grant to the firm (GRANT-SEAT, Athi 20 Nov: the grant is the ceiling, the seat narrows within it): a person's seat never needs a header on a client
+ * OWNS      the proof that a request with NO X-Books-Role takes the role of the client's LIVE grant to the firm (GRANT-SEAT, the owner 20 Nov: the grant is the ceiling, the seat narrows within it): a person's seat never needs a header on a client
  *           that holds the other role; a person naming a role is looked at under THAT role; the seat (accountant, reviewer) never refuses the door, the look and the narrowed identity decide; the firm owner is unchanged.
  * CALLED BY CI (unit). No database; the grant store is stubbed. CARD 04-network/ACC-176-AUDITOR-GRANT
  */

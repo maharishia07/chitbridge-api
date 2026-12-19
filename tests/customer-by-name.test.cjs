@@ -1,6 +1,6 @@
 'use strict';
 /**
- * customer-by-name.test.cjs — POST /customers { name } adds a customer who is NOT on ChitBridge (Athi, 2026-10-02:
+ * customer-by-name.test.cjs — POST /customers { name } adds a customer who is NOT on ChitBridge (the owner, 2026-10-02:
  * "we cannot raise a credit without the name … as a named customer"). Offline: the real router and the real
  * lib/local-identity.mint run against an in-memory stand-in for db, so nothing here needs Postgres.
  * Run: node tests/customer-by-name.test.cjs

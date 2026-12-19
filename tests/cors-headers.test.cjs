@@ -2,7 +2,7 @@
 /**
  * cors-headers.test.cjs — EVERY HEADER THE CLIENT SENDS IS ONE THE SERVER ALLOWS.
  *
- * Athi, 2026-08-22, testing the product lifecycle with someone: *"I couldn't create or sign in a store, and it
+ * The owner, 2026-08-22, testing the product lifecycle with someone: *"I couldn't create or sign in a store, and it
  * says Sign-in failed: You're offline — this needs a connection."* He was online, and the API was up.
  *
  * ⚠️⚠️ THE WHOLE APP WAS DOWN IN THE BROWSER AND THE ONLY SYMPTOM WAS THE WORD "OFFLINE". `X-Request-Id` had
@@ -14,7 +14,7 @@
  *
  * ⭐⭐ THE BUG CLASS IS THE COUPLING: adding a header in the WEB repo silently changes what the API repo must
  * allow, and nothing connected the two. Two repos, one contract, no link — so the only thing that could catch
- * it was a person using the product. That is the most expensive detector available, and Athi was it.
+ * it was a person using the product. That is the most expensive detector available, and the owner was it.
  *
  * ⚠️ This test reads the web repo from a sibling path. When that checkout is absent (CI on the API alone), it
  * SKIPS rather than fails — a cross-repo test that breaks a single-repo build gets deleted, and then it guards

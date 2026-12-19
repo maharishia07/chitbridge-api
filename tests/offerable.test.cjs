@@ -1,7 +1,7 @@
 /**
  * offerable.test.cjs — "do we know what this is" and "may somebody take one now" are DIFFERENT questions.
  *
- * ⚠️⚠️ WHY THIS EXISTS: I SHIPPED THE WRONG PREDICATE AND REPORTED IT DONE. Athi asked *"if stock unavailable is
+ * ⚠️⚠️ WHY THIS EXISTS: I SHIPPED THE WRONG PREDICATE AND REPORTED IT DONE. the owner asked *"if stock unavailable is
  * set, then it should not appear at all for the customer to select"*, and I gated the storefront on
  * `isMatchable`. MATCHABLE deliberately INCLUDES `unavailable`, so out-of-stock products went on being listed
  * and ordered. The function did exactly what its own file says; I read the name and not the set. Nothing failed,

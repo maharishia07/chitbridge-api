@@ -1,7 +1,7 @@
 /**
  * ── tests/docnumber.test.js · THE NUMBERING RULES, PER JURISDICTION ───────────────────────────────────────────
  *
- * Athi, 2026-09-11: *"so any work you do, first set a country and see how that can be globalised?"*
+ * The owner, 2026-09-11: *"so any work you do, first set a country and see how that can be globalised?"*
  *
  * ⭐⭐⭐ THE HEADLINE TEST IS NOT "DOES INDIA WORK". It is that **no Indian rule escapes into a country we have not
  * studied** — because that is the failure nobody would ever report. A shop in Dubai whose bill numbers restart

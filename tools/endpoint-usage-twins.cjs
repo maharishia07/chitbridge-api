@@ -4,7 +4,7 @@
  * FLOW      twins(API, rows) -> { twoAddresses, sameTable, sameLeaf, sameLib, twoJobs }
  * CARD      janitor/endpoint-usage
  *
- * 2026-10-23 (Athi: "we cannot have two different endpoints for the same purpose or the other way around"). Static reading of the route files
+ * 2026-10-23 (the owner: "we cannot have two different endpoints for the same purpose or the other way around"). Static reading of the route files
  * only: every pair here is a CANDIDATE with its evidence, never a verdict. The owning areas decide.
  */
 'use strict';

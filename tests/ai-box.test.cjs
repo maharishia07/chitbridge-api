@@ -14,7 +14,7 @@
  *
  * A GAP kase documents a rule the code does not hold today. It never fails the run; if it starts to PASS the run says so,
  * so the gap line gets promoted to a plain kase. The live-model check is an ARMED gap: its premise (the no-key refusal) is
- * asserted plainly, its body says "needs key, Athi".
+ * asserted plainly, its body says "needs key, the owner".
  *
  * Rows not here: AI-02 and AI-08 are scans (How = S); AI-05, AI-06, AI-09 are units that already pass
  * (ai-vision.test.js · support-desks.test.cjs · speech.test.js); AI-03 is re-asserted here on the stub because no route reads a quantity without a model.

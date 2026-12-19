@@ -1,7 +1,7 @@
 /**
  * ── tests/type-tokens.test.js · A NEW SURFACE CANNOT IGNORE THE READER ────────────────────────────────────────
  *
- * Athi, 2026-09-11, on the test panel: *"the text size is not changing if I increase the size, I guess you have
+ * The owner, 2026-09-11, on the test panel: *"the text size is not changing if I increase the size, I guess you have
  * not used the capability here. I am just trying to test how the capability behaves when we design a new one."*
  *
  * ⭐⭐⭐ HE WAS TESTING THE CAPABILITY, NOT THE PANEL — and the answer he got is the one this file exists to
@@ -17,7 +17,7 @@
  *
  * `e2e/type-scale.cjs` already measured the whole platform and found ~1,033 raw declarations across app.html and
  * the standalone pages, on a scale that was designed independently of the token scale. Rewriting those would
- * resize 656 of them down and 377 up — a visual redesign of every screen, and Athi's call rather than a sweep.
+ * resize 656 of them down and 377 up — a visual redesign of every screen, and the owner's call rather than a sweep.
  *
  * ⭐ So this guards the CAPABILITY FILES, where the numbers are small and the rule is clean: every existing file
  * is budgeted at what it has today, and a file that is not in the budget must have NONE. Write a new capability

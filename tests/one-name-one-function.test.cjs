@@ -9,7 +9,7 @@
  *     "off — the offer does not reach this product"
  *
  * under its price. Nothing threw. Nothing was logged. The page parsed cleanly, the guards passed, the vendored
- * copy matched its master, and the only reason it was caught is that Athi was looking at the screen.
+ * copy matched its master, and the only reason it was caught is that the owner was looking at the screen.
  *
  * ⚠️ WHY NO OTHER GUARD SEES THIS. A syntax check is happy — redeclaring a function is legal JavaScript. A
  * grep for the new name finds it. The failure lives in which of two identical names WINS, and that is only

@@ -1,7 +1,7 @@
 'use strict';
 // @guard
 /**
- * tests/till-day-tax-books-rc4.test.cjs — DRIFT RC4 (Athi 28 Nov 2026): the till's day-report Tax is the BOOKS' figure (the journal), never a sum of the counter's own bills' tax.
+ * tests/till-day-tax-books-rc4.test.cjs — DRIFT RC4 (the owner 28 Nov 2026): the till's day-report Tax is the BOOKS' figure (the journal), never a sum of the counter's own bills' tax.
  * OWNS      (1) the pure choice dayRepTaxOf (books figure for today, else own sum labelled "not yet synced"), (2) the guard: dayReportHTML adds no bill tax into the headline without going through it,
  *           (3) the server's one reader (lib/till-summary dayTax) with the pack's OUTPUT tax roles, hand-computed per country.
  * MIN hand-computed: a 5%-rate day of two bills, 15.00 own tax; the books hold 14.99 (one cash-rounded credit note): the sheet says 14.99. Offline: 15.00 labelled.

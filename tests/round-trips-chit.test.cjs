@@ -1,7 +1,7 @@
 /**
  * tests/round-trips-chit.test.cjs — OPENING A CHIT HAS A ROUND-TRIP BUDGET TOO.
  *
- * Athi, 2026-08-23: *"the system is dam slow in localhost… it drags like hell, people will forget using
+ * The owner, 2026-08-23: *"the system is dam slow in localhost… it drags like hell, people will forget using
  * computer, ours is like a 1950s computer."*
  *
  * ⚠️⚠️ `GET /chits/:id` IS THE SECOND-HOTTEST READ ON THE PLATFORM — every task opened, every job looked at,

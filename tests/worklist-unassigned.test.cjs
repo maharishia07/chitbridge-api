@@ -1,7 +1,7 @@
 /**
  * tests/worklist-unassigned.test.cjs — work nobody has picked up must appear on the worklist.
  *
- * ⚠️⚠️ THE JOIN RAN THE WRONG WAY AND HID THE MOST URGENT WORK. Athi, 2026-08-30, looking at
+ * ⚠️⚠️ THE JOIN RAN THE WRONG WAY AND HID THE MOST URGENT WORK. the owner, 2026-08-30, looking at
  * Everyone's work: "we have to bring the rest which is not assigned as well. which is not visible now."
  * byPerson() read FROM chit_line_assignment JOIN chit_line, so a line existed on that screen only if
  * somebody had already created an assignment row for it. Two different absences, one of them invisible:

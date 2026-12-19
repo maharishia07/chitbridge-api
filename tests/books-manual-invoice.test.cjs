@@ -1,5 +1,5 @@
 /**
- * books-manual-invoice.test.cjs — W-17 (Athi YES 5 Dec 2026): a sales invoice and a supplier bill keyed by hand (POST /api/books/events, kinds sale_invoice and supplier_bill),
+ * books-manual-invoice.test.cjs — W-17 (the owner YES 5 Dec 2026): a sales invoice and a supplier bill keyed by hand (POST /api/books/events, kinds sale_invoice and supplier_bill),
  * real express + the in-memory ledger. Requirement: docs/14-accounting/REQUIREMENT-books-past-start-invoice-bill.md.
  * HAND FIGURES (AU, 10% GST inclusive, AUD): invoice A$1,100.00 = 1,000.00 + GST 100.00 -> Dr Debtors 1,100.00 · Cr Sales 1,000.00 · Cr GST collected 100.00 (BAS 1A 100.00);
  * bill A$330.00 = 300.00 + GST 30.00 -> Dr the expense 300.00 · Dr GST paid 30.00 · Cr Creditors 330.00 (1B 30.00); trial balance Dr 1,430.00 = Cr 1,430.00.

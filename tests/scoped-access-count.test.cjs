@@ -8,7 +8,7 @@
  * WHY THIS STOPS AT THE COUNT (the brief's stop rule): the INSERT that first saves a shop's actor settings writes
  * `COALESCE($4, false)` — a shop that saved its settings once without the field holds all_task_visible = FALSE, although the
  * column default is TRUE. Wiring the flag would therefore hide tasks from co-assists in such shops, which is more than the
- * critic's "changes nothing for today's shops". Athi decides; the production count is a read-only query in the PR body.
+ * critic's "changes nothing for today's shops". the owner decides; the production count is a read-only query in the PR body.
  *
  * A "chit read route" here: a GET handler whose body names a chit table (chit_header · chit_status · chit_detail · chit_line ·
  * chit_participants) or the work list (lib/work-rows). A handler that calls a helper defined elsewhere is not seen — the

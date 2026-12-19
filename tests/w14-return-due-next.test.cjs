@@ -2,7 +2,7 @@
 // @type: unit
 // @guard
 /**
- * tests/w14-return-due-next.test.cjs — W-14 (walk 2 Dec 2026, Athi): the To do says the return due NEXT (calm) and lists rows late → due soon → tidy-ups.
+ * tests/w14-return-due-next.test.cjs — W-14 (walk 2 Dec 2026, the owner): the To do says the return due NEXT (calm) and lists rows late → due soon → tidy-ups.
  * OWNS      the offline checks of lib/return-overdue.js dueNext (on the pack's own table, through books-cashflow-return.nextReturnDue) and lib/books-todo-order.js toneOf / inWorkOrder.
  * HAND FIGURES (AU quarterly, the pack's due days: FY27 Q1 Jul–Sep 2026 due 28 Oct 2026 · Q2 Oct–Dec due 28 Feb 2027 · Q3 Jan–Mar due 28 Apr 2027):
  *   21 Nov 2026, Q1 closed: Q2 is running and due in 99 days → no row (a running quarter far from its due day is not a to-do).

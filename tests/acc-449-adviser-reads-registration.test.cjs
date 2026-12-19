@@ -2,7 +2,7 @@
 // @guard
 // @type: unit
 /**
- * acc-449-adviser-reads-registration.test.cjs — ACC-449 (Athi 14 Dec 2026): a firm seat with a live books grant READS the client's registration (GET /api/governance/country-setup), cut to named keys; every write on it and
+ * acc-449-adviser-reads-registration.test.cjs — ACC-449 (the owner 14 Dec 2026): a firm seat with a live books grant READS the client's registration (GET /api/governance/country-setup), cut to named keys; every write on it and
  * "add a customer for the client" stay refused, in words.
  * OWNS the proof of the 'registration' delegation area, middleware/books-grant.js refuseElsewhere for it and for /api/crm/walk-ins/add, routes/governance.js's one grant front, and lib/registration-grant-view's allow-list cut.
  * CALLED BY CI. No database, no network. The live-grant proof (the real look, the log row, the same refusals as /api/crm/parties) is tests/acc-449-registration-read.realstack.cjs.

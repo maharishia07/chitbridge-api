@@ -6,8 +6,8 @@
  *   U3 legal 1,000.00 at 18%     = 180.00 = CGST 90.00 + SGST 90.00, ITC yes
  * The supplier's bill stays flat (the supplier charged none). A REGISTERED supplier with no state is not guessed.
  * NEEDS the engines tax change adopted (engines fix/as-engines-1129 src/tax.js: the recipient's state is the place of supply); red on the parent and until the engines tag is adopted.
- * ⛔ HELD FOR ATHI (critic 1129, AS-F-01): the engines change is a TAX RULE (place of supply of an RCM supply from an unregistered supplier with no state) with no Athi yes and no IGST s.10/12 citation, so it stays on
- * engines fix/as-engines-1129 and the api side does not depend on it. This file exits 0 saying HELD until Athi decides; set AS_RCM_RUN=1 to run the cases (red until the engines tag is adopted).
+ * ⛔ HELD FOR ATHI (critic 1129, AS-F-01): the engines change is a TAX RULE (place of supply of an RCM supply from an unregistered supplier with no state) with no the owner yes and no IGST s.10/12 citation, so it stays on
+ * engines fix/as-engines-1129 and the api side does not depend on it. This file exits 0 saying HELD until the owner decides; set AS_RCM_RUN=1 to run the cases (red until the engines tag is adopted).
  * Run: node tests/as-rcm-1129.test.cjs   (AS_RCM_RUN=1 to run the held cases)
  */
 'use strict';

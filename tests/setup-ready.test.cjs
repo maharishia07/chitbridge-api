@@ -1,6 +1,6 @@
 // @type: unit
 /**
- * setup-ready.test.cjs — GREY-VERT (Athi, 21 Nov): the sign-up list of business setups says which are READY.
+ * setup-ready.test.cjs — GREY-VERT (the owner, 21 Nov): the sign-up list of business setups says which are READY.
  * OWNS      govresolve.setupReady (the one register) and GET /entities/constitutions carrying `ready` on every setup.
  * CALLED BY scripts/guards.cjs (GUARDS) · CI guards job.
  * FLOW      stubbed db rows (base, service-desk, an unlisted key) ──▶ the real route handler ──▶ each row's ready ; a shop already stamped keeps working (setupReady is never read by the resolver)

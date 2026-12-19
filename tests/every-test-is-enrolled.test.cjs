@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: unit
 /**
- * every-test-is-enrolled.test.cjs — A TEST FILE THAT NO CI JOB RUNS IS A TEST THAT PROVES NOTHING (Athi, 8 Nov; BUILD-PHASE 08 U1).
+ * every-test-is-enrolled.test.cjs — A TEST FILE THAT NO CI JOB RUNS IS A TEST THAT PROVES NOTHING (the owner, 8 Nov; BUILD-PHASE 08 U1).
  *
  * On origin/main ccaa4858 there were 731 tests/*.test.(js|cjs) files and 64 of them were run by nothing (69 by the README's count, 5 of those are run by
  * another CI job): they had been written, passed or went stale, and nobody knew. This guard keeps that number at ZERO.

@@ -1,6 +1,6 @@
 // @guard
 /**
- * nw-l-02-tax-ledger-journal.test.cjs - NW-L-02 (Athi, 5 Dec 2026): a free journal to a GST/VAT ledger is refused in a shop that said it is NOT registered.
+ * nw-l-02-tax-ledger-journal.test.cjs - NW-L-02 (the owner, 5 Dec 2026): a free journal to a GST/VAT ledger is refused in a shop that said it is NOT registered.
  * Hand figures (AUD): Dr Purchases 100.00, Dr GST paid 10.00, Cr Cash 110.00 in an unregistered shop -> refused TAX_LEDGER_UNREGISTERED, nothing posted.
  *   The same journal with registration 'unknown' (ACC-198: unknown stays unknown) or 'regular' -> passes. A line with 0.00 on the tax ledger is not judged.
  *   The tax ledger is found by role, by the shop's chart code and by its name, in any case or padding. A journal that names no tax ledger passes whatever the registration.

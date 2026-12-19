@@ -2,7 +2,7 @@
 /**
  * WHAT THE APPLICATION CAN KNOW WITHOUT ASKING — the governance context derived at registration.
  *
- * Athi, 2026-09-18: *"most of the parameter we have to pick and fill in ourselves… need to know the location,
+ * The owner, 2026-09-18: *"most of the parameter we have to pick and fill in ourselves… need to know the location,
  * language, currency, country… device information, device type, ip and so on."*
  *
  * Pure: the engine takes the browser's facts as an object, so every case here is a sentence about a real

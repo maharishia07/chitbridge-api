@@ -1,6 +1,6 @@
 /** @covers FR-K12 — the entity's chosen `units` set is what every downstream picker offers */
 /**
- * POLICY FLAGS · the `set` type — an entity's chosen units (Athi, 2026-08-17).
+ * POLICY FLAGS · the `set` type — an entity's chosen units (the owner, 2026-08-17).
  *
  * `CBCatalogue.UNITS` is the maximum the platform knows; `units` is the entity's slice of it, and every picker
  * downstream offers only that. So this coercion decides what appears in the product form — and a bad value here

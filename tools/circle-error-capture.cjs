@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * tools/circle-error-capture.cjs — error capture of the auditor circle's routes, as a number (Athi, 6 Dec 2026: "100 percent error capture for the circle").
+ * tools/circle-error-capture.cjs — error capture of the auditor circle's routes, as a number (the owner, 6 Dec 2026: "100 percent error capture for the circle").
  * OWNER     cb-api
  * OWNS      the one measure: of the circle routes, how many answer every refusal through problem() (error_shape), under a registered code
  *           (codes_registered), with a known code set (the register's own codes, or the codes the static trace tools/error-trace.cjs reaches through the mapper

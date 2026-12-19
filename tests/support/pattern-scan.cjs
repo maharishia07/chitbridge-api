@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/support/pattern-scan.cjs — the code SHAPES of four root-cause patterns (Athi 29 Nov 2026: fix the pattern, not the symptom).
+ * tests/support/pattern-scan.cjs — the code SHAPES of four root-cause patterns (the owner 29 Nov 2026: fix the pattern, not the symptom).
  * OWNS      the scans: PA one fact written twice · PB a list cut narrower than its headline · PC one function reading two sides at two dates · PD an id inside words a person reads
  * CALLED BY tests/patterns-guard.test.cjs (the guard) · read by hand: node tests/support/pattern-scan.cjs [PA|PB|PC|PD] prints every occurrence
  * CARD      capability/patterns (PM/sim-year/PATTERNS-2026-11-29.md holds the verdict of each occurrence)

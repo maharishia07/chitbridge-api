@@ -2,7 +2,7 @@
 /**
  * tests/engines-pinned.test.js — every engine a platform ADOPTS is exactly the chitbridge-engines release it pins.
  *
- * Athi, 2026-09-27: "we need to have one code base only, so no drifting possible ever for the engine." The copies in
+ * The owner, 2026-09-27: "we need to have one code base only, so no drifting possible ever for the engine." The copies in
  * this repo and in chitbridge-web are written only by chitbridge-engines/tools/adopt.cjs, from a git TAG; its --check
  * fails on a hand edit, an untagged source, or a file whose version disagrees with engines.lock.json. [[SPEC-one-engine]]
  *

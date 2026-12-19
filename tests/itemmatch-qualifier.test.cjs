@@ -1,7 +1,7 @@
 /**
  * tests/itemmatch-qualifier.test.cjs — a different qualifier is not a misspelling.
  *
- * ⚠️⚠️ FOUR DIFFERENT PARTS WERE COLLAPSING INTO ONE. Found 2026-08-30 in Athi's own WhatsApp
+ * ⚠️⚠️ FOUR DIFFERENT PARTS WERE COLLAPSING INTO ONE. Found 2026-08-30 in the owner's own WhatsApp
  * test message: "AC filter-um maathidunga" produced an Oil filter line. Stage 4 read its tolerance
  * from the CANDIDATE'S TOTAL LENGTH, so "Oil filter" (10 chars) earned a tolerance of 3 — and because
  * both strings share the long suffix "filter", the entire distance sits in the short word that names
@@ -16,7 +16,7 @@
  * still passes. In a workshop those are four parts at four prices, and the customer gets the wrong one.
  *
  * ⭐⭐ THE RULE IS PER WORD NOW, and a near miss becomes AMBIGUOUS WITH CANDIDATES rather than a
- * refusal (Athi's call): the person is asked "you said AC filter, the nearest we sell is Oil filter"
+ * refusal (the owner's call): the person is asked "you said AC filter, the nearest we sell is Oil filter"
  * instead of being handed the wrong part silently. capture.js already turns that into needs_human.
  */
 const im = require('../lib/itemmatch');

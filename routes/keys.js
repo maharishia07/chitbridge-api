@@ -5,7 +5,7 @@
  * CARD      18-identity-sign-in-and-access/keys
  */
 /**
- * /api/keys — API KEYS FOR OTHER SYSTEMS (Athi, 2026-09-05: "create the entire offer as a capability and attach it to
+ * /api/keys — API KEYS FOR OTHER SYSTEMS (the owner, 2026-09-05: "create the entire offer as a capability and attach it to
  * any other systems … an api or micro service").
  *
  * A key is a long-lived token the entity mints for ANOTHER SYSTEM, scoped to what that system may call. It is a JWT

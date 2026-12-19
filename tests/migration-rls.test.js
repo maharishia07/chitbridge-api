@@ -4,7 +4,7 @@
  *
  * ── ⚠️⚠️⚠️ WHAT THIS DEFENDS ────────────────────────────────────────────────────────────────────────────
  *
- * Athi, handed b264 to run: *"264 with RLS?"* — and, having already run it, *"ohh, just ran 264 without RLS?"*
+ * The owner, handed b264 to run: *"264 with RLS?"* — and, having already run it, *"ohh, just ran 264 without RLS?"*
  *
  * He was right. `b264_signup_context.sql` created a table holding an IP address, a user agent, a device blob
  * and the locale claimed at sign-up — per person — with no `ENABLE ROW LEVEL SECURITY` and no policy.

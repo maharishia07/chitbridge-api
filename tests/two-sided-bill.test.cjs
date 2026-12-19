@@ -1,5 +1,5 @@
 /**
- * tests/two-sided-bill.test.cjs — THE COUNTER SENDS AN ON-RAIL CUSTOMER THEIR COPY OF THE BILL (Athi, 2026-10-01).
+ * tests/two-sided-bill.test.cjs — THE COUNTER SENDS AN ON-RAIL CUSTOMER THEIR COPY OF THE BILL (the owner, 2026-10-01).
  *
  * *"Naming a connected customer on a credit or named bill IS the sending."* The counter now sends such a bill with
  * recipients [{ self:true, name:'self' }, { name, entity_id: <customer entity>, role:'to' }]. POST /api/chits/send:

@@ -1,7 +1,7 @@
 /**
  * ── tests/numerals.test.js · THE CLOSED CLASS ─────────────────────────────────────────────────────────────────
  *
- * Athi, 2026-09-11, on finding this engine had no guard at all: *"write the guard for numerals."*
+ * The owner, 2026-09-11, on finding this engine had no guard at all: *"write the guard for numerals."*
  *
  * ⚠️⚠️ IT HAD NONE — and it is the file where `pathu kilo` came back as 5 in a live test. That is a MONEY ERROR
  * on a weighing scale: half the order, at full price, on a bill somebody pays. lib/numerals.js exists precisely
@@ -19,7 +19,7 @@
  *     3 · a false alarm is a bug   — flagging a CORRECT extraction teaches people to ignore the alarm, which
  *                                    costs more than the errors it catches.
  *
- * ⚠️ Every phrase below is from Athi's own corpus or from the traps the file documents about itself. Inventing
+ * ⚠️ Every phrase below is from the owner's own corpus or from the traps the file documents about itself. Inventing
  * test phrases would prove the table is self-consistent, which is not the question.
  *
  * Run: node tests/numerals.test.js   · no network, no DB.

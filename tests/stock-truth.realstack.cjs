@@ -2,7 +2,7 @@
 /**
  * tests/stock-truth.realstack.cjs — STOCK TRUTH, on the LOCAL stack (the case list: C:/dev/docs/13-inventory-stock-and-traceability/STOCK-TRUTH-TESTS.md).
  *
- * Athi, 2026-10-18: *"is the stock statement correct, does it show the current stock, where from it appears, if the stock moves how
+ * The owner, 2026-10-18: *"is the stock statement correct, does it show the current stock, where from it appears, if the stock moves how
  * does it handle … online, offline all works concurrent? if the reversal happens, how does it impact …"*
  *
  * Every case drives the api's own routes (the same doors as scripts/seed-local.cjs: register → verify with the dev code → products →

@@ -2,7 +2,7 @@
 // @type: contract
 // @guard
 /**
- * tests/middleware-refusals.test.cjs — every refusal BEFORE or AROUND a route is the problem shape: code, request_id, no stack, no raw message (Athi, 6 Dec 2026).
+ * tests/middleware-refusals.test.cjs — every refusal BEFORE or AROUND a route is the problem shape: code, request_id, no stack, no raw message (the owner, 6 Dec 2026).
  *
  * OWNS      one case per class of middleware refusal: cut-off JSON · oversized body · unreadable charset · no token · bad token · a wrong-context header ·
  *           rate limit · unknown route · an address that cannot be decoded · a sync throw and a next(err) from a handler · and the process-level net (lib/process-faults).

@@ -2,7 +2,7 @@
 /**
  * counter-gates.test.cjs — ⭐⭐⭐ G1: ONE DOOR TO A SHOP. [SPEC-counter-identity.md §2]
  *
- * Athi, 2026-09-28, after signing in as a second shop and still seeing the first shop's products: *"i can't trust
+ * The owner, 2026-09-28, after signing in as a second shop and still seeing the first shop's products: *"i can't trust
  * the till application at all … we should be having any number of inlet and many exit, but all should lead to
  * same path."*
  *

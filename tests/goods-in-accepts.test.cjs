@@ -1,5 +1,5 @@
 /**
- * tests/goods-in-accepts.test.cjs — GOODS-IN TICKS THE SAME FACT AS INTAKE (the two-sided counter bill, Athi 2026-10-01).
+ * tests/goods-in-accepts.test.cjs — GOODS-IN TICKS THE SAME FACT AS INTAKE (the two-sided counter bill, the owner 2026-10-01).
  *
  * *"One fact, three doors: the chit's step is the fact; Intake, goods-in and the ledger's Waiting all show and drive the same
  * transition."* Goods-in recorded the delivered lines (POST /:chit_id/deliver-lines) and never moved the bill, so a buyer who

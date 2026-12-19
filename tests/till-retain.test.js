@@ -4,7 +4,7 @@
  *
  * ── ⚠️⚠️⚠️ WHAT THIS DEFENDS ────────────────────────────────────────────────────────────────────────────
  *
- * Athi: *"any unsent copy and based on the retention period, only those data will be in the till, rest will not
+ * The owner: *"any unsent copy and based on the retention period, only those data will be in the till, rest will not
  * be here… set a hard limit. otherwise, you can always search from the backend. that should be the stand.
  * retention period upto 30 days or say 2000 bills or say 200 mb."*
  *

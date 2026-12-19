@@ -1,7 +1,7 @@
 /**
  * ── tests/money-language.test.js · THE CONVENTIONS, AS ASSERTIONS ──────────────────────────────────────────────
  *
- * Athi, 2026-09-11: *"the currency handling and the language handling, can we keep it as a capability, its rules
+ * The owner, 2026-09-11: *"the currency handling and the language handling, can we keep it as a capability, its rules
  * and convention etc — because any application we develop, if it has to follow currency, then these conventions
  * would be useful."*
  *

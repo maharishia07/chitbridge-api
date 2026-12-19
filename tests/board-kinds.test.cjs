@@ -2,7 +2,7 @@
 /**
  * ── tests/board-kinds.test.cjs · THE SHARED BOARD CARRIES CASES AND NOTHING ELSE ────────────────────────────────
  *
- * Athi, 2026-09-14: *"the requirement / incident should not be seen by others, other than the platform owner,
+ * The owner, 2026-09-14: *"the requirement / incident should not be seen by others, other than the platform owner,
  * which is us?"*
  *
  * ⚠️⚠️ HE ASKED BECAUSE THE ANSWER WAS NO. Every incident and requirement route pointed at

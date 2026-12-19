@@ -2,7 +2,7 @@
 /**
  * xlsx-write.test.js — A WORKBOOK EXCEL WILL OPEN ([TILL-115]).
  *
- * Athi: *"now do the masters into the workbook, download first."*
+ * The owner: *"now do the masters into the workbook, download first."*
  *
  * ⚠️⚠️⚠️ THE HARD PART IS NOT WRITING CELLS, IT IS THE PACKAGE. A workbook with perfect sheet XML and a missing
  * relationship is a file Excel offers to "repair" — which, to a shopkeeper, is a corrupt download from their

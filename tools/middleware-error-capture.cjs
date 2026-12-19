@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * tools/middleware-error-capture.cjs — error capture of everything that refuses BEFORE or AROUND a route, as a number (Athi, 6 Dec 2026: "now middleware").
+ * tools/middleware-error-capture.cjs — error capture of everything that refuses BEFORE or AROUND a route, as a number (the owner, 6 Dec 2026: "now middleware").
  * OWNER     cb-api
  * RISK      security
  * OWNS      the one measure of the middleware layer: of every exit that sends a non-2xx (or hands a failure on) in the middleware files, how many go through the one

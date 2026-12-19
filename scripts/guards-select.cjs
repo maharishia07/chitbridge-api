@@ -1,5 +1,5 @@
 /**
- * scripts/guards-select.cjs — A PR RUNS THE GUARDS THE CHANGE CAN REACH, PLUS A FIXED INVARIANTS LIST (cispeed, 29 Nov 2026; Athi: "PR CI = changed area + invariants; full suite on develop + nightly").
+ * scripts/guards-select.cjs — A PR RUNS THE GUARDS THE CHANGE CAN REACH, PLUS A FIXED INVARIANTS LIST (cispeed, 29 Nov 2026; the owner: "PR CI = changed area + invariants; full suite on develop + nightly").
  * OWNS      the choice of which listed guards a pull request runs: the tests the KG1 trace map says reach each changed module (the web's tools/graph/trace.cjs: no second map), the invariants, the SHARED guards (below), and the rule for when to give up and run all.
  * CALLED BY scripts/guards-run.cjs (runGuards) when `--select <trace.json> --base <ref>` is on the command line (ci.yml guards job, pull_request only); every other run keeps the full list.
  * FLOW      changed files (git diff base...HEAD) ──▶ core / unmapped / non-code? ──▶ full list; else tests reaching each module + the changed tests + INVARIANTS ──▶ intersect with the list ──▶ files to run

@@ -5,7 +5,7 @@
 // FLOW      LINES fixture → lib/amend liveSet · liveLines · clean · REASONS → ✓ / ✗ per case → exit 1 on any ✗
 // CARD 01-rail-core-the-chit/amend-reprice-costs
 //
-// Athi, 2026-08-11: *"just new line item, with all the amendments"* · *"old line deleted and new line is nothing
+// The owner, 2026-08-11: *"just new line item, with all the amendments"* · *"old line deleted and new line is nothing
 // — assume if the stock is not available the sku line will become empty."*
 //
 // ⚠️ SCOPE. The pure layer: liveSet/liveLines and the shape validation that runs before any DB call. No database,

@@ -1,7 +1,7 @@
 /**
  * column-rules.test.cjs — flexible while empty, tightened once used, and the three that are never touchable.
  *
- * Athi, 2026-09-02: *"it should be very flexible initially, but once data loaded, the panel has to be tightened
+ * The owner, 2026-09-02: *"it should be very flexible initially, but once data loaded, the panel has to be tightened
  * what they can do, what they cannot."*
  *
  * ⚠️ THE STARTING POINT WAS THE OPPOSITE OF FLEXIBLE. `schema_fields` had no DELETE and no UPDATE anywhere, so

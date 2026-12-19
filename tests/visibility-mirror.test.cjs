@@ -7,7 +7,7 @@
  *                                         catalogue_items keys off when there is no tenant context
  *
  * Write only the first and the shop is "public" while every product it owns stays invisible — it serves its
- * ADOPTED catalogue to the world and its own shelf stays dark, with no error anywhere. Athi hit exactly that:
+ * ADOPTED catalogue to the world and its own shelf stays dark, with no error anywhere. the owner hit exactly that:
  * *"only the beta timers inherited catalogue only appears, but not the rest."*
  *
  * ⭐ MEASURED, NOT SUSPECTED. b193 asked the live database on 2026-09-01: 129 of 182 public shops mis-aligned,

@@ -5,7 +5,7 @@
  *
  * ── ⭐⭐⭐ THE ASK ────────────────────────────────────────────────────────────────────────────────────────────
  *
- * Athi, 2026-09-12: *"you are running a test and you found an issue and it becomes a new requirement... the
+ * The owner, 2026-09-12: *"you are running a test and you found an issue and it becomes a new requirement... the
  * testers will not have you. So it has to be written down and we have to pick it up and then it has to be
  * fulfilled and the status has to be updated as implemented or rejected. Either way."*
  * Then: *"we must be having an option to filter the requirements which are not actioned, so we can set the

@@ -1,6 +1,6 @@
 'use strict';
 // @guard
-// QA-199 (Athi 10 Dec 2026): lib/fault-switch.js — the SIT-only FAULT SWITCH. Four things at once: CB_FAULT_SWITCH=1 · NODE_ENV an open word or exactly 'staging' · a database host that parses and is not
+// QA-199 (the owner 10 Dec 2026): lib/fault-switch.js — the SIT-only FAULT SWITCH. Four things at once: CB_FAULT_SWITCH=1 · NODE_ENV an open word or exactly 'staging' · a database host that parses and is not
 // a managed host · no RAILWAY_* variable · a CB_FAULT_KEY of 16+ characters; the request carries it too; only the 32 listed codes; /health is never forced. Undo any one and a row below goes red. The switch can never be enabled in a production config; off, the header is ignored; on, a registered code answers through problem().
 // Run: node tests/fault-switch.test.cjs
 const assert = require('node:assert');

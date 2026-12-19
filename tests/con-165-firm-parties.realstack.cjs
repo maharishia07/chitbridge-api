@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/con-165-firm-parties.realstack.cjs — CON-165 (Athi 27 Nov) on a REAL Postgres as cb_app, RLS on: a firm seat with a live books grant READS the client's parties through the REAL grant look
+ * tests/con-165-firm-parties.realstack.cjs — CON-165 (the owner 27 Nov) on a REAL Postgres as cb_app, RLS on: a firm seat with a live books grant READS the client's parties through the REAL grant look
  * (lib/books-grant.look) and the REAL routes/crm.js + routes/relationships.js, and gets 403 on every write.
  * Only the sign-in is a stand-in (a header names who calls), as in acc-176-books-grant.realstack.cjs.
  * HAND-COMPUTED  parent P (the firm) approved under member M1; M1 holds 2 local customers (Alpha Stores phone +61400111222, Beta Traders no phone); M2 holds 1 (Gamma); M1 gives P the grant.

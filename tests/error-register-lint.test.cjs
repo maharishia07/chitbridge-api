@@ -2,7 +2,7 @@
 // @type: unit
 // @guard
 /**
- * error-register-lint.test.cjs — the ERROR ROUND register lints (Athi 5 Dec 2026, docs SPEC-ERROR-ROUND.md).
+ * error-register-lint.test.cjs — the ERROR ROUND register lints (the owner 5 Dec 2026, docs SPEC-ERROR-ROUND.md).
  *
  * OWNS      the proof that whyLint and fixLint refuse what the spec says they refuse, that a `fix` cell reads into the json object, that the 7-column table of before the round still parses,
  *           that every auditor-circle row of the real register has a fix and a sentence that pass, and that lib/problem.js build() carries the register fix on the one body.

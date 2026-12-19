@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: contract
 /**
- * api-43-pricing-tolerant.test.cjs — API-43 (Athi, 8 Nov 2026): POST /api/pricing/price is keyed outward, so an unknown body key is IGNORED until a /v2 path with notice.
+ * api-43-pricing-tolerant.test.cjs — API-43 (the owner, 8 Nov 2026): POST /api/pricing/price is keyed outward, so an unknown body key is IGNORED until a /v2 path with notice.
  *
  * OWNS      the tolerance: an unknown key leaves the answer unchanged (it answered 422 from API-8 9d0114f8 until this PR); a body of the wrong kind is still refused in the problem shape.
  * CALLED BY scripts/guards.cjs · CI. No database, no network: the real route over the stand-in world (tests/lib/problem-world.cjs).

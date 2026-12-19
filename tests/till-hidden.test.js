@@ -4,7 +4,7 @@
  *
  * ── ⚠️⚠️⚠️ WHAT THIS DEFENDS ────────────────────────────────────────────────────────────────────────────
  *
- * Athi, on a live counter: an empty white box sitting across the header, over "Customer (optional)".
+ * The owner, on a live counter: an empty white box sitting across the header, over "Customer (optional)".
  *
  * `.netwhat{...display:grid...}` beats the user-agent stylesheet's `[hidden]{display:none}` — a class selector
  * outranks it — so a panel that was `position:fixed` at the top of the page rendered ALWAYS, empty, on every

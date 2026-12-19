@@ -1,5 +1,5 @@
 /**
- * ⭐⭐ ONE BAD BILL MUST NOT TAKE THE COUNTER OFFLINE (Athi, 2026-10-02).
+ * ⭐⭐ ONE BAD BILL MUST NOT TAKE THE COUNTER OFFLINE (the owner, 2026-10-02).
  *
  * *"since two bills are waiting in the queue, the billing becomes offline … only the bill in issue should be waiting
  * rest all should go on its own. otherwise, you cannot continue work for ever"*

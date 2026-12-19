@@ -1,6 +1,6 @@
 /**
  * CARD      docs/01-rail-core-the-chit/functions/user-folders-and-auto-file-rules.md
- * tests/bills-folder.test.cjs — THE BILLS FOLDER ON THE FOLDER SYSTEM (Athi, 2026-10-01; BACKLOG "BILLS TO ACCEPT").
+ * tests/bills-folder.test.cjs — THE BILLS FOLDER ON THE FOLDER SYSTEM (the owner, 2026-10-01; BACKLOG "BILLS TO ACCEPT").
  *
  *   A  the inventory: every system folder's code is its ledger's number in lib/accounts-packs (B-2100 · B-1300 · R-1400 ·
  *      E-6000 · RT-4090), Tasks and Orders are the tracks themselves and always on

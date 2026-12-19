@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/new-firm-access.test.cjs — Athi 21 Nov: a NEW firm starts on client_access = 'assigned' (a staff seat sees its own clients and the unassigned);
+ * tests/new-firm-access.test.cjs — the owner 21 Nov: a NEW firm starts on client_access = 'assigned' (a staff seat sees its own clients and the unassigned);
  * a row that already exists keeps its stored value. No SQL: the helper sets the value right after the row is made, and only where the column exists (b881).
  * OWNS the stand-in shop below. CALLED BY scripts/guards.cjs.
  */

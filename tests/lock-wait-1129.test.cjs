@@ -1,5 +1,5 @@
 /**
- * tests/lock-wait-1129.test.cjs — AW-F-02 + AM-F-05 (Athi, 22 Nov 2026, DECISIONS item 4): a day close or a bank sign-off dated in a LOCKED month WAITS on the one Waiting list, in words,
+ * tests/lock-wait-1129.test.cjs — AW-F-02 + AM-F-05 (the owner, 22 Nov 2026, DECISIONS item 4): a day close or a bank sign-off dated in a LOCKED month WAITS on the one Waiting list, in words,
  * and posts forward only on the owner's press (POST /outbox/retry { forward: true }), into the first open month, doc date kept. The till is never refused: its day close is stored.
  * OWNS      the proof of that rule on the real postChit → postDay → retryOutbox (the in-memory books), the real routes/books.js POST /outbox/retry seat gate, and the late sign-off (books-locked-wait).
  * CALLED BY scripts/guards.cjs

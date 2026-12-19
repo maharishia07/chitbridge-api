@@ -1,7 +1,7 @@
 /**
  * offr04-cost-gate.test.cjs — [OFFR-04] COST/MARGIN: OWNER ALWAYS, STAFF ONLY WITH can_see_costs GRANTED.
  *
- * Athi: "the cost information... should not be visible for employee ie the cost information unless the
+ * The owner: "the cost information... should not be visible for employee ie the cost information unless the
  * access is provided." Then, deciding the boundary: "employees should not see without a specific
  * permission. otherwise, leave it with owner only." Then: "decide the role boundary and build the gate."
  *

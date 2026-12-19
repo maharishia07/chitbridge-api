@@ -1,7 +1,7 @@
 // @guard
 'use strict';
 /**
- * tests/movein-assumed-links-1218.test.cjs — ASSUMED PAYMENT LINKS FOR SALES (lane cash-bas-links-1218; Athi 18 Dec 2026; PM/verify/CASH-BAS-ASSUMED-LINKS-1218.md).
+ * tests/movein-assumed-links-1218.test.cjs — ASSUMED PAYMENT LINKS FOR SALES (lane cash-bas-links-1218; the owner 18 Dec 2026; PM/verify/CASH-BAS-ASSUMED-LINKS-1218.md).
  * Made-up contacts and figures, written BEFORE the rule. Minor units. Per contact, in date order:
  *   A: invoices I1 100.00 (1 Jul) · I2 200.00 (2 Jul) · I3 300.00 (3 Jul) · I4 150.00 (4 Jul); receipts R1 200.00 (10 Jul) → rule a (I2 is exactly 200.00) · R2 400.00 (11 Jul) → rule b (I1 + I3 are consecutive open invoices, 100 + 300)
  *      · R3 100.00 (12 Jul) → rule c (nothing equals it, no run: part-pays I4, which then owes 50.00)

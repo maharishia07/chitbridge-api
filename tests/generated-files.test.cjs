@@ -1,5 +1,5 @@
 /**
- * tests/generated-files.test.cjs — a feature PR does not carry what a tool derives; the two line-per-entry files merge clean (Athi, 11 Nov: stop the generated-file clashes).
+ * tests/generated-files.test.cjs — a feature PR does not carry what a tool derives; the two line-per-entry files merge clean (the owner, 11 Nov: stop the generated-file clashes).
  *
  * OWNS      tools/generated-guard.cjs (allow-list of hand keys, derived files), tools/hand-file-fix.cjs (one entry per line, union-merge repair, duplicate keys),
  *           and the ratchet's two directions in strict mode (a count may not rise; a committed count may not sit above the code).

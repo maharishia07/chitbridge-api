@@ -1,7 +1,7 @@
 /**
  * network-catalogue.test.cjs — A BRAND PUBLISHES PRODUCT CHANGES; A STORE'S OWN PRICE IS ONLY SUGGESTED TO (2026-09-17).
  *
- * Athi: *"suggest only, build publish changes as you recommended."* What must hold, without a database:
+ * The owner: *"suggest only, build publish changes as you recommended."* What must hold, without a database:
  *   the diff finds what changed (price, MRP, name, picture, category …), what is new, and what the brand no longer has;
  *   a store that FOLLOWS is priced at the brand's current suggestion when the catalogue is read; a store's own price is not;
  *   a renamed product keeps the store's price; a store's save keeps following only while it saves the brand's price.

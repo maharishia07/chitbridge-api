@@ -1,7 +1,7 @@
 /**
  * ── ⭐⭐⭐ THE BARE SLATE — WHAT SURVIVES WITHOUT CHITBRIDGE ─────────────────────────────────────────────────────
  *
- * Athi, 2026-09-15:
+ * The owner, 2026-09-15:
  *
  *   *"each capability has to be proven without the concept of chit if possible so we understand what is tightly
  *    bound and what can be reused and we have to clearly mark it, so we should be able to include it as a jar

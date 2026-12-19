@@ -1,5 +1,5 @@
 /**
- * tests/register-sums.test.cjs — THE ENDPOINT COUNT CANNOT DRIFT (coverage plan W4, Athi 30 Oct).
+ * tests/register-sums.test.cjs — THE ENDPOINT COUNT CANNOT DRIFT (coverage plan W4, the owner 30 Oct).
  *
  * OWNS      one check on docs/api-register.json: register total = Σ route files = Σ API groups, each exception a named row.
  * CALLED BY scripts/guards.cjs (every push). No DB, no network, no server.

@@ -3,12 +3,12 @@
 /**
  * tests/itemmatch-corpus.test.cjs — CAT-75: the itemmatch tolerance, tested per product family on a CORPUS.
  *
- * DECIDED 2026-11-06 (Athi's rule): keep the per-word tolerance as a shipped rule and test it on a corpus per family.
+ * DECIDED 2026-11-06 (the owner's rule): keep the per-word tolerance as a shipped rule and test it on a corpus per family.
  * Each family has a small catalogue, pairs that MUST resolve to a named item (spelling, plural, spacing, synonym) and
  * pairs that must NOT resolve (a different product that looks alike). The expectations were written by hand from the
  * rule (lib/itemmatch.js stage 4: tolerance per WORD, a swapped word is never a typo), then compared with the function.
  *
- * `ask` pairs (CAT-261, decided by Athi): a number, strength, unit, size or grade code must match EXACTLY, typo
+ * `ask` pairs (CAT-261, decided by the owner): a number, strength, unit, size or grade code must match EXACTLY, typo
  * tolerance is for words only. A near-miss on such a token is never picked: the matcher answers ambiguous with the
  * candidate list for the person to choose.
  *

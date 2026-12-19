@@ -2,7 +2,7 @@
 /**
  * skill-print.test.cjs - THE PRINT SKILL'S VARIANT IDS ARE ONE SET, EVERYWHERE THE CODE NAMES THEM (2026-11-12).
  *
- * Identity standard section 9 (Athi 12 Nov): print is the first OUTPUT skill. Its read-only record is data/cmdb/CAP-SKILL-PRINT.json
+ * Identity standard section 9 (the owner 12 Nov): print is the first OUTPUT skill. Its read-only record is data/cmdb/CAP-SKILL-PRINT.json
  * (`skill.variants`). This guard reads the record and the places that name a paper or a document kind, and fails when one side
  * renames, adds or drops an id the others still use:
  *   paper        record == web public/app/cap-print.js PAPERS == web public/bill-print.html (the #w options and the body[data-w] rules)

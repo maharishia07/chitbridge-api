@@ -2,7 +2,7 @@
 /**
  * xlsx-read.test.js — AN EXCEL FILE, READ INTO THE SHAPE A CSV MAKES ([TILL-109]).
  *
- * Athi, 2026-09-19: *"xlsx support, most shops will have excel files."*
+ * The owner, 2026-09-19: *"xlsx support, most shops will have excel files."*
  *
  * ⚠️⚠️ THE FIXTURES ARE BUILT HERE, ON PURPOSE. There is no spreadsheet library in this project — that is the
  * whole point of lib/xlsx-read — so a workbook is assembled byte by byte below. It is twenty lines of zip and

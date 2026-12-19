@@ -1,7 +1,7 @@
 'use strict';
 /**
  * tests/cur1-header-currency.realstack.cjs — CUR-1 slice 3 on a REAL Postgres: b846 (chit_header.currency_code + currency_source, the review and violation tables)
- * and the b847 backfill, seeded as cb_app (NOBYPASSRLS, through withEntity) in TWO entities; the backfill itself runs as the OWNER (production: Athi in the SQL editor).
+ * and the b847 backfill, seeded as cb_app (NOBYPASSRLS, through withEntity) in TWO entities; the backfill itself runs as the OWNER (production: the owner in the SQL editor).
  *
  * Keyed (chit_id, entity_id, DIRECTION): one entity holds a sent and a received copy, each judged on its own header and its own detail row (DB-79 gate, 9 Nov).
  * Hand-computed expectation (entity A has 18 headers, entity B 3; every row is made here, then deleted):

@@ -4,7 +4,7 @@
  * FLOW      serverRows -> bucketsOf(rows, hits) -> testEvidence(rows, ...) -> markdown
  * CARD      janitor/endpoint-usage
  *
- * 2026-10-23 (Athi): "in the build phase a count of no-path endpoints is a watch figure; where there is a path it has to be tested
+ * 2026-10-23 (the owner): "in the build phase a count of no-path endpoints is a watch figure; where there is a path it has to be tested
  * and verified". So D is only COUNTED here, and every A, B and C endpoint carries four answers: unit/contract · walk · board case ·
  * in the next reviewer cycle. Read-only: it ranks and counts, nothing is removed.
  */

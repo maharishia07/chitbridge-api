@@ -10,7 +10,7 @@
  *   2 · a fixer wrote "resolved" and the person who reported it was never told, so nobody ever verified it —
  *       and the panel folded `resolved` into `closed`, which made a CLAIM look like a settled fact.
  *
- * Athi, 2026-09-13: *"do we have a mechanism of getting the notification when someone raises an incident or a
+ * The owner, 2026-09-13: *"do we have a mechanism of getting the notification when someone raises an incident or a
  * case?"* and *"a message back stating that this issue has been fixed — that feedback loop is not there … so I
  * can retest and confirm that this has been resolved and close it."*
  *

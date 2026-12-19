@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * seat-grant-text.test.cjs — UX-222 guard: a grant's promised abilities and the gates' answers must not differ (Athi 27 Nov: role text, access and words come from ONE source).
+ * seat-grant-text.test.cjs — UX-222 guard: a grant's promised abilities and the gates' answers must not differ (the owner 27 Nov: role text, access and words come from ONE source).
  *
  * OWNS      for the Bookkeeper preset (lib/access.js, hat manager): every ability in `does` is passed by the shop-accountant seat, every ability in `stays` is NOT fully passed, and the sentence is exactly
  *           what lib/seat-abilities.whyOf writes from those names (no second copy of the wording). A route-backed ability is asked of the gate chain read from routes/books.js (tools/seat-matrix.cjs);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: contract
 /**
- * api-tolerant-doors.test.cjs — S33-T (Athi, 11 Nov 2026, "tolerant by design"): the proofs of the doors listed in docs/contracts/api-hardening-scope.json tolerant_outward whose test is this file.
+ * api-tolerant-doors.test.cjs — S33-T (the owner, 11 Nov 2026, "tolerant by design"): the proofs of the doors listed in docs/contracts/api-hardening-scope.json tolerant_outward whose test is this file.
  *
  * OWNS      per door, over the real route file and the stand-in world (tests/lib/problem-world.cjs): (a) a good body is accepted; (b) the same body plus an unknown key (zz_unknown) answers the same status and body,
  *           and the key is in no statement the route sent to the database and not in the answer (ignored = never stored, never acted on); (c) a JUNK VALUE in a known key is refused 422 in the problem shape.

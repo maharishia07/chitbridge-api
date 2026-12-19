@@ -1,7 +1,7 @@
 'use strict';
 // @guard
 /**
- * tests/money-by-currency.test.cjs — 9zz25: A TOTAL OVER MORE THAN ONE CURRENCY IS SPLIT PER CURRENCY, NEVER SUMMED ACROSS THEM (Athi, 19 Dec 2026, ATHI-DECISIONS 16)
+ * tests/money-by-currency.test.cjs — 9zz25: A TOTAL OVER MORE THAN ONE CURRENCY IS SPLIT PER CURRENCY, NEVER SUMMED ACROSS THEM (the owner, 19 Dec 2026, ATHI-DECISIONS 16)
  *
  * OWNS      (1) the wrapper lib/books-money-ops.js totalsByCurrency, both ways (a mixed AUD + NZD split, a row with no currency listed apart, a figure not whole listed apart, the cap of 10 with the full count, one currency = the old sum,
  *           the invariant rows = Σ n + unpriced + not_comparable.count) · (2) the ratchet on bare `sumMinor` uses per lib/routes/middleware file against tests/summinor-baseline.json (each bare sumMinor REFUSES a second currency with a 409, so a new one is a

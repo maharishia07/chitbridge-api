@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/rls-census-from.test.cjs — scripts/rls-census.cjs --from reads Athi's editor paste the way it reads the live database (DB-1, 19 Oct).
+ * tests/rls-census-from.test.cjs — scripts/rls-census.cjs --from reads the owner's editor paste the way it reads the live database (DB-1, 19 Oct).
  * CARD 28-platform-and-operations/rls-census
  *
  * OWNS       the proof that a pasted census (migrations/READ-2026-10-19-1-rls-grants-census.sql → one JSON cell) compares against

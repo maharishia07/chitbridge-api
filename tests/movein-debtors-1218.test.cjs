@@ -1,7 +1,7 @@
 // @guard
 'use strict';
 /**
- * tests/movein-debtors-1218.test.cjs — RECEIVABLES SUPPLIED TWICE: THE OPEN-INVOICE LIST POSTS THEM, THE TRIAL BALANCE'S LINES ARE A CHECK (lane movein-debtors-1218, ACC-new-1; Athi 18 Dec items 6-7; real book xero3).
+ * tests/movein-debtors-1218.test.cjs — RECEIVABLES SUPPLIED TWICE: THE OPEN-INVOICE LIST POSTS THEM, THE TRIAL BALANCE'S LINES ARE A CHECK (lane movein-debtors-1218, ACC-new-1; the owner 18 Dec items 6-7; real book xero3).
  * Made-up books only, the adopted AU pack, the in-memory books rig. HAND FIGURES (accounts 610 Accounts Receivable = the control, 611 Accounts Receivables = a second ledger in its group):
  *   trial balance: bank 1,000.00 Dr · 610 1,408.19 Dr · 611 1,412.67 Cr (net 4.48 Cr) · Retained earnings 995.52 Cr
  *   A  list AFTER the trial balance, list nets 4.48 Cr (invoice 1,408.19, credit note 1,412.67): both holding ledgers end nil, the control holds 4.48 Cr, Suspense nil, customers = the TB's 4.48 Cr, no note

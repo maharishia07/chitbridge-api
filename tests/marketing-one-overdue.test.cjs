@@ -1,6 +1,6 @@
 // @guard
 /**
- * marketing-one-overdue.test.cjs — MK-B (Athi 4 Dec 2026, docs #317): a customer with an overdue bill is left out of offer audiences by default.
+ * marketing-one-overdue.test.cjs — MK-B (the owner 4 Dec 2026, docs #317): a customer with an overdue bill is left out of offer audiences by default.
  * THE PRINCIPLE: "overdue" is decided ONCE, by the books' dues (crm.markLate → party.dues.overdue, M149). Marketing code only READS that flag; it never ages a bill itself.
  * THE GUARD (fails without the enforcer): lib/crm-groups.js must read `dues.overdue` and give the OVERDUE code; no marketing file may carry a second overdue test
  * (a date compare, isLate, oldest_due, days_late, credit_days, due_date) — a second test would make Groups and Collections disagree on who is late.

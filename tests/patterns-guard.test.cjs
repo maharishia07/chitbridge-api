@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/patterns-guard.test.cjs — the four root-cause patterns of the AU R8 walk have ONE enforcer each (Athi 29 Nov 2026: the pattern, not the symptom).
+ * tests/patterns-guard.test.cjs — the four root-cause patterns of the AU R8 walk have ONE enforcer each (the owner 29 Nov 2026: the pattern, not the symptom).
  * OWNS      PA one fact written twice (an expression for one response key in two places) · PB a list cut narrower than its headline · PC one function reading two sides at two dates · PD an id spliced into words a person reads
  * CALLED BY npm run guards (enrolled in scripts/guards-list-4.cjs) · CI guards job
  * FLOW      tests/support/pattern-scan.cjs (the shapes) ──▶ every occurrence in lib/ and routes/ ──▶ compared with tests/patterns-known.json (a verdict each) ──▶ a NEW one, or a listed one that is gone, fails

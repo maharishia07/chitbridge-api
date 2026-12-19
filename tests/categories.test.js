@@ -3,7 +3,7 @@
 /**
  * categories.test.js — A PRODUCT CITES ITS CATEGORY; NOTHING WRITES THE LEGACY KEY ([TILL-114]).
  *
- * Athi: *"fix the legacy category key."* And then: *"we need to have those relations in local systems as well,
+ * The owner: *"fix the legacy category key."* And then: *"we need to have those relations in local systems as well,
  * so mapping shouldn't be an issue."*
  *
  * ── ⚠️⚠️⚠️ THE DEFECT, WHICH WAS SILENT ──────────────────────────────────────────────────────────────────────

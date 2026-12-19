@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * tools/identities-sweep.cjs — EVERY read and write of `identities`, `entity_schemas` and `schema_fields` in the api, classified (SEC-185 step B of SEC-184; widened for SEC-75: one tool, one baseline, per-table counts).
- * OWNS  the classification of every identities statement · CALLED BY  tests/sec-185-identities-sweep.test.cjs, the PR body (--md), Athi before b860
+ * OWNS  the classification of every identities statement · CALLED BY  tests/sec-185-identities-sweep.test.cjs, the PR body (--md), the owner before b860
  * FLOW  files() → sweep() (one row per statement that names identities) → classify() → count() → table | check | save; one row per statement that names identities: class, file:line, the call that carries it; the ratchet in db/identities-sweep.baseline.json only falls
  * CARD 18-identity-sign-in-and-access/row-level-security-and-shop-scoped-data
  *
