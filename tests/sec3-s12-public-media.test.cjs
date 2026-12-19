@@ -23,7 +23,9 @@ const h = G.harness({
 });
 const store = require.resolve('../lib/storage-object');
 let putCalls = 0;
-require.cache[store] = { id: store, filename: store, loaded: true, exports: { available: async () => true, objectKey: (e, m) => e + '/2026/11/' + m, put: async () => { putCalls++; }, get: async () => Buffer.from('bytes'), del: async () => undefined, NOT_OWNER: 'NOT_OWNER' } };
+require.cache[store] = { id: store, filename: store, loaded: true, exports: { available: async () => true, objectKey: (e, m) => e + '/2026/11/' + m, put: async () => { putCalls++; }, get: async () => Buffer.from('bytes'), del: async () => undefined, NOT_OWNER: 'NOT_OWNER',
+  /* the real lookup, over the harness's db: the route asks the narrow door ops.media_owner_of */
+  ownerOfMedia: async (mid) => { const r = await require('../db').query('SELECT ops.media_owner_of($1) AS entity_id', [String(mid)]); return r.rows[0] ? r.rows[0].entity_id : null; } } };
 const products = require('../routes/products');
 const app = h.app('/api/products', products);
 const express = require('express');

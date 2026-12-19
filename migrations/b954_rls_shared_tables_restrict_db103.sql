@@ -19,6 +19,13 @@
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+DO $guard$
+BEGIN
+  IF to_regprocedure('ops.media_owner_of(uuid)') IS NULL THEN
+    RAISE EXCEPTION 'b954: run b953 first (ops.media_owner_of is missing): without it public pictures would find no owner';
+  END IF;
+END
+$guard$;
 DROP POLICY IF EXISTS catalogue_source_claim_unowned ON catalogue_source;
 DROP POLICY IF EXISTS product_container_claim_unowned ON product_container;
 DROP POLICY IF EXISTS media_blobs_read_all ON media_blobs;
