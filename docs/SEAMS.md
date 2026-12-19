@@ -79,12 +79,12 @@ of file each thing is; this says what already does the job.
 | 68 | `money` | `cart.js` |  |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 68 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
+| 67 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 66 | `live` | `receivables.js` | the allocations that still count: |
 | 65 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 65 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |
 | 64 | `packs` | `books-engines.js` | let packsDoor = null; /* { raw, mod } — |
 | 63 | `rate` | `convert.js` | A rate, with its evidence. |
-| 63 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 62 | `rules` | `docnumber.js` | the rule set for a country — |
 | 62 | `header` | `mint.js` | spreading it into each copy is what makes that structural rather than a thing to remember. |
 | 61 | `entries` | `books-store.js` |  |
