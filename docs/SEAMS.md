@@ -9,7 +9,7 @@ of file each thing is; this says what already does the job.
 
 | used by | name | defined in | what it is for |
 |---|---|---|---|
-| 286 | `rows` | `crm-rows.js` | still in them: |
+| 287 | `rows` | `crm-rows.js` | still in them: |
 | 272 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 255 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 239 | `words` | `variant.browser.js` |  |
@@ -46,7 +46,7 @@ of file each thing is; this says what already does the job.
 | 94 | `button` | `bank-preview-ui-parts.js` | var escapeHtml = ctx.escapeHtml; |
 | 94 | `host` | `cap-books-where.js` | the report's own body |
 | 93 | `open` | `bank-statement-file.js` | The event is written in the same request unless the request is read only (an auditor: |
-| 92 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
+| 93 | `order` | `mint.js` | whatever order the array or the driver felt like, which is the same non-determinism in a new coat. |
 | 91 | `register` | `regulation.js` | register(pack) → the pack — |
 | 90 | `till` | `home-facts.js` | undefined then, and JSON leaves an undefined key out. |
 | 90 | `ledger` | `tax-lines.js` | ITC only when I am a regular taxpayer AND the seller charged tax (regular seller, not zero-rated to me). |
