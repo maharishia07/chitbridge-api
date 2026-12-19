@@ -13,7 +13,7 @@ of file each thing is; this says what already does the job.
 | 272 | `list` | `amend.js` | list(entity_id, chit_id) — |
 | 255 | `read` | `bank-rec-log.js` | one account's bank reconciliation log: |
 | 239 | `words` | `variant.browser.js` |  |
-| 197 | `answer` | `availability.js` | from March; then nearest. |
+| 198 | `answer` | `availability.js` | from March; then nearest. |
 | 179 | `money` | `bill-privacy.js` | the api's line money: |
 | 177 | `item` | `bank-band.js` |  |
 | 175 | `withEntity` | `books-hooks.js` |  |
@@ -36,10 +36,10 @@ of file each thing is; this says what already does the job.
 | 109 | `count` | `money-check.js` | the count /health reads |
 | 105 | `read` | `books-grant-asks.js` |  |
 | 104 | `adopt` | `counter-kinds.js` | A line the server names gets the server's row; a line the catalogue took the client's kind off (`changes[].to  |
-| 103 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
+| 102 | `root` | `platformroot.js` | the uuid of this deployment's root entity, or null if none is configured |
+| 102 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 100 | `sentence` | `books-overpay.js` | one head's sentence: |
 | 100 | `said` | `chits-contract.js` | A body that carried its own `code` keeps it (it is the Problem code too); else `code` names it. |
-| 100 | `door` | `signin.js` | offering a shift handover to a counter that cannot bill would be the same dead end in a new coat. |
 | 99 | `page` | `books-grant-drill.js` | one page of the ledger and, for the same entries, the Day book's lines (party names, who made it) |
 | 96 | `items` | `books-store.js` | PERF1: |
 | 96 | `account` | `home-facts.js` | OMITTED: |
@@ -79,7 +79,7 @@ of file each thing is; this says what already does the job.
 | 68 | `money` | `cart.js` |  |
 | 68 | `waiting` | `books-store.js` | FROM books_outbox WHERE entity_id = ${entityRef} AND source_chit_id = ${chitRef} AND done_at IS NULL ORDER BY  |
 | 68 | `checked` | `capture-contract.js` | the schema check of one route as a list to spread after auth (a route that takes no input has none) |
-| 67 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
+| 68 | `owner` | `books.js` | const { postVerdict, openingGate } = require('../lib/books-approval'); /* W25 postVerdict · RC-7 openingGate: |
 | 66 | `live` | `receivables.js` | the allocations that still count: |
 | 65 | `change` | `books-grant.js` | change(grantor, by, grantId, { expires_at }) → the grant: |
 | 65 | `amount` | `bounds.js` | below the ceiling of the named chit column (a cost is bounded by the chit total's column: |

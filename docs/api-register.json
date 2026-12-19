@@ -2450,7 +2450,7 @@
    "owner_area": "products",
    "owner_agent": "cb-catalogue",
    "file": "routes/products.js",
-   "line": 2023,
+   "line": 2022,
    "hash": "473a54f775b12c84",
    "does": "A product id and a media id -> we take that picture or video off the product and delete the stored file -> what was removed, or not-found.",
    "errors": {
@@ -4303,7 +4303,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 615,
+   "line": 614,
    "hash": "ac97e40e210c820c",
    "does": "A catalogue source key in the address (public) -> we build that source with its content, colours and layout -> the source and its finishes, or not found.",
    "errors": {
@@ -4551,7 +4551,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 482,
+   "line": 481,
    "hash": "4800ee1d9af92ecc",
    "does": "A product container id and an optional version (public) -> we find the current version, or the exact version a chit pinned -> that container version, or not found.",
    "errors": {
@@ -4676,7 +4676,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 495,
+   "line": 494,
    "hash": "94a7b14bc59a40b6",
    "does": "Signed-in distributor with an optional page -> we read the receipts of what we handed to its ERP -> a page of handoff receipts with status and hash.",
    "errors": {
@@ -4803,7 +4803,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 581,
+   "line": 580,
    "hash": "eb2cb4eb1a353c68",
    "does": "Signed-in brand owner -> we count orders and distributors by locality for the sources it owns, with no customer details -> the coverage rows.",
    "errors": {
@@ -4929,7 +4929,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 630,
+   "line": 629,
    "hash": "9d7bcde23897068a",
    "does": "Optional screen name(s) in (public) -> we read the active help questions for that screen plus the universal ones -> the list of questions and answers.",
    "errors": {
@@ -5059,7 +5059,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 545,
+   "line": 544,
    "hash": "1bf6dc5f485082e6",
    "does": "Nothing in (public) -> we read the regions with their currency, units, language and jurisdiction -> the list the region switcher shows.",
    "errors": {
@@ -5179,7 +5179,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 564,
+   "line": 563,
    "hash": "c6cf6f259a29b007",
    "does": "A container, version and region in (public) -> we resolve the product for that region with its local overrides -> the regional view, or a refusal if no region or container.",
    "errors": {
@@ -5428,7 +5428,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 718,
+   "line": 717,
    "hash": "1549648497bfaba7",
    "does": "Signed-in caller -> we check whether this business is a help desk that may publish answers -> a yes or no, with the reason when it may not publish.",
    "errors": {
@@ -33591,7 +33591,7 @@
    "owner_area": "products",
    "owner_agent": "cb-catalogue",
    "file": "routes/products.js",
-   "line": 2060,
+   "line": 2059,
    "hash": "afc07e93ebb96e47",
    "does": "A product id and an optional date -> we read that product's earlier versions, or what was live at the date -> the version history; only for the shop's own products.",
    "errors": {
@@ -33858,7 +33858,7 @@
    "owner_area": "products",
    "owner_agent": "cb-catalogue",
    "file": "routes/products.js",
-   "line": 2176,
+   "line": 2175,
    "hash": "dc0df08a034bfbc3",
    "does": "The signed-in shop asks for ready-made product lists -> we read the lists we offer and mark what the shop already sells -> the lists, how many it has and its currency.",
    "errors": {
@@ -33989,7 +33989,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/products.js",
    "line": 1915,
-   "hash": "c8247b0ad26e05e5",
+   "hash": "d223507a1de14ca5",
    "does": "A product id and a picture id from anyone, no sign-in -> we serve that picture if the product is active and lists it -> the picture bytes.",
    "errors": {
     "count": 0,
@@ -34090,7 +34090,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-25 batch 1129 re-sign (sign1129b), diff origin/main (5c0762fbe)...HEAD read per route (own handler, validation chain, operation, contract; the three hash parts dumped at both heads and compared), 13 machine columns true, stage2: hash moved by read1129routes dd0f0bad4 (S12 split): the media guard (types, uuid shape, signedInAs, headers) is in lib/products-media-guard, mediaReach says public / private / hidden; the same rules: a private catalogue's picture is read only by that shop's own signed-in people, anything else is the one 404, only an allowed type is served under its own type; same statuses.",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-19 PR#2005 b953/b954 (DB-103): the owner of a public picture is asked of ops.media_owner_of via objStore.ownerOfMedia (one query, same answer, table fallback until b953 has run); trips unchanged at 3 (owner lookup, item read, bytes); diff read, all 13 columns pass in the register row, no input/output shape or status code changes, error code ASSIST_NOT_OWNER already registered",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -48010,7 +48010,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 663,
+   "line": 662,
    "hash": "83e421626ef6c01d",
    "does": "A question, an answer and screens (signed-in help desk only) -> we publish that answer to the help desk catalogue so it serves live -> the published entry, or a refusal.",
    "errors": {
@@ -79000,7 +79000,7 @@
    "owner_area": "products",
    "owner_agent": "cb-catalogue",
    "file": "routes/products.js",
-   "line": 1985,
+   "line": 1984,
    "hash": "67e4634fc9c82808",
    "does": "A product id with a picture or a video link -> we store the picture or link the video and attach it to the product -> the media added and its address.",
    "errors": {
@@ -80101,7 +80101,7 @@
    "owner_area": "products",
    "owner_agent": "cb-catalogue",
    "file": "routes/products.js",
-   "line": 2264,
+   "line": 2263,
    "hash": "352e19751c3c596a",
    "does": "A chosen list and ticked items -> we add those items to the shop's catalogue, skipping any it already has -> a summary of what was added and skipped.",
    "errors": {
@@ -92717,7 +92717,7 @@
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
    "line": 388,
-   "hash": "7d52796f4028042c",
+   "hash": "9b32f6167024244d",
    "does": "A source key and its content (owner only) -> we create or update that catalogue source and its product versions -> the saved source, or a refusal.",
    "errors": {
     "count": 0,
@@ -92825,7 +92825,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-13 SEC-75/DB-103 b855 (PR#1220 RC): the one write now runs bound to the owner (withEntity) under RLS, same body, answers and codes; diff against origin/main read, 13 columns pass",
+    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-12-19 PR#2005 b953/b954 (DB-103): an ownerless seed row is refused 403 ASSIST_NOT_OWNER (sourceOfThePlatform) for every caller incl. root and the owner COALESCE is gone from the upsert; same status, code and sentence; re-signed at 81a651139 (cb-api 2026-12-19): readability rename b->sent in the handler read line by line, no behaviour, input/output, status or code change, validation chain and OpenAPI operation untouched; diff read, all 13 columns pass in the register row, no input/output shape or status code changes, error code ASSIST_NOT_OWNER already registered",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -92850,7 +92850,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 451,
+   "line": 450,
    "hash": "0a70997c357d3b62",
    "does": "A container id and its content (signed-in shop) -> we author the first version, or add the next fixed version and move the pointer -> the container and its version.",
    "errors": {
@@ -92976,7 +92976,7 @@
    "owner_area": "assist",
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
-   "line": 522,
+   "line": 521,
    "hash": "2a9d76f6aebf8c92",
    "does": "A container id, region and local overrides (signed-in brand owner) -> we save the regional changes for that product -> a done answer, or not found.",
    "errors": {
