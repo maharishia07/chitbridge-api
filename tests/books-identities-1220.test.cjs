@@ -67,5 +67,5 @@ const call = (port, p) => new Promise((done) => { http.get({ host: '127.0.0.1', 
 
   srv.close();
   console.log('\n  ' + (fail ? '✗ ' + fail + ' failed · ' : '✓ ') + pass + ' passed · ' + (pass + fail) + ' checks');
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })();
