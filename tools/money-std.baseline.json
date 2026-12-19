@@ -31,8 +31,7 @@
   "lib/books-opening.js": 3,
   "lib/books-party-bills.js": 3,
   "lib/books-payment-advice.js": 2,
-  "lib/books-payment-outcome.js": 2,
-  "lib/books-period-carried.js": 1,
+   "lib/books-period-carried.js": 1,
   "lib/books-period.js": 1,
   "lib/books-reconcile.js": 1,
   "lib/books-refund-cap.js": 2,
@@ -304,7 +303,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 370,
+ "total": 368,
  "total_notmoney": 343,
  "total_copy": 766
 }

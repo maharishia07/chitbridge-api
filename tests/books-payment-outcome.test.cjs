@@ -11,12 +11,14 @@
 const assert = require('assert');
 const { onAccountOf, outcomeWords } = require('../lib/books-payment-outcome');
 const ok = (name, got, want) => { assert.deepStrictEqual(got, want, name); console.log('   ok   ' + name); };
-const cash = { direction: 'in', mode: 'cash', amount_minor: 50000 };
+const cash = { direction: 'in', mode: 'cash', amount_minor: 50000, currency: 'INR' };
 
 ok('a usual payment IN 500.00: its row is -50000, on account +50000', onAccountOf(cash, { outstanding_minor: -50000 }, false, 0), 50000);
-ok('a refund OUT 200.00: its row is +20000, on account +20000 (the sign is kept, GB-5)', onAccountOf({ direction: 'out', mode: 'cash', amount_minor: 20000 }, { outstanding_minor: 20000 }, true, 0), 20000);
+ok('a refund OUT 200.00: its row is +20000, on account +20000 (the sign is kept, GB-5)', onAccountOf({ direction: 'out', mode: 'cash', amount_minor: 20000, currency: 'INR' }, { outstanding_minor: 20000 }, true, 0), 20000);
 ok('no row: the amount not applied to bills (500.00 - 300.00)', onAccountOf(cash, undefined, false, 30000), 20000);
 ok('fail-closed: no row and more applied than paid is 0, never negative', onAccountOf(cash, undefined, false, 60000), 0);
+ok('CUR-1 D0: a payment with NO currency is not comparable: null, never the shop currency, never thrown', [onAccountOf({ direction: 'in', mode: 'cash', amount_minor: 50000 }, undefined, false, 30000), onAccountOf({ direction: 'in', mode: 'cash', amount_minor: 50000 }, { outstanding_minor: -50000 }, false, 0)], [null, null]);
+ok('a row figure that arrives as bigint text still reads: -50000 as text is +50000 on account', onAccountOf(cash, { outstanding_minor: '-50000' }, false, 0), 50000);
 ok('refusal path: a cheque holds nothing, even with a row', onAccountOf({ direction: 'in', mode: 'cheque', amount_minor: 50000 }, { outstanding_minor: -50000 }, false, 0), 0);
 
 const money = (m) => outcomeWords({ direction: 'in', mode: 'cash', amount_minor: m }, 'INR', 'Mala', [], 0, 0);
@@ -26,4 +28,4 @@ ok('two bills settled', outcomeWords(cash, 'INR', 'Mala', [{ against_ref: 'B1' }
 ok('IN, amount left: kept as an advance from them, you owe them', outcomeWords(cash, 'INR', 'Mala', [], 0, 50000).endsWith('kept as an advance from Mala — you owe them this.'), true);
 ok('OUT, amount left: left with them as an advance, they owe you', outcomeWords({ direction: 'out', mode: 'cash', amount_minor: 30000 }, 'INR', 'Tej', [], 0, 30000).endsWith('left with Tej as an advance — they owe you this.'), true);
 ok('a cheque says it is held until it clears', outcomeWords({ direction: 'in', mode: 'cheque', amount_minor: 50000 }, 'INR', 'Mala', [], 0, 0).includes('Held until it clears'), true);
-console.log('\n══ books-payment-outcome: 11 checks ══');
+console.log('\n══ books-payment-outcome: 13 checks ══');
