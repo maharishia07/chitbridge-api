@@ -1,7 +1,7 @@
 /**
  * strings-hi.js — the Hindi label pack. Loaded by locale.js ONLY when Hindi is chosen.
  *
- * The owner, 2026-08-19: *"now let us just convert only the labels for other languages."*
+ * Athi, 2026-08-19: *"now let us just convert only the labels for other languages."*
  *
  * ⭐ LABELS ONLY, and the SAME key set as every other pack — e2e/labels.covered.json. One shared key list is what
  * makes a missing translation visible: a key present in one language and absent in another is a gap, not a
@@ -12,7 +12,7 @@
  * screen nobody in a mandi or a wholesale office reads at speed. Where a Hindi word is the everyday one it is
  * used; where the English word IS the everyday one, it is transliterated. That is a choice, not laziness.
  *
- * ⚠️ NOT REVIEWED BY A NATIVE COMMERCIAL SPEAKER. the owner reads Hindi — this wants his eye more than most.
+ * ⚠️ NOT REVIEWED BY A NATIVE COMMERCIAL SPEAKER. Athi reads Hindi — this wants his eye more than most.
  */
 /*
  * OWNS      the Hindi label pack (CBSTR.hi), labels only
