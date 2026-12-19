@@ -6,8 +6,6 @@
   "lib/amend.js": 1,
   "lib/assign-holds.js": 2,
   "lib/availability.js": 4,
-  "lib/bank-pay-needs.js": 1,
-  "lib/bank-status.js": 2,
   "lib/beckn-map.js": 1,
   "lib/bill-owed.js": 2,
   "lib/bill-privacy.js": 1,
@@ -306,7 +304,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 378,
+ "total": 375,
  "total_notmoney": 343,
  "total_copy": 766
 }
