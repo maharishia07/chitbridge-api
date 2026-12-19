@@ -54222,7 +54222,7 @@
    "owner_agent": "cb-accounting",
    "file": "routes/books.js",
    "line": 1782,
-   "hash": "c8068d00b1347f91",
+   "hash": "9fd8512e50358c6e",
    "does": "The same file with confirm true in -> we add and merge the parties or items in one transaction and keep a match proof -> the counts and the proof (owner only).",
    "errors": {
     "count": 2,
@@ -54233,8 +54233,7 @@
      404,
      409,
      422,
-     500,
-     503
+     500
     ],
     "codes": [
      "LEDGER_OFF",
@@ -54280,8 +54279,7 @@
     404,
     409,
     422,
-    500,
-    503
+    500
    ],
    "notes": [
     "auth middleware answers 401 in the old body",
@@ -54333,7 +54331,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane cb-api-1219) 2026-12-19 api PR#1983 stage2 re-sign: read the route diff: the catch now answers lib/move-in-not-loaded importFailure(failure, req) in place of refusalOf (which it calls first, so every refusal keeps its status and code); only a retryable fault (57014, lost connection, 40001, 40P01) that was a bare 500 becomes 503 MOVE_IN_NOT_LOADED with the registered shopkeeper sentence and legacy {error,message,code} keys; a bug stays 500 INTERNAL; one no-op declaresStatuses([503]) in the chain, so the contract (lib/books-contract.js inline [400, 503]) and the register declare 503; success answer, inputs validated, gates and money writes untouched (error path only, no business rule moved: owner area connect/books). Checked: code in docs/error-codes.json + ERROR-CODES.md (owner connect, raised_by the route); 503 scenario import-not-loaded in tests/api-problem-books.test.cjs and docs/contracts/api-error-tests.json; 13 of 13 columns true on the regenerated register.",
+    "signed_off_by_date": "cb-api (independent reviewer, not the builder; lane api-review-1218) 2026-12-18 PR#1947 c067a6c4d stage2 re-sign: mechanical rename: the route chunk of the head equals develop's chunk with the map B,S,T,MI,PR,RC,P,FXR to BooksLib,Store,Terms,MoveIn,ParallelRun,Recurring,Period,FxRates and h to handle, token for token, comments included (own scratch compare of babel tokens, 73 of 87 chunks); mount line and gates identical; same inputs validated, same status codes, same problem() codes; 13 of 13 columns true on the regenerated register.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
