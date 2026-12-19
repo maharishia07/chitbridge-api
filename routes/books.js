@@ -1779,7 +1779,7 @@ router.post('/move-in/preview', auth, owner, on, ...checked('POST /move-in/previ
 /** POST /move-in/import { …as preview, confirm: true } → { kind, source, side, as_at, added, merged, skipped, held, rows: [the skipped and the held, with why (+ code)], notes, entry?,
  *  source_code_written?, proof, proof_stored, import_id } — ONE transaction; a refusal writes nothing (422 with the code and the sentence) */
 // @does The same file with confirm true in -> we add and merge the parties or items in one transaction and keep a match proof -> the counts and the proof (owner only).
-router.post('/move-in/import', auth, owner, on, ...checked('POST /move-in/import'), async (req, res) => {
+router.post('/move-in/import', auth, owner, on, declaresStatuses([503]), ...checked('POST /move-in/import'), async (req, res) => {
   try {
     if ((req.body || {}).confirm !== true)
       return refuse(req, res, 400, 'BOOKS_BAD_REQUEST', 'Not confirmed', 'Nothing was imported — this needs an explicit confirmation.');
@@ -1793,7 +1793,7 @@ router.post('/move-in/import', auth, owner, on, ...checked('POST /move-in/import
     MoveIn.afterCommit(entity, out); /* committed: only now the items are metered (a refusal above threw, so a rolled-back move-in meters nothing) */
     res.json(out);
   } catch (failure) {
-    problem(req, res, refusalOf(failure, req));
+    problem(req, res, require('../lib/move-in-not-loaded').importFailure(failure, req)); /* a file that did not load says so (MOVE_IN_NOT_LOADED), never a bare 500 */
   }
 });
 /** GET /move-in/imports → { ready, why, imports: [{ import_id, source, company_id, source_country, country_how, kind, side, as_at, counts, proof, created_at }] } —

@@ -563,6 +563,7 @@ One row per code the API can answer. The table is the master; `docs/error-codes.
 | MONTHS_INVALID | 400 | Months not valid | Months must be a whole number from 1 to 24. | Send a whole number in that range. | action:fix-field ~ Send a whole number from 1 to 24 | books | 2026-11-17 |
 | MONTH_INVALID | 400 | Month not valid | The last month must be written as YYYY-MM. | Write it like 2026-11 and send it again. | action:fix-field ~ Write the month as YYYY-MM | books | 2026-11-17 |
 | MOVE_IN_MINT_BUSY | 409 | Move in numbers busy | Nothing was imported. New contacts could not get their numbers. | Try the same file again. | action:retry ~ Try the file again | connect | 2026-11-27 |
+| MOVE_IN_NOT_LOADED | 503 | File not loaded | This file did not load, so your books are incomplete until it does. | Try the same file again. | action:retry ~ Try the file again | connect | 2026-12-19 |
 | MOVE_IN_OWNER_ONLY | 403 | Move in is the owner's | Your seat can check a client's move-in file, but only the owner can import it. Nothing was imported. | Send the owner the file, or ask them to import it. | - | connect | 2026-12-04 |
 | MSG_ABOVE_CEILING | 409 | Messaging level too high | That folder can be kept internal or switched off, but not shared further than its default. | Pick a lower level. | - | folders | 2026-10-22 |
 | MSG_FIXED | 409 | Messaging level fixed | This folder's messaging level cannot be changed. | Leave it as it is. | - | folders | 2026-10-22 |
