@@ -1205,7 +1205,6 @@ router.post('/cmdb/seed', auth, ...checked('POST /cmdb/seed'), async (req, res) 
 
 /* ── THE RESULTS ──────────────────────────────────────────────────────────────────────────────────────────── */
 
-
 /** the sitting a post names: its project (see projectOf), and its run id, which is a uuid or nothing (a junk run id is refused in words, never stored under another id) */
 function sittingOf(post) {
   return post.run_id && !UUID.test(String(post.run_id)) ? { error: 'the run id is not a run id — leave it out and one is made for the sitting' } : projectOf(post.project);
@@ -1803,7 +1802,6 @@ function happenedOf(body, now) {
   const happened = String(body.happened_at || '').trim() || now;
   return !(Date.parse(happened) > 0) || Date.parse(happened) > Date.parse(now) ? now : happened;
 }
-
 
 /** POST /api/testing/requirements — raise one from the case that found it. */
 // @does What was observed and what is needed, with the case that found it, in -> we raise a requirement under the person who raised it -> the stored requirement.
@@ -3672,7 +3670,6 @@ router.get('/reliability', auth, boardReadGate, ...checked('GET /reliability'), 
  * it, not by reading a board that also carries every other shop's fault reports. `change` is worse still: a diff
  * cites file paths, and file paths describe the product's internals. tests/board-kinds.test.cjs asserts both.
  */
-
 
 /**
  * ⭐ THREE RISK CLASSES AND ONLY THREE — borrowed from ITIL because it is the standard everyone already knows,

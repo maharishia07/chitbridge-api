@@ -407,7 +407,6 @@ router.get('/download/:id', authIfOffered, schemaValidate(DOWNLOAD_OPERATION), a
 
 /* the checked-in connectors: ONE statement and row shape — lib/connector-rows.js (SET-35: the Home card reads it too); health stays routes/connectors' */
 const { KIT_ROWS, rowOut, connectorsOf, unknownKits } = require('../lib/connector-rows');
-
 // @does A connector's name, host and state sent with its key -> we record that this connector is alive -> the saved status.
 router.post('/heartbeat', auth, auth.requireScope('connector'), schemaValidate(HEARTBEAT_OPERATION, KIT_REFUSAL()), async (req, res) => {
   try {
