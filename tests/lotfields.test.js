@@ -1,7 +1,7 @@
 /**
  * lotfields.test.js — WHAT A VERTICAL ASKS FOR, AND WHAT A BARCODE ALREADY KNOWS (2026-09-08).
  *
- * Athi: *"pharma may require batch number, production date, exp date"* · *"we have already vertical in our governance, so it can
+ * The owner: *"pharma may require batch number, production date, exp date"* · *"we have already vertical in our governance, so it can
  * nicely tide upon."* Two things are proven here: the field pack a sector implies, and the GS1 parsing that means a pharma counter
  * types none of it — the pack's own barcode carries the batch and the expiry.
  *

@@ -1,5 +1,5 @@
 /**
- * tests/seat-assign-one-rule.test.cjs — DRIFT 9b (Athi 28 Nov): "assign" on a paper the shop SENT is allowed as on one it received, and every door reads ONE rule (lib/seat-abilities).
+ * tests/seat-assign-one-rule.test.cjs — DRIFT 9b (the owner 28 Nov): "assign" on a paper the shop SENT is allowed as on one it received, and every door reads ONE rule (lib/seat-abilities).
  * Door A = the work sheet's assign_line (lib/workflow via lib/work-rows) + POST /chits/:id/assign-lines; door B = the worklist (lib/assign byPerson).
  * Guard: the real deciders are driven on sent AND received papers, and the doors carry no paper test of their own.
  * Mutations (recorded in the PR): (1) restore OWN_PAPER_SQL in byPerson; (2) drop the `a.assignee_actor_id IS NOT NULL OR` clause; (3) the route decides on its own again -> each goes red.

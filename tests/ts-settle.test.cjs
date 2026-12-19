@@ -1,6 +1,6 @@
 // @guard
 /**
- * ts-settle.test.cjs - TS-1 and TS-3 (Athi, 5 Dec 2026: the two-sided run of 4 Dec).
+ * ts-settle.test.cjs - TS-1 and TS-3 (the owner, 5 Dec 2026: the two-sided run of 4 Dec).
  * TS-1: a SUPPLIER credit note waits for the buyer's accept, through the SAME buyerGate an invoice uses. Hand figures (AUD): bill 350.00; note 100.00 + 10.00 GST = 110.00.
  *   pending -> waits, posts nothing; accepted -> one purchase_return of 110.00 (payable 350.00 - 110.00 = 240.00); disputed -> waits for the settlement; rejected/cancelled -> never posts.
  *   Mutation: take the gate out of creditNoteVerdict and "pending waits" goes red.

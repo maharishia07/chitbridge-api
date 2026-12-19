@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * retired-entities-lookup.test.cjs — M4 (Athi 31 Oct 2026): GET /api/entities/lookup is retired; search is the one way to find an entity by its user_id.
+ * retired-entities-lookup.test.cjs — M4 (the owner 31 Oct 2026): GET /api/entities/lookup is retired; search is the one way to find an entity by its user_id.
  *
  * OWNS      the proof that the route is gone from the app and the register, that RETIRED.md says so, and that the manual proof script scripts/prove-network-mint.js
  *           (its only caller) asks GET /api/entities/search, whose answer for no match is 200 { results: [], count: 0 }.

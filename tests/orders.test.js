@@ -4,7 +4,7 @@
  *
  * ── ⚠️⚠️⚠️ WHAT THIS DEFENDS ────────────────────────────────────────────────────────────────────────────
  *
- * Athi: *"hope the changes are not tightly integrated to front end, ui — the business function should stay
+ * The owner: *"hope the changes are not tightly integrated to front end, ui — the business function should stay
  * away from rendering always, never ever tightly bound."*
  *
  * He was right, and the first version of the order pad had every rule inside till.html: the PURPOSES registry,

@@ -1,5 +1,5 @@
 /**
- * books-year-country.test.cjs — ACC-204 (Athi, 2026-10-30; Round 1 §E3, AU-18b): THE YEAR CLOSE WAITS FOR EVERY BAS PERIOD, through real Express
+ * books-year-country.test.cjs — ACC-204 (the owner, 2026-10-30; Round 1 §E3, AU-18b): THE YEAR CLOSE WAITS FOR EVERY BAS PERIOD, through real Express
  * over the in-memory ledger (no database). An Australian GST-registered shop:
  *   · GET /year/:fy/status names the open BAS periods (refusal return_open, code PERIOD_RETURN_OPEN, the labels) and POST /year/:fy/close answers
  *     422 PERIOD_RETURN_OPEN with nothing written · GET /periods carries `return: { form, period, label, closed }` on every month (never on the

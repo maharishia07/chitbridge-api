@@ -1,5 +1,5 @@
 /**
- * tax-shop-day.test.js — M3 (CTRY-53/54/84/85, Athi 12 Nov 2026): a slab's effective_from is judged on the SHOP'S day, not the UTC day.
+ * tax-shop-day.test.js — M3 (CTRY-53/54/84/85, the owner 12 Nov 2026): a slab's effective_from is judged on the SHOP'S day, not the UTC day.
  * The shop is in Mumbai; the frozen moment is 2026-11-12T19:00Z = 13 Nov 00:30 IST (hand-checked: 19:00 + 5:30 = 24:30). A slab starting 2026-11-13
  * is therefore IN FORCE for that shop (pending false); the UTC reading (12 Nov) said "not yet". A shop in a zone behind UTC (Chicago, 13:00 on
  * 12 Nov) still sees it pending. The three callers (tax-lines.resolveItem, catalogue-view, routes/catalogue) take the zone from the shelf the

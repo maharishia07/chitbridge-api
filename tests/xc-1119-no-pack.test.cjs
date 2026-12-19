@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: unit
 /**
- * tests/xc-1119-no-pack.test.cjs — XC-1119 (Athi 19 Nov): the ONE no-pack sentence, the AE "VAT" scheme, a mixed firm's filing verb, a client row's own country (offline).
+ * tests/xc-1119-no-pack.test.cjs — XC-1119 (the owner 19 Nov): the ONE no-pack sentence, the AE "VAT" scheme, a mixed firm's filing verb, a client row's own country (offline).
  * OWNS      the offline checks of lib/no-pack-words.js and the three small fixes riding with it.   CALLED BY scripts/guards.cjs.   CARD  15-tax-and-country-packs/no-pack-words
  */
 'use strict';

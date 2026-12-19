@@ -1,5 +1,5 @@
 /**
- * tests/bill-use.test.cjs — WHAT A BILL I RECEIVED IS FOR: resale · use · asset (Athi, 2026-10-01).
+ * tests/bill-use.test.cjs — WHAT A BILL I RECEIVED IS FOR: resale · use · asset (the owner, 2026-10-01).
  *
  *   · the default comes from MY catalogue, line by line (the one matcher): a product I sell → resale, anything else → use
  *   · the buyer's choice beats it — per bill, and per line over the bill; changeable until accepted, never after

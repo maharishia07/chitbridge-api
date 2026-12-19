@@ -1,5 +1,5 @@
 /**
- * tests/tester-code.test.cjs — SEC1 (Athi, 2026-10-14: "do the alternate arrangements, do not keep the code in the logic, i can share
+ * tests/tester-code.test.cjs — SEC1 (the owner, 2026-10-14: "do the alternate arrangements, do not keep the code in the logic, i can share
  * the password to the testers"). The tester sign-in code is env TESTER_CODE, checked on the VERIFY side (lib/otp.js verifyOtp →
  * lib/dev-otp.js testerCodeOk); the fixed codes work on a LOCAL stack only. Proves:
  *   · TESTER_CODE set → it signs in (any name); a wrong code is refused and counted like any wrong code; unset or < 8 → nothing works

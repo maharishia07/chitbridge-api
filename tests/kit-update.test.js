@@ -1,5 +1,5 @@
 /**
- * kit-update.test.js — A KIT KEEPS ITSELF CURRENT (2026-09-08). Athi: *"build the kit update path."*
+ * kit-update.test.js — A KIT KEEPS ITSELF CURRENT (2026-09-08). the owner: *"build the kit update path."*
  *
  * A kit on a shop PC used to be frozen at the day it was downloaded. Now it asks what it should be, fetches only what differs, writes
  * the page at once and stages the program for its next start. Every one of those steps can hurt a shop if it is wrong, so each is

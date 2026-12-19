@@ -5,7 +5,7 @@
  * ⚠️⚠️ THE DEFECT THIS REPLACES: the catalogue wizard posted `POST /api/products` once per item, STRICTLY
  * SEQUENTIALLY, and each request paid for its own schema lookup, currency lookup, BEGIN, set_config, INSERT and
  * COMMIT. At the measured ~500 ms floor for an authed round trip, forty items was twenty seconds — which is
- * exactly what Athi reported on 2026-09-01.
+ * exactly what the owner reported on 2026-09-01.
  */
 const API = require('path').join(__dirname, '..');   /* was C:/dev/… — the test ran on the dev PC only */
 const fs = require('fs');

@@ -4,7 +4,7 @@
  *
  * ── ⚠️⚠️⚠️ FOUND ON A REAL MACHINE, SETTING ONE UP ───────────────────────────────────────────────────────────
  *
- * Athi: *"i removed and again i was trying to run the start, i am not getting the shop in the desktop"* — and
+ * The owner: *"i removed and again i was trying to run the start, i am not getting the shop in the desktop"* — and
  * the counter's own log said:
  *
  *     offline (GET /api/till/snapshot → 403 This key is not scoped for GET /api/till/snapshot)

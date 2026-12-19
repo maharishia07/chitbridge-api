@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: unit
 /**
- * tests/staffpick-seen.test.cjs — STAFFPICK (Athi 21 Nov): under the firm's switch `assigned` a staff seat of the practice reaches the clients it holds PLUS the clients nobody holds; never a client another staff member holds.
+ * tests/staffpick-seen.test.cjs — STAFFPICK (the owner 21 Nov): under the firm's switch `assigned` a staff seat of the practice reaches the clients it holds PLUS the clients nobody holds; never a client another staff member holds.
  * The partner (owner) and a manager still see everyone. ONE rule: grants.liveAmong (the list) and grants.finalOutcome (a direct read) both ask lib/assign-register holds/holdsAmong.
  * HAND-COMPUTED  a firm with a partner and two staff (A, B) and 150 clients: A holds 8 (c000-c007), B holds 5 (c008-c012), 137 unassigned (c013-c149).
  *   A's list = 8 + 137 = 145 · B's list = 5 + 137 = 142 · the partner's list = 150 (the held test is skipped, no statement) · a manager = 150.

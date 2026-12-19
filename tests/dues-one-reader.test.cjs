@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * dues-one-reader.test.cjs — R8-08 guard (Athi 29 Nov: the staff accountant reads dues like Xero/MYOB's accountant role): ONE decider per books figure.
+ * dues-one-reader.test.cjs — R8-08 guard (the owner 29 Nov: the staff accountant reads dues like Xero/MYOB's accountant role): ONE decider per books figure.
  *
  * OWNS      (1) the seat that reads the ledger's money through the books' own gate (lib/books-readers mayReadMoney: owner, in-house accountant) also passes GET /dues?finance=1
  *           (mayDo('collections')); the counter, view-only and a key stay refused; (2) every GET handler of routes/books.js that decides a seat INSIDE its body (isOwner( / mayDo( /

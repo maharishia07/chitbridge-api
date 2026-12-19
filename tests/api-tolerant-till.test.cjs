@@ -2,7 +2,7 @@
 // @type: contract
 'use strict';
 /**
- * api-tolerant-till.test.cjs - S33-T (Athi, 11 Nov 2026, "tolerant by design"): the proofs of the counter's QUEUED doors listed in
+ * api-tolerant-till.test.cjs - S33-T (the owner, 11 Nov 2026, "tolerant by design"): the proofs of the counter's QUEUED doors listed in
  * docs/contracts/api-hardening-scope.json tolerant_outward with this file as their test.
  *
  * OWNS      per door (POST /api/till/flags · stock · stock/bulk · reward · reward/claim · quick-keys/hide · quick-keys/unhide, and POST /api/chits/send):

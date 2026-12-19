@@ -1,5 +1,5 @@
 /**
- * ⭐⭐⭐ MAY THESE TWO TRADE? — lib/istest mayTrade is the DATABASE's rule, asked at the door (Athi, 2026-10-02).
+ * ⭐⭐⭐ MAY THESE TWO TRADE? — lib/istest mayTrade is the DATABASE's rule, asked at the door (the owner, 2026-10-02).
  *
  * The rule lives in b249's chit_populations_must_match trigger. lib/istest repeats it so Add customer, Add supplier, the
  * counter's offer and the counter's send all say no EARLY, in the same words. A repeated rule drifts, so this holds the

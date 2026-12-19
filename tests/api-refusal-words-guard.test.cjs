@@ -1,5 +1,5 @@
 // @guard
-// OWNS: guard (Athi walk 16 Dec row 8) that a deliberate 4xx refusal keeps its own words and a 5xx never shows internals. No DB, no server.
+// OWNS: guard (the owner walk 16 Dec row 8) that a deliberate 4xx refusal keeps its own words and a 5xx never shows internals. No DB, no server.
 // 1. lib/respond.refusalWords: 4xx + sentence -> the sentence; 5xx, no status, no sentence -> SAFE_SENTENCE (never SQL).
 // 2. governance-contract: the PUT /country-setup refusal returns its own words; a 500 returns SAFE_SENTENCE with no internals.
 // 3. NO contract swaps a 4xx's words for SAFE_SENTENCE (`detail: SAFE_SENTENCE`) except the two named below, each with its reason; a new one fails here.

@@ -1,5 +1,5 @@
 /**
- * one-figure-gstr3b-month.test.cjs - ONE-FIGURE RC3 (Athi 28 Nov 2026, batch 1141): the India GSTR-3B month figures on /tax/ledger (output, itc, net by head, summed by tax-lines.ledger)
+ * one-figure-gstr3b-month.test.cjs - ONE-FIGURE RC3 (the owner 28 Nov 2026, batch 1141): the India GSTR-3B month figures on /tax/ledger (output, itc, net by head, summed by tax-lines.ledger)
  * and on /tax/gstr?form=gstr3b (3.1(a), 4 ITC net, 6.1 set-off, built by the engine from the same rows) are the SAME figure.
  * WHAT THIS PROVES: two CARRIED totals compared per head, never computed twice - ledger sums against the engine re-summing the same rows. It does NOT prove ITC eligibility (the 3B is fed
  * the ledger rows and sides); eligibility is the ledger rule, proved in in-f08 / acc-269 / gstr-one-source. The journal month against the chit month is tests/gstr-one-source.test.cjs.

@@ -1,6 +1,6 @@
 /* ⚠️ CRLF-tolerant: a Windows checkout hands back \r\n */
 /**
- * ACC-192 — MONEY IS COMPUTED ONCE, WHERE IT ORIGINATES (Athi, 2026-10-02 and 2026-10-25: "the computation happens in only one place where it
+ * ACC-192 — MONEY IS COMPUTED ONCE, WHERE IT ORIGINATES (the owner, 2026-10-02 and 2026-10-25: "the computation happens in only one place where it
  * originates, rest of the places it just displays it as a record … if any computation happens other than the origin it is the blunder").
  * ONE path for every chit, the counter bill's: the invoice travels in business_json.invoice, the header's money is mapped off it, and every
  * copy (local, books, the far installation over CTP) reads that record. SIT 2026-10-25 found ordinary chits recomputed by each copy's books.

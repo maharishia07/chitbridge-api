@@ -4,7 +4,7 @@
  *
  * ── ⚠️⚠️⚠️ WHAT THIS DEFENDS ────────────────────────────────────────────────────────────────────────────────
  *
- * Athi, after his browser silently took C1 from a counter that was mid-day: *"without knock of this counter, the
+ * The owner, after his browser silently took C1 from a counter that was mid-day: *"without knock of this counter, the
  * other one should not open?"* — and then, the sharper question: *"will it overlap the sequence number?"*
  *
  * It would have. The bill series is per counter id, and the server only learns where a run stopped because the

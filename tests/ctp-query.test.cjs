@@ -2,7 +2,7 @@
  * CARD  05-ctp-and-cross-installation/deliver-query-across-domains
  * ── ⭐⭐⭐ CTP QUERY — the READ verb, proven without a network ───────────────────────────────────────────────────
  *
- * Athi, 2026-09-16: *"catalogue pull I guess… the same resolves in cross platform also."*
+ * The owner, 2026-09-16: *"catalogue pull I guess… the same resolves in cross platform also."*
  *
  * What is under test is the RULE: a signed question round-trips, a tampered or stale or unsigned one is refused
  * with a reason, the asker refuses to ask an unpaired installation, and — the part that matters most — the door

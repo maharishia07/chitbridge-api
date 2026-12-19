@@ -1,6 +1,6 @@
 /**
  * books-recurring.test.cjs — RECURRING ENTRIES (b281, DRAFT) AND THE DAILY SWEEP, THROUGH REAL EXPRESS, with a stand-in auth, db, store and
- * template table (no database; b281 is a DRAFT Athi runs).
+ * template table (no database; b281 is a DRAFT the owner runs).
  *
  * Proves: every route answers 503 BOOKS_NOT_MIGRATED until the table exists, and the sweep skips quietly · owner-only (403) · a template that
  * cannot be built is refused in words, at creation · CRUD (stop = active false, nothing deleted) · a due template is PROPOSED, not posted · accepting it

@@ -1,7 +1,7 @@
 /**
  * price-provenance.test.cjs — a price read from a market carries WHERE and WHEN, or it carries nothing.
  *
- * Athi, 2026-09-02: *"if it is gold bullion, then the price changes according to market rate, so how do we bring
+ * The owner, 2026-09-02: *"if it is gold bullion, then the price changes according to market rate, so how do we bring
  * it here?"*
  *
  * ⚠️⚠️ THE SCREEN STATED A RULE THE STORAGE COULD NOT KEEP. The Pricing panel has always said *"a

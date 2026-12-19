@@ -1,7 +1,7 @@
 // @guard
 'use strict';
 /**
- * tests/offer-trace.test.cjs — MK-C option 2 (Athi 4 Dec 2026): an offer's discount stays NET in the books and the SALES line carries the offer as a trace tag
+ * tests/offer-trace.test.cjs — MK-C option 2 (the owner 4 Dec 2026): an offer's discount stays NET in the books and the SALES line carries the offer as a trace tag
  * (journal_line.offer_id, b928). Offline. Proves both directions at each hop:
  *   byRateOf (the frozen invoice -> posting rows): ONE applied offer tags every row; two offers, none, or a bridge-less invoice tag nothing; no amount moves
  *   insertLines (the ONE writer): the tag is the LAST value and only when the column exists; a tag that is not a uuid is null, never a failed posting

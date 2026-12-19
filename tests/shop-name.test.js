@@ -1,6 +1,6 @@
 'use strict';
 /**
- * shop-name.test.js — "The shop's name is the profile's name" (Athi, 2026-10-01). The account's own name
+ * shop-name.test.js — "The shop's name is the profile's name" (the owner, 2026-10-01). The account's own name
  * (identities.display_name) wins wherever the shop is named; a trade name copied into the vault (e.g. by the Tally
  * connector) only fills it when the profile's is empty; a difference is REPORTED on the profile-map, never hidden.
  * Found live: Tallytest's counter showed "CB Test Traders" (its Tally company name).

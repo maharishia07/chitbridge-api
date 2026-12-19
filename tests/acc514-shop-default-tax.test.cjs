@@ -1,6 +1,6 @@
 // @guard
 /**
- * tests/acc514-shop-default-tax.test.cjs — ACC-514 (Athi 11 Dec 2026): THE TAX A NEW INVOICE OR BILL STARTS ON (lib/default-tax-rate.js shopDefaultOf).
+ * tests/acc514-shop-default-tax.test.cjs — ACC-514 (the owner 11 Dec 2026): THE TAX A NEW INVOICE OR BILL STARTS ON (lib/default-tax-rate.js shopDefaultOf).
  *
  * OWNS      shopDefaultOf with a shop stand-in: IN registered → 18 (pack default_rate, flag unset); IN registered, owner's flag 5 → 5; IN flag not in the menu → none; IN unregistered → 0; IN composition / registration unknown → none;
  *           AU registered → 10 and AE → 5 (the pack's standard_rate, the SAME rule); AU unregistered → 0 (No tax in every country); a read error → none (fails open); the bill rule rides on the PACK

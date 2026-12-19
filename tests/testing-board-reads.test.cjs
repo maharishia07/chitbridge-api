@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/testing-board-reads.test.cjs — WHO READS THE SHARED TEST BOARD (SEC-122, Athi 2026-10-31).
+ * tests/testing-board-reads.test.cjs — WHO READS THE SHARED TEST BOARD (SEC-122, the owner 2026-10-31).
  *
  * "Test board reads gated to builder/root": GET of the shared board (cases · gherkin · results · runs · coverage · report ·
  * reliability · stale · engine · cmdb · cmdb/:ci) asks the SAME door as the board writes (routes/testing.js boardReadGate →

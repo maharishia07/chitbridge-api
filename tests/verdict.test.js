@@ -2,7 +2,7 @@
 /**
  * verdict.test.js — ONE CAUSE, ONE SENTENCE, ONE BUTTON.
  *
- * Athi: *"are we giving the consistent message everywhere?"* — after one counter, with one cause, told him four
+ * The owner: *"are we giving the consistent message everywhere?"* — after one counter, with one cause, told him four
  * different stories at once: the footer said "10 waiting" (patience), 🩺 said "Paired key: NO" (wrong — the
  * program was paired), 🩺 four lines later said "the counter program still has 10 to send" (contradicting
  * itself), and the log said "mint a key with scope till" (advice that could not work: it was CLOSED).

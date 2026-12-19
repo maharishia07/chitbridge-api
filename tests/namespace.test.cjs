@@ -1,7 +1,7 @@
 /**
  * ── ⭐⭐⭐ THE NAMESPACE REGISTER, CHECKED AGAINST THE CODE ────────────────────────────────────────────────────────
  *
- * Athi, 2026-09-15: *"you need to have name space somewhere properly documented"* … *"create a mapping rule in
+ * The owner, 2026-09-15: *"you need to have name space somewhere properly documented"* … *"create a mapping rule in
  * tabular format and bring it to test report / or somewhere referrable… clearly search everything and ensure
  * that all identities are well documented."*
  *

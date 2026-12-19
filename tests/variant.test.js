@@ -2,7 +2,7 @@
 /**
  * ONE PRODUCT, MANY COMBINATIONS — the variant engine (CBVariant).
  *
- * Athi, 2026-09-19: *"same product, but combinations can be different. in the cart, it has to be identified as
+ * The owner, 2026-09-19: *"same product, but combinations can be different. in the cart, it has to be identified as
  * a separate item… if the same choice is chosen again, it has to be added to the existing cart."*
  *
  * ⚠️⚠️ THE ONE RULE, AND BOTH HALVES OF IT ARE SILENT WHEN BROKEN:

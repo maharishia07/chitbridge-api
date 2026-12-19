@@ -1,5 +1,5 @@
 /**
- * payee-memo.test.cjs — FIN-128: the payee of a bank line booked straight to an account, kept BESIDE the entry (Athi 13 Dec 2026): a party, no money.
+ * payee-memo.test.cjs — FIN-128: the payee of a bank line booked straight to an account, kept BESIDE the entry (the owner 13 Dec 2026): a party, no money.
  * Proves: the memo is ONE change-log row written with the posting's own handle, and never a journal line or a party item (the source says so, and the writer runs no query) ·
  * attach: expense and other_income take payee_id; bank_expense_supplier takes its own supplier (a stranger supplier posts as before, no memo); payee_id beside a supplier or party, on bank_expense_supplier,
  * on any other kind, a stranger and a bad id are each refused in words · a replay: another payee, or a payee_id where none was kept, is another body; a legacy supplier replay and a replay that sends none are not ·

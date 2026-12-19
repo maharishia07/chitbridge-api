@@ -3,7 +3,7 @@
 // CALLED BY routes/chits.js (mounted on the chits router: /api/chits/:chit_id/proposals…)
 // FLOW      auth → the rail's level (amend) → the schema check (lib/chit-proposals-contract) → lib/chit-proposal propose | decide → the answer, or a refusal in words (a registered code)      CARD 01-rail-core-the-chit/chit-proposal
 /**
- * ⭐ ONE mechanism for the seller's pro-forma negotiation and for amendments after agreement (Athi, 25 Oct 2026, DECISIONS 11:15 and 12:05). Every decision is in lib/chit-proposal.js; this file
+ * ⭐ ONE mechanism for the seller's pro-forma negotiation and for amendments after agreement (the owner, 25 Oct 2026, DECISIONS 11:15 and 12:05). Every decision is in lib/chit-proposal.js; this file
  * only authenticates, asks the rail whether this level may act on a chit at all (the same 'amend' verb POST /:chit_id/amend asks), checks the body against the door's own schema
  * (API-STANDARD S9/S33: a key the library never reads is refused by name, never dropped) and says what the library refused, in its words.
  *

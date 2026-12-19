@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/one-figure.test.cjs - DRIFT EXIT (Athi 28 Nov 2026, batch 1141): a guarded FIGURE has ONE owning function (docs/one-figure/<figure>.json, pattern tests/one-reader-tables.test.cjs).
+ * tests/one-figure.test.cjs - DRIFT EXIT (the owner 28 Nov 2026, batch 1141): a guarded FIGURE has ONE owning function (docs/one-figure/<figure>.json, pattern tests/one-reader-tables.test.cjs).
  * A second reader of what a return leaves out (a call of the forbidden word outside the owner module and the store that defines it) fails the build. No waiver.
  * Run: node tests/one-figure.test.cjs   (SCAN_SELFTEST=1 plants a second reader and must fail)
  */

@@ -3,7 +3,7 @@
  * tests/s1-practice-w12.realstack.cjs — S1 (18 Nov 2026) on a REAL Postgres as cb_app (RLS on): the practice list and the books door ask ONE reader.
  * Harness reused from acc-176-books-grant.realstack.cjs (the same real network, grants, routes/books-grants and middleware/books-grant; only sign-in is a stand-in).
  * HAND-COMPUTED  firm P; clients M1 (AUDITOR grant to P), M2 (ADVISER grant to P), M3 (an auditor grant to a DIFFERENT firm S).
- *   SEC-117 (segregation of duties, merged into 1118v2): the accountant seat never opens an AUDITOR grant; W12's read-only rows stay off until Athi decides W12.
+ *   SEC-117 (segregation of duties, merged into 1118v2): the accountant seat never opens an AUDITOR grant; W12's read-only rows stay off until the owner decides W12.
  *   staff of P (editor, whole entity = the accountant seat): practice lists M2 only (1), role adviser, not read only; the door refuses M1 (403): the list and the door agree.
  *   auditor-preset person of P: practice lists M1 only (1), read only false.   staff of S (accountant seat of ANOTHER firm, its grant M3 is an auditor grant): lists none, never M1 or M2.
  *   a viewer of P (no seat): practice 403, the door 403.   staff of P cannot set a check point on M1 (not theirs): refused.

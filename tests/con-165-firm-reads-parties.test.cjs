@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: unit
 /**
- * con-165-firm-reads-parties.test.cjs — CON-165 (Athi 27 Nov): a firm seat with a books grant READS a client's party list and one record, and gets 403 on every write.
+ * con-165-firm-reads-parties.test.cjs — CON-165 (the owner 27 Nov): a firm seat with a books grant READS a client's party list and one record, and gets 403 on every write.
  * OWNS the proof of the 'parties' delegation area, middleware/books-grant.js refuseElsewhere for /api/crm, routes/crm.js's two grant fronts, and lib/party-grant-view's allow-list cut. CALLED BY CI. No database, no network.
  * CARD 11-crm-and-marketing/crm-parties
  */

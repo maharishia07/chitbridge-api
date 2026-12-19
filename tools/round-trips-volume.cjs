@@ -12,7 +12,7 @@
  *
  * OWNS: the volume levels, the baseline file, the verdict. REUSES (never a second harness): tests/round-trips-all.test.cjs --volume (the same
  * called-route list, mounts and X-DB-Trips header, run against a real database) and tests/support/seed-volume.cjs (the rows).
- * CALLED BY: `npm run check:trips:volume` (nightly, by hand or by a workflow Athi adds). FLOW: SPD-17 · speed scorecard row 12.
+ * CALLED BY: `npm run check:trips:volume` (nightly, by hand or by a workflow the owner adds). FLOW: SPD-17 · speed scorecard row 12.
  * CARD 28-platform-and-operations/round-trip-volume
  *
  * ⭐ WHAT FAILS (the same promise as round-trips.budget.json: ceilings only fall)

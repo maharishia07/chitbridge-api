@@ -1,5 +1,5 @@
 /**
- * tests/ctp-return-disputes.test.cjs — RAIL-106 part 2: DISPUTES CROSS INSTALLATIONS, DECIDED ONCE WHERE THEY ORIGINATE (Athi, 25 Oct 2026: "the computation happens in only one place where it
+ * tests/ctp-return-disputes.test.cjs — RAIL-106 part 2: DISPUTES CROSS INSTALLATIONS, DECIDED ONCE WHERE THEY ORIGINATE (the owner, 25 Oct 2026: "the computation happens in only one place where it
  * originates, rest of the places it just displays it as a record").
  *
  *   A  ORIGIN (the real routes, the database stubbed): a raise tells the roster's installation(s) after the route decided; a chit-wide raise tells every party elsewhere; a dispute reply goes

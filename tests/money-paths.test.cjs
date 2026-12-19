@@ -1,5 +1,5 @@
 /**
- * tests/money-paths.test.cjs — ACC-206 A: THE ENGINE'S TOTAL IS THE CHIT'S TOTAL, ON EVERY PATH A CHIT TAKES (Athi, 2026-10-30:
+ * tests/money-paths.test.cjs — ACC-206 A: THE ENGINE'S TOTAL IS THE CHIT'S TOTAL, ON EVERY PATH A CHIT TAKES (the owner, 2026-10-30:
  * "if it is computer, it will be correct and no one rechecks, and if they found a loophole then we will be responsible").
  * A single-path proof is rejected (PM/RULE-MATRIX.md): this drives the REAL POST /api/chits/send (db stubbed, the real tax engine) for
  *   purpose × how it is made × country × copy × reader, and reads every stored figure back off the copies the route hands the definer.

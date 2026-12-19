@@ -1,7 +1,7 @@
 /**
  * ── ⭐⭐⭐ MINT A USER ID, AND READ ONE BACK ───────────────────────────────────────────────────────────────────────
  *
- * Athi, 2026-09-15: *"mint user id should be a module, and it should have these combinations in one place,
+ * The owner, 2026-09-15: *"mint user id should be a module, and it should have these combinations in one place,
  * similarly, resolve user id should be a module… similarly for others as well, network naming and so on. so it
  * will be easier to maintain."*
  *

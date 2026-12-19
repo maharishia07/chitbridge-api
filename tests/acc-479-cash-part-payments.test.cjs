@@ -2,7 +2,7 @@
 // @type: unit
 // @guard
 /**
- * tests/acc-479-cash-part-payments.test.cjs — AU cash-basis BAS: the GST of a PART payment (ACC-479, 7 Dec 2026; leaders-based, Athi 7 Dec: "What is industry standard or leaders follow").
+ * tests/acc-479-cash-part-payments.test.cjs — AU cash-basis BAS: the GST of a PART payment (ACC-479, 7 Dec 2026; leaders-based, the owner 7 Dec: "What is industry standard or leaders follow").
  * Contract: the invoice's GST is worked ONCE on the invoice and shared across its payments by the CUMULATIVE paid share (round half up), so the payments' GST adds up to the invoice's GST to the cent.
  *   Never rounded payment by payment (that loses or gains a cent per invoice). The ONE reader is the pack's returns.basis.read (src/reg-au-v106.js, adopted in lib/reg-au-v106.js); nothing here recomputes it.
  * Hand figures (A$, in cents). Invoice INV-479: sales 100000 + GST 10000 = 110000. Paid 33333 + 33333 + 43334 = 110000.

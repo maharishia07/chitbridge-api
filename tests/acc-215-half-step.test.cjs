@@ -1,5 +1,5 @@
 /**
- * acc-215-half-step.test.cjs — ACC-215 (Athi 2026-11-07, HALF step): an AU cash gap posts as round-off only up to ceil(step/2)-1
+ * acc-215-half-step.test.cjs — ACC-215 (the owner 2026-11-07, HALF step): an AU cash gap posts as round-off only up to ceil(step/2)-1
  * (2c on a 5c step: the most nearest-5c rounding can make). A 3c+ gap is a real short/over and WAITS with the gap named, never absorbed.
  * The limit is derived from the pack's cashRounding.step_minor (AU and MY read the field; IN and AE have none = exact).
  * A$10.03 invoice. Run: node tests/acc-215-half-step.test.cjs   (CB_ENGINES_DIR = a current engines checkout)

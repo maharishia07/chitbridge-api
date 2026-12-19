@@ -1,5 +1,5 @@
 /**
- * place-of-supply-tag.test.cjs — the tag a money-in entry keeps of the place of supply it was taxed under (L1-INV-POS, Athi 13 Dec 2026).
+ * place-of-supply-tag.test.cjs — the tag a money-in entry keeps of the place of supply it was taxed under (L1-INV-POS, the owner 13 Dec 2026).
  * Proves: a derived place is written as ONE change-log row {v:1,state,source,assumed} on the entry (table journal_entry, field place_of_supply) with the handle it is given (the posting's own) ·
  * assumed is true only when the place says exactly true · no place (a border pack, an unregistered shop) writes nothing · a place with no state writes nothing (fail closed) · tagsOf reads it back.
  * Run: the api test runner on CI

@@ -3,7 +3,7 @@
 /**
  * practice-w12-one-reader.test.cjs — S1 (18 Nov 2026): the practice list and the books door ask ONE reader (middleware/books-grant.usableRoles).
  * OWNS      the proof that the practice list holds exactly the clients the door opens (usableRoles = mayUseGrant), under SEC-117 (segregation of duties: the accountant seat never opens an AUDITOR grant,
- *           so W12's read-only auditor rows are off until Athi decides W12, PM/ATHI-DECISIONS.md); a non-firm person reads none; readOnlyOf stays ready for that switch.
+ *           so W12's read-only auditor rows are off until the owner decides W12, PM/ATHI-DECISIONS.md); a non-firm person reads none; readOnlyOf stays ready for that switch.
  * CALLED BY CI. No database, no network.
  */
 'use strict';

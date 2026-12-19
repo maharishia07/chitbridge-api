@@ -1,14 +1,14 @@
 // @guard
 'use strict';
 /**
- * tests/ctry-149-basis-ground.test.cjs — CTRY-149 (AU GST cash basis eligibility): WARN ONLY, never refuse (Athi, 10 Dec 2026, ATHI-DECISIONS 8f08c6a29).
+ * tests/ctry-149-basis-ground.test.cjs — CTRY-149 (AU GST cash basis eligibility): WARN ONLY, never refuse (the owner, 10 Dec 2026, ATHI-DECISIONS 8f08c6a29).
  * The turnover limits are UNCONFIRMED (the law text is unread). The api shows the pack's own words as they are and states no limit itself.
  * Written BEFORE the code (hostile fixtures first). The AU pack 1.0.9 member is carried by a FAKE pack until the engines release is adopted:
  *   pack.tax.timing.eligibility = { status, cite, grounds: [{ id, words, cite, limit_minor|null, status }] }
  *   pack.returns.basis.eligibility({ ground, turnover: { previous_year_minor, likely_year_minor } }) -> { ok:true, warn:false } | { ok:true, warn:true, code, words }
  * OWNS      basis_ground in asksOf / mergeAsked (shown only on cash, options from the pack, cash with no ground ALLOWED) · books-cash-ground (turnover from rows on the ACCRUAL reading,
  *           warnings, the To do row) · optionsFor's explicit accrual option · the saved profile's ground question `warnings` (no route change)
- * Offline: stand-in handles; the SQL of the window read is proved on sit-grund after Athi's yes and the engines release (not run here).
+ * Offline: stand-in handles; the SQL of the window read is proved on sit-grund after the owner's yes and the engines release (not run here).
  */
 const assert = require('assert');
 const asks = require('../lib/country-asks');

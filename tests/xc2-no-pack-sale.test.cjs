@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @type: unit
 /**
- * tests/xc2-no-pack-sale.test.cjs — XC2-1119 (Athi 19 Nov, DECISIONS "A shop with no pack may sell"): a shop whose country has NO PACK may sell. The sale is NOT taxed by us: it is
+ * tests/xc2-no-pack-sale.test.cjs — XC2-1119 (the owner 19 Nov, DECISIONS "A shop with no pack may sell"): a shop whose country has NO PACK may sell. The sale is NOT taxed by us: it is
  * accepted, carries money null (never a figure we did not work out), `tax_checked:false` and the one no-pack sentence; only what needs the rules (a return, books) stays refused.
  * OWNS      UC-CC-004 (the setup answer carries tax_checked + notice) · UC-CC-020 (the send is not a 422) · UC-CC-093 (no door words a missing pack but lib/no-pack-words).
  * CALLED BY scripts/guards.cjs.   Offline: the database and the address book are stubs.   CARD  15-tax-and-country-packs/no-pack-words

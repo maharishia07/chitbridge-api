@@ -2,7 +2,7 @@
 /**
  * cmdb.test.cjs — THE CMDB RECORDS, AND WHO MAY WRITE THEM (2026-09-28).
  *
- * Athi: *"can it be linked in the cmdb database as part of this capability, so anyone can look at this?"* — then
+ * The owner: *"can it be linked in the cmdb database as part of this capability, so anyone can look at this?"* — then
  * *"store it in the cloud database"*. Records live on the shared board as `definition` kind 'cmdb'; their shape is
  * lib/cmdb.js; the routes are in routes/testing.js; every shop can read them and only a board writer can change them.
  *

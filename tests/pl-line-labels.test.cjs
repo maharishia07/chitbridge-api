@@ -2,7 +2,7 @@
 // @type: unit
 // @guard
 /**
- * tests/pl-line-labels.test.cjs - the firm's practice PROFIT tile reads the P&L's own membership test (laneProfitTile1211, Athi 11 Dec 2026).
+ * tests/pl-line-labels.test.cjs - the firm's practice PROFIT tile reads the P&L's own membership test (laneProfitTile1211, the owner 11 Dec 2026).
  * The engine counts an account in the P&L when its pack statement line is 'pl'; the stored account carries that line's LABEL (ledger_account.sch3_line), so the practice SQL asks books-pl-class.plLineSql.
  * This guard settles the two risks of that design, on every registered pack and version: (a) no P&L label equals a balance-sheet label (a collision would count a balance-sheet account in the profit);
  * (b) every chart account's stored label (its pack extras) names the SAME statement the engine gives it; and (c) no P&L label holds a quote, a semicolon or a backslash (the label is written into SQL text).

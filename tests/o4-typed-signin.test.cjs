@@ -1,6 +1,6 @@
 'use strict';
 /**
- * o4-typed-signin.test.cjs — O4 (Athi 28 Nov): a screen shows a staff sign-in name as it is TYPED (`name@shop`), never the stored `name@shop.br` / `.cr`.
+ * o4-typed-signin.test.cjs — O4 (the owner 28 Nov): a screen shows a staff sign-in name as it is TYPED (`name@shop`), never the stored `name@shop.br` / `.cr`.
  * OWNS      the guard on the api side: handle.typedForm is the one function; people.view sends it as `sign_in_as`; no display field the screens read
  *           (sign_in_as, login_format) carries a `@…br` / `@…cr` handle. The stored `user_id` stays (internal key). Offline, no db.
  * CALLED BY scripts/guards-list-1.cjs · CI.   Web side: chitbridge-web tests/o4-typed-signin.test.cjs + e2e/walk-employees.cjs (rendered text).

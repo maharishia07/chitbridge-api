@@ -1,5 +1,5 @@
 /**
- * tests/books-missed-years.test.cjs — "Post missed years" (REQ-DEPRECIATION-METHOD rule 16, Athi 3 Dec 2026): ONE explicit action per asset, previewed, oldest year first, diminishing value chained.
+ * tests/books-missed-years.test.cjs — "Post missed years" (REQ-DEPRECIATION-METHOD rule 16, the owner 3 Dec 2026): ONE explicit action per asset, previewed, oldest year first, diminishing value chained.
  * Hand figures (AUD, AU company, class "office", cost 10,000.00 = 1000000 minor, life 5 years, put to use 1 Jul 2024; today 1 Feb 2027, so 2024-25 and 2025-26 are missed and 2026-27 is the current year):
  *   · prime cost:          2,000.00 + 2,000.00 = 4,000.00        (200000 + 200000 = 400000)
  *   · diminishing value:   year 1 40% of 10,000.00 = 4,000.00; year 2 40% of the 6,000.00 left = 2,400.00; total 6,400.00 (400000 + 240000 = 640000), closing 3,600.00

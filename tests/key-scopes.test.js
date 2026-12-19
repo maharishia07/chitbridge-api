@@ -1,7 +1,7 @@
 /**
  * key-scopes.test.js — WHAT EVERY KEY CAN REACH, WRITTEN DOWN AND CHECKED (2026-09-09).
  *
- * From the backlog item Athi asked for — *"do we have a mechanism of hacking our product and see what the gaps are"* — section A,
+ * From the backlog item the owner asked for — *"do we have a mechanism of hacking our product and see what the gaps are"* — section A,
  * the one part that needs no tool and no permission: **the authorisation matrix, exhaustively.**
  *
  * ⚠️⚠️ WHY THIS IS WORTH A FILE OF ITS OWN. Twice this week a scope was wrong in a way nothing noticed:

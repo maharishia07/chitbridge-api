@@ -1,6 +1,6 @@
 // @guard
 /**
- * ts-settle-advice.test.cjs - TS-4 (Athi, 5 Dec 2026): a payment advice is a READ-ONLY chit-thread line, the FACT and the DATE of payment, never the amount, and nothing is mirrored into the books.
+ * ts-settle-advice.test.cjs - TS-4 (the owner, 5 Dec 2026): a payment advice is a READ-ONLY chit-thread line, the FACT and the DATE of payment, never the amount, and nothing is mirrored into the books.
  * Hand figures: a bill of 350.00 marked paid at 2026-12-04T22:30:00Z by a shop in Australia/Sydney: the shop's day is 2026-12-05 (UTC+11), so the line says "Hill Cafe marked this paid on 2026-12-05." and carries no "350".
  * Also: the withdraw check (paidFactsOf and its readers) never reads a thread message, so the advice cannot change what a withdrawal is refused for; and before b931 runs the press survives (savepoint, rollback, logged).
  */

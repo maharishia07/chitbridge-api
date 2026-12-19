@@ -1,6 +1,6 @@
 'use strict';
 // Regression — the DECLARED INPUT contract (SPEC-negotiation-position, revised).
-// Proves the thing Athi asked for: the catalogue declares WHAT DATA it receives, a new kind of input is a data change
+// Proves the thing the owner asked for: the catalogue declares WHAT DATA it receives, a new kind of input is a data change
 // rather than a release, and a forms catalogue works through the same rail. Self-contained: no server, no DB.
 // Run:  node tests/order-input.test.js
 const assert = require('node:assert');

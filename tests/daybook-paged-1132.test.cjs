@@ -1,6 +1,6 @@
 'use strict';
 /**
- * tests/daybook-paged-1132.test.cjs — batch 1132 (Athi, 26 Nov 2026: "any read is a handful of records, lazy-load the rest"): GET /daybook answers ONE page when nothing is asked, never the whole range.
+ * tests/daybook-paged-1132.test.cjs — batch 1132 (the owner, 26 Nov 2026: "any read is a handful of records, lazy-load the rest"): GET /daybook answers ONE page when nothing is asked, never the whole range.
  * Run: node tests/daybook-paged-1132.test.cjs
  * MIN fail-closed: the route reads its page through daybookPageQ (the old pageQ answered null = every row) and the register column holds.
  * MIN refusal-path: an unasked, a page-only and an order-only read all get a size; a size past the maximum is clamped.

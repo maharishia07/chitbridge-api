@@ -4,7 +4,7 @@
 /**
  * customer-auth.js — the STOREFRONT CUSTOMER's authenticated surface.
  *
- * Athi, 2026-07-30: "yes, customers should have an authenticated surface."
+ * The owner, 2026-07-30: "yes, customers should have an authenticated surface."
  *
  * ── WHY THIS EXISTS ──────────────────────────────────────────────────────────────────────────────────────────
  * `middleware/auth.js` fails closed on anything that is not `entity` or `actor` (S1 hardening, 2026-07-13). That is

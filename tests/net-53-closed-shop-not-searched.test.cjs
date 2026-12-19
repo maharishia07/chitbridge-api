@@ -4,7 +4,7 @@
  * net-53-closed-shop-not-searched.test.cjs — NET-53 (triage 12 Nov 2026): a closed shop is not searched in its network.
  *
  * OWNS      the proof that GET /api/network-design/availability (the fast path over network_search AND the per-store fan-out) and GET /api/network-design/stores
- *           leave out a member whose business_status is 'closed' (Athi, 20 Aug 2026: "network + closed, not visible to network also"), keep an open member in the same
+ *           leave out a member whose business_status is 'closed' (the owner, 20 Aug 2026: "network + closed, not visible to network also"), keep an open member in the same
  *           answer (the positive control), and fall back to the fan-out, still filtered, when the fast path's closed-shop read fails.
  * CALLED BY scripts/guards.cjs · CI. No database, no network: the real routes/network-design.js over a stand-in sign-in and a canned database.
  * FLOW      auth stand-in → placeOf · tree · network_search | the fan-out's entity read → the answer's stores and rows

@@ -1,10 +1,10 @@
 // @guard
 /**
- * tests/w625-year-follows-registration.test.cjs — W6-25 / W6-28 (Athi 10 Dec 2026, "year start per registration").
+ * tests/w625-year-follows-registration.test.cjs — W6-25 / W6-28 (the owner 10 Dec 2026, "year start per registration").
  * Proves: the country-setup save writes the books setting's fy_start_month from the registration answer (NZ registered 1 Apr, an AU shop registered Oct) ONLY while the shop has no chit
  * and no books entry, ONLY for a setting of the same country, and only when the month differs; then every reader (fyMonthOf, Books.packOf, ledger fyStart) starts the year there.
  * FAILS WHEN: the save stops writing the setting, writes after entries exist (the SQL loses its chit/entry guard) or ignores the country.
- * Limit (said in the PR): once entries exist the year stays as it is; a change after entries is a separate row for Athi. The SQL itself runs on SIT (this stand-in judges its text and parameters).
+ * Limit (said in the PR): once entries exist the year stays as it is; a change after entries is a separate row for the owner. The SQL itself runs on SIT (this stand-in judges its text and parameters).
  */
 'use strict';
 const real = require('assert');

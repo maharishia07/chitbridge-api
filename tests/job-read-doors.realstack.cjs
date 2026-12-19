@@ -5,7 +5,7 @@
  *   setup   M gives C0's job to A and C1's job to B; C2's job nobody holds (the pool).
  *   1 held by another  B reads C0's job chit (A holds it) through GET /api/chits/:id, GET /api/chits/:id/messages, GET /api/work/:id: 404 each, and each 404 is BYTE-IDENTICAL to the answer for an id that names no chit (request id masked).
  *   2 mine             A reads C0's job through GET /api/chits/:id and /messages: 200.
- *   3 the pool         B reads C2's job (nobody holds it) through GET /api/chits/:id: 200 (the unassigned pool stays readable by firm staff, Athi).
+ *   3 the pool         B reads C2's job (nobody holds it) through GET /api/chits/:id: 200 (the unassigned pool stays readable by firm staff, the owner).
  *   4 skips            the owner and the manager M read C0's job: 200.
  *   5 hand-off         M gives C0 to B: A now reads it 404, B 200 (the same moment the books close to A).
  *   6 switch all       switch client_access = 'all': A reads C1's job (B holds it): 200 (the rule only speaks under `assigned`).

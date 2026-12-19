@@ -2,7 +2,7 @@
  * tests/schema-probe.test.cjs — the deploy-before-migration window must not lock anyone out.
  *
  * ⚠️⚠️ THE OUTAGE THIS REPRODUCES. middleware/auth.js SELECTed `access_level, whole_entity` from `identities`
- * the moment b173's code deployed. b173's SQL had not been run — Athi runs migrations by hand — so the column
+ * the moment b173's code deployed. b173's SQL had not been run — the owner runs migrations by hand — so the column
  * did not exist. Postgres answers a missing column with error 42703 and throws the WHOLE query. That query is
  * the revocation check on every authenticated actor request, so the effect was total: no co-assist could sign
  * in, and no co-assist could be edited.

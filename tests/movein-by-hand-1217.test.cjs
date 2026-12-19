@@ -1,5 +1,5 @@
 // @guard
-// tests/movein-by-hand-1217.test.cjs - P1-CLOSE-1217 (realbooks row 10, Athi 16 Dec option 2: "a BAS sentence"): the BAS names the moved-in journals that carry GST with no bank, debtors or creditors line,
+// tests/movein-by-hand-1217.test.cjs - P1-CLOSE-1217 (realbooks row 10, the owner 16 Dec option 2: "a BAS sentence"): the BAS names the moved-in journals that carry GST with no bank, debtors or creditors line,
 // so a gap against the old package's GST account has its cause on the page. The figures are CARRIED by the one reader (books-movedin-tax relabel), never a second sum; the sentence holds the count only.
 // Made-up fixture (AU, all A$, one GST input ledger 2210 role gst_paid, imported ledgers carry NO role). Hand figures:
 //   H1 Dr stock 400.00 · Dr GST 40.00 · Cr contractor 440.00      between ledgers, input GST 40.00

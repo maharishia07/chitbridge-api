@@ -1,7 +1,7 @@
 /**
  * tests/bills-private.test.cjs — A BILL'S STEPS STAY WITH THE SHOP THAT TOOK THEM, AT THEIR FOLDER'S MESSAGING LEVEL.
  *
- * Athi, 2026-10-01: *"goods verified and accounted are internal status, not between two shops — internal messaging; only the
+ * The owner, 2026-10-01: *"goods verified and accounted are internal status, not between two shops — internal messaging; only the
  * dispute can be a both-side message"* · *"money received, part paid, it has to be both sides"* · a messaging level per folder,
  * external · internal · none, the inventory's level a CEILING a shop may only restrict.
  *

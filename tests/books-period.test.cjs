@@ -1,6 +1,6 @@
 /**
  * books-period.test.cjs — THE PERIOD-END ROUTES (engines v1.14–v1.16) THROUGH REAL EXPRESS, with a stand-in auth, db, store and
- * asset register (no database; b280 is a DRAFT Athi runs).
+ * asset register (no database; b280 is a DRAFT the owner runs).
  *
  * Proves, per route: the entry's lines ARE the posting engine's lines for the same event · a double tap posts once · a locked
  * month is refused (409 PERIOD_LOCKED) and leaves nothing behind · a co-assist is refused (403) · the asset routes answer 503

@@ -1,5 +1,5 @@
 /**
- * tests/bank-figure-parity.test.cjs - BANK HARD (Athi 29 Nov, bar 3): every door that answers "what does the bank statement leave unexplained" gives the SAME figure, on the same sign-off rows.
+ * tests/bank-figure-parity.test.cjs - BANK HARD (the owner 29 Nov, bar 3): every door that answers "what does the bank statement leave unexplained" gives the SAME figure, on the same sign-off rows.
  * ONE READER: lib/bank-rec-log.unexplainedOf over the newest signed row of EACH account (LATEST_SQL). Doors compared: unexplained() (GET /bank/statement-files, To do), books-todo.addBankUnexplained,
  * books-practice.bankOf (the practice list and its health counts), the trial balance bank line (tbBankOf), the as-at line (asAtOf), and the Home Bank card (home-facts-bank.bankCard, the REAL function).
  * ROOT CAUSE it guards: the Home card read bankLog.latest() = ONE row (the newest period end of ANY account) and said "Nothing unexplained" while To do said A$5.00, once a second bank account carried a difference.

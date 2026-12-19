@@ -1,7 +1,7 @@
 /**
  * ── routes/supplies.js · WHAT A SHOP BUYS TO USE ───────────────────────────────────────────────────────────────
  *
- * Athi, 2026-09-10: *"we may have to have a screen to add sundry items in case if it is not coming through the
+ * The owner, 2026-09-10: *"we may have to have a screen to add sundry items in case if it is not coming through the
  * channel."* — and that is the COMMON case, not the exception. Most sundry buying is a cash purchase from the
  * hardware shop on the corner, with a paper bill and no CB relationship at all. A feature reachable only through
  * a supplier's delivery would cover the minority.

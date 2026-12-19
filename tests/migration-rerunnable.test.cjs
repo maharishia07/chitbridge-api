@@ -2,7 +2,7 @@
 /**
  * ── ⭐⭐ A MIGRATION THAT SAYS "IDEMPOTENT" HAS TO BE ─────────────────────────────────────────────────────────────
  *
- * 2026-09-14. b249's own header said *"Supabase → SQL Editor → paste → Run. Idempotent."* Athi re-ran it and got:
+ * 2026-09-14. b249's own header said *"Supabase → SQL Editor → paste → Run. Idempotent."* the owner re-ran it and got:
  *
  *     ERROR 42710: trigger "identities_population_one_way" for relation "identities" already exists
  *

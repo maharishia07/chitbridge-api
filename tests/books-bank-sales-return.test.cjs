@@ -1,5 +1,5 @@
 /**
- * books-bank-sales-return.test.cjs — a REFUND PAID TO A CUSTOMER from an outgoing bank line posts as a SALES RETURN (Athi, 4 Dec 2026; design docs/16-finance/DESIGN-BANK-REFUND-TO-CUSTOMER-2026-12-04.md),
+ * books-bank-sales-return.test.cjs — a REFUND PAID TO A CUSTOMER from an outgoing bank line posts as a SALES RETURN (the owner, 4 Dec 2026; design docs/16-finance/DESIGN-BANK-REFUND-TO-CUSTOMER-2026-12-04.md),
  * through the existing bank-line door POST /api/books/events (kind bank_sales_return) and the engine's existing `return` event with refund bank. Before this the run posted it as sundry expense 6190 with input tax claimed.
  * HAND FIGURES (one refund per country, the circle-4-country run's own row C1; gross = what left the bank):
  *   AU  550.00 at 10% GST  = 500.00 + 50.00   → Dr 4090 Sales returns 500.00 · Dr 2200 GST collected 50.00 · Cr 1500 Bank 550.00
@@ -8,7 +8,7 @@
  *   IN  590.00 at 18% GST  = 500.00 + CGST 45.00 + SGST 45.00 (a customer with no number: the shop's own state) or IGST 90.00 (a customer in another state)
  * Proves, both directions, in all four countries: the entry is exactly those lines (sales fall AND the tax collected falls; the bank pays the gross) and is a Sales voucher · with no rate the whole figure is a sales return with no tax line ·
  * a replay of the client_ref posts nothing more · every refusal is in words and posts nothing (no customer, a supplier, a stranger, a rate the pack lacks, a rate from a shop that collects no tax, an amount that is not whole).
- * 13 Dec 2026 (Athi): a refund names its sale in EVERY country: with no against_ref it is refused 422 REFUND_NEEDS_SALE (events and preview), nothing posted; named, it posts and the cap holds. The AU/AE/NZ cases below name a paid sale (the books' own read, answered here).
+ * 13 Dec 2026 (the owner): a refund names its sale in EVERY country: with no against_ref it is refused 422 REFUND_NEEDS_SALE (events and preview), nothing posted; named, it posts and the cap holds. The AU/AE/NZ cases below name a paid sale (the books' own read, answered here).
  * Run: node tests/books-bank-sales-return.test.cjs   (BOOKS_ENGINES_SRC=<chitbridge-engines/src>)
  * CARD      16-finance/README
  * UNIT      lib/books-bank-return.js · lib/books-manual.js bank_sales_return · lib/books-refund-cap.js · lib/books-event-guard.js
