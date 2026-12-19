@@ -19,7 +19,7 @@
   "lib/books-cashflow-return.js": 1,
   "lib/books-cashflow-series.js": 1,
   "lib/books-cashflow.js": 1,
-  "lib/books-daybook.js": 6,
+  "lib/books-daybook.js": 1,
   "lib/books-dues.js": 1,
   "lib/books-engines.js": 4,
   "lib/books-event-guard.js": 1,
@@ -307,7 +307,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 384,
+ "total": 379,
  "total_notmoney": 343,
  "total_copy": 766
 }
