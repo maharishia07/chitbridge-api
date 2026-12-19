@@ -12,7 +12,6 @@
   "lib/books-cashflow.js": 2,
   "lib/books-closed-state.js": 1,
   "lib/books-credit-waits.js": 5,
-  "lib/books-daybook.js": 2,
   "lib/books-dues-rows.js": 1,
   "lib/books-dues.js": 5,
   "lib/books-engines.js": 1,
