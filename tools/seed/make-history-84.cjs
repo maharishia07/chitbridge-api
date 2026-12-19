@@ -4,6 +4,9 @@
  * The LAST 26 months are tools/seed/mis-history.json exactly (so the hand-written sample months hold in both files); the 58 months before are the same calendar month of
  * Sep 2024-Aug 2025 taken back at the file's own growth (8 % a year), whole dollars, with a trading dip in Apr-Jun 2020 (the lockdown) and a quick recovery.
  * usage: node tools/seed/make-history-84.cjs   (rewrites the file; the data is deterministic)
+ * OWNS      the 84-month AU walk-in takings history file for the MIS showcase
+ * CALLED BY by hand: node tools/seed/make-history-84.cjs
+ * CARD      26-reporting-mis-and-bi/mis
  */
 'use strict';
 const fs = require('fs'),
