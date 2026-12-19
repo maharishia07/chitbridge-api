@@ -237,6 +237,7 @@ function kitFiles(adapter) {
  * approval stops updating too, not because the bytes are secret.
  */
 const crypto = require('crypto');
+/** the file list of the connector kit with each file's sha256 and size */
 function kitManifest() {
   const files = [];
   for (const n of KIT_NAMES) {

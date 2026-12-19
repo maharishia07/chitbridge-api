@@ -374,6 +374,7 @@ async function loadDoc(req, scheme) {
   }
   return { subject, entity_id, row, value };
 }
+/** the stores one document's verification reads and moves (read, count an attempt, compare-and-set the counterfoil) */
 const stores = (entity_id, identity_id, scheme) => ({
   save: (ref) =>
     withEntity(entity_id, (db) =>

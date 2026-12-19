@@ -140,6 +140,7 @@ function projectMissing(reason) {
 async function projectReady(db, project) {
   return project ? hasProject(db) : _proj.has === true;
 }
+/** whether test_result carries the `project` column (asked once; a no is asked again after five minutes) */
 async function hasProject(db) {
   if (_proj.has === true) return true;
   if (_proj.has === false && Date.now() - _proj.at < 5 * 60 * 1000) return false;
@@ -1008,6 +1009,7 @@ const INSERT_BY_KIND = {
   cmdb: `INSERT INTO definition (entity_id, kind, sub_kind, name, note, status, current_version, created_by)
          VALUES ($1,'cmdb',$2,$3,$4,'live',1,$5) RETURNING definition_id`
 };
+/** the definition of this kind and name: created at version 1, or given a new version when its rules changed */
 async function upsertVersioned(db, entity_id, tester, kind, name, subKind, note, rules) {
   const insert = INSERT_BY_KIND[kind];
   if (!insert) throw new Error('upsertVersioned: kind ' + kind + ' has no declared INSERT');
@@ -1495,6 +1497,7 @@ router.get('/runs', auth, boardReadGate, ...checked('GET /runs'), async (req, re
  */
 const AREA_TO_LAYER = { api: 'transport', middleware: 'capability', engine: 'engine', web: 'web', database: 'db', connector: 'connector' };
 let _caseAreas = null;
+/** the layer a test case belongs to, from its areas in data/test-cases.json (read once) */
 function layerOfCase(key) {
   try {
     if (!_caseAreas) {

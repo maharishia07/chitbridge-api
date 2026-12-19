@@ -66,14 +66,14 @@ const COLS = 'id, name, definition, price, product_item_id, created_at, updated_
 router.get('/', auth, ...checked('GET /'), async (req, res) => {
   try {
     const entity_id = ctx(req);
-    const r = await withEntity(entity_id, (db) =>
+    const saved = await withEntity(entity_id, (db) =>
       db.query(
         `SELECT ${COLS} FROM combo_templates
        WHERE entity_id=$1 ORDER BY created_at DESC LIMIT 200`,
         [entity_id]
       )
     );
-    res.json(PL.pageOut('templates', r.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)));
+    res.json(PL.pageOut('templates', saved.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX)));
   } catch (e) {
     problem(req, res, faultOf(e, req, 'Could not read your saved combos'));
   }
