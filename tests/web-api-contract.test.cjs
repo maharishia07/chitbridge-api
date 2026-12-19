@@ -32,6 +32,23 @@ if (process.argv[2] === '--capture') {
   return;
 }
 
+/** every key path of an example (arrays by their first element) */
+function keyPathsOf(value, prefix, into) {
+  if (Array.isArray(value)) { if (value.length) keyPathsOf(value[0], prefix + '[]', into); } else if (value && typeof value === 'object') Object.keys(value).forEach((key) => keyPathsOf(value[key], prefix + '.' + key, into));
+  else into.add(prefix);
+  return into;
+}
+/** the 'route key-path' lines the old routes had and the new capture lacks (only routes present in both are compared) */
+function droppedKeys(old, routes) {
+  const out = [];
+  Object.keys(old || {}).forEach((route) => {
+    if (!routes[route]) return;
+    const before = keyPathsOf(old[route].example, '', new Set()), after = keyPathsOf(routes[route].example, '', new Set());
+    before.forEach((key) => { if (!after.has(key)) out.push(route + ' ' + key); });
+  });
+  return out;
+}
+
 let pass = 0, fail = 0;
 const ok = (name, cond, why) => { if (cond) { pass++; console.log('   ok   ' + name); } else { fail++; console.log('   FAIL ' + name + (why ? '\n          ' + why : '')); } };
 
@@ -64,6 +81,13 @@ function capture(which) {
       if (old[k] && old[k].free) routes[k].free = old[k].free;
     });
     if (booksOff) Object.keys(old).forEach((k) => { if (/^[A-Z]+ \/api\/books/.test(k)) routes[k] = old[k]; });   /* never lose the books half because the engines are away */
+    /* GUARD (19 Dec 2026, api #2002 dropped keys the api still sends): a regen may not DROP a key the previous contract had unless the route no longer sends it. A capture narrower than CI's (other engines, another date, a missing half) shows up here as a refusal, never as a quiet loss; a deliberate removal says so: CONTRACT_DROPS_OK=1 */
+    const dropped = droppedKeys(old, routes);
+    if (dropped.length && !process.env.CONTRACT_DROPS_OK) {
+      console.log('   REFUSED: this capture would DROP ' + dropped.length + ' key(s) the contract had (first 12):\n     ' + dropped.slice(0, 12).join('\n     ') + '\n   Re-run with the SAME engines and setup CI uses; if the api really stopped sending them, CONTRACT_DROPS_OK=1.');
+      fail++;
+      return done();
+    }
     const next = Object.assign({}, C, { routes });
     next._about = next._about || 'THE API\'S COPY IS THE MASTER (chitbridge-api docs/contracts/web-api.json). chitbridge-web keeps e2e/fixtures/web-api.contract.json - the same file. tests/web-api-contract.test.cjs holds the API\'s real answers to it; chitbridge-web e2e/contract.cjs holds every stand-in to it. Change the shape of an answer here (node tests/web-api-contract.test.cjs --write), then copy the file across.';
     fs.mkdirSync(path.dirname(FILE), { recursive: true });
