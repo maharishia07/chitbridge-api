@@ -24,7 +24,7 @@
   "lib/books-engines.js": 4,
   "lib/books-event-guard.js": 1,
   "lib/books-grant.js": 1,
-  "lib/books-hooks.js": 11,
+  "lib/books-hooks.js": 8,
   "lib/books-keyed-sum.js": 1,
   "lib/books-ledger-lines.js": 2,
   "lib/books-line-tax-code.js": 2,
@@ -307,7 +307,7 @@
   "lib/variant.browser.js": 4,
   "routes/pricing.js": 3
  },
- "total": 384,
+ "total": 381,
  "total_notmoney": 343,
  "total_copy": 766
 }
