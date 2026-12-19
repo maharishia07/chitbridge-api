@@ -9,6 +9,8 @@
  *   P3 (other direction): receipt 60 (200.00, on account, no invoice) and a reversal 5 (200.00) later: 5 is numbered before 60, so it cancels nothing: unpaired, 60 stays on account.
  *   P4: a reversal beyond the 90 days of a lower-numbered held receipt stays unpaired (the limit is kept).
  *   P5: refs with no Xero number keep the day-order reading: the latest linked receipt is cancelled.
+ *   P7: invoices 1 (1 Jan) and 2 (5 Jan), 100.00 each; receipt 20 (1 Jan) paid 1, cancelled by 75, entered again as 80 (1 Jan); receipt 70 (5 Jan) pays 2; reversal 90 (5 Jan).
+ *       HAND: Xero dates a reversal as the receipt it cancels, so 90 cancels 70 (its own day), not 80 (higher number, other day). By number alone it cancelled 80.
  *   P6: books-reversed-linked.pairOf takes the highest-numbered lower receipt, not the latest day.
  * It goes red when the planner or pairOf ignores the journal number.
  */
@@ -42,6 +44,8 @@ const plan = async (rows) => {
     { links: [], held: [ref(60)], settled: [], unpaired: [ref(5)] }, 'P3: no lower-numbered receipt, nothing is cancelled');
   eq(await plan([pay(30, '2026-01-01', 20000), unpay(50, '2026-06-01', 20000)]),
     { links: [], held: [ref(30)], settled: [], unpaired: [ref(50)] }, 'P4: beyond 90 days it stays unpaired');
+  eq(await plan([inv(1, '2026-01-01', 10000), pay(20, '2026-01-01', 10000), unpay(75, '2026-01-01', 10000), pay(80, '2026-01-01', 10000), inv(2, '2026-01-05', 10000), pay(70, '2026-01-05', 10000), unpay(90, '2026-01-05', 10000)]),
+    { links: [[ref(80), ref(1), 'a']], held: [], settled: [[ref(20), ref(75)], [ref(70), ref(90)]], unpaired: [] }, 'P7: the reversal cancels the receipt of its own day, not a higher-numbered one of another day');
   const qb = (k) => 'movein-gl:qb:' + k;
   const rows = [{ ref: qb(1), day: '2026-01-01', ref_kind: 'bill', amount_minor: 100000 }, { ref: qb(9), day: '2026-01-02', ref_kind: 'advance', amount_minor: -100000 }, { ref: qb(3), day: '2026-01-03', ref_kind: 'bill', amount_minor: 100000, cr_asset: true }];
   eq((await plan(rows)).settled, [[qb(9), qb(3)]], 'P5: a ref without a Xero number keeps the day-order reading');
