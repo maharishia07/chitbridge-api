@@ -72,7 +72,7 @@
    },
    "paged_read": {
     "applies": 83,
-    "failing": 16
+    "failing": 7
    }
   },
   "resource_cap_causes": {},
@@ -4930,7 +4930,7 @@
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
    "line": 630,
-   "hash": "332057b120ad6cb1",
+   "hash": "9d7bcde23897068a",
    "does": "Optional screen name(s) in (public) -> we read the active help questions for that screen plus the universal ones -> the list of questions and answers.",
    "errors": {
     "count": 0,
@@ -4991,7 +4991,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -5007,9 +5007,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -5020,15 +5018,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-19 PR#1365 paramq-api a800b5b99: diff origin/main..HEAD of routes/assist.js read for this route. PURE: SQL fragments wrapped in frag() (String(text), identical text to the bare ${}), no input schema, output shape, error code, status code or behaviour change. 13 machine columns still true.",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200) instead of every row; same {ok,data[],total,page,limit} shape, same 401/422/500; web readers (cap-assist, cap-admin kb, app.html loadAssistQ) read every page via apiEveryPage (web #1339). Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -5788,10 +5786,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 25,
+     "max": 100,
+     "unasked": "bounded",
+     "via": "proven behind a lib: queueAsked cuts the action queue to one page: 25 when nothing is asked, 100 at most"
     }
    },
    "human": {
@@ -6337,10 +6335,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "keyset",
-     "default": null,
+     "default": 50,
      "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "unasked": "bounded",
+     "via": "proven behind a lib: looksPage answers one page of the access log (limit + 1 rows, a cursor): 50 when nothing is asked, 200 at most"
     }
    },
    "human": {
@@ -7700,10 +7698,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 200,
+     "max": 500,
+     "unasked": "bounded",
+     "via": "proven behind a lib: Rules.read cuts the payee rules to one page: DEFAULT_PAGE 200 when nothing is asked, MAX_PAGE 500 at most"
     }
    },
    "human": {
@@ -15379,7 +15377,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -15395,9 +15393,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -15408,8 +15404,8 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
@@ -19221,7 +19217,7 @@
    "owner_agent": "cb-catalogue",
    "file": "routes/combo-templates.js",
    "line": 66,
-   "hash": "d066c4975f3d38a9",
+   "hash": "642bb7fdbf6cd959",
    "does": "Optional page in -> we read the shop's saved combos, newest first -> a page of combo templates.",
    "errors": {
     "count": 0,
@@ -19322,7 +19318,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-08 PR#1012 stage2: handler read, closed key list compared with the real answer (scenes re-run, shape pruned against handler literals), 13 columns pass, answers unchanged",
+    "signed_off_by_date": "cb-api 2026-12-19 moved, body identical (tool): tools/api-resign-moves.cjs against origin/develop proved local-rename (handler text equal once locally declared names are renamed everywhere); validation chain and OpenAPI operation byte-equal; 13 machine columns true on the head register, stage2. Read by the tool, not by eye: a route it did not prove was left for a person.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -22905,10 +22901,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "none",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 10,
+     "max": 20,
+     "unasked": "bounded",
+     "via": "proven behind a lib: the search answers at most MAX_LIMIT (20) matches, DEFAULT_LIMIT (10) when nothing is asked"
     }
    },
    "human": {
@@ -23947,10 +23943,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
+     "default": 50,
      "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "unasked": "bounded",
+     "via": "proven behind a lib: listAsked cuts the open flags to one page: 50 when nothing is asked, MAX_IDS (200, lib/review-mark) at most"
     }
    },
    "human": {
@@ -28581,7 +28577,7 @@
    "owner_agent": "cb-compliance",
    "file": "routes/identity-docs.js",
    "line": 141,
-   "hash": "d07dcfc2b934bf94",
+   "hash": "a894eb7ec0897345",
    "does": "Signed-in person (an owner may ask for a co-assist) -> we read the identity documents on record, showing only the masked value and the verdict -> the record.",
    "errors": {
     "count": 1,
@@ -28652,7 +28648,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -28668,9 +28664,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -28681,15 +28675,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent sign-off, not the builder) 2026-11-06 PR#838: first sign-off: whole handler and contract read; entity taken from the token (a stranger's id answers 404), shapes and sentences as registered, no web caller broken, 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200); same documents[]+catalogue+total shape, same statuses; its one reader (cap-iddocs everyDocumentPage) loops pages to the total (web #1339). Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -28718,7 +28712,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 313,
+   "line": 314,
    "hash": "4f975cefee8013c8",
    "does": "Optionally signed in, with the shop country -> we list the connectors available for that country with download links -> the connector catalogue.",
    "errors": {
@@ -28846,7 +28840,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 285,
+   "line": 286,
    "hash": "4c1714a8b02753ad",
    "does": "A connector id in the address (public) -> we read its instruction document -> the document as markdown, or not found.",
    "errors": {
@@ -28970,7 +28964,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 332,
+   "line": 333,
    "hash": "4489a323365522bf",
    "does": "A connector id in the address, optionally signed in -> we pack that connector, with the shop key when signed in -> the connector kit file, or a refusal if not allowed here.",
    "errors": {
@@ -29104,7 +29098,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 257,
+   "line": 258,
    "hash": "833e8fa6a4263243",
    "does": "Signed-in caller -> we read the connector kit manifest -> the kit version, time and file list.",
    "errors": {
@@ -29225,7 +29219,7 @@
    "owner_area": "integrations",
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
-   "line": 267,
+   "line": 268,
    "hash": "348b9c92a4977ecb",
    "does": "A kit file name in the address (signed-in) -> we serve it only when it is on the kit list -> that kit file, or not found.",
    "errors": {
@@ -29609,7 +29603,7 @@
    "owner_agent": "cb-connect",
    "file": "routes/integrations.js",
    "line": 686,
-   "hash": "dcecf37e0cfd7057",
+   "hash": "97e040406e295ebc",
    "does": "Signed-in shop with an optional page -> we read its connectors and when each was last seen -> a page of connector status.",
    "errors": {
     "count": 0,
@@ -29671,7 +29665,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -29687,9 +29681,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -29700,15 +29692,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-21 batch 1124 sit/api-2026-11-21: ERR-8 adds outside (connector-state statesOf: connected/not_set_up/down with register code) to the answer; key in the output shape; additive; 13 columns true",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339 c7c214417) re-sign, diff read, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200); same connectors[]+total+page+limit+outside shape, same 401/422/500; readers cap-admin and cap-settings readRun read every page via apiEveryPage keeping outside, helpers outsideLoad reads outside only. Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -30707,7 +30699,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -30723,9 +30715,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -30736,8 +30726,8 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
@@ -32820,7 +32810,7 @@
    "owner_agent": "cb-people",
    "file": "routes/people.js",
    "line": 32,
-   "hash": "15852cb2c5a9754f",
+   "hash": "27ab444136000bbb",
    "does": "Optionally for=add in -> we read the shop's people, not removed, with their access levels, or the add-a-person view -> the list.",
    "errors": {
     "count": 0,
@@ -32886,7 +32876,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -32902,9 +32892,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -32915,15 +32903,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-28 batch/api-1138 re-sign, diff origin/main...HEAD read per route (handler, chain, operation, contract), 13 machine columns true, stage2: answer rows gain sign_in_as (handle.typedForm, O4; in the closed output shape) beside user_id; additive, same 401/422/500, same owner door.",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200); same people[]+total shape beside the view keys, same statuses; the readers (cap-employees readPeople via CBList.every, cap-employees-give through it) read every page (web #1339); local rename only otherwise. Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -37873,7 +37861,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 436,
+   "line": 437,
    "hash": "a958e061bf609dd5",
    "does": "Filters and a page in -> we read the product's shared test cases with their steps and current version, for board readers only (board writers and the platform) -> a page of test cases.",
    "errors": {
@@ -38005,7 +37993,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1608,
+   "line": 1610,
    "hash": "b557a774b8301f5b",
    "does": "Optional module in -> we write the shared test cases out as feature-file text, for board readers only (board writers and the platform) -> the .feature text to download.",
    "errors": {
@@ -38138,7 +38126,7 @@
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
    "line": 3796,
-   "hash": "ec4ef17400bd57ae",
+   "hash": "c36694ae462b56e7",
    "does": "Optional state in -> we read the changes our own team logged (what, why, how to undo), kept with the person who raised them -> a list of changes.",
    "errors": {
     "count": 0,
@@ -38207,7 +38195,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -38223,9 +38211,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -38236,15 +38222,15 @@
      "mode": "offset",
      "default": "PAGE.findings",
      "max": "PAGE.findings",
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-14 PR#1278: rename-only, routes/testing.js AST alpha-equal to bd75bf11; register row before and after identical apart from hash; 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, limit 500); same changes[]+counts+total shape; no web or till caller found in either repo. Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -38269,7 +38255,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1097,
+   "line": 1099,
    "hash": "b4d8b2a2ed26256c",
    "does": "A page in -> we read every configuration record the shared test board holds, for board readers only (board writers and the platform) -> a page of records.",
    "errors": {
@@ -38404,7 +38390,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1122,
+   "line": 1124,
    "hash": "2009965b3d0cec31",
    "does": "A record id like CAP-SIGNIN and an optional version in -> we read that configuration record as stored -> the record, or not found.",
    "errors": {
@@ -38542,7 +38528,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 2708,
+   "line": 2709,
    "hash": "5399b5b68e27ee83",
    "does": "Optional run and project in -> we count which shared test cases have a latest result and which have none -> the coverage picture for the board.",
    "errors": {
@@ -38674,7 +38660,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 931,
+   "line": 932,
    "hash": "11748729ece9373c",
    "does": "Nothing in -> we read the shipped engine manifest of what the test suite covers, from the data file -> its contents and notes.",
    "errors": {
@@ -38803,7 +38789,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 2342,
+   "line": 2343,
    "hash": "e4d8f908b7853b25",
    "does": "Optional state in -> we list the incidents you recorded where they happened, worst first, kept with their raiser -> a list of incidents.",
    "errors": {
@@ -38931,7 +38917,7 @@
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
    "line": 4045,
-   "hash": "c8adbe49a073843e",
+   "hash": "8c47281efda132de",
    "does": "Nothing in -> we list the releases you recorded, each with the changes it bundles, kept with their raiser -> a list of releases.",
    "errors": {
     "count": 0,
@@ -39000,7 +38986,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -39016,9 +39002,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -39029,15 +39013,15 @@
      "mode": "offset",
      "default": "PAGE.releases",
      "max": "PAGE.releases",
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent reviewer, not the builder) 2026-11-14 PR#1278: rename-only, routes/testing.js AST alpha-equal to bd75bf11; register row before and after identical apart from hash; 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, limit 200); same releases[]+total shape; no web or till caller found in either repo. Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -39062,7 +39046,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 3529,
+   "line": 3530,
    "hash": "ef8fbb9a0922c2d6",
    "does": "Optional run kind in -> we read the history of results to say which cases can be believed and which flip -> a reliability table.",
    "errors": {
@@ -39194,7 +39178,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 2893,
+   "line": 2894,
    "hash": "27e078ec28fafe55",
    "does": "Optional run and project in -> we gather the test board's cases and their latest results into one report -> the report for the screen.",
    "errors": {
@@ -39326,7 +39310,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1991,
+   "line": 1992,
    "hash": "14a0b8801939ffd5",
    "does": "Optional state in -> we list the requirements raised from test findings, by priority, kept with their raiser -> a list of requirements.",
    "errors": {
@@ -39453,7 +39437,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1375,
+   "line": 1376,
    "hash": "516ed6b16abd2f8a",
    "does": "A case or run and optional project in -> we read the recorded pass and fail results with who tested -> a page of results.",
    "errors": {
@@ -39585,7 +39569,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1428,
+   "line": 1429,
    "hash": "46ffb7fafbdbdbba",
    "does": "Optional project in -> we list the test sittings, newest first, with their totals and the projects seen -> the runs.",
    "errors": {
@@ -39717,7 +39701,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 2646,
+   "line": 2647,
    "hash": "6e9fcf460768d812",
    "does": "Nothing in -> we find test cases written against a clause that has since changed -> the cases that need a second look.",
    "errors": {
@@ -39847,7 +39831,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 357,
+   "line": 358,
    "hash": "c2dc8e4933171d41",
    "does": "Nothing in, signed in -> we say whether round-trip tracing is switched on for your shop and until when -> the trace state.",
    "errors": {
@@ -39972,7 +39956,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 370,
+   "line": 371,
    "hash": "0b7aa4bfcc5d0706",
    "does": "Nothing in, no sign-in needed -> we list the words the board uses for run kinds, layers, statuses and test types -> the vocabulary.",
    "errors": {
@@ -40696,10 +40680,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 20,
+     "max": 100,
+     "unasked": "bounded",
+     "via": "proven behind a lib: reportFor pages the leases: REPORT_LEASE_LIMIT 20 when nothing is asked, REPORT_LEASE_MAX 100 at most"
     }
    },
    "human": {
@@ -40736,7 +40720,7 @@
    "owner_agent": "cb-counter",
    "file": "routes/till.js",
    "line": 3995,
-   "hash": "4cc02b7049e1cf09",
+   "hash": "4ca749d8326ebc06",
    "does": "Optional days in, shop owner view not the counter's -> we line up what was ordered, received and charged on supplier orders, naming each difference -> the orders to match.",
    "errors": {
     "count": 0,
@@ -40801,7 +40785,7 @@
     "audit_logged": true,
     "stale_write_refused": true,
     "documented_example": false,
-    "paged_read": false
+    "paged_read": true
    },
    "reported_applies": {
     "bfla_role_check": false,
@@ -40817,9 +40801,7 @@
    },
    "reported_causes": {
     "resource_cap": [],
-    "paged_read": [
-     "whole_when_unasked"
-    ],
+    "paged_read": [],
     "stale_write_refused_na": [
      "read"
     ]
@@ -40830,15 +40812,15 @@
      "mode": "offset",
      "default": 50,
      "max": 200,
-     "unasked": "everything",
-     "via": "pageArgs"
+     "unasked": "bounded",
+     "via": "firstPageOf"
     }
    },
    "human": {
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api 2026-11-13 OPS-351 re-sign (independent read of the diff; builder did not sign): the answer gains lines[].billed (number or null, carried from their invoice, never 0), billed_unit (only when units differ, billed then null), billed_more (only when true) and orders[].billed_unmatched (integer); verdict is differs when a line is billed above received, open or closed; all additive, no new input, status or code; FIELDS rows present; blind readers keep the quantity keys (lib/cost-view MATCH_LINE_KEEP/MATCH_KEEP, counts not money). Earlier: OPS-83 received_with_tax and money_code (hidden from blind reader); OPS-87 other-unit rule kept; register row reads 13 of 13",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: unasked now answers ONE default page (firstPageOf, 50, max 200); same orders[]+total shape, same 400/401/500; its one reader (cap-match) reads every page via apiEveryPage (web #1339); no till/counter caller. Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -42792,10 +42774,10 @@
     "paged_read": {
      "kind": "list",
      "mode": "offset",
-     "default": null,
-     "max": 200,
-     "unasked": "unknown",
-     "via": "schema"
+     "default": 50,
+     "max": 100,
+     "unasked": "bounded",
+     "via": "proven behind a lib: the work list is one page of the rows: PAGE_DEFAULT 50 when nothing is asked, PAGE_MAX 100 at most"
     }
    },
    "human": {
@@ -46428,7 +46410,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 2454,
+   "line": 2455,
    "hash": "c48b12156df09c5d",
    "does": "An incident id with a new state or severity and a reason in -> we move or regrade that incident, recording who and why -> the updated incident.",
    "errors": {
@@ -46558,7 +46540,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 2071,
+   "line": 2072,
    "hash": "7707cd65bf5b33ed",
    "does": "A requirement id with a new state or priority, and a reason to reject, in -> we record the decision with who made it -> the updated requirement.",
    "errors": {
@@ -47490,7 +47472,7 @@
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
    "line": 61,
-   "hash": "0fed4ed7dae69c10",
+   "hash": "7e69242a5b741e9e",
    "does": "A question of up to 500 characters and the screen (signed in or not) -> we answer from the help library and, when signed in, that business's own data, and meter the use -> the answer.",
    "errors": {
     "count": 0,
@@ -47592,7 +47574,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-08 batch k61: handler re-read against the 13 columns after its hash moved (SEC-149 #976: softIdentity now the one auth decision; contract and answers unchanged); 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: handler body unchanged: the lib/ai import is renamed aiSkills (local rename, read in the diff). Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -47765,7 +47747,7 @@
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
    "line": 197,
-   "hash": "2cf1be4ee2eeae1f",
+   "hash": "4d88b90c9b4f7ebb",
    "does": "A catalogue source name in -> we propose a structured catalogue with coloured items and, if available, a drafted intro, saving nothing -> the draft to confirm.",
    "errors": {
     "count": 0,
@@ -47868,7 +47850,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-08 batch k61: handler re-read against the 13 columns after its hash moved (SEC-149 #976: softIdentity now the one auth decision; contract and answers unchanged); 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: handler body unchanged: the lib/ai import is renamed aiSkills (local rename, read in the diff). Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -47898,7 +47880,7 @@
    "owner_agent": "cb-ai",
    "file": "routes/assist.js",
    "line": 118,
-   "hash": "425efdd67b8c7b70",
+   "hash": "c815beec7a6644e5",
    "does": "A standard name and a document in -> we check the document against that standard with fixed rules, adding a narrative when the assistant is on -> the verdict (public: no sign-in needed; the narrative only for a signed-in caller).",
    "errors": {
     "count": 0,
@@ -47999,7 +47981,7 @@
     "names_clear": true,
     "sentence_plain": true,
     "backward_compatible": true,
-    "signed_off_by_date": "cb-api (independent re-sign, not the builder) 2026-11-08 batch k61: handler re-read against the 13 columns after its hash moved (SEC-149 #976: softIdentity now the one auth decision; contract and answers unchanged); 13 columns pass",
+    "signed_off_by_date": "cb-api 2026-12-19 api-signoff-1995 (api #1995 / web #1339) re-sign, diff read per route, 13 machine columns true, paged_read true: handler body unchanged: the lib/ai import is renamed aiSkills (local rename, read in the diff). Not the builder.",
     "lifecycle": "stable"
    },
    "status": "meets standard",
@@ -73350,7 +73332,7 @@
    "owner_area": "identity-docs",
    "owner_agent": "cb-compliance",
    "file": "routes/identity-docs.js",
-   "line": 418,
+   "line": 419,
    "hash": "07cd208b4b39b79d",
    "does": "A document type in the address (signed-in) -> we send a one-time code to the contact on that document so it can be confirmed -> a sent answer, or a refusal.",
    "errors": {
@@ -73496,7 +73478,7 @@
    "owner_area": "identity-docs",
    "owner_agent": "cb-compliance",
    "file": "routes/identity-docs.js",
-   "line": 438,
+   "line": 439,
    "hash": "90733ae92883032f",
    "does": "A document type and the code (signed-in) -> we check the code and mark that document verified -> the verdict on the record.",
    "errors": {
@@ -86303,7 +86285,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 285,
+   "line": 286,
    "hash": "c365aff30f535229",
    "does": "A case key, and open to reopen, in -> we close or reopen a shared test case, for board writers only -> a confirmation.",
    "errors": {
@@ -86436,7 +86418,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1667,
+   "line": 1669,
    "hash": "151529b305359971",
    "does": "Feature-file text in -> we turn it into shared test cases, adding a version where one changed, for board writers only -> what was added or updated.",
    "errors": {
@@ -86570,7 +86552,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 869,
+   "line": 870,
    "hash": "dbae295a7dccf73c",
    "does": "A list of cases and a mode in -> we rebuild the shared suite, or only add with mode add, for board writers only -> counts of what was stored.",
    "errors": {
@@ -86702,7 +86684,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 944,
+   "line": 945,
    "hash": "06758e59faf0376d",
    "does": "Nothing in -> we load the test cases shipped with the product into the shared board, for board writers only -> counts of what was loaded.",
    "errors": {
@@ -86963,7 +86945,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1164,
+   "line": 1166,
    "hash": "0753dc6c72c4c825",
    "does": "Nothing in -> we load the configuration records shipped with the product into the shared board, for board writers only -> counts of what was loaded.",
    "errors": {
@@ -87095,7 +87077,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 2608,
+   "line": 2609,
    "hash": "62ba5527c70bf421",
    "does": "A screenshot image as base64 in -> we check its type and size and keep it as evidence for a finding -> the stored evidence id.",
    "errors": {
@@ -87224,7 +87206,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 2207,
+   "line": 2208,
    "hash": "973a7cbdeb0de3cd",
    "does": "What was observed, where and how bad in -> we record an incident under the person who raised it, refusing one with no account -> the stored incident.",
    "errors": {
@@ -87487,7 +87469,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1807,
+   "line": 1808,
    "hash": "902af6bcb7a956ec",
    "does": "What was observed and what is needed, with the case that found it, in -> we raise a requirement under the person who raised it -> the stored requirement.",
    "errors": {
@@ -87621,7 +87603,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1345,
+   "line": 1346,
    "hash": "a43d32f3ef0358f7",
    "does": "A run and each case's pass or fail with who tested in -> we append the results, a re-test being a new row -> the run and what was recorded.",
    "errors": {
@@ -87753,7 +87735,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1526,
+   "line": 1528,
    "hash": "3e2c86b12dd7b24c",
    "does": "A JUnit XML report with run kind and layer in -> we read the cases and record each as a result, as CI does -> the run and counts recorded.",
    "errors": {
@@ -87885,7 +87867,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 343,
+   "line": 344,
    "hash": "a8da954f77bfa780",
    "does": "Minutes to trace, or off, in -> we switch round-trip tracing on or off for your shop for a short while -> the trace state.",
    "errors": {
@@ -96607,7 +96589,7 @@
    "owner_area": "testing",
    "owner_agent": "cb-qa",
    "file": "routes/testing.js",
-   "line": 1147,
+   "line": 1149,
    "hash": "06a5cc3370327854",
    "does": "A configuration record for one id in -> we save it to the shared board, making a new version only if it changed, board writers only -> the version stored.",
    "errors": {

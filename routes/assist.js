@@ -36,7 +36,7 @@ const { CONTEXT_HINTS, sourceRefusal, keyRefusal } = require('../lib/assist-part
 
 // The honest, no-oversell guardrail lives in lib/ai.js as the `assist-ask` skill (T1-AI) — server-side, never shipped to
 // the client — so it runs through the one model caller with the wallet, the platform daily cap and the usage ledger.
-const ai = require('../lib/ai');
+const aiSkills = require('../lib/ai');
 const access = require('../lib/access'); // b173 viewer / commenter / editor: the one test of what a login may do
 /* ⚠️ ASSIST_LLM_PROVIDER stays the ON-switch for CB Assist (dormant by default); the key and the model are the one
    caller's (ANTHROPIC_API_KEY · ai_skill.model / AI_MODEL). The entity is who pays: no signed-in entity → no model
@@ -84,7 +84,7 @@ router.post('/', ...contract.checked('POST /'), async (req, res) => {
 
     try {
       // Only the public KB grounds the answer. A tenant-scoped block would be added ONLY for `identity` (P0 isolation).
-      const out = await ai.invokeSkill(
+      const out = await aiSkills.invokeSkill(
         payerOf(identity),
         'assist-ask',
         { screen: context || 'unknown', ...(CONTEXT_HINTS[context] ? { screen_context: CONTEXT_HINTS[context] } : {}), question: q },
@@ -145,7 +145,7 @@ router.post('/conform', ...contract.checked('POST /conform'), async (req, res) =
     let narrative = null;
     if (assistOn() && identity) {
       try {
-        const out = await ai.invokeSkill(
+        const out = await aiSkills.invokeSkill(
           payerOf(identity),
           'conform-narrative',
           { verdict_authoritative_do_not_contradict: verdict },
@@ -219,7 +219,7 @@ router.post('/catalogue-structure', ...contract.checked('POST /catalogue-structu
     /* PPL-27 (Q42): a View-only or Comment-only login keeps the free draft but never spends the shop's AI money: it gets the anonymous answer. lib/access is the ONE level test. */
     if (assistOn() && identity && access.canEdit(identity)) {
       try {
-        const out = await ai.invokeSkill(
+        const out = await aiSkills.invokeSkill(
           payerOf(identity),
           'catalogue-intro',
           { retailer: built.for_entity, collection: built.collection, names: built.items.map((item) => item.name) },
@@ -650,7 +650,7 @@ router.get('/questions', ...contract.checked('GET /questions'), async (req, res)
          FROM assist_qa WHERE ${frag(where)} ORDER BY sort, id`,
       params
     );
-    res.json(Object.assign({ ok: true }, PL.pageOut('data', r.rows, PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX))));
+    res.json(Object.assign({ ok: true }, PL.pageOut('data', r.rows, PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX))));
   } catch (err) {
     log.error('assist/questions failed', { id: req.id, err: err.message });
     problem(req, res, failed(err, req, FAULTS.questions));

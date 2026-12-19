@@ -237,6 +237,7 @@ function kitFiles(adapter) {
  * approval stops updating too, not because the bytes are secret.
  */
 const crypto = require('crypto');
+/** the file list of the connector kit with each file's sha256 and size */
 function kitManifest() {
   const files = [];
   for (const n of KIT_NAMES) {
@@ -406,7 +407,6 @@ router.get('/download/:id', authIfOffered, schemaValidate(DOWNLOAD_OPERATION), a
 
 /* the checked-in connectors: ONE statement and row shape — lib/connector-rows.js (SET-35: the Home card reads it too); health stays routes/connectors' */
 const { KIT_ROWS, rowOut, connectorsOf, unknownKits } = require('../lib/connector-rows');
-
 // @does A connector's name, host and state sent with its key -> we record that this connector is alive -> the saved status.
 router.post('/heartbeat', auth, auth.requireScope('connector'), schemaValidate(HEARTBEAT_OPERATION, KIT_REFUSAL()), async (req, res) => {
   try {
@@ -686,7 +686,7 @@ router.post('/books', auth, auth.requireScope('connector'), schemaValidate(BOOKS
 router.get('/status', auth, schemaValidate(STATUS_OPERATION), ...filterFor('/status'), async (req, res) => {
   try {
     const r = await query(KIT_ROWS + ' ORDER BY last_seen DESC NULLS LAST', [auth.entityOf(req)]);
-    const page = PL.pageOut('connectors', r.rows.map(rowOut), PL.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX));
+    const page = PL.pageOut('connectors', r.rows.map(rowOut), PL.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX));
     /* every key of PL.pageOut is named here: a new key goes here AND into its shape (tools/api-allowlist.cjs --write), or the answer drops it uncounted */
     res.json({ connectors: page.connectors, total: page.total, page: page.page, limit: page.limit, capped: page.capped, cap_note: page.cap_note, outside: require('../lib/connector-state').statesOf() /* ERR-8: AI · e-mail · WhatsApp · speech, each connected / not_set_up / down with the register's code, sentence and hint */ });
   } catch (e) {

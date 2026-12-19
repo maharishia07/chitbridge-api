@@ -50,7 +50,7 @@ const plan = async (rows) => {
   const rows = [{ ref: qb(1), day: '2026-01-01', ref_kind: 'bill', amount_minor: 100000 }, { ref: qb(9), day: '2026-01-02', ref_kind: 'advance', amount_minor: -100000 }, { ref: qb(3), day: '2026-01-03', ref_kind: 'bill', amount_minor: 100000, cr_asset: true }];
   eq((await plan(rows)).settled, [[qb(9), qb(3)]], 'P5: a ref without a Xero number keeps the day-order reading');
   const alloc = (r, day, other) => ({ party_id: 'P1', receipt_ref: ref(r), invoice_ref: ref(other), note: 'assumed:a', minor: 1000, total_minor: 1000, receipt_day: day, invoice_entry: 'e' + other });
-  const out = Linked.pairOf([{ ref: ref(50), party_id: 'P1', day: '2026-01-05', amount: 1000 }], [alloc(40, '2026-01-04', 1), alloc(70, '2026-01-02', 2), alloc(30, '2026-01-05', 3)]);
-  eq(out.map((o) => o.receipt_ref), [ref(40)], 'P6: pairOf takes receipt 40 (highest number below 50), not 70 (back-dated, later number) nor the latest day');
+  const out = Linked.pairOf([{ ref: ref(50), party_id: 'P1', day: '2026-01-05', amount: 1000 }], [alloc(40, '2026-01-05', 1), alloc(70, '2026-01-02', 2), alloc(30, '2026-01-05', 3), alloc(45, '2026-01-04', 4)]);
+  eq(out.map((o) => o.receipt_ref), [ref(40)], 'P6: pairOf takes receipt 40 (own day, highest number below 50), not 70 (later number) nor 45 (higher number, other day) nor 30');
   console.log('movein-assumed-links-reversal-number-1219: ' + n + ' checks passed');
 })().catch((e) => { console.error(e); process.exitCode = 1; });

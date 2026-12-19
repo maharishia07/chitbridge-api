@@ -4010,7 +4010,7 @@ router.get('/match', auth, ...checked('GET /match'), async (req, res) => {
     /* [OFFR-04] landed = goods + freight etc. as the shop paid it, and RAIL-146c every rate and total: cost, so owner / can_see_costs / the paired key only; a blind reader's order goes through lib/cost-view MATCH_KEEP, its side from costSideOf */
     const currency = await shopCurrency(entity_id); /* the money of the figures the match compares (their bill carries its own: a different one is refused, never converted) */
     const orders = await nestedWithEntity(entity_id, async (db) => matchSeen(db, entity_id, heads, blind, await matchOrders(db, entity_id, heads, days, tolerance, currency)));
-    const paged = pageLimit.pageOut('orders', orders, pageLimit.pageArgs(req.query, PAGE_DEFAULT, PAGE_MAX));
+    const paged = pageLimit.pageOut('orders', orders, pageLimit.firstPageOf(req.query, PAGE_DEFAULT, PAGE_MAX));
     res.json({ days, count: orders.length, orders: paged.orders, total: paged.total, page: paged.page, limit: paged.limit, capped: paged.capped, cap_note: paged.cap_note, cost_params_ignored: costView.ignoredField(ignored) }); /* S34: every key the pager can add is named (capped, cap_note) */
   } catch (e) {
     problem(req, res, failed(e, req));
