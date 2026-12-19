@@ -2804,13 +2804,13 @@
  "GET /api/tax/gstr|gstr1-of-the-month": [
   200,
   "3a9197ab4cf49394cced68a1b285a70c2f35808a0750d90152ed13ca83e9bd79",
-  "a7bac1a7db008494b02b26868c2b7efe004b5d2c59f1137a6171bfb46ae06fb0",
+  "b95be104a069b7185baa3faae29725fb3f3e73a8b673a1021dc0b9f8943099e1",
   4
  ],
  "GET /api/tax/gstr|gstr3b-of-the-month": [
   200,
   "6229f4a75ffaffcbf68d13ccded53c0d75c079daaaa09bbd7d4c5bf7582e8c2f",
-  "e3628e3928af44e822018a15d78124e60484625867f4f2bbf721f6a041535cd2",
+  "2ae4b64338d859af08d12443fa98e58f38e360d281b886b87ef763053e62316d",
   14
  ],
  "GET /api/tax/gstr|key-asks": [
@@ -2924,7 +2924,7 @@
  "GET /api/tax/ledger|ledger-of-a-registered-shop": [
   200,
   "77deded8beefdf215e1ae87eb99deab03ccd2a43e71a00c075952145798be62d",
-  "a7bac1a7db008494b02b26868c2b7efe004b5d2c59f1137a6171bfb46ae06fb0",
+  "b95be104a069b7185baa3faae29725fb3f3e73a8b673a1021dc0b9f8943099e1",
   4
  ],
  "GET /api/tax/ledger|ledger-off": [
