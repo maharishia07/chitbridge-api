@@ -411,7 +411,6 @@ router.put('/catalogue-source', auth, ownerOnly('Only the owner can change the c
          ON CONFLICT (source_key) DO UPDATE SET
            version=EXCLUDED.version, for_vertical=EXCLUDED.for_vertical, title=EXCLUDED.title, collection=EXCLUDED.collection,
            schema=EXCLUDED.schema, items=EXCLUDED.items, commercials_fields=EXCLUDED.commercials_fields,
-           owner_entity_id=COALESCE(catalogue_source.owner_entity_id, EXCLUDED.owner_entity_id),
            experience=EXCLUDED.experience, formatting=EXCLUDED.formatting`,
         [
           source_key,

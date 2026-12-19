@@ -15,7 +15,7 @@ let mime = 'image/png', publiclyVisible = true, likeSeen = null, itemReads = 0;
 const h = G.harness({
   known: { [SHOP]: 'SHOP' },
   rows: (sql, params) => {
-    if (/FROM media_blobs WHERE key LIKE/.test(sql)) { likeSeen = { sql, param: params[0] }; itemReads = 0; return [{ entity_id: SHOP }]; }
+    if (/ops\.media_owner_of/.test(sql)) { likeSeen = { sql, param: params[0] }; itemReads = 0; return [{ entity_id: SHOP }]; }
     if (/SELECT 1 FROM catalogue_items/.test(sql)) return publiclyVisible ? [{ '?column?': 1 }] : [];
     if (/SELECT entity_id, item_data FROM catalogue_items/.test(sql)) return itemReads++ > 0 && !publiclyVisible ? [] : [{ entity_id: SHOP, item_data: { media: [{ id: MID, key: SHOP + '/2026/11/' + MID, mime }] } }];
     return [];
@@ -53,9 +53,9 @@ const it = async (name, fn) => { n++; try { await fn(); console.log('  ok  ' + n
     assert.strictEqual(r.status, 404);
     assert.strictEqual(likeSeen, null);
   });
-  await it("the blob lookup says ESCAPE and escapes the wildcards", async () => {
+  await it('the owner lookup goes through the narrow door ops.media_owner_of, with the typed media id only', async () => {
     await get(MID);
-    assert.ok(/ESCAPE/.test(likeSeen.sql) && likeSeen.param === '%/' + MID);
+    assert.ok(/ops\.media_owner_of\(\$1\)/.test(likeSeen.sql) && likeSeen.param === MID);
   });
   await it('a PRIVATE catalogue picture is 404 for a stranger', async () => {
     publiclyVisible = false;

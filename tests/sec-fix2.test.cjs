@@ -52,7 +52,7 @@ function rowsFor(sql, p) {
   SQL.push({ s, p });
   if (/break_status/.test(s) && /FROM identities/.test(s)) { const a = ACTORS[p[0]]; return a ? [{ break_status: 'active', hat: a.hat, access_level: a.access_level, whole_entity: a.whole_entity }] : []; }
   if (/SELECT item_data FROM catalogue_items WHERE item_id ?= ?\$1 AND entity_id ?= ?\$2/.test(s)) return STORED[p[0]] ? [{ item_data: STORED[p[0]] }] : [];
-  if (/SELECT entity_id FROM media_blobs WHERE key LIKE/.test(s)) return [{ entity_id: S }];
+  if (/ops\.media_owner_of/.test(s)) return [{ entity_id: S }];
   if (/SELECT entity_id, item_data FROM catalogue_items WHERE item_id = \$1 AND is_active/.test(s)) return STORED[p[0]] ? [{ entity_id: S, item_data: STORED[p[0]] }] : [];
   if (/SELECT bytes FROM media_blobs/.test(s)) return [{ bytes: Buffer.from('png-bytes') }];
   if (/UPDATE catalogue_items/.test(s)) return [{ item_id: ITEM, entity_id: S, item_data: STORED[ITEM] }];
